@@ -34,7 +34,6 @@ jobs:
   # e certi non si risolvono finché non si aggiorna chi usa la libreria.
   librerie:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,8 +42,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm audit --audit-level=high --package-lock-only
+      - run: npm audit --audit-level=high --package-lock-only || echo '::warning::Ci sono avvisi gravi sulle librerie npm, vedi il registro di questo passo.'
       - run: pip install pip-audit
         if: ${{ !cancelled() }}
-      - run: pip-audit -r python/requirements.txt
+      - run: pip-audit -r python/requirements.txt || echo '::warning::Ci sono avvisi sulle librerie Python, vedi il registro di questo passo.'
         if: ${{ !cancelled() }}

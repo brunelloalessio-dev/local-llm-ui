@@ -16,7 +16,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Installer `.dmg` in `release/` | `npm run dist` |
 | Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
-`npm run controlla` deve passare prima di ogni commit. GitHub lo ripete a ogni push su `main`, su Linux e Windows.
+`npm run controlla` deve passare prima di ogni commit. GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS.
 
 ## Mappa
 
