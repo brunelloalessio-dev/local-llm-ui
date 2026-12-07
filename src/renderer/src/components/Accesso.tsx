@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { CandelaSpenta } from './CandelaSpenta'
 import { Installa } from './Installa'
 import { Mark } from './Mark'
-import { cercaServer, chiedeCodice, permessoRete, ricordaServer } from '../remoteClient'
+import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../remoteClient'
 import { chiudiAvvio } from '../avvio'
 
 const CASA = 'http://lume.local:8787'
@@ -25,14 +26,14 @@ export function MacAssente({
   return (
     <div className="grid h-full place-items-center px-6">
       <div className="w-full max-w-md text-center">
-        <div className="mx-auto mb-8 grid h-28 w-28 place-items-center">
-          <Mark size={42} />
+        <div className="mx-auto mb-6 grid place-items-center">
+          <CandelaSpenta />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il computer…' : 'Il computer non risponde'}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il computer…' : 'Lume non si raggiunge'}</h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {attesa
             ? 'Il messaggio resta qui e parte da solo appena il computer risponde. Lume deve essere aperta, sulla stessa Wi-Fi.'
-            : 'Lume è chiusa, oppure il computer è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.'}
+            : 'Il computer è spento o Lume è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'}
         </p>
         <button
           type="button"
@@ -59,10 +60,15 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     setStato('cerco')
     const url = await cercaServer()
     if (!url) {
-      const permesso = await permessoRete()
-      setStato(permesso === 'denied' ? 'negato' : 'niente')
+      // La pagina servita dal computer non ha permessi da chiedere: se non risponde, è lui.
+      const negato = location.protocol !== 'http:' && (await permessoRete()) === 'denied'
+      setStato(negato ? 'negato' : 'niente')
       return
     }
+    await entra(url)
+  }
+
+  async function entra(url: string) {
     if (await chiedeCodice(url)) {
       setStato('codice')
       return
@@ -70,6 +76,27 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     ricordaServer(url)
     onTrovato()
   }
+
+  // A computer spento si riprova da soli, senza tornare a «Cerco…»: la schermata lampeggerebbe.
+  useEffect(() => {
+    if (stato !== 'niente') return
+    let qui = true
+    let inCorso = false
+    async function riprova() {
+      if (inCorso || document.visibilityState === 'hidden') return
+      inCorso = true
+      const url = await ripassaServer()
+      inCorso = false
+      if (url && qui) await entra(url)
+    }
+    const ogni = window.setInterval(() => void riprova(), 5000)
+    document.addEventListener('visibilitychange', riprova)
+    return () => {
+      qui = false
+      window.clearInterval(ogni)
+      document.removeEventListener('visibilitychange', riprova)
+    }
+  }, [stato])
 
   useEffect(() => {
     if (stato === 'safari') return
@@ -97,21 +124,30 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   }, [])
 
   const cerco = stato === 'cerco'
+  const spenta = stato === 'niente'
+  // La pagina che arriva dal computer sa già dov'è: se non risponde, è spento o chiuso.
+  const delComputer = location.protocol === 'http:'
 
   return (
     <div className="grid h-full place-items-center px-6">
       <div className="accesso-in w-full max-w-md text-center">
-        <div className="relative mx-auto mb-8 grid h-28 w-28 place-items-center">
-          {cerco && (
-            <>
-              <span className="accesso-scan" />
-              <span className="accesso-scan accesso-scan-late" />
-            </>
-          )}
-          <span className={cerco ? 'accesso-flame' : undefined}>
-            <Mark size={42} />
-          </span>
-        </div>
+        {spenta ? (
+          <div className="mx-auto mb-6 grid place-items-center">
+            <CandelaSpenta />
+          </div>
+        ) : (
+          <div className="relative mx-auto mb-8 grid h-28 w-28 place-items-center">
+            {cerco && (
+              <>
+                <span className="accesso-scan" />
+                <span className="accesso-scan accesso-scan-late" />
+              </>
+            )}
+            <span className={cerco ? 'accesso-flame' : undefined}>
+              <Mark size={42} />
+            </span>
+          </div>
+        )}
         <h1 className="text-2xl font-semibold tracking-tight">
           {stato === 'cerco'
             ? 'Cerco Lume su questa rete…'
@@ -123,7 +159,9 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                   ? 'Il browser non vede la rete'
                   : stato === 'codice'
                     ? 'Serve il link dal computer'
-                    : 'Lume non è su questa rete'}
+                    : delComputer
+                      ? 'Lume non si raggiunge'
+                      : 'Lume non è su questa rete'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {stato === 'cerco'
@@ -136,7 +174,9 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                   ? 'Nelle impostazioni del sito consenti la rete locale, poi cerca di nuovo.'
                   : stato === 'codice'
                     ? 'Sul computer, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
-                    : 'Apri Lume sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
+                    : delComputer
+                      ? 'Il computer è spento o Lume è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'
+                      : 'Apri Lume sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
         {stato === 'safari' && (
           <a href={CASA} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">
@@ -149,7 +189,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
             onClick={() => void cerca()}
             className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium"
           >
-            {stato === 'chiedi' ? 'Consenti e collega' : 'Cerca di nuovo'}
+            {stato === 'chiedi' ? 'Consenti e collega' : spenta && delComputer ? 'Riprova' : 'Cerca di nuovo'}
           </button>
         )}
         <Installa className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />

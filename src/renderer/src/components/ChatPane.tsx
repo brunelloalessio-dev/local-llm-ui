@@ -585,7 +585,8 @@ function SuggerimentoHome() {
     const sola =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true
-    setMostra(ios && !sola && !window.lume)
+    // Nel browser window.lume c'è già: è il ponte verso il computer.
+    setMostra(ios && !sola && window.lume?.kind === 'remote')
   }, [])
 
   if (!mostra) return null
