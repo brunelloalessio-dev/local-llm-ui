@@ -1,7 +1,10 @@
+import os
 import pathlib
 import sys
+import time
 import types
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "python"))
@@ -12,6 +15,21 @@ class Query(unittest.TestCase):
     def test_toglie_gli_anni_passati(self):
         anno = strumenti.oggi().year
         self.assertEqual(strumenti.pulisci_query(f"notizie 2020 energia {anno}"), f"notizie energia {anno}")
+
+
+@unittest.skipUnless(hasattr(time, "tzset"), "su Windows il fuso non si cambia da dentro il processo")
+class Fuso(unittest.TestCase):
+    def test_vale_quello_del_computer(self):
+        # Nella forma POSIX il segno è al contrario: XXX-14 è quattordici ore avanti.
+        for tz, ore in (("XXX-14", 14), ("XXX+11", -11)):
+            try:
+                with self.subTest(tz=tz), mock.patch.dict(os.environ, {"TZ": tz}):
+                    time.tzset()
+                    utc = datetime.now(timezone.utc).replace(tzinfo=None)
+                    scarto = strumenti.oggi() - utc - timedelta(hours=ore)
+                    self.assertLess(abs(scarto.total_seconds()), 5)
+            finally:
+                time.tzset()
 
 
 def finto_ddgs(notizie, web):

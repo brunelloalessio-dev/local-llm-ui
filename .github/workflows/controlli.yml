@@ -25,9 +25,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # Windows non ha i fusi orari di sistema: li porta tzdata, come nell'app.
-      - if: runner.os == 'Windows'
-        run: python -m pip install tzdata
       - run: npm ci
       - run: npm run controlla
       - run: npm run build:web

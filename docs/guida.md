@@ -30,7 +30,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
 - Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Lume non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
 
-Il modello riceve sempre la data di oggi e l'ora di ogni messaggio (Europe/Rome).
+Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Lume.
 
 ## Allegati
 

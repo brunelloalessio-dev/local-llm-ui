@@ -31,31 +31,33 @@ export function oraAdesso(): string {
   return adesso().ora
 }
 
+// Senza `timeZone` valgono il giorno e l'ora del computer che fa da server.
 function adesso(): { data: string; ora: string; anno: number } {
   const now = new Date()
   const data = new Intl.DateTimeFormat('it-IT', {
-    timeZone: 'Europe/Rome',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
   }).format(now)
   const ora = new Intl.DateTimeFormat('it-IT', {
-    timeZone: 'Europe/Rome',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23'
   }).format(now)
-  const anno = Number(
-    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric' }).format(now)
-  )
-  return { data, ora, anno }
+  return { data, ora, anno: now.getFullYear() }
+}
+
+/** Il nome del fuso da mettere accanto alla data, se il sistema lo sa dire. */
+function fuso(): string {
+  const nome = Intl.DateTimeFormat().resolvedOptions().timeZone
+  return nome && nome !== 'Etc/Unknown' ? ` (${nome})` : ''
 }
 
 function bloccoData(): string {
   const { data, anno } = adesso()
   // Niente ora qui: cambiando ogni minuto farebbe rileggere al modello tutta la chat.
   return (
-    `Oggi è ${data} (Europe/Rome). ` +
+    `Oggi è ${data}${fuso()}. ` +
     "In coda ai messaggi dell'utente c'è l'ora in cui sono stati scritti, tra parentesi quadre: usala se serve, senza citarla. " +
     'Usa questa data nelle risposte, non una data inventata. ' +
     'Il tuo addestramento è più vecchio: NON mettere anni passati (es. 2024 o 2025) nelle query di ricerca. ' +
