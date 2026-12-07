@@ -1,0 +1,48 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type {
+  ChatEvent,
+  ChatStart,
+  ExportResult,
+  GrokApi,
+  Mode,
+  OllamaStatus,
+  PersistedState,
+  Settings
+} from '../shared/types'
+
+const api: GrokApi = {
+  getState: (): Promise<PersistedState> => ipcRenderer.invoke('state:get'),
+  saveSettings: (settings: Partial<Settings>): Promise<PersistedState> => ipcRenderer.invoke('settings:save', settings),
+  ollamaStatus: (): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:status'),
+  createConversation: (): Promise<PersistedState> => ipcRenderer.invoke('conversation:create'),
+  renameConversation: (id: string, title: string): Promise<PersistedState> =>
+    ipcRenderer.invoke('conversation:rename', id, title),
+  deleteConversation: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:delete', id),
+  setActive: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:active', id),
+  patchConversation: (
+    id: string,
+    patch: { mode?: Mode; model?: string; webSearch?: boolean }
+  ): Promise<PersistedState> => ipcRenderer.invoke('conversation:patch', id, patch),
+  startChat: (request: ChatStart): void => {
+    ipcRenderer.send('chat:start', request)
+  },
+  stopChat: (): void => {
+    ipcRenderer.send('chat:stop')
+  },
+  onChatEvent: (callback: (event: ChatEvent) => void): (() => void) => {
+    const listener = (_event: unknown, data: ChatEvent) => callback(data)
+    ipcRenderer.on('chat:event', listener)
+    return () => ipcRenderer.removeListener('chat:event', listener)
+  },
+  onCommand: (callback: (command: 'new-chat' | 'settings') => void): (() => void) => {
+    const listener = (_event: unknown, command: 'new-chat' | 'settings') => callback(command)
+    ipcRenderer.on('command', listener)
+    return () => ipcRenderer.removeListener('command', listener)
+  },
+  exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:export', defaultName, content),
+  pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
+  openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url)
+}
+
+contextBridge.exposeInMainWorld('grok', api)

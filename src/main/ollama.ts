@@ -1,0 +1,299 @@
+import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
+
+export type ToolDef = {
+  type: 'function'
+  function: {
+    name: string
+    description: string
+    parameters: Record<string, unknown>
+  }
+}
+
+type StreamHandlers = {
+  onContent: (delta: string) => void
+  onThinking: (delta: string) => void
+  signal: AbortSignal
+}
+
+export type StreamResult = {
+  content: string
+  thinking: string
+  toolCalls: OllamaToolCall[]
+}
+
+type AccCall = {
+  id?: string
+  name: string
+  arguments: Record<string, unknown>
+  raw: string
+}
+
+function toolsFor(maxResults: number): ToolDef[] {
+  const n = maxResults
+  return [
+    {
+      type: 'function',
+      function: {
+        name: 'web_search',
+        description:
+          'Cerca in rete e restituisce titolo, URL e un breve riassunto per ogni risultato. ' +
+          'Usa query specifiche in italiano o nella lingua delle fonti attese. ' +
+          'Per notizie recenti imposta timelimit a d (giorno), w (settimana), m (mese) o y (anno). ' +
+          'Non inserire anni passati nella query.',
+        parameters: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'Query di ricerca, precisa e non troppo lunga.' },
+            max_results: {
+              type: 'integer',
+              description: `Numero di risultati, da 1 a ${n}. Predefinito: ${n}.`
+            },
+            timelimit: {
+              type: 'string',
+              description: 'Filtro temporale: d (giorno), w (settimana), m (mese), y (anno).',
+              enum: ['d', 'w', 'm', 'y']
+            }
+          },
+          required: ['query']
+        }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'fetch_page',
+        description:
+          'Scarica una pagina e ne estrae il testo. Usala sulle 2-4 fonti più utili dopo la ricerca, non su tutte.',
+        parameters: {
+          type: 'object',
+          properties: {
+            url: { type: 'string', description: 'URL completo http o https della pagina da leggere.' }
+          },
+          required: ['url']
+        }
+      }
+    }
+  ]
+}
+
+function toApiMessage(message: OllamaMessage): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    role: message.role,
+    content: message.content ?? ''
+  }
+  if (message.thinking) out.thinking = message.thinking
+  if (message.tool_calls?.length) out.tool_calls = message.tool_calls
+  if (message.tool_name) out.tool_name = message.tool_name
+  return out
+}
+
+function applyName(call: AccCall, name: string): void {
+  if (!name) return
+  if (!call.name || name.startsWith(call.name)) {
+    call.name = name
+    return
+  }
+  if (!call.name.startsWith(name) && !call.name.includes(name)) call.name += name
+}
+
+function applyArgs(call: AccCall, incoming: unknown): void {
+  if (incoming == null) return
+  if (typeof incoming === 'string') {
+    call.raw += incoming
+    try {
+      const parsed = JSON.parse(call.raw) as unknown
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        call.arguments = parsed as Record<string, unknown>
+      }
+    } catch {
+      /* JSON ancora incompleto */
+    }
+    return
+  }
+  if (typeof incoming === 'object' && !Array.isArray(incoming)) {
+    call.arguments = { ...call.arguments, ...(incoming as Record<string, unknown>) }
+  }
+}
+
+function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
+  if (!Array.isArray(incoming)) return
+  for (const raw of incoming) {
+    if (!raw || typeof raw !== 'object') continue
+    const item = raw as {
+      index?: number
+      id?: string
+      function?: { index?: number; name?: string; arguments?: unknown }
+    }
+    const explicit = typeof item.index === 'number' ? item.index : item.function?.index
+    const index = typeof explicit === 'number' ? explicit : acc.length === 0 ? 0 : -1
+    let call: AccCall
+    if (index >= 0) {
+      while (acc.length <= index) acc.push({ name: '', arguments: {}, raw: '' })
+      call = acc[index]
+    } else {
+      const name = item.function?.name || ''
+      const last = acc[acc.length - 1]
+      if (last && (!last.name || last.name === name || name.startsWith(last.name) || last.name.startsWith(name))) {
+        call = last
+      } else {
+        call = { name: '', arguments: {}, raw: '' }
+        acc.push(call)
+      }
+    }
+    if (item.id) call.id = item.id
+    applyName(call, item.function?.name || '')
+    applyArgs(call, item.function?.arguments)
+  }
+}
+
+export function explainOllamaError(status: number, body: string): string {
+  const text = body.slice(0, 500)
+  if (/not found/i.test(text) && /model/i.test(text)) {
+    return 'Il modello non è installato in Ollama. Controlla il nome nel selettore, oppure scaricalo dal Terminale con ollama pull.'
+  }
+  if (/memory|out of memory|unable to allocate|Metal/i.test(text)) {
+    return 'Ollama non ha abbastanza memoria per questo modello o per questo contesto. Chiudi le altre app, oppure nelle impostazioni abbassa num_ctx (per esempio a 8192).'
+  }
+  if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
+    return 'Ollama non è attivo. Aprilo e controlla l\'URL nelle impostazioni.'
+  }
+  return `Ollama ha risposto con un errore (${status}): ${text || 'nessun dettaglio'}`
+}
+
+export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
+  const root = baseUrl.replace(/\/+$/, '')
+  try {
+    const [tagsRes, psRes] = await Promise.all([
+      fetch(`${root}/api/tags`, { signal: AbortSignal.timeout(2500) }),
+      fetch(`${root}/api/ps`, { signal: AbortSignal.timeout(2500) })
+    ])
+    if (!tagsRes.ok) {
+      return { online: false, models: [], loaded: [], error: `Ollama ha risposto ${tagsRes.status} su /api/tags.` }
+    }
+    const tags = (await tagsRes.json()) as { models?: { name?: string; model?: string }[] }
+    const models = (tags.models || [])
+      .map((m) => m.name || m.model || '')
+      .filter(Boolean)
+    let loaded: string[] = []
+    if (psRes.ok) {
+      const ps = (await psRes.json()) as { models?: { name?: string; model?: string }[] }
+      loaded = (ps.models || []).flatMap((m) => [m.name, m.model].filter((v): v is string => Boolean(v)))
+    }
+    return { online: true, models, loaded }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return {
+      online: false,
+      models: [],
+      loaded: [],
+      error: /abort|timeout/i.test(message)
+        ? 'Ollama non risponde in tempo.'
+        : 'Ollama non è attivo su questo indirizzo.'
+    }
+  }
+}
+
+export function modelIsLoaded(status: OllamaStatus, model: string): boolean {
+  return status.loaded.some((name) => name === model || name.startsWith(`${model}:`) || model.startsWith(name))
+}
+
+export async function streamChat(
+  settings: Settings,
+  model: string,
+  system: string,
+  messages: OllamaMessage[],
+  withTools: boolean,
+  handlers: StreamHandlers
+): Promise<StreamResult> {
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
+  const body: Record<string, unknown> = {
+    model,
+    messages: [{ role: 'system', content: system }, ...messages.map(toApiMessage)],
+    stream: true,
+    think: settings.think,
+    options: {
+      num_ctx: settings.numCtx,
+      temperature: settings.temperature
+    },
+    keep_alive: '30m'
+  }
+  if (withTools) body.tools = toolsFor(settings.maxResults)
+
+  let response: Response
+  try {
+    response = await fetch(`${root}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: handlers.signal
+    })
+  } catch (error) {
+    if (handlers.signal.aborted) throw error
+    const message = error instanceof Error ? error.message : String(error)
+    throw new Error(explainOllamaError(0, message))
+  }
+
+  if (!response.ok || !response.body) {
+    const text = await response.text().catch(() => '')
+    throw new Error(explainOllamaError(response.status, text))
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let content = ''
+  let thinking = ''
+  const calls: AccCall[] = []
+
+  const consume = (line: string) => {
+    const trimmed = line.trim()
+    if (!trimmed) return
+    let obj: {
+      error?: string
+      message?: { content?: string; thinking?: string; tool_calls?: unknown }
+      done?: boolean
+    }
+    try {
+      obj = JSON.parse(trimmed) as typeof obj
+    } catch {
+      return
+    }
+    if (obj.error) throw new Error(explainOllamaError(500, obj.error))
+    const delta = obj.message?.content || ''
+    const thought = obj.message?.thinking || ''
+    if (thought) {
+      thinking += thought
+      handlers.onThinking(thought)
+    }
+    if (delta) {
+      content += delta
+      handlers.onContent(delta)
+    }
+    if (obj.message?.tool_calls) mergeToolCalls(calls, obj.message.tool_calls)
+  }
+
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() || ''
+    for (const line of lines) consume(line)
+  }
+  buffer += decoder.decode()
+  if (buffer.trim()) consume(buffer)
+
+  return {
+    content,
+    thinking,
+    toolCalls: calls
+      .filter((call) => call.name)
+      .map((call) => ({
+        ...(call.id ? { id: call.id } : {}),
+        function: {
+          name: call.name,
+          arguments: call.arguments
+        }
+      }))
+  }
+}

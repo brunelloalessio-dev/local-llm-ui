@@ -1,0 +1,229 @@
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
+import { writeFileSync } from 'fs'
+import { join } from 'path'
+import type { ChatStart, Settings } from '../shared/types'
+import { startChat, stopChat } from './chat'
+import { ollamaStatus } from './ollama'
+import {
+  createConversation,
+  deleteConversation,
+  getSettings,
+  getState,
+  loadStore,
+  renameConversation,
+  saveConversation,
+  setActive,
+  sortedConversations,
+  updateSettings
+} from './store'
+
+let mainWindow: BrowserWindow | null = null
+
+function snapshot() {
+  const state = getState()
+  return {
+    settings: state.settings,
+    conversations: sortedConversations(),
+    activeId: state.activeId
+  }
+}
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1180,
+    height: 820,
+    minWidth: 920,
+    minHeight: 640,
+    show: false,
+    title: 'Grok Locale',
+    backgroundColor: '#0a0a0a',
+    titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 16, y: 18 },
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+
+  mainWindow.once('ready-to-show', () => mainWindow?.show())
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  mainWindow.webContents.on('will-navigate', (event) => {
+    event.preventDefault()
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
+  } else {
+    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'Grok Locale',
+      submenu: [
+        { role: 'about', label: 'Informazioni su Grok Locale' },
+        { type: 'separator' },
+        { role: 'hide', label: 'Nascondi Grok Locale' },
+        { role: 'hideOthers', label: 'Nascondi le altre' },
+        { role: 'unhide', label: 'Mostra tutto' },
+        { type: 'separator' },
+        { role: 'quit', label: 'Esci da Grok Locale' }
+      ]
+    },
+    {
+      label: 'Modifica',
+      submenu: [
+        { role: 'undo', label: 'Annulla' },
+        { role: 'redo', label: 'Ripeti' },
+        { type: 'separator' },
+        { role: 'cut', label: 'Taglia' },
+        { role: 'copy', label: 'Copia' },
+        { role: 'paste', label: 'Incolla' },
+        { role: 'selectAll', label: 'Seleziona tutto' }
+      ]
+    },
+    {
+      label: 'Conversazione',
+      submenu: [
+        {
+          label: 'Nuova chat',
+          accelerator: 'CmdOrCtrl+N',
+          click: () => mainWindow?.webContents.send('command', 'new-chat')
+        },
+        {
+          label: 'Impostazioni',
+          accelerator: 'CmdOrCtrl+,',
+          click: () => mainWindow?.webContents.send('command', 'settings')
+        }
+      ]
+    },
+    {
+      label: 'Finestra',
+      submenu: [
+        { role: 'minimize', label: 'Contrai' },
+        { role: 'zoom', label: 'Zoom' },
+        { role: 'close', label: 'Chiudi' }
+      ]
+    }
+  ])
+  Menu.setApplicationMenu(menu)
+}
+
+app.setName('Grok Locale')
+
+app.whenReady().then(() => {
+  loadStore()
+  createWindow()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+ipcMain.handle('state:get', () => snapshot())
+
+ipcMain.handle('settings:save', (_event, partial: Partial<Settings>) => {
+  updateSettings(partial)
+  return snapshot()
+})
+
+ipcMain.handle('ollama:status', async () => ollamaStatus(getSettings().ollamaUrl))
+
+ipcMain.handle('conversation:create', () => {
+  createConversation()
+  return snapshot()
+})
+
+ipcMain.handle('conversation:rename', (_event, id: string, title: string) => {
+  renameConversation(id, title)
+  return snapshot()
+})
+
+ipcMain.handle('conversation:delete', (_event, id: string) => {
+  deleteConversation(id)
+  return snapshot()
+})
+
+ipcMain.handle('conversation:active', (_event, id: string) => {
+  setActive(id)
+  return snapshot()
+})
+
+ipcMain.handle('conversation:patch', (_event, id: string, patch: { mode?: ConversationPatch['mode']; model?: string; webSearch?: boolean }) => {
+  const state = getState()
+  const conversation = state.conversations.find((item) => item.id === id)
+  if (!conversation) return snapshot()
+  if (patch.mode) conversation.mode = patch.mode
+  if (typeof patch.model === 'string' && patch.model) {
+    conversation.model = patch.model
+    updateSettings({ defaultModel: patch.model })
+  }
+  if (typeof patch.webSearch === 'boolean') conversation.webSearch = patch.webSearch
+  saveConversation(conversation)
+  return snapshot()
+})
+
+ipcMain.on('chat:start', (event, request: ChatStart) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (!win) return
+  void startChat(win, request)
+})
+
+ipcMain.on('chat:stop', () => {
+  stopChat()
+})
+
+ipcMain.handle('dialog:export', async (event, defaultName: string, content: string) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const options = {
+    title: 'Esporta la risposta',
+    defaultPath: sanitizeName(defaultName),
+    filters: [{ name: 'Markdown', extensions: ['md'] }]
+  }
+  const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+  if (result.canceled || !result.filePath) return { ok: false, canceled: true }
+  const file = result.filePath.endsWith('.md') ? result.filePath : `${result.filePath}.md`
+  writeFileSync(file, content.endsWith('\n') ? content : `${content}\n`, 'utf8')
+  return { ok: true, path: file }
+})
+
+ipcMain.handle('dialog:python', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const options = {
+    title: 'Scegli il Python del kit',
+    message: 'Seleziona l\'eseguibile Python del venv, di solito .venv/bin/python.',
+    properties: ['openFile'] as 'openFile'[],
+    defaultPath: getSettings().pythonPath
+  }
+  const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths[0]) return null
+  return result.filePaths[0]
+})
+
+ipcMain.handle('shell:open', async (_event, url: string) => {
+  if (typeof url !== 'string') return
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return
+  await shell.openExternal(url)
+})
+
+function sanitizeName(name: string): string {
+  const clean = (name || 'risposta')
+    .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+    .trim()
+    .slice(0, 60)
+  return `${clean || 'risposta'}.md`
+}
+
+type ConversationPatch = {
+  mode?: 'chat' | 'digest' | 'recap' | 'analisi'
+}

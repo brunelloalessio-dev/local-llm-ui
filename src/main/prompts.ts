@@ -1,0 +1,91 @@
+import { app } from 'electron'
+import { existsSync, readFileSync } from 'fs'
+import { join } from 'path'
+import type { Mode } from '../shared/types'
+
+const FALLBACK = `Sei un assistente di ricerca locale. Lavori in italiano, in modo chiaro e diretto.
+Il tuo compito è informare, non decidere al posto dell'utente.
+Non inventare fatti, cifre, date, citazioni o link.
+Quando hai gli strumenti, cerca in rete e leggi le pagine più utili prima di concludere.
+Rispondi in Markdown con le fonti che hai davvero usato.`
+
+function candidates(): string[] {
+  return [
+    join(app.getPath('home'), 'Documents', 'llm-locale', 'prompt_sistema.md'),
+    join(process.resourcesPath, 'prompt_sistema.md'),
+    join(app.getAppPath(), 'resources', 'prompt_sistema.md')
+  ]
+}
+
+export function loadBasePrompt(): string {
+  for (const file of candidates()) {
+    if (existsSync(file)) {
+      const text = readFileSync(file, 'utf8').trim()
+      if (text) return text
+    }
+  }
+  return FALLBACK
+}
+
+function adesso(): { data: string; ora: string; anno: number } {
+  const now = new Date()
+  const data = new Intl.DateTimeFormat('it-IT', {
+    timeZone: 'Europe/Rome',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(now)
+  const ora = new Intl.DateTimeFormat('it-IT', {
+    timeZone: 'Europe/Rome',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).format(now)
+  const anno = Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric' }).format(now)
+  )
+  return { data, ora, anno }
+}
+
+function bloccoData(): string {
+  const { data, ora, anno } = adesso()
+  return (
+    `Oggi è ${data}, ore ${ora} (Europe/Rome). ` +
+    'Usa questa data nelle risposte, non una data inventata. ' +
+    'Il tuo addestramento è più vecchio: NON mettere anni passati (es. 2024 o 2025) nelle query di ricerca. ' +
+    `Scrivi query brevi in italiano senza anno, oppure con ${anno} se serve, e usa timelimit ` +
+    "('d' per oggi, 'w' per la settimana, 'm' per il mese)."
+  )
+}
+
+const TIPO: Record<Exclude<Mode, 'chat'>, string> = {
+  digest: 'Digest notizie',
+  recap: 'Recap',
+  analisi: 'Analisi comparativa'
+}
+
+export function systemPrompt(mode: Mode, webSearch: boolean): string {
+  const data = bloccoData()
+  if (mode === 'chat') {
+    const ricerca = webSearch
+      ? 'La ricerca web è attiva. Per fatti recenti, notizie o dati che non conosci con certezza, usa web_search e poi fetch_page sulle 2-4 pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l\'utente non lo chieda.'
+      : 'La ricerca web è disattivata: non hai strumenti. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
+    return [
+      'Sei l\'assistente di Grok Locale. Il modello gira sul computer dell\'utente, non in un servizio cloud.',
+      'Lavori in italiano, in modo chiaro e diretto. Informi, non decidi al posto dell\'utente.',
+      'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
+      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
+      ricerca,
+      data
+    ].join('\n\n')
+  }
+
+  const base = loadBasePrompt()
+  const strumenti = webSearch
+    ? 'Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.'
+    : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
+  return `${base}\n\nPer questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.\n${strumenti}\n\n${data}`
+}
+
+export const NUDGE =
+  'Hai già abbastanza materiale. Se ti serve, fai al massimo un\'altra ricerca con una query breve e senza anni; altrimenti scrivi ORA la risposta finale completa in Markdown, citando solo le fonti che hai davvero ricevuto.'
