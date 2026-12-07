@@ -1,0 +1,22 @@
+# Una volta al mese, con gli aggiornamenti piccoli raccolti in una richiesta sola: le guarda una persona.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      piccoli:
+        patterns: ['*']
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      azioni:
+        patterns: ['*']
+  - package-ecosystem: pip
+    directory: /python
+    schedule:
+      interval: monthly

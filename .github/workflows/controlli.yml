@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
@@ -29,3 +29,22 @@ jobs:
       - run: npm run controlla
       - run: npm run build:web
       - run: npm run build
+
+  # Avvisi sulle librerie, a parte: un avviso uscito oggi non deve far sembrare rotto il programma,
+  # e certi non si risolvono finché non si aggiorna chi usa la libreria.
+  librerie:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm audit --audit-level=high --package-lock-only
+      - run: pip install pip-audit
+        if: ${{ !cancelled() }}
+      - run: pip-audit -r python/requirements.txt
+        if: ${{ !cancelled() }}
