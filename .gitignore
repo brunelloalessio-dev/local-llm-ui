@@ -10,3 +10,6 @@ dist-types
 .vite
 *.tsbuildinfo
 .env*
+__pycache__
+.claude/settings.local.json
+.claude/worktrees
