@@ -89,11 +89,21 @@ test('al telefono la pagina e le chat arrivano compresse', async () => {
   assert.equal((await chiedi('/api/state')).intestazioni['content-encoding'], undefined)
 })
 
-test('il telefono tiene i file con l’impronta nel nome, non la pagina', async () => {
+test('il telefono tiene la pagina e i file, e li usa senza richiederli', async () => {
   assert.match(String((await chiedi('/assets/lettore.mjs')).intestazioni['cache-control']), /immutable/)
-  assert.equal((await chiedi('/')).intestazioni['cache-control'], 'no-store')
-  // Un file che non c'è più porta alla pagina: non va tenuto per un anno.
-  assert.equal((await chiedi('/assets/vecchio.js')).intestazioni['cache-control'], 'no-store')
+  for (const percorso of ['/', '/index.html', '/?v=1']) {
+    // no-cache o no-store obbligherebbero a chiedere al computer, che può essere spento.
+    assert.equal((await chiedi(percorso)).intestazioni['cache-control'], 'max-age=2592000')
+  }
+  // La pagina data al posto di un indirizzo sconosciuto non va tenuta sotto quel nome.
+  assert.equal((await chiedi('/qualcosa.png')).intestazioni['cache-control'], 'no-store')
+})
+
+test('un file di assets/ che non c’è più non riceve la pagina', async () => {
+  const sparito = await chiedi('/assets/vecchio.js')
+  assert.equal(sparito.status, 404)
+  assert.equal(sparito.intestazioni['cache-control'], 'no-store')
+  assert.doesNotMatch(sparito.tipo, /text\/html/)
 })
 
 test('il lettore dei PDF esce come JavaScript', async () => {
