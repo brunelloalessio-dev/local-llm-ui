@@ -1,4 +1,4 @@
-const CACHE = 'lume-pwa-6'
+const CACHE = 'lume-pwa-7'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

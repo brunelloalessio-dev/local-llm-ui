@@ -2,7 +2,7 @@
 
 Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com). La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser: il modello resta sul Mac, da fuori casa non si collega.
 
-Versione 1.6.0. L’installer è `release/Lume-1.6.0-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
+Versione 1.6.1. L’installer è `release/Lume-1.6.1-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
 
 ## Cosa si può fare
 
@@ -27,7 +27,7 @@ Servono Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gem
 
 Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`. Restano sul Mac anche quando le apri dal browser.
 
-Per installare, apri `release/Lume-1.6.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
+Per installare, apri `release/Lume-1.6.1-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
 
 All’apertura, e dal menu **Lume › Cerca aggiornamenti…**, l’app chiede a GitHub se c’è una release più nuova con un dmg per Apple Silicon. Se c’è, chiede conferma, scarica, sostituisce `/Applications/Lume.app`, toglie la quarantena e si riapre. Le chat non si toccano. La 1.0.0 non sa farlo: quella va sostituita a mano una volta, con questo dmg.
 
@@ -72,7 +72,7 @@ iPhone tiene in memoria la pagina già aperta. Dopo un aggiornamento sul Mac, pe
 
 ### Una volta installata
 
-Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. La lente cerca dentro la chat aperta. Nello storico c’è una ricerca per titolo, i quaderni e **Digest di oggi**. Sotto il messaggio, il **+** allega una foto o un documento (PDF o testo). Modalità e modello stanno in una capsula: si tocca e si sceglie dal menu, con il nome corto del modello. Poi **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Leggi**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. **Leggi** la pronuncia e, mentre parla, diventa **Stop**. Nello storico, dal menu della chat, **Fissa in cima** ne tiene due sopra le altre: non vengono tolte allo scadere dei giorni. Se selezioni un passaggio della risposta compare **Chiedi su questo**. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota del quaderno di quella chat: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono la copia dello storico si condivide come file; un download semplice spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
+Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. La lente cerca dentro la chat aperta. Nello storico c’è una ricerca per titolo, i quaderni e **Digest di oggi**. Sotto il messaggio, il **+** allega una foto o un documento (PDF o testo). Modalità e modello stanno in una capsula: si tocca e si sceglie dal menu, con il nome corto del modello. Poi **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Leggi**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. **Leggi** la pronuncia e, mentre parla, diventa **Stop**. Sul telefono usa la voce italiana del sistema, se è installata. Se l’iPhone è in modalità silenziosa, **Leggi** non si sente: togli la muta o alza il volume. Nello storico, dal menu della chat, **Fissa in cima** ne tiene due sopra le altre: non vengono tolte allo scadere dei giorni. Se selezioni un passaggio della risposta compare **Chiedi su questo**. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota del quaderno di quella chat: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono la copia dello storico si condivide come file; un download semplice spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
 
 Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo dal Mac.
 

@@ -1,11 +1,24 @@
-/** Legge ad alta voce. Sul telefono va spezzato: una frase lunga si interrompe. */
+/** Legge ad alta voce. Su iPhone la frase va pronunciata nel tocco, senza annullare prima. */
+
+const LIMITE = 140
 
 let giro = 0
 let attivaId: string | null = null
 const ascoltatori = new Set<() => void>()
+const vive: SpeechSynthesisUtterance[] = []
 
 function avvisa(): void {
   for (const fn of ascoltatori) fn()
+}
+
+function ios(): boolean {
+  const ua = navigator.userAgent
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
+
+function tieni(frase: SpeechSynthesisUtterance): void {
+  vive.push(frase)
+  if (vive.length > 12) vive.shift()
 }
 
 export function inLettura(id: string): boolean {
@@ -53,16 +66,16 @@ export function spezzaPerVoce(text: string): string[] {
   for (const parte of parti) {
     const pezzo = parte.trim()
     if (!pezzo) continue
-    if (pezzo.length > 180) {
+    if (pezzo.length > LIMITE) {
       chiudi()
-      for (let i = 0; i < pezzo.length; i += 180) {
-        const fetta = pezzo.slice(i, i + 180).trim()
+      for (let i = 0; i < pezzo.length; i += LIMITE) {
+        const fetta = pezzo.slice(i, i + LIMITE).trim()
         if (fetta) out.push(fetta)
       }
       continue
     }
     const unito = buf ? `${buf} ${pezzo}` : pezzo
-    if (buf && unito.length > 180) {
+    if (buf && unito.length > LIMITE) {
       chiudi()
       buf = pezzo
     } else {
@@ -71,6 +84,15 @@ export function spezzaPerVoce(text: string): string[] {
   }
   chiudi()
   return out.slice(0, 80)
+}
+
+function voceItaliana(): SpeechSynthesisVoice | undefined {
+  const synth = window.speechSynthesis
+  if (!synth) return undefined
+  const it = synth.getVoices().filter((item) => item.lang.toLowerCase().startsWith('it'))
+  const locale = it.find((item) => item.localService)
+  if (ios()) return locale
+  return locale || it[0]
 }
 
 export function leggiVoce(id: string, text: string): void {
@@ -82,33 +104,89 @@ export function leggiVoce(id: string, text: string): void {
   }
   const pezzi = spezzaPerVoce(pulisciPerVoce(text))
   if (pezzi.length === 0) return
-  fermaVoce()
+  const gia = attivaId !== null
+  giro += 1
   const mio = giro
   attivaId = id
   avvisa()
-  let i = 0
-  const passo = () => {
+  let passo = 0
+
+  const lancia = () => {
     if (giro !== mio) return
-    if (i >= pezzi.length) {
+    if (passo >= pezzi.length) {
       attivaId = null
       avvisa()
       return
     }
-    const frase = new SpeechSynthesisUtterance(pezzi[i])
+    const indice = passo
+    const frase = new SpeechSynthesisUtterance(pezzi[indice])
     frase.lang = 'it-IT'
-    const voce = synth.getVoices().find((item) => item.lang.toLowerCase().startsWith('it'))
+    frase.rate = 1
+    frase.pitch = 1
+    frase.volume = 1
+    const voce = voceItaliana()
     if (voce) frase.voice = voce
-    frase.onend = () => {
-      if (giro !== mio) return
-      i += 1
-      passo()
+    tieni(frase)
+    passo += 1
+    let chiuso = false
+    let timer = 0
+    const avanti = () => {
+      if (chiuso || giro !== mio) return
+      chiuso = true
+      window.clearInterval(timer)
+      lancia()
     }
-    frase.onerror = () => {
+    frase.onend = avanti
+    frase.onerror = (evento) => {
+      const codice = (evento as SpeechSynthesisErrorEvent).error
+      if (codice === 'canceled' || codice === 'interrupted') return
       if (giro !== mio) return
+      chiuso = true
+      window.clearInterval(timer)
       attivaId = null
       avvisa()
     }
+    const nato = Date.now()
+    let ultimoSblocco = nato
+    let sentito = false
+    frase.onstart = () => {
+      sentito = true
+    }
+    timer = window.setInterval(() => {
+      if (giro !== mio || chiuso) {
+        window.clearInterval(timer)
+        return
+      }
+      if (synth.speaking || synth.pending) sentito = true
+      if (synth.paused) synth.resume()
+      else if (ios() && synth.speaking && Date.now() - ultimoSblocco > 10000) {
+        ultimoSblocco = Date.now()
+        synth.pause()
+        synth.resume()
+      }
+      const fermo = !synth.speaking && !synth.pending && Date.now() - nato > 1200
+      if (!fermo) return
+      if (!sentito && indice === 0) {
+        chiuso = true
+        window.clearInterval(timer)
+        attivaId = null
+        avvisa()
+        return
+      }
+      avanti()
+    }, 400)
     synth.speak(frase)
+    synth.resume()
   }
-  passo()
+
+  if (gia) {
+    try {
+      synth.cancel()
+    } catch {
+      /* niente in coda */
+    }
+    window.setTimeout(lancia, 80)
+    return
+  }
+  lancia()
 }
