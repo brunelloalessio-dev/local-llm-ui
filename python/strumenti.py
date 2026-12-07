@@ -12,12 +12,15 @@ Comandi:
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import socket
 import sys
 import time
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 FUSO = ZoneInfo("Europe/Rome")
@@ -96,12 +99,73 @@ def web_search(query: str, max_results: int = 5, timelimit: str | None = None) -
     return {"query": query, "results": puliti}
 
 
+def _interno(ip: str) -> bool:
+    try:
+        indirizzo = ipaddress.ip_address(ip.split("%", 1)[0])
+    except ValueError:
+        return True
+    return (
+        indirizzo.is_private
+        or indirizzo.is_loopback
+        or indirizzo.is_link_local
+        or indirizzo.is_multicast
+        or indirizzo.is_reserved
+        or indirizzo.is_unspecified
+    )
+
+
+def pagina_pubblica(url: str) -> str | None:
+    """Errore se l'URL non è una pagina http o https su un host pubblico."""
+    try:
+        pezzi = urlparse((url or "").strip())
+    except ValueError:
+        return "URL non valido. Serve un indirizzo http o https."
+    if pezzi.scheme not in {"http", "https"} or not pezzi.hostname:
+        return "URL non valido. Serve un indirizzo http o https."
+    if pezzi.username or pezzi.password:
+        return "URL non valido. Serve un indirizzo http o https."
+    host = pezzi.hostname.strip("[]").lower().rstrip(".")
+    if (
+        not host
+        or host in {"localhost", "metadata.google.internal", "metadata.internal"}
+        or host.endswith(".local")
+        or host.endswith(".internal")
+        or host.endswith(".localhost")
+    ):
+        return "Si leggono solo pagine pubbliche, non indirizzi della rete di casa."
+    try:
+        letterale = ipaddress.ip_address(host)
+    except ValueError:
+        letterale = None
+    if letterale is not None:
+        if _interno(str(letterale)):
+            return "Si leggono solo pagine pubbliche, non indirizzi della rete di casa."
+        return None
+    if re.fullmatch(r"\d+", host):
+        return "URL non valido. Serve un indirizzo http o https."
+    precedente = socket.getdefaulttimeout()
+    socket.setdefaulttimeout(4)
+    try:
+        trovati = socket.getaddrinfo(host, pezzi.port or (443 if pezzi.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        return "Questo indirizzo non si risolve."
+    finally:
+        socket.setdefaulttimeout(precedente)
+    if not trovati:
+        return "Questo indirizzo non si risolve."
+    for riga in trovati:
+        if _interno(str(riga[4][0])):
+            return "Si leggono solo pagine pubbliche, non indirizzi della rete di casa."
+    return None
+
+
 def fetch_page(url: str) -> dict[str, Any]:
     from ddgs import DDGS
 
     url = (url or "").strip()
-    if not url.startswith("http://") and not url.startswith("https://"):
-        return {"error": "URL non valido. Serve un indirizzo http o https."}
+    rifiuto = pagina_pubblica(url)
+    if rifiuto:
+        return {"error": rifiuto}
     try:
         risultato = DDGS().extract(url, fmt="text_markdown")
     except TypeError:

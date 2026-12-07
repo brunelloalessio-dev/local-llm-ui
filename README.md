@@ -1,6 +1,6 @@
 # Lume
 
-Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com). La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser: il modello resta sul Mac, da fuori casa non si collega.
+Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com), oppure su un server in formato OpenAI: LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter. La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser. Con Ollama sul Mac, da fuori casa non si collega. Se l’indirizzo del server non è il Mac, le chat escono dal computer.
 
 Versione 1.7.0. L’installer è `release/Lume-1.7.0-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
 
@@ -14,7 +14,7 @@ Versione 1.7.0. L’installer è `release/Lume-1.7.0-arm64.dmg`, per Apple Silic
 - Cercare su DuckDuckGo e leggere le pagine utili. **Web** è acceso sulle chat nuove: il modello lo usa per fatti e notizie, e risponde subito quando non serve. I passaggi della ricerca restano sopra la risposta; sotto, le fonti sono link.
 - Accendere **Ragiona** quando serve un passaggio in più prima della risposta. È più lento.
 - Cambiare modalità: **Chat**, **Digest notizie**, **Recap**, **Analisi**. Le tre di report usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c’è, altrimenti la copia dentro l’app. **Digest di oggi** apre una chat in quella modalità con la richiesta già scritta.
-- Scegliere il modello tra quelli installati in Ollama.
+- Scegliere il modello tra quelli installati in Ollama, oppure tra quelli di un server in formato OpenAI. Ollama Cloud, dopo `ollama signin`, compare nell’elenco di Ollama: la chiave resta in Ollama, non nell’app.
 - Esportare una risposta finita in Markdown, oppure copiarla. Sul telefono la copia è quella che funziona.
 - Aprire le stesse chat da un altro computer di casa, con Chrome o Safari.
 - Installarla sul telefono, Android da Chrome e iPhone dalla schermata Home, con la stessa chat.
@@ -23,7 +23,9 @@ In ogni richiesta il modello riceve la data e l’ora di Europe/Rome. La ricerca
 
 ## Su questo Mac
 
-Servono Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gemma4:26b-a4b-it-qat`. Il contesto predefinito è 16384 token. Su un MacBook Air M5 da 24 GB è il valore di partenza: se il modello non entra in memoria, abbassalo a 8192 dalle impostazioni.
+Il punto di partenza è Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gemma4:26b-a4b-it-qat`. Il contesto predefinito è 16384 token. Su un MacBook Air M5 da 24 GB è il valore di partenza: se il modello non entra in memoria, abbassalo a 8192 dalle impostazioni.
+
+In Impostazioni si può passare a un server `/v1`. Per LM Studio l’indirizzo di solito è `http://127.0.0.1:1234/v1`; la chiave si lascia vuota. OpenAI e OpenRouter vogliono la chiave: sta solo sul Mac, il telefono non la vede. Se l’indirizzo non è il Mac, le chat escono dal computer. **Ragiona** è il flag di Ollama; su un server OpenAI il ragionamento si vede solo se il server lo manda. **Scarica il modello** vale per Ollama.
 
 Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`. Restano sul Mac anche quando le apri dal browser.
 
@@ -38,11 +40,11 @@ Lume deve essere aperto sul Mac, e i due computer sulla stessa Wi-Fi. La prima v
 - **Chrome.** Apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app). La pagina cerca il Mac da sola. La prima volta il browser chiede di vedere la rete locale: va consentito. Dopo, si collega da sola.
 - **Safari.** Safari non chiede quel permesso. Dalla pagina premi **Apri Lume**, oppure vai direttamente a [http://lume.local:8787](http://lume.local:8787). L’indirizzo non cambia.
 
-Da fuori casa la pagina si apre, ma non trova il Mac. Chi è sulla stessa Wi-Fi può usare il modello finché Lume è aperto: non c’è un codice da copiare.
+Da fuori casa la pagina si apre, ma non trova il Mac. Sulla stessa Wi-Fi la rete resta aperta e senza codice. In Impostazioni, spente di default, ci sono due scelte. **Solo questo Mac** fa ascoltare Lume solo sul computer: telefono e altri computer non la trovano più. **Codice per gli altri dispositivi** chiede il link copiato dal Mac; senza quel link la chat non si apre. La ricerca del Mac continua a funzionare.
 
 ## Dal telefono
 
-La pagina si installa come app. Il modello resta sul Mac: il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto. Le chat sono le stesse.
+La pagina si installa come app. Il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto sul Mac. Con Ollama il modello resta sul Mac; se in Impostazioni il server è fuori dal Mac, le chat escono dal computer. Le chat sono le stesse.
 
 iPhone e Android non si installano dallo stesso indirizzo. Su iPhone l’icona va creata da `lume.local`. L’indirizzo pubblico, aperto da iPhone, non raggiunge il Mac.
 
@@ -74,7 +76,7 @@ iPhone tiene in memoria la pagina già aperta. Dopo un aggiornamento sul Mac, pe
 
 Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. La lente cerca dentro la chat aperta. Nello storico c’è una ricerca per titolo, i quaderni e **Digest di oggi**. Sotto il messaggio, il **+** allega una foto o un documento (PDF o testo). Modalità e modello stanno in una capsula: si tocca e si sceglie dal menu, con il nome corto del modello. Poi **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Condividi**, **Leggi**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. **Condividi** apre il foglio del telefono (Messaggi, Note, AirDrop); se il browser non lo permette, copia il testo. **Leggi** la pronuncia e, mentre parla, diventa **Stop**. Sul telefono usa la voce italiana del sistema, se è installata. Se l’iPhone è in modalità silenziosa, **Leggi** non si sente: togli la muta o alza il volume. Se il Mac va in stop o Lume si chiude, il telefono mostra **Il Mac non risponde** e **Riprova**. Nello storico, dal menu della chat, **Fissa in cima** ne tiene due sopra le altre: non vengono tolte allo scadere dei giorni. Se selezioni un passaggio della risposta compare **Chiedi su questo**. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota del quaderno di quella chat: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono la copia dello storico si condivide come file; un download semplice spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
 
-Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo dal Mac.
+Impostazioni e modello sono quelli del Mac. Percorso di Python, indirizzo del modello, tipo di server e chiave si cambiano solo dal Mac. Il telefono può ancora cambiare il resto, quaderni compresi.
 
 ## Come si usa
 
@@ -84,15 +86,15 @@ Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo
 - Il **+**, accanto al messaggio, fa scegliere **Foto** o **Documento**. La foto si può mandare da sola o insieme a una domanda: il modello la guarda in quel messaggio, e le foto più vecchie restano visibili in chat ma non vengono rimesse nel contesto. Il documento è un PDF o un file di testo: Lume ne legge il testo, fino a 14.000 caratteri e alle prime 40 pagine, e lo manda solo con quel messaggio.
 - La lente in alto cerca dentro la chat aperta e salta da un passaggio all’altro. Nello storico, **Cerca** guarda solo i titoli.
 - Si possono tenere fino a tre quaderni (per esempio Personale, Casa, Lavoro), ognuno con la sua nota. Le chat nuove usano il quaderno selezionato nello storico. **Tieni** scrive nel quaderno di quella chat. Ogni nota è anche un file Markdown in `~/Documents/llm-locale/quaderni`: da Impostazioni, **Apri sul Mac** lo apre. Se lo modifichi e salvi, Lume lo rilegge alla prossima risposta o aprendo le impostazioni. Il nome del file segue il nome del quaderno.
-- In Impostazioni, **Scarica una copia** salva chat e quaderni. **Rimetti una copia** li sostituisce. URL di Ollama, modello e percorso di Python restano quelli del Mac.
+- In Impostazioni, **Scarica una copia** salva chat e quaderni. **Rimetti una copia** li sostituisce. Indirizzo del modello, chiave e percorso di Python restano quelli del Mac.
 - Selezionando un passaggio di una risposta compaiono **Traduci** e **Chiedi su questo**. Traduci lo porta in inglese se è italiano, e in italiano se è in un’altra lingua. Chiedi parte una domanda solo su quelle frasi.
 - Quando la chat è lunga, o c’è un documento, in alto compare **Compatta**: il modello ne fa un riassunto e da lì in poi usa quello, così il contesto non si riempie. I messaggi restano visibili nella chat.
 - Sotto l’ultima risposta compaiono fino a tre continuazioni: le tocchi e partono come messaggio. Arrivano un attimo dopo il testo.
 - Se la risposta contiene un fatto stabile su di te che non è già nella nota del quaderno, compare **Tenere in nota?**. **Tieni** lo aggiunge a quel quaderno, **No** lo scarta. Non viene scritto da solo.
-- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto. **Scarica il modello** lo toglie dalla memoria quando hai finito.
+- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto. **Scarica il modello** lo toglie dalla memoria quando hai finito. Con un server OpenAI il pallino dice solo se il server risponde: da qui il modello non si scarica.
 - Una chat nuova ha **Web** acceso. Si spegne dal tasto sotto il messaggio. Il modello cerca per fatti e notizie, e non cerca per una riscrittura o una spiegazione.
 - **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat Digest con la richiesta già nel riquadro.
-- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento, giorni di storico, quaderni e copia dello storico. La nota del quaderno, fino a 20.000 caratteri, viene aggiunta alle chat di quel quaderno: più è lunga, meno spazio resta al dialogo. Sul telefono il foglio sale dal basso e si chiude trascinandolo giù.
+- Impostazioni (anche ⌘,): server del modello (Ollama oppure formato OpenAI), URL, chiave se serve, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento, giorni di storico, quaderni, copia dello storico, e la rete. **Solo questo Mac** e **Codice per gli altri dispositivi** sono spente: la rete di casa resta aperta. La nota del quaderno, fino a 20.000 caratteri, viene aggiunta alle chat di quel quaderno: più è lunga, meno spazio resta al dialogo. Sul telefono il foglio sale dal basso e si chiude trascinandolo giù. Indirizzo, chiave e Python, da telefono, non si modificano.
 - All’avvio restano le chat toccate negli ultimi 30 giorni (il numero è nelle impostazioni; 0 le tiene tutte). Le chat vuote si tolgono, tranne quella aperta. Una chat fissata resta comunque. Una pagina letta con **Web** non viene rimandata per intero al modello nei messaggi successivi: in chat restano la risposta e le fonti.
 
 Il ciclo di ricerca fa al massimo 8 passaggi. Se il modello risponde vuoto, gli viene chiesto di scrivere con il materiale che ha già.
@@ -128,7 +130,7 @@ npm run dev
 npm run dist
 ```
 
-La ricerca web usa il Python del kit in `~/Documents/llm-locale` (virtualenv `.venv` e pacchetto `ddgs`), non un servizio a pagamento. L’API è quella nativa di Ollama, `POST /api/chat`, così passano contesto e ragionamento.
+La ricerca web usa il Python del kit in `~/Documents/llm-locale` (virtualenv `.venv` e pacchetto `ddgs`), non un servizio a pagamento. Con Ollama l’API è quella nativa, `POST /api/chat`, così passano contesto e ragionamento. Con un server in formato OpenAI l’API è `POST /v1/chat/completions`. La lettura di una pagina accetta solo indirizzi pubblici: un router o un altro computer di casa non si scaricano.
 
 ## Problemi comuni
 
@@ -155,7 +157,7 @@ source .venv/bin/activate
 python -m pip install ddgs
 ```
 
-**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari e iPhone vanno su `http://lume.local:8787`. L’app del telefono funziona solo mentre il Mac è acceso e sulla stessa rete. Se `lume.local` non si apre, controlla che Lume sia in esecuzione e che il telefono sia sulla stessa Wi-Fi.
+**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari e iPhone vanno su `http://lume.local:8787`. L’app del telefono funziona solo mentre il Mac è acceso e sulla stessa rete. Se `lume.local` non si apre, controlla che Lume sia in esecuzione, che il telefono sia sulla stessa Wi-Fi, e che in Impostazioni non sia acceso **Solo questo Mac**. Se è acceso **Codice per gli altri dispositivi**, apri il link copiato dal Mac, non solo `lume.local`.
 
 **Sul telefono si vedono i tasti di Safari, o l’icona ha il bordo bianco.** L’icona è stata aggiunta dall’indirizzo sbagliato, o è rimasta quella vecchia. Toglila dalla Home e aggiungila di nuovo da `http://lume.local:8787`, con i passi della sezione iPhone. Poi aprila dall’icona, non dalla scheda di Safari.
 

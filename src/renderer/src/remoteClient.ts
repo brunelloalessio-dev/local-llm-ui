@@ -13,7 +13,36 @@ import type {
 
 const PORTA = 8787
 const CHIAVE = 'lume-server'
+const CHIAVE_CODICE = 'lume-codice'
 const FISSI = ['http://127.0.0.1:8787', 'http://localhost:8787', 'http://lume.local:8787']
+
+function decodificaAccesso(payload: string): { url?: string; token?: string } | null {
+  try {
+    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4))
+    const bytes = Uint8Array.from(atob(b64 + pad), (c) => c.charCodeAt(0))
+    const data = JSON.parse(new TextDecoder().decode(bytes)) as { url?: string; token?: string }
+    if (!data || typeof data !== 'object') return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+export function leggiHashAccesso(): void {
+  const match = location.hash.match(/(?:^#|[?&])accesso=([^&]+)/)
+  if (!match) return
+  const data = decodificaAccesso(decodeURIComponent(match[1]))
+  if (data?.token) localStorage.setItem(CHIAVE_CODICE, data.token)
+  if (data?.url) localStorage.setItem(CHIAVE, data.url)
+  history.replaceState(null, '', location.pathname + location.search)
+}
+
+export function codiceSalvato(): string {
+  return localStorage.getItem(CHIAVE_CODICE) || ''
+}
+
+leggiHashAccesso()
 
 type Spazio = 'local' | 'loopback'
 
@@ -21,7 +50,7 @@ function spazioDi(url: string): Spazio {
   return /127\.0\.0\.1|localhost/.test(url) ? 'loopback' : 'local'
 }
 
-async function vivo(url: string): Promise<boolean> {
+async function sonda(url: string): Promise<{ ok: boolean; codice: boolean }> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 700)
   try {
@@ -29,14 +58,24 @@ async function vivo(url: string): Promise<boolean> {
       signal: controller.signal,
       targetAddressSpace: spazioDi(url)
     } as RequestInit)
-    if (!response.ok) return false
-    const body = (await response.json()) as { ok?: boolean; name?: string }
-    return body.ok === true && body.name === 'lume'
+    if (!response.ok) return { ok: false, codice: false }
+    const body = (await response.json()) as { ok?: boolean; name?: string; codice?: boolean }
+    return { ok: body.ok === true && body.name === 'lume', codice: body.codice === true }
   } catch {
-    return false
+    return { ok: false, codice: false }
   } finally {
     window.clearTimeout(timer)
   }
+}
+
+async function vivo(url: string): Promise<boolean> {
+  const esito = await sonda(url)
+  return esito.ok
+}
+
+export async function chiedeCodice(url: string): Promise<boolean> {
+  const esito = await sonda(url)
+  return esito.ok && esito.codice && !codiceSalvato()
 }
 
 function privato(ip: string): boolean {
@@ -139,13 +178,22 @@ export function createRemoteApi(url: string): LumeApi {
   const listeners = new Set<(event: ChatEvent) => void>()
   let stream: AbortController | null = null
 
+  function conCodice(init?: RequestInit): RequestInit {
+    const codice = codiceSalvato()
+    if (!codice) return init || {}
+    const headers = new Headers(init?.headers)
+    headers.set('Authorization', `Bearer ${codice}`)
+    return { ...init, headers }
+  }
+
   async function call<T>(path: string, init?: RequestInit, attesa = 12_000): Promise<T> {
     let response: Response
     const tempo = new AbortController()
     const scaduto = window.setTimeout(() => tempo.abort(), attesa)
+    const richiesto = conCodice(init)
     try {
       response = await fetch(`${base}${path}`, {
-        ...init,
+        ...richiesto,
         signal: tempo.signal,
         targetAddressSpace: spazioDi(base)
       } as RequestInit)
@@ -153,6 +201,11 @@ export function createRemoteApi(url: string): LumeApi {
       throw new Error('Non raggiungo il Mac. Controlla che Lume sia aperto e che siate sulla stessa rete.')
     } finally {
       window.clearTimeout(scaduto)
+    }
+    if (response.status === 401) {
+      localStorage.removeItem(CHIAVE_CODICE)
+      window.location.reload()
+      throw new Error('Serve il link dalle Impostazioni sul Mac.')
     }
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: string } | null
@@ -241,8 +294,9 @@ export function createRemoteApi(url: string): LumeApi {
     },
     stopChat: () => {
       stream?.abort()
+      const richiesto = conCodice({ method: 'POST' })
       void fetch(`${base}/api/chat/stop`, {
-        method: 'POST',
+        ...richiesto,
         targetAddressSpace: spazioDi(base)
       } as RequestInit).catch(() => undefined)
     },

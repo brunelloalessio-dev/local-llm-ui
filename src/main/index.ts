@@ -4,7 +4,7 @@ import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { compattaConversazione, startChat, stopChat } from './chat'
-import { remoteInfo, startRemote, stopRemote } from './remote'
+import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
   allineaQuaderni,
@@ -168,16 +168,23 @@ ipcMain.handle('state:get', () => snapshot())
 
 ipcMain.handle('settings:save', (_event, partial: Partial<Settings>) => {
   updateSettings(partial)
+  applicaRete()
   return snapshot()
 })
 
-ipcMain.handle('ollama:status', async () => ollamaStatus(getSettings().ollamaUrl))
+ipcMain.handle('ollama:status', async () => ollamaStatus(getSettings()))
 
 ipcMain.handle('ollama:unload', async (_event, model: string) => {
   const settings = getSettings()
   const name = String(model || settings.defaultModel)
-  await unloadModel(settings.ollamaUrl, name)
-  return ollamaStatus(settings.ollamaUrl)
+  try {
+    await unloadModel(settings, name)
+  } catch (error) {
+    const status = await ollamaStatus(settings)
+    const message = error instanceof Error ? error.message : String(error)
+    return { ...status, error: message }
+  }
+  return ollamaStatus(settings)
 })
 
 ipcMain.handle('conversation:create', () => {

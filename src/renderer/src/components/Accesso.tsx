@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Installa } from './Installa'
 import { Mark } from './Mark'
-import { cercaServer, permessoRete, ricordaServer } from '../remoteClient'
+import { cercaServer, chiedeCodice, permessoRete, ricordaServer } from '../remoteClient'
 
 const CASA = 'http://lume.local:8787'
 
@@ -37,7 +37,7 @@ export function MacAssente({ riprovo, onRiprova }: { riprovo: boolean; onRiprova
 }
 
 export function Accesso({ onTrovato }: { onTrovato: () => void }) {
-  const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari'>(() =>
+  const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari' | 'codice'>(() =>
     safariSullaPaginaPubblica() ? 'safari' : 'cerco'
   )
 
@@ -47,6 +47,10 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     if (!url) {
       const permesso = await permessoRete()
       setStato(permesso === 'denied' ? 'negato' : 'niente')
+      return
+    }
+    if (await chiedeCodice(url)) {
+      setStato('codice')
       return
     }
     ricordaServer(url)
@@ -98,7 +102,9 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                 ? 'Serve un permesso'
                 : stato === 'negato'
                   ? 'Il browser non vede la rete'
-                  : 'Lume non è su questa rete'}
+                  : stato === 'codice'
+                    ? 'Serve il link dal Mac'
+                    : 'Lume non è su questa rete'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {stato === 'cerco'
@@ -109,7 +115,9 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                 ? 'Il browser deve poter vedere i computer di casa. Si chiede una volta sola.'
                 : stato === 'negato'
                   ? 'Nelle impostazioni del sito consenti la rete locale, poi cerca di nuovo.'
-                  : 'Apri Lume sul Mac, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
+                  : stato === 'codice'
+                    ? 'Sul Mac, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
+                    : 'Apri Lume sul Mac, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
         {stato === 'safari' && (
           <a href={CASA} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">

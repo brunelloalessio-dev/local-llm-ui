@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { basename, join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
@@ -22,6 +22,21 @@ function defaultPython(): string {
   return join(app.getPath('home'), 'Documents', 'llm-locale', '.venv', 'bin', 'python')
 }
 
+function nomePython(percorso: string): boolean {
+  return /^python(\d+(\.\d+)?)?$/.test(basename(percorso.trim()))
+}
+
+/** Tiene un eseguibile che esiste e si chiama python o python3. Altrimenti resta il percorso di prima. */
+function pythonAccettato(candidato: string, ripiego: string): string {
+  const scelto = candidato.trim()
+  const precedente = ripiego.trim()
+  if (nomePython(scelto) && existsSync(scelto)) return scelto
+  if (nomePython(precedente) && existsSync(precedente)) return precedente
+  if (nomePython(scelto)) return scelto
+  if (nomePython(precedente)) return precedente
+  return defaultPython()
+}
+
 export function defaultSettings(): Settings {
   return {
     ollamaUrl: 'http://127.0.0.1:11434',
@@ -31,6 +46,11 @@ export function defaultSettings(): Settings {
     pythonPath: defaultPython(),
     maxResults: 5,
     think: false,
+    soloMac: false,
+    richiediCodice: false,
+    provider: 'ollama',
+    openaiBaseUrl: '',
+    apiKey: '',
     retentionDays: 30,
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
@@ -52,11 +72,16 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.numCtxMax, Math.max(LIMITS.numCtxMin, Math.round(numCtx)))
       : base.numCtx,
     temperature: Number.isFinite(temperature) ? Math.min(2, Math.max(0, temperature)) : base.temperature,
-    pythonPath: String(src.pythonPath || base.pythonPath),
+    pythonPath: pythonAccettato(String(src.pythonPath || base.pythonPath), base.pythonPath),
     maxResults: Number.isFinite(maxResults)
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
     think: Boolean(src.think),
+    soloMac: Boolean(src.soloMac),
+    richiediCodice: Boolean(src.richiediCodice),
+    provider: src.provider === 'openai' ? 'openai' : 'ollama',
+    openaiBaseUrl: String(src.openaiBaseUrl || '').replace(/\/+$/, ''),
+    apiKey: String(src.apiKey || '').trim(),
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
@@ -73,6 +98,11 @@ let data: PersistedState = {
     pythonPath: '',
     maxResults: 5,
     think: false,
+    soloMac: false,
+    richiediCodice: false,
+    provider: 'ollama',
+    openaiBaseUrl: '',
+    apiKey: '',
     retentionDays: 30,
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
@@ -170,7 +200,11 @@ export function getSettings(): Settings {
 
 export function updateSettings(partial: Partial<Settings>): Settings {
   if (partial.quaderni === undefined) allineaQuaderni()
-  const next: Settings = { ...data.settings, ...partial }
+  const corretto =
+    partial.pythonPath === undefined
+      ? partial
+      : { ...partial, pythonPath: pythonAccettato(partial.pythonPath, data.settings.pythonPath) }
+  const next: Settings = { ...data.settings, ...corretto }
   if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
     const id = partial.quadernoId || data.settings.quadernoId
     next.quaderni = next.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, nota: partial.nota as string } : quaderno))
