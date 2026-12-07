@@ -1,0 +1,110 @@
+# Lume
+
+**Your AI assistant that runs on your own computer.** No subscriptions and no accounts.
+
+[Italiano](README.md)
+
+> [!NOTE]
+> **Lume speaks Italian.** The app's screens are in Italian only, for now. Lume also tells the model to work in Italian, searches the web with Italian results first, and reads aloud and takes dictation in Italian. These English pages give every button its Italian name, with the English meaning next to it.
+
+<p align="center">
+  <img src="docs/immagini/lume-computer.png" alt="Lume on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">
+  <img src="docs/immagini/lume-telefono.png" alt="Lume on a phone, with a chat open" width="21%">
+</p>
+
+The model lives on your computer, run by [Ollama](https://ollama.com) (free). Lume is the window you talk to it through: on the computer, and on your phone when you are on the same Wi-Fi.
+
+## What it can do
+
+- Answer, explain, rewrite and translate.
+- Search the web when needed: you see what it is doing and which sites it reads, with the sources underneath.
+- Read a photo and up to two documents per message, long PDFs included.
+- Prepare a news **digest**, and run on its own the requests you choose, at the time you want.
+- Use a calculator for sums instead of guessing.
+- Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep.
+- Keep your chats in order, with search, daily copies and export.
+- Read answers aloud.
+
+## What computer you need
+
+| Computer | What it takes |
+| --- | --- |
+| **Mac** | Apple Silicon (M1 or later), macOS 14 or newer |
+| **Windows** | Windows 10 (22H2) or 11, 64-bit |
+
+Memory: **8 GB** is enough for a small model, **16 GB** or more works well. You also need disk space, 5 to 20 GB for the model.
+
+## Getting started
+
+1. **Download Lume** from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): the `.dmg` file for Mac, the `.exe` file for Windows.
+2. **Install it.** The first time, your computer warns you that the app is not signed: [here is what to press](docs/en/installation.md).
+3. **Open Lume and follow «Prepariamo Lume»** (Let's set up Lume). It is a checklist that shows what is there and what is missing, with a button to fix it:
+   - **Ollama**, the free program that runs the model: download it, open it, and the line ticks itself;
+   - the **model** recommended for your computer: one button downloads it;
+   - a **test answer**;
+   - if you like, **web search** (it needs [Python](https://www.python.org/downloads/)) and your **phone**.
+4. **Try the «Prime prove»** (First tries), bottom left: six things to try to see what Lume can do.
+
+If you prefer commands, you can do everything [by hand](docs/en/installation.md#by-hand).
+
+## Which model
+
+| Computer memory | Model | Download size |
+| --- | --- | --- |
+| 8 GB | `gemma4:e2b-it-qat` | 4.3 GB |
+| 16 GB | `gemma4:12b-it-qat` | 7.2 GB |
+| 24 GB or more | `gemma4:26b-a4b-it-qat` | 16 GB |
+
+If you have a graphics card, or want to try other models: [which model to choose](docs/en/models.md).
+
+## On your phone
+
+With Lume open on the computer and the phone on the same Wi-Fi:
+
+- **iPhone:** in Safari open `http://lume.local:8787`, then **Share › Add to Home Screen**.
+- **Android:** in Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app) and allow access to the local network.
+
+The same steps are inside the app, under **Prime prove** (First tries) › **Metti Lume sul telefono** (Put Lume on your phone). If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
+
+> [!IMPORTANT]
+> Out of the box, **anyone on your Wi-Fi can open Lume and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
+
+## What stays with you, and what leaves
+
+**Stays on your computer:** the model, the chats, the attachments, the projects.
+
+**Goes out to the internet:**
+
+- web searches: the words searched for go to public search engines, and Lume opens the pages it reads. You can switch off **Web** under the message box;
+- the check for updates, on GitHub;
+- dictation with the browser's microphone, where the browser sends your voice out;
+- the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter). For a server that is not your computer, the line under the message box names it. For Ollama Cloud models it does not: the line still reads «Modello locale» (Local model).
+
+The public page for the phone is served by Vercel, but chats travel directly between phone and computer.
+
+Chats you have not touched for **30 days** are deleted when Lume starts, except the two you can pin to the top. You can change the number in the settings, on the computer.
+
+## Help
+
+- [Installation](docs/en/installation.md): Mac and Windows, step by step.
+- [Which model](docs/en/models.md): based on your computer and what you need.
+- [Guide](docs/en/guide.md): everything it does, and what to do if something is wrong.
+- [Changes](CHANGELOG.md) (in Italian).
+
+Something wrong, or an idea? [Write it here](https://github.com/brunelloalessio-dev/local-llm-ui/issues). Do not paste chats or personal data: the page is public.
+
+Instead of Ollama you can also use a server that speaks the OpenAI format (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter).
+
+## License
+
+© 2026 Alessio Brunello. Lume is free software under the [GNU AGPL, version 3 only](LICENSE), with [additional terms](NOTICE). You may use it, change it and give it to others, but:
+
+- whoever gets it from you must also be able to get the source code, under the same license; the same applies if you change it and let others use it over a network;
+- the creator, Alessio Brunello, stays visibly credited, and a changed version says that it is one;
+- the name «Lume», the logo and the candle artwork are not granted as trademarks.
+
+What you write in Lume and the answers you get remain yours. No warranty. Versions up to and including 1.13.2 remain under the license they were released with. This is only a summary: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count. Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md#contributing-to-lume) first.
+
+## For developers
+
+[How Lume is built](docs/en/how-its-built.md) explains the technical choices and how it is made with coding agents. The [development notes](docs/sviluppo.md) and the rules for agents in [AGENTS.md](AGENTS.md) are in Italian, like the code and its comments.

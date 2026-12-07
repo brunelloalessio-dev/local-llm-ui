@@ -1,0 +1,212 @@
+# Guide to Lume
+
+To install it: [Installation](installation.md). To choose a model: [Which model](models.md).
+
+Here «the computer» means the one Lume is installed on, Mac or Windows.
+
+- [A word about language](#a-word-about-language)
+- [The first time](#the-first-time)
+- [The model](#the-model)
+- [Writing](#writing)
+- [Attachments](#attachments)
+- [Answers](#answers)
+- [Context](#context)
+- [The digest](#the-digest)
+- [Automations](#automations)
+- [History and projects](#history-and-projects)
+- [Where your data is](#where-your-data-is)
+- [From other devices](#from-other-devices)
+- [Updates](#updates)
+- [Common problems](#common-problems)
+
+## A word about language
+
+Lume's screens are in **Italian only**, for now. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning.
+
+It is not only the screens:
+
+- Lume tells the model to work in Italian, so expect answers in Italian. You can ask for English in your message, or write it in **Come rispondere** (How to answer) in the settings. How reliably models follow this has not been tested.
+- Web search asks for Italian results first, and tries worldwide if it finds nothing.
+- Reading aloud and dictation use Italian.
+- The ready-made digest asks for news from Italy and the world.
+
+## The first time
+
+**Prepariamo Lume** (Let's set up Lume) opens by itself the first time: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
+
+**Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Lume on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
+
+## The model
+
+Out of the box, Lume talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
+
+The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free the memory) takes the model out of memory when you are done: it stays installed.
+
+You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). With a cloud model your chats leave the computer, even though the line under the message box still reads **Modello locale** (Local model).
+
+In the settings you can switch **Server del modello** (Model server) to a server in the OpenAI format (`/v1`). For LM Studio it is usually `http://127.0.0.1:1234/v1`, with no key. OpenAI and OpenRouter need a key: it stays on the computer, encrypted by the system, and the phone never sees it. If the address is not your computer, your chats leave it and the line under the message box says so. With an OpenAI-format server the dot only says whether it answers, and you see the reasoning only if the server sends it.
+
+## Writing
+
+- **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays.
+- In the app window, ⌘F (Ctrl+F on Windows) searches the chat, the **Vista** (View) menu makes the text bigger, and the window reopens where you left it. On Windows press **Alt** to show the menu.
+- The pen at the top right starts a new chat (⌘N on Mac, Ctrl+N on Windows). The previous conversation rises as sparks into the candle, which then follows your mouse or finger and brightens as you type. If your system is set to reduce motion, everything stays still.
+- **Web** is on for new chats. The model searches for facts and news, not to rewrite or explain. While it works, next to the candle you read what it is doing and the sites it reads appear one by one. When the answer is done the steps fold into **Ho letto N pagine** (I read N pages), which you can open again, and the sources are underneath. At most 8 rounds.
+- **Ragiona** (Think) adds a step of reasoning before the answer. It is slower.
+- For sums the model has a calculator, even with **Web** off. Above the answer appears **Ho fatto i conti** (I did the sums): open it to read the numbers it used, which is the thing to check. This needs a model that can use tools.
+- The kind of answer and the model are chosen in the capsule under the message box. **Chat** is ordinary questions and answers. **Digest** (news round-up), **Recap** (summary of a period) and **Analisi** (comparison of sources) produce a report; they follow the instructions in `Documents/llm-locale/prompt_sistema.md` in your home folder, if that file exists, otherwise the ones inside the app.
+- The microphone, next to **Ragiona**, takes dictation in Italian with the browser's speech recognition: where there is one, your voice may leave the computer. **It does not work in Lume's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
+
+The model always receives today's date and the time of each message, in the time zone of the computer Lume is installed on.
+
+## Attachments
+
+The **+** attaches a **Foto** (photo) or a **Documento** (document): one photo and up to two documents per message. On a computer you can paste a photo into the box and drag a file onto the chat; on the phone you take the photo or pick it.
+
+- The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
+- A **document** is a PDF or a text file, up to 20 MB: the first 120 pages and 150,000 characters are read. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
+- If it does not fit whole (about 39,000 characters with the default context) the box says **lo leggo a parti** (reading it in parts): the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
+
+### Files and folders on the computer
+
+In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Lume asks permission and shows what it is about to open: **Consenti** (Allow), **Invia senza leggere** (Send without reading) or **Annulla** (Cancel).
+
+- It reads the contents of a file as if you had attached it: PDFs, text (code too) and photos. Not Word or Excel.
+- Of a folder it only sees the file names. To read one, it needs that file's path.
+- The model cannot open anything on its own, and you cannot ask for this from the phone.
+- What it reads is saved in the chat, like an attachment.
+
+To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Copy as path**. You can also just drag the file onto the chat.
+
+## Answers
+
+Under an answer:
+
+- **Copia** (Copy), **Condividi** (Share), **Esporta .md** (Export as a Markdown file). The last answer also has **Leggi** (Read aloud), which turns into **Stop**.
+- **Rifai** (Redo), on the last answer, writes another one and keeps the two before it: the arrows move between them. The model remembers the latest one.
+- Up to three follow-up messages you can tap, which arrive a moment after the text.
+
+Your last message has **Modifica** (Edit): it goes back into the box and, when you send it again, the answer is replaced.
+
+Select a passage in an answer and two buttons appear: **Traduci** (Translate: Italian into English, any other language into Italian) and **Chiedi su questo** (Ask about this). At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
+
+Images that the model quotes from the web appear as links: they are not downloaded by themselves.
+
+The computer writes one answer at a time. The one in progress can be seen, and stopped, from every device.
+
+## Context
+
+The «context» is the model's working memory. On a computer screen, under the message box, **contesto N%** shows how much of it the chat takes. From 70% a warning appears with **Compatta** (Compact): the model summarises the conversation, a piece at a time if it is long, and from then on uses the summary. The messages stay visible. With an OpenAI-format server there is no percentage, because the limit is not known; the warning appears only for very long chats.
+
+## The digest
+
+**Digest di oggi** (Today's digest), in the left bar or on the empty screen, prepares a chat in Digest mode with the request already written.
+
+In the settings, **Digest del mattino** (Morning digest) has it prepared by itself at the time you choose. It is off to begin with. If you switch it on, or change the time, after today's time has passed, it starts tomorrow. Lume must be open; if the computer was asleep, it starts on waking, within eight hours. If it fails it tries twice more. When it is ready a notification opens the chat (no notification if you are already looking at Lume), and **Digest di oggi** opens that one too. So that it also starts after a restart, switch on **Apri Lume all'accensione** (Open Lume at startup) in the settings.
+
+The morning digest uses the sources listed in the settings, those for chats outside projects. For news it looks at newspaper articles, which carry a date.
+
+## Automations
+
+These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.
+
+- **Accendine una nuova** (Light a new one) asks for a name, the request, a time, the days, the kind of answer, a project (if you have any) and whether to search the web. At most 20.
+- Tap the candle to switch it on or off; tap the rest to change it, delete it or try it straight away with **Prova ora** (Try now).
+- The morning digest is one of them, already in the list.
+- They run only with the computer on and Lume open, with the same rules as the digest: if the computer was asleep, within eight hours. One switched on after today's time has passed waits for the next time.
+- From the phone you can look at them and try them. To create or change them from there, the **access code** must be on.
+- The downloaded copy of your data does not include them.
+
+## History and projects
+
+- You can rename and delete chats, and search with **Cerca** (Search) by title and inside messages. **Elimina** (Delete) does not ask for confirmation: for a few seconds there is **Annulla** (Undo) at the bottom. If the chat was answering, the answer stops.
+- The model suggests the title after the first answer; a title you write yourself stays.
+- **Fissa in cima** (Pin to top): two chats stay above the others and do not expire.
+- At startup, Lume keeps the chats touched in the last 30 days (the number is in the settings, 0 keeps them all). Empty chats are removed, except the open one.
+
+A **project** is a folder of chats with its own instructions, for example Home or Work. You can have 19.
+
+- Create one with the folder icon next to **Progetti** (Projects).
+- The **+** next to its name starts a new chat inside it, which follows the project's instructions.
+- From the project's three dots, **Istruzioni** (Instructions) changes them, or deletes the project. The chats stay, outside the folder.
+- From a chat's three dots, **Sposta in** (Move to) puts it in a project or takes it out.
+- Chats in projects expire like the others.
+
+Each project has:
+
+- **Istruzioni** (Instructions): what it is about and how to answer, up to 8,000 characters;
+- **Cose da ricordare** (Things to remember): facts, up to 20,000 characters. The longer they are, the less room is left for the conversation. They are also a file in the folder `llm-locale/quaderni` inside Documents: **Apri le cose da ricordare come file** (Open as a file) opens it, and Lume reads your saved changes;
+- **Siti da leggere per il digest** (Sites to read for the digest): one site or feed per line, which the digest reads first.
+
+For chats outside projects, the same three things are in the settings: **Cose da ricordare**, **Come rispondere** (How to answer) and **Siti da leggere per il digest**.
+
+If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a note of this?) appears: **Tieni** (Keep) adds it to those things to remember (the project's, if the chat is in a project), **No** discards it. Nothing is written without your say.
+
+## Where your data is
+
+- Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Lume.
+- One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Lume starts again from the most recent copy.
+- In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
+
+## From other devices
+
+Lume must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).
+
+**Computer.** In Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) and allow access to the local network: it finds the computer by itself. Safari does not ask for that permission: go to [http://lume.local:8787](http://lume.local:8787).
+
+**iPhone.** The icon must be created from `lume.local`, not from the public page.
+
+1. In **Safari** open `http://lume.local:8787` and wait until you see the chat.
+2. **Share** › **Add to Home Screen**, then confirm.
+3. Open Lume from the icon.
+
+Opened from the icon, only the clock and the battery remain around the app. If you still see Safari's buttons, the icon has a white or double border, or the title at the top is faded, remove it and repeat the steps.
+
+**Android.** In **Chrome** open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app), or use the menu's «Add to Home screen», and allow access to the local network.
+
+**On the phone.** Open the chat list from the menu at the top left, or by swiping to the right. **Condividi** (Share) opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Leggi** (Read aloud). If the computer is asleep or Lume is closed, you see a candle that has gone out with **Lume non si raggiunge** (Lume cannot be reached); it reconnects by itself, and a message that did not leave waits and goes as soon as it can. The candle also appears when you open the icon with the computer off, if the phone has connected in the last 30 days.
+
+From the phone you can change almost all the settings. Only on the computer: Python, model address, type of server, key, how many days chats are kept, opening at startup, and **Rimetti una copia** (Restore a copy).
+
+### Who can get in
+
+Out of the box, anyone on your Wi-Fi can open Lume, and so read your chats. In the settings:
+
+- **Solo questo computer** (This computer only): other devices can no longer find it.
+- **Codice per gli altri dispositivi** (Code for other devices): they need the link copied from the computer.
+
+### From outside your home
+
+As it is, it does not connect from outside. It can be done with [Tailscale](https://tailscale.com), a private network between your own devices: **this has not been tested**.
+
+1. Install Tailscale on the computer and on the phone, with the same account.
+2. On the phone open `http://COMPUTER-NAME:8787` (the name is the one Tailscale shows; the `.ts.net` name or the `100.…` address also work).
+3. The computer must be on, not asleep, with Lume open.
+
+Do not open port 8787 on your router: Lume is not made to be on the internet. The public page does not reach the computer from outside: use the address above.
+
+## Updates
+
+When it opens, and from the menu **Lume › Cerca aggiornamenti…** (Check for updates), the installed app checks whether there is a newer version on GitHub. If there is, it asks you, downloads it, checks the file and updates. Your chats are not touched. On Windows press **Alt** to show the menu.
+
+If you run Lume from the source code, update with `git pull` and `npm run installa` (Mac).
+
+On the phone, after an update the page reloads by itself; while it is answering you see **Aggiorna Lume** (Update Lume) instead. If that does not appear, close Lume from the list of open apps and open it again from the icon.
+
+## Common problems
+
+For almost everything, start from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine).
+
+**The computer blocks the app the first time.** It is not signed: [here is what to press](installation.md).
+
+**Ollama non è attivo** (Ollama is not running). Open the Ollama app, or type `ollama serve` in Terminal (on Windows: PowerShell). The address in the settings is `http://127.0.0.1:11434`.
+
+**The model is not installed.** `ollama pull` followed by the name you see in Lume, for example `ollama pull gemma4:12b-it-qat`.
+
+**The first answer is slow.** The model has to be loaded into memory. If Ollama says there is not enough memory, close other apps, lower **Memoria della chat** (Chat memory) or choose a [smaller model](models.md).
+
+**Every answer is slow.** The model is too big for the computer, or **Ragiona** (Think) is on.
+
+**Web search does not work.** In the settings, **Python per la ricerca web** (Python for web search) must point to the one prepared for Lume. If it is missing, or the library is: [Web search](installation.md#web-search).
+
+**The phone does not connect.** Check that Lume is open, that both devices are on the same Wi-Fi (not a guest network) and that **Solo questo computer** (This computer only) is off. If the code is on, open the link copied from the computer. Chrome must be reloaded after you allow the local network. If `lume.local` does not answer right after changing network, wait a few seconds. On Windows check that the network is marked as **private** and that the firewall lets Lume through.
