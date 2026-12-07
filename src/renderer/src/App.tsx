@@ -56,6 +56,7 @@ export default function App() {
   const attesaRef = useRef<Attesa | null>(null)
   const invioPartito = useRef(false)
   const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
+  const nuovaChatRef = useRef<() => void>(() => undefined)
 
   const mergeSnapshot = useCallback((snapshot: PersistedState) => {
     setState((current) => {
@@ -218,7 +219,7 @@ export default function App() {
     const timer = window.setInterval(pullStatus, 5000)
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
-      if (command === 'new-chat') void window.lume.createConversation().then((snapshot) => setState(snapshot))
+      if (command === 'new-chat') nuovaChatRef.current()
     })
     const offChat = window.lume.onChatEvent((event) => applyEvent(event))
     return () => {
@@ -509,9 +510,14 @@ export default function App() {
   }
 
   async function nuovaChat() {
+    const corrente = state?.conversations.find((item) => item.id === state.activeId) ?? null
+    if (!corrente || corrente.messages.length === 0) return
     setCercaPronta('')
     setMenu(false)
     await mutate(() => window.lume.createConversation())
+  }
+  nuovaChatRef.current = () => {
+    void nuovaChat()
   }
 
   async function memoria(tieni: boolean) {
@@ -590,11 +596,7 @@ export default function App() {
           status={status}
           model={model}
           streamingConversationId={streaming?.conversationId ?? null}
-          onNew={() => {
-            setCercaPronta('')
-            setMenu(false)
-            void mutate(() => window.lume.createConversation())
-          }}
+          onNew={() => void nuovaChat()}
           onSelect={(id, cerca) => {
             setCercaPronta(cerca || '')
             setMenu(false)
