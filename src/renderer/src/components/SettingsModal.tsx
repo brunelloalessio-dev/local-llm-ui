@@ -19,7 +19,7 @@ export function SettingsModal({
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
-        className="app-no-drag max-h-[min(640px,100dvh)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-2xl"
+        className="app-no-drag max-h-[min(640px,92dvh)] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#141414] p-5 shadow-2xl sm:rounded-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault()

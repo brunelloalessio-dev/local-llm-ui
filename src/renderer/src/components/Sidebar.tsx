@@ -59,22 +59,26 @@ export function Sidebar({
   const statusText = !status ? 'Controllo Ollama…' : !online ? 'Ollama non attivo' : loaded ? 'Ollama attivo' : 'Modello non caricato'
 
   return (
-    <aside className="flex h-full w-[min(268px,86vw)] shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)]">
+    <aside className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
-      <div className="flex justify-end px-2 pt-2 md:hidden">
-        <button type="button" onClick={onClose} aria-label="Chiudi" className="rounded-lg p-2 text-white/70 hover:bg-white/10">
-          <X size={18} />
+      <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
+        <div className="flex items-center gap-2">
+          <Mark size={22} />
+          <span className="text-lg font-semibold tracking-tight">Lume</span>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Chiudi" className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
+          <X size={20} />
         </button>
       </div>
       <div className="px-3 pb-2">
-        <div className="mb-2 flex items-center gap-2 px-2">
+        <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
           <Mark size={18} />
           <span className="text-[15px] font-semibold tracking-tight">Lume</span>
         </div>
         <button
           type="button"
           onClick={onNew}
-          className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm text-white/90 hover:bg-white/10"
+          className="flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/90 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
         >
           <Plus size={16} strokeWidth={1.75} />
           Nuova chat
@@ -122,7 +126,7 @@ export function Sidebar({
                             setEditing(conversation.id)
                             setDraft(conversation.title)
                           }}
-                          className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-sm"
+                          className="min-w-0 flex-1 truncate px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
                         >
                           {conversation.title}
                         </button>
@@ -175,7 +179,7 @@ export function Sidebar({
         ))}
         {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">Le chat restano su questo Mac.</p>}
       </nav>
-      <div className="space-y-1 border-t border-white/[0.06] p-2">
+      <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
         <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
           <span className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`} />
           <span className="truncate">{statusText}</span>

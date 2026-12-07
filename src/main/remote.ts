@@ -154,7 +154,7 @@ const TIPI: Record<string, string> = {
 }
 
 function cartellaWeb(): string | null {
-  const candidati = [join(app.getAppPath(), 'out', 'web'), join(process.resourcesPath, 'web')]
+  const candidati = [join(process.resourcesPath, 'web'), join(app.getAppPath(), 'out', 'web')]
   return candidati.find((dir) => existsSync(join(dir, 'index.html'))) ?? null
 }
 
@@ -172,7 +172,11 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const dentro = pieno.startsWith(base)
   const file = dentro && existsSync(pieno) ? pieno : join(root, 'index.html')
   cors(req, res)
-  res.writeHead(200, { 'Content-Type': TIPI[extname(file)] || 'application/octet-stream' })
+  const tipo = TIPI[extname(file)] || 'application/octet-stream'
+  if (extname(file) === '.html' || extname(file) === '.webmanifest' || file.endsWith('sw.js')) {
+    res.setHeader('Cache-Control', 'no-cache')
+  }
+  res.writeHead(200, { 'Content-Type': tipo })
   res.end(readFileSync(file))
 }
 

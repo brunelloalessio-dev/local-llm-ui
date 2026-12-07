@@ -49,7 +49,7 @@ export function Composer({
   const canSend = !disabled && Boolean(value.trim()) && Boolean(model)
 
   return (
-    <div className="rounded-[28px] border border-white/10 bg-[#141414] px-2 pb-2 pt-1 shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
+    <div className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
       <label className="sr-only" htmlFor="messaggio">
         Messaggio
       </label>
@@ -70,7 +70,7 @@ export function Composer({
         }}
         className="max-h-44 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-white outline-none placeholder:text-white/35 disabled:opacity-50 md:text-[15px]"
       />
-      <div className="flex flex-wrap items-center gap-1.5 px-1">
+      <div className="flex items-center gap-1 px-1">
         <PillSelect label="Modalità" value={mode} disabled={busy} onChange={(next) => onMode(next as Mode)}>
           {MODES.map((item) => (
             <option key={item.id} value={item.id} className="bg-[#161616]">
@@ -97,8 +97,8 @@ export function Composer({
           hint="Cerca su DuckDuckGo e legge le pagine utili"
           onClick={() => onWebSearch(!webSearch)}
         >
-          <Globe size={14} strokeWidth={1.75} />
-          Web
+          <Globe size={16} strokeWidth={1.75} />
+          <span className="hidden md:inline">Web</span>
         </Flag>
         <Flag
           pressed={think}
@@ -107,8 +107,8 @@ export function Composer({
           hint="Il modello ragiona prima di rispondere. È più lento"
           onClick={() => onThink(!think)}
         >
-          <Brain size={14} strokeWidth={1.75} />
-          Ragiona
+          <Brain size={16} strokeWidth={1.75} />
+          <span className="hidden md:inline">Ragiona</span>
         </Flag>
         <div className="ml-auto">
         {busy ? (
@@ -153,7 +153,7 @@ function PillSelect({
   children: ReactNode
 }) {
   return (
-    <div className={`relative shrink-0 ${wide ? 'max-w-[46vw] sm:max-w-[200px]' : 'max-w-[112px] sm:max-w-[132px]'}`}>
+    <div className={`relative shrink-0 ${wide ? 'min-w-0 flex-1 md:max-w-[200px] md:flex-none' : 'max-w-[5.5rem] md:max-w-[132px]'}`}>
       <select
         aria-label={label}
         value={value}
@@ -192,7 +192,7 @@ function Flag({
           aria-label={label}
           disabled={disabled}
           onClick={onClick}
-          className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs disabled:opacity-50 ${
+          className={`flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs disabled:opacity-50 md:h-auto md:w-auto md:px-2.5 md:py-1.5 ${
             pressed ? 'bg-white text-black' : 'text-white/55 hover:bg-white/[0.06] hover:text-white'
           }`}
         >

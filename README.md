@@ -40,7 +40,7 @@ Da fuori casa la pagina si apre, ma non trova il Mac. Chi è sulla stessa Wi-Fi 
 La pagina è un’app installabile. Il modello resta sul Mac: il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto.
 
 - **Android.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e premi **Installa l’app**, oppure il menu del browser e «Aggiungi a schermata Home» / «Installa app». La prima volta consenti la rete locale. Poi l’icona si collega da sola, come Chrome sul computer. Sullo schermo piccolo lo storico si apre dal menu in alto a sinistra; sotto il messaggio restano modalità, modello, **Web**, **Ragiona** e invio.
-- **iPhone.** Safari non lascia che la pagina su Vercel parli con il Mac. Sulla stessa Wi-Fi apri [http://lume.local:8787](http://lume.local:8787), poi Condividi › **Aggiungi a Home**. L’icona apre Lume a schermo intero. Dalla pagina su Vercel il pulsante **Apri Lume** porta allo stesso indirizzo.
+- **iPhone.** Safari non lascia che la pagina su Vercel parli con il Mac. Sulla stessa Wi-Fi apri [http://lume.local:8787](http://lume.local:8787), poi Condividi › **Aggiungi a Home**. L’icona è la stessa del Dock. Se ne vedi una vecchia, toglila dalla Home e aggiungila di nuovo. Dalla pagina su Vercel il pulsante **Apri Lume** porta allo stesso indirizzo.
 
 Le chat, le impostazioni e il modello sono quelli del Mac. Dal telefono non si cambia il percorso di Python con una finestra di file: quel campo si modifica dal Mac.
 
