@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Chat desktop in italiano per un modello sul Mac (Ollama o server in formato OpenAI), con ricerca web.",
   "main": "./out/main/index.js",
   "private": true,
