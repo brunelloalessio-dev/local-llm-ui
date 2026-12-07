@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import * as Tooltip from '@radix-ui/react-tooltip'
+import { ArrowUp, Brain, ChevronDown, Globe, Square } from 'lucide-react'
 import { MODES, type Mode } from '../../../shared/types'
 
 export function Composer({
@@ -14,6 +16,8 @@ export function Composer({
   onModel,
   webSearch,
   onWebSearch,
+  think,
+  onThink,
   disabled
 }: {
   value: string
@@ -28,6 +32,8 @@ export function Composer({
   onModel: (model: string) => void
   webSearch: boolean
   onWebSearch: (value: boolean) => void
+  think: boolean
+  onThink: (value: boolean) => void
   disabled: boolean
 }) {
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -40,9 +46,10 @@ export function Composer({
   }, [value])
 
   const options = models.includes(model) || !model ? models : [model, ...models]
+  const canSend = !disabled && Boolean(value.trim()) && Boolean(model)
 
   return (
-    <div className="rounded-[28px] border border-white/10 bg-[#141414] px-3 py-2 shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
+    <div className="rounded-[28px] border border-white/10 bg-[#141414] px-2 pb-2 pt-1 shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
       <label className="sr-only" htmlFor="messaggio">
         Messaggio
       </label>
@@ -57,51 +64,52 @@ export function Composer({
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
-            if (busy) return
+            if (busy || !canSend) return
             onSubmit()
           }
         }}
-        className="max-h-44 w-full resize-none bg-transparent px-2 py-2 text-[15px] leading-6 text-white outline-none placeholder:text-white/35 disabled:opacity-50"
+        className="max-h-44 w-full resize-none bg-transparent px-3 py-2.5 text-[15px] leading-6 text-white outline-none placeholder:text-white/35 disabled:opacity-50"
       />
-      <div className="flex items-center gap-2 px-1 pb-1">
-        <select
-          aria-label="Modalità"
-          value={mode}
-          disabled={busy}
-          onChange={(event) => onMode(event.target.value as Mode)}
-          className="max-w-[150px] rounded-full border border-white/10 bg-transparent px-2 py-1 text-xs text-white/80 outline-none"
-        >
+      <div className="flex items-center gap-1.5 px-1">
+        <PillSelect label="Modalità" value={mode} disabled={busy} onChange={(next) => onMode(next as Mode)}>
           {MODES.map((item) => (
             <option key={item.id} value={item.id} className="bg-[#161616]">
               {item.label}
             </option>
           ))}
-        </select>
-        <select
-          aria-label="Modello"
-          value={model}
-          disabled={busy || options.length === 0}
-          onChange={(event) => onModel(event.target.value)}
-          className="max-w-[220px] truncate rounded-full border border-white/10 bg-transparent px-2 py-1 text-xs text-white/80 outline-none"
-        >
-          {options.length === 0 && <option value="">Nessun modello</option>}
+        </PillSelect>
+        <PillSelect label="Modello" value={model} disabled={busy || options.length === 0} onChange={onModel} wide>
+          {options.length === 0 && (
+            <option value="" className="bg-[#161616]">
+              Nessun modello
+            </option>
+          )}
           {options.map((name) => (
             <option key={name} value={name} className="bg-[#161616]">
               {name}
             </option>
           ))}
-        </select>
-        <button
-          type="button"
-          aria-pressed={webSearch}
+        </PillSelect>
+        <Flag
+          pressed={webSearch}
           disabled={busy}
+          label="Ricerca web"
+          hint="Cerca su DuckDuckGo e legge le pagine utili"
           onClick={() => onWebSearch(!webSearch)}
-          className={`rounded-full border px-3 py-1 text-xs ${
-            webSearch ? 'border-white/40 bg-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
-          }`}
         >
-          Ricerca web
-        </button>
+          <Globe size={14} strokeWidth={1.75} />
+          Web
+        </Flag>
+        <Flag
+          pressed={think}
+          disabled={busy}
+          label="Ragionamento"
+          hint="Il modello ragiona prima di rispondere. È più lento"
+          onClick={() => onThink(!think)}
+        >
+          <Brain size={14} strokeWidth={1.75} />
+          Ragiona
+        </Flag>
         <div className="flex-1" />
         {busy ? (
           <button
@@ -110,22 +118,95 @@ export function Composer({
             aria-label="Interrompi"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black"
           >
-            <span className="h-3 w-3 rounded-[3px] bg-black" />
+            <Square size={12} fill="currentColor" strokeWidth={0} />
           </button>
         ) : (
           <button
             type="button"
             onClick={onSubmit}
-            disabled={disabled || !value.trim() || !model}
+            disabled={!canSend}
             aria-label="Invia"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black disabled:bg-white/20 disabled:text-white/40"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition disabled:bg-white/15 disabled:text-white/35"
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 13V3M8 3L4 7M8 3l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
+            <ArrowUp size={18} strokeWidth={2.25} />
           </button>
         )}
       </div>
     </div>
+  )
+}
+
+function PillSelect({
+  label,
+  value,
+  disabled,
+  onChange,
+  wide,
+  children
+}: {
+  label: string
+  value: string
+  disabled: boolean
+  onChange: (value: string) => void
+  wide?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className={`relative ${wide ? 'max-w-[200px]' : 'max-w-[132px]'}`}>
+      <select
+        aria-label={label}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full appearance-none truncate rounded-full bg-transparent py-1.5 pl-2.5 pr-6 text-xs text-white/75 outline-none hover:bg-white/[0.06] disabled:opacity-50"
+      >
+        {children}
+      </select>
+      <ChevronDown size={12} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-white/40" />
+    </div>
+  )
+}
+
+function Flag({
+  pressed,
+  disabled,
+  label,
+  hint,
+  onClick,
+  children
+}: {
+  pressed: boolean
+  disabled: boolean
+  label: string
+  hint: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>
+        <button
+          type="button"
+          aria-pressed={pressed}
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs disabled:opacity-50 ${
+            pressed ? 'bg-white text-black' : 'text-white/55 hover:bg-white/[0.06] hover:text-white'
+          }`}
+        >
+          {children}
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content
+          side="top"
+          sideOffset={8}
+          className="z-30 max-w-[220px] rounded-lg bg-white px-2.5 py-1.5 text-xs text-black shadow-lg"
+        >
+          {hint}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
   )
 }

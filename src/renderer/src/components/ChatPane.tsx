@@ -16,7 +16,9 @@ export function ChatPane({
   onStop,
   onMode,
   onModel,
-  onWebSearch
+  onWebSearch,
+  think,
+  onThink
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -30,6 +32,8 @@ export function ChatPane({
   onMode: (mode: Conversation['mode']) => void
   onModel: (model: string) => void
   onWebSearch: (value: boolean) => void
+  think: boolean
+  onThink: (value: boolean) => void
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -102,6 +106,8 @@ export function ChatPane({
             onModel={onModel}
             webSearch={webSearch}
             onWebSearch={onWebSearch}
+            think={think}
+            onThink={onThink}
             disabled={!online}
           />
           <p className="px-3 pt-2 text-center text-[11px] text-white/30">

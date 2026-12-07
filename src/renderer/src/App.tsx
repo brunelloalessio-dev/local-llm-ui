@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ChatEvent, Conversation, Mode, OllamaStatus, PersistedState } from '../../shared/types'
 import { ChatPane } from './components/ChatPane'
 import { SettingsModal } from './components/SettingsModal'
@@ -227,6 +228,7 @@ export default function App() {
   const model = active?.model || state.settings.defaultModel
 
   return (
+    <Tooltip.Provider delayDuration={350}>
     <div className="flex h-full">
       <Sidebar
         conversations={state.conversations}
@@ -287,6 +289,10 @@ export default function App() {
           }
           void mutate(() => window.lume.patchConversation(active.id, { webSearch }))
         }}
+        think={state.settings.think}
+        onThink={(think) => {
+          void window.lume.saveSettings({ think }).then(mergeSnapshot)
+        }}
       />
       {settingsOpen && (
         <SettingsModal
@@ -302,6 +308,7 @@ export default function App() {
         />
       )}
     </div>
+    </Tooltip.Provider>
   )
 }
 

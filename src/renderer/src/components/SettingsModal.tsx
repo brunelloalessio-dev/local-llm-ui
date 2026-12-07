@@ -113,7 +113,7 @@ export function SettingsModal({
           </Field>
           <label className="flex items-center gap-2 pt-1 text-white/80">
             <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
-            Ragionamento del modello (think)
+            Ragionamento del modello (lo stesso flag «Ragiona» sotto il messaggio)
           </label>
           <p className="text-xs leading-5 text-white/40">
             num_ctx e think vengono inviati all&apos;API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di
