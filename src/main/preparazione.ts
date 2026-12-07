@@ -219,7 +219,7 @@ async function prova(): Promise<EsitoProva> {
       settings.defaultModel,
       'Sei un assistente. Rispondi in italiano con una sola frase breve.',
       [{ role: 'user', content: 'Presentati.' }],
-      false,
+      null,
       { onContent: () => undefined, onThinking: () => undefined, signal: AbortSignal.timeout(300_000) }
     )
     const testo = risposta.content.trim()

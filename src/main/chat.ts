@@ -1,4 +1,5 @@
 import { powerSaveBlocker } from 'electron'
+import { calcola } from '../shared/calcolatrice'
 import { leggiCoda } from '../shared/coda'
 import { caratteri, tokenDa } from '../shared/contesto'
 import { caratteriPagina, DOCUMENTO_MAX, dividi, grandezzaParte, spazioDocumenti, troppoLunghi } from '../shared/documenti'
@@ -10,8 +11,8 @@ import { conDocumenti } from '../shared/allegati'
 import { notaQuaderno, quadernoDi } from '../shared/quaderni'
 import { testoPerRiassunto, turniDalRiassunto } from '../shared/riassunto'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type Settings, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
-import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
-import { NUDGE, oraAdesso, systemPrompt } from './prompts'
+import { askOnce, modelIsLoaded, ollamaStatus, streamChat, toolsFor } from './ollama'
+import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from './prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation, setActive } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
 
@@ -86,6 +87,22 @@ function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unkno
     label: `Ho letto: ${payload.title || host}`,
     detail: [url, preview].filter(Boolean).join('\n\n'),
     sources: fonti([{ title: payload.title || host, url }])
+  }
+}
+
+/** Il conto si mostra tra i passi, così chi legge può controllare i numeri entrati. */
+function contoFatto(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
+  const espressione = String(args.espressione ?? '').trim()
+  const conto = calcola(espressione)
+  const breve = espressione.length > 60 ? `${espressione.slice(0, 60)}…` : espressione
+  return {
+    risposta: JSON.stringify(conto),
+    trace: {
+      id: crypto.randomUUID(),
+      name: 'calcola',
+      label: 'errore' in conto ? `Conto da rifare: ${breve}` : `Ho calcolato: ${breve}`,
+      detail: 'errore' in conto ? conto.errore : `${espressione}\n= ${conto.risultato}`
+    }
   }
 }
 
@@ -313,7 +330,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
     emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
   }
 
-  let toolsEnabled = request.webSearch
+  let web = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
   const quaderno = quadernoDi(settings, conversation.quadernoId)
@@ -342,7 +359,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
         emit({
           type: 'activity',
           conversationId: conversation.id,
-          text: toolsEnabled && round > 1 ? `Passaggio ${round} di ${LIMITS.maxRounds}…` : 'Scrivo…'
+          text: web && round > 1 ? `Passaggio ${round} di ${LIMITS.maxRounds}…` : 'Scrivo…'
         })
       }
 
@@ -351,7 +368,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
         request.model,
         system,
         conversation.transcript,
-        toolsEnabled,
+        toolsFor(settings.maxResults, web),
         {
           signal: controller.signal,
           onContent: (delta) => {
@@ -373,7 +390,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
       )
       if (controller.signal.aborted) return
 
-      if (result.toolCalls.length && toolsEnabled && round < LIMITS.maxRounds) {
+      if (result.toolCalls.length && round < LIMITS.maxRounds) {
         giroAperto = conversation.transcript.length
         conversation.transcript.push({
           role: 'assistant',
@@ -382,9 +399,21 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           tool_calls: result.toolCalls
         })
         for (const call of result.toolCalls) {
+          const args = call.function.arguments || {}
+          const aggiungi = (trace: ToolTrace, risposta: string) => {
+            const indice = draft.traces?.length ?? 0
+            draft.traces = [...(draft.traces || []), trace]
+            emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice })
+            conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: risposta })
+          }
+          if (call.function.name === 'calcola') {
+            emit({ type: 'activity', conversationId: conversation.id, text: 'Faccio i conti…' })
+            const { trace, risposta } = contoFatto(args)
+            aggiungi(trace, risposta)
+            continue
+          }
           const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
           const name = call.function.name === 'fetch_page' ? 'fetch_page' : 'web_search'
-          const args = call.function.arguments || {}
           emit({
             type: 'activity',
             conversationId: conversation.id,
@@ -397,6 +426,8 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           let payload: ToolPayload
           try {
             if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
+            // Il modello può chiedere una ricerca anche quando non gliel'abbiamo offerta.
+            if (!web) throw new ToolError('La ricerca web è spenta.', false)
             const pagina = caratteriPagina(settings.numCtx, settings.provider === 'openai')
             payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pagina)
           } catch (error) {
@@ -405,22 +436,14 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
             if (error instanceof ToolError && error.missingPython) pythonBroken = true
           }
           if (controller.signal.aborted) return
-          const trace = traceFrom(name, args, payload)
-          const indice = draft.traces?.length ?? 0
-          draft.traces = [...(draft.traces || []), trace]
-          emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice })
-          conversation.transcript.push({
-            role: 'tool',
-            tool_name: name,
-            content: JSON.stringify(payload)
-          })
-          if (pythonBroken) break
+          aggiungi(traceFrom(name, args, payload), JSON.stringify(payload))
         }
         giroAperto = null
         inizioGiro = draft.content.length
         saveConversation(conversation)
-        if (pythonBroken) {
-          toolsEnabled = false
+        // Una volta sola: senza strumenti di ricerca il modello va avanti con la calcolatrice.
+        if (pythonBroken && web) {
+          web = false
           conversation.transcript.push({
             role: 'user',
             hidden: true,
@@ -454,7 +477,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
 
       emptyReplies += 1
       if (emptyReplies > 2 || round === LIMITS.maxRounds) break
-      conversation.transcript.push({ role: 'user', hidden: true, content: NUDGE })
+      conversation.transcript.push({ role: 'user', hidden: true, content: web ? NUDGE : NUDGE_SENZA_WEB })
       emit({
         type: 'activity',
         conversationId: conversation.id,
