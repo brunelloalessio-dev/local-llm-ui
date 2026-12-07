@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.11.0 — 2026-12-07
+
+- Dall’icona sul telefono, a computer spento Lume non resta più nera: si apre e dice che non lo trova. Serve essersi collegati almeno una volta dopo l’aggiornamento.
+- Data e ora seguono il fuso orario del computer su cui è installata Lume, non più quello italiano. Su Windows la ricerca web ha una libreria in meno da installare.
+- Sul telefono, quando Lume si aggiorna, la pagina prende da sola la versione nuova.
+
 ## 1.10.0 — 2026-12-07
 
 Nuovo:
