@@ -202,15 +202,29 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const base = normalize(root + '/')
   const pieno = normalize(join(root, relativo))
   const dentro = pieno.startsWith(base)
-  const file = dentro && eUnFile(pieno) ? pieno : join(root, 'index.html')
+  const esiste = dentro && eUnFile(pieno)
+  const assets = join(root, 'assets') + sep
+  // Un file sparito con un aggiornamento: dare la pagina al suo posto lascerebbe il telefono sul nero.
+  if (!esiste && pieno.startsWith(assets)) {
+    res.setHeader('Cache-Control', 'no-store')
+    json(req, res, 404, { error: 'File non trovato.' })
+    return
+  }
+  const pagina = join(root, 'index.html')
+  const file = esiste ? pieno : pagina
   const estensione = extname(file)
   const compresso = DI_TESTO.has(estensione) && accettaGzip(req)
   const corpo = compresso ? fileCompresso(file) : readFileSync(file)
   intestazioni(req, res)
   res.setHeader('Content-Type', TIPI[estensione] || 'application/octet-stream')
-  if (file.startsWith(join(root, 'assets') + sep)) {
+  if (file.startsWith(assets)) {
     // In assets/ il nome porta l'impronta del contenuto: il telefono può tenerli senza richiederli.
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  } else if (esiste && file === pagina) {
+    // Il telefono la apre dalla sua copia, anche a computer spento: senza una durata chiederebbe
+    // prima al computer. Le versioni nuove le cerca la pagina stessa (AggiornaPagina).
+    // 30 giorni, rinnovati a ogni collegamento: una versione rotta non resta sul telefono per sempre.
+    res.setHeader('Cache-Control', 'max-age=2592000')
   } else if (estensione === '.html' || estensione === '.webmanifest' || file.endsWith('sw.js')) {
     res.setHeader('Cache-Control', 'no-store')
   }

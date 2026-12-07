@@ -180,6 +180,39 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
     <title>Lume</title>
     <script>
+      // La pagina tenuta dal telefono può chiedere un file che sul computer non c'è più, o che
+      // a computer spento non arriva: senza questo resterebbe tutto nero.
+      if (location.protocol === 'http:') {
+        window.addEventListener(
+          'error',
+          function (evento) {
+            var cosa = evento.target
+            var programma = cosa.tagName === 'SCRIPT' && cosa.src
+            if (!programma && !(cosa.tagName === 'LINK' && cosa.rel === 'stylesheet')) return
+            fetch('/', { cache: 'reload' })
+              .then(function (risposta) {
+                // Si riprova una volta sola: niente giri di ricariche.
+                if (!risposta.ok || sessionStorage.getItem('lume-recupero')) throw new Error()
+                return risposta.text().then(function () {
+                  sessionStorage.setItem('lume-recupero', '1')
+                  location.reload()
+                })
+              })
+              .catch(function () {
+                // Senza foglio di stile la pagina si usa ancora; senza programma no.
+                if (!programma) return
+                var velo = document.getElementById('avvio')
+                if (velo) velo.remove()
+                document.getElementById('root').innerHTML =
+                  '<p style="margin:40vh 24px 0;text-align:center;font:16px/1.6 system-ui;color:#a8a49d">' +
+                  'Lume non si carica.<br />Controlla che sia aperta sul computer, poi riapri questa pagina.</p>'
+              })
+          },
+          true
+        )
+      }
+    </script>
+    <script>
       ;(function () {
         var pwa =
           window.navigator.standalone === true ||
