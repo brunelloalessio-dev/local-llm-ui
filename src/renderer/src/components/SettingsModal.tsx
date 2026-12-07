@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { nomeDiPython } from '../../../shared/python'
 import { quadernoBase } from '../../../shared/quaderni'
-import type { PersistedState, Quaderno, Settings } from '../../../shared/types'
+import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../shared/types'
+import { QRImpostazioni } from './Telefono'
 
 export function SettingsModal({
   initial,
@@ -24,6 +25,7 @@ export function SettingsModal({
   const [fileMsg, setFileMsg] = useState('')
   const [pythonMsg, setPythonMsg] = useState('')
   const [link, setLink] = useState('')
+  const [rete, setRete] = useState<RemoteInfo | null>(null)
   const [erroreRete, setErroreRete] = useState('')
   const [copiato, setCopiato] = useState(false)
   const sulMac = window.lume.kind !== 'remote'
@@ -39,6 +41,7 @@ export function SettingsModal({
   useEffect(() => {
     if (!sulMac || !window.lume.remoteInfo) return
     void window.lume.remoteInfo().then((info) => {
+      setRete(info)
       setLink(initial.richiediCodice ? info.lanLink || '' : '')
       setErroreRete(info.errore || '')
     })
@@ -528,7 +531,7 @@ export function SettingsModal({
                   {sulMac
                     ? initial.richiediCodice
                       ? 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.'
-                      : 'Salva, poi riapri Impostazioni: qui compare il link da aprire sugli altri dispositivi.'
+                      : 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.'
                     : 'Il link da copiare sta nelle Impostazioni sul computer.'}
                 </p>
               )
@@ -537,6 +540,10 @@ export function SettingsModal({
                 Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat. Dal telefono:
                 lume.local:8787. Su una rete non tua, accendi una delle due.
               </p>
+            )}
+            {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
+            {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
+              <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
             )}
           </div>
         </div>

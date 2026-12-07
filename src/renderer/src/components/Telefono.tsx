@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
+import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../shared/types'
+import { MostraQR } from './CodiceQR'
 
-const PAGINA = 'lume-lemon-eight.vercel.app'
-
-type Chi = 'aperta' | 'codice' | 'nessuno'
-
-const SCELTE: { id: Chi; titolo: string; testo: string; patch: Partial<Settings> }[] = [
+const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Partial<Settings> }[] = [
   { id: 'aperta', titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Lume senza chiedere niente, chat comprese.', patch: { soloMac: false, richiediCodice: false } },
   { id: 'codice', titolo: 'Solo con il mio link', testo: 'Meglio se la rete non è solo tua.', patch: { soloMac: false, richiediCodice: true } },
   { id: 'nessuno', titolo: 'Nessuno', testo: 'Lume si usa solo da questo computer.', patch: { soloMac: true } }
@@ -15,9 +13,9 @@ const SCELTE: { id: Chi; titolo: string; testo: string; patch: Partial<Settings>
 export function Telefono({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
   const sulComputer = window.lume.kind !== 'remote'
   const [info, setInfo] = useState<RemoteInfo | null>(null)
-  const [quale, setQuale] = useState<'iphone' | 'android'>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
+  const [quale, setQuale] = useState<TipoTelefono>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
   const [copiato, setCopiato] = useState(false)
-  const chi: Chi = settings.soloMac ? 'nessuno' : settings.richiediCodice ? 'codice' : 'aperta'
+  const chi: ChiEntra = settings.soloMac ? 'nessuno' : settings.richiediCodice ? 'codice' : 'aperta'
 
   useEffect(() => {
     if (!sulComputer) return
@@ -33,6 +31,8 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
 
   const indirizzo = info?.nome || info?.indirizzo || 'http://lume.local:8787'
   const conLink = sulComputer && chi === 'codice'
+  // Fuori dal computer `info` resta vuoto, quindi niente QR.
+  const destinazione = destinazioneQR(chi, quale, info)
   const passi =
     quale === 'iphone'
       ? [
@@ -76,24 +76,13 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
         <p className="text-xs leading-5 text-white/50">Per collegare il telefono scegli una delle prime due voci.</p>
       ) : (
         <>
-          <div className="flex gap-1.5" role="group" aria-label="Che telefono hai">
-            {(['iphone', 'android'] as const).map((tipo) => (
-              <button
-                key={tipo}
-                type="button"
-                aria-pressed={quale === tipo}
-                onClick={() => setQuale(tipo)}
-                className={`rounded-full px-3 py-1 text-xs ${quale === tipo ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
-              >
-                {tipo === 'iphone' ? 'iPhone' : 'Android'}
-              </button>
-            ))}
-          </div>
+          <SceltaTelefono quale={quale} onScelta={setQuale} />
           <ol className="selezionabile list-decimal space-y-1 pl-5 leading-6 text-white/80">
             {passi.map((passo) => (
               <li key={passo}>{passo}</li>
             ))}
           </ol>
+          {destinazione && <MostraQR key={`${chi}-${quale}`} destinazione={destinazione} />}
           {conLink && info?.lanLink && (
             <button
               type="button"
@@ -114,6 +103,37 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
           {info?.visto && <p className="text-xs text-emerald-300">Un dispositivo si è collegato.</p>}
         </>
       )}
+    </div>
+  )
+}
+
+function SceltaTelefono({ quale, onScelta }: { quale: TipoTelefono; onScelta: (tipo: TipoTelefono) => void }) {
+  return (
+    <div className="flex gap-1.5" role="group" aria-label="Che telefono hai">
+      {(['iphone', 'android'] as const).map((tipo) => (
+        <button
+          key={tipo}
+          type="button"
+          aria-pressed={quale === tipo}
+          onClick={() => onScelta(tipo)}
+          className={`rounded-full px-3 py-1 text-xs ${quale === tipo ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
+        >
+          {tipo === 'iphone' ? 'iPhone' : 'Android'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Nelle Impostazioni non ci sono i passi: il telefono si chiede solo quando cambia dove porta il QR. */
+export function QRImpostazioni({ chi, rete }: { chi: ChiEntra; rete: RemoteInfo | null }) {
+  const [quale, setQuale] = useState<TipoTelefono>('iphone')
+  const destinazione = destinazioneQR(chi, quale, rete)
+  if (!destinazione) return null
+  return (
+    <div className="space-y-2">
+      {chi === 'aperta' && <SceltaTelefono quale={quale} onScelta={setQuale} />}
+      <MostraQR key={`${chi}-${quale}`} destinazione={destinazione} />
     </div>
   )
 }
