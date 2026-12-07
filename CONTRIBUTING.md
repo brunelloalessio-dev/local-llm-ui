@@ -6,6 +6,8 @@ Lume è un progetto personale. Prima di un lavoro grosso, [apri una segnalazione
 
 Nomi, commenti, testi e messaggi di commit sono in italiano. Prima di mandare una modifica, `npm run controlla` deve passare. Il resto è in [docs/sviluppo.md](docs/sviluppo.md) e [AGENTS.md](AGENTS.md).
 
+Su `main` scrive solo il titolare. Una modifica si fa in un ramo (nel tuo fork) e si propone con una pull request: decide lui se entra.
+
 ## Accordo per chi contribuisce (versione 1)
 
 Lume esce con licenza [AGPL-3.0](LICENSE) e le condizioni di [NOTICE](NOTICE). Il titolare, Alessio Brunello, vuole poterla offrire anche con altre licenze: per questo, su ogni contributo, gli serve il permesso scritto di chi l'ha fatto.
@@ -39,6 +41,8 @@ Se nella pull request ci sono commit di più persone, ognuna scrive la riga in u
 Lume is a personal project. Before starting anything large, [open an issue](https://github.com/brunelloalessio-dev/local-llm-ui/issues): it may not be merged. Do not paste chats or personal data: the page is public.
 
 Names, comments, interface texts and commit messages are in Italian. `npm run controlla` must pass. See [docs/sviluppo.md](docs/sviluppo.md) and [AGENTS.md](AGENTS.md).
+
+Only the owner writes to `main`. Make your change on a branch (in your fork) and open a pull request: the owner decides whether it is merged.
 
 ## Contributor agreement (version 1)
 
