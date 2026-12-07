@@ -1,3 +1,4 @@
+import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 
@@ -20,6 +21,8 @@ export type StreamResult = {
   content: string
   thinking: string
   toolCalls: OllamaToolCall[]
+  /** Token di domanda e risposta, se il server li conta. */
+  token?: number
 }
 
 type AccCall = {
@@ -80,7 +83,7 @@ export function toolsFor(maxResults: number): ToolDef[] {
 function toApiMessage(message: OllamaMessage): Record<string, unknown> {
   const out: Record<string, unknown> = {
     role: message.role,
-    content: message.content ?? ''
+    content: testoDelTurno(message)
   }
   if (message.thinking) out.thinking = message.thinking
   if (message.tool_calls?.length) out.tool_calls = message.tool_calls
@@ -298,6 +301,7 @@ export async function streamChat(
   let content = ''
   let thinking = ''
   const calls: AccCall[] = []
+  let token: number | undefined
 
   const consume = (line: string) => {
     const trimmed = line.trim()
@@ -306,6 +310,8 @@ export async function streamChat(
       error?: string
       message?: { content?: string; thinking?: string; tool_calls?: unknown }
       done?: boolean
+      prompt_eval_count?: number
+      eval_count?: number
     }
     try {
       obj = JSON.parse(trimmed) as typeof obj
@@ -324,6 +330,7 @@ export async function streamChat(
       handlers.onContent(delta)
     }
     if (obj.message?.tool_calls) mergeToolCalls(calls, obj.message.tool_calls)
+    if (obj.done && obj.prompt_eval_count) token = obj.prompt_eval_count + (obj.eval_count || 0)
   }
 
   while (true) {
@@ -340,6 +347,7 @@ export async function streamChat(
   return {
     content,
     thinking,
+    token,
     toolCalls: calls
       .filter((call) => call.name)
       .map((call) => ({

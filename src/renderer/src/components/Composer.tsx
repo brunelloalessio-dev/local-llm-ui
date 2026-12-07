@@ -176,7 +176,7 @@ export function Composer({
         rows={1}
         value={value}
         disabled={disabled}
-        placeholder={disabled ? 'Ollama non è attivo' : 'Chiedi qualcosa'}
+        placeholder={disabled ? 'Il modello non risponde' : 'Chiedi qualcosa'}
         onChange={(event) => onChange(event.target.value)}
         onPaste={incolla}
         onKeyDown={(event) => {

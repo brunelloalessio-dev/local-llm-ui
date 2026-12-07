@@ -1,10 +1,12 @@
 import { leggiCoda } from '../shared/coda'
+import { caratteri, tokenDa } from '../shared/contesto'
+import { servizioEsterno } from '../shared/modello'
 import { compattaPagine } from '../shared/archivio'
 import { conDocumenti, documentiDi } from '../shared/allegati'
 import { notaQuaderno, quadernoDi } from '../shared/quaderni'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
-import { NUDGE, systemPrompt } from './prompts'
+import { NUDGE, oraAdesso, systemPrompt } from './prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
 
@@ -223,7 +225,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
-  const turno: OllamaMessage = { role: 'user', content: perIlModello }
+  const turno: OllamaMessage = { role: 'user', content: perIlModello, ora: oraAdesso() }
   if (foto) turno.images = [foto]
   conversation.transcript.push(turno)
   saveConversation(conversation)
@@ -270,7 +272,8 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
     request.webSearch,
     quaderno ? quaderno.nota : notaQuaderno(settings, conversation.quadernoId),
     quaderno?.consegna,
-    quaderno?.fonti
+    quaderno?.fonti,
+    servizioEsterno(settings) !== null
   )
 
   try {
@@ -371,7 +374,12 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           content: result.content,
           thinking: result.thinking || undefined
         })
+        const pieno = caratteri(conversation.transcript)
         compattaPagine(conversation.transcript)
+        // Le pagine accorciate non occuperanno più posto al prossimo messaggio.
+        conversation.contestoToken = result.token
+          ? Math.max(1, result.token - tokenDa(pieno - caratteri(conversation.transcript)))
+          : undefined
         saveConversation(conversation)
         finita(controller)
         emit({ type: 'done', conversation })
@@ -520,7 +528,7 @@ export async function compattaConversazione(id: string): Promise<{ ok: true } | 
     return { ok: false, errore: message || 'Non riesco a riassumere adesso.' }
   }
   const riassunto = raw.replace(/\s+\n/g, '\n').trim().slice(0, 4000)
-  if (!riassunto) return { ok: false, errore: 'Il modello non ha scritto il riassunto. Controlla che Ollama sia attivo.' }
+  if (!riassunto) return { ok: false, errore: 'Il modello non ha scritto il riassunto. Controlla che risponda e riprova.' }
   const fresco = getConversation(id)
   if (!fresco) return { ok: false, errore: 'Chat non trovata.' }
   fresco.transcript = [
@@ -531,6 +539,7 @@ export async function compattaConversazione(id: string): Promise<{ ok: true } | 
     { role: 'assistant', content: 'Continuo da questo riassunto.' }
   ]
   fresco.contestoCompatto = true
+  delete fresco.contestoToken
   saveConversation(fresco)
   return { ok: true }
 }

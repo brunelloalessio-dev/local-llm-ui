@@ -3,6 +3,7 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni } from '../../shared/quaderni'
 import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
+import { servizioEsterno } from '../../shared/modello'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
 import { MacAssente } from './components/Accesso'
@@ -729,6 +730,8 @@ export default function App() {
         onCompatta={() => void compatta()}
         compattaErrore={compattaErrore}
         avviso={avviso}
+        numCtx={impostazioni.numCtx}
+        esterno={servizioEsterno(impostazioni)}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}
