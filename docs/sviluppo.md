@@ -87,7 +87,7 @@ Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, 
 
 La logica che si può provare sta in `src/shared/`. L'interfaccia non ha test automatici: si guarda con `npm run prova`.
 
-GitHub esegue controlli e build a ogni push su `main`, su Linux e su Windows (`.github/workflows/controlli.yml`). Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
+GitHub esegue controlli e build a ogni push su `main`, su Linux, Windows e macOS (`.github/workflows/controlli.yml`); un passo a parte segnala gli avvisi sulle librerie. Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
 
 ## Pubblicare
 

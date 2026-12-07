@@ -122,7 +122,7 @@ La copia di sviluppo e quella di prova hanno cartella dati e porta proprie. `npm
 
 ### GitHub li ripete
 
-A ogni modifica del ramo principale e a ogni proposta di modifica, GitHub rifà controlli e compilazione su [Linux e Windows](../.github/workflows/controlli.yml). Anche gli [installer](../.github/workflows/installer.yml) li costruisce GitHub: con l'etichetta di una versione finiscono in una bozza, che nessuno vede finché non viene pubblicata a mano.
+A ogni modifica del ramo principale e a ogni proposta di modifica, GitHub rifà controlli e compilazione su [Linux, Windows e macOS](../.github/workflows/controlli.yml). Anche gli [installer](../.github/workflows/installer.yml) li costruisce GitHub: con l'etichetta di una versione finiscono in una bozza, che nessuno vede finché non viene pubblicata a mano.
 
 ### Lasciare tracce
 
