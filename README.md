@@ -13,7 +13,7 @@ Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, Ope
 - Quaderni con una nota da ricordare, le istruzioni su come rispondere e le fonti preferite.
 - Storico sul Mac, con ricerca, copie giornaliere ed esportazione.
 - Un indicatore di quanto contesto è occupato, con **Compatta** quando serve.
-- Dettatura e lettura ad alta voce.
+- Lettura ad alta voce, e dettatura nei browser che la offrono.
 
 ## Per partire
 

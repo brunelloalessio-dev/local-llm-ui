@@ -17,7 +17,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 - **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. I passaggi della ricerca restano sopra la risposta, le fonti sotto. Al massimo 8 passaggi.
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c'è, altrimenti quello dentro l'app.
-- Il microfono, accanto a **Ragiona**, detta in italiano. Usa il riconoscimento del browser: dove non c'è, lo dice, e dove c'è la voce può uscire dal computer.
+- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra del Mac non funziona**: lì si usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura), che scrive nel riquadro come ovunque.
 
 Il modello riceve sempre la data di oggi e l'ora di ogni messaggio (Europe/Rome).
 
