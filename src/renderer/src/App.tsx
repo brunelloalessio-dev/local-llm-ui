@@ -6,9 +6,11 @@ import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
 import { giornoLocale, richiestaDigest } from '../../shared/digest'
 import { restaSu } from '../../shared/schermo'
 import { servizioEsterno } from '../../shared/modello'
+import { daAvvisare, inScadenza, segnoScadenza } from '../../shared/archivio'
 import type { Prova } from '../../shared/prove'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
+import { AvvisoScadenza, ChatInScadenza, leggiViste, segnaViste } from './components/Scadenze'
 import { ChatEliminata } from './components/ChatEliminata'
 import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
@@ -38,7 +40,8 @@ export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [foglio, setFoglio] = useState<'scelte' | 'preparazione' | 'prove' | 'automazioni' | null>(null)
+  const [foglio, setFoglio] = useState<'scelte' | 'preparazione' | 'prove' | 'automazioni' | 'scadenze' | null>(null)
+  const [scadenzeViste, setScadenzeViste] = useState(leggiViste)
   const [suggerimento, setSuggerimento] = useState('')
   const primoAvvio = useRef(false)
   const [menu, setMenu] = useState(false)
@@ -822,6 +825,8 @@ export default function App() {
   const impostazioni = { ...state.settings, ...quaderniPronti }
   const model = active?.model || impostazioni.defaultModel
   const progettoAttivo = progettiDi(quaderniPronti.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
+  const scadenze = inScadenza(state.conversations, impostazioni.retentionDays)
+  const fissate = state.conversations.filter((chat) => chat.fissata).length
 
   const stretto = window.matchMedia('(max-width: 767px)').matches
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
@@ -927,6 +932,20 @@ export default function App() {
         onSistema={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
         numCtx={impostazioni.numCtx}
         esterno={servizioEsterno(impostazioni, model, status?.remoti)}
+        scadenza={
+          daAvvisare(scadenze, scadenzeViste) ? (
+            <AvvisoScadenza
+              lista={scadenze}
+              fissate={fissate}
+              onGuarda={() => setFoglio('scadenze')}
+              onVaBene={() => {
+                const segni = scadenze.map(({ chat }) => segnoScadenza(chat))
+                segnaViste(segni)
+                setScadenzeViste(segni)
+              }}
+            />
+          ) : undefined
+        }
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}
@@ -1004,6 +1023,21 @@ export default function App() {
           onSave={(dati) => void salvaProgetto(progetto, dati)}
           onDelete={() => void eliminaProgetto(progetto)}
           onClose={() => setProgetto(null)}
+        />
+      )}
+      {foglio === 'scadenze' && (
+        <ChatInScadenza
+          lista={scadenze}
+          fissate={fissate}
+          onApri={(id) => {
+            setFoglio(null)
+            setCercaPronta('')
+            setSuggerimento('')
+            setMenu(false)
+            void mutate(() => window.lume.setActive(id), true)
+          }}
+          onFissa={(id) => void mutate(() => window.lume.fissaConversazione(id, true))}
+          onClose={() => setFoglio(null)}
         />
       )}
       {foglio === 'automazioni' && (

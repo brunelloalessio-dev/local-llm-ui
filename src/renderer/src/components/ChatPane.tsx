@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Globe, Laptop, Menu, Search, Share, SquarePen, X } from 'lucide-react'
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import { avvisoSpento } from '../../../shared/avviso'
@@ -50,7 +50,8 @@ export function ChatPane({
   suggerimento,
   onSistema,
   numCtx,
-  esterno
+  esterno,
+  scadenza
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -90,6 +91,8 @@ export function ChatPane({
   numCtx: number
   /** Dove vanno le domande, se non restano sul computer: dipende dal server e dal modello della chat. */
   esterno: string | null
+  /** L'avviso delle chat che stanno per essere cancellate. */
+  scadenza?: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -426,6 +429,7 @@ export function ChatPane({
         )}
       </header>
       <SuggerimentoHome />
+      {scadenza}
       <PrimaDiCambiare chat={chatId} area={area} foto={foto} />
       <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
       <div
