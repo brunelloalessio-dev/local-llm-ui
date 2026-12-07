@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Pencil, Plus, Settings, Trash2, X } from 'lucide-react'
+import { MoreHorizontal, Newspaper, Pencil, Plus, Search, Settings, Trash2, X } from 'lucide-react'
 import { Installa } from './Installa'
 import type { Conversation, OllamaStatus } from '../../../shared/types'
 import { Mark } from './Mark'
@@ -28,6 +28,9 @@ export function Sidebar({
   onSelect,
   onRename,
   onDelete,
+  onDigest,
+  onUnload,
+  unloading,
   onOpenSettings,
   onClose
 }: {
@@ -40,14 +43,22 @@ export function Sidebar({
   onSelect: (id: string) => void
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
+  onDigest: () => void
+  onUnload: () => void
+  unloading: boolean
   onOpenSettings: () => void
   onClose: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  const [query, setQuery] = useState('')
+  const filtro = query.trim().toLocaleLowerCase('it')
+  const visibili = filtro
+    ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(filtro))
+    : conversations
 
   const groups: { label: string; items: Conversation[] }[] = []
-  for (const conversation of conversations) {
+  for (const conversation of visibili) {
     const label = groupLabel(conversation.updatedAt)
     const current = groups.find((group) => group.label === label)
     if (current) current.items.push(conversation)
@@ -78,16 +89,35 @@ export function Sidebar({
         <button
           type="button"
           onClick={onNew}
-          className="flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/90 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+          className="press flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/90 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
         >
           <Plus size={16} strokeWidth={1.75} />
           Nuova chat
         </button>
+        <button
+          type="button"
+          onClick={onDigest}
+          disabled={streamingConversationId !== null}
+          className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 disabled:opacity-40 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+        >
+          <Newspaper size={16} strokeWidth={1.75} />
+          Digest di oggi
+        </button>
+        <label className="mt-2 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
+          <Search size={14} className="shrink-0 text-white/35" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cerca"
+            aria-label="Cerca nelle chat"
+            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35 md:text-sm"
+          />
+        </label>
       </div>
       <nav className="flex-1 space-y-4 overflow-y-auto px-2 pb-3" aria-label="Conversazioni">
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/35">{group.label}</div>
+            <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{group.label}</div>
             <ul className="space-y-0.5">
               {group.items.map((conversation) => {
                 const active = conversation.id === activeId
@@ -126,7 +156,7 @@ export function Sidebar({
                             setEditing(conversation.id)
                             setDraft(conversation.title)
                           }}
-                          className="min-w-0 flex-1 truncate px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
+                          className="press min-w-0 flex-1 truncate px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
                         >
                           {conversation.title}
                         </button>
@@ -178,6 +208,9 @@ export function Sidebar({
           </div>
         ))}
         {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">Le chat restano su questo Mac.</p>}
+        {conversations.length > 0 && visibili.length === 0 && (
+          <p className="px-2.5 text-sm text-white/35">Nessuna chat con questo nome.</p>
+        )}
       </nav>
       <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
         <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
@@ -186,6 +219,16 @@ export function Sidebar({
         </div>
         {online && !loaded && model && (
           <p className="px-2 text-[11px] leading-4 text-amber-100/80">«{model}» non è in memoria. La prima risposta lo carica.</p>
+        )}
+        {online && loaded && (
+          <button
+            type="button"
+            onClick={onUnload}
+            disabled={unloading || streamingConversationId !== null}
+            className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
+          >
+            {unloading ? 'Scarico il modello…' : 'Scarica il modello'}
+          </button>
         )}
         {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
         <button

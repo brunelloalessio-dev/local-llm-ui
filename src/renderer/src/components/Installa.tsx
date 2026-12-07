@@ -6,7 +6,7 @@ export function registraPwa(): void {
   if (window.lume) return
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js')
+    void navigator.serviceWorker.register('/sw.js').then((registro) => registro.update())
   })
 }
 

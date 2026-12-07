@@ -8,6 +8,7 @@ import type {
   OllamaStatus,
   PersistedState,
   RemoteInfo,
+  RewindResult,
   Settings
 } from '../shared/types'
 
@@ -15,10 +16,14 @@ const api: LumeApi = {
   getState: (): Promise<PersistedState> => ipcRenderer.invoke('state:get'),
   saveSettings: (settings: Partial<Settings>): Promise<PersistedState> => ipcRenderer.invoke('settings:save', settings),
   ollamaStatus: (): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:status'),
+  unloadModel: (model: string): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:unload', model),
   createConversation: (): Promise<PersistedState> => ipcRenderer.invoke('conversation:create'),
   renameConversation: (id: string, title: string): Promise<PersistedState> =>
     ipcRenderer.invoke('conversation:rename', id, title),
   deleteConversation: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:delete', id),
+  rewindLastTurn: (id: string): Promise<RewindResult> => ipcRenderer.invoke('conversation:rewind', id),
+  decidiMemoria: (conversationId: string, messageId: string, tieni: boolean): Promise<PersistedState> =>
+    ipcRenderer.invoke('conversation:memoria', conversationId, messageId, tieni),
   setActive: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:active', id),
   patchConversation: (
     id: string,

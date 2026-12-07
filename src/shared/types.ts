@@ -15,6 +15,10 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
+  /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
+  retentionDays: number
+  /** Poche righe sull'utente, aggiunte a ogni richiesta. */
+  nota: string
 }
 
 export type ToolTrace = {
@@ -22,15 +26,21 @@ export type ToolTrace = {
   name: 'web_search' | 'fetch_page'
   label: string
   detail: string
+  sources?: { title: string; url: string }[]
 }
 
 export type UiMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /** JPEG o PNG in data URL, già ridotto. */
+  image?: string
   thinking?: string
   traces?: ToolTrace[]
   error?: string
+  /** Tre continuazioni possibili, sull'ultima risposta. */
+  seguiti?: string[]
+  memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
 }
 
 export type OllamaToolCall = {
@@ -47,6 +57,8 @@ export type OllamaMessage = {
   thinking?: string
   tool_calls?: OllamaToolCall[]
   tool_name?: string
+  /** Base64 senza prefisso, solo sull'ultimo messaggio che ha una foto. */
+  images?: string[]
   /** Messaggio interno (sollecito): va al modello, non in chat. */
   hidden?: boolean
 }
@@ -81,6 +93,8 @@ export type ChatStart = {
   userId: string
   assistantId: string
   text: string
+  /** Data URL della foto, se l'utente ne ha allegata una. */
+  image?: string
   mode: Mode
   model: string
   webSearch: boolean
@@ -92,10 +106,13 @@ export type ChatEvent =
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace }
   | { type: 'activity'; conversationId: string; text: string }
   | { type: 'done'; conversation: Conversation }
+  | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[] }
   | { type: 'error'; conversationId: string; messageId: string; message: string; conversation?: Conversation }
   | { type: 'aborted'; conversation: Conversation }
 
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
+
+export type RewindResult = { text: string | null; image: string | null; state: PersistedState }
 
 export const DEFAULT_MODEL = 'gemma4:26b-a4b-it-qat'
 
@@ -110,9 +127,12 @@ export type LumeApi = {
   getState: () => Promise<PersistedState>
   saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
   ollamaStatus: () => Promise<OllamaStatus>
+  unloadModel: (model: string) => Promise<OllamaStatus>
   createConversation: () => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
+  rewindLastTurn: (id: string) => Promise<RewindResult>
+  decidiMemoria: (conversationId: string, messageId: string, tieni: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
     id: string,

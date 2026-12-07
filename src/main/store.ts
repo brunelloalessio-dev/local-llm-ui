@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { compattaPagine, conservaChat } from '../shared/archivio'
 import {
   DEFAULT_MODEL,
   LIMITS,
@@ -25,7 +26,9 @@ export function defaultSettings(): Settings {
     temperature: 0.4,
     pythonPath: defaultPython(),
     maxResults: 5,
-    think: false
+    think: false,
+    retentionDays: 30,
+    nota: ''
   }
 }
 
@@ -35,6 +38,7 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
   const numCtx = Number(src.numCtx ?? base.numCtx)
   const temperature = Number(src.temperature ?? base.temperature)
   const maxResults = Number(src.maxResults ?? base.maxResults)
+  const retentionDays = Number(src.retentionDays ?? base.retentionDays)
   return {
     ollamaUrl: String(src.ollamaUrl || base.ollamaUrl).replace(/\/+$/, ''),
     defaultModel: String(src.defaultModel || base.defaultModel),
@@ -46,7 +50,11 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
     maxResults: Number.isFinite(maxResults)
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
-    think: Boolean(src.think)
+    think: Boolean(src.think),
+    retentionDays: Number.isFinite(retentionDays)
+      ? Math.min(365, Math.max(0, Math.round(retentionDays)))
+      : base.retentionDays,
+    nota: String(src.nota || '').trim().slice(0, 20000)
   }
 }
 
@@ -58,7 +66,9 @@ let data: PersistedState = {
     temperature: 0.4,
     pythonPath: '',
     maxResults: 5,
-    think: false
+    think: false,
+    retentionDays: 30,
+    nota: ''
   },
   conversations: [],
   activeId: null
@@ -92,12 +102,14 @@ export function loadStore(): PersistedState {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
     const importato = existsSync(precedente) ? leggi(precedente) : null
     data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
+    sistemaArchivio()
     persist()
     return data
   }
   const letto = leggi(target)
   if (letto) {
     data = letto
+    if (sistemaArchivio()) persist()
   } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
@@ -109,6 +121,20 @@ export function loadStore(): PersistedState {
     persist()
   }
   return data
+}
+
+function sistemaArchivio(): boolean {
+  let changed = false
+  for (const conversation of data.conversations) {
+    if (compattaPagine(conversation.transcript)) changed = true
+  }
+  const prima = data.conversations.length
+  const attivo = data.activeId
+  const tenuto = conservaChat(data.conversations, data.activeId, data.settings.retentionDays)
+  data.conversations = tenuto.conversations
+  data.activeId = tenuto.activeId
+  if (data.conversations.length !== prima || data.activeId !== attivo) changed = true
+  return changed
 }
 
 export function getState(): PersistedState {
@@ -140,7 +166,7 @@ export function createConversation(): Conversation {
     title: 'Nuova chat',
     mode: 'chat',
     model: data.settings.defaultModel,
-    webSearch: false,
+    webSearch: true,
     createdAt: now,
     updatedAt: now,
     messages: [],
@@ -169,6 +195,56 @@ export function deleteConversation(id: string): string | null {
   }
   persist()
   return data.activeId
+}
+
+export function rewindLastTurn(id: string): { text: string; image: string | null } | null {
+  const conversation = getConversation(id)
+  if (!conversation) return null
+  let userIndex = -1
+  for (let i = conversation.messages.length - 1; i >= 0; i -= 1) {
+    if (conversation.messages[i].role === 'user') {
+      userIndex = i
+      break
+    }
+  }
+  if (userIndex < 0) return null
+  const text = conversation.messages[userIndex].content
+  const image = conversation.messages[userIndex].image ?? null
+  conversation.messages = conversation.messages.slice(0, userIndex)
+  let transcriptIndex = -1
+  for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
+    const message = conversation.transcript[i]
+    if (message.role === 'user' && !message.hidden && message.content === text) {
+      transcriptIndex = i
+      break
+    }
+  }
+  if (transcriptIndex < 0) {
+    for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
+      const message = conversation.transcript[i]
+      if (message.role === 'user' && !message.hidden) {
+        transcriptIndex = i
+        break
+      }
+    }
+  }
+  if (transcriptIndex >= 0) conversation.transcript = conversation.transcript.slice(0, transcriptIndex)
+  if (conversation.messages.length === 0) conversation.title = 'Nuova chat'
+  saveConversation(conversation)
+  return { text, image }
+}
+
+export function decidiMemoria(conversationId: string, messageId: string, tieni: boolean): void {
+  const conversation = getConversation(conversationId)
+  const message = conversation?.messages.find((item) => item.id === messageId)
+  if (!conversation || !message?.memoria || message.memoria.stato !== 'proposta') return
+  if (tieni) {
+    const hanno = data.settings.nota
+    const nuove = message.memoria.righe.filter((riga) => riga && !hanno.toLowerCase().includes(riga.toLowerCase()))
+    updateSettings({ nota: [hanno.trim(), ...nuove].filter(Boolean).join('\n') })
+  }
+  message.memoria = { ...message.memoria, stato: tieni ? 'tenuta' : 'scartata' }
+  saveConversation(conversation)
 }
 
 export function setActive(id: string | null): void {

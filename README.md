@@ -2,17 +2,20 @@
 
 Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com). La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser: il modello resta sul Mac, da fuori casa non si collega.
 
-Versione 1.0.0. L’installer è `release/Lume-1.0.0-arm64.dmg`, per Apple Silicon, senza firma.
+Versione 1.4.0. L’installer è `release/Lume-1.4.0-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
 
 ## Cosa si può fare
 
 - Scrivere in chat e ricevere la risposta a mano a mano che il modello la genera.
-- Tenere lo storico sul Mac: nuova chat, rinomina, elimina.
-- Accendere **Web** per cercare su DuckDuckGo e leggere le pagine utili. Le fonti compaiono sopra la risposta.
+- Aprire una chat nuova dal tasto in alto a destra, senza passare dallo storico.
+- Allegare una foto. Il modello la guarda insieme al messaggio. Dal telefono si può scattare o scegliere un’immagine già salvata.
+- Tenere lo storico sul Mac: nuova chat, rinomina, elimina, cerca per titolo.
+- Modificare l’ultimo messaggio, rifare l’ultima risposta, copiarla. L’esportazione in Markdown resta.
+- Cercare su DuckDuckGo e leggere le pagine utili. **Web** è acceso sulle chat nuove: il modello lo usa per fatti e notizie, e risponde subito quando non serve. I passaggi della ricerca restano sopra la risposta; sotto, le fonti sono link.
 - Accendere **Ragiona** quando serve un passaggio in più prima della risposta. È più lento.
-- Cambiare modalità: **Chat**, **Digest notizie**, **Recap**, **Analisi**. Le tre di report usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c’è, altrimenti la copia dentro l’app.
+- Cambiare modalità: **Chat**, **Digest notizie**, **Recap**, **Analisi**. Le tre di report usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c’è, altrimenti la copia dentro l’app. **Digest di oggi** apre una chat in quella modalità con la richiesta già scritta.
 - Scegliere il modello tra quelli installati in Ollama.
-- Esportare una risposta finita in Markdown.
+- Esportare una risposta finita in Markdown, oppure copiarla. Sul telefono la copia è quella che funziona.
 - Aprire le stesse chat da un altro computer di casa, con Chrome o Safari.
 - Installarla sul telefono, Android da Chrome e iPhone dalla schermata Home, con la stessa chat.
 
@@ -24,7 +27,9 @@ Servono Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gem
 
 Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`. Restano sul Mac anche quando le apri dal browser.
 
-Per installare la versione 1, apri `release/Lume-1.0.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
+Per installare, apri `release/Lume-1.4.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
+
+All’apertura, e dal menu **Lume › Cerca aggiornamenti…**, l’app chiede a GitHub se c’è una release più nuova con un dmg per Apple Silicon. Se c’è, chiede conferma, scarica, sostituisce `/Applications/Lume.app`, toglie la quarantena e si riapre. Le chat non si toccano. La 1.0.0 non sa farlo: quella va sostituita a mano una volta, con questo dmg.
 
 ## Da un altro computer, sulla stessa rete
 
@@ -37,19 +42,53 @@ Da fuori casa la pagina si apre, ma non trova il Mac. Chi è sulla stessa Wi-Fi 
 
 ## Dal telefono
 
-La pagina è un’app installabile. Il modello resta sul Mac: il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto.
+La pagina si installa come app. Il modello resta sul Mac: il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto. Le chat sono le stesse.
 
-- **Android.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e premi **Installa l’app**, oppure il menu del browser e «Aggiungi a schermata Home» / «Installa app». La prima volta consenti la rete locale. Poi l’icona si collega da sola, come Chrome sul computer. Sullo schermo piccolo lo storico si apre dal menu in alto a sinistra; sotto il messaggio restano modalità, modello, **Web**, **Ragiona** e invio.
-- **iPhone.** Safari non lascia che la pagina su Vercel parli con il Mac. Sulla stessa Wi-Fi apri [http://lume.local:8787](http://lume.local:8787), poi Condividi › **Aggiungi a Home**. L’icona è la stessa del Dock. Se ne vedi una vecchia, toglila dalla Home e aggiungila di nuovo. Dalla pagina su Vercel il pulsante **Apri Lume** porta allo stesso indirizzo.
+iPhone e Android non si installano dallo stesso indirizzo. Su iPhone l’icona va creata da `lume.local`. L’indirizzo pubblico, aperto da iPhone, non raggiunge il Mac.
 
-Le chat, le impostazioni e il modello sono quelli del Mac. Dal telefono non si cambia il percorso di Python con una finestra di file: quel campo si modifica dal Mac.
+### iPhone
+
+1. Sul Mac, Lume è aperto. Il telefono è sulla stessa Wi-Fi.
+2. Apri **Safari** e vai a [http://lume.local:8787](http://lume.local:8787). Aspetta di vedere la chat: vuol dire che il Mac risponde.
+3. Premi **Condividi** (il quadrato con la freccia), poi **Aggiungi a Home**.
+4. Lascia il nome Lume e conferma.
+5. Apri **Lume dall’icona** appena creata.
+
+Aperta dall’icona, restano solo l’ora e la batteria di iPhone. I tasti di Safari (indietro, condividi, ricarica) non ci sono, e la barra di scrittura arriva in fondo allo schermo.
+
+Se quei tasti ci sono ancora, l’icona è stata aggiunta dalla pagina pubblica `lume-lemon-eight.vercel.app`, oppure stai guardando il sito dentro Safari. Tieni premuta l’icona, toglila dalla Home, e rifai i passi da `http://lume.local:8787`.
+
+Se l’icona ha un bordo bianco, toglila e aggiungila di nuovo dallo stesso indirizzo. iPhone conserva l’icona finché non la ricrei.
+
+iPhone tiene in memoria la pagina già aperta. Dopo un aggiornamento sul Mac, per vedere la versione nuova chiudi Lume dall’elenco delle app aperte e riaprila dall’icona. Se la pagina è ancora viva e il Mac ha file diversi, può comparire il tasto **Aggiorna Lume**: lo premi e ricarichi senza passare dall’elenco. Se il tasto non c’è, la chiusura dall’elenco è il passaggio che funziona.
+
+### Android
+
+1. Sul Mac, Lume è aperto. Il telefono è sulla stessa Wi-Fi.
+2. In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app).
+3. Premi **Installa l’app**. In alternativa: menu di Chrome, poi «Installa app» o «Aggiungi a schermata Home».
+4. La prima volta consenti l’accesso alla rete locale.
+5. Apri l’icona. Cerca il Mac da sola, come Chrome sul computer.
+
+### Una volta installata
+
+Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. C’è una ricerca per titolo e **Digest di oggi**. Sotto il messaggio ci sono la foto, modalità, modello, **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono usa **Copia**: il download di un file spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
+
+Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo dal Mac.
 
 ## Come si usa
 
+- Il carattere dell’app è Nunito Sans. Si può selezionare e copiare il testo della chat e dei campi; il resto dell’interfaccia no.
 - **Invio** manda il messaggio. **Maiusc+Invio** va a capo.
-- La barra a sinistra tiene lo storico. Il menu Conversazione ha anche ⌘N.
-- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto.
-- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento.
+- In alto a destra, la penna apre una chat nuova. Sul Mac c’è anche ⌘N. Lo storico resta nel menu a sinistra, o con il trascinamento da sinistra sul telefono. Nella schermata vuota la candela respira e il fuoco sfarfalla; il segno nello storico resta fermo. Con meno movimento di sistema l’animazione è spenta.
+- Il tasto della foto, accanto al messaggio, allega uno scatto o un’immagine già salvata. Si può mandare da sola o insieme a una domanda. Il modello la guarda in quel messaggio; le foto più vecchie restano visibili in chat ma non vengono rimesse nel contesto.
+- Sotto l’ultima risposta compaiono fino a tre continuazioni: le tocchi e partono come messaggio. Arrivano un attimo dopo il testo.
+- Se la risposta contiene un fatto stabile su di te che non è già nella nota, compare **Tenere in nota?**. **Tieni** lo aggiunge alla nota personale, **No** lo scarta. Non viene scritto da solo.
+- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto. **Scarica il modello** lo toglie dalla memoria quando hai finito.
+- Una chat nuova ha **Web** acceso. Si spegne dal tasto sotto il messaggio. Il modello cerca per fatti e notizie, e non cerca per una riscrittura o una spiegazione.
+- **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat Digest con la richiesta già nel riquadro.
+- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento, giorni di storico, nota personale. La nota, fino a 20.000 caratteri, viene aggiunta a ogni richiesta: più è lunga, meno spazio resta al dialogo. Sul telefono il foglio sale dal basso e si chiude trascinandolo giù.
+- All’avvio restano le chat toccate negli ultimi 30 giorni (il numero è nelle impostazioni; 0 le tiene tutte). Le chat vuote si tolgono, tranne quella aperta. Una pagina letta con **Web** non viene rimandata per intero al modello nei messaggi successivi: in chat restano la risposta e le fonti.
 
 Il ciclo di ricerca fa al massimo 8 passaggi. Se il modello risponde vuoto, gli viene chiesto di scrivere con il materiale che ha già.
 
@@ -111,7 +150,11 @@ source .venv/bin/activate
 python -m pip install ddgs
 ```
 
-**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari e iPhone vanno su `http://lume.local:8787`; se vedono ancora la pagina vecchia, ricarica forzatamente. L’app del telefono funziona solo mentre il Mac è acceso e sulla stessa rete.
+**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari e iPhone vanno su `http://lume.local:8787`. L’app del telefono funziona solo mentre il Mac è acceso e sulla stessa rete. Se `lume.local` non si apre, controlla che Lume sia in esecuzione e che il telefono sia sulla stessa Wi-Fi.
+
+**Sul telefono si vedono i tasti di Safari, o l’icona ha il bordo bianco.** L’icona è stata aggiunta dall’indirizzo sbagliato, o è rimasta quella vecchia. Toglila dalla Home e aggiungila di nuovo da `http://lume.local:8787`, con i passi della sezione iPhone. Poi aprila dall’icona, non dalla scheda di Safari.
+
+**Sul telefono non compare l’ultimo aggiornamento.** Chiudi Lume dall’elenco delle app aperte e riaprila dall’icona. iPhone non ricarica la pagina finché quel processo è ancora in memoria.
 
 **L’app non si apre dopo il .dmg.** Tasto destro › Apri, ed eventualmente `xattr`.
 

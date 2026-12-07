@@ -64,27 +64,40 @@ const TIPO: Record<Exclude<Mode, 'chat'>, string> = {
   analisi: 'Analisi comparativa'
 }
 
-export function systemPrompt(mode: Mode, webSearch: boolean): string {
+function bloccoNota(nota: string | undefined): string {
+  const text = (nota || '').trim()
+  if (!text) return ''
+  return `Nota sull'utente, da tenere presente senza ripeterla se non serve:\n${text}`
+}
+
+export function systemPrompt(mode: Mode, webSearch: boolean, nota?: string): string {
   const data = bloccoData()
+  const personale = bloccoNota(nota)
   if (mode === 'chat') {
     const ricerca = webSearch
-      ? 'La ricerca web è attiva. Per fatti recenti, notizie o dati che non conosci con certezza, usa web_search e poi fetch_page sulle 2-4 pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l\'utente non lo chieda.'
+      ? 'La ricerca web è attiva. Usala solo quando la risposta dipende da fatti, notizie, prezzi, leggi o dati che possono essere cambiati. Per riscritture, spiegazioni, codice, ricette di metodo e chiacchiere rispondi subito, senza strumenti. Quando cerchi: web_search e poi fetch_page sulle 2-4 pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l\'utente non lo chieda.'
       : 'La ricerca web è disattivata: non hai strumenti. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
     return [
       'Sei l\'assistente di Lume. Il modello gira sul computer dell\'utente, non in un servizio cloud.',
       'Lavori in italiano, in modo chiaro e diretto. Informi, non decidi al posto dell\'utente.',
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
+      'Se nel messaggio c\'è una foto, guardala e rispondi su quello che si vede.',
       ricerca,
-      data
-    ].join('\n\n')
+      data,
+      personale
+    ]
+      .filter(Boolean)
+      .join('\n\n')
   }
 
   const base = loadBasePrompt()
   const strumenti = webSearch
     ? 'Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.'
     : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
-  return `${base}\n\nPer questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.\n${strumenti}\n\n${data}`
+  return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, data, personale]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 export const NUDGE =

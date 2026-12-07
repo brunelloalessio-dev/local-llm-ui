@@ -10,11 +10,41 @@ body,
   background: #0a0a0a;
 }
 
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+.markdown,
+.selezionabile {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 @media (max-width: 767px) {
-  html,
-  body,
   #root {
-    height: 100svh;
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+
+  .phone-dock {
+    position: fixed;
+    right: 0;
+    bottom: var(--dock-bottom, 0px);
+    left: 0;
+    z-index: 20;
+    background: #101010;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .phone-scroll {
+    padding-bottom: calc(7.75rem + env(safe-area-inset-bottom));
   }
 
   body {
@@ -23,14 +53,33 @@ body,
 
   .markdown {
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.7;
   }
+}
+
+/* Nell'app sulla Home, 100dvh resta corto di una barra di stato e iPhone
+   dipinge il buco di nero. 100vh è l'altezza intera: iPhone allarga la
+   pagina fino al bordo. In Safari si lascia 100dvh. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body,
+  #root {
+    height: 100vh;
+    min-height: 100vh;
+  }
+}
+
+html.pwa,
+html.pwa body,
+html.pwa #root {
+  height: 100vh;
+  min-height: 100vh;
 }
 
 body {
   margin: 0;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 .app-drag {
@@ -43,6 +92,12 @@ body {
 
 .markdown {
   overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.tono {
+  background: #f4efe6;
+  color: #1a140c;
 }
 
 .markdown table {
@@ -158,11 +213,283 @@ summary::-webkit-details-marker {
   }
 }
 
+.candela-soffio {
+  display: inline-grid;
+  transform-origin: 50% 78%;
+  animation: candela-respiro 3.6s ease-in-out infinite;
+}
+
+.candela {
+  overflow: visible;
+}
+
+.candela-alone,
+.candela-lingua,
+.candela-cuore,
+.candela-punta {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.candela-cuore,
+.candela-punta {
+  transform-origin: center;
+}
+
+.candela-alone {
+  animation: candela-alone 3.6s ease-in-out infinite;
+}
+
+.candela-lingua {
+  animation: candela-lingua 2.7s ease-in-out infinite;
+}
+
+.candela-cuore {
+  animation: candela-cuore 2.7s ease-in-out infinite;
+}
+
+.candela-punta {
+  animation: candela-punta 2.7s ease-in-out infinite;
+}
+
+@keyframes candela-respiro {
+  0%,
+  100% {
+    transform: scale(0.98, 0.94);
+  }
+  50% {
+    transform: scale(1.015, 1.07);
+  }
+}
+
+@keyframes candela-alone {
+  0%,
+  100% {
+    transform: scale(0.72);
+    opacity: 0.12;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+@keyframes candela-lingua {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    opacity: 0.7;
+  }
+  16% {
+    transform: translate(-1.5px, -2px) rotate(-4deg) scale(0.9, 1.22);
+    opacity: 1;
+  }
+  33% {
+    transform: translate(0.6px, 1px) rotate(2deg) scale(1.06, 0.86);
+    opacity: 0.45;
+  }
+  52% {
+    transform: translate(1.8px, -2.5px) rotate(5deg) scale(0.86, 1.28);
+    opacity: 1;
+  }
+  71% {
+    transform: translate(-0.4px, 0.4px) rotate(-1deg) scale(1.02, 0.94);
+    opacity: 0.62;
+  }
+  86% {
+    transform: translate(-1.4px, -1px) rotate(-3deg) scale(0.92, 1.12);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes candela-cuore {
+  0% {
+    transform: translate(0, 0) scale(1, 1);
+    opacity: 0.8;
+  }
+  16% {
+    transform: translate(-0.8px, -0.6px) scale(0.94, 1.1);
+    opacity: 1;
+  }
+  33% {
+    transform: translate(0.3px, 0.4px) scale(1.04, 0.9);
+    opacity: 0.62;
+  }
+  52% {
+    transform: translate(1px, -0.8px) scale(0.9, 1.14);
+    opacity: 1;
+  }
+  71% {
+    transform: translate(-0.2px, 0.2px) scale(1, 0.96);
+    opacity: 0.74;
+  }
+  86% {
+    transform: translate(-0.7px, -0.3px) scale(0.96, 1.06);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes candela-punta {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  16%,
+  52%,
+  86% {
+    opacity: 0.95;
+    transform: scale(1.2) translateY(-1px);
+  }
+  33%,
+  71% {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+}
+
+.menu-presa {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .gesture-y {
+    touch-action: pan-y;
+  }
+
+  .menu-presa {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: calc(env(safe-area-inset-top) + 56px);
+    bottom: 0;
+    z-index: 15;
+    width: 24px;
+    touch-action: none;
+  }
+
+  .phone-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.6);
+    transition: opacity 240ms ease;
+  }
+
+  .phone-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    transition: transform 240ms ease;
+  }
+
+  .phone-drawer.is-dragging,
+  .phone-shade.is-dragging {
+    transition: none;
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+
+.msg-in {
+  animation: msg-in 220ms ease;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-shade {
+  animation: shade-in 240ms ease;
+}
+
+.sheet-panel {
+  animation: sheet-up 240ms ease;
+}
+
+.sheet-panel.is-dragging {
+  animation: none;
+}
+
+.sheet-handle {
+  touch-action: none;
+}
+
+@keyframes shade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 640px) {
+  .sheet-panel {
+    animation-name: sheet-pop;
+  }
+}
+
+@keyframes sheet-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .accesso-in,
   .accesso-scan,
-  .accesso-flame {
+  .accesso-flame,
+  .candela-soffio,
+  .candela-alone,
+  .candela-lingua,
+  .candela-cuore,
+  .candela-punta,
+  .msg-in,
+  .sheet-shade,
+  .sheet-panel {
     animation: none;
+  }
+
+  .phone-drawer,
+  .phone-shade,
+  .sheet-panel {
+    transition: none;
+  }
+
+  .press:active {
+    transform: none;
   }
 }
 

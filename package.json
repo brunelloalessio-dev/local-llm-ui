@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "Chat desktop in italiano per un modello Ollama locale, con ricerca web.",
   "main": "./out/main/index.js",
   "private": true,
@@ -8,7 +8,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "build:web": "vite build --config vite.web.config.ts",
-    "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64"
+    "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never"
   },
   "build": {
     "appId": "app.lume.desktop",
@@ -52,9 +52,15 @@
     },
     "dmg": {
       "title": "Lume"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "brunelloalessio-dev",
+      "repo": "local-llm-ui"
     }
   },
   "dependencies": {
+    "@fontsource/nunito-sans": "^5.3.1",
     "@radix-ui/react-dropdown-menu": "^2.2.3",
     "@radix-ui/react-tooltip": "^1.4.3",
     "highlight.js": "^11.12.0",

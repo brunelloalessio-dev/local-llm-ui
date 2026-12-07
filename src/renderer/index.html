@@ -11,8 +11,31 @@
     <meta name="apple-mobile-web-app-title" content="Lume" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
     <title>Lume</title>
+    <script>
+      ;(function () {
+        var pwa =
+          window.navigator.standalone === true ||
+          matchMedia('(display-mode: standalone)').matches ||
+          matchMedia('(display-mode: fullscreen)').matches
+        if (pwa) document.documentElement.classList.add('pwa')
+        function fit() {
+          var vv = window.visualViewport
+          if (!vv) return
+          var covered = (window.innerHeight || 0) - vv.height - vv.offsetTop
+          var bottom = covered > 80 ? Math.round(covered) : 0
+          document.documentElement.style.setProperty('--dock-bottom', bottom + 'px')
+        }
+        fit()
+        window.addEventListener('resize', fit)
+        window.addEventListener('orientationchange', fit)
+        if (window.visualViewport) {
+          visualViewport.addEventListener('resize', fit)
+          visualViewport.addEventListener('scroll', fit)
+        }
+      })()
+    </script>
   </head>
   <body class="bg-black text-white antialiased">
     <div id="root"></div>
