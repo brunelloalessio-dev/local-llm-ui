@@ -5,7 +5,7 @@
  * Qui si guarda solo la forma. Limiti e correzioni dei valori restano dove si salvano.
  */
 import { ORA_VALIDA } from './digest'
-import { MODES, type Mode, type Settings } from './types'
+import { MODES, type ChatStart, type Documento, type Mode, type Settings, type Versione } from './types'
 
 /** Il testo ricevuto, o vuoto se non è un testo o è troppo lungo per essere di Lume. */
 export function testo(valore: unknown, max = 200): string {
@@ -18,6 +18,40 @@ export function modo(valore: unknown): Mode | undefined {
 
 /** Il nome di un modello: con certi server è il percorso intero di un file. */
 export const MODELLO_MAX = 1000
+
+const oggetto = (valore: unknown): valore is Record<string, unknown> => Boolean(valore) && typeof valore === 'object'
+
+const documento = (valore: unknown): valore is Documento =>
+  oggetto(valore) && typeof valore.nome === 'string' && typeof valore.testo === 'string'
+
+/**
+ * La richiesta di una risposta arrivata dalla rete. Null: non è di Lume e non va salvata, perché
+ * un modello che non è un testo farebbe cadere l'interfaccia ovunque si apra quella chat.
+ */
+export function richiestaChat(valore: unknown): ChatStart | null {
+  if (!oggetto(valore)) return null
+  const conversationId = testo(valore.conversationId, 80)
+  const userId = testo(valore.userId, 80)
+  const assistantId = testo(valore.assistantId, 80)
+  const mode = modo(valore.mode)
+  const { text, model, image, documenti, versioni } = valore
+  if (!conversationId || !userId || !assistantId || !mode) return null
+  if (typeof text !== 'string' || typeof model !== 'string' || model.length > MODELLO_MAX) return null
+  return {
+    conversationId,
+    userId,
+    assistantId,
+    text,
+    mode,
+    model,
+    webSearch: valore.webSearch === true,
+    image: typeof image === 'string' ? image : undefined,
+    documento: documento(valore.documento) ? valore.documento : undefined,
+    documenti: Array.isArray(documenti) ? documenti.filter(documento) : undefined,
+    // Il resto di ogni versione lo ripulisce chi risponde.
+    versioni: Array.isArray(versioni) ? (versioni.filter(oggetto) as Versione[]) : undefined
+  }
+}
 
 type Forma = (valore: unknown) => boolean
 
