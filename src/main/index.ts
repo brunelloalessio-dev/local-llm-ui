@@ -4,7 +4,8 @@ import { join } from 'path'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import type { ChatStart } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
-import { startChat, stopChat } from './chat'
+import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
+import { ascolta, pubblica } from './flusso'
 import { preparaPercorsi } from './percorsi'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { creaServizio } from './servizio'
@@ -163,12 +164,22 @@ ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
 
 ipcMain.handle('remote:info', () => remoteInfo())
 
+ascolta((payload) => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
+})
+
 ipcMain.on('chat:start', (event, request: ChatStart) => {
-  const win = BrowserWindow.fromWebContents(event.sender)
-  if (!win) return
-  void startChat((payload) => {
-    if (!win.isDestroyed()) win.webContents.send('chat:event', payload)
-  }, request)
+  if (rispostaInCorso()) {
+    event.sender.send('chat:event', {
+      type: 'error',
+      conversationId: request.conversationId,
+      messageId: request.assistantId,
+      message: OCCUPATO,
+      occupato: true
+    })
+    return
+  }
+  void startChat(pubblica, request)
 })
 
 ipcMain.on('chat:stop', () => {

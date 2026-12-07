@@ -29,6 +29,7 @@ export const shell = { openPath: async () => '', openExternal: async () => {} }
 export const net = { fetch: (...argomenti) => fetch(...argomenti) }
 export const dialog = {}
 export const BrowserWindow = {}
+export const powerMonitor = { on: () => {} }
 
 // Cifratura finta ma reversibile, per provare che la chiave non resti in chiaro.
 export const safeStorage = {

@@ -165,10 +165,77 @@ export async function permessoRete(): Promise<'granted' | 'prompt' | 'denied' | 
   }
 }
 
+/** Chi ascolta resta iscritto anche se il client viene ricreato con un altro indirizzo. */
+const listeners = new Set<(event: ChatEvent) => void>()
+let attuale: { base: string; ferma: () => void } | null = null
+
 export function createRemoteApi(url: string): LumeApi {
   const base = url.replace(/\/$/, '')
-  const listeners = new Set<(event: ChatEvent) => void>()
-  let stream: AbortController | null = null
+  attuale?.ferma()
+  let fermato = false
+  let cursore: number | null = null
+  let buco = false
+  let giro: number | null = null
+  let inGiro = false
+
+  const manda = (event: ChatEvent) => listeners.forEach((fn) => fn(event))
+
+  function programma(ritardo: number): void {
+    if (giro !== null) window.clearTimeout(giro)
+    giro = listeners.size && !fermato ? window.setTimeout(() => void segui(), ritardo) : null
+  }
+
+  attuale = {
+    base,
+    ferma: () => {
+      fermato = true
+      if (giro !== null) window.clearTimeout(giro)
+      giro = null
+    }
+  }
+
+  /** Segue le risposte del Mac, anche quelle partite da un altro dispositivo. */
+  async function segui(): Promise<void> {
+    if (inGiro || fermato) return
+    inGiro = true
+    let ritardo = 2000
+    try {
+      const letto = await call<{
+        items?: { n: number; event: ChatEvent }[]
+        ultimo: number
+        primo: number
+        inCorso?: unknown
+      }>(`/api/chat/poll?after=${cursore ?? -1}`)
+      if (fermato) return
+      // Dopo un'interruzione, o se il Mac ha già buttato dei pezzi, si rilegge tutto lo stato.
+      if (cursore !== null && (buco || letto.ultimo < cursore || letto.primo > cursore + 1)) {
+        cursore = letto.ultimo
+        manda({ type: 'risincronizza' })
+      } else if (cursore === null) {
+        cursore = letto.ultimo
+        if (letto.inCorso) manda({ type: 'risincronizza' })
+      } else {
+        for (const voce of letto.items || []) {
+          cursore = voce.n
+          manda(voce.event)
+        }
+      }
+      buco = false
+      if (letto.inCorso) ritardo = 400
+    } catch {
+      buco = true
+    } finally {
+      inGiro = false
+      programma(ritardo)
+    }
+  }
+
+  // Un telefono ripreso in mano ha saltato dei pezzi.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !listeners.size) return
+    buco = true
+    programma(0)
+  })
 
   function conCodice(init?: RequestInit): RequestInit {
     const codice = codiceSalvato()
@@ -200,8 +267,10 @@ export function createRemoteApi(url: string): LumeApi {
       throw new Error('Serve il link dalle Impostazioni sul Mac.')
     }
     if (!response.ok) {
-      const body = (await response.json().catch(() => null)) as { error?: string } | null
-      throw new Error(body?.error || 'Il Mac ha risposto con un errore.')
+      const body = (await response.json().catch(() => null)) as { error?: string; occupato?: boolean } | null
+      throw Object.assign(new Error(body?.error || 'Il Mac ha risposto con un errore.'), {
+        occupato: body?.occupato === true
+      })
     }
     return response.json() as Promise<T>
   }
@@ -225,65 +294,41 @@ export function createRemoteApi(url: string): LumeApi {
   const proprie: Omit<LumeApi, NomeOperazione> = {
     kind: 'remote',
     startChat: (request: ChatStart) => {
-      stream?.abort()
-      const controller = new AbortController()
-      stream = controller
-      const fallito = (message: string, perso = false) => {
-        if (controller.signal.aborted) return
-        listeners.forEach((fn) =>
-          fn({
+      void (async () => {
+        try {
+          const partita = await call<{ after?: number }>('/api/chat', { method: 'POST', body: JSON.stringify(request) })
+          // Se non si stava ancora seguendo, si parte da dove comincia questa risposta.
+          cursore ??= partita.after ?? null
+          programma(200)
+        } catch (error) {
+          const occupato = (error as { occupato?: boolean }).occupato === true
+          manda({
             type: 'error',
             conversationId: request.conversationId,
             messageId: request.assistantId,
-            message,
-            perso
+            message: error instanceof Error ? error.message : 'Non raggiungo il Mac.',
+            occupato,
+            perso: !occupato
           })
-        )
-      }
-      void (async () => {
-        let after = 0
-        try {
-          const started = await call<{ after?: number }>('/api/chat', {
-            method: 'POST',
-            body: JSON.stringify(request)
-          })
-          after = started.after ?? 0
-        } catch (error) {
-          fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac.', true)
-          return
-        }
-        let rispostaAlle = 0
-        while (!controller.signal.aborted) {
-          await new Promise((resolve) => setTimeout(resolve, 400))
-          if (controller.signal.aborted) return
-          let batch: { items?: { n: number; event: ChatEvent }[] }
-          try {
-            batch = await call(`/api/chat/poll?after=${after}`)
-          } catch (error) {
-            fallito(error instanceof Error ? error.message : 'La connessione si è interrotta.')
-            return
-          }
-          for (const item of batch.items || []) {
-            after = item.n
-            listeners.forEach((fn) => fn(item.event))
-            if (item.event.type === 'error' || item.event.type === 'aborted' || item.event.type === 'coda') return
-            if (item.event.type === 'done') rispostaAlle = Date.now()
-          }
-          if (rispostaAlle && Date.now() - rispostaAlle > 90_000) return
         }
       })()
     },
     stopChat: () => {
-      stream?.abort()
       const richiesto = conCodice({ method: 'POST' })
       void fetch(`${base}/api/chat/stop`, {
         ...richiesto,
         targetAddressSpace: spazioDi(base)
-      } as RequestInit).catch(() => undefined)
+      } as RequestInit)
+        .then(() => programma(100))
+        .catch(() => undefined)
     },
     onChatEvent: (callback) => {
       listeners.add(callback)
-      return () => listeners.delete(callback)
+      programma(0)
+      return () => {
+        listeners.delete(callback)
+        if (!listeners.size && giro !== null) window.clearTimeout(giro)
+      }
     },
     onCommand: () => () => undefined,
     salvaFile: async (defaultName, content) => {
@@ -318,6 +363,7 @@ export function createRemoteApi(url: string): LumeApi {
     },
     remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null })
   }
+  programma(0)
   return { ...operazioni, ...proprie } as unknown as LumeApi
 }
 
@@ -330,5 +376,6 @@ export async function raggiungoServer(): Promise<boolean> {
 
 export function ricordaServer(url: string): void {
   localStorage.setItem(CHIAVE, url)
+  if (window.lume?.kind === 'remote' && attuale?.base === url.replace(/\/$/, '')) return
   window.lume = createRemoteApi(url)
 }

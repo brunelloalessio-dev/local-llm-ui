@@ -127,10 +127,15 @@ export type Conversation = {
   transcript: OllamaMessage[]
 }
 
+/** La risposta che il Mac sta scrivendo, se ce n'è una. */
+export type InCorso = { conversationId: string; messageId: string }
+
 export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
   activeId: string | null
+  /** Solo nelle fotografie mandate allo schermo: su disco non c'è. */
+  inCorso?: InCorso | null
 }
 
 export type OllamaStatus = {
@@ -160,9 +165,14 @@ export type ChatStart = {
 }
 
 export type ChatEvent =
-  | { type: 'thinking'; conversationId: string; messageId: string; delta: string }
-  | { type: 'token'; conversationId: string; messageId: string; delta: string }
-  | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace }
+  /** Una risposta è partita, da questo o da un altro dispositivo. */
+  | { type: 'inizio'; conversation: Conversation; messageId: string }
+  /** Solo lato schermo: si sono persi degli eventi, va riletto lo stato. */
+  | { type: 'risincronizza' }
+  /** `da` e `indice` dicono dove va il pezzo: vedi shared/pezzi.ts. */
+  | { type: 'thinking'; conversationId: string; messageId: string; delta: string; da?: number }
+  | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
+  | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
   | { type: 'activity'; conversationId: string; text: string }
   | { type: 'done'; conversation: Conversation }
   | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[] }
@@ -174,6 +184,8 @@ export type ChatEvent =
       conversation?: Conversation
       /** Il messaggio non è partito: si può rimandare quando il Mac risponde. */
       perso?: boolean
+      /** Il Mac sta già scrivendo un'altra risposta: il messaggio torna nel riquadro. */
+      occupato?: boolean
     }
   | { type: 'aborted'; conversation: Conversation }
 

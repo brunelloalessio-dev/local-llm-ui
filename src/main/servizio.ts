@@ -1,7 +1,7 @@
 import { shell } from 'electron'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import type { Mode, Settings } from '../shared/types'
-import { compattaConversazione } from './chat'
+import { compattaConversazione, rispostaInCorso } from './chat'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
   allineaQuaderni,
@@ -37,7 +37,8 @@ export function fotografia(chi: Chiamante) {
     // La chiave non esce verso gli altri dispositivi.
     settings: (chi.remoto ? senzaChiave : { ...senzaChiave, apiKey }) as Settings,
     conversations: sortedConversations(),
-    activeId: state.activeId
+    activeId: state.activeId,
+    inCorso: rispostaInCorso()
   }
 }
 

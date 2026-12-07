@@ -2,7 +2,7 @@ import { leggiCoda } from '../shared/coda'
 import { compattaPagine } from '../shared/archivio'
 import { conDocumenti, documentiDi } from '../shared/allegati'
 import { notaQuaderno, quadernoDi } from '../shared/quaderni'
-import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
+import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation } from './store'
@@ -11,9 +11,22 @@ import { ToolError, runTool, type ToolPayload } from './tools'
 type Emit = (event: ChatEvent) => void
 
 let current: AbortController | null = null
+/** La risposta in scrittura. Dopo, mentre si preparano i suggerimenti, è già null. */
+let scrivendo: (InCorso & { controller: AbortController }) | null = null
+
+export const OCCUPATO = 'Il Mac sta già rispondendo. Aspetta che finisca, oppure premi Stop.'
+
+export function rispostaInCorso(): InCorso | null {
+  if (!scrivendo || scrivendo.controller.signal.aborted) return null
+  return { conversationId: scrivendo.conversationId, messageId: scrivendo.messageId }
+}
 
 export function staScrivendo(): boolean {
-  return current !== null
+  return rispostaInCorso() !== null
+}
+
+function finita(controller: AbortController): void {
+  if (scrivendo?.controller === controller) scrivendo = null
 }
 
 function titleFrom(text: string): string {
@@ -144,7 +157,23 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   current?.abort()
   const controller = new AbortController()
   current = controller
+  try {
+    await scrivi(emit, request, controller)
+  } catch (error) {
+    emit({
+      type: 'error',
+      conversationId: request.conversationId,
+      messageId: request.assistantId,
+      message: error instanceof Error ? error.message : String(error)
+    })
+  } finally {
+    // Qualunque cosa succeda, il Mac non resta segnato come occupato.
+    finita(controller)
+    if (current === controller) current = null
+  }
+}
 
+async function scrivi(emit: Emit, request: ChatStart, controller: AbortController): Promise<void> {
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
     emit({
@@ -198,6 +227,8 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   if (foto) turno.images = [foto]
   conversation.transcript.push(turno)
   saveConversation(conversation)
+  scrivendo = { conversationId: conversation.id, messageId: draft.id, controller }
+  emit({ type: 'inizio', conversation: structuredClone(conversation), messageId: draft.id })
 
   compattaPagine(conversation.transcript)
   allineaQuaderni()
@@ -268,12 +299,14 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
             if (!draft.content) {
               emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
             }
+            const da = draft.content.length
             draft.content += delta
-            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta })
+            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta, da })
           },
           onThinking: (delta) => {
+            const da = draft.thinking?.length ?? 0
             draft.thinking = `${draft.thinking || ''}${delta}`
-            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta })
+            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da })
           }
         }
       )
@@ -308,8 +341,9 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
             if (error instanceof ToolError && error.missingPython) pythonBroken = true
           }
           const trace = traceFrom(name, args, payload)
+          const indice = draft.traces?.length ?? 0
           draft.traces = [...(draft.traces || []), trace]
-          emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace })
+          emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice })
           conversation.transcript.push({
             role: 'tool',
             tool_name: name,
@@ -339,6 +373,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
         })
         compattaPagine(conversation.transcript)
         saveConversation(conversation)
+        finita(controller)
         emit({ type: 'done', conversation })
         await proponi(emit, conversation, draft.id, perIlModello, result.content, controller.signal)
         return
@@ -365,6 +400,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
       return
     }
     saveConversation(conversation)
+    finita(controller)
     emit({ type: 'done', conversation })
     await proponi(emit, conversation, draft.id, perIlModello, visible.content, controller.signal)
   } catch (error) {
@@ -374,8 +410,6 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
     }
     const message = error instanceof Error ? error.message : String(error)
     finishError(emit, conversation, draft.id, message)
-  } finally {
-    if (current === controller) current = null
   }
 }
 

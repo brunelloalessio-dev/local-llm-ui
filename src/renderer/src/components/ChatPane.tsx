@@ -39,7 +39,8 @@ export function ChatPane({
   onRetryLast,
   onDigest,
   onCompatta,
-  compattaErrore
+  compattaErrore,
+  avviso
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -71,6 +72,7 @@ export function ChatPane({
   onDigest: () => void
   onCompatta: () => void
   compattaErrore: string
+  avviso?: string
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -432,6 +434,7 @@ export function ChatPane({
           )}
           {chatCondivisa === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">Chat copiata.</p>}
           {erroreFile && <p className="mb-2 px-3 text-xs text-red-300">{erroreFile}</p>}
+          {avviso && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{avviso}</p>}
           {citazione && (
             <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
               <p className="min-w-0 flex-1 truncate text-xs text-white/55">«{citazione}»</p>
