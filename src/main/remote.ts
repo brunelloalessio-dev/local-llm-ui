@@ -289,7 +289,13 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   if (req.method === 'POST' && pathname === '/api/conversations/rewind') {
     const body = await bodyJson(req)
     const result = rewindLastTurn(String(body.id || ''))
-    json(req, res, 200, { text: result?.text ?? null, image: result?.image ?? null, documento: result?.documento ?? null, state: snapshot() })
+    json(req, res, 200, {
+      text: result?.text ?? null,
+      image: result?.image ?? null,
+      documento: result?.documento ?? null,
+      documenti: result?.documenti ?? [],
+      state: snapshot()
+    })
     return
   }
   if (req.method === 'GET' && pathname === '/api/archivio') {
@@ -335,7 +341,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat') {
-    const request = (await bodyJson(req)) as unknown as ChatStart
+    const request = (await bodyJson(req, 4_000_000)) as unknown as ChatStart
     const after = feedSeq
     void startChat(pubblica, request).catch((error: unknown) => {
       pubblica({

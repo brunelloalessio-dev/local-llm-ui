@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Menu, Search, SquarePen, X } from 'lucide-react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share, SquarePen, X } from 'lucide-react'
+import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
+import { preparaDocumento } from '../documento'
+import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
 import { Mark } from './Mark'
 import { MarkdownView } from './MarkdownView'
@@ -13,8 +16,9 @@ export function ChatPane({
   onDraft,
   image,
   onImage,
-  documento,
-  onDocumento,
+  documenti,
+  onDocumenti,
+  cercaIniziale,
   quadernoNome,
   busy,
   activity,
@@ -43,8 +47,9 @@ export function ChatPane({
   onDraft: (value: string) => void
   image: string | null
   onImage: (image: string | null) => void
-  documento: Documento | null
-  onDocumento: (documento: Documento | null) => void
+  documenti: Documento[]
+  onDocumenti: (documenti: Documento[]) => void
+  cercaIniziale?: string
   quadernoNome?: string
   busy: boolean
   activity: string
@@ -73,12 +78,18 @@ export function ChatPane({
   const [trova, setTrova] = useState('')
   const [cursore, setCursore] = useState(0)
   const [citazione, setCitazione] = useState('')
+  const [chatCondivisa, setChatCondivisa] = useState('')
+  const [sopra, setSopra] = useState(false)
+  const [erroreFile, setErroreFile] = useState('')
+  const profondita = useRef(0)
   const chatId = conversation?.id || ''
   const query = trova.trim().toLocaleLowerCase('it')
   const indici = !query
     ? []
     : (conversation?.messages ?? []).flatMap((message, index) => {
-        const testo = `${message.content}\n${message.documento?.nome || ''}`.toLocaleLowerCase('it')
+        const nomi = documentiDi(message).map((doc) => doc.nome).join('\n')
+        const vecchie = (message.versioni || []).map((versione) => versione.content).join('\n')
+        const testo = `${message.content}\n${nomi}\n${vecchie}`.toLocaleLowerCase('it')
         return testo.includes(query) ? [index] : []
       })
   const corrente = indici.length ? indici[Math.min(cursore, indici.length - 1)] : -1
@@ -88,12 +99,19 @@ export function ChatPane({
   const online = status?.online !== false
 
   useEffect(() => {
-    setTrova('')
-    setTrovaAperta(false)
+    setTrova(cercaIniziale || '')
+    setTrovaAperta(Boolean(cercaIniziale))
     setCursore(0)
     setCitazione('')
+    setChatCondivisa('')
     return () => fermaVoce()
-  }, [chatId])
+  }, [chatId, cercaIniziale])
+
+  useEffect(() => {
+    if (!chatCondivisa) return
+    const timer = window.setTimeout(() => setChatCondivisa(''), 1500)
+    return () => window.clearTimeout(timer)
+  }, [chatCondivisa])
 
   useEffect(() => {
     if (busy) fermaVoce()
@@ -156,14 +174,98 @@ export function ChatPane({
     onCitazione(testo)
   }
 
+  function haFile(event: DragEvent) {
+    return [...event.dataTransfer.types].includes('Files')
+  }
+
+  function entraFile(event: DragEvent) {
+    if (!haFile(event)) return
+    event.preventDefault()
+    profondita.current += 1
+    setSopra(true)
+  }
+
+  function muoviFile(event: DragEvent) {
+    if (!haFile(event)) return
+    event.preventDefault()
+  }
+
+  function esciFile() {
+    profondita.current = Math.max(0, profondita.current - 1)
+    if (profondita.current === 0) setSopra(false)
+  }
+
+  async function lasciaFile(event: DragEvent) {
+    event.preventDefault()
+    profondita.current = 0
+    setSopra(false)
+    const files = [...event.dataTransfer.files]
+    let fotoMessa = false
+    let docs = [...documenti]
+    let aggiunti = 0
+    let errore = ''
+    for (const file of files) {
+      const foto = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)
+      if (foto) {
+        if (fotoMessa) continue
+        try {
+          onImage(await preparaFoto(file))
+          fotoMessa = true
+        } catch (error) {
+          errore = error instanceof Error ? error.message : 'Questa foto non si legge.'
+        }
+        continue
+      }
+      if (docs.length >= MAX_DOCUMENTI) {
+        errore = 'Puoi allegare due documenti.'
+        continue
+      }
+      try {
+        docs = [...docs, await preparaDocumento(file)]
+        aggiunti += 1
+      } catch (error) {
+        errore = error instanceof Error ? error.message : 'Questo documento non si legge.'
+      }
+    }
+    if (aggiunti) onDocumenti(docs)
+    setErroreFile(errore)
+  }
+
+  function condividiChat() {
+    if (!conversation || conversation.messages.length === 0 || busy) return
+    void condividiTesto(testoChat(conversation)).then((esito) => {
+      if (esito === 'copiato') setChatCondivisa('Copiato')
+    })
+  }
+
   function vaiTrova(verso: number) {
     if (!indici.length) return
     setCursore((indice) => (indice + verso + indici.length) % indici.length)
   }
 
   return (
-    <section className="gesture-y flex min-w-0 flex-1 flex-col bg-[#0a0a0a]">
+    <section
+      className="gesture-y relative flex min-w-0 flex-1 flex-col bg-[#0a0a0a]"
+      onDragEnter={entraFile}
+      onDragOver={muoviFile}
+      onDragLeave={esciFile}
+      onDrop={(event) => void lasciaFile(event)}
+    >
+      {sopra && (
+        <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/55">
+          <p className="rounded-2xl border border-white/20 bg-[#141414] px-4 py-3 text-sm text-white">Lascia la foto o il documento</p>
+        </div>
+      )}
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
+        <button
+          type="button"
+          onClick={condividiChat}
+          disabled={!conversation?.messages.length || busy}
+          aria-label="Condividi la chat"
+          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30"
+        >
+          <Share size={18} />
+        </button>
         <button
           type="button"
           onClick={() => setTrovaAperta((aperta) => !aperta)}
@@ -225,6 +327,15 @@ export function ChatPane({
               <Menu size={22} />
             </button>
             <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">{conversation?.title || 'Lume'}</h1>
+            <button
+              type="button"
+              onClick={condividiChat}
+              disabled={!conversation?.messages.length || busy}
+              aria-label="Condividi la chat"
+              className="press grid h-11 w-11 place-items-center rounded-full text-white disabled:opacity-30"
+            >
+              <Share size={20} />
+            </button>
             <button
               type="button"
               onClick={() => setTrovaAperta(true)}
@@ -290,6 +401,7 @@ export function ChatPane({
                   streaming={item.message.id === streamingMessageId}
                   canEdit={item.canEdit}
                   canRetry={item.canRetry}
+                  query={query}
                   onEdit={onEditLast}
                   onRetry={onRetryLast}
                   onSeguito={onSeguito}
@@ -318,6 +430,8 @@ export function ChatPane({
                 : `Il modello «${model}» non è installato. Nel Terminale: ollama pull ${model}`}
             </p>
           )}
+          {chatCondivisa === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">Chat copiata.</p>}
+          {erroreFile && <p className="mb-2 px-3 text-xs text-red-300">{erroreFile}</p>}
           {citazione && (
             <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
               <p className="min-w-0 flex-1 truncate text-xs text-white/55">«{citazione}»</p>
@@ -344,8 +458,8 @@ export function ChatPane({
             onChange={onDraft}
             image={image}
             onImage={onImage}
-            documento={documento}
-            onDocumento={onDocumento}
+            documenti={documenti}
+            onDocumenti={onDocumenti}
             onSubmit={() => onSend()}
             onStop={onStop}
             busy={busy}
@@ -434,7 +548,8 @@ function Empty({
 
 function pesaChat(conversation: Conversation): number {
   return conversation.messages.reduce(
-    (totale, message) => totale + message.content.length + (message.documento?.testo.length || 0),
+    (totale, message) =>
+      totale + message.content.length + documentiDi(message).reduce((n, doc) => n + doc.testo.length, 0),
     0
   )
 }
@@ -443,7 +558,7 @@ function convieneCompattare(conversation: Conversation): boolean {
   if (conversation.messages.length < 2) return false
   if (conversation.contestoCompatto) return true
   if (conversation.messages.length >= 4) return true
-  if (conversation.messages.some((message) => message.documento)) return true
+  if (conversation.messages.some((message) => documentiDi(message).length > 0)) return true
   return pesaChat(conversation) >= 2000
 }
 
@@ -467,6 +582,7 @@ function Message({
   streaming,
   canEdit,
   canRetry,
+  query,
   onEdit,
   onRetry,
   onSeguito,
@@ -476,15 +592,28 @@ function Message({
   streaming: boolean
   canEdit: boolean
   canRetry: boolean
+  query: string
   onEdit: () => void
   onRetry: () => void
   onSeguito: (text: string) => void
   onMemoria: (tieni: boolean) => void
 }) {
+  const precedenti = message.versioni?.length || 0
+  const [vista, setVista] = useState(precedenti)
   const [copied, setCopied] = useState(false)
   const [condiviso, setCondiviso] = useState('')
   const [letta, setLetta] = useState(() => inLettura(message.id))
   useEffect(() => suLettura(() => setLetta(inLettura(message.id))), [message.id])
+  useEffect(() => {
+    setVista(message.versioni?.length || 0)
+  }, [message.id, message.versioni?.length])
+  useEffect(() => {
+    if (!query) return
+    const trovata = indiceVersione(message, query)
+    if (trovata != null) setVista(trovata)
+  }, [message.id, message.content, message.versioni, query])
+  const mostrato = vistaMessaggio(message, vista)
+  const ultima = vista >= precedenti
   useEffect(() => {
     if (!copied && !condiviso) return
     const timer = window.setTimeout(() => {
@@ -498,17 +627,21 @@ function Message({
       <div className="msg-in flex flex-col items-end gap-1">
         <div className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]">
           {message.image && (
-            <img src={message.image} alt="" className={`max-h-64 rounded-xl object-cover ${message.content || message.documento ? 'mb-2' : ''}`} />
+            <img
+              src={message.image}
+              alt=""
+              className={`max-h-64 rounded-xl object-cover ${message.content || documentiDi(message).length ? 'mb-2' : ''}`}
+            />
           )}
-          {message.documento && (
-            <details className="mb-2">
+          {documentiDi(message).map((doc, index) => (
+            <details key={`${doc.nome}-${index}`} className="mb-2">
               <summary className="cursor-pointer text-sm text-white/70">
-                {message.documento.nome}
-                {message.documento.tagliato ? ' · testo accorciato' : ''}
+                {doc.nome}
+                {doc.tagliato ? ' · testo accorciato' : ''}
               </summary>
-              <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">{message.documento.testo}</p>
+              <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">{doc.testo}</p>
             </details>
-          )}
+          ))}
           {message.content}
         </div>
         {canEdit && (
@@ -522,23 +655,48 @@ function Message({
 
   return (
     <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
-      {!!message.traces?.length && (
+      {!!mostrato.traces?.length && (
         <div className="mb-3 space-y-1.5">
-          {message.traces.map((trace) => (
+          {mostrato.traces.map((trace) => (
             <Trace key={trace.id} trace={trace} />
           ))}
         </div>
       )}
-      {message.thinking && (
+      {mostrato.thinking && (
         <details className="mb-3 rounded-xl bg-white/[0.04] px-3 py-2 text-sm text-white/55">
           <summary className="cursor-pointer select-none">Ragionamento</summary>
-          <p className="mt-2 whitespace-pre-wrap text-xs leading-5">{message.thinking}</p>
+          <p className="mt-2 whitespace-pre-wrap text-xs leading-5">{mostrato.thinking}</p>
         </details>
       )}
-      {message.content && <MarkdownView text={message.content} streaming={streaming} />}
-      <Fonti message={message} />
-      {message.error && <p className="mt-2 text-sm text-red-300">{message.error}</p>}
-      {canRetry && !!message.seguiti?.length && (
+      {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
+      <Fonti message={mostrato} />
+      {mostrato.error && <p className="mt-2 text-sm text-red-300">{mostrato.error}</p>}
+      {canRetry && !streaming && precedenti > 0 && (
+        <div className="mt-3 flex items-center gap-1" aria-label="Versioni della risposta">
+          <button
+            type="button"
+            aria-label="Risposta precedente"
+            disabled={vista === 0}
+            onClick={() => setVista((corrente) => Math.max(0, corrente - 1))}
+            className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="text-xs text-white/45">
+            {vista + 1} di {precedenti + 1}
+          </span>
+          <button
+            type="button"
+            aria-label="Risposta successiva"
+            disabled={vista >= precedenti}
+            onClick={() => setVista((corrente) => Math.min(precedenti, corrente + 1))}
+            className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
+      {canRetry && ultima && !!message.seguiti?.length && (
         <div className="mt-4 flex flex-col items-start gap-2.5">
           {message.seguiti.map((testo) => (
             <button
@@ -552,7 +710,7 @@ function Message({
           ))}
         </div>
       )}
-      {canRetry && message.memoria?.stato === 'proposta' && (
+      {canRetry && ultima && message.memoria?.stato === 'proposta' && (
         <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
           <p className="text-xs text-white/45">Tenere in nota?</p>
           <ul className="mt-1 space-y-1 text-sm text-white/80">
@@ -570,13 +728,13 @@ function Message({
           </div>
         </div>
       )}
-      {!streaming && message.content && (
+      {!streaming && mostrato.content && (
         <div className="mt-2 flex flex-wrap gap-1">
           <button
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              if (!copiaTesto(message.content)) return
+              if (!copiaTesto(mostrato.content)) return
               setCopied(true)
             }}
           >
@@ -586,19 +744,19 @@ function Message({
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              void condividiTesto(message.content).then((esito) => {
+              void condividiTesto(mostrato.content).then((esito) => {
                 if (esito === 'copiato') setCondiviso('Copiato')
               })
             }}
           >
             {condiviso || 'Condividi'}
           </button>
-          {canRetry && (
+          {canRetry && ultima && (
             <button
               type="button"
               aria-pressed={letta}
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
-              onClick={() => leggiVoce(message.id, message.content)}
+              onClick={() => leggiVoce(message.id, mostrato.content)}
             >
               {letta ? 'Stop' : 'Leggi'}
             </button>
@@ -607,8 +765,8 @@ function Message({
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              const name = message.content.split('\n').find((line) => line.trim()) || 'risposta'
-              void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), message.content)
+              const name = mostrato.content.split('\n').find((line) => line.trim()) || 'risposta'
+              void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), mostrato.content)
             }}
           >
             Esporta .md
@@ -630,6 +788,45 @@ function Message({
 }
 
 const URL_RE = /https?:\/\/[^\s<>)\]]+/g
+
+function indiceVersione(message: UiMessage, query: string): number | null {
+  if (!query) return null
+  const precedenti = message.versioni || []
+  if (message.content.toLocaleLowerCase('it').includes(query)) return precedenti.length
+  const indice = precedenti.findIndex((versione) => versione.content.toLocaleLowerCase('it').includes(query))
+  return indice >= 0 ? indice : null
+}
+
+function vistaMessaggio(message: UiMessage, vista: number): UiMessage {
+  const precedenti = message.versioni || []
+  if (vista >= precedenti.length) return message
+  const scelta = precedenti[vista]
+  if (!scelta) return message
+  return {
+    ...message,
+    content: scelta.content,
+    thinking: scelta.thinking,
+    traces: scelta.traces,
+    error: scelta.error,
+    seguiti: undefined,
+    memoria: undefined
+  }
+}
+
+function testoChat(conversation: Conversation): string {
+  const righe = [`# ${conversation.title}`, '']
+  for (const message of conversation.messages) {
+    const chi = message.role === 'user' ? 'Tu' : 'Lume'
+    const extra = [
+      message.image ? 'Foto allegata.' : '',
+      ...documentiDi(message).map((doc) => `Documento: ${doc.nome}`)
+    ].filter(Boolean)
+    const corpo = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')
+    if (!corpo) continue
+    righe.push(`**${chi}**`, '', corpo, '')
+  }
+  return righe.join('\n').trim()
+}
 
 function fontiMessaggio(message: UiMessage): { title: string; url: string }[] {
   const seen = new Set<string>()

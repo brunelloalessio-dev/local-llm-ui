@@ -59,6 +59,10 @@ function createWindow(): void {
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
 
+  mainWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(permission === 'media')
+  })
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http://') || url.startsWith('https://')) shell.openExternal(url)
     return { action: 'deny' }
@@ -222,7 +226,13 @@ ipcMain.handle('conversation:compatta', async (_event, id: string) => {
 
 ipcMain.handle('conversation:rewind', (_event, id: string) => {
   const result = rewindLastTurn(id)
-  return { text: result?.text ?? null, image: result?.image ?? null, documento: result?.documento ?? null, state: snapshot() }
+  return {
+    text: result?.text ?? null,
+    image: result?.image ?? null,
+    documento: result?.documento ?? null,
+    documenti: result?.documenti ?? [],
+    state: snapshot()
+  }
 })
 
 ipcMain.handle('archivio:leggi', () => esportaArchivio())
