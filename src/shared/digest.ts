@@ -1,8 +1,8 @@
-/** Il digest di oggi: la richiesta, e quando tocca prepararlo da solo. */
+/** La richiesta del digest, e le regole di un appuntamento: quando tocca e quante volte si riprova. */
 
 export type EsitoDigest = { giorno: string; tentativi: number; fatto: boolean; quando: number }
 
-/** Se il Mac dormiva, il digest si prepara al risveglio, ma non oltre queste ore. */
+/** Se il computer dormiva, si recupera al risveglio, ma non oltre queste ore. */
 const ENTRO = 8 * 3_600_000
 const TRA_TENTATIVI = 15 * 60_000
 const TENTATIVI = 3
@@ -31,14 +31,10 @@ export function orario(giorno: Date, ora: string): Date {
   return quando
 }
 
-/** Le regole di un appuntamento, le stesse per il digest e per le automazioni. */
+/** Le regole di un appuntamento: entro 8 ore, una volta al giorno, tre tentativi. */
 export function daFare(previsto: Date, adesso: Date, ultimo?: EsitoDigest): boolean {
   const ritardo = adesso.getTime() - previsto.getTime()
   if (ritardo < 0 || ritardo > ENTRO) return false
   if (ultimo?.giorno !== giornoLocale(previsto)) return true
   return !ultimo.fatto && restanoTentativi(ultimo.tentativi) && adesso.getTime() - ultimo.quando >= TRA_TENTATIVI
-}
-
-export function digestDaFare(ora: string, adesso: Date, ultimo?: EsitoDigest): boolean {
-  return ORA_VALIDA.test(ora) && daFare(orario(adesso, ora), adesso, ultimo)
 }

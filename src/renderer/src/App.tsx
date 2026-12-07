@@ -83,7 +83,7 @@ export default function App() {
   const invioPartito = useRef(false)
   const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
   const nuovaChatRef = useRef<() => void>(() => undefined)
-  const digestRef = useRef<() => void>(() => undefined)
+  const apriRef = useRef<(id: string) => void>(() => undefined)
   const guardandoRef = useRef(false)
   const compattandoRef = useRef(false)
   compattandoRef.current = compattando
@@ -259,7 +259,7 @@ export default function App() {
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
       if (command === 'new-chat') nuovaChatRef.current()
-      if (command === 'digest') digestRef.current()
+      if (command.startsWith('apri:')) apriRef.current(command.slice('apri:'.length))
     })
     const offChat = window.lume.onChatEvent((event) => applyEvent(event))
     return () => {
@@ -749,9 +749,10 @@ export default function App() {
   nuovaChatRef.current = () => {
     void nuovaChat()
   }
-  // Dal clic sulla notifica: senza lo stato letto si creerebbe un digest in più.
-  digestRef.current = () => {
-    if (state) void digestOggi()
+  // Dal clic sulla notifica di un'automazione.
+  apriRef.current = (id) => {
+    setMenu(false)
+    void mutate(() => window.lume.setActive(id), true)
   }
 
   async function memoria(tieni: boolean) {

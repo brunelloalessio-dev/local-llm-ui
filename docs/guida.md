@@ -75,7 +75,7 @@ Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di l
 
 **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat in modalità Digest con la richiesta già scritta.
 
-In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica, e **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Lume all’accensione** nelle Impostazioni.
+In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat, e anche **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Lume all’accensione** nelle Impostazioni.
 
 Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
 

@@ -12,12 +12,13 @@ export function SettingsModal({
 }: {
   initial: Settings
   onClose: () => void
-  onSave: (settings: Settings) => void
+  onSave: (settings: Partial<Settings>) => void
   onImported: (state: PersistedState) => void
   /** Solo sul computer: apre la lista di controllo. */
   onControlla?: () => void
 }) {
   const [form, setForm] = useState(initial)
+  const [digestAllApertura] = useState(initial.digestOra)
   const [archivioErrore, setArchivioErrore] = useState('')
   const [archivioOk, setArchivioOk] = useState('')
   const [fileMsg, setFileMsg] = useState('')
@@ -155,8 +156,11 @@ export function SettingsModal({
             return
           }
           setPythonMsg('')
+          // Il digest si manda solo se toccato: intanto può averlo cambiato un altro dispositivo.
+          const { digestOra, ...resto } = form
           onSave({
-            ...form,
+            ...resto,
+            ...(digestOra === digestAllApertura ? {} : { digestOra }),
             ollamaUrl: (form.ollamaUrl || '').trim(),
             openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
             apiKey: (form.apiKey || '').trim(),

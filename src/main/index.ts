@@ -1,19 +1,20 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { testoPronta } from '../shared/automazioni'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import { FINESTRA_MINIMA, finestraDaRiaprire, type MisureFinestra } from '../shared/finestra'
 import type { ChatStart, Comando, GiaAllegati, PreparazioneApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
+import { avviaAutomazioni, type Pronta } from './automazioni'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
-import { avviaDigest } from './digest'
 import { guardaPercorsi } from './fileDelComputer'
 import { ascolta, pubblica } from './flusso'
 import { preparaPercorsi, pythonDiPartenza } from './percorsi'
 import { PREPARAZIONE } from './preparazione'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { creaServizio } from './servizio'
-import { getSettings, loadStore } from './store'
+import { getConversation, getSettings, loadStore } from './store'
 
 let mainWindow: BrowserWindow | null = null
 let vassoio: Tray | null = null
@@ -187,15 +188,17 @@ function comando(nome: Comando): void {
   else manda()
 }
 
-/** Si tiene da parte: una notifica raccolta dalla memoria non risponde più al clic. */
-let avvisoDigest: Notification | null = null
+/** Si tengono da parte: una notifica raccolta dalla memoria non risponde più al clic. */
+const avvisi = new Map<string, Notification>()
 
-function avvisaDigest(): void {
+function avvisaPronta({ automazione, chatId }: Pronta): void {
   // Con la finestra davanti, la chat nuova si vede già.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  avvisoDigest = new Notification({ title: 'Lume', body: 'Il digest di oggi è pronto.' })
-  avvisoDigest.on('click', () => comando('digest'))
-  avvisoDigest.show()
+  const avviso = new Notification({ title: 'Lume', body: testoPronta(automazione) })
+  // Si apre proprio quella chat, anche se il clic arriva il giorno dopo.
+  avviso.on('click', () => (getConversation(chatId) ? comando(`apri:${chatId}`) : mostraFinestra()))
+  avvisi.set(automazione.id, avviso)
+  avviso.show()
 }
 
 /** Fuori dal Mac non c'è il Dock: Lume resta accesa nell'area di notifica, per il telefono. */
@@ -249,7 +252,7 @@ app.whenReady().then(() => {
   startRemote()
   createWindow()
   creaVassoio()
-  avviaDigest(avvisaDigest)
+  avviaAutomazioni(avvisaPronta)
   setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

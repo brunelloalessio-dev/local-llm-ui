@@ -1,4 +1,4 @@
-/** Le automazioni: richieste che partono da sole. Qui c'è solo quando tocca e quale. */
+/** Le automazioni: richieste che partono da sole. Qui quando tocca, quale, e come si presenta. */
 
 import { daFare, giornoLocale, ORA_VALIDA, orario, richiestaDigest, type EsitoDigest } from './digest'
 import { MODES, type Mode } from './types'
@@ -25,6 +25,9 @@ export type Automazione = {
 export type DaEseguire = { automazione: Automazione; previsto: Date }
 
 export const MAX_AUTOMAZIONI = 20
+/** L'automazione nata dal digest del mattino: `digestOra` e «Digest di oggi» guardano questa. */
+export const ID_DIGEST = 'digest'
+const NOME_DIGEST = 'Digest del mattino'
 const NOME_MAX = 40
 const RICHIESTA_MAX = 4000
 
@@ -127,8 +130,8 @@ export function normalizzaAutomazioni(value: unknown): Automazione[] {
 export function automazioneDalDigest(digestOra: string, ultimo: EsitoDigest | undefined, conFonti: boolean): Automazione {
   const attiva = ORA_VALIDA.test(digestOra)
   return {
-    id: 'digest',
-    nome: 'Digest del mattino',
+    id: ID_DIGEST,
+    nome: NOME_DIGEST,
     richiesta: richiestaDigest(conFonti),
     // Da spento l'ora non è salvata: vale quella che oggi si propone accendendolo.
     ora: attiva ? digestOra : '07:30',
@@ -141,4 +144,24 @@ export function automazioneDalDigest(digestOra: string, ultimo: EsitoDigest | un
     dal: 0,
     esito: ultimo
   }
+}
+
+/** `digestOra` per le Impostazioni e per le pagine più vecchie: l'ora se il digest è acceso, se no vuoto. */
+export function oraDelDigest(automazioni: Automazione[]): string {
+  const digest = automazioni.find((automazione) => automazione.id === ID_DIGEST)
+  return digest?.attiva ? digest.ora : ''
+}
+
+/** Il digest, finché ha il suo nome, tiene le parole di sempre. */
+function digestDiSempre(automazione: Automazione): boolean {
+  return automazione.id === ID_DIGEST && automazione.nome === NOME_DIGEST
+}
+
+export function titoloChat(automazione: Automazione, quando: Date): string {
+  const [, mese, giorno] = giornoLocale(quando).split('-')
+  return digestDiSempre(automazione) ? `Digest del ${giorno}/${mese}` : `${automazione.nome} · ${giorno}/${mese}`
+}
+
+export function testoPronta(automazione: Automazione): string {
+  return digestDiSempre(automazione) ? 'Il digest di oggi è pronto.' : `«${automazione.nome}»: la risposta è pronta.`
 }

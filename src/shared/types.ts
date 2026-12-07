@@ -1,3 +1,4 @@
+import type { Automazione } from './automazioni'
 import type { EsitoDigest } from './digest'
 
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -51,7 +52,7 @@ export type Settings = {
   apiKey: string
   /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
   retentionDays: number
-  /** Ora (HH:MM) in cui il Mac prepara da solo il digest. Vuoto: spento. */
+  /** Ora (HH:MM) dell'automazione del digest, se è accesa. Vuoto: spento. Segue `automazioni`. */
   digestOra: string
   /** Nota del quaderno attivo. Resta allineata a quel quaderno. */
   nota: string
@@ -147,7 +148,9 @@ export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
   activeId: string | null
-  /** L'ultimo digest preparato da solo. */
+  /** Richieste che partono da sole. Se in dati.json il campo manca, nasce dal digest del mattino. */
+  automazioni?: Automazione[]
+  /** L'ultimo digest delle versioni fino alla 1.11: serve solo al passaggio alle automazioni. */
   digest?: EsitoDigest
   /** Solo nelle fotografie mandate allo schermo: su disco non c'è. */
   inCorso?: InCorso | null
@@ -249,8 +252,8 @@ export const LIMITS = {
   numCtxMax: 131072
 }
 
-/** Quello che il menu e le notifiche chiedono alla finestra. */
-export type Comando = 'new-chat' | 'settings' | 'digest'
+/** Quello che il menu e le notifiche chiedono alla finestra. `apri:` è seguito dall'id di una chat. */
+export type Comando = 'new-chat' | 'settings' | `apri:${string}`
 
 export type LumeApi = {
   getState: () => Promise<PersistedState>
