@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share, SquarePen, X } from 'lucide-react'
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
+import { avvisoSpento } from '../../../shared/avviso'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
 import { contestoDi } from '../../../shared/contesto'
 import { installato } from '../../../shared/modelli'
@@ -487,9 +488,7 @@ export function ChatPane({
         <div className="mx-auto w-full max-w-[760px]">
           {status && !status.online && (
             <p className="mb-2 px-3 text-sm text-red-200/90">
-              {status.gestisceMemoria === false
-                ? `Il server non risponde${status.error ? `: ${status.error}` : ''}. Controlla l'URL nelle impostazioni.`
-                : `Ollama non è attivo${status.error ? `: ${status.error}` : ''}. Avvialo e controlla l'URL nelle impostazioni.`}
+              {avvisoSpento(status)}
               {onSistema && <Sistema onClick={onSistema} />}
             </p>
           )}
