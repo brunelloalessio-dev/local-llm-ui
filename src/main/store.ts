@@ -389,6 +389,11 @@ export function salvaAutomazione(value: unknown, adesso = new Date()): Automazio
   return salvata
 }
 
+export function eliminaAutomazione(id: string): void {
+  mettiAutomazioni(getAutomazioni().filter((item) => item.id !== id))
+  persist()
+}
+
 export function segnaEsito(id: string, esito: EsitoDigest): void {
   mettiAutomazioni(getAutomazioni().map((item) => (item.id === id ? { ...item, esito } : item)))
   persist()

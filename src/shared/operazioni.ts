@@ -52,7 +52,10 @@ export const OPERAZIONI = {
   },
   leggiArchivio: { metodo: 'GET', percorso: '/api/archivio', corpo: niente },
   importaArchivio: { metodo: 'POST', percorso: '/api/archivio', corpo: oggetto },
-  apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: campi('id') }
+  apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: campi('id') },
+  salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: oggetto },
+  eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: campi('id') },
+  provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: campi('id') }
 } satisfies Record<string, Operazione>
 
 export type NomeOperazione = keyof typeof OPERAZIONI
