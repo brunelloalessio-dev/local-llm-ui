@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { app } from 'electron'
-import { createConversation, getState, loadStore, renameConversation } from '../src/main/store'
+import { createConversation, getSettings, getState, loadStore, renameConversation, updateSettings } from '../src/main/store'
 
 const dati = () => join(app.getPath('userData'), 'dati.json')
 const copie = () => join(app.getPath('userData'), 'backup')
@@ -24,4 +24,13 @@ test('se dati.json si rovina, si riparte dall’ultima copia', () => {
   loadStore()
   assert.equal(getState().conversations[0].title, 'Prima')
   assert.ok(readdirSync(app.getPath('userData')).some((file) => file.includes('corrotto')))
+})
+
+test('la chiave del server non resta in chiaro su disco e si rilegge', () => {
+  updateSettings({ apiKey: 'chiave-di-prova' })
+  assert.ok(!readFileSync(dati(), 'utf8').includes('chiave-di-prova'))
+  loadStore()
+  assert.equal(getSettings().apiKey, 'chiave-di-prova')
+  updateSettings({ apiKey: '' })
+  assert.ok(!readFileSync(dati(), 'utf8').includes('apiKeyCifrata'))
 })

@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { controllaImpronta, scriptSostituzione } from '../src/main/aggiorna'
+
+function scena(conNuova: boolean) {
+  const radice = mkdtempSync(join(tmpdir(), 'lume-aggiorna-'))
+  const bin = join(radice, 'bin')
+  const volume = join(radice, 'volume')
+  const destinazione = join(radice, 'Applicazioni', 'Lume.app')
+  mkdirSync(bin, { recursive: true })
+  mkdirSync(destinazione, { recursive: true })
+  mkdirSync(volume, { recursive: true })
+  writeFileSync(join(destinazione, 'versione'), 'vecchia')
+  if (conNuova) {
+    mkdirSync(join(volume, 'Lume.app'))
+    writeFileSync(join(volume, 'Lume.app', 'versione'), 'nuova')
+  }
+  // Comandi di macOS finti: lo script non deve aprire né smontare nulla.
+  for (const nome of ['open', 'xattr', 'hdiutil']) {
+    writeFileSync(join(bin, nome), '#!/bin/sh\nexit 0\n')
+    chmodSync(join(bin, nome), 0o755)
+  }
+  const script = scriptSostituzione({ pid: 999_999_999, volume, dmg: join(radice, 'x.dmg'), destinazione })
+  execFileSync('bash', ['-c', script], { env: { PATH: `${bin}:/bin:/usr/bin` }, stdio: 'ignore' })
+  return destinazione
+}
+
+test('l’aggiornamento mette la versione nuova', () => {
+  const destinazione = scena(true)
+  assert.equal(readFileSync(join(destinazione, 'versione'), 'utf8'), 'nuova')
+  assert.equal(existsSync(`${destinazione}.vecchia`), false)
+})
+
+test('se la copia fallisce, resta la versione di prima', () => {
+  const destinazione = scena(false)
+  assert.equal(readFileSync(join(destinazione, 'versione'), 'utf8'), 'vecchia')
+})
+
+test('un file che non corrisponde allo sha256 viene rifiutato', async () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'lume-impronta-')), 'x')
+  writeFileSync(file, 'abc')
+  await controllaImpronta(file, 'sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+  await controllaImpronta(file, undefined)
+  await assert.rejects(() => controllaImpronta(file, `sha256:${'0'.repeat(64)}`))
+})

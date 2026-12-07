@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { app, safeStorage } from 'electron'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
@@ -162,21 +162,48 @@ function ultimaCopiaBuona(): PersistedState | null {
   return null
 }
 
+/** Chiave salvata che questa copia non riesce ad aprire: si conserva com'è. */
+let chiaveIlleggibile = ''
+
+function decifra(cifrata: unknown): string {
+  if (typeof cifrata !== 'string' || !cifrata) return ''
+  try {
+    return safeStorage.decryptString(Buffer.from(cifrata, 'base64'))
+  } catch {
+    chiaveIlleggibile = cifrata
+    return ''
+  }
+}
+
+/** La chiave del server non resta in chiaro in dati.json: la cifra il Portachiavi. */
+function perIlDisco(): unknown {
+  const { apiKey } = data.settings
+  if (apiKey) {
+    chiaveIlleggibile = ''
+    if (!safeStorage.isEncryptionAvailable()) return data
+    const apiKeyCifrata = safeStorage.encryptString(apiKey).toString('base64')
+    return { ...data, settings: { ...data.settings, apiKey: '', apiKeyCifrata } }
+  }
+  if (!chiaveIlleggibile) return data
+  return { ...data, settings: { ...data.settings, apiKeyCifrata: chiaveIlleggibile } }
+}
+
 function persist(): void {
   copiaDelGiorno()
   const dir = app.getPath('userData')
   mkdirSync(dir, { recursive: true })
   const target = filePath()
   const tmp = target + '.tmp'
-  writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8')
+  writeFileSync(tmp, JSON.stringify(perIlDisco(), null, 2), 'utf8')
   renameSync(tmp, target)
 }
 
 function leggi(percorso: string): PersistedState | null {
   try {
     const parsed = JSON.parse(readFileSync(percorso, 'utf8')) as Partial<PersistedState>
+    const salvate = parsed.settings as (Settings & { apiKeyCifrata?: string }) | undefined
     return {
-      settings: clampSettings(parsed.settings),
+      settings: clampSettings({ ...salvate, apiKey: salvate?.apiKey || decifra(salvate?.apiKeyCifrata) }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null
     }
