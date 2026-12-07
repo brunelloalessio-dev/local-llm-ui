@@ -126,7 +126,7 @@ Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Sa
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
-**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare **Il computer non risponde**; un messaggio non partito resta in attesa e parte da solo. Anche aprendo l’icona a computer spento Lume si apre e dice che non lo trova, invece di restare nera; vale se il telefono si è collegato negli ultimi 30 giorni.
+**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare una candela spenta con **Lume non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può. Aprendo la pagina a computer spento dall’indirizzo con i numeri compare la stessa candela, se il telefono si è collegato negli ultimi 30 giorni. Dall’icona di `lume.local` invece per ora può restare nera e poi bianca: è un difetto noto.
 
 Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python, indirizzo del modello, tipo di server, chiave, giorni delle chat, apertura all'accensione e **Rimetti una copia**.
 
