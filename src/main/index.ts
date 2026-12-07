@@ -1,3 +1,9 @@
+/*
+ * Lume. Copyright (C) 2026 Alessio Brunello.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
+ * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
+ */
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'

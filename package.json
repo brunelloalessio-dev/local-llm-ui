@@ -3,7 +3,7 @@
   "version": "1.13.2",
   "description": "Chat in italiano per un modello che gira sul tuo computer (Ollama o server in formato OpenAI), con ricerca web.",
   "author": "Alessio Brunello",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "AGPL-3.0-only",
   "main": "./out/main/index.js",
   "private": true,
   "scripts": {
@@ -21,7 +21,7 @@
   "build": {
     "appId": "app.lume.desktop",
     "productName": "Lume",
-    "copyright": "Copyright © 2026 Alessio Brunello. Tutti i diritti riservati.",
+    "copyright": "Copyright © 2026 Alessio Brunello. Licenza AGPL-3.0, vedi NOTICE.",
     "asar": true,
     "npmRebuild": false,
     "files": [
@@ -48,6 +48,10 @@
       {
         "from": "LICENSE",
         "to": "LICENZA.txt"
+      },
+      {
+        "from": "NOTICE",
+        "to": "NOTICE.txt"
       }
     ],
     "directories": {

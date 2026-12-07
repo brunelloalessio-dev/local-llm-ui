@@ -92,7 +92,13 @@ Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, Ope
 
 ## Licenza
 
-© 2026 Alessio Brunello. Tutti i diritti riservati. Puoi usare gratis le versioni ufficiali per uso personale, ma non copiarle, modificarle o ridistribuirle: i dettagli sono in [LICENSE](LICENSE).
+© 2026 Alessio Brunello. Lume è software libero con licenza [GNU AGPL-3.0](LICENSE) e alcune [condizioni aggiuntive](NOTICE). Puoi usarla, modificarla e darla ad altri, ma:
+
+- chi la riceve da te deve poter avere anche il codice, con la stessa licenza; lo stesso se la modifichi e la fai usare dalla rete;
+- il creatore resta citato in modo visibile, e una versione modificata dice di esserlo;
+- il nome «Lume», il logo e la candela non sono concessi come marchi.
+
+Quello che scrivi e le risposte che ottieni restano tuoi. Nessuna garanzia. Le versioni fino alla 1.13.2 restano con la licenza di allora. Vuoi contribuire? Leggi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Per chi sviluppa
 
