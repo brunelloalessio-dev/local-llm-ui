@@ -1,7 +1,9 @@
-import { deflateSync } from 'zlib'
-import { mkdirSync, writeFileSync } from 'fs'
+import { execFileSync } from 'child_process'
+import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
+import { deflateSync } from 'zlib'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -103,5 +105,64 @@ function draw(size) {
 
 const build = join(root, 'build')
 mkdirSync(build, { recursive: true })
-writeFileSync(join(build, 'icon.png'), draw(1024))
+const master = join(build, 'icon.png')
+const icns = join(build, 'icon.icns')
+writeFileSync(master, draw(1024))
+
+const iconset = join(build, 'icon.iconset')
+rmSync(iconset, { recursive: true, force: true })
+mkdirSync(iconset)
+for (const size of [16, 32, 128, 256, 512]) {
+  execFileSync('sips', ['-z', String(size), String(size), master, '--out', join(iconset, `icon_${size}x${size}.png`)])
+  execFileSync('sips', [
+    '-z',
+    String(size * 2),
+    String(size * 2),
+    master,
+    '--out',
+    join(iconset, `icon_${size}x${size}@2x.png`)
+  ])
+}
+execFileSync('iconutil', ['-c', 'icns', iconset, '-o', icns])
+rmSync(iconset, { recursive: true, force: true })
+
+// setIcon non riceve la maschera di macOS. Chiediamo al sistema l'icona già
+// a squircle (margine, angoli, ombra) e quella va nel Dock durante lo sviluppo.
+const bundle = join(tmpdir(), `lume-icon-${process.pid}.app`)
+rmSync(bundle, { recursive: true, force: true })
+mkdirSync(join(bundle, 'Contents', 'MacOS'), { recursive: true })
+mkdirSync(join(bundle, 'Contents', 'Resources'), { recursive: true })
+copyFileSync(icns, join(bundle, 'Contents', 'Resources', 'icon.icns'))
+copyFileSync('/bin/echo', join(bundle, 'Contents', 'MacOS', 'Lume'))
+chmodSync(join(bundle, 'Contents', 'MacOS', 'Lume'), 0o755)
+writeFileSync(
+  join(bundle, 'Contents', 'Info.plist'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIconFile</key>
+  <string>icon.icns</string>
+  <key>CFBundleIdentifier</key>
+  <string>app.lume.icona</string>
+  <key>CFBundleName</key>
+  <string>Lume</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>Lume</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+</dict>
+</plist>
+`
+)
+execFileSync('codesign', ['--force', '--sign', '-', bundle])
+const dock = join(build, 'icon-dock.png')
+execFileSync('swift', [join(root, 'scripts', 'dock.swift'), bundle, dock])
+rmSync(bundle, { recursive: true, force: true })
 console.log('build/icon.png')
+console.log('build/icon.icns')
+console.log('build/icon-dock.png')

@@ -119,15 +119,21 @@ function createWindow(): void {
 
 app.setName('Lume')
 
-function iconaApp(): string {
-  const nelProgetto = join(app.getAppPath(), 'build', 'icon.png')
-  if (existsSync(nelProgetto)) return nelProgetto
-  return join(process.resourcesPath, 'icon.png')
+function iconaDock(): string | null {
+  // L'app installata usa l'icona del bundle: macOS la taglia a squircle.
+  // setIcon mostra il bitmap com'è, quindi solo in sviluppo passiamo
+  // l'immagine che il sistema ha già sagomato.
+  if (app.isPackaged || process.platform !== 'darwin') return null
+  const candidati = [join(app.getAppPath(), 'build', 'icon-dock.png'), join(process.cwd(), 'build', 'icon-dock.png')]
+  return candidati.find((percorso) => existsSync(percorso)) ?? null
 }
 
 app.whenReady().then(() => {
-  const icona = nativeImage.createFromPath(iconaApp())
-  if (!icona.isEmpty()) app.dock?.setIcon(icona)
+  const percorso = iconaDock()
+  if (percorso) {
+    const icona = nativeImage.createFromPath(percorso)
+    if (!icona.isEmpty()) app.dock?.setIcon(icona)
+  }
   loadStore()
   startRemote()
   createWindow()
