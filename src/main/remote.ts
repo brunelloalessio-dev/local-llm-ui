@@ -8,11 +8,13 @@ import { dirname, extname, join, normalize } from 'path'
 import { app } from 'electron'
 import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
 import { startChat, stopChat } from './chat'
-import { ollamaStatus } from './ollama'
+import { ollamaStatus, unloadModel } from './ollama'
 import {
   createConversation,
+  decidiMemoria,
   deleteConversation,
   getSettings,
+  rewindLastTurn,
   getState,
   renameConversation,
   saveConversation,
@@ -174,7 +176,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   cors(req, res)
   const tipo = TIPI[extname(file)] || 'application/octet-stream'
   if (extname(file) === '.html' || extname(file) === '.webmanifest' || file.endsWith('sw.js')) {
-    res.setHeader('Cache-Control', 'no-cache')
+    res.setHeader('Cache-Control', 'no-store')
   }
   res.writeHead(200, { 'Content-Type': tipo })
   res.end(readFileSync(file))
@@ -199,6 +201,14 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     json(req, res, 200, await ollamaStatus(getSettings().ollamaUrl))
     return
   }
+  if (req.method === 'POST' && pathname === '/api/unload') {
+    const body = await bodyJson(req)
+    const settings = getSettings()
+    const name = String(body.model || settings.defaultModel)
+    await unloadModel(settings.ollamaUrl, name)
+    json(req, res, 200, await ollamaStatus(settings.ollamaUrl))
+    return
+  }
   if (req.method === 'POST' && pathname === '/api/settings') {
     const partial = await bodyJson(req)
     updateSettings(partial as Partial<Settings>)
@@ -219,6 +229,18 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   if (req.method === 'POST' && pathname === '/api/conversations/delete') {
     const body = await bodyJson(req)
     deleteConversation(String(body.id || ''))
+    json(req, res, 200, snapshot())
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/conversations/rewind') {
+    const body = await bodyJson(req)
+    const result = rewindLastTurn(String(body.id || ''))
+    json(req, res, 200, { text: result?.text ?? null, image: result?.image ?? null, state: snapshot() })
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/conversations/memoria') {
+    const body = await bodyJson(req)
+    decidiMemoria(String(body.conversationId || ''), String(body.messageId || ''), Boolean(body.tieni))
     json(req, res, 200, snapshot())
     return
   }

@@ -4,13 +4,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'SF Pro Text',
-          'Segoe UI',
-          'sans-serif'
-        ]
+        sans: ['"Nunito Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif']
       }
     }
   },

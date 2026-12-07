@@ -2,13 +2,16 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell } from 'e
 import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
+import { controllaAggiornamenti } from './aggiorna'
 import { startChat, stopChat } from './chat'
 import { remoteInfo, startRemote, stopRemote } from './remote'
-import { ollamaStatus } from './ollama'
+import { ollamaStatus, unloadModel } from './ollama'
 import {
   createConversation,
+  decidiMemoria,
   deleteConversation,
   getSettings,
+  rewindLastTurn,
   getState,
   loadStore,
   renameConversation,
@@ -70,6 +73,10 @@ function createWindow(): void {
       label: 'Lume',
       submenu: [
         { role: 'about', label: 'Informazioni su Lume' },
+        {
+          label: 'Cerca aggiornamenti…',
+          click: () => void controllaAggiornamenti(mainWindow, true)
+        },
         { type: 'separator' },
         { role: 'hide', label: 'Nascondi Lume' },
         { role: 'hideOthers', label: 'Nascondi le altre' },
@@ -137,6 +144,7 @@ app.whenReady().then(() => {
   loadStore()
   startRemote()
   createWindow()
+  setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
@@ -159,6 +167,13 @@ ipcMain.handle('settings:save', (_event, partial: Partial<Settings>) => {
 
 ipcMain.handle('ollama:status', async () => ollamaStatus(getSettings().ollamaUrl))
 
+ipcMain.handle('ollama:unload', async (_event, model: string) => {
+  const settings = getSettings()
+  const name = String(model || settings.defaultModel)
+  await unloadModel(settings.ollamaUrl, name)
+  return ollamaStatus(settings.ollamaUrl)
+})
+
 ipcMain.handle('conversation:create', () => {
   createConversation()
   return snapshot()
@@ -171,6 +186,16 @@ ipcMain.handle('conversation:rename', (_event, id: string, title: string) => {
 
 ipcMain.handle('conversation:delete', (_event, id: string) => {
   deleteConversation(id)
+  return snapshot()
+})
+
+ipcMain.handle('conversation:rewind', (_event, id: string) => {
+  const result = rewindLastTurn(id)
+  return { text: result?.text ?? null, image: result?.image ?? null, state: snapshot() }
+})
+
+ipcMain.handle('conversation:memoria', (_event, conversationId: string, messageId: string, tieni: boolean) => {
+  decidiMemoria(conversationId, messageId, tieni)
   return snapshot()
 })
 

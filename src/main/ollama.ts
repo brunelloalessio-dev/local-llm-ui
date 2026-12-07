@@ -84,6 +84,7 @@ function toApiMessage(message: OllamaMessage): Record<string, unknown> {
   if (message.thinking) out.thinking = message.thinking
   if (message.tool_calls?.length) out.tool_calls = message.tool_calls
   if (message.tool_name) out.tool_name = message.tool_name
+  if (message.images?.length) out.images = message.images
   return out
 }
 
@@ -191,6 +192,47 @@ export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
         : 'Ollama non è attivo su questo indirizzo.'
     }
   }
+}
+
+export async function unloadModel(baseUrl: string, model: string): Promise<void> {
+  const root = baseUrl.replace(/\/+$/, '')
+  const response = await fetch(`${root}/api/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, keep_alive: 0 }),
+    signal: AbortSignal.timeout(20000)
+  })
+  const text = await response.text()
+  if (!response.ok) throw new Error(explainOllamaError(response.status, text))
+}
+
+export async function askOnce(
+  settings: Settings,
+  model: string,
+  system: string,
+  user: string,
+  signal: AbortSignal
+): Promise<string> {
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
+  const response = await fetch(`${root}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      stream: false,
+      think: false,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user }
+      ],
+      options: { temperature: 0.3, num_ctx: Math.min(settings.numCtx, 8192) },
+      keep_alive: '30m'
+    }),
+    signal
+  })
+  if (!response.ok) return ''
+  const data = (await response.json()) as { message?: { content?: string } }
+  return data.message?.content || ''
 }
 
 export function modelIsLoaded(status: OllamaStatus, model: string): boolean {

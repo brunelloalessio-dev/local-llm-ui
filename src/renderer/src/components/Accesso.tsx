@@ -88,7 +88,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                   : 'Apri Lume sul Mac, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
         {stato === 'safari' && (
-          <a href={CASA} className="mt-5 inline-block rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
+          <a href={CASA} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">
             Apri Lume
           </a>
         )}
@@ -96,7 +96,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
           <button
             type="button"
             onClick={() => void cerca()}
-            className="mt-5 rounded-full bg-white px-4 py-2 text-sm font-medium text-black"
+            className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium"
           >
             {stato === 'chiedi' ? 'Consenti e collega' : 'Cerca di nuovo'}
           </button>

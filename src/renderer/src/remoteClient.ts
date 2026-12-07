@@ -1,4 +1,4 @@
-import type { ChatEvent, ChatStart, LumeApi, RemoteInfo, Settings } from '../../shared/types'
+import type { ChatEvent, ChatStart, LumeApi, OllamaStatus, RemoteInfo, RewindResult, Settings } from '../../shared/types'
 
 const PORTA = 8787
 const CHIAVE = 'lume-server'
@@ -151,11 +151,19 @@ export function createRemoteApi(url: string): LumeApi {
     saveSettings: (settings: Partial<Settings>) =>
       call('/api/settings', { method: 'POST', body: JSON.stringify(settings) }),
     ollamaStatus: () => call('/api/status'),
+    unloadModel: (model) => call<OllamaStatus>('/api/unload', { method: 'POST', body: JSON.stringify({ model }) }),
     createConversation: () => call('/api/conversations', { method: 'POST', body: '{}' }),
     renameConversation: (id, title) =>
       call('/api/conversations/rename', { method: 'POST', body: JSON.stringify({ id, title }) }),
     deleteConversation: (id) =>
       call('/api/conversations/delete', { method: 'POST', body: JSON.stringify({ id }) }),
+    rewindLastTurn: (id) =>
+      call<RewindResult>('/api/conversations/rewind', { method: 'POST', body: JSON.stringify({ id }) }),
+    decidiMemoria: (conversationId, messageId, tieni) =>
+      call('/api/conversations/memoria', {
+        method: 'POST',
+        body: JSON.stringify({ conversationId, messageId, tieni })
+      }),
     setActive: (id) => call('/api/conversations/active', { method: 'POST', body: JSON.stringify({ id }) }),
     patchConversation: (id, patch) =>
       call('/api/conversations/patch', { method: 'POST', body: JSON.stringify({ id, ...patch }) }),
@@ -186,6 +194,7 @@ export function createRemoteApi(url: string): LumeApi {
           fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac.')
           return
         }
+        let rispostaAlle = 0
         while (!controller.signal.aborted) {
           await new Promise((resolve) => setTimeout(resolve, 400))
           if (controller.signal.aborted) return
@@ -199,8 +208,10 @@ export function createRemoteApi(url: string): LumeApi {
           for (const item of batch.items || []) {
             after = item.n
             listeners.forEach((fn) => fn(item.event))
-            if (item.event.type === 'done' || item.event.type === 'error' || item.event.type === 'aborted') return
+            if (item.event.type === 'error' || item.event.type === 'aborted' || item.event.type === 'coda') return
+            if (item.event.type === 'done') rispostaAlle = Date.now()
           }
+          if (rispostaAlle && Date.now() - rispostaAlle > 90_000) return
         }
       })()
     },

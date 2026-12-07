@@ -1,12 +1,16 @@
-const CACHE = 'lume-pwa-3'
+const CACHE = 'lume-pwa-4'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png']))
+      .then((cache) => cache.addAll(['/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png']))
       .then(() => self.skipWaiting())
   )
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {

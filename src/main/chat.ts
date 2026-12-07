@@ -1,10 +1,12 @@
+import { leggiCoda } from '../shared/coda'
+import { compattaPagine } from '../shared/archivio'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
-
-type Emit = (event: ChatEvent) => void
-import { modelIsLoaded, ollamaStatus, streamChat } from './ollama'
+import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
 import { getConversation, getSettings, saveConversation } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
+
+type Emit = (event: ChatEvent) => void
 
 let current: AbortController | null = null
 
@@ -37,7 +39,8 @@ function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unkno
       id: crypto.randomUUID(),
       name,
       label: `Ho cercato: ${query || 'query vuota'}`,
-      detail: lines.join('\n\n')
+      detail: lines.join('\n\n'),
+      sources: fonti(results)
     }
   }
   const url = payload.url || String(args.url || '')
@@ -52,8 +55,30 @@ function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unkno
     id: crypto.randomUUID(),
     name,
     label: `Ho letto: ${payload.title || host}`,
-    detail: [url, preview].filter(Boolean).join('\n\n')
+    detail: [url, preview].filter(Boolean).join('\n\n'),
+    sources: fonti([{ title: payload.title || host, url }])
   }
+}
+
+function fonti(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
+  const seen = new Set<string>()
+  const out: { title: string; url: string }[] = []
+  for (const result of results) {
+    const url = (result.url || '').trim()
+    if (!url.startsWith('http') || seen.has(url)) continue
+    seen.add(url)
+    out.push({ title: (result.title || url).trim(), url })
+  }
+  return out
+}
+
+function base64Foto(dataUrl: string | undefined): string | null {
+  if (!dataUrl) return null
+  const match = dataUrl.match(/^data:image\/(?:jpeg|jpg|png|webp);base64,([a-z0-9+/=\s]+)$/i)
+  if (!match) return null
+  const raw = match[1].replace(/\s/g, '')
+  if (raw.length < 32 || raw.length > 1_800_000) return null
+  return raw
 }
 
 function assistantMessage(conversation: Conversation, id: string): UiMessage {
@@ -88,19 +113,40 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   }
 
   const text = request.text.trim()
-  if (!text) return
+  const foto = base64Foto(request.image)
+  const perIlModello = text || (foto ? 'Guarda questa foto.' : '')
+  if (!perIlModello) {
+    emit({
+      type: 'error',
+      conversationId: request.conversationId,
+      messageId: request.assistantId,
+      message: 'Scrivi un messaggio o allega una foto.'
+    })
+    return
+  }
 
   conversation.mode = request.mode
   conversation.model = request.model
   conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text)
+  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || 'Foto')
 
-  const userMessage: UiMessage = { id: request.userId, role: 'user', content: text }
+  const userMessage: UiMessage = {
+    id: request.userId,
+    role: 'user',
+    content: text,
+    image: foto ? request.image : undefined
+  }
   const draft: UiMessage = { id: request.assistantId, role: 'assistant', content: '', traces: [] }
   conversation.messages.push(userMessage, draft)
-  conversation.transcript.push({ role: 'user', content: text })
+  for (const message of conversation.transcript) {
+    if (message.images) delete message.images
+  }
+  const turno: OllamaMessage = { role: 'user', content: perIlModello }
+  if (foto) turno.images = [foto]
+  conversation.transcript.push(turno)
   saveConversation(conversation)
 
+  compattaPagine(conversation.transcript)
   const settings = getSettings()
   const status = await ollamaStatus(settings.ollamaUrl)
   const coldStart = !modelIsLoaded(status, request.model)
@@ -130,7 +176,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   let toolsEnabled = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
-  const system = systemPrompt(request.mode, request.webSearch)
+  const system = systemPrompt(request.mode, request.webSearch, settings.nota)
 
   try {
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
@@ -227,8 +273,10 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
           content: result.content,
           thinking: result.thinking || undefined
         })
+        compattaPagine(conversation.transcript)
         saveConversation(conversation)
         emit({ type: 'done', conversation })
+        await proponi(emit, conversation, draft.id, perIlModello, result.content, controller.signal)
         return
       }
 
@@ -254,6 +302,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
     }
     saveConversation(conversation)
     emit({ type: 'done', conversation })
+    await proponi(emit, conversation, draft.id, perIlModello, visible.content, controller.signal)
   } catch (error) {
     if (controller.signal.aborted) {
       aborted(emit, conversation)
@@ -263,6 +312,52 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
     finishError(emit, conversation, draft.id, message)
   } finally {
     if (current === controller) current = null
+  }
+}
+
+const CODA = `Rispondi soltanto con un oggetto JSON, senza testo intorno.
+Forma: {"memoria":[],"seguiti":[]}
+memoria: zero, una o due frasi nuove e stabili sull'utente (dove vive, gusti, lavoro, progetti). Niente notizie, niente fatti del giorno, niente cose già scritte nella nota. Ogni frase sta in 140 caratteri. Se non c'è niente, array vuoto.
+seguiti: tre messaggi brevi che l'utente potrebbe scrivere adesso per continuare, concreti, in italiano, massimo 90 caratteri. Non scrivere "dimmi di più".`
+
+async function proponi(
+  emit: Emit,
+  conversation: Conversation,
+  messageId: string,
+  domanda: string,
+  risposta: string,
+  signal: AbortSignal
+): Promise<void> {
+  const vuota = { type: 'coda' as const, conversationId: conversation.id, messageId, seguiti: [], memoria: [] }
+  if (signal.aborted || !risposta.trim()) {
+    emit(vuota)
+    return
+  }
+  try {
+    const settings = getSettings()
+    const nota = settings.nota.trim().slice(0, 3000)
+    const raw = await askOnce(
+      settings,
+      conversation.model,
+      CODA,
+      `Nota già salvata:\n${nota || '(vuota)'}\n\nMessaggio:\n${domanda.slice(0, 1000)}\n\nRisposta:\n${risposta.slice(0, 2500)}`,
+      signal
+    )
+    if (signal.aborted) return
+    const fresco = getConversation(conversation.id)
+    const message = fresco?.messages.find((item) => item.id === messageId)
+    const ultimo = fresco?.messages[fresco.messages.length - 1]
+    if (!fresco || !message || ultimo?.id !== messageId) {
+      emit(vuota)
+      return
+    }
+    const coda = leggiCoda(raw)
+    message.seguiti = coda.seguiti
+    if (coda.memoria.length) message.memoria = { righe: coda.memoria, stato: 'proposta' }
+    saveConversation(fresco)
+    emit({ ...vuota, seguiti: coda.seguiti, memoria: coda.memoria })
+  } catch {
+    if (!signal.aborted) emit(vuota)
   }
 }
 

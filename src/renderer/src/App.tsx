@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ChatEvent, Conversation, Mode, OllamaStatus, PersistedState } from '../../shared/types'
+import { AggiornaPagina } from './components/AggiornaPagina'
 import { ChatPane } from './components/ChatPane'
 import { dimenticaServer } from './remoteClient'
 import { SettingsModal } from './components/SettingsModal'
@@ -21,12 +22,21 @@ export default function App() {
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [trascina, setTrascina] = useState<number | null>(null)
+  const shell = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
+  const [foto, setFoto] = useState<string | null>(null)
   const [idleMode, setIdleMode] = useState<Mode>('chat')
-  const [idleSearch, setIdleSearch] = useState(false)
+  const [idleSearch, setIdleSearch] = useState(true)
+  const [unloading, setUnloading] = useState(false)
   const [streaming, setStreaming] = useState<{ conversationId: string; messageId: string } | null>(null)
   const [activity, setActivity] = useState('')
   const pending = useRef<Pending | null>(null)
+  const menuRef = useRef(menu)
+  const settingsRef = useRef(settingsOpen)
+  const dragRef = useRef<number | null>(null)
+  menuRef.current = menu
+  settingsRef.current = settingsOpen
   const frame = useRef(0)
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
@@ -85,6 +95,76 @@ export default function App() {
     },
     [flush]
   )
+
+  const paginaPronta = state !== null
+
+  useEffect(() => {
+    const el = shell.current
+    if (!paginaPronta || !el) return
+    let startX = 0
+    let startY = 0
+    let base = 0
+    let axis: '' | 'x' | 'y' = ''
+    let active = false
+
+    function setLive(value: number | null) {
+      dragRef.current = value
+      setTrascina(value)
+    }
+
+    function down(event: TouchEvent) {
+      if (window.innerWidth >= 768 || settingsRef.current) return
+      if (event.touches.length !== 1) return
+      const touch = event.touches[0]
+      const target = event.target
+      const bordo = touch.clientX < 28 || (target instanceof Element && !!target.closest('.menu-presa'))
+      if (!bordo && target instanceof Element && target.closest('input, textarea, button, select, a')) return
+      if (bordo && !menuRef.current) event.preventDefault()
+      startX = touch.clientX
+      startY = touch.clientY
+      base = menuRef.current ? 1 : 0
+      axis = ''
+      active = true
+    }
+
+    function move(event: TouchEvent) {
+      if (!active || event.touches.length !== 1) return
+      const touch = event.touches[0]
+      const dx = touch.clientX - startX
+      const dy = touch.clientY - startY
+      if (!axis) {
+        if (Math.hypot(dx, dy) < 10) return
+        axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'
+        if (axis === 'y' || (base === 0 && dx < 0)) {
+          active = false
+          return
+        }
+      }
+      if (axis !== 'x') return
+      event.preventDefault()
+      setLive(Math.min(1, Math.max(0, base + dx / window.innerWidth)))
+    }
+
+    function up() {
+      if (!active && dragRef.current == null) return
+      active = false
+      const value = dragRef.current
+      if (value == null) return
+      setMenu(value > 0.45)
+      setLive(null)
+    }
+
+    el.addEventListener('touchstart', down, { passive: false, capture: true })
+    el.addEventListener('touchmove', move, { passive: false, capture: true })
+    el.addEventListener('touchend', up, { capture: true })
+    el.addEventListener('touchcancel', up, { capture: true })
+    return () => {
+      el.removeEventListener('touchstart', down, { capture: true })
+      el.removeEventListener('touchmove', move, { capture: true })
+      el.removeEventListener('touchend', up, { capture: true })
+      el.removeEventListener('touchcancel', up, { capture: true })
+    }
+  }, [paginaPronta])
 
   useEffect(() => {
     let alive = true
@@ -153,6 +233,16 @@ export default function App() {
       })
       return
     }
+    if (event.type === 'coda') {
+      setState((current) =>
+        patchMessage(current, event.conversationId, event.messageId, (message) => ({
+          ...message,
+          seguiti: event.seguiti,
+          memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
+        }))
+      )
+      return
+    }
     if (event.type === 'done' || event.type === 'aborted') {
       pending.current = null
       setStreaming(null)
@@ -174,31 +264,36 @@ export default function App() {
 
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
 
-  async function send(text?: string) {
+  async function send(text?: string, source?: PersistedState, image?: string | null) {
+    const allegata = image === undefined ? foto : image
     const content = (text ?? draft).trim()
-    if (!content || streaming || !state) return
-    let conversation = active
+    const base = source ?? state
+    if ((!content && !allegata) || streaming || !base) return
+    let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
     if (!conversation) {
       const snapshot = await window.lume.createConversation()
       conversation = snapshot.conversations[0] ?? null
       if (conversation) setState(snapshot)
     }
     if (!conversation) return
-    const mode = active?.mode ?? idleMode
-    const webSearch = active?.webSearch ?? idleSearch
-    const model = active?.model || state.settings.defaultModel
+    const mode = conversation?.mode ?? idleMode
+    const webSearch = conversation?.webSearch ?? idleSearch
+    const model = conversation?.model || base.settings.defaultModel
     const userId = nuovoId()
     const assistantId = nuovoId()
     const conversationId = conversation.id
     setDraft('')
+    setFoto(null)
     setStreaming({ conversationId, messageId: assistantId })
     setActivity('Attendo il modello…')
     setState((current) => {
-      if (!current) return current
-      const exists = current.conversations.some((item) => item.id === conversationId)
-      const list = exists ? current.conversations : [conversation, ...current.conversations]
+      const origin = source ?? current
+      if (!origin) return current
+      const exists = origin.conversations.some((item) => item.id === conversationId)
+      const list = exists ? origin.conversations : [conversation, ...origin.conversations]
       return {
-        ...current,
+        ...(current ?? origin),
+        settings: origin.settings,
         activeId: conversationId,
         conversations: list.map((item) =>
           item.id === conversationId
@@ -207,10 +302,10 @@ export default function App() {
                 mode,
                 model,
                 webSearch,
-                title: item.title === 'Nuova chat' ? content.replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
+                title: item.title === 'Nuova chat' ? (content || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
                 messages: [
                   ...item.messages,
-                  { id: userId, role: 'user' as const, content },
+                  { id: userId, role: 'user' as const, content, image: allegata || undefined },
                   { id: assistantId, role: 'assistant' as const, content: '', traces: [] }
                 ]
               }
@@ -223,10 +318,74 @@ export default function App() {
       userId,
       assistantId,
       text: content,
+      image: allegata || undefined,
       mode,
       model,
       webSearch
     })
+  }
+
+  async function digestOggi() {
+    if (streaming) return
+    let id = active?.id && active.messages.length === 0 ? active.id : null
+    if (!id) {
+      const created = await window.lume.createConversation()
+      id = created.activeId
+    }
+    if (!id) return
+    const snapshot = await window.lume.patchConversation(id, { mode: 'digest', webSearch: true })
+    setState(snapshot)
+    setDraft(
+      'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Cerca in rete, leggi le pagine utili e cita le fonti.'
+    )
+    setMenu(false)
+  }
+
+  async function unload() {
+    if (!state || streaming || unloading) return
+    const model = active?.model || state.settings.defaultModel
+    if (!model) return
+    setUnloading(true)
+    try {
+      setStatus(await window.lume.unloadModel(model))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      setStatus((current) =>
+        current ? { ...current, error: message } : { online: false, models: [], loaded: [], error: message }
+      )
+    } finally {
+      setUnloading(false)
+    }
+  }
+
+  async function editLast() {
+    if (!active || streaming) return
+    const result = await window.lume.rewindLastTurn(active.id)
+    setState(result.state)
+    setDraft(result.text || '')
+    setFoto(result.image)
+  }
+
+  async function retryLast() {
+    if (!active || streaming) return
+    const result = await window.lume.rewindLastTurn(active.id)
+    if (!result.text && !result.image) {
+      setState(result.state)
+      return
+    }
+    await send(result.text || '', result.state, result.image)
+  }
+
+  async function nuovaChat() {
+    setMenu(false)
+    await mutate(() => window.lume.createConversation())
+  }
+
+  async function memoria(tieni: boolean) {
+    if (!active || streaming) return
+    const message = [...active.messages].reverse().find((item) => item.role === 'assistant' && item.memoria?.stato === 'proposta')
+    if (!message) return
+    mergeSnapshot(await window.lume.decidiMemoria(active.id, message.id, tieni))
   }
 
   async function mutate(run: () => Promise<PersistedState>) {
@@ -239,18 +398,30 @@ export default function App() {
 
   const model = active?.model || state.settings.defaultModel
 
+  const stretto = window.matchMedia('(max-width: 767px)').matches
+  const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
+
   return (
     <Tooltip.Provider delayDuration={350}>
-    <div className="flex h-full">
-      {menu && (
-        <button
-          type="button"
-          className="fixed inset-0 z-20 bg-black/60 md:hidden"
-          aria-label="Chiudi conversazioni"
-          onClick={() => setMenu(false)}
-        />
-      )}
-      <div className={`${menu ? 'fixed inset-0 z-30 flex' : 'hidden'} md:static md:inset-auto md:flex`}>
+    <div ref={shell} className="flex h-full">
+      <div className="menu-presa" aria-hidden="true" />
+      <button
+        type="button"
+        className={`phone-shade md:hidden ${trascina != null ? 'is-dragging' : ''}`}
+        style={{ opacity: aperto, pointerEvents: aperto > 0 ? 'auto' : 'none' }}
+        aria-label="Chiudi conversazioni"
+        tabIndex={aperto > 0 ? 0 : -1}
+        onClick={() => setMenu(false)}
+      />
+      <div
+        className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${trascina != null ? 'is-dragging' : ''}`}
+        style={
+          stretto
+            ? { transform: `translateX(${(aperto - 1) * 100}%)`, pointerEvents: aperto > 0 ? 'auto' : 'none' }
+            : undefined
+        }
+        aria-hidden={stretto ? aperto === 0 : undefined}
+      >
         <Sidebar
           conversations={state.conversations}
           activeId={state.activeId}
@@ -267,6 +438,9 @@ export default function App() {
           }}
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
           onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
+          onDigest={() => void digestOggi()}
+          onUnload={() => void unload()}
+          unloading={unloading}
           onOpenSettings={() => {
             setMenu(false)
             setSettingsOpen(true)
@@ -294,10 +468,15 @@ export default function App() {
         status={status}
         draft={draft}
         onDraft={setDraft}
+        image={foto}
+        onImage={setFoto}
         busy={streaming !== null}
         activity={streaming && streaming.conversationId === (active?.id ?? '') ? activity : ''}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
+        onSeguito={(text) => void send(text, undefined, null)}
+        onMemoria={(tieni) => void memoria(tieni)}
+        onNew={() => void nuovaChat()}
         onStop={() => window.lume.stopChat()}
         onMode={(mode) => {
           const webSearch = mode === 'chat' ? (active?.webSearch ?? idleSearch) : true
@@ -326,7 +505,11 @@ export default function App() {
         onThink={(think) => {
           void window.lume.saveSettings({ think }).then(mergeSnapshot)
         }}
+        onEditLast={() => void editLast()}
+        onRetryLast={() => void retryLast()}
+        onDigest={() => void digestOggi()}
       />
+      <AggiornaPagina occupata={streaming != null} />
       {settingsOpen && (
         <SettingsModal
           initial={state.settings}
