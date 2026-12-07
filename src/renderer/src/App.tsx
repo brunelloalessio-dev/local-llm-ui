@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni } from '../../shared/quaderni'
-import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState } from '../../shared/types'
+import { conDocumenti, documentiDi } from '../../shared/allegati'
+import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
 import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
@@ -10,6 +11,7 @@ import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
 type Pending = { conversationId: string; messageId: string; content: string; thinking: string }
+type Attesa = { text: string; image: string | null; documenti: Documento[] }
 
 function nuovoId(): string {
   try {
@@ -28,7 +30,9 @@ export default function App() {
   const shell = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [foto, setFoto] = useState<string | null>(null)
-  const [documento, setDocumento] = useState<Documento | null>(null)
+  const [documenti, setDocumenti] = useState<Documento[]>([])
+  const [attesa, setAttesa] = useState(false)
+  const [cercaPronta, setCercaPronta] = useState('')
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const [unloading, setUnloading] = useState(false)
@@ -48,6 +52,10 @@ export default function App() {
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
   const mancati = useRef(0)
+  const ultimoInvio = useRef<Attesa | null>(null)
+  const attesaRef = useRef<Attesa | null>(null)
+  const invioPartito = useRef(false)
+  const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
 
   const mergeSnapshot = useCallback((snapshot: PersistedState) => {
     setState((current) => {
@@ -193,7 +201,7 @@ export default function App() {
           if (era) {
             void window.lume.getState().then((snapshot) => {
               if (!alive) return
-              setState(snapshot)
+              inviaAttesa.current(snapshot)
             }).catch(() => {
               if (alive) setScollegato(true)
             })
@@ -273,6 +281,8 @@ export default function App() {
     }
     if (event.type === 'done' || event.type === 'aborted') {
       pending.current = null
+      ultimoInvio.current = null
+      invioPartito.current = false
       setStreaming(null)
       setActivity('')
       setState((current) => replaceConversation(current, event.conversation))
@@ -280,8 +290,20 @@ export default function App() {
     }
     if (event.type === 'error') {
       pending.current = null
+      invioPartito.current = false
       setStreaming(null)
       setActivity('')
+      if (event.perso && ultimoInvio.current) {
+        const invio = ultimoInvio.current
+        ultimoInvio.current = null
+        attesaRef.current = invio
+        setAttesa(true)
+        setDraft(invio.text)
+        setFoto(invio.image)
+        setDocumenti(invio.documenti)
+        setScollegato(true)
+        return
+      }
       if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(event.message)) {
         setScollegato(true)
       }
@@ -295,12 +317,18 @@ export default function App() {
 
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
 
-  async function send(text?: string, source?: PersistedState, image?: string | null, documentoAllegato?: Documento | null) {
+  async function send(
+    text?: string,
+    source?: PersistedState,
+    image?: string | null,
+    documentiAllegati?: Documento[] | null,
+    versioni?: Versione[]
+  ) {
     const allegata = image === undefined ? foto : image
-    const doc = documentoAllegato === undefined ? documento : documentoAllegato
+    const docs = documentiAllegati === undefined ? documenti : documentiAllegati || []
     const content = (text ?? draft).trim()
     const base = source ?? state
-    if ((!content && !allegata && !doc) || streaming || !base) return
+    if ((!content && !allegata && !docs.length) || streaming || !base) return
     let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
     if (!conversation) {
       const snapshot = await window.lume.createConversation()
@@ -316,7 +344,10 @@ export default function App() {
     const conversationId = conversation.id
     setDraft('')
     setFoto(null)
-    setDocumento(null)
+    setDocumenti([])
+    setAttesa(false)
+    attesaRef.current = null
+    if (window.lume.kind === 'remote') ultimoInvio.current = { text: content, image: allegata, documenti: docs }
     setStreaming({ conversationId, messageId: assistantId })
     setActivity('Attendo il modello…')
     setState((current) => {
@@ -335,11 +366,23 @@ export default function App() {
                 mode,
                 model,
                 webSearch,
-                title: item.title === 'Nuova chat' ? (content || doc?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
+                title: item.title === 'Nuova chat' ? (content || docs[0]?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
                 messages: [
                   ...item.messages,
-                  { id: userId, role: 'user' as const, content, image: allegata || undefined, documento: doc || undefined },
-                  { id: assistantId, role: 'assistant' as const, content: '', traces: [] }
+                  {
+                    id: userId,
+                    role: 'user' as const,
+                    content,
+                    image: allegata || undefined,
+                    ...conDocumenti(docs)
+                  },
+                  {
+                    id: assistantId,
+                    role: 'assistant' as const,
+                    content: '',
+                    traces: [],
+                    versioni: versioni?.length ? versioni : undefined
+                  }
                 ]
               }
             : item
@@ -352,7 +395,8 @@ export default function App() {
       assistantId,
       text: content,
       image: allegata || undefined,
-      documento: doc || undefined,
+      documenti: docs.length ? docs : undefined,
+      versioni: versioni?.length ? versioni : undefined,
       mode,
       model,
       webSearch
@@ -369,8 +413,12 @@ export default function App() {
     if (!id) return
     const snapshot = await window.lume.patchConversation(id, { mode: 'digest', webSearch: true })
     setState(snapshot)
+    const quaderno = snapshot.settings.quaderni.find((item) => item.id === (snapshot.conversations.find((chat) => chat.id === id)?.quadernoId || snapshot.settings.quadernoId))
+    const conFonti = Boolean(quaderno?.fonti?.trim())
     setDraft(
-      'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Cerca in rete, leggi le pagine utili e cita le fonti.'
+      conFonti
+        ? 'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Parti dalle fonti del quaderno, poi cerca il resto in rete, leggi le pagine utili e cita le fonti.'
+        : 'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Cerca in rete, leggi le pagine utili e cita le fonti.'
     )
     setMenu(false)
   }
@@ -398,17 +446,25 @@ export default function App() {
     setState(result.state)
     setDraft(result.text || '')
     setFoto(result.image)
-    setDocumento(result.documento)
+    setDocumenti(documentiDi(result))
   }
 
   async function retryLast() {
     if (!active || streaming) return
+    const ultima = [...active.messages].reverse().find((message) => message.role === 'assistant')
+    const tenute = [
+      ...(ultima?.versioni || []),
+      ultima && (ultima.content || ultima.error)
+        ? { content: ultima.content, thinking: ultima.thinking, traces: ultima.traces, error: ultima.error }
+        : null
+    ].filter((item): item is Versione => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
-    if (!result.text && !result.image && !result.documento) {
+    const docs = documentiDi(result)
+    if (!result.text && !result.image && !docs.length) {
       setState(result.state)
       return
     }
-    await send(result.text || '', result.state, result.image, result.documento)
+    await send(result.text || '', result.state, result.image, docs, tenute)
   }
 
   async function riprovaMac() {
@@ -423,8 +479,8 @@ export default function App() {
     try {
       const snapshot = await window.lume.getState()
       mancati.current = 0
-      setState(snapshot)
       setScollegato(false)
+      inviaAttesa.current(snapshot)
       setStatus(await window.lume.ollamaStatus())
     } catch {
       setScollegato(true)
@@ -453,6 +509,7 @@ export default function App() {
   }
 
   async function nuovaChat() {
+    setCercaPronta('')
     setMenu(false)
     await mutate(() => window.lume.createConversation())
   }
@@ -468,8 +525,21 @@ export default function App() {
     mergeSnapshot(await run())
   }
 
+  inviaAttesa.current = (snapshot) => {
+    const pending = attesaRef.current
+    if (pending && !streamingRef.current) {
+      attesaRef.current = null
+      invioPartito.current = true
+      setAttesa(false)
+      void send(pending.text, snapshot, pending.image, pending.documenti)
+      return
+    }
+    if (invioPartito.current) return
+    setState(snapshot)
+  }
+
   if (scollegato && window.lume.kind === 'remote') {
-    return <MacAssente riprovo={riprovo} onRiprova={() => void riprovaMac()} />
+    return <MacAssente riprovo={riprovo} attesa={attesa} onRiprova={() => void riprovaMac()} />
   }
 
   if (!state) {
@@ -521,10 +591,12 @@ export default function App() {
           model={model}
           streamingConversationId={streaming?.conversationId ?? null}
           onNew={() => {
+            setCercaPronta('')
             setMenu(false)
             void mutate(() => window.lume.createConversation())
           }}
-          onSelect={(id) => {
+          onSelect={(id, cerca) => {
+            setCercaPronta(cerca || '')
             setMenu(false)
             void mutate(() => window.lume.setActive(id))
           }}
@@ -566,8 +638,9 @@ export default function App() {
         onDraft={setDraft}
         image={foto}
         onImage={setFoto}
-        documento={documento}
-        onDocumento={setDocumento}
+        documenti={documenti}
+        onDocumenti={setDocumenti}
+        cercaIniziale={cercaPronta}
         quadernoNome={nomeQuaderno}
         busy={streaming !== null || compattando}
         activity={compattando || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}

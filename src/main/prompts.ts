@@ -70,8 +70,38 @@ function bloccoNota(nota: string | undefined): string {
   return `Nota sull'utente, da tenere presente senza ripeterla se non serve:\n${text}`
 }
 
-export function systemPrompt(mode: Mode, webSearch: boolean, nota?: string): string {
+function bloccoConsegna(consegna: string | undefined): string {
+  const text = (consegna || '').trim()
+  if (!text) return ''
+  return `Come rispondere in questo quaderno, da seguire senza citarla:\n${text}`
+}
+
+function bloccoFonti(mode: Mode, webSearch: boolean, fonti: string | undefined): string {
+  if (mode !== 'digest' || !webSearch) return ''
+  const righe = (fonti || '')
+    .split('\n')
+    .map((riga) => riga.trim())
+    .filter(Boolean)
+    .slice(0, 12)
+  if (!righe.length) return ''
+  return (
+    'Prima di cercare altrove, parti da queste fonti del quaderno. ' +
+    'Se la riga è un indirizzo, leggila con fetch_page. Altrimenti cercala con web_search, poi leggi le pagine utili. ' +
+    'Dopo, cerca il resto delle notizie di oggi.\n' +
+    righe.map((riga) => `- ${riga}`).join('\n')
+  )
+}
+
+export function systemPrompt(
+  mode: Mode,
+  webSearch: boolean,
+  nota?: string,
+  consegna?: string,
+  fonti?: string
+): string {
   const data = bloccoData()
+  const voce = bloccoConsegna(consegna)
+  const elenco = bloccoFonti(mode, webSearch, fonti)
   const personale = bloccoNota(nota)
   if (mode === 'chat') {
     const ricerca = webSearch
@@ -83,8 +113,9 @@ export function systemPrompt(mode: Mode, webSearch: boolean, nota?: string): str
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
       'Se nel messaggio c\'è una foto, guardala e rispondi su quello che si vede.',
-      'Se nel messaggio c\'è un documento, il testo è già nel messaggio: usalo e non inventare cosa contiene.',
+      'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono.',
       ricerca,
+      voce,
       data,
       personale
     ]
@@ -96,7 +127,7 @@ export function systemPrompt(mode: Mode, webSearch: boolean, nota?: string): str
   const strumenti = webSearch
     ? 'Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.'
     : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
-  return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, data, personale]
+  return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, voce, elenco, data, personale]
     .filter(Boolean)
     .join('\n\n')
 }

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { ArrowUp, Brain, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Plus, Square, X } from 'lucide-react'
+import { ArrowUp, Brain, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
+import { MAX_DOCUMENTI } from '../../../shared/allegati'
 import { MODES, type Documento, type Mode } from '../../../shared/types'
+import { avviaDettatura } from '../detta'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 
@@ -11,8 +13,8 @@ export function Composer({
   onChange,
   image,
   onImage,
-  documento,
-  onDocumento,
+  documenti,
+  onDocumenti,
   onSubmit,
   onStop,
   busy,
@@ -31,8 +33,8 @@ export function Composer({
   onChange: (value: string) => void
   image: string | null
   onImage: (image: string | null) => void
-  documento: Documento | null
-  onDocumento: (documento: Documento | null) => void
+  documenti: Documento[]
+  onDocumenti: (documenti: Documento[]) => void
   onSubmit: () => void
   onStop: () => void
   busy: boolean
@@ -50,7 +52,77 @@ export function Composer({
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const docFile = useRef<HTMLInputElement>(null)
+  const fermaDetta = useRef<(() => void) | null>(null)
+  const baseDetta = useRef('')
+  const [ascolto, setAscolto] = useState(false)
   const [allegatoErrore, setAllegatoErrore] = useState('')
+
+  function fermaDettatura() {
+    fermaDetta.current?.()
+    fermaDetta.current = null
+    setAscolto(false)
+  }
+
+  function detta() {
+    if (ascolto) {
+      fermaDettatura()
+      return
+    }
+    baseDetta.current = value.trim()
+    setAllegatoErrore('')
+    setAscolto(true)
+    fermaDetta.current = avviaDettatura(
+      (dettato) => {
+        const pezzo = dettato.replace(/\s+/g, ' ').trim()
+        onChange([baseDetta.current, pezzo].filter(Boolean).join(' '))
+      },
+      (errore) => {
+        fermaDetta.current = null
+        setAscolto(false)
+        if (errore) setAllegatoErrore(errore)
+      }
+    )
+  }
+
+  useEffect(() => {
+    if (!busy) return
+    fermaDettatura()
+  }, [busy])
+
+  useEffect(() => () => fermaDetta.current?.(), [])
+
+  async function aggiungiDocumenti(files: File[]) {
+    const prossimo = [...documenti]
+    let errore = ''
+    for (const file of files) {
+      if (prossimo.length >= MAX_DOCUMENTI) {
+        errore = 'Puoi allegare due documenti.'
+        break
+      }
+      try {
+        prossimo.push(await preparaDocumento(file))
+      } catch (error) {
+        errore = error instanceof Error ? error.message : 'Questo documento non si legge.'
+      }
+    }
+    setAllegatoErrore(errore)
+    if (prossimo.length !== documenti.length) onDocumenti(prossimo)
+  }
+
+  function incolla(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const voci = [...(event.clipboardData?.items || [])]
+    const foto = voci.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile()
+    if (!foto) return
+    event.preventDefault()
+    void preparaFoto(foto)
+      .then((data) => {
+        setAllegatoErrore('')
+        onImage(data)
+      })
+      .catch((error: unknown) => {
+        setAllegatoErrore(error instanceof Error ? error.message : 'Questa foto non si legge.')
+      })
+  }
 
   useEffect(() => {
     const el = ref.current
@@ -60,7 +132,7 @@ export function Composer({
   }, [value])
 
   const options = models.includes(model) || !model ? models : [model, ...models]
-  const canSend = !disabled && Boolean(value.trim() || image || documento) && Boolean(model)
+  const canSend = !disabled && Boolean(value.trim() || image || documenti.length) && Boolean(model)
 
   return (
     <div className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
@@ -77,23 +149,23 @@ export function Composer({
           </button>
         </div>
       )}
-      {documento && (
-        <div className="flex items-center gap-2 px-3 pt-2">
+      {documenti.map((doc, index) => (
+        <div key={`${doc.nome}-${index}`} className="flex items-center gap-2 px-3 pt-2">
           <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
             <FileText size={15} className="shrink-0" />
-            <span className="truncate">{documento.nome}</span>
-            {documento.tagliato && <span className="shrink-0 text-xs text-white/45">accorciato</span>}
+            <span className="truncate">{doc.nome}</span>
+            {doc.tagliato && <span className="shrink-0 text-xs text-white/45">accorciato</span>}
           </span>
           <button
             type="button"
-            onClick={() => onDocumento(null)}
-            aria-label="Togli il documento"
+            onClick={() => onDocumenti(documenti.filter((_, i) => i !== index))}
+            aria-label={`Togli ${doc.nome}`}
             className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
           >
             <X size={16} />
           </button>
         </div>
-      )}
+      ))}
       {allegatoErrore && <p className="px-3 pt-2 text-xs text-red-300">{allegatoErrore}</p>}
       <label className="sr-only" htmlFor="messaggio">
         Messaggio
@@ -106,10 +178,12 @@ export function Composer({
         disabled={disabled}
         placeholder={disabled ? 'Ollama non è attivo' : 'Chiedi qualcosa'}
         onChange={(event) => onChange(event.target.value)}
+        onPaste={incolla}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
             if (busy || !canSend) return
+            fermaDettatura()
             onSubmit()
           }
         }}
@@ -140,18 +214,11 @@ export function Composer({
           type="file"
           accept=".pdf,.txt,.md,.markdown,.csv,.json,application/pdf,text/plain"
           className="hidden"
+          multiple
           onChange={(event) => {
-            const scelto = event.target.files?.[0]
+            const scelti = [...(event.target.files || [])]
             event.target.value = ''
-            if (!scelto) return
-            void preparaDocumento(scelto)
-              .then((data) => {
-                setAllegatoErrore('')
-                onDocumento(data)
-              })
-              .catch((error: unknown) => {
-                setAllegatoErrore(error instanceof Error ? error.message : 'Questo documento non si legge.')
-              })
+            if (scelti.length) void aggiungiDocumenti(scelti)
           }}
         />
         <DropdownMenu.Root>
@@ -233,6 +300,15 @@ export function Composer({
           <Brain size={16} strokeWidth={1.75} />
           <span className="hidden md:inline">Ragiona</span>
         </Flag>
+        <Flag
+          pressed={ascolto}
+          disabled={busy}
+          label={ascolto ? 'Ferma dettatura' : 'Detta'}
+          hint={ascolto ? 'Tocca per fermare' : 'Scrive quello che dici, in italiano'}
+          onClick={detta}
+        >
+          <Mic size={16} strokeWidth={1.75} />
+        </Flag>
         <div className="ml-auto">
         {busy ? (
           <button
@@ -246,7 +322,10 @@ export function Composer({
         ) : (
           <button
             type="button"
-            onClick={onSubmit}
+            onClick={() => {
+              fermaDettatura()
+              onSubmit()
+            }}
             disabled={!canSend}
             aria-label="Invia"
             className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition disabled:bg-white/15 disabled:text-white/35"

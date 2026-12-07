@@ -10,8 +10,12 @@ export const MODES: { id: Mode; label: string }[] = [
 export type Quaderno = {
   id: string
   nome: string
-  /** Fino a 20.000 caratteri. Vale per le chat nate con questo quaderno. */
+  /** Fino a 20.000 caratteri. Fatti da ricordare. Vale per le chat nate con questo quaderno. */
   nota: string
+  /** Fino a 2.000 caratteri. Come rispondere in questo quaderno, distinta dalla nota. */
+  consegna?: string
+  /** Fino a 2.000 caratteri. Siti o feed, uno per riga: il digest li legge prima. */
+  fonti?: string
 }
 
 export type Documento = {
@@ -57,6 +61,14 @@ export type ToolTrace = {
   sources?: { title: string; url: string }[]
 }
 
+/** Una risposta già sostituita da Rifai. Se ne tengono due, più quella in chat. */
+export type Versione = {
+  content: string
+  thinking?: string
+  traces?: ToolTrace[]
+  error?: string
+}
+
 export type UiMessage = {
   id: string
   role: 'user' | 'assistant'
@@ -65,12 +77,16 @@ export type UiMessage = {
   image?: string
   /** Testo estratto da un PDF o da un file di testo, solo su questo messaggio. */
   documento?: Documento
+  /** Fino a due documenti, sullo stesso messaggio. Il primo è anche in documento. */
+  documenti?: Documento[]
   thinking?: string
   traces?: ToolTrace[]
   error?: string
   /** Tre continuazioni possibili, sull'ultima risposta. */
   seguiti?: string[]
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
+  /** Risposte precedenti dello stesso turno, le più recenti in fondo. */
+  versioni?: Versione[]
 }
 
 export type OllamaToolCall = {
@@ -134,6 +150,10 @@ export type ChatStart = {
   /** Data URL della foto, se l'utente ne ha allegata una. */
   image?: string
   documento?: Documento
+  /** Fino a due. Se c'è, sostituisce documento. */
+  documenti?: Documento[]
+  /** Risposte già fatte su questo turno, da tenere quando si rifà. */
+  versioni?: Versione[]
   mode: Mode
   model: string
   webSearch: boolean
@@ -146,7 +166,15 @@ export type ChatEvent =
   | { type: 'activity'; conversationId: string; text: string }
   | { type: 'done'; conversation: Conversation }
   | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[] }
-  | { type: 'error'; conversationId: string; messageId: string; message: string; conversation?: Conversation }
+  | {
+      type: 'error'
+      conversationId: string
+      messageId: string
+      message: string
+      conversation?: Conversation
+      /** Il messaggio non è partito: si può rimandare quando il Mac risponde. */
+      perso?: boolean
+    }
   | { type: 'aborted'; conversation: Conversation }
 
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
@@ -155,6 +183,7 @@ export type RewindResult = {
   text: string | null
   image: string | null
   documento: Documento | null
+  documenti: Documento[]
   state: PersistedState
 }
 

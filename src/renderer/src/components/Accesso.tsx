@@ -12,7 +12,15 @@ function safariSullaPaginaPubblica(): boolean {
   return /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|CriOS|EdgiOS|FxiOS|Firefox/.test(ua)
 }
 
-export function MacAssente({ riprovo, onRiprova }: { riprovo: boolean; onRiprova: () => void }) {
+export function MacAssente({
+  riprovo,
+  attesa,
+  onRiprova
+}: {
+  riprovo: boolean
+  attesa?: boolean
+  onRiprova: () => void
+}) {
   return (
     <div className="grid h-full place-items-center px-6">
       <div className="w-full max-w-md text-center">
@@ -21,7 +29,9 @@ export function MacAssente({ riprovo, onRiprova }: { riprovo: boolean; onRiprova
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il Mac…' : 'Il Mac non risponde'}</h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
-          Lume è chiusa, oppure il Mac è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.
+          {attesa
+            ? 'Il messaggio resta qui e parte da solo appena il Mac risponde. Lume deve essere aperta, sulla stessa Wi-Fi.'
+            : 'Lume è chiusa, oppure il Mac è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.'}
         </p>
         <button
           type="button"

@@ -1,7 +1,8 @@
 import { leggiCoda } from '../shared/coda'
 import { compattaPagine } from '../shared/archivio'
-import { notaQuaderno } from '../shared/quaderni'
-import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
+import { conDocumenti, documentiDi } from '../shared/allegati'
+import { notaQuaderno, quadernoDi } from '../shared/quaderni'
+import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation } from './store'
@@ -94,6 +95,36 @@ function documentoPulito(input: Documento | undefined): Documento | null {
   return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > 14000 }
 }
 
+function documentiRichiesta(request: ChatStart): Documento[] {
+  const grezzi = request.documenti?.length ? request.documenti : request.documento ? [request.documento] : []
+  const out: Documento[] = []
+  for (const item of grezzi) {
+    const pulito = documentoPulito(item)
+    if (pulito) out.push(pulito)
+    if (out.length === 2) break
+  }
+  return out
+}
+
+function versioniRichiesta(input: Versione[] | undefined): Versione[] | undefined {
+  if (!Array.isArray(input)) return undefined
+  const out: Versione[] = []
+  for (const item of input) {
+    if (!item || typeof item !== 'object') continue
+    const content = String(item.content || '').slice(0, 200_000)
+    const error = typeof item.error === 'string' ? item.error.slice(0, 2000) : undefined
+    if (!content && !error) continue
+    out.push({
+      content,
+      thinking: typeof item.thinking === 'string' ? item.thinking.slice(0, 100_000) : undefined,
+      traces: Array.isArray(item.traces) ? item.traces.slice(0, 20) : undefined,
+      error
+    })
+    if (out.length === 2) break
+  }
+  return out.length ? out : undefined
+}
+
 function assistantMessage(conversation: Conversation, id: string): UiMessage {
   return (
     conversation.messages.find((message) => message.id === id) ?? {
@@ -127,8 +158,8 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
 
   const text = request.text.trim()
   const foto = base64Foto(request.image)
-  const documento = documentoPulito(request.documento)
-  const corpo = [text, documento ? `Documento «${documento.nome}»:\n${documento.testo}` : ''].filter(Boolean).join('\n\n')
+  const documenti = documentiRichiesta(request)
+  const corpo = [text, ...documenti.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const perIlModello = corpo || (foto ? 'Guarda questa foto.' : '')
   if (!perIlModello) {
     emit({
@@ -143,16 +174,22 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   conversation.mode = request.mode
   conversation.model = request.model
   conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documento?.nome || 'Foto')
+  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documenti[0]?.nome || 'Foto')
 
   const userMessage: UiMessage = {
     id: request.userId,
     role: 'user',
     content: text,
     image: foto ? request.image : undefined,
-    documento: documento || undefined
+    ...conDocumenti(documenti)
   }
-  const draft: UiMessage = { id: request.assistantId, role: 'assistant', content: '', traces: [] }
+  const draft: UiMessage = {
+    id: request.assistantId,
+    role: 'assistant',
+    content: '',
+    traces: [],
+    versioni: versioniRichiesta(request.versioni)
+  }
   conversation.messages.push(userMessage, draft)
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
@@ -196,7 +233,14 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   let toolsEnabled = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
-  const system = systemPrompt(request.mode, request.webSearch, notaQuaderno(settings, conversation.quadernoId))
+  const quaderno = quadernoDi(settings, conversation.quadernoId)
+  const system = systemPrompt(
+    request.mode,
+    request.webSearch,
+    quaderno ? quaderno.nota : notaQuaderno(settings, conversation.quadernoId),
+    quaderno?.consegna,
+    quaderno?.fonti
+  )
 
   try {
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
@@ -408,8 +452,8 @@ function testoPerRiassunto(conversation: Conversation): string {
   for (const message of conversation.messages) {
     if (message.role === 'user') {
       const parti = [message.content.trim()]
-      if (message.documento) {
-        parti.push(`Documento «${message.documento.nome}»:\n${message.documento.testo.slice(0, 2000)}`)
+      for (const doc of documentiDi(message)) {
+        parti.push(`Documento «${doc.nome}»:\n${doc.testo.slice(0, 2000)}`)
       }
       if (message.image) parti.push('Foto allegata.')
       const testo = parti.filter(Boolean).join('\n')

@@ -1,5 +1,6 @@
+import { documentiDi } from './allegati'
 import { normalizzaQuaderni } from './quaderni'
-import type { ArchivioFile, Conversation, Documento, Mode, OllamaMessage, UiMessage } from './types'
+import type { ArchivioFile, Conversation, Documento, Mode, OllamaMessage, UiMessage, Versione } from './types'
 
 const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
@@ -21,22 +22,48 @@ function documento(value: unknown): Documento | undefined {
   return { nome, testo: corpo, tagliato: Boolean(row.tagliato) }
 }
 
+function versioni(value: unknown): Versione[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const out: Versione[] = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const row = item as Versione
+    const content = testo(row.content, 200_000)
+    const error = typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined
+    if (!content && !error) continue
+    out.push({
+      content,
+      thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
+      traces: Array.isArray(row.traces) ? row.traces.slice(0, 20) : undefined,
+      error
+    })
+    if (out.length === 2) break
+  }
+  return out.length ? out : undefined
+}
+
 function messaggio(value: unknown): UiMessage | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<UiMessage>
   if ((row.role !== 'user' && row.role !== 'assistant') || typeof row.id !== 'string' || !row.id) return null
   const image = typeof row.image === 'string' && row.image.length <= 2_000_000 ? row.image : undefined
+  const documenti = documentiDi({
+    documento: documento(row.documento),
+    documenti: Array.isArray(row.documenti) ? row.documenti.map(documento).filter((item): item is Documento => Boolean(item)) : undefined
+  })
   return {
     id: row.id.slice(0, 80),
     role: row.role,
     content: testo(row.content, 200_000),
     image,
-    documento: documento(row.documento),
+    documento: documenti[0],
+    documenti: documenti.length ? documenti : undefined,
     thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
     traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
     seguiti: Array.isArray(row.seguiti) ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3) : undefined,
-    memoria: row.memoria
+    memoria: row.memoria,
+    versioni: versioni(row.versioni)
   }
 }
 

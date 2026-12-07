@@ -4,6 +4,7 @@ import { basename, join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
+import { documentiDi } from '../shared/allegati'
 import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
 import {
   DEFAULT_MODEL,
@@ -310,7 +311,12 @@ export function deleteConversation(id: string): string | null {
   return data.activeId
 }
 
-export function rewindLastTurn(id: string): { text: string; image: string | null; documento: Conversation['messages'][number]['documento'] | null } | null {
+export function rewindLastTurn(id: string): {
+  text: string
+  image: string | null
+  documento: Conversation['messages'][number]['documento'] | null
+  documenti: NonNullable<Conversation['messages'][number]['documenti']>
+} | null {
   const conversation = getConversation(id)
   if (!conversation) return null
   let userIndex = -1
@@ -323,7 +329,8 @@ export function rewindLastTurn(id: string): { text: string; image: string | null
   if (userIndex < 0) return null
   const text = conversation.messages[userIndex].content
   const image = conversation.messages[userIndex].image ?? null
-  const documento = conversation.messages[userIndex].documento ?? null
+  const documenti = documentiDi(conversation.messages[userIndex])
+  const documento = documenti[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
   let transcriptIndex = -1
   for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
@@ -346,7 +353,7 @@ export function rewindLastTurn(id: string): { text: string; image: string | null
   if (conversation.messages.length === 0) conversation.title = 'Nuova chat'
   conversation.contestoCompatto = false
   saveConversation(conversation)
-  return { text, image, documento }
+  return { text, image, documento, documenti }
 }
 
 export function decidiMemoria(conversationId: string, messageId: string, tieni: boolean): void {

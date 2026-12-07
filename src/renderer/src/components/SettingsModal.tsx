@@ -110,7 +110,7 @@ export function SettingsModal({
       } catch {
         /* http non sicuro: resta l'id di riserva */
       }
-      const nuovo = { id, nome, nota: '' }
+      const nuovo = { id, nome, nota: '', consegna: '', fonti: '' }
       return { ...current, quaderni: [...current.quaderni, nuovo], quadernoId: id, nota: '' }
     })
   }
@@ -350,6 +350,26 @@ export function SettingsModal({
                   className="field min-h-36 resize-y"
                 />
                 <span className="block text-right text-[11px] text-white/35">{attivo.nota.length} / 20000</span>
+                <textarea
+                  value={attivo.consegna || ''}
+                  onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
+                  rows={3}
+                  maxLength={2000}
+                  placeholder="Come rispondere in questo quaderno. Per esempio: breve, in italiano, senza preamboli."
+                  aria-label="Consegna del quaderno"
+                  className="field min-h-20 resize-y"
+                />
+                <span className="block text-right text-[11px] text-white/35">{(attivo.consegna || '').length} / 2000</span>
+                <textarea
+                  value={attivo.fonti || ''}
+                  onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
+                  rows={4}
+                  maxLength={2000}
+                  placeholder="Fonti del digest, una per riga: un sito o un feed. Il digest le legge prima di cercare il resto."
+                  aria-label="Fonti del digest"
+                  className="field min-h-24 resize-y"
+                />
+                <span className="block text-right text-[11px] text-white/35">{(attivo.fonti || '').length} / 2000</span>
                 <button
                   type="button"
                   onClick={() => {

@@ -5,6 +5,21 @@ import { Installa } from './Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
 
+function estratto(conversation: Conversation, filtro: string): string {
+  for (const message of conversation.messages) {
+    const pezzi = [message.content, ...(message.versioni || []).map((versione) => versione.content)]
+    for (const pezzo of pezzi) {
+      const basso = pezzo.toLocaleLowerCase('it')
+      const at = basso.indexOf(filtro)
+      if (at < 0) continue
+      const da = Math.max(0, at - 28)
+      const testo = pezzo.slice(da, at + filtro.length + 42).replace(/\s+/g, ' ').trim()
+      return da > 0 ? `…${testo}` : testo
+    }
+  }
+  return ''
+}
+
 function groupLabel(timestamp: number): string {
   const date = new Date(timestamp)
   const now = new Date()
@@ -47,7 +62,7 @@ export function Sidebar({
   model: string
   streamingConversationId: string | null
   onNew: () => void
-  onSelect: (id: string) => void
+  onSelect: (id: string, cerca?: string) => void
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
   onFissa: (id: string, fissata: boolean) => void
@@ -62,7 +77,7 @@ export function Sidebar({
   const [query, setQuery] = useState('')
   const filtro = query.trim().toLocaleLowerCase('it')
   const visibili = (filtro
-    ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(filtro))
+    ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(filtro) || Boolean(estratto(conversation, filtro)))
     : conversations
   ).slice().sort((a, b) => {
     const fa = a.fissata ? 1 : 0
@@ -149,7 +164,7 @@ export function Sidebar({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Cerca"
-            aria-label="Cerca nelle chat"
+            aria-label="Cerca titolo e messaggi"
             className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35 md:text-sm"
           />
         </label>
@@ -161,6 +176,7 @@ export function Sidebar({
             <ul className="space-y-0.5">
               {group.items.map((conversation) => {
                 const active = conversation.id === activeId
+                const pezzo = filtro && !conversation.title.toLocaleLowerCase('it').includes(filtro) ? estratto(conversation, filtro) : ''
                 return (
                   <li key={conversation.id}>
                     {editing === conversation.id ? (
@@ -191,16 +207,19 @@ export function Sidebar({
                       >
                         <button
                           type="button"
-                          onClick={() => onSelect(conversation.id)}
+                          onClick={() => onSelect(conversation.id, pezzo ? query.trim() : '')}
                           onDoubleClick={() => {
                             setEditing(conversation.id)
                             setDraft(conversation.title)
                           }}
-                          className="press flex min-w-0 flex-1 items-center gap-1.5 px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
+                          className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
                           aria-label={conversation.fissata ? `${conversation.title}, fissata` : undefined}
                         >
-                          {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
-                          <span className="truncate">{conversation.title}</span>
+                          <span className="flex w-full min-w-0 items-center gap-1.5">
+                            {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
+                            <span className="truncate">{conversation.title}</span>
+                          </span>
+                          {pezzo && <span className="mt-0.5 w-full truncate text-xs text-white/40">{pezzo}</span>}
                         </button>
                         {streamingConversationId === conversation.id && (
                           <span className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label="In generazione" />

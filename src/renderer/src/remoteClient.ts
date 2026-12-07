@@ -248,14 +248,15 @@ export function createRemoteApi(url: string): LumeApi {
       stream?.abort()
       const controller = new AbortController()
       stream = controller
-      const fallito = (message: string) => {
+      const fallito = (message: string, perso = false) => {
         if (controller.signal.aborted) return
         listeners.forEach((fn) =>
           fn({
             type: 'error',
             conversationId: request.conversationId,
             messageId: request.assistantId,
-            message
+            message,
+            perso
           })
         )
       }
@@ -268,7 +269,7 @@ export function createRemoteApi(url: string): LumeApi {
           })
           after = started.after ?? 0
         } catch (error) {
-          fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac.')
+          fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac.', true)
           return
         }
         let rispostaAlle = 0
