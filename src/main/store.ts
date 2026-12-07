@@ -7,6 +7,7 @@ import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } f
 import { documentiDi } from '../shared/allegati'
 import { inProva } from './percorsi'
 import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
+import { ORA_VALIDA, type EsitoDigest } from '../shared/digest'
 import {
   DEFAULT_MODEL,
   LIMITS,
@@ -54,6 +55,7 @@ export function defaultSettings(): Settings {
     openaiBaseUrl: '',
     apiKey: '',
     retentionDays: 30,
+    digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
     quadernoId: 'personale'
@@ -87,6 +89,7 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
+    digestOra: ORA_VALIDA.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     ...normalizzaQuaderni({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }
@@ -106,6 +109,7 @@ let data: PersistedState = {
     openaiBaseUrl: '',
     apiKey: '',
     retentionDays: 30,
+    digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
     quadernoId: 'personale'
@@ -205,7 +209,8 @@ function leggi(percorso: string): PersistedState | null {
     return {
       settings: clampSettings({ ...salvate, apiKey: salvate?.apiKey || decifra(salvate?.apiKeyCifrata) }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
-      activeId: parsed.activeId ?? null
+      activeId: parsed.activeId ?? null,
+      digest: parsed.digest
     }
   } catch {
     return null
@@ -336,7 +341,16 @@ export function getConversation(id: string): Conversation | null {
   return data.conversations.find((c) => c.id === id) ?? null
 }
 
-export function createConversation(): Conversation {
+export function getDigest(): EsitoDigest | undefined {
+  return data.digest
+}
+
+export function segnaDigest(esito: EsitoDigest): void {
+  data.digest = esito
+  persist()
+}
+
+export function createConversation({ attiva = true } = {}): Conversation {
   const now = Date.now()
   const conversation: Conversation = {
     id: crypto.randomUUID(),
@@ -351,7 +365,7 @@ export function createConversation(): Conversation {
     transcript: []
   }
   data.conversations.unshift(conversation)
-  data.activeId = conversation.id
+  if (attiva) data.activeId = conversation.id
   persist()
   return conversation
 }
@@ -497,6 +511,5 @@ export function saveConversation(conversation: Conversation): void {
   conversation.updatedAt = Date.now()
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
-  data.activeId = conversation.id
   persist()
 }

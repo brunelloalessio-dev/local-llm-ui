@@ -30,6 +30,7 @@ export const net = { fetch: (...argomenti) => fetch(...argomenti) }
 export const dialog = {}
 export const BrowserWindow = {}
 export const powerMonitor = { on: () => {} }
+export const powerSaveBlocker = { start: () => 1, stop: () => {} }
 
 // Cifratura finta ma reversibile, per provare che la chiave non resti in chiaro.
 export const safeStorage = {

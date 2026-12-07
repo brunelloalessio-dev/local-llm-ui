@@ -446,6 +446,30 @@ export function SettingsModal({
               {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
             </Field>
           )}
+          <div className="space-y-2 rounded-xl border border-white/10 p-3">
+            <span className="block text-xs text-white/50">Digest del mattino</span>
+            <label className="flex items-center gap-2 text-white/80">
+              <input
+                type="checkbox"
+                checked={Boolean(form.digestOra)}
+                onChange={(event) => set('digestOra', event.target.checked ? '07:30' : '')}
+              />
+              Preparalo da solo ogni giorno
+            </label>
+            {form.digestOra && (
+              <input
+                type="time"
+                value={form.digestOra}
+                aria-label="Ora del digest"
+                onChange={(event) => event.target.value && set('digestOra', event.target.value)}
+                className="field w-32"
+              />
+            )}
+            <p className="text-xs leading-5 text-white/50">
+              Usa le fonti del quaderno selezionato. Lume deve essere aperta: se il Mac dorme, lo prepara al risveglio, entro
+              otto ore.
+            </p>
+          </div>
           <label className="flex items-center gap-2 pt-1 text-white/80">
             <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
             Ragionamento del modello (lo stesso flag «Ragiona» sotto il messaggio)

@@ -3,6 +3,7 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni } from '../../shared/quaderni'
 import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
+import { giornoLocale, richiestaDigest } from '../../shared/digest'
 import { servizioEsterno } from '../../shared/modello'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
@@ -485,6 +486,13 @@ export default function App() {
   }
 
   async function digestOggi() {
+    // Se il Mac l'ha già preparato stamattina, si apre quello.
+    const pronto = state?.conversations.find((chat) => chat.digestDel === giornoLocale())
+    if (pronto) {
+      setMenu(false)
+      await mutate(() => window.lume.setActive(pronto.id))
+      return
+    }
     if (streaming) return
     let id = active?.id && active.messages.length === 0 ? active.id : null
     if (!id) {
@@ -495,12 +503,7 @@ export default function App() {
     const snapshot = await window.lume.patchConversation(id, { mode: 'digest', webSearch: true })
     setState(snapshot)
     const quaderno = snapshot.settings.quaderni.find((item) => item.id === (snapshot.conversations.find((chat) => chat.id === id)?.quadernoId || snapshot.settings.quadernoId))
-    const conFonti = Boolean(quaderno?.fonti?.trim())
-    setDraft(
-      conFonti
-        ? 'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Parti dalle fonti del quaderno, poi cerca il resto in rete, leggi le pagine utili e cita le fonti.'
-        : 'Fammi il digest delle notizie di oggi, in Italia e nel mondo. Cerca in rete, leggi le pagine utili e cita le fonti.'
-    )
+    setDraft(richiestaDigest(Boolean(quaderno?.fonti?.trim())))
     setMenu(false)
   }
 

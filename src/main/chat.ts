@@ -7,7 +7,7 @@ import { notaQuaderno, quadernoDi } from '../shared/quaderni'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, oraAdesso, systemPrompt } from './prompts'
-import { allineaQuaderni, getConversation, getSettings, saveConversation } from './store'
+import { allineaQuaderni, getConversation, getSettings, saveConversation, setActive } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
 
 type Emit = (event: ChatEvent) => void
@@ -155,11 +155,13 @@ export function stopChat(): void {
   current?.abort()
 }
 
-export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
+/** `automatico`: la chat non l'ha scritta nessuno, quindi non diventa quella aperta. */
+export async function startChat(emit: Emit, request: ChatStart, { automatico = false } = {}): Promise<void> {
   current?.abort()
   const controller = new AbortController()
   current = controller
   try {
+    if (!automatico && getConversation(request.conversationId)) setActive(request.conversationId)
     await scrivi(emit, request, controller)
   } catch (error) {
     emit({

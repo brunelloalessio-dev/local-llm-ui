@@ -1,3 +1,5 @@
+import type { EsitoDigest } from './digest'
+
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
 
 export const MODES: { id: Mode; label: string }[] = [
@@ -46,6 +48,8 @@ export type Settings = {
   apiKey: string
   /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
   retentionDays: number
+  /** Ora (HH:MM) in cui il Mac prepara da solo il digest. Vuoto: spento. */
+  digestOra: string
   /** Nota del quaderno attivo. Resta allineata a quel quaderno. */
   nota: string
   quaderni: Quaderno[]
@@ -127,6 +131,8 @@ export type Conversation = {
   contestoCompatto?: boolean
   /** Token occupati dopo l'ultima risposta, contati da Ollama. */
   contestoToken?: number
+  /** Digest preparato da solo: il giorno (AAAA-MM-GG) a cui si riferisce. */
+  digestDel?: string
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
@@ -138,6 +144,8 @@ export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
   activeId: string | null
+  /** L'ultimo digest preparato da solo. */
+  digest?: EsitoDigest
   /** Solo nelle fotografie mandate allo schermo: su disco non c'è. */
   inCorso?: InCorso | null
 }
