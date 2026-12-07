@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "dist": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64"
+    "build:web": "vite build --config vite.web.config.ts",
+    "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64"
   },
   "build": {
     "appId": "app.lume.desktop",
@@ -26,6 +27,10 @@
       {
         "from": "resources/prompt_sistema.md",
         "to": "prompt_sistema.md"
+      },
+      {
+        "from": "out/web",
+        "to": "web"
       }
     ],
     "directories": {

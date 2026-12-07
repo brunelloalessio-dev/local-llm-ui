@@ -1,8 +1,56 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { MoreHorizontal, Pencil, Plus, Settings, Trash2 } from 'lucide-react'
-import type { Conversation, OllamaStatus } from '../../../shared/types'
+import type { Conversation, OllamaStatus, RemoteInfo } from '../../../shared/types'
 import { Mark } from './Mark'
+
+function Rete() {
+  const [info, setInfo] = useState<RemoteInfo | null>(null)
+  const [copiato, setCopiato] = useState('')
+
+  useEffect(() => {
+    if (!window.lume.remoteInfo) return
+    let stop = false
+    const pull = () => {
+      void window.lume.remoteInfo?.().then((next) => {
+        if (!stop) setInfo(next)
+      })
+    }
+    pull()
+    const timer = window.setInterval(pull, 3000)
+    return () => {
+      stop = true
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  if (!info || info.role !== 'host') return null
+  const voci = [
+    info.publicLink ? { id: 'pubblico', label: 'Copia link per gli altri computer', value: info.publicLink } : null,
+    info.lanLink ? { id: 'rete', label: 'Copia link nella rete di casa', value: info.lanLink } : null
+  ].filter((voce): voce is { id: string; label: string; value: string } => voce !== null)
+  if (!voci.length) return null
+
+  return (
+    <div className="px-2 pb-1">
+      {voci.map((voce) => (
+        <button
+          key={voce.id}
+          type="button"
+          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white"
+          onClick={() => {
+            void navigator.clipboard.writeText(voce.value).then(() => {
+              setCopiato(voce.id)
+              window.setTimeout(() => setCopiato(''), 1500)
+            })
+          }}
+        >
+          {copiato === voce.id ? 'Link copiato' : voce.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 function groupLabel(timestamp: number): string {
   const date = new Date(timestamp)
@@ -176,6 +224,7 @@ export function Sidebar({
           <p className="px-2 text-[11px] leading-4 text-amber-100/80">«{model}» non è in memoria. La prima risposta lo carica.</p>
         )}
         {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
+        <Rete />
         <button
           type="button"
           onClick={onOpenSettings}

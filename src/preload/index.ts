@@ -7,6 +7,7 @@ import type {
   Mode,
   OllamaStatus,
   PersistedState,
+  RemoteInfo,
   Settings
 } from '../shared/types'
 
@@ -42,7 +43,8 @@ const api: LumeApi = {
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
-  openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url)
+  openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
+  remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info')
 }
 
 contextBridge.exposeInMainWorld('lume', api)

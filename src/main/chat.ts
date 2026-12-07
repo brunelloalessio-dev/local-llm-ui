@@ -1,16 +1,12 @@
-import type { BrowserWindow } from 'electron'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
+
+type Emit = (event: ChatEvent) => void
 import { modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
 import { getConversation, getSettings, saveConversation } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
 
 let current: AbortController | null = null
-
-function send(win: BrowserWindow, event: ChatEvent): void {
-  if (win.isDestroyed()) return
-  win.webContents.send('chat:event', event)
-}
 
 function titleFrom(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim()
@@ -75,14 +71,14 @@ export function stopChat(): void {
   current?.abort()
 }
 
-export async function startChat(win: BrowserWindow, request: ChatStart): Promise<void> {
+export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   current?.abort()
   const controller = new AbortController()
   current = controller
 
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
-    send(win, {
+    emit({
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
@@ -109,12 +105,12 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
   const status = await ollamaStatus(settings.ollamaUrl)
   const coldStart = !modelIsLoaded(status, request.model)
   if (!status.online) {
-    finishError(win, conversation, draft.id, status.error || 'Ollama non è attivo.')
+    finishError(emit, conversation, draft.id, status.error || 'Ollama non è attivo.')
     return
   }
   if (request.model && !status.models.includes(request.model)) {
     finishError(
-      win,
+      emit,
       conversation,
       draft.id,
       `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
@@ -122,13 +118,13 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
     return
   }
   if (coldStart) {
-    send(win, {
+    emit({
       type: 'activity',
       conversationId: conversation.id,
       text: `Il modello «${request.model}» non è in memoria. Lo carico adesso: su questo Mac può volerci un minuto.`
     })
   } else {
-    send(win, { type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
+    emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
   }
 
   let toolsEnabled = request.webSearch
@@ -139,11 +135,11 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
   try {
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
       if (controller.signal.aborted) {
-        aborted(win, conversation)
+        aborted(emit, conversation)
         return
       }
       if (!(coldStart && round === 1)) {
-        send(win, {
+        emit({
           type: 'activity',
           conversationId: conversation.id,
           text: toolsEnabled && round > 1 ? `Passaggio ${round} di ${LIMITS.maxRounds}…` : 'Scrivo…'
@@ -160,14 +156,14 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
           signal: controller.signal,
           onContent: (delta) => {
             if (!draft.content) {
-              send(win, { type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
+              emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
             }
             draft.content += delta
-            send(win, { type: 'token', conversationId: conversation.id, messageId: draft.id, delta })
+            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta })
           },
           onThinking: (delta) => {
             draft.thinking = `${draft.thinking || ''}${delta}`
-            send(win, { type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta })
+            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta })
           }
         }
       )
@@ -183,7 +179,7 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
           const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
           const name = call.function.name === 'fetch_page' ? 'fetch_page' : 'web_search'
           const args = call.function.arguments || {}
-          send(win, {
+          emit({
             type: 'activity',
             conversationId: conversation.id,
             text: !known
@@ -203,7 +199,7 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
           }
           const trace = traceFrom(name, args, payload)
           draft.traces = [...(draft.traces || []), trace]
-          send(win, { type: 'trace', conversationId: conversation.id, messageId: draft.id, trace })
+          emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace })
           conversation.transcript.push({
             role: 'tool',
             tool_name: name,
@@ -232,14 +228,14 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
           thinking: result.thinking || undefined
         })
         saveConversation(conversation)
-        send(win, { type: 'done', conversation })
+        emit({ type: 'done', conversation })
         return
       }
 
       emptyReplies += 1
       if (emptyReplies > 2 || round === LIMITS.maxRounds) break
       conversation.transcript.push({ role: 'user', hidden: true, content: NUDGE })
-      send(win, {
+      emit({
         type: 'activity',
         conversationId: conversation.id,
         text: 'Il modello non ha ancora scritto: gli chiedo la risposta finale…'
@@ -249,7 +245,7 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
     const visible = assistantMessage(conversation, draft.id)
     if (!visible.content.trim()) {
       finishError(
-        win,
+        emit,
         conversation,
         draft.id,
         'Il modello ha chiuso senza scrivere la risposta. Riprova, oppure nelle impostazioni disattiva «think» se è acceso.'
@@ -257,24 +253,24 @@ export async function startChat(win: BrowserWindow, request: ChatStart): Promise
       return
     }
     saveConversation(conversation)
-    send(win, { type: 'done', conversation })
+    emit({ type: 'done', conversation })
   } catch (error) {
     if (controller.signal.aborted) {
-      aborted(win, conversation)
+      aborted(emit, conversation)
       return
     }
     const message = error instanceof Error ? error.message : String(error)
-    finishError(win, conversation, draft.id, message)
+    finishError(emit, conversation, draft.id, message)
   } finally {
     if (current === controller) current = null
   }
 }
 
-function finishError(win: BrowserWindow, conversation: Conversation, messageId: string, message: string): void {
+function finishError(emit: Emit, conversation: Conversation, messageId: string, message: string): void {
   const visible = assistantMessage(conversation, messageId)
   visible.error = message
   saveConversation(conversation)
-  send(win, {
+  emit({
     type: 'error',
     conversationId: conversation.id,
     messageId,
@@ -283,7 +279,7 @@ function finishError(win: BrowserWindow, conversation: Conversation, messageId: 
   })
 }
 
-function aborted(win: BrowserWindow, conversation: Conversation): void {
+function aborted(emit: Emit, conversation: Conversation): void {
   saveConversation(conversation)
-  send(win, { type: 'aborted', conversation })
+  emit({ type: 'aborted', conversation })
 }
