@@ -4,6 +4,7 @@ import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { compattaConversazione, startChat, stopChat } from './chat'
+import { preparaPercorsi } from './percorsi'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
@@ -135,6 +136,17 @@ function createWindow(): void {
 }
 
 app.setName('Lume')
+preparaPercorsi()
+
+// Due copie sulla stessa cartella dati si sovrascriverebbero le chat.
+const unica = app.requestSingleInstanceLock()
+if (!unica) app.quit()
+
+app.on('second-instance', () => {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.focus()
+})
 
 function iconaDock(): string | null {
   // L'app installata usa l'icona del bundle: macOS la taglia a squircle.
@@ -146,6 +158,7 @@ function iconaDock(): string | null {
 }
 
 app.whenReady().then(() => {
+  if (!unica) return
   const percorso = iconaDock()
   if (percorso) {
     const icona = nativeImage.createFromPath(percorso)

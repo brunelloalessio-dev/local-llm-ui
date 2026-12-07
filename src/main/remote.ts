@@ -9,6 +9,7 @@ import { app, shell } from 'electron'
 import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
 import { compattaConversazione, startChat, stopChat } from './chat'
 import { ollamaStatus, unloadModel } from './ollama'
+import { inProva, porta } from './percorsi'
 import {
   allineaQuaderni,
   createConversation,
@@ -28,8 +29,6 @@ import {
   updateSettings
 } from './store'
 
-const PORT = 8787
-
 /** Pagina pubblica. Si riempie dopo il deploy. */
 export const PAGINA_WEB = 'https://lume-lemon-eight.vercel.app'
 
@@ -41,6 +40,7 @@ let publicUrl: string | null = null
 let accesso: Accesso = { token: '' }
 let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
 let generazione = 0
+let erroreRete: string | null = null
 
 const CAMPI_SOLO_MAC = ['pythonPath', 'ollamaUrl', 'provider', 'openaiBaseUrl', 'apiKey'] as const
 let feedSeq = 0
@@ -99,10 +99,10 @@ export function linkAccesso(page: string, api: string): string {
 
 export function remoteInfo(): RemoteInfo {
   const host = lanHost()
-  const lanApi = host ? `http://${host}:${PORT}` : null
+  const lanApi = host ? `http://${host}:${porta()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
   const publicLink = publicUrl ? linkAccesso(PAGINA_WEB || publicUrl, publicUrl) : null
-  return { role: 'host', lanLink, publicLink }
+  return { role: 'host', lanLink, publicLink, errore: erroreRete }
 }
 
 function autorizzato(req: IncomingMessage): boolean {
@@ -459,7 +459,7 @@ function avviaTunnel(): void {
   void assicuratiCloudflared()
     .then((bin) => {
       if (!bin || tunnel) return
-      const child = spawn(bin, ['tunnel', '--url', `http://127.0.0.1:${PORT}`, '--no-autoupdate'], {
+      const child = spawn(bin, ['tunnel', '--url', `http://127.0.0.1:${porta()}`, '--no-autoupdate'], {
         stdio: ['ignore', 'pipe', 'pipe']
       })
       tunnel = child
@@ -484,10 +484,11 @@ function avviaTunnel(): void {
 let annuncio: ChildProcess | null = null
 
 function annuncia(): void {
-  if (process.platform !== 'darwin') return
+  // La copia di prova non si presenta come lume.local: quel nome è dell'app installata.
+  if (process.platform !== 'darwin' || inProva()) return
   const ip = lanHost()
   if (!ip) return
-  annuncio = spawn('dns-sd', ['-P', 'Lume', '_http._tcp', 'local', String(PORT), 'lume.local', ip], {
+  annuncio = spawn('dns-sd', ['-P', 'Lume', '_http._tcp', 'local', String(porta()), 'lume.local', ip], {
     stdio: 'ignore'
   })
 }
@@ -508,7 +509,17 @@ export function applicaRete(): void {
     if (giro !== generazione) return
     server = createServer(onRequest)
     ascolto = host
-    server.listen(PORT, host, () => {
+    erroreRete = null
+    server.on('error', (error: NodeJS.ErrnoException) => {
+      erroreRete =
+        error.code === 'EADDRINUSE'
+          ? `La porta ${porta()} è occupata: gli altri dispositivi non si collegano.`
+          : 'La rete non è partita: gli altri dispositivi non si collegano.'
+      console.error(erroreRete, error.message)
+      server = null
+      ascolto = null
+    })
+    server.listen(porta(), host, () => {
       if (giro !== generazione) return
       if (host === '0.0.0.0') annuncia()
     })

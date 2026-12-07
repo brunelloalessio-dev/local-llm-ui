@@ -18,6 +18,7 @@ export function SettingsModal({
   const [fileMsg, setFileMsg] = useState('')
   const [pythonMsg, setPythonMsg] = useState('')
   const [link, setLink] = useState('')
+  const [erroreRete, setErroreRete] = useState('')
   const [copiato, setCopiato] = useState(false)
   const sulMac = window.lume.kind !== 'remote'
   const importaFile = useRef<HTMLInputElement>(null)
@@ -28,11 +29,11 @@ export function SettingsModal({
   closeRef.current = onClose
 
   useEffect(() => {
-    if (!sulMac || !initial.richiediCodice || !window.lume.remoteInfo) {
-      setLink('')
-      return
-    }
-    void window.lume.remoteInfo().then((info) => setLink(info.lanLink || ''))
+    if (!sulMac || !window.lume.remoteInfo) return
+    void window.lume.remoteInfo().then((info) => {
+      setLink(initial.richiediCodice ? info.lanLink || '' : '')
+      setErroreRete(info.errore || '')
+    })
   }, [sulMac, initial.richiediCodice])
 
   useEffect(() => {
@@ -451,6 +452,7 @@ export function SettingsModal({
           </label>
           <div className="space-y-2 rounded-xl border border-white/10 p-3">
             <span className="block text-xs text-white/50">Rete</span>
+            {erroreRete && <p className="text-xs leading-5 text-red-300">{erroreRete}</p>}
             <label className="flex items-center gap-2 text-white/80">
               <input type="checkbox" checked={Boolean(form.soloMac)} onChange={(event) => set('soloMac', event.target.checked)} />
               Solo questo Mac

@@ -1,10 +1,11 @@
 import { app } from 'electron'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
 import { documentiDi } from '../shared/allegati'
+import { inProva } from './percorsi'
 import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
 import {
   DEFAULT_MODEL,
@@ -113,7 +114,56 @@ let data: PersistedState = {
   activeId: null
 }
 
+const COPIE_TENUTE = 7
+const NOME_COPIA = /^dati-\d{4}-\d{2}-\d{2}\.json$/
+let ultimaCopia = ''
+
+function cartellaCopie(): string {
+  return join(app.getPath('userData'), 'backup')
+}
+
+function giorno(quando = new Date()): string {
+  const due = (n: number) => String(n).padStart(2, '0')
+  return `${quando.getFullYear()}-${due(quando.getMonth() + 1)}-${due(quando.getDate())}`
+}
+
+function copie(): string[] {
+  try {
+    return readdirSync(cartellaCopie()).filter((nome) => NOME_COPIA.test(nome)).sort()
+  } catch {
+    return []
+  }
+}
+
+/** Una copia al giorno di dati.json, com'era prima delle modifiche di oggi. Restano le ultime sette. */
+function copiaDelGiorno(): void {
+  const oggi = `${filePath()}:${giorno()}`
+  if (ultimaCopia === oggi) return
+  try {
+    if (!existsSync(filePath())) return
+    const destinazione = join(cartellaCopie(), `dati-${giorno()}.json`)
+    if (!existsSync(destinazione)) {
+      mkdirSync(cartellaCopie(), { recursive: true })
+      copyFileSync(filePath(), destinazione)
+      for (const vecchia of copie().slice(0, -COPIE_TENUTE)) unlinkSync(join(cartellaCopie(), vecchia))
+    }
+    ultimaCopia = oggi
+  } catch (error) {
+    console.error('Copia del giorno non riuscita:', error instanceof Error ? error.message : error)
+  }
+}
+
+/** La copia leggibile più recente, se dati.json si è rovinato. */
+function ultimaCopiaBuona(): PersistedState | null {
+  for (const nome of copie().reverse()) {
+    const letta = leggi(join(cartellaCopie(), nome))
+    if (letta) return letta
+  }
+  return null
+}
+
 function persist(): void {
+  copiaDelGiorno()
   const dir = app.getPath('userData')
   mkdirSync(dir, { recursive: true })
   const target = filePath()
@@ -139,7 +189,7 @@ export function loadStore(): PersistedState {
   const target = filePath()
   if (!existsSync(target)) {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
-    const importato = existsSync(precedente) ? leggi(precedente) : null
+    const importato = !inProva() && existsSync(precedente) ? leggi(precedente) : null
     data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
     allineaQuaderni()
     sistemaArchivio()
@@ -148,6 +198,7 @@ export function loadStore(): PersistedState {
   }
   const letto = leggi(target)
   if (letto) {
+    copiaDelGiorno()
     data = letto
     const note = allineaQuaderni()
     if (note || sistemaArchivio()) persist()
@@ -158,7 +209,7 @@ export function loadStore(): PersistedState {
     } catch {
       /* se non si rinomina, si sovrascrive comunque con uno stato pulito */
     }
-    data = { settings: defaultSettings(), conversations: [], activeId: null }
+    data = ultimaCopiaBuona() ?? { settings: defaultSettings(), conversations: [], activeId: null }
     allineaQuaderni()
     persist()
   }
