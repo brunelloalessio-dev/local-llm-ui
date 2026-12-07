@@ -1,13 +1,15 @@
+import { powerSaveBlocker } from 'electron'
 import { leggiCoda } from '../shared/coda'
 import { caratteri, tokenDa } from '../shared/contesto'
-import { DOCUMENTO_MAX, spazioDocumenti, troppoLunghi } from '../shared/documenti'
+import { caratteriPagina, DOCUMENTO_MAX, dividi, grandezzaParte, spazioDocumenti, troppoLunghi } from '../shared/documenti'
 import { leggiAParti } from './documenti'
 import { servizioEsterno } from '../shared/modello'
 import { sitoDi } from '../shared/siti'
 import { compattaPagine } from '../shared/archivio'
-import { conDocumenti, documentiDi } from '../shared/allegati'
+import { conDocumenti } from '../shared/allegati'
 import { notaQuaderno, quadernoDi } from '../shared/quaderni'
-import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
+import { testoPerRiassunto, turniDalRiassunto } from '../shared/riassunto'
+import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type InCorso, type OllamaMessage, type Settings, type ToolTrace, type UiMessage, type Versione } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, oraAdesso, systemPrompt } from './prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation, setActive } from './store'
@@ -16,6 +18,8 @@ import { ToolError, runTool, type ToolPayload } from './tools'
 type Emit = (event: ChatEvent) => void
 
 let current: AbortController | null = null
+/** Compatta in corso: Stop ferma anche quello. */
+let riassumendo: AbortController | null = null
 /** La risposta in scrittura. Dopo, mentre si preparano i suggerimenti, è già null. */
 let scrivendo: (InCorso & { controller: AbortController }) | null = null
 
@@ -55,7 +59,8 @@ function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unkno
     const results = payload.results || []
     const lines = results.map((result, index) => {
       const title = result.title || result.url || 'Senza titolo'
-      return `${index + 1}. ${title}\n${result.url || ''}\n${result.snippet || ''}`.trim()
+      const quando = [result.source, result.date].filter(Boolean).join(' · ')
+      return [`${index + 1}. ${title}`, quando, result.url, result.snippet].filter(Boolean).join('\n')
     })
     if (payload.nota) lines.push(payload.nota)
     if (!lines.length) lines.push('Nessun risultato.')
@@ -156,6 +161,7 @@ function assistantMessage(conversation: Conversation, id: string): UiMessage {
 
 export function stopChat(): void {
   current?.abort()
+  riassumendo?.abort()
 }
 
 /** `automatico`: la chat non l'ha scritta nessuno, quindi non diventa quella aperta. */
@@ -163,6 +169,8 @@ export async function startChat(emit: Emit, request: ChatStart, { automatico = f
   current?.abort()
   const controller = new AbortController()
   current = controller
+  // Una domanda dal telefono non deve restare a metà perché il computer si addormenta.
+  const sveglio = powerSaveBlocker?.start('prevent-app-suspension')
   try {
     if (!automatico && getConversation(request.conversationId)) setActive(request.conversationId)
     await scrivi(emit, request, controller)
@@ -177,6 +185,7 @@ export async function startChat(emit: Emit, request: ChatStart, { automatico = f
     // Qualunque cosa succeda, il Mac non resta segnato come occupato.
     finita(controller)
     if (current === controller) current = null
+    if (sveglio !== undefined) powerSaveBlocker.stop(sveglio)
   }
 }
 
@@ -245,23 +254,49 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   conversation.transcript.push(turno)
   saveConversation(conversation)
   scrivendo = { conversationId: conversation.id, messageId: draft.id, controller }
+
+  /** Dove comincia, nel testo a schermo, quello del giro in corso. */
+  let inizioGiro = 0
+  /** Dove comincia, nel contesto, un giro di ricerca non ancora finito. */
+  let giroAperto: number | null = null
+  // Quello che si vede resta anche al modello, altrimenti «continua» non ha da dove partire.
+  // Un giro di ricerca a metà esce: ogni chiamata vuole il suo risultato.
+  const tieniParziale = () => {
+    if (giroAperto !== null) conversation.transcript.length = giroAperto
+    giroAperto = null
+    const parziale = draft.content.slice(inizioGiro)
+    if (parziale.trim()) conversation.transcript.push({ role: 'assistant', content: parziale })
+    inizioGiro = draft.content.length
+  }
+  // Stop chiude la risposta nello stesso istante, prima che arrivi un altro messaggio:
+  // quello che finisce dopo non tocca più la chat.
+  const interrompi = () => {
+    tieniParziale()
+    compattaPagine(conversation.transcript)
+    aborted(emit, conversation)
+  }
+  controller.signal.addEventListener('abort', interrompi, { once: true })
+  const chiusa = () => controller.signal.removeEventListener('abort', interrompi)
+  const fallita = (message: string) => {
+    chiusa()
+    finishError(emit, conversation, draft.id, message)
+  }
+
   emit({ type: 'inizio', conversation: structuredClone(conversation), messageId: draft.id })
 
   compattaPagine(conversation.transcript)
   allineaQuaderni()
   const settings = getSettings()
   const status = await ollamaStatus(settings)
+  if (controller.signal.aborted) return
   const openai = settings.provider === 'openai'
   const coldStart = status.gestisceMemoria !== false && !modelIsLoaded(status, request.model)
   if (!status.online) {
-    finishError(emit, conversation, draft.id, status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
+    fallita(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
   }
   if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
-    finishError(
-      emit,
-      conversation,
-      draft.id,
+    fallita(
       openai
         ? `Il modello «${request.model}» non risulta su questo server.`
         : `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
@@ -293,16 +328,16 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
 
   try {
     if (aParti) {
-      turno.content = await leggiAParti(settings, request.model, richiestaBreve, documenti, spazio, controller.signal, (testo) =>
+      const appunti = await leggiAParti(settings, request.model, richiestaBreve, documenti, spazio, controller.signal, (testo) =>
         emit({ type: 'activity', conversationId: conversation.id, text: testo })
       )
+      if (controller.signal.aborted) return
+      turno.content = appunti
       saveConversation(conversation)
     }
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
-      if (controller.signal.aborted) {
-        aborted(emit, conversation)
-        return
-      }
+      if (controller.signal.aborted) return
+      inizioGiro = draft.content.length
       if (!(coldStart && round === 1)) {
         emit({
           type: 'activity',
@@ -320,6 +355,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
         {
           signal: controller.signal,
           onContent: (delta) => {
+            if (controller.signal.aborted) return
             if (!draft.content) {
               emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
             }
@@ -328,14 +364,17 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
             emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta, da })
           },
           onThinking: (delta) => {
+            if (controller.signal.aborted) return
             const da = draft.thinking?.length ?? 0
             draft.thinking = `${draft.thinking || ''}${delta}`
             emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da })
           }
         }
       )
+      if (controller.signal.aborted) return
 
       if (result.toolCalls.length && toolsEnabled && round < LIMITS.maxRounds) {
+        giroAperto = conversation.transcript.length
         conversation.transcript.push({
           role: 'assistant',
           content: result.content,
@@ -358,12 +397,14 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           let payload: ToolPayload
           try {
             if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
-            payload = await runTool(settings.pythonPath, name, args, settings.maxResults)
+            const pagina = caratteriPagina(settings.numCtx, settings.provider === 'openai')
+            payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pagina)
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
             payload = { error: message }
             if (error instanceof ToolError && error.missingPython) pythonBroken = true
           }
+          if (controller.signal.aborted) return
           const trace = traceFrom(name, args, payload)
           const indice = draft.traces?.length ?? 0
           draft.traces = [...(draft.traces || []), trace]
@@ -375,6 +416,8 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           })
           if (pythonBroken) break
         }
+        giroAperto = null
+        inizioGiro = draft.content.length
         saveConversation(conversation)
         if (pythonBroken) {
           toolsEnabled = false
@@ -390,6 +433,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
       }
 
       if (result.content.trim()) {
+        chiusa()
         conversation.transcript.push({
           role: 'assistant',
           content: result.content,
@@ -420,32 +464,26 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
 
     const visible = assistantMessage(conversation, draft.id)
     if (!visible.content.trim()) {
-      finishError(
-        emit,
-        conversation,
-        draft.id,
-        'Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.'
-      )
+      fallita('Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.')
       return
     }
+    chiusa()
     saveConversation(conversation)
     finita(controller)
     emit({ type: 'done', conversation })
     await proponi(emit, conversation, draft.id, perIlModello, visible.content, controller.signal)
   } catch (error) {
-    if (controller.signal.aborted) {
-      aborted(emit, conversation)
-      return
-    }
-    const message = error instanceof Error ? error.message : String(error)
-    finishError(emit, conversation, draft.id, message)
+    if (controller.signal.aborted) return
+    tieniParziale()
+    fallita(error instanceof Error ? error.message : String(error))
   }
 }
 
 const CODA = `Rispondi soltanto con un oggetto JSON, senza testo intorno.
-Forma: {"memoria":[],"seguiti":[]}
+Forma: {"memoria":[],"seguiti":[],"titolo":""}
 memoria: zero, una o due frasi nuove e stabili sull'utente (dove vive, gusti, lavoro, progetti). Niente notizie, niente fatti del giorno, niente cose già scritte nella nota. Ogni frase sta in 140 caratteri. Se non c'è niente, array vuoto.
-seguiti: tre messaggi brevi che l'utente potrebbe scrivere adesso per continuare, concreti, in italiano, massimo 90 caratteri. Non scrivere "dimmi di più".`
+seguiti: tre messaggi brevi che l'utente potrebbe scrivere adesso per continuare, concreti, in italiano, massimo 90 caratteri. Non scrivere "dimmi di più".
+titolo: di che cosa parla questo scambio, da 2 a 6 parole in italiano, senza virgolette e senza punto.`
 
 async function proponi(
   emit: Emit,
@@ -481,8 +519,13 @@ async function proponi(
     const coda = leggiCoda(raw)
     message.seguiti = coda.seguiti
     if (coda.memoria.length) message.memoria = { righe: coda.memoria, stato: 'proposta' }
+    // Il titolo si sceglie al primo scambio e solo al posto di quello provvisorio: uno scritto a mano resta.
+    const primo = fresco.messages[0]
+    const provvisorio = titleFrom(primo.content || primo.documenti?.[0]?.nome || 'Foto')
+    const titolo = fresco.messages.length === 2 && fresco.title === provvisorio ? coda.titolo : undefined
+    if (titolo) fresco.title = titolo
     saveConversation(fresco)
-    emit({ ...vuota, seguiti: coda.seguiti, memoria: coda.memoria })
+    emit({ ...vuota, seguiti: coda.seguiti, memoria: coda.memoria, ...(titolo ? { titolo } : {}) })
   } catch {
     if (!signal.aborted) emit(vuota)
   }
@@ -502,63 +545,85 @@ function finishError(emit: Emit, conversation: Conversation, messageId: string, 
 }
 
 function aborted(emit: Emit, conversation: Conversation): void {
-  saveConversation(conversation)
-  emit({ type: 'aborted', conversation })
+  try {
+    saveConversation(conversation)
+  } catch (error) {
+    console.error('Chat interrotta non salvata:', error instanceof Error ? error.message : error)
+  }
+  // Una foto del momento: chi la legge dopo non deve vederci il messaggio successivo.
+  emit({ type: 'aborted', conversation: structuredClone(conversation) })
 }
 
 const RIASSUNTO = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
 Tieni decisioni, fatti, nomi, numeri e il contenuto utile dei documenti.
-Niente preamboli e niente elenchi di fonti. Massimo 2000 caratteri.`
+Niente preamboli e niente elenchi di fonti.`
 
-function testoPerRiassunto(conversation: Conversation): string {
-  const blocchi: string[] = []
-  for (const message of conversation.messages) {
-    if (message.role === 'user') {
-      const parti = [message.content.trim()]
-      for (const doc of documentiDi(message)) {
-        parti.push(`Documento «${doc.nome}»:\n${doc.testo.slice(0, 2000)}`)
-      }
-      if (message.image) parti.push('Foto allegata.')
-      const testo = parti.filter(Boolean).join('\n')
-      if (testo) blocchi.push(`Utente:\n${testo}`)
-    } else if (message.content.trim() && !message.error) {
-      blocchi.push(`Assistente:\n${message.content.trim().slice(0, 2500)}`)
-    }
+/** Una chat che non entra intera si riassume a parti: nessuna resta fuori. */
+async function riassumi(
+  settings: Settings,
+  model: string,
+  testo: string,
+  signal: AbortSignal,
+  avanzamento: (testo: string) => void
+): Promise<string> {
+  const parti = dividi(testo, grandezzaParte(spazioDocumenti(settings.numCtx, settings.provider === 'openai')))
+  const perParte = Math.max(600, Math.min(2000, Math.floor(4000 / parti.length)))
+  const riassunti: string[] = []
+  for (const [indice, parte] of parti.entries()) {
+    signal.throwIfAborted()
+    const piu = parti.length > 1
+    if (piu) avanzamento(`Riassumo la chat: parte ${indice + 1} di ${parti.length}…`)
+    const raw = await askOnce(
+      settings,
+      model,
+      `${RIASSUNTO} Massimo ${perParte} caratteri.`,
+      piu ? `Parte ${indice + 1} di ${parti.length} della chat:\n\n${parte}` : parte,
+      AbortSignal.any([signal, AbortSignal.timeout(180_000)])
+    )
+    const pulito = raw.replace(/\s+\n/g, '\n').trim().slice(0, perParte * 2)
+    if (!pulito) throw new Error('Il modello non ha scritto il riassunto. Controlla che risponda e riprova.')
+    riassunti.push(pulito)
   }
-  let testo = blocchi.join('\n\n')
-  if (testo.length > 7000) testo = `${testo.slice(0, 1500)}\n\n[…]\n\n${testo.slice(-5000)}`
-  return testo
+  return riassunti.join('\n\n')
 }
 
 /** Sostituisce il contesto del modello con un riassunto. I messaggi in chat restano. */
-export async function compattaConversazione(id: string): Promise<{ ok: true } | { ok: false; errore: string }> {
+export async function compattaConversazione(
+  id: string,
+  avanzamento: (testo: string) => void = () => {}
+): Promise<{ ok: true } | { ok: false; errore: string }> {
   if (staScrivendo()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
+  if (riassumendo) return { ok: false, errore: 'Sto già riassumendo una chat.' }
   const conversation = getConversation(id)
   if (!conversation || conversation.messages.length < 2) {
     return { ok: false, errore: 'Servono almeno un paio di messaggi.' }
   }
-  const testo = testoPerRiassunto(conversation)
+  const turni = conversation.transcript
+  const quanti = turni.length
+  const testo = testoPerRiassunto(turni)
   if (testo.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
   const settings = getSettings()
-  const model = conversation.model || settings.defaultModel
-  let raw = ''
+  const controller = new AbortController()
+  riassumendo = controller
+  const sveglio = powerSaveBlocker?.start('prevent-app-suspension')
+  let riassunto = ''
   try {
-    raw = await askOnce(settings, model, RIASSUNTO, testo, AbortSignal.timeout(90_000))
+    riassunto = await riassumi(settings, conversation.model || settings.defaultModel, testo, controller.signal, avanzamento)
   } catch (error) {
+    if (controller.signal.aborted) return { ok: false, errore: 'Riassunto interrotto.' }
     const message = error instanceof Error ? error.message : ''
     return { ok: false, errore: message || 'Non riesco a riassumere adesso.' }
+  } finally {
+    riassumendo = null
+    if (sveglio !== undefined) powerSaveBlocker.stop(sveglio)
   }
-  const riassunto = raw.replace(/\s+\n/g, '\n').trim().slice(0, 4000)
-  if (!riassunto) return { ok: false, errore: 'Il modello non ha scritto il riassunto. Controlla che risponda e riprova.' }
   const fresco = getConversation(id)
   if (!fresco) return { ok: false, errore: 'Chat non trovata.' }
-  fresco.transcript = [
-    {
-      role: 'user',
-      content: `Riassunto della chat fin qui. Usalo come contesto, senza ripeterlo se non serve:\n\n${riassunto}`
-    },
-    { role: 'assistant', content: 'Continuo da questo riassunto.' }
-  ]
+  // Un messaggio arrivato intanto da un altro dispositivo non deve sparire dal contesto.
+  if (fresco.transcript !== turni || fresco.transcript.length !== quanti) {
+    return { ok: false, errore: 'Intanto la chat è cambiata. Riprova.' }
+  }
+  fresco.transcript = turniDalRiassunto(riassunto)
   fresco.contestoCompatto = true
   delete fresco.contestoToken
   saveConversation(fresco)

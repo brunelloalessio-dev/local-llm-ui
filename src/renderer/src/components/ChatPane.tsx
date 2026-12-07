@@ -142,6 +142,27 @@ export function ChatPane({
     if (busy) fermaVoce()
   }, [busy])
 
+  // ⌘F sul Mac, Ctrl+F altrove: cerca in questa chat. Sul Mac Ctrl+F resta al cursore.
+  useEffect(() => {
+    if (vuota) return
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+    const tasto = (event: KeyboardEvent) => {
+      const comando = mac ? event.metaKey : event.ctrlKey
+      if (!comando || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
+      if (document.querySelector('.sheet-panel')) return
+      event.preventDefault()
+      setTrovaAperta(true)
+      requestAnimationFrame(() => {
+        // Le barre sono due, per computer e telefono: si prende quella che si vede.
+        const campo = [...document.querySelectorAll<HTMLInputElement>('[data-trova]')].find((el) => el.offsetParent)
+        campo?.focus()
+        campo?.select()
+      })
+    }
+    window.addEventListener('keydown', tasto)
+    return () => window.removeEventListener('keydown', tasto)
+  }, [vuota])
+
   useEffect(() => {
     setCursore(0)
   }, [query])
@@ -1005,8 +1026,12 @@ function BarraTrova({
             if (event.shiftKey) onPrev()
             else onNext()
           }
-          if (event.key === 'Escape') onClose()
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            onClose()
+          }
         }}
+        data-trova
         placeholder="Cerca in questa chat"
         aria-label="Cerca in questa chat"
         className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/40 md:text-sm"

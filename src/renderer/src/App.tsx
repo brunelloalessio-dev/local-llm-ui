@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { normalizzaQuaderni } from '../../shared/quaderni'
+import { normalizzaQuaderni, progettiDi, quadernoBase } from '../../shared/quaderni'
 import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
 import { giornoLocale, richiestaDigest } from '../../shared/digest'
+import { restaSu } from '../../shared/schermo'
 import { servizioEsterno } from '../../shared/modello'
 import type { Prova } from '../../shared/prove'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
+import { ChatEliminata } from './components/ChatEliminata'
 import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
 import { Preparazione } from './components/Preparazione'
+import { ProgettoFoglio, type DatiProgetto } from './components/ProgettoFoglio'
 import { PrimeProve, useProve } from './components/PrimeProve'
+import { allegaLetti } from './dalComputer'
 import { cercaServer, ricordaServer } from './remoteClient'
 import { chiudiAvvio } from './avvio'
 import { SettingsModal } from './components/SettingsModal'
@@ -25,7 +29,7 @@ type Pending = {
   da?: number
   daThinking?: number
 }
-type Attesa = { text: string; image: string | null; documenti: Documento[] }
+type Attesa = { conversationId: string; text: string; image: string | null; documenti: Documento[] }
 
 function nuovoId(): string {
   try {
@@ -65,7 +69,11 @@ export default function App() {
   const settingsRef = useRef(settingsOpen)
   const dragRef = useRef<number | null>(null)
   menuRef.current = menu
-  settingsRef.current = settingsOpen || foglio !== null
+  /** Il progetto di cui si guardano le istruzioni; stringa vuota per uno nuovo. */
+  const [progetto, setProgetto] = useState<string | null>(null)
+  /** L'ultima chat eliminata, finché si può ancora annullare. */
+  const [eliminata, setEliminata] = useState<{ id: string; aperta: boolean } | null>(null)
+  settingsRef.current = settingsOpen || foglio !== null || progetto !== null
   const frame = useRef(0)
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
@@ -75,14 +83,20 @@ export default function App() {
   const invioPartito = useRef(false)
   const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
   const nuovaChatRef = useRef<() => void>(() => undefined)
+  const digestRef = useRef<() => void>(() => undefined)
+  const guardandoRef = useRef(false)
+  const compattandoRef = useRef(false)
+  compattandoRef.current = compattando
 
-  const mergeSnapshot = useCallback((snapshot: PersistedState) => {
+  /** `apri`: la chat da mostrare. Senza, si resta su quella che si sta guardando. */
+  const mergeSnapshot = useCallback((snapshot: PersistedState, apri?: string | null) => {
     setState((current) => {
+      const visto = restaSu(snapshot, apri ?? current?.activeId)
       const live = streamingRef.current
-      if (!current || !live) return snapshot
+      if (!current || !live) return visto
       return {
-        ...snapshot,
-        conversations: snapshot.conversations.map((conversation) => {
+        ...visto,
+        conversations: visto.conversations.map((conversation) => {
           if (conversation.id !== live.conversationId) return conversation
           return current.conversations.find((item) => item.id === conversation.id) ?? conversation
         })
@@ -245,6 +259,7 @@ export default function App() {
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
       if (command === 'new-chat') nuovaChatRef.current()
+      if (command === 'digest') digestRef.current()
     })
     const offChat = window.lume.onChatEvent((event) => applyEvent(event))
     return () => {
@@ -272,10 +287,7 @@ export default function App() {
       .getState()
       .then((snapshot) => {
         pending.current = null
-        setState((current) => {
-          const resta = current?.activeId && snapshot.conversations.some((item) => item.id === current.activeId)
-          return resta ? { ...snapshot, activeId: current.activeId } : snapshot
-        })
+        setState((current) => restaSu(snapshot, current?.activeId))
         adotta(snapshot)
       })
       .catch(() => undefined)
@@ -298,6 +310,13 @@ export default function App() {
   function applyEvent(event: ChatEvent) {
     if (event.type === 'risincronizza') {
       riallinea()
+      return
+    }
+    if (event.type === 'cambiato') {
+      void window.lume
+        .getState()
+        .then(mergeSnapshot)
+        .catch(() => undefined)
       return
     }
     if (event.type === 'inizio') {
@@ -347,13 +366,21 @@ export default function App() {
       return
     }
     if (event.type === 'coda') {
-      setState((current) =>
-        patchMessage(current, event.conversationId, event.messageId, (message) => ({
+      setState((current) => {
+        const nuovo = patchMessage(current, event.conversationId, event.messageId, (message) => ({
           ...message,
           seguiti: event.seguiti,
           memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
         }))
-      )
+        if (!nuovo || !event.titolo) return nuovo
+        const titolo = event.titolo
+        return {
+          ...nuovo,
+          conversations: nuovo.conversations.map((conversation) =>
+            conversation.id === event.conversationId ? { ...conversation, title: titolo } : conversation
+          )
+        }
+      })
       return
     }
     if (event.type === 'done' || event.type === 'aborted') {
@@ -402,6 +429,17 @@ export default function App() {
     }
   }
 
+  // Esc ferma la risposta. Un foglio, un menu o un campo aperto si chiudono prima: Esc è loro.
+  useEffect(() => {
+    const tasto = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (settingsRef.current || event.target instanceof HTMLInputElement) return
+      if (streamingRef.current || compattandoRef.current) window.lume.stopChat()
+    }
+    window.addEventListener('keydown', tasto)
+    return () => window.removeEventListener('keydown', tasto)
+  }, [])
+
   useEffect(() => {
     if (paginaPronta || scollegato) chiudiAvvio()
   }, [paginaPronta, scollegato])
@@ -444,15 +482,35 @@ export default function App() {
     documentiAllegati?: Documento[] | null,
     versioni?: Versione[]
   ) {
-    const allegata = image === undefined ? foto : image
-    const docs = documentiAllegati === undefined ? documenti : documentiAllegati || []
+    let allegata = image === undefined ? foto : image
+    let docs = documentiAllegati === undefined ? documenti : documentiAllegati || []
     const content = (text ?? draft).trim()
     const base = source ?? state
     if ((!content && !allegata && !docs.length) || streaming || !base) return
+    // Solo da quello che si scrive nel riquadro: un suggerimento del modello non apre file.
+    if (text === undefined && content && window.lume.guardaPercorsi) {
+      if (guardandoRef.current) return
+      guardandoRef.current = true
+      try {
+        const gia = { documenti: docs.map((doc) => doc.nome), foto: Boolean(allegata) }
+        const letti = await window.lume.guardaPercorsi(content, gia)
+        if (letti.esito === 'annulla') return
+        if (letti.esito === 'errore') return setSuggerimento(letti.errore)
+        if (letti.esito === 'letti') {
+          const uniti = await allegaLetti(letti.elementi, allegata, docs)
+          allegata = uniti.foto
+          docs = uniti.documenti
+        }
+      } catch (error) {
+        return setSuggerimento(error instanceof Error ? error.message : 'Non riesco a leggere quel file.')
+      } finally {
+        guardandoRef.current = false
+      }
+    }
     let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
     if (!conversation) {
-      const snapshot = await window.lume.createConversation()
-      conversation = snapshot.conversations[0] ?? null
+      const snapshot = await window.lume.createConversation(quadernoBase(base.settings.quaderni).id)
+      conversation = snapshot.conversations.find((item) => item.id === snapshot.activeId) ?? null
       if (conversation) setState(snapshot)
     }
     if (!conversation) return
@@ -468,7 +526,7 @@ export default function App() {
     setSuggerimento('')
     setAttesa(false)
     attesaRef.current = null
-    ultimoInvio.current = { text: content, image: allegata, documenti: docs }
+    ultimoInvio.current = { conversationId, text: content, image: allegata, documenti: docs }
     setAvviso('')
     streamingRef.current = { conversationId, messageId: assistantId }
     setStreaming({ conversationId, messageId: assistantId })
@@ -531,18 +589,18 @@ export default function App() {
     const pronto = state?.conversations.find((chat) => chat.digestDel === giornoLocale())
     if (pronto) {
       setMenu(false)
-      await mutate(() => window.lume.setActive(pronto.id))
+      await mutate(() => window.lume.setActive(pronto.id), true)
       return
     }
     if (streaming) return
     let id = active?.id && active.messages.length === 0 ? active.id : null
     if (!id) {
-      const created = await window.lume.createConversation()
+      const created = await window.lume.createConversation(state ? quadernoBase(state.settings.quaderni).id : undefined)
       id = created.activeId
     }
     if (!id) return
     const snapshot = await window.lume.patchConversation(id, { mode: 'digest', webSearch: true })
-    setState(snapshot)
+    mergeSnapshot(snapshot, id)
     const quaderno = snapshot.settings.quaderni.find((item) => item.id === (snapshot.conversations.find((chat) => chat.id === id)?.quadernoId || snapshot.settings.quadernoId))
     setDraft(richiestaDigest(Boolean(quaderno?.fonti?.trim())))
     setMenu(false)
@@ -568,7 +626,7 @@ export default function App() {
   async function editLast() {
     if (!active || streaming) return
     const result = await window.lume.rewindLastTurn(active.id)
-    setState(result.state)
+    mergeSnapshot(result.state, active.id)
     setDraft(result.text || '')
     setFoto(result.image)
     setDocumenti(documentiDi(result))
@@ -584,12 +642,14 @@ export default function App() {
         : null
     ].filter((item): item is Versione => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
+    // La risposta si rifà in questa chat, anche se un altro dispositivo intanto ne guarda un'altra.
+    const base = restaSu(result.state, active.id)
     const docs = documentiDi(result)
     if (!result.text && !result.image && !docs.length) {
-      setState(result.state)
+      setState(base)
       return
     }
-    await send(result.text || '', result.state, result.image, docs, tenute)
+    await send(result.text || '', base, result.image, docs, tenute)
   }
 
   async function riprovaMac() {
@@ -633,13 +693,36 @@ export default function App() {
     }
   }
 
-  async function nuovaChat() {
-    const corrente = state?.conversations.find((item) => item.id === state.activeId) ?? null
-    if (!corrente || corrente.messages.length === 0) return
+  /** Senza progetto la chat va fuori dalle cartelle. Una chat ancora vuota si sposta: non se ne crea un'altra. */
+  async function nuovaChat(progettoId?: string) {
+    if (!state) return
+    const dove = progettoId ?? quadernoBase(state.settings.quaderni).id
+    const corrente = state.conversations.find((item) => item.id === state.activeId) ?? null
+    if (!corrente && !progettoId) return
     setCercaPronta('')
     setSuggerimento('')
     setMenu(false)
-    await mutate(() => window.lume.createConversation())
+    if (corrente && corrente.messages.length === 0) {
+      if (corrente.quadernoId !== dove) await mutate(() => window.lume.patchConversation(corrente.id, { quadernoId: dove }))
+      return
+    }
+    await mutate(() => window.lume.createConversation(dove), true)
+  }
+
+  async function salvaProgetto(id: string, dati: DatiProgetto) {
+    if (!state) return
+    const quaderni = state.settings.quaderni
+    const prossimi = id
+      ? quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, ...dati } : quaderno))
+      : [...quaderni, { id: nuovoId(), ...dati }]
+    setProgetto(null)
+    mergeSnapshot(await window.lume.saveSettings({ quaderni: prossimi }))
+  }
+
+  async function eliminaProgetto(id: string) {
+    if (!state) return
+    setProgetto(null)
+    mergeSnapshot(await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((quaderno) => quaderno.id !== id) }))
   }
 
   /** Una prova parte in una chat vuota, con la richiesta già scritta: la manda chi prova. */
@@ -652,8 +735,8 @@ export default function App() {
     }
     let id = active && active.messages.length === 0 ? active.id : null
     if (!id) {
-      const creata = await window.lume.createConversation()
-      mergeSnapshot(creata)
+      const creata = await window.lume.createConversation(state ? quadernoBase(state.settings.quaderni).id : undefined)
+      mergeSnapshot(creata, creata.activeId)
       id = creata.activeId
     }
     if (!id) return
@@ -666,6 +749,10 @@ export default function App() {
   nuovaChatRef.current = () => {
     void nuovaChat()
   }
+  // Dal clic sulla notifica: senza lo stato letto si creerebbe un digest in più.
+  digestRef.current = () => {
+    if (state) void digestOggi()
+  }
 
   async function memoria(tieni: boolean) {
     if (!active || streaming) return
@@ -674,8 +761,24 @@ export default function App() {
     mergeSnapshot(await window.lume.decidiMemoria(active.id, message.id, tieni))
   }
 
-  async function mutate(run: () => Promise<PersistedState>) {
-    mergeSnapshot(await run())
+  /** Con `segui` si apre la chat che l'operazione ha scelto. */
+  async function mutate(run: () => Promise<PersistedState>, segui = false) {
+    const snapshot = await run()
+    mergeSnapshot(snapshot, segui ? snapshot.activeId : undefined)
+  }
+
+  async function elimina(id: string) {
+    const aperta = state?.activeId === id
+    await mutate(() => window.lume.deleteConversation(id))
+    setEliminata({ id, aperta })
+  }
+
+  async function annullaElimina() {
+    if (!eliminata) return
+    const { id, aperta } = eliminata
+    setEliminata(null)
+    await mutate(() => window.lume.ripristinaConversazione(id))
+    if (aperta) await mutate(() => window.lume.setActive(id), true)
   }
 
   inviaAttesa.current = (snapshot) => {
@@ -684,11 +787,11 @@ export default function App() {
       attesaRef.current = null
       invioPartito.current = true
       setAttesa(false)
-      void send(pending.text, snapshot, pending.image, pending.documenti)
+      void send(pending.text, restaSu(snapshot, pending.conversationId), pending.image, pending.documenti)
       return
     }
     if (invioPartito.current) return
-    setState(snapshot)
+    setState((current) => restaSu(snapshot, current?.activeId))
     adotta(snapshot)
   }
 
@@ -707,9 +810,7 @@ export default function App() {
   })
   const impostazioni = { ...state.settings, ...quaderniPronti }
   const model = active?.model || impostazioni.defaultModel
-  const nomeQuaderno =
-    quaderniPronti.quaderni.find((quaderno) => quaderno.id === (active?.quadernoId || quaderniPronti.quadernoId))?.nome ||
-    'Personale'
+  const progettoAttivo = progettiDi(quaderniPronti.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
 
   const stretto = window.matchMedia('(max-width: 767px)').matches
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
@@ -737,8 +838,12 @@ export default function App() {
       >
         <Sidebar
           quaderni={impostazioni.quaderni}
-          quadernoId={impostazioni.quadernoId}
-          onQuaderno={(id) => void window.lume.saveSettings({ quadernoId: id }).then(mergeSnapshot)}
+          onNewIn={(id) => void nuovaChat(id)}
+          onProgetto={(id) => {
+            setMenu(false)
+            setProgetto(id)
+          }}
+          onSposta={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
           conversations={state.conversations}
           activeId={state.activeId}
           status={status}
@@ -749,10 +854,10 @@ export default function App() {
             setCercaPronta(cerca || '')
             setSuggerimento('')
             setMenu(false)
-            void mutate(() => window.lume.setActive(id))
+            void mutate(() => window.lume.setActive(id), true)
           }}
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
-          onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
+          onDelete={(id) => void elimina(id)}
           onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
           onDigest={() => void digestOggi()}
           onUnload={() => void unload()}
@@ -791,7 +896,7 @@ export default function App() {
         documenti={documenti}
         onDocumenti={setDocumenti}
         cercaIniziale={cercaPronta}
-        quadernoNome={nomeQuaderno}
+        quadernoNome={progettoAttivo && `Progetto ${progettoAttivo.nome}`}
         busy={streaming !== null || compattando}
         activity={compattando || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
         onCompatta={() => void compatta()}
@@ -840,19 +945,25 @@ export default function App() {
         onDigest={() => void digestOggi()}
       />
       <AggiornaPagina occupata={streaming != null} />
+      {eliminata && (
+        <ChatEliminata key={eliminata.id} onAnnulla={() => void annullaElimina()} onFine={() => setEliminata(null)} />
+      )}
       {settingsOpen && (
         <SettingsModal
           initial={impostazioni}
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
-            void window.lume.saveSettings(settings).then((snapshot) => {
+            // Un telefono può aver cambiato i progetti mentre il foglio era aperto: da qui si salva solo il resto.
+            const mio = quadernoBase(settings.quaderni || impostazioni.quaderni)
+            const quaderni = impostazioni.quaderni.map((quaderno) => (quaderno.id === mio.id ? mio : quaderno))
+            void window.lume.saveSettings({ ...settings, quaderni }).then((snapshot) => {
               mergeSnapshot(snapshot)
               setSettingsOpen(false)
               void window.lume.ollamaStatus().then(setStatus)
             })
           }}
           onImported={(snapshot) => {
-            mergeSnapshot(snapshot)
+            mergeSnapshot(snapshot, snapshot.activeId)
             setSettingsOpen(false)
           }}
           onControlla={
@@ -863,6 +974,15 @@ export default function App() {
                 }
               : undefined
           }
+        />
+      )}
+      {progetto !== null && (
+        <ProgettoFoglio
+          key={progetto}
+          progetto={impostazioni.quaderni.find((quaderno) => quaderno.id === progetto) ?? null}
+          onSave={(dati) => void salvaProgetto(progetto, dati)}
+          onDelete={() => void eliminaProgetto(progetto)}
+          onClose={() => setProgetto(null)}
         />
       )}
       {foglio === 'preparazione' && (

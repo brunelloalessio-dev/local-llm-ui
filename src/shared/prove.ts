@@ -17,7 +17,7 @@ export const PROVE: Prova[] = [
   { id: 'web', titolo: 'Cerca una notizia sul web', richiesta: 'Che notizie ci sono oggi in Italia? Dammi tre punti con le fonti.', web: true },
   { id: 'foto', titolo: 'Allega una foto', richiesta: 'Cosa vedi in questa foto?', aiuto: 'Premi + e scegli Foto, poi invia.' },
   { id: 'documento', titolo: 'Fai leggere un PDF', richiesta: 'Riassumi questo documento in cinque punti.', aiuto: 'Premi + e scegli Documento, poi invia.' },
-  { id: 'quaderno', titolo: 'Salva una cosa in un quaderno', aiuto: 'Nelle Impostazioni scrivi in «Cose da ricordare», poi Salva.' },
+  { id: 'quaderno', titolo: 'Salva una cosa da ricordare', aiuto: 'Nelle Impostazioni scrivi in «Cose da ricordare», poi Salva.' },
   { id: 'telefono', titolo: 'Metti Lume sul telefono' }
 ]
 

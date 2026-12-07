@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione, type Operazione } from '../shared/operazioni'
-import type { ChatEvent, ChatStart, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
+import type { ChatEvent, ChatStart, Comando, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 const operazioni = Object.fromEntries(
   NOMI_OPERAZIONI.map((nome) => [
@@ -23,8 +23,8 @@ const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
     ipcRenderer.on('chat:event', listener)
     return () => ipcRenderer.removeListener('chat:event', listener)
   },
-  onCommand: (callback: (command: 'new-chat' | 'settings') => void): (() => void) => {
-    const listener = (_event: unknown, command: 'new-chat' | 'settings') => callback(command)
+  onCommand: (callback: (command: Comando) => void): (() => void) => {
+    const listener = (_event: unknown, command: Comando) => callback(command)
     ipcRenderer.on('command', listener)
     return () => ipcRenderer.removeListener('command', listener)
   },
@@ -35,6 +35,7 @@ const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
+  guardaPercorsi: (testo, gia) => ipcRenderer.invoke('file:guarda', testo, gia),
   preparazione: {
     stato: (ricontrolla) => ipcRenderer.invoke('preparazione', 'stato', ricontrolla),
     scarica: (nome) => ipcRenderer.invoke('preparazione', 'scarica', nome),

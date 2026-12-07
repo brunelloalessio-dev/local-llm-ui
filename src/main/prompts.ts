@@ -123,6 +123,7 @@ export function systemPrompt(
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
       'Se nel messaggio c\'è una foto, guardala e rispondi su quello che si vede.',
       'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono.',
+      'I file del computer li vedi solo se il loro contenuto è nel messaggio. Se l\'utente nomina un file o una cartella e il contenuto non c\'è, di\' che non l\'hai letto e non inventarlo: si allega con il tasto + oppure, dalla finestra sul computer, scrivendone il percorso completo.',
       ricerca,
       voce,
       data,
@@ -133,8 +134,9 @@ export function systemPrompt(
   }
 
   const base = loadBasePrompt()
+  const perLeNotizie = mode === 'digest' ? ' Per le notizie usa web_search con notizie: true, che dà anche la data di ogni articolo.' : ''
   const strumenti = webSearch
-    ? 'Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.'
+    ? `Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.${perLeNotizie}`
     : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
   return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, voce, elenco, data, personale]
     .filter(Boolean)

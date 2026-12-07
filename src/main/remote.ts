@@ -2,7 +2,8 @@ import { randomBytes, timingSafeEqual } from 'crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
 import { networkInterfaces } from 'os'
-import { dirname, extname, join, normalize } from 'path'
+import { dirname, extname, join, normalize, sep } from 'path'
+import { gzip, gzipSync } from 'zlib'
 import { app, powerMonitor } from 'electron'
 import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
 import type { ChatStart, RemoteInfo } from '../shared/types'
@@ -92,10 +93,35 @@ function cors(req: IncomingMessage, res: ServerResponse): void {
   if (origin === pagina) res.setHeader('Access-Control-Allow-Private-Network', 'true')
 }
 
-function json(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
+/** Sotto questa misura comprimere non ripaga. */
+const DA_COMPRIMERE = 1024
+
+function accettaGzip(req: IncomingMessage): boolean {
+  return /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))
+}
+
+function intestazioni(req: IncomingMessage, res: ServerResponse): void {
   cors(req, res)
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
-  res.end(JSON.stringify(body))
+  res.setHeader('Vary', 'Origin, Accept-Encoding')
+}
+
+function spedisci(res: ServerResponse, status: number, corpo: Buffer, compresso: boolean): void {
+  if (res.destroyed || res.writableEnded) return
+  if (compresso) res.setHeader('Content-Encoding', 'gzip')
+  res.writeHead(status, { 'Content-Length': corpo.length })
+  res.end(corpo)
+}
+
+function json(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
+  intestazioni(req, res)
+  res.setHeader('Content-Type', 'application/json; charset=utf-8')
+  const corpo = Buffer.from(JSON.stringify(body))
+  if (corpo.length < DA_COMPRIMERE || !accettaGzip(req)) {
+    spedisci(res, status, corpo, false)
+    return
+  }
+  // A parte e al livello più leggero: le chat intere escono spesso.
+  gzip(corpo, { level: 1 }, (errore, ridotto) => spedisci(res, status, errore ? corpo : ridotto, !errore))
 }
 
 function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
@@ -151,6 +177,19 @@ function eUnFile(percorso: string): boolean {
   }
 }
 
+const DI_TESTO = new Set(['.html', '.js', '.mjs', '.webmanifest', '.css', '.svg', '.json'])
+const compressi = new Map<string, { quando: number; corpo: Buffer }>()
+
+/** La pagina si comprime una volta sola, finché il file non cambia. */
+function fileCompresso(file: string): Buffer {
+  const quando = statSync(file).mtimeMs
+  const pronto = compressi.get(file)
+  if (pronto?.quando === quando) return pronto.corpo
+  const corpo = gzipSync(readFileSync(file))
+  compressi.set(file, { quando, corpo })
+  return corpo
+}
+
 function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const root = cartellaWeb()
   if (!root) {
@@ -164,13 +203,18 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const pieno = normalize(join(root, relativo))
   const dentro = pieno.startsWith(base)
   const file = dentro && eUnFile(pieno) ? pieno : join(root, 'index.html')
-  cors(req, res)
-  const tipo = TIPI[extname(file)] || 'application/octet-stream'
-  if (extname(file) === '.html' || extname(file) === '.webmanifest' || file.endsWith('sw.js')) {
+  const estensione = extname(file)
+  const compresso = DI_TESTO.has(estensione) && accettaGzip(req)
+  const corpo = compresso ? fileCompresso(file) : readFileSync(file)
+  intestazioni(req, res)
+  res.setHeader('Content-Type', TIPI[estensione] || 'application/octet-stream')
+  if (file.startsWith(join(root, 'assets') + sep)) {
+    // In assets/ il nome porta l'impronta del contenuto: il telefono può tenerli senza richiederli.
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  } else if (estensione === '.html' || estensione === '.webmanifest' || file.endsWith('sw.js')) {
     res.setHeader('Cache-Control', 'no-store')
   }
-  res.writeHead(200, { 'Content-Type': tipo })
-  res.end(readFileSync(file))
+  spedisci(res, 200, corpo, compresso)
 }
 
 const servizio = creaServizio(() => applicaRete())

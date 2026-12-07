@@ -15,7 +15,7 @@ Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (grat
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
 - Legge una foto e fino a due documenti per messaggio, anche PDF lunghi.
 - Ti prepara il **digest** delle notizie, anche da solo al mattino.
-- Ricorda le cose che gli dici di tenere, in **quaderni** (fino a tre).
+- Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.
 - Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
 - Legge le risposte ad alta voce.
 
@@ -65,7 +65,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**. 
 
 ## Cosa resta tuo e cosa esce
 
-**Resta sul computer:** il modello, le chat, gli allegati, i quaderni.
+**Resta sul computer:** il modello, le chat, gli allegati, i progetti.
 
 **Esce su internet:**
 

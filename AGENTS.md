@@ -20,7 +20,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Mappa
 
-- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `digest.ts` il digest del mattino, `documenti.ts` la lettura a parti, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
+- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `digest.ts` il digest del mattino, `documenti.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser.
 - `src/preload/` — il ponte della finestra.
@@ -44,8 +44,9 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - **Niente cose che cambiano nel prompt di sistema** (l'ora, contatori): Ollama rileggerebbe tutta la chat. L'ora va in coda al messaggio.
 - **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operazioni.ts`, il codice in `main/servizio.ts`.
 - **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operazioni.ts`: dalla rete non si deve poter chiedere.
+- **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operazioni.ts`.
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
-- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`).
+- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
 - **La rete di casa è aperta senza codice per scelta**, e le chat scadono dopo 30 giorni per scelta. Non cambiare questi valori di partenza senza chiedere.
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 

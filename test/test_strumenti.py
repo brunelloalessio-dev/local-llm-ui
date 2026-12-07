@@ -1,6 +1,8 @@
 import pathlib
 import sys
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "python"))
 import strumenti  # noqa: E402
@@ -10,6 +12,56 @@ class Query(unittest.TestCase):
     def test_toglie_gli_anni_passati(self):
         anno = strumenti.oggi().year
         self.assertEqual(strumenti.pulisci_query(f"notizie 2020 energia {anno}"), f"notizie energia {anno}")
+
+
+def finto_ddgs(notizie, web):
+    chiamate = []
+
+    class DDGS:
+        def news(self, **kwargs):
+            chiamate.append("news")
+            return notizie
+
+        def text(self, **kwargs):
+            chiamate.append("text")
+            return web
+
+    return types.SimpleNamespace(DDGS=DDGS), chiamate
+
+
+class Notizie(unittest.TestCase):
+    def cerca(self, articoli, pagine, **opzioni):
+        modulo, chiamate = finto_ddgs(articoli, pagine)
+        with mock.patch.dict(sys.modules, {"ddgs": modulo}), mock.patch("time.sleep"):
+            return strumenti.web_search("energia", **opzioni), chiamate
+
+    def test_gli_articoli_hanno_il_giorno(self):
+        articolo = {"title": "T", "url": "https://a.it", "body": "b", "date": "2026-12-07T08:30:00+00:00", "source": "A"}
+        esito, chiamate = self.cerca([articolo], [], notizie=True)
+        self.assertEqual(chiamate, ["news"])
+        self.assertEqual((esito["results"][0]["date"], esito["results"][0]["source"]), ("2026-12-07", "A"))
+
+    def test_toglie_le_etichette_dalla_data(self):
+        self.assertEqual(strumenti.data_articolo("Opinion19 ore fa"), "19 ore fa")
+        self.assertEqual(strumenti.data_articolo(None), "")
+
+    def test_senza_articoli_cerca_nel_web(self):
+        esito, chiamate = self.cerca([], [{"title": "P", "href": "https://b.it", "body": "b"}], notizie=True)
+        self.assertEqual(chiamate, ["news", "news", "text"])
+        self.assertNotIn("date", esito["results"][0])
+
+    def test_di_solito_cerca_solo_nel_web(self):
+        _, chiamate = self.cerca([], [{"title": "P", "href": "https://b.it"}])
+        self.assertEqual(chiamate, ["text"])
+
+
+class LunghezzaPagina(unittest.TestCase):
+    def test_taglia_quanto_chiesto(self):
+        risposta = Risposta(200)
+        risposta.text_markdown = "x" * 5000
+        cliente = Cliente({"https://93.184.215.14/": risposta})
+        esito = strumenti.fetch_page("https://93.184.215.14/", cliente, max_caratteri=3000)
+        self.assertEqual((len(esito["content"]), esito["truncated"]), (3000, True))
 
 
 class SoloPaginePubbliche(unittest.TestCase):

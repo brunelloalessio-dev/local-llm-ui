@@ -1,11 +1,13 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItemConstructorOptions } from 'electron'
-import { existsSync, writeFileSync } from 'fs'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
+import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
-import type { ChatStart, PreparazioneApi } from '../shared/types'
+import { FINESTRA_MINIMA, finestraDaRiaprire, type MisureFinestra } from '../shared/finestra'
+import type { ChatStart, Comando, GiaAllegati, PreparazioneApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
 import { avviaDigest } from './digest'
+import { guardaPercorsi } from './fileDelComputer'
 import { ascolta, pubblica } from './flusso'
 import { preparaPercorsi, pythonDiPartenza } from './percorsi'
 import { PREPARAZIONE } from './preparazione'
@@ -17,12 +19,34 @@ let mainWindow: BrowserWindow | null = null
 let vassoio: Tray | null = null
 const suMac = process.platform === 'darwin'
 
+const fileFinestra = () => join(app.getPath('userData'), 'finestra.json')
+
+function misureSalvate(): MisureFinestra | null {
+  try {
+    const salvata = JSON.parse(readFileSync(fileFinestra(), 'utf8')) as unknown
+    return finestraDaRiaprire(salvata, screen.getAllDisplays().map((schermo) => schermo.workArea))
+  } catch {
+    return null
+  }
+}
+
+function salvaMisure(finestra: BrowserWindow): void {
+  try {
+    const misure: MisureFinestra = { ...finestra.getNormalBounds(), massimizzata: finestra.isMaximized() }
+    writeFileSync(fileFinestra(), JSON.stringify(misure), 'utf8')
+  } catch {
+    /* la prossima volta si riapre con la misura di partenza */
+  }
+}
+
 function createWindow(): void {
+  const prima = misureSalvate()
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 820,
-    minWidth: 920,
-    minHeight: 640,
+    ...(prima ? { x: prima.x, y: prima.y, width: prima.width, height: prima.height } : {}),
+    minWidth: FINESTRA_MINIMA.width,
+    minHeight: FINESTRA_MINIMA.height,
     show: false,
     title: 'Lume',
     backgroundColor: '#0a0a0a',
@@ -38,7 +62,16 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  const finestra = mainWindow
+  finestra.once('ready-to-show', () => {
+    if (prima?.massimizzata) finestra.maximize()
+    finestra.show()
+  })
+  finestra.on('close', () => salvaMisure(finestra))
+  // Una finestra chiusa non si può più usare: il menu e le notifiche ne aprono un'altra.
+  finestra.on('closed', () => {
+    if (mainWindow === finestra) mainWindow = null
+  })
 
   mainWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
     callback(permission === 'media')
@@ -98,17 +131,25 @@ function vociMenu(): MenuItemConstructorOptions[] {
       ]
     },
     {
+      label: 'Vista',
+      submenu: [
+        { role: 'zoomIn', label: 'Testo più grande' },
+        { role: 'zoomOut', label: 'Testo più piccolo' },
+        { role: 'resetZoom', label: 'Dimensione normale' }
+      ]
+    },
+    {
       label: 'Conversazione',
       submenu: [
         {
           label: 'Nuova chat',
           accelerator: 'CmdOrCtrl+N',
-          click: () => mainWindow?.webContents.send('command', 'new-chat')
+          click: () => comando('new-chat')
         },
         {
           label: 'Impostazioni',
           accelerator: 'CmdOrCtrl+,',
-          click: () => mainWindow?.webContents.send('command', 'settings')
+          click: () => comando('settings')
         }
       ]
     },
@@ -131,6 +172,30 @@ function mostraFinestra(): void {
   if (mainWindow.isMinimized()) mainWindow.restore()
   mainWindow.show()
   mainWindow.focus()
+}
+
+function comando(nome: Comando): void {
+  const eraChiusa = !mainWindow
+  mostraFinestra()
+  const finestra = mainWindow
+  if (!finestra) return
+  const manda = () => {
+    if (!finestra.isDestroyed()) finestra.webContents.send('command', nome)
+  }
+  // Appena riaperta la pagina non ascolta ancora: un attimo dopo sì.
+  if (eraChiusa) finestra.webContents.once('did-finish-load', () => setTimeout(manda, 600))
+  else manda()
+}
+
+/** Si tiene da parte: una notifica raccolta dalla memoria non risponde più al clic. */
+let avvisoDigest: Notification | null = null
+
+function avvisaDigest(): void {
+  // Con la finestra davanti, la chat nuova si vede già.
+  if (!Notification.isSupported() || mainWindow?.isFocused()) return
+  avvisoDigest = new Notification({ title: 'Lume', body: 'Il digest di oggi è pronto.' })
+  avvisoDigest.on('click', () => comando('digest'))
+  avvisoDigest.show()
 }
 
 /** Fuori dal Mac non c'è il Dock: Lume resta accesa nell'area di notifica, per il telefono. */
@@ -184,7 +249,7 @@ app.whenReady().then(() => {
   startRemote()
   createWindow()
   creaVassoio()
-  avviaDigest()
+  avviaDigest(avvisaDigest)
   setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -214,6 +279,11 @@ ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
   if (!Object.hasOwn(PREPARAZIONE, nome)) throw new Error('Operazione sconosciuta.')
   return (PREPARAZIONE[nome as keyof PreparazioneApi] as (valore: unknown) => unknown)(valore)
 })
+
+// Solo dalla finestra, come sopra: dalla rete nessuno deve poter chiedere un file.
+ipcMain.handle('file:guarda', (event, testo: string, gia: GiaAllegati) =>
+  guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia)
+)
 
 ascolta((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getSettings, loadStore, updateSettings } from '../src/main/store'
 import { NOMI_OPERAZIONI, OPERAZIONI } from '../src/shared/operazioni'
+import type { ImportaRisultato } from '../src/shared/types'
 
 loadStore()
 
@@ -27,4 +28,17 @@ test('da un altro dispositivo la chiave non si vede e i campi del Mac non cambia
   assert.equal(getSettings().ollamaUrl, 'http://127.0.0.1:11434')
   assert.equal(getSettings().apiKey, 'segreta')
   assert.equal(getSettings().temperature, 1)
+})
+
+test('da un altro dispositivo non si accorcia la scadenza e non si rimette una copia', async () => {
+  const servizio = creaServizio(() => {})
+  updateSettings({ retentionDays: 30 })
+  servizio.saveSettings({ retentionDays: 1, apriAllAvvio: true }, { remoto: true })
+  assert.equal(getSettings().retentionDays, 30)
+  assert.equal(getSettings().apriAllAvvio, false)
+  const prima = fotografia({ remoto: false }).conversations.length
+  const copia = { conversations: [], quaderni: [] }
+  const esito = (await servizio.importaArchivio(copia, { remoto: true })) as ImportaRisultato
+  assert.deepEqual({ ok: esito.ok, errore: esito.errore }, { ok: false, errore: 'Una copia si rimette solo dal computer.' })
+  assert.equal(esito.state.conversations.length, prima)
 })

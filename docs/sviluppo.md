@@ -52,7 +52,11 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Una risposta.** `main/chat.ts` aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti di ricerca (`tools.ts` → `python/strumenti.py`) fino a otto giri, salva.
 
-**Eventi.** `main/flusso.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/pezzi.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato.
+**Eventi.** `main/flusso.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/pezzi.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
+
+**Rete.** Le risposte oltre 1 KB e i file di testo escono compressi. In `assets/` i nomi portano l'impronta del contenuto, quindi il browser li tiene senza richiederli.
+
+**Progetti.** Sono i `quaderni` dei dati: quello base (`personale`) vale per le chat fuori dalle cartelle, gli altri sono progetti. I nomi nei dati non cambiano, per le pagine e le copie più vecchie.
 
 **Contesto.** Ollama riusa la parte di prompt identica alla volta prima. Per questo il prompt di sistema non contiene l'ora e `num_ctx` è uguale in tutte le richieste. Per controllare quanto viene riletto, cercare `prompt eval time` in `~/.ollama/logs/server.log`.
 

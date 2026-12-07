@@ -5,19 +5,21 @@ import { after, before, test } from 'node:test'
 import { rispostaInCorso, startChat, stopChat } from '../src/main/chat'
 import { indirizzoDiCasa } from '../src/main/annuncio'
 import { leggiDa, pubblica, ultimoNumero } from '../src/main/flusso'
-import { createConversation, loadStore, updateSettings } from '../src/main/store'
+import { createConversation, getConversation, loadStore, renameConversation, updateSettings } from '../src/main/store'
 import { mettiVoce, unisciPezzo } from '../src/shared/pezzi'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
 
 /** Un Ollama finto che scrive mezza risposta e aspetta che le si dica di finire. */
 let finisci: () => void = () => {}
+/** Quello che risponde alle richieste in un colpo solo: seguiti, memoria, titolo. */
+let coda = '{}'
 const finto = createServer((req, res) => {
   if (req.url === '/api/tags') return void res.end(JSON.stringify({ models: [{ name: 'm' }] }))
   if (req.url === '/api/ps') return void res.end(JSON.stringify({ models: [{ name: 'm' }] }))
   let corpo = ''
   req.on('data', (pezzo) => (corpo += pezzo))
   req.on('end', () => {
-    if (JSON.parse(corpo).stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
+    if (JSON.parse(corpo).stream === false) return void res.end(JSON.stringify({ message: { content: coda } }))
     res.write(JSON.stringify({ message: { content: 'Mezza ' } }) + '\n')
     finisci = () => res.end(JSON.stringify({ message: { content: 'risposta' }, done: true }) + '\n')
   })
@@ -82,6 +84,32 @@ test('l’inizio è una foto del momento, e i pezzi ripetuti non raddoppiano il 
   assert.equal(applica('Mezz'), 'Mezza risposta')
   assert.deepEqual(mettiVoce(['a'], 'a', 0), ['a'])
   assert.deepEqual(mettiVoce(['a'], 'b', 1), ['a', 'b'])
+})
+
+test('il titolo lo sceglie il modello al primo scambio, quello scritto a mano resta', async () => {
+  coda = '{"titolo":"Saluti del mattino"}'
+  const rispondi = async (id: string, n: number, mentreScrive = () => {}) => {
+    const eventi: ChatEvent[] = []
+    const lavoro = startChat((event) => eventi.push(event), richiesta(id, n))
+    await finche(() => eventi.some((e) => e.type === 'token'))
+    mentreScrive()
+    finisci()
+    await lavoro
+    return eventi.find((e) => e.type === 'coda')
+  }
+  const chat = createConversation()
+  const prima = await rispondi(chat.id, 10)
+  assert.equal(prima?.type === 'coda' && prima.titolo, 'Saluti del mattino')
+  assert.equal(getConversation(chat.id)?.title, 'Saluti del mattino')
+
+  coda = '{"titolo":"Un altro titolo"}'
+  await rispondi(chat.id, 11)
+  assert.equal(getConversation(chat.id)?.title, 'Saluti del mattino')
+
+  const mia = createConversation()
+  await rispondi(mia.id, 12, () => renameConversation(mia.id, 'Scelto da me'))
+  assert.equal(getConversation(mia.id)?.title, 'Scelto da me')
+  coda = '{}'
 })
 
 test('chi resta indietro riceve il punto di partenza e capisce di aver perso pezzi', () => {

@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { ascolta } from '../src/main/flusso'
+import { creaServizio } from '../src/main/servizio'
+import { getState, loadStore } from '../src/main/store'
+import { restaSu } from '../src/shared/schermo'
+import type { ChatEvent, PersistedState } from '../src/shared/types'
+
+loadStore()
+
+test('chi cambia qualcosa avvisa gli altri schermi, chi guarda soltanto no', async () => {
+  const servizio = creaServizio(() => {})
+  const eventi: ChatEvent[] = []
+  const smetti = ascolta((event) => eventi.push(event))
+  const avvisi = () => eventi.filter((event) => event.type === 'cambiato').length
+  servizio.createConversation({}, { remoto: true })
+  const id = getState().activeId!
+  servizio.renameConversation({ id, title: 'Dal telefono' }, { remoto: true })
+  assert.equal(avvisi(), 2)
+  servizio.setActive({ id }, { remoto: true })
+  servizio.getState({}, { remoto: true })
+  assert.equal(avvisi(), 2)
+  await servizio.compattaChat({ id }, { remoto: true })
+  assert.equal(avvisi(), 3)
+  smetti()
+})
+
+test('uno schermo resta sulla sua chat anche se sul computer è aperta un’altra', () => {
+  const snapshot = { activeId: 'telefono', conversations: [{ id: 'telefono' }, { id: 'mia' }] } as PersistedState
+  assert.equal(restaSu(snapshot, 'mia').activeId, 'mia')
+  assert.equal(restaSu(snapshot, 'cancellata').activeId, 'telefono')
+  assert.equal(restaSu(snapshot, null).activeId, 'telefono')
+})
