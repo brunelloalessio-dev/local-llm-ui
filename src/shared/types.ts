@@ -152,6 +152,8 @@ export type PersistedState = {
   automazioni?: Automazione[]
   /** L'ultimo digest delle versioni fino alla 1.11: serve solo al passaggio alle automazioni. */
   digest?: EsitoDigest
+  /** Dati nati adesso, e alle domande del primo avvio non si è ancora risposto. */
+  daScegliere?: boolean
   /** Solo nelle fotografie mandate allo schermo: su disco non c'è. */
   inCorso?: InCorso | null
 }
@@ -358,4 +360,7 @@ export type PreparazioneApi = {
   usa: (nome: string) => Promise<void>
   prova: () => Promise<EsitoProva>
   preparaRicerca: () => Promise<Ricerca>
+  /** Vero se è la prima volta: allora vanno fatte le due domande. */
+  primaVolta: () => Promise<boolean>
+  sceltaFatta: () => Promise<void>
 }

@@ -13,6 +13,7 @@ import { ChatEliminata } from './components/ChatEliminata'
 import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
 import { Preparazione } from './components/Preparazione'
+import { PrimeScelte } from './components/PrimeScelte'
 import { ProgettoFoglio, type DatiProgetto } from './components/ProgettoFoglio'
 import { AutomazioniFoglio } from './components/AutomazioniFoglio'
 import { nuovoId } from './nuovoId'
@@ -37,7 +38,7 @@ export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [foglio, setFoglio] = useState<'preparazione' | 'prove' | 'automazioni' | null>(null)
+  const [foglio, setFoglio] = useState<'scelte' | 'preparazione' | 'prove' | 'automazioni' | null>(null)
   const [suggerimento, setSuggerimento] = useState('')
   const primoAvvio = useRef(false)
   const [menu, setMenu] = useState(false)
@@ -440,13 +441,27 @@ export default function App() {
 
   const prove = useProve(state?.conversations, state?.settings.quaderni)
 
-  // La prima volta, senza ancora niente di scritto, si parte dalla lista di controllo.
+  // La prima volta si parte dalle due domande, poi dalla lista di controllo. Se è una prima volta
+  // lo dice il computer: la lista da sola si apre anche finché non si è scritto niente.
   useEffect(() => {
     if (!state || primoAvvio.current) return
     primoAvvio.current = true
-    if (!window.lume.preparazione || localStorage.getItem('lume-preparata')) return
-    if (state.conversations.every((chat) => chat.messages.length === 0)) setFoglio('preparazione')
+    const preparazione = window.lume.preparazione
+    if (!preparazione) return
+    const daControllare = !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
+    void preparazione
+      .primaVolta()
+      .catch(() => false)
+      .then((prima) => {
+        if (prima) setFoglio('scelte')
+        else if (daControllare) setFoglio('preparazione')
+      })
   }, [state])
+
+  function fineScelte() {
+    void window.lume.preparazione?.sceltaFatta()
+    setFoglio('preparazione')
+  }
 
   function chiudiPreparazione() {
     localStorage.setItem('lume-preparata', '1')
@@ -1008,6 +1023,7 @@ export default function App() {
           onClose={() => setFoglio(null)}
         />
       )}
+      {foglio === 'scelte' && <PrimeScelte settings={impostazioni} onSettings={salvaImpostazioni} onFine={fineScelte} />}
       {foglio === 'preparazione' && (
         <Preparazione settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
       )}

@@ -17,7 +17,7 @@ import { pubblica } from './flusso'
 import { ollamaStatus, streamChat } from './ollama'
 import { pythonDiPartenza } from './percorsi'
 import { dispositivoVisto } from './remote'
-import { getSettings, getState, saveConversation, updateSettings } from './store'
+import { getSettings, getState, primaVolta, saveConversation, sceltaFatta, updateSettings } from './store'
 
 type Esito = { ok: boolean; uscita: string; errori: string }
 
@@ -295,5 +295,7 @@ export const PREPARAZIONE: PreparazioneApi = {
   ferma: async () => ferma(),
   usa: (nome) => usa(String(nome)),
   prova,
-  preparaRicerca
+  preparaRicerca,
+  primaVolta: async () => primaVolta(),
+  sceltaFatta: async () => sceltaFatta()
 }

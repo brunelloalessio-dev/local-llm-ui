@@ -44,6 +44,7 @@ test('la chiave del server non resta in chiaro su disco e si rilegge', () => {
 })
 
 test('una nota cambiata nel suo file non fa saltare la pulizia delle chat vecchie', () => {
+  updateSettings({ retentionDays: 30 })
   const vecchia = createConversation()
   vecchia.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
   vecchia.updatedAt = Date.now() - 40 * 86_400_000

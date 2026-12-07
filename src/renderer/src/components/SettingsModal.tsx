@@ -304,7 +304,7 @@ export function SettingsModal({
           </Field>
           <Field
             label="Per quanti giorni tenere le chat"
-            hint={`All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene tutte. Le chat fissate in cima (al massimo due) restano.${sulMac ? '' : ' Si cambia sul computer.'}`}
+            hint={`All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.${sulMac ? '' : ' Si cambia sul computer.'}`}
           >
             <input
               type="number"
