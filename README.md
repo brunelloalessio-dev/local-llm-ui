@@ -16,7 +16,7 @@ Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (grat
 - Risponde, spiega, riscrive, traduce. In italiano.
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
 - Legge una foto e fino a due documenti per messaggio, anche PDF lunghi.
-- Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi.
+- Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere.
 - Per i conti usa una calcolatrice invece di andare a memoria.
 - Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.
 - Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
@@ -61,7 +61,7 @@ Con Lume aperta sul computer e il telefono sulla stessa Wi-Fi:
 - **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
 - **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
 
-Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
+Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
 
 > [!IMPORTANT]
 > Di partenza **chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.

@@ -55,6 +55,8 @@ Out of the box it is open, with no code, on purpose: the phone connects with no 
 
 A website you visit in your browser, on the other hand, must not be able to use Lume. The server answers only when called by an address or a home-network name, and accepts changes only from its own page or from Lume's public page.
 
+Whatever arrives over the network in the wrong shape is ignored before it can reach the disk. And the page runs only Lume's own code, not code that came from somewhere else.
+
 Worth knowing: on the home network the connection is plain `http`, not encrypted. Lume is not made to be on the internet.
 
 ### Not making the model start over

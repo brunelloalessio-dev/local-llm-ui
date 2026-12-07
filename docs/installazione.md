@@ -46,10 +46,10 @@ Il menu in alto è nascosto: compare premendo **Alt**.
 La prima volta Lume fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
 1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo. La riga si aggiorna da sola.
-2. **Modello.** Lume guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se ne hai già altri, puoi usare quelli.
+2. **Modello.** Lume guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se sul disco non c'è abbastanza spazio si ferma e dice quanto liberare. Se ne hai già altri, puoi usare quelli.
 3. **Prova di risposta.** **Prova** manda una domanda e dice in quanti secondi risponde. La prima volta il modello si deve caricare.
 4. **Ricerca web** (facoltativa). Se manca Python, installalo da [python.org](https://www.python.org/downloads/) e premi **Ricontrolla**; poi **Prepara** scarica il resto in una cartella a parte.
-5. **Telefono** (facoltativo). **Collega** mostra chi può entrare e i passi per iPhone e Android.
+5. **Telefono** (facoltativo). **Collega** mostra chi può entrare, i passi per iPhone e Android e il tasto **Mostra il QR**, per non scrivere l'indirizzo.
 
 Puoi chiuderla quando vuoi. Si riapre da **Impostazioni › Controlla che sia tutto a posto**.
 
@@ -70,7 +70,7 @@ Ollama è il programma che fa girare il modello.
    ollama pull gemma4:12b-it-qat
    ```
 
-5. In Lume sceglilo nel selettore sotto il riquadro, e scrivilo in **Impostazioni › Modello delle chat nuove**. In **Memoria della chat** metti il numero indicato in [quale modello](modelli.md).
+5. In Lume sceglilo nel selettore sotto il riquadro (diventa anche quello delle chat nuove), oppure scrivilo in **Impostazioni › Modello delle chat nuove**. In **Memoria della chat** metti il numero indicato in [quale modello](modelli.md).
 
 Il pallino in basso a sinistra dice se Ollama risponde.
 

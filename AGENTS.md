@@ -21,12 +21,15 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 ## Mappa
 
 - `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automazioni.ts` le richieste che partono da sole, a cominciare dal digest, `documenti.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
-- `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test.
-- `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser.
+- `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test: per esempio `richieste.ts` controlla quello che arriva dalla rete, `modello.ts` dice se una chat va online, `archivio.ts` quali chat scadono, `qr.ts` dove porta il QR.
+- `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. In `components/`, `PrimeScelte.tsx` sono le due domande di chi installa da zero e `Scadenze.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
 - `python/strumenti.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
 - `test/` — `node --test` sui sorgenti `.ts` con un Electron finto, più `unittest` per il Python.
+- `README.md` e `docs/` per chi la usa, con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme.
+- `LICENSE`, `NOTICE`, `CONTRIBUTING.md` — licenza AGPL-3.0, condizioni aggiuntive, accordo per chi contribuisce.
+- `.github/` — controlli, installer, Dependabot e moduli per le segnalazioni.
 
 ## Come si scrive qui
 
@@ -45,6 +48,10 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operazioni.ts`, il codice in `main/servizio.ts`.
 - **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operazioni.ts`: dalla rete non si deve poter chiedere.
 - **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operazioni.ts`.
+- **Quello che arriva dalla rete si controlla** prima di usarlo (`shared/richieste.ts`). Un'impostazione nuova vuole la sua riga in `FORME`.
+- **La pagina esegue solo i suoi file** (regole in `src/renderer/index.html`). Chi cambia uno degli script scritti lì aggiorna l'impronta: la dice `test/csp.test.ts`.
+- **«Resta sul computer» deve essere vero.** Chi dice dove vanno i dati usa `servizioEsterno` con il modello di quella chat: Ollama Cloud va online anche con Ollama installato qui.
+- **Il credito resta** (`NOTICE`): la riga in fondo alle Impostazioni e le intestazioni nei sorgenti non si tolgono. Librerie nuove solo con licenze permissive (MIT, BSD, ISC, Apache).
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
 - **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
 - **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`PrimeScelte.tsx`) con queste due risposte già segnate. Chi ha già Lume tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.

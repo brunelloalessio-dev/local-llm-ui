@@ -48,10 +48,10 @@ The menu bar at the top is hidden: press **Alt** to show it.
 The first time, Lume asks two questions, who can get in and how long chats are kept, with one answer already selected. Then a list called **Prepariamo Lume** (Let's set up Lume) opens. Each line says whether it is fine and, if not, has a button to fix it.
 
 1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it. The line updates by itself.
-2. **Model.** Lume looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. If you already have other models, you can use those.
+2. **Model.** Lume looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
 3. **Test answer.** **Prova** (Try) sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded.
 4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder.
-5. **Phone** (optional). **Collega** (Connect) shows who is allowed in and the steps for iPhone and Android.
+5. **Phone** (optional). **Collega** (Connect) shows who is allowed in, the steps for iPhone and Android, and a **Mostra il QR** (Show the QR code) button, so you do not have to type the address.
 
 **Comincia a scrivere** (Start writing) closes the list. You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
@@ -72,7 +72,7 @@ Ollama is the program that runs the model.
    ollama pull gemma4:12b-it-qat
    ```
 
-5. In Lume, pick it in the model menu under the message box, or write its name in **Impostazioni** (Settings) › **Modello delle chat nuove** (Model for new chats). In **Memoria della chat** (Chat memory) put the number given in [which model](models.md).
+5. In Lume, pick it in the model menu under the message box (it also becomes the model for new chats), or write its name in **Impostazioni** (Settings) › **Modello delle chat nuove** (Model for new chats). In **Memoria della chat** (Chat memory) put the number given in [which model](models.md).
 
 The dot at the bottom left tells you whether Ollama is answering.
 

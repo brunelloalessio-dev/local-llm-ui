@@ -2,6 +2,30 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.14.0 — 2026-12-08
+
+Nuovo:
+
+- Chi installa da zero risponde a due domande: chi può entrare e quanto restano le chat (già segnato: per sempre). Chi ha già Lume non cambia niente.
+- Due **automazioni già pronte** da accendere con un tocco: **Notizie a pranzo** e **La mia settimana**.
+- **Mostra il QR**: il telefono si collega inquadrandolo, senza scrivere l’indirizzo.
+- Sotto il riquadro, anche sul telefono, si legge se la chat **resta sul computer** o **va online**.
+- Nei tre giorni prima che delle chat si cancellino da sole, aprendo Lume un riquadro avvisa e fa vedere quali.
+- Se sul disco non c’è posto per un modello, Lume ferma subito lo scaricamento e dice quanto liberare.
+- La guida e le pagine di presentazione ci sono anche in inglese.
+
+Cambiato:
+
+- Lume passa alla licenza **AGPL-3.0**; le versioni fino alla 1.13.2 restano com’erano. In fondo alle Impostazioni si legge chi l’ha creata.
+- Più prudente con quello che arriva dalla rete e con il codice che la pagina può eseguire.
+
+Corretto:
+
+- Con un modello di Ollama Cloud la chat risultava «locale», anche nell’avviso prima di leggere un file del computer: ora si dice che va online.
+- L’avviso di Ollama spento non ripete più la stessa frase.
+- Le chat scadute si tolgono all’avvio anche quando una nota è stata cambiata dal suo file.
+- Se lo scaricamento di un modello si interrompe, il messaggio dice che si può riprovare.
+
 ## 1.13.2 — 2026-12-07
 
 - Sull'iPhone il titolo in alto non è più sfumato. Serve togliere l'icona di Lume e aggiungerla di nuovo da Safari: iPhone legge questa impostazione solo quando la crea.

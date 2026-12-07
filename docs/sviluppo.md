@@ -63,6 +63,8 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 **Sicurezza.**
 
 - `main/guardia.ts`: il server risponde solo se chiamato con un nome o un indirizzo di casa, e accetta modifiche solo dalla pagina pubblica o dalla pagina che serve lui.
+- `shared/richieste.ts`: quello che arriva dalla rete con la forma sbagliata si ignora, non finisce su disco.
+- `renderer/index.html`: la pagina esegue solo i file di Lume e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
 - `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
 - `store.ts`: la chiave del server è cifrata con `safeStorage`.
@@ -87,7 +89,7 @@ Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, 
 
 La logica che si può provare sta in `src/shared/`. L'interfaccia non ha test automatici: si guarda con `npm run prova`.
 
-GitHub esegue controlli e build a ogni push su `main`, su Linux, Windows e macOS (`.github/workflows/controlli.yml`); un passo a parte segnala gli avvisi sulle librerie. Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
+GitHub esegue controlli e build a ogni push su `main`, su Linux, Windows e macOS (`.github/workflows/controlli.yml`); un passo a parte segnala gli avvisi sulle librerie. Una volta al mese Dependabot propone gli aggiornamenti (`.github/dependabot.yml`). Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
 
 ## Pubblicare
 

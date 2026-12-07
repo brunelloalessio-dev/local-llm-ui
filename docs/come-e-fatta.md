@@ -54,6 +54,8 @@ Di partenza è aperta senza codice, per scelta: il telefono si collega senza pas
 
 Un sito visitato nel browser, invece, non deve poter usare Lume. Il server risponde solo se chiamato con un indirizzo o un nome di casa, e accetta modifiche solo dalla sua pagina o da quella pubblica di Lume.
 
+Quello che arriva dalla rete con la forma sbagliata si ignora, prima di finire su disco. E la pagina esegue solo il codice di Lume, non quello arrivato da altrove.
+
 Da sapere: sulla rete di casa il collegamento è in `http`, non cifrato. Lume non è fatta per stare su internet.
 
 ### Non far ricominciare il modello
