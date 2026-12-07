@@ -5,7 +5,7 @@ import { avvisoSpento } from '../src/shared/avviso'
 test('nell’avviso del server spento il punto è uno solo', () => {
   assert.equal(
     avvisoSpento({ error: 'Ollama non è attivo su questo indirizzo.' }),
-    "Ollama non è attivo: Ollama non è attivo su questo indirizzo. Avvialo e controlla l'URL nelle impostazioni."
+    "Ollama non è attivo su questo indirizzo. Avvialo e controlla l'URL nelle impostazioni."
   )
   assert.equal(avvisoSpento({}), "Ollama non è attivo. Avvialo e controlla l'URL nelle impostazioni.")
   // Un errore riportato dal server può arrivare senza punto: va aggiunto lo stesso.
