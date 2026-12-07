@@ -90,7 +90,8 @@ function conversazione(value: unknown): Conversation | null {
     transcript: transcript.slice(0, 800),
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
     fissata: row.fissata === true ? true : undefined,
-    contestoCompatto: row.contestoCompatto === true ? true : undefined
+    contestoCompatto: row.contestoCompatto === true ? true : undefined,
+    contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined
   }
 }
 

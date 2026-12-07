@@ -1,3 +1,4 @@
+import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 
@@ -116,13 +117,13 @@ function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<str
   }
   if (message.role === 'user' && message.images?.length) {
     const parti: Record<string, unknown>[] = []
-    if (message.content) parti.push({ type: 'text', text: message.content })
+    if (message.content) parti.push({ type: 'text', text: testoDelTurno(message) })
     for (const raw of message.images) {
       parti.push({ type: 'image_url', image_url: { url: dataUrlImmagine(raw) } })
     }
     return { attesi, riga: { role: 'user', content: parti } }
   }
-  return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: message.content ?? '' } }
+  return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: testoDelTurno(message) } }
 }
 
 function messaggi(system: string, messages: OllamaMessage[]): Record<string, unknown>[] {

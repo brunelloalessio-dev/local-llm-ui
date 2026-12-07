@@ -27,6 +27,10 @@ export function loadBasePrompt(): string {
   return FALLBACK
 }
 
+export function oraAdesso(): string {
+  return adesso().ora
+}
+
 function adesso(): { data: string; ora: string; anno: number } {
   const now = new Date()
   const data = new Intl.DateTimeFormat('it-IT', {
@@ -48,9 +52,11 @@ function adesso(): { data: string; ora: string; anno: number } {
 }
 
 function bloccoData(): string {
-  const { data, ora, anno } = adesso()
+  const { data, anno } = adesso()
+  // Niente ora qui: cambiando ogni minuto farebbe rileggere al modello tutta la chat.
   return (
-    `Oggi è ${data}, ore ${ora} (Europe/Rome). ` +
+    `Oggi è ${data} (Europe/Rome). ` +
+    "In coda ai messaggi dell'utente c'è l'ora in cui sono stati scritti, tra parentesi quadre: usala se serve, senza citarla. " +
     'Usa questa data nelle risposte, non una data inventata. ' +
     'Il tuo addestramento è più vecchio: NON mettere anni passati (es. 2024 o 2025) nelle query di ricerca. ' +
     `Scrivi query brevi in italiano senza anno, oppure con ${anno} se serve, e usa timelimit ` +
@@ -97,7 +103,8 @@ export function systemPrompt(
   webSearch: boolean,
   nota?: string,
   consegna?: string,
-  fonti?: string
+  fonti?: string,
+  esterno?: boolean
 ): string {
   const data = bloccoData()
   const voce = bloccoConsegna(consegna)
@@ -108,7 +115,9 @@ export function systemPrompt(
       ? 'La ricerca web è attiva. Usala solo quando la risposta dipende da fatti, notizie, prezzi, leggi o dati che possono essere cambiati. Per riscritture, spiegazioni, codice, ricette di metodo e chiacchiere rispondi subito, senza strumenti. Quando cerchi: web_search e poi fetch_page sulle 2-4 pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l\'utente non lo chieda.'
       : 'La ricerca web è disattivata: non hai strumenti. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
     return [
-      'Sei l\'assistente di Lume. Il modello gira sul computer dell\'utente, non in un servizio cloud.',
+      esterno
+        ? 'Sei l\'assistente di Lume.'
+        : 'Sei l\'assistente di Lume. Il modello gira sul computer dell\'utente, non in un servizio cloud.',
       'Lavori in italiano, in modo chiaro e diretto. Informi, non decidi al posto dell\'utente.',
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',

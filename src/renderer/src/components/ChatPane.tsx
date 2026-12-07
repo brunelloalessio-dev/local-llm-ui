@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share, SquarePen, X } from 'lucide-react'
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
+import { contestoDi } from '../../../shared/contesto'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
@@ -40,7 +41,9 @@ export function ChatPane({
   onDigest,
   onCompatta,
   compattaErrore,
-  avviso
+  avviso,
+  numCtx,
+  esterno
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -73,6 +76,9 @@ export function ChatPane({
   onCompatta: () => void
   compattaErrore: string
   avviso?: string
+  numCtx: number
+  /** Il server a cui vanno le domande, se il modello non gira sul Mac. */
+  esterno: string | null
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -99,6 +105,10 @@ export function ChatPane({
   const model = conversation?.model ?? ''
   const webSearch = conversation?.webSearch ?? false
   const online = status?.online !== false
+  const contesto = conversation?.messages.length
+    ? contestoDi(conversation, numCtx, status?.gestisceMemoria === false)
+    : null
+  const percento = contesto?.quota == null ? null : Math.round(contesto.quota * 100)
 
   useEffect(() => {
     setTrova(cercaIniziale || '')
@@ -369,6 +379,7 @@ export function ChatPane({
         <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
           {!conversation || conversation.messages.length === 0 ? (
             <Empty
+              esterno={esterno}
               quadernoNome={quadernoNome}
               onPick={(text) => {
                 onDraft(text)
@@ -378,24 +389,11 @@ export function ChatPane({
             />
           ) : (
             <div className="space-y-7 pt-5 md:space-y-9 md:pt-3">
-              {convieneCompattare(conversation) && (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="max-w-md text-xs leading-5 text-white/50">
-                    {conversation.contestoCompatto
-                      ? 'Il modello tiene il riassunto. I messaggi restano in questa chat.'
-                      : 'La chat è lunga per il contesto del modello.'}
-                  </p>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={onCompatta}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 disabled:opacity-40"
-                  >
-                    Compatta
-                  </button>
-                </div>
+              {conversation.contestoCompatto && (
+                <p className="text-xs leading-5 text-white/50">
+                  Il modello tiene il riassunto. I messaggi restano in questa chat.
+                </p>
               )}
-              {compattaErrore && <p className="text-xs text-red-300">{compattaErrore}</p>}
               {messaggiConAzioni(conversation.messages, busy).map((item, index) => (
                 <div key={item.message.id} id={`msg-${item.message.id}`} className={index === corrente ? 'rounded-2xl ring-1 ring-[#f4efe6]/40' : undefined}>
                 <Message
@@ -432,6 +430,23 @@ export function ChatPane({
                 : `Il modello «${model}» non è installato. Nel Terminale: ollama pull ${model}`}
             </p>
           )}
+          {contesto?.quasiPieno && !busy && (conversation?.messages.length ?? 0) >= 2 && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
+              <p className="min-w-0 flex-1 text-xs leading-5 text-amber-100/90">
+                {percento == null
+                  ? 'Questa chat è molto lunga.'
+                  : `Contesto pieno al ${percento}%. Oltre il limite il modello perde i messaggi più vecchi.`}
+              </p>
+              <button
+                type="button"
+                onClick={onCompatta}
+                className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80"
+              >
+                Compatta
+              </button>
+            </div>
+          )}
+          {compattaErrore && <p className="mb-2 px-3 text-xs text-red-300">{compattaErrore}</p>}
           {chatCondivisa === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">Chat copiata.</p>}
           {erroreFile && <p className="mb-2 px-3 text-xs text-red-300">{erroreFile}</p>}
           {avviso && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{avviso}</p>}
@@ -478,7 +493,8 @@ export function ChatPane({
             disabled={!online}
           />
           <p className="hidden px-3 pt-2 text-center text-[11px] text-white/50 sm:block">
-            Modello locale · la ricerca web usa DuckDuckGo, senza chiave · Invio invia, Maiusc+Invio va a capo
+            {esterno ? `Modello su ${esterno}` : 'Modello locale'}
+            {percento == null ? '' : ` · contesto ${percento}%`} · la ricerca web usa DuckDuckGo · Invio invia, Maiusc+Invio va a capo
           </p>
         </div>
       </div>
@@ -506,10 +522,12 @@ function SuggerimentoHome() {
 }
 
 function Empty({
+  esterno,
   quadernoNome,
   onPick,
   onDigest
 }: {
+  esterno: string | null
   quadernoNome?: string
   onPick: (text: string) => void
   onDigest: () => void
@@ -524,7 +542,8 @@ function Empty({
       {quadernoNome && <p className="mt-4 text-xs text-white/50">{quadernoNome}</p>}
       <h1 className="mt-5 text-[1.7rem] font-semibold tracking-tight sm:text-4xl">Cosa vuoi sapere?</h1>
       <p className="mt-3 max-w-md text-sm text-white/45">
-        Il modello gira su questo Mac con Ollama. Attiva la ricerca web quando ti servono fonti aggiornate.
+        {esterno ? `Le domande vanno a ${esterno}.` : 'Il modello gira sul tuo Mac.'} Attiva la ricerca web quando ti
+        servono fonti aggiornate.
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
         <button
@@ -547,22 +566,6 @@ function Empty({
       </div>
     </div>
   )
-}
-
-function pesaChat(conversation: Conversation): number {
-  return conversation.messages.reduce(
-    (totale, message) =>
-      totale + message.content.length + documentiDi(message).reduce((n, doc) => n + doc.testo.length, 0),
-    0
-  )
-}
-
-function convieneCompattare(conversation: Conversation): boolean {
-  if (conversation.messages.length < 2) return false
-  if (conversation.contestoCompatto) return true
-  if (conversation.messages.length >= 4) return true
-  if (conversation.messages.some((message) => documentiDi(message).length > 0)) return true
-  return pesaChat(conversation) >= 2000
 }
 
 function messaggiConAzioni(messages: UiMessage[], busy: boolean) {

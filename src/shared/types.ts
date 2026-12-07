@@ -107,6 +107,8 @@ export type OllamaMessage = {
   images?: string[]
   /** Messaggio interno (sollecito): va al modello, non in chat. */
   hidden?: boolean
+  /** Quando è stato scritto (HH:MM). Va al modello in coda al messaggio. */
+  ora?: string
 }
 
 export type Conversation = {
@@ -123,6 +125,8 @@ export type Conversation = {
   fissata?: boolean
   /** Il modello ha solo un riassunto: i messaggi in chat restano visibili. */
   contestoCompatto?: boolean
+  /** Token occupati dopo l'ultima risposta, contati da Ollama. */
+  contestoToken?: number
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
