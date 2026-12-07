@@ -3,14 +3,14 @@ import type {
   ChatEvent,
   ChatStart,
   ExportResult,
-  GrokApi,
+  LumeApi,
   Mode,
   OllamaStatus,
   PersistedState,
   Settings
 } from '../shared/types'
 
-const api: GrokApi = {
+const api: LumeApi = {
   getState: (): Promise<PersistedState> => ipcRenderer.invoke('state:get'),
   saveSettings: (settings: Partial<Settings>): Promise<PersistedState> => ipcRenderer.invoke('settings:save', settings),
   ollamaStatus: (): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:status'),
@@ -45,4 +45,4 @@ const api: GrokApi = {
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url)
 }
 
-contextBridge.exposeInMainWorld('grok', api)
+contextBridge.exposeInMainWorld('lume', api)

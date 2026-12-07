@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strumenti di ricerca per Grok Locale.
+"""Strumenti di ricerca per Lume.
 
 Legge un JSON da stdin e scrive un JSON su stdout. La logica di ricerca è la
 stessa di ~/Documents/llm-locale/digest.py: libreria ddgs, niente chiave API,

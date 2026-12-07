@@ -106,7 +106,7 @@ export const LIMITS = {
   numCtxMax: 131072
 }
 
-export type GrokApi = {
+export type LumeApi = {
   getState: () => Promise<PersistedState>
   saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
   ollamaStatus: () => Promise<OllamaStatus>

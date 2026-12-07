@@ -1,5 +1,5 @@
 {
-  "name": "grok-locale",
+  "name": "lume",
   "version": "1.0.0",
   "description": "Chat desktop in italiano per un modello Ollama locale, con ricerca web.",
   "main": "./out/main/index.js",
@@ -10,8 +10,8 @@
     "dist": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64"
   },
   "build": {
-    "appId": "it.groklocale.app",
-    "productName": "Grok Locale",
+    "appId": "app.lume.desktop",
+    "productName": "Lume",
     "asar": true,
     "npmRebuild": false,
     "files": [
@@ -46,7 +46,7 @@
       "hardenedRuntime": false
     },
     "dmg": {
-      "title": "Grok Locale"
+      "title": "Lume"
     }
   },
   "dependencies": {

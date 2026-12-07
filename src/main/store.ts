@@ -73,21 +73,32 @@ function persist(): void {
   renameSync(tmp, target)
 }
 
-export function loadStore(): PersistedState {
-  const target = filePath()
-  if (!existsSync(target)) {
-    data = { settings: defaultSettings(), conversations: [], activeId: null }
-    persist()
-    return data
-  }
+function leggi(percorso: string): PersistedState | null {
   try {
-    const parsed = JSON.parse(readFileSync(target, 'utf8')) as Partial<PersistedState>
-    data = {
+    const parsed = JSON.parse(readFileSync(percorso, 'utf8')) as Partial<PersistedState>
+    return {
       settings: clampSettings(parsed.settings),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null
     }
   } catch {
+    return null
+  }
+}
+
+export function loadStore(): PersistedState {
+  const target = filePath()
+  if (!existsSync(target)) {
+    const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
+    const importato = existsSync(precedente) ? leggi(precedente) : null
+    data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
+    persist()
+    return data
+  }
+  const letto = leggi(target)
+  if (letto) {
+    data = letto
+  } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
       renameSync(target, broken)

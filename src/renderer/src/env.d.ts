@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 
-import type { GrokApi } from '../../shared/types'
+import type { LumeApi } from '../../shared/types'
 
 declare global {
   interface Window {
-    grok: GrokApi
+    lume: LumeApi
   }
 }
 

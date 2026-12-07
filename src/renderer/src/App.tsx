@@ -77,21 +77,21 @@ export default function App() {
 
   useEffect(() => {
     let alive = true
-    void window.grok.getState().then((snapshot) => {
+    void window.lume.getState().then((snapshot) => {
       if (alive) setState(snapshot)
     })
     const pullStatus = () => {
-      void window.grok.ollamaStatus().then((next) => {
+      void window.lume.ollamaStatus().then((next) => {
         if (alive) setStatus(next)
       })
     }
     pullStatus()
     const timer = window.setInterval(pullStatus, 5000)
-    const offCommand = window.grok.onCommand((command) => {
+    const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
-      if (command === 'new-chat') void window.grok.createConversation().then((snapshot) => setState(snapshot))
+      if (command === 'new-chat') void window.lume.createConversation().then((snapshot) => setState(snapshot))
     })
-    const offChat = window.grok.onChatEvent((event) => applyEvent(event))
+    const offChat = window.lume.onChatEvent((event) => applyEvent(event))
     return () => {
       alive = false
       window.clearInterval(timer)
@@ -166,7 +166,7 @@ export default function App() {
     if (!content || streaming || !state) return
     let conversation = active
     if (!conversation) {
-      const snapshot = await window.grok.createConversation()
+      const snapshot = await window.lume.createConversation()
       conversation = snapshot.conversations[0] ?? null
       if (conversation) setState(snapshot)
     }
@@ -205,7 +205,7 @@ export default function App() {
         )
       }
     })
-    window.grok.startChat({
+    window.lume.startChat({
       conversationId,
       userId,
       assistantId,
@@ -221,7 +221,7 @@ export default function App() {
   }
 
   if (!state) {
-    return <div className="grid h-full place-items-center text-sm text-white/50">Apro Grok Locale…</div>
+    return <div className="grid h-full place-items-center text-sm text-white/50">Apro Lume…</div>
   }
 
   const model = active?.model || state.settings.defaultModel
@@ -234,10 +234,10 @@ export default function App() {
         status={status}
         model={model}
         streamingConversationId={streaming?.conversationId ?? null}
-        onNew={() => void mutate(() => window.grok.createConversation())}
-        onSelect={(id) => void mutate(() => window.grok.setActive(id))}
-        onRename={(id, title) => void mutate(() => window.grok.renameConversation(id, title))}
-        onDelete={(id) => void mutate(() => window.grok.deleteConversation(id))}
+        onNew={() => void mutate(() => window.lume.createConversation())}
+        onSelect={(id) => void mutate(() => window.lume.setActive(id))}
+        onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
+        onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
         onOpenSettings={() => setSettingsOpen(true)}
       />
       <ChatPane
@@ -263,7 +263,7 @@ export default function App() {
         activity={streaming && streaming.conversationId === (active?.id ?? '') ? activity : ''}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
-        onStop={() => window.grok.stopChat()}
+        onStop={() => window.lume.stopChat()}
         onMode={(mode) => {
           const webSearch = mode === 'chat' ? (active?.webSearch ?? idleSearch) : true
           if (!active) {
@@ -271,21 +271,21 @@ export default function App() {
             setIdleSearch(webSearch)
             return
           }
-          void mutate(() => window.grok.patchConversation(active.id, { mode, webSearch }))
+          void mutate(() => window.lume.patchConversation(active.id, { mode, webSearch }))
         }}
         onModel={(next) => {
           if (!active) {
-            void window.grok.saveSettings({ defaultModel: next }).then(mergeSnapshot)
+            void window.lume.saveSettings({ defaultModel: next }).then(mergeSnapshot)
             return
           }
-          void mutate(() => window.grok.patchConversation(active.id, { model: next }))
+          void mutate(() => window.lume.patchConversation(active.id, { model: next }))
         }}
         onWebSearch={(webSearch) => {
           if (!active) {
             setIdleSearch(webSearch)
             return
           }
-          void mutate(() => window.grok.patchConversation(active.id, { webSearch }))
+          void mutate(() => window.lume.patchConversation(active.id, { webSearch }))
         }}
       />
       {settingsOpen && (
@@ -293,10 +293,10 @@ export default function App() {
           initial={state.settings}
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
-            void window.grok.saveSettings(settings).then((snapshot) => {
+            void window.lume.saveSettings(settings).then((snapshot) => {
               mergeSnapshot(snapshot)
               setSettingsOpen(false)
-              void window.grok.ollamaStatus().then(setStatus)
+              void window.lume.ollamaStatus().then(setStatus)
             })
           }}
         />

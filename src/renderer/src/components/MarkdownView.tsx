@@ -95,7 +95,7 @@ export function MarkdownView({ text, streaming }: { text: string; streaming?: bo
                 href={href}
                 onClick={(event) => {
                   event.preventDefault()
-                  if (href) void window.grok.openExternal(href)
+                  if (href) void window.lume.openExternal(href)
                 }}
               >
                 {children}

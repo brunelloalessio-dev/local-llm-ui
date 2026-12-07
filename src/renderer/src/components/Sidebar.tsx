@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Conversation, OllamaStatus } from '../../../shared/types'
+import { Mark } from './Mark'
 
 function groupLabel(timestamp: number): string {
   const date = new Date(timestamp)
@@ -56,8 +57,9 @@ export function Sidebar({
   return (
     <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-white/10 bg-[#0c0c0c]">
       <div className="app-drag flex h-[52px] items-end px-4 pb-2 pl-20">
-        <div className="app-no-drag text-[15px] tracking-tight">
-          <span className="font-semibold">Grok</span> <span className="text-white/45">Locale</span>
+        <div className="app-no-drag flex items-center gap-2 text-[15px] tracking-tight">
+          <Mark />
+          <span className="font-semibold">Lume</span>
         </div>
       </div>
       <div className="px-3 pb-2">

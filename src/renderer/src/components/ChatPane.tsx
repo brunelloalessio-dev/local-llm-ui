@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Conversation, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
 import { Composer } from './Composer'
+import { Mark } from './Mark'
 import { MarkdownView } from './MarkdownView'
 
 export function ChatPane({
@@ -119,7 +120,8 @@ function Empty({ onPick }: { onPick: (text: string) => void }) {
   ]
   return (
     <div className="flex flex-1 flex-col items-center justify-center pb-16 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">Cosa vuoi sapere?</h1>
+      <Mark size={44} />
+      <h1 className="mt-5 text-4xl font-semibold tracking-tight">Cosa vuoi sapere?</h1>
       <p className="mt-3 max-w-md text-sm text-white/45">
         Il modello gira su questo Mac con Ollama. Attiva la ricerca web quando ti servono fonti aggiornate.
       </p>
@@ -173,7 +175,7 @@ function Message({ message, streaming }: { message: UiMessage; streaming: boolea
           className="mt-2 rounded-lg px-2 py-1 text-xs text-white/40 hover:bg-white/10 hover:text-white"
           onClick={() => {
             const name = message.content.split('\n').find((line) => line.trim()) || 'risposta'
-            void window.grok.exportMarkdown(name.replace(/^#+\s*/, ''), message.content)
+            void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), message.content)
           }}
         >
           Esporta .md

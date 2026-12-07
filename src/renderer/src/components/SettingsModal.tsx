@@ -102,7 +102,7 @@ export function SettingsModal({
                 type="button"
                 className="shrink-0 rounded-lg border border-white/15 px-3 hover:bg-white/10"
                 onClick={() => {
-                  void window.grok.pickPython().then((path) => {
+                  void window.lume.pickPython().then((path) => {
                     if (path) set('pythonPath', path)
                   })
                 }}

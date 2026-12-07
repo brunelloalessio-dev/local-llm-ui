@@ -1,5 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
-import { writeFileSync } from 'fs'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell } from 'electron'
+import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
 import { startChat, stopChat } from './chat'
@@ -35,7 +35,7 @@ function createWindow(): void {
     minWidth: 920,
     minHeight: 640,
     show: false,
-    title: 'Grok Locale',
+    title: 'Lume',
     backgroundColor: '#0a0a0a',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 18 },
@@ -66,15 +66,15 @@ function createWindow(): void {
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Grok Locale',
+      label: 'Lume',
       submenu: [
-        { role: 'about', label: 'Informazioni su Grok Locale' },
+        { role: 'about', label: 'Informazioni su Lume' },
         { type: 'separator' },
-        { role: 'hide', label: 'Nascondi Grok Locale' },
+        { role: 'hide', label: 'Nascondi Lume' },
         { role: 'hideOthers', label: 'Nascondi le altre' },
         { role: 'unhide', label: 'Mostra tutto' },
         { type: 'separator' },
-        { role: 'quit', label: 'Esci da Grok Locale' }
+        { role: 'quit', label: 'Esci da Lume' }
       ]
     },
     {
@@ -116,9 +116,17 @@ function createWindow(): void {
   Menu.setApplicationMenu(menu)
 }
 
-app.setName('Grok Locale')
+app.setName('Lume')
+
+function iconaApp(): string {
+  const nelProgetto = join(app.getAppPath(), 'build', 'icon.png')
+  if (existsSync(nelProgetto)) return nelProgetto
+  return join(process.resourcesPath, 'icon.png')
+}
 
 app.whenReady().then(() => {
+  const icona = nativeImage.createFromPath(iconaApp())
+  if (!icona.isEmpty()) app.dock?.setIcon(icona)
   loadStore()
   createWindow()
   app.on('activate', () => {

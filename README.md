@@ -1,6 +1,6 @@
-# Grok Locale
+# Lume
 
-Chat desktop per macOS (Apple Silicon). L'interfaccia è scura e stretta, sullo stile della chat di Grok. Il modello gira in locale con [Ollama](https://ollama.com), sull'API nativa `POST /api/chat` (così passano `options.num_ctx` e `think`). La ricerca web, se la accendi, usa DuckDuckGo tramite la libreria `ddgs`, senza chiave.
+Chat desktop per macOS (Apple Silicon). Interfaccia scura, colonna centrale, modello in locale con [Ollama](https://ollama.com) sull'API nativa `POST /api/chat` (così passano `options.num_ctx` e `think`). La ricerca web, se la accendi, usa DuckDuckGo tramite la libreria `ddgs`, senza chiave.
 
 ## Base dell'interfaccia
 
@@ -44,22 +44,22 @@ Per creare un'immagine disco per Apple Silicon, senza firma (va bene per uso per
 npm run dist
 ```
 
-Il file è `release/Grok Locale-<versione>-arm64.dmg`. Aprilo e trascina **Grok Locale** in Applicazioni.
+Il file è `release/Lume-<versione>-arm64.dmg`. Aprilo e trascina **Lume** in Applicazioni.
 
-Le chat e le impostazioni stanno in `~/Library/Application Support/Grok Locale/dati.json`.
+Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`.
 
 ## Aprire l'app non firmata
 
 macOS blocca le app senza firma dello sviluppatore.
 
 1. Non usare il doppio clic la prima volta.
-2. Nel Finder, tasto destro (o Ctrl-clic) su **Grok Locale** › **Apri**.
+2. Nel Finder, tasto destro (o Ctrl-clic) su **Lume** › **Apri**.
 3. Nel dialogo, clicca di nuovo **Apri**.
 
 Se macOS dice che l'app è danneggiata o che lo sviluppatore non può essere verificato anche dopo il tasto destro, togli la quarantena nel Terminale e riprova con il tasto destro › Apri:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Grok Locale.app"
+xattr -dr com.apple.quarantine "/Applications/Lume.app"
 ```
 
 L'app non è notarizzata. Non va distribuita: è per questo Mac.
@@ -113,4 +113,4 @@ EOF
 
 **L'app non si apre dopo il .dmg.** Vedi sopra: tasto destro › Apri, ed eventualmente `xattr`.
 
-**La finestra di sviluppo non si apre.** `npm run dev` va lanciato da un Terminale con accesso allo schermo, non da un ambiente senza finestra. Se la porta di Vite è occupata, chiudi l'altra copia di Grok Locale.
+**La finestra di sviluppo non si apre.** `npm run dev` va lanciato da un Terminale con accesso allo schermo, non da un ambiente senza finestra. Se la porta di Vite è occupata, chiudi l'altra copia di Lume.
