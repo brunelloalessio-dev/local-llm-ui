@@ -64,11 +64,39 @@ function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   )
 }
 
+type Nodo = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Nodo[] }
+
+/**
+ * Mette ogni parola in un suo span: React tiene quelli già a schermo,
+ * quindi la dissolvenza parte solo per le parole appena arrivate.
+ */
+function parolaPerParola() {
+  const dividi = (nodo: Nodo) => {
+    if (!nodo.children || nodo.tagName === 'pre' || nodo.tagName === 'code') return
+    nodo.children = nodo.children.flatMap((figlio): Nodo[] => {
+      if (figlio.type !== 'text') {
+        dividi(figlio)
+        return [figlio]
+      }
+      return (figlio.value || '')
+        .split(/(\s+)/)
+        .filter(Boolean)
+        .map((pezzo) =>
+          pezzo.trim()
+            ? { type: 'element', tagName: 'span', properties: { className: ['parola'] }, children: [{ type: 'text', value: pezzo }] }
+            : { type: 'text', value: pezzo }
+        )
+    })
+  }
+  return (albero: Nodo) => dividi(albero)
+}
+
 export function MarkdownView({ text, streaming }: { text: string; streaming?: boolean }) {
   return (
-    <div className="markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none">
+    <div className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={streaming ? [parolaPerParola] : []}
         components={{
           pre({ children }) {
             return <>{children}</>

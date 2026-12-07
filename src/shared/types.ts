@@ -270,6 +270,8 @@ export type LumeApi = {
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>
+  /** Solo nella finestra del computer: scarica e installa, non si chiede da fuori. */
+  preparazione?: PreparazioneApi
 }
 
 export type RemoteInfo = {
@@ -277,4 +279,39 @@ export type RemoteInfo = {
   lanLink: string | null
   /** Perché il server per gli altri dispositivi non è partito. */
   errore?: string | null
+  /** Gli indirizzi da aprire sul telefono, senza il codice. */
+  indirizzo?: string | null
+  nome?: string | null
+  /** Un altro dispositivo si è collegato da quando Lume è aperta. */
+  visto?: boolean
+}
+
+export type ModelloConsigliato = { nome: string; peso: string; numCtx: number }
+
+export type Scaricamento = { nome: string; fatto: number; totale: number; errore?: string; finito?: boolean }
+
+export type Ricerca = { stato: 'pronta' | 'da-preparare' | 'manca-python'; inCorso?: boolean; errore?: string }
+
+/** Quello che serve per partire, come sta adesso. */
+export type Preparazione = {
+  memoriaGb: number
+  videoGb: number | null
+  consigliato: ModelloConsigliato
+  status: OllamaStatus
+  modello: string
+  scaricamento: Scaricamento | null
+  ricerca: Ricerca
+  dispositivoVisto: boolean
+}
+
+export type EsitoProva = { ok: boolean; secondi: number; testo?: string; errore?: string }
+
+export type PreparazioneApi = {
+  /** Con ricontrolla si riguarda anche Python, che costa qualche secondo. */
+  stato: (ricontrolla?: boolean) => Promise<Preparazione>
+  scarica: (nome: string) => Promise<void>
+  ferma: () => Promise<void>
+  usa: (nome: string) => Promise<void>
+  prova: () => Promise<EsitoProva>
+  preparaRicerca: () => Promise<Ricerca>
 }

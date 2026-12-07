@@ -1,63 +1,98 @@
 # Lume
 
-Chat in italiano per un modello che gira sul tuo Mac con [Ollama](https://ollama.com), con ricerca web. La finestra è un'app desktop; il telefono e gli altri computer di casa usano la stessa chat dal browser.
+**Il tuo assistente AI che gira sul tuo computer.** In italiano, senza abbonamenti e senza account.
 
-Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). Se quel server non è sul Mac, le chat escono dal computer.
+<p align="center">
+  <img src="docs/immagini/lume-computer.png" alt="Lume sul computer: lo storico delle chat a sinistra, la candela di una chat nuova al centro" width="72%">
+  <img src="docs/immagini/lume-telefono.png" alt="Lume sul telefono, con una chat aperta" width="21%">
+</p>
 
-## Cosa fa
+Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (gratis). Lume è la finestra con cui ci parli: dal computer, e dal telefono quando sei sulla stessa Wi-Fi.
 
-- Risposte che compaiono mentre il modello le scrive, uguali su tutti i dispositivi.
-- Ricerca su DuckDuckGo e lettura delle pagine, con le fonti sotto la risposta.
-- Una foto e fino a due documenti per messaggio; i documenti lunghi li legge a parti.
-- Modalità **Chat**, **Digest notizie**, **Recap**, **Analisi**, e il digest del mattino che si prepara da solo.
-- Quaderni con una nota da ricordare, le istruzioni su come rispondere e le fonti preferite.
-- Storico sul Mac, con ricerca, copie giornaliere ed esportazione.
-- Un indicatore di quanto contesto è occupato, con **Compatta** quando serve.
-- Lettura ad alta voce, e dettatura nei browser che la offrono.
+## Cosa sa fare
+
+- Risponde, spiega, riscrive, traduce. In italiano.
+- Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
+- Legge una foto e fino a due documenti per messaggio, anche PDF lunghi.
+- Ti prepara il **digest** delle notizie, anche da solo al mattino.
+- Ricorda le cose che gli dici di tenere, in **quaderni** (fino a tre).
+- Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
+- Legge le risposte ad alta voce.
+
+## Che computer serve
+
+| Computer | Cosa serve |
+| --- | --- |
+| **Mac** | Apple Silicon (M1 o successivo), macOS 14 o più recente |
+| **Windows** | Windows 10 (22H2) o 11, a 64 bit |
+
+Per la memoria: **8 GB** bastano per un modello piccolo, da **16 GB** in su si lavora bene. Serve anche spazio su disco, da 5 a 20 GB per il modello.
 
 ## Per partire
 
-Serve un Mac con Apple Silicon.
+1. **Scarica Lume** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il file `.dmg` per Mac, il file `.exe` per Windows.
+2. **Installala.** La prima volta il computer ti avvisa che l'app non è firmata: [ecco cosa premere](docs/installazione.md).
+3. **Apri Lume e segui «Prepariamo Lume».** È una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
+   - **Ollama**, il programma gratuito che fa girare il modello: lo scarichi, lo apri, la riga si spunta da sola;
+   - il **modello** consigliato per il tuo computer: un tasto lo scarica;
+   - una **prova di risposta**;
+   - se vuoi, la **ricerca web** (serve [Python](https://www.python.org/downloads/)) e il **telefono**.
+4. **Fai le «Prime prove»**, in basso a sinistra: sei cose da provare per vedere cosa sa fare.
 
-1. Installa Ollama e scarica il modello di partenza (circa 16 GB):
+La lista e le Prime prove ci sono dalla versione 1.9.0, la prima anche per Windows. Se nella pagina delle versioni vedi ancora la 1.8.0, il `.exe` non c'è e i passi si fanno [a mano](docs/installazione.md#a-mano).
 
-   ```bash
-   ollama pull gemma4:26b-a4b-it-qat
-   ```
+## Quale modello
 
-2. Per la ricerca web prepara il Python, una volta sola, dalla cartella del progetto:
+| Memoria del computer | Modello | Da scaricare |
+| --- | --- | --- |
+| 8 GB | `gemma4:e2b-it-qat` | 4,3 GB |
+| 16 GB | `gemma4:12b-it-qat` | 7,2 GB |
+| 24 GB o più | `gemma4:26b-a4b-it-qat` | 16 GB |
 
-   ```bash
-   python3 -m venv ~/Documents/llm-locale/.venv
-   ```
-
-   ```bash
-   ~/Documents/llm-locale/.venv/bin/python -m pip install -r python/requirements.txt
-   ```
-
-   Serve Python 3.10 o più recente.
-
-3. Installa l'app. Dal codice, con Node.js 24:
-
-   ```bash
-   npm install
-   ```
-
-   ```bash
-   npm run installa
-   ```
-
-   Oppure da un `.dmg`: vedi [come aprire un'app non firmata](docs/guida.md#aprire-lapp-non-firmata).
+Con una scheda video, o per provare altri modelli: [quale modello scegliere](docs/modelli.md).
 
 ## Dal telefono
 
-Sulla stessa Wi-Fi, con Lume aperta sul Mac: su iPhone apri `http://lume.local:8787` in Safari e aggiungilo alla schermata Home; su Android apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) in Chrome e premi **Installa l'app**. I passi completi sono nella [guida](docs/guida.md#dagli-altri-dispositivi).
+Con Lume aperta sul computer e il telefono sulla stessa Wi-Fi:
 
-La rete di casa è aperta senza codice. Si può chiudere dalle Impostazioni.
+- **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
+- **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
 
-## Documentazione
+Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
 
+> [!IMPORTANT]
+> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
+
+## Cosa resta tuo e cosa esce
+
+**Resta sul computer:** il modello, le chat, gli allegati, i quaderni.
+
+**Esce su internet:**
+
+- le ricerche web: le parole cercate vanno a motori di ricerca pubblici, e Lume apre le pagine che legge. Puoi spegnere **Web** sotto il riquadro;
+- il controllo degli aggiornamenti, su GitHub;
+- la dettatura dal microfono del browser, dove il browser la manda fuori;
+- tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto.
+
+La pagina pubblica per il telefono arriva da Vercel, ma le chat passano direttamente tra telefono e computer.
+
+Le chat che non tocchi da **30 giorni** si cancellano da sole all'apertura, tranne le due che puoi fissare in cima. Il numero si cambia nelle Impostazioni.
+
+## Aiuto
+
+- [Installazione](docs/installazione.md): Mac e Windows, passo passo.
+- [Quale modello](docs/modelli.md): in base al computer e a cosa ti serve.
 - [Guida](docs/guida.md): tutto quello che fa, e cosa fare se qualcosa non va.
-- [Sviluppo](docs/sviluppo.md): com'è fatta e come si lavora sul codice.
 - [Cambiamenti](CHANGELOG.md).
-- [AGENTS.md](AGENTS.md): le regole per gli agenti che scrivono codice qui.
+
+Qualcosa non va, o hai un'idea? [Scrivilo qui](https://github.com/brunelloalessio-dev/local-llm-ui/issues). Non incollare chat o dati personali: la pagina è pubblica.
+
+Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter) al posto di Ollama.
+
+## Licenza
+
+© 2026 Alessio Brunello. Tutti i diritti riservati. Puoi usare gratis le versioni ufficiali per uso personale, ma non copiarle, modificarle o ridistribuirle: i dettagli sono in [LICENSE](LICENSE).
+
+## Per chi sviluppa
+
+[Sviluppo](docs/sviluppo.md) spiega com'è fatta; [AGENTS.md](AGENTS.md) ha le regole per gli agenti che scrivono codice qui.

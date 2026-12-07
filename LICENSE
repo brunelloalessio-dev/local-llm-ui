@@ -1,0 +1,39 @@
+Lume — licenza d'uso
+
+Copyright © 2026 Alessio Brunello. Tutti i diritti riservati.
+
+Lume (il programma, il codice sorgente, i testi, il nome, il logo e la grafica)
+è proprietà dell'autore. Non è software libero né «open source».
+
+Cosa puoi fare, gratis:
+- scaricare Lume dalle release ufficiali, installarla e usarla sui tuoi
+  computer e dispositivi per uso personale e non commerciale;
+- leggere il codice, per sapere cosa fa il programma sul tuo computer.
+
+Cosa non puoi fare senza il permesso scritto dell'autore:
+- copiare, ridistribuire o ripubblicare il programma o il codice, per intero
+  o in parte;
+- modificarlo, o ricavarne altri programmi;
+- venderlo, noleggiarlo, offrirlo come servizio o usarlo per un'attività
+  commerciale;
+- usare il nome «Lume», il logo o la grafica per altri prodotti.
+
+Quello che scrivi in Lume e le risposte che ottieni restano tuoi.
+
+Componenti di altri: Lume include librerie di terzi (tra cui Electron, React,
+pdf.js, highlight.js e il carattere Nunito Sans), che restano soggette alle
+loro licenze. Questa licenza non le limita. I modelli che scarichi hanno le
+loro condizioni d'uso, stabilite da chi li pubblica.
+
+Nessuna garanzia: Lume è fornita «così com'è». Le risposte di un modello
+possono essere sbagliate: controllale prima di farci affidamento. Nei limiti
+permessi dalla legge, l'autore non risponde di danni o perdite di dati.
+
+La licenza finisce se non rispetti queste condizioni. Si applica la legge
+italiana.
+
+---
+
+In short (English): free for personal, non-commercial use of the official
+releases. You may read the source. No copying, redistribution, modification
+or commercial use without written permission. Provided "as is", no warranty.

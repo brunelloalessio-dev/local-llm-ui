@@ -90,6 +90,10 @@ body {
   -webkit-app-region: no-drag;
 }
 
+.barra-di-sistema aside > .app-drag {
+  display: none;
+}
+
 .markdown {
   overflow-wrap: anywhere;
   line-height: 1.7;
@@ -454,6 +458,95 @@ summary::-webkit-details-marker {
   }
 }
 
+/* La chat mentre il modello lavora: candela, riga che luccica, siti che compaiono, parole in dissolvenza. */
+.candela-lavora {
+  display: inline-grid;
+  transform-origin: 50% 80%;
+  animation: candela-lavora 1.2s ease-in-out infinite;
+}
+
+@keyframes candela-lavora {
+  0%,
+  100% {
+    transform: scale(0.88, 0.84);
+  }
+  50% {
+    transform: scale(1.06, 1.12);
+  }
+}
+
+.testo-lucido {
+  background: linear-gradient(90deg, rgba(244, 239, 230, 0.45) 35%, #f4efe6 50%, rgba(244, 239, 230, 0.45) 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: testo-lucido 1.6s linear infinite;
+}
+
+@keyframes testo-lucido {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.entra {
+  animation: msg-in 380ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.spunta {
+  animation: spunta 420ms cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+
+@keyframes spunta {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Alta quanto il contenuto, si richiude senza far saltare il testo sotto. */
+.ritira {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 350ms ease,
+    opacity 350ms ease;
+}
+
+.ritirata {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Solo la partenza: finita la dissolvenza la parola non tiene più filtri. */
+.parola {
+  animation: parola 450ms ease backwards;
+}
+
+@keyframes parola {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+.scrivendo > :not(ul, ol, table, pre):last-child::after,
+.scrivendo > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.3em;
+  border-radius: 999px;
+  background: #e7a33a;
+  animation: candela-lavora 1s ease-in-out infinite;
+}
+
 .sheet-shade {
   animation: shade-in 240ms ease;
 }
@@ -515,6 +608,11 @@ summary::-webkit-details-marker {
   .candela-cuore,
   .candela-punta,
   .msg-in,
+  .candela-lavora,
+  .entra,
+  .spunta,
+  .parola,
+  .scrivendo ::after,
   .si-accende,
   .sorge,
   .sheet-shade,
@@ -530,6 +628,16 @@ summary::-webkit-details-marker {
 
   .press:active {
     transform: none;
+  }
+
+  .ritira {
+    transition: none;
+  }
+
+  .testo-lucido {
+    animation: none;
+    background: none;
+    color: inherit;
   }
 }
 

@@ -1,7 +1,9 @@
 {
   "name": "lume",
   "version": "1.8.0",
-  "description": "Chat desktop in italiano per un modello sul Mac (Ollama o server in formato OpenAI), con ricerca web.",
+  "description": "Chat in italiano per un modello che gira sul tuo computer (Ollama o server in formato OpenAI), con ricerca web.",
+  "author": "Alessio Brunello",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "./out/main/index.js",
   "private": true,
   "scripts": {
@@ -9,15 +11,17 @@
     "build": "electron-vite build",
     "build:web": "vite build --config vite.web.config.ts",
     "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never",
+    "dist:win": "npm run build:web && electron-vite build && electron-builder --win nsis --x64 --publish never",
     "installa": "node scripts/installa.mjs",
     "prova": "node scripts/prova.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
-    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" && python3 -B -m unittest discover -s test -p \"test_*.py\"",
+    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" && node scripts/test-python.mjs",
     "controlla": "npm run typecheck && npm test"
   },
   "build": {
     "appId": "app.lume.desktop",
     "productName": "Lume",
+    "copyright": "Copyright © 2026 Alessio Brunello. Tutti i diritti riservati.",
     "asar": true,
     "npmRebuild": false,
     "files": [
@@ -36,6 +40,14 @@
       {
         "from": "out/web",
         "to": "web"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icona.png"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENZA.txt"
       }
     ],
     "directories": {
@@ -51,12 +63,29 @@
           ]
         }
       ],
-      "identity": null,
+      "identity": "-",
       "gatekeeperAssess": false,
       "hardenedRuntime": false
     },
     "dmg": {
       "title": "Lume"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Lume",
+      "artifactName": "Lume-${version}-setup.${ext}"
     },
     "publish": {
       "provider": "github",

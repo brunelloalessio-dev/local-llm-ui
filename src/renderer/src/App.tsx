@@ -5,11 +5,15 @@ import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
 import { giornoLocale, richiestaDigest } from '../../shared/digest'
 import { servizioEsterno } from '../../shared/modello'
-import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Versione } from '../../shared/types'
+import type { Prova } from '../../shared/prove'
+import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
 import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
+import { Preparazione } from './components/Preparazione'
+import { PrimeProve, useProve } from './components/PrimeProve'
 import { cercaServer, ricordaServer } from './remoteClient'
+import { chiudiAvvio } from './avvio'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
@@ -35,6 +39,9 @@ export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [foglio, setFoglio] = useState<'preparazione' | 'prove' | null>(null)
+  const [suggerimento, setSuggerimento] = useState('')
+  const primoAvvio = useRef(false)
   const [menu, setMenu] = useState(false)
   const [trascina, setTrascina] = useState<number | null>(null)
   const shell = useRef<HTMLDivElement>(null)
@@ -58,7 +65,7 @@ export default function App() {
   const settingsRef = useRef(settingsOpen)
   const dragRef = useRef<number | null>(null)
   menuRef.current = menu
-  settingsRef.current = settingsOpen
+  settingsRef.current = settingsOpen || foglio !== null
   const frame = useRef(0)
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
@@ -395,6 +402,39 @@ export default function App() {
     }
   }
 
+  useEffect(() => {
+    if (paginaPronta || scollegato) chiudiAvvio()
+  }, [paginaPronta, scollegato])
+
+  const prove = useProve(state?.conversations, state?.settings.quaderni)
+
+  // La prima volta, senza ancora niente di scritto, si parte dalla lista di controllo.
+  useEffect(() => {
+    if (!state || primoAvvio.current) return
+    primoAvvio.current = true
+    if (!window.lume.preparazione || localStorage.getItem('lume-preparata')) return
+    if (state.conversations.every((chat) => chat.messages.length === 0)) setFoglio('preparazione')
+  }, [state])
+
+  function chiudiPreparazione() {
+    localStorage.setItem('lume-preparata', '1')
+    setFoglio(null)
+    void window.lume.ollamaStatus().then(setStatus)
+  }
+
+  function salvaImpostazioni(patch: Partial<Settings>) {
+    void window.lume.saveSettings(patch).then(mergeSnapshot)
+  }
+
+  function apriImpostazioni() {
+    setMenu(false)
+    setFoglio(null)
+    void window.lume
+      .getState()
+      .then(mergeSnapshot)
+      .finally(() => setSettingsOpen(true))
+  }
+
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
 
   async function send(
@@ -425,6 +465,7 @@ export default function App() {
     setDraft('')
     setFoto(null)
     setDocumenti([])
+    setSuggerimento('')
     setAttesa(false)
     attesaRef.current = null
     ultimoInvio.current = { text: content, image: allegata, documenti: docs }
@@ -596,8 +637,31 @@ export default function App() {
     const corrente = state?.conversations.find((item) => item.id === state.activeId) ?? null
     if (!corrente || corrente.messages.length === 0) return
     setCercaPronta('')
+    setSuggerimento('')
     setMenu(false)
     await mutate(() => window.lume.createConversation())
+  }
+
+  /** Una prova parte in una chat vuota, con la richiesta già scritta: la manda chi prova. */
+  async function faiProva(prova: Prova) {
+    setFoglio(null)
+    setMenu(false)
+    if (!prova.richiesta) {
+      apriImpostazioni()
+      return
+    }
+    let id = active && active.messages.length === 0 ? active.id : null
+    if (!id) {
+      const creata = await window.lume.createConversation()
+      mergeSnapshot(creata)
+      id = creata.activeId
+    }
+    if (!id) return
+    await mutate(() => window.lume.patchConversation(id, { mode: 'chat', webSearch: Boolean(prova.web) }))
+    setDraft(prova.richiesta)
+    setFoto(null)
+    setDocumenti([])
+    setSuggerimento(prova.aiuto || 'La richiesta è già scritta: premi invio.')
   }
   nuovaChatRef.current = () => {
     void nuovaChat()
@@ -683,6 +747,7 @@ export default function App() {
           onNew={() => void nuovaChat()}
           onSelect={(id, cerca) => {
             setCercaPronta(cerca || '')
+            setSuggerimento('')
             setMenu(false)
             void mutate(() => window.lume.setActive(id))
           }}
@@ -692,12 +757,11 @@ export default function App() {
           onDigest={() => void digestOggi()}
           onUnload={() => void unload()}
           unloading={unloading}
-          onOpenSettings={() => {
+          onOpenSettings={apriImpostazioni}
+          proveFatte={prove.fatte.size}
+          onProve={() => {
             setMenu(false)
-            void window.lume
-              .getState()
-              .then(mergeSnapshot)
-              .finally(() => setSettingsOpen(true))
+            setFoglio('prove')
           }}
           onClose={() => setMenu(false)}
         />
@@ -733,6 +797,8 @@ export default function App() {
         onCompatta={() => void compatta()}
         compattaErrore={compattaErrore}
         avviso={avviso}
+        suggerimento={suggerimento}
+        onSistema={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
         numCtx={impostazioni.numCtx}
         esterno={servizioEsterno(impostazioni)}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
@@ -789,6 +855,28 @@ export default function App() {
             mergeSnapshot(snapshot)
             setSettingsOpen(false)
           }}
+          onControlla={
+            window.lume.preparazione
+              ? () => {
+                  setSettingsOpen(false)
+                  setFoglio('preparazione')
+                }
+              : undefined
+          }
+        />
+      )}
+      {foglio === 'preparazione' && (
+        <Preparazione settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
+      )}
+      {foglio === 'prove' && (
+        <PrimeProve
+          fatte={prove.fatte}
+          settings={impostazioni}
+          onSettings={salvaImpostazioni}
+          onCollegato={prove.collegato}
+          onProva={(prova) => void faiProva(prova)}
+          onControlla={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
+          onClose={() => setFoglio(null)}
         />
       )}
     </div>

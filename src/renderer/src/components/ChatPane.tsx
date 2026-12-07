@@ -3,7 +3,9 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share,
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
 import { contestoDi } from '../../../shared/contesto'
+import { installato } from '../../../shared/modelli'
 import { spazioDocumenti } from '../../../shared/documenti'
+import { pagineLette, riassuntoPassi, sitoDi } from '../../../shared/siti'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
@@ -44,6 +46,8 @@ export function ChatPane({
   onCompatta,
   compattaErrore,
   avviso,
+  suggerimento,
+  onSistema,
   numCtx,
   esterno
 }: {
@@ -78,6 +82,10 @@ export function ChatPane({
   onCompatta: () => void
   compattaErrore: string
   avviso?: string
+  /** Cosa fare adesso, durante una delle prime prove. */
+  suggerimento?: string
+  /** Solo sul computer: apre la lista di controllo. */
+  onSistema?: () => void
   numCtx: number
   /** Il server a cui vanno le domande, se il modello non gira sul Mac. */
   esterno: string | null
@@ -138,10 +146,33 @@ export function ChatPane({
     setCursore(0)
   }, [query])
 
+  // Un solo inseguimento, che va avanti da un aggiornamento all'altro.
+  const inseguo = useRef(0)
+  const scorrimentoPrima = useRef(0)
+
+  function insegui() {
+    if (inseguo.current) return
+    const passo = () => {
+      const el = scroller.current
+      const manca = el ? el.scrollHeight - el.clientHeight - el.scrollTop : 0
+      if (!el || !stick.current || manca < 1) {
+        inseguo.current = 0
+        return
+      }
+      el.scrollTop += Math.max(1, manca * 0.2)
+      inseguo.current = requestAnimationFrame(passo)
+    }
+    inseguo.current = requestAnimationFrame(passo)
+  }
+
+  useEffect(() => () => cancelAnimationFrame(inseguo.current), [])
+
   useEffect(() => {
     const el = scroller.current
     if (!el || !stick.current || query) return
-    el.scrollTop = el.scrollHeight
+    // Mentre arriva la risposta si scivola verso il fondo, non a scatti. Aprendo una chat si va subito.
+    if (streamingMessageId && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) insegui()
+    else el.scrollTop = el.scrollHeight
   }, [conversation?.messages, activity, streamingMessageId, query])
 
   useEffect(() => {
@@ -380,7 +411,12 @@ export function ChatPane({
         className="phone-scroll flex-1 overflow-y-auto"
         onScroll={(event) => {
           const el = event.currentTarget
-          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+          const manca = el.scrollHeight - el.scrollTop - el.clientHeight
+          // Si stacca solo chi torna su: un blocco alto appena comparso non conta.
+          if (manca < 2) stick.current = true
+          else if (el.scrollTop < scorrimentoPrima.current - 1) stick.current = false
+          else if (manca < 80) stick.current = true
+          scorrimentoPrima.current = el.scrollTop
         }}
       >
         <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
@@ -407,6 +443,7 @@ export function ChatPane({
                 <Message
                   message={item.message}
                   streaming={item.message.id === streamingMessageId}
+                  activity={item.message.id === streamingMessageId ? activity : ''}
                   canEdit={item.canEdit}
                   canRetry={item.canRetry}
                   query={query}
@@ -417,7 +454,8 @@ export function ChatPane({
                 />
                 </div>
               ))}
-              {busy && activity && <p className="text-sm text-white/45">{activity}</p>}
+              {/* Durante una risposta la riga sta dentro la risposta: qui resta per il riassunto. */}
+              {busy && activity && !streamingMessageId && <Attivita testo={activity} />}
             </div>
           )}
         </div>
@@ -431,13 +469,17 @@ export function ChatPane({
               {status.gestisceMemoria === false
                 ? `Il server non risponde${status.error ? `: ${status.error}` : ''}. Controlla l'URL nelle impostazioni.`
                 : `Ollama non è attivo${status.error ? `: ${status.error}` : ''}. Avvialo e controlla l'URL nelle impostazioni.`}
+              {onSistema && <Sistema onClick={onSistema} />}
             </p>
           )}
-          {status?.online && model && status.models.length > 0 && !status.models.includes(model) && (
+          {status?.online && model && (status.gestisceMemoria !== false || status.models.length > 0) && !installato(status.models, model) && (
             <p className="mb-2 px-3 text-sm text-amber-100/90">
               {status.gestisceMemoria === false
                 ? `Il modello «${model}» non risulta su questo server.`
-                : `Il modello «${model}» non è installato. Nel Terminale: ollama pull ${model}`}
+                : onSistema
+                  ? `Il modello «${model}» non è installato.`
+                  : `Il modello «${model}» non è installato sul computer.`}
+              {onSistema && <Sistema onClick={onSistema} />}
             </p>
           )}
           {contesto?.quasiPieno && !busy && (conversation?.messages.length ?? 0) >= 2 && (
@@ -460,6 +502,7 @@ export function ChatPane({
           {chatCondivisa === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">Chat copiata.</p>}
           {erroreFile && <p className="mb-2 px-3 text-xs text-red-300">{erroreFile}</p>}
           {avviso && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{avviso}</p>}
+          {suggerimento && !busy && <p className="mb-2 px-3 text-xs text-white/60" role="status">{suggerimento}</p>}
           {citazione && (
             <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
               <p className="min-w-0 flex-1 truncate text-xs text-white/55">«{citazione}»</p>
@@ -505,7 +548,7 @@ export function ChatPane({
           />
           <p className="hidden px-3 pt-2 text-center text-[11px] text-white/50 sm:block">
             {esterno ? `Modello su ${esterno}` : 'Modello locale'}
-            {percento == null ? '' : ` · contesto ${percento}%`} · la ricerca web usa DuckDuckGo · Invio invia, Maiusc+Invio va a capo
+            {percento == null ? '' : ` · contesto ${percento}%`} · le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo
           </p>
         </div>
       </div>
@@ -559,7 +602,7 @@ function Empty({
       {quadernoNome && <p className="sorge mt-4 text-xs text-white/50">{quadernoNome}</p>}
       <h1 className="sorge mt-5 text-[1.7rem] font-semibold tracking-tight [--n:1] sm:text-4xl">Cosa vuoi sapere?</h1>
       <p className="sorge mt-3 max-w-md text-sm text-white/45 [--n:2]">
-        {esterno ? `Le domande vanno a ${esterno}.` : 'Il modello gira sul tuo Mac.'} Attiva la ricerca web quando ti
+        {esterno ? `Le domande vanno a ${esterno}.` : 'Il modello gira sul tuo computer.'} Attiva la ricerca web quando ti
         servono fonti aggiornate.
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
@@ -604,6 +647,7 @@ function messaggiConAzioni(messages: UiMessage[], busy: boolean) {
 function Message({
   message,
   streaming,
+  activity,
   canEdit,
   canRetry,
   query,
@@ -614,6 +658,7 @@ function Message({
 }: {
   message: UiMessage
   streaming: boolean
+  activity: string
   canEdit: boolean
   canRetry: boolean
   query: string
@@ -679,13 +724,12 @@ function Message({
 
   return (
     <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
-      {!!mostrato.traces?.length && (
-        <div className="mb-3 space-y-1.5">
-          {mostrato.traces.map((trace) => (
-            <Trace key={trace.id} trace={trace} />
-          ))}
-        </div>
-      )}
+      <Lavoro
+        passi={mostrato.traces || []}
+        inCorso={streaming && ultima}
+        scritto={Boolean(mostrato.content)}
+        activity={activity}
+      />
       {mostrato.thinking && (
         <details className="mb-3 rounded-xl bg-white/[0.04] px-3 py-2 text-sm text-white/55">
           <summary className="cursor-pointer select-none">Ragionamento</summary>
@@ -693,7 +737,8 @@ function Message({
         </details>
       )}
       {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
-      <Fonti message={mostrato} />
+      {/* Le fonti arrivano a risposta finita: prima si sposterebbero a ogni riga. */}
+      {!(streaming && ultima) && <Fonti message={mostrato} />}
       {mostrato.error && <p className="mt-2 text-sm text-red-300">{mostrato.error}</p>}
       {canRetry && !streaming && precedenti > 0 && (
         <div className="mt-3 flex items-center gap-1" aria-label="Versioni della risposta">
@@ -859,13 +904,7 @@ function fontiMessaggio(message: UiMessage): { title: string; url: string }[] {
     const clean = url.replace(/[.,;]+$/, '')
     if (!clean.startsWith('http') || seen.has(clean)) return
     seen.add(clean)
-    let host = clean
-    try {
-      host = new URL(clean).hostname.replace(/^www\./, '')
-    } catch {
-      /* l'url resta il titolo */
-    }
-    out.push({ url: clean, title: title?.trim() || host })
+    out.push({ url: clean, title: title?.trim() || sitoDi(clean) })
   }
   for (const trace of message.traces || []) {
     const listed = trace.sources || []
@@ -881,7 +920,7 @@ function Fonti({ message }: { message: UiMessage }) {
   const fonti = fontiMessaggio(message)
   if (fonti.length === 0) return null
   return (
-    <div className="mt-3">
+    <div className="msg-in mt-3">
       <p className="mb-1.5 text-xs text-white/55">Fonti</p>
       <ul className="flex flex-col gap-1.5">
         {fonti.map((source) => (
@@ -986,6 +1025,74 @@ function BarraTrova({
   )
 }
 
+/** La riga con la candela: cosa sta facendo adesso il modello. */
+function Attivita({ testo, lucida = true }: { testo: string; lucida?: boolean }) {
+  return (
+    <p className="flex items-center gap-2 text-sm leading-6 text-white/55" role="status">
+      <span className="candela-lavora shrink-0">
+        <Mark size={18} />
+      </span>
+      {/* La chiave fa rientrare il testo con una dissolvenza ogni volta che cambia. */}
+      <span key={testo} className="entra min-w-0">
+        <span className={lucida ? 'testo-lucido' : undefined}>{testo}</span>
+      </span>
+    </p>
+  )
+}
+
+/**
+ * Sopra la risposta: mentre lavora la candela e i siti che compaiono, poi i passi richiusi.
+ * Per una risposta senza ricerche la riga si ritira appena arriva il testo.
+ */
+function Lavoro({ passi, inCorso, scritto, activity }: { passi: ToolTrace[]; inCorso: boolean; scritto: boolean; activity: string }) {
+  const [vissuta] = useState(inCorso)
+  const pagine = pagineLette(passi)
+  const aperta = inCorso && (!scritto || passi.length > 0)
+  // Una chat riletta senza ricerche non ha niente da mostrare, nemmeno lo spazio.
+  if (!passi.length && !inCorso && !vissuta) return null
+  const testo = activity || 'Scrivo…'
+  return (
+    <div className={`ritira ${aperta || passi.length ? '' : 'ritirata'}`}>
+      <div className="min-h-0 overflow-hidden">
+        <div className="pb-3">
+          {inCorso ? (
+            <Attivita testo={testo} lucida={!scritto || testo !== 'Scrivo…'} />
+          ) : (
+            passi.length > 0 && (
+              <details className="group entra">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
+                  <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
+                  {riassuntoPassi(passi)}
+                </summary>
+                <div className="mt-2 space-y-1.5">
+                  {passi.map((passo) => (
+                    <Trace key={passo.id} trace={passo} />
+                  ))}
+                </div>
+              </details>
+            )
+          )}
+          {pagine.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Pagine lette">
+              {pagine.map((pagina) => (
+                <li key={pagina.sito} className="spunta">
+                  <button
+                    type="button"
+                    onClick={() => void window.lume.openExternal(pagina.url)}
+                    className="rounded-full border border-white/20 px-2.5 text-xs leading-5 text-white/75 hover:bg-white/10 hover:text-white"
+                  >
+                    {pagina.sito}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Trace({ trace }: { trace: ToolTrace }) {
   return (
     <details className="group rounded-xl bg-white/[0.04] px-3 py-2 text-sm text-white/65">
@@ -997,5 +1104,13 @@ function Trace({ trace }: { trace: ToolTrace }) {
       </summary>
       <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs leading-5 text-white/55">{trace.detail}</pre>
     </details>
+  )
+}
+
+function Sistema({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="ml-2 underline decoration-current underline-offset-2">
+      Sistemalo
+    </button>
   )
 }

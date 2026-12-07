@@ -1,11 +1,12 @@
 import { app, safeStorage } from 'electron'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
-import { basename, join } from 'path'
+import { join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
 import { documentiDi } from '../shared/allegati'
-import { inProva } from './percorsi'
+import { inProva, pythonDiPartenza } from './percorsi'
+import { nomeDiPython } from '../shared/python'
 import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
 import { ORA_VALIDA, type EsitoDigest } from '../shared/digest'
 import {
@@ -21,23 +22,15 @@ function filePath(): string {
   return join(app.getPath('userData'), 'dati.json')
 }
 
-function defaultPython(): string {
-  return join(app.getPath('home'), 'Documents', 'llm-locale', '.venv', 'bin', 'python')
-}
-
-function nomePython(percorso: string): boolean {
-  return /^python(\d+(\.\d+)?)?$/.test(basename(percorso.trim()))
-}
-
 /** Tiene un eseguibile che esiste e si chiama python o python3. Altrimenti resta il percorso di prima. */
 function pythonAccettato(candidato: string, ripiego: string): string {
   const scelto = candidato.trim()
   const precedente = ripiego.trim()
-  if (nomePython(scelto) && existsSync(scelto)) return scelto
-  if (nomePython(precedente) && existsSync(precedente)) return precedente
-  if (nomePython(scelto)) return scelto
-  if (nomePython(precedente)) return precedente
-  return defaultPython()
+  if (nomeDiPython(scelto) && existsSync(scelto)) return scelto
+  if (nomeDiPython(precedente) && existsSync(precedente)) return precedente
+  if (nomeDiPython(scelto)) return scelto
+  if (nomeDiPython(precedente)) return precedente
+  return pythonDiPartenza()
 }
 
 export function defaultSettings(): Settings {
@@ -46,7 +39,7 @@ export function defaultSettings(): Settings {
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,
-    pythonPath: defaultPython(),
+    pythonPath: pythonDiPartenza(),
     maxResults: 5,
     think: false,
     soloMac: false,
@@ -199,7 +192,21 @@ function persist(): void {
   const target = filePath()
   const tmp = target + '.tmp'
   writeFileSync(tmp, JSON.stringify(perIlDisco(), null, 2), 'utf8')
-  renameSync(tmp, target)
+  sostituisci(tmp, target)
+}
+
+/** Su Windows un antivirus può tenere aperto il file per un attimo: si riprova. */
+function sostituisci(da: string, a: string): void {
+  for (let giro = 1; ; giro += 1) {
+    try {
+      renameSync(da, a)
+      return
+    } catch (error) {
+      const codice = (error as NodeJS.ErrnoException).code || ''
+      if (process.platform !== 'win32' || giro >= 6 || !['EPERM', 'EACCES', 'EBUSY'].includes(codice)) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * giro)
+    }
+  }
 }
 
 function leggi(percorso: string): PersistedState | null {

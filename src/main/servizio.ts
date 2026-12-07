@@ -139,7 +139,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
 
     apriQuaderno: async (corpo) => {
       const percorso = fileQuaderno(testo(corpo.id))
-      if (!percorso) return { ok: false, errore: 'Salva il quaderno, poi aprilo sul Mac.' }
+      if (!percorso) return { ok: false, errore: 'Salva le impostazioni, poi apri il file.' }
       const errore = await shell.openPath(percorso)
       return errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
     }

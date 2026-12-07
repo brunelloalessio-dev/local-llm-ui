@@ -3,6 +3,7 @@ import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
+import { pythonDiPartenza } from './percorsi'
 
 export type ToolPayload = {
   query?: string
@@ -64,7 +65,7 @@ export function runTool(
     return Promise.reject(
       new ToolError(
         `Python non trovato in «${pythonPath || '(vuoto)'}». ` +
-          'Apri Impostazioni e indica il percorso del venv, di solito ~/Documents/llm-locale/.venv/bin/python.',
+          `Apri Impostazioni e controlla il percorso. Di solito è ${pythonDiPartenza()}.`,
         true
       )
     )
@@ -89,6 +90,8 @@ export function runTool(
 
   return new Promise((resolve, reject) => {
     const child = spawn(pythonPath, [script], {
+      // Su Windows, senza, a ogni ricerca lampeggia una finestra nera.
+      windowsHide: true,
       env: {
         ...process.env,
         PYTHONWARNINGS: 'ignore',
@@ -127,7 +130,7 @@ export function runTool(
         const detail = stderr.trim().slice(0, 400)
         const missing = /No module named ['"]ddgs['"]/.test(stderr)
         const message = missing
-          ? 'Nel Python scelto manca la libreria ddgs. Usa il venv del kit in ~/Documents/llm-locale.'
+          ? 'Nel Python scelto manca la libreria ddgs. Nella guida di Lume c’è come installarla.'
           : error instanceof Error
             ? `${error.message}${detail ? ` (${detail})` : ''}`
             : detail || `Python uscito con codice ${code}`

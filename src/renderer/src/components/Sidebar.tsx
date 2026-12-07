@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Newspaper, Pencil, Pin, Plus, Search, Settings, Trash2, X } from 'lucide-react'
+import { ListChecks, MoreHorizontal, Newspaper, Pencil, Pin, Plus, Search, Settings, Trash2, X } from 'lucide-react'
+import { PROVE } from '../../../shared/prove'
 import { Installa } from './Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
@@ -51,6 +52,8 @@ export function Sidebar({
   onUnload,
   unloading,
   onOpenSettings,
+  proveFatte,
+  onProve,
   onClose
 }: {
   quaderni: Quaderno[]
@@ -70,6 +73,8 @@ export function Sidebar({
   onUnload: () => void
   unloading: boolean
   onOpenSettings: () => void
+  proveFatte: number
+  onProve: () => void
   onClose: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
@@ -276,7 +281,7 @@ export function Sidebar({
             </ul>
           </div>
         ))}
-        {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">Le chat restano su questo Mac.</p>}
+        {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">Le chat restano sul tuo computer.</p>}
         {conversations.length > 0 && visibili.length === 0 && (
           <p className="px-2.5 text-sm text-white/35">Nessuna chat con questo nome.</p>
         )}
@@ -290,19 +295,33 @@ export function Sidebar({
           <p className="px-2 text-[11px] leading-4 text-amber-100/80">«{model}» non è in memoria. La prima risposta lo carica.</p>
         )}
         {online && !memoria && (
-          <p className="px-2 text-[11px] leading-4 text-white/45">Questo server non scarica il modello da qui.</p>
+          <p className="px-2 text-[11px] leading-4 text-white/45">Con questo server la memoria non si libera da qui.</p>
         )}
         {online && memoria && loaded && (
           <button
             type="button"
             onClick={onUnload}
             disabled={unloading || streamingConversationId !== null}
+            title="Toglie il modello dalla memoria. La prossima risposta lo ricarica."
             className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
           >
-            {unloading ? 'Scarico il modello…' : 'Scarica il modello'}
+            {unloading ? 'Libero la memoria…' : 'Libera la memoria'}
           </button>
         )}
         {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
+        <button
+          type="button"
+          onClick={onProve}
+          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
+        >
+          <ListChecks size={15} strokeWidth={1.75} />
+          Prime prove
+          {proveFatte < PROVE.length && (
+            <span className="ml-auto text-xs text-white/45">
+              {proveFatte}/{PROVE.length}
+            </span>
+          )}
+        </button>
         <button
           type="button"
           onClick={onOpenSettings}

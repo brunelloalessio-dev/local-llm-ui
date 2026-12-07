@@ -1,29 +1,39 @@
 # Guida a Lume
 
+Per installarla: [Installazione](installazione.md). Per scegliere il modello: [Quale modello](modelli.md).
+
+Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Windows.
+
+## La prima volta
+
+**Prepariamo Lume** si apre da sola finché non hai scritto niente: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Si riapre da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
+
+**Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una nota in un quaderno, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
+
 ## Il modello
 
-Di partenza Lume parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: se il modello non entra in memoria, portalo a 8192.
+Di partenza Lume parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
-Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Scarica il modello** lo toglie dalla memoria quando hai finito.
+Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama).
 
-In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul Mac, cifrata dal Portachiavi, e il telefono non la vede. Se l'indirizzo non è il Mac, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
+In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul computer, cifrata dal sistema, e il telefono non la vede. Se l'indirizzo non è il computer, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
 
 ## Scrivere
 
 - **Invio** manda, **Maiusc+Invio** va a capo.
-- La penna in alto a destra apre una chat nuova (⌘N). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
-- **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. I passaggi della ricerca restano sopra la risposta, le fonti sotto. Al massimo 8 passaggi.
+- La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
+- **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita i passaggi si richiudono in **Ho letto N pagine**, che si può riaprire, e le fonti stanno sotto. Al massimo 8 passaggi.
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
-- Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c'è, altrimenti quello dentro l'app.
-- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra del Mac non funziona**: lì si usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura), che scrive nel riquadro come ovunque.
+- Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
+- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Lume non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
 
 Il modello riceve sempre la data di oggi e l'ora di ogni messaggio (Europe/Rome).
 
 ## Allegati
 
-Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per messaggio. Sul Mac una foto si incolla nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
+Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per messaggio. Sul computer una foto si incolla nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF o un file di testo, fino a 150.000 caratteri e alle prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
@@ -43,7 +53,7 @@ Selezionando un passaggio compaiono **Traduci** (italiano ↔ inglese, o verso l
 
 Le immagini che il modello cita dalla rete compaiono come link: non si scaricano da sole.
 
-Il Mac scrive una risposta per volta. Quella in corso si vede, e si può fermare, da tutti i dispositivi.
+Il computer scrive una risposta per volta. Quella in corso si vede, e si può fermare, da tutti i dispositivi.
 
 ## Il contesto
 
@@ -53,7 +63,7 @@ Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di l
 
 **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat in modalità Digest con la richiesta già scritta.
 
-In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Lume deve essere aperta; se il Mac dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto, **Digest di oggi** apre quello.
+In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto, **Digest di oggi** apre quello.
 
 Usa le fonti del quaderno selezionato.
 
@@ -65,7 +75,7 @@ Usa le fonti del quaderno selezionato.
 
 Si possono tenere fino a tre **quaderni** (per esempio Personale, Casa, Lavoro). Le chat nuove usano quello selezionato nello storico. Ognuno ha:
 
-- la **nota**: fatti da ricordare, fino a 20.000 caratteri. Più è lunga, meno contesto resta al dialogo. È anche un file in `~/Documents/llm-locale/quaderni`: **Apri sul Mac** lo apre, e le modifiche salvate vengono rilette;
+- la **nota**: fatti da ricordare, fino a 20.000 caratteri. Più è lunga, meno contesto resta al dialogo. È anche un file nella cartella `llm-locale/quaderni` dentro Documenti: **Apri la nota come file** lo apre, e le modifiche salvate vengono rilette;
 - la **consegna**: come rispondere, fino a 2.000 caratteri;
 - le **fonti**: un sito o un feed per riga, che il digest legge per primi.
 
@@ -73,15 +83,15 @@ Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: 
 
 ## Dove stanno i dati
 
-- Chat e impostazioni: `~/Library/Application Support/Lume/dati.json`, sempre sul Mac.
+- Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Lume riparte dalla più recente.
-- In Impostazioni, **Scarica una copia** salva chat e quaderni; **Rimetti una copia** li sostituisce. Indirizzo del modello, chiave e Python restano quelli del Mac.
+- In Impostazioni, **Scarica una copia** salva chat e quaderni; **Rimetti una copia** li sostituisce. Indirizzo del modello, chiave e Python restano quelli del computer.
 
 ## Dagli altri dispositivi
 
-Lume deve essere aperta sul Mac, e il dispositivo sulla stessa Wi-Fi. La prima volta macOS può chiedere di accettare connessioni in entrata.
+Lume deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La prima volta il sistema può chiedere di lasciar entrare le connessioni: accetta (su Windows, per le reti private).
 
-**Computer.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e consenti l'accesso alla rete locale: cerca il Mac da sola. Safari non chiede quel permesso: vai su [http://lume.local:8787](http://lume.local:8787).
+**Computer.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e consenti l'accesso alla rete locale: cerca il computer da sola. Safari non chiede quel permesso: vai su [http://lume.local:8787](http://lume.local:8787).
 
 **iPhone.** L'icona va creata da `lume.local`, non dalla pagina pubblica.
 
@@ -89,62 +99,53 @@ Lume deve essere aperta sul Mac, e il dispositivo sulla stessa Wi-Fi. La prima v
 2. **Condividi** › **Aggiungi a Home**, poi conferma.
 3. Apri Lume dall'icona.
 
-Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, o l'icona ha un bordo bianco, toglila e rifai i passi.
+Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, o l'icona ha un bordo bianco o doppio, toglila e rifai i passi.
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
-**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il Mac è in stop o Lume è chiusa compare **Il Mac non risponde**; un messaggio non partito resta in attesa e parte da solo.
+**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare **Il computer non risponde**; un messaggio non partito resta in attesa e parte da solo.
 
-Dal telefono si cambiano quasi tutte le impostazioni; Python, indirizzo del modello, tipo di server e chiave solo dal Mac.
+Dal telefono si cambiano quasi tutte le impostazioni; Python, indirizzo del modello, tipo di server e chiave solo dal computer.
 
 ### Chi può entrare
 
 Di partenza chiunque sia sulla tua Wi-Fi può aprire Lume, e quindi leggere le chat. In Impostazioni:
 
-- **Solo questo Mac**: gli altri dispositivi non la trovano più.
-- **Codice per gli altri dispositivi**: serve il link copiato dal Mac.
+- **Solo questo computer**: gli altri dispositivi non la trovano più.
+- **Codice per gli altri dispositivi**: serve il link copiato dal computer.
 
 ### Da fuori casa
 
 Così com'è, da fuori non si collega. Si può fare con [Tailscale](https://tailscale.com), una rete privata tra i tuoi dispositivi: **non è stato provato**.
 
-1. Installa Tailscale sul Mac e sul telefono, con lo stesso account.
-2. Sul telefono apri `http://NOME-DEL-MAC:8787` (il nome è quello che Tailscale mostra; vanno bene anche il nome `.ts.net` o l'indirizzo `100.…`).
-3. Il Mac deve essere acceso, non in stop, con Lume aperta.
+1. Installa Tailscale sul computer e sul telefono, con lo stesso account.
+2. Sul telefono apri `http://NOME-DEL-COMPUTER:8787` (il nome è quello che Tailscale mostra; vanno bene anche il nome `.ts.net` o l'indirizzo `100.…`).
+3. Il computer deve essere acceso, non in stop, con Lume aperta.
 
-Non aprire la porta 8787 sul router: Lume non è fatta per stare su internet. La pagina pubblica non raggiunge il Mac da fuori, va usato l'indirizzo qui sopra.
+Non aprire la porta 8787 sul router: Lume non è fatta per stare su internet. La pagina pubblica non raggiunge il computer da fuori, va usato l'indirizzo qui sopra.
 
 ## Aggiornamenti
 
-All'apertura, e da **Lume › Cerca aggiornamenti…**, l'app installata guarda se su GitHub c'è una release più nuova. Se c'è, chiede conferma, scarica, controlla il file, si sostituisce e si riapre. Le chat non si toccano.
+All'apertura, e da **Lume › Cerca aggiornamenti…**, l'app installata guarda se su GitHub c'è una versione più nuova. Se c'è, chiede conferma, scarica, controlla il file e si aggiorna. Le chat non si toccano. Su Windows il menu compare premendo **Alt**.
 
 Chi ha il codice aggiorna con `git pull` e `npm run installa`.
 
 Sul telefono, dopo un aggiornamento può comparire **Aggiorna Lume**. Se non compare, chiudi Lume dall'elenco delle app aperte e riaprila dall'icona.
 
-## Aprire l'app non firmata
-
-Lume non è firmata né notarizzata, quindi macOS la blocca la prima volta.
-
-1. Nel Finder, tasto destro su **Lume** › **Apri**, poi di nuovo **Apri**.
-2. Se dice che è danneggiata:
-
-   ```bash
-   xattr -dr com.apple.quarantine "/Applications/Lume.app"
-   ```
-
 ## Problemi comuni
 
-**Ollama non è attivo.** Apri l'app Ollama, o `ollama serve` nel Terminale. L'URL in Impostazioni è `http://127.0.0.1:11434`.
+Per quasi tutto conviene cominciare da **Impostazioni › Controlla che sia tutto a posto**.
 
-**Il modello non è installato.** `ollama pull gemma4:26b-a4b-it-qat`
+**Il computer blocca l'app al primo avvio.** Non è firmata: [ecco cosa premere](installazione.md).
 
-**La prima risposta è lenta.** Sono circa 16 GB da caricare. Se Ollama dice che non c'è memoria, chiudi altre app o porta il contesto a 8192.
+**Ollama non è attivo.** Apri l'app Ollama, o scrivi `ollama serve` nel Terminale (su Windows: PowerShell). L'indirizzo in Impostazioni è `http://127.0.0.1:11434`.
 
-**La ricerca web non va.** In Impostazioni il Python deve essere `~/Documents/llm-locale/.venv/bin/python`. Se manca la libreria, dalla cartella del progetto:
+**Il modello non è installato.** `ollama pull` seguito dal nome che vedi in Lume, per esempio `ollama pull gemma4:12b-it-qat`.
 
-```bash
-~/Documents/llm-locale/.venv/bin/python -m pip install -r python/requirements.txt
-```
+**La prima risposta è lenta.** Il modello va caricato in memoria. Se Ollama dice che non c'è memoria, chiudi altre app, abbassa la **Memoria della chat** o scegli un [modello più piccolo](modelli.md).
 
-**Il browser non si collega.** Controlla che Lume sia aperta, che i dispositivi siano sulla stessa Wi-Fi e che **Solo questo Mac** sia spento. Se è acceso il codice, apri il link copiato dal Mac. Chrome va ricaricato dopo aver concesso la rete locale. Se `lume.local` non risponde subito dopo un cambio di rete, aspetta qualche secondo.
+**Tutte le risposte sono lente.** Il modello è troppo grande per il computer, oppure **Ragiona** è acceso.
+
+**La ricerca web non va.** In Impostazioni, **Python per la ricerca web** deve puntare a quello preparato per Lume. Se manca, o manca la libreria: [Ricerca web](installazione.md#ricerca-web).
+
+**Il telefono non si collega.** Controlla che Lume sia aperta, che i dispositivi siano sulla stessa Wi-Fi (non su una rete ospiti) e che **Solo questo computer** sia spento. Se è acceso il codice, apri il link copiato dal computer. Chrome va ricaricato dopo aver concesso la rete locale. Se `lume.local` non risponde subito dopo un cambio di rete, aspetta qualche secondo. Su Windows controlla che la rete sia segnata come **privata** e che il firewall lasci passare Lume.

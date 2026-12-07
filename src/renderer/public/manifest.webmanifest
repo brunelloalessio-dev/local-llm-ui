@@ -1,7 +1,7 @@
 {
   "name": "Lume",
   "short_name": "Lume",
-  "description": "Chat con il modello sul Mac, dalla stessa rete.",
+  "description": "Chat con il modello sul tuo computer, dalla stessa rete.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

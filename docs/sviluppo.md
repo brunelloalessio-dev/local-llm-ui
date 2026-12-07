@@ -4,7 +4,7 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 
 ## Preparare
 
-- Mac con Apple Silicon, Node.js 24, Ollama con un modello.
+- Mac con Apple Silicon o PC Windows a 64 bit, Node.js 24, Ollama con un modello.
 - Python 3.10 o più recente per la ricerca:
 
   ```bash
@@ -13,6 +13,16 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 
   ```bash
   ~/Documents/llm-locale/.venv/bin/python -m pip install -r python/requirements.txt
+  ```
+
+  Su Windows, in PowerShell:
+
+  ```powershell
+  py -m venv "$env:LOCALAPPDATA\Lume\python"
+  ```
+
+  ```powershell
+  & "$env:LOCALAPPDATA\Lume\python\Scripts\python.exe" -m pip install -r python/requirements.txt
   ```
 
 - `npm install`
@@ -24,8 +34,9 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | `npm run dev` | finestra con ricarica, dati in `Lume Sviluppo`, porta 8788 |
 | `npm run prova` | copia con chat finte, porta 8795 |
 | `npm run controlla` | tipi e test |
-| `npm run installa` | costruisce e sostituisce l'app in `/Applications` |
-| `npm run dist` | installer in `release/` |
+| `npm run installa` | costruisce e sostituisce l'app in `/Applications` (solo Mac) |
+| `npm run dist` | `.dmg` in `release/` |
+| `npm run dist:win` | installer `.exe` in `release/`, da un PC Windows |
 
 Una copia non impacchettata, o avviata con `LUME_DATI`, ha cartella dati, porta e quaderni propri e non si annuncia come `lume.local` (`src/main/percorsi.ts`).
 
@@ -33,9 +44,11 @@ La pagina servita agli altri dispositivi è quella in `out/web`: dopo un cambiam
 
 ## Com'è fatta
 
-Un solo processo sul Mac fa tutto: finestra, chiamate al modello, ricerca, dati e server HTTP sulla 8787.
+Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, dati e server HTTP sulla 8787.
 
-**Operazioni.** La finestra le chiama via IPC, gli altri dispositivi via HTTP. L'elenco è uno solo (`shared/operazioni.ts`), il codice è in `main/servizio.ts`, che sa se chi chiede è il Mac o un altro dispositivo.
+**Operazioni.** La finestra le chiama via IPC, gli altri dispositivi via HTTP. L'elenco è uno solo (`shared/operazioni.ts`), il codice è in `main/servizio.ts`, che sa se chi chiede è il computer stesso o un altro dispositivo.
+
+**Preparazione.** La lista del primo avvio (`main/preparazione.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
 
 **Una risposta.** `main/chat.ts` aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti di ricerca (`tools.ts` → `python/strumenti.py`) fino a otto giri, salva.
 
@@ -49,7 +62,20 @@ Un solo processo sul Mac fa tutto: finestra, chiamate al modello, ricerca, dati 
 - `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
 - `store.ts`: la chiave del server è cifrata con `safeStorage`.
-- `aggiorna.ts`: il dmg scaricato deve avere lo sha256 dichiarato da GitHub.
+- `aggiorna.ts`: il dmg o l'exe scaricato deve avere lo sha256 dichiarato da GitHub.
+
+## Mac e Windows
+
+Il codice è uno solo. Le differenze stanno in pochi punti:
+
+| Cosa | Mac | Windows |
+| --- | --- | --- |
+| Finestra (`index.ts`) | barra nascosta, resta nel Dock | barra del sistema, resta nell'area di notifica |
+| `lume.local` (`annuncio.ts`) | lo annuncia `dns-sd` | risponde Lume stessa (`shared/mdns.ts`) |
+| Python (`percorsi.ts`) | `~/Documents/llm-locale/.venv` | `%LOCALAPPDATA%\Lume\python` |
+| Aggiornamento (`aggiorna.ts`) | sostituisce l'app dal dmg | avvia l'installer |
+
+Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, ma evita che l'app risulti danneggiata. L'exe non è firmato.
 
 ## Test
 
@@ -57,10 +83,10 @@ Un solo processo sul Mac fa tutto: finestra, chiamate al modello, ricerca, dati 
 
 La logica che si può provare sta in `src/shared/`. L'interfaccia non ha test automatici: si guarda con `npm run prova`.
 
-GitHub esegue controlli e build a ogni push su `main` (`.github/workflows/controlli.yml`).
+GitHub esegue controlli e build a ogni push su `main`, su Linux e su Windows (`.github/workflows/controlli.yml`). Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
 
 ## Pubblicare
 
 La procedura è nella skill [rilascio](../.claude/skills/rilascio/SKILL.md). In breve: l'app si aggiorna dall'ultima release di GitHub, la pagina web si pubblica a parte con Vercel.
 
-La pagina pubblica può essere più vecchia o più nuova del Mac che trova: i percorsi `/api/...` restano gli stessi.
+La pagina pubblica può essere più vecchia o più nuova del computer che trova: i percorsi `/api/...` restano gli stessi.

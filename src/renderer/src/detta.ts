@@ -63,7 +63,11 @@ export function avviaDettatura(onFrase: (testo: string) => void, onFine: (errore
     }
     // Nella finestra del Mac manca il servizio di riconoscimento: si ferma sempre qui.
     if (event.error === 'network' && navigator.userAgent.includes('Electron')) {
-      chiudi('Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).')
+      chiudi(
+        /Windows/.test(navigator.userAgent)
+          ? 'Qui il microfono non funziona: usa la dettatura di Windows (tasto Windows + H).'
+          : 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).'
+      )
       return
     }
     chiudi('La dettatura non è partita.')

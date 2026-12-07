@@ -2,6 +2,28 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+Nuovo:
+
+- Lume funziona anche su Windows. Chiudendo la finestra resta accesa vicino all'orologio.
+- Al primo avvio **Prepariamo Lume** controlla cosa manca e ha il tasto per sistemarlo: Ollama, modello, prova, ricerca web, telefono.
+- **Prime prove**: sei cose da fare per scoprire Lume, con i passi per metterla sul telefono.
+- Aperta dall'icona sul telefono, parte con le faville che si raccolgono nella candela.
+- Mentre il modello lavora si vede la candela, i siti letti compaiono uno a uno e il testo arriva in dissolvenza.
+- Guide nuove per installarla e per scegliere il modello.
+- Ogni impostazione ha una spiegazione in parole semplici.
+- **Scarica il modello** ora si chiama **Libera la memoria**, che è quello che fa.
+
+Corretto:
+
+- All'apertura non si vede più lo schermo bianco.
+- La chat non va più a scatti mentre arriva la risposta.
+- L'icona sull'iPhone non ha più il doppio bordo (va tolta e aggiunta di nuovo).
+- L'app per Mac scaricata da internet non risulta più danneggiata.
+- Le scritte sulla ricerca web non nominano più solo DuckDuckGo: interroga più motori.
+- Nei testi si parla di «computer», non più solo di Mac.
+
 ## 1.8.0 — 2026-12-07
 
 Nuovo:

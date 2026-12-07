@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Installa } from './Installa'
 import { Mark } from './Mark'
 import { cercaServer, chiedeCodice, permessoRete, ricordaServer } from '../remoteClient'
+import { chiudiAvvio } from '../avvio'
 
 const CASA = 'http://lume.local:8787'
 
@@ -27,11 +28,11 @@ export function MacAssente({
         <div className="mx-auto mb-8 grid h-28 w-28 place-items-center">
           <Mark size={42} />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il Mac…' : 'Il Mac non risponde'}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il computer…' : 'Il computer non risponde'}</h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {attesa
-            ? 'Il messaggio resta qui e parte da solo appena il Mac risponde. Lume deve essere aperta, sulla stessa Wi-Fi.'
-            : 'Lume è chiusa, oppure il Mac è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.'}
+            ? 'Il messaggio resta qui e parte da solo appena il computer risponde. Lume deve essere aperta, sulla stessa Wi-Fi.'
+            : 'Lume è chiusa, oppure il computer è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.'}
         </p>
         <button
           type="button"
@@ -50,6 +51,9 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari' | 'codice'>(() =>
     safariSullaPaginaPubblica() ? 'safari' : 'cerco'
   )
+
+  // Qui c'è già qualcosa da leggere: la schermata di avvio si toglie.
+  useEffect(() => chiudiAvvio(), [])
 
   async function cerca() {
     setStato('cerco')
@@ -118,21 +122,21 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                 : stato === 'negato'
                   ? 'Il browser non vede la rete'
                   : stato === 'codice'
-                    ? 'Serve il link dal Mac'
+                    ? 'Serve il link dal computer'
                     : 'Lume non è su questa rete'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {stato === 'cerco'
             ? 'Controllo questo computer e gli altri sulla stessa rete.'
             : stato === 'safari'
-              ? 'iPhone e Safari non vedono il Mac da questa pagina. Sulla stessa Wi-Fi apri l’indirizzo di casa e, dal menu di condivisione, aggiungilo alla schermata Home.'
+              ? 'Da questa pagina iPhone e Safari non vedono il tuo computer. Sulla stessa Wi-Fi apri l’indirizzo di casa e, da Condividi, scegli «Aggiungi a Home».'
               : stato === 'chiedi'
                 ? 'Il browser deve poter vedere i computer di casa. Si chiede una volta sola.'
                 : stato === 'negato'
                   ? 'Nelle impostazioni del sito consenti la rete locale, poi cerca di nuovo.'
                   : stato === 'codice'
-                    ? 'Sul Mac, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
-                    : 'Apri Lume sul Mac, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
+                    ? 'Sul computer, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
+                    : 'Apri Lume sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
         {stato === 'safari' && (
           <a href={CASA} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">

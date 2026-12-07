@@ -1,6 +1,6 @@
 # Lume
 
-Chat desktop in italiano (Electron + React + TypeScript) per un modello locale con Ollama, o un server in formato OpenAI. Il Mac fa da server: telefono e altri computer di casa usano la stessa interfaccia dal browser. È un progetto personale di una sola persona, che la usa ogni giorno.
+Chat desktop in italiano (Electron + React + TypeScript) per un modello locale con Ollama, o un server in formato OpenAI, per Mac e Windows. Il computer su cui è installata fa da server: telefono e altri computer di casa usano la stessa interfaccia dal browser. È un progetto personale di una sola persona, che la usa ogni giorno.
 
 Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico: non aggiungere un `CLAUDE.md`, altrimenti le istruzioni si sdoppiano.
 
@@ -14,12 +14,13 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
 | Installer `.dmg` in `release/` | `npm run dist` |
+| Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
-`npm run controlla` deve passare prima di ogni commit. GitHub lo ripete a ogni push su `main`.
+`npm run controlla` deve passare prima di ogni commit. GitHub lo ripete a ogni push su `main`, su Linux e Windows.
 
 ## Mappa
 
-- `src/main/` — il Mac. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `digest.ts` il digest del mattino, `documenti.ts` la lettura a parti, `percorsi.ts` cartelle e porta.
+- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `digest.ts` il digest del mattino, `documenti.ts` la lettura a parti, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser.
 - `src/preload/` — il ponte della finestra.
@@ -37,12 +38,14 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Regole che non si vedono dal codice
 
-- **Le chat vere non si toccano.** Stanno in `~/Library/Application Support/Lume/`. Per provare si usa `npm run prova` (chat inventate) o `npm run dev`; a mano, `LUME_DATI=<cartella> LUME_PORTA=<porta>`.
+- **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Nel codice `solo Mac` e `CAMPI_SOLO_MAC` vogliono dire «solo il computer che fa da server».
+- **Le chat vere non si toccano.** Stanno in `~/Library/Application Support/Lume/` (su Windows `%APPDATA%\Lume`). Per provare si usa `npm run prova` (chat inventate) o `npm run dev`; a mano, `LUME_DATI=<cartella> LUME_PORTA=<porta>`.
 - **Non cambiare `num_ctx` tra una richiesta e l'altra** (risposta, titolo, suggerimenti, compattazione): Ollama ricarica il modello, circa 16 GB.
 - **Niente cose che cambiano nel prompt di sistema** (l'ora, contatori): Ollama rileggerebbe tutta la chat. L'ora va in coda al messaggio.
 - **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operazioni.ts`, il codice in `main/servizio.ts`.
-- **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del Mac.
-- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal Mac e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`).
+- **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operazioni.ts`: dalla rete non si deve poter chiedere.
+- **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
+- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`).
 - **La rete di casa è aperta senza codice per scelta**, e le chat scadono dopo 30 giorni per scelta. Non cambiare questi valori di partenza senza chiedere.
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
@@ -63,7 +66,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 ## Dove leggere
 
 - [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa.
-- [docs/sviluppo.md](docs/sviluppo.md) — preparare il Mac, architettura, prove.
+- [docs/installazione.md](docs/installazione.md) e [docs/modelli.md](docs/modelli.md) — per chi la prova per la prima volta.
+- [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.
 - [CHANGELOG.md](CHANGELOG.md) — cosa è cambiato. Una riga per ogni cambiamento che si nota.
 - `.claude/skills/prova` — provare l'app con dati finti.
 - `.claude/skills/rilascio` — fare una versione nuova.

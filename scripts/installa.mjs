@@ -4,6 +4,11 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+if (process.platform !== 'darwin') {
+  console.error('Questo comando è per il Mac. Su Windows: npm run dist:win, poi apri l’installer in release/.')
+  process.exit(1)
+}
+
 const radice = fileURLToPath(new URL('..', import.meta.url))
 const uscita = 'release/locale'
 const costruita = `${radice}${uscita}/mac-arm64/Lume.app`
