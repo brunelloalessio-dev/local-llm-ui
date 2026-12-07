@@ -5,11 +5,12 @@
 import { app } from 'electron'
 import { execFile } from 'child_process'
 import { existsSync, readdirSync } from 'fs'
+import { statfs } from 'fs/promises'
 import { totalmem } from 'os'
 import { dirname, join } from 'path'
 import { installato, modelloConsigliato } from '../shared/modelli'
 import { versioneBasta } from '../shared/python'
-import { leggiRiga, somma, type Strati } from '../shared/scaricamento'
+import { leggiRiga, mancaSpazio, ollamaQui, somma, type Strati } from '../shared/scaricamento'
 import type { EsitoProva, Preparazione, PreparazioneApi, Ricerca, Scaricamento } from '../shared/types'
 import { rispostaInCorso } from './chat'
 import { pubblica } from './flusso'
@@ -153,6 +154,22 @@ async function usa(nome: string): Promise<void> {
   pubblica({ type: 'risincronizza' })
 }
 
+/** Lo spazio libero sul disco dei modelli di Ollama. `null` se non si riesce a sapere. */
+async function spazioPerModelli(): Promise<number | null> {
+  // Stesso posto su Mac e Windows, salvo OLLAMA_MODELS.
+  let cartella = process.env.OLLAMA_MODELS || join(app.getPath('home'), '.ollama', 'models')
+  // Al primo modello la cartella può non esserci ancora: vale il disco di quella sopra.
+  while (!existsSync(cartella) && dirname(cartella) !== cartella) cartella = dirname(cartella)
+  try {
+    const disco = await statfs(cartella)
+    return disco.bavail * disco.bsize
+  } catch {
+    return null
+  }
+}
+
+const INTERROTTO = 'Lo scaricamento si è interrotto. Riprova: riparte da dove era.'
+
 async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promise<void> {
   const radice = getSettings().ollamaUrl.replace(/\/+$/, '')
   const risposta = await fetch(`${radice}/api/pull`, {
@@ -167,6 +184,7 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
   const testo = new TextDecoder()
   let resto = ''
   let finito = false
+  let controllato = 0
   while (true) {
     const { value, done } = await lettore.read()
     resto += done ? '\n' : testo.decode(value, { stream: true })
@@ -178,9 +196,20 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
       if (esito.finito) finito = true
     }
     Object.assign(stato, somma(strati))
+    // Quanto pesa lo dice solo Ollama, un pezzo alla volta: si guarda appena ne compare uno,
+    // prima che arrivino i gigabyte. Quello già scaricato la volta prima non conta.
+    if (stato.totale > controllato && ollamaQui(radice)) {
+      controllato = stato.totale
+      const rifiuto = mancaSpazio(await spazioPerModelli(), stato.totale - stato.fatto)
+      if (rifiuto) {
+        // Chiudere la richiesta ferma lo scaricamento anche dentro Ollama.
+        await lettore.cancel().catch(() => undefined)
+        throw new Error(rifiuto)
+      }
+    }
     if (done) break
   }
-  if (!finito) throw new Error('Lo scaricamento si è interrotto. Riprova: riparte da dove era.')
+  if (!finito) throw new Error(INTERROTTO)
 }
 
 function scarica(nome: string): void {
@@ -198,7 +227,12 @@ function scarica(nome: string): void {
     .catch((error: unknown) => {
       if (controllo.signal.aborted) return
       const message = error instanceof Error ? error.message : String(error)
-      stato.errore = /fetch failed|ECONNREFUSED/i.test(message) ? 'Ollama non risponde.' : message
+      stato.errore = /fetch failed|ECONNREFUSED/i.test(message)
+        ? 'Ollama non risponde.'
+        : // Così Node chiama una connessione caduta a metà, per esempio se Ollama si chiude.
+          /terminated|ECONNRESET|other side closed/i.test(message)
+          ? INTERROTTO
+          : message
     })
 }
 
