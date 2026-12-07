@@ -10,9 +10,49 @@ function firmePagina(): string {
     .join('|')
 }
 
+/** Ricarica «/» in un riquadro nascosto, dove non parte niente, e ne torna il testo. */
+function inUnRiquadro(): Promise<string> {
+  return new Promise((fatto, fallito) => {
+    const riquadro = document.createElement('iframe')
+    riquadro.setAttribute('sandbox', 'allow-same-origin')
+    riquadro.hidden = true
+    const chiudi = () => {
+      window.clearTimeout(scadenza)
+      riquadro.onload = null
+      riquadro.remove()
+    }
+    const scadenza = window.setTimeout(() => {
+      chiudi()
+      fallito(new Error('La pagina non arriva.'))
+    }, 15_000)
+    // Il primo caricamento può venire dalla copia di prima: è la ricarica che la cambia.
+    let ricaricata = false
+    riquadro.onload = () => {
+      try {
+        if (!ricaricata) {
+          ricaricata = true
+          riquadro.contentWindow!.location.reload()
+          return
+        }
+        const testo = riquadro.contentDocument!.documentElement.outerHTML
+        chiudi()
+        fatto(testo)
+      } catch (errore) {
+        // A computer sparito a metà, nel riquadro c'è la pagina d'errore del browser.
+        chiudi()
+        fallito(errore)
+      }
+    }
+    riquadro.src = '/'
+    document.body.append(riquadro)
+  })
+}
+
+const rinfresca = () => rinfrescaCopia(fetch, navigator.vendor.startsWith('Apple') ? inUnRiquadro : undefined)
+
 async function ricarica(segna?: string): Promise<void> {
   // Prima la copia che apre l'icona. A computer spento si resta con la pagina che c'è.
-  if (!(await rinfrescaCopia(fetch))) return
+  if (!(await rinfresca())) return
   if (segna) sessionStorage.setItem('lume-pagina', segna)
   try {
     if ('serviceWorker' in navigator) {
@@ -57,7 +97,7 @@ export function AggiornaPagina({ occupata }: { occupata: boolean }) {
         if (fermo || !remota) return
         if (remota === locale) {
           // Stessi file, ma la pagina può essere cambiata: si rinnova la copia, che così non scade.
-          if (!rinnovata) rinnovata = await rinfrescaCopia(fetch)
+          if (!rinnovata) rinnovata = await rinfresca()
           return
         }
         const gia = sessionStorage.getItem('lume-pagina')
