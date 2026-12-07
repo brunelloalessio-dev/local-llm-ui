@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Chat in italiano per un modello che gira sul tuo computer (Ollama o server in formato OpenAI), con ricerca web.",
   "author": "Alessio Brunello",
   "license": "SEE LICENSE IN LICENSE",
