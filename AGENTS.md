@@ -48,6 +48,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
 - **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
 - **La rete di casa è aperta senza codice per scelta**, e le chat scadono dopo 30 giorni per scelta. Non cambiare questi valori di partenza senza chiedere.
+- **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`AggiornaPagina.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
 ## Chiedere prima
