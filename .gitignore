@@ -1,9 +1,12 @@
 node_modules
 out
 release
+.vercel
+bin
 dist
 dist-types
 .DS_Store
 *.log
 .vite
 *.tsbuildinfo
+.env*

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ChatEvent, Conversation, Mode, OllamaStatus, PersistedState } from '../../shared/types'
 import { ChatPane } from './components/ChatPane'
+import { dimenticaCredenziali } from './remoteClient'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
@@ -80,6 +81,9 @@ export default function App() {
     let alive = true
     void window.lume.getState().then((snapshot) => {
       if (alive) setState(snapshot)
+    }).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : 'Non raggiungo il Mac.'
+      dimenticaCredenziali(message)
     })
     const pullStatus = () => {
       void window.lume.ollamaStatus().then((next) => {

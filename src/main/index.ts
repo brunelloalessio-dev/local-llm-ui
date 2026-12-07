@@ -3,6 +3,7 @@ import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
 import { startChat, stopChat } from './chat'
+import { remoteInfo, startRemote, stopRemote } from './remote'
 import { ollamaStatus } from './ollama'
 import {
   createConversation,
@@ -128,6 +129,7 @@ app.whenReady().then(() => {
   const icona = nativeImage.createFromPath(iconaApp())
   if (!icona.isEmpty()) app.dock?.setIcon(icona)
   loadStore()
+  startRemote()
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -136,6 +138,10 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('before-quit', () => {
+  stopRemote()
 })
 
 ipcMain.handle('state:get', () => snapshot())
@@ -181,10 +187,14 @@ ipcMain.handle('conversation:patch', (_event, id: string, patch: { mode?: Conver
   return snapshot()
 })
 
+ipcMain.handle('remote:info', () => remoteInfo())
+
 ipcMain.on('chat:start', (event, request: ChatStart) => {
   const win = BrowserWindow.fromWebContents(event.sender)
   if (!win) return
-  void startChat(win, request)
+  void startChat((payload) => {
+    if (!win.isDestroyed()) win.webContents.send('chat:event', payload)
+  }, request)
 })
 
 ipcMain.on('chat:stop', () => {

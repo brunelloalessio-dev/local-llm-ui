@@ -48,6 +48,10 @@ Il file è `release/Lume-<versione>-arm64.dmg`. Aprilo e trascina **Lume** in Ap
 
 Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`.
 
+## Da un altro computer
+
+Con Lume aperto, il Mac accetta le richieste degli altri computer della casa e, se riesce, prepara anche un indirizzo sicuro. Nella barra a sinistra ci sono due voci: **Copia link per gli altri computer** e **Copia link nella rete di casa**. Aprilo sull'altro computer. La pagina pubblica è su Vercel; il modello resta su questo Mac, quindi Lume deve restare aperto. La prima volta macOS può chiedere di accettare le connessioni in entrata: va consentito.
+
 ## Aprire l'app non firmata
 
 macOS blocca le app senza firma dello sviluppatore.

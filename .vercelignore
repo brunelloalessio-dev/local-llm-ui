@@ -1,0 +1,8 @@
+release
+out
+node_modules
+.git
+bin
+dist
+dist-types
+.DS_Store

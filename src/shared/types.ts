@@ -125,4 +125,12 @@ export type LumeApi = {
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
   pickPython: () => Promise<string | null>
   openExternal: (url: string) => Promise<void>
+  kind?: 'remote'
+  remoteInfo?: () => Promise<RemoteInfo>
+}
+
+export type RemoteInfo = {
+  role: 'host' | 'client'
+  lanLink: string | null
+  publicLink: string | null
 }
