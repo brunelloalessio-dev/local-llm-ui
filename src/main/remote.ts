@@ -1,13 +1,13 @@
-import { spawn, type ChildProcess } from 'child_process'
 import { randomBytes, timingSafeEqual } from 'crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
-import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize } from 'path'
-import { app } from 'electron'
+import { app, powerMonitor } from 'electron'
 import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
-import type { ChatEvent, ChatStart, RemoteInfo } from '../shared/types'
-import { startChat, stopChat } from './chat'
+import type { ChatStart, RemoteInfo } from '../shared/types'
+import { avviaAnnuncio, fermaAnnuncio, indirizzoDiCasa, rinnovaAnnuncio } from './annuncio'
+import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
+import { leggiDa, pubblica, ultimoNumero } from './flusso'
 import { hostAmmesso, origineAmmessa } from './guardia'
 import { inProva, porta } from './percorsi'
 import { creaServizio } from './servizio'
@@ -23,14 +23,6 @@ let accesso: Accesso = { token: '' }
 let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
 let generazione = 0
 let erroreRete: string | null = null
-
-let feedSeq = 0
-const feed: { n: number; event: ChatEvent }[] = []
-
-function pubblica(event: ChatEvent): void {
-  feed.push({ n: ++feedSeq, event })
-  if (feed.length > 500) feed.splice(0, feed.length - 500)
-}
 
 function fileAccesso(): string {
   return join(app.getPath('userData'), 'accesso.json')
@@ -52,23 +44,13 @@ function caricaAccesso(): void {
   writeFileSync(fileAccesso(), JSON.stringify(accesso, null, 2), 'utf8')
 }
 
-function lanHost(): string | null {
-  const nets = networkInterfaces()
-  for (const list of Object.values(nets)) {
-    for (const net of list || []) {
-      if (net.family === 'IPv4' && !net.internal) return net.address
-    }
-  }
-  return null
-}
-
 export function linkAccesso(page: string, api: string): string {
   const payload = Buffer.from(JSON.stringify({ url: api, token: accesso.token }), 'utf8').toString('base64url')
   return `${page.replace(/\/$/, '')}/#accesso=${payload}`
 }
 
 export function remoteInfo(): RemoteInfo {
-  const host = lanHost()
+  const host = indirizzoDiCasa()
   const lanApi = host ? `http://${host}:${porta()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
   return { role: 'host', lanLink, errore: erroreRete }
@@ -189,7 +171,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   }
   if (req.method === 'GET' && pathname === '/api/chat/poll') {
     const after = Number(url.searchParams.get('after') || 0)
-    json(req, res, 200, { items: feed.filter((item) => item.n > after) })
+    json(req, res, 200, { ...leggiDa(after), inCorso: rispostaInCorso() })
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat/stop') {
@@ -199,15 +181,12 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   }
   if (req.method === 'POST' && pathname === '/api/chat') {
     const request = (await bodyJson(req, 4_000_000)) as unknown as ChatStart
-    const after = feedSeq
-    void startChat(pubblica, request).catch((error: unknown) => {
-      pubblica({
-        type: 'error',
-        conversationId: String(request.conversationId || ''),
-        messageId: String(request.assistantId || ''),
-        message: error instanceof Error ? error.message : String(error)
-      })
-    })
+    if (rispostaInCorso()) {
+      json(req, res, 409, { error: OCCUPATO, occupato: true })
+      return
+    }
+    const after = ultimoNumero()
+    void startChat(pubblica, request)
     json(req, res, 200, { ok: true, after })
     return
   }
@@ -271,29 +250,11 @@ function rispondi(req: IncomingMessage, res: ServerResponse): void {
   json(req, res, 405, { error: 'Metodo non permesso.' })
 }
 
-let annuncio: ChildProcess | null = null
-
-function annuncia(): void {
-  // La copia di prova non si presenta come lume.local: quel nome è dell'app installata.
-  if (process.platform !== 'darwin' || inProva()) return
-  const ip = lanHost()
-  if (!ip) return
-  annuncio = spawn('dns-sd', ['-P', 'Lume', '_http._tcp', 'local', String(porta()), 'lume.local', ip], {
-    stdio: 'ignore'
-  })
-}
-
 export function applicaRete(): void {
   const settings = getSettings()
   if (settings.richiediCodice) caricaAccesso()
   const host: '127.0.0.1' | '0.0.0.0' = settings.soloMac ? '127.0.0.1' : '0.0.0.0'
-  if (server && ascolto === host) {
-    if (host === '127.0.0.1' && annuncio) {
-      annuncio.kill()
-      annuncio = null
-    }
-    return
-  }
+  if (server && ascolto === host) return
   const giro = ++generazione
   const riparti = () => {
     if (giro !== generazione) return
@@ -311,7 +272,8 @@ export function applicaRete(): void {
     })
     server.listen(porta(), host, () => {
       if (giro !== generazione) return
-      if (host === '0.0.0.0') annuncia()
+      // La copia di prova non si presenta come lume.local: quel nome è dell'app installata.
+      if (host === '0.0.0.0' && !inProva()) avviaAnnuncio(porta())
     })
   }
   if (!server) {
@@ -321,19 +283,18 @@ export function applicaRete(): void {
   const precedente = server
   server = null
   ascolto = null
-  annuncio?.kill()
-  annuncio = null
+  fermaAnnuncio()
   precedente.close(() => riparti())
 }
 
 export function startRemote(): void {
   applicaRete()
+  powerMonitor?.on('resume', rinnovaAnnuncio)
 }
 
 export function stopRemote(): void {
   generazione += 1
-  annuncio?.kill()
-  annuncio = null
+  fermaAnnuncio()
   server?.close()
   server = null
   ascolto = null

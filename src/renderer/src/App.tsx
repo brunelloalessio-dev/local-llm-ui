@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni } from '../../shared/quaderni'
 import { conDocumenti, documentiDi } from '../../shared/allegati'
+import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
 import { MacAssente } from './components/Accesso'
@@ -10,7 +11,14 @@ import { cercaServer, ricordaServer } from './remoteClient'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
-type Pending = { conversationId: string; messageId: string; content: string; thinking: string }
+type Pending = {
+  conversationId: string
+  messageId: string
+  content: string
+  thinking: string
+  da?: number
+  daThinking?: number
+}
 type Attesa = { text: string; image: string | null; documenti: Documento[] }
 
 function nuovoId(): string {
@@ -40,6 +48,7 @@ export default function App() {
   const [riprovo, setRiprovo] = useState(false)
   const [compattando, setCompattando] = useState(false)
   const [compattaErrore, setCompattaErrore] = useState('')
+  const [avviso, setAvviso] = useState('')
   const [streaming, setStreaming] = useState<{ conversationId: string; messageId: string } | null>(null)
   const [activity, setActivity] = useState('')
   const pending = useRef<Pending | null>(null)
@@ -89,8 +98,10 @@ export default function App() {
               message.id === extra.messageId
                 ? {
                     ...message,
-                    content: message.content + extra.content,
-                    thinking: extra.thinking ? `${message.thinking || ''}${extra.thinking}` : message.thinking
+                    content: unisciPezzo(message.content, extra.content, extra.da),
+                    thinking: extra.thinking
+                      ? unisciPezzo(message.thinking || '', extra.thinking, extra.daThinking)
+                      : message.thinking
                   }
                 : message
             )
@@ -101,12 +112,16 @@ export default function App() {
   }, [])
 
   const queue = useCallback(
-    (conversationId: string, messageId: string, kind: 'content' | 'thinking', delta: string) => {
+    (conversationId: string, messageId: string, kind: 'content' | 'thinking', delta: string, da?: number) => {
+      const dove = kind === 'content' ? 'da' : 'daThinking'
       const current = pending.current
-      if (!current || current.messageId !== messageId) {
+      const salta =
+        current && current[kind] && da !== undefined && da !== (current[dove] ?? 0) + current[kind].length
+      if (!current || current.messageId !== messageId || salta) {
         if (current) flush()
         pending.current = { conversationId, messageId, content: '', thinking: '' }
       }
+      if (!pending.current![kind]) pending.current![dove] = da
       pending.current![kind] += delta
       if (!frame.current) frame.current = requestAnimationFrame(flush)
     },
@@ -190,6 +205,7 @@ export default function App() {
       mancati.current = 0
       setScollegato(false)
       setState(snapshot)
+      adotta(snapshot)
     }).catch(() => {
       if (alive && window.lume.kind === 'remote') setScollegato(true)
     })
@@ -233,13 +249,64 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Se il Mac sta già scrivendo, lo schermo se ne accorge e segue. */
+  function adotta(snapshot: PersistedState) {
+    const corso = snapshot.inCorso ?? null
+    streamingRef.current = corso
+    setStreaming(corso)
+    setActivity(corso ? 'Scrivo…' : '')
+  }
+
+  /** Rilegge tutto, restando sulla chat che si sta guardando. */
+  function riallinea() {
+    void window.lume
+      .getState()
+      .then((snapshot) => {
+        pending.current = null
+        setState((current) => {
+          const resta = current?.activeId && snapshot.conversations.some((item) => item.id === current.activeId)
+          return resta ? { ...snapshot, activeId: current.activeId } : snapshot
+        })
+        adotta(snapshot)
+      })
+      .catch(() => undefined)
+  }
+
+  /** Vero se l'evento riguarda la risposta che lo schermo sta seguendo. */
+  function seguita(conversationId: string): boolean {
+    return streamingRef.current?.conversationId === conversationId
+  }
+
+  function chiudiRisposta() {
+    pending.current = null
+    invioPartito.current = false
+    streamingRef.current = null
+    setStreaming(null)
+    setActivity('')
+    setAvviso('')
+  }
+
   function applyEvent(event: ChatEvent) {
+    if (event.type === 'risincronizza') {
+      riallinea()
+      return
+    }
+    if (event.type === 'inizio') {
+      setState((current) => replaceConversation(current, event.conversation))
+      if (!streamingRef.current) {
+        const corso = { conversationId: event.conversation.id, messageId: event.messageId }
+        streamingRef.current = corso
+        setStreaming(corso)
+        setActivity('Scrivo…')
+      }
+      return
+    }
     if (event.type === 'token') {
-      queue(event.conversationId, event.messageId, 'content', event.delta)
+      queue(event.conversationId, event.messageId, 'content', event.delta, event.da)
       return
     }
     if (event.type === 'thinking') {
-      queue(event.conversationId, event.messageId, 'thinking', event.delta)
+      queue(event.conversationId, event.messageId, 'thinking', event.delta, event.da)
       return
     }
     if (event.type === 'activity') {
@@ -261,7 +328,7 @@ export default function App() {
               ...conversation,
               messages: conversation.messages.map((message) =>
                 message.id === event.messageId
-                  ? { ...message, traces: [...(message.traces || []), event.trace] }
+                  ? { ...message, traces: mettiVoce(message.traces || [], event.trace, event.indice) }
                   : message
               )
             }
@@ -281,19 +348,29 @@ export default function App() {
       return
     }
     if (event.type === 'done' || event.type === 'aborted') {
-      pending.current = null
-      ultimoInvio.current = null
-      invioPartito.current = false
-      setStreaming(null)
-      setActivity('')
+      if (seguita(event.conversation.id)) {
+        ultimoInvio.current = null
+        chiudiRisposta()
+      }
       setState((current) => replaceConversation(current, event.conversation))
       return
     }
     if (event.type === 'error') {
-      pending.current = null
-      invioPartito.current = false
-      setStreaming(null)
-      setActivity('')
+      if (event.occupato) {
+        // Il messaggio non è entrato: torna nel riquadro e si segue la risposta che c'è.
+        const invio = ultimoInvio.current
+        ultimoInvio.current = null
+        chiudiRisposta()
+        if (invio) {
+          setDraft(invio.text)
+          setFoto(invio.image)
+          setDocumenti(invio.documenti)
+        }
+        setAvviso(event.message)
+        riallinea()
+        return
+      }
+      if (seguita(event.conversationId)) chiudiRisposta()
       if (event.perso && ultimoInvio.current) {
         const invio = ultimoInvio.current
         ultimoInvio.current = null
@@ -348,7 +425,9 @@ export default function App() {
     setDocumenti([])
     setAttesa(false)
     attesaRef.current = null
-    if (window.lume.kind === 'remote') ultimoInvio.current = { text: content, image: allegata, documenti: docs }
+    ultimoInvio.current = { text: content, image: allegata, documenti: docs }
+    setAvviso('')
+    streamingRef.current = { conversationId, messageId: assistantId }
     setStreaming({ conversationId, messageId: assistantId })
     setActivity('Attendo il modello…')
     setState((current) => {
@@ -542,6 +621,7 @@ export default function App() {
     }
     if (invioPartito.current) return
     setState(snapshot)
+    adotta(snapshot)
   }
 
   if (scollegato && window.lume.kind === 'remote') {
@@ -648,6 +728,7 @@ export default function App() {
         activity={compattando || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
         onCompatta={() => void compatta()}
         compattaErrore={compattaErrore}
+        avviso={avviso}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}

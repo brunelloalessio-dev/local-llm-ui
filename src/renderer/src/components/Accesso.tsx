@@ -69,6 +69,11 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
 
   useEffect(() => {
     if (stato === 'safari') return
+    // La pagina servita dal Mac parla con se stessa: non serve nessun permesso.
+    if (location.protocol === 'http:') {
+      void cerca()
+      return
+    }
     let vivo = true
     void permessoRete().then((permesso) => {
       if (!vivo) return
