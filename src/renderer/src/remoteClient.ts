@@ -1,15 +1,5 @@
-import type {
-  ArchivioFile,
-  ChatEvent,
-  ChatStart,
-  CompattaRisultato,
-  ImportaRisultato,
-  LumeApi,
-  OllamaStatus,
-  RemoteInfo,
-  RewindResult,
-  Settings
-} from '../../shared/types'
+import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione, type Operazione } from '../../shared/operazioni'
+import type { ChatEvent, ChatStart, LumeApi, RemoteInfo } from '../../shared/types'
 
 const PORTA = 8787
 const CHIAVE = 'lume-server'
@@ -216,36 +206,24 @@ export function createRemoteApi(url: string): LumeApi {
     return response.json() as Promise<T>
   }
 
-  const api: LumeApi = {
+  const operazioni = Object.fromEntries(
+    NOMI_OPERAZIONI.map((nome) => {
+      const { metodo, percorso, corpo, attesa } = OPERAZIONI[nome] as Operazione
+      return [
+        nome,
+        (...argomenti: unknown[]) =>
+          call(
+            percorso,
+            metodo === 'POST' ? { method: 'POST', body: JSON.stringify(corpo(...argomenti)) } : undefined,
+            attesa
+          )
+      ]
+    })
+  )
+
+  /** Quello che il telefono fa a modo suo, invece di chiederlo al Mac. */
+  const proprie: Omit<LumeApi, NomeOperazione> = {
     kind: 'remote',
-    getState: () => call('/api/state'),
-    saveSettings: (settings: Partial<Settings>) =>
-      call('/api/settings', { method: 'POST', body: JSON.stringify(settings) }),
-    ollamaStatus: () => call('/api/status'),
-    unloadModel: (model) => call<OllamaStatus>('/api/unload', { method: 'POST', body: JSON.stringify({ model }) }),
-    createConversation: () => call('/api/conversations', { method: 'POST', body: '{}' }),
-    renameConversation: (id, title) =>
-      call('/api/conversations/rename', { method: 'POST', body: JSON.stringify({ id, title }) }),
-    deleteConversation: (id) =>
-      call('/api/conversations/delete', { method: 'POST', body: JSON.stringify({ id }) }),
-    fissaConversazione: (id, fissata) =>
-      call('/api/conversations/fissa', { method: 'POST', body: JSON.stringify({ id, fissata }) }),
-    rewindLastTurn: (id) =>
-      call<RewindResult>('/api/conversations/rewind', { method: 'POST', body: JSON.stringify({ id }) }),
-    compattaChat: (id) =>
-      call<CompattaRisultato>(
-        '/api/conversations/compatta',
-        { method: 'POST', body: JSON.stringify({ id }) },
-        120_000
-      ),
-    decidiMemoria: (conversationId, messageId, tieni) =>
-      call('/api/conversations/memoria', {
-        method: 'POST',
-        body: JSON.stringify({ conversationId, messageId, tieni })
-      }),
-    setActive: (id) => call('/api/conversations/active', { method: 'POST', body: JSON.stringify({ id }) }),
-    patchConversation: (id, patch) =>
-      call('/api/conversations/patch', { method: 'POST', body: JSON.stringify({ id, ...patch }) }),
     startChat: (request: ChatStart) => {
       stream?.abort()
       const controller = new AbortController()
@@ -308,7 +286,6 @@ export function createRemoteApi(url: string): LumeApi {
       return () => listeners.delete(callback)
     },
     onCommand: () => () => undefined,
-    leggiArchivio: () => call<ArchivioFile>('/api/archivio'),
     salvaFile: async (defaultName, content) => {
       const nome = `${(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 60) || 'lume-archivio'}.json`.replace(/\.json\.json$/, '.json')
       const file = new File([content.endsWith('\n') ? content : `${content}\n`], nome, { type: 'application/json' })
@@ -325,8 +302,6 @@ export function createRemoteApi(url: string): LumeApi {
       URL.revokeObjectURL(url)
       return { ok: true }
     },
-    importaArchivio: (file) =>
-      call<ImportaRisultato>('/api/archivio', { method: 'POST', body: JSON.stringify(file) }),
     exportMarkdown: async (defaultName, content) => {
       const blob = new Blob([content.endsWith('\n') ? content : `${content}\n`], { type: 'text/markdown' })
       const file = URL.createObjectURL(blob)
@@ -338,14 +313,12 @@ export function createRemoteApi(url: string): LumeApi {
       return { ok: true }
     },
     pickPython: async () => window.prompt('Percorso di Python sul Mac'),
-    apriQuaderno: (id) =>
-      call<{ ok: boolean; errore?: string }>('/api/quaderni/apri', { method: 'POST', body: JSON.stringify({ id }) }),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
     },
-    remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null, publicLink: null })
+    remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null })
   }
-  return api
+  return { ...operazioni, ...proprie } as unknown as LumeApi
 }
 
 export async function raggiungoServer(): Promise<boolean> {

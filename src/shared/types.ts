@@ -251,7 +251,6 @@ export type LumeApi = {
 export type RemoteInfo = {
   role: 'host' | 'client'
   lanLink: string | null
-  publicLink: string | null
   /** Perché il server per gli altri dispositivi non è partito. */
   errore?: string | null
 }
