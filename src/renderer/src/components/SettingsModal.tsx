@@ -555,7 +555,37 @@ export function SettingsModal({
             Salva
           </button>
         </div>
+        <Crediti />
       </form>
+    </div>
+  )
+}
+
+const PROGETTO = 'https://github.com/brunelloalessio-dev/local-llm-ui'
+const CARTE: [string, string][] = [
+  ['Licenza', `${PROGETTO}/blob/main/LICENSE`],
+  ['Condizioni', `${PROGETTO}/blob/main/NOTICE`],
+  ['Codice sorgente', PROGETTO]
+]
+
+/** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Lume. */
+function Crediti() {
+  return (
+    <div className="mt-4 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
+      <p className="text-white/60">Lume · creata da Alessio Brunello</p>
+      <p>© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.</p>
+      <p className="flex flex-wrap justify-center gap-x-3">
+        {CARTE.map(([nome, url]) => (
+          <button
+            key={nome}
+            type="button"
+            onClick={() => void window.lume.openExternal(url)}
+            className="underline decoration-white/20 underline-offset-2 hover:text-white/80"
+          >
+            {nome}
+          </button>
+        ))}
+      </p>
     </div>
   )
 }

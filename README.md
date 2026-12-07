@@ -2,6 +2,8 @@
 
 **Il tuo assistente AI che gira sul tuo computer.** In italiano, senza abbonamenti e senza account.
 
+[English](README.en.md)
+
 <p align="center">
   <img src="docs/immagini/lume-computer.png" alt="Lume sul computer: lo storico delle chat a sinistra, la candela di una chat nuova al centro" width="72%">
   <img src="docs/immagini/lume-telefono.png" alt="Lume sul telefono, con una chat aperta" width="21%">
@@ -86,7 +88,7 @@ Le chat che non tocchi da **30 giorni** si cancellano da sole all'apertura, tran
 - [Guida](docs/guida.md): tutto quello che fa, e cosa fare se qualcosa non va.
 - [Cambiamenti](CHANGELOG.md).
 
-Qualcosa non va, o hai un'idea? [Scrivilo qui](https://github.com/brunelloalessio-dev/local-llm-ui/issues). Non incollare chat o dati personali: la pagina è pubblica.
+Qualcosa non va, o hai un'idea? [Scrivilo qui](https://github.com/brunelloalessio-dev/local-llm-ui/issues/new/choose). Non incollare chat o dati personali: la pagina è pubblica.
 
 Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter) al posto di Ollama.
 
@@ -102,4 +104,4 @@ Quello che scrivi e le risposte che ottieni restano tuoi. Nessuna garanzia. Le v
 
 ## Per chi sviluppa
 
-[Sviluppo](docs/sviluppo.md) spiega com'è fatta; [AGENTS.md](AGENTS.md) ha le regole per gli agenti che scrivono codice qui.
+[Come è fatta Lume](docs/come-e-fatta.md) racconta le scelte; [Sviluppo](docs/sviluppo.md) spiega come lavorarci; [AGENTS.md](AGENTS.md) ha le regole per gli agenti che scrivono codice qui.
