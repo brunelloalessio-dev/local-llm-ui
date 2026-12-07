@@ -60,7 +60,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Chiedere prima
 
-- Pubblicare una release su GitHub o la pagina su Vercel (`git push` non pubblica la pagina).
+- Pubblicare una release su GitHub o la pagina su Vercel (`git push` non pubblica la pagina). Mandare un tag `v…` pubblica la release.
 - Scaricare modelli o altri file pesanti.
 - Cancellare o riscrivere chat, quaderni o copie.
 - `git push --force`, riscrivere la storia, cambiare visibilità del repo.

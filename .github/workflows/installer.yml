@@ -1,6 +1,6 @@
 name: Installer
 # A mano: costruisce dmg ed exe e li lascia tra i file del giro, senza pubblicare niente.
-# Con un tag v…: li mette in una release in bozza, che si pubblica a mano.
+# Con un tag v…: li mette in una release in bozza, che poi «Pubblica la release» pubblica da sé.
 on:
   workflow_dispatch:
   push:

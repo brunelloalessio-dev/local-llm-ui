@@ -7,7 +7,7 @@ description: Prepara e pubblica una versione nuova di Lume (numero, controlli, i
 
 L'app installata cerca aggiornamenti nell'ultima **release** di GitHub. Senza release non trova niente, anche se il codice è già su `main`.
 
-Preparare (passi 1–5) si può fare da soli. Pubblicare (passi 6–7) richiede un sì esplicito, ogni volta.
+Preparare (passi 1–5) si può fare da soli. Pubblicare (passi 6–7) richiede un sì esplicito, ogni volta: per la release il sì va chiesto prima del tag.
 
 ## 1. Partire puliti
 
@@ -53,7 +53,9 @@ Messaggio: «Porta Lume alla versione X.Y.Z.» Poi `git push`.
 
 ## 6. Installer e release (chiedi prima)
 
-Il tag fa costruire a GitHub il dmg e l'exe e li mette in una release **in bozza**, che nessuno vede ancora. Chiedi il sì prima di mandare il tag.
+**Mandare il tag vuol dire pubblicare.** GitHub costruisce il dmg e l'exe, li mette in una bozza e, se è andato tutto bene e ci sono tutti e due, la pubblica da sé (`.github/workflows/pubblica.yml`) con la sezione del CHANGELOG come note. Nessuno deve restare ad aspettare.
+
+Prima del tag mostra numero e note, di' che l'exe non si può provare dal Mac e che non ci sarà un secondo momento per farlo, e aspetta il sì.
 
 ```bash
 git tag vX.Y.Z
@@ -63,19 +65,17 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Aspetta il giro «Installer» (`gh run list --workflow installer.yml --limit 1`), poi controlla che nella bozza ci siano i due file:
+Per vedere com'è andata, senza stare ad aspettare:
+
+```bash
+gh run list --workflow installer.yml --limit 1
+```
 
 ```bash
 gh release view vX.Y.Z --json isDraft,assets --jq '.isDraft, .assets[].name'
 ```
 
-L'exe non si può provare dal Mac: va detto, e meglio provarlo su un PC prima di pubblicare.
-
-Mostra numero, note e file, e aspetta un secondo sì. Le note sono la sezione del CHANGELOG, in un file temporaneo.
-
-```bash
-gh release edit vX.Y.Z --draft=false --latest --notes-file <file>
-```
+Se resta in bozza, guarda il registro di «Pubblica la release».
 
 L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag `vX.Y.Z`, un file che finisce in `.dmg` e contiene `arm64`, e uno che finisce in `.exe`. Verifica:
 
