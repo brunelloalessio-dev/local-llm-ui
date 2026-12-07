@@ -19,7 +19,7 @@ Rispondi solo con un documento Markdown, in questo ordine:
 
 # [Titolo chiaro e specifico]
 
-**Data del report:** [data di oggi, formato GG/MM/AAAA, fuso Europe/Rome]
+**Data del report:** [data di oggi, formato GG/MM/AAAA]
 **Argomento:** [riassunto in una riga]
 **Tipo:** [Digest notizie | Recap | Analisi comparativa]
 

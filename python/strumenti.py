@@ -22,9 +22,7 @@ import time
 from datetime import datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
-from zoneinfo import ZoneInfo
 
-FUSO = ZoneInfo("Europe/Rome")
 MAX_CARATTERI_PAGINA = 8000
 MAX_CARATTERI_SNIPPET = 500
 MAX_RISULTATI_CAP = 8
@@ -32,7 +30,8 @@ MAX_REINDIRIZZAMENTI = 5
 
 
 def oggi() -> datetime:
-    return datetime.now(FUSO)
+    # L'ora del computer, senza zoneinfo: su Windows vorrebbe la libreria tzdata.
+    return datetime.now()
 
 
 def pulisci_query(query: str) -> str:

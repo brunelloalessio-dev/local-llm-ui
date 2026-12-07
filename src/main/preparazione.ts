@@ -97,9 +97,8 @@ function aggiornaRicerca(): Promise<Ricerca> {
 
 async function controllaRicerca(): Promise<Ricerca> {
   const python = getSettings().pythonPath
-  // Le stesse due cose che servono a strumenti.py: la libreria e il fuso italiano.
-  const prova = 'import ddgs, zoneinfo; zoneinfo.ZoneInfo("Europe/Rome")'
-  if (python && existsSync(python) && (await esegui(python, ['-c', prova], 60_000)).ok) return { stato: 'pronta' }
+  // A strumenti.py, oltre a Python, serve solo la libreria.
+  if (python && existsSync(python) && (await esegui(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
   if (existsSync(pythonDiPartenza()) || (await pythonDiSistema())) return { stato: 'da-preparare' }
   return { stato: 'manca-python' }
 }

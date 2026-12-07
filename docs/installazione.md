@@ -99,7 +99,7 @@ py -m venv "$env:LOCALAPPDATA\Lume\python"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Lume\python\Scripts\python.exe" -m pip install "ddgs>=9.16.0" tzdata
+& "$env:LOCALAPPDATA\Lume\python\Scripts\python.exe" -m pip install "ddgs>=9.16.0"
 ```
 
 In tutti e due i casi Lume cerca Python proprio lì: non c'è niente da scrivere nelle Impostazioni. Se l'hai messo altrove, indicalo in **Impostazioni › Python per la ricerca web**.
