@@ -6,7 +6,7 @@ import { cartellaQuaderni } from '../src/main/percorsi'
 import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
 import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
-import { impostazioniRicevute } from '../src/shared/richieste'
+import { impostazioniRicevute, richiestaChat } from '../src/shared/richieste'
 
 // Valori a caso possono rimettere l'indirizzo di partenza, cioè l'Ollama vero: da qui non esce niente.
 globalThis.fetch = async () => {
@@ -122,3 +122,17 @@ test('una chat cambia solo con valori che esistono', () => {
   servizio.setActive({ id: '' }, daFuori)
   assert.equal(getState().activeId, null)
 })
+
+test('una richiesta di risposta storta non entra, una di Lume sì', () => {
+  const buona = { conversationId: 'c', userId: 'u', assistantId: 'a', text: 'Ciao', mode: 'chat', model: 'm', webSearch: false }
+  assert.equal(richiestaChat(buona)?.text, 'Ciao')
+  for (const storta of [null, 'ciao', { ...buona, model: {} }, { ...buona, mode: 'altro' }, { ...buona, text: 3 }, { ...buona, userId: '' }]) {
+    assert.equal(richiestaChat(storta), null)
+  }
+  const ripulita = richiestaChat({ ...buona, image: 7, documento: { nome: 1 }, documenti: [{ nome: 'a', testo: 'b' }, null], versioni: [null, { content: 'x' }] })
+  assert.equal(ripulita?.image, undefined)
+  assert.equal(ripulita?.documento, undefined)
+  assert.equal(ripulita?.documenti?.length, 1)
+  assert.equal(ripulita?.versioni?.length, 1)
+})
+

@@ -6,11 +6,12 @@ import { dirname, extname, join, normalize, sep } from 'path'
 import { gzip, gzipSync } from 'zlib'
 import { app, powerMonitor } from 'electron'
 import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
-import type { ChatStart, RemoteInfo } from '../shared/types'
+import type { RemoteInfo } from '../shared/types'
 import { avviaAnnuncio, fermaAnnuncio, indirizzoDiCasa, rinnovaAnnuncio } from './annuncio'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
 import { leggiDa, pubblica, ultimoNumero } from './flusso'
 import { hostAmmesso, origineAmmessa } from './guardia'
+import { richiestaChat } from '../shared/richieste'
 import { inProva, porta } from './percorsi'
 import { creaServizio } from './servizio'
 import { getSettings } from './store'
@@ -253,7 +254,11 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat') {
-    const request = (await bodyJson(req, 4_000_000)) as unknown as ChatStart
+    const request = richiestaChat(await bodyJson(req, 4_000_000))
+    if (!request) {
+      json(req, res, 400, { error: 'Richiesta non valida.' })
+      return
+    }
     if (rispostaInCorso()) {
       json(req, res, 409, { error: OCCUPATO, occupato: true })
       return
