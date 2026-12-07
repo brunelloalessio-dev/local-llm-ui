@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compattaPagine, conservaChat } from '../src/shared/archivio'
+import {
+  comeTenerle,
+  compattaPagine,
+  conservaChat,
+  daAvvisare,
+  fraseScadenza,
+  inScadenza,
+  segnoScadenza
+} from '../src/shared/archivio'
 import { leggiCoda } from '../src/shared/coda'
 import { leggiCopia } from '../src/shared/copia'
 import { normalizzaQuaderni } from '../src/shared/quaderni'
@@ -36,6 +44,79 @@ test('la scadenza toglie le chat vecchie e vuote, non quelle fissate', () => {
 test('con zero giorni si tengono tutte', () => {
   const vecchia = chat('vecchia', { updatedAt: 1 })
   assert.equal(conservaChat([vecchia], 'vecchia', 0).conversations.length, 1)
+})
+
+// Mezzogiorno di giugno: i conti sui giorni non dipendono da quando girano i test.
+const ADESSO = new Date(2026, 5, 15, 12).getTime()
+const ferma = (id: string, giorni: number, extra: Partial<Conversation> = {}) =>
+  chat(id, { updatedAt: ADESSO - giorni * GIORNO, ...extra })
+const scadenze = (lista: Conversation[], giorni = 30) =>
+  inScadenza(lista, giorni, ADESSO).map((voce) => [voce.chat.id, voce.giorni])
+
+test('si avvisa da tre giorni prima, anche di quelle già oltre ma ancora lì', () => {
+  const lista = [
+    ferma('nuova', 1),
+    ferma('quattro', 26),
+    ferma('tre', 27),
+    ferma('domani', 29),
+    ferma('oggi', 29.8),
+    ferma('oltre', 45),
+    ferma('fissata', 45, { fissata: true }),
+    ferma('vuota', 29, { messages: [] })
+  ]
+  assert.deepEqual(scadenze(lista), [['oltre', 0], ['oggi', 0], ['domani', 1], ['tre', 3]])
+  assert.deepEqual(scadenze(lista, 0), [])
+})
+
+test('l’avviso dice il vero su cosa toglierà conservaChat', () => {
+  const lista = Array.from({ length: 40 }, (_, giorni) => ferma(`g${giorni}`, giorni + 0.25))
+  const avvisate = new Set(inScadenza(lista, 30, ADESSO).map((voce) => voce.chat.id))
+  const restano = (quando: number) => new Set(conservaChat(lista, null, 30, quando).conversations.map((c) => c.id))
+  const traQuattro = restano(ADESSO + 4 * GIORNO)
+  const traDue = restano(ADESSO + 2 * GIORNO)
+  for (const { id } of lista) {
+    // Quelle avvisate spariscono davvero, e di quelle che spariscono presto nessuna resta zitta.
+    if (avvisate.has(id)) assert.equal(traQuattro.has(id), false, id)
+    if (!traDue.has(id)) assert.equal(avvisate.has(id), true, id)
+  }
+  for (const voce of inScadenza(lista, 30, ADESSO)) {
+    // Prima del giorno annunciato è ancora lì.
+    if (voce.giorni) assert.equal(restano(ADESSO + (voce.giorni - 1) * GIORNO).has(voce.chat.id), true, voce.chat.id)
+  }
+})
+
+test('con pochissimi giorni non si avvisa di una chat appena scritta', () => {
+  assert.deepEqual(scadenze([ferma('ora', 0), ferma('ieri', 1)], 2), [['ieri', 1]])
+  assert.deepEqual(scadenze([ferma('ora', 0)], 1), [])
+})
+
+test('«Va bene» vale finché non ne entrano altre in scadenza', () => {
+  const prima = inScadenza([ferma('a', 28), ferma('b', 29)], 30, ADESSO)
+  assert.equal(daAvvisare(prima, []), true)
+  const visti = prima.map((voce) => segnoScadenza(voce.chat))
+  assert.equal(daAvvisare(prima, visti), false)
+  assert.equal(daAvvisare(prima.slice(1), visti), false)
+  assert.equal(daAvvisare(inScadenza([ferma('a', 28), ferma('b', 29), ferma('c', 27)], 30, ADESSO), visti), true)
+  // La stessa chat, ripresa e poi di nuovo ferma, è una scadenza nuova.
+  assert.equal(daAvvisare(inScadenza([ferma('a', 27.5)], 30, ADESSO), visti), true)
+  assert.equal(daAvvisare([], []), false)
+})
+
+test('la frase conta le chat e non promette più tempo di quello che c’è', () => {
+  const frase = (...giorni: number[]) => fraseScadenza(giorni.map((n, i) => ({ chat: chat(`${i}`), giorni: n })))
+  assert.equal(frase(3, 3), '2 chat si cancellano tra 3 giorni.')
+  assert.equal(frase(1), '1 chat si cancella da domani.')
+  assert.equal(frase(0, 0), '2 chat si cancellano da oggi.')
+  assert.equal(frase(1, 3), '2 chat si cancellano entro 3 giorni.')
+  assert.equal(frase(0, 1), '2 chat si cancellano entro domani.')
+})
+
+test('quando fissarle non basta si dice anche l’altra strada', () => {
+  assert.equal(comeTenerle(2, 0), 'Per tenerne una, fissala in cima.')
+  assert.match(comeTenerle(3, 0), /al massimo due.*Impostazioni del computer.*per sempre/)
+  assert.match(comeTenerle(2, 1), /al massimo due.*per sempre/)
+  assert.match(comeTenerle(1, 2), /^Hai già due chat in cima.*per sempre/)
+  assert.doesNotMatch(comeTenerle(1, 2), /fissala/)
 })
 
 test('il testo lungo di una pagina letta esce dal contesto', () => {
