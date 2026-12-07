@@ -39,7 +39,7 @@ Per la memoria: **8 GB** bastano per un modello piccolo, da **16 GB** in su si l
    - se vuoi, la **ricerca web** (serve [Python](https://www.python.org/downloads/)) e il **telefono**.
 4. **Fai le «Prime prove»**, in basso a sinistra: sei cose da provare per vedere cosa sa fare.
 
-La lista e le Prime prove ci sono dalla versione 1.9.0, la prima anche per Windows. Se nella pagina delle versioni vedi ancora la 1.8.0, il `.exe` non c'è e i passi si fanno [a mano](docs/installazione.md#a-mano).
+Se preferisci i comandi, si può fare tutto [a mano](docs/installazione.md#a-mano).
 
 ## Quale modello
 
