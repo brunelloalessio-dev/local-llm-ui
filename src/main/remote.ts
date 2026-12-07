@@ -179,11 +179,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
 async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const pathname = url.pathname
   if (pathname === '/api/health') {
-    json(req, res, 200, { ok: true })
-    return
-  }
-  if (!autorizzato(req)) {
-    json(req, res, 401, { error: 'Accesso negato.' })
+    json(req, res, 200, { ok: true, name: 'lume' })
     return
   }
   if (req.method === 'GET' && pathname === '/api/state') {
@@ -385,18 +381,30 @@ function avviaTunnel(): void {
     })
 }
 
+let annuncio: ChildProcess | null = null
+
+function annuncia(): void {
+  if (process.platform !== 'darwin') return
+  const ip = lanHost()
+  if (!ip) return
+  annuncio = spawn('dns-sd', ['-P', 'Lume', '_http._tcp', 'local', String(PORT), 'lume.local', ip], {
+    stdio: 'ignore'
+  })
+}
+
 export function startRemote(): void {
   if (server) return
-  caricaAccesso()
   server = createServer(onRequest)
   server.listen(PORT, '0.0.0.0', () => {
-    avviaTunnel()
+    annuncia()
   })
 }
 
 export function stopRemote(): void {
   tunnel?.kill()
   tunnel = null
+  annuncio?.kill()
+  annuncio = null
   server?.close()
   server = null
   publicUrl = null

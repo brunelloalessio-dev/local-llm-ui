@@ -1,59 +1,130 @@
 import type { ChatEvent, ChatStart, LumeApi, RemoteInfo, Settings } from '../../shared/types'
 
-type Credenziali = { url: string; token: string }
+const PORTA = 8787
+const CHIAVE = 'lume-server'
+const FISSI = ['http://127.0.0.1:8787', 'http://localhost:8787', 'http://lume.local:8787']
 
-const CHIAVE = 'lume-accesso'
+type Spazio = 'local' | 'loopback'
 
-export function credenzialiSalvate(): Credenziali | null {
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('accesso')
-  if (hash) {
-    const lette = decodifica(hash)
-    if (lette) {
-      localStorage.setItem(CHIAVE, JSON.stringify(lette))
-      history.replaceState(null, '', window.location.pathname + window.location.search)
-      return lette
-    }
-  }
+function spazioDi(url: string): Spazio {
+  return /127\.0\.0\.1|localhost/.test(url) ? 'loopback' : 'local'
+}
+
+async function vivo(url: string): Promise<boolean> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 700)
   try {
-    const parsed = JSON.parse(localStorage.getItem(CHIAVE) || '') as Partial<Credenziali>
-    if (parsed.url && parsed.token) return { url: parsed.url.replace(/\/$/, ''), token: parsed.token }
+    const response = await fetch(`${url}/api/health`, {
+      signal: controller.signal,
+      targetAddressSpace: spazioDi(url)
+    } as RequestInit)
+    if (!response.ok) return false
+    const body = (await response.json()) as { ok?: boolean; name?: string }
+    return body.ok === true && body.name === 'lume'
   } catch {
-    /* nessun accesso salvato */
+    return false
+  } finally {
+    window.clearTimeout(timer)
   }
-  return null
 }
 
-export function salvaCredenziali(url: string, token: string): void {
-  localStorage.setItem(CHIAVE, JSON.stringify({ url: url.replace(/\/$/, ''), token: token.trim() }))
+function privato(ip: string): boolean {
+  const parti = ip.split('.').map(Number)
+  const a = parti[0]
+  const b = parti[1]
+  if (a === 10) return true
+  if (a === 192 && b === 168) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  return false
 }
 
-export function dimenticaCredenziali(messaggio: string): void {
+function indirizziLocali(): Promise<string[]> {
+  return new Promise((resolve) => {
+    const trovati = new Set<string>()
+    let chiuso = false
+    const fine = () => {
+      if (chiuso) return
+      chiuso = true
+      try {
+        pc.close()
+      } catch {
+        /* già chiuso */
+      }
+      resolve([...trovati])
+    }
+    const pc = new RTCPeerConnection({ iceServers: [] })
+    pc.createDataChannel('lume')
+    pc.onicecandidate = (event) => {
+      if (!event.candidate) {
+        fine()
+        return
+      }
+      const match = event.candidate.candidate.match(/(\d+\.\d+\.\d+\.\d+)/)
+      if (match && privato(match[1])) trovati.add(match[1])
+    }
+    void pc.createOffer().then((offer) => pc.setLocalDescription(offer))
+    window.setTimeout(fine, 800)
+  })
+}
+
+async function primaViva(url: string[]): Promise<string | null> {
+  let trovato: string | null = null
+  const coda = [...url]
+  const lavoratori = Array.from({ length: Math.min(24, Math.max(coda.length, 1)) }, async () => {
+    while (!trovato && coda.length) {
+      const candidato = coda.shift()
+      if (!candidato || trovato) return
+      if (await vivo(candidato)) trovato = candidato
+    }
+  })
+  await Promise.all(lavoratori)
+  return trovato
+}
+
+let inCorso: Promise<string | null> | null = null
+
+export function cercaServer(): Promise<string | null> {
+  if (inCorso) return inCorso
+  inCorso = esegui().finally(() => {
+    inCorso = null
+  })
+  return inCorso
+}
+
+async function esegui(): Promise<string | null> {
+  const salvato = localStorage.getItem(CHIAVE)
+  const primi = [...(salvato ? [salvato] : []), ...FISSI]
+  const diretto = await primaViva(primi)
+  if (diretto) return diretto
+  const locali = await indirizziLocali()
+  const rete = new Set<string>()
+  for (const ip of locali) {
+    const pezzi = ip.split('.')
+    const prefisso = pezzi.slice(0, 3).join('.')
+    for (let host = 1; host <= 254; host += 1) rete.add(`http://${prefisso}.${host}:${PORTA}`)
+  }
+  if (!rete.size) return null
+  return primaViva([...rete])
+}
+
+export function dimenticaServer(): void {
   if (window.lume?.kind !== 'remote') return
-  sessionStorage.setItem('lume-errore', messaggio)
   localStorage.removeItem(CHIAVE)
   window.location.reload()
 }
 
-export function erroreAccesso(): string {
-  const testo = sessionStorage.getItem('lume-errore') || ''
-  sessionStorage.removeItem('lume-errore')
-  return testo
-}
-
-function decodifica(payload: string): Credenziali | null {
+export async function permessoRete(): Promise<'granted' | 'prompt' | 'denied' | 'unknown'> {
   try {
-    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
-    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4)
-    const data = JSON.parse(atob(padded)) as Partial<Credenziali>
-    if (!data.url || !data.token) return null
-    return { url: data.url.replace(/\/$/, ''), token: data.token }
+    const stato = await navigator.permissions.query({ name: 'local-network' as PermissionName })
+    if (stato.state === 'prompt' || stato.state === 'denied') return stato.state
+    return 'granted'
   } catch {
-    return null
+    return 'unknown'
   }
 }
 
-export function createRemoteApi(credenziali: Credenziali): LumeApi {
-  const base = credenziali.url.replace(/\/$/, '')
+export function createRemoteApi(url: string): LumeApi {
+  const base = url.replace(/\/$/, '')
   const listeners = new Set<(event: ChatEvent) => void>()
   let stream: AbortController | null = null
 
@@ -62,16 +133,11 @@ export function createRemoteApi(credenziali: Credenziali): LumeApi {
     try {
       response = await fetch(`${base}${path}`, {
         ...init,
-        headers: {
-          Authorization: `Bearer ${credenziali.token}`,
-          ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-          ...init?.headers
-        }
-      })
+        targetAddressSpace: spazioDi(base)
+      } as RequestInit)
     } catch {
-      throw new Error('Non raggiungo il Mac. Controlla che Lume sia aperto.')
+      throw new Error('Non raggiungo il Mac. Controlla che Lume sia aperto e che siate sulla stessa rete.')
     }
-    if (response.status === 401) throw new Error('Il codice di accesso non è giusto.')
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: string } | null
       throw new Error(body?.error || 'Il Mac ha risposto con un errore.')
@@ -117,7 +183,7 @@ export function createRemoteApi(credenziali: Credenziali): LumeApi {
           })
           after = started.after ?? 0
         } catch (error) {
-          fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac. Controlla che Lume sia aperto.')
+          fallito(error instanceof Error ? error.message : 'Non raggiungo il Mac.')
           return
         }
         while (!controller.signal.aborted) {
@@ -142,8 +208,8 @@ export function createRemoteApi(credenziali: Credenziali): LumeApi {
       stream?.abort()
       void fetch(`${base}/api/chat/stop`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${credenziali.token}` }
-      }).catch(() => undefined)
+        targetAddressSpace: spazioDi(base)
+      } as RequestInit).catch(() => undefined)
     },
     onChatEvent: (callback) => {
       listeners.add(callback)
@@ -152,15 +218,15 @@ export function createRemoteApi(credenziali: Credenziali): LumeApi {
     onCommand: () => () => undefined,
     exportMarkdown: async (defaultName, content) => {
       const blob = new Blob([content.endsWith('\n') ? content : `${content}\n`], { type: 'text/markdown' })
-      const url = URL.createObjectURL(blob)
+      const file = URL.createObjectURL(blob)
       const link = document.createElement('a')
-      link.href = url
+      link.href = file
       link.download = `${(defaultName || 'risposta').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 60) || 'risposta'}.md`
       link.click()
-      URL.revokeObjectURL(url)
+      URL.revokeObjectURL(file)
       return { ok: true }
     },
-    pickPython: async () => window.prompt('Percorso di Python sul Mac') ,
+    pickPython: async () => window.prompt('Percorso di Python sul Mac'),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
     },
@@ -169,9 +235,7 @@ export function createRemoteApi(credenziali: Credenziali): LumeApi {
   return api
 }
 
-export function installRemote(): void {
-  if (window.lume) return
-  const credenziali = credenzialiSalvate()
-  if (!credenziali) return
-  window.lume = createRemoteApi(credenziali)
+export function ricordaServer(url: string): void {
+  localStorage.setItem(CHIAVE, url)
+  window.lume = createRemoteApi(url)
 }
