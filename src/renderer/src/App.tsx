@@ -2,11 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ChatEvent, Conversation, Mode, OllamaStatus, PersistedState } from '../../shared/types'
 import { ChatPane } from './components/ChatPane'
-import { dimenticaCredenziali } from './remoteClient'
+import { dimenticaServer } from './remoteClient'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
 type Pending = { conversationId: string; messageId: string; content: string; thinking: string }
+
+function nuovoId(): string {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+  }
+}
 
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
@@ -81,9 +89,8 @@ export default function App() {
     let alive = true
     void window.lume.getState().then((snapshot) => {
       if (alive) setState(snapshot)
-    }).catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : 'Non raggiungo il Mac.'
-      dimenticaCredenziali(message)
+    }).catch(() => {
+      dimenticaServer()
     })
     const pullStatus = () => {
       void window.lume.ollamaStatus().then((next) => {
@@ -179,8 +186,8 @@ export default function App() {
     const mode = active?.mode ?? idleMode
     const webSearch = active?.webSearch ?? idleSearch
     const model = active?.model || state.settings.defaultModel
-    const userId = crypto.randomUUID()
-    const assistantId = crypto.randomUUID()
+    const userId = nuovoId()
+    const assistantId = nuovoId()
     const conversationId = conversation.id
     setDraft('')
     setStreaming({ conversationId, messageId: assistantId })

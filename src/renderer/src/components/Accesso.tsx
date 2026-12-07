@@ -1,63 +1,113 @@
-import { useState, type FormEvent } from 'react'
-import { erroreAccesso, salvaCredenziali } from '../remoteClient'
+import { useEffect, useState } from 'react'
+import { Mark } from './Mark'
+import { cercaServer, permessoRete, ricordaServer } from '../remoteClient'
 
-export function Accesso() {
-  const [url, setUrl] = useState('')
-  const [token, setToken] = useState('')
-  const [errore, setErrore] = useState(erroreAccesso)
+const CASA = 'http://lume.local:8787'
 
-  function entra(event: FormEvent) {
-    event.preventDefault()
-    const indirizzo = url.trim()
-    const codice = token.trim()
-    if (!indirizzo.startsWith('http://') && !indirizzo.startsWith('https://')) {
-      setErrore('L’indirizzo deve iniziare con http:// o https://')
+function safariSullaPaginaPubblica(): boolean {
+  if (location.protocol !== 'https:') return false
+  const ua = navigator.userAgent
+  if (/iPhone|iPad|iPod/.test(ua)) return true
+  return /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|CriOS|EdgiOS|FxiOS|Firefox/.test(ua)
+}
+
+export function Accesso({ onTrovato }: { onTrovato: () => void }) {
+  const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari'>(() =>
+    safariSullaPaginaPubblica() ? 'safari' : 'cerco'
+  )
+
+  async function cerca() {
+    setStato('cerco')
+    const url = await cercaServer()
+    if (!url) {
+      const permesso = await permessoRete()
+      setStato(permesso === 'denied' ? 'negato' : 'niente')
       return
     }
-    if (codice.length < 16) {
-      setErrore('Il codice è quello che mostra Lume sul Mac.')
-      return
-    }
-    salvaCredenziali(indirizzo, codice)
-    window.location.reload()
+    ricordaServer(url)
+    onTrovato()
   }
+
+  useEffect(() => {
+    if (stato === 'safari') return
+    let vivo = true
+    void permessoRete().then((permesso) => {
+      if (!vivo) return
+      if (permesso === 'prompt') {
+        setStato('chiedi')
+        return
+      }
+      if (permesso === 'denied') {
+        setStato('negato')
+        return
+      }
+      void cerca()
+    })
+    return () => {
+      vivo = false
+    }
+  }, [])
+
+  const cerco = stato === 'cerco'
 
   return (
     <div className="grid h-full place-items-center px-6">
-      <form onSubmit={entra} className="w-full max-w-md">
-        <h1 className="text-2xl font-semibold tracking-tight">Collega questo browser al Mac</h1>
-        <p className="mt-2 text-sm leading-6 text-white/50">
-          Lume deve essere aperto sul Mac. Se hai il link completo, aprilo: i campi si compilano da soli. Altrimenti copia
-          indirizzo e codice dalla barra di Lume.
+      <div className="accesso-in w-full max-w-md text-center">
+        <div className="relative mx-auto mb-8 grid h-28 w-28 place-items-center">
+          {cerco && (
+            <>
+              <span className="accesso-scan" />
+              <span className="accesso-scan accesso-scan-late" />
+            </>
+          )}
+          <span className={cerco ? 'accesso-flame' : undefined}>
+            <Mark size={42} />
+          </span>
+        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {stato === 'cerco'
+            ? 'Cerco Lume su questa rete…'
+            : stato === 'safari'
+              ? 'Safari non chiede il permesso'
+              : stato === 'chiedi'
+                ? 'Serve un permesso'
+                : stato === 'negato'
+                  ? 'Il browser non vede la rete'
+                  : 'Lume non è su questa rete'}
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-white/50">
+          {stato === 'cerco'
+            ? 'Controllo questo computer e gli altri sulla stessa rete.'
+            : stato === 'safari'
+              ? 'Da questa pagina non arriva al Mac. Sulla stessa Wi-Fi apri l’indirizzo di casa: è sempre lo stesso.'
+              : stato === 'chiedi'
+                ? 'Il browser deve poter vedere i computer di casa. Si chiede una volta sola.'
+                : stato === 'negato'
+                  ? 'Nelle impostazioni del sito consenti la rete locale, poi cerca di nuovo.'
+                  : 'Apri Lume sul Mac, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
-        {errore && <p className="mt-4 text-sm text-red-300">{errore}</p>}
-        <label className="mt-5 block text-sm text-white/70">
-          Indirizzo del Mac
-          <input
-            className="field mt-1"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://….trycloudflare.com"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-          />
-        </label>
-        <label className="mt-3 block text-sm text-white/70">
-          Codice
-          <input
-            className="field mt-1"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-          />
-        </label>
-        <button type="submit" className="mt-5 rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
-          Entra
-        </button>
-      </form>
+        {stato === 'safari' && (
+          <a href={CASA} className="mt-5 inline-block rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
+            Apri Lume
+          </a>
+        )}
+        {stato !== 'cerco' && stato !== 'safari' && (
+          <button
+            type="button"
+            onClick={() => void cerca()}
+            className="mt-5 rounded-full bg-white px-4 py-2 text-sm font-medium text-black"
+          >
+            {stato === 'chiedi' ? 'Consenti e collega' : 'Cerca di nuovo'}
+          </button>
+        )}
+        {stato !== 'cerco' && (
+          <p className="mt-4 text-xs text-white/35">
+            <a href={CASA} className="underline decoration-white/20 underline-offset-2">
+              lume.local:8787
+            </a>
+          </p>
+        )}
+      </div>
     </div>
   )
 }
