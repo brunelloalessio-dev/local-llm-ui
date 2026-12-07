@@ -163,6 +163,8 @@ export type OllamaStatus = {
   error?: string
   /** false per un server OpenAI: il modello non sta in memoria sul Mac. */
   gestisceMemoria?: boolean
+  /** I modelli che Ollama fa girare altrove, anche se è installato qui (Ollama Cloud). */
+  remoti?: string[]
 }
 
 export type ChatStart = {
@@ -302,8 +304,11 @@ export type LumeApi = {
   remoteInfo?: () => Promise<RemoteInfo>
   /** Solo nella finestra del computer: scarica e installa, non si chiede da fuori. */
   preparazione?: PreparazioneApi
-  /** Solo nella finestra del computer: legge i file scritti nel messaggio, dopo il permesso. */
-  guardaPercorsi?: (testo: string, gia: GiaAllegati) => Promise<FileGuardati>
+  /**
+   * Solo nella finestra del computer: legge i file scritti nel messaggio, dopo il permesso.
+   * `modello` è quello della chat: se va online, il permesso lo dice.
+   */
+  guardaPercorsi?: (testo: string, gia: GiaAllegati, modello: string) => Promise<FileGuardati>
 }
 
 export type GiaAllegati = { documenti: string[]; foto: boolean }

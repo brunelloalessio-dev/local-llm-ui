@@ -487,7 +487,8 @@ export default function App() {
       guardandoRef.current = true
       try {
         const gia = { documenti: docs.map((doc) => doc.nome), foto: Boolean(allegata) }
-        const letti = await window.lume.guardaPercorsi(content, gia)
+        const modello = base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
+        const letti = await window.lume.guardaPercorsi(content, gia, modello)
         if (letti.esito === 'annulla') return
         if (letti.esito === 'errore') return setSuggerimento(letti.errore)
         if (letti.esito === 'letti') {
@@ -910,7 +911,7 @@ export default function App() {
         suggerimento={suggerimento}
         onSistema={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
         numCtx={impostazioni.numCtx}
-        esterno={servizioEsterno(impostazioni)}
+        esterno={servizioEsterno(impostazioni, model, status?.remoti)}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}

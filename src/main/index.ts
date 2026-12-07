@@ -290,8 +290,8 @@ ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
 })
 
 // Solo dalla finestra, come sopra: dalla rete nessuno deve poter chiedere un file.
-ipcMain.handle('file:guarda', (event, testo: string, gia: GiaAllegati) =>
-  guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia)
+ipcMain.handle('file:guarda', (event, testo: string, gia: GiaAllegati, modello: string) =>
+  guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia, modello)
 )
 
 ascolta((payload) => {

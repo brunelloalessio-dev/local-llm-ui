@@ -203,16 +203,21 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
     if (!tagsRes.ok) {
       return { online: false, models: [], loaded: [], gestisceMemoria: true, error: `Ollama ha risposto ${tagsRes.status} su /api/tags.` }
     }
-    const tags = (await tagsRes.json()) as { models?: { name?: string; model?: string }[] }
-    const models = (tags.models || [])
-      .map((m) => m.name || m.model || '')
+    const tags = (await tagsRes.json()) as {
+      models?: { name?: string; model?: string; remote_model?: string; remote_host?: string }[]
+    }
+    const nome = (m: { name?: string; model?: string }) => m.name || m.model || ''
+    const models = (tags.models || []).map(nome).filter(Boolean)
+    const remoti = (tags.models || [])
+      .filter((m) => m.remote_model || m.remote_host)
+      .map(nome)
       .filter(Boolean)
     let loaded: string[] = []
     if (psRes.ok) {
       const ps = (await psRes.json()) as { models?: { name?: string; model?: string }[] }
       loaded = (ps.models || []).flatMap((m) => [m.name, m.model].filter((v): v is string => Boolean(v)))
     }
-    return { online: true, models, loaded, gestisceMemoria: true }
+    return { online: true, models, loaded, remoti, gestisceMemoria: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {

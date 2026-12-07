@@ -44,7 +44,20 @@ test('l’ora va in coda al messaggio e non nelle istruzioni', () => {
 
 test('si dice dove vanno le domande', () => {
   const base = { provider: 'ollama' as const, ollamaUrl: 'http://127.0.0.1:11434', openaiBaseUrl: 'https://openrouter.ai/api/v1' }
-  assert.equal(servizioEsterno(base), null)
-  assert.equal(servizioEsterno({ ...base, provider: 'openai' }), 'openrouter.ai')
-  assert.equal(servizioEsterno({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:1234/v1' }), null)
+  assert.equal(servizioEsterno(base, 'gemma4:12b'), null)
+  assert.equal(servizioEsterno({ ...base, provider: 'openai' }, 'm'), 'openrouter.ai')
+  assert.equal(servizioEsterno({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:1234/v1' }, 'm'), null)
+})
+
+test('un modello di Ollama Cloud va online anche con Ollama su questo computer', () => {
+  const base = { provider: 'ollama' as const, ollamaUrl: 'http://127.0.0.1:11434', openaiBaseUrl: '' }
+  for (const nome of ['gpt-oss:120b-cloud', 'glm-4.6:cloud', 'GPT-OSS:20B-CLOUD']) {
+    assert.equal(servizioEsterno(base, nome), 'Ollama Cloud', nome)
+  }
+  // Anche da un server in formato OpenAI su questo computer, che può essere Ollama.
+  assert.equal(servizioEsterno({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:11434/v1' }, 'x:cloud'), 'Ollama Cloud')
+  // Con un nome qualsiasi lo dice Ollama.
+  assert.equal(servizioEsterno(base, 'mio', ['mio:latest']), 'Ollama Cloud')
+  assert.equal(servizioEsterno(base, 'mio', ['altro']), null)
+  for (const nome of ['', 'cloudy:7b', 'nuvola-cloud:latest', 'gemma4:12b']) assert.equal(servizioEsterno(base, nome), null, nome)
 })

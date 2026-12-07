@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share, SquarePen, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Globe, Laptop, Menu, Search, Share, SquarePen, X } from 'lucide-react'
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import { avvisoSpento } from '../../../shared/avviso'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
@@ -88,7 +88,7 @@ export function ChatPane({
   /** Solo sul computer: apre la lista di controllo. */
   onSistema?: () => void
   numCtx: number
-  /** Il server a cui vanno le domande, se il modello non gira sul Mac. */
+  /** Dove vanno le domande, se non restano sul computer: dipende dal server e dal modello della chat. */
   esterno: string | null
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -566,13 +566,30 @@ export function ChatPane({
             disabled={!online}
             spazio={spazioDocumenti(numCtx, status?.gestisceMemoria === false)}
           />
-          <p className="hidden px-3 pt-2 text-center text-[11px] text-white/50 sm:block">
-            {esterno ? `Modello su ${esterno}` : 'Modello locale'}
-            {percento == null ? '' : ` · contesto ${percento}%`} · le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo
-          </p>
+          <DoveVa esterno={esterno} percento={percento} web={webSearch} />
         </div>
       </div>
     </section>
+  )
+}
+
+/** Sotto il riquadro si vede sempre, anche sul telefono, se la chat resta in casa o va online. */
+function DoveVa({ esterno, percento, web }: { esterno: string | null; percento: number | null; web: boolean }) {
+  // Dal telefono «questo computer» sembrerebbe il telefono.
+  const resta = window.lume.kind === 'remote' ? 'Resta sul computer di casa' : 'Resta su questo computer'
+  const Icona = esterno ? Globe : Laptop
+  return (
+    <p className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-[11px] leading-4 text-white/50 sm:pb-0 sm:pt-2">
+      <Icona size={12} className={`shrink-0 ${esterno ? 'text-[#e7a33a]' : ''}`} aria-hidden="true" />
+      <span className="min-w-0">
+        <span className={esterno ? 'text-[#e7a33a]' : undefined}>{esterno ? `Va online: ${esterno}` : resta}</span>
+        {/* Le ricerche escono anche quando il modello è qui: sul telefono si dice solo a Web acceso. */}
+        {web && <span className="sm:hidden"> · le ricerche web escono</span>}
+        <span className="hidden sm:inline">
+          {percento == null ? '' : ` · contesto ${percento}%`} · le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo
+        </span>
+      </span>
+    </p>
   )
 }
 
