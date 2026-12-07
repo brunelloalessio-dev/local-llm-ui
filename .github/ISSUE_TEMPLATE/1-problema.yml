@@ -1,0 +1,58 @@
+name: Qualcosa non va / Something is wrong
+description: Lume non fa quello che dovrebbe. / Lume is not doing what it should.
+labels: [bug]
+body:
+  # In ogni modulo: chi scrive spesso non sa che qui legge chiunque.
+  - type: markdown
+    attributes:
+      value: |
+        **Questa pagina è pubblica: la può leggere chiunque.** Non incollare chat private, dati personali, chiavi API o il link con il codice d’accesso (quello con `#accesso=`). Controlla anche le immagini. Puoi scrivere in italiano o in inglese.
+
+        *This page is public: anyone can read it. Don’t paste private chats, personal data, API keys or the link with the access code (the one containing `#accesso=`). Check your screenshots too. You can write in Italian or English.*
+
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Dove succede? / Where does it happen?
+      description: |
+        Se succede sul telefono, scegli anche il computer su cui è installata Lume.
+
+        *If it happens on your phone, also pick the computer Lume is installed on.*
+      multiple: true
+      options:
+        - Mac
+        - Windows
+        - iPhone o iPad / iPhone or iPad
+        - Android
+    validations:
+      required: true
+
+  - type: input
+    id: versione
+    attributes:
+      label: Versione di Lume / Lume version
+      description: |
+        Mac: in alto, menu **Lume › Informazioni su Lume**. Windows: **Impostazioni › App › App installate** (su Windows 10, **App e funzionalità**). Il telefono non la mostra: guarda sul computer. Se non la trovi, scrivi «non so».
+
+        *Mac: menu bar, **Lume › Informazioni su Lume**. Windows: **Settings › Apps › Installed apps** (on Windows 10, **Apps & features**). Phones don’t show it: check on the computer. If you can’t find it, write “don’t know”.*
+      placeholder: "1.2.3"
+    validations:
+      required: true
+
+  - type: textarea
+    id: successo
+    attributes:
+      label: Cosa è successo? / What happened?
+      description: |
+        Anche cosa stavi facendo un momento prima. Se aiuta, trascina qui un’immagine, senza niente di privato.
+
+        *Also what you were doing just before. If it helps, drag a screenshot here, with nothing private in it.*
+    validations:
+      required: true
+
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Cosa ti aspettavi? / What did you expect?
+    validations:
+      required: true

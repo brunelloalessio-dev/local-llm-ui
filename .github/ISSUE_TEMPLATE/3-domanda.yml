@@ -1,0 +1,32 @@
+name: Una domanda / A question
+description: Non capisci come si fa qualcosa. / You are not sure how to do something.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Questa pagina è pubblica: la può leggere chiunque.** Non incollare chat private, dati personali, chiavi API o il link con il codice d’accesso (quello con `#accesso=`). Controlla anche le immagini. Puoi scrivere in italiano o in inglese.
+
+        *This page is public: anyone can read it. Don’t paste private chats, personal data, API keys or the link with the access code (the one containing `#accesso=`). Check your screenshots too. You can write in Italian or English.*
+
+  - type: textarea
+    id: domanda
+    attributes:
+      label: La tua domanda / Your question
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Cosa usi? / What do you use?
+      description: |
+        Solo se c’entra con la domanda.
+
+        *Only if it matters for your question.*
+      multiple: true
+      options:
+        - Mac
+        - Windows
+        - iPhone o iPad / iPhone or iPad
+        - Android
