@@ -3,11 +3,15 @@ import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../
 import type { RemoteInfo, Settings } from '../../../shared/types'
 import { MostraQR } from './CodiceQR'
 
-const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Partial<Settings> }[] = [
+/** Le usa anche la prima domanda del primo avvio. */
+export const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Partial<Settings> }[] = [
   { id: 'aperta', titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Lume senza chiedere niente, chat comprese.', patch: { soloMac: false, richiediCodice: false } },
   { id: 'codice', titolo: 'Solo con il mio link', testo: 'Meglio se la rete non è solo tua.', patch: { soloMac: false, richiediCodice: true } },
   { id: 'nessuno', titolo: 'Nessuno', testo: 'Lume si usa solo da questo computer.', patch: { soloMac: true } }
 ]
+
+export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
+  soloMac ? 'nessuno' : richiediCodice ? 'codice' : 'aperta'
 
 /** Come mettere Lume sulla schermata Home del telefono, e chi può entrare. */
 export function Telefono({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
@@ -15,7 +19,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   const [info, setInfo] = useState<RemoteInfo | null>(null)
   const [quale, setQuale] = useState<TipoTelefono>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
   const [copiato, setCopiato] = useState(false)
-  const chi: ChiEntra = settings.soloMac ? 'nessuno' : settings.richiediCodice ? 'codice' : 'aperta'
+  const chi = chiEntra(settings)
 
   useEffect(() => {
     if (!sulComputer) return

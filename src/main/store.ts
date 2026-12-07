@@ -67,6 +67,14 @@ export function defaultSettings(): Settings {
   }
 }
 
+/**
+ * Solo chi installa da zero parte da «per sempre», e la finestra glielo chiede. I dati già
+ * esistenti senza il campo restano ai 30 giorni di `defaultSettings`: niente cambia da solo.
+ */
+function datiNuovi(): PersistedState {
+  return { settings: { ...defaultSettings(), retentionDays: 0 }, conversations: [], activeId: null, daScegliere: true }
+}
+
 function clampSettings(input: Partial<Settings> | undefined): Settings {
   const base = defaultSettings()
   const src = input || {}
@@ -233,7 +241,8 @@ function leggi(percorso: string): PersistedState | null {
       activeId: parsed.activeId ?? null,
       // Il campo che manca resta mancante: è il segno che il passaggio dal digest è da fare.
       automazioni: parsed.automazioni === undefined ? undefined : normalizzaAutomazioni(parsed.automazioni),
-      digest: parsed.digest
+      digest: parsed.digest,
+      ...(parsed.daScegliere === true ? { daScegliere: true } : {})
     }
   } catch {
     return null
@@ -244,8 +253,11 @@ export function loadStore(): PersistedState {
   const target = filePath()
   if (!existsSync(target)) {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
-    const importato = !inProva() && existsSync(precedente) ? leggi(precedente) : null
-    data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
+    const daPrima = !inProva() && existsSync(precedente)
+    const importato = daPrima ? leggi(precedente) : null
+    // Con la vecchia app o delle copie lì accanto Lume c'era già, anche se dati.json non c'è.
+    const daZero = !daPrima && copie().length === 0
+    data = importato ?? (daZero ? datiNuovi() : { settings: defaultSettings(), conversations: [], activeId: null })
     allineaQuaderni()
     sistemaArchivio()
     sistemaAutomazioni()
@@ -326,6 +338,19 @@ function sistemaAutomazioni(): boolean {
 
 export function getState(): PersistedState {
   return data
+}
+
+/** Le domande del primo avvio: solo su dati nati adesso, e finché non c'è niente da perdere. */
+export function primaVolta(): boolean {
+  // Una chat scritta intanto dal telefono: restano le scelte di partenza, senza più chiedere.
+  if (data.daScegliere && data.conversations.some((chat) => chat.messages.length > 0)) sceltaFatta()
+  return data.daScegliere === true
+}
+
+export function sceltaFatta(): void {
+  if (!data.daScegliere) return
+  delete data.daScegliere
+  persist()
 }
 
 export function getSettings(): Settings {

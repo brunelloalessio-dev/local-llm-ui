@@ -42,7 +42,9 @@ const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
     ferma: () => ipcRenderer.invoke('preparazione', 'ferma'),
     usa: (nome) => ipcRenderer.invoke('preparazione', 'usa', nome),
     prova: () => ipcRenderer.invoke('preparazione', 'prova'),
-    preparaRicerca: () => ipcRenderer.invoke('preparazione', 'preparaRicerca')
+    preparaRicerca: () => ipcRenderer.invoke('preparazione', 'preparaRicerca'),
+    primaVolta: () => ipcRenderer.invoke('preparazione', 'primaVolta'),
+    sceltaFatta: () => ipcRenderer.invoke('preparazione', 'sceltaFatta')
   }
 }
 

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { app } from 'electron'
-import { createConversation, esportaArchivio, getConversation, getState, importaArchivio, loadStore, saveConversation } from '../src/main/store'
+import { createConversation, esportaArchivio, getConversation, getState, importaArchivio, loadStore, saveConversation, updateSettings } from '../src/main/store'
 import type { ArchivioFile, Conversation } from '../src/shared/types'
 
 loadStore()
@@ -46,6 +46,7 @@ test('una chat molto lunga torna intera', () => {
 })
 
 test('quello che non torna viene contato', () => {
+  updateSettings({ retentionDays: 30 })
   const copia = vuota()
   const vecchia = { ...chat('Vecchia'), updatedAt: Date.now() - 90 * 86_400_000 }
   copia.conversations = [structuredClone(vecchia), { id: 'rotta' } as Conversation]

@@ -47,7 +47,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operazioni.ts`.
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
 - **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
-- **La rete di casa è aperta senza codice per scelta**, e le chat scadono dopo 30 giorni per scelta. Non cambiare questi valori di partenza senza chiedere.
+- **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`PrimeScelte.tsx`) con queste due risposte già segnate. Chi ha già Lume tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.
 - **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`AggiornaPagina.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
