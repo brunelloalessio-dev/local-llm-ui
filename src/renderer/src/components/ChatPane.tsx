@@ -33,7 +33,9 @@ export function ChatPane({
   onOpenMenu,
   onEditLast,
   onRetryLast,
-  onDigest
+  onDigest,
+  onCompatta,
+  compattaErrore
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -62,6 +64,8 @@ export function ChatPane({
   onEditLast: () => void
   onRetryLast: () => void
   onDigest: () => void
+  onCompatta: () => void
+  compattaErrore: string
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -139,6 +143,14 @@ export function ChatPane({
   function chiediCitazione() {
     if (!citazione || busy) return
     const testo = `Spiegami questo passaggio, restando su quello che dice:\n\n> ${citazione}`
+    window.getSelection()?.removeAllRanges()
+    setCitazione('')
+    onCitazione(testo)
+  }
+
+  function traduciCitazione() {
+    if (!citazione || busy) return
+    const testo = `Traduci questo passaggio. Se è in italiano, traducilo in inglese. Se è in un'altra lingua, traducilo in italiano. Resta fedele al testo:\n\n> ${citazione}`
     window.getSelection()?.removeAllRanges()
     setCitazione('')
     onCitazione(testo)
@@ -253,6 +265,24 @@ export function ChatPane({
             />
           ) : (
             <div className="space-y-7 pt-5 md:space-y-9 md:pt-3">
+              {convieneCompattare(conversation) && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="max-w-md text-xs leading-5 text-white/50">
+                    {conversation.contestoCompatto
+                      ? 'Il modello tiene il riassunto. I messaggi restano in questa chat.'
+                      : 'La chat è lunga per il contesto del modello.'}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={onCompatta}
+                    className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 disabled:opacity-40"
+                  >
+                    Compatta
+                  </button>
+                </div>
+              )}
+              {compattaErrore && <p className="text-xs text-red-300">{compattaErrore}</p>}
               {messaggiConAzioni(conversation.messages, busy).map((item, index) => (
                 <div key={item.message.id} id={`msg-${item.message.id}`} className={index === corrente ? 'rounded-2xl ring-1 ring-[#f4efe6]/40' : undefined}>
                 <Message
@@ -285,8 +315,16 @@ export function ChatPane({
             </p>
           )}
           {citazione && (
-            <div className="mb-2 flex items-center gap-2 px-3">
+            <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
               <p className="min-w-0 flex-1 truncate text-xs text-white/55">«{citazione}»</p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={traduciCitazione}
+                className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 disabled:opacity-40"
+              >
+                Traduci
+              </button>
               <button
                 type="button"
                 disabled={busy}
@@ -390,6 +428,21 @@ function Empty({
   )
 }
 
+function pesaChat(conversation: Conversation): number {
+  return conversation.messages.reduce(
+    (totale, message) => totale + message.content.length + (message.documento?.testo.length || 0),
+    0
+  )
+}
+
+function convieneCompattare(conversation: Conversation): boolean {
+  if (conversation.messages.length < 2) return false
+  if (conversation.contestoCompatto) return true
+  if (conversation.messages.length >= 4) return true
+  if (conversation.messages.some((message) => message.documento)) return true
+  return pesaChat(conversation) >= 2000
+}
+
 function messaggiConAzioni(messages: UiMessage[], busy: boolean) {
   let ultimoUtente = -1
   for (let i = messages.length - 1; i >= 0; i -= 1) {
@@ -425,13 +478,17 @@ function Message({
   onMemoria: (tieni: boolean) => void
 }) {
   const [copied, setCopied] = useState(false)
+  const [condiviso, setCondiviso] = useState('')
   const [letta, setLetta] = useState(() => inLettura(message.id))
   useEffect(() => suLettura(() => setLetta(inLettura(message.id))), [message.id])
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 1500)
+    if (!copied && !condiviso) return
+    const timer = window.setTimeout(() => {
+      setCopied(false)
+      setCondiviso('')
+    }, 1500)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [copied, condiviso])
   if (message.role === 'user') {
     return (
       <div className="msg-in flex flex-col items-end gap-1">
@@ -521,6 +578,17 @@ function Message({
           >
             {copied ? 'Copiato' : 'Copia'}
           </button>
+          <button
+            type="button"
+            className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+            onClick={() => {
+              void condividiTesto(message.content).then((esito) => {
+                if (esito === 'copiato') setCondiviso('Copiato')
+              })
+            }}
+          >
+            {condiviso || 'Condividi'}
+          </button>
           {canRetry && (
             <button
               type="button"
@@ -605,6 +673,18 @@ function Fonti({ message }: { message: UiMessage }) {
       </ul>
     </div>
   )
+}
+
+async function condividiTesto(text: string): Promise<'ok' | 'annullato' | 'copiato'> {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: 'Lume', text })
+      return 'ok'
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'annullato'
+    }
+  }
+  return copiaTesto(text) ? 'copiato' : 'annullato'
 }
 
 function copiaTesto(text: string): boolean {

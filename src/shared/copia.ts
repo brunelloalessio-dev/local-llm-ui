@@ -62,7 +62,8 @@ function conversazione(value: unknown): Conversation | null {
     messages,
     transcript: transcript.slice(0, 800),
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
-    fissata: row.fissata === true ? true : undefined
+    fissata: row.fissata === true ? true : undefined,
+    contestoCompatto: row.contestoCompatto === true ? true : undefined
   }
 }
 

@@ -2,6 +2,7 @@ import type {
   ArchivioFile,
   ChatEvent,
   ChatStart,
+  CompattaRisultato,
   ImportaRisultato,
   LumeApi,
   OllamaStatus,
@@ -138,15 +139,20 @@ export function createRemoteApi(url: string): LumeApi {
   const listeners = new Set<(event: ChatEvent) => void>()
   let stream: AbortController | null = null
 
-  async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  async function call<T>(path: string, init?: RequestInit, attesa = 12_000): Promise<T> {
     let response: Response
+    const tempo = new AbortController()
+    const scaduto = window.setTimeout(() => tempo.abort(), attesa)
     try {
       response = await fetch(`${base}${path}`, {
         ...init,
+        signal: tempo.signal,
         targetAddressSpace: spazioDi(base)
       } as RequestInit)
     } catch {
       throw new Error('Non raggiungo il Mac. Controlla che Lume sia aperto e che siate sulla stessa rete.')
+    } finally {
+      window.clearTimeout(scaduto)
     }
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: string } | null
@@ -171,6 +177,12 @@ export function createRemoteApi(url: string): LumeApi {
       call('/api/conversations/fissa', { method: 'POST', body: JSON.stringify({ id, fissata }) }),
     rewindLastTurn: (id) =>
       call<RewindResult>('/api/conversations/rewind', { method: 'POST', body: JSON.stringify({ id }) }),
+    compattaChat: (id) =>
+      call<CompattaRisultato>(
+        '/api/conversations/compatta',
+        { method: 'POST', body: JSON.stringify({ id }) },
+        120_000
+      ),
     decidiMemoria: (conversationId, messageId, tieni) =>
       call('/api/conversations/memoria', {
         method: 'POST',
@@ -277,6 +289,13 @@ export function createRemoteApi(url: string): LumeApi {
     remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null, publicLink: null })
   }
   return api
+}
+
+export async function raggiungoServer(): Promise<boolean> {
+  if (window.lume?.kind !== 'remote') return true
+  const base = localStorage.getItem(CHIAVE)
+  if (!base) return false
+  return vivo(base)
 }
 
 export function ricordaServer(url: string): void {

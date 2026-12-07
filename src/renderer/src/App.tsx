@@ -3,8 +3,9 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni } from '../../shared/quaderni'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
+import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
-import { dimenticaServer } from './remoteClient'
+import { cercaServer, ricordaServer } from './remoteClient'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
@@ -31,6 +32,10 @@ export default function App() {
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const [unloading, setUnloading] = useState(false)
+  const [scollegato, setScollegato] = useState(false)
+  const [riprovo, setRiprovo] = useState(false)
+  const [compattando, setCompattando] = useState(false)
+  const [compattaErrore, setCompattaErrore] = useState('')
   const [streaming, setStreaming] = useState<{ conversationId: string; messageId: string } | null>(null)
   const [activity, setActivity] = useState('')
   const pending = useRef<Pending | null>(null)
@@ -42,6 +47,7 @@ export default function App() {
   const frame = useRef(0)
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
+  const mancati = useRef(0)
 
   const mergeSnapshot = useCallback((snapshot: PersistedState) => {
     setState((current) => {
@@ -171,13 +177,33 @@ export default function App() {
   useEffect(() => {
     let alive = true
     void window.lume.getState().then((snapshot) => {
-      if (alive) setState(snapshot)
+      if (!alive) return
+      mancati.current = 0
+      setScollegato(false)
+      setState(snapshot)
     }).catch(() => {
-      dimenticaServer()
+      if (alive && window.lume.kind === 'remote') setScollegato(true)
     })
     const pullStatus = () => {
       void window.lume.ollamaStatus().then((next) => {
-        if (alive) setStatus(next)
+        if (!alive) return
+        mancati.current = 0
+        setStatus(next)
+        setScollegato((era) => {
+          if (era) {
+            void window.lume.getState().then((snapshot) => {
+              if (!alive) return
+              setState(snapshot)
+            }).catch(() => {
+              if (alive) setScollegato(true)
+            })
+          }
+          return false
+        })
+      }).catch(() => {
+        if (!alive || window.lume.kind !== 'remote') return
+        mancati.current += 1
+        if (mancati.current >= 2) setScollegato(true)
       })
     }
     pullStatus()
@@ -256,6 +282,9 @@ export default function App() {
       pending.current = null
       setStreaming(null)
       setActivity('')
+      if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(event.message)) {
+        setScollegato(true)
+      }
       if (event.conversation) {
         setState((current) => replaceConversation(current, event.conversation!))
         return
@@ -382,6 +411,47 @@ export default function App() {
     await send(result.text || '', result.state, result.image, result.documento)
   }
 
+  async function riprovaMac() {
+    setRiprovo(true)
+    const url = await cercaServer()
+    if (!url) {
+      setRiprovo(false)
+      setScollegato(true)
+      return
+    }
+    ricordaServer(url)
+    try {
+      const snapshot = await window.lume.getState()
+      mancati.current = 0
+      setState(snapshot)
+      setScollegato(false)
+      setStatus(await window.lume.ollamaStatus())
+    } catch {
+      setScollegato(true)
+    } finally {
+      setRiprovo(false)
+    }
+  }
+
+  async function compatta() {
+    if (!active || streaming || compattando) return
+    setCompattaErrore('')
+    setCompattando(true)
+    setActivity('Riassumo la chat…')
+    try {
+      const result = await window.lume.compattaChat(active.id)
+      mergeSnapshot(result.state)
+      if (!result.ok) setCompattaErrore(result.errore || 'Non riesco a riassumere.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
+      if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(message)) setScollegato(true)
+      else setCompattaErrore(message)
+    } finally {
+      setCompattando(false)
+      setActivity('')
+    }
+  }
+
   async function nuovaChat() {
     setMenu(false)
     await mutate(() => window.lume.createConversation())
@@ -396,6 +466,10 @@ export default function App() {
 
   async function mutate(run: () => Promise<PersistedState>) {
     mergeSnapshot(await run())
+  }
+
+  if (scollegato && window.lume.kind === 'remote') {
+    return <MacAssente riprovo={riprovo} onRiprova={() => void riprovaMac()} />
   }
 
   if (!state) {
@@ -495,8 +569,10 @@ export default function App() {
         documento={documento}
         onDocumento={setDocumento}
         quadernoNome={nomeQuaderno}
-        busy={streaming !== null}
-        activity={streaming && streaming.conversationId === (active?.id ?? '') ? activity : ''}
+        busy={streaming !== null || compattando}
+        activity={compattando || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
+        onCompatta={() => void compatta()}
+        compattaErrore={compattaErrore}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}

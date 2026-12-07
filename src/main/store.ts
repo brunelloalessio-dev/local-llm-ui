@@ -310,6 +310,7 @@ export function rewindLastTurn(id: string): { text: string; image: string | null
   }
   if (transcriptIndex >= 0) conversation.transcript = conversation.transcript.slice(0, transcriptIndex)
   if (conversation.messages.length === 0) conversation.title = 'Nuova chat'
+  conversation.contestoCompatto = false
   saveConversation(conversation)
   return { text, image, documento }
 }

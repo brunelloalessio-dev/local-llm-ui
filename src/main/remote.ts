@@ -7,7 +7,7 @@ import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize } from 'path'
 import { app, shell } from 'electron'
 import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
-import { startChat, stopChat } from './chat'
+import { compattaConversazione, startChat, stopChat } from './chat'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
   allineaQuaderni,
@@ -236,6 +236,12 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     const body = await bodyJson(req)
     deleteConversation(String(body.id || ''))
     json(req, res, 200, snapshot())
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/conversations/compatta') {
+    const body = await bodyJson(req)
+    const result = await compattaConversazione(String(body.id || ''))
+    json(req, res, 200, { ...result, state: snapshot() })
     return
   }
   if (req.method === 'POST' && pathname === '/api/conversations/fissa') {
