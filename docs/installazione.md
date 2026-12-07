@@ -30,7 +30,7 @@ La prima volta macOS può chiedere se Lume può **accettare connessioni in entra
 
 ## Windows
 
-Serve Windows 10 (22H2) o 11 a 64 bit. La versione per Windows arriva con la 1.9.0: se nella pagina delle versioni non vedi un `.exe`, non è ancora uscita.
+Serve Windows 10 (22H2) o 11 a 64 bit.
 
 1. Scarica il file `Lume-…-setup.exe` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
 2. Aprilo. Se compare **Windows ha protetto il PC**, premi **Ulteriori informazioni** e poi **Esegui comunque**. Succede perché l'app non è firmata.
@@ -43,7 +43,7 @@ Il menu in alto è nascosto: compare premendo **Alt**.
 
 ## Prepariamo Lume
 
-Dalla versione 1.9.0, la prima volta si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
+La prima volta si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
 1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo. La riga si aggiorna da sola.
 2. **Modello.** Lume guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se ne hai già altri, puoi usare quelli.
@@ -55,7 +55,7 @@ Puoi chiuderla quando vuoi. Si riapre da **Impostazioni › Controlla che sia tu
 
 ## A mano
 
-Serve solo se preferisci i comandi, se hai una versione precedente alla 1.9.0, o se un passaggio della lista non riesce.
+Serve solo se preferisci i comandi, o se un passaggio della lista non riesce.
 
 ### Ollama e il modello
 

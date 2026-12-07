@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 1.9.0 — 2026-12-07
 
 Nuovo:
 
