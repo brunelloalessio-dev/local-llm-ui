@@ -66,7 +66,8 @@ export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
     const percorso = join(dir, nome)
     if (!existsSync(percorso)) return quaderno
     try {
-      const nota = readFileSync(percorso, 'utf8').replace(/\u0000/g, '').trim().slice(0, NOTA_MAX)
+      // Il Blocco note di Windows va a capo con \r\n: la nota resta uguale su ogni computer.
+      const nota = readFileSync(percorso, 'utf8').replace(/\u0000/g, '').replace(/\r\n/g, '\n').trim().slice(0, NOTA_MAX)
       return nota === quaderno.nota ? quaderno : { ...quaderno, nota }
     } catch {
       return quaderno

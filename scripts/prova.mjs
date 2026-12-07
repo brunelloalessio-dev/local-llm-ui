@@ -58,8 +58,10 @@ if (!existsSync(archivio)) {
   writeFileSync(archivio, JSON.stringify({ settings: {}, conversations, activeId: 'faro' }, null, 2))
 }
 
+// Su Windows npm e npx sono file .cmd: si lanciano attraverso la shell.
+const shell = process.platform === 'win32'
 function esegui(comando, argomenti) {
-  execFileSync(comando, argomenti, { cwd: radice, stdio: 'inherit' })
+  execFileSync(comando, argomenti, { cwd: radice, stdio: 'inherit', shell })
 }
 if (!values['senza-build']) {
   esegui('npm', ['run', 'build:web'])
@@ -72,6 +74,7 @@ if (values.debug) argomenti.push(`--remote-debugging-port=${values.debug}`)
 const app = spawn('npx', argomenti, {
   cwd: radice,
   stdio: 'inherit',
+  shell,
   env: { ...process.env, LUME_DATI: dati, LUME_PORTA: values.porta }
 })
 for (const segnale of ['SIGINT', 'SIGTERM']) process.on(segnale, () => app.kill(segnale))

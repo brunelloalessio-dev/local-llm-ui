@@ -27,7 +27,22 @@ export function porta(): number {
   return inProva() ? 8788 : 8787
 }
 
+/** Su Windows la cartella Documenti può stare altrove (OneDrive): lo dice il sistema. */
+function cartellaDocumenti(): string {
+  return process.platform === 'win32' ? app.getPath('documents') : join(app.getPath('home'), 'Documents')
+}
+
 export function cartellaQuaderni(): string {
   if (inProva()) return join(app.getPath('userData'), 'quaderni')
-  return join(app.getPath('home'), 'Documents', 'llm-locale', 'quaderni')
+  return join(cartellaDocumenti(), 'llm-locale', 'quaderni')
+}
+
+/** Dove sta di solito il Python della ricerca web. */
+export function pythonDiPartenza(piattaforma = process.platform): string {
+  if (piattaforma === 'win32') {
+    // Non in Documenti: OneDrive sincronizzerebbe migliaia di file.
+    const locale = process.env.LOCALAPPDATA || app.getPath('userData')
+    return join(locale, 'Lume', 'python', 'Scripts', 'python.exe')
+  }
+  return join(app.getPath('home'), 'Documents', 'llm-locale', '.venv', 'bin', 'python')
 }

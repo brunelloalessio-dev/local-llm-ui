@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { nomeDiPython } from '../../../shared/python'
 import type { PersistedState, Quaderno, Settings } from '../../../shared/types'
 
 export function SettingsModal({
   initial,
   onClose,
   onSave,
-  onImported
+  onImported,
+  onControlla
 }: {
   initial: Settings
   onClose: () => void
   onSave: (settings: Settings) => void
   onImported: (state: PersistedState) => void
+  /** Solo sul computer: apre la lista di controllo. */
+  onControlla?: () => void
 }) {
   const [form, setForm] = useState(initial)
   const [archivioErrore, setArchivioErrore] = useState('')
@@ -148,7 +152,7 @@ export function SettingsModal({
       setArchivioErrore('Questo file non si legge.')
       return
     }
-    if (!window.confirm('Questa copia sostituisce le chat e i quaderni su questo Mac. Le impostazioni del modello restano.')) return
+    if (!window.confirm('Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.')) return
     try {
       const result = await window.lume.importaArchivio(parsed)
       if (!result.ok) {
@@ -171,12 +175,9 @@ export function SettingsModal({
         onSubmit={(event) => {
           event.preventDefault()
           const pythonPath = (form.pythonPath || '').trim()
-          if (sulMac && pythonPath) {
-            const nome = pythonPath.split(/[/\\]/).pop() || ''
-            if (!/^python(\d+(\.\d+)?)?$/.test(nome)) {
-              setPythonMsg('Il file deve chiamarsi python o python3, ed esistere su questo Mac.')
-              return
-            }
+          if (sulMac && pythonPath && !nomeDiPython(pythonPath)) {
+            setPythonMsg('Il file deve chiamarsi python o python3 (su Windows python.exe).')
+            return
           }
           setPythonMsg('')
           onSave({
@@ -206,9 +207,15 @@ export function SettingsModal({
           </button>
         </div>
         <div className="space-y-3 text-sm">
+          {onControlla && (
+            <button type="button" onClick={onControlla} className="w-full rounded-xl border border-white/15 px-3 py-2 text-left text-white/85 hover:bg-white/10">
+              Controlla che sia tutto a posto
+              <span className="block text-xs text-white/45">Ollama, modello, ricerca web e telefono, uno per uno.</span>
+            </button>
+          )}
           {sulMac ? (
             <>
-              <Field label="Server del modello">
+              <Field label="Server del modello" hint="Il programma che fa girare il modello. Se non sai cosa scegliere, lascia Ollama.">
                 <select
                   value={form.provider || 'ollama'}
                   onChange={(event) => set('provider', event.target.value === 'openai' ? 'openai' : 'ollama')}
@@ -220,7 +227,7 @@ export function SettingsModal({
               </Field>
               {form.provider === 'openai' ? (
                 <>
-                  <Field label="URL del server">
+                  <Field label="Indirizzo del server" hint="Per LM Studio di solito è http://127.0.0.1:1234/v1.">
                     <input
                       value={form.openaiBaseUrl || ''}
                       onChange={(event) => set('openaiBaseUrl', event.target.value)}
@@ -229,7 +236,7 @@ export function SettingsModal({
                       placeholder="http://127.0.0.1:1234/v1"
                     />
                   </Field>
-                  <Field label="Chiave API">
+                  <Field label="Chiave API" hint="Serve solo ai servizi online. Resta su questo computer, cifrata.">
                     <input
                       type="password"
                       value={form.apiKey || ''}
@@ -237,17 +244,17 @@ export function SettingsModal({
                       className="field"
                       spellCheck={false}
                       autoComplete="off"
-                      placeholder="Vuota se il server è su questo Mac"
+                      placeholder="Vuota se il server è su questo computer"
                     />
                   </Field>
-                  {esceDalMac(form.openaiBaseUrl) && (
+                  {esceDalComputer(form.openaiBaseUrl) && (
                     <p className="text-xs leading-5 text-amber-100/80">
-                      Questo indirizzo non è il Mac: le chat escono dal computer.
+                      Questo indirizzo non è il tuo computer: le chat escono da qui.
                     </p>
                   )}
                 </>
               ) : (
-                <Field label="URL di Ollama">
+                <Field label="Indirizzo di Ollama" hint="Lascialo com’è se Ollama è su questo computer.">
                   <input
                     value={form.ollamaUrl}
                     onChange={(event) => set('ollamaUrl', event.target.value)}
@@ -259,10 +266,13 @@ export function SettingsModal({
             </>
           ) : (
             <p className="text-xs leading-5 text-white/55">
-              Indirizzo del modello, chiave e Python si cambiano sul Mac.
+              Indirizzo del modello, chiave e Python si cambiano solo sul computer.
             </p>
           )}
-          <Field label="Modello predefinito">
+          <Field
+            label="Modello delle chat nuove"
+            hint="Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat."
+          >
             <input
               value={form.defaultModel}
               onChange={(event) => set('defaultModel', event.target.value)}
@@ -270,40 +280,48 @@ export function SettingsModal({
               spellCheck={false}
             />
           </Field>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Field label="num_ctx">
-              <input
-                type="number"
-                min={1024}
-                max={131072}
-                value={form.numCtx}
-                onChange={(event) => set('numCtx', Number(event.target.value))}
-                className="field"
-              />
-            </Field>
-            <Field label="Temperatura">
-              <input
-                type="number"
-                min={0}
-                max={2}
-                step={0.1}
-                value={form.temperature}
-                onChange={(event) => set('temperature', Number(event.target.value))}
-                className="field"
-              />
-            </Field>
-            <Field label="Max risultati">
-              <input
-                type="number"
-                min={1}
-                max={8}
-                value={form.maxResults}
-                onChange={(event) => set('maxResults', Number(event.target.value))}
-                className="field"
-              />
-            </Field>
-          </div>
-          <Field label="Giorni di storico">
+          <Field
+            label="Memoria della chat (token)"
+            hint={
+              form.provider === 'openai'
+                ? 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.'
+                : 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.'
+            }
+          >
+            <input
+              type="number"
+              min={1024}
+              max={131072}
+              value={form.numCtx}
+              onChange={(event) => set('numCtx', Number(event.target.value))}
+              className="field"
+            />
+          </Field>
+          <Field label="Fantasia" hint="Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.">
+            <input
+              type="number"
+              min={0}
+              max={2}
+              step={0.1}
+              value={form.temperature}
+              onChange={(event) => set('temperature', Number(event.target.value))}
+              className="field"
+            />
+          </Field>
+          <Field label="Risultati per ricerca web" hint="Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.">
+            <input
+              type="number"
+              min={1}
+              max={8}
+              value={form.maxResults}
+              onChange={(event) => set('maxResults', Number(event.target.value))}
+              className="field"
+            />
+          </Field>
+          <Field
+            label="Per quanti giorni tenere le chat"
+            hint="All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene tutte. Le chat fissate in cima (al massimo due) restano."
+          >
             <input
               type="number"
               min={0}
@@ -315,6 +333,10 @@ export function SettingsModal({
           </Field>
           <div>
             <span className="mb-1 block text-xs text-white/50">Quaderni</span>
+            <p className="mb-2 text-xs leading-5 text-white/45">
+              Un quaderno è un contesto, per esempio Casa o Lavoro: cosa ricordare, come rispondere, quali siti leggere. Le chat
+              nuove usano quello selezionato.
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {form.quaderni.map((quaderno) => (
                 <button
@@ -335,41 +357,46 @@ export function SettingsModal({
             </div>
             {attivo && (
               <div className="mt-2 space-y-2">
-                <input
-                  value={attivo.nome}
-                  maxLength={40}
-                  aria-label="Nome del quaderno"
-                  onChange={(event) => scriviQuaderno({ nome: event.target.value })}
-                  className="field"
-                />
-                <textarea
-                  value={attivo.nota}
-                  onChange={(event) => scriviQuaderno({ nota: event.target.value })}
-                  rows={8}
-                  maxLength={20000}
-                  placeholder="Cose da ricordare in questo quaderno. Le chat nuove partono da quello selezionato."
-                  className="field min-h-36 resize-y"
-                />
+                <Field label="Nome">
+                  <input
+                    value={attivo.nome}
+                    maxLength={40}
+                    onChange={(event) => scriviQuaderno({ nome: event.target.value })}
+                    className="field"
+                  />
+                </Field>
+                <Field label="Cose da ricordare">
+                  <textarea
+                    value={attivo.nota}
+                    onChange={(event) => scriviQuaderno({ nota: event.target.value })}
+                    rows={8}
+                    maxLength={20000}
+                    placeholder="Per esempio: abito a Torino, ho due figli, lavoro in cucina."
+                    className="field min-h-36 resize-y"
+                  />
+                </Field>
                 <span className="block text-right text-[11px] text-white/35">{attivo.nota.length} / 20000</span>
-                <textarea
-                  value={attivo.consegna || ''}
-                  onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
-                  rows={3}
-                  maxLength={2000}
-                  placeholder="Come rispondere in questo quaderno. Per esempio: breve, in italiano, senza preamboli."
-                  aria-label="Consegna del quaderno"
-                  className="field min-h-20 resize-y"
-                />
+                <Field label="Come rispondere">
+                  <textarea
+                    value={attivo.consegna || ''}
+                    onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="Per esempio: breve, in italiano, senza preamboli."
+                    className="field min-h-20 resize-y"
+                  />
+                </Field>
                 <span className="block text-right text-[11px] text-white/35">{(attivo.consegna || '').length} / 2000</span>
-                <textarea
-                  value={attivo.fonti || ''}
-                  onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
-                  rows={4}
-                  maxLength={2000}
-                  placeholder="Fonti del digest, una per riga: un sito o un feed. Il digest le legge prima di cercare il resto."
-                  aria-label="Fonti del digest"
-                  className="field min-h-24 resize-y"
-                />
+                <Field label="Siti da leggere per il digest">
+                  <textarea
+                    value={attivo.fonti || ''}
+                    onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
+                    rows={4}
+                    maxLength={2000}
+                    placeholder="Un sito o un feed per riga. Il digest li legge prima di cercare il resto."
+                    className="field min-h-24 resize-y"
+                  />
+                </Field>
                 <span className="block text-right text-[11px] text-white/35">{(attivo.fonti || '').length} / 2000</span>
                 <button
                   type="button"
@@ -381,8 +408,11 @@ export function SettingsModal({
                   }}
                   className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
                 >
-                  Apri sul Mac
+                  Apri la nota come file
                 </button>
+                <p className="text-xs leading-5 text-white/45">
+                  La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Lume lo rilegge.
+                </p>
                 {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
                 {form.quaderni.length > 1 && (
                   <button type="button" onClick={togliQuaderno} className="text-xs text-white/50 hover:text-white">
@@ -394,6 +424,9 @@ export function SettingsModal({
           </div>
           <div>
             <span className="mb-1 block text-xs text-white/50">Copia dello storico</span>
+            <p className="mb-2 text-xs leading-5 text-white/45">
+              Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.
+            </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
                 Scarica una copia
@@ -417,7 +450,10 @@ export function SettingsModal({
             {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
           </div>
           {sulMac && (
-            <Field label="Python del kit (ddgs)">
+            <Field
+              label="Python per la ricerca web"
+              hint="Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Lume."
+            >
               <div className="flex gap-2">
                 <input
                   value={form.pythonPath}
@@ -466,20 +502,25 @@ export function SettingsModal({
               />
             )}
             <p className="text-xs leading-5 text-white/50">
-              Usa le fonti del quaderno selezionato. Lume deve essere aperta: se il Mac dorme, lo prepara al risveglio, entro
-              otto ore.
+              Una rassegna di notizie pronta all’ora che scegli, con i siti del quaderno selezionato. Lume deve essere aperta: se
+              il computer dorme, la prepara al risveglio, entro otto ore.
             </p>
           </div>
-          <label className="flex items-center gap-2 pt-1 text-white/80">
-            <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
-            Ragionamento del modello (lo stesso flag «Ragiona» sotto il messaggio)
-          </label>
+          <div className="pt-1">
+            <label className="flex items-center gap-2 text-white/80">
+              <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
+              Ragiona prima di rispondere
+            </label>
+            <p className="mt-1 text-xs leading-5 text-white/45">
+              Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.
+            </p>
+          </div>
           <div className="space-y-2 rounded-xl border border-white/10 p-3">
-            <span className="block text-xs text-white/50">Rete</span>
+            <span className="block text-xs text-white/50">Telefono e altri computer</span>
             {erroreRete && <p className="text-xs leading-5 text-red-300">{erroreRete}</p>}
             <label className="flex items-center gap-2 text-white/80">
               <input type="checkbox" checked={Boolean(form.soloMac)} onChange={(event) => set('soloMac', event.target.checked)} />
-              Solo questo Mac
+              Solo questo computer
             </label>
             <label className="flex items-center gap-2 text-white/80">
               <input
@@ -490,7 +531,7 @@ export function SettingsModal({
               Codice per gli altri dispositivi
             </label>
             {form.soloMac ? (
-              <p className="text-xs leading-5 text-white/50">Gli altri dispositivi non raggiungono Lume finché questa voce è accesa.</p>
+              <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Lume finché questa voce è accesa.</p>
             ) : form.richiediCodice ? (
               link ? (
                 <div className="space-y-1">
@@ -512,22 +553,18 @@ export function SettingsModal({
                 <p className="text-xs leading-5 text-white/50">
                   {sulMac
                     ? initial.richiediCodice
-                      ? 'Nessun indirizzo di rete trovato. Il Mac deve essere sulla Wi-Fi.'
+                      ? 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.'
                       : 'Salva, poi riapri Impostazioni: qui compare il link da aprire sugli altri dispositivi.'
-                    : 'Il link da copiare sta nelle Impostazioni sul Mac.'}
+                    : 'Il link da copiare sta nelle Impostazioni sul computer.'}
                 </p>
               )
             ) : (
-              <p className="text-xs leading-5 text-white/50">Spente, la rete di casa resta aperta e senza codice.</p>
+              <p className="text-xs leading-5 text-white/50">
+                Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat. Dal telefono:
+                lume.local:8787. Su una rete non tua, accendi una delle due.
+              </p>
             )}
           </div>
-          <p className="text-xs leading-6 text-white/55">
-            {form.provider === 'openai'
-              ? 'Con un server OpenAI, num_ctx non viene inviato. Ragiona mostra il ragionamento solo se il server lo manda. La chiave resta sul Mac.'
-              : 'num_ctx e think vengono inviati all’API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di partenza; se Ollama non carica il modello, scendi a 8192. Il ragionamento allunga i tempi.'}{' '}
-            All&apos;avvio si tengono le chat degli ultimi giorni indicati sopra (0 le tiene tutte) e si tolgono quelle vuote, tranne
-            quella aperta. Una chat fissata resta in cima e non scade: se ne possono fissare due. Ogni quaderno ha la sua nota, fino a 20.000 caratteri, e vale per le chat nate mentre è selezionato. La stessa nota è un file Markdown in Documenti/llm-locale/quaderni: dopo Salva, Apri sul Mac lo apre. Se lo modifichi lì, Lume lo rilegge. Se ne togli uno, le chat già aperte passano al quaderno che resta.
-          </p>
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10">
@@ -542,7 +579,7 @@ export function SettingsModal({
   )
 }
 
-function esceDalMac(url: string): boolean {
+function esceDalComputer(url: string): boolean {
   const pulito = (url || '').trim()
   if (!pulito) return false
   try {
@@ -553,11 +590,14 @@ function esceDalMac(url: string): boolean {
   }
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs text-white/50">{label}</span>
-      {children}
-    </label>
+    <div>
+      <label className="block">
+        <span className="mb-1 block text-xs text-white/50">{label}</span>
+        {children}
+      </label>
+      {hint && <p className="mt-1 text-xs leading-5 text-white/45">{hint}</p>}
+    </div>
   )
 }

@@ -29,13 +29,16 @@ function scena(conNuova: boolean) {
   return destinazione
 }
 
-test('l’aggiornamento mette la versione nuova', () => {
+// Lo script di sostituzione è per il Mac: su Windows fa tutto l'installer.
+const nonSuWindows = { skip: process.platform === 'win32' }
+
+test('l’aggiornamento mette la versione nuova', nonSuWindows, () => {
   const destinazione = scena(true)
   assert.equal(readFileSync(join(destinazione, 'versione'), 'utf8'), 'nuova')
   assert.equal(existsSync(`${destinazione}.vecchia`), false)
 })
 
-test('se la copia fallisce, resta la versione di prima', () => {
+test('se la copia fallisce, resta la versione di prima', nonSuWindows, () => {
   const destinazione = scena(false)
   assert.equal(readFileSync(join(destinazione, 'versione'), 'utf8'), 'vecchia')
 })

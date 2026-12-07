@@ -3,7 +3,7 @@ import { app, BrowserWindow, dialog, net, shell } from 'electron'
 import { createHash } from 'crypto'
 import { chmodSync, createReadStream, createWriteStream, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
-import { join } from 'path'
+import { basename, join } from 'path'
 import { Readable } from 'stream'
 import { pipeline } from 'stream/promises'
 
@@ -37,6 +37,13 @@ function bundleAttuale(): string | null {
   return exe.slice(0, index + 4)
 }
 
+/** Il file della release che va bene per questo computer. */
+export function fileAdatto(nome: string, piattaforma: string, arch: string): boolean {
+  if (piattaforma === 'win32') return nome.endsWith('.exe')
+  if (piattaforma !== 'darwin' || !nome.endsWith('.dmg')) return false
+  return arch === 'arm64' ? nome.includes('arm64') : !nome.includes('arm64')
+}
+
 async function releaseRecente(): Promise<Trovata | null> {
   const response = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: {
@@ -49,12 +56,9 @@ async function releaseRecente(): Promise<Trovata | null> {
   const release = (await response.json()) as Release
   const version = String(release.tag_name || '').replace(/^v/, '')
   if (!version || !piuNuova(version, app.getVersion())) return null
-  const asset = (release.assets || []).find((item) => {
-    const name = item.name || ''
-    return name.endsWith('.dmg') && (process.arch === 'arm64' ? name.includes('arm64') : true)
-  })
-  if (!asset?.browser_download_url) return null
-  return { version, url: asset.browser_download_url, name: asset.name || `Lume-${version}.dmg`, digest: asset.digest }
+  const asset = (release.assets || []).find((item) => fileAdatto(item.name || '', process.platform, process.arch))
+  if (!asset?.browser_download_url || !asset.name) return null
+  return { version, url: asset.browser_download_url, name: basename(asset.name), digest: asset.digest }
 }
 
 async function scarica(url: string, destinazione: string): Promise<void> {
@@ -129,7 +133,7 @@ function sostituisciERiapri(volume: string, dmg: string): void {
 }
 
 export async function controllaAggiornamenti(finestra: BrowserWindow | null, manuale: boolean): Promise<void> {
-  if (!app.isPackaged || process.platform !== 'darwin') {
+  if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
     if (manuale) {
       await dialog.showMessageBox({
         type: 'info',
@@ -161,7 +165,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   const avviso = {
     type: 'info' as const,
     message: `È pronta la versione ${trovato.version}`,
-    detail: 'Lume scarica l\'aggiornamento, si chiude e si riapre. Le chat restano sul Mac.',
+    detail: 'Lume scarica l\'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.',
     buttons: ['Installa e riapri', 'Più tardi'],
     defaultId: 0,
     cancelId: 1
@@ -172,11 +176,11 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
       : await dialog.showMessageBox(avviso)
   if (scelta.response !== 0) return
   const bundle = bundleAttuale()
-  const dmg = join(app.getPath('temp'), trovato.name)
+  const scaricato = join(app.getPath('temp'), trovato.name)
   try {
     finestra?.setProgressBar(2)
-    await scarica(trovato.url, dmg)
-    await controllaImpronta(dmg, trovato.digest)
+    await scarica(trovato.url, scaricato)
+    await controllaImpronta(scaricato, trovato.digest)
     finestra?.setProgressBar(-1)
   } catch (error) {
     finestra?.setProgressBar(-1)
@@ -184,13 +188,19 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     await dialog.showMessageBox({ type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
     return
   }
+  if (process.platform === 'win32') {
+    // L'installer di Windows chiude Lume, la aggiorna e la riapre.
+    spawn(scaricato, [], { detached: true, stdio: 'ignore' }).unref()
+    app.quit()
+    return
+  }
   if (bundle !== '/Applications/Lume.app') {
-    await shell.openPath(dmg)
+    await shell.openPath(scaricato)
     return
   }
   try {
-    const volume = monta(dmg)
-    sostituisciERiapri(volume, dmg)
+    const volume = monta(scaricato)
+    sostituisciERiapri(volume, scaricato)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({
@@ -199,6 +209,6 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
       detail: `${message} Apro il disco: trascina Lume in Applicazioni.`,
       buttons: ['OK']
     })
-    await shell.openPath(dmg)
+    await shell.openPath(scaricato)
   }
 }

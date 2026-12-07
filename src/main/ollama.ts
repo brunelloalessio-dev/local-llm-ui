@@ -157,7 +157,7 @@ export function explainOllamaError(status: number, body: string): string {
     return 'Il modello non è installato in Ollama. Controlla il nome nel selettore, oppure scaricalo dal Terminale con ollama pull.'
   }
   if (/memory|out of memory|unable to allocate|Metal/i.test(text)) {
-    return 'Ollama non ha abbastanza memoria per questo modello o per questo contesto. Chiudi le altre app, oppure nelle impostazioni abbassa num_ctx (per esempio a 8192).'
+    return 'Ollama non ha abbastanza memoria per questo modello o per questo contesto. Chiudi le altre app, scegli un modello più piccolo, oppure nelle Impostazioni abbassa «Memoria della chat» (per esempio a 8192).'
   }
   if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
     return 'Ollama non è attivo. Aprilo e controlla l\'URL nelle impostazioni.'
@@ -203,7 +203,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
 
 export async function unloadModel(settings: Settings, model: string): Promise<void> {
   if (settings.provider === 'openai') {
-    throw new Error('Con un server in formato OpenAI il modello non si scarica da qui.')
+    throw new Error('Con un server in formato OpenAI la memoria non si libera da qui.')
   }
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const response = await fetch(`${root}/api/generate`, {

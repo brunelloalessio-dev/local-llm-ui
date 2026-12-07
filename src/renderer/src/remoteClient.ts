@@ -257,18 +257,18 @@ export function createRemoteApi(url: string): LumeApi {
         targetAddressSpace: spazioDi(base)
       } as RequestInit)
     } catch {
-      throw new Error('Non raggiungo il Mac. Controlla che Lume sia aperto e che siate sulla stessa rete.')
+      throw new Error('Non raggiungo il computer. Controlla che Lume sia aperta e che siate sulla stessa rete.')
     } finally {
       window.clearTimeout(scaduto)
     }
     if (response.status === 401) {
       localStorage.removeItem(CHIAVE_CODICE)
       window.location.reload()
-      throw new Error('Serve il link dalle Impostazioni sul Mac.')
+      throw new Error('Serve il link dalle Impostazioni sul computer.')
     }
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: string; occupato?: boolean } | null
-      throw Object.assign(new Error(body?.error || 'Il Mac ha risposto con un errore.'), {
+      throw Object.assign(new Error(body?.error || 'Il computer ha risposto con un errore.'), {
         occupato: body?.occupato === true
       })
     }
@@ -306,7 +306,7 @@ export function createRemoteApi(url: string): LumeApi {
             type: 'error',
             conversationId: request.conversationId,
             messageId: request.assistantId,
-            message: error instanceof Error ? error.message : 'Non raggiungo il Mac.',
+            message: error instanceof Error ? error.message : 'Non raggiungo il computer.',
             occupato,
             perso: !occupato
           })
@@ -357,7 +357,7 @@ export function createRemoteApi(url: string): LumeApi {
       URL.revokeObjectURL(file)
       return { ok: true }
     },
-    pickPython: async () => window.prompt('Percorso di Python sul Mac'),
+    pickPython: async () => window.prompt('Percorso di Python sul computer'),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
     },

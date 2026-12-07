@@ -34,7 +34,15 @@ const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
-  remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info')
+  remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
+  preparazione: {
+    stato: (ricontrolla) => ipcRenderer.invoke('preparazione', 'stato', ricontrolla),
+    scarica: (nome) => ipcRenderer.invoke('preparazione', 'scarica', nome),
+    ferma: () => ipcRenderer.invoke('preparazione', 'ferma'),
+    usa: (nome) => ipcRenderer.invoke('preparazione', 'usa', nome),
+    prova: () => ipcRenderer.invoke('preparazione', 'prova'),
+    preparaRicerca: () => ipcRenderer.invoke('preparazione', 'preparaRicerca')
+  }
 }
 
 contextBridge.exposeInMainWorld('lume', { ...operazioni, ...soloMac } as unknown as LumeApi)

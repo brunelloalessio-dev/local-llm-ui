@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Prepara e pubblica una versione nuova di Lume (numero, controlli, dmg, tag, release su GitHub, pagina web). Da usare quando si chiede di fare un rilascio, pubblicare o aggiornare la versione.
+description: Prepara e pubblica una versione nuova di Lume (numero, controlli, installer per Mac e Windows, tag, release su GitHub, pagina web). Da usare quando si chiede di fare un rilascio, pubblicare o aggiornare la versione.
 ---
 
 # Rilasciare Lume
@@ -27,7 +27,7 @@ npm version X.Y.Z --no-git-tag-version
 
 In `CHANGELOG.md` il titolo «Da pubblicare» diventa `X.Y.Z — AAAA-MM-GG`. Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
 
-## 4. Controlli e installer
+## 4. Controlli e prova sul Mac
 
 ```bash
 npm run controlla
@@ -43,15 +43,33 @@ Deve esistere `release/Lume-X.Y.Z-arm64.dmg`. Poi `npm run installa` e apri l'ap
 
 Messaggio: «Porta Lume alla versione X.Y.Z.» Poi `git push`.
 
-## 6. Pubblicare la release (chiedi prima)
+## 6. Installer e release (chiedi prima)
 
-Mostra numero, note e dimensione del dmg, e aspetta il sì. Le note sono la sezione del CHANGELOG, in un file temporaneo.
+Il tag fa costruire a GitHub il dmg e l'exe e li mette in una release **in bozza**, che nessuno vede ancora. Chiedi il sì prima di mandare il tag.
 
 ```bash
-gh release create vX.Y.Z release/Lume-X.Y.Z-arm64.dmg --title "Lume X.Y.Z" --notes-file <file>
+git tag vX.Y.Z
 ```
 
-L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag `vX.Y.Z`, un file che finisce in `.dmg` e contiene `arm64`. Verifica:
+```bash
+git push origin vX.Y.Z
+```
+
+Aspetta il giro «Installer» (`gh run list --workflow installer.yml --limit 1`), poi controlla che nella bozza ci siano i due file:
+
+```bash
+gh release view vX.Y.Z --json isDraft,assets --jq '.isDraft, .assets[].name'
+```
+
+L'exe non si può provare dal Mac: va detto, e meglio provarlo su un PC prima di pubblicare.
+
+Mostra numero, note e file, e aspetta un secondo sì. Le note sono la sezione del CHANGELOG, in un file temporaneo.
+
+```bash
+gh release edit vX.Y.Z --draft=false --latest --notes-file <file>
+```
+
+L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag `vX.Y.Z`, un file che finisce in `.dmg` e contiene `arm64`, e uno che finisce in `.exe`. Verifica:
 
 ```bash
 gh api repos/brunelloalessio-dev/local-llm-ui/releases/latest --jq '.tag_name, .assets[].name'
@@ -67,9 +85,9 @@ npx vercel deploy --prod
 
 Prima di pubblicarla:
 
-- la pagina nuova deve funzionare anche con un Mac non ancora aggiornato, o va detto;
+- la pagina nuova deve funzionare anche con un computer non ancora aggiornato, o va detto;
 - se sono cambiati i file che il telefono tiene in memoria, cambia `CACHE` in `src/renderer/public/sw.js`.
 
 ## Alla fine
 
-Di' cosa è stato pubblicato e dove, e cosa no. Il dmg non è firmato: al primo avvio su un altro Mac serve tasto destro › Apri.
+Di' cosa è stato pubblicato e dove, e cosa no. Gli installer non sono firmati da Apple né da Microsoft: al primo avvio serve il passaggio scritto in `docs/installazione.md`.

@@ -3,6 +3,7 @@ import { caratteri, tokenDa } from '../shared/contesto'
 import { DOCUMENTO_MAX, spazioDocumenti, troppoLunghi } from '../shared/documenti'
 import { leggiAParti } from './documenti'
 import { servizioEsterno } from '../shared/modello'
+import { sitoDi } from '../shared/siti'
 import { compattaPagine } from '../shared/archivio'
 import { conDocumenti, documentiDi } from '../shared/allegati'
 import { notaQuaderno, quadernoDi } from '../shared/quaderni'
@@ -18,7 +19,7 @@ let current: AbortController | null = null
 /** La risposta in scrittura. Dopo, mentre si preparano i suggerimenti, è già null. */
 let scrivendo: (InCorso & { controller: AbortController }) | null = null
 
-export const OCCUPATO = 'Il Mac sta già rispondendo. Aspetta che finisca, oppure premi Stop.'
+export const OCCUPATO = 'Il computer sta già rispondendo. Aspetta che finisca, oppure premi Stop.'
 
 export function rispostaInCorso(): InCorso | null {
   if (!scrivendo || scrivendo.controller.signal.aborted) return null
@@ -271,7 +272,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
     emit({
       type: 'activity',
       conversationId: conversation.id,
-      text: `Il modello «${request.model}» non è in memoria. Lo carico adesso: su questo Mac può volerci un minuto.`
+      text: `Il modello «${request.model}» non è in memoria. Lo carico adesso: su questo computer può volerci un minuto.`
     })
   } else {
     emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
@@ -352,7 +353,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
               ? 'Strumento sconosciuto…'
               : name === 'web_search'
                 ? `Cerco: ${String(args.query || '')}`
-                : 'Leggo la pagina…'
+                : `Leggo ${sitoDi(String(args.url || 'la pagina'))}…`
           })
           let payload: ToolPayload
           try {
@@ -423,7 +424,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
         emit,
         conversation,
         draft.id,
-        'Il modello ha chiuso senza scrivere la risposta. Riprova, oppure nelle impostazioni disattiva «think» se è acceso.'
+        'Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.'
       )
       return
     }

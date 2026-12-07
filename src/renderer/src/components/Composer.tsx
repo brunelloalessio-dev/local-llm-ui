@@ -290,7 +290,7 @@ export function Composer({
           pressed={webSearch}
           disabled={busy}
           label="Ricerca web"
-          hint="Cerca su DuckDuckGo e legge le pagine utili"
+          hint="Cerca sul web e legge le pagine utili"
           onClick={() => onWebSearch(!webSearch)}
         >
           <Globe size={16} strokeWidth={1.75} />

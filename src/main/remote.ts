@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
+import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize } from 'path'
 import { app, powerMonitor } from 'electron'
 import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
@@ -23,6 +24,7 @@ let accesso: Accesso = { token: '' }
 let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
 let generazione = 0
 let erroreRete: string | null = null
+let visto = false
 
 function fileAccesso(): string {
   return join(app.getPath('userData'), 'accesso.json')
@@ -53,7 +55,20 @@ export function remoteInfo(): RemoteInfo {
   const host = indirizzoDiCasa()
   const lanApi = host ? `http://${host}:${porta()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
-  return { role: 'host', lanLink, errore: erroreRete }
+  // La copia di prova non si annuncia: lume.local porterebbe all'app installata.
+  const nome = inProva() ? null : `http://lume.local:${porta()}`
+  return { role: 'host', lanLink, errore: erroreRete, indirizzo: lanApi, nome, visto }
+}
+
+export function dispositivoVisto(): boolean {
+  return visto
+}
+
+/** Il computer che si chiama da solo, anche con l'indirizzo di casa, non conta. */
+function altroDispositivo(req: IncomingMessage): boolean {
+  const da = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '')
+  if (!da || da === '::1' || da.startsWith('127.')) return false
+  return !Object.values(networkInterfaces()).some((elenco) => elenco?.some((rete) => rete.address === da))
 }
 
 function autorizzato(req: IncomingMessage): boolean {
@@ -233,9 +248,10 @@ function rispondi(req: IncomingMessage, res: ServerResponse): void {
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname
   if (pathname.startsWith('/api/')) {
     if (pathname !== '/api/health' && getSettings().richiediCodice && !autorizzato(req)) {
-      json(req, res, 401, { error: 'Serve il link dal Mac.' })
+      json(req, res, 401, { error: 'Serve il link dal computer.' })
       return
     }
+    if (pathname === '/api/state' && altroDispositivo(req)) visto = true
     void api(req, res, new URL(req.url || '/', 'http://127.0.0.1')).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error)
       if (!res.headersSent) json(req, res, 500, { error: message })

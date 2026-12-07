@@ -1,18 +1,21 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
-import type { ChatStart } from '../shared/types'
+import type { ChatStart, PreparazioneApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
 import { avviaDigest } from './digest'
 import { ascolta, pubblica } from './flusso'
-import { preparaPercorsi } from './percorsi'
+import { preparaPercorsi, pythonDiPartenza } from './percorsi'
+import { PREPARAZIONE } from './preparazione'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { creaServizio } from './servizio'
 import { getSettings, loadStore } from './store'
 
 let mainWindow: BrowserWindow | null = null
+let vassoio: Tray | null = null
+const suMac = process.platform === 'darwin'
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -23,8 +26,10 @@ function createWindow(): void {
     show: false,
     title: 'Lume',
     backgroundColor: '#0a0a0a',
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 18 },
+    // Il Mac ha i tre pallini dentro la finestra; altrove resta la barra di sistema, senza menu in vista.
+    ...(suMac
+      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 18 } }
+      : { autoHideMenuBar: true }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -54,29 +59,38 @@ function createWindow(): void {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 
-  const menu = Menu.buildFromTemplate([
+  Menu.setApplicationMenu(Menu.buildFromTemplate(vociMenu()))
+}
+
+function vociMenu(): MenuItemConstructorOptions[] {
+  const aggiornamenti: MenuItemConstructorOptions = {
+    label: 'Cerca aggiornamenti…',
+    click: () => void controllaAggiornamenti(mainWindow, true)
+  }
+  const esci: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Lume' }
+  const separa: MenuItemConstructorOptions = { type: 'separator' }
+  return [
     {
       label: 'Lume',
-      submenu: [
-        { role: 'about', label: 'Informazioni su Lume' },
-        {
-          label: 'Cerca aggiornamenti…',
-          click: () => void controllaAggiornamenti(mainWindow, true)
-        },
-        { type: 'separator' },
-        { role: 'hide', label: 'Nascondi Lume' },
-        { role: 'hideOthers', label: 'Nascondi le altre' },
-        { role: 'unhide', label: 'Mostra tutto' },
-        { type: 'separator' },
-        { role: 'quit', label: 'Esci da Lume' }
-      ]
+      submenu: suMac
+        ? [
+            { role: 'about', label: 'Informazioni su Lume' },
+            aggiornamenti,
+            separa,
+            { role: 'hide', label: 'Nascondi Lume' },
+            { role: 'hideOthers', label: 'Nascondi le altre' },
+            { role: 'unhide', label: 'Mostra tutto' },
+            separa,
+            esci
+          ]
+        : [aggiornamenti, separa, esci]
     },
     {
       label: 'Modifica',
       submenu: [
         { role: 'undo', label: 'Annulla' },
         { role: 'redo', label: 'Ripeti' },
-        { type: 'separator' },
+        separa,
         { role: 'cut', label: 'Taglia' },
         { role: 'copy', label: 'Copia' },
         { role: 'paste', label: 'Incolla' },
@@ -102,15 +116,43 @@ function createWindow(): void {
       label: 'Finestra',
       submenu: [
         { role: 'minimize', label: 'Contrai' },
-        { role: 'zoom', label: 'Zoom' },
+        ...(suMac ? [{ role: 'zoom' as const, label: 'Zoom' }] : []),
         { role: 'close', label: 'Chiudi' }
       ]
     }
-  ])
-  Menu.setApplicationMenu(menu)
+  ]
+}
+
+function mostraFinestra(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow()
+    return
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+/** Fuori dal Mac non c'è il Dock: Lume resta accesa nell'area di notifica, per il telefono. */
+function creaVassoio(): void {
+  if (suMac) return
+  const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
+  const icona = nativeImage.createFromPath(file)
+  if (icona.isEmpty()) return
+  vassoio = new Tray(icona.resize({ width: 32, height: 32 }))
+  vassoio.setToolTip('Lume è accesa')
+  vassoio.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Apri Lume', click: mostraFinestra },
+      { type: 'separator' },
+      { label: 'Esci', click: () => app.quit() }
+    ])
+  )
+  vassoio.on('click', mostraFinestra)
 }
 
 app.setName('Lume')
+if (process.platform === 'win32') app.setAppUserModelId('app.lume.desktop')
 preparaPercorsi()
 
 // Due copie sulla stessa cartella dati si sovrascriverebbero le chat.
@@ -118,9 +160,7 @@ const unica = app.requestSingleInstanceLock()
 if (!unica) app.quit()
 
 app.on('second-instance', () => {
-  if (!mainWindow) return
-  if (mainWindow.isMinimized()) mainWindow.restore()
-  mainWindow.focus()
+  if (app.isReady()) mostraFinestra()
 })
 
 function iconaDock(): string | null {
@@ -139,9 +179,11 @@ app.whenReady().then(() => {
     const icona = nativeImage.createFromPath(percorso)
     if (!icona.isEmpty()) app.dock?.setIcon(icona)
   }
+  if (!suMac) nativeTheme.themeSource = 'dark'
   loadStore()
   startRemote()
   createWindow()
+  creaVassoio()
   avviaDigest()
   setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
   app.on('activate', () => {
@@ -149,8 +191,9 @@ app.whenReady().then(() => {
   })
 })
 
+// Chiudere la finestra non spegne Lume: il telefono resta collegato.
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+  if (!suMac && !vassoio) app.quit()
 })
 
 app.on('before-quit', () => {
@@ -165,6 +208,12 @@ ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
 })
 
 ipcMain.handle('remote:info', () => remoteInfo())
+
+// Solo dalla finestra: scaricare modelli e installare librerie non passa dalla rete.
+ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
+  if (!Object.hasOwn(PREPARAZIONE, nome)) throw new Error('Operazione sconosciuta.')
+  return (PREPARAZIONE[nome as keyof PreparazioneApi] as (valore: unknown) => unknown)(valore)
+})
 
 ascolta((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
@@ -221,8 +270,8 @@ ipcMain.handle('dialog:python', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender)
   const options = {
     title: 'Scegli il Python del kit',
-    message: 'Seleziona l\'eseguibile Python del venv, di solito .venv/bin/python.',
-    properties: ['openFile'] as 'openFile'[],
+    message: `Seleziona il Python della ricerca, di solito ${pythonDiPartenza()}.`,
+    properties: ['openFile', 'showHiddenFiles'] as ('openFile' | 'showHiddenFiles')[],
     defaultPath: getSettings().pythonPath
   }
   const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
