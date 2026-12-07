@@ -1,6 +1,7 @@
 import { shell } from 'electron'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
-import type { Mode, Settings } from '../shared/types'
+import { impostazioniRicevute, MODELLO_MAX, modo, testo } from '../shared/richieste'
+import type { Settings } from '../shared/types'
 import { provaOra } from './automazioni'
 import { iscriviAllAvvio } from './avvio'
 import { compattaConversazione, OCCUPATO, rispostaInCorso, stopChat } from './chat'
@@ -83,8 +84,6 @@ const CAMBIANO: NomeOperazione[] = [
   'provaAutomazione'
 ]
 
-const testo = (valore: unknown): string => String(valore || '')
-
 function avvisando(esegui: Esecuzione): Esecuzione {
   const avvisa = () => pubblica({ type: 'cambiato' })
   return (corpo, chi) => {
@@ -104,7 +103,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     unloadModel: async (corpo) => {
       const settings = getSettings()
       try {
-        await unloadModel(settings, testo(corpo.model) || settings.defaultModel)
+        await unloadModel(settings, testo(corpo.model, MODELLO_MAX) || settings.defaultModel)
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         return { ...(await ollamaStatus(settings)), error: message }
@@ -113,24 +112,25 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     saveSettings: (corpo, chi) => {
-      const parziale = { ...corpo }
+      const parziale = impostazioniRicevute(corpo)
       if (chi.remoto) for (const chiave of CAMPI_SOLO_MAC) delete parziale[chiave]
       // L'ora del digest è un'automazione: vale la stessa regola.
       if (automazioniChiuse(chi)) delete parziale.digestOra
       const prima = getSettings().apriAllAvvio
-      updateSettings(parziale as Partial<Settings>)
+      updateSettings(parziale)
       if (getSettings().apriAllAvvio !== prima) iscriviAllAvvio(getSettings().apriAllAvvio)
       dopoImpostazioni()
       return fotografia(chi)
     },
 
     createConversation: (corpo, chi) => {
-      createConversation({ quadernoId: testo(corpo.quadernoId) })
+      createConversation({ quadernoId: testo(corpo.quadernoId, 80) })
       return fotografia(chi)
     },
 
     renameConversation: (corpo, chi) => {
-      renameConversation(testo(corpo.id), testo(corpo.title))
+      // Il titolo lo accorcia chi lo salva.
+      if (typeof corpo.title === 'string') renameConversation(testo(corpo.id), corpo.title)
       return fotografia(chi)
     },
 
@@ -148,7 +148,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     fissaConversazione: (corpo, chi) => {
-      fissaConversazione(testo(corpo.id), Boolean(corpo.fissata))
+      if (typeof corpo.fissata === 'boolean') fissaConversazione(testo(corpo.id), corpo.fissata)
       return fotografia(chi)
     },
 
@@ -170,22 +170,27 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     decidiMemoria: (corpo, chi) => {
-      decidiMemoria(testo(corpo.conversationId), testo(corpo.messageId), Boolean(corpo.tieni))
+      // Solo un sì o un no veri: la scritta "false" non deve valere un sì.
+      if (typeof corpo.tieni === 'boolean') decidiMemoria(testo(corpo.conversationId), testo(corpo.messageId), corpo.tieni)
       return fotografia(chi)
     },
 
     setActive: (corpo, chi) => {
-      setActive(testo(corpo.id) || null)
+      const id = testo(corpo.id)
+      // Un id che non è di nessuna chat non si salva. Vuoto vuol dire nessuna chat aperta.
+      if (getConversation(id)) setActive(id)
+      else if (corpo.id === '' || corpo.id == null) setActive(null)
       return fotografia(chi)
     },
 
     patchConversation: (corpo, chi) => {
       const conversation = getConversation(testo(corpo.id))
       if (!conversation) return fotografia(chi)
-      if (corpo.mode) conversation.mode = corpo.mode as Mode
-      if (typeof corpo.model === 'string' && corpo.model) {
-        conversation.model = corpo.model
-        updateSettings({ defaultModel: corpo.model })
+      conversation.mode = modo(corpo.mode) ?? conversation.mode
+      const model = testo(corpo.model, MODELLO_MAX)
+      if (model) {
+        conversation.model = model
+        updateSettings({ defaultModel: model })
       }
       if (typeof corpo.webSearch === 'boolean') conversation.webSearch = corpo.webSearch
       if (getSettings().quaderni.some((quaderno) => quaderno.id === corpo.quadernoId)) {
@@ -218,7 +223,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     salvaAutomazione: (corpo, chi) => {
       const rifiuto = automazioniChiuse(chi)
         ? SOLO_CON_CODICE
-        : salvaAutomazione({ ...corpo, id: testo(corpo.id) || crypto.randomUUID() })
+        : salvaAutomazione({ ...corpo, id: testo(corpo.id, 80) || crypto.randomUUID() })
           ? ''
           : 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.'
       return { ok: !rifiuto, errore: rifiuto || undefined, state: fotografia(chi) }
