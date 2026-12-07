@@ -57,8 +57,10 @@ export function PrimeScelte({
       {/* In una finestra bassa si scorre: il tasto «Avanti» non resta fuori. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center px-5 pb-8">
-          <div className="si-accende">
+          <div className="si-accende flex flex-col items-center">
             <Mark size={44} accesa />
+            {/* La cera sotto la fiamma, come nel disegno scelto. Il margine toglie il vuoto in fondo al disegno. */}
+            <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-[#e9e1d2]" />
           </div>
           <div key={passo} className="entra w-full">
             <h1 id="scelta-domanda" className="mt-5 text-center text-2xl font-semibold tracking-tight">
