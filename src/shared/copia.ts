@@ -1,6 +1,7 @@
 import { documentiDi } from './allegati'
 import { normalizzaQuaderni } from './quaderni'
 import type { ArchivioFile, Conversation, Documento, Mode, OllamaMessage, UiMessage, Versione } from './types'
+import { DOCUMENTO_MAX } from './documenti'
 
 const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
@@ -17,7 +18,7 @@ function documento(value: unknown): Documento | undefined {
   if (!value || typeof value !== 'object') return undefined
   const row = value as { nome?: unknown; testo?: unknown; tagliato?: unknown }
   const nome = testo(row.nome, 120).replace(/[\r\n]/g, ' ').trim()
-  const corpo = testo(row.testo, 14000).replace(/\u0000/g, '').trim()
+  const corpo = testo(row.testo, DOCUMENTO_MAX).replace(/\u0000/g, '').trim()
   if (!nome || !corpo) return undefined
   return { nome, testo: corpo, tagliato: Boolean(row.tagliato) }
 }
