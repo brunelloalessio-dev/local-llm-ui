@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.13.1 — 2026-12-07
+
+- Sull'iPhone, a computer spento o con Lume chiusa, l'icona si apre e mostra la candela spenta, invece di restare nera o dare l'errore di Safari. Dopo l'aggiornamento apri Lume dal telefono una volta con il computer acceso.
+
 ## 1.13.0 — 2026-12-07
 
 - **Automazioni**: nella barra a sinistra, le richieste che partono da sole. Ognuna è una candela da accendere, con ora, giorni e progetto, e il tasto **Prova ora**.
