@@ -9,7 +9,10 @@
     "build": "electron-vite build",
     "build:web": "vite build --config vite.web.config.ts",
     "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never",
-    "installa": "node scripts/installa.mjs"
+    "installa": "node scripts/installa.mjs",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
+    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" && python3 -B -m unittest discover -s test -p \"test_*.py\"",
+    "controlla": "npm run typecheck && npm test"
   },
   "build": {
     "appId": "app.lume.desktop",

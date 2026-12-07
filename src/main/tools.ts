@@ -42,11 +42,11 @@ function parseStdout(stdout: string): ToolPayload {
 }
 
 export class ToolError extends Error {
-  constructor(
-    message: string,
-    readonly missingPython: boolean
-  ) {
+  readonly missingPython: boolean
+
+  constructor(message: string, missingPython: boolean) {
     super(message)
+    this.missingPython = missingPython
   }
 }
 
