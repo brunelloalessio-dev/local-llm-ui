@@ -25,7 +25,7 @@ npm version X.Y.Z --no-git-tag-version
 
 ## 3. Registro dei cambiamenti
 
-In `CHANGELOG.md` il titolo «Da pubblicare» diventa `X.Y.Z — AAAA-MM-GG`. Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
+In `CHANGELOG.md` il titolo «Non ancora uscito» diventa `X.Y.Z — AAAA-MM-GG`. Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
 
 ## 4. Controlli e prova sul Mac
 
@@ -79,8 +79,18 @@ gh api repos/brunelloalessio-dev/local-llm-ui/releases/latest --jq '.tag_name, .
 
 `git push` non pubblica la pagina di https://lume-lemon-eight.vercel.app.
 
+Si pubblica **da una copia pulita del commit**, mai dalla cartella di lavoro: Vercel caricherebbe anche i file che git non vede (appunti, piani). Servono una cartella temporanea vuota con il nome del progetto e, dentro, `.vercel/project.json`:
+
 ```bash
-npx vercel deploy --prod
+git archive vX.Y.Z | tar -x -C <copia>
+```
+
+```bash
+mkdir <copia>/.vercel && cp .vercel/project.json <copia>/.vercel/
+```
+
+```bash
+npx vercel deploy --prod --cwd <copia>
 ```
 
 Prima di pubblicarla:
