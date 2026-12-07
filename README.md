@@ -1,58 +1,49 @@
 # Lume
 
-Chat desktop per macOS (Apple Silicon). Interfaccia scura, colonna centrale, modello in locale con [Ollama](https://ollama.com) sull'API nativa `POST /api/chat` (così passano `options.num_ctx` e `think`). La ricerca web, se la accendi, usa DuckDuckGo tramite la libreria `ddgs`, senza chiave.
+Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com). La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser: il modello resta sul Mac, da fuori casa non si collega.
 
-## Base dell'interfaccia
+Versione 1.0.0. L’installer è `release/Lume-1.0.0-arm64.dmg`, per Apple Silicon, senza firma.
 
-L'interfaccia è scritta per questo progetto, non è un fork. Ho guardato client Ollama con licenza MIT e nessuno era una base adatta: o mancano Vite, TypeScript e Tailwind, o usano l'API compatibile OpenAI (che qui non va bene, perché `num_ctx` e `think` verrebbero ignorati) e una ricerca a pagamento.
+## Cosa si può fare
 
-Progetti valutati e non usati:
+- Scrivere in chat e ricevere la risposta a mano a mano che il modello la genera.
+- Tenere lo storico sul Mac: nuova chat, rinomina, elimina.
+- Accendere **Web** per cercare su DuckDuckGo e leggere le pagine utili. Le fonti compaiono sopra la risposta.
+- Accendere **Ragiona** quando serve un passaggio in più prima della risposta. È più lento.
+- Cambiare modalità: **Chat**, **Digest notizie**, **Recap**, **Analisi**. Le tre di report usano il prompt in `~/Documents/llm-locale/prompt_sistema.md`, se c’è, altrimenti la copia dentro l’app.
+- Scegliere il modello tra quelli installati in Ollama.
+- Esportare una risposta finita in Markdown.
+- Aprire le stesse chat da un altro computer di casa, con Chrome o Safari.
 
-- [sufianetaouil/ollama-chat-desktop](https://github.com/sufianetaouil/ollama-chat-desktop) (MIT) — Electron e React, JavaScript, senza tool calling.
-- [abszar/ollama-ui-chat](https://github.com/abszar/ollama-ui-chat) (MIT) — Electron, React e TypeScript, ma Material UI, Create React App e storico solo in `localStorage`.
-- [wearetriple/local-llm-desktop](https://github.com/wearetriple/local-llm-desktop) (MIT) — Electron e React, senza ricerca locale.
-- [zackledotcom/hellogpt](https://github.com/zackledotcom/hellogpt) (MIT) — Vite e Tailwind, progetto ancora abbozzato.
-- [IterationLabz/prism](https://github.com/IterationLabz/prism) (MIT) — stack vicino (Electron, Vite, React, TypeScript, Tailwind), ma parla con l'API compatibile OpenAI e cerca sul web con Tavily.
+In ogni richiesta il modello riceve la data e l’ora di Europe/Rome. La ricerca toglie gli anni passati dalla query e, se non trova nulla, riprova senza limite di tempo.
 
-La logica di ricerca (anni passati tolti dalla query, secondo tentativo con regione `wt-wt` e senza `timelimit`, estrazione del testo della pagina) riprende `digest.py` del kit in `~/Documents/llm-locale`.
+## Su questo Mac
 
-## Requisiti
+Servono Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gemma4:26b-a4b-it-qat`. Il contesto predefinito è 16384 token. Su un MacBook Air M5 da 24 GB è il valore di partenza: se il modello non entra in memoria, abbassalo a 8192 dalle impostazioni.
 
-- Mac con Apple Silicon (provato su MacBook Air M5, 24 GB di memoria unificata)
-- macOS aggiornato
-- [Node.js](https://nodejs.org) 20 o più recente
-- [Ollama](https://ollama.com/download) avviato, in ascolto su `http://127.0.0.1:11434`
-- Il modello `gemma4:26b-a4b-it-qat` (o un altro modello Ollama con i tool)
-- Il kit Python in `~/Documents/llm-locale`, con il virtualenv `.venv` e il pacchetto `ddgs`
+Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`. Restano sul Mac anche quando le apri dal browser.
 
-Il contesto predefinito è 16384 token. Su 24 GB è il valore di partenza: se il modello non entra in memoria, abbassalo a 8192 dalle impostazioni e chiudi il browser pesante.
-
-## Installazione
-
-Dalla cartella del progetto:
-
-```bash
-npm install
-npm run dev
-```
-
-`npm run dev` apre la finestra in sviluppo (Electron, Vite, ricarica del codice).
-
-Per creare un'immagine disco per Apple Silicon, senza firma (va bene per uso personale):
-
-```bash
-npm run dist
-```
-
-Il file è `release/Lume-<versione>-arm64.dmg`. Aprilo e trascina **Lume** in Applicazioni.
-
-Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`.
+Per installare la versione 1, apri `release/Lume-1.0.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
 
 ## Da un altro computer, sulla stessa rete
 
-Apri [la pagina](https://lume-lemon-eight.vercel.app) mentre Lume è aperto sul Mac e i due computer sono sulla stessa rete Wi-Fi. Chrome cerca il Mac da solo; la prima volta chiede il permesso di vedere la rete locale. Safari quel permesso non lo chiede: dalla pagina si apre `http://lume.local:8787`, sempre lo stesso indirizzo. Da fuori casa non si collega, il modello resta su questo Mac. La prima volta macOS può chiedere di accettare le connessioni in entrata.
+Lume deve essere aperto sul Mac, e i due computer sulla stessa Wi-Fi. La prima volta macOS può chiedere di accettare le connessioni in entrata.
 
-## Aprire l'app non firmata
+- **Chrome.** Apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app). La pagina cerca il Mac da sola. La prima volta il browser chiede di vedere la rete locale: va consentito. Dopo, si collega da sola.
+- **Safari.** Safari non chiede quel permesso. Dalla pagina premi **Apri Lume**, oppure vai direttamente a [http://lume.local:8787](http://lume.local:8787). L’indirizzo non cambia.
+
+Da fuori casa la pagina si apre, ma non trova il Mac. Chi è sulla stessa Wi-Fi può usare il modello finché Lume è aperto: non c’è un codice da copiare.
+
+## Come si usa
+
+- **Invio** manda il messaggio. **Maiusc+Invio** va a capo.
+- La barra a sinistra tiene lo storico. Il menu Conversazione ha anche ⌘N.
+- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto.
+- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento.
+
+Il ciclo di ricerca fa al massimo 8 passaggi. Se il modello risponde vuoto, gli viene chiesto di scrivere con il materiale che ha già.
+
+## Aprire l’app non firmata
 
 macOS blocca le app senza firma dello sviluppatore.
 
@@ -60,61 +51,58 @@ macOS blocca le app senza firma dello sviluppatore.
 2. Nel Finder, tasto destro (o Ctrl-clic) su **Lume** › **Apri**.
 3. Nel dialogo, clicca di nuovo **Apri**.
 
-Se macOS dice che l'app è danneggiata o che lo sviluppatore non può essere verificato anche dopo il tasto destro, togli la quarantena nel Terminale e riprova con il tasto destro › Apri:
+Se macOS dice che l’app è danneggiata anche dopo il tasto destro, togli la quarantena e riprova:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Lume.app"
 ```
 
-L'app non è notarizzata. Non va distribuita: è per questo Mac.
+L’app non è notarizzata. È per questo Mac.
 
-## Come si usa
+## Rifare l’app da codice
 
-- **Invio** manda il messaggio. **Maiusc+Invio** va a capo.
-- La sidebar a sinistra tiene lo storico: nuova chat, rinomina (doppio clic o menu ···), elimina. Il menu Conversazione ha anche ⌘N.
-- **Ricerca web**, accanto all'input, accende gli strumenti `web_search` e `fetch_page`. Le ricerche e le pagine lette compaiono sopra la risposta, come «Ho cercato: …», e si aprono con un clic.
-- Il selettore del modello legge `GET /api/tags`. Le modalità sono **Chat**, **Digest notizie**, **Recap** e **Analisi**. Le tre modalità di report usano `~/Documents/llm-locale/prompt_sistema.md` (se c'è; altrimenti la copia inclusa nell'app) e cambiano il tipo di report. La Chat usa le stesse regole di condotta, senza il formato lungo del report. In ogni prompt c'è la data e l'ora di Europe/Rome.
-- **Esporta .md**, sotto una risposta finita, salva quel Markdown.
-- Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta lo carica e può richiedere un minuto.
-- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, `num_ctx`, temperatura, percorso del Python, numero massimo di risultati, interruttore `think`.
+Dalla cartella del progetto, con Node.js 20 o più recente:
 
-Il ciclo di ricerca fa al massimo 8 passaggi. Se il modello risponde vuoto, gli viene chiesto di scrivere la risposta con il materiale che ha già.
+```bash
+npm install
+npm run dev
+```
+
+`npm run dev` apre la finestra di sviluppo. Per ricreare l’installer:
+
+```bash
+npm run dist
+```
+
+La ricerca web usa il Python del kit in `~/Documents/llm-locale` (virtualenv `.venv` e pacchetto `ddgs`), non un servizio a pagamento. L’API è quella nativa di Ollama, `POST /api/chat`, così passano contesto e ragionamento.
 
 ## Problemi comuni
 
-**Ollama non è attivo.** Apri l'app Ollama, oppure nel Terminale `ollama serve`. Controlla che l'URL nelle impostazioni sia `http://127.0.0.1:11434`.
+**Ollama non è attivo.** Apri l’app Ollama, oppure nel Terminale `ollama serve`. L’URL nelle impostazioni deve essere `http://127.0.0.1:11434`.
 
-**Il modello non è installato.** Il messaggio in chat indica il comando, di solito:
+**Il modello non è installato.**
 
 ```bash
 ollama pull gemma4:26b-a4b-it-qat
 ```
 
-**Il modello non è caricato / la prima risposta è lenta.** È normale: sono circa 16 GB da portare in memoria. Il pallino resta ambra finché `ollama ps` non mostra il modello. Se Ollama risponde che non c'è memoria, chiudi le altre app e porta `num_ctx` a 8192.
+**La prima risposta è lenta.** Sono circa 16 GB da portare in memoria. Il pallino resta ambra finché il modello non compare. Se Ollama dice che non c’è memoria, chiudi le altre app e porta il contesto a 8192.
 
-**La ricerca web fallisce.** Nelle impostazioni il Python deve essere l'eseguibile del virtualenv, non il `python3` di sistema:
+**La ricerca web fallisce.** Nelle impostazioni il Python deve essere l’eseguibile del virtualenv:
 
 ```text
 ~/Documents/llm-locale/.venv/bin/python
 ```
 
-Se manca `ddgs`, dalla cartella del kit:
+Se manca `ddgs`:
 
 ```bash
 source .venv/bin/activate
 python -m pip install ddgs
 ```
 
-Una prova senza il modello:
+**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari va su `http://lume.local:8787`; se vede ancora la pagina vecchia, ricarica forzatamente.
 
-```bash
-~/Documents/llm-locale/.venv/bin/python python/strumenti.py <<'EOF'
-{"cmd":"web_search","query":"example domain","max_results":2}
-EOF
-```
+**L’app non si apre dopo il .dmg.** Tasto destro › Apri, ed eventualmente `xattr`.
 
-**Risposta vuota o tagliata.** Disattiva `think` se è acceso. Se il contesto è troppo corto per le pagine lette, alza `num_ctx` solo se la memoria regge. Il modello a volte scrive l'anno del suo addestramento nella query: lo script toglie gli anni passati e, se non c'è nulla, riprova senza filtro temporale.
-
-**L'app non si apre dopo il .dmg.** Vedi sopra: tasto destro › Apri, ed eventualmente `xattr`.
-
-**La finestra di sviluppo non si apre.** `npm run dev` va lanciato da un Terminale con accesso allo schermo, non da un ambiente senza finestra. Se la porta di Vite è occupata, chiudi l'altra copia di Lume.
+**La finestra di sviluppo non si apre.** `npm run dev` va lanciato da un Terminale con accesso allo schermo. Se la porta è occupata, chiudi l’altra copia di Lume.
