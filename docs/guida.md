@@ -134,7 +134,7 @@ Lume deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La pr
 2. **Condividi** › **Aggiungi a Home**, poi conferma.
 3. Apri Lume dall'icona.
 
-Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, o l'icona ha un bordo bianco o doppio, toglila e rifai i passi.
+Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, l'icona ha un bordo bianco o doppio, o il titolo in alto è sfumato, toglila e rifai i passi.
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
