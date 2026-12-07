@@ -10,6 +10,7 @@ import type {
   OllamaStatus,
   PersistedState,
   RemoteInfo,
+  CompattaRisultato,
   RewindResult,
   Settings
 } from '../shared/types'
@@ -26,6 +27,7 @@ const api: LumeApi = {
   fissaConversazione: (id: string, fissata: boolean): Promise<PersistedState> =>
     ipcRenderer.invoke('conversation:fissa', id, fissata),
   rewindLastTurn: (id: string): Promise<RewindResult> => ipcRenderer.invoke('conversation:rewind', id),
+  compattaChat: (id: string): Promise<CompattaRisultato> => ipcRenderer.invoke('conversation:compatta', id),
   decidiMemoria: (conversationId: string, messageId: string, tieni: boolean): Promise<PersistedState> =>
     ipcRenderer.invoke('conversation:memoria', conversationId, messageId, tieni),
   setActive: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:active', id),

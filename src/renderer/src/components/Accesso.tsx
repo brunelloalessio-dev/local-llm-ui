@@ -12,6 +12,30 @@ function safariSullaPaginaPubblica(): boolean {
   return /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|CriOS|EdgiOS|FxiOS|Firefox/.test(ua)
 }
 
+export function MacAssente({ riprovo, onRiprova }: { riprovo: boolean; onRiprova: () => void }) {
+  return (
+    <div className="grid h-full place-items-center px-6">
+      <div className="w-full max-w-md text-center">
+        <div className="mx-auto mb-8 grid h-28 w-28 place-items-center">
+          <Mark size={42} />
+        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il Mac…' : 'Il Mac non risponde'}</h1>
+        <p className="mt-3 text-sm leading-6 text-white/50">
+          Lume è chiusa, oppure il Mac è in stop. Aprila e resta sulla stessa Wi-Fi, poi riprova.
+        </p>
+        <button
+          type="button"
+          onClick={onRiprova}
+          disabled={riprovo}
+          className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
+        >
+          Riprova
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari'>(() =>
     safariSullaPaginaPubblica() ? 'safari' : 'cerco'

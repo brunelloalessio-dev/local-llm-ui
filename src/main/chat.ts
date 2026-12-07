@@ -11,6 +11,10 @@ type Emit = (event: ChatEvent) => void
 
 let current: AbortController | null = null
 
+export function staScrivendo(): boolean {
+  return current !== null
+}
+
 function titleFrom(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim()
   if (!clean) return 'Nuova chat'
@@ -390,4 +394,62 @@ function finishError(emit: Emit, conversation: Conversation, messageId: string, 
 function aborted(emit: Emit, conversation: Conversation): void {
   saveConversation(conversation)
   emit({ type: 'aborted', conversation })
+}
+
+const RIASSUNTO = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
+Tieni decisioni, fatti, nomi, numeri e il contenuto utile dei documenti.
+Niente preamboli e niente elenchi di fonti. Massimo 2000 caratteri.`
+
+function testoPerRiassunto(conversation: Conversation): string {
+  const blocchi: string[] = []
+  for (const message of conversation.messages) {
+    if (message.role === 'user') {
+      const parti = [message.content.trim()]
+      if (message.documento) {
+        parti.push(`Documento «${message.documento.nome}»:\n${message.documento.testo.slice(0, 2000)}`)
+      }
+      if (message.image) parti.push('Foto allegata.')
+      const testo = parti.filter(Boolean).join('\n')
+      if (testo) blocchi.push(`Utente:\n${testo}`)
+    } else if (message.content.trim() && !message.error) {
+      blocchi.push(`Assistente:\n${message.content.trim().slice(0, 2500)}`)
+    }
+  }
+  let testo = blocchi.join('\n\n')
+  if (testo.length > 7000) testo = `${testo.slice(0, 1500)}\n\n[…]\n\n${testo.slice(-5000)}`
+  return testo
+}
+
+/** Sostituisce il contesto del modello con un riassunto. I messaggi in chat restano. */
+export async function compattaConversazione(id: string): Promise<{ ok: true } | { ok: false; errore: string }> {
+  if (staScrivendo()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
+  const conversation = getConversation(id)
+  if (!conversation || conversation.messages.length < 2) {
+    return { ok: false, errore: 'Servono almeno un paio di messaggi.' }
+  }
+  const testo = testoPerRiassunto(conversation)
+  if (testo.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
+  const settings = getSettings()
+  const model = conversation.model || settings.defaultModel
+  let raw = ''
+  try {
+    raw = await askOnce(settings, model, RIASSUNTO, testo, AbortSignal.timeout(90_000))
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    return { ok: false, errore: message || 'Non riesco a riassumere adesso.' }
+  }
+  const riassunto = raw.replace(/\s+\n/g, '\n').trim().slice(0, 4000)
+  if (!riassunto) return { ok: false, errore: 'Il modello non ha scritto il riassunto. Controlla che Ollama sia attivo.' }
+  const fresco = getConversation(id)
+  if (!fresco) return { ok: false, errore: 'Chat non trovata.' }
+  fresco.transcript = [
+    {
+      role: 'user',
+      content: `Riassunto della chat fin qui. Usalo come contesto, senza ripeterlo se non serve:\n\n${riassunto}`
+    },
+    { role: 'assistant', content: 'Continuo da questo riassunto.' }
+  ]
+  fresco.contestoCompatto = true
+  saveConversation(fresco)
+  return { ok: true }
 }

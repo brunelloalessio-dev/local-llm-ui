@@ -93,6 +93,8 @@ export type Conversation = {
   quadernoId?: string
   /** Resta in cima allo storico e non scade con i giorni. Al massimo due. */
   fissata?: boolean
+  /** Il modello ha solo un riassunto: i messaggi in chat restano visibili. */
+  contestoCompatto?: boolean
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
@@ -156,6 +158,12 @@ export type ImportaRisultato = {
   state: PersistedState
 }
 
+export type CompattaRisultato = {
+  ok: boolean
+  errore?: string
+  state: PersistedState
+}
+
 export const DEFAULT_MODEL = 'gemma4:26b-a4b-it-qat'
 
 export const LIMITS = {
@@ -175,6 +183,7 @@ export type LumeApi = {
   deleteConversation: (id: string) => Promise<PersistedState>
   fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
+  compattaChat: (id: string) => Promise<CompattaRisultato>
   decidiMemoria: (conversationId: string, messageId: string, tieni: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (

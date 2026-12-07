@@ -3,7 +3,7 @@ import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { ChatStart, Settings } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
-import { startChat, stopChat } from './chat'
+import { compattaConversazione, startChat, stopChat } from './chat'
 import { remoteInfo, startRemote, stopRemote } from './remote'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
@@ -206,6 +206,11 @@ ipcMain.handle('quaderno:apri', async (_event, id: string) => {
   const errore = await shell.openPath(percorso)
   if (errore) return { ok: false, errore: 'Il file non si apre.' }
   return { ok: true }
+})
+
+ipcMain.handle('conversation:compatta', async (_event, id: string) => {
+  const result = await compattaConversazione(String(id || ''))
+  return { ...result, state: snapshot() }
 })
 
 ipcMain.handle('conversation:rewind', (_event, id: string) => {
