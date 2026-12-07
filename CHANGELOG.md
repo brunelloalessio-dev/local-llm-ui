@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.13.0 — 2026-12-07
+
+- **Automazioni**: nella barra a sinistra, le richieste che partono da sole. Ognuna è una candela da accendere, con ora, giorni e progetto, e il tasto **Prova ora**.
+- **Calcolatrice**: per i conti il modello non va più a memoria, anche con Web spento. Sopra la risposta si legge **Ho fatto i conti** e quali numeri ci ha messo.
+- Dal telefono le automazioni, digest compreso, si cambiano solo con il codice d’accesso acceso.
+
 ## 1.12.0 — 2026-12-07
 
 - Quando il computer non si raggiunge compare una candela spenta che fuma. Anche aprendo la pagina da zero, ora riprova da sola.
