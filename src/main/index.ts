@@ -1,43 +1,16 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell } from 'electron'
 import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import type { ChatStart, Settings } from '../shared/types'
+import type { Corpo, NomeOperazione } from '../shared/operazioni'
+import type { ChatStart } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
-import { compattaConversazione, startChat, stopChat } from './chat'
+import { startChat, stopChat } from './chat'
 import { preparaPercorsi } from './percorsi'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
-import { ollamaStatus, unloadModel } from './ollama'
-import {
-  allineaQuaderni,
-  createConversation,
-  decidiMemoria,
-  deleteConversation,
-  esportaArchivio,
-  fileQuaderno,
-  fissaConversazione,
-  getSettings,
-  importaArchivio,
-  rewindLastTurn,
-  getState,
-  loadStore,
-  renameConversation,
-  saveConversation,
-  setActive,
-  sortedConversations,
-  updateSettings
-} from './store'
+import { creaServizio } from './servizio'
+import { getSettings, loadStore } from './store'
 
 let mainWindow: BrowserWindow | null = null
-
-function snapshot() {
-  allineaQuaderni()
-  const state = getState()
-  return {
-    settings: state.settings,
-    conversations: sortedConversations(),
-    activeId: state.activeId
-  }
-}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -54,7 +27,7 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
 
@@ -181,102 +154,11 @@ app.on('before-quit', () => {
   stopRemote()
 })
 
-ipcMain.handle('state:get', () => snapshot())
+const servizio = creaServizio(() => applicaRete())
 
-ipcMain.handle('settings:save', (_event, partial: Partial<Settings>) => {
-  updateSettings(partial)
-  applicaRete()
-  return snapshot()
-})
-
-ipcMain.handle('ollama:status', async () => ollamaStatus(getSettings()))
-
-ipcMain.handle('ollama:unload', async (_event, model: string) => {
-  const settings = getSettings()
-  const name = String(model || settings.defaultModel)
-  try {
-    await unloadModel(settings, name)
-  } catch (error) {
-    const status = await ollamaStatus(settings)
-    const message = error instanceof Error ? error.message : String(error)
-    return { ...status, error: message }
-  }
-  return ollamaStatus(settings)
-})
-
-ipcMain.handle('conversation:create', () => {
-  createConversation()
-  return snapshot()
-})
-
-ipcMain.handle('conversation:rename', (_event, id: string, title: string) => {
-  renameConversation(id, title)
-  return snapshot()
-})
-
-ipcMain.handle('conversation:delete', (_event, id: string) => {
-  deleteConversation(id)
-  return snapshot()
-})
-
-ipcMain.handle('conversation:fissa', (_event, id: string, fissata: boolean) => {
-  fissaConversazione(id, Boolean(fissata))
-  return snapshot()
-})
-
-ipcMain.handle('quaderno:apri', async (_event, id: string) => {
-  const percorso = fileQuaderno(String(id || ''))
-  if (!percorso) return { ok: false, errore: 'Salva il quaderno, poi aprilo sul Mac.' }
-  const errore = await shell.openPath(percorso)
-  if (errore) return { ok: false, errore: 'Il file non si apre.' }
-  return { ok: true }
-})
-
-ipcMain.handle('conversation:compatta', async (_event, id: string) => {
-  const result = await compattaConversazione(String(id || ''))
-  return { ...result, state: snapshot() }
-})
-
-ipcMain.handle('conversation:rewind', (_event, id: string) => {
-  const result = rewindLastTurn(id)
-  return {
-    text: result?.text ?? null,
-    image: result?.image ?? null,
-    documento: result?.documento ?? null,
-    documenti: result?.documenti ?? [],
-    state: snapshot()
-  }
-})
-
-ipcMain.handle('archivio:leggi', () => esportaArchivio())
-
-ipcMain.handle('archivio:importa', (_event, raw: unknown) => {
-  const result = importaArchivio(raw)
-  return { ...result, state: snapshot() }
-})
-
-ipcMain.handle('conversation:memoria', (_event, conversationId: string, messageId: string, tieni: boolean) => {
-  decidiMemoria(conversationId, messageId, tieni)
-  return snapshot()
-})
-
-ipcMain.handle('conversation:active', (_event, id: string) => {
-  setActive(id)
-  return snapshot()
-})
-
-ipcMain.handle('conversation:patch', (_event, id: string, patch: { mode?: ConversationPatch['mode']; model?: string; webSearch?: boolean }) => {
-  const state = getState()
-  const conversation = state.conversations.find((item) => item.id === id)
-  if (!conversation) return snapshot()
-  if (patch.mode) conversation.mode = patch.mode
-  if (typeof patch.model === 'string' && patch.model) {
-    conversation.model = patch.model
-    updateSettings({ defaultModel: patch.model })
-  }
-  if (typeof patch.webSearch === 'boolean') conversation.webSearch = patch.webSearch
-  saveConversation(conversation)
-  return snapshot()
+ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
+  if (!Object.hasOwn(servizio, nome)) throw new Error('Operazione sconosciuta.')
+  return servizio[nome](corpo || {}, { remoto: false })
 })
 
 ipcMain.handle('remote:info', () => remoteInfo())
@@ -347,8 +229,4 @@ function sanitizeName(name: string): string {
     .trim()
     .slice(0, 60)
   return `${clean || 'risposta'}.md`
-}
-
-type ConversationPatch = {
-  mode?: 'chat' | 'digest' | 'recap' | 'analisi'
 }

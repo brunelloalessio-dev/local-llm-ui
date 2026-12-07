@@ -1,40 +1,17 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type {
-  ArchivioFile,
-  ChatEvent,
-  ChatStart,
-  ExportResult,
-  ImportaRisultato,
-  LumeApi,
-  Mode,
-  OllamaStatus,
-  PersistedState,
-  RemoteInfo,
-  CompattaRisultato,
-  RewindResult,
-  Settings
-} from '../shared/types'
+import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione, type Operazione } from '../shared/operazioni'
+import type { ChatEvent, ChatStart, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
-const api: LumeApi = {
-  getState: (): Promise<PersistedState> => ipcRenderer.invoke('state:get'),
-  saveSettings: (settings: Partial<Settings>): Promise<PersistedState> => ipcRenderer.invoke('settings:save', settings),
-  ollamaStatus: (): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:status'),
-  unloadModel: (model: string): Promise<OllamaStatus> => ipcRenderer.invoke('ollama:unload', model),
-  createConversation: (): Promise<PersistedState> => ipcRenderer.invoke('conversation:create'),
-  renameConversation: (id: string, title: string): Promise<PersistedState> =>
-    ipcRenderer.invoke('conversation:rename', id, title),
-  deleteConversation: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:delete', id),
-  fissaConversazione: (id: string, fissata: boolean): Promise<PersistedState> =>
-    ipcRenderer.invoke('conversation:fissa', id, fissata),
-  rewindLastTurn: (id: string): Promise<RewindResult> => ipcRenderer.invoke('conversation:rewind', id),
-  compattaChat: (id: string): Promise<CompattaRisultato> => ipcRenderer.invoke('conversation:compatta', id),
-  decidiMemoria: (conversationId: string, messageId: string, tieni: boolean): Promise<PersistedState> =>
-    ipcRenderer.invoke('conversation:memoria', conversationId, messageId, tieni),
-  setActive: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:active', id),
-  patchConversation: (
-    id: string,
-    patch: { mode?: Mode; model?: string; webSearch?: boolean }
-  ): Promise<PersistedState> => ipcRenderer.invoke('conversation:patch', id, patch),
+const operazioni = Object.fromEntries(
+  NOMI_OPERAZIONI.map((nome) => [
+    nome,
+    (...argomenti: unknown[]) =>
+      ipcRenderer.invoke('operazione', nome, (OPERAZIONI[nome] as Operazione).corpo(...argomenti))
+  ])
+)
+
+/** Quello che esiste solo nella finestra del Mac. */
+const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
   startChat: (request: ChatStart): void => {
     ipcRenderer.send('chat:start', request)
   },
@@ -53,14 +30,11 @@ const api: LumeApi = {
   },
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
-  leggiArchivio: (): Promise<ArchivioFile> => ipcRenderer.invoke('archivio:leggi'),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
-  importaArchivio: (file: unknown): Promise<ImportaRisultato> => ipcRenderer.invoke('archivio:importa', file),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
-  apriQuaderno: (id: string): Promise<{ ok: boolean; errore?: string }> => ipcRenderer.invoke('quaderno:apri', id),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info')
 }
 
-contextBridge.exposeInMainWorld('lume', api)
+contextBridge.exposeInMainWorld('lume', { ...operazioni, ...soloMac } as unknown as LumeApi)

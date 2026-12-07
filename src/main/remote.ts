@@ -1,34 +1,17 @@
-import { spawn, spawnSync, type ChildProcess } from 'child_process'
+import { spawn, type ChildProcess } from 'child_process'
 import { randomBytes, timingSafeEqual } from 'crypto'
-import { createWriteStream, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
-import { get as httpsGet } from 'https'
 import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize } from 'path'
-import { app, shell } from 'electron'
-import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
-import { compattaConversazione, startChat, stopChat } from './chat'
-import { ollamaStatus, unloadModel } from './ollama'
+import { app } from 'electron'
+import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
+import type { ChatEvent, ChatStart, RemoteInfo } from '../shared/types'
+import { startChat, stopChat } from './chat'
 import { hostAmmesso, origineAmmessa } from './guardia'
 import { inProva, porta } from './percorsi'
-import {
-  allineaQuaderni,
-  createConversation,
-  decidiMemoria,
-  deleteConversation,
-  esportaArchivio,
-  fileQuaderno,
-  fissaConversazione,
-  getSettings,
-  importaArchivio,
-  rewindLastTurn,
-  getState,
-  renameConversation,
-  saveConversation,
-  setActive,
-  sortedConversations,
-  updateSettings
-} from './store'
+import { creaServizio } from './servizio'
+import { getSettings } from './store'
 
 /** Pagina pubblica. Si riempie dopo il deploy. */
 export const PAGINA_WEB = 'https://lume-lemon-eight.vercel.app'
@@ -36,14 +19,11 @@ export const PAGINA_WEB = 'https://lume-lemon-eight.vercel.app'
 type Accesso = { token: string }
 
 let server: Server | null = null
-let tunnel: ChildProcess | null = null
-let publicUrl: string | null = null
 let accesso: Accesso = { token: '' }
 let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
 let generazione = 0
 let erroreRete: string | null = null
 
-const CAMPI_SOLO_MAC = ['pythonPath', 'ollamaUrl', 'provider', 'openaiBaseUrl', 'apiKey'] as const
 let feedSeq = 0
 const feed: { n: number; event: ChatEvent }[] = []
 
@@ -72,17 +52,6 @@ function caricaAccesso(): void {
   writeFileSync(fileAccesso(), JSON.stringify(accesso, null, 2), 'utf8')
 }
 
-function snapshot() {
-  allineaQuaderni()
-  const state = getState()
-  const { apiKey: _chiave, ...settings } = state.settings
-  return {
-    settings,
-    conversations: sortedConversations(),
-    activeId: state.activeId
-  }
-}
-
 function lanHost(): string | null {
   const nets = networkInterfaces()
   for (const list of Object.values(nets)) {
@@ -102,8 +71,7 @@ export function remoteInfo(): RemoteInfo {
   const host = lanHost()
   const lanApi = host ? `http://${host}:${porta()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
-  const publicLink = publicUrl ? linkAccesso(PAGINA_WEB || publicUrl, publicUrl) : null
-  return { role: 'host', lanLink, publicLink, errore: erroreRete }
+  return { role: 'host', lanLink, errore: erroreRete }
 }
 
 function autorizzato(req: IncomingMessage): boolean {
@@ -208,134 +176,20 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   res.end(readFileSync(file))
 }
 
+const servizio = creaServizio(() => applicaRete())
+
+/** L'importazione di una copia porta con sé foto e documenti. */
+const CORPO_MASSIMO: Partial<Record<NomeOperazione, number>> = { importaArchivio: 32_000_000 }
+
 async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const pathname = url.pathname
   if (pathname === '/api/health') {
     json(req, res, 200, { ok: true, name: 'lume', codice: getSettings().richiediCodice === true })
     return
   }
-  if (req.method === 'GET' && pathname === '/api/state') {
-    json(req, res, 200, snapshot())
-    return
-  }
   if (req.method === 'GET' && pathname === '/api/chat/poll') {
     const after = Number(url.searchParams.get('after') || 0)
     json(req, res, 200, { items: feed.filter((item) => item.n > after) })
-    return
-  }
-  if (req.method === 'GET' && pathname === '/api/status') {
-    json(req, res, 200, await ollamaStatus(getSettings()))
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/unload') {
-    const body = await bodyJson(req)
-    const settings = getSettings()
-    const name = String(body.model || settings.defaultModel)
-    try {
-      await unloadModel(settings, name)
-      json(req, res, 200, await ollamaStatus(settings))
-    } catch (error) {
-      const status = await ollamaStatus(settings)
-      const message = error instanceof Error ? error.message : String(error)
-      json(req, res, 200, { ...status, error: message })
-    }
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/settings') {
-    const partial = await bodyJson(req)
-    for (const chiave of CAMPI_SOLO_MAC) delete partial[chiave]
-    updateSettings(partial as Partial<Settings>)
-    applicaRete()
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations') {
-    createConversation()
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/rename') {
-    const body = await bodyJson(req)
-    renameConversation(String(body.id || ''), String(body.title || ''))
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/delete') {
-    const body = await bodyJson(req)
-    deleteConversation(String(body.id || ''))
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/compatta') {
-    const body = await bodyJson(req)
-    const result = await compattaConversazione(String(body.id || ''))
-    json(req, res, 200, { ...result, state: snapshot() })
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/fissa') {
-    const body = await bodyJson(req)
-    fissaConversazione(String(body.id || ''), Boolean(body.fissata))
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/quaderni/apri') {
-    const body = await bodyJson(req)
-    const percorso = fileQuaderno(String(body.id || ''))
-    if (!percorso) {
-      json(req, res, 200, { ok: false, errore: 'Salva il quaderno, poi aprilo sul Mac.' })
-      return
-    }
-    const errore = await shell.openPath(percorso)
-    json(req, res, 200, errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true })
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/rewind') {
-    const body = await bodyJson(req)
-    const result = rewindLastTurn(String(body.id || ''))
-    json(req, res, 200, {
-      text: result?.text ?? null,
-      image: result?.image ?? null,
-      documento: result?.documento ?? null,
-      documenti: result?.documenti ?? [],
-      state: snapshot()
-    })
-    return
-  }
-  if (req.method === 'GET' && pathname === '/api/archivio') {
-    json(req, res, 200, esportaArchivio())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/archivio') {
-    const body = await bodyJson(req, 32_000_000)
-    const result = importaArchivio(body)
-    json(req, res, 200, { ...result, state: snapshot() })
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/memoria') {
-    const body = await bodyJson(req)
-    decidiMemoria(String(body.conversationId || ''), String(body.messageId || ''), Boolean(body.tieni))
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/active') {
-    const body = await bodyJson(req)
-    setActive(String(body.id || '') || null)
-    json(req, res, 200, snapshot())
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/conversations/patch') {
-    const body = await bodyJson(req)
-    const conversation = getState().conversations.find((item) => item.id === body.id)
-    if (conversation) {
-      if (body.mode) conversation.mode = body.mode as Mode
-      if (typeof body.model === 'string' && body.model) {
-        conversation.model = body.model
-        updateSettings({ defaultModel: body.model })
-      }
-      if (typeof body.webSearch === 'boolean') conversation.webSearch = body.webSearch
-      saveConversation(conversation)
-    }
-    json(req, res, 200, snapshot())
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat/stop') {
@@ -357,7 +211,15 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     json(req, res, 200, { ok: true, after })
     return
   }
-  json(req, res, 404, { error: 'Percorso sconosciuto.' })
+  const nome = NOMI_OPERAZIONI.find(
+    (candidato) => OPERAZIONI[candidato].metodo === req.method && OPERAZIONI[candidato].percorso === pathname
+  )
+  if (!nome) {
+    json(req, res, 404, { error: 'Percorso sconosciuto.' })
+    return
+  }
+  const corpo = req.method === 'POST' ? await bodyJson(req, CORPO_MASSIMO[nome]) : {}
+  json(req, res, 200, await servizio[nome](corpo, { remoto: true }))
 }
 
 function onRequest(req: IncomingMessage, res: ServerResponse): void {
@@ -407,103 +269,6 @@ function rispondi(req: IncomingMessage, res: ServerResponse): void {
     return
   }
   json(req, res, 405, { error: 'Metodo non permesso.' })
-}
-
-function trovaCloudflared(): string | null {
-  const locali = [
-    join(app.getPath('userData'), 'cloudflared'),
-    join(app.getAppPath(), 'bin', 'cloudflared'),
-    join(process.resourcesPath, 'cloudflared')
-  ]
-  const trovato = locali.find((file) => existsSync(file))
-  if (trovato) return trovato
-  const which = spawnSync('which', ['cloudflared'], { encoding: 'utf8' })
-  const daPath = which.stdout.trim()
-  return daPath || null
-}
-
-function scarica(url: string, dest: string, salti = 0): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (salti > 5) {
-      reject(new Error('Troppi reindirizzamenti'))
-      return
-    }
-    httpsGet(url, { headers: { 'User-Agent': 'lume' } }, (res) => {
-      const location = res.headers.location
-      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && location) {
-        res.resume()
-        const prossimo = new URL(location, url).toString()
-        scarica(prossimo, dest, salti + 1).then(resolve, reject)
-        return
-      }
-      if (res.statusCode !== 200) {
-        res.resume()
-        reject(new Error(`Scarico non riuscito (${res.statusCode})`))
-        return
-      }
-      const tmp = `${dest}.download`
-      const file = createWriteStream(tmp)
-      res.pipe(file)
-      file.on('finish', () => {
-        file.close(() => {
-          chmodSync(tmp, 0o755)
-          renameSync(tmp, dest)
-          resolve()
-        })
-      })
-      file.on('error', reject)
-    }).on('error', reject)
-  })
-}
-
-async function assicuratiCloudflared(): Promise<string | null> {
-  const pronto = trovaCloudflared()
-  if (pronto) return pronto
-  if (process.platform !== 'darwin' || process.arch !== 'arm64') return null
-  const dest = join(app.getPath('userData'), 'cloudflared')
-  const dir = dirname(dest)
-  const tgz = `${dest}.tgz`
-  mkdirSync(dir, { recursive: true })
-  await scarica('https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz', tgz)
-  const elenco = spawnSync('tar', ['-tzf', tgz], { encoding: 'utf8' }).stdout
-  const nome = elenco
-    .split('\n')
-    .map((riga) => riga.trim())
-    .find((riga) => riga.endsWith('cloudflared') && !riga.endsWith('/'))
-  const estratto = spawnSync('tar', ['-xzf', tgz, '-C', dir])
-  unlinkSync(tgz)
-  if (estratto.status !== 0 || !nome) throw new Error('Archivio del tunnel non valido')
-  const trovato = join(dir, nome)
-  if (trovato !== dest) renameSync(trovato, dest)
-  chmodSync(dest, 0o755)
-  spawnSync('xattr', ['-d', 'com.apple.quarantine', dest])
-  return dest
-}
-
-function avviaTunnel(): void {
-  void assicuratiCloudflared()
-    .then((bin) => {
-      if (!bin || tunnel) return
-      const child = spawn(bin, ['tunnel', '--url', `http://127.0.0.1:${porta()}`, '--no-autoupdate'], {
-        stdio: ['ignore', 'pipe', 'pipe']
-      })
-      tunnel = child
-      const prendi = (chunk: Buffer) => {
-        const match = String(chunk).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/)
-        if (match && publicUrl !== match[0]) {
-          publicUrl = match[0]
-          console.log(`Lume raggiungibile da fuori: ${publicUrl}`)
-        }
-      }
-      child.stdout?.on('data', prendi)
-      child.stderr?.on('data', prendi)
-      child.on('exit', () => {
-        if (tunnel === child) tunnel = null
-      })
-    })
-    .catch((error: unknown) => {
-      console.error('Indirizzo sicuro non aperto:', error instanceof Error ? error.message : error)
-    })
 }
 
 let annuncio: ChildProcess | null = null
@@ -567,12 +332,9 @@ export function startRemote(): void {
 
 export function stopRemote(): void {
   generazione += 1
-  tunnel?.kill()
-  tunnel = null
   annuncio?.kill()
   annuncio = null
   server?.close()
   server = null
   ascolto = null
-  publicUrl = null
 }
