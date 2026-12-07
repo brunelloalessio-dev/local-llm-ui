@@ -1,7 +1,7 @@
 // Apre una copia di Lume con chat inventate, accanto all'app vera e senza toccarla.
-// npm run prova -- [--porta 8795] [--dati <cartella>] [--debug 9335] [--senza-build]
+// npm run prova -- [--porta 8795] [--dati <cartella>] [--debug 9335] [--senza-build] [--senza-modello]
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +13,8 @@ const { values } = parseArgs({
     porta: { type: 'string', default: '8795' },
     dati: { type: 'string' },
     debug: { type: 'string' },
-    'senza-build': { type: 'boolean' }
+    'senza-build': { type: 'boolean' },
+    'senza-modello': { type: 'boolean' }
   }
 })
 if (values.porta === '8787') throw new Error('La 8787 è dell’app installata: scegli un’altra porta.')
@@ -21,6 +22,8 @@ if (values.porta === '8787') throw new Error('La 8787 è dell’app installata: 
 const dati = values.dati ? resolve(values.dati) : mkdtempSync(join(tmpdir(), 'lume-prova-'))
 mkdirSync(dati, { recursive: true })
 const archivio = join(dati, 'dati.json')
+// Un indirizzo dove non risponde nessuno: la copia non può svegliare il modello.
+const SPENTO = 'http://127.0.0.1:9'
 
 function chat(id, title, turni, minutiFa) {
   const quando = Date.now() - minutiFa * 60_000
@@ -62,9 +65,14 @@ if (!existsSync(archivio)) {
       { id: 'personale', nome: 'Personale', nota: '' },
       { id: 'casa', nome: 'Casa', nota: 'Il bagno è di 6 metri quadri.', consegna: 'Rispondi in poche righe, con i prezzi in euro.' }
     ],
-    quadernoId: 'personale'
+    quadernoId: 'personale',
+    ...(values['senza-modello'] ? { ollamaUrl: SPENTO } : {})
   }
   writeFileSync(archivio, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
+}
+// Dati già lì non si riscrivono: se parlano con un modello vero, meglio fermarsi.
+if (values['senza-modello'] && JSON.parse(readFileSync(archivio, 'utf8')).settings?.ollamaUrl !== SPENTO) {
+  throw new Error('Quella cartella parla già con un modello: togli --dati o --senza-modello.')
 }
 
 // Su Windows npm e npx sono file .cmd: si lanciano attraverso la shell.
