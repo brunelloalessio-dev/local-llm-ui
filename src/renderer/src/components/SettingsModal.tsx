@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Settings } from '../../../shared/types'
+import type { PersistedState, Quaderno, Settings } from '../../../shared/types'
 
 export function SettingsModal({
   initial,
   onClose,
-  onSave
+  onSave,
+  onImported
 }: {
   initial: Settings
   onClose: () => void
   onSave: (settings: Settings) => void
+  onImported: (state: PersistedState) => void
 }) {
   const [form, setForm] = useState(initial)
+  const [archivioErrore, setArchivioErrore] = useState('')
+  const [archivioOk, setArchivioOk] = useState('')
+  const importaFile = useRef<HTMLInputElement>(null)
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
@@ -63,6 +68,85 @@ export function SettingsModal({
     setForm((current) => ({ ...current, [key]: value }))
   }
 
+  const attivo = form.quaderni.find((quaderno) => quaderno.id === form.quadernoId) || form.quaderni[0]
+
+  function scriviQuaderno(patch: Partial<Quaderno>) {
+    setForm((current) => {
+      const id = current.quaderni.some((quaderno) => quaderno.id === current.quadernoId) ? current.quadernoId : current.quaderni[0]?.id
+      const quaderni = current.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, ...patch } : quaderno))
+      const scelto = quaderni.find((quaderno) => quaderno.id === id) || quaderni[0]
+      return { ...current, quaderni, quadernoId: scelto?.id || current.quadernoId, nota: scelto?.nota || '' }
+    })
+  }
+
+  function scegliQuaderno(id: string) {
+    setForm((current) => {
+      const scelto = current.quaderni.find((quaderno) => quaderno.id === id) || current.quaderni[0]
+      return { ...current, quadernoId: scelto?.id || id, nota: scelto?.nota || '' }
+    })
+  }
+
+  function aggiungiQuaderno() {
+    setForm((current) => {
+      if (current.quaderni.length >= 3) return current
+      const proposti = ['Casa', 'Lavoro']
+      const nome = proposti.find((item) => !current.quaderni.some((quaderno) => quaderno.nome.toLowerCase() === item.toLowerCase())) || `Quaderno ${current.quaderni.length + 1}`
+      let id = `${Date.now().toString(36)}`
+      try {
+        id = crypto.randomUUID()
+      } catch {
+        /* http non sicuro: resta l'id di riserva */
+      }
+      const nuovo = { id, nome, nota: '' }
+      return { ...current, quaderni: [...current.quaderni, nuovo], quadernoId: id, nota: '' }
+    })
+  }
+
+  function togliQuaderno() {
+    setForm((current) => {
+      if (current.quaderni.length < 2) return current
+      const quaderni = current.quaderni.filter((quaderno) => quaderno.id !== current.quadernoId)
+      const scelto = quaderni[0]
+      return { ...current, quaderni, quadernoId: scelto.id, nota: scelto.nota }
+    })
+  }
+
+  async function scaricaArchivio() {
+    setArchivioErrore('')
+    setArchivioOk('')
+    try {
+      const file = await window.lume.leggiArchivio()
+      const result = await window.lume.salvaFile('lume-archivio', JSON.stringify(file, null, 2))
+      if (result.canceled) return
+      setArchivioOk(result.path ? `Copia salvata.` : 'Copia pronta.')
+    } catch (error) {
+      setArchivioErrore(error instanceof Error ? error.message : 'Non riesco a fare la copia.')
+    }
+  }
+
+  async function rimettiArchivio(file: File) {
+    setArchivioErrore('')
+    setArchivioOk('')
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(await file.text())
+    } catch {
+      setArchivioErrore('Questo file non si legge.')
+      return
+    }
+    if (!window.confirm('Questa copia sostituisce le chat e i quaderni su questo Mac. Le impostazioni del modello restano.')) return
+    try {
+      const result = await window.lume.importaArchivio(parsed)
+      if (!result.ok) {
+        setArchivioErrore(result.errore || 'Non riesco a rimettere la copia.')
+        return
+      }
+      onImported(result.state)
+    } catch (error) {
+      setArchivioErrore(error instanceof Error ? error.message : 'Non riesco a rimettere la copia.')
+    }
+  }
+
   return (
     <div className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
@@ -81,7 +165,9 @@ export function SettingsModal({
             temperature: Number(form.temperature),
             maxResults: Number(form.maxResults),
             retentionDays: Number(form.retentionDays),
-            nota: form.nota.trim()
+            quaderni: form.quaderni,
+            quadernoId: attivo?.id || form.quadernoId,
+            nota: (attivo?.nota || '').trim()
           })
         }}
       >
@@ -154,17 +240,76 @@ export function SettingsModal({
               className="field"
             />
           </Field>
-          <Field label="Nota personale">
-            <textarea
-              value={form.nota}
-              onChange={(event) => set('nota', event.target.value)}
-              rows={12}
-              maxLength={20000}
-              placeholder="Per esempio: vivo a Roma, mi interessano energia e cucina. Puoi scrivere anche un profilo lungo."
-              className="field min-h-48 resize-y"
-            />
-            <span className="mt-1 block text-right text-[11px] text-white/35">{form.nota.length} / 20000</span>
-          </Field>
+          <div>
+            <span className="mb-1 block text-xs text-white/50">Quaderni</span>
+            <div className="flex flex-wrap gap-1.5">
+              {form.quaderni.map((quaderno) => (
+                <button
+                  key={quaderno.id}
+                  type="button"
+                  aria-pressed={quaderno.id === attivo?.id}
+                  onClick={() => scegliQuaderno(quaderno.id)}
+                  className={`max-w-full truncate rounded-full px-3 py-1 text-xs ${quaderno.id === attivo?.id ? 'tono' : 'text-white/65 hover:bg-white/10'}`}
+                >
+                  {quaderno.nome}
+                </button>
+              ))}
+              {form.quaderni.length < 3 && (
+                <button type="button" onClick={aggiungiQuaderno} className="rounded-full px-3 py-1 text-xs text-white/65 hover:bg-white/10">
+                  Aggiungi
+                </button>
+              )}
+            </div>
+            {attivo && (
+              <div className="mt-2 space-y-2">
+                <input
+                  value={attivo.nome}
+                  maxLength={40}
+                  aria-label="Nome del quaderno"
+                  onChange={(event) => scriviQuaderno({ nome: event.target.value })}
+                  className="field"
+                />
+                <textarea
+                  value={attivo.nota}
+                  onChange={(event) => scriviQuaderno({ nota: event.target.value })}
+                  rows={8}
+                  maxLength={20000}
+                  placeholder="Cose da ricordare in questo quaderno. Le chat nuove partono da quello selezionato."
+                  className="field min-h-36 resize-y"
+                />
+                <span className="block text-right text-[11px] text-white/35">{attivo.nota.length} / 20000</span>
+                {form.quaderni.length > 1 && (
+                  <button type="button" onClick={togliQuaderno} className="text-xs text-white/50 hover:text-white">
+                    Togli questo quaderno
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          <div>
+            <span className="mb-1 block text-xs text-white/50">Copia dello storico</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+                Scarica una copia
+              </button>
+              <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+                Rimetti una copia
+              </button>
+              <input
+                ref={importaFile}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(event) => {
+                  const scelto = event.target.files?.[0]
+                  event.target.value = ''
+                  if (scelto) void rimettiArchivio(scelto)
+                }}
+              />
+            </div>
+            {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
+            {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
+          </div>
           <Field label="Python del kit (ddgs)">
             <div className="flex gap-2">
               <input
@@ -194,7 +339,7 @@ export function SettingsModal({
             num_ctx e think vengono inviati all&apos;API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di
             partenza; se Ollama non carica il modello, scendi a 8192. Il ragionamento allunga i tempi. All&apos;avvio si
             tengono le chat degli ultimi giorni indicati sopra (0 le tiene tutte) e si tolgono quelle vuote, tranne
-            quella aperta. La nota personale, fino a 20.000 caratteri, viene aggiunta a ogni richiesta.
+            quella aperta. Ogni quaderno ha la sua nota, fino a 20.000 caratteri, e vale per le chat nate mentre è selezionato. Se ne togli uno, le chat già aperte passano al quaderno che resta.
           </p>
         </div>
         <div className="mt-5 flex justify-end gap-2">

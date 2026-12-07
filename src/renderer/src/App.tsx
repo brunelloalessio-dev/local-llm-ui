@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import type { ChatEvent, Conversation, Mode, OllamaStatus, PersistedState } from '../../shared/types'
+import { normalizzaQuaderni } from '../../shared/quaderni'
+import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState } from '../../shared/types'
 import { AggiornaPagina } from './components/AggiornaPagina'
 import { ChatPane } from './components/ChatPane'
 import { dimenticaServer } from './remoteClient'
@@ -26,6 +27,7 @@ export default function App() {
   const shell = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [foto, setFoto] = useState<string | null>(null)
+  const [documento, setDocumento] = useState<Documento | null>(null)
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const [unloading, setUnloading] = useState(false)
@@ -264,11 +266,12 @@ export default function App() {
 
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
 
-  async function send(text?: string, source?: PersistedState, image?: string | null) {
+  async function send(text?: string, source?: PersistedState, image?: string | null, documentoAllegato?: Documento | null) {
     const allegata = image === undefined ? foto : image
+    const doc = documentoAllegato === undefined ? documento : documentoAllegato
     const content = (text ?? draft).trim()
     const base = source ?? state
-    if ((!content && !allegata) || streaming || !base) return
+    if ((!content && !allegata && !doc) || streaming || !base) return
     let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
     if (!conversation) {
       const snapshot = await window.lume.createConversation()
@@ -284,6 +287,7 @@ export default function App() {
     const conversationId = conversation.id
     setDraft('')
     setFoto(null)
+    setDocumento(null)
     setStreaming({ conversationId, messageId: assistantId })
     setActivity('Attendo il modello…')
     setState((current) => {
@@ -302,10 +306,10 @@ export default function App() {
                 mode,
                 model,
                 webSearch,
-                title: item.title === 'Nuova chat' ? (content || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
+                title: item.title === 'Nuova chat' ? (content || doc?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
                 messages: [
                   ...item.messages,
-                  { id: userId, role: 'user' as const, content, image: allegata || undefined },
+                  { id: userId, role: 'user' as const, content, image: allegata || undefined, documento: doc || undefined },
                   { id: assistantId, role: 'assistant' as const, content: '', traces: [] }
                 ]
               }
@@ -319,6 +323,7 @@ export default function App() {
       assistantId,
       text: content,
       image: allegata || undefined,
+      documento: doc || undefined,
       mode,
       model,
       webSearch
@@ -364,16 +369,17 @@ export default function App() {
     setState(result.state)
     setDraft(result.text || '')
     setFoto(result.image)
+    setDocumento(result.documento)
   }
 
   async function retryLast() {
     if (!active || streaming) return
     const result = await window.lume.rewindLastTurn(active.id)
-    if (!result.text && !result.image) {
+    if (!result.text && !result.image && !result.documento) {
       setState(result.state)
       return
     }
-    await send(result.text || '', result.state, result.image)
+    await send(result.text || '', result.state, result.image, result.documento)
   }
 
   async function nuovaChat() {
@@ -396,7 +402,16 @@ export default function App() {
     return <div className="grid h-full place-items-center text-sm text-white/50">Apro Lume…</div>
   }
 
-  const model = active?.model || state.settings.defaultModel
+  const quaderniPronti = normalizzaQuaderni({
+    nota: state.settings.nota,
+    quaderni: state.settings.quaderni,
+    quadernoId: state.settings.quadernoId
+  })
+  const impostazioni = { ...state.settings, ...quaderniPronti }
+  const model = active?.model || impostazioni.defaultModel
+  const nomeQuaderno =
+    quaderniPronti.quaderni.find((quaderno) => quaderno.id === (active?.quadernoId || quaderniPronti.quadernoId))?.nome ||
+    'Personale'
 
   const stretto = window.matchMedia('(max-width: 767px)').matches
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
@@ -423,6 +438,9 @@ export default function App() {
         aria-hidden={stretto ? aperto === 0 : undefined}
       >
         <Sidebar
+          quaderni={impostazioni.quaderni}
+          quadernoId={impostazioni.quadernoId}
+          onQuaderno={(id) => void window.lume.saveSettings({ quadernoId: id }).then(mergeSnapshot)}
           conversations={state.conversations}
           activeId={state.activeId}
           status={status}
@@ -457,7 +475,7 @@ export default function App() {
                 id: '',
                 title: 'Nuova chat',
                 mode: idleMode,
-                model: state.settings.defaultModel,
+                model: impostazioni.defaultModel,
                 webSearch: idleSearch,
                 createdAt: 0,
                 updatedAt: 0,
@@ -470,11 +488,15 @@ export default function App() {
         onDraft={setDraft}
         image={foto}
         onImage={setFoto}
+        documento={documento}
+        onDocumento={setDocumento}
+        quadernoNome={nomeQuaderno}
         busy={streaming !== null}
         activity={streaming && streaming.conversationId === (active?.id ?? '') ? activity : ''}
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
-        onSeguito={(text) => void send(text, undefined, null)}
+        onSeguito={(text) => void send(text, undefined, null, null)}
+        onCitazione={(text) => void send(text, undefined, null, null)}
         onMemoria={(tieni) => void memoria(tieni)}
         onNew={() => void nuovaChat()}
         onStop={() => window.lume.stopChat()}
@@ -501,7 +523,7 @@ export default function App() {
           }
           void mutate(() => window.lume.patchConversation(active.id, { webSearch }))
         }}
-        think={state.settings.think}
+        think={impostazioni.think}
         onThink={(think) => {
           void window.lume.saveSettings({ think }).then(mergeSnapshot)
         }}
@@ -512,7 +534,7 @@ export default function App() {
       <AggiornaPagina occupata={streaming != null} />
       {settingsOpen && (
         <SettingsModal
-          initial={state.settings}
+          initial={impostazioni}
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
             void window.lume.saveSettings(settings).then((snapshot) => {
@@ -520,6 +542,10 @@ export default function App() {
               setSettingsOpen(false)
               void window.lume.ollamaStatus().then(setStatus)
             })
+          }}
+          onImported={(snapshot) => {
+            mergeSnapshot(snapshot)
+            setSettingsOpen(false)
           }}
         />
       )}

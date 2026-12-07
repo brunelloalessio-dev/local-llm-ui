@@ -7,6 +7,19 @@ export const MODES: { id: Mode; label: string }[] = [
   { id: 'analisi', label: 'Analisi' }
 ]
 
+export type Quaderno = {
+  id: string
+  nome: string
+  /** Fino a 20.000 caratteri. Vale per le chat nate con questo quaderno. */
+  nota: string
+}
+
+export type Documento = {
+  nome: string
+  testo: string
+  tagliato?: boolean
+}
+
 export type Settings = {
   ollamaUrl: string
   defaultModel: string
@@ -17,8 +30,11 @@ export type Settings = {
   think: boolean
   /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
   retentionDays: number
-  /** Poche righe sull'utente, aggiunte a ogni richiesta. */
+  /** Nota del quaderno attivo. Resta allineata a quel quaderno. */
   nota: string
+  quaderni: Quaderno[]
+  /** Quaderno delle chat nuove. */
+  quadernoId: string
 }
 
 export type ToolTrace = {
@@ -35,6 +51,8 @@ export type UiMessage = {
   content: string
   /** JPEG o PNG in data URL, già ridotto. */
   image?: string
+  /** Testo estratto da un PDF o da un file di testo, solo su questo messaggio. */
+  documento?: Documento
   thinking?: string
   traces?: ToolTrace[]
   error?: string
@@ -71,6 +89,8 @@ export type Conversation = {
   webSearch: boolean
   createdAt: number
   updatedAt: number
+  /** Quaderno da cui è nata. La sua nota resta su questa chat. */
+  quadernoId?: string
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
@@ -95,6 +115,7 @@ export type ChatStart = {
   text: string
   /** Data URL della foto, se l'utente ne ha allegata una. */
   image?: string
+  documento?: Documento
   mode: Mode
   model: string
   webSearch: boolean
@@ -112,7 +133,26 @@ export type ChatEvent =
 
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 
-export type RewindResult = { text: string | null; image: string | null; state: PersistedState }
+export type RewindResult = {
+  text: string | null
+  image: string | null
+  documento: Documento | null
+  state: PersistedState
+}
+
+export type ArchivioFile = {
+  lume: 1
+  esportato: number
+  quaderni: Quaderno[]
+  quadernoId: string
+  conversations: Conversation[]
+}
+
+export type ImportaRisultato = {
+  ok: boolean
+  errore?: string
+  state: PersistedState
+}
 
 export const DEFAULT_MODEL = 'gemma4:26b-a4b-it-qat'
 
@@ -143,6 +183,9 @@ export type LumeApi = {
   onChatEvent: (callback: (event: ChatEvent) => void) => () => void
   onCommand: (callback: (command: 'new-chat' | 'settings') => void) => () => void
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
+  leggiArchivio: () => Promise<ArchivioFile>
+  salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
+  importaArchivio: (file: unknown) => Promise<ImportaRisultato>
   pickPython: () => Promise<string | null>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'

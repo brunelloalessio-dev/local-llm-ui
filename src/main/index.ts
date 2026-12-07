@@ -10,7 +10,9 @@ import {
   createConversation,
   decidiMemoria,
   deleteConversation,
+  esportaArchivio,
   getSettings,
+  importaArchivio,
   rewindLastTurn,
   getState,
   loadStore,
@@ -191,7 +193,14 @@ ipcMain.handle('conversation:delete', (_event, id: string) => {
 
 ipcMain.handle('conversation:rewind', (_event, id: string) => {
   const result = rewindLastTurn(id)
-  return { text: result?.text ?? null, image: result?.image ?? null, state: snapshot() }
+  return { text: result?.text ?? null, image: result?.image ?? null, documento: result?.documento ?? null, state: snapshot() }
+})
+
+ipcMain.handle('archivio:leggi', () => esportaArchivio())
+
+ipcMain.handle('archivio:importa', (_event, raw: unknown) => {
+  const result = importaArchivio(raw)
+  return { ...result, state: snapshot() }
 })
 
 ipcMain.handle('conversation:memoria', (_event, conversationId: string, messageId: string, tieni: boolean) => {
@@ -242,6 +251,21 @@ ipcMain.handle('dialog:export', async (event, defaultName: string, content: stri
   const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
   if (result.canceled || !result.filePath) return { ok: false, canceled: true }
   const file = result.filePath.endsWith('.md') ? result.filePath : `${result.filePath}.md`
+  writeFileSync(file, content.endsWith('\n') ? content : `${content}\n`, 'utf8')
+  return { ok: true, path: file }
+})
+
+ipcMain.handle('dialog:salva', async (event, defaultName: string, content: string) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const nome = String(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 80) || 'lume-archivio'
+  const options = {
+    title: 'Salva la copia',
+    defaultPath: nome.endsWith('.json') ? nome : `${nome}.json`,
+    filters: [{ name: 'JSON', extensions: ['json'] }]
+  }
+  const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+  if (result.canceled || !result.filePath) return { ok: false, canceled: true }
+  const file = result.filePath.endsWith('.json') ? result.filePath : `${result.filePath}.json`
   writeFileSync(file, content.endsWith('\n') ? content : `${content}\n`, 'utf8')
   return { ok: true, path: file }
 })

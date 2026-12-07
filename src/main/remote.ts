@@ -13,7 +13,9 @@ import {
   createConversation,
   decidiMemoria,
   deleteConversation,
+  esportaArchivio,
   getSettings,
+  importaArchivio,
   rewindLastTurn,
   getState,
   renameConversation,
@@ -118,13 +120,13 @@ function json(req: IncomingMessage, res: ServerResponse, status: number, body: u
   res.end(JSON.stringify(body))
 }
 
-function readBody(req: IncomingMessage): Promise<string> {
+function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     let size = 0
     req.on('data', (chunk: Buffer) => {
       size += chunk.length
-      if (size > 1_000_000) {
+      if (size > max) {
         reject(new Error('Richiesta troppo grande'))
         req.destroy()
         return
@@ -136,8 +138,8 @@ function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
-async function bodyJson(req: IncomingMessage): Promise<Record<string, unknown>> {
-  const raw = await readBody(req)
+async function bodyJson(req: IncomingMessage, max?: number): Promise<Record<string, unknown>> {
+  const raw = await readBody(req, max)
   if (!raw) return {}
   const parsed = JSON.parse(raw) as unknown
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
@@ -235,7 +237,17 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   if (req.method === 'POST' && pathname === '/api/conversations/rewind') {
     const body = await bodyJson(req)
     const result = rewindLastTurn(String(body.id || ''))
-    json(req, res, 200, { text: result?.text ?? null, image: result?.image ?? null, state: snapshot() })
+    json(req, res, 200, { text: result?.text ?? null, image: result?.image ?? null, documento: result?.documento ?? null, state: snapshot() })
+    return
+  }
+  if (req.method === 'GET' && pathname === '/api/archivio') {
+    json(req, res, 200, esportaArchivio())
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/archivio') {
+    const body = await bodyJson(req, 32_000_000)
+    const result = importaArchivio(body)
+    json(req, res, 200, { ...result, state: snapshot() })
     return
   }
   if (req.method === 'POST' && pathname === '/api/conversations/memoria') {

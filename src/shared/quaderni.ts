@@ -1,0 +1,37 @@
+import type { Quaderno } from './types'
+
+const NOTA_MAX = 20000
+const NOME_MAX = 40
+const MAX = 3
+
+export function normalizzaQuaderni(input: {
+  quaderni?: unknown
+  quadernoId?: unknown
+  nota?: unknown
+}): { quaderni: Quaderno[]; quadernoId: string; nota: string } {
+  const notaIniziale = typeof input.nota === 'string' ? input.nota.trim().slice(0, NOTA_MAX) : ''
+  const grezzi = Array.isArray(input.quaderni) ? input.quaderni : []
+  const visti = new Set<string>()
+  const quaderni: Quaderno[] = []
+  for (const item of grezzi) {
+    if (!item || typeof item !== 'object') continue
+    const row = item as { id?: unknown; nome?: unknown; nota?: unknown }
+    const id = String(row.id || '').trim().slice(0, 80)
+    if (!id || visti.has(id)) continue
+    visti.add(id)
+    const nome = String(row.nome || '').replace(/\s+/g, ' ').trim().slice(0, NOME_MAX) || 'Quaderno'
+    const nota = String(row.nota || '').trim().slice(0, NOTA_MAX)
+    quaderni.push({ id, nome, nota })
+    if (quaderni.length === MAX) break
+  }
+  if (quaderni.length === 0) quaderni.push({ id: 'personale', nome: 'Personale', nota: notaIniziale })
+  const chiesto = String(input.quadernoId || '')
+  const quadernoId = quaderni.some((quaderno) => quaderno.id === chiesto) ? chiesto : quaderni[0].id
+  const nota = quaderni.find((quaderno) => quaderno.id === quadernoId)?.nota || ''
+  return { quaderni, quadernoId, nota }
+}
+
+export function notaQuaderno(settings: { quaderni: Quaderno[]; quadernoId: string; nota: string }, id?: string): string {
+  const scelto = id || settings.quadernoId
+  return settings.quaderni.find((quaderno) => quaderno.id === scelto)?.nota ?? settings.nota
+}

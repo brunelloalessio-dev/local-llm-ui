@@ -1,6 +1,7 @@
 import { leggiCoda } from '../shared/coda'
 import { compattaPagine } from '../shared/archivio'
-import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
+import { notaQuaderno } from '../shared/quaderni'
+import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
 import { getConversation, getSettings, saveConversation } from './store'
@@ -81,6 +82,14 @@ function base64Foto(dataUrl: string | undefined): string | null {
   return raw
 }
 
+function documentoPulito(input: Documento | undefined): Documento | null {
+  if (!input) return null
+  const nome = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
+  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, 14000)
+  if (!nome || !testo) return null
+  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > 14000 }
+}
+
 function assistantMessage(conversation: Conversation, id: string): UiMessage {
   return (
     conversation.messages.find((message) => message.id === id) ?? {
@@ -114,13 +123,15 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
 
   const text = request.text.trim()
   const foto = base64Foto(request.image)
-  const perIlModello = text || (foto ? 'Guarda questa foto.' : '')
+  const documento = documentoPulito(request.documento)
+  const corpo = [text, documento ? `Documento «${documento.nome}»:\n${documento.testo}` : ''].filter(Boolean).join('\n\n')
+  const perIlModello = corpo || (foto ? 'Guarda questa foto.' : '')
   if (!perIlModello) {
     emit({
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: 'Scrivi un messaggio o allega una foto.'
+      message: 'Scrivi un messaggio, oppure allega una foto o un documento.'
     })
     return
   }
@@ -128,13 +139,14 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   conversation.mode = request.mode
   conversation.model = request.model
   conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || 'Foto')
+  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documento?.nome || 'Foto')
 
   const userMessage: UiMessage = {
     id: request.userId,
     role: 'user',
     content: text,
-    image: foto ? request.image : undefined
+    image: foto ? request.image : undefined,
+    documento: documento || undefined
   }
   const draft: UiMessage = { id: request.assistantId, role: 'assistant', content: '', traces: [] }
   conversation.messages.push(userMessage, draft)
@@ -176,7 +188,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   let toolsEnabled = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
-  const system = systemPrompt(request.mode, request.webSearch, settings.nota)
+  const system = systemPrompt(request.mode, request.webSearch, notaQuaderno(settings, conversation.quadernoId))
 
   try {
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
@@ -335,7 +347,7 @@ async function proponi(
   }
   try {
     const settings = getSettings()
-    const nota = settings.nota.trim().slice(0, 3000)
+    const nota = notaQuaderno(settings, conversation.quadernoId).trim().slice(0, 3000)
     const raw = await askOnce(
       settings,
       conversation.model,
