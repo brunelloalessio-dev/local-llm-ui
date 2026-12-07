@@ -233,7 +233,8 @@ export async function askOnce(
         { role: 'system', content: system },
         { role: 'user', content: user }
       ],
-      options: { temperature: 0.3, num_ctx: Math.min(settings.numCtx, 8192) },
+      // Stesso num_ctx della chat: se cambia, Ollama ricarica il modello.
+      options: { temperature: 0.3, num_ctx: settings.numCtx },
       keep_alive: '30m'
     }),
     signal

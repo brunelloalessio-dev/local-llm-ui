@@ -1,15 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { app } from 'electron'
+import { cartellaQuaderni } from './percorsi'
 import type { Quaderno } from '../shared/types'
 
 const NOTA_MAX = 20000
 
 type Indice = Record<string, string>
-
-export function cartellaQuaderni(): string {
-  return join(app.getPath('home'), 'Documents', 'llm-locale', 'quaderni')
-}
 
 function slug(nome: string): string {
   const base = nome
