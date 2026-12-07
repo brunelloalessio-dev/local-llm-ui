@@ -3,7 +3,15 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { app } from 'electron'
-import { createConversation, getSettings, getState, loadStore, renameConversation, updateSettings } from '../src/main/store'
+import {
+  createConversation,
+  fileQuaderno,
+  getSettings,
+  getState,
+  loadStore,
+  renameConversation,
+  updateSettings
+} from '../src/main/store'
 
 const dati = () => join(app.getPath('userData'), 'dati.json')
 const copie = () => join(app.getPath('userData'), 'backup')
@@ -33,4 +41,18 @@ test('la chiave del server non resta in chiaro su disco e si rilegge', () => {
   assert.equal(getSettings().apiKey, 'chiave-di-prova')
   updateSettings({ apiKey: '' })
   assert.ok(!readFileSync(dati(), 'utf8').includes('apiKeyCifrata'))
+})
+
+test('una nota cambiata nel suo file non fa saltare la pulizia delle chat vecchie', () => {
+  const vecchia = createConversation()
+  vecchia.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
+  vecchia.updatedAt = Date.now() - 40 * 86_400_000
+  // Crearne un'altra salva anche la vecchia com'è adesso, e le toglie il posto di chat aperta.
+  createConversation()
+  const file = fileQuaderno(getSettings().quadernoId)!
+  writeFileSync(file, 'Scritta a mano nel file.\n')
+  loadStore()
+  assert.equal(getSettings().nota, 'Scritta a mano nel file.')
+  assert.ok(!getState().conversations.some((chat) => chat.id === vecchia.id))
+  assert.ok(!readFileSync(dati(), 'utf8').includes(vecchia.id))
 })

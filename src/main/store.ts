@@ -258,7 +258,9 @@ export function loadStore(): PersistedState {
     data = letto
     const note = allineaQuaderni()
     const automazioni = sistemaAutomazioni()
-    if (note || sistemaArchivio() || automazioni) persist()
+    // La pulizia va fatta prima di decidere se salvare: dentro l'`||` una nota cambiata la saltava.
+    const archivio = sistemaArchivio()
+    if (note || archivio || automazioni) persist()
   } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
