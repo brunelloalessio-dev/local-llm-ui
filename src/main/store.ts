@@ -1,8 +1,9 @@
 import { app } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { compattaPagine, conservaChat } from '../shared/archivio'
+import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
+import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
 import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
 import {
   DEFAULT_MODEL,
@@ -109,6 +110,7 @@ export function loadStore(): PersistedState {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
     const importato = existsSync(precedente) ? leggi(precedente) : null
     data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
+    allineaQuaderni()
     sistemaArchivio()
     persist()
     return data
@@ -116,7 +118,8 @@ export function loadStore(): PersistedState {
   const letto = leggi(target)
   if (letto) {
     data = letto
-    if (sistemaArchivio()) persist()
+    const note = allineaQuaderni()
+    if (note || sistemaArchivio()) persist()
   } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
@@ -125,6 +128,7 @@ export function loadStore(): PersistedState {
       /* se non si rinomina, si sovrascrive comunque con uno stato pulito */
     }
     data = { settings: defaultSettings(), conversations: [], activeId: null }
+    allineaQuaderni()
     persist()
   }
   return data
@@ -141,6 +145,11 @@ function sistemaArchivio(): boolean {
       conversation.quadernoId = data.settings.quadernoId
       changed = true
     }
+  }
+  const fissate = data.conversations.filter((conversation) => conversation.fissata).sort(confrontaChat)
+  for (const extra of fissate.slice(2)) {
+    extra.fissata = false
+    changed = true
   }
   const prima = data.conversations.length
   const attivo = data.activeId
@@ -160,6 +169,7 @@ export function getSettings(): Settings {
 }
 
 export function updateSettings(partial: Partial<Settings>): Settings {
+  if (partial.quaderni === undefined) allineaQuaderni()
   const next: Settings = { ...data.settings, ...partial }
   if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
     const id = partial.quadernoId || data.settings.quadernoId
@@ -171,12 +181,42 @@ export function updateSettings(partial: Partial<Settings>): Settings {
       conversation.quadernoId = data.settings.quadernoId
     }
   }
+  try {
+    scriviQuaderni(data.settings.quaderni)
+  } catch {
+    /* la nota resta in dati.json anche se il file non si scrive */
+  }
   persist()
   return data.settings
 }
 
+/** Rilegge i file Markdown. Li crea se mancano. */
+export function allineaQuaderni(): boolean {
+  try {
+    const letti = leggiNoteDaFile(data.settings.quaderni)
+    const prima = JSON.stringify(data.settings.quaderni)
+    const diversi = JSON.stringify(letti) !== prima
+    if (diversi) {
+      data.settings = clampSettings({ ...data.settings, quaderni: letti })
+      scriviQuaderni(data.settings.quaderni)
+      persist()
+      return true
+    }
+    if (mancaQualcheFile(data.settings.quaderni)) scriviQuaderni(data.settings.quaderni)
+    return false
+  } catch {
+    return false
+  }
+}
+
+export function fileQuaderno(id: string): string | null {
+  if (!data.settings.quaderni.some((quaderno) => quaderno.id === id)) return null
+  allineaQuaderni()
+  return percorsoQuaderno(id)
+}
+
 export function sortedConversations(): Conversation[] {
-  return [...data.conversations].sort((a, b) => b.updatedAt - a.updatedAt)
+  return [...data.conversations].sort(confrontaChat)
 }
 
 export function getConversation(id: string): Conversation | null {
@@ -211,6 +251,20 @@ export function renameConversation(id: string, title: string): Conversation | nu
   conversation.updatedAt = Date.now()
   persist()
   return conversation
+}
+
+export function fissaConversazione(id: string, fissata: boolean): void {
+  const conversation = getConversation(id)
+  if (!conversation) return
+  if (fissata) {
+    const altre = data.conversations.filter((item) => item.fissata && item.id !== id)
+    if (altre.length >= 2) return
+    conversation.fissata = true
+  } else {
+    conversation.fissata = false
+  }
+  data.conversations.sort(confrontaChat)
+  persist()
 }
 
 export function deleteConversation(id: string): string | null {
@@ -265,6 +319,7 @@ export function decidiMemoria(conversationId: string, messageId: string, tieni: 
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || !message?.memoria || message.memoria.stato !== 'proposta') return
   if (tieni) {
+    allineaQuaderni()
     const id = conversation.quadernoId || data.settings.quadernoId
     const quaderni = data.settings.quaderni.map((quaderno) => {
       if (quaderno.id !== id) return quaderno
@@ -307,6 +362,11 @@ export function importaArchivio(raw: unknown): { ok: true } | { ok: false; error
   data.conversations = letto.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
   sistemaArchivio()
+  try {
+    scriviQuaderni(data.settings.quaderni)
+  } catch {
+    /* la copia è già nello stato: i file si riallineano al prossimo avvio */
+  }
   persist()
   return { ok: true }
 }

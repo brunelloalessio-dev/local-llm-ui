@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Newspaper, Pencil, Plus, Search, Settings, Trash2, X } from 'lucide-react'
+import { MoreHorizontal, Newspaper, Pencil, Pin, Plus, Search, Settings, Trash2, X } from 'lucide-react'
 import { Installa } from './Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
@@ -31,6 +31,7 @@ export function Sidebar({
   onSelect,
   onRename,
   onDelete,
+  onFissa,
   onDigest,
   onUnload,
   unloading,
@@ -49,6 +50,7 @@ export function Sidebar({
   onSelect: (id: string) => void
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
+  onFissa: (id: string, fissata: boolean) => void
   onDigest: () => void
   onUnload: () => void
   unloading: boolean
@@ -59,13 +61,20 @@ export function Sidebar({
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
   const filtro = query.trim().toLocaleLowerCase('it')
-  const visibili = filtro
+  const visibili = (filtro
     ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(filtro))
     : conversations
+  ).slice().sort((a, b) => {
+    const fa = a.fissata ? 1 : 0
+    const fb = b.fissata ? 1 : 0
+    if (fa !== fb) return fb - fa
+    return b.updatedAt - a.updatedAt
+  })
+  const fissate = conversations.filter((conversation) => conversation.fissata).length
 
   const groups: { label: string; items: Conversation[] }[] = []
   for (const conversation of visibili) {
-    const label = groupLabel(conversation.updatedAt)
+    const label = conversation.fissata ? 'Fissate' : groupLabel(conversation.updatedAt)
     const current = groups.find((group) => group.label === label)
     if (current) current.items.push(conversation)
     else groups.push({ label, items: [conversation] })
@@ -175,9 +184,11 @@ export function Sidebar({
                             setEditing(conversation.id)
                             setDraft(conversation.title)
                           }}
-                          className="press min-w-0 flex-1 truncate px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
+                          className="press flex min-w-0 flex-1 items-center gap-1.5 px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
+                          aria-label={conversation.fissata ? `${conversation.title}, fissata` : undefined}
                         >
-                          {conversation.title}
+                          {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
+                          <span className="truncate">{conversation.title}</span>
                         </button>
                         {streamingConversationId === conversation.id && (
                           <span className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label="In generazione" />
@@ -196,8 +207,16 @@ export function Sidebar({
                             <DropdownMenu.Content
                               align="end"
                               sideOffset={4}
-                              className="z-20 w-36 rounded-xl border border-white/10 bg-[#1a1a1a] p-1 text-sm shadow-xl"
+                              className="z-20 w-48 rounded-xl border border-white/10 bg-[#1a1a1a] p-1 text-sm shadow-xl"
                             >
+                              <DropdownMenu.Item
+                                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[disabled]:cursor-default data-[disabled]:text-white/30 data-[highlighted]:bg-white/10"
+                                disabled={!conversation.fissata && fissate >= 2}
+                                onSelect={() => onFissa(conversation.id, !conversation.fissata)}
+                              >
+                                <Pin size={14} />
+                                {conversation.fissata ? 'Togli dalla cima' : fissate >= 2 ? 'Già due in cima' : 'Fissa in cima'}
+                              </DropdownMenu.Item>
                               <DropdownMenu.Item
                                 className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[highlighted]:bg-white/10"
                                 onSelect={() => {

@@ -91,6 +91,8 @@ export type Conversation = {
   updatedAt: number
   /** Quaderno da cui è nata. La sua nota resta su questa chat. */
   quadernoId?: string
+  /** Resta in cima allo storico e non scade con i giorni. Al massimo due. */
+  fissata?: boolean
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
@@ -171,6 +173,7 @@ export type LumeApi = {
   createConversation: () => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
+  fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
   decidiMemoria: (conversationId: string, messageId: string, tieni: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
@@ -187,6 +190,7 @@ export type LumeApi = {
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
   importaArchivio: (file: unknown) => Promise<ImportaRisultato>
   pickPython: () => Promise<string | null>
+  apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>

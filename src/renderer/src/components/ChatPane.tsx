@@ -4,6 +4,7 @@ import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from
 import { Composer } from './Composer'
 import { Mark } from './Mark'
 import { MarkdownView } from './MarkdownView'
+import { fermaVoce, inLettura, leggiVoce, suLettura } from '../voce'
 
 export function ChatPane({
   conversation,
@@ -87,7 +88,12 @@ export function ChatPane({
     setTrovaAperta(false)
     setCursore(0)
     setCitazione('')
+    return () => fermaVoce()
   }, [chatId])
+
+  useEffect(() => {
+    if (busy) fermaVoce()
+  }, [busy])
 
   useEffect(() => {
     setCursore(0)
@@ -419,6 +425,8 @@ function Message({
   onMemoria: (tieni: boolean) => void
 }) {
   const [copied, setCopied] = useState(false)
+  const [letta, setLetta] = useState(() => inLettura(message.id))
+  useEffect(() => suLettura(() => setLetta(inLettura(message.id))), [message.id])
   useEffect(() => {
     if (!copied) return
     const timer = window.setTimeout(() => setCopied(false), 1500)
@@ -513,6 +521,16 @@ function Message({
           >
             {copied ? 'Copiato' : 'Copia'}
           </button>
+          {canRetry && (
+            <button
+              type="button"
+              aria-pressed={letta}
+              className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+              onClick={() => leggiVoce(message.id, message.content)}
+            >
+              {letta ? 'Stop' : 'Leggi'}
+            </button>
+          )}
           <button
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"

@@ -4,7 +4,7 @@ import { notaQuaderno } from '../shared/quaderni'
 import { LIMITS, type ChatEvent, type ChatStart, type Conversation, type Documento, type OllamaMessage, type ToolTrace, type UiMessage } from '../shared/types'
 import { askOnce, modelIsLoaded, ollamaStatus, streamChat } from './ollama'
 import { NUDGE, systemPrompt } from './prompts'
-import { getConversation, getSettings, saveConversation } from './store'
+import { allineaQuaderni, getConversation, getSettings, saveConversation } from './store'
 import { ToolError, runTool, type ToolPayload } from './tools'
 
 type Emit = (event: ChatEvent) => void
@@ -159,6 +159,7 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   saveConversation(conversation)
 
   compattaPagine(conversation.transcript)
+  allineaQuaderni()
   const settings = getSettings()
   const status = await ollamaStatus(settings.ollamaUrl)
   const coldStart = !modelIsLoaded(status, request.model)

@@ -15,6 +15,7 @@ export function SettingsModal({
   const [form, setForm] = useState(initial)
   const [archivioErrore, setArchivioErrore] = useState('')
   const [archivioOk, setArchivioOk] = useState('')
+  const [fileMsg, setFileMsg] = useState('')
   const importaFile = useRef<HTMLInputElement>(null)
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
@@ -278,6 +279,19 @@ export function SettingsModal({
                   className="field min-h-36 resize-y"
                 />
                 <span className="block text-right text-[11px] text-white/35">{attivo.nota.length} / 20000</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFileMsg('')
+                    void window.lume.apriQuaderno(attivo.id).then((risultato) => {
+                      if (!risultato.ok) setFileMsg(risultato.errore || 'Il file non si apre.')
+                    })
+                  }}
+                  className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+                >
+                  Apri sul Mac
+                </button>
+                {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
                 {form.quaderni.length > 1 && (
                   <button type="button" onClick={togliQuaderno} className="text-xs text-white/50 hover:text-white">
                     Togli questo quaderno
@@ -339,7 +353,7 @@ export function SettingsModal({
             num_ctx e think vengono inviati all&apos;API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di
             partenza; se Ollama non carica il modello, scendi a 8192. Il ragionamento allunga i tempi. All&apos;avvio si
             tengono le chat degli ultimi giorni indicati sopra (0 le tiene tutte) e si tolgono quelle vuote, tranne
-            quella aperta. Ogni quaderno ha la sua nota, fino a 20.000 caratteri, e vale per le chat nate mentre è selezionato. Se ne togli uno, le chat già aperte passano al quaderno che resta.
+            quella aperta. Una chat fissata resta in cima e non scade: se ne possono fissare due. Ogni quaderno ha la sua nota, fino a 20.000 caratteri, e vale per le chat nate mentre è selezionato. La stessa nota è un file Markdown in Documenti/llm-locale/quaderni: dopo Salva, Apri sul Mac lo apre. Se lo modifichi lì, Lume lo rilegge. Se ne togli uno, le chat già aperte passano al quaderno che resta.
           </p>
         </div>
         <div className="mt-5 flex justify-end gap-2">

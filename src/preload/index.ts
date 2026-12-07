@@ -23,6 +23,8 @@ const api: LumeApi = {
   renameConversation: (id: string, title: string): Promise<PersistedState> =>
     ipcRenderer.invoke('conversation:rename', id, title),
   deleteConversation: (id: string): Promise<PersistedState> => ipcRenderer.invoke('conversation:delete', id),
+  fissaConversazione: (id: string, fissata: boolean): Promise<PersistedState> =>
+    ipcRenderer.invoke('conversation:fissa', id, fissata),
   rewindLastTurn: (id: string): Promise<RewindResult> => ipcRenderer.invoke('conversation:rewind', id),
   decidiMemoria: (conversationId: string, messageId: string, tieni: boolean): Promise<PersistedState> =>
     ipcRenderer.invoke('conversation:memoria', conversationId, messageId, tieni),
@@ -54,6 +56,7 @@ const api: LumeApi = {
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   importaArchivio: (file: unknown): Promise<ImportaRisultato> => ipcRenderer.invoke('archivio:importa', file),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
+  apriQuaderno: (id: string): Promise<{ ok: boolean; errore?: string }> => ipcRenderer.invoke('quaderno:apri', id),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info')
 }

@@ -456,12 +456,16 @@ export default function App() {
           }}
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
           onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
+          onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
           onDigest={() => void digestOggi()}
           onUnload={() => void unload()}
           unloading={unloading}
           onOpenSettings={() => {
             setMenu(false)
-            setSettingsOpen(true)
+            void window.lume
+              .getState()
+              .then(mergeSnapshot)
+              .finally(() => setSettingsOpen(true))
           }}
           onClose={() => setMenu(false)}
         />

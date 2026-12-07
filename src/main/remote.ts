@@ -5,15 +5,18 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { get as httpsGet } from 'https'
 import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize } from 'path'
-import { app } from 'electron'
+import { app, shell } from 'electron'
 import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
 import { startChat, stopChat } from './chat'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
+  allineaQuaderni,
   createConversation,
   decidiMemoria,
   deleteConversation,
   esportaArchivio,
+  fileQuaderno,
+  fissaConversazione,
   getSettings,
   importaArchivio,
   rewindLastTurn,
@@ -65,6 +68,7 @@ function caricaAccesso(): void {
 }
 
 function snapshot() {
+  allineaQuaderni()
   const state = getState()
   return {
     settings: state.settings,
@@ -232,6 +236,23 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     const body = await bodyJson(req)
     deleteConversation(String(body.id || ''))
     json(req, res, 200, snapshot())
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/conversations/fissa') {
+    const body = await bodyJson(req)
+    fissaConversazione(String(body.id || ''), Boolean(body.fissata))
+    json(req, res, 200, snapshot())
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/quaderni/apri') {
+    const body = await bodyJson(req)
+    const percorso = fileQuaderno(String(body.id || ''))
+    if (!percorso) {
+      json(req, res, 200, { ok: false, errore: 'Salva il quaderno, poi aprilo sul Mac.' })
+      return
+    }
+    const errore = await shell.openPath(percorso)
+    json(req, res, 200, errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true })
     return
   }
   if (req.method === 'POST' && pathname === '/api/conversations/rewind') {

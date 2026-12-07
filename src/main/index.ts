@@ -7,10 +7,13 @@ import { startChat, stopChat } from './chat'
 import { remoteInfo, startRemote, stopRemote } from './remote'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
+  allineaQuaderni,
   createConversation,
   decidiMemoria,
   deleteConversation,
   esportaArchivio,
+  fileQuaderno,
+  fissaConversazione,
   getSettings,
   importaArchivio,
   rewindLastTurn,
@@ -26,6 +29,7 @@ import {
 let mainWindow: BrowserWindow | null = null
 
 function snapshot() {
+  allineaQuaderni()
   const state = getState()
   return {
     settings: state.settings,
@@ -189,6 +193,19 @@ ipcMain.handle('conversation:rename', (_event, id: string, title: string) => {
 ipcMain.handle('conversation:delete', (_event, id: string) => {
   deleteConversation(id)
   return snapshot()
+})
+
+ipcMain.handle('conversation:fissa', (_event, id: string, fissata: boolean) => {
+  fissaConversazione(id, Boolean(fissata))
+  return snapshot()
+})
+
+ipcMain.handle('quaderno:apri', async (_event, id: string) => {
+  const percorso = fileQuaderno(String(id || ''))
+  if (!percorso) return { ok: false, errore: 'Salva il quaderno, poi aprilo sul Mac.' }
+  const errore = await shell.openPath(percorso)
+  if (errore) return { ok: false, errore: 'Il file non si apre.' }
+  return { ok: true }
 })
 
 ipcMain.handle('conversation:rewind', (_event, id: string) => {

@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Chat desktop in italiano per un modello Ollama locale, con ricerca web.",
   "main": "./out/main/index.js",
   "private": true,

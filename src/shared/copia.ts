@@ -61,7 +61,8 @@ function conversazione(value: unknown): Conversation | null {
     updatedAt: numero(row.updatedAt),
     messages,
     transcript: transcript.slice(0, 800),
-    quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined
+    quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
+    fissata: row.fissata === true ? true : undefined
   }
 }
 
