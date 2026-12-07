@@ -217,6 +217,50 @@ summary::-webkit-details-marker {
   }
 }
 
+.spenta-fumo {
+  fill: none;
+  stroke: #b9b4ac;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 34 90;
+  animation: spenta-sale 4.2s linear infinite;
+}
+
+.spenta-fumo-dopo {
+  animation-delay: -2.1s;
+}
+
+.spenta-brace {
+  animation: spenta-brace 3.4s ease-in-out infinite;
+}
+
+@keyframes spenta-sale {
+  0% {
+    stroke-dashoffset: 34;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: -90;
+    opacity: 0;
+  }
+}
+
+@keyframes spenta-brace {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
 .candela-soffio {
   display: inline-grid;
   transform-origin: 50% 78%;
@@ -602,6 +646,8 @@ summary::-webkit-details-marker {
   .accesso-in,
   .accesso-scan,
   .accesso-flame,
+  .spenta-fumo,
+  .spenta-brace,
   .candela-soffio,
   .candela-alone,
   .candela-lingua,
@@ -618,6 +664,11 @@ summary::-webkit-details-marker {
   .sheet-shade,
   .sheet-panel {
     animation: none;
+  }
+
+  .spenta-fumo {
+    stroke-dasharray: none;
+    opacity: 0.5;
   }
 
   .phone-drawer,

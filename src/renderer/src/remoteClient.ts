@@ -131,12 +131,16 @@ export function cercaServer(): Promise<string | null> {
   return inCorso
 }
 
-async function esegui(): Promise<string | null> {
+/** Il giro leggero, che si può ripetere: solo gli indirizzi probabili, senza passare tutta la rete. */
+export async function ripassaServer(): Promise<string | null> {
   // Una pagina servita da Lume parla con il suo stesso indirizzo, anche su un'altra porta.
   if (location.protocol === 'http:' && (await vivo(location.origin))) return location.origin
   const salvato = localStorage.getItem(CHIAVE)
-  const primi = [...(salvato ? [salvato] : []), ...FISSI]
-  const diretto = await primaViva(primi)
+  return primaViva([...(salvato ? [salvato] : []), ...FISSI])
+}
+
+async function esegui(): Promise<string | null> {
+  const diretto = await ripassaServer()
   if (diretto) return diretto
   const locali = await indirizziLocali()
   const rete = new Set<string>()
