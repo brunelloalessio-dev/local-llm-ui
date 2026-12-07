@@ -11,6 +11,16 @@ import { nomeDiPython } from '../shared/python'
 import { normalizzaQuaderni, notaQuaderno, quadernoBase } from '../shared/quaderni'
 import { ORA_VALIDA, type EsitoDigest } from '../shared/digest'
 import {
+  automazioneDalDigest,
+  daSalvare,
+  ID_DIGEST,
+  MAX_AUTOMAZIONI,
+  normalizzaAutomazione,
+  normalizzaAutomazioni,
+  oraDelDigest,
+  type Automazione
+} from '../shared/automazioni'
+import {
   DEFAULT_MODEL,
   LIMITS,
   type ArchivioFile,
@@ -221,6 +231,8 @@ function leggi(percorso: string): PersistedState | null {
       settings: clampSettings({ ...salvate, apiKey: salvate?.apiKey || decifra(salvate?.apiKeyCifrata) }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
+      // Il campo che manca resta mancante: è il segno che il passaggio dal digest è da fare.
+      automazioni: parsed.automazioni === undefined ? undefined : normalizzaAutomazioni(parsed.automazioni),
       digest: parsed.digest
     }
   } catch {
@@ -236,6 +248,7 @@ export function loadStore(): PersistedState {
     data = importato ?? { settings: defaultSettings(), conversations: [], activeId: null }
     allineaQuaderni()
     sistemaArchivio()
+    sistemaAutomazioni()
     persist()
     return data
   }
@@ -244,7 +257,8 @@ export function loadStore(): PersistedState {
     copiaDelGiorno()
     data = letto
     const note = allineaQuaderni()
-    if (note || sistemaArchivio()) persist()
+    const automazioni = sistemaAutomazioni()
+    if (note || sistemaArchivio() || automazioni) persist()
   } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
@@ -254,6 +268,7 @@ export function loadStore(): PersistedState {
     }
     data = ultimaCopiaBuona() ?? { settings: defaultSettings(), conversations: [], activeId: null }
     allineaQuaderni()
+    sistemaAutomazioni()
     persist()
   }
   return data
@@ -285,6 +300,28 @@ function sistemaArchivio(): boolean {
   return changed
 }
 
+function digestNuovo(ora: string, ultimo?: EsitoDigest): Automazione {
+  const conFonti = Boolean(quadernoBase(data.settings.quaderni).fonti?.trim())
+  return automazioneDalDigest(ora, ultimo, conFonti)
+}
+
+/** L'unico punto che le cambia, così `digestOra` dice sempre com'è il digest. Non scrive su disco. */
+function mettiAutomazioni(automazioni: Automazione[]): void {
+  data.automazioni = automazioni
+  data.settings = { ...data.settings, digestOra: oraDelDigest(automazioni) }
+}
+
+/**
+ * Il passaggio dal digest del mattino si fa una volta sola, quando il campo non c'è:
+ * un elenco vuoto resta vuoto. Torna true se c'è qualcosa da salvare.
+ */
+function sistemaAutomazioni(): boolean {
+  const { digestOra } = data.settings
+  const daPassare = data.automazioni === undefined
+  mettiAutomazioni(data.automazioni ?? [digestNuovo(digestOra, data.digest)])
+  return daPassare || data.settings.digestOra !== digestOra
+}
+
 export function getState(): PersistedState {
   return data
 }
@@ -293,7 +330,7 @@ export function getSettings(): Settings {
   return data.settings
 }
 
-export function updateSettings(partial: Partial<Settings>): Settings {
+export function updateSettings(partial: Partial<Settings>, adesso = new Date()): Settings {
   if (partial.quaderni === undefined) allineaQuaderni()
   const corretto =
     partial.pythonPath === undefined
@@ -304,7 +341,10 @@ export function updateSettings(partial: Partial<Settings>): Settings {
     const id = partial.quadernoId || data.settings.quadernoId
     next.quaderni = next.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, nota: partial.nota as string } : quaderno))
   }
+  const digestPrima = data.settings.digestOra
   data.settings = clampSettings(next)
+  // Le Impostazioni rimandano tutti i campi: solo un valore diverso tocca l'automazione.
+  if (data.settings.digestOra !== digestPrima) cambiaDigest(data.settings.digestOra, adesso)
   for (const conversation of data.conversations) {
     // Le chat di un progetto eliminato restano, fuori dalle cartelle.
     if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
@@ -318,6 +358,40 @@ export function updateSettings(partial: Partial<Settings>): Settings {
   }
   persist()
   return data.settings
+}
+
+/** `digestOra` accende, sposta o spegne il digest. Da spento l'ora resta quella di prima. */
+function cambiaDigest(digestOra: string, adesso: Date): void {
+  const prima = getAutomazioni().find((automazione) => automazione.id === ID_DIGEST) ?? digestNuovo('')
+  mettiAutomazione({ ...prima, attiva: Boolean(digestOra), ora: digestOra || prima.ora }, adesso)
+}
+
+export function getAutomazioni(): Automazione[] {
+  return data.automazioni ?? []
+}
+
+function mettiAutomazione(value: unknown, adesso: Date): Automazione | null {
+  const nuova = normalizzaAutomazione(value)
+  const elenco = getAutomazioni()
+  const prima = elenco.find((automazione) => automazione.id === nuova?.id)
+  const salvata = nuova && (prima || elenco.length < MAX_AUTOMAZIONI) ? daSalvare(nuova, prima, adesso) : null
+  // Anche quando non si salva: `digestOra` torna a dire com'è davvero.
+  mettiAutomazioni(
+    !salvata ? elenco : prima ? elenco.map((item) => (item === prima ? salvata : item)) : [...elenco, salvata]
+  )
+  return salvata
+}
+
+/** Crea o cambia, con l'id già scelto. `null`: manca qualcosa o sono già troppe, e va detto. */
+export function salvaAutomazione(value: unknown, adesso = new Date()): Automazione | null {
+  const salvata = mettiAutomazione(value, adesso)
+  if (salvata) persist()
+  return salvata
+}
+
+export function segnaEsito(id: string, esito: EsitoDigest): void {
+  mettiAutomazioni(getAutomazioni().map((item) => (item.id === id ? { ...item, esito } : item)))
+  persist()
 }
 
 /** Rilegge i file Markdown. Li crea se mancano. */
@@ -351,15 +425,6 @@ export function sortedConversations(): Conversation[] {
 
 export function getConversation(id: string): Conversation | null {
   return data.conversations.find((c) => c.id === id) ?? null
-}
-
-export function getDigest(): EsitoDigest | undefined {
-  return data.digest
-}
-
-export function segnaDigest(esito: EsitoDigest): void {
-  data.digest = esito
-  persist()
 }
 
 export function createConversation({ attiva = true, quadernoId = '' } = {}): Conversation {

@@ -11,7 +11,7 @@ import {
   prossimaDaEseguire,
   type Automazione
 } from '../src/shared/automazioni'
-import { digestDaFare } from '../src/shared/digest'
+import { daFare, orario } from '../src/shared/digest'
 
 // L'ora legale va provata dove c'è: GitHub gira in UTC.
 process.env.TZ = 'Europe/Rome'
@@ -174,7 +174,7 @@ test('il digest di oggi diventa la prima automazione', () => {
     for (let minuti = 0; minuti < 24 * 60; minuti += 5) {
       const adesso = il(7, 0, minuti)
       const nuova = appuntamento(automazioneDalDigest('06:15', esito, false), adesso)
-      assert.equal(nuova !== null, digestDaFare('06:15', adesso, esito), adesso.toString())
+      assert.equal(nuova !== null, daFare(orario(adesso, '06:15'), adesso, esito), adesso.toString())
     }
   }
 })
