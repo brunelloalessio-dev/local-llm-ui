@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Menu } from 'lucide-react'
 import type { Conversation, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
 import { Composer } from './Composer'
 import { Mark } from './Mark'
@@ -18,7 +19,8 @@ export function ChatPane({
   onModel,
   onWebSearch,
   think,
-  onThink
+  onThink,
+  onOpenMenu
 }: {
   conversation: Conversation | null
   status: OllamaStatus | null
@@ -34,6 +36,7 @@ export function ChatPane({
   onWebSearch: (value: boolean) => void
   think: boolean
   onThink: (value: boolean) => void
+  onOpenMenu: () => void
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -50,7 +53,18 @@ export function ChatPane({
 
   return (
     <section className="flex min-w-0 flex-1 flex-col bg-[#0a0a0a]">
-      <div className="app-drag h-[52px] shrink-0" />
+      <div className="app-drag hidden h-[52px] shrink-0 md:block" />
+      <div className="flex items-center gap-2 px-2 pt-[max(0.4rem,env(safe-area-inset-top))] md:hidden">
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Conversazioni"
+          className="rounded-lg p-2 text-white/80 hover:bg-white/10"
+        >
+          <Menu size={20} />
+        </button>
+        <span className="min-w-0 truncate text-sm text-white/70">{conversation?.title || 'Lume'}</span>
+      </div>
       <div
         ref={scroller}
         className="flex-1 overflow-y-auto"
@@ -81,7 +95,7 @@ export function ChatPane({
           )}
         </div>
       </div>
-      <div className="px-4 pb-4">
+      <div className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
         <div className="mx-auto w-full max-w-[760px]">
           {status && !status.online && (
             <p className="mb-2 px-3 text-sm text-red-200/90">
@@ -110,7 +124,7 @@ export function ChatPane({
             onThink={onThink}
             disabled={!online}
           />
-          <p className="px-3 pt-2 text-center text-[11px] text-white/30">
+          <p className="hidden px-3 pt-2 text-center text-[11px] text-white/30 sm:block">
             Modello locale · la ricerca web usa DuckDuckGo, senza chiave · Invio invia, Maiusc+Invio va a capo
           </p>
         </div>
@@ -127,7 +141,7 @@ function Empty({ onPick }: { onPick: (text: string) => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center pb-16 text-center">
       <Mark size={44} />
-      <h1 className="mt-5 text-4xl font-semibold tracking-tight">Cosa vuoi sapere?</h1>
+      <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Cosa vuoi sapere?</h1>
       <p className="mt-3 max-w-md text-sm text-white/45">
         Il modello gira su questo Mac con Ollama. Attiva la ricerca web quando ti servono fonti aggiornate.
       </p>

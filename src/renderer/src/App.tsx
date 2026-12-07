@@ -20,6 +20,7 @@ export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [menu, setMenu] = useState(false)
   const [draft, setDraft] = useState('')
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(false)
@@ -241,19 +242,40 @@ export default function App() {
   return (
     <Tooltip.Provider delayDuration={350}>
     <div className="flex h-full">
-      <Sidebar
-        conversations={state.conversations}
-        activeId={state.activeId}
-        status={status}
-        model={model}
-        streamingConversationId={streaming?.conversationId ?? null}
-        onNew={() => void mutate(() => window.lume.createConversation())}
-        onSelect={(id) => void mutate(() => window.lume.setActive(id))}
-        onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
-        onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+      {menu && (
+        <button
+          type="button"
+          className="fixed inset-0 z-20 bg-black/60 md:hidden"
+          aria-label="Chiudi conversazioni"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <div className={`${menu ? 'fixed inset-y-0 left-0 z-30 flex' : 'hidden'} md:static md:flex`}>
+        <Sidebar
+          conversations={state.conversations}
+          activeId={state.activeId}
+          status={status}
+          model={model}
+          streamingConversationId={streaming?.conversationId ?? null}
+          onNew={() => {
+            setMenu(false)
+            void mutate(() => window.lume.createConversation())
+          }}
+          onSelect={(id) => {
+            setMenu(false)
+            void mutate(() => window.lume.setActive(id))
+          }}
+          onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
+          onDelete={(id) => void mutate(() => window.lume.deleteConversation(id))}
+          onOpenSettings={() => {
+            setMenu(false)
+            setSettingsOpen(true)
+          }}
+          onClose={() => setMenu(false)}
+        />
+      </div>
       <ChatPane
+        onOpenMenu={() => setMenu(true)}
         conversation={
           active
             ? { ...active, model: active.model || state.settings.defaultModel }

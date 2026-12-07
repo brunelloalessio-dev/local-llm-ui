@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Installa } from './Installa'
 import { Mark } from './Mark'
 import { cercaServer, permessoRete, ricordaServer } from '../remoteClient'
 
@@ -79,7 +80,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
           {stato === 'cerco'
             ? 'Controllo questo computer e gli altri sulla stessa rete.'
             : stato === 'safari'
-              ? 'Da questa pagina non arriva al Mac. Sulla stessa Wi-Fi apri l’indirizzo di casa: è sempre lo stesso.'
+              ? 'iPhone e Safari non vedono il Mac da questa pagina. Sulla stessa Wi-Fi apri l’indirizzo di casa e, dal menu di condivisione, aggiungilo alla schermata Home.'
               : stato === 'chiedi'
                 ? 'Il browser deve poter vedere i computer di casa. Si chiede una volta sola.'
                 : stato === 'negato'
@@ -100,6 +101,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
             {stato === 'chiedi' ? 'Consenti e collega' : 'Cerca di nuovo'}
           </button>
         )}
+        <Installa className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />
         {stato !== 'cerco' && (
           <p className="mt-4 text-xs text-white/35">
             <a href={CASA} className="underline decoration-white/20 underline-offset-2">

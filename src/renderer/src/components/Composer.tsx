@@ -68,9 +68,9 @@ export function Composer({
             onSubmit()
           }
         }}
-        className="max-h-44 w-full resize-none bg-transparent px-3 py-2.5 text-[15px] leading-6 text-white outline-none placeholder:text-white/35 disabled:opacity-50"
+        className="max-h-44 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-white outline-none placeholder:text-white/35 disabled:opacity-50 md:text-[15px]"
       />
-      <div className="flex items-center gap-1.5 px-1">
+      <div className="flex flex-wrap items-center gap-1.5 px-1">
         <PillSelect label="Modalità" value={mode} disabled={busy} onChange={(next) => onMode(next as Mode)}>
           {MODES.map((item) => (
             <option key={item.id} value={item.id} className="bg-[#161616]">
@@ -110,13 +110,13 @@ export function Composer({
           <Brain size={14} strokeWidth={1.75} />
           Ragiona
         </Flag>
-        <div className="flex-1" />
+        <div className="ml-auto">
         {busy ? (
           <button
             type="button"
             onClick={onStop}
             aria-label="Interrompi"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black"
           >
             <Square size={12} fill="currentColor" strokeWidth={0} />
           </button>
@@ -126,11 +126,12 @@ export function Composer({
             onClick={onSubmit}
             disabled={!canSend}
             aria-label="Invia"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition disabled:bg-white/15 disabled:text-white/35"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black transition disabled:bg-white/15 disabled:text-white/35"
           >
             <ArrowUp size={18} strokeWidth={2.25} />
           </button>
         )}
+        </div>
       </div>
     </div>
   )
@@ -152,7 +153,7 @@ function PillSelect({
   children: ReactNode
 }) {
   return (
-    <div className={`relative ${wide ? 'max-w-[200px]' : 'max-w-[132px]'}`}>
+    <div className={`relative shrink-0 ${wide ? 'max-w-[46vw] sm:max-w-[200px]' : 'max-w-[112px] sm:max-w-[132px]'}`}>
       <select
         aria-label={label}
         value={value}
@@ -191,7 +192,7 @@ function Flag({
           aria-label={label}
           disabled={disabled}
           onClick={onClick}
-          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs disabled:opacity-50 ${
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs disabled:opacity-50 ${
             pressed ? 'bg-white text-black' : 'text-white/55 hover:bg-white/[0.06] hover:text-white'
           }`}
         >

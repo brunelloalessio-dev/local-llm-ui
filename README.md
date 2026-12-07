@@ -14,6 +14,7 @@ Versione 1.0.0. L’installer è `release/Lume-1.0.0-arm64.dmg`, per Apple Silic
 - Scegliere il modello tra quelli installati in Ollama.
 - Esportare una risposta finita in Markdown.
 - Aprire le stesse chat da un altro computer di casa, con Chrome o Safari.
+- Installarla sul telefono, Android da Chrome e iPhone dalla schermata Home, con la stessa chat.
 
 In ogni richiesta il modello riceve la data e l’ora di Europe/Rome. La ricerca toglie gli anni passati dalla query e, se non trova nulla, riprova senza limite di tempo.
 
@@ -33,6 +34,15 @@ Lume deve essere aperto sul Mac, e i due computer sulla stessa Wi-Fi. La prima v
 - **Safari.** Safari non chiede quel permesso. Dalla pagina premi **Apri Lume**, oppure vai direttamente a [http://lume.local:8787](http://lume.local:8787). L’indirizzo non cambia.
 
 Da fuori casa la pagina si apre, ma non trova il Mac. Chi è sulla stessa Wi-Fi può usare il modello finché Lume è aperto: non c’è un codice da copiare.
+
+## Dal telefono
+
+La pagina è un’app installabile. Il modello resta sul Mac: il telefono deve essere sulla stessa Wi-Fi e Lume deve essere aperto.
+
+- **Android.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e premi **Installa l’app**, oppure il menu del browser e «Aggiungi a schermata Home» / «Installa app». La prima volta consenti la rete locale. Poi l’icona si collega da sola, come Chrome sul computer. Sullo schermo piccolo lo storico si apre dal menu in alto a sinistra; sotto il messaggio restano modalità, modello, **Web**, **Ragiona** e invio.
+- **iPhone.** Safari non lascia che la pagina su Vercel parli con il Mac. Sulla stessa Wi-Fi apri [http://lume.local:8787](http://lume.local:8787), poi Condividi › **Aggiungi a Home**. L’icona apre Lume a schermo intero. Dalla pagina su Vercel il pulsante **Apri Lume** porta allo stesso indirizzo.
+
+Le chat, le impostazioni e il modello sono quelli del Mac. Dal telefono non si cambia il percorso di Python con una finestra di file: quel campo si modifica dal Mac.
 
 ## Come si usa
 
@@ -101,7 +111,7 @@ source .venv/bin/activate
 python -m pip install ddgs
 ```
 
-**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari va su `http://lume.local:8787`; se vede ancora la pagina vecchia, ricarica forzatamente.
+**Il browser non si collega.** Lume deve essere l’app installata, o la finestra di sviluppo, non tutte e due. Chrome va ricaricato se hai appena concesso la rete locale. Safari e iPhone vanno su `http://lume.local:8787`; se vedono ancora la pagina vecchia, ricarica forzatamente. L’app del telefono funziona solo mentre il Mac è acceso e sulla stessa rete.
 
 **L’app non si apre dopo il .dmg.** Tasto destro › Apri, ed eventualmente `xattr`.
 
