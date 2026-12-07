@@ -7,6 +7,7 @@ import { spazioDocumenti } from '../../../shared/documenti'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
+import { LuceNuovaChat, PrimaDiCambiare, type FotoChat } from './LuceNuovaChat'
 import { Mark } from './Mark'
 import { MarkdownView } from './MarkdownView'
 import { fermaVoce, inLettura, leggiVoce, suLettura } from '../voce'
@@ -106,6 +107,9 @@ export function ChatPane({
   const model = conversation?.model ?? ''
   const webSearch = conversation?.webSearch ?? false
   const online = status?.online !== false
+  const vuota = !conversation || conversation.messages.length === 0
+  const area = useRef<HTMLDivElement>(null)
+  const foto = useRef<FotoChat>({ chat: '', messaggi: [], quando: 0 })
   const contesto = conversation?.messages.length
     ? contestoDi(conversation, numCtx, status?.gestisceMemoria === false)
     : null
@@ -369,6 +373,8 @@ export function ChatPane({
         )}
       </header>
       <SuggerimentoHome />
+      <PrimaDiCambiare chat={chatId} area={area} foto={foto} />
+      <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
         className="phone-scroll flex-1 overflow-y-auto"
@@ -378,8 +384,9 @@ export function ChatPane({
         }}
       >
         <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
-          {!conversation || conversation.messages.length === 0 ? (
+          {!conversation || vuota ? (
             <Empty
+              key={chatId}
               esterno={esterno}
               quadernoNome={quadernoNome}
               onPick={(text) => {
@@ -414,6 +421,8 @@ export function ChatPane({
             </div>
           )}
         </div>
+      </div>
+      {vuota && <LuceNuovaChat chat={chatId} foto={foto} scritto={draft.length} />}
       </div>
       <div className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
         <div className="mx-auto w-full max-w-[760px]">
@@ -540,10 +549,16 @@ function Empty({
   ]
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
-      <Mark size={44} accesa />
-      {quadernoNome && <p className="mt-4 text-xs text-white/50">{quadernoNome}</p>}
-      <h1 className="mt-5 text-[1.7rem] font-semibold tracking-tight sm:text-4xl">Cosa vuoi sapere?</h1>
-      <p className="mt-3 max-w-md text-sm text-white/45">
+      <div data-fiamma className="h-11 w-11">
+        <div className="si-accende">
+          <div data-inclina className="origin-[50%_80%]">
+            <Mark size={44} accesa />
+          </div>
+        </div>
+      </div>
+      {quadernoNome && <p className="sorge mt-4 text-xs text-white/50">{quadernoNome}</p>}
+      <h1 className="sorge mt-5 text-[1.7rem] font-semibold tracking-tight [--n:1] sm:text-4xl">Cosa vuoi sapere?</h1>
+      <p className="sorge mt-3 max-w-md text-sm text-white/45 [--n:2]">
         {esterno ? `Le domande vanno a ${esterno}.` : 'Il modello gira sul tuo Mac.'} Attiva la ricerca web quando ti
         servono fonti aggiornate.
       </p>
@@ -551,16 +566,17 @@ function Empty({
         <button
           type="button"
           onClick={onDigest}
-          className="rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
+          className="sorge [--n:3] rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
         >
           Digest di oggi
         </button>
-        {ideas.map((idea) => (
+        {ideas.map((idea, indice) => (
           <button
             key={idea}
             type="button"
             onClick={() => onPick(idea)}
-            className="rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
+            style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (indice + 4)}ms)` }}
+            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
             {idea}
           </button>
@@ -633,7 +649,7 @@ function Message({
   if (message.role === 'user') {
     return (
       <div className="msg-in flex flex-col items-end gap-1">
-        <div className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]">
+        <div data-bolla className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]">
           {message.image && (
             <img
               src={message.image}
