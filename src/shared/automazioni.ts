@@ -1,6 +1,6 @@
 /** Le automazioni: richieste che partono da sole. Qui quando tocca, quale, e come si presenta. */
 
-import { daFare, giornoLocale, ORA_VALIDA, orario, richiestaDigest, type EsitoDigest } from './digest'
+import { daFare, giornoLocale, ORA_VALIDA, orario, restanoTentativi, richiestaDigest, type EsitoDigest } from './digest'
 import { MODES, type Mode } from './types'
 
 export type Automazione = {
@@ -46,6 +46,53 @@ export function appuntamento(automazione: Automazione, adesso: Date): Date | nul
     if (giorni.includes(previsto.getDay()) && daFare(previsto, adesso, esito)) return previsto
   }
   return null
+}
+
+const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
+/** Come si mostrano: la settimana comincia di lunedì. */
+export const SETTIMANA = [1, 2, 3, 4, 5, 6, 0]
+export const nomeGiorno = (giorno: number): string => GIORNI[giorno]
+
+const maiuscola = (testo: string): string => testo.charAt(0).toUpperCase() + testo.slice(1)
+
+export function quandoRipete(giorni: number[]): string {
+  const sono = (...attesi: number[]) => giorni.length === attesi.length && attesi.every((giorno) => giorni.includes(giorno))
+  if (giorni.length === 7) return 'Ogni giorno'
+  if (sono(1, 2, 3, 4, 5)) return 'Dal lunedì al venerdì'
+  if (sono(6, 0)) return 'Sabato e domenica'
+  if (giorni.length === 1) return `Ogni ${GIORNI[giorni[0]]}`
+  return maiuscola(
+    SETTIMANA.filter((giorno) => giorni.includes(giorno))
+      .map((giorno) => GIORNI[giorno].slice(0, 3))
+      .join(', ')
+  )
+}
+
+/** Quando tocca la prossima volta, in parole. */
+export function prossimaVolta(automazione: Automazione, adesso: Date): string {
+  const { attiva, ora, giorni, esito } = automazione
+  if (!attiva) return 'Spenta'
+  if (appuntamento(automazione, adesso)) return 'Parte appena può'
+  for (let avanti = 0; avanti <= 7; avanti += 1) {
+    const giorno = new Date(adesso)
+    giorno.setDate(giorno.getDate() + avanti)
+    const previsto = orario(giorno, ora)
+    if (previsto <= adesso || !giorni.includes(previsto.getDay())) continue
+    // Una volta al giorno: se quella di oggi è già andata, spostando l'ora non ne parte un'altra.
+    if (esito?.giorno === giornoLocale(previsto) && (esito.fatto || !restanoTentativi(esito.tentativi))) continue
+    return avanti === 0 ? 'Oggi' : avanti === 1 ? 'Domani' : maiuscola(GIORNI[previsto.getDay()])
+  }
+  return ''
+}
+
+export function ultimaVolta({ esito }: Automazione, adesso: Date): string {
+  if (!esito) return 'Non è ancora partita da sola.'
+  const quando = new Date(esito.quando)
+  const due = (n: number) => String(n).padStart(2, '0')
+  const giorno =
+    giornoLocale(quando) === giornoLocale(adesso) ? 'oggi' : `il ${due(quando.getDate())}/${due(quando.getMonth() + 1)}`
+  const momento = `${giorno} alle ${due(quando.getHours())}:${due(quando.getMinutes())}`
+  return esito.fatto ? `Ultima volta: ${momento}.` : `Provata ${momento}: non è ancora riuscita.`
 }
 
 /** Se ne esegue una per volta: prima quella che aspetta da più tempo, che è anche la prima a scadere. */

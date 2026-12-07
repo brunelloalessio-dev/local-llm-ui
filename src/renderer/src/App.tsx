@@ -14,6 +14,8 @@ import { MacAssente } from './components/Accesso'
 import { ChatPane } from './components/ChatPane'
 import { Preparazione } from './components/Preparazione'
 import { ProgettoFoglio, type DatiProgetto } from './components/ProgettoFoglio'
+import { AutomazioniFoglio } from './components/AutomazioniFoglio'
+import { nuovoId } from './nuovoId'
 import { PrimeProve, useProve } from './components/PrimeProve'
 import { allegaLetti } from './dalComputer'
 import { cercaServer, ricordaServer } from './remoteClient'
@@ -31,19 +33,11 @@ type Pending = {
 }
 type Attesa = { conversationId: string; text: string; image: string | null; documenti: Documento[] }
 
-function nuovoId(): string {
-  try {
-    return crypto.randomUUID()
-  } catch {
-    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
-  }
-}
-
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [foglio, setFoglio] = useState<'preparazione' | 'prove' | null>(null)
+  const [foglio, setFoglio] = useState<'preparazione' | 'prove' | 'automazioni' | null>(null)
   const [suggerimento, setSuggerimento] = useState('')
   const primoAvvio = useRef(false)
   const [menu, setMenu] = useState(false)
@@ -861,6 +855,16 @@ export default function App() {
           onDelete={(id) => void elimina(id)}
           onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
           onDigest={() => void digestOggi()}
+          // Un computer non ancora aggiornato non manda l'elenco: allora la voce non c'è.
+          onAutomazioni={
+            state.automazioni
+              ? () => {
+                  setMenu(false)
+                  setFoglio('automazioni')
+                  void window.lume.getState().then(mergeSnapshot).catch(() => undefined)
+                }
+              : undefined
+          }
           onUnload={() => void unload()}
           unloading={unloading}
           onOpenSettings={apriImpostazioni}
@@ -984,6 +988,23 @@ export default function App() {
           onSave={(dati) => void salvaProgetto(progetto, dati)}
           onDelete={() => void eliminaProgetto(progetto)}
           onClose={() => setProgetto(null)}
+        />
+      )}
+      {foglio === 'automazioni' && (
+        <AutomazioniFoglio
+          automazioni={state.automazioni ?? []}
+          quaderni={impostazioni.quaderni}
+          soloGuardare={window.lume.kind === 'remote' && !impostazioni.richiediCodice}
+          occupata={streaming !== null}
+          onStato={mergeSnapshot}
+          onApri={(chatId, snapshot) => {
+            setFoglio(null)
+            setCercaPronta('')
+            setSuggerimento('')
+            mergeSnapshot(snapshot, chatId)
+            void mutate(() => window.lume.setActive(chatId), true)
+          }}
+          onClose={() => setFoglio(null)}
         />
       )}
       {foglio === 'preparazione' && (

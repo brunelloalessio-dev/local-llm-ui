@@ -27,6 +27,8 @@ export function SettingsModal({
   const [erroreRete, setErroreRete] = useState('')
   const [copiato, setCopiato] = useState(false)
   const sulMac = window.lume.kind !== 'remote'
+  // Il digest è un'automazione: da fuori si cambia solo con il codice.
+  const digestChiuso = !sulMac && !initial.richiediCodice
   const importaFile = useRef<HTMLInputElement>(null)
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
@@ -439,6 +441,7 @@ export function SettingsModal({
             <label className="flex items-center gap-2 text-white/80">
               <input
                 type="checkbox"
+                disabled={digestChiuso}
                 checked={Boolean(form.digestOra)}
                 onChange={(event) => set('digestOra', event.target.checked ? '07:30' : '')}
               />
@@ -448,6 +451,7 @@ export function SettingsModal({
               <input
                 type="time"
                 value={form.digestOra}
+                disabled={digestChiuso}
                 aria-label="Ora del digest"
                 onChange={(event) => event.target.value && set('digestOra', event.target.value)}
                 className="field w-32"
@@ -457,6 +461,9 @@ export function SettingsModal({
               Una rassegna di notizie pronta all’ora che scegli, con i siti del quaderno selezionato. Lume deve essere aperta: se
               il computer dorme, la prepara al risveglio, entro otto ore.
             </p>
+            {digestChiuso && (
+              <p className="text-xs leading-5 text-amber-100/80">Si cambia dal computer, o da qui con il codice d’accesso acceso.</p>
+            )}
           </div>
           <div className="pt-1">
             <label className="flex items-center gap-2 text-white/80">

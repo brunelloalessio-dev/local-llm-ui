@@ -2,6 +2,7 @@ import { powerMonitor, powerSaveBlocker } from 'electron'
 import { ID_DIGEST, nuovoTentativo, prossimaDaEseguire, titoloChat, type Automazione } from '../shared/automazioni'
 import { giornoLocale, restanoTentativi } from '../shared/digest'
 import { quadernoBase } from '../shared/quaderni'
+import type { Conversation } from '../shared/types'
 import { rispostaInCorso, startChat } from './chat'
 import { pubblica } from './flusso'
 import { ollamaStatus } from './ollama'
@@ -20,6 +21,44 @@ export type Pronta = { automazione: Automazione; chatId: string }
 
 let lavorando = false
 
+/** La chat in cui scrive un'automazione. Non ruba il posto a quella che si sta guardando. */
+function preparaChat(automazione: Automazione, adesso: Date): Conversation {
+  const { quaderni } = getSettings()
+  const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? quadernoBase(quaderni)
+  const chat = createConversation({ attiva: false, quadernoId: progetto.id })
+  chat.title = titoloChat(automazione, adesso)
+  chat.mode = automazione.mode
+  chat.webSearch = automazione.webSearch
+  return chat
+}
+
+function scrivi(automazione: Automazione, chat: Conversation): Promise<void> {
+  return startChat(
+    pubblica,
+    {
+      conversationId: chat.id,
+      userId: crypto.randomUUID(),
+      assistantId: crypto.randomUUID(),
+      text: automazione.richiesta,
+      mode: automazione.mode,
+      model: chat.model,
+      webSearch: automazione.webSearch
+    },
+    { automatico: true }
+  )
+}
+
+/**
+ * «Prova ora»: parte subito e non conta come appuntamento, quindi non scrive l'esito.
+ * Chi chiama controlla che il modello non stia già rispondendo.
+ */
+export function provaOra(automazione: Automazione, adesso = new Date()): string {
+  const chat = preparaChat(automazione, adesso)
+  saveConversation(chat)
+  void scrivi(automazione, chat)
+  return chat.id
+}
+
 /**
  * Esegue l'automazione che aspetta, se è l'ora e il modello è libero.
  * Una per volta: le altre toccano ai giri dopo.
@@ -37,13 +76,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     const { automazione, previsto } = scelta
     sveglio = powerSaveBlocker?.start('prevent-app-suspension')
 
-    const { quaderni } = getSettings()
-    const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? quadernoBase(quaderni)
-    // La chat nuova non ruba il posto a quella che si sta guardando.
-    const chat = createConversation({ attiva: false, quadernoId: progetto.id })
-    chat.title = titoloChat(automazione, adesso)
-    chat.mode = automazione.mode
-    chat.webSearch = automazione.webSearch
+    const chat = preparaChat(automazione, adesso)
     // Il giorno in cui si scrive, non quello dell'appuntamento: recuperato dopo mezzanotte
     // porta le notizie di oggi, ed è quello che «Digest di oggi» deve aprire.
     if (automazione.id === ID_DIGEST) chat.digestDel = giornoLocale(adesso)
@@ -51,19 +84,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     const tentativo = nuovoTentativo(automazione, previsto, adesso)
     segnaEsito(automazione.id, tentativo)
 
-    await startChat(
-      pubblica,
-      {
-        conversationId: chat.id,
-        userId: crypto.randomUUID(),
-        assistantId: crypto.randomUUID(),
-        text: automazione.richiesta,
-        mode: automazione.mode,
-        model: chat.model,
-        webSearch: automazione.webSearch
-      },
-      { automatico: true }
-    )
+    await scrivi(automazione, chat)
 
     const scritta = getConversation(chat.id)
     const risposta = scritta?.messages.at(-1)
@@ -77,6 +98,8 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
       deleteConversation(chat.id)
       pubblica({ type: 'risincronizza' })
     }
+    // Gli schermi con le automazioni aperte rileggono com'è andata.
+    pubblica({ type: 'cambiato' })
   } catch (error) {
     console.error('Automazione non riuscita:', error instanceof Error ? error.message : error)
   } finally {

@@ -243,6 +243,14 @@ export type CompattaRisultato = {
   state: PersistedState
 }
 
+export type AutomazioneRisultato = {
+  ok: boolean
+  errore?: string
+  /** La chat in cui sta scrivendo, dopo «Prova ora». */
+  chatId?: string
+  state: PersistedState
+}
+
 export const DEFAULT_MODEL = 'gemma4:26b-a4b-it-qat'
 
 export const LIMITS = {
@@ -284,6 +292,11 @@ export type LumeApi = {
   importaArchivio: (file: unknown) => Promise<ImportaRisultato>
   pickPython: () => Promise<string | null>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
+  /** Crea o cambia: senza id è nuova. Da un altro dispositivo solo con il codice acceso. */
+  salvaAutomazione: (automazione: Partial<Automazione>) => Promise<AutomazioneRisultato>
+  eliminaAutomazione: (id: string) => Promise<AutomazioneRisultato>
+  /** «Prova ora»: parte subito, in una chat nuova. */
+  provaAutomazione: (id: string) => Promise<AutomazioneRisultato>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>

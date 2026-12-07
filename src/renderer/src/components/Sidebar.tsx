@@ -3,6 +3,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
   ChevronDown,
   ChevronRight,
+  Clock,
   Folder,
   FolderInput,
   FolderOpen,
@@ -83,6 +84,7 @@ export function Sidebar({
   onDelete,
   onFissa,
   onDigest,
+  onAutomazioni,
   onUnload,
   unloading,
   onOpenSettings,
@@ -106,6 +108,7 @@ export function Sidebar({
   onDelete: (id: string) => void
   onFissa: (id: string, fissata: boolean) => void
   onDigest: () => void
+  onAutomazioni?: () => void
   onUnload: () => void
   unloading: boolean
   onOpenSettings: () => void
@@ -337,6 +340,16 @@ export function Sidebar({
           <Newspaper size={16} strokeWidth={1.75} />
           Digest di oggi
         </button>
+        {onAutomazioni && (
+          <button
+            type="button"
+            onClick={onAutomazioni}
+            className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+          >
+            <Clock size={16} strokeWidth={1.75} />
+            Automazioni
+          </button>
+        )}
         <label className="mt-2 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
           <Search size={14} className="shrink-0 text-white/35" />
           <input

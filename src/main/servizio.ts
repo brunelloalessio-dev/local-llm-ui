@@ -1,8 +1,9 @@
 import { shell } from 'electron'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import type { Mode, Settings } from '../shared/types'
+import { provaOra } from './automazioni'
 import { iscriviAllAvvio } from './avvio'
-import { compattaConversazione, rispostaInCorso, stopChat } from './chat'
+import { compattaConversazione, OCCUPATO, rispostaInCorso, stopChat } from './chat'
 import { pubblica } from './flusso'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
@@ -10,9 +11,11 @@ import {
   createConversation,
   decidiMemoria,
   deleteConversation,
+  eliminaAutomazione,
   esportaArchivio,
   fileQuaderno,
   fissaConversazione,
+  getAutomazioni,
   getConversation,
   getSettings,
   getState,
@@ -20,6 +23,7 @@ import {
   renameConversation,
   rewindLastTurn,
   ripristinaConversazione,
+  salvaAutomazione,
   saveConversation,
   setActive,
   sortedConversations,
@@ -50,9 +54,14 @@ export function fotografia(chi: Chiamante) {
     settings: (chi.remoto ? senzaChiave : { ...senzaChiave, apiKey }) as Settings,
     conversations: sortedConversations(),
     activeId: state.activeId,
+    automazioni: getAutomazioni(),
     inCorso: rispostaInCorso()
   }
 }
+
+/** Una richiesta che parte da sola la decide chi sta al computer, o chi ha il codice. */
+const automazioniChiuse = (chi: Chiamante): boolean => chi.remoto && !getSettings().richiediCodice
+const SOLO_CON_CODICE = 'Dal telefono le automazioni si cambiano solo con il codice d’accesso acceso.'
 
 type Esecuzione = (corpo: Corpo, chi: Chiamante) => unknown
 
@@ -68,7 +77,10 @@ const CAMBIANO: NomeOperazione[] = [
   'compattaChat',
   'decidiMemoria',
   'patchConversation',
-  'importaArchivio'
+  'importaArchivio',
+  'salvaAutomazione',
+  'eliminaAutomazione',
+  'provaAutomazione'
 ]
 
 const testo = (valore: unknown): string => String(valore || '')
@@ -103,6 +115,8 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     saveSettings: (corpo, chi) => {
       const parziale = { ...corpo }
       if (chi.remoto) for (const chiave of CAMPI_SOLO_MAC) delete parziale[chiave]
+      // L'ora del digest è un'automazione: vale la stessa regola.
+      if (automazioniChiuse(chi)) delete parziale.digestOra
       const prima = getSettings().apriAllAvvio
       updateSettings(parziale as Partial<Settings>)
       if (getSettings().apriAllAvvio !== prima) iscriviAllAvvio(getSettings().apriAllAvvio)
@@ -199,6 +213,29 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
       if (!percorso) return { ok: false, errore: 'Salva le impostazioni, poi apri il file.' }
       const errore = await shell.openPath(percorso)
       return errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
+    },
+
+    salvaAutomazione: (corpo, chi) => {
+      const rifiuto = automazioniChiuse(chi)
+        ? SOLO_CON_CODICE
+        : salvaAutomazione({ ...corpo, id: testo(corpo.id) || crypto.randomUUID() })
+          ? ''
+          : 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.'
+      return { ok: !rifiuto, errore: rifiuto || undefined, state: fotografia(chi) }
+    },
+
+    eliminaAutomazione: (corpo, chi) => {
+      if (automazioniChiuse(chi)) return { ok: false, errore: SOLO_CON_CODICE, state: fotografia(chi) }
+      eliminaAutomazione(testo(corpo.id))
+      return { ok: true, state: fotografia(chi) }
+    },
+
+    // Provarne una è come scrivere in chat: si può anche dal telefono senza codice.
+    provaAutomazione: (corpo, chi) => {
+      const automazione = getAutomazioni().find((item) => item.id === testo(corpo.id))
+      const rifiuto = !automazione ? 'Questa automazione non c’è più.' : rispostaInCorso() ? OCCUPATO : ''
+      const chatId = automazione && !rifiuto ? provaOra(automazione) : undefined
+      return { ok: !rifiuto, errore: rifiuto || undefined, chatId, state: fotografia(chi) }
     }
   }
   for (const nome of CAMBIANO) operazioni[nome] = avvisando(operazioni[nome])
