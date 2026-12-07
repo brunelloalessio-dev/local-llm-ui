@@ -16,12 +16,24 @@ export function SettingsModal({
   const [archivioErrore, setArchivioErrore] = useState('')
   const [archivioOk, setArchivioOk] = useState('')
   const [fileMsg, setFileMsg] = useState('')
+  const [pythonMsg, setPythonMsg] = useState('')
+  const [link, setLink] = useState('')
+  const [copiato, setCopiato] = useState(false)
+  const sulMac = window.lume.kind !== 'remote'
   const importaFile = useRef<HTMLInputElement>(null)
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+
+  useEffect(() => {
+    if (!sulMac || !initial.richiediCodice || !window.lume.remoteInfo) {
+      setLink('')
+      return
+    }
+    void window.lume.remoteInfo().then((info) => setLink(info.lanLink || ''))
+  }, [sulMac, initial.richiediCodice])
 
   useEffect(() => {
     const handle = panel.current?.querySelector('.sheet-handle')
@@ -157,11 +169,22 @@ export function SettingsModal({
         onMouseDown={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault()
+          const pythonPath = (form.pythonPath || '').trim()
+          if (sulMac && pythonPath) {
+            const nome = pythonPath.split(/[/\\]/).pop() || ''
+            if (!/^python(\d+(\.\d+)?)?$/.test(nome)) {
+              setPythonMsg('Il file deve chiamarsi python o python3, ed esistere su questo Mac.')
+              return
+            }
+          }
+          setPythonMsg('')
           onSave({
             ...form,
-            ollamaUrl: form.ollamaUrl.trim(),
+            ollamaUrl: (form.ollamaUrl || '').trim(),
+            openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
+            apiKey: (form.apiKey || '').trim(),
             defaultModel: form.defaultModel.trim(),
-            pythonPath: form.pythonPath.trim(),
+            pythonPath,
             numCtx: Number(form.numCtx),
             temperature: Number(form.temperature),
             maxResults: Number(form.maxResults),
@@ -182,14 +205,62 @@ export function SettingsModal({
           </button>
         </div>
         <div className="space-y-3 text-sm">
-          <Field label="URL di Ollama">
-            <input
-              value={form.ollamaUrl}
-              onChange={(event) => set('ollamaUrl', event.target.value)}
-              className="field"
-              spellCheck={false}
-            />
-          </Field>
+          {sulMac ? (
+            <>
+              <Field label="Server del modello">
+                <select
+                  value={form.provider || 'ollama'}
+                  onChange={(event) => set('provider', event.target.value === 'openai' ? 'openai' : 'ollama')}
+                  className="field"
+                >
+                  <option value="ollama">Ollama</option>
+                  <option value="openai">Formato OpenAI (LM Studio, llama.cpp, vLLM)</option>
+                </select>
+              </Field>
+              {form.provider === 'openai' ? (
+                <>
+                  <Field label="URL del server">
+                    <input
+                      value={form.openaiBaseUrl || ''}
+                      onChange={(event) => set('openaiBaseUrl', event.target.value)}
+                      className="field"
+                      spellCheck={false}
+                      placeholder="http://127.0.0.1:1234/v1"
+                    />
+                  </Field>
+                  <Field label="Chiave API">
+                    <input
+                      type="password"
+                      value={form.apiKey || ''}
+                      onChange={(event) => set('apiKey', event.target.value)}
+                      className="field"
+                      spellCheck={false}
+                      autoComplete="off"
+                      placeholder="Vuota se il server è su questo Mac"
+                    />
+                  </Field>
+                  {esceDalMac(form.openaiBaseUrl) && (
+                    <p className="text-xs leading-5 text-amber-100/80">
+                      Questo indirizzo non è il Mac: le chat escono dal computer.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <Field label="URL di Ollama">
+                  <input
+                    value={form.ollamaUrl}
+                    onChange={(event) => set('ollamaUrl', event.target.value)}
+                    className="field"
+                    spellCheck={false}
+                  />
+                </Field>
+              )}
+            </>
+          ) : (
+            <p className="text-xs leading-5 text-white/55">
+              Indirizzo del modello, chiave e Python si cambiano sul Mac.
+            </p>
+          )}
           <Field label="Modello predefinito">
             <input
               value={form.defaultModel}
@@ -324,35 +395,91 @@ export function SettingsModal({
             {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
             {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
           </div>
-          <Field label="Python del kit (ddgs)">
-            <div className="flex gap-2">
-              <input
-                value={form.pythonPath}
-                onChange={(event) => set('pythonPath', event.target.value)}
-                className="field"
-                spellCheck={false}
-              />
-              <button
-                type="button"
-                className="shrink-0 rounded-lg border border-white/15 px-3 hover:bg-white/10"
-                onClick={() => {
-                  void window.lume.pickPython().then((path) => {
-                    if (path) set('pythonPath', path)
-                  })
-                }}
-              >
-                Sfoglia
-              </button>
-            </div>
-          </Field>
+          {sulMac && (
+            <Field label="Python del kit (ddgs)">
+              <div className="flex gap-2">
+                <input
+                  value={form.pythonPath}
+                  onChange={(event) => {
+                    setPythonMsg('')
+                    set('pythonPath', event.target.value)
+                  }}
+                  className="field"
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  className="shrink-0 rounded-lg border border-white/15 px-3 hover:bg-white/10"
+                  onClick={() => {
+                    void window.lume.pickPython().then((path) => {
+                      if (path) {
+                        setPythonMsg('')
+                        set('pythonPath', path)
+                      }
+                    })
+                  }}
+                >
+                  Sfoglia
+                </button>
+              </div>
+              {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
+            </Field>
+          )}
           <label className="flex items-center gap-2 pt-1 text-white/80">
             <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
             Ragionamento del modello (lo stesso flag «Ragiona» sotto il messaggio)
           </label>
+          <div className="space-y-2 rounded-xl border border-white/10 p-3">
+            <span className="block text-xs text-white/50">Rete</span>
+            <label className="flex items-center gap-2 text-white/80">
+              <input type="checkbox" checked={Boolean(form.soloMac)} onChange={(event) => set('soloMac', event.target.checked)} />
+              Solo questo Mac
+            </label>
+            <label className="flex items-center gap-2 text-white/80">
+              <input
+                type="checkbox"
+                checked={Boolean(form.richiediCodice)}
+                onChange={(event) => set('richiediCodice', event.target.checked)}
+              />
+              Codice per gli altri dispositivi
+            </label>
+            {form.soloMac ? (
+              <p className="text-xs leading-5 text-white/50">Gli altri dispositivi non raggiungono Lume finché questa voce è accesa.</p>
+            ) : form.richiediCodice ? (
+              link ? (
+                <div className="space-y-1">
+                  <input readOnly value={link} aria-label="Link di accesso" className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
+                  <button
+                    type="button"
+                    className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(link).then(
+                        () => setCopiato(true),
+                        () => setCopiato(false)
+                      )
+                    }}
+                  >
+                    {copiato ? 'Link copiato' : 'Copia link'}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs leading-5 text-white/50">
+                  {sulMac
+                    ? initial.richiediCodice
+                      ? 'Nessun indirizzo di rete trovato. Il Mac deve essere sulla Wi-Fi.'
+                      : 'Salva, poi riapri Impostazioni: qui compare il link da aprire sugli altri dispositivi.'
+                    : 'Il link da copiare sta nelle Impostazioni sul Mac.'}
+                </p>
+              )
+            ) : (
+              <p className="text-xs leading-5 text-white/50">Spente, la rete di casa resta aperta e senza codice.</p>
+            )}
+          </div>
           <p className="text-xs leading-6 text-white/55">
-            num_ctx e think vengono inviati all&apos;API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di
-            partenza; se Ollama non carica il modello, scendi a 8192. Il ragionamento allunga i tempi. All&apos;avvio si
-            tengono le chat degli ultimi giorni indicati sopra (0 le tiene tutte) e si tolgono quelle vuote, tranne
+            {form.provider === 'openai'
+              ? 'Con un server OpenAI, num_ctx non viene inviato. Ragiona mostra il ragionamento solo se il server lo manda. La chiave resta sul Mac.'
+              : 'num_ctx e think vengono inviati all’API nativa /api/chat. Su 24 GB di memoria, 16384 è un buon punto di partenza; se Ollama non carica il modello, scendi a 8192. Il ragionamento allunga i tempi.'}{' '}
+            All&apos;avvio si tengono le chat degli ultimi giorni indicati sopra (0 le tiene tutte) e si tolgono quelle vuote, tranne
             quella aperta. Una chat fissata resta in cima e non scade: se ne possono fissare due. Ogni quaderno ha la sua nota, fino a 20.000 caratteri, e vale per le chat nate mentre è selezionato. La stessa nota è un file Markdown in Documenti/llm-locale/quaderni: dopo Salva, Apri sul Mac lo apre. Se lo modifichi lì, Lume lo rilegge. Se ne togli uno, le chat già aperte passano al quaderno che resta.
           </p>
         </div>
@@ -367,6 +494,17 @@ export function SettingsModal({
       </form>
     </div>
   )
+}
+
+function esceDalMac(url: string): boolean {
+  const pulito = (url || '').trim()
+  if (!pulito) return false
+  try {
+    const host = new URL(pulito).hostname
+    return host !== '127.0.0.1' && host !== 'localhost' && host !== '::1'
+  } catch {
+    return true
+  }
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

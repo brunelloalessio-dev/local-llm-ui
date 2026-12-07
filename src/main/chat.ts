@@ -165,18 +165,21 @@ export async function startChat(emit: Emit, request: ChatStart): Promise<void> {
   compattaPagine(conversation.transcript)
   allineaQuaderni()
   const settings = getSettings()
-  const status = await ollamaStatus(settings.ollamaUrl)
-  const coldStart = !modelIsLoaded(status, request.model)
+  const status = await ollamaStatus(settings)
+  const openai = settings.provider === 'openai'
+  const coldStart = status.gestisceMemoria !== false && !modelIsLoaded(status, request.model)
   if (!status.online) {
-    finishError(emit, conversation, draft.id, status.error || 'Ollama non è attivo.')
+    finishError(emit, conversation, draft.id, status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
   }
-  if (request.model && !status.models.includes(request.model)) {
+  if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
     finishError(
       emit,
       conversation,
       draft.id,
-      `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
+      openai
+        ? `Il modello «${request.model}» non risulta su questo server.`
+        : `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
     )
     return
   }

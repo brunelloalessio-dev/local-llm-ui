@@ -39,6 +39,10 @@ let server: Server | null = null
 let tunnel: ChildProcess | null = null
 let publicUrl: string | null = null
 let accesso: Accesso = { token: '' }
+let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
+let generazione = 0
+
+const CAMPI_SOLO_MAC = ['pythonPath', 'ollamaUrl', 'provider', 'openaiBaseUrl', 'apiKey'] as const
 let feedSeq = 0
 const feed: { n: number; event: ChatEvent }[] = []
 
@@ -70,8 +74,9 @@ function caricaAccesso(): void {
 function snapshot() {
   allineaQuaderni()
   const state = getState()
+  const { apiKey: _chiave, ...settings } = state.settings
   return {
-    settings: state.settings,
+    settings,
     conversations: sortedConversations(),
     activeId: state.activeId
   }
@@ -110,12 +115,24 @@ function autorizzato(req: IncomingMessage): boolean {
 }
 
 function cors(req: IncomingMessage, res: ServerResponse): void {
-  const origin = String(req.headers.origin || '*')
+  const origin = String(req.headers.origin || '')
+  if (!origin) return
+  const pagina = PAGINA_WEB.replace(/\/$/, '')
+  let ammesso = origin === pagina
+  if (!ammesso) {
+    try {
+      const host = String(req.headers.host || '')
+      ammesso = Boolean(host) && new URL(origin).host === host
+    } catch {
+      ammesso = false
+    }
+  }
+  if (!ammesso) return
   res.setHeader('Access-Control-Allow-Origin', origin)
   res.setHeader('Vary', 'Origin')
   res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type')
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Private-Network', 'true')
+  if (origin === pagina) res.setHeader('Access-Control-Allow-Private-Network', 'true')
 }
 
 function json(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
@@ -191,7 +208,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
 async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const pathname = url.pathname
   if (pathname === '/api/health') {
-    json(req, res, 200, { ok: true, name: 'lume' })
+    json(req, res, 200, { ok: true, name: 'lume', codice: getSettings().richiediCodice === true })
     return
   }
   if (req.method === 'GET' && pathname === '/api/state') {
@@ -204,20 +221,28 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     return
   }
   if (req.method === 'GET' && pathname === '/api/status') {
-    json(req, res, 200, await ollamaStatus(getSettings().ollamaUrl))
+    json(req, res, 200, await ollamaStatus(getSettings()))
     return
   }
   if (req.method === 'POST' && pathname === '/api/unload') {
     const body = await bodyJson(req)
     const settings = getSettings()
     const name = String(body.model || settings.defaultModel)
-    await unloadModel(settings.ollamaUrl, name)
-    json(req, res, 200, await ollamaStatus(settings.ollamaUrl))
+    try {
+      await unloadModel(settings, name)
+      json(req, res, 200, await ollamaStatus(settings))
+    } catch (error) {
+      const status = await ollamaStatus(settings)
+      const message = error instanceof Error ? error.message : String(error)
+      json(req, res, 200, { ...status, error: message })
+    }
     return
   }
   if (req.method === 'POST' && pathname === '/api/settings') {
     const partial = await bodyJson(req)
+    for (const chiave of CAMPI_SOLO_MAC) delete partial[chiave]
     updateSettings(partial as Partial<Settings>)
+    applicaRete()
     json(req, res, 200, snapshot())
     return
   }
@@ -335,6 +360,10 @@ function onRequest(req: IncomingMessage, res: ServerResponse): void {
   }
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname
   if (pathname.startsWith('/api/')) {
+    if (pathname !== '/api/health' && getSettings().richiediCodice && !autorizzato(req)) {
+      json(req, res, 401, { error: 'Serve il link dal Mac.' })
+      return
+    }
     void api(req, res, new URL(req.url || '/', 'http://127.0.0.1')).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error)
       if (!res.headersSent) json(req, res, 500, { error: message })
@@ -457,20 +486,51 @@ function annuncia(): void {
   })
 }
 
+export function applicaRete(): void {
+  const settings = getSettings()
+  if (settings.richiediCodice) caricaAccesso()
+  const host: '127.0.0.1' | '0.0.0.0' = settings.soloMac ? '127.0.0.1' : '0.0.0.0'
+  if (server && ascolto === host) {
+    if (host === '127.0.0.1' && annuncio) {
+      annuncio.kill()
+      annuncio = null
+    }
+    return
+  }
+  const giro = ++generazione
+  const riparti = () => {
+    if (giro !== generazione) return
+    server = createServer(onRequest)
+    ascolto = host
+    server.listen(PORT, host, () => {
+      if (giro !== generazione) return
+      if (host === '0.0.0.0') annuncia()
+    })
+  }
+  if (!server) {
+    riparti()
+    return
+  }
+  const precedente = server
+  server = null
+  ascolto = null
+  annuncio?.kill()
+  annuncio = null
+  precedente.close(() => riparti())
+}
+
 export function startRemote(): void {
-  if (server) return
-  server = createServer(onRequest)
-  server.listen(PORT, '0.0.0.0', () => {
-    annuncia()
-  })
+  applicaRete()
 }
 
 export function stopRemote(): void {
+  generazione += 1
   tunnel?.kill()
   tunnel = null
   annuncio?.kill()
   annuncio = null
   server?.close()
   server = null
+  ascolto = null
   publicUrl = null
 }

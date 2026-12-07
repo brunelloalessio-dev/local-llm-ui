@@ -81,8 +81,20 @@ export function Sidebar({
   }
 
   const online = status?.online === true
-  const loaded = online && status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name))
-  const statusText = !status ? 'Controllo Ollama…' : !online ? 'Ollama non attivo' : loaded ? 'Ollama attivo' : 'Modello non caricato'
+  const memoria = status?.gestisceMemoria !== false
+  const loaded =
+    online && (!memoria || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
+  const statusText = !status
+    ? 'Controllo…'
+    : !online
+      ? memoria
+        ? 'Ollama non attivo'
+        : 'Server non attivo'
+      : !memoria
+        ? 'Server attivo'
+        : loaded
+          ? 'Ollama attivo'
+          : 'Modello non caricato'
 
   return (
     <aside className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
@@ -255,10 +267,13 @@ export function Sidebar({
           <span className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`} />
           <span className="truncate">{statusText}</span>
         </div>
-        {online && !loaded && model && (
+        {online && memoria && !loaded && model && (
           <p className="px-2 text-[11px] leading-4 text-amber-100/80">«{model}» non è in memoria. La prima risposta lo carica.</p>
         )}
-        {online && loaded && (
+        {online && !memoria && (
+          <p className="px-2 text-[11px] leading-4 text-white/45">Questo server non scarica il modello da qui.</p>
+        )}
+        {online && memoria && loaded && (
           <button
             type="button"
             onClick={onUnload}

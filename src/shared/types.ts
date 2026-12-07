@@ -20,6 +20,8 @@ export type Documento = {
   tagliato?: boolean
 }
 
+export type Provider = 'ollama' | 'openai'
+
 export type Settings = {
   ollamaUrl: string
   defaultModel: string
@@ -28,6 +30,16 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
+  /** Spento: la porta 8787 è sulla rete di casa. Acceso: solo questo Mac. */
+  soloMac: boolean
+  /** Spento: gli altri dispositivi entrano senza codice. Acceso: serve il link dal Mac. */
+  richiediCodice: boolean
+  /** ollama è l'API nativa. openai è un server /v1 (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). */
+  provider: Provider
+  /** Base del server OpenAI, di solito con /v1. Vuoto finché il provider è Ollama. */
+  openaiBaseUrl: string
+  /** Chiave del server OpenAI. Vuota per LM Studio in locale. Non esce verso il telefono. */
+  apiKey: string
   /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
   retentionDays: number
   /** Nota del quaderno attivo. Resta allineata a quel quaderno. */
@@ -110,6 +122,8 @@ export type OllamaStatus = {
   models: string[]
   loaded: string[]
   error?: string
+  /** false per un server OpenAI: il modello non sta in memoria sul Mac. */
+  gestisceMemoria?: boolean
 }
 
 export type ChatStart = {

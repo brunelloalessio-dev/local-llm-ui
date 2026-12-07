@@ -1,4 +1,5 @@
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
+import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 
 export type ToolDef = {
   type: 'function'
@@ -9,7 +10,7 @@ export type ToolDef = {
   }
 }
 
-type StreamHandlers = {
+export type StreamHandlers = {
   onContent: (delta: string) => void
   onThinking: (delta: string) => void
   signal: AbortSignal
@@ -28,7 +29,7 @@ type AccCall = {
   raw: string
 }
 
-function toolsFor(maxResults: number): ToolDef[] {
+export function toolsFor(maxResults: number): ToolDef[] {
   const n = maxResults
   return [
     {
@@ -116,7 +117,7 @@ function applyArgs(call: AccCall, incoming: unknown): void {
   }
 }
 
-function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
+export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
   if (!Array.isArray(incoming)) return
   for (const raw of incoming) {
     if (!raw || typeof raw !== 'object') continue
@@ -161,7 +162,9 @@ export function explainOllamaError(status: number, body: string): string {
   return `Ollama ha risposto con un errore (${status}): ${text || 'nessun dettaglio'}`
 }
 
-export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
+export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
+  if (settings.provider === 'openai') return openAiStatus(settings)
+  const baseUrl = settings.ollamaUrl
   const root = baseUrl.replace(/\/+$/, '')
   try {
     const [tagsRes, psRes] = await Promise.all([
@@ -169,7 +172,7 @@ export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
       fetch(`${root}/api/ps`, { signal: AbortSignal.timeout(2500) })
     ])
     if (!tagsRes.ok) {
-      return { online: false, models: [], loaded: [], error: `Ollama ha risposto ${tagsRes.status} su /api/tags.` }
+      return { online: false, models: [], loaded: [], gestisceMemoria: true, error: `Ollama ha risposto ${tagsRes.status} su /api/tags.` }
     }
     const tags = (await tagsRes.json()) as { models?: { name?: string; model?: string }[] }
     const models = (tags.models || [])
@@ -180,13 +183,14 @@ export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
       const ps = (await psRes.json()) as { models?: { name?: string; model?: string }[] }
       loaded = (ps.models || []).flatMap((m) => [m.name, m.model].filter((v): v is string => Boolean(v)))
     }
-    return { online: true, models, loaded }
+    return { online: true, models, loaded, gestisceMemoria: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
       online: false,
       models: [],
       loaded: [],
+      gestisceMemoria: true,
       error: /abort|timeout/i.test(message)
         ? 'Ollama non risponde in tempo.'
         : 'Ollama non è attivo su questo indirizzo.'
@@ -194,8 +198,11 @@ export async function ollamaStatus(baseUrl: string): Promise<OllamaStatus> {
   }
 }
 
-export async function unloadModel(baseUrl: string, model: string): Promise<void> {
-  const root = baseUrl.replace(/\/+$/, '')
+export async function unloadModel(settings: Settings, model: string): Promise<void> {
+  if (settings.provider === 'openai') {
+    throw new Error('Con un server in formato OpenAI il modello non si scarica da qui.')
+  }
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
   const response = await fetch(`${root}/api/generate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -213,6 +220,7 @@ export async function askOnce(
   user: string,
   signal: AbortSignal
 ): Promise<string> {
+  if (settings.provider === 'openai') return askOpenAi(settings, model, system, user, signal)
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const response = await fetch(`${root}/api/chat`, {
     method: 'POST',
@@ -247,6 +255,9 @@ export async function streamChat(
   withTools: boolean,
   handlers: StreamHandlers
 ): Promise<StreamResult> {
+  if (settings.provider === 'openai') {
+    return streamOpenAi(settings, model, system, messages, withTools ? toolsFor(settings.maxResults) : null, handlers)
+  }
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const body: Record<string, unknown> = {
     model,

@@ -97,10 +97,11 @@ export function runTool(
     })
     let stdout = ''
     let stderr = ''
+    const attesa = cmd === 'fetch_page' ? 20_000 : 60_000
     const timer = setTimeout(() => {
       child.kill('SIGKILL')
       reject(new ToolError('Lo strumento ha impiegato troppo tempo ed è stato interrotto.', false))
-    }, 60000)
+    }, attesa)
     child.stdout.setEncoding('utf8')
     child.stderr.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {

@@ -306,12 +306,16 @@ export function ChatPane({
         <div className="mx-auto w-full max-w-[760px]">
           {status && !status.online && (
             <p className="mb-2 px-3 text-sm text-red-200/90">
-              Ollama non è attivo{status.error ? `: ${status.error}` : ''}. Avvialo e controlla l&apos;URL nelle impostazioni.
+              {status.gestisceMemoria === false
+                ? `Il server non risponde${status.error ? `: ${status.error}` : ''}. Controlla l'URL nelle impostazioni.`
+                : `Ollama non è attivo${status.error ? `: ${status.error}` : ''}. Avvialo e controlla l'URL nelle impostazioni.`}
             </p>
           )}
-          {status?.online && model && !status.models.includes(model) && (
+          {status?.online && model && status.models.length > 0 && !status.models.includes(model) && (
             <p className="mb-2 px-3 text-sm text-amber-100/90">
-              Il modello «{model}» non è installato. Nel Terminale: ollama pull {model}
+              {status.gestisceMemoria === false
+                ? `Il modello «${model}» non risulta su questo server.`
+                : `Il modello «${model}» non è installato. Nel Terminale: ollama pull ${model}`}
             </p>
           )}
           {citazione && (
