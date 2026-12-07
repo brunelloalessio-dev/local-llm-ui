@@ -19,6 +19,14 @@ test('la copia che apre l’icona si rinfresca dal computer', async () => {
   assert.deepEqual(chieste.at(-1), { url: '/', cache: 'reload' })
 })
 
+test('in Safari la copia non si chiede mai con fetch: l’icona poi non la aprirebbe', async () => {
+  const { chiedi, chieste } = finto(() => new Response(pagina('nuovo')))
+  assert.equal(await rinfrescaCopia(chiedi, async () => pagina('nuovo')), true)
+  assert.equal(chieste.some((richiesta) => richiesta.url === '/'), false)
+  assert.equal(await rinfrescaCopia(chiedi, async () => pagina('vecchio')), false)
+  assert.equal(await rinfrescaCopia(chiedi, () => Promise.reject(new Error('non arriva'))), false)
+})
+
 test('a computer spento non si tocca la copia', async () => {
   const { chiedi, chieste } = finto(() => {
     throw new TypeError('Failed to fetch')
