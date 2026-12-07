@@ -20,6 +20,7 @@ Corretto:
 - `lume.local` si aggiorna quando il Mac cambia rete.
 - I PDF si allegano anche dalla pagina servita dal Mac.
 - Quella pagina non dice più che il browser non vede la rete quando non serve nessun permesso.
+- Nella finestra del Mac il microfono non funzionava e dava un errore generico: ora dice cosa usare.
 
 Sicurezza:
 

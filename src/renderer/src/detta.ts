@@ -61,6 +61,11 @@ export function avviaDettatura(onFrase: (testo: string) => void, onFine: (errore
       chiudi('Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.')
       return
     }
+    // Nella finestra del Mac manca il servizio di riconoscimento: si ferma sempre qui.
+    if (event.error === 'network' && navigator.userAgent.includes('Electron')) {
+      chiudi('Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).')
+      return
+    }
     chiudi('La dettatura non è partita.')
   }
   voce.onend = () => chiudi()
