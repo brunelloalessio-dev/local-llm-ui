@@ -27,6 +27,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 - La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
 - **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita i passaggi si richiudono in **Ho letto N pagine**, che si può riaprire, e le fonti stanno sotto. Al massimo 8 passaggi.
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
+- Per i conti il modello ha una calcolatrice, anche con **Web** spento. Sopra la risposta compare **Ho fatto i conti**: aprendolo si leggono i numeri che ci ha messo dentro, che è la cosa da controllare. Serve un modello che sappia usare gli strumenti.
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
 - Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Lume non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
 
@@ -78,6 +79,17 @@ Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di l
 In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat, e anche **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Lume all’accensione** nelle Impostazioni.
 
 Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
+
+## Automazioni
+
+Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
+
+- **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
+- Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
+- Il digest del mattino è la prima della lista.
+- Partono solo con il computer acceso e Lume aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
+- Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso.
+- La copia scaricata non le comprende.
 
 ## Storico e progetti
 

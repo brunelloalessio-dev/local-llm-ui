@@ -14,7 +14,8 @@ Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (grat
 - Risponde, spiega, riscrive, traduce. In italiano.
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
 - Legge una foto e fino a due documenti per messaggio, anche PDF lunghi.
-- Ti prepara il **digest** delle notizie, anche da solo al mattino.
+- Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi.
+- Per i conti usa una calcolatrice invece di andare a memoria.
 - Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.
 - Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
 - Legge le risposte ad alta voce.
