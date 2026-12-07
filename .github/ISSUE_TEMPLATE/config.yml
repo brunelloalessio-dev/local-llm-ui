@@ -1,0 +1,6 @@
+# Senza modulo vuoto: salterebbe l'avviso sulle cose private.
+blank_issues_enabled: false
+contact_links:
+  - name: Problemi comuni / Common problems
+    url: https://github.com/brunelloalessio-dev/local-llm-ui/blob/main/docs/guida.md#problemi-comuni
+    about: Forse la risposta è già nella guida. / The answer may already be in the guide (in Italian).
