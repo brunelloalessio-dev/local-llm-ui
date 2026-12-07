@@ -20,7 +20,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Mappa
 
-- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `digest.ts` il digest del mattino, `documenti.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
+- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guardia.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `flusso.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automazioni.ts` le richieste che partono da sole, a cominciare dal digest, `documenti.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `percorsi.ts` cartelle e porta.
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser.
 - `src/preload/` — il ponte della finestra.

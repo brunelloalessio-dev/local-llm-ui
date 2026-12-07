@@ -2,6 +2,15 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.12.0 — 2026-12-07
+
+- Quando il computer non si raggiunge compare una candela spenta che fuma. Anche aprendo la pagina da zero, ora riprova da sola.
+- Sul telefono torna il consiglio **Aggiungi a Home**, che non compariva mai.
+- Il digest del mattino diventa la prima automazione: chi l’aveva acceso lo ritrova alla stessa ora. Se lo accendi o cambi l’ora quando quella di oggi è già passata, parte da domani.
+- La notifica apre proprio la chat preparata.
+
+Da sapere: dall’icona di `lume.local`, a computer spento, l’iPhone può ancora restare nero e poi bianco. La correzione della 1.11.0 in questo caso non basta.
+
 ## 1.11.0 — 2026-12-07
 
 - Dall’icona sul telefono, a computer spento Lume non resta più nera: si apre e dice che non lo trova. Serve essersi collegati almeno una volta dopo l’aggiornamento.
