@@ -12,6 +12,7 @@ Comandi:
 
 from __future__ import annotations
 
+import html
 import ipaddress
 import json
 import re
@@ -20,13 +21,14 @@ import sys
 import time
 from datetime import datetime
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 FUSO = ZoneInfo("Europe/Rome")
 MAX_CARATTERI_PAGINA = 8000
 MAX_CARATTERI_SNIPPET = 500
 MAX_RISULTATI_CAP = 8
+MAX_REINDIRIZZAMENTI = 5
 
 
 def oggi() -> datetime:
@@ -104,10 +106,12 @@ def _interno(ip: str) -> bool:
         indirizzo = ipaddress.ip_address(ip.split("%", 1)[0])
     except ValueError:
         return True
+    mappato = getattr(indirizzo, "ipv4_mapped", None)
+    if mappato is not None:
+        indirizzo = mappato
+    # is_global esclude anche 100.64.0.0/10, gli indirizzi di Tailscale.
     return (
-        indirizzo.is_private
-        or indirizzo.is_loopback
-        or indirizzo.is_link_local
+        not indirizzo.is_global
         or indirizzo.is_multicast
         or indirizzo.is_reserved
         or indirizzo.is_unspecified
@@ -159,31 +163,43 @@ def pagina_pubblica(url: str) -> str | None:
     return None
 
 
-def fetch_page(url: str) -> dict[str, Any]:
-    from ddgs import DDGS
+def _cliente():
+    import primp
 
+    # I reindirizzamenti li segue scarica(), uno alla volta, per ricontrollarli.
+    return primp.Client(impersonate="random", impersonate_os="random", follow_redirects=False, timeout=10)
+
+
+def scarica(url: str, cliente: Any) -> tuple[str, Any]:
+    """Segue la catena a mano: un sito pubblico non deve portare sul Mac o sul router."""
+    for _ in range(MAX_REINDIRIZZAMENTI + 1):
+        rifiuto = pagina_pubblica(url)
+        if rifiuto:
+            raise ValueError(rifiuto)
+        risposta = cliente.get(url)
+        if risposta.status_code in {301, 302, 303, 307, 308}:
+            destinazione = risposta.headers.get("location")
+            if not destinazione:
+                raise ValueError("La pagina rimanda altrove senza dire dove.")
+            url = urljoin(url, destinazione)
+            continue
+        if risposta.status_code != 200:
+            raise ValueError(f"La pagina ha risposto {risposta.status_code}.")
+        return url, risposta
+    raise ValueError("Troppi reindirizzamenti.")
+
+
+def fetch_page(url: str, cliente: Any = None) -> dict[str, Any]:
     url = (url or "").strip()
-    rifiuto = pagina_pubblica(url)
-    if rifiuto:
-        return {"error": rifiuto}
     try:
-        risultato = DDGS().extract(url, fmt="text_markdown")
-    except TypeError:
-        risultato = DDGS().extract(url)
-    if not isinstance(risultato, dict):
-        testo = str(risultato)
-        return {
-            "url": url,
-            "content": testo[:MAX_CARATTERI_PAGINA],
-            "truncated": len(testo) > MAX_CARATTERI_PAGINA,
-        }
-    contenuto_grezzo = risultato.get("content") or risultato.get("text") or ""
-    if isinstance(contenuto_grezzo, bytes):
-        contenuto_grezzo = contenuto_grezzo.decode("utf-8", errors="replace")
-    testo = str(contenuto_grezzo)
+        finale, risposta = scarica(url, cliente or _cliente())
+    except ValueError as exc:
+        return {"error": str(exc)}
+    testo = str(risposta.text_markdown or "")
+    titolo = re.search(r"<title[^>]*>(.*?)</title>", str(risposta.text or "")[:20000], re.IGNORECASE | re.DOTALL)
     return {
-        "url": str(risultato.get("url") or url),
-        "title": str(risultato.get("title") or ""),
+        "url": finale,
+        "title": " ".join(html.unescape(titolo.group(1)).split())[:200] if titolo else "",
         "content": testo[:MAX_CARATTERI_PAGINA],
         "truncated": len(testo) > MAX_CARATTERI_PAGINA,
     }

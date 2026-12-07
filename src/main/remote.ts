@@ -1,6 +1,6 @@
 import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import { randomBytes, timingSafeEqual } from 'crypto'
-import { createWriteStream, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { createWriteStream, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
 import { get as httpsGet } from 'https'
 import { networkInterfaces } from 'os'
@@ -9,6 +9,7 @@ import { app, shell } from 'electron'
 import type { ChatEvent, ChatStart, Mode, RemoteInfo, Settings } from '../shared/types'
 import { compattaConversazione, startChat, stopChat } from './chat'
 import { ollamaStatus, unloadModel } from './ollama'
+import { hostAmmesso, origineAmmessa } from './guardia'
 import { inProva, porta } from './percorsi'
 import {
   allineaQuaderni,
@@ -118,16 +119,7 @@ function cors(req: IncomingMessage, res: ServerResponse): void {
   const origin = String(req.headers.origin || '')
   if (!origin) return
   const pagina = PAGINA_WEB.replace(/\/$/, '')
-  let ammesso = origin === pagina
-  if (!ammesso) {
-    try {
-      const host = String(req.headers.host || '')
-      ammesso = Boolean(host) && new URL(origin).host === host
-    } catch {
-      ammesso = false
-    }
-  }
-  if (!ammesso) return
+  if (!origineAmmessa(origin, String(req.headers.host || ''), PAGINA_WEB)) return
   res.setHeader('Access-Control-Allow-Origin', origin)
   res.setHeader('Vary', 'Origin')
   res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type')
@@ -170,6 +162,9 @@ async function bodyJson(req: IncomingMessage, max?: number): Promise<Record<stri
 const TIPI: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  // Il lettore dei PDF è un modulo .mjs: senza questo tipo il browser non lo avvia.
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
@@ -181,6 +176,14 @@ const TIPI: Record<string, string> = {
 function cartellaWeb(): string | null {
   const candidati = [join(process.resourcesPath, 'web'), join(app.getAppPath(), 'out', 'web')]
   return candidati.find((dir) => existsSync(join(dir, 'index.html'))) ?? null
+}
+
+function eUnFile(percorso: string): boolean {
+  try {
+    return statSync(percorso).isFile()
+  } catch {
+    return false
+  }
 }
 
 function serviFile(req: IncomingMessage, res: ServerResponse): void {
@@ -195,7 +198,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const base = normalize(root + '/')
   const pieno = normalize(join(root, relativo))
   const dentro = pieno.startsWith(base)
-  const file = dentro && existsSync(pieno) ? pieno : join(root, 'index.html')
+  const file = dentro && eUnFile(pieno) ? pieno : join(root, 'index.html')
   cors(req, res)
   const tipo = TIPI[extname(file)] || 'application/octet-stream'
   if (extname(file) === '.html' || extname(file) === '.webmanifest' || file.endsWith('sw.js')) {
@@ -358,6 +361,28 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
 }
 
 function onRequest(req: IncomingMessage, res: ServerResponse): void {
+  // Un indirizzo scritto male non deve far cadere l'app.
+  try {
+    rispondi(req, res)
+  } catch {
+    if (!res.headersSent) json(req, res, 400, { error: 'Richiesta non valida.' })
+    else if (!res.writableEnded) res.end()
+  }
+}
+
+function rispondi(req: IncomingMessage, res: ServerResponse): void {
+  const host = String(req.headers.host || '')
+  if (!hostAmmesso(host)) {
+    json(req, res, 403, { error: 'Indirizzo non ammesso.' })
+    return
+  }
+  const origin = String(req.headers.origin || '')
+  const legge = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS'
+  // Un altro sito non legge la risposta, ma senza questo controllo il comando partirebbe lo stesso.
+  if (!legge && origin && !origineAmmessa(origin, host, PAGINA_WEB)) {
+    json(req, res, 403, { error: 'Richiesta da un altro sito.' })
+    return
+  }
   if (req.method === 'OPTIONS') {
     cors(req, res)
     res.writeHead(204)

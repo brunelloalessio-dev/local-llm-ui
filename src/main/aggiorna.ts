@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'child_process'
 import { app, BrowserWindow, dialog, net, shell } from 'electron'
-import { chmodSync, createWriteStream, writeFileSync } from 'fs'
+import { createHash } from 'crypto'
+import { chmodSync, createReadStream, createWriteStream, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { Readable } from 'stream'
@@ -8,7 +9,8 @@ import { pipeline } from 'stream/promises'
 
 const REPO = 'brunelloalessio-dev/local-llm-ui'
 
-type Asset = { name?: string; browser_download_url?: string }
+type Asset = { name?: string; browser_download_url?: string; digest?: string }
+type Trovata = { version: string; url: string; name: string; digest?: string }
 type Release = { tag_name?: string; assets?: Asset[] }
 
 function piuNuova(latest: string, current: string): boolean {
@@ -35,7 +37,7 @@ function bundleAttuale(): string | null {
   return exe.slice(0, index + 4)
 }
 
-async function releaseRecente(): Promise<{ version: string; url: string; name: string } | null> {
+async function releaseRecente(): Promise<Trovata | null> {
   const response = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: {
       Accept: 'application/vnd.github+json',
@@ -52,7 +54,7 @@ async function releaseRecente(): Promise<{ version: string; url: string; name: s
     return name.endsWith('.dmg') && (process.arch === 'arm64' ? name.includes('arm64') : true)
   })
   if (!asset?.browser_download_url) return null
-  return { version, url: asset.browser_download_url, name: asset.name || `Lume-${version}.dmg` }
+  return { version, url: asset.browser_download_url, name: asset.name || `Lume-${version}.dmg`, digest: asset.digest }
 }
 
 async function scarica(url: string, destinazione: string): Promise<void> {
@@ -62,6 +64,15 @@ async function scarica(url: string, destinazione: string): Promise<void> {
   if (!response.ok || !response.body) throw new Error(`Download non riuscito (${response.status})`)
   const flusso = Readable.fromWeb(response.body as import('stream/web').ReadableStream)
   await pipeline(flusso, createWriteStream(destinazione))
+}
+
+/** GitHub dichiara lo sha256 di ogni file: un download rovinato non si installa. */
+export async function controllaImpronta(file: string, digest: string | undefined): Promise<void> {
+  const attesa = /^sha256:([0-9a-f]{64})$/i.exec(digest || '')?.[1]
+  if (!attesa) return
+  const hash = createHash('sha256')
+  for await (const pezzo of createReadStream(file)) hash.update(pezzo as Buffer)
+  if (hash.digest('hex') !== attesa.toLowerCase()) throw new Error('Il file scaricato non corrisponde alla release.')
 }
 
 function monta(dmg: string): string {
@@ -78,26 +89,40 @@ function monta(dmg: string): string {
   throw new Error('Il disco dell\'aggiornamento non ha un volume.')
 }
 
-function sostituisciERiapri(volume: string, dmg: string): void {
+/** La copia di prima si toglie solo quando la nuova è al suo posto. */
+export function scriptSostituzione(opzioni: {
+  pid: number
+  volume: string
+  dmg: string
+  destinazione: string
+}): string {
+  const { pid, volume, dmg, destinazione } = opzioni
   const origine = join(volume, 'Lume.app')
-  const destinazione = '/Applications/Lume.app'
-  const script = join(tmpdir(), 'lume-aggiorna.sh')
-  writeFileSync(
-    script,
-    `#!/bin/bash
-while kill -0 ${process.pid} 2>/dev/null; do sleep 0.2; done
-rm -rf ${sh(destinazione)}
-if cp -R ${sh(origine)} ${sh(destinazione)}; then
-  xattr -dr com.apple.quarantine ${sh(destinazione)} || true
+  const nuova = sh(`${destinazione}.nuova`)
+  const vecchia = sh(`${destinazione}.vecchia`)
+  const meta = sh(destinazione)
+  return `#!/bin/bash
+while kill -0 ${pid} 2>/dev/null; do sleep 0.2; done
+rm -rf ${nuova} ${vecchia}
+if cp -R ${sh(origine)} ${nuova} && mv ${meta} ${vecchia} && mv ${nuova} ${meta}; then
+  rm -rf ${vecchia}
+  xattr -dr com.apple.quarantine ${meta} || true
   hdiutil detach ${sh(volume)} -quiet || true
-  open -a ${sh(destinazione)}
+  open -a ${meta}
 else
+  [ -d ${meta} ] || mv ${vecchia} ${meta}
+  rm -rf ${nuova}
   hdiutil detach ${sh(volume)} -quiet || true
   open ${sh(dmg)}
 fi
-`,
-    { mode: 0o755 }
-  )
+`
+}
+
+function sostituisciERiapri(volume: string, dmg: string): void {
+  const script = join(tmpdir(), 'lume-aggiorna.sh')
+  writeFileSync(script, scriptSostituzione({ pid: process.pid, volume, dmg, destinazione: '/Applications/Lume.app' }), {
+    mode: 0o755
+  })
   chmodSync(script, 0o755)
   spawn('bash', [script], { detached: true, stdio: 'ignore' }).unref()
   app.quit()
@@ -114,7 +139,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     }
     return
   }
-  let trovato: { version: string; url: string; name: string } | null = null
+  let trovato: Trovata | null = null
   try {
     trovato = await releaseRecente()
   } catch (error) {
@@ -151,6 +176,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   try {
     finestra?.setProgressBar(2)
     await scarica(trovato.url, dmg)
+    await controllaImpronta(dmg, trovato.digest)
     finestra?.setProgressBar(-1)
   } catch (error) {
     finestra?.setProgressBar(-1)

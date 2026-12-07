@@ -89,6 +89,29 @@ export function MarkdownView({ text, streaming }: { text: string; streaming?: bo
             }
             return <CodeBlock code={raw} lang={lang} />
           },
+          // Un'immagine remota partirebbe da sola e porterebbe fuori ciò che c'è nel suo indirizzo.
+          // Resta un collegamento, con il sito in chiaro: la apre solo chi tocca.
+          img({ src, alt }) {
+            const href = typeof src === 'string' ? src : ''
+            if (!/^https?:\/\//i.test(href)) return <span>{alt || 'Immagine'}</span>
+            let sito = href
+            try {
+              sito = new URL(href).hostname
+            } catch {
+              /* resta l'indirizzo intero */
+            }
+            return (
+              <a
+                href={href}
+                onClick={(event) => {
+                  event.preventDefault()
+                  void window.lume.openExternal(href)
+                }}
+              >
+                {alt || 'Immagine'} ({sito})
+              </a>
+            )
+          },
           a({ href, children }) {
             return (
               <a
