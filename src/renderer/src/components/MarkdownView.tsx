@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import hljs from 'highlight.js/lib/core'
@@ -91,7 +91,8 @@ function parolaPerParola() {
   return (albero: Nodo) => dividi(albero)
 }
 
-export function MarkdownView({ text, streaming }: { text: string; streaming?: boolean }) {
+/** Con `memo` a ogni parola che arriva si ridisegna solo la risposta in corso, non tutta la chat. */
+export const MarkdownView = memo(function MarkdownView({ text, streaming }: { text: string; streaming?: boolean }) {
   return (
     <div className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}>
       <ReactMarkdown
@@ -159,4 +160,4 @@ export function MarkdownView({ text, streaming }: { text: string; streaming?: bo
       </ReactMarkdown>
     </div>
   )
-}
+})

@@ -1,7 +1,9 @@
 import { shell } from 'electron'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import type { Mode, Settings } from '../shared/types'
-import { compattaConversazione, rispostaInCorso } from './chat'
+import { iscriviAllAvvio } from './avvio'
+import { compattaConversazione, rispostaInCorso, stopChat } from './chat'
+import { pubblica } from './flusso'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
   allineaQuaderni,
@@ -17,6 +19,7 @@ import {
   importaArchivio,
   renameConversation,
   rewindLastTurn,
+  ripristinaConversazione,
   saveConversation,
   setActive,
   sortedConversations,
@@ -27,7 +30,16 @@ import {
 export type Chiamante = { remoto: boolean }
 
 /** Da un altro dispositivo questi non si cambiano. */
-export const CAMPI_SOLO_MAC = ['pythonPath', 'ollamaUrl', 'provider', 'openaiBaseUrl', 'apiKey'] as const
+// `retentionDays` è qui perché da fuori basterebbe scrivere 1 per far sparire le chat al prossimo avvio.
+export const CAMPI_SOLO_MAC = [
+  'pythonPath',
+  'ollamaUrl',
+  'provider',
+  'openaiBaseUrl',
+  'apiKey',
+  'apriAllAvvio',
+  'retentionDays'
+] as const
 
 export function fotografia(chi: Chiamante) {
   allineaQuaderni()
@@ -44,10 +56,35 @@ export function fotografia(chi: Chiamante) {
 
 type Esecuzione = (corpo: Corpo, chi: Chiamante) => unknown
 
+/** Dopo queste gli altri schermi rileggono. setActive no: ognuno guarda la chat che vuole. */
+const CAMBIANO: NomeOperazione[] = [
+  'saveSettings',
+  'createConversation',
+  'renameConversation',
+  'deleteConversation',
+  'ripristinaConversazione',
+  'fissaConversazione',
+  'rewindLastTurn',
+  'compattaChat',
+  'decidiMemoria',
+  'patchConversation',
+  'importaArchivio'
+]
+
 const testo = (valore: unknown): string => String(valore || '')
 
+function avvisando(esegui: Esecuzione): Esecuzione {
+  const avvisa = () => pubblica({ type: 'cambiato' })
+  return (corpo, chi) => {
+    const esito = esegui(corpo, chi)
+    if (esito instanceof Promise) return esito.finally(avvisa)
+    avvisa()
+    return esito
+  }
+}
+
 export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazione, Esecuzione> {
-  return {
+  const operazioni: Record<NomeOperazione, Esecuzione> = {
     getState: (_corpo, chi) => fotografia(chi),
 
     ollamaStatus: () => ollamaStatus(getSettings()),
@@ -66,13 +103,15 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     saveSettings: (corpo, chi) => {
       const parziale = { ...corpo }
       if (chi.remoto) for (const chiave of CAMPI_SOLO_MAC) delete parziale[chiave]
+      const prima = getSettings().apriAllAvvio
       updateSettings(parziale as Partial<Settings>)
+      if (getSettings().apriAllAvvio !== prima) iscriviAllAvvio(getSettings().apriAllAvvio)
       dopoImpostazioni()
       return fotografia(chi)
     },
 
-    createConversation: (_corpo, chi) => {
-      createConversation()
+    createConversation: (corpo, chi) => {
+      createConversation({ quadernoId: testo(corpo.quadernoId) })
       return fotografia(chi)
     },
 
@@ -82,7 +121,15 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     deleteConversation: (corpo, chi) => {
-      deleteConversation(testo(corpo.id))
+      const id = testo(corpo.id)
+      // Se sta rispondendo lì si ferma prima: quello che ha scritto resta, per «Annulla».
+      if (rispostaInCorso()?.conversationId === id) stopChat()
+      deleteConversation(id)
+      return fotografia(chi)
+    },
+
+    ripristinaConversazione: (corpo, chi) => {
+      ripristinaConversazione(testo(corpo.id))
       return fotografia(chi)
     },
 
@@ -103,7 +150,8 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     compattaChat: async (corpo, chi) => {
-      const result = await compattaConversazione(testo(corpo.id))
+      const id = testo(corpo.id)
+      const result = await compattaConversazione(id, (text) => pubblica({ type: 'activity', conversationId: id, text }))
       return { ...result, state: fotografia(chi) }
     },
 
@@ -126,6 +174,9 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
         updateSettings({ defaultModel: corpo.model })
       }
       if (typeof corpo.webSearch === 'boolean') conversation.webSearch = corpo.webSearch
+      if (getSettings().quaderni.some((quaderno) => quaderno.id === corpo.quadernoId)) {
+        conversation.quadernoId = String(corpo.quadernoId)
+      }
       saveConversation(conversation)
       return fotografia(chi)
     },
@@ -133,7 +184,13 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     leggiArchivio: () => esportaArchivio(),
 
     importaArchivio: (corpo, chi) => {
-      const result = importaArchivio(corpo)
+      // Sostituisce tutto: con la rete di casa aperta lo fa solo chi sta al computer.
+      const rifiuto = chi.remoto
+        ? 'Una copia si rimette solo dal computer.'
+        : rispostaInCorso()
+          ? 'Aspetta che finisca la risposta, poi riprova.'
+          : ''
+      const result = rifiuto ? { ok: false, errore: rifiuto } : importaArchivio(corpo)
       return { ...result, state: fotografia(chi) }
     },
 
@@ -144,4 +201,6 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
       return errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
     }
   }
+  for (const nome of CAMBIANO) operazioni[nome] = avvisando(operazioni[nome])
+  return operazioni
 }

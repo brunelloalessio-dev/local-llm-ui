@@ -47,23 +47,28 @@ test('tocca dopo l’ora scelta, una volta al giorno, e non a sera', () => {
 test('prepara la chat senza spostare quella aperta', async () => {
   const aperta = createConversation()
   setActive(aperta.id)
-  updateSettings({ digestOra: '07:30' })
-  await controllaDigest(alle(7, 31))
+  // Anche con un progetto scelto, il digest del mattino resta fuori dalle cartelle.
+  updateSettings({ digestOra: '07:30', quaderni: [...getState().settings.quaderni, { id: 'casa', nome: 'Casa', nota: '' }], quadernoId: 'casa' })
+  let avvisi = 0
+  await controllaDigest(alle(7, 31), () => avvisi++)
+  assert.equal(avvisi, 1)
   const digest = getState().conversations.find((chat) => chat.digestDel === giornoLocale(alle(7, 31)))
   assert.equal(digest?.title, 'Digest del 07/12')
+  assert.equal(digest?.quadernoId, 'personale')
   assert.equal(digest?.messages.at(-1)?.content, 'Ecco il digest.')
   assert.equal(getState().activeId, aperta.id)
   assert.equal(getDigest()?.fatto, true)
   const quante = getState().conversations.length
-  await controllaDigest(alle(7, 45))
+  await controllaDigest(alle(7, 45), () => avvisi++)
   assert.equal(getState().conversations.length, quante)
+  assert.equal(avvisi, 1)
 })
 
 test('se va male non lascia chat a metà e riprova più tardi', async () => {
   risposta = ''
   const quante = getState().conversations.length
   const domani = new Date(2026, 11, 8, 7, 31)
-  await controllaDigest(domani)
+  await controllaDigest(domani, () => assert.fail('non c’è niente da annunciare'))
   assert.equal(getState().conversations.length, quante)
   assert.deepEqual({ fatto: getDigest()?.fatto, tentativi: getDigest()?.tentativi }, { fatto: false, tentativi: 1 })
 })

@@ -5,9 +5,10 @@ import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
 import { leggiCopia } from '../shared/copia'
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from './quaderniFile'
 import { documentiDi } from '../shared/allegati'
+import { eRiassunto } from '../shared/riassunto'
 import { inProva, pythonDiPartenza } from './percorsi'
 import { nomeDiPython } from '../shared/python'
-import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
+import { normalizzaQuaderni, notaQuaderno, quadernoBase } from '../shared/quaderni'
 import { ORA_VALIDA, type EsitoDigest } from '../shared/digest'
 import {
   DEFAULT_MODEL,
@@ -42,6 +43,7 @@ export function defaultSettings(): Settings {
     pythonPath: pythonDiPartenza(),
     maxResults: 5,
     think: false,
+    apriAllAvvio: false,
     soloMac: false,
     richiediCodice: false,
     provider: 'ollama',
@@ -74,6 +76,7 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
     think: Boolean(src.think),
+    apriAllAvvio: Boolean(src.apriAllAvvio),
     soloMac: Boolean(src.soloMac),
     richiediCodice: Boolean(src.richiediCodice),
     provider: src.provider === 'openai' ? 'openai' : 'ollama',
@@ -96,6 +99,7 @@ let data: PersistedState = {
     pythonPath: '',
     maxResults: 5,
     think: false,
+    apriAllAvvio: false,
     soloMac: false,
     richiediCodice: false,
     provider: 'ollama',
@@ -263,7 +267,7 @@ function sistemaArchivio(): boolean {
   for (const conversation of data.conversations) {
     const id = conversation.quadernoId
     if (!id || !data.settings.quaderni.some((quaderno) => quaderno.id === id)) {
-      conversation.quadernoId = data.settings.quadernoId
+      conversation.quadernoId = quadernoBase(data.settings.quaderni).id
       changed = true
     }
   }
@@ -302,8 +306,9 @@ export function updateSettings(partial: Partial<Settings>): Settings {
   }
   data.settings = clampSettings(next)
   for (const conversation of data.conversations) {
+    // Le chat di un progetto eliminato restano, fuori dalle cartelle.
     if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
-      conversation.quadernoId = data.settings.quadernoId
+      conversation.quadernoId = quadernoBase(data.settings.quaderni).id
     }
   }
   try {
@@ -357,7 +362,7 @@ export function segnaDigest(esito: EsitoDigest): void {
   persist()
 }
 
-export function createConversation({ attiva = true } = {}): Conversation {
+export function createConversation({ attiva = true, quadernoId = '' } = {}): Conversation {
   const now = Date.now()
   const conversation: Conversation = {
     id: crypto.randomUUID(),
@@ -365,7 +370,8 @@ export function createConversation({ attiva = true } = {}): Conversation {
     mode: 'chat',
     model: data.settings.defaultModel,
     webSearch: true,
-    quadernoId: data.settings.quadernoId,
+    // Senza indicazione vale la scelta salvata: la usano le pagine più vecchie sul telefono.
+    quadernoId: data.settings.quaderni.some((quaderno) => quaderno.id === quadernoId) ? quadernoId : data.settings.quadernoId,
     createdAt: now,
     updatedAt: now,
     messages: [],
@@ -401,13 +407,32 @@ export function fissaConversazione(id: string, fissata: boolean): void {
   persist()
 }
 
+/** Le chat eliminate da quando Lume è aperto: servono ad «Annulla» e non stanno su disco. */
+const eliminate = new Map<string, Conversation>()
+
 export function deleteConversation(id: string): string | null {
+  const tolta = getConversation(id)
+  if (tolta) eliminate.set(id, tolta)
   data.conversations = data.conversations.filter((c) => c.id !== id)
   if (data.activeId === id) {
     data.activeId = sortedConversations()[0]?.id ?? null
   }
   persist()
   return data.activeId
+}
+
+export function ripristinaConversazione(id: string): void {
+  const chat = eliminate.get(id)
+  if (!chat || getConversation(id)) return
+  eliminate.delete(id)
+  // Nel frattempo il progetto può essere sparito, o le due fissate possono essere altre.
+  if (!data.settings.quaderni.some((quaderno) => quaderno.id === chat.quadernoId)) {
+    chat.quadernoId = quadernoBase(data.settings.quaderni).id
+  }
+  if (data.conversations.filter((item) => item.fissata).length >= 2) chat.fissata = false
+  data.conversations.push(chat)
+  data.conversations.sort(confrontaChat)
+  persist()
 }
 
 export function rewindLastTurn(id: string): {
@@ -431,26 +456,19 @@ export function rewindLastTurn(id: string): {
   const documenti = documentiDi(conversation.messages[userIndex])
   const documento = documenti[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
-  let transcriptIndex = -1
+  // L'ultimo turno di chi scrive, saltando i solleciti. Dopo Compatta può non
+  // esserci più: allora il contesto resta com'è, altrimenti si svuoterebbe.
   for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
     const message = conversation.transcript[i]
-    if (message.role === 'user' && !message.hidden && message.content === text) {
-      transcriptIndex = i
-      break
-    }
+    if (message.role !== 'user' || message.hidden || eRiassunto(message, i)) continue
+    conversation.transcript = conversation.transcript.slice(0, i)
+    break
   }
-  if (transcriptIndex < 0) {
-    for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
-      const message = conversation.transcript[i]
-      if (message.role === 'user' && !message.hidden) {
-        transcriptIndex = i
-        break
-      }
-    }
+  if (conversation.messages.length === 0) {
+    conversation.title = 'Nuova chat'
+    conversation.transcript = []
   }
-  if (transcriptIndex >= 0) conversation.transcript = conversation.transcript.slice(0, transcriptIndex)
-  if (conversation.messages.length === 0) conversation.title = 'Nuova chat'
-  conversation.contestoCompatto = false
+  conversation.contestoCompatto = conversation.transcript.some(eRiassunto)
   delete conversation.contestoToken
   saveConversation(conversation)
   return { text, image, documento, documenti }
@@ -489,9 +507,35 @@ export function esportaArchivio(): ArchivioFile {
   }
 }
 
-export function importaArchivio(raw: unknown): { ok: true } | { ok: false; errore: string } {
+const PRIMA_DI_RIMETTERE = /^prima-di-rimettere-[\d-]+\.json$/
+const PRIMA_TENUTE = 3
+
+/**
+ * La copia del giorno è di stamattina: quello fatto dopo andrebbe perso.
+ * Si scrive nel formato di «Scarica una copia», così si può rimettere da Lume.
+ */
+function copiaPrimaDiRimettere(): void {
+  const cartella = cartellaCopie()
+  mkdirSync(cartella, { recursive: true })
+  const ora = new Date()
+  const secondi = [ora.getHours(), ora.getMinutes(), ora.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
+  const nome = `prima-di-rimettere-${giorno(ora)}-${secondi}-${String(ora.getMilliseconds()).padStart(3, '0')}.json`
+  writeFileSync(join(cartella, nome), JSON.stringify(esportaArchivio()), 'utf8')
+  const vecchie = readdirSync(cartella).filter((file) => PRIMA_DI_RIMETTERE.test(file)).sort()
+  for (const vecchia of vecchie.slice(0, -PRIMA_TENUTE)) unlinkSync(join(cartella, vecchia))
+}
+
+export function importaArchivio(
+  raw: unknown
+): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
   const letto = leggiCopia(raw)
   if (!letto.ok) return letto
+  try {
+    copiaPrimaDiRimettere()
+  } catch (error) {
+    console.error('Copia prima di rimettere non riuscita:', error instanceof Error ? error.message : error)
+    return { ok: false, errore: 'Non riesco a salvare le chat di adesso, quindi non le sostituisco.' }
+  }
   data.settings = clampSettings({
     ...data.settings,
     quaderni: letto.file.quaderni,
@@ -503,19 +547,25 @@ export function importaArchivio(raw: unknown): { ok: true } | { ok: false; error
   })
   data.conversations = letto.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
+  // Quelle oltre i giorni di conservazione non tornano: va detto.
+  const piene = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length
+  const prima = piene()
   sistemaArchivio()
+  const scadute = prima - piene()
   try {
     scriviQuaderni(data.settings.quaderni)
   } catch {
     /* la copia è già nello stato: i file si riallineano al prossimo avvio */
   }
   persist()
-  return { ok: true }
+  return { ok: true, scartate: letto.scartate, scadute }
 }
 
 export function saveConversation(conversation: Conversation): void {
   const index = data.conversations.findIndex((c) => c.id === conversation.id)
   conversation.updatedAt = Date.now()
+  // Un lavoro finito dopo «Elimina» non deve far ricomparire la chat.
+  if (index === -1 && eliminate.has(conversation.id)) return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
   persist()

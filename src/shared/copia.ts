@@ -5,6 +5,11 @@ import { DOCUMENTO_MAX } from './documenti'
 
 const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
+// Contro i file assurdi, non contro l'uso vero: una copia fatta da Lume deve tornare tutta.
+const CHAT_MAX = 5000
+const MESSAGGI_MAX = 10_000
+const TURNI_MAX = 40_000
+
 function testo(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : ''
 }
@@ -73,7 +78,7 @@ function conversazione(value: unknown): Conversation | null {
   const row = value as Partial<Conversation>
   if (typeof row.id !== 'string' || !row.id) return null
   if (!Array.isArray(row.messages) || !Array.isArray(row.transcript)) return null
-  if (row.messages.length > 500 || row.transcript.length > 800) return null
+  if (row.messages.length > MESSAGGI_MAX || row.transcript.length > TURNI_MAX) return null
   const messages = row.messages.map(messaggio).filter((item): item is UiMessage => item !== null)
   const transcript = row.transcript.filter((item): item is OllamaMessage => {
     return Boolean(item && typeof item === 'object' && typeof (item as OllamaMessage).role === 'string')
@@ -88,7 +93,7 @@ function conversazione(value: unknown): Conversation | null {
     createdAt: numero(row.createdAt),
     updatedAt: numero(row.updatedAt),
     messages,
-    transcript: transcript.slice(0, 800),
+    transcript,
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
     fissata: row.fissata === true ? true : undefined,
     contestoCompatto: row.contestoCompatto === true ? true : undefined,
@@ -97,7 +102,8 @@ function conversazione(value: unknown): Conversation | null {
   }
 }
 
-export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile } | { ok: false; errore: string } {
+/** `scartate`: le chat della copia che non si leggono, da dire a chi la rimette. */
+export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errore: 'Questo file non è una copia di Lume.' }
   }
@@ -105,11 +111,12 @@ export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile } | { o
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
     return { ok: false, errore: 'Questo file non è una copia di Lume.' }
   }
-  if (body.conversations.length > 500) return { ok: false, errore: 'La copia ha troppe chat.' }
+  if (body.conversations.length > CHAT_MAX) return { ok: false, errore: 'La copia ha troppe chat.' }
   const conversations = body.conversations.map(conversazione).filter((item): item is Conversation => item !== null)
   const quaderni = normalizzaQuaderni({ quaderni: body.quaderni, quadernoId: body.quadernoId, nota: '' })
   return {
     ok: true,
+    scartate: body.conversations.length - conversations.length,
     file: {
       lume: 1,
       esportato: Date.now(),

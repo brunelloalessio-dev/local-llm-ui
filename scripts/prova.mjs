@@ -53,9 +53,18 @@ if (!existsSync(archivio)) {
     ], 5),
     chat('codice', 'Un pezzo di codice', [
       ['Come si sommano i numeri di una lista in Python?', 'Con `sum`:\n\n```python\nnumeri = [3, 5, 8]\nprint(sum(numeri))\n```\n\n| lista | somma |\n| --- | --- |\n| 3, 5, 8 | 16 |\n\nDi più nella [documentazione](https://docs.python.org/3/library/functions.html#sum).']
-    ], 60)
+    ], 60),
+    { ...chat('piastrelle', 'Piastrelle del bagno', [['Quante piastrelle servono per 6 metri quadri?', 'Con piastrelle da 20 × 20 cm ne servono 150, più un 10% di scorta: 165.']], 90), quadernoId: 'casa' }
   ]
-  writeFileSync(archivio, JSON.stringify({ settings: {}, conversations, activeId: 'faro' }, null, 2))
+  // Un progetto di esempio, per vedere le cartelle.
+  const settings = {
+    quaderni: [
+      { id: 'personale', nome: 'Personale', nota: '' },
+      { id: 'casa', nome: 'Casa', nota: 'Il bagno è di 6 metri quadri.', consegna: 'Rispondi in poche righe, con i prezzi in euro.' }
+    ],
+    quadernoId: 'personale'
+  }
+  writeFileSync(archivio, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
 }
 
 // Su Windows npm e npx sono file .cmd: si lanciano attraverso la shell.

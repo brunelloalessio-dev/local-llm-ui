@@ -11,7 +11,7 @@ export type ToolPayload = {
   max_results?: number
   timelimit?: string
   error?: string
-  results?: { title?: string; url?: string; snippet?: string }[]
+  results?: { title?: string; url?: string; snippet?: string; date?: string; source?: string }[]
   content?: string
   title?: string
   nota?: string
@@ -55,8 +55,11 @@ export function runTool(
   pythonPath: string,
   cmd: 'web_search' | 'fetch_page',
   args: Record<string, unknown>,
-  maxResults: number
+  maxResults: number,
+  signal?: AbortSignal,
+  maxCaratteri?: number
 ): Promise<ToolPayload> {
+  if (signal?.aborted) return Promise.reject(new ToolError('Interrotto.', false))
   const script = scriptPath()
   if (!existsSync(script)) {
     return Promise.reject(new ToolError(`Manca lo script degli strumenti: ${script}`, false))
@@ -84,8 +87,11 @@ export function runTool(
     if (timelimit === 'd' || timelimit === 'w' || timelimit === 'm' || timelimit === 'y') {
       payload.timelimit = timelimit
     }
+    // Certi modelli scrivono "true" tra virgolette.
+    if (args.notizie === true || args.notizie === 'true') payload.notizie = true
   } else {
     payload.url = String(args.url ?? '')
+    if (maxCaratteri) payload.max_caratteri = maxCaratteri
   }
 
   return new Promise((resolve, reject) => {
@@ -105,6 +111,16 @@ export function runTool(
       child.kill('SIGKILL')
       reject(new ToolError('Lo strumento ha impiegato troppo tempo ed è stato interrotto.', false))
     }, attesa)
+    // Stop ferma anche la ricerca in corso, non solo quello che verrebbe dopo.
+    const ferma = () => {
+      clearTimeout(timer)
+      child.kill('SIGKILL')
+      reject(new ToolError('Interrotto.', false))
+    }
+    signal?.addEventListener('abort', ferma, { once: true })
+    child.on('close', () => signal?.removeEventListener('abort', ferma))
+    // Un processo già chiuso rifiuta la scrittura: senza ascoltatore l'app cadrebbe.
+    child.stdin.on('error', () => undefined)
     child.stdout.setEncoding('utf8')
     child.stderr.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {

@@ -12,6 +12,11 @@ export function spazioDocumenti(numCtx: number, esterno = false): number {
   return Math.min(120_000, Math.max(4000, Math.round((numCtx - 4500) * 3.3)))
 }
 
+/** Quanto di una pagina web si legge: con poco contesto quattro pagine intere non ci starebbero. */
+export function caratteriPagina(numCtx: number, esterno = false): number {
+  return Math.min(8000, Math.max(2000, Math.floor(spazioDocumenti(numCtx, esterno) / 4)))
+}
+
 export function troppoLunghi(documenti: Documento[], spazio: number): boolean {
   return documenti.reduce((totale, doc) => totale + doc.testo.length, 0) > spazio
 }

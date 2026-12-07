@@ -177,13 +177,17 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   if (scelta.response !== 0) return
   const bundle = bundleAttuale()
   const scaricato = join(app.getPath('temp'), trovato.name)
+  // La finestra può essere chiusa anche a metà download: Lume resta accesa lo stesso.
+  const avanza = (valore: number) => {
+    if (finestra && !finestra.isDestroyed()) finestra.setProgressBar(valore)
+  }
   try {
-    finestra?.setProgressBar(2)
+    avanza(2)
     await scarica(trovato.url, scaricato)
     await controllaImpronta(scaricato, trovato.digest)
-    finestra?.setProgressBar(-1)
+    avanza(-1)
   } catch (error) {
-    finestra?.setProgressBar(-1)
+    avanza(-1)
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({ type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
     return

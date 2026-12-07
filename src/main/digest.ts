@@ -1,6 +1,6 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { digestDaFare, giornoLocale, restanoTentativi, richiestaDigest } from '../shared/digest'
-import { quadernoDi } from '../shared/quaderni'
+import { quadernoBase, quadernoDi } from '../shared/quaderni'
 import { rispostaInCorso, startChat } from './chat'
 import { pubblica } from './flusso'
 import { ollamaStatus } from './ollama'
@@ -16,8 +16,8 @@ import {
 
 let lavorando = false
 
-/** Prepara il digest del giorno, se è l'ora e il modello è libero. */
-export async function controllaDigest(adesso = new Date()): Promise<void> {
+/** Prepara il digest del giorno, se è l'ora e il modello è libero. `pronto` serve ad avvisare. */
+export async function controllaDigest(adesso = new Date(), pronto: () => void = () => {}): Promise<void> {
   const settings = getSettings()
   if (lavorando || rispostaInCorso() || !digestDaFare(settings.digestOra, adesso, getDigest())) return
   lavorando = true
@@ -30,7 +30,7 @@ export async function controllaDigest(adesso = new Date()): Promise<void> {
     const tentativi = (getDigest()?.giorno === oggi ? getDigest()!.tentativi : 0) + 1
 
     // La chat nuova non ruba il posto a quella che si sta guardando.
-    const chat = createConversation({ attiva: false })
+    const chat = createConversation({ attiva: false, quadernoId: quadernoBase(settings.quaderni).id })
     chat.title = `Digest del ${oggi.slice(8)}/${oggi.slice(5, 7)}`
     chat.mode = 'digest'
     chat.webSearch = true
@@ -56,6 +56,8 @@ export async function controllaDigest(adesso = new Date()): Promise<void> {
     const risposta = getConversation(chat.id)?.messages.at(-1)
     if (risposta && !risposta.error) {
       segnaDigest({ giorno: oggi, tentativi, fatto: true, quando: adesso.getTime() })
+      // Fermato a mano prima di scrivere: non c'è niente da annunciare.
+      if (risposta.content.trim()) pronto()
     } else if (restanoTentativi(tentativi)) {
       // Si riproverà: la chat andata male non resta in elenco.
       deleteConversation(chat.id)
@@ -69,8 +71,8 @@ export async function controllaDigest(adesso = new Date()): Promise<void> {
   }
 }
 
-export function avviaDigest(): void {
-  const controlla = () => void controllaDigest()
+export function avviaDigest(pronto?: () => void): void {
+  const controlla = () => void controllaDigest(new Date(), pronto)
   setInterval(controlla, 60_000)
   setTimeout(controlla, 15_000)
   // Al risveglio la rete torna dopo qualche secondo.

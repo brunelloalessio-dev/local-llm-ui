@@ -6,8 +6,8 @@ stessa di ~/Documents/llm-locale/digest.py: libreria ddgs, niente chiave API,
 anni passati tolti dalla query, e un secondo tentativo se il primo è vuoto.
 
 Comandi:
-  {"cmd":"web_search","query":"...","max_results":5,"timelimit":"w"}
-  {"cmd":"fetch_page","url":"https://..."}
+  {"cmd":"web_search","query":"...","max_results":5,"timelimit":"w","notizie":false}
+  {"cmd":"fetch_page","url":"https://...","max_caratteri":8000}
 """
 
 from __future__ import annotations
@@ -46,7 +46,19 @@ def pulisci_query(query: str) -> str:
     return " ".join(query.split())
 
 
-def web_search(query: str, max_results: int = 5, timelimit: str | None = None) -> dict[str, Any]:
+def data_articolo(valore: Any) -> str:
+    """Solo il giorno: l'ora non serve e ogni motore ha il suo fuso."""
+    testo = str(valore or "").strip()
+    if re.match(r"\d{4}-\d{2}-\d{2}", testo):
+        return testo[:10]
+    # A volte arriva «19 ore fa» con un'etichetta attaccata davanti.
+    quanto = re.search(r"\d+\s*[a-zàèéìòù]+\s+(?:fa|ago)\b", testo, re.IGNORECASE)
+    return quanto.group(0) if quanto else testo[:40]
+
+
+def web_search(
+    query: str, max_results: int = 5, timelimit: str | None = None, notizie: bool = False
+) -> dict[str, Any]:
     from ddgs import DDGS
 
     n = max(1, min(int(max_results or 5), MAX_RISULTATI_CAP))
@@ -72,26 +84,33 @@ def web_search(query: str, max_results: int = 5, timelimit: str | None = None) -
 
     risultati: list[dict[str, Any]] = []
     ultimo_errore = ""
-    for indice, tentativo in enumerate(tentativi):
-        try:
-            risultati = list(DDGS().text(**tentativo) or [])
-        except Exception as exc:  # ddgs alza DDGSException se un backend non trova nulla
-            ultimo_errore = f"{type(exc).__name__}: {exc}"
-            risultati = []
+    # Tra gli articoli ogni risultato ha la data. Se lì non c'è niente, si cerca nel web.
+    for motore in ("news", "text") if notizie else ("text",):
+        for indice, tentativo in enumerate(tentativi):
+            try:
+                risultati = list(getattr(DDGS(), motore)(**tentativo) or [])
+            except Exception as exc:  # ddgs alza DDGSException se un backend non trova nulla
+                ultimo_errore = f"{type(exc).__name__}: {exc}"
+                risultati = []
+            if risultati:
+                break
+            if indice == 0:
+                time.sleep(0.6)
         if risultati:
             break
-        if indice == 0:
-            time.sleep(0.6)
 
     puliti = []
     for r in risultati[:n]:
-        puliti.append(
-            {
-                "title": r.get("title") or "",
-                "url": r.get("href") or r.get("url") or "",
-                "snippet": (r.get("body") or r.get("content") or "")[:MAX_CARATTERI_SNIPPET],
-            }
-        )
+        voce = {
+            "title": r.get("title") or "",
+            "url": r.get("href") or r.get("url") or "",
+            "snippet": (r.get("body") or r.get("content") or "")[:MAX_CARATTERI_SNIPPET],
+        }
+        if data_articolo(r.get("date")):
+            voce["date"] = data_articolo(r.get("date"))
+        if r.get("source"):
+            voce["source"] = str(r["source"])[:60]
+        puliti.append(voce)
     if not puliti:
         return {
             "query": query,
@@ -189,8 +208,9 @@ def scarica(url: str, cliente: Any) -> tuple[str, Any]:
     raise ValueError("Troppi reindirizzamenti.")
 
 
-def fetch_page(url: str, cliente: Any = None) -> dict[str, Any]:
+def fetch_page(url: str, cliente: Any = None, max_caratteri: int = MAX_CARATTERI_PAGINA) -> dict[str, Any]:
     url = (url or "").strip()
+    massimo = max(500, min(int(max_caratteri or MAX_CARATTERI_PAGINA), MAX_CARATTERI_PAGINA))
     try:
         finale, risposta = scarica(url, cliente or _cliente())
     except ValueError as exc:
@@ -200,8 +220,8 @@ def fetch_page(url: str, cliente: Any = None) -> dict[str, Any]:
     return {
         "url": finale,
         "title": " ".join(html.unescape(titolo.group(1)).split())[:200] if titolo else "",
-        "content": testo[:MAX_CARATTERI_PAGINA],
-        "truncated": len(testo) > MAX_CARATTERI_PAGINA,
+        "content": testo[:massimo],
+        "truncated": len(testo) > massimo,
     }
 
 
@@ -212,9 +232,10 @@ def esegui(richiesta: dict[str, Any]) -> dict[str, Any]:
             query=str(richiesta.get("query") or ""),
             max_results=int(richiesta.get("max_results") or 5),
             timelimit=richiesta.get("timelimit"),
+            notizie=richiesta.get("notizie") is True,
         )
     if cmd == "fetch_page":
-        return fetch_page(str(richiesta.get("url") or ""))
+        return fetch_page(str(richiesta.get("url") or ""), max_caratteri=richiesta.get("max_caratteri"))
     return {"error": f"Comando sconosciuto: {cmd}"}
 
 

@@ -9,12 +9,13 @@ export const MODES: { id: Mode; label: string }[] = [
   { id: 'analisi', label: 'Analisi' }
 ]
 
+/** Un progetto, cioè una cartella di chat con le sue istruzioni. Il primo, base, vale per le chat fuori dai progetti. */
 export type Quaderno = {
   id: string
   nome: string
   /** Fino a 20.000 caratteri. Fatti da ricordare. Vale per le chat nate con questo quaderno. */
   nota: string
-  /** Fino a 2.000 caratteri. Come rispondere in questo quaderno, distinta dalla nota. */
+  /** Fino a 8.000 caratteri. Le istruzioni: come rispondere, distinte dalla nota. */
   consegna?: string
   /** Fino a 2.000 caratteri. Siti o feed, uno per riga: il digest li legge prima. */
   fonti?: string
@@ -36,6 +37,8 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
+  /** Lume si apre da sola quando si accende il computer. */
+  apriAllAvvio: boolean
   /** Spento: la porta 8787 è sulla rete di casa. Acceso: solo questo Mac. */
   soloMac: boolean
   /** Spento: gli altri dispositivi entrano senza codice. Acceso: serve il link dal Mac. */
@@ -181,13 +184,15 @@ export type ChatEvent =
   | { type: 'inizio'; conversation: Conversation; messageId: string }
   /** Solo lato schermo: si sono persi degli eventi, va riletto lo stato. */
   | { type: 'risincronizza' }
+  /** Un dispositivo ha cambiato chat o impostazioni: si rilegge, senza toccare la risposta in corso. */
+  | { type: 'cambiato' }
   /** `da` e `indice` dicono dove va il pezzo: vedi shared/pezzi.ts. */
   | { type: 'thinking'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
   | { type: 'activity'; conversationId: string; text: string }
   | { type: 'done'; conversation: Conversation }
-  | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[] }
+  | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[]; titolo?: string }
   | {
       type: 'error'
       conversationId: string
@@ -222,6 +227,10 @@ export type ArchivioFile = {
 export type ImportaRisultato = {
   ok: boolean
   errore?: string
+  /** Chat della copia che non si leggono. */
+  scartate?: number
+  /** Chat più vecchie dei giorni di conservazione, quindi non tornate. */
+  scadute?: number
   state: PersistedState
 }
 
@@ -240,14 +249,19 @@ export const LIMITS = {
   numCtxMax: 131072
 }
 
+/** Quello che il menu e le notifiche chiedono alla finestra. */
+export type Comando = 'new-chat' | 'settings' | 'digest'
+
 export type LumeApi = {
   getState: () => Promise<PersistedState>
   saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
   ollamaStatus: () => Promise<OllamaStatus>
   unloadModel: (model: string) => Promise<OllamaStatus>
-  createConversation: () => Promise<PersistedState>
+  createConversation: (quadernoId?: string) => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
+  /** Rimette una chat eliminata da quando Lume è aperto. */
+  ripristinaConversazione: (id: string) => Promise<PersistedState>
   fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
   compattaChat: (id: string) => Promise<CompattaRisultato>
@@ -255,12 +269,12 @@ export type LumeApi = {
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
     id: string,
-    patch: { mode?: Mode; model?: string; webSearch?: boolean }
+    patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string }
   ) => Promise<PersistedState>
   startChat: (request: ChatStart) => void
   stopChat: () => void
   onChatEvent: (callback: (event: ChatEvent) => void) => () => void
-  onCommand: (callback: (command: 'new-chat' | 'settings') => void) => () => void
+  onCommand: (callback: (command: Comando) => void) => () => void
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
   leggiArchivio: () => Promise<ArchivioFile>
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
@@ -272,7 +286,16 @@ export type LumeApi = {
   remoteInfo?: () => Promise<RemoteInfo>
   /** Solo nella finestra del computer: scarica e installa, non si chiede da fuori. */
   preparazione?: PreparazioneApi
+  /** Solo nella finestra del computer: legge i file scritti nel messaggio, dopo il permesso. */
+  guardaPercorsi?: (testo: string, gia: GiaAllegati) => Promise<FileGuardati>
 }
+
+export type GiaAllegati = { documenti: string[]; foto: boolean }
+
+export type FileGuardati =
+  | { esito: 'niente' | 'annulla' }
+  | { esito: 'errore'; errore: string }
+  | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array }[] }
 
 export type RemoteInfo = {
   role: 'host' | 'client'

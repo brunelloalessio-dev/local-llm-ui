@@ -1,10 +1,12 @@
 import type { Quaderno } from './types'
 
 const NOTA_MAX = 20000
-const CONSEGNA_MAX = 2000
+const CONSEGNA_MAX = 8000
 const FONTI_MAX = 2000
 const NOME_MAX = 40
-const MAX = 3
+export const MAX_PROGETTI = 19
+/** Quello base più i progetti. */
+const MAX = MAX_PROGETTI + 1
 
 function campo(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
@@ -25,7 +27,7 @@ export function normalizzaQuaderni(input: {
     const id = String(row.id || '').trim().slice(0, 80)
     if (!id || visti.has(id)) continue
     visti.add(id)
-    const nome = String(row.nome || '').replace(/\s+/g, ' ').trim().slice(0, NOME_MAX) || 'Quaderno'
+    const nome = String(row.nome || '').replace(/\s+/g, ' ').trim().slice(0, NOME_MAX) || 'Progetto'
     const nota = String(row.nota || '').trim().slice(0, NOTA_MAX)
     const consegna = campo(row.consegna, CONSEGNA_MAX)
     const fonti = campo(row.fonti, FONTI_MAX)
@@ -43,6 +45,16 @@ export function normalizzaQuaderni(input: {
   const quadernoId = quaderni.some((quaderno) => quaderno.id === chiesto) ? chiesto : quaderni[0].id
   const nota = quaderni.find((quaderno) => quaderno.id === quadernoId)?.nota || ''
   return { quaderni, quadernoId, nota }
+}
+
+/** Il quaderno delle chat fuori dai progetti. Tutti gli altri sono progetti, mostrati come cartelle. */
+export function quadernoBase(quaderni: Quaderno[]): Quaderno {
+  return quaderni.find((quaderno) => quaderno.id === 'personale') ?? quaderni[0]
+}
+
+export function progettiDi(quaderni: Quaderno[]): Quaderno[] {
+  const base = quadernoBase(quaderni)
+  return quaderni.filter((quaderno) => quaderno !== base)
 }
 
 export function notaQuaderno(settings: { quaderni: Quaderno[]; quadernoId: string; nota: string }, id?: string): string {

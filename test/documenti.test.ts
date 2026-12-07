@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { startChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
-import { dividi, spazioDocumenti, troppoLunghi } from '../src/shared/documenti'
+import { caratteriPagina, dividi, spazioDocumenti, troppoLunghi } from '../src/shared/documenti'
 import type { ChatEvent } from '../src/shared/types'
 
 /** Un modello finto che prende un appunto per parte, poi risponde. */
@@ -72,4 +72,11 @@ test('un documento lungo si legge a parti e al modello arrivano gli appunti', as
   // In chat il documento resta intero, per rileggerlo o rifare la risposta.
   assert.equal(getConversation(chat.id)?.messages[0].documento?.testo.length, testo.trim().length)
   assert.equal(getConversation(chat.id)?.messages.at(-1)?.content, 'Ecco.')
+})
+
+test('le pagine web si accorciano quando il contesto è piccolo', () => {
+  assert.equal(caratteriPagina(16384), 8000)
+  assert.ok(caratteriPagina(8192) * 4 <= spazioDocumenti(8192))
+  assert.equal(caratteriPagina(4096), 2000)
+  assert.equal(caratteriPagina(4096, true), 8000)
 })

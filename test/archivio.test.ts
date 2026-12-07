@@ -52,6 +52,9 @@ test('la coda tiene al massimo tre seguiti e due fatti', () => {
   assert.equal(coda.memoria.length, 2)
   assert.equal(coda.seguiti.length, 3)
   assert.deepEqual(leggiCoda('niente'), { memoria: [], seguiti: [] })
+  assert.equal(leggiCoda('{"titolo":"«Pane in casa»."}').titolo, 'Pane in casa')
+  assert.equal(leggiCoda('{"titolo":"Il film «Dune»"}').titolo, 'Il film «Dune»')
+  assert.equal(leggiCoda('{"titolo":"  "}').titolo, undefined)
 })
 
 test('una copia che non è di Lume viene rifiutata', () => {
@@ -68,8 +71,8 @@ test('una copia buona scarta i messaggi malformati', () => {
   assert.equal(esito.file.conversations[0].messages.length, 1)
 })
 
-test('restano al massimo tre quaderni e ne esiste sempre uno', () => {
-  const quattro = [1, 2, 3, 4].map((n) => ({ id: `q${n}`, nome: `Q${n}`, nota: '' }))
-  assert.equal(normalizzaQuaderni({ quaderni: quattro }).quaderni.length, 3)
+test('restano al massimo venti tra base e progetti, e ne esiste sempre uno', () => {
+  const tanti = Array.from({ length: 25 }, (_, n) => ({ id: `q${n}`, nome: `Q${n}`, nota: '' }))
+  assert.equal(normalizzaQuaderni({ quaderni: tanti }).quaderni.length, 20)
   assert.equal(normalizzaQuaderni({}).quaderni[0].id, 'personale')
 })

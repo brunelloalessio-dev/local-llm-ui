@@ -2,6 +2,34 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora pubblicato
+
+Nuovo:
+
+- **Progetti**: cartelle di chat nella barra a sinistra, ognuna con le sue istruzioni e un **+** per aprire una chat lì dentro. I quaderni in più diventano progetti.
+- Scrivendo nella finestra il percorso di un file o di una cartella, Lume chiede il permesso e lo guarda.
+- Il titolo della chat dice di che cosa si parla, non ripete la prima riga.
+- Il digest usa gli articoli di giornale, con la data, e una notifica avvisa quando è pronto.
+- Dopo **Elimina**, per qualche secondo c’è **Annulla**.
+- **Apri Lume all’accensione**, nelle Impostazioni.
+- **Esc** ferma la risposta, ⌘F o Ctrl+F cerca nella chat, il testo si ingrandisce dal menu Vista e la finestra si riapre dov’era.
+- Mentre risponde, il computer non si addormenta.
+- Al telefono la pagina e le chat arrivano compresse, quindi più in fretta.
+
+Cambiato:
+
+- **Rimetti una copia** e i giorni delle chat si cambiano solo dal computer.
+- Con un contesto piccolo le pagine web si leggono più corte, così ne entrano più di una.
+
+Corretto:
+
+- Dopo **Compatta**, **Rifai** e **Modifica** non svuotano più la memoria del modello, e il riassunto copre tutta la chat.
+- **Rimetti una copia** salva prima quello che c’è, tiene anche le chat lunghe e dice se qualcuna resta fuori.
+- **Stop** ferma anche la ricerca in corso, e il modello ricorda quello che aveva già scritto.
+- Due dispositivi restano allineati senza spostarsi la chat a vicenda.
+- Una chat eliminata mentre risponde non ricompare.
+- Con la finestra chiusa, sul Mac, il menu e lo scaricamento degli aggiornamenti non danno più errore.
+
 ## 1.9.0 — 2026-12-07
 
 Nuovo:

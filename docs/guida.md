@@ -8,7 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Win
 
 **Prepariamo Lume** si apre da sola finché non hai scritto niente: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Si riapre da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
-**Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una nota in un quaderno, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
+**Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
 ## Il modello
 
@@ -22,7 +22,8 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 
 ## Scrivere
 
-- **Invio** manda, **Maiusc+Invio** va a capo.
+- **Invio** manda, **Maiusc+Invio** va a capo. **Stop**, o **Esc**, ferma la risposta: quello che è già scritto resta.
+- Nella finestra, ⌘F (Ctrl+F su Windows) cerca nella chat, il menu **Vista** ingrandisce il testo, e la finestra si riapre dove l'avevi lasciata. Su Windows il menu compare premendo **Alt**.
 - La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
 - **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita i passaggi si richiudono in **Ho letto N pagine**, che si può riaprire, e le fonti stanno sotto. Al massimo 8 passaggi.
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
@@ -38,6 +39,17 @@ Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per me
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF o un file di testo, fino a 150.000 caratteri e alle prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
 - Se non entra intero (circa 39.000 caratteri con il contesto predefinito) il riquadro scrive **lo leggo a parti**: il modello prende appunti su ogni parte e risponde da quelli. Ci mette di più, e nei messaggi dopo ricorda gli appunti, non il testo.
+
+### File e cartelle del computer
+
+Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso di un file o di una cartella (o un indirizzo `file://`). Prima di inviare, Lume chiede il permesso e mostra che cosa sta per aprire: **Consenti**, **Invia senza leggere** o **Annulla**.
+
+- Di un file legge il contenuto, come se lo avessi allegato: PDF, testi (anche codice) e foto. Word ed Excel no.
+- Di una cartella vede solo i nomi dei file. Per leggerne uno serve il suo percorso.
+- Il modello non apre niente da solo, e dal telefono non si può chiedere.
+- Quello che legge resta salvato nella chat, come un allegato.
+
+Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come percorso** con il tasto destro. Si può anche trascinare il file sulla chat.
 
 ## Le risposte
 
@@ -57,35 +69,46 @@ Il computer scrive una risposta per volta. Quella in corso si vede, e si può fe
 
 ## Il contesto
 
-Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di lavoro del modello occupa la chat. Dal 70% compare un avviso con **Compatta**: il modello riassume la conversazione e da lì usa il riassunto. I messaggi restano visibili. Con un server in formato OpenAI la percentuale non c'è, perché il limite non si conosce; l'avviso compare solo per chat molto lunghe.
+Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di lavoro del modello occupa la chat. Dal 70% compare un avviso con **Compatta**: il modello riassume la conversazione, un pezzo per volta se è lunga, e da lì usa il riassunto. I messaggi restano visibili. Con un server in formato OpenAI la percentuale non c'è, perché il limite non si conosce; l'avviso compare solo per chat molto lunghe.
 
 ## Il digest
 
 **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat in modalità Digest con la richiesta già scritta.
 
-In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto, **Digest di oggi** apre quello.
+In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica, e **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Lume all’accensione** nelle Impostazioni.
 
-Usa le fonti del quaderno selezionato.
+Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
 
-## Storico e quaderni
+## Storico e progetti
 
-- Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma.
+- Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
+- Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
 - All'avvio restano le chat toccate negli ultimi 30 giorni (il numero è nelle Impostazioni, 0 le tiene tutte). Le chat vuote si tolgono, tranne quella aperta.
 
-Si possono tenere fino a tre **quaderni** (per esempio Personale, Casa, Lavoro). Le chat nuove usano quello selezionato nello storico. Ognuno ha:
+Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa o Lavoro. Se ne possono tenere 19.
 
-- la **nota**: fatti da ricordare, fino a 20.000 caratteri. Più è lunga, meno contesto resta al dialogo. È anche un file nella cartella `llm-locale/quaderni` dentro Documenti: **Apri la nota come file** lo apre, e le modifiche salvate vengono rilette;
-- la **consegna**: come rispondere, fino a 2.000 caratteri;
+- Si crea con l'icona della cartella accanto a **Progetti**.
+- Il **+** accanto al nome apre una chat nuova lì dentro, che segue le istruzioni del progetto.
+- Dai puntini del progetto, **Istruzioni** le cambia o elimina il progetto. Le chat restano, fuori dalla cartella.
+- Dai puntini di una chat, **Sposta in** la mette in un progetto o la toglie.
+- Anche le chat dei progetti scadono come le altre.
+
+Ogni progetto ha:
+
+- le **istruzioni**: di che cosa si tratta e come rispondere, fino a 8.000 caratteri;
+- le **cose da ricordare**: fatti, fino a 20.000 caratteri. Più sono lunghe, meno contesto resta al dialogo. Sono anche un file nella cartella `llm-locale/quaderni` dentro Documenti: **Apri le cose da ricordare come file** lo apre, e le modifiche salvate vengono rilette;
 - le **fonti**: un sito o un feed per riga, che il digest legge per primi.
 
-Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge, **No** lo scarta. Niente viene scritto da solo.
+Per le chat fuori dai progetti le stesse tre cose stanno in Impostazioni.
+
+Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge a quelle cose da ricordare (del progetto, se la chat è in un progetto), **No** lo scarta. Niente viene scritto da solo.
 
 ## Dove stanno i dati
 
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Lume riparte dalla più recente.
-- In Impostazioni, **Scarica una copia** salva chat e quaderni; **Rimetti una copia** li sostituisce. Indirizzo del modello, chiave e Python restano quelli del computer.
+- In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
 
 ## Dagli altri dispositivi
 
@@ -105,7 +128,7 @@ Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Sa
 
 **Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare **Il computer non risponde**; un messaggio non partito resta in attesa e parte da solo.
 
-Dal telefono si cambiano quasi tutte le impostazioni; Python, indirizzo del modello, tipo di server e chiave solo dal computer.
+Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python, indirizzo del modello, tipo di server, chiave, giorni delle chat, apertura all'accensione e **Rimetti una copia**.
 
 ### Chi può entrare
 

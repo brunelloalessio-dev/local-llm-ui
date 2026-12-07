@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { request } from 'node:http'
+import { request, type IncomingHttpHeaders } from 'node:http'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import { PAGINA_WEB, startRemote, stopRemote } from '../src/main/remote'
 import { getState, loadStore, updateSettings } from '../src/main/store'
 
@@ -10,13 +11,23 @@ const PORTA = 18000 + (process.pid % 2000)
 process.env.LUME_PORTA = String(PORTA)
 
 function chiedi(percorso: string, opzioni: { method?: string; headers?: Record<string, string> } = {}) {
-  return new Promise<{ status: number; tipo: string; corpo: string }>((resolve, reject) => {
+  type Esito = { status: number; tipo: string; corpo: string; grezzo: Buffer; intestazioni: IncomingHttpHeaders }
+  return new Promise<Esito>((resolve, reject) => {
     const req = request(
       { host: '127.0.0.1', port: PORTA, path: percorso, method: opzioni.method || 'GET', headers: opzioni.headers },
       (res) => {
-        let corpo = ''
-        res.on('data', (pezzo) => (corpo += pezzo))
-        res.on('end', () => resolve({ status: res.statusCode || 0, tipo: String(res.headers['content-type']), corpo }))
+        const pezzi: Buffer[] = []
+        res.on('data', (pezzo: Buffer) => pezzi.push(pezzo))
+        res.on('end', () => {
+          const grezzo = Buffer.concat(pezzi)
+          resolve({
+            status: res.statusCode || 0,
+            tipo: String(res.headers['content-type']),
+            corpo: grezzo.toString(),
+            grezzo,
+            intestazioni: res.headers
+          })
+        })
       }
     )
     req.on('error', reject)
@@ -62,6 +73,27 @@ test('una cartella o un indirizzo scritto male non fanno cadere il server', asyn
   assert.equal((await chiedi('/%E0%A4%A')).status, 400)
   assert.ok([200, 400].includes((await chiedi('//')).status))
   assert.equal((await chiedi('/api/health')).status, 200)
+})
+
+const compresso = { 'accept-encoding': 'gzip, deflate' }
+
+test('al telefono la pagina e le chat arrivano compresse', async () => {
+  const file = await chiedi('/assets/lettore.mjs', { headers: compresso })
+  assert.equal(file.intestazioni['content-encoding'], 'gzip')
+  assert.equal(gunzipSync(file.grezzo).toString(), 'export {}')
+  const stato = await chiedi('/api/state', { headers: compresso })
+  assert.equal(stato.intestazioni['content-encoding'], 'gzip')
+  assert.ok(JSON.parse(gunzipSync(stato.grezzo).toString()).settings)
+  // Le risposte piccole e chi non chiede la compressione restano come prima.
+  assert.equal((await chiedi('/api/health', { headers: compresso })).intestazioni['content-encoding'], undefined)
+  assert.equal((await chiedi('/api/state')).intestazioni['content-encoding'], undefined)
+})
+
+test('il telefono tiene i file con l’impronta nel nome, non la pagina', async () => {
+  assert.match(String((await chiedi('/assets/lettore.mjs')).intestazioni['cache-control']), /immutable/)
+  assert.equal((await chiedi('/')).intestazioni['cache-control'], 'no-store')
+  // Un file che non c'è più porta alla pagina: non va tenuto per un anno.
+  assert.equal((await chiedi('/assets/vecchio.js')).intestazioni['cache-control'], 'no-store')
 })
 
 test('il lettore dei PDF esce come JavaScript', async () => {

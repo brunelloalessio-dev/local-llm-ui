@@ -56,6 +56,10 @@ export function toolsFor(maxResults: number): ToolDef[] {
               type: 'string',
               description: 'Filtro temporale: d (giorno), w (settimana), m (mese), y (anno).',
               enum: ['d', 'w', 'm', 'y']
+            },
+            notizie: {
+              type: 'boolean',
+              description: 'true per cercare tra gli articoli di giornale: ogni risultato ha la sua data.'
             }
           },
           required: ['query']
