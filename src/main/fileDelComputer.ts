@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url'
 import { percorsiNelTesto } from '../shared/fileScritti'
 import { servizioEsterno } from '../shared/modello'
 import type { FileGuardati, GiaAllegati } from '../shared/types'
+import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
 
 const FILE_MAX = 20 * 1024 * 1024
@@ -115,10 +116,21 @@ function spiega(errore: unknown, percorso: string): string {
   return errore instanceof Error ? errore.message : 'Non riesco a leggere quel file.'
 }
 
+/** Dove finirà il contenuto, se esce da questo computer, con il modello di quella chat. */
+async function doveEsce(modello: string): Promise<string | null> {
+  const settings = getSettings()
+  const scelto = modello || settings.defaultModel
+  const subito = servizioEsterno(settings, scelto)
+  if (subito || settings.provider === 'openai') return subito
+  // Un modello remoto può avere un nome qualsiasi: in quel caso lo sa solo Ollama.
+  return servizioEsterno(settings, scelto, (await ollamaStatus(settings)).remoti)
+}
+
 export async function guardaPercorsi(
   finestra: BrowserWindow | null,
   testo: string,
-  gia: GiaAllegati
+  gia: GiaAllegati,
+  modello = ''
 ): Promise<FileGuardati> {
   const trovati = trovaNelTesto(String(testo || ''))
     // Dopo «Modifica» gli allegati ci sono già: non si richiede un'altra volta.
@@ -128,7 +140,7 @@ export async function guardaPercorsi(
   if (!finestra || !trovati.length) return { esito: 'niente' }
 
   const uno = trovati.length === 1
-  const esterno = servizioEsterno(getSettings())
+  const esterno = await doveEsce(modello)
   const note = [
     trovati.some((trovato) => trovato.cartella) ? 'Di una cartella vede solo i nomi dei file.' : '',
     esterno ? `Il modello è su ${esterno}: il contenuto uscirà da questo computer.` : ''

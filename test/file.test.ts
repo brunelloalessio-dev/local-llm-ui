@@ -6,10 +6,12 @@ import { after, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { dialog, type BrowserWindow } from 'electron'
 import { guardaPercorsi } from '../src/main/fileDelComputer'
-import { loadStore } from '../src/main/store'
+import { loadStore, updateSettings } from '../src/main/store'
 import { percorsiNelTesto } from '../src/shared/fileScritti'
 
 loadStore()
+// Prima del permesso si chiede a Ollama se il modello è remoto: qui non deve rispondere nessuno.
+updateSettings({ ollamaUrl: 'http://127.0.0.1:9' })
 
 const cartella = realpathSync(mkdtempSync(join(tmpdir(), 'lume-file-')))
 mkdirSync(join(cartella, 'La mia cartella'))

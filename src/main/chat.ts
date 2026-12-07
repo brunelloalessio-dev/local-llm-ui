@@ -4,7 +4,7 @@ import { leggiCoda } from '../shared/coda'
 import { caratteri, tokenDa } from '../shared/contesto'
 import { caratteriPagina, DOCUMENTO_MAX, dividi, grandezzaParte, spazioDocumenti, troppoLunghi } from '../shared/documenti'
 import { leggiAParti } from './documenti'
-import { servizioEsterno } from '../shared/modello'
+import { modelloCloud, servizioEsterno } from '../shared/modello'
 import { sitoDi } from '../shared/siti'
 import { compattaPagine } from '../shared/archivio'
 import { conDocumenti } from '../shared/allegati'
@@ -307,7 +307,9 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   const status = await ollamaStatus(settings)
   if (controller.signal.aborted) return
   const openai = settings.provider === 'openai'
-  const coldStart = status.gestisceMemoria !== false && !modelIsLoaded(status, request.model)
+  // Un modello di Ollama Cloud non si carica qui: niente avviso di attesa su questo computer.
+  const coldStart =
+    status.gestisceMemoria !== false && !modelloCloud(request.model, status.remoti) && !modelIsLoaded(status, request.model)
   if (!status.online) {
     fallita(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
@@ -340,7 +342,8 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
     quaderno ? quaderno.nota : notaQuaderno(settings, conversation.quadernoId),
     quaderno?.consegna,
     quaderno?.fonti,
-    servizioEsterno(settings) !== null
+    // Dipende solo da server e modello, quindi nella stessa chat le istruzioni non cambiano.
+    servizioEsterno(settings, request.model, status.remoti) !== null
   )
 
   try {

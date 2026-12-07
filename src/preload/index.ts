@@ -35,7 +35,7 @@ const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
-  guardaPercorsi: (testo, gia) => ipcRenderer.invoke('file:guarda', testo, gia),
+  guardaPercorsi: (testo, gia, modello) => ipcRenderer.invoke('file:guarda', testo, gia, modello),
   preparazione: {
     stato: (ricontrolla) => ipcRenderer.invoke('preparazione', 'stato', ricontrolla),
     scarica: (nome) => ipcRenderer.invoke('preparazione', 'scarica', nome),
