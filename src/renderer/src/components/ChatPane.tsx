@@ -369,7 +369,7 @@ export function ChatPane({
           />
         </div>
       )}
-      <header className="relative shrink-0 border-b border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:hidden">
+      <header className="sticky top-0 shrink-0 border-b border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:hidden">
         {trovaAperta ? (
           <div className="flex h-14 items-center gap-1 px-2">
             <BarraTrova

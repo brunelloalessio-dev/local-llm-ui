@@ -57,15 +57,15 @@ textarea,
   }
 }
 
-/* Nell'app sulla Home, 100dvh resta corto di una barra di stato e iPhone
-   dipinge il buco di nero. 100vh è l'altezza intera: iPhone allarga la
-   pagina fino al bordo. In Safari si lascia 100dvh. */
+/* Nell'app sulla Home la pagina deve arrivare al bordo. Le icone di prima hanno la barra di
+   stato trasparente, dove 100dvh resta corto di una barra; in quelle nuove la pagina comincia
+   sotto la barra, e 100vh sarebbe lungo di altrettanto. Il minore dei due va bene a tutte. */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body,
   #root {
     height: 100vh;
-    min-height: 100vh;
+    height: min(100vh, calc(100dvh + env(safe-area-inset-top)));
   }
 }
 
@@ -73,7 +73,7 @@ html.pwa,
 html.pwa body,
 html.pwa #root {
   height: 100vh;
-  min-height: 100vh;
+  height: min(100vh, calc(100dvh + env(safe-area-inset-top)));
 }
 
 body {
