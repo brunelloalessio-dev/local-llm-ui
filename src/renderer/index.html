@@ -2,7 +2,28 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; object-src 'none'; base-uri 'self'" />
+    <!--
+      Cosa può eseguire e chiamare la pagina. È la stessa per la finestra, per il computer che fa da
+      server e per la pagina pubblica, quindi deve andare bene a tutti e tre.
+      - Si eseguono solo i file di Lume e i tre script scritti in questa pagina, riconosciuti
+        dall'impronta: chi ne cambia uno cambia l'impronta (il test csp dice quella nuova).
+      - connect-src http: la pagina pubblica chiama il computer di casa, a un indirizzo che non si sa prima.
+      - worker-src blob: nella finestra il lettore dei PDF parte così.
+      - Gli stili in linea servono a quello qui sotto, alla scritta d'emergenza e ai menu.
+      Il server di sviluppo mette il suo script prima di questa riga, che quindi non lo ferma.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+        script-src 'self' 'sha256-vW60o3OdDpmI+IH6y6t7AtZP226t/QeB8ktuajcseiQ=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-+dy+WMVQOi/Mco/KqfM5xNgguV41GmSgmjux1AQF2eU=';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob:;
+        connect-src 'self' http:;
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Chat con il modello sul tuo computer, dalla stessa rete." />
     <meta name="theme-color" content="#0a0a0a" />
