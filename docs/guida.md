@@ -6,6 +6,8 @@ Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Win
 
 ## La prima volta
 
+Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
+
 **Prepariamo Lume** si apre da sola finché non hai scritto niente: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Si riapre da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
@@ -17,6 +19,8 @@ Di partenza Lume parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-
 Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama).
+
+Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud.
 
 In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul computer, cifrata dal sistema, e il telefono non la vede. Se l'indirizzo non è il computer, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
 
@@ -96,7 +100,8 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
-- All'avvio restano le chat toccate negli ultimi 30 giorni (il numero è nelle Impostazioni, 0 le tiene tutte). Le chat vuote si tolgono, tranne quella aperta.
+- Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Lume resta com'era. Le chat vuote si tolgono, tranne quella aperta.
+- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie finché non se ne aggiungono altre. Si vede solo aprendo Lume in quei giorni.
 
 Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa o Lavoro. Se ne possono tenere 19.
 

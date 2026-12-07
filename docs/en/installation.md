@@ -45,7 +45,7 @@ The menu bar at the top is hidden: press **Alt** to show it.
 
 ## The setup checklist
 
-The first time, a list called **Prepariamo Lume** (Let's set up Lume) opens. Each line says whether it is fine and, if not, has a button to fix it.
+The first time, Lume asks two questions, who can get in and how long chats are kept, with one answer already selected. Then a list called **Prepariamo Lume** (Let's set up Lume) opens. Each line says whether it is fine and, if not, has a button to fix it.
 
 1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it. The line updates by itself.
 2. **Model.** Lume looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. If you already have other models, you can use those.

@@ -32,6 +32,8 @@ It is not only the screens:
 
 ## The first time
 
+On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
+
 **Prepariamo Lume** (Let's set up Lume) opens by itself the first time: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
 **Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Lume on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
@@ -42,7 +44,9 @@ Out of the box, Lume talks to Ollama at `http://127.0.0.1:11434` and uses `gemma
 
 The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free the memory) takes the model out of memory when you are done: it stays installed.
 
-You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). With a cloud model your chats leave the computer, even though the line under the message box still reads **Modello locale** (Local model).
+You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama).
+
+The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on the home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model.
 
 In the settings you can switch **Server del modello** (Model server) to a server in the OpenAI format (`/v1`). For LM Studio it is usually `http://127.0.0.1:1234/v1`, with no key. OpenAI and OpenRouter need a key: it stays on the computer, encrypted by the system, and the phone never sees it. If the address is not your computer, your chats leave it and the line under the message box says so. With an OpenAI-format server the dot only says whether it answers, and you see the reasoning only if the server sends it.
 
@@ -122,7 +126,8 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 - You can rename and delete chats, and search with **Cerca** (Search) by title and inside messages. **Elimina** (Delete) does not ask for confirmation: for a few seconds there is **Annulla** (Undo) at the bottom. If the chat was answering, the answer stops.
 - The model suggests the title after the first answer; a title you write yourself stays.
 - **Fissa in cima** (Pin to top): two chats stay above the others and do not expire.
-- At startup, Lume keeps the chats touched in the last 30 days (the number is in the settings, 0 keeps them all). Empty chats are removed, except the open one.
+- With a number of days in the settings (0 keeps them all), at startup Lume keeps the chats touched in that period. A brand new installation starts at 0, unless you choose 30 the first time; if you already had Lume, nothing changes. Empty chats are removed, except the open one.
+- During the last three days a box says how many chats are about to be deleted: **Guarda quali** (See which) lists them and lets you pin them, **Va bene** (OK) hides it until more chats join them. You only see it if you open Lume during those days.
 
 A **project** is a folder of chats with its own instructions, for example Home or Work. You can have 19.
 
