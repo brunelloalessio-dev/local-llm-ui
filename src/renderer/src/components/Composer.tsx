@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { ArrowUp, Brain, ChevronDown, Globe, ImagePlus, Square, X } from 'lucide-react'
-import { MODES, type Mode } from '../../../shared/types'
+import { ArrowUp, Brain, ChevronDown, FileText, Globe, Image as ImageIcon, Plus, Square, X } from 'lucide-react'
+import { MODES, type Documento, type Mode } from '../../../shared/types'
+import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 
 export function Composer({
@@ -9,6 +11,8 @@ export function Composer({
   onChange,
   image,
   onImage,
+  documento,
+  onDocumento,
   onSubmit,
   onStop,
   busy,
@@ -27,6 +31,8 @@ export function Composer({
   onChange: (value: string) => void
   image: string | null
   onImage: (image: string | null) => void
+  documento: Documento | null
+  onDocumento: (documento: Documento | null) => void
   onSubmit: () => void
   onStop: () => void
   busy: boolean
@@ -43,7 +49,8 @@ export function Composer({
 }) {
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
-  const [fotoErrore, setFotoErrore] = useState('')
+  const docFile = useRef<HTMLInputElement>(null)
+  const [allegatoErrore, setAllegatoErrore] = useState('')
 
   useEffect(() => {
     const el = ref.current
@@ -53,7 +60,7 @@ export function Composer({
   }, [value])
 
   const options = models.includes(model) || !model ? models : [model, ...models]
-  const canSend = !disabled && Boolean(value.trim() || image) && Boolean(model)
+  const canSend = !disabled && Boolean(value.trim() || image || documento) && Boolean(model)
 
   return (
     <div className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
@@ -70,7 +77,24 @@ export function Composer({
           </button>
         </div>
       )}
-      {fotoErrore && <p className="px-3 pt-2 text-xs text-red-300">{fotoErrore}</p>}
+      {documento && (
+        <div className="flex items-center gap-2 px-3 pt-2">
+          <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
+            <FileText size={15} className="shrink-0" />
+            <span className="truncate">{documento.nome}</span>
+            {documento.tagliato && <span className="shrink-0 text-xs text-white/45">accorciato</span>}
+          </span>
+          <button
+            type="button"
+            onClick={() => onDocumento(null)}
+            aria-label="Togli il documento"
+            className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {allegatoErrore && <p className="px-3 pt-2 text-xs text-red-300">{allegatoErrore}</p>}
       <label className="sr-only" htmlFor="messaggio">
         Messaggio
       </label>
@@ -103,23 +127,68 @@ export function Composer({
             if (!scelto) return
             void preparaFoto(scelto)
               .then((data) => {
-                setFotoErrore('')
+                setAllegatoErrore('')
                 onImage(data)
               })
               .catch((error: unknown) => {
-                setFotoErrore(error instanceof Error ? error.message : 'Questa foto non si legge.')
+                setAllegatoErrore(error instanceof Error ? error.message : 'Questa foto non si legge.')
               })
           }}
         />
-        <button
-          type="button"
-          disabled={busy}
-          aria-label="Allega una foto"
-          onClick={() => file.current?.click()}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
-        >
-          <ImagePlus size={16} strokeWidth={1.75} />
-        </button>
+        <input
+          ref={docFile}
+          type="file"
+          accept=".pdf,.txt,.md,.markdown,.csv,.json,application/pdf,text/plain"
+          className="hidden"
+          onChange={(event) => {
+            const scelto = event.target.files?.[0]
+            event.target.value = ''
+            if (!scelto) return
+            void preparaDocumento(scelto)
+              .then((data) => {
+                setAllegatoErrore('')
+                onDocumento(data)
+              })
+              .catch((error: unknown) => {
+                setAllegatoErrore(error instanceof Error ? error.message : 'Questo documento non si legge.')
+              })
+          }}
+        />
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              disabled={busy}
+              aria-label="Allega"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
+            >
+              <Plus size={18} strokeWidth={1.75} />
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              side="top"
+              align="start"
+              sideOffset={8}
+              className="z-50 min-w-[180px] rounded-2xl border border-white/10 bg-[#1c1c1c] p-1 text-sm text-white shadow-xl"
+            >
+              <DropdownMenu.Item
+                onSelect={() => file.current?.click()}
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <ImageIcon size={15} />
+                Foto
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => docFile.current?.click()}
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <FileText size={15} />
+                Documento
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
         <PillSelect label="Modalità" value={mode} disabled={busy} onChange={(next) => onMode(next as Mode)}>
           {MODES.map((item) => (
             <option key={item.id} value={item.id} className="bg-[#161616]">

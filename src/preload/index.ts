@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
+  ArchivioFile,
   ChatEvent,
   ChatStart,
   ExportResult,
+  ImportaRisultato,
   LumeApi,
   Mode,
   OllamaStatus,
@@ -47,6 +49,10 @@ const api: LumeApi = {
   },
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
+  leggiArchivio: (): Promise<ArchivioFile> => ipcRenderer.invoke('archivio:leggi'),
+  salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:salva', defaultName, content),
+  importaArchivio: (file: unknown): Promise<ImportaRisultato> => ipcRenderer.invoke('archivio:importa', file),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info')

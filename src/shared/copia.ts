@@ -1,0 +1,89 @@
+import { normalizzaQuaderni } from './quaderni'
+import type { ArchivioFile, Conversation, Documento, Mode, OllamaMessage, UiMessage } from './types'
+
+const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
+
+function testo(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.slice(0, max) : ''
+}
+
+function numero(value: unknown): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : Date.now()
+}
+
+function documento(value: unknown): Documento | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const row = value as { nome?: unknown; testo?: unknown; tagliato?: unknown }
+  const nome = testo(row.nome, 120).replace(/[\r\n]/g, ' ').trim()
+  const corpo = testo(row.testo, 14000).replace(/\u0000/g, '').trim()
+  if (!nome || !corpo) return undefined
+  return { nome, testo: corpo, tagliato: Boolean(row.tagliato) }
+}
+
+function messaggio(value: unknown): UiMessage | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Partial<UiMessage>
+  if ((row.role !== 'user' && row.role !== 'assistant') || typeof row.id !== 'string' || !row.id) return null
+  const image = typeof row.image === 'string' && row.image.length <= 2_000_000 ? row.image : undefined
+  return {
+    id: row.id.slice(0, 80),
+    role: row.role,
+    content: testo(row.content, 200_000),
+    image,
+    documento: documento(row.documento),
+    thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
+    traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
+    error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
+    seguiti: Array.isArray(row.seguiti) ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3) : undefined,
+    memoria: row.memoria
+  }
+}
+
+function conversazione(value: unknown): Conversation | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Partial<Conversation>
+  if (typeof row.id !== 'string' || !row.id) return null
+  if (!Array.isArray(row.messages) || !Array.isArray(row.transcript)) return null
+  if (row.messages.length > 500 || row.transcript.length > 800) return null
+  const messages = row.messages.map(messaggio).filter((item): item is UiMessage => item !== null)
+  const transcript = row.transcript.filter((item): item is OllamaMessage => {
+    return Boolean(item && typeof item === 'object' && typeof (item as OllamaMessage).role === 'string')
+  })
+  const mode = MODI.has(row.mode as Mode) ? (row.mode as Mode) : 'chat'
+  return {
+    id: row.id.slice(0, 80),
+    title: testo(row.title, 80).trim() || 'Chat',
+    mode,
+    model: testo(row.model, 120),
+    webSearch: row.webSearch !== false,
+    createdAt: numero(row.createdAt),
+    updatedAt: numero(row.updatedAt),
+    messages,
+    transcript: transcript.slice(0, 800),
+    quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined
+  }
+}
+
+export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile } | { ok: false; errore: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, errore: 'Questo file non è una copia di Lume.' }
+  }
+  const body = raw as { lume?: unknown; quaderni?: unknown; quadernoId?: unknown; conversations?: unknown }
+  if (body.lume !== 1 || !Array.isArray(body.conversations)) {
+    return { ok: false, errore: 'Questo file non è una copia di Lume.' }
+  }
+  if (body.conversations.length > 500) return { ok: false, errore: 'La copia ha troppe chat.' }
+  const conversations = body.conversations.map(conversazione).filter((item): item is Conversation => item !== null)
+  const quaderni = normalizzaQuaderni({ quaderni: body.quaderni, quadernoId: body.quadernoId, nota: '' })
+  return {
+    ok: true,
+    file: {
+      lume: 1,
+      esportato: Date.now(),
+      quaderni: quaderni.quaderni,
+      quadernoId: quaderni.quadernoId,
+      conversations
+    }
+  }
+}

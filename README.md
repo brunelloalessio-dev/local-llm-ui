@@ -2,7 +2,7 @@
 
 Chat in italiano per un modello che gira su questo Mac con [Ollama](https://ollama.com). La finestra è l’app desktop. Gli altri computer della stessa rete Wi-Fi usano il browser: il modello resta sul Mac, da fuori casa non si collega.
 
-Versione 1.4.0. L’installer è `release/Lume-1.4.0-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
+Versione 1.5.0. L’installer è `release/Lume-1.5.0-arm64.dmg`, per Apple Silicon, senza firma. Dalla 1.1.0 in poi l’app installata cerca da sola una versione più nuova.
 
 ## Cosa si può fare
 
@@ -27,7 +27,7 @@ Servono Ollama acceso su `http://127.0.0.1:11434` e un modello, in partenza `gem
 
 Le chat e le impostazioni stanno in `~/Library/Application Support/Lume/dati.json`. Restano sul Mac anche quando le apri dal browser.
 
-Per installare, apri `release/Lume-1.4.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
+Per installare, apri `release/Lume-1.5.0-arm64.dmg` e trascina **Lume** in Applicazioni. Prima di aprirla, chiudi la copia di sviluppo: le due non possono stare in ascolto insieme.
 
 All’apertura, e dal menu **Lume › Cerca aggiornamenti…**, l’app chiede a GitHub se c’è una release più nuova con un dmg per Apple Silicon. Se c’è, chiede conferma, scarica, sostituisce `/Applications/Lume.app`, toglie la quarantena e si riapre. Le chat non si toccano. La 1.0.0 non sa farlo: quella va sostituita a mano una volta, con questo dmg.
 
@@ -72,7 +72,7 @@ iPhone tiene in memoria la pagina già aperta. Dopo un aggiornamento sul Mac, pe
 
 ### Una volta installata
 
-Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. C’è una ricerca per titolo e **Digest di oggi**. Sotto il messaggio ci sono la foto, modalità, modello, **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono usa **Copia**: il download di un file spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
+Lo storico si apre dal menu in alto a sinistra, oppure trascinando la chat verso destra. Si chiude trascinandolo a sinistra o toccando la zona scura. In alto a destra, l’icona della penna apre una chat nuova senza passare dallo storico. La lente cerca dentro la chat aperta. Nello storico c’è una ricerca per titolo, i quaderni e **Digest di oggi**. Sotto il messaggio, il **+** allega una foto o un documento (PDF o testo), poi modalità, modello, **Web** (acceso sulle chat nuove), **Ragiona** e invio. Sull’ultimo messaggio tuo c’è **Modifica**: torna nel riquadro e, quando lo rimandi, la risposta precedente viene sostituita. Sull’ultima risposta ci sono **Copia**, **Esporta .md** e **Rifai**, tre continuazioni da toccare, e sotto il testo i link delle fonti. Se selezioni un passaggio della risposta compare **Chiedi su questo**. Se dalla risposta esce un fatto nuovo su di te, Lume chiede se tenerlo nella nota del quaderno di quella chat: **Tieni** lo aggiunge, **No** lo scarta. Sul telefono la copia dello storico si condivide come file; un download semplice spesso non arriva da nessuna parte. Se il modello è in memoria, in fondo allo storico c’è **Scarica il modello**.
 
 Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo dal Mac.
 
@@ -81,13 +81,17 @@ Impostazioni e modello sono quelli del Mac. Il percorso di Python si cambia solo
 - Il carattere dell’app è Nunito Sans. Si può selezionare e copiare il testo della chat e dei campi; il resto dell’interfaccia no.
 - **Invio** manda il messaggio. **Maiusc+Invio** va a capo.
 - In alto a destra, la penna apre una chat nuova. Sul Mac c’è anche ⌘N. Lo storico resta nel menu a sinistra, o con il trascinamento da sinistra sul telefono. Nella schermata vuota la candela respira e il fuoco sfarfalla; il segno nello storico resta fermo. Con meno movimento di sistema l’animazione è spenta.
-- Il tasto della foto, accanto al messaggio, allega uno scatto o un’immagine già salvata. Si può mandare da sola o insieme a una domanda. Il modello la guarda in quel messaggio; le foto più vecchie restano visibili in chat ma non vengono rimesse nel contesto.
+- Il **+**, accanto al messaggio, fa scegliere **Foto** o **Documento**. La foto si può mandare da sola o insieme a una domanda: il modello la guarda in quel messaggio, e le foto più vecchie restano visibili in chat ma non vengono rimesse nel contesto. Il documento è un PDF o un file di testo: Lume ne legge il testo, fino a 14.000 caratteri e alle prime 40 pagine, e lo manda solo con quel messaggio.
+- La lente in alto cerca dentro la chat aperta e salta da un passaggio all’altro. Nello storico, **Cerca** guarda solo i titoli.
+- Si possono tenere fino a tre quaderni (per esempio Personale, Casa, Lavoro), ognuno con la sua nota. Le chat nuove usano il quaderno selezionato nello storico. **Tieni** scrive nel quaderno di quella chat.
+- In Impostazioni, **Scarica una copia** salva chat e quaderni. **Rimetti una copia** li sostituisce. URL di Ollama, modello e percorso di Python restano quelli del Mac.
+- Selezionando un passaggio di una risposta compare **Chiedi su questo**: parte una domanda solo su quelle frasi.
 - Sotto l’ultima risposta compaiono fino a tre continuazioni: le tocchi e partono come messaggio. Arrivano un attimo dopo il testo.
-- Se la risposta contiene un fatto stabile su di te che non è già nella nota, compare **Tenere in nota?**. **Tieni** lo aggiunge alla nota personale, **No** lo scarta. Non viene scritto da solo.
+- Se la risposta contiene un fatto stabile su di te che non è già nella nota del quaderno, compare **Tenere in nota?**. **Tieni** lo aggiunge a quel quaderno, **No** lo scarta. Non viene scritto da solo.
 - Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è già in memoria. Se non è caricato, la prima risposta può richiedere un minuto. **Scarica il modello** lo toglie dalla memoria quando hai finito.
 - Una chat nuova ha **Web** acceso. Si spegne dal tasto sotto il messaggio. Il modello cerca per fatti e notizie, e non cerca per una riscrittura o una spiegazione.
 - **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat Digest con la richiesta già nel riquadro.
-- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento, giorni di storico, nota personale. La nota, fino a 20.000 caratteri, viene aggiunta a ogni richiesta: più è lunga, meno spazio resta al dialogo. Sul telefono il foglio sale dal basso e si chiude trascinandolo giù.
+- Impostazioni (anche ⌘,): URL di Ollama, modello predefinito, contesto, temperatura, percorso di Python, numero massimo di risultati, ragionamento, giorni di storico, quaderni e copia dello storico. La nota del quaderno, fino a 20.000 caratteri, viene aggiunta alle chat di quel quaderno: più è lunga, meno spazio resta al dialogo. Sul telefono il foglio sale dal basso e si chiude trascinandolo giù.
 - All’avvio restano le chat toccate negli ultimi 30 giorni (il numero è nelle impostazioni; 0 le tiene tutte). Le chat vuote si tolgono, tranne quella aperta. Una pagina letta con **Web** non viene rimandata per intero al modello nei messaggi successivi: in chat restano la risposta e le fonti.
 
 Il ciclo di ricerca fa al massimo 8 passaggi. Se il modello risponde vuoto, gli viene chiesto di scrivere con il materiale che ha già.

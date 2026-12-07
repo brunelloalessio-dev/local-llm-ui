@@ -2,9 +2,12 @@ import { app } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { compattaPagine, conservaChat } from '../shared/archivio'
+import { leggiCopia } from '../shared/copia'
+import { normalizzaQuaderni, notaQuaderno } from '../shared/quaderni'
 import {
   DEFAULT_MODEL,
   LIMITS,
+  type ArchivioFile,
   type Conversation,
   type PersistedState,
   type Settings
@@ -28,7 +31,9 @@ export function defaultSettings(): Settings {
     maxResults: 5,
     think: false,
     retentionDays: 30,
-    nota: ''
+    nota: '',
+    quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
+    quadernoId: 'personale'
   }
 }
 
@@ -54,7 +59,7 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
-    nota: String(src.nota || '').trim().slice(0, 20000)
+    ...normalizzaQuaderni({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }
 
@@ -68,7 +73,9 @@ let data: PersistedState = {
     maxResults: 5,
     think: false,
     retentionDays: 30,
-    nota: ''
+    nota: '',
+    quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
+    quadernoId: 'personale'
   },
   conversations: [],
   activeId: null
@@ -128,6 +135,13 @@ function sistemaArchivio(): boolean {
   for (const conversation of data.conversations) {
     if (compattaPagine(conversation.transcript)) changed = true
   }
+  for (const conversation of data.conversations) {
+    const id = conversation.quadernoId
+    if (!id || !data.settings.quaderni.some((quaderno) => quaderno.id === id)) {
+      conversation.quadernoId = data.settings.quadernoId
+      changed = true
+    }
+  }
   const prima = data.conversations.length
   const attivo = data.activeId
   const tenuto = conservaChat(data.conversations, data.activeId, data.settings.retentionDays)
@@ -146,7 +160,17 @@ export function getSettings(): Settings {
 }
 
 export function updateSettings(partial: Partial<Settings>): Settings {
-  data.settings = clampSettings({ ...data.settings, ...partial })
+  const next: Settings = { ...data.settings, ...partial }
+  if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
+    const id = partial.quadernoId || data.settings.quadernoId
+    next.quaderni = next.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, nota: partial.nota as string } : quaderno))
+  }
+  data.settings = clampSettings(next)
+  for (const conversation of data.conversations) {
+    if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
+      conversation.quadernoId = data.settings.quadernoId
+    }
+  }
   persist()
   return data.settings
 }
@@ -167,6 +191,7 @@ export function createConversation(): Conversation {
     mode: 'chat',
     model: data.settings.defaultModel,
     webSearch: true,
+    quadernoId: data.settings.quadernoId,
     createdAt: now,
     updatedAt: now,
     messages: [],
@@ -197,7 +222,7 @@ export function deleteConversation(id: string): string | null {
   return data.activeId
 }
 
-export function rewindLastTurn(id: string): { text: string; image: string | null } | null {
+export function rewindLastTurn(id: string): { text: string; image: string | null; documento: Conversation['messages'][number]['documento'] | null } | null {
   const conversation = getConversation(id)
   if (!conversation) return null
   let userIndex = -1
@@ -210,6 +235,7 @@ export function rewindLastTurn(id: string): { text: string; image: string | null
   if (userIndex < 0) return null
   const text = conversation.messages[userIndex].content
   const image = conversation.messages[userIndex].image ?? null
+  const documento = conversation.messages[userIndex].documento ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
   let transcriptIndex = -1
   for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
@@ -231,7 +257,7 @@ export function rewindLastTurn(id: string): { text: string; image: string | null
   if (transcriptIndex >= 0) conversation.transcript = conversation.transcript.slice(0, transcriptIndex)
   if (conversation.messages.length === 0) conversation.title = 'Nuova chat'
   saveConversation(conversation)
-  return { text, image }
+  return { text, image, documento }
 }
 
 export function decidiMemoria(conversationId: string, messageId: string, tieni: boolean): void {
@@ -239,9 +265,13 @@ export function decidiMemoria(conversationId: string, messageId: string, tieni: 
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || !message?.memoria || message.memoria.stato !== 'proposta') return
   if (tieni) {
-    const hanno = data.settings.nota
-    const nuove = message.memoria.righe.filter((riga) => riga && !hanno.toLowerCase().includes(riga.toLowerCase()))
-    updateSettings({ nota: [hanno.trim(), ...nuove].filter(Boolean).join('\n') })
+    const id = conversation.quadernoId || data.settings.quadernoId
+    const quaderni = data.settings.quaderni.map((quaderno) => {
+      if (quaderno.id !== id) return quaderno
+      const nuove = message.memoria!.righe.filter((riga) => riga && !quaderno.nota.toLowerCase().includes(riga.toLowerCase()))
+      return { ...quaderno, nota: [quaderno.nota.trim(), ...nuove].filter(Boolean).join('\n') }
+    })
+    updateSettings({ quaderni })
   }
   message.memoria = { ...message.memoria, stato: tieni ? 'tenuta' : 'scartata' }
   saveConversation(conversation)
@@ -250,6 +280,35 @@ export function decidiMemoria(conversationId: string, messageId: string, tieni: 
 export function setActive(id: string | null): void {
   data.activeId = id
   persist()
+}
+
+export function esportaArchivio(): ArchivioFile {
+  return {
+    lume: 1,
+    esportato: Date.now(),
+    quaderni: data.settings.quaderni,
+    quadernoId: data.settings.quadernoId,
+    conversations: data.conversations
+  }
+}
+
+export function importaArchivio(raw: unknown): { ok: true } | { ok: false; errore: string } {
+  const letto = leggiCopia(raw)
+  if (!letto.ok) return letto
+  data.settings = clampSettings({
+    ...data.settings,
+    quaderni: letto.file.quaderni,
+    quadernoId: letto.file.quadernoId,
+    nota: notaQuaderno(
+      { quaderni: letto.file.quaderni, quadernoId: letto.file.quadernoId, nota: '' },
+      letto.file.quadernoId
+    )
+  })
+  data.conversations = letto.file.conversations
+  data.activeId = sortedConversations()[0]?.id ?? null
+  sistemaArchivio()
+  persist()
+  return { ok: true }
 }
 
 export function saveConversation(conversation: Conversation): void {

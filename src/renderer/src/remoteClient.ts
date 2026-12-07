@@ -1,4 +1,14 @@
-import type { ChatEvent, ChatStart, LumeApi, OllamaStatus, RemoteInfo, RewindResult, Settings } from '../../shared/types'
+import type {
+  ArchivioFile,
+  ChatEvent,
+  ChatStart,
+  ImportaRisultato,
+  LumeApi,
+  OllamaStatus,
+  RemoteInfo,
+  RewindResult,
+  Settings
+} from '../../shared/types'
 
 const PORTA = 8787
 const CHIAVE = 'lume-server'
@@ -227,6 +237,25 @@ export function createRemoteApi(url: string): LumeApi {
       return () => listeners.delete(callback)
     },
     onCommand: () => () => undefined,
+    leggiArchivio: () => call<ArchivioFile>('/api/archivio'),
+    salvaFile: async (defaultName, content) => {
+      const nome = `${(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 60) || 'lume-archivio'}.json`.replace(/\.json\.json$/, '.json')
+      const file = new File([content.endsWith('\n') ? content : `${content}\n`], nome, { type: 'application/json' })
+      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
+      if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+        await nav.share({ files: [file], title: 'Copia di Lume' })
+        return { ok: true }
+      }
+      const url = URL.createObjectURL(file)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = nome
+      link.click()
+      URL.revokeObjectURL(url)
+      return { ok: true }
+    },
+    importaArchivio: (file) =>
+      call<ImportaRisultato>('/api/archivio', { method: 'POST', body: JSON.stringify(file) }),
     exportMarkdown: async (defaultName, content) => {
       const blob = new Blob([content.endsWith('\n') ? content : `${content}\n`], { type: 'text/markdown' })
       const file = URL.createObjectURL(blob)

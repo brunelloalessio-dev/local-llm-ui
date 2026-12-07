@@ -2,7 +2,7 @@ import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { MoreHorizontal, Newspaper, Pencil, Plus, Search, Settings, Trash2, X } from 'lucide-react'
 import { Installa } from './Installa'
-import type { Conversation, OllamaStatus } from '../../../shared/types'
+import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
 
 function groupLabel(timestamp: number): string {
@@ -19,6 +19,9 @@ function groupLabel(timestamp: number): string {
 }
 
 export function Sidebar({
+  quaderni,
+  quadernoId,
+  onQuaderno,
   conversations,
   activeId,
   status,
@@ -34,6 +37,9 @@ export function Sidebar({
   onOpenSettings,
   onClose
 }: {
+  quaderni: Quaderno[]
+  quadernoId: string
+  onQuaderno: (id: string) => void
   conversations: Conversation[]
   activeId: string | null
   status: OllamaStatus | null
@@ -103,6 +109,19 @@ export function Sidebar({
           <Newspaper size={16} strokeWidth={1.75} />
           Digest di oggi
         </button>
+        <div className="mt-2 flex flex-wrap gap-1 px-1" role="group" aria-label="Quaderno delle chat nuove">
+          {quaderni.map((quaderno) => (
+            <button
+              key={quaderno.id}
+              type="button"
+              aria-pressed={quaderno.id === quadernoId}
+              onClick={() => onQuaderno(quaderno.id)}
+              className={`max-w-full truncate rounded-full px-2.5 py-1 text-xs ${quaderno.id === quadernoId ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
+            >
+              {quaderno.nome}
+            </button>
+          ))}
+        </div>
         <label className="mt-2 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
           <Search size={14} className="shrink-0 text-white/35" />
           <input

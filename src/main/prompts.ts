@@ -83,6 +83,7 @@ export function systemPrompt(mode: Mode, webSearch: boolean, nota?: string): str
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
       'Se nel messaggio c\'è una foto, guardala e rispondi su quello che si vede.',
+      'Se nel messaggio c\'è un documento, il testo è già nel messaggio: usalo e non inventare cosa contiene.',
       ricerca,
       data,
       personale
