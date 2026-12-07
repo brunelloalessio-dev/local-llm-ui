@@ -401,6 +401,44 @@ summary::-webkit-details-marker {
   }
 }
 
+/* La nuova chat: --accensione la decide LuceNuovaChat, secondo che ci siano faville in arrivo. */
+/* La luce sfuma ai bordi: senza, si vedrebbe dove finisce il riquadro. */
+.luce-sfumata {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+}
+
+.si-accende {
+  transform-origin: 50% 80%;
+  animation: si-accende 600ms cubic-bezier(0.2, 1.8, 0.4, 1) var(--accensione, 200ms) both;
+}
+
+.sorge {
+  animation: sorge 450ms ease calc(var(--accensione, 200ms) + 90ms + var(--n, 0) * 80ms) both;
+}
+
+@keyframes si-accende {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sorge {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .msg-in {
   animation: msg-in 220ms ease;
 }
@@ -477,6 +515,8 @@ summary::-webkit-details-marker {
   .candela-cuore,
   .candela-punta,
   .msg-in,
+  .si-accende,
+  .sorge,
   .sheet-shade,
   .sheet-panel {
     animation: none;
