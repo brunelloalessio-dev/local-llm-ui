@@ -3,6 +3,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ArrowUp, Brain, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
 import { MAX_DOCUMENTI } from '../../../shared/allegati'
+import { troppoLunghi } from '../../../shared/documenti'
 import { MODES, type Documento, type Mode } from '../../../shared/types'
 import { avviaDettatura } from '../detta'
 import { preparaDocumento } from '../documento'
@@ -27,7 +28,8 @@ export function Composer({
   onWebSearch,
   think,
   onThink,
-  disabled
+  disabled,
+  spazio
 }: {
   value: string
   onChange: (value: string) => void
@@ -48,6 +50,8 @@ export function Composer({
   think: boolean
   onThink: (value: boolean) => void
   disabled: boolean
+  /** Caratteri di documenti che entrano interi nel contesto. */
+  spazio: number
 }) {
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -154,7 +158,9 @@ export function Composer({
           <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
             <FileText size={15} className="shrink-0" />
             <span className="truncate">{doc.nome}</span>
-            {doc.tagliato && <span className="shrink-0 text-xs text-white/45">accorciato</span>}
+            {(doc.tagliato || troppoLunghi(documenti, spazio)) && (
+              <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? 'accorciato' : 'lo leggo a parti'}</span>
+            )}
           </span>
           <button
             type="button"

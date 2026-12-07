@@ -1,18 +1,18 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { DOCUMENTO_MAX } from '../../shared/documenti'
 import type { Documento } from '../../shared/types'
 
-const TESTO_MAX = 14000
 const FILE_MAX = 20 * 1024 * 1024
-const PAGINE_MAX = 40
+const PAGINE_MAX = 120
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
 function taglia(nome: string, testo: string): Documento {
   const pulito = testo.replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
   if (pulito.length < 1) throw new Error('In questo file non c’è testo da leggere.')
-  const tagliato = pulito.length > TESTO_MAX
-  return { nome: nome.slice(0, 120), testo: pulito.slice(0, TESTO_MAX), tagliato }
+  const tagliato = pulito.length > DOCUMENTO_MAX
+  return { nome: nome.slice(0, 120), testo: pulito.slice(0, DOCUMENTO_MAX), tagliato }
 }
 
 async function testoPdf(file: File): Promise<string> {
@@ -32,7 +32,7 @@ async function testoPdf(file: File): Promise<string> {
         .trim()
       if (riga) blocchi.push(riga)
     }
-    if (pdf.numPages > PAGINE_MAX) blocchi.push('Il documento continua oltre le prime 40 pagine, che non sono state lette.')
+    if (pdf.numPages > PAGINE_MAX) blocchi.push(`Il documento continua oltre le prime ${PAGINE_MAX} pagine, che non sono state lette.`)
     return blocchi.join('\n\n')
   } finally {
     await loading.destroy()

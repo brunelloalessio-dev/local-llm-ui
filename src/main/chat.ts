@@ -1,5 +1,7 @@
 import { leggiCoda } from '../shared/coda'
 import { caratteri, tokenDa } from '../shared/contesto'
+import { DOCUMENTO_MAX, spazioDocumenti, troppoLunghi } from '../shared/documenti'
+import { leggiAParti } from './documenti'
 import { servizioEsterno } from '../shared/modello'
 import { compattaPagine } from '../shared/archivio'
 import { conDocumenti, documentiDi } from '../shared/allegati'
@@ -105,9 +107,9 @@ function base64Foto(dataUrl: string | undefined): string | null {
 function documentoPulito(input: Documento | undefined): Documento | null {
   if (!input) return null
   const nome = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
-  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, 14000)
+  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENTO_MAX)
   if (!nome || !testo) return null
-  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > 14000 }
+  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENTO_MAX }
 }
 
 function documentiRichiesta(request: ChatStart): Documento[] {
@@ -227,7 +229,17 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
-  const turno: OllamaMessage = { role: 'user', content: perIlModello, ora: oraAdesso() }
+  const spazio = spazioDocumenti(getSettings().numCtx, getSettings().provider === 'openai')
+  const aParti = troppoLunghi(documenti, spazio)
+  const richiestaBreve = text || 'Dimmi cosa contiene.'
+  // Un documento lungo non entra mai intero: finché non è letto, resta solo il suo nome.
+  const turno: OllamaMessage = {
+    role: 'user',
+    content: aParti
+      ? [richiestaBreve, ...documenti.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
+      : perIlModello,
+    ora: oraAdesso()
+  }
   if (foto) turno.images = [foto]
   conversation.transcript.push(turno)
   saveConversation(conversation)
@@ -279,6 +291,12 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   )
 
   try {
+    if (aParti) {
+      turno.content = await leggiAParti(settings, request.model, richiestaBreve, documenti, spazio, controller.signal, (testo) =>
+        emit({ type: 'activity', conversationId: conversation.id, text: testo })
+      )
+      saveConversation(conversation)
+    }
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
       if (controller.signal.aborted) {
         aborted(emit, conversation)

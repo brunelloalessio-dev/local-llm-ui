@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, Share,
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from '../../../shared/types'
 import { contestoDi } from '../../../shared/contesto'
+import { spazioDocumenti } from '../../../shared/documenti'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
@@ -491,6 +492,7 @@ export function ChatPane({
             think={think}
             onThink={onThink}
             disabled={!online}
+            spazio={spazioDocumenti(numCtx, status?.gestisceMemoria === false)}
           />
           <p className="hidden px-3 pt-2 text-center text-[11px] text-white/50 sm:block">
             {esterno ? `Modello su ${esterno}` : 'Modello locale'}
