@@ -35,7 +35,7 @@ Per la memoria: **8 GB** bastano per un modello piccolo, da **16 GB** in su si l
 
 1. **Scarica Lume** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il file `.dmg` per Mac, il file `.exe` per Windows.
 2. **Installala.** La prima volta il computer ti avvisa che l'app non è firmata: [ecco cosa premere](docs/installazione.md).
-3. **Apri Lume e segui «Prepariamo Lume».** È una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
+3. **Apri Lume e segui «Prepariamo Lume».** Prima ti fa due domande: chi può entrare e quanto restano le chat. Poi c'è una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
    - **Ollama**, il programma gratuito che fa girare il modello: lo scarichi, lo apri, la riga si spunta da sola;
    - il **modello** consigliato per il tuo computer: un tasto lo scarica;
    - una **prova di risposta**;
@@ -79,7 +79,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**. 
 
 La pagina pubblica per il telefono arriva da Vercel, ma le chat passano direttamente tra telefono e computer.
 
-Le chat che non tocchi da **30 giorni** si cancellano da sole all'apertura, tranne le due che puoi fissare in cima. Il numero si cambia nelle Impostazioni.
+Alla prima apertura scegli quanto restano le chat: **per sempre** (già segnato) o **30 giorni**. Chi aveva già Lume resta com'era. Con un numero di giorni, le chat che non tocchi da allora si cancellano da sole quando Lume si riapre, tranne le due che puoi fissare in cima; negli ultimi tre giorni un riquadro te lo ricorda, se la apri. Il numero si cambia nelle Impostazioni.
 
 ## Aiuto
 

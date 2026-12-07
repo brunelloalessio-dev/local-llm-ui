@@ -43,7 +43,7 @@ Il menu in alto è nascosto: compare premendo **Alt**.
 
 ## Prepariamo Lume
 
-La prima volta si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
+La prima volta Lume fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
 1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo. La riga si aggiorna da sola.
 2. **Modello.** Lume guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se ne hai già altri, puoi usare quelli.

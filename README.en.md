@@ -38,7 +38,7 @@ Memory: **8 GB** is enough for a small model, **16 GB** or more works well. You 
 
 1. **Download Lume** from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): the `.dmg` file for Mac, the `.exe` file for Windows.
 2. **Install it.** The first time, your computer warns you that the app is not signed: [here is what to press](docs/en/installation.md).
-3. **Open Lume and follow «Prepariamo Lume»** (Let's set up Lume). It is a checklist that shows what is there and what is missing, with a button to fix it:
+3. **Open Lume and follow «Prepariamo Lume»** (Let's set up Lume). First it asks two questions: who can get in, and how long chats are kept. Then comes a checklist that shows what is there and what is missing, with a button to fix it:
    - **Ollama**, the free program that runs the model: download it, open it, and the line ticks itself;
    - the **model** recommended for your computer: one button downloads it;
    - a **test answer**;
@@ -78,11 +78,11 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 - web searches: the words searched for go to public search engines, and Lume opens the pages it reads. You can switch off **Web** under the message box;
 - the check for updates, on GitHub;
 - dictation with the browser's microphone, where the browser sends your voice out;
-- the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter). For a server that is not your computer, the line under the message box names it. For Ollama Cloud models it does not: the line still reads «Modello locale» (Local model).
+- the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter): the line under the message box says «Va online» (Goes online) and where.
 
 The public page for the phone is served by Vercel, but chats travel directly between phone and computer.
 
-Chats you have not touched for **30 days** are deleted when Lume starts, except the two you can pin to the top. You can change the number in the settings, on the computer.
+The first time you open Lume you choose how long chats are kept: **forever** (already selected) or **30 days**. If you already had Lume, nothing changes. With a number of days, chats you have not touched for that long are deleted when Lume starts again, except the two you can pin to the top; during the last three days a box reminds you, if you open it. You can change the number in the settings, on the computer.
 
 ## Help
 
