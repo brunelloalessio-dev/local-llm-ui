@@ -63,7 +63,7 @@ export type Settings = {
 
 export type ToolTrace = {
   id: string
-  name: 'web_search' | 'fetch_page'
+  name: 'web_search' | 'fetch_page' | 'calcola'
   label: string
   detail: string
   sources?: { title: string; url: string }[]

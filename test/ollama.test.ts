@@ -26,7 +26,7 @@ after(() => void finto.close())
 test('la chat e le richieste brevi usano lo stesso num_ctx, così Ollama non ricarica', async () => {
   const settings = { ...defaultSettings(), ollamaUrl: url, numCtx: 16384 }
   const signal = new AbortController().signal
-  await streamChat(settings, 'm', 'sistema', [{ role: 'user', content: 'ciao' }], false, {
+  await streamChat(settings, 'm', 'sistema', [{ role: 'user', content: 'ciao' }], null, {
     signal,
     onContent: () => {},
     onThinking: () => {}

@@ -84,6 +84,10 @@ function bloccoConsegna(consegna: string | undefined): string {
   return `Come rispondere in questo quaderno, da seguire senza citarla:\n${text}`
 }
 
+const CONTI =
+  'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
+  'Nella risposta scrivi i numeri all\'italiana, con la virgola per i decimali.'
+
 function bloccoFonti(mode: Mode, webSearch: boolean, fonti: string | undefined): string {
   if (mode !== 'digest' || !webSearch) return ''
   const righe = (fonti || '')
@@ -115,7 +119,7 @@ export function systemPrompt(
   if (mode === 'chat') {
     const ricerca = webSearch
       ? 'La ricerca web è attiva. Usala solo quando la risposta dipende da fatti, notizie, prezzi, leggi o dati che possono essere cambiati. Per riscritture, spiegazioni, codice, ricette di metodo e chiacchiere rispondi subito, senza strumenti. Quando cerchi: web_search e poi fetch_page sulle 2-4 pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l\'utente non lo chieda.'
-      : 'La ricerca web è disattivata: non hai strumenti. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
+      : 'La ricerca web è disattivata: non puoi cercare in rete né aprire pagine. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
     return [
       esterno
         ? 'Sei l\'assistente di Lume.'
@@ -127,6 +131,7 @@ export function systemPrompt(
       'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono.',
       'I file del computer li vedi solo se il loro contenuto è nel messaggio. Se l\'utente nomina un file o una cartella e il contenuto non c\'è, di\' che non l\'hai letto e non inventarlo: si allega con il tasto + oppure, dalla finestra sul computer, scrivendone il percorso completo.',
       ricerca,
+      CONTI,
       voce,
       data,
       personale
@@ -140,10 +145,12 @@ export function systemPrompt(
   const strumenti = webSearch
     ? `Gli strumenti web_search e fetch_page sono disponibili: usali prima di scrivere il report.${perLeNotizie}`
     : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
-  return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, voce, elenco, data, personale]
+  return [base, `Per questo messaggio il campo **Tipo:** del report è: ${TIPO[mode]}.`, strumenti, CONTI, voce, elenco, data, personale]
     .filter(Boolean)
     .join('\n\n')
 }
 
 export const NUDGE =
   'Hai già abbastanza materiale. Se ti serve, fai al massimo un\'altra ricerca con una query breve e senza anni; altrimenti scrivi ORA la risposta finale completa in Markdown, citando solo le fonti che hai davvero ricevuto.'
+
+export const NUDGE_SENZA_WEB = 'Scrivi ORA la risposta finale completa in Markdown, con quello che hai.'

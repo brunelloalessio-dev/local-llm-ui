@@ -1,3 +1,4 @@
+import { rifiutaLaCalcolatrice } from '../shared/calcolatrice'
 import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
@@ -32,9 +33,30 @@ type AccCall = {
   raw: string
 }
 
-export function toolsFor(maxResults: number): ToolDef[] {
+const CALCOLATRICE: ToolDef = {
+  type: 'function',
+  function: {
+    name: 'calcola',
+    description:
+      'Fa un calcolo esatto. Scrivi una sola espressione con + - * / ^ e parentesi. ' +
+      'Decimali con il punto, senza separatore delle migliaia: 1.847,30 si scrive 1847.30. ' +
+      'Le percentuali sono moltiplicazioni: IVA al 22% è *1.22, sconto del 15% è *0.85.',
+    parameters: {
+      type: 'object',
+      properties: {
+        espressione: { type: 'string', description: 'Per esempio (127.45+89.90)*1.22' }
+      },
+      required: ['espressione']
+    }
+  }
+}
+
+/** La calcolatrice c'è sempre. Ricerca e lettura delle pagine solo a web acceso. */
+export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
+  if (!web) return [CALCOLATRICE]
   const n = maxResults
   return [
+    CALCOLATRICE,
     {
       type: 'function',
       function: {
@@ -260,11 +282,11 @@ export async function streamChat(
   model: string,
   system: string,
   messages: OllamaMessage[],
-  withTools: boolean,
+  tools: ToolDef[] | null,
   handlers: StreamHandlers
 ): Promise<StreamResult> {
   if (settings.provider === 'openai') {
-    return streamOpenAi(settings, model, system, messages, withTools ? toolsFor(settings.maxResults) : null, handlers)
+    return streamOpenAi(settings, model, system, messages, tools, handlers)
   }
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const body: Record<string, unknown> = {
@@ -278,26 +300,31 @@ export async function streamChat(
     },
     keep_alive: '30m'
   }
-  if (withTools) body.tools = toolsFor(settings.maxResults)
+  if (tools?.length) body.tools = tools
 
-  let response: Response
-  try {
-    response = await fetch(`${root}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: handlers.signal
-    })
-  } catch (error) {
-    if (handlers.signal.aborted) throw error
-    const message = error instanceof Error ? error.message : String(error)
-    throw new Error(explainOllamaError(0, message))
+  const invia = async (): Promise<Response> => {
+    try {
+      return await fetch(`${root}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: handlers.signal
+      })
+    } catch (error) {
+      if (handlers.signal.aborted) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(explainOllamaError(0, message))
+    }
   }
 
-  if (!response.ok || !response.body) {
-    const text = await response.text().catch(() => '')
-    throw new Error(explainOllamaError(response.status, text))
+  let response = await invia()
+  let rifiuto = response.ok ? '' : await response.text().catch(() => '')
+  if (rifiutaLaCalcolatrice(tools, rifiuto)) {
+    delete body.tools
+    response = await invia()
+    rifiuto = response.ok ? '' : await response.text().catch(() => '')
   }
+  if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, rifiuto))
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()

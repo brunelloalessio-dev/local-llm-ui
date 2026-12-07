@@ -1,3 +1,4 @@
+import { rifiutaLaCalcolatrice } from '../shared/calcolatrice'
 import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
@@ -223,23 +224,29 @@ export async function streamOpenAi(
   }
   if (tools?.length) body.tools = tools
 
-  let response: Response
-  try {
-    response = await fetch(`${root}/chat/completions`, {
-      method: 'POST',
-      headers: intestazioni(settings.apiKey),
-      body: JSON.stringify(body),
-      signal: handlers.signal
-    })
-  } catch (error) {
-    if (handlers.signal.aborted) throw error
-    const message = error instanceof Error ? error.message : String(error)
-    throw new Error(spiega(0, message))
+  const invia = async (): Promise<Response> => {
+    try {
+      return await fetch(`${root}/chat/completions`, {
+        method: 'POST',
+        headers: intestazioni(settings.apiKey),
+        body: JSON.stringify(body),
+        signal: handlers.signal
+      })
+    } catch (error) {
+      if (handlers.signal.aborted) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(spiega(0, message))
+    }
   }
-  if (!response.ok || !response.body) {
-    const text = await response.text().catch(() => '')
-    throw new Error(spiega(response.status, text))
+
+  let response = await invia()
+  let rifiuto = response.ok ? '' : await response.text().catch(() => '')
+  if (rifiutaLaCalcolatrice(tools, rifiuto)) {
+    delete body.tools
+    response = await invia()
+    rifiuto = response.ok ? '' : await response.text().catch(() => '')
   }
+  if (!response.ok || !response.body) throw new Error(spiega(response.status, rifiuto))
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()

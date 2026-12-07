@@ -29,5 +29,7 @@ export function pagineLette(passi: ToolTrace[]): { sito: string; url: string }[]
 export function riassuntoPassi(passi: ToolTrace[]): string {
   const lette = pagineLette(passi).length
   if (lette) return lette === 1 ? 'Ho letto 1 pagina' : `Ho letto ${lette} pagine`
-  return passi.every(fallito) ? 'La ricerca non è riuscita' : 'Ho cercato in rete'
+  const ricerche = passi.filter((passo) => passo.name !== 'calcola')
+  if (!ricerche.length) return 'Ho fatto i conti'
+  return ricerche.every(fallito) ? 'La ricerca non è riuscita' : 'Ho cercato in rete'
 }
