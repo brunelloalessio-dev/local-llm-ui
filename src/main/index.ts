@@ -5,6 +5,7 @@ import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import type { ChatStart } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
+import { avviaDigest } from './digest'
 import { ascolta, pubblica } from './flusso'
 import { preparaPercorsi } from './percorsi'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
@@ -141,6 +142,7 @@ app.whenReady().then(() => {
   loadStore()
   startRemote()
   createWindow()
+  avviaDigest()
   setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
