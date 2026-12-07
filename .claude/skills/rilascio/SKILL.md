@@ -25,7 +25,7 @@ npm version X.Y.Z --no-git-tag-version
 
 ## 3. Registro dei cambiamenti
 
-In `CHANGELOG.md` il titolo «Non ancora uscito» diventa `X.Y.Z — AAAA-MM-GG`. Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
+In `CHANGELOG.md` il titolo «Non ancora uscito» diventa `X.Y.Z — AAAA-MM-GG`; se non c'è, la sezione va in cima (o è già lì). Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
 
 ## 4. Controlli e prova sul Mac
 
@@ -37,7 +37,15 @@ npm run controlla
 npm run dist
 ```
 
-Deve esistere `release/Lume-X.Y.Z-arm64.dmg`. Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde.
+Deve esistere `release/Lume-X.Y.Z-arm64.dmg`. Lume è AGPL-3.0: licenza e condizioni devono viaggiare con l'app.
+
+```bash
+ls release/mac-arm64/Lume.app/Contents/Resources/LICENZA.txt release/mac-arm64/Lume.app/Contents/Resources/NOTICE.txt
+```
+
+Se è entrata una libreria nuova, controlla che la sua licenza sia permissiva e che `NOTICE` dica ancora il vero. Il codice della versione pubblicata deve stare su GitHub, con il suo tag.
+
+Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde.
 
 ## 5. Commit
 

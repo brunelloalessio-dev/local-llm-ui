@@ -19,7 +19,7 @@ The model lives on your computer, run by [Ollama](https://ollama.com) (free). Lu
 - Answer, explain, rewrite and translate.
 - Search the web when needed: you see what it is doing and which sites it reads, with the sources underneath.
 - Read a photo and up to two documents per message, long PDFs included.
-- Prepare a news **digest**, and run on its own the requests you choose, at the time you want.
+- Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on.
 - Use a calculator for sums instead of guessing.
 - Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep.
 - Keep your chats in order, with search, daily copies and export.
@@ -64,7 +64,7 @@ With Lume open on the computer and the phone on the same Wi-Fi:
 - **iPhone:** in Safari open `http://lume.local:8787`, then **Share › Add to Home Screen**.
 - **Android:** in Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app) and allow access to the local network.
 
-The same steps are inside the app, under **Prime prove** (First tries) › **Metti Lume sul telefono** (Put Lume on your phone). If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
+The same steps are inside the app, under **Prime prove** (First tries) › **Metti Lume sul telefono** (Put Lume on your phone), where **Mostra il QR** (Show the QR code) saves you typing the address. If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
 
 > [!IMPORTANT]
 > Out of the box, **anyone on your Wi-Fi can open Lume and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
@@ -91,7 +91,7 @@ The first time you open Lume you choose how long chats are kept: **forever** (al
 - [Guide](docs/en/guide.md): everything it does, and what to do if something is wrong.
 - [Changes](CHANGELOG.md) (in Italian).
 
-Something wrong, or an idea? [Write it here](https://github.com/brunelloalessio-dev/local-llm-ui/issues). Do not paste chats or personal data: the page is public.
+Something wrong, or an idea? [Write it here](https://github.com/brunelloalessio-dev/local-llm-ui/issues/new/choose) (the forms are in Italian; English is fine too). Do not paste chats or personal data: the page is public.
 
 Instead of Ollama you can also use a server that speaks the OpenAI format (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter).
 

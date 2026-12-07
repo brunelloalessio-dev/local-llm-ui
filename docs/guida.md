@@ -8,7 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Win
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
-**Prepariamo Lume** si apre da sola finché non hai scritto niente: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Si riapre da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
+Poi si apre **Prepariamo Lume**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
@@ -18,9 +18,9 @@ Di partenza Lume parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-
 
 Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato.
 
-Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama).
+Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama). Il modello scelto sotto il riquadro vale per quella chat e diventa quello delle chat nuove, automazioni comprese.
 
-Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud.
+Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud. Le ricerche web escono comunque: sul telefono la riga lo ricorda quando **Web** è acceso.
 
 In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul computer, cifrata dal sistema, e il telefono non la vede. Se l'indirizzo non è il computer, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
 
@@ -52,16 +52,17 @@ Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso d
 - Di un file legge il contenuto, come se lo avessi allegato: PDF, testi (anche codice) e foto. Word ed Excel no.
 - Di una cartella vede solo i nomi dei file. Per leggerne uno serve il suo percorso.
 - Il modello non apre niente da solo, e dal telefono non si può chiedere.
+- Se il modello di quella chat va online, il riquadro del permesso dice che il contenuto uscirà dal computer.
 - Quello che legge resta salvato nella chat, come un allegato.
 
 Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come percorso** con il tasto destro. Si può anche trascinare il file sulla chat.
 
 ## Le risposte
 
-Sull'ultima risposta:
+Sotto ogni risposta ci sono **Copia**, **Condividi** ed **Esporta .md**. L'ultima ha in più:
 
-- **Copia**, **Condividi**, **Leggi** (diventa **Stop**), **Esporta .md**.
-- **Rifai** ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra. Il modello ricorda l'ultima.
+- **Leggi** (diventa **Stop**).
+- **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra. Il modello ricorda l'ultima.
 - Fino a tre continuazioni da toccare, che arrivano un attimo dopo il testo.
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.
@@ -88,11 +89,12 @@ Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori da
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
+- Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: parte da quello che Lume ricorda e ti chiede gli impegni, perché non vede il tuo calendario). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
 - Il digest del mattino è la prima della lista.
 - Partono solo con il computer acceso e Lume aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
-- Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso.
+- Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso; senza, le pronte non si vedono.
 - La copia scaricata non le comprende.
 
 ## Storico e progetti
@@ -101,7 +103,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
 - Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Lume resta com'era. Le chat vuote si tolgono, tranne quella aperta.
-- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie finché non se ne aggiungono altre. Si vede solo aprendo Lume in quei giorni.
+- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Si vede solo aprendo Lume in quei giorni. Aprire una chat non basta a salvarla: va fissata, oppure ci si scrive di nuovo.
 
 Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa o Lavoro. Se ne possono tenere 19.
 
@@ -143,6 +145,8 @@ Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Sa
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
+**Con il QR, senza scrivere l'indirizzo.** Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono. Il tasto è in **Prime prove › Metti Lume sul telefono**, alla riga **Telefono** di **Prepariamo Lume** e nelle **Impostazioni**, sotto **Telefono e altri computer**. Con il codice acceso il QR contiene il codice: chi lo inquadra entra.
+
 **Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare una candela spenta con **Lume non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può. Compare anche aprendo l’icona a computer spento, se il telefono si è collegato negli ultimi 30 giorni.
 
 Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python, indirizzo del modello, tipo di server, chiave, giorni delle chat, apertura all'accensione e **Rimetti una copia**.
@@ -152,7 +156,9 @@ Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python,
 Di partenza chiunque sia sulla tua Wi-Fi può aprire Lume, e quindi leggere le chat. In Impostazioni:
 
 - **Solo questo computer**: gli altri dispositivi non la trovano più.
-- **Codice per gli altri dispositivi**: serve il link copiato dal computer.
+- **Codice per gli altri dispositivi**: serve il link copiato dal computer, o il suo QR.
+
+Dopo aver cambiato queste due voci premi **Salva** e riapri le Impostazioni: lì trovi il link e il QR giusti.
 
 ### Da fuori casa
 
@@ -163,6 +169,10 @@ Così com'è, da fuori non si collega. Si può fare con [Tailscale](https://tail
 3. Il computer deve essere acceso, non in stop, con Lume aperta.
 
 Non aprire la porta 8787 sul router: Lume non è fatta per stare su internet. La pagina pubblica non raggiunge il computer da fuori, va usato l'indirizzo qui sopra.
+
+## Chi l'ha fatta e la licenza
+
+In fondo alle Impostazioni: chi ha creato Lume, la licenza (AGPL-3.0, [in parole semplici](../NOTICE)), e il codice sorgente.
 
 ## Aggiornamenti
 
@@ -181,6 +191,8 @@ Per quasi tutto conviene cominciare da **Impostazioni › Controlla che sia tutt
 **Ollama non è attivo.** Apri l'app Ollama, o scrivi `ollama serve` nel Terminale (su Windows: PowerShell). L'indirizzo in Impostazioni è `http://127.0.0.1:11434`.
 
 **Il modello non è installato.** `ollama pull` seguito dal nome che vedi in Lume, per esempio `ollama pull gemma4:12b-it-qat`.
+
+**Sul disco non c'è abbastanza spazio.** Lo dice **Prepariamo Lume** quando scarica un modello: libera i GB indicati e premi di nuovo **Scarica**.
 
 **La prima risposta è lenta.** Il modello va caricato in memoria. Se Ollama dice che non c'è memoria, chiudi altre app, abbassa la **Memoria della chat** o scegli un [modello più piccolo](modelli.md).
 

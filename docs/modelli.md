@@ -56,9 +56,9 @@ Senza scheda dedicata le risposte arrivano piano, anche con modelli piccoli.
    ollama pull gemma4:12b-it-qat
    ```
 
-2. In Lume sceglilo nel selettore sotto il riquadro: vale per quella chat.
-3. Per farne quello di partenza: **Impostazioni › Modello delle chat nuove**.
-4. Nella stessa pagina metti la **Memoria della chat**. Se il modello non si carica, abbassala.
+2. In Lume sceglilo nel selettore sotto il riquadro: vale per quella chat e diventa anche quello delle chat nuove.
+3. Il nome si può anche scrivere a mano in **Impostazioni › Modello delle chat nuove**.
+4. Nelle Impostazioni metti la **Memoria della chat**. Se il modello non si carica, abbassala.
 
 Per vedere quelli che hai: `ollama list`. Per toglierne uno e liberare spazio: `ollama rm` seguito dal nome.
 
