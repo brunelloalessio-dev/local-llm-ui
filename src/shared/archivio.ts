@@ -28,6 +28,13 @@ export function compattaPagine(transcript: OllamaMessage[]): boolean {
   return changed
 }
 
+export function confrontaChat(a: Conversation, b: Conversation): number {
+  const fa = a.fissata ? 1 : 0
+  const fb = b.fissata ? 1 : 0
+  if (fa !== fb) return fb - fa
+  return b.updatedAt - a.updatedAt
+}
+
 export function conservaChat(
   conversations: Conversation[],
   activeId: string | null,
@@ -36,12 +43,13 @@ export function conservaChat(
 ): { conversations: Conversation[]; activeId: string | null } {
   const cutoff = now - retentionDays * 86_400_000
   const tenute = conversations.filter((conversation) => {
+    if (conversation.fissata) return true
     const vuota = conversation.messages.length === 0
     if (vuota && conversation.id !== activeId) return false
     if (retentionDays > 0 && conversation.updatedAt < cutoff) return false
     return true
   })
-  const ordinate = [...tenute].sort((a, b) => b.updatedAt - a.updatedAt)
+  const ordinate = [...tenute].sort(confrontaChat)
   const attivo =
     activeId && ordinate.some((conversation) => conversation.id === activeId) ? activeId : (ordinate[0]?.id ?? null)
   return { conversations: ordinate, activeId: attivo }

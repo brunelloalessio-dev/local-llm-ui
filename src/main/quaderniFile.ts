@@ -1,0 +1,130 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { join } from 'path'
+import { app } from 'electron'
+import type { Quaderno } from '../shared/types'
+
+const NOTA_MAX = 20000
+
+type Indice = Record<string, string>
+
+export function cartellaQuaderni(): string {
+  return join(app.getPath('home'), 'Documents', 'llm-locale', 'quaderni')
+}
+
+function slug(nome: string): string {
+  const base = nome
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+  return base || 'quaderno'
+}
+
+function indicePath(): string {
+  return join(cartellaQuaderni(), '.lume.json')
+}
+
+function leggiIndice(): Indice {
+  try {
+    const raw = JSON.parse(readFileSync(indicePath(), 'utf8')) as { file?: unknown }
+    if (!raw.file || typeof raw.file !== 'object') return {}
+    const out: Indice = {}
+    for (const [id, name] of Object.entries(raw.file as Record<string, unknown>)) {
+      if (typeof name !== 'string' || !name.endsWith('.md')) continue
+      if (name.includes('/') || name.includes('\\') || name.includes('..')) continue
+      out[id] = name
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
+function nomeFile(quaderni: Quaderno[]): Map<string, string> {
+  const assegnati = new Map<string, string>()
+  const presi = new Set<string>()
+  for (const quaderno of quaderni) {
+    const base = `${slug(quaderno.nome)}.md`
+    let file = base
+    let n = 2
+    while (presi.has(file)) {
+      file = `${base.slice(0, -3)}-${n}.md`
+      n += 1
+    }
+    presi.add(file)
+    assegnati.set(quaderno.id, file)
+  }
+  return assegnati
+}
+
+/** Se il file c'è, la sua nota sostituisce quella in memoria. */
+export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
+  const dir = cartellaQuaderni()
+  if (!existsSync(dir)) return quaderni
+  const indice = leggiIndice()
+  return quaderni.map((quaderno) => {
+    const nome = indice[quaderno.id]
+    if (!nome) return quaderno
+    const percorso = join(dir, nome)
+    if (!existsSync(percorso)) return quaderno
+    try {
+      const nota = readFileSync(percorso, 'utf8').replace(/\u0000/g, '').trim().slice(0, NOTA_MAX)
+      return nota === quaderno.nota ? quaderno : { ...quaderno, nota }
+    } catch {
+      return quaderno
+    }
+  })
+}
+
+export function mancaQualcheFile(quaderni: Quaderno[]): boolean {
+  const dir = cartellaQuaderni()
+  const indice = leggiIndice()
+  return quaderni.some((quaderno) => {
+    const nome = indice[quaderno.id]
+    return !nome || !existsSync(join(dir, nome))
+  })
+}
+
+/** Scrive i file e toglie quelli dei quaderni che non ci sono più. */
+export function scriviQuaderni(quaderni: Quaderno[]): void {
+  const dir = cartellaQuaderni()
+  mkdirSync(dir, { recursive: true })
+  const indice = leggiIndice()
+  const assegnati = nomeFile(quaderni)
+  for (const quaderno of quaderni) {
+    const file = assegnati.get(quaderno.id)
+    if (!file) continue
+    const precedente = indice[quaderno.id]
+    if (precedente && precedente !== file) {
+      const da = join(dir, precedente)
+      const a = join(dir, file)
+      if (existsSync(da) && !existsSync(a)) {
+        try {
+          renameSync(da, a)
+        } catch {
+          /* il contenuto viene scritto sotto col nome nuovo */
+        }
+      }
+    }
+    const corpo = quaderno.nota.trim()
+    writeFileSync(join(dir, file), corpo ? `${corpo}\n` : '', 'utf8')
+  }
+  for (const [id, name] of Object.entries(indice)) {
+    if (assegnati.has(id)) continue
+    try {
+      unlinkSync(join(dir, name))
+    } catch {
+      /* il file resta sul disco */
+    }
+  }
+  writeFileSync(indicePath(), `${JSON.stringify({ file: Object.fromEntries(assegnati) }, null, 2)}\n`, 'utf8')
+}
+
+export function percorsoQuaderno(id: string): string | null {
+  const nome = leggiIndice()[id]
+  if (!nome) return null
+  const percorso = join(cartellaQuaderni(), nome)
+  return existsSync(percorso) ? percorso : null
+}

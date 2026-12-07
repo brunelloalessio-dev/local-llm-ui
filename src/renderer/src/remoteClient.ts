@@ -167,6 +167,8 @@ export function createRemoteApi(url: string): LumeApi {
       call('/api/conversations/rename', { method: 'POST', body: JSON.stringify({ id, title }) }),
     deleteConversation: (id) =>
       call('/api/conversations/delete', { method: 'POST', body: JSON.stringify({ id }) }),
+    fissaConversazione: (id, fissata) =>
+      call('/api/conversations/fissa', { method: 'POST', body: JSON.stringify({ id, fissata }) }),
     rewindLastTurn: (id) =>
       call<RewindResult>('/api/conversations/rewind', { method: 'POST', body: JSON.stringify({ id }) }),
     decidiMemoria: (conversationId, messageId, tieni) =>
@@ -267,6 +269,8 @@ export function createRemoteApi(url: string): LumeApi {
       return { ok: true }
     },
     pickPython: async () => window.prompt('Percorso di Python sul Mac'),
+    apriQuaderno: (id) =>
+      call<{ ok: boolean; errore?: string }>('/api/quaderni/apri', { method: 'POST', body: JSON.stringify({ id }) }),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
     },
