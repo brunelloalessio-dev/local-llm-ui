@@ -17,9 +17,9 @@ export function SettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
-        className="app-no-drag w-full max-w-lg rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-2xl"
+        className="app-no-drag max-h-[min(640px,100dvh)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault()
@@ -57,7 +57,7 @@ export function SettingsModal({
               spellCheck={false}
             />
           </Field>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="num_ctx">
               <input
                 type="number"

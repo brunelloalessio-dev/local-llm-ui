@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Pencil, Plus, Settings, Trash2 } from 'lucide-react'
+import { MoreHorizontal, Pencil, Plus, Settings, Trash2, X } from 'lucide-react'
+import { Installa } from './Installa'
 import type { Conversation, OllamaStatus } from '../../../shared/types'
 import { Mark } from './Mark'
 
@@ -27,7 +28,8 @@ export function Sidebar({
   onSelect,
   onRename,
   onDelete,
-  onOpenSettings
+  onOpenSettings,
+  onClose
 }: {
   conversations: Conversation[]
   activeId: string | null
@@ -39,6 +41,7 @@ export function Sidebar({
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
   onOpenSettings: () => void
+  onClose: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -56,8 +59,13 @@ export function Sidebar({
   const statusText = !status ? 'Controllo Ollama…' : !online ? 'Ollama non attivo' : loaded ? 'Ollama attivo' : 'Modello non caricato'
 
   return (
-    <aside className="flex h-full w-[268px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c]">
-      <div className="app-drag h-[52px] shrink-0" />
+    <aside className="flex h-full w-[min(268px,86vw)] shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)]">
+      <div className="app-drag hidden h-[52px] shrink-0 md:block" />
+      <div className="flex justify-end px-2 pt-2 md:hidden">
+        <button type="button" onClick={onClose} aria-label="Chiudi" className="rounded-lg p-2 text-white/70 hover:bg-white/10">
+          <X size={18} />
+        </button>
+      </div>
       <div className="px-3 pb-2">
         <div className="mb-2 flex items-center gap-2 px-2">
           <Mark size={18} />
@@ -126,7 +134,7 @@ export function Sidebar({
                             <button
                               type="button"
                               aria-label="Azioni conversazione"
-                              className="mr-1 rounded-md p-1 text-white/45 opacity-0 hover:bg-white/10 hover:text-white focus:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+                              className="mr-1 rounded-md p-1 text-white/45 opacity-100 hover:bg-white/10 hover:text-white focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 data-[state=open]:opacity-100"
                             >
                               <MoreHorizontal size={16} />
                             </button>
@@ -184,6 +192,7 @@ export function Sidebar({
           <Settings size={15} strokeWidth={1.75} />
           Impostazioni
         </button>
+        <Installa className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
       </div>
     </aside>
   )
