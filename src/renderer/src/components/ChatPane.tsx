@@ -54,17 +54,21 @@ export function ChatPane({
   return (
     <section className="flex min-w-0 flex-1 flex-col bg-[#0a0a0a]">
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
-      <div className="flex items-center gap-2 px-2 pt-[max(0.4rem,env(safe-area-inset-top))] md:hidden">
-        <button
-          type="button"
-          onClick={onOpenMenu}
-          aria-label="Conversazioni"
-          className="rounded-lg p-2 text-white/80 hover:bg-white/10"
-        >
-          <Menu size={20} />
-        </button>
-        <span className="min-w-0 truncate text-sm text-white/70">{conversation?.title || 'Lume'}</span>
-      </div>
+      <header className="relative shrink-0 border-b border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:hidden">
+        <div className="relative flex h-14 items-center px-1">
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            aria-label="Conversazioni"
+            className="grid h-11 w-11 place-items-center rounded-full text-white"
+          >
+            <Menu size={22} />
+          </button>
+          <h1 className="pointer-events-none absolute inset-x-14 truncate text-center text-[15px] font-medium">
+            {conversation?.title || 'Lume'}
+          </h1>
+        </div>
+      </header>
       <div
         ref={scroller}
         className="flex-1 overflow-y-auto"
@@ -73,7 +77,7 @@ export function ChatPane({
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
         }}
       >
-        <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-8">
+        <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
           {!conversation || conversation.messages.length === 0 ? (
             <Empty
               onPick={(text) => {
@@ -82,7 +86,7 @@ export function ChatPane({
               }}
             />
           ) : (
-            <div className="space-y-7 pt-2">
+            <div className="space-y-5 pt-4 md:space-y-7 md:pt-2">
               {conversation.messages.map((message) => (
                 <Message
                   key={message.id}
@@ -95,7 +99,7 @@ export function ChatPane({
           )}
         </div>
       </div>
-      <div className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+      <div className="px-0 pb-[env(safe-area-inset-bottom)] sm:px-4 sm:pb-4">
         <div className="mx-auto w-full max-w-[760px]">
           {status && !status.online && (
             <p className="mb-2 px-3 text-sm text-red-200/90">
@@ -139,19 +143,19 @@ function Empty({ onPick }: { onPick: (text: string) => void }) {
     'Digest: notizie sull\'energia in Italia oggi'
   ]
   return (
-    <div className="flex flex-1 flex-col items-center justify-center pb-16 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
       <Mark size={44} />
-      <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Cosa vuoi sapere?</h1>
+      <h1 className="mt-5 text-[1.7rem] font-semibold tracking-tight sm:text-4xl">Cosa vuoi sapere?</h1>
       <p className="mt-3 max-w-md text-sm text-white/45">
         Il modello gira su questo Mac con Ollama. Attiva la ricerca web quando ti servono fonti aggiornate.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
+      <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
         {ideas.map((idea) => (
           <button
             key={idea}
             type="button"
             onClick={() => onPick(idea)}
-            className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-white/70 hover:bg-white/10"
+            className="rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
             {idea}
           </button>
@@ -165,7 +169,7 @@ function Message({ message, streaming }: { message: UiMessage; streaming: boolea
   if (message.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl bg-[#1c1c1c] px-4 py-2.5 text-[15px] leading-relaxed">
+        <div className="max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-2.5 text-[16px] leading-relaxed md:text-[15px]">
           {message.content}
         </div>
       </div>
@@ -173,7 +177,7 @@ function Message({ message, streaming }: { message: UiMessage; streaming: boolea
   }
 
   return (
-    <article className="text-[15.5px] leading-7">
+    <article className="text-[16px] leading-7 md:text-[15.5px]">
       {!!message.traces?.length && (
         <div className="mb-3 space-y-1.5">
           {message.traces.map((trace) => (

@@ -250,7 +250,7 @@ export default function App() {
           onClick={() => setMenu(false)}
         />
       )}
-      <div className={`${menu ? 'fixed inset-y-0 left-0 z-30 flex' : 'hidden'} md:static md:flex`}>
+      <div className={`${menu ? 'fixed inset-0 z-30 flex' : 'hidden'} md:static md:inset-auto md:flex`}>
         <Sidebar
           conversations={state.conversations}
           activeId={state.activeId}

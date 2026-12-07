@@ -10,6 +10,23 @@ body,
   background: #0a0a0a;
 }
 
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    height: 100svh;
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .markdown {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+}
+
 body {
   margin: 0;
   overflow: hidden;
