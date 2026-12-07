@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import {
   nomeGiorno,
+  pronteDaMostrare,
   prossimaVolta,
   quandoRipete,
+  rigaPronta,
   SETTIMANA,
   ultimaVolta,
-  type Automazione
+  type Automazione,
+  type GiaPronta
 } from '../../../shared/automazioni'
 import { progettiDi } from '../../../shared/quaderni'
 import { MODES, type AutomazioneRisultato, type Mode, type PersistedState, type Quaderno } from '../../../shared/types'
@@ -88,41 +91,47 @@ export function AutomazioniFoglio({
     setBozza(prossima)
   }
 
+  const cambiaCandela = (automazione: GiaPronta) =>
+    void chiedi(() => window.lume.salvaAutomazione({ ...automazione, attiva: !automazione.attiva }))
+
   if (!bozza) {
     const adesso = new Date()
+    // Chi può solo guardare non le potrebbe accendere.
+    const pronte = soloGuardare ? [] : pronteDaMostrare(automazioni)
     return (
       <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Lume aperta." onClose={onClose}>
         <div className="space-y-2 text-sm">
           {!automazioni.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
           <ul className="space-y-2">
-            {automazioni.map((automazione) => (
-              <li key={automazione.id} className="flex items-stretch rounded-2xl bg-white/[0.05]">
-                <button
-                  type="button"
-                  disabled={soloGuardare}
-                  aria-pressed={automazione.attiva}
-                  aria-label={`${automazione.attiva ? 'Spegni' : 'Accendi'} «${automazione.nome}»`}
-                  title={soloGuardare ? undefined : automazione.attiva ? 'Spegni' : 'Accendi'}
-                  onClick={() => void chiedi(() => window.lume.salvaAutomazione({ ...automazione, attiva: !automazione.attiva }))}
-                  className="press grid w-14 shrink-0 place-items-center rounded-l-2xl enabled:hover:bg-white/[0.06]"
-                >
-                  <Candelina accesa={automazione.attiva} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => apri(bozzaDi(automazione))}
-                  className={`min-w-0 flex-1 rounded-r-2xl py-2.5 pl-1 pr-3 text-left hover:bg-white/[0.06] ${automazione.attiva ? '' : 'text-white/50'}`}
-                >
-                  <span className="block text-2xl leading-7 tabular-nums">{automazione.ora}</span>
-                  <span className="block truncate">{automazione.nome}</span>
-                  <span className="block text-xs text-white/50">
-                    {automazione.attiva
+            {/* Un elenco solo: così una pronta, appena accesa, resta la stessa riga. */}
+            {[
+              ...automazioni.map((automazione) => (
+                <Riga
+                  key={automazione.id}
+                  automazione={automazione}
+                  sotto={
+                    automazione.attiva
                       ? `${prossimaVolta(automazione, adesso)} · ${quandoRipete(automazione.giorni).toLocaleLowerCase('it')}`
-                      : 'Spenta'}
-                  </span>
-                </button>
-              </li>
-            ))}
+                      : 'Spenta'
+                  }
+                  soloGuardare={soloGuardare}
+                  onCandela={() => cambiaCandela(automazione)}
+                  onApri={() => apri(bozzaDi(automazione))}
+                />
+              )),
+              ...pronte.map((pronta) => (
+                <Riga
+                  key={pronta.id}
+                  pronta
+                  automazione={pronta}
+                  sotto={rigaPronta(pronta)}
+                  soloGuardare={soloGuardare}
+                  onCandela={() => cambiaCandela(pronta)}
+                  // Salvando dal foglio nasce accesa, come ogni automazione nuova.
+                  onApri={() => apri({ ...pronta, attiva: true })}
+                />
+              ))
+            ]}
           </ul>
           {errore && <p className="text-xs leading-5 text-red-300">{errore}</p>}
           {soloGuardare ? (
@@ -296,6 +305,48 @@ export function AutomazioniFoglio({
         {salvata && <p className="text-xs text-white/45">{ultimaVolta(salvata, new Date())}</p>}
       </form>
     </Foglio>
+  )
+}
+
+/** La candela e, accanto, ora e nome. Tratteggiata e senza fondo: pronta, ma non ancora salvata. */
+function Riga({
+  automazione: { nome, ora, attiva },
+  sotto,
+  pronta,
+  soloGuardare,
+  onCandela,
+  onApri
+}: {
+  automazione: GiaPronta
+  sotto: string
+  pronta?: boolean
+  soloGuardare: boolean
+  onCandela: () => void
+  onApri: () => void
+}) {
+  return (
+    <li className={`flex items-stretch rounded-2xl ${pronta ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}>
+      <button
+        type="button"
+        disabled={soloGuardare}
+        aria-pressed={attiva}
+        aria-label={`${attiva ? 'Spegni' : 'Accendi'} «${nome}»`}
+        title={soloGuardare ? undefined : attiva ? 'Spegni' : 'Accendi'}
+        onClick={onCandela}
+        className="press grid w-14 shrink-0 place-items-center rounded-l-2xl enabled:hover:bg-white/[0.06]"
+      >
+        <Candelina accesa={attiva} />
+      </button>
+      <button
+        type="button"
+        onClick={onApri}
+        className={`min-w-0 flex-1 rounded-r-2xl py-2.5 pl-1 pr-3 text-left hover:bg-white/[0.06] ${attiva ? '' : 'text-white/50'}`}
+      >
+        <span className="block text-2xl leading-7 tabular-nums">{ora}</span>
+        <span className="block truncate">{nome}</span>
+        <span className="block text-xs text-white/50">{sotto}</span>
+      </button>
+    </li>
   )
 }
 

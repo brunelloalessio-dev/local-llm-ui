@@ -24,6 +24,9 @@ export type Automazione = {
 
 export type DaEseguire = { automazione: Automazione; previsto: Date }
 
+/** Un'automazione prima che sia salvata: `dal` ed `esito` li mette il computer. */
+export type GiaPronta = Omit<Automazione, 'dal' | 'esito'>
+
 export const MAX_AUTOMAZIONI = 20
 /** L'automazione nata dal digest del mattino: `digestOra` e «Digest di oggi» guardano questa. */
 export const ID_DIGEST = 'digest'
@@ -197,6 +200,48 @@ export function automazioneDalDigest(digestOra: string, ultimo: EsitoDigest | un
 export function oraDelDigest(automazioni: Automazione[]): string {
   const digest = automazioni.find((automazione) => automazione.id === ID_DIGEST)
   return digest?.attiva ? digest.ora : ''
+}
+
+/**
+ * Le proposte che si vedono spente nell'elenco. L'id è fisso: salvata, la proposta non si ripete
+ * anche se cambia nome, e torna quando la si elimina.
+ */
+export const GIA_PRONTE: GiaPronta[] = [
+  {
+    id: 'pronta-notizie',
+    nome: 'Notizie a pranzo',
+    richiesta:
+      'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.',
+    ora: '12:30',
+    giorni: [0, 1, 2, 3, 4, 5, 6],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false
+  },
+  {
+    id: 'pronta-settimana',
+    nome: 'La mia settimana',
+    // Il calendario non c'è ancora: senza il divieto il modello riempirebbe la settimana di impegni finti.
+    richiesta:
+      'Prepariamo la mia settimana. Parti da quello che ricordi di me e dimmi in poche righe cosa conviene tenere presente; se non ricordi niente di utile, dillo. Non hai il mio calendario: non inventare impegni, date o scadenze. Poi chiedimi quali impegni ho questa settimana.',
+    ora: '07:00',
+    giorni: [1],
+    quadernoId: '',
+    // Parla di fatti personali, che non devono finire in una ricerca.
+    webSearch: false,
+    mode: 'chat',
+    attiva: false
+  }
+]
+
+export function pronteDaMostrare(automazioni: Automazione[]): GiaPronta[] {
+  return GIA_PRONTE.filter((pronta) => !automazioni.some((automazione) => automazione.id === pronta.id))
+}
+
+/** La riga piccola: chi non parte ogni giorno lo dice prima di essere accesa. */
+export function rigaPronta({ giorni }: GiaPronta): string {
+  return giorni.length === 7 ? 'Pronta: tocca la candela' : `Pronta · ${quandoRipete(giorni).toLocaleLowerCase('it')}`
 }
 
 /** Il digest, finché ha il suo nome, tiene le parole di sempre. */
