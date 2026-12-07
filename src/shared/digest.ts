@@ -23,13 +23,22 @@ export function restanoTentativi(tentativi: number): boolean {
   return tentativi < TENTATIVI
 }
 
-export function digestDaFare(ora: string, adesso: Date, ultimo?: EsitoDigest): boolean {
-  if (!ORA_VALIDA.test(ora)) return false
+/** L'ora «HH:MM» nel giorno di `giorno`, secondo l'orologio del computer. */
+export function orario(giorno: Date, ora: string): Date {
   const [ore, minuti] = ora.split(':').map(Number)
-  const previsto = new Date(adesso)
-  previsto.setHours(ore, minuti, 0, 0)
+  const quando = new Date(giorno)
+  quando.setHours(ore, minuti, 0, 0)
+  return quando
+}
+
+/** Le regole di un appuntamento, le stesse per il digest e per le automazioni. */
+export function daFare(previsto: Date, adesso: Date, ultimo?: EsitoDigest): boolean {
   const ritardo = adesso.getTime() - previsto.getTime()
   if (ritardo < 0 || ritardo > ENTRO) return false
-  if (ultimo?.giorno !== giornoLocale(adesso)) return true
+  if (ultimo?.giorno !== giornoLocale(previsto)) return true
   return !ultimo.fatto && restanoTentativi(ultimo.tentativi) && adesso.getTime() - ultimo.quando >= TRA_TENTATIVI
+}
+
+export function digestDaFare(ora: string, adesso: Date, ultimo?: EsitoDigest): boolean {
+  return ORA_VALIDA.test(ora) && daFare(orario(adesso, ora), adesso, ultimo)
 }

@@ -1,0 +1,144 @@
+/** Le automazioni: richieste che partono da sole. Qui c'è solo quando tocca e quale. */
+
+import { daFare, giornoLocale, ORA_VALIDA, orario, richiestaDigest, type EsitoDigest } from './digest'
+import { MODES, type Mode } from './types'
+
+export type Automazione = {
+  id: string
+  nome: string
+  richiesta: string
+  /** HH:MM. */
+  ora: string
+  /** Giorni della settimana come in Date.getDay(): 0 è domenica, 1 lunedì. */
+  giorni: number[]
+  /** Progetto in cui nasce la chat. Vuoto: fuori dai progetti. */
+  quadernoId: string
+  webSearch: boolean
+  mode: Mode
+  attiva: boolean
+  /** Da quando valgono ora e giorni: un appuntamento di prima non si recupera. */
+  dal: number
+  /** `giorno` è quello dell'appuntamento, anche se è stato recuperato dopo mezzanotte. */
+  esito?: EsitoDigest
+}
+
+export type DaEseguire = { automazione: Automazione; previsto: Date }
+
+export const MAX_AUTOMAZIONI = 20
+const NOME_MAX = 40
+const RICHIESTA_MAX = 4000
+
+/** L'appuntamento da eseguire adesso, se ce n'è uno. */
+export function appuntamento(automazione: Automazione, adesso: Date): Date | null {
+  const { attiva, ora, giorni, dal, esito } = automazione
+  if (!attiva || !ORA_VALIDA.test(ora)) return null
+  // Si guarda anche ieri: quello delle 23:00 si recupera dopo mezzanotte.
+  for (const indietro of [0, 1]) {
+    const giorno = new Date(adesso)
+    // Si torna indietro di un giorno di calendario, non di 24 ore: con l'ora legale non è lo stesso.
+    giorno.setDate(giorno.getDate() - indietro)
+    const previsto = orario(giorno, ora)
+    // Chi sceglie l'ora di questo minuto la vede partire; un'ora già passata aspetta la prossima volta.
+    if (previsto.getTime() + 60_000 <= dal) continue
+    if (giorni.includes(previsto.getDay()) && daFare(previsto, adesso, esito)) return previsto
+  }
+  return null
+}
+
+/** Se ne esegue una per volta: prima quella che aspetta da più tempo, che è anche la prima a scadere. */
+export function prossimaDaEseguire(automazioni: Automazione[], adesso: Date): DaEseguire | null {
+  let scelta: DaEseguire | null = null
+  for (const automazione of automazioni) {
+    const previsto = appuntamento(automazione, adesso)
+    if (previsto && (!scelta || previsto < scelta.previsto)) scelta = { automazione, previsto }
+  }
+  return scelta
+}
+
+/** L'esito da segnare quando si comincia: non è ancora fatto. */
+export function nuovoTentativo(automazione: Automazione, previsto: Date, adesso: Date): EsitoDigest {
+  const giorno = giornoLocale(previsto)
+  const prima = automazione.esito?.giorno === giorno ? automazione.esito.tentativi : 0
+  return { giorno, tentativi: prima + 1, fatto: false, quando: adesso.getTime() }
+}
+
+/**
+ * Da usare quando si crea o si cambia. `dal` ed `esito` non si prendono da chi scrive:
+ * il primo riparte se l'automazione è nuova, si riaccende o cambia ora o giorni.
+ */
+export function daSalvare(nuova: Automazione, prima: Automazione | undefined, adesso: Date): Automazione {
+  const stessoOrario =
+    prima &&
+    (prima.attiva || !nuova.attiva) &&
+    prima.ora === nuova.ora &&
+    String(prima.giorni) === String(nuova.giorni)
+  return { ...nuova, dal: stessoOrario ? prima.dal : adesso.getTime(), esito: prima?.esito }
+}
+
+function esitoLetto(value: unknown): EsitoDigest | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const { giorno, tentativi, fatto, quando } = value as Partial<EsitoDigest>
+  if (typeof giorno !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(giorno)) return undefined
+  if (!Number.isFinite(tentativi) || !Number.isFinite(quando)) return undefined
+  return { giorno, tentativi: tentativi!, fatto: fatto === true, quando: quando! }
+}
+
+/** Dal disco o da fuori. Senza id, richiesta, ora o almeno un giorno non è un'automazione. */
+export function normalizzaAutomazione(value: unknown): Automazione | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Partial<Record<keyof Automazione, unknown>>
+  const testo = (campo: unknown, max: number) => (typeof campo === 'string' ? campo.trim().slice(0, max) : '')
+  const id = testo(row.id, 80)
+  const richiesta = testo(row.richiesta, RICHIESTA_MAX)
+  const ora = testo(row.ora, 5)
+  const scelti = Array.isArray(row.giorni) ? row.giorni : []
+  const giorni = [0, 1, 2, 3, 4, 5, 6].filter((giorno) => scelti.includes(giorno))
+  if (!id || !richiesta || !ORA_VALIDA.test(ora) || !giorni.length) return null
+  return {
+    id,
+    nome: testo(row.nome, 200).replace(/\s+/g, ' ').slice(0, NOME_MAX) || 'Automazione',
+    richiesta,
+    ora,
+    giorni,
+    quadernoId: testo(row.quadernoId, 80),
+    webSearch: row.webSearch !== false,
+    mode: MODES.find((modo) => modo.id === row.mode)?.id ?? 'chat',
+    // Nel dubbio resta spenta: non deve partire niente che nessuno ha acceso.
+    attiva: row.attiva === true,
+    dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
+    esito: esitoLetto(row.esito)
+  }
+}
+
+export function normalizzaAutomazioni(value: unknown): Automazione[] {
+  const visti = new Set<string>()
+  const automazioni: Automazione[] = []
+  for (const item of Array.isArray(value) ? value : []) {
+    const automazione = normalizzaAutomazione(item)
+    if (!automazione || visti.has(automazione.id)) continue
+    visti.add(automazione.id)
+    automazioni.push(automazione)
+    if (automazioni.length === MAX_AUTOMAZIONI) break
+  }
+  return automazioni
+}
+
+/** Il digest del mattino come prima automazione. `conFonti`: il quaderno base ha dei siti da leggere. */
+export function automazioneDalDigest(digestOra: string, ultimo: EsitoDigest | undefined, conFonti: boolean): Automazione {
+  const attiva = ORA_VALIDA.test(digestOra)
+  return {
+    id: 'digest',
+    nome: 'Digest del mattino',
+    richiesta: richiestaDigest(conFonti),
+    // Da spento l'ora non è salvata: vale quella che oggi si propone accendendolo.
+    ora: attiva ? digestOra : '07:30',
+    giorni: [0, 1, 2, 3, 4, 5, 6],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'digest',
+    attiva,
+    // Zero: quello di oggi, se non è ancora partito, si recupera come prima.
+    dal: 0,
+    esito: ultimo
+  }
+}
