@@ -42,6 +42,7 @@ export function useFirstTries(conversations: Conversation[] | undefined, noteboo
 
   const fresh = [...fromChats, ...seen].filter((id) => !kept.includes(id))
   // No dependency list: it runs after each render and stops once nothing is new.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- no list on purpose, see above
   useEffect(() => {
     if (!fresh.length) return
     const all = [...kept, ...new Set(fresh)]

@@ -92,6 +92,7 @@ export function useConnection({
       window.clearInterval(timer)
       offCommand()
       offChat()
+      // oxlint-disable-next-line react-hooks/exhaustive-deps -- a frame id, not a node: the latest one is the one to cancel
       if (frame.current) cancelAnimationFrame(frame.current)
     }
     // ! Runs once: applyEvent is safe to keep from the first render because it reads refs.

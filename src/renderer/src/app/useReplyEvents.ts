@@ -68,6 +68,7 @@ export function useReplyEvents({
         })
       }
     })
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a ref or setter handed in from outside never changes
   }, [])
 
   /** Adds the buffered text to its message. */
@@ -99,6 +100,7 @@ export function useReplyEvents({
         })
       }
     })
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a ref or setter handed in from outside never changes
   }, [])
 
   /**

@@ -69,5 +69,6 @@ test('the answer carries the name and the address', () => {
   assert.equal(reply[2], 0x84)
   assert.equal(reply[7], 1)
   assert.ok(Buffer.from(reply).includes(Buffer.from('\x04lume\x05local\x00', 'latin1')))
+  // oxlint-disable-next-line unicorn/no-useless-spread -- turns bytes into a plain array
   assert.deepEqual([...reply.slice(-6)], [0, 4, 192, 168, 1, 40])
 })

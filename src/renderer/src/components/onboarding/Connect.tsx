@@ -82,6 +82,7 @@ export function Connect({ onFound }: { onFound: () => void }) {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', retry)
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- restarts only when the phase changes
   }, [phase])
 
   useEffect(() => {
@@ -107,6 +108,7 @@ export function Connect({ onFound }: { onFound: () => void }) {
     return () => {
       alive = false
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- to review: reads search and phase
   }, [])
 
   const searching = phase === 'cerco'

@@ -121,7 +121,7 @@ The development copy and the trial copy have their own data folder and port. `np
 
 ### Checks before every commit
 
-`npm run controlla` checks the types and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
+`npm run controlla` checks the types, lints the code and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
 
 ### GitHub runs them again
 

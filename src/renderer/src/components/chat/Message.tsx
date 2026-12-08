@@ -65,6 +65,7 @@ export function Message({
     if (!query) return
     const found = versionIndex(message, query)
     if (found != null) setView(found)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the fields read are listed one by one
   }, [message.id, message.content, message.versioni, query])
   const shown = messageView(message, view)
   const latest = view >= previous

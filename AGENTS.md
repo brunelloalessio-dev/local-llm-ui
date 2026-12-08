@@ -9,7 +9,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Cosa | Comando |
 | --- | --- |
 | Finestra di sviluppo (porta 8788, dati a parte) | `npm run dev` |
-| Guardrail, tipi e test | `npm run controlla` |
+| Guardrail, tipi, lint e test | `npm run controlla` |
+| Solo il lint (`oxlint`, regole in `.oxlintrc.json`) | `npm run lint` |
 | Solo grandezza dei file e componenti | `npm run guardrails` |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |

@@ -88,6 +88,7 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
       el.removeEventListener('touchend', up, { capture: true })
       el.removeEventListener('touchcancel', up, { capture: true })
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a ref or setter handed in from outside never changes
   }, [pageReady])
 
   return { menu, setMenu, drag, shell }
