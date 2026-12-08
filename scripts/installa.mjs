@@ -1,7 +1,7 @@
 // Costruisce Lume e sostituisce la copia in /Applications, poi la riapre.
 // Le chat stanno in Application Support e non si toccano. I dmg in release/ restano.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 if (process.platform !== 'darwin') {
@@ -11,11 +11,14 @@ if (process.platform !== 'darwin') {
 
 const radice = fileURLToPath(new URL('..', import.meta.url))
 const uscita = 'release/locale'
-const costruita = `${radice}${uscita}/mac-arm64/Lume.app`
-const destinazione = '/Applications/Lume.app'
+// Il nome dell'app sta in package.json. Una copia con l'altro nome (Lume prima di Fioca) si toglie.
+const nome = JSON.parse(readFileSync(`${radice}package.json`, 'utf8')).build.productName
+const altri = ['Lume', 'Fioca'].filter((altro) => altro !== nome).map((altro) => `/Applications/${altro}.app`)
+const costruita = `${radice}${uscita}/mac-arm64/${nome}.app`
+const destinazione = `/Applications/${nome}.app`
 const nuova = `${destinazione}.nuova`
 const vecchia = `${destinazione}.vecchia`
-const processo = `^${destinazione}/Contents/MacOS/Lume`
+const processo = `^/Applications/(Lume|Fioca)\\.app/Contents/MacOS/`
 
 function esegui(comando, argomenti, env = {}) {
   execFileSync(comando, argomenti, { cwd: radice, stdio: 'inherit', env: { ...process.env, ...env } })
@@ -57,5 +60,6 @@ try {
   throw errore
 }
 rmSync(vecchia, { recursive: true, force: true })
+for (const altra of altri) rmSync(altra, { recursive: true, force: true })
 esegui('open', ['-a', destinazione])
 console.log('Lume aggiornata in /Applications e riaperta.')

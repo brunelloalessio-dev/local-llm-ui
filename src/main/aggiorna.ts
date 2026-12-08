@@ -1,13 +1,17 @@
 import { spawn, spawnSync } from 'child_process'
 import { app, BrowserWindow, dialog, net, shell } from 'electron'
 import { createHash } from 'crypto'
-import { chmodSync, createReadStream, createWriteStream, writeFileSync } from 'fs'
+import { chmodSync, createReadStream, createWriteStream, existsSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
-import { basename, join } from 'path'
+import { basename, dirname, join } from 'path'
 import { Readable } from 'stream'
 import { pipeline } from 'stream/promises'
 
 const REPO = 'brunelloalessio-dev/local-llm-ui'
+
+// Lume cambierà nome in Fioca: le copie di oggi devono già saper prendere la versione col nome nuovo.
+const NOMI_APP = ['Fioca.app', 'Lume.app']
+const INSTALLATE = NOMI_APP.map((nome) => `/Applications/${nome}`)
 
 type Asset = { name?: string; browser_download_url?: string; digest?: string }
 type Trovata = { version: string; url: string; name: string; digest?: string }
@@ -101,20 +105,24 @@ export function scriptSostituzione(opzioni: {
   destinazione: string
 }): string {
   const { pid, volume, dmg, destinazione } = opzioni
-  const origine = join(volume, 'Lume.app')
-  const nuova = sh(`${destinazione}.nuova`)
+  const nome = NOMI_APP.find((candidato) => existsSync(join(volume, candidato))) ?? basename(destinazione)
+  const origine = join(volume, nome)
+  // L'app prende il nome che ha sul disco: quella di prima si sposta, e resta se qualcosa va storto.
+  const arrivo = join(dirname(destinazione), nome)
+  const nuova = sh(`${arrivo}.nuova`)
   const vecchia = sh(`${destinazione}.vecchia`)
-  const meta = sh(destinazione)
+  const prima = sh(destinazione)
+  const meta = sh(arrivo)
   return `#!/bin/bash
 while kill -0 ${pid} 2>/dev/null; do sleep 0.2; done
 rm -rf ${nuova} ${vecchia}
-if cp -R ${sh(origine)} ${nuova} && mv ${meta} ${vecchia} && mv ${nuova} ${meta}; then
+if cp -R ${sh(origine)} ${nuova} && mv ${prima} ${vecchia} && rm -rf ${meta} && mv ${nuova} ${meta}; then
   rm -rf ${vecchia}
   xattr -dr com.apple.quarantine ${meta} || true
   hdiutil detach ${sh(volume)} -quiet || true
   open -a ${meta}
 else
-  [ -d ${meta} ] || mv ${vecchia} ${meta}
+  [ -d ${prima} ] || mv ${vecchia} ${prima}
   rm -rf ${nuova}
   hdiutil detach ${sh(volume)} -quiet || true
   open ${sh(dmg)}
@@ -122,9 +130,9 @@ fi
 `
 }
 
-function sostituisciERiapri(volume: string, dmg: string): void {
+function sostituisciERiapri(volume: string, dmg: string, destinazione: string): void {
   const script = join(tmpdir(), 'lume-aggiorna.sh')
-  writeFileSync(script, scriptSostituzione({ pid: process.pid, volume, dmg, destinazione: '/Applications/Lume.app' }), {
+  writeFileSync(script, scriptSostituzione({ pid: process.pid, volume, dmg, destinazione }), {
     mode: 0o755
   })
   chmodSync(script, 0o755)
@@ -198,13 +206,13 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     app.quit()
     return
   }
-  if (bundle !== '/Applications/Lume.app') {
+  if (!bundle || !INSTALLATE.includes(bundle)) {
     await shell.openPath(scaricato)
     return
   }
   try {
     const volume = monta(scaricato)
-    sostituisciERiapri(volume, scaricato)
+    sostituisciERiapri(volume, scaricato, bundle)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({

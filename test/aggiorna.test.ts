@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { controllaImpronta, scriptSostituzione } from '../src/main/aggiorna'
 
-function scena(conNuova: boolean) {
+function scena(conNuova: boolean, nome = 'Lume.app') {
   const radice = mkdtempSync(join(tmpdir(), 'lume-aggiorna-'))
   const bin = join(radice, 'bin')
   const volume = join(radice, 'volume')
@@ -16,8 +16,8 @@ function scena(conNuova: boolean) {
   mkdirSync(volume, { recursive: true })
   writeFileSync(join(destinazione, 'versione'), 'vecchia')
   if (conNuova) {
-    mkdirSync(join(volume, 'Lume.app'))
-    writeFileSync(join(volume, 'Lume.app', 'versione'), 'nuova')
+    mkdirSync(join(volume, nome))
+    writeFileSync(join(volume, nome, 'versione'), 'nuova')
   }
   // Comandi di macOS finti: lo script non deve aprire né smontare nulla.
   for (const nome of ['open', 'xattr', 'hdiutil']) {
@@ -35,6 +35,13 @@ const nonSuWindows = { skip: process.platform === 'win32' }
 test('l’aggiornamento mette la versione nuova', nonSuWindows, () => {
   const destinazione = scena(true)
   assert.equal(readFileSync(join(destinazione, 'versione'), 'utf8'), 'nuova')
+  assert.equal(existsSync(`${destinazione}.vecchia`), false)
+})
+
+test('se sul disco l’app ha il nome nuovo, prende il posto di quella vecchia', nonSuWindows, () => {
+  const destinazione = scena(true, 'Fioca.app')
+  assert.equal(readFileSync(join(dirname(destinazione), 'Fioca.app', 'versione'), 'utf8'), 'nuova')
+  assert.equal(existsSync(destinazione), false)
   assert.equal(existsSync(`${destinazione}.vecchia`), false)
 })
 
