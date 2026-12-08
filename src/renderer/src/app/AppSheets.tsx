@@ -3,7 +3,7 @@ import type { expiringChats } from '../../../shared/retention'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
 import type { OllamaStatus, PersistedState, Settings } from '../../../shared/types'
-import { AutomazioniFoglio } from '../components/automations/AutomazioniFoglio'
+import { AutomationsSheet } from '../components/automations/AutomationsSheet'
 import { Preparazione } from '../components/onboarding/Preparazione'
 import { PrimeProve, type useProve } from '../components/onboarding/PrimeProve'
 import { PrimeScelte } from '../components/onboarding/PrimeScelte'
@@ -154,13 +154,13 @@ export function AppSheets({
         />
       )}
       {foglio === 'automazioni' && (
-        <AutomazioniFoglio
-          automazioni={state.automazioni ?? []}
-          quaderni={impostazioni.quaderni}
-          soloGuardare={window.lume.kind === 'remote' && !impostazioni.richiediCodice}
-          occupata={streaming !== null}
-          onStato={mergeSnapshot}
-          onApri={(chatId, snapshot) => {
+        <AutomationsSheet
+          automations={state.automazioni ?? []}
+          notebooks={impostazioni.quaderni}
+          readOnly={window.lume.kind === 'remote' && !impostazioni.richiediCodice}
+          busy={streaming !== null}
+          onState={mergeSnapshot}
+          onOpenChat={(chatId, snapshot) => {
             setFoglio(null)
             setCercaPronta('')
             setSuggerimento('')
