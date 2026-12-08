@@ -2,10 +2,10 @@ import { useState } from 'react'
 import type { Testi } from '../../../../shared/lingue/index'
 import type { RemoteInfo, Settings } from '../../../../shared/types'
 import { SettingsQr } from '../phone/SettingsQr'
-import { Gruppo } from './Gruppo'
-import { Levetta } from './Levetta'
-import { Pannello } from './Pannello'
-import type { Scheda, SetSetting } from './tabs'
+import { SettingsGroup } from './SettingsGroup'
+import { Toggle } from './Toggle'
+import { TabPanel } from './TabPanel'
+import type { SettingsTab, SetSetting } from './tabs'
 
 /**
  * The "phone" tab: who can reach this computer, the link with the code and the QR.
@@ -32,7 +32,7 @@ export function PhoneTab({
   rete,
   erroreRete
 }: {
-  scheda: Scheda
+  scheda: SettingsTab
   initial: Settings
   form: Settings
   set: SetSetting
@@ -45,16 +45,16 @@ export function PhoneTab({
   const [copiato, setCopiato] = useState(false)
 
   return (
-    <Pannello id="telefono" scelta={scheda}>
+    <TabPanel id="telefono" selected={scheda}>
       {erroreRete && <p className="px-1 text-xs leading-5 text-red-300">{erroreRete}</p>}
-      <Gruppo>
-        <Levetta nome={t.rete.soloQui} checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
-        <Levetta
-          nome={t.rete.codice}
+      <SettingsGroup>
+        <Toggle name={t.rete.soloQui} checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
+        <Toggle
+          name={t.rete.codice}
           checked={Boolean(form.richiediCodice)}
           onChange={(acceso) => set('richiediCodice', acceso)}
         />
-      </Gruppo>
+      </SettingsGroup>
       <div className="space-y-2 px-1">
         {form.soloMac ? (
           <p className="text-xs leading-5 text-white/50">{t.rete.chiusa}</p>
@@ -94,6 +94,6 @@ export function PhoneTab({
           <SettingsQr access={initial.richiediCodice ? 'codice' : 'aperta'} network={rete} />
         )}
       </div>
-    </Pannello>
+    </TabPanel>
   )
 }

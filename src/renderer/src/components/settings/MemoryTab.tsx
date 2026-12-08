@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { Testi } from '../../../../shared/lingue/index'
 import type { Notebook } from '../../../../shared/types'
-import { Campo } from './Campo'
-import { Gruppo } from './Gruppo'
-import { Pannello } from './Pannello'
-import type { Scheda } from './tabs'
+import { Field } from './Field'
+import { SettingsGroup } from './SettingsGroup'
+import { TabPanel } from './TabPanel'
+import type { SettingsTab } from './tabs'
 
 /**
  * The "memory" tab: what the model remembers, how it answers and which sites it prefers.
@@ -21,7 +21,7 @@ export function MemoryTab({
   scriviQuaderno,
   t
 }: {
-  scheda: Scheda
+  scheda: SettingsTab
   attivo: Notebook
   scriviQuaderno: (patch: Partial<Notebook>) => void
   t: Testi['impostazioni']
@@ -29,14 +29,14 @@ export function MemoryTab({
   const [fileMsg, setFileMsg] = useState('')
 
   return (
-    <Pannello id="memoria" scelta={scheda}>
+    <TabPanel id="memoria" selected={scheda}>
       <p className="px-1 text-xs leading-5 text-white/45">
         {t.memoria.dove}
       </p>
       {attivo && (
         <>
-          <Gruppo>
-            <Campo label={t.memoria.ricorda} conta={`${attivo.nota.length} / 20000`}>
+          <SettingsGroup>
+            <Field label={t.memoria.ricorda} counter={`${attivo.nota.length} / 20000`}>
               <textarea
                 value={attivo.nota}
                 onChange={(event) => scriviQuaderno({ nota: event.target.value })}
@@ -45,8 +45,8 @@ export function MemoryTab({
                 placeholder={t.memoria.ricordaEsempio}
                 className="field min-h-28 resize-y"
               />
-            </Campo>
-            <Campo label={t.memoria.rispondi} conta={`${(attivo.consegna || '').length} / 8000`}>
+            </Field>
+            <Field label={t.memoria.rispondi} counter={`${(attivo.consegna || '').length} / 8000`}>
               <textarea
                 value={attivo.consegna || ''}
                 onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
@@ -55,8 +55,8 @@ export function MemoryTab({
                 placeholder={t.memoria.rispondiEsempio}
                 className="field min-h-20 resize-y"
               />
-            </Campo>
-            <Campo label={t.memoria.siti} conta={`${(attivo.fonti || '').length} / 2000`}>
+            </Field>
+            <Field label={t.memoria.siti} counter={`${(attivo.fonti || '').length} / 2000`}>
               <textarea
                 value={attivo.fonti || ''}
                 onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
@@ -65,8 +65,8 @@ export function MemoryTab({
                 placeholder={t.memoria.sitiEsempio}
                 className="field min-h-20 resize-y"
               />
-            </Campo>
-          </Gruppo>
+            </Field>
+          </SettingsGroup>
           <div className="px-1">
             <button
               type="button"
@@ -87,6 +87,6 @@ export function MemoryTab({
           </div>
         </>
       )}
-    </Pannello>
+    </TabPanel>
   )
 }

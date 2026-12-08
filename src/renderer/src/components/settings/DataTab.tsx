@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import type { Testi } from '../../../../shared/lingue/index'
 import type { PersistedState, Settings } from '../../../../shared/types'
-import { Gruppo } from './Gruppo'
-import { chatNonTornate } from './missingChats'
-import { Pannello } from './Pannello'
-import { Riga } from './Riga'
-import type { Scheda, SetSetting } from './tabs'
+import { SettingsGroup } from './SettingsGroup'
+import { missingChatsMessage } from './missingChats'
+import { TabPanel } from './TabPanel'
+import { SettingRow } from './SettingRow'
+import type { SettingsTab, SetSetting } from './tabs'
 
 /**
  * The "data" tab: how many days chats are kept, and downloading or restoring a copy.
@@ -26,7 +26,7 @@ export function DataTab({
   sulMac,
   onImported
 }: {
-  scheda: Scheda
+  scheda: SettingsTab
   form: Settings
   set: SetSetting
   t: Testi['impostazioni']
@@ -78,7 +78,7 @@ export function DataTab({
         setArchivioErrore(result.errore || t.dati.nonRimessa)
         return
       }
-      const mancano = chatNonTornate(result.scartate || 0, result.scadute || 0, form.retentionDays, t.dati)
+      const mancano = missingChatsMessage(result.scartate || 0, result.scadute || 0, form.retentionDays, t.dati)
       if (mancano) window.alert(mancano)
       onImported(result.state)
     } catch (error) {
@@ -87,11 +87,11 @@ export function DataTab({
   }
 
   return (
-    <Pannello id="dati" scelta={scheda}>
-      <Gruppo>
-        <Riga
-          nome={t.dati.giorni}
-          nota={sulMac ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
+    <TabPanel id="dati" selected={scheda}>
+      <SettingsGroup>
+        <SettingRow
+          name={t.dati.giorni}
+          note={sulMac ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
         >
           <input
             type="number"
@@ -103,9 +103,9 @@ export function DataTab({
             onChange={(event) => set('retentionDays', Number(event.target.value))}
             className="field w-20"
           />
-        </Riga>
-      </Gruppo>
-      <Gruppo>
+        </SettingRow>
+      </SettingsGroup>
+      <SettingsGroup>
         <div className="px-4 py-3">
           <span className="block">{t.dati.copia}</span>
           <p className="mb-2 text-xs leading-5 text-white/45">
@@ -137,7 +137,7 @@ export function DataTab({
           {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
           {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
         </div>
-      </Gruppo>
-    </Pannello>
+      </SettingsGroup>
+    </TabPanel>
   )
 }

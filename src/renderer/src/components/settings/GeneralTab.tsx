@@ -2,11 +2,11 @@ import { ChevronRight } from 'lucide-react'
 import { LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
 import { Select } from '../common/Select'
-import { Gruppo } from './Gruppo'
-import { Levetta } from './Levetta'
-import { Pannello } from './Pannello'
-import { Riga } from './Riga'
-import type { Scheda, SetSetting } from './tabs'
+import { SettingsGroup } from './SettingsGroup'
+import { Toggle } from './Toggle'
+import { TabPanel } from './TabPanel'
+import { SettingRow } from './SettingRow'
+import type { SettingsTab, SetSetting } from './tabs'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest and checklist.
@@ -29,7 +29,7 @@ export function GeneralTab({
   digestChiuso,
   onControlla
 }: {
-  scheda: Scheda
+  scheda: SettingsTab
   form: Settings
   set: SetSetting
   testi: Testi
@@ -39,42 +39,42 @@ export function GeneralTab({
 }) {
   const t = testi.impostazioni
   return (
-    <Pannello id="generali" scelta={scheda}>
-      <Gruppo>
+    <TabPanel id="generali" selected={scheda}>
+      <SettingsGroup>
         {/* First, and named in two languages: someone who does not read Italian has to find it. */}
-        <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
+        <SettingRow name="Lingua · Language" note={testi.lingua.spiegazione}>
           <Select
             label="Lingua · Language"
             value={form.lingua}
             onChange={(id) => set('lingua', id as SceltaLingua)}
             options={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
           />
-        </Riga>
+        </SettingRow>
         {sulMac && (
-          <Levetta
-            nome={t.avvio.nome}
-            nota={t.avvio.nota}
+          <Toggle
+            name={t.avvio.nome}
+            note={t.avvio.nota}
             checked={Boolean(form.apriAllAvvio)}
             onChange={(acceso) => set('apriAllAvvio', acceso)}
           />
         )}
-        <Levetta
-          nome={t.ragiona.nome}
-          nota={t.ragiona.nota}
+        <Toggle
+          name={t.ragiona.nome}
+          note={t.ragiona.nota}
           checked={form.think}
           onChange={(acceso) => set('think', acceso)}
         />
-      </Gruppo>
-      <Gruppo>
-        <Levetta
-          nome={t.digest.nome}
-          nota={t.digest.nota}
+      </SettingsGroup>
+      <SettingsGroup>
+        <Toggle
+          name={t.digest.nome}
+          note={t.digest.nota}
           disabled={digestChiuso}
           checked={Boolean(form.digestOra)}
           onChange={(acceso) => set('digestOra', acceso ? '07:30' : '')}
         />
         {form.digestOra && (
-          <Riga nome={t.digest.aCheOra}>
+          <SettingRow name={t.digest.aCheOra}>
             <input
               type="time"
               value={form.digestOra}
@@ -83,14 +83,14 @@ export function GeneralTab({
               onChange={(event) => event.target.value && set('digestOra', event.target.value)}
               className="field w-32"
             />
-          </Riga>
+          </SettingRow>
         )}
         {digestChiuso && (
           <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>
         )}
-      </Gruppo>
+      </SettingsGroup>
       {onControlla && (
-        <Gruppo>
+        <SettingsGroup>
           <button type="button" onClick={onControlla} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
             <span>
               {t.controlla.nome}
@@ -98,8 +98,8 @@ export function GeneralTab({
             </span>
             <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
           </button>
-        </Gruppo>
+        </SettingsGroup>
       )}
-    </Pannello>
+    </TabPanel>
   )
 }

@@ -5,13 +5,13 @@
  *
  * @param url server address as typed
  * @returns false if empty or local; true otherwise, also when it cannot be parsed
- * @example esceDalComputer('http://127.0.0.1:1234/v1') // false
+ * @example leavesComputer('http://127.0.0.1:1234/v1') // false
  */
-export function esceDalComputer(url: string): boolean {
-  const pulito = (url || '').trim()
-  if (!pulito) return false
+export function leavesComputer(url: string): boolean {
+  const trimmed = (url || '').trim()
+  if (!trimmed) return false
   try {
-    const host = new URL(pulito).hostname
+    const host = new URL(trimmed).hostname
     return host !== '127.0.0.1' && host !== 'localhost' && host !== '::1'
   } catch {
     return true

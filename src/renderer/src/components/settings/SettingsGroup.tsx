@@ -6,6 +6,6 @@ import type { ReactNode } from 'react'
  * @param props.children the rows of the group
  * @returns the box
  */
-export function Gruppo({ children }: { children: ReactNode }) {
+export function SettingsGroup({ children }: { children: ReactNode }) {
   return <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">{children}</div>
 }

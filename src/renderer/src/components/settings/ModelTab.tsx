@@ -1,12 +1,12 @@
 import type { Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
 import { Select } from '../common/Select'
-import { Campo } from './Campo'
-import { esceDalComputer } from './leavesComputer'
-import { Gruppo } from './Gruppo'
-import { Pannello } from './Pannello'
-import { Riga } from './Riga'
-import type { Scheda, SetSetting } from './tabs'
+import { Field } from './Field'
+import { leavesComputer } from './leavesComputer'
+import { SettingsGroup } from './SettingsGroup'
+import { TabPanel } from './TabPanel'
+import { SettingRow } from './SettingRow'
+import type { SettingsTab, SetSetting } from './tabs'
 
 /**
  * The "model" tab: which server answers, default model, context, temperature, search and Python.
@@ -32,7 +32,7 @@ export function ModelTab({
   pythonMsg,
   setPythonMsg
 }: {
-  scheda: Scheda
+  scheda: SettingsTab
   form: Settings
   set: SetSetting
   t: Testi['impostazioni']
@@ -41,10 +41,10 @@ export function ModelTab({
   setPythonMsg: (message: string) => void
 }) {
   return (
-    <Pannello id="modello" scelta={scheda}>
+    <TabPanel id="modello" selected={scheda}>
       {sulMac ? (
-        <Gruppo>
-          <Riga nome={t.server.nome} nota={t.server.nota}>
+        <SettingsGroup>
+          <SettingRow name={t.server.nome} note={t.server.nota}>
             <Select
               label={t.server.nome}
               value={form.provider || 'ollama'}
@@ -54,10 +54,10 @@ export function ModelTab({
                 ['openai', t.server.formatoOpenAI]
               ]}
             />
-          </Riga>
+          </SettingRow>
           {form.provider === 'openai' ? (
             <>
-              <Campo label={t.server.indirizzo} hint={t.server.indirizzoNota}>
+              <Field label={t.server.indirizzo} hint={t.server.indirizzoNota}>
                 <input
                   value={form.openaiBaseUrl || ''}
                   onChange={(event) => set('openaiBaseUrl', event.target.value)}
@@ -65,8 +65,8 @@ export function ModelTab({
                   spellCheck={false}
                   placeholder="http://127.0.0.1:1234/v1"
                 />
-              </Campo>
-              <Campo label={t.server.chiave} hint={t.server.chiaveNota}>
+              </Field>
+              <Field label={t.server.chiave} hint={t.server.chiaveNota}>
                 <input
                   type="password"
                   value={form.apiKey || ''}
@@ -76,37 +76,37 @@ export function ModelTab({
                   autoComplete="off"
                   placeholder={t.server.chiaveVuota}
                 />
-              </Campo>
-              {esceDalComputer(form.openaiBaseUrl) && (
+              </Field>
+              {leavesComputer(form.openaiBaseUrl) && (
                 <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">
                   {t.server.esce}
                 </p>
               )}
             </>
           ) : (
-            <Campo label={t.server.ollama} hint={t.server.ollamaNota}>
+            <Field label={t.server.ollama} hint={t.server.ollamaNota}>
               <input
                 value={form.ollamaUrl}
                 onChange={(event) => set('ollamaUrl', event.target.value)}
                 className="field"
                 spellCheck={false}
               />
-            </Campo>
+            </Field>
           )}
-        </Gruppo>
+        </SettingsGroup>
       ) : (
         <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
       )}
-      <Gruppo>
-        <Campo
+      <SettingsGroup>
+        <Field
           label={t.modello.nuove}
           hint={t.modello.nuoveNota}
         >
           <input value={form.defaultModel} onChange={(event) => set('defaultModel', event.target.value)} className="field" spellCheck={false} />
-        </Campo>
-        <Riga
-          nome={t.modello.contesto}
-          nota={form.provider === 'openai' ? t.modello.contestoOpenAI : t.modello.contestoNota}
+        </Field>
+        <SettingRow
+          name={t.modello.contesto}
+          note={form.provider === 'openai' ? t.modello.contestoOpenAI : t.modello.contestoNota}
         >
           <input
             type="number"
@@ -117,8 +117,8 @@ export function ModelTab({
             onChange={(event) => set('numCtx', Number(event.target.value))}
             className="field w-28"
           />
-        </Riga>
-        <Riga nome={t.modello.fantasia} nota={t.modello.fantasiaNota}>
+        </SettingRow>
+        <SettingRow name={t.modello.fantasia} note={t.modello.fantasiaNota}>
           <input
             type="number"
             min={0}
@@ -129,10 +129,10 @@ export function ModelTab({
             onChange={(event) => set('temperature', Number(event.target.value))}
             className="field w-20"
           />
-        </Riga>
-      </Gruppo>
-      <Gruppo>
-        <Riga nome={t.modello.risultati} nota={t.modello.risultatiNota}>
+        </SettingRow>
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingRow name={t.modello.risultati} note={t.modello.risultatiNota}>
           <input
             type="number"
             min={1}
@@ -142,7 +142,7 @@ export function ModelTab({
             onChange={(event) => set('maxResults', Number(event.target.value))}
             className="field w-20"
           />
-        </Riga>
+        </SettingRow>
         {sulMac && (
           <div className="px-4 py-3">
             <span className="block">{t.modello.python}</span>
@@ -178,7 +178,7 @@ export function ModelTab({
             </p>
           </div>
         )}
-      </Gruppo>
-    </Pannello>
+      </SettingsGroup>
+    </TabPanel>
   )
 }

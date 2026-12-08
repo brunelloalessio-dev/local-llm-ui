@@ -2,7 +2,7 @@ import { Brain, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-reac
 import type { Settings } from '../../../../shared/types'
 
 /** The tabs of Settings, in the order shown: [id, icon]. */
-export const SCHEDE = [
+export const TABS = [
   ['generali', SlidersHorizontal],
   ['modello', Cpu],
   ['memoria', Brain],
@@ -11,7 +11,7 @@ export const SCHEDE = [
 ] as const
 
 /** Id of a tab of Settings. */
-export type Scheda = (typeof SCHEDE)[number][0]
+export type SettingsTab = (typeof TABS)[number][0]
 
 /** Changes one setting in the form, keeping the value type of that setting. */
 export type SetSetting = <K extends keyof Settings>(key: K, value: Settings[K]) => void

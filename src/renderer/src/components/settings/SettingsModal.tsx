@@ -4,13 +4,13 @@ import { isPythonName } from '../../../../shared/python'
 import { baseNotebook } from '../../../../shared/notebooks'
 import type { PersistedState, Notebook, RemoteInfo, Settings } from '../../../../shared/types'
 import { LanguageContext } from '../../language'
-import { Crediti } from './Crediti'
+import { Credits } from './Credits'
 import { DataTab } from './DataTab'
 import { GeneralTab } from './GeneralTab'
 import { MemoryTab } from './MemoryTab'
 import { ModelTab } from './ModelTab'
 import { PhoneTab } from './PhoneTab'
-import { SCHEDE, type Scheda } from './tabs'
+import { TABS, type SettingsTab } from './tabs'
 
 /**
  * The Settings sheet. It edits a copy of the settings and hands them over only on save.
@@ -38,7 +38,7 @@ export function SettingsModal({
   onControlla?: () => void
 }) {
   const [form, setForm] = useState(initial)
-  const [scheda, setScheda] = useState<Scheda>('generali')
+  const [scheda, setScheda] = useState<SettingsTab>('generali')
   const corpo = useRef<HTMLDivElement>(null)
   const [digestAllApertura] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
@@ -155,7 +155,7 @@ export function SettingsModal({
         onInvalidCapture={(event) => {
           // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
           const campo = event.target as HTMLInputElement
-          const dove = campo.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as Scheda | undefined
+          const dove = campo.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
           if (!dove || dove === scheda) return
           setScheda(dove)
           requestAnimationFrame(() => campo.reportValidity())
@@ -200,7 +200,7 @@ export function SettingsModal({
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
           <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
-            {SCHEDE.map(([id, Icona]) => (
+            {TABS.map(([id, Icona]) => (
               <button
                 key={id}
                 type="button"
@@ -249,7 +249,7 @@ export function SettingsModal({
             />
 
             <DataTab scheda={scheda} form={form} set={set} t={t} sulMac={sulMac} onImported={onImported} />
-            <Crediti testi={t.crediti} />
+            <Credits labels={t.crediti} />
           </div>
         </div>
         <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
