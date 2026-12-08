@@ -2,13 +2,22 @@ import { isIP } from 'net'
 import { hostname } from 'os'
 
 /**
- * La rete di casa resta aperta, ma un sito visitato nel browser non deve poter
- * usare Fioca. Due controlli: il nome con cui si chiama il server e chi manda.
+ * The home network stays open, but a website visited in a browser must not be able to use
+ * Fioca. Two checks: the name used to reach the server, and who is sending.
  */
+
+/** Name endings that only exist inside a private network. */
 
 const DI_CASA = ['.local', '.lan', '.home.arpa', '.ts.net']
 
-/** Un sito esterno non può puntare un proprio nome sul Mac (DNS rebinding). */
+/**
+ * Whether the `Host` of a request may be served: an outside site must not be able to point
+ * a name of its own at this computer (DNS rebinding).
+ *
+ * @param host - the header value, possibly with a port
+ * @returns true for IPs, home names and this computer's name
+ * @example hostAmmesso('evil.example.com') // false
+ */
 export function hostAmmesso(host: string): boolean {
   let nome = ''
   try {
@@ -19,12 +28,20 @@ export function hostAmmesso(host: string): boolean {
   nome = nome.replace(/^\[|\]$/g, '').replace(/\.$/, '')
   if (!nome) return false
   if (isIP(nome)) return true
-  // Un nome senza punti non si registra in rete: è per forza di casa.
+  // A name without dots cannot be registered on the internet: it must be a home one.
   if (!nome.includes('.')) return true
   return DI_CASA.some((coda) => nome.endsWith(coda)) || nome === hostname().toLowerCase()
 }
 
-/** La pagina pubblica di Fioca, oppure la pagina servita da questo stesso indirizzo. */
+/**
+ * Whether a web page may call the server: Fioca's public page, or the page served by this
+ * same address.
+ *
+ * @param origin - the `Origin` header
+ * @param host - the `Host` header
+ * @param paginaPubblica - address of the public page
+ * @returns true if allowed
+ */
 export function origineAmmessa(origin: string, host: string, paginaPubblica: string): boolean {
   if (origin === paginaPubblica.replace(/\/$/, '')) return true
   try {

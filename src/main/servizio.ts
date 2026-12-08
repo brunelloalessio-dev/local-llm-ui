@@ -32,11 +32,11 @@ import {
   updateSettings
 } from './store'
 
-/** Chi chiede: la finestra del Mac, oppure un altro dispositivo. */
+/** Who is asking: the window on the computer, or another device. */
 export type Chiamante = { remoto: boolean }
 
-/** Da un altro dispositivo questi non si cambiano. */
-// `retentionDays` è qui perché da fuori basterebbe scrivere 1 per far sparire le chat al prossimo avvio.
+/** These cannot be changed from another device. */
+// ! `retentionDays` is here because writing 1 from outside would wipe the chats at the next start.
 export const CAMPI_SOLO_MAC = [
   'pythonPath',
   'ollamaUrl',
@@ -47,11 +47,17 @@ export const CAMPI_SOLO_MAC = [
   'retentionDays'
 ] as const
 
+/**
+ * The state as sent to a client.
+ *
+ * @param chi - who is asking
+ * @returns settings, chats, automations and the reply in progress
+ */
 export function fotografia(chi: Chiamante) {
   allineaQuaderni()
   const state = getState()
   const { apiKey, ...senzaChiave } = state.settings
-  // Chiave, percorso di Python e indirizzo del modello non escono verso gli altri dispositivi.
+  // ! API key, Python path and model address never go out to the other devices.
   const perGliAltri = { ...senzaChiave, pythonPath: '', ...indirizziPerGliAltri(state.settings) }
   return {
     settings: (chi.remoto ? perGliAltri : state.settings) as Settings,
@@ -62,13 +68,14 @@ export function fotografia(chi: Chiamante) {
   }
 }
 
-/** Una richiesta che parte da sola la decide chi sta al computer, o chi ha il codice. */
+/** A request that runs by itself is decided by whoever is at the computer, or has the code. */
 const automazioniChiuse = (chi: Chiamante): boolean => chi.remoto && !getSettings().richiediCodice
 const SOLO_CON_CODICE = 'Dal telefono le automazioni si cambiano solo con il codice d’accesso acceso.'
 
+/** One operation: receives the request body and the caller. */
 type Esecuzione = (corpo: Corpo, chi: Chiamante) => unknown
 
-/** Dopo queste gli altri schermi rileggono. setActive no: ognuno guarda la chat che vuole. */
+/** After these the other screens reload. Not setActive: each one looks at the chat it likes. */
 const CAMBIANO: NomeOperazione[] = [
   'saveSettings',
   'createConversation',
@@ -86,7 +93,14 @@ const CAMBIANO: NomeOperazione[] = [
   'provaAutomazione'
 ]
 
+/**
+ * Wraps an operation so that the other screens are told to reload once it is done.
+ *
+ * @param esegui - the operation
+ * @returns the wrapped one; for a promise it notifies when it settles
+ */
 function avvisando(esegui: Esecuzione): Esecuzione {
+  /** Tells every screen to reload. */
   const avvisa = () => pubblica({ type: 'cambiato' })
   return (corpo, chi) => {
     const esito = esegui(corpo, chi)
@@ -96,6 +110,13 @@ function avvisando(esegui: Esecuzione): Esecuzione {
   }
 }
 
+/**
+ * Builds the operations that the window and the network server share.
+ * Everything in `corpo` comes from outside and is checked before use.
+ *
+ * @param dopoImpostazioni - called after the settings are saved
+ * @returns the operations by name
+ */
 export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazione, Esecuzione> {
   const operazioni: Record<NomeOperazione, Esecuzione> = {
     getState: (_corpo, chi) => fotografia(chi),
@@ -116,7 +137,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     saveSettings: (corpo, chi) => {
       const parziale = impostazioniRicevute(corpo)
       if (chi.remoto) for (const chiave of CAMPI_SOLO_MAC) delete parziale[chiave]
-      // L'ora del digest è un'automazione: vale la stessa regola.
+      // The digest time is an automation: the same rule applies.
       if (automazioniChiuse(chi)) delete parziale.digestOra
       const prima = getSettings().apriAllAvvio
       updateSettings(parziale)
@@ -131,14 +152,14 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     renameConversation: (corpo, chi) => {
-      // Il titolo lo accorcia chi lo salva.
+      // Whoever saves the title also shortens it.
       if (typeof corpo.title === 'string') renameConversation(testo(corpo.id), corpo.title)
       return fotografia(chi)
     },
 
     deleteConversation: (corpo, chi) => {
       const id = testo(corpo.id)
-      // Se sta rispondendo lì si ferma prima: quello che ha scritto resta, per «Annulla».
+      // If it is answering there, stop first: what was written stays, for «Annulla».
       if (rispostaInCorso()?.conversationId === id) stopChat()
       deleteConversation(id)
       return fotografia(chi)
@@ -172,14 +193,14 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     decidiMemoria: (corpo, chi) => {
-      // Solo un sì o un no veri: la scritta "false" non deve valere un sì.
+      // Only a real yes or no: the string "false" must not count as yes.
       if (typeof corpo.tieni === 'boolean') decidiMemoria(testo(corpo.conversationId), testo(corpo.messageId), corpo.tieni)
       return fotografia(chi)
     },
 
     setActive: (corpo, chi) => {
       const id = testo(corpo.id)
-      // Un id che non è di nessuna chat non si salva. Vuoto vuol dire nessuna chat aperta.
+      // An id that matches no chat is not saved. Empty means no chat is open.
       if (getConversation(id)) setActive(id)
       else if (corpo.id === '' || corpo.id == null) setActive(null)
       return fotografia(chi)
@@ -205,7 +226,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     leggiArchivio: () => esportaArchivio(),
 
     importaArchivio: (corpo, chi) => {
-      // Sostituisce tutto: con la rete di casa aperta lo fa solo chi sta al computer.
+      // It replaces everything: with the home network open, only whoever is at the computer may.
       const rifiuto = chi.remoto
         ? 'Una copia si rimette solo dal computer.'
         : rispostaInCorso()
@@ -237,7 +258,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
       return { ok: true, state: fotografia(chi) }
     },
 
-    // Provarne una è come scrivere in chat: si può anche dal telefono senza codice.
+    // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (corpo, chi) => {
       const automazione = getAutomazioni().find((item) => item.id === testo(corpo.id))
       const rifiuto = !automazione ? 'Questa automazione non c’è più.' : rispostaInCorso() ? OCCUPATO : ''

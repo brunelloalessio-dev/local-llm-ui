@@ -16,11 +16,16 @@ import { inProva, porta } from './percorsi'
 import { creaServizio } from './servizio'
 import { getSettings } from './store'
 
-/** Pagina pubblica. Si riempie dopo il deploy. */
+/** The public page. Filled in after the deploy. */
 export const PAGINA_WEB = 'https://lume-lemon-eight.vercel.app'
 
+/** What accesso.json holds: the secret asked of other devices. */
 type Accesso = { token: string }
 
+/**
+ * Server state: current server, token, listening address, a counter that cancels stale
+ * restarts, the last network error and whether another device ever connected.
+ */
 let server: Server | null = null
 let accesso: Accesso = { token: '' }
 let ascolto: '127.0.0.1' | '0.0.0.0' | null = null
@@ -28,10 +33,16 @@ let generazione = 0
 let erroreRete: string | null = null
 let visto = false
 
+/**
+ * Where the token is stored.
+ *
+ * @returns the path of accesso.json
+ */
 function fileAccesso(): string {
   return join(app.getPath('userData'), 'accesso.json')
 }
 
+/** Loads the access token, creating and saving a new one if there is none. */
 function caricaAccesso(): void {
   try {
     const parsed = JSON.parse(readFileSync(fileAccesso(), 'utf8')) as Partial<Accesso>
@@ -40,7 +51,7 @@ function caricaAccesso(): void {
       return
     }
   } catch {
-    /* si crea sotto */
+    /* created below */
   }
   accesso = { token: randomBytes(24).toString('base64url') }
   const dir = dirname(fileAccesso())
@@ -48,31 +59,61 @@ function caricaAccesso(): void {
   writeFileSync(fileAccesso(), JSON.stringify(accesso, null, 2), 'utf8')
 }
 
+/**
+ * A link that carries address and token to a device. The data sits after `#`, which browsers
+ * do not send to the server.
+ *
+ * @param page - the page to open
+ * @param api - the computer's address
+ * @returns the link
+ */
 export function linkAccesso(page: string, api: string): string {
   const payload = Buffer.from(JSON.stringify({ url: api, token: accesso.token }), 'utf8').toString('base64url')
   return `${page.replace(/\/$/, '')}/#accesso=${payload}`
 }
 
+/**
+ * What the window shows about connecting other devices.
+ *
+ * @returns links, addresses, error and whether a device was seen
+ */
 export function remoteInfo(): RemoteInfo {
   const host = indirizzoDiCasa()
   const lanApi = host ? `http://${host}:${porta()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
-  // La copia di prova non si annuncia: lume.local porterebbe all'app installata.
+  // The test copy does not announce itself: lume.local would lead to the installed app.
   const nome = inProva() ? null : `http://lume.local:${porta()}`
   return { role: 'host', lanLink, errore: erroreRete, indirizzo: lanApi, nome, visto }
 }
 
+/**
+ * Whether another device has connected since startup.
+ *
+ * @returns true once one has
+ */
 export function dispositivoVisto(): boolean {
   return visto
 }
 
-/** Il computer che si chiama da solo, anche con l'indirizzo di casa, non conta. */
+/**
+ * Whether a request comes from another device. The computer calling itself, even through its
+ * home address, does not count.
+ *
+ * @param req - the request
+ * @returns true for a different machine
+ */
 function altroDispositivo(req: IncomingMessage): boolean {
   const da = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '')
   if (!da || da === '::1' || da.startsWith('127.')) return false
   return !Object.values(networkInterfaces()).some((elenco) => elenco?.some((rete) => rete.address === da))
 }
 
+/**
+ * Checks the bearer token in constant time.
+ *
+ * @param req - the request
+ * @returns true if it matches
+ */
 function autorizzato(req: IncomingMessage): boolean {
   const header = String(req.headers.authorization || '')
   const got = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
@@ -82,6 +123,12 @@ function autorizzato(req: IncomingMessage): boolean {
   return timingSafeEqual(a, b)
 }
 
+/**
+ * Adds the CORS headers, only for allowed origins.
+ *
+ * @param req - the request
+ * @param res - the response
+ */
 function cors(req: IncomingMessage, res: ServerResponse): void {
   const origin = String(req.headers.origin || '')
   if (!origin) return
@@ -94,18 +141,38 @@ function cors(req: IncomingMessage, res: ServerResponse): void {
   if (origin === pagina) res.setHeader('Access-Control-Allow-Private-Network', 'true')
 }
 
-/** Sotto questa misura comprimere non ripaga. */
+/** Below this size compressing does not pay off. */
 const DA_COMPRIMERE = 1024
 
+/**
+ * Whether the client accepts gzip.
+ *
+ * @param req - the request
+ * @returns true if it does
+ */
 function accettaGzip(req: IncomingMessage): boolean {
   return /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))
 }
 
+/**
+ * Headers common to every response with a body.
+ *
+ * @param req - the request
+ * @param res - the response
+ */
 function intestazioni(req: IncomingMessage, res: ServerResponse): void {
   cors(req, res)
   res.setHeader('Vary', 'Origin, Accept-Encoding')
 }
 
+/**
+ * Sends the body, unless the connection is already gone.
+ *
+ * @param res - the response
+ * @param status - HTTP status
+ * @param corpo - the bytes
+ * @param compresso - whether they are gzipped
+ */
 function spedisci(res: ServerResponse, status: number, corpo: Buffer, compresso: boolean): void {
   if (res.destroyed || res.writableEnded) return
   if (compresso) res.setHeader('Content-Encoding', 'gzip')
@@ -113,6 +180,14 @@ function spedisci(res: ServerResponse, status: number, corpo: Buffer, compresso:
   res.end(corpo)
 }
 
+/**
+ * Answers with JSON, compressed when it is worth it.
+ *
+ * @param req - the request
+ * @param res - the response
+ * @param status - HTTP status
+ * @param body - the value to serialise
+ */
 function json(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
   intestazioni(req, res)
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -121,10 +196,17 @@ function json(req: IncomingMessage, res: ServerResponse, status: number, body: u
     spedisci(res, status, corpo, false)
     return
   }
-  // A parte e al livello più leggero: le chat intere escono spesso.
+  // Off the main path and at the lightest level: whole chats go out often.
   gzip(corpo, { level: 1 }, (errore, ridotto) => spedisci(res, status, errore ? corpo : ridotto, !errore))
 }
 
+/**
+ * Reads the request body up to a limit.
+ *
+ * @param req - the request
+ * @param max - bytes allowed
+ * @returns the text; rejects and closes the connection if too big
+ */
 function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
@@ -143,6 +225,14 @@ function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
   })
 }
 
+/**
+ * Reads the body as a JSON object.
+ *
+ * @param req - the request
+ * @param max - bytes allowed
+ * @returns the object, empty if the body is empty or not an object
+ * @throws on invalid JSON or an oversized body
+ */
 async function bodyJson(req: IncomingMessage, max?: number): Promise<Record<string, unknown>> {
   const raw = await readBody(req, max)
   if (!raw) return {}
@@ -151,10 +241,11 @@ async function bodyJson(req: IncomingMessage, max?: number): Promise<Record<stri
   return parsed as Record<string, unknown>
 }
 
+/** Content types of the page's files. */
 const TIPI: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  // Il lettore dei PDF è un modulo .mjs: senza questo tipo il browser non lo avvia.
+  // The PDF reader is an .mjs module: without this type the browser will not run it.
   '.mjs': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -165,11 +256,22 @@ const TIPI: Record<string, string> = {
   '.woff2': 'font/woff2'
 }
 
+/**
+ * Where the built web interface is.
+ *
+ * @returns the folder, or null if not built
+ */
 function cartellaWeb(): string | null {
   const candidati = [join(process.resourcesPath, 'web'), join(app.getAppPath(), 'out', 'web')]
   return candidati.find((dir) => existsSync(join(dir, 'index.html'))) ?? null
 }
 
+/**
+ * Whether a path is a regular file.
+ *
+ * @param percorso - the path
+ * @returns false also if it does not exist
+ */
 function eUnFile(percorso: string): boolean {
   try {
     return statSync(percorso).isFile()
@@ -178,10 +280,16 @@ function eUnFile(percorso: string): boolean {
   }
 }
 
+/** Extensions worth compressing, and the cache of compressed files. */
 const DI_TESTO = new Set(['.html', '.js', '.mjs', '.webmanifest', '.css', '.svg', '.json'])
 const compressi = new Map<string, { quando: number; corpo: Buffer }>()
 
-/** La pagina si comprime una volta sola, finché il file non cambia. */
+/**
+ * A file gzipped once, until it changes.
+ *
+ * @param file - the path
+ * @returns the compressed bytes
+ */
 function fileCompresso(file: string): Buffer {
   const quando = statSync(file).mtimeMs
   const pronto = compressi.get(file)
@@ -191,6 +299,13 @@ function fileCompresso(file: string): Buffer {
   return corpo
 }
 
+/**
+ * Serves a file of the web interface; unknown paths get the page. Paths outside the folder
+ * are never read.
+ *
+ * @param req - the request
+ * @param res - the response
+ */
 function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const root = cartellaWeb()
   if (!root) {
@@ -205,7 +320,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const dentro = pieno.startsWith(base)
   const esiste = dentro && eUnFile(pieno)
   const assets = join(root, 'assets') + sep
-  // Un file sparito con un aggiornamento: dare la pagina al suo posto lascerebbe il telefono sul nero.
+  // A file gone after an update: serving the page in its place would leave the phone black.
   if (!esiste && pieno.startsWith(assets)) {
     res.setHeader('Cache-Control', 'no-store')
     json(req, res, 404, { error: 'File non trovato.' })
@@ -218,16 +333,16 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const corpo = compresso ? fileCompresso(file) : readFileSync(file)
   intestazioni(req, res)
   res.setHeader('Content-Type', TIPI[estensione] || 'application/octet-stream')
-  // Un altro sito non la mette in un riquadro. Nella pagina non si può dire: vale solo come intestazione.
-  // «self» perché AggiornaPagina la ricarica proprio in un riquadro.
+  // Another site cannot put it in a frame. The page itself cannot say so: it only works as a header.
+  // «self» because AggiornaPagina reloads it precisely in a frame.
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'")
   if (file.startsWith(assets)) {
-    // In assets/ il nome porta l'impronta del contenuto: il telefono può tenerli senza richiederli.
+    // In assets/ the name carries a hash of the content: the phone may keep them without asking.
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
   } else if (esiste && file === pagina) {
-    // Il telefono la apre dalla sua copia, anche a computer spento: senza una durata chiederebbe
-    // prima al computer. Le versioni nuove le cerca la pagina stessa (AggiornaPagina).
-    // 30 giorni, rinnovati a ogni collegamento: una versione rotta non resta sul telefono per sempre.
+    // The phone opens it from its own copy, even with the computer off: without a lifetime it would
+    // ask the computer first. The page itself looks for new versions (AggiornaPagina).
+    // 30 days, renewed at each connection: a broken version does not stay on the phone forever.
     res.setHeader('Cache-Control', 'max-age=2592000')
   } else if (estensione === '.html' || estensione === '.webmanifest' || file.endsWith('sw.js')) {
     res.setHeader('Cache-Control', 'no-store')
@@ -235,11 +350,19 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   spedisci(res, 200, corpo, compresso)
 }
 
+/** The same operations the window uses, here called with `remoto: true`. */
 const servizio = creaServizio(() => applicaRete())
 
-/** L'importazione di una copia porta con sé foto e documenti. */
+/** Importing a backup brings photos and documents with it. */
 const CORPO_MASSIMO: Partial<Record<NomeOperazione, number>> = { importaArchivio: 32_000_000 }
 
+/**
+ * Routes an `/api/…` request. ! These paths must not be renamed: installed pages use them.
+ *
+ * @param req - the request
+ * @param res - the response
+ * @param url - the parsed address
+ */
 async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const pathname = url.pathname
   if (pathname === '/api/health') {
@@ -282,8 +405,14 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   json(req, res, 200, await servizio[nome](corpo, { remoto: true }))
 }
 
+/**
+ * Entry point of the HTTP server: never lets an exception escape.
+ *
+ * @param req - the request
+ * @param res - the response
+ */
 function onRequest(req: IncomingMessage, res: ServerResponse): void {
-  // Un indirizzo scritto male non deve far cadere l'app.
+  // A badly written address must not crash the app.
   try {
     rispondi(req, res)
   } catch {
@@ -292,6 +421,12 @@ function onRequest(req: IncomingMessage, res: ServerResponse): void {
   }
 }
 
+/**
+ * Checks host, origin and access code, then serves the API or a file.
+ *
+ * @param req - the request
+ * @param res - the response
+ */
 function rispondi(req: IncomingMessage, res: ServerResponse): void {
   const host = String(req.headers.host || '')
   if (!hostAmmesso(host)) {
@@ -300,7 +435,7 @@ function rispondi(req: IncomingMessage, res: ServerResponse): void {
   }
   const origin = String(req.headers.origin || '')
   const legge = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS'
-  // Un altro sito non legge la risposta, ma senza questo controllo il comando partirebbe lo stesso.
+  // Another site cannot read the reply, but without this check the command would still run.
   if (!legge && origin && !origineAmmessa(origin, host, PAGINA_WEB)) {
     json(req, res, 403, { error: 'Richiesta da un altro sito.' })
     return
@@ -332,12 +467,14 @@ function rispondi(req: IncomingMessage, res: ServerResponse): void {
   json(req, res, 405, { error: 'Metodo non permesso.' })
 }
 
+/** Starts the server, or restarts it if the settings change who may connect. */
 export function applicaRete(): void {
   const settings = getSettings()
   if (settings.richiediCodice) caricaAccesso()
   const host: '127.0.0.1' | '0.0.0.0' = settings.soloMac ? '127.0.0.1' : '0.0.0.0'
   if (server && ascolto === host) return
   const giro = ++generazione
+  /** Creates and starts the server, unless a newer call has taken over. */
   const riparti = () => {
     if (giro !== generazione) return
     server = createServer(onRequest)
@@ -354,7 +491,7 @@ export function applicaRete(): void {
     })
     server.listen(porta(), host, () => {
       if (giro !== generazione) return
-      // La copia di prova non si presenta come lume.local: quel nome è dell'app installata.
+      // The test copy does not present itself as lume.local: that name belongs to the installed app.
       if (host === '0.0.0.0' && !inProva()) avviaAnnuncio(porta())
     })
   }
@@ -369,11 +506,13 @@ export function applicaRete(): void {
   precedente.close(() => riparti())
 }
 
+/** Starts the network server and renews the announcement after sleep. */
 export function startRemote(): void {
   applicaRete()
   powerMonitor?.on('resume', rinnovaAnnuncio)
 }
 
+/** Shuts the server and the announcement down. */
 export function stopRemote(): void {
   generazione += 1
   fermaAnnuncio()

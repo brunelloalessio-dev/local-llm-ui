@@ -30,13 +30,20 @@ export {
 export { allineaQuaderni, fileQuaderno, updateSettings } from './storage/preferences'
 export { defaultSettings } from './storage/settings'
 
+/**
+ * Loads chats and settings from disk into memory, once at startup.
+ * With no data file it imports the old app's data or starts fresh; with a broken one it
+ * sets it aside and falls back to the last good backup.
+ *
+ * @returns the state now in use
+ */
 export function loadStore(): PersistedState {
   const target = filePath()
   if (!existsSync(target)) {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
     const daPrima = !inProva() && existsSync(precedente)
     const importato = daPrima ? leggi(precedente) : null
-    // Con la vecchia app o delle copie lì accanto Fioca c'era già, anche se dati.json non c'è.
+    // With the old app or some backups next to it, Fioca was already here even without dati.json.
     const daZero = !daPrima && copie().length === 0
     setData(importato ?? (daZero ? datiNuovi() : { settings: defaultSettings(), conversations: [], activeId: null }))
     allineaQuaderni()
@@ -51,7 +58,7 @@ export function loadStore(): PersistedState {
     setData(letto)
     const note = allineaQuaderni()
     const automazioni = sistemaAutomazioni()
-    // La pulizia va fatta prima di decidere se salvare: dentro l'`||` una nota cambiata la saltava.
+    // ! Clean up before deciding whether to save: inside the `||` a changed note would skip it.
     const archivio = sistemaArchivio()
     if (note || archivio || automazioni) persist()
   } else {
@@ -59,7 +66,7 @@ export function loadStore(): PersistedState {
     try {
       renameSync(target, broken)
     } catch {
-      /* se non si rinomina, si sovrascrive comunque con uno stato pulito */
+      /* if it cannot be renamed, a clean state overwrites it anyway */
     }
     setData(ultimaCopiaBuona() ?? { settings: defaultSettings(), conversations: [], activeId: null })
     allineaQuaderni()
@@ -69,23 +76,39 @@ export function loadStore(): PersistedState {
   return data
 }
 
+/**
+ * The whole state held in memory.
+ *
+ * @returns the live object, not a copy
+ */
 export function getState(): PersistedState {
   return data
 }
 
-/** Le domande del primo avvio: solo su dati nati adesso, e finché non c'è niente da perdere. */
+/**
+ * Whether to ask the first-run questions: only on data created just now, and only while
+ * there is nothing to lose.
+ *
+ * @returns true while the questions are still unanswered
+ */
 export function primaVolta(): boolean {
-  // Una chat scritta intanto dal telefono: restano le scelte di partenza, senza più chiedere.
+  // A chat written meanwhile from the phone: the starting choices stay, and we stop asking.
   if (data.daScegliere && data.conversations.some((chat) => chat.messages.length > 0)) sceltaFatta()
   return data.daScegliere === true
 }
 
+/** Records that the first-run questions are answered. */
 export function sceltaFatta(): void {
   if (!data.daScegliere) return
   delete data.daScegliere
   persist()
 }
 
+/**
+ * The current settings.
+ *
+ * @returns the live settings object
+ */
 export function getSettings(): Settings {
   return data.settings
 }

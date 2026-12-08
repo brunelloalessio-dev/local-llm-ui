@@ -3,6 +3,7 @@ import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 
+/** A tool call being assembled from the stream; `raw` collects argument fragments. */
 type AccCall = {
   id?: string
   name: string
@@ -10,6 +11,13 @@ type AccCall = {
   raw: string
 }
 
+/**
+ * Normalises the server address so that it ends in `/v1`.
+ *
+ * @param url - as typed
+ * @returns the base address, or empty
+ * @example radice('http://127.0.0.1:1234/') // 'http://127.0.0.1:1234/v1'
+ */
 function radice(url: string): string {
   const pulito = url.trim().replace(/\/+$/, '')
   if (!pulito) return ''
@@ -17,6 +25,12 @@ function radice(url: string): string {
   return `${pulito}/v1`
 }
 
+/**
+ * Request headers, with the key if there is one.
+ *
+ * @param apiKey - may be empty
+ * @returns the headers
+ */
 function intestazioni(apiKey: string): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const chiave = apiKey.trim()
@@ -24,6 +38,13 @@ function intestazioni(apiKey: string): Record<string, string> {
   return headers
 }
 
+/**
+ * Turns a server error into words.
+ *
+ * @param status - HTTP status, 0 if unreachable
+ * @param body - the error text
+ * @returns the message to show
+ */
 function spiega(status: number, body: string): string {
   const text = body.replace(/\s+/g, ' ').trim().slice(0, 400)
   if (status === 401 || status === 403) return 'Il server ha rifiutato la chiave API.'
@@ -35,12 +56,24 @@ function spiega(status: number, body: string): string {
   return text ? `Il server ha risposto con un errore (${status}): ${text}` : `Il server ha risposto con un errore (${status}).`
 }
 
+/**
+ * Rebuilds a data URL from bare base64, guessing the type from its first characters.
+ *
+ * @param raw - the base64 image
+ * @returns a PNG, WebP or (by default) JPEG data URL
+ */
 function dataUrlImmagine(raw: string): string {
   if (raw.startsWith('iVBOR')) return `data:image/png;base64,${raw}`
   if (raw.startsWith('UklGR')) return `data:image/webp;base64,${raw}`
   return `data:image/jpeg;base64,${raw}`
 }
 
+/**
+ * Adds a tool name fragment.
+ *
+ * @param call - the call being assembled
+ * @param name - the new fragment
+ */
 function applicaNome(call: AccCall, name: string): void {
   if (!name) return
   if (!call.name || name.startsWith(call.name)) {
@@ -50,6 +83,12 @@ function applicaNome(call: AccCall, name: string): void {
   if (!call.name.startsWith(name) && !call.name.includes(name)) call.name += name
 }
 
+/**
+ * Adds argument data: JSON text arriving in pieces, or ready objects.
+ *
+ * @param call - the call being assembled
+ * @param incoming - the new data
+ */
 function applicaArgomenti(call: AccCall, incoming: unknown): void {
   if (incoming == null) return
   if (typeof incoming === 'string') {
@@ -60,7 +99,7 @@ function applicaArgomenti(call: AccCall, incoming: unknown): void {
         call.arguments = parsed as Record<string, unknown>
       }
     } catch {
-      /* JSON ancora incompleto */
+      /* JSON still incomplete */
     }
     return
   }
@@ -69,6 +108,12 @@ function applicaArgomenti(call: AccCall, incoming: unknown): void {
   }
 }
 
+/**
+ * Merges the tool calls of one stream chunk into those collected so far.
+ *
+ * @param acc - collected calls, modified in place
+ * @param incoming - the chunk's `tool_calls`
+ */
 function accumula(acc: AccCall[], incoming: unknown): void {
   if (!Array.isArray(incoming)) return
   for (const raw of incoming) {
@@ -87,6 +132,14 @@ function accumula(acc: AccCall[], incoming: unknown): void {
   }
 }
 
+/**
+ * Converts one stored turn to the OpenAI format. Tool results must quote the id of the call
+ * they answer, so the ids still waiting are passed along.
+ *
+ * @param message - the turn
+ * @param attesi - ids of calls not yet answered
+ * @returns the converted message and the ids still waiting
+ */
 function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<string, unknown>; attesi: string[] } {
   if (message.role === 'assistant' && message.tool_calls?.length) {
     const ids = message.tool_calls.map((call, i) => call.id || `call_${i + 1}`)
@@ -127,6 +180,13 @@ function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<str
   return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: testoDelTurno(message) } }
 }
 
+/**
+ * The whole request history in OpenAI format.
+ *
+ * @param system - system prompt
+ * @param messages - the chat context
+ * @returns the messages to send
+ */
 function messaggi(system: string, messages: OllamaMessage[]): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [{ role: 'system', content: system }]
   let attesi: string[] = []
@@ -138,6 +198,12 @@ function messaggi(system: string, messages: OllamaMessage[]): Record<string, unk
   return out
 }
 
+/**
+ * The collected calls in the app's format.
+ *
+ * @param calls - as assembled from the stream
+ * @returns only those with a name, each with an id
+ */
 function chiamate(calls: AccCall[]): OllamaToolCall[] {
   return calls
     .filter((call) => call.name)
@@ -147,6 +213,12 @@ function chiamate(calls: AccCall[]): OllamaToolCall[] {
     }))
 }
 
+/**
+ * The server's state and models. Never throws.
+ *
+ * @param settings - address and key
+ * @returns the status; memory is never managed from here
+ */
 export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
   const root = radice(settings.openaiBaseUrl)
   if (!root) {
@@ -176,6 +248,16 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
   }
 }
 
+/**
+ * A single request without streaming. See `askOnce`.
+ *
+ * @param settings - address and key
+ * @param model - the model
+ * @param system - instructions
+ * @param user - the content
+ * @param signal - aborts it
+ * @returns the reply text, empty if there is no address or the server errors
+ */
 export async function askOpenAi(
   settings: Settings,
   model: string,
@@ -204,6 +286,18 @@ export async function askOpenAi(
   return data.choices?.[0]?.message?.content || ''
 }
 
+/**
+ * Streams an answer from an OpenAI-style server. See `streamChat`.
+ *
+ * @param settings - address, key and temperature
+ * @param model - the model
+ * @param system - system prompt
+ * @param messages - the chat context
+ * @param tools - tools offered, or null
+ * @param handlers - receive the text as it arrives
+ * @returns the whole answer with any tool calls
+ * @throws a readable error, or the abort
+ */
 export async function streamOpenAi(
   settings: Settings,
   model: string,
@@ -224,6 +318,7 @@ export async function streamOpenAi(
   }
   if (tools?.length) body.tools = tools
 
+  /** Sends the request; called again if the tools have to be dropped. */
   const invia = async (): Promise<Response> => {
     try {
       return await fetch(`${root}/chat/completions`, {
@@ -256,6 +351,7 @@ export async function streamOpenAi(
   const calls: AccCall[] = []
   let finito = false
 
+  /** Handles one server-sent event line (`data: …`). */
   const consume = (line: string) => {
     const trimmed = line.trim()
     if (!trimmed.startsWith('data:')) return

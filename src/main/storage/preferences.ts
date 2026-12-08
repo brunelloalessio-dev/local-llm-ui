@@ -6,6 +6,14 @@ import { data } from './state'
 import { persist } from './disk'
 import { cambiaDigest } from './automations'
 
+/**
+ * Applies a settings change: validates it, keeps projects, chats, digest and note files in
+ * step, and saves.
+ *
+ * @param partial - only the fields to change
+ * @param adesso - the current moment, for the digest
+ * @returns the resulting settings
+ */
 export function updateSettings(partial: Partial<Settings>, adesso = new Date()): Settings {
   if (partial.quaderni === undefined) allineaQuaderni()
   const corretto =
@@ -19,10 +27,10 @@ export function updateSettings(partial: Partial<Settings>, adesso = new Date()):
   }
   const digestPrima = data.settings.digestOra
   data.settings = clampSettings(next)
-  // Le Impostazioni rimandano tutti i campi: solo un valore diverso tocca l'automazione.
+  // Settings sends every field back: only a different value touches the automation.
   if (data.settings.digestOra !== digestPrima) cambiaDigest(data.settings.digestOra, adesso)
   for (const conversation of data.conversations) {
-    // Le chat di un progetto eliminato restano, fuori dalle cartelle.
+    // Chats of a deleted project stay, outside the folders.
     if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
       conversation.quadernoId = quadernoBase(data.settings.quaderni).id
     }
@@ -30,13 +38,17 @@ export function updateSettings(partial: Partial<Settings>, adesso = new Date()):
   try {
     scriviQuaderni(data.settings.quaderni)
   } catch {
-    /* la nota resta in dati.json anche se il file non si scrive */
+    /* the note stays in dati.json even if the file cannot be written */
   }
   persist()
   return data.settings
 }
 
-/** Rilegge i file Markdown. Li crea se mancano. */
+/**
+ * Reads the Markdown note files again, creating the missing ones.
+ *
+ * @returns true if a note had changed and was saved; false also on error
+ */
 export function allineaQuaderni(): boolean {
   try {
     const letti = leggiNoteDaFile(data.settings.quaderni)
@@ -55,6 +67,12 @@ export function allineaQuaderni(): boolean {
   }
 }
 
+/**
+ * The note file of a project, refreshed before it is opened.
+ *
+ * @param id - the project
+ * @returns its path, or null if there is no such project
+ */
 export function fileQuaderno(id: string): string | null {
   if (!data.settings.quaderni.some((quaderno) => quaderno.id === id)) return null
   allineaQuaderni()

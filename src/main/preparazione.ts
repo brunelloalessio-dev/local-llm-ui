@@ -1,6 +1,6 @@
 /**
- * Quello che serve per partire: Ollama, un modello, il Python della ricerca.
- * Si controlla e si sistema solo dalla finestra del computer (vedi index.ts).
+ * What is needed to get started: Ollama, a model, the Python for web search.
+ * ! Checked and fixed only from the window on the computer (see index.ts).
  */
 import { app } from 'electron'
 import { execFile } from 'child_process'
@@ -19,8 +19,17 @@ import { pythonDiPartenza } from './percorsi'
 import { dispositivoVisto } from './remote'
 import { getSettings, getState, primaVolta, saveConversation, sceltaFatta, updateSettings } from './store'
 
+/** Outcome of an external command. */
 type Esito = { ok: boolean; uscita: string; errori: string }
 
+/**
+ * Runs a command, never rejecting.
+ *
+ * @param comando - the executable
+ * @param argomenti - its arguments
+ * @param attesa - timeout in milliseconds
+ * @returns success flag, stdout and stderr
+ */
 function esegui(comando: string, argomenti: string[], attesa = 20_000): Promise<Esito> {
   return new Promise((resolve) => {
     execFile(
@@ -32,9 +41,14 @@ function esegui(comando: string, argomenti: string[], attesa = 20_000): Promise<
   })
 }
 
+/** The video memory reading, done once. */
 let scheda: Promise<number | null> | null = null
 
-/** Si legge solo dalle schede NVIDIA: per le altre si consiglia in base alla memoria. */
+/**
+ * Video memory, read only from NVIDIA cards: for the others the advice is based on RAM.
+ *
+ * @returns gigabytes, or null if unknown
+ */
 function memoriaVideo(): Promise<number | null> {
   if (process.platform === 'darwin') return Promise.resolve(null)
   scheda ??= esegui('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then((esito) => {
@@ -44,16 +58,25 @@ function memoriaVideo(): Promise<number | null> {
   return scheda
 }
 
+/**
+ * This computer's memory and the model suggested for it.
+ *
+ * @returns RAM, video memory and the suggested model
+ */
 async function consigliato() {
   const videoGb = await memoriaVideo()
   const memoriaGb = totalmem() / 1024 ** 3
   return { memoriaGb, videoGb, modello: modelloConsigliato({ memoriaGb, videoGb, mac: process.platform === 'darwin' }) }
 }
 
-/** I Python installati sul computer, dal più probabile. */
+/**
+ * The Pythons that may be installed, most likely first.
+ *
+ * @returns pairs of command and leading arguments
+ */
 function candidati(): [string, string[]][] {
   if (process.platform === 'win32') {
-    // Appena installato non è ancora nel PATH di Fioca: si guarda anche dove finisce di solito.
+    // Just installed, it is not yet in Fioca's PATH: also look where it usually ends up.
     const base = join(process.env.LOCALAPPDATA || '', 'Programs', 'Python')
     const installati = existsSync(base)
       ? readdirSync(base)
@@ -65,8 +88,8 @@ function candidati(): [string, string[]][] {
     return [['py', ['-3']], ...installati.map((file): [string, string[]] => [file, []]), ['python', []]]
   }
   if (process.platform !== 'darwin') return [['python3', []]]
-  // Un'app aperta dal Finder non ha il PATH del Terminale. /usr/bin/python3 no: senza gli
-  // strumenti di Apple apre una finestra di installazione, ed è comunque troppo vecchio.
+  // An app opened from the Finder lacks the Terminal's PATH. Not /usr/bin/python3: without
+  // Apple's tools it opens an installation window, and it is too old anyway.
   return [
     '/Library/Frameworks/Python.framework/Versions/Current/bin/python3',
     '/opt/homebrew/bin/python3',
@@ -76,6 +99,11 @@ function candidati(): [string, string[]][] {
     .map((file): [string, string[]] => [file, []])
 }
 
+/**
+ * The first installed Python that is recent enough.
+ *
+ * @returns command and arguments, or null
+ */
 async function pythonDiSistema(): Promise<[string, string[]] | null> {
   for (const [comando, prima] of candidati()) {
     const esito = await esegui(comando, [...prima, '-c', 'import sys; print("%d.%d" % sys.version_info[:2])'])
@@ -84,11 +112,16 @@ async function pythonDiSistema(): Promise<[string, string[]] | null> {
   return null
 }
 
+/** Last known state of web search, whether it is being set up, and the check in progress. */
 let ricerca: Ricerca | null = null
 let preparando = false
 let inControllo: Promise<Ricerca> | null = null
 
-/** Più richieste insieme aspettano lo stesso controllo. */
+/**
+ * Checks web search again. Simultaneous requests wait for the same check.
+ *
+ * @returns the new state
+ */
 function aggiornaRicerca(): Promise<Ricerca> {
   inControllo ??= controllaRicerca()
     .then((esito) => (ricerca = esito))
@@ -96,26 +129,47 @@ function aggiornaRicerca(): Promise<Ricerca> {
   return inControllo
 }
 
+/**
+ * Tells whether web search is ready, can be set up, or lacks Python.
+ *
+ * @returns the state
+ */
 async function controllaRicerca(): Promise<Ricerca> {
   const python = getSettings().pythonPath
-  // A strumenti.py, oltre a Python, serve solo la libreria.
+  // Besides Python, strumenti.py only needs the library.
   if (python && existsSync(python) && (await esegui(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
   if (existsSync(pythonDiPartenza()) || (await pythonDiSistema())) return { stato: 'da-preparare' }
   return { stato: 'manca-python' }
 }
 
+/**
+ * The list of Python libraries shipped with the app.
+ *
+ * @returns the path of requirements.txt
+ */
 function requisiti(): string {
   const base = app.isPackaged ? process.resourcesPath : app.getAppPath()
   return join(base, 'python', 'requirements.txt')
 }
 
+/**
+ * Records a failed setup, adding the last line of the error output.
+ *
+ * @param frase - what failed
+ * @param esito - the command's outcome
+ * @returns the state to show
+ */
 function nonRiuscita(frase: string, esito: Esito): Ricerca {
   const ultima = esito.errori.trim().split('\n').filter(Boolean).pop() || ''
   ricerca = { stato: 'da-preparare', errore: `${frase} ${ultima.slice(0, 200)}`.trim() }
   return ricerca
 }
 
-/** Crea il Python di Fioca, se non c'è, e ci mette la libreria. Non cancella niente. */
+/**
+ * Creates Fioca's Python, if missing, and installs the library into it. Deletes nothing.
+ *
+ * @returns the resulting state
+ */
 async function preparaRicerca(): Promise<Ricerca> {
   if (preparando) return { stato: 'da-preparare', inCorso: true }
   preparando = true
@@ -137,10 +191,16 @@ async function preparaRicerca(): Promise<Ricerca> {
   }
 }
 
+/** The model download in progress, and what stops it. */
 let scaricamento: Scaricamento | null = null
 let fermo: AbortController | null = null
 
-/** Il modello diventa quello di partenza, anche nelle chat ancora vuote. */
+/**
+ * Makes a model the default, also for chats still empty. For the suggested model the context
+ * is reduced if it needs less.
+ *
+ * @param nome - the model
+ */
 async function usa(nome: string): Promise<void> {
   const settings = getSettings()
   const { modello } = await consigliato()
@@ -154,11 +214,15 @@ async function usa(nome: string): Promise<void> {
   pubblica({ type: 'risincronizza' })
 }
 
-/** Lo spazio libero sul disco dei modelli di Ollama. `null` se non si riesce a sapere. */
+/**
+ * Free space on the disk holding Ollama's models.
+ *
+ * @returns bytes, or `null` if it cannot be known
+ */
 async function spazioPerModelli(): Promise<number | null> {
-  // Stesso posto su Mac e Windows, salvo OLLAMA_MODELS.
+  // Same place on Mac and Windows, unless OLLAMA_MODELS says otherwise.
   let cartella = process.env.OLLAMA_MODELS || join(app.getPath('home'), '.ollama', 'models')
-  // Al primo modello la cartella può non esserci ancora: vale il disco di quella sopra.
+  // At the first model the folder may not exist yet: the disk of the one above counts.
   while (!existsSync(cartella) && dirname(cartella) !== cartella) cartella = dirname(cartella)
   try {
     const disco = await statfs(cartella)
@@ -168,8 +232,17 @@ async function spazioPerModelli(): Promise<number | null> {
   }
 }
 
+/** Message for a download cut short; retrying resumes it. */
 const INTERROTTO = 'Lo scaricamento si è interrotto. Riprova: riparte da dove era.'
 
+/**
+ * Downloads a model through Ollama, updating the progress as it goes and stopping if the
+ * disk is too full.
+ *
+ * @param stato - progress, modified in place
+ * @param segnale - aborts the download
+ * @throws with a readable message on failure
+ */
 async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promise<void> {
   const radice = getSettings().ollamaUrl.replace(/\/+$/, '')
   const risposta = await fetch(`${radice}/api/pull`, {
@@ -196,13 +269,13 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
       if (esito.finito) finito = true
     }
     Object.assign(stato, somma(strati))
-    // Quanto pesa lo dice solo Ollama, un pezzo alla volta: si guarda appena ne compare uno,
-    // prima che arrivino i gigabyte. Quello già scaricato la volta prima non conta.
+    // Only Ollama knows the size, one layer at a time: check as soon as one appears, before the
+    // gigabytes arrive. What was downloaded last time does not count.
     if (stato.totale > controllato && ollamaQui(radice)) {
       controllato = stato.totale
       const rifiuto = mancaSpazio(await spazioPerModelli(), stato.totale - stato.fatto)
       if (rifiuto) {
-        // Chiudere la richiesta ferma lo scaricamento anche dentro Ollama.
+        // Closing the request stops the download inside Ollama too.
         await lettore.cancel().catch(() => undefined)
         throw new Error(rifiuto)
       }
@@ -212,6 +285,11 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
   if (!finito) throw new Error(INTERROTTO)
 }
 
+/**
+ * Starts a download in the background, unless one is already running or the name is invalid.
+ *
+ * @param nome - the model to download
+ */
 function scarica(nome: string): void {
   if (scaricamento && !scaricamento.finito && !scaricamento.errore) return
   if (!/^[\w.:/-]{1,120}$/.test(nome)) return
@@ -229,25 +307,32 @@ function scarica(nome: string): void {
       const message = error instanceof Error ? error.message : String(error)
       stato.errore = /fetch failed|ECONNREFUSED/i.test(message)
         ? 'Ollama non risponde.'
-        : // Così Node chiama una connessione caduta a metà, per esempio se Ollama si chiude.
+        : // This is what Node calls a connection dropped halfway, e.g. if Ollama closes.
           /terminated|ECONNRESET|other side closed/i.test(message)
           ? INTERROTTO
           : message
     })
 }
 
+/** Stops the download and forgets it. */
 function ferma(): void {
   fermo?.abort()
   scaricamento = null
 }
 
+/**
+ * Asks the default model for one sentence, to show that it works.
+ *
+ * @returns the sentence and the seconds taken, or why it failed
+ */
 async function prova(): Promise<EsitoProva> {
   if (rispostaInCorso()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
   const settings = getSettings()
   const inizio = Date.now()
+  /** Seconds since the test started, at least 1. */
   const secondi = () => Math.max(1, Math.round((Date.now() - inizio) / 1000))
   try {
-    // Stesso num_ctx delle chat, così il modello resta caricato per la prima domanda vera.
+    // Same num_ctx as the chats, so the model stays loaded for the first real question.
     const risposta = await streamChat(
       { ...settings, think: false },
       settings.defaultModel,
@@ -269,6 +354,12 @@ async function prova(): Promise<EsitoProva> {
   }
 }
 
+/**
+ * The whole checklist as the window shows it.
+ *
+ * @param ricontrolla - check web search again instead of using the last result
+ * @returns computer, model, download, search and devices
+ */
 async function stato(ricontrolla = false): Promise<Preparazione> {
   const settings = getSettings()
   if (!preparando && (ricontrolla || !ricerca)) await aggiornaRicerca()
@@ -278,7 +369,7 @@ async function stato(ricontrolla = false): Promise<Preparazione> {
     memoriaGb: computer.memoriaGb,
     videoGb: computer.videoGb,
     consigliato: computer.modello,
-    // Un modello scritto senza etichetta in Ollama si chiama «:latest»: è lo stesso.
+    // A model written without a tag is called «:latest» in Ollama: it is the same one.
     status: installato(status.models, settings.defaultModel)
       ? { ...status, models: [...new Set([...status.models, settings.defaultModel])] }
       : status,
@@ -289,6 +380,7 @@ async function stato(ricontrolla = false): Promise<Preparazione> {
   }
 }
 
+/** The operations the window can call over IPC; they are not in `operazioni.ts` on purpose. */
 export const PREPARAZIONE: PreparazioneApi = {
   stato,
   scarica: async (nome) => scarica(String(nome)),

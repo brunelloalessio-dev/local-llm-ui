@@ -1,12 +1,25 @@
 import { DOCUMENTO_MAX } from '../../shared/documenti'
 import type { ChatStart, Conversation, Documento, UiMessage, Versione } from '../../shared/types'
 
+/**
+ * The provisional title of a chat, cut from its first message.
+ *
+ * @param text - the first message, or an attachment name
+ * @returns at most 48 characters plus an ellipsis
+ * @example titleFrom('  ') // 'Nuova chat'
+ */
 export function titleFrom(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim()
   if (!clean) return 'Nuova chat'
   return clean.length > 48 ? `${clean.slice(0, 48).trimEnd()}…` : clean
 }
 
+/**
+ * Extracts the base64 payload of a photo, accepting only JPEG, PNG and WebP of a sane size.
+ *
+ * @param dataUrl - the `data:image/...` URL sent by the client
+ * @returns the bare base64, or null if missing, malformed or too big
+ */
 export function base64Foto(dataUrl: string | undefined): string | null {
   if (!dataUrl) return null
   const match = dataUrl.match(/^data:image\/(?:jpeg|jpg|png|webp);base64,([a-z0-9+/=\s]+)$/i)
@@ -16,6 +29,12 @@ export function base64Foto(dataUrl: string | undefined): string | null {
   return raw
 }
 
+/**
+ * Cleans one attached document: one-line name, no NUL characters, capped text.
+ *
+ * @param input - the document as received
+ * @returns the safe copy, marked `tagliato` if truncated, or null if empty
+ */
 function documentoPulito(input: Documento | undefined): Documento | null {
   if (!input) return null
   const nome = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
@@ -24,6 +43,12 @@ function documentoPulito(input: Documento | undefined): Documento | null {
   return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENTO_MAX }
 }
 
+/**
+ * The documents of a request, cleaned. At most two are kept.
+ *
+ * @param request - may carry `documenti` or the single `documento`
+ * @returns the usable documents, possibly none
+ */
 export function documentiRichiesta(request: ChatStart): Documento[] {
   const grezzi = request.documenti?.length ? request.documenti : request.documento ? [request.documento] : []
   const out: Documento[] = []
@@ -35,6 +60,13 @@ export function documentiRichiesta(request: ChatStart): Documento[] {
   return out
 }
 
+/**
+ * Validates the earlier versions of an answer, which the client sends back on a retry.
+ * Sizes are capped because they end up on disk. At most two are kept.
+ *
+ * @param input - the versions as received
+ * @returns the safe versions, or undefined if there are none
+ */
 export function versioniRichiesta(input: Versione[] | undefined): Versione[] | undefined {
   if (!Array.isArray(input)) return undefined
   const out: Versione[] = []
@@ -55,6 +87,13 @@ export function versioniRichiesta(input: Versione[] | undefined): Versione[] | u
   return out.length ? out : undefined
 }
 
+/**
+ * Finds a message by id.
+ *
+ * @param conversation - where to look
+ * @param id - the assistant message id
+ * @returns that message, or a new empty one that is not added to the chat
+ */
 export function assistantMessage(conversation: Conversation, id: string): UiMessage {
   return (
     conversation.messages.find((message) => message.id === id) ?? {

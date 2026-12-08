@@ -15,23 +15,46 @@ import type { PersistedState, Settings } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
 
+/**
+ * The data file.
+ *
+ * @returns the full path of dati.json
+ */
 export function filePath(): string {
   return join(app.getPath('userData'), 'dati.json')
 }
 
+/** How many daily copies are kept, their file name, and the last one already taken. */
 const COPIE_TENUTE = 7
 const NOME_COPIA = /^dati-\d{4}-\d{2}-\d{2}\.json$/
 let ultimaCopia = ''
 
+/**
+ * The backups folder.
+ *
+ * @returns its full path
+ */
 export function cartellaCopie(): string {
   return join(app.getPath('userData'), 'backup')
 }
 
+/**
+ * A date in local time, as used in file names.
+ *
+ * @param quando - the moment, now by default
+ * @returns `YYYY-MM-DD`
+ */
 export function giorno(quando = new Date()): string {
+  /** Two digits, zero padded. */
   const due = (n: number) => String(n).padStart(2, '0')
   return `${quando.getFullYear()}-${due(quando.getMonth() + 1)}-${due(quando.getDate())}`
 }
 
+/**
+ * The daily copies available.
+ *
+ * @returns their file names, oldest first; empty if the folder cannot be read
+ */
 export function copie(): string[] {
   try {
     return readdirSync(cartellaCopie()).filter((nome) => NOME_COPIA.test(nome)).sort()
@@ -40,7 +63,10 @@ export function copie(): string[] {
   }
 }
 
-/** Una copia al giorno di dati.json, com'era prima delle modifiche di oggi. Restano le ultime sette. */
+/**
+ * One copy of dati.json a day, as it was before today's changes. The last seven are kept.
+ * A failure is only logged: it must not stop the save.
+ */
 export function copiaDelGiorno(): void {
   const oggi = `${filePath()}:${giorno()}`
   if (ultimaCopia === oggi) return
@@ -58,7 +84,11 @@ export function copiaDelGiorno(): void {
   }
 }
 
-/** La copia leggibile più recente, se dati.json si è rovinato. */
+/**
+ * The most recent readable copy, for when dati.json is damaged.
+ *
+ * @returns its content, or null if no copy can be read
+ */
 export function ultimaCopiaBuona(): PersistedState | null {
   for (const nome of copie().reverse()) {
     const letta = leggi(join(cartellaCopie(), nome))
@@ -67,9 +97,15 @@ export function ultimaCopiaBuona(): PersistedState | null {
   return null
 }
 
-/** Chiave salvata che questa copia non riesce ad aprire: si conserva com'è. */
+/** A saved key this installation cannot decrypt: it is kept as it is. */
 let chiaveIlleggibile = ''
 
+/**
+ * Decrypts the stored API key.
+ *
+ * @param cifrata - base64 of the encrypted key
+ * @returns the key, or empty if missing or unreadable
+ */
 function decifra(cifrata: unknown): string {
   if (typeof cifrata !== 'string' || !cifrata) return ''
   try {
@@ -80,7 +116,13 @@ function decifra(cifrata: unknown): string {
   }
 }
 
-/** La chiave del server non resta in chiaro in dati.json: la cifra il Portachiavi. */
+/**
+ * The state as written to disk.
+ * ! The server key is not left in clear text in dati.json: the system keychain encrypts it,
+ * ! whenever encryption is available.
+ *
+ * @returns the object to serialise
+ */
 function perIlDisco(): unknown {
   const { apiKey } = data.settings
   if (apiKey) {
@@ -93,6 +135,7 @@ function perIlDisco(): unknown {
   return { ...data, settings: { ...data.settings, apiKeyCifrata: chiaveIlleggibile } }
 }
 
+/** Writes the state to disk through a temporary file, so a crash cannot leave it half written. */
 export function persist(): void {
   copiaDelGiorno()
   const dir = app.getPath('userData')
@@ -103,7 +146,14 @@ export function persist(): void {
   sostituisci(tmp, target)
 }
 
-/** Su Windows un antivirus può tenere aperto il file per un attimo: si riprova. */
+/**
+ * Renames a file over another. On Windows an antivirus may hold the file open for a moment,
+ * so it retries.
+ *
+ * @param da - the temporary file
+ * @param a - the destination
+ * @throws if it still fails
+ */
 function sostituisci(da: string, a: string): void {
   for (let giro = 1; ; giro += 1) {
     try {
@@ -117,6 +167,12 @@ function sostituisci(da: string, a: string): void {
   }
 }
 
+/**
+ * Reads a data file, correcting out-of-range settings.
+ *
+ * @param percorso - dati.json or one of its copies
+ * @returns the state, or null if it cannot be read or parsed
+ */
 export function leggi(percorso: string): PersistedState | null {
   try {
     const parsed = JSON.parse(readFileSync(percorso, 'utf8')) as Partial<PersistedState>
@@ -125,7 +181,7 @@ export function leggi(percorso: string): PersistedState | null {
       settings: clampSettings({ ...salvate, apiKey: salvate?.apiKey || decifra(salvate?.apiKeyCifrata) }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
-      // Il campo che manca resta mancante: è il segno che il passaggio dal digest è da fare.
+      // ! A missing field stays missing: it marks that the move from the digest is still to do.
       automazioni: parsed.automazioni === undefined ? undefined : normalizzaAutomazioni(parsed.automazioni),
       digest: parsed.digest,
       ...(parsed.daScegliere === true ? { daScegliere: true } : {})

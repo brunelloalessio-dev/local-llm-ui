@@ -2,13 +2,24 @@ import { dividi, grandezzaParte } from '../shared/documenti'
 import type { Documento, Settings } from '../shared/types'
 import { askOnce } from './ollama'
 
+/** Prompt for taking notes on one part of a long document. */
 const APPUNTI = `Stai leggendo un documento lungo, una parte alla volta.
 Scrivi in italiano appunti fedeli su questa parte: fatti, nomi, numeri, date e decisioni, prima di tutto quelli utili alla richiesta dell'utente.
 Niente preamboli e niente commenti. Non aggiungere cose che nel testo non ci sono. Se la parte non dice niente di utile, scrivi solo «niente».`
 
 /**
- * Un documento che non entra nel contesto si legge a parti: per ognuna il modello
- * prende appunti sulla richiesta, e la risposta finale parte da quelli.
+ * Reads a document that does not fit the context in parts: for each one the model takes
+ * notes about the request, and the final answer starts from those.
+ *
+ * @param settings - the model server
+ * @param model - the model that reads
+ * @param richiesta - what the user asked
+ * @param documenti - the attachments
+ * @param spazio - characters available for documents
+ * @param signal - aborts the reading
+ * @param avanzamento - receives progress messages
+ * @returns the text to give the model in place of the documents
+ * @throws if aborted, or if the model writes nothing for a part
  */
 export async function leggiAParti(
   settings: Settings,
@@ -19,7 +30,7 @@ export async function leggiAParti(
   signal: AbortSignal,
   avanzamento: (testo: string) => void
 ): Promise<string> {
-  // Un documento breve accanto a uno lungo resta intero.
+  // A short document next to a long one stays whole.
   const intero = (doc: Documento) => documenti.length > 1 && doc.testo.length <= spazio * 0.3
   const lavori = documenti.map((doc) => ({
     doc,

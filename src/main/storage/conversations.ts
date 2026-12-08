@@ -7,14 +7,33 @@ import { data } from './state'
 import { persist } from './disk'
 import { updateSettings, allineaQuaderni } from './preferences'
 
+/**
+ * The chats in display order.
+ *
+ * @returns a sorted copy of the list
+ */
 export function sortedConversations(): Conversation[] {
   return [...data.conversations].sort(confrontaChat)
 }
 
+/**
+ * Finds a chat.
+ *
+ * @param id - its id
+ * @returns the stored object (not a copy), or null
+ */
 export function getConversation(id: string): Conversation | null {
   return data.conversations.find((c) => c.id === id) ?? null
 }
 
+/**
+ * Creates an empty chat and saves it.
+ *
+ * @param options.attiva - whether it becomes the open chat
+ * @param options.quadernoId - the project it belongs to
+ * @returns the new chat
+ * @example createConversation({ attiva: false })
+ */
 export function createConversation({ attiva = true, quadernoId = '' } = {}): Conversation {
   const now = Date.now()
   const conversation: Conversation = {
@@ -23,7 +42,7 @@ export function createConversation({ attiva = true, quadernoId = '' } = {}): Con
     mode: 'chat',
     model: data.settings.defaultModel,
     webSearch: true,
-    // Senza indicazione vale la scelta salvata: la usano le pagine più vecchie sul telefono.
+    // Without a choice the saved one applies: older pages on the phone rely on this.
     quadernoId: data.settings.quaderni.some((quaderno) => quaderno.id === quadernoId) ? quadernoId : data.settings.quadernoId,
     createdAt: now,
     updatedAt: now,
@@ -36,6 +55,13 @@ export function createConversation({ attiva = true, quadernoId = '' } = {}): Con
   return conversation
 }
 
+/**
+ * Renames a chat, trimming the title to 80 characters.
+ *
+ * @param id - which chat
+ * @param title - the new title; empty restores the default one
+ * @returns the chat, or null if not found
+ */
 export function renameConversation(id: string, title: string): Conversation | null {
   const conversation = getConversation(id)
   if (!conversation) return null
@@ -46,6 +72,12 @@ export function renameConversation(id: string, title: string): Conversation | nu
   return conversation
 }
 
+/**
+ * Pins or unpins a chat. A third pin is silently ignored.
+ *
+ * @param id - which chat
+ * @param fissata - true to pin
+ */
 export function fissaConversazione(id: string, fissata: boolean): void {
   const conversation = getConversation(id)
   if (!conversation) return
@@ -60,9 +92,15 @@ export function fissaConversazione(id: string, fissata: boolean): void {
   persist()
 }
 
-/** Le chat eliminate da quando Fioca è aperto: servono ad «Annulla» e non stanno su disco. */
+/** Chats deleted since Fioca was opened: they serve «Annulla» and are not stored on disk. */
 const eliminate = new Map<string, Conversation>()
 
+/**
+ * Deletes a chat, keeping it aside so it can be restored.
+ *
+ * @param id - which chat
+ * @returns the id of the chat now open, or null
+ */
 export function deleteConversation(id: string): string | null {
   const tolta = getConversation(id)
   if (tolta) eliminate.set(id, tolta)
@@ -74,11 +112,16 @@ export function deleteConversation(id: string): string | null {
   return data.activeId
 }
 
+/**
+ * Brings back a chat deleted since Fioca was opened. Does nothing otherwise.
+ *
+ * @param id - which chat
+ */
 export function ripristinaConversazione(id: string): void {
   const chat = eliminate.get(id)
   if (!chat || getConversation(id)) return
   eliminate.delete(id)
-  // Nel frattempo il progetto può essere sparito, o le due fissate possono essere altre.
+  // Meanwhile its project may be gone, or the two pinned chats may be others.
   if (!data.settings.quaderni.some((quaderno) => quaderno.id === chat.quadernoId)) {
     chat.quadernoId = quadernoBase(data.settings.quaderni).id
   }
@@ -88,6 +131,13 @@ export function ripristinaConversazione(id: string): void {
   persist()
 }
 
+/**
+ * Removes the last exchange, from the screen and from the model's context, so that it can
+ * be sent again or edited.
+ *
+ * @param id - which chat
+ * @returns what the user had written and attached, or null if there is nothing to remove
+ */
 export function rewindLastTurn(id: string): {
   text: string
   image: string | null
@@ -109,8 +159,8 @@ export function rewindLastTurn(id: string): {
   const documenti = documentiDi(conversation.messages[userIndex])
   const documento = documenti[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
-  // L'ultimo turno di chi scrive, saltando i solleciti. Dopo Compatta può non
-  // esserci più: allora il contesto resta com'è, altrimenti si svuoterebbe.
+  // Find the last turn the user typed, skipping hidden nudges.
+  // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.
   for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
     const message = conversation.transcript[i]
     if (message.role !== 'user' || message.hidden || eRiassunto(message, i)) continue
@@ -127,6 +177,13 @@ export function rewindLastTurn(id: string): {
   return { text, image, documento, documenti }
 }
 
+/**
+ * Answers a proposed memory: keeps its new lines in the project note, or discards them.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the answer carrying the proposal
+ * @param tieni - true to keep
+ */
 export function decidiMemoria(conversationId: string, messageId: string, tieni: boolean): void {
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
@@ -145,15 +202,25 @@ export function decidiMemoria(conversationId: string, messageId: string, tieni: 
   saveConversation(conversation)
 }
 
+/**
+ * Sets the open chat.
+ *
+ * @param id - the chat, or null for none
+ */
 export function setActive(id: string | null): void {
   data.activeId = id
   persist()
 }
 
+/**
+ * Stores a chat, adding it if new, and updates its date.
+ *
+ * @param conversation - the chat to store
+ */
 export function saveConversation(conversation: Conversation): void {
   const index = data.conversations.findIndex((c) => c.id === conversation.id)
   conversation.updatedAt = Date.now()
-  // Un lavoro finito dopo «Elimina» non deve far ricomparire la chat.
+  // Work finishing after «Elimina» must not make the chat reappear.
   if (index === -1 && eliminate.has(conversation.id)) return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation

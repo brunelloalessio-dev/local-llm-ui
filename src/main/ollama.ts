@@ -3,6 +3,7 @@ import { testoDelTurno } from '../shared/contesto'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 
+/** A tool offered to the model. */
 export type ToolDef = {
   type: 'function'
   function: {
@@ -12,20 +13,23 @@ export type ToolDef = {
   }
 }
 
+/** Where the pieces of a streamed answer go, and how to stop it. */
 export type StreamHandlers = {
   onContent: (delta: string) => void
   onThinking: (delta: string) => void
   signal: AbortSignal
 }
 
+/** A finished streamed answer. */
 export type StreamResult = {
   content: string
   thinking: string
   toolCalls: OllamaToolCall[]
-  /** Token di domanda e risposta, se il server li conta. */
+  /** Tokens of question and answer, if the server counts them. */
   token?: number
 }
 
+/** A tool call being assembled from the stream; `raw` collects argument fragments. */
 type AccCall = {
   id?: string
   name: string
@@ -33,6 +37,7 @@ type AccCall = {
   raw: string
 }
 
+/** The calculator tool. The model reads these Italian texts. */
 const CALCOLATRICE: ToolDef = {
   type: 'function',
   function: {
@@ -51,7 +56,13 @@ const CALCOLATRICE: ToolDef = {
   }
 }
 
-/** La calcolatrice c'è sempre. Ricerca e lettura delle pagine solo a web acceso. */
+/**
+ * The tools to offer. The calculator is always there; search and page reading only with web on.
+ *
+ * @param maxResults - cap on search results
+ * @param web - whether web search is on
+ * @returns the tool definitions
+ */
 export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
   if (!web) return [CALCOLATRICE]
   const n = maxResults
@@ -106,6 +117,12 @@ export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
   ]
 }
 
+/**
+ * Converts a stored turn to Ollama's message format.
+ *
+ * @param message - the turn
+ * @returns the message to send, with only the fields present
+ */
 function toApiMessage(message: OllamaMessage): Record<string, unknown> {
   const out: Record<string, unknown> = {
     role: message.role,
@@ -118,6 +135,12 @@ function toApiMessage(message: OllamaMessage): Record<string, unknown> {
   return out
 }
 
+/**
+ * Adds a tool name fragment. Some servers repeat the whole name, others send it in pieces.
+ *
+ * @param call - the call being assembled
+ * @param name - the new fragment
+ */
 function applyName(call: AccCall, name: string): void {
   if (!name) return
   if (!call.name || name.startsWith(call.name)) {
@@ -127,6 +150,12 @@ function applyName(call: AccCall, name: string): void {
   if (!call.name.startsWith(name) && !call.name.includes(name)) call.name += name
 }
 
+/**
+ * Adds argument data: JSON text arriving in pieces, or ready objects.
+ *
+ * @param call - the call being assembled
+ * @param incoming - the new data
+ */
 function applyArgs(call: AccCall, incoming: unknown): void {
   if (incoming == null) return
   if (typeof incoming === 'string') {
@@ -137,7 +166,7 @@ function applyArgs(call: AccCall, incoming: unknown): void {
         call.arguments = parsed as Record<string, unknown>
       }
     } catch {
-      /* JSON ancora incompleto */
+      /* JSON still incomplete */
     }
     return
   }
@@ -146,6 +175,13 @@ function applyArgs(call: AccCall, incoming: unknown): void {
   }
 }
 
+/**
+ * Merges the tool calls of one stream chunk into those collected so far. Without an index,
+ * a chunk continues the last call if the names are compatible.
+ *
+ * @param acc - collected calls, modified in place
+ * @param incoming - the chunk's `tool_calls`
+ */
 export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
   if (!Array.isArray(incoming)) return
   for (const raw of incoming) {
@@ -177,6 +213,13 @@ export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
   }
 }
 
+/**
+ * Turns an Ollama error into advice the user can act on.
+ *
+ * @param status - HTTP status, 0 if unreachable
+ * @param body - the error text
+ * @returns the message to show
+ */
 export function explainOllamaError(status: number, body: string): string {
   const text = body.slice(0, 500)
   if (/not found/i.test(text) && /model/i.test(text)) {
@@ -191,6 +234,12 @@ export function explainOllamaError(status: number, body: string): string {
   return `Ollama ha risposto con un errore (${status}): ${text || 'nessun dettaglio'}`
 }
 
+/**
+ * What the model server offers right now. Never throws: problems end up in `error`.
+ *
+ * @param settings - chooses the server type and address
+ * @returns online state, installed, loaded and remote models
+ */
 export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
   if (settings.provider === 'openai') return openAiStatus(settings)
   const baseUrl = settings.ollamaUrl
@@ -206,6 +255,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
     const tags = (await tagsRes.json()) as {
       models?: { name?: string; model?: string; remote_model?: string; remote_host?: string }[]
     }
+    /** A model's name: the API uses either field. */
     const nome = (m: { name?: string; model?: string }) => m.name || m.model || ''
     const models = (tags.models || []).map(nome).filter(Boolean)
     const remoti = (tags.models || [])
@@ -232,6 +282,13 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
   }
 }
 
+/**
+ * Frees the memory used by a model.
+ *
+ * @param settings - the server
+ * @param model - which model
+ * @throws if the server cannot do it
+ */
 export async function unloadModel(settings: Settings, model: string): Promise<void> {
   if (settings.provider === 'openai') {
     throw new Error('Con un server in formato OpenAI la memoria non si libera da qui.')
@@ -247,6 +304,16 @@ export async function unloadModel(settings: Settings, model: string): Promise<vo
   if (!response.ok) throw new Error(explainOllamaError(response.status, text))
 }
 
+/**
+ * A single request without streaming, for titles, summaries and notes.
+ *
+ * @param settings - the server
+ * @param model - the model
+ * @param system - instructions
+ * @param user - the content
+ * @param signal - aborts it
+ * @returns the reply text, empty if the server answers with an error
+ */
 export async function askOnce(
   settings: Settings,
   model: string,
@@ -267,7 +334,7 @@ export async function askOnce(
         { role: 'system', content: system },
         { role: 'user', content: user }
       ],
-      // Stesso num_ctx della chat: se cambia, Ollama ricarica il modello.
+      // ! Same num_ctx as the chat: if it changes, Ollama reloads the model.
       options: { temperature: 0.3, num_ctx: settings.numCtx },
       keep_alive: '30m'
     }),
@@ -278,10 +345,30 @@ export async function askOnce(
   return data.message?.content || ''
 }
 
+/**
+ * Whether a model is already in memory.
+ *
+ * @param status - from `ollamaStatus`
+ * @param model - the name, with or without tag
+ * @returns true if loaded
+ */
 export function modelIsLoaded(status: OllamaStatus, model: string): boolean {
   return status.loaded.some((name) => name === model || name.startsWith(`${model}:`) || model.startsWith(name))
 }
 
+/**
+ * Asks the model for an answer and streams it. If the model refuses the only tool offered,
+ * the calculator, it asks again without tools.
+ *
+ * @param settings - the server and options
+ * @param model - the model
+ * @param system - system prompt
+ * @param messages - the chat context
+ * @param tools - tools offered, or null
+ * @param handlers - receive the text as it arrives
+ * @returns the whole answer with any tool calls
+ * @throws a readable error, or the abort
+ */
 export async function streamChat(
   settings: Settings,
   model: string,
@@ -307,6 +394,7 @@ export async function streamChat(
   }
   if (tools?.length) body.tools = tools
 
+  /** Sends the request; called again if the tools have to be dropped. */
   const invia = async (): Promise<Response> => {
     try {
       return await fetch(`${root}/api/chat`, {
@@ -339,6 +427,7 @@ export async function streamChat(
   const calls: AccCall[] = []
   let token: number | undefined
 
+  /** Handles one line of the stream, which is a JSON object. */
   const consume = (line: string) => {
     const trimmed = line.trim()
     if (!trimmed) return

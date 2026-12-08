@@ -4,10 +4,11 @@ import { networkInterfaces, type NetworkInterfaceInfo } from 'os'
 import { chiedeIndirizzo, rispostaIndirizzo } from '../shared/mdns'
 
 /**
- * lume.local: il nome si registra con l'indirizzo del momento, quindi va rifatto
- * quando il computer cambia rete o si sveglia. Il Mac lo fa con dns-sd; altrove
- * risponde Fioca.
+ * lume.local: the name is registered with the address of the moment, so it must be redone
+ * when the computer changes network or wakes up. The Mac does it with dns-sd; elsewhere
+ * Fioca answers by itself.
  */
+// How often the address is checked, then the multicast DNS constants.
 const OGNI = 15_000
 const NOME = 'lume.local'
 const GRUPPO = '224.0.0.251'
@@ -16,18 +17,30 @@ const PORTA_MDNS = 5353
 type Reti = NodeJS.Dict<NetworkInterfaceInfo[]>
 type Annuncio = { chiudi: () => void }
 
-// Macchine virtuali, VPN e tunnel hanno un indirizzo, ma il telefono non ci arriva.
+// Virtual machines, VPNs and tunnels have an address, but the phone cannot reach it.
 const NOMI_FINTI = /virtual|vethernet|vmware|vbox|wsl|hyper-v|docker|tailscale|zerotier|vpn|^(utun|tun|tap|bridge|awdl|llw)/i
-// Su Windows la scheda di VirtualBox può chiamarsi «Ethernet 2»: la tradisce il MAC.
+// On Windows the VirtualBox adapter may be called «Ethernet 2»: its MAC gives it away.
 const MAC_FINTI = /^(0a:00:27|00:15:5d|00:50:56|00:0c:29|00:05:69)/i
 const NOMI_VERI = /^(en|eth|wl|wi-?fi)|\blan\b/i
 
+/**
+ * Ranks a network adapter; lower is better.
+ *
+ * @param scheda - its name
+ * @param mac - its MAC address
+ * @returns 0 for Wi-Fi or cable, 1 unknown, 2 virtual
+ */
 function peso(scheda: string, mac: string): number {
   if (NOMI_FINTI.test(scheda) || MAC_FINTI.test(mac)) return 2
   return NOMI_VERI.test(scheda) ? 0 : 1
 }
 
-/** L'indirizzo della Wi-Fi o del cavo, prima di VPN e reti virtuali. */
+/**
+ * The Wi-Fi or cable address, ahead of VPNs and virtual networks.
+ *
+ * @param reti - the adapters, injectable for tests
+ * @returns an IPv4 address, or null when offline
+ */
 export function indirizzoDiCasa(reti: Reti = networkInterfaces()): string | null {
   const trovati: { scheda: string; indirizzo: string; peso: number }[] = []
   for (const [scheda, elenco] of Object.entries(reti)) {
@@ -40,19 +53,29 @@ export function indirizzoDiCasa(reti: Reti = networkInterfaces()): string | null
   return trovati[0]?.indirizzo ?? null
 }
 
-/** Risponde a chi chiede «che indirizzo ha questo nome?» sulla rete di casa. */
+/**
+ * Answers whoever asks «what address does this name have?» on the home network.
+ *
+ * @param nome - the name to answer for
+ * @param indirizzo - the address to give
+ * @param caduto - called if the socket fails
+ * @returns `chiudi` stops answering
+ */
 export function rispondiComeNome(nome: string, indirizzo: string, caduto: () => void = () => undefined): Annuncio {
   const presa = createSocket({ type: 'udp4', reuseAddr: true })
   let aperta = true
+  /** Closes the socket, once. */
   const chiudi = () => {
     if (!aperta) return
     aperta = false
     presa.close()
   }
+  /** Closes and reports that the socket failed. */
   const cade = () => {
     chiudi()
     caduto()
   }
+  /** Sends the name and address to the multicast group. */
   const manda = () => {
     if (aperta) presa.send(rispostaIndirizzo(nome, indirizzo), PORTA_MDNS, GRUPPO, () => undefined)
   }
@@ -74,19 +97,27 @@ export function rispondiComeNome(nome: string, indirizzo: string, caduto: () => 
   return { chiudi }
 }
 
+/** The current announcement, the address it carries, the check timer and the port. */
 let annuncio: Annuncio | null = null
 let annunciato: string | null = null
 let timer: NodeJS.Timeout | null = null
 let portaAttuale = 0
 
+/** Withdraws the current announcement, if any. */
 function chiudi(): void {
   annuncio?.chiudi()
   annuncio = null
   annunciato = null
 }
 
+/**
+ * Publishes the name for an address.
+ *
+ * @param indirizzo - this computer's address
+ * @returns the announcement
+ */
 function registra(indirizzo: string): Annuncio {
-  // Se cade, al giro dopo si rifà.
+  // If it dies, the next round redoes it.
   const caduto = () => {
     if (annuncio === nuovo) annuncio = null
   }
@@ -104,6 +135,7 @@ function registra(indirizzo: string): Annuncio {
   return nuovo
 }
 
+/** Redoes the announcement if the address changed or the previous one died. */
 function allinea(): void {
   const indirizzo = indirizzoDiCasa()
   if (indirizzo === annunciato && annuncio) return
@@ -113,6 +145,11 @@ function allinea(): void {
   annunciato = indirizzo
 }
 
+/**
+ * Starts announcing and keeps checking the address.
+ *
+ * @param porta - the server's port
+ */
 export function avviaAnnuncio(porta: number): void {
   portaAttuale = porta
   allinea()
@@ -120,13 +157,14 @@ export function avviaAnnuncio(porta: number): void {
   timer.unref?.()
 }
 
-/** Dopo lo stop del computer la registrazione si rifà anche se l'indirizzo è lo stesso. */
+/** After the computer sleeps, the registration is redone even if the address is the same. */
 export function rinnovaAnnuncio(): void {
   if (!timer) return
   chiudi()
   allinea()
 }
 
+/** Stops announcing. */
 export function fermaAnnuncio(): void {
   if (timer) clearInterval(timer)
   timer = null

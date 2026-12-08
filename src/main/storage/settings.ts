@@ -6,7 +6,14 @@ import { normalizzaQuaderni } from '../../shared/quaderni'
 import { ORA_VALIDA } from '../../shared/digest'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
-/** Tiene un eseguibile che esiste e si chiama python o python3. Altrimenti resta il percorso di prima. */
+/**
+ * Accepts a Python path: an existing executable named python or python3 is preferred,
+ * otherwise the previous path is kept.
+ *
+ * @param candidato - the proposed path
+ * @param ripiego - the previous one
+ * @returns the first usable of the two, or the default location
+ */
 export function pythonAccettato(candidato: string, ripiego: string): string {
   const scelto = candidato.trim()
   const precedente = ripiego.trim()
@@ -17,6 +24,11 @@ export function pythonAccettato(candidato: string, ripiego: string): string {
   return pythonDiPartenza()
 }
 
+/**
+ * The settings of a fresh `dati.json`, also used to fill missing fields.
+ *
+ * @returns a new object each time
+ */
 export function defaultSettings(): Settings {
   return {
     ollamaUrl: 'http://127.0.0.1:11434',
@@ -42,13 +54,23 @@ export function defaultSettings(): Settings {
 }
 
 /**
- * Solo chi installa da zero parte da «per sempre», e la finestra glielo chiede. I dati già
- * esistenti senza il campo restano ai 30 giorni di `defaultSettings`: niente cambia da solo.
+ * The state of a brand new installation. Only it starts with «forever», and the window asks
+ * about it.
+ * ! Existing data without the field stays at the 30 days of `defaultSettings`: nothing
+ * ! changes by itself.
+ *
+ * @returns an empty state, marked `daScegliere`
  */
 export function datiNuovi(): PersistedState {
   return { settings: { ...defaultSettings(), retentionDays: 0 }, conversations: [], activeId: null, daScegliere: true }
 }
 
+/**
+ * Forces any input into valid settings: types, ranges, defaults.
+ *
+ * @param input - settings from disk or from a client
+ * @returns a complete, safe object
+ */
 export function clampSettings(input: Partial<Settings> | undefined): Settings {
   const base = defaultSettings()
   const src = input || {}

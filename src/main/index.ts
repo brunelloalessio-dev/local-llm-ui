@@ -23,12 +23,19 @@ import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { creaServizio } from './servizio'
 import { getConversation, getSettings, loadStore } from './store'
 
+/** The window, if open, and the tray icon (not on Mac). */
 let mainWindow: BrowserWindow | null = null
 let vassoio: Tray | null = null
 const suMac = process.platform === 'darwin'
 
+/** Where the window's size and position are kept. */
 const fileFinestra = () => join(app.getPath('userData'), 'finestra.json')
 
+/**
+ * The saved window geometry.
+ *
+ * @returns it, or null if missing or no longer on any screen
+ */
 function misureSalvate(): MisureFinestra | null {
   try {
     const salvata = JSON.parse(readFileSync(fileFinestra(), 'utf8')) as unknown
@@ -38,15 +45,21 @@ function misureSalvate(): MisureFinestra | null {
   }
 }
 
+/**
+ * Remembers the window geometry; failures are ignored.
+ *
+ * @param finestra - the window being closed
+ */
 function salvaMisure(finestra: BrowserWindow): void {
   try {
     const misure: MisureFinestra = { ...finestra.getNormalBounds(), massimizzata: finestra.isMaximized() }
     writeFileSync(fileFinestra(), JSON.stringify(misure), 'utf8')
   } catch {
-    /* la prossima volta si riapre con la misura di partenza */
+    /* next time it opens at the default size */
   }
 }
 
+/** Creates the main window, locked down to its own page, and sets the menu. */
 function createWindow(): void {
   const prima = misureSalvate()
   mainWindow = new BrowserWindow({
@@ -58,7 +71,7 @@ function createWindow(): void {
     show: false,
     title: 'Fioca',
     backgroundColor: '#0a0a0a',
-    // Il Mac ha i tre pallini dentro la finestra; altrove resta la barra di sistema, senza menu in vista.
+    // The Mac has the three dots inside the window; elsewhere the system bar stays, menu hidden.
     ...(suMac
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 18 } }
       : { autoHideMenuBar: true }),
@@ -76,7 +89,7 @@ function createWindow(): void {
     finestra.show()
   })
   finestra.on('close', () => salvaMisure(finestra))
-  // Una finestra chiusa non si può più usare: il menu e le notifiche ne aprono un'altra.
+  // A closed window cannot be used again: the menu and notifications open another.
   finestra.on('closed', () => {
     if (mainWindow === finestra) mainWindow = null
   })
@@ -103,6 +116,11 @@ function createWindow(): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(vociMenu()))
 }
 
+/**
+ * The application menu, in Italian.
+ *
+ * @returns the template, which differs slightly outside the Mac
+ */
 function vociMenu(): MenuItemConstructorOptions[] {
   const aggiornamenti: MenuItemConstructorOptions = {
     label: 'Cerca aggiornamenti…',
@@ -172,6 +190,7 @@ function vociMenu(): MenuItemConstructorOptions[] {
   ]
 }
 
+/** Brings the window to the front, creating it if closed. */
 function mostraFinestra(): void {
   if (!mainWindow || mainWindow.isDestroyed()) {
     createWindow()
@@ -182,33 +201,44 @@ function mostraFinestra(): void {
   mainWindow.focus()
 }
 
+/**
+ * Sends a command to the page, opening the window first if needed.
+ *
+ * @param nome - for example `new-chat` or `apri:<chat id>`
+ */
 function comando(nome: Comando): void {
   const eraChiusa = !mainWindow
   mostraFinestra()
   const finestra = mainWindow
   if (!finestra) return
+  /** Sends the command, if the window still exists. */
   const manda = () => {
     if (!finestra.isDestroyed()) finestra.webContents.send('command', nome)
   }
-  // Appena riaperta la pagina non ascolta ancora: un attimo dopo sì.
+  // Just reopened, the page is not listening yet: a moment later it is.
   if (eraChiusa) finestra.webContents.once('did-finish-load', () => setTimeout(manda, 600))
   else manda()
 }
 
-/** Si tengono da parte: una notifica raccolta dalla memoria non risponde più al clic. */
+/** Kept aside: a garbage-collected notification no longer responds to clicks. */
 const avvisi = new Map<string, Notification>()
 
+/**
+ * Notifies that an automation has written its chat.
+ *
+ * @param pronta - the automation and its chat
+ */
 function avvisaPronta({ automazione, chatId }: Pronta): void {
-  // Con la finestra davanti, la chat nuova si vede già.
+  // With the window in front, the new chat is already visible.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
   const avviso = new Notification({ title: 'Fioca', body: testoPronta(automazione) })
-  // Si apre proprio quella chat, anche se il clic arriva il giorno dopo.
+  // It opens that very chat, even if the click comes the next day.
   avviso.on('click', () => (getConversation(chatId) ? comando(`apri:${chatId}`) : mostraFinestra()))
   avvisi.set(automazione.id, avviso)
   avviso.show()
 }
 
-/** Fuori dal Mac non c'è il Dock: Fioca resta accesa nell'area di notifica, per il telefono. */
+/** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */
 function creaVassoio(): void {
   if (suMac) return
   const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
@@ -226,11 +256,12 @@ function creaVassoio(): void {
   vassoio.on('click', mostraFinestra)
 }
 
+// * The internal name stays «Lume»: it must not be renamed.
 app.setName('Lume')
 if (process.platform === 'win32') app.setAppUserModelId('app.lume.desktop')
 preparaPercorsi()
 
-// Due copie sulla stessa cartella dati si sovrascriverebbero le chat.
+// Two copies on the same data folder would overwrite each other's chats.
 const unica = app.requestSingleInstanceLock()
 if (!unica) app.quit()
 
@@ -238,10 +269,14 @@ app.on('second-instance', () => {
   if (app.isReady()) mostraFinestra()
 })
 
+/**
+ * The Dock icon to set while developing.
+ *
+ * @returns the image path, or null when nothing has to be set
+ */
 function iconaDock(): string | null {
-  // L'app installata usa l'icona del bundle: macOS la taglia a squircle.
-  // setIcon mostra il bitmap com'è, quindi solo in sviluppo passiamo
-  // l'immagine che il sistema ha già sagomato.
+  // The installed app uses the bundle icon, which macOS cuts into a squircle. setIcon shows the
+  // bitmap as it is, so only in development do we pass the already shaped image.
   if (app.isPackaged || process.platform !== 'darwin') return null
   const candidati = [join(app.getAppPath(), 'build', 'icon-dock.png'), join(process.cwd(), 'build', 'icon-dock.png')]
   return candidati.find((percorso) => existsSync(percorso)) ?? null
@@ -268,7 +303,7 @@ app.whenReady().then(() => {
   })
 })
 
-// Chiudere la finestra non spegne Fioca: il telefono resta collegato.
+// Closing the window does not turn Fioca off: the phone stays connected.
 app.on('window-all-closed', () => {
   if (!suMac && !vassoio) app.quit()
 })
@@ -277,6 +312,7 @@ app.on('before-quit', () => {
   stopRemote()
 })
 
+// The channels the window's preload talks to follow.
 const servizio = creaServizio(() => applicaRete())
 
 ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
@@ -286,13 +322,13 @@ ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
 
 ipcMain.handle('remote:info', () => remoteInfo())
 
-// Solo dalla finestra: scaricare modelli e installare librerie non passa dalla rete.
+// Window only: downloading models and installing libraries does not go through the network.
 ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
   if (!Object.hasOwn(PREPARAZIONE, nome)) throw new Error('Operazione sconosciuta.')
   return (PREPARAZIONE[nome as keyof PreparazioneApi] as (valore: unknown) => unknown)(valore)
 })
 
-// Solo dalla finestra, come sopra: dalla rete nessuno deve poter chiedere un file.
+// Window only, as above: nobody on the network must be able to ask for a file.
 ipcMain.handle('file:guarda', (event, testo: string, gia: GiaAllegati, modello: string) =>
   guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia, modello)
 )
@@ -367,6 +403,12 @@ ipcMain.handle('shell:open', async (_event, url: string) => {
   await shell.openExternal(url)
 })
 
+/**
+ * A safe file name for exporting an answer.
+ *
+ * @param name - the suggested name
+ * @returns it cleaned and cut, ending in `.md`
+ */
 function sanitizeName(name: string): string {
   const clean = (name || 'risposta')
     .replace(/[^\p{L}\p{N}\s._-]+/gu, '')

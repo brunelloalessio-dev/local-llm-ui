@@ -16,12 +16,20 @@ import {
   segnaEsito
 } from './store'
 
-/** Quella appena preparata, per chi deve avvisare. */
+/** The automation just prepared, for whoever has to notify. */
 export type Pronta = { automazione: Automazione; chatId: string }
 
+/** True while one is running, so that two checks do not overlap. */
 let lavorando = false
 
-/** La chat in cui scrive un'automazione. Non ruba il posto a quella che si sta guardando. */
+/**
+ * Creates the chat an automation writes into. It does not take the place of the one being
+ * looked at.
+ *
+ * @param automazione - what is about to run
+ * @param adesso - the current moment, for the title
+ * @returns the new chat, not yet saved with these fields
+ */
 function preparaChat(automazione: Automazione, adesso: Date): Conversation {
   const { quaderni } = getSettings()
   const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? quadernoBase(quaderni)
@@ -32,6 +40,13 @@ function preparaChat(automazione: Automazione, adesso: Date): Conversation {
   return chat
 }
 
+/**
+ * Sends the automation's request as an ordinary message.
+ *
+ * @param automazione - its request, mode and web setting
+ * @param chat - where to write
+ * @returns resolves when the reply is over
+ */
 function scrivi(automazione: Automazione, chat: Conversation): Promise<void> {
   return startChat(
     pubblica,
@@ -49,8 +64,12 @@ function scrivi(automazione: Automazione, chat: Conversation): Promise<void> {
 }
 
 /**
- * «Prova ora»: parte subito e non conta come appuntamento, quindi non scrive l'esito.
- * Chi chiama controlla che il modello non stia già rispondendo.
+ * «Prova ora»: starts at once and does not count as a scheduled run, so no result is
+ * recorded. The caller checks that the model is not already answering.
+ *
+ * @param automazione - which one
+ * @param adesso - the current moment
+ * @returns the id of the chat being written
  */
 export function provaOra(automazione: Automazione, adesso = new Date()): string {
   const chat = preparaChat(automazione, adesso)
@@ -60,25 +79,28 @@ export function provaOra(automazione: Automazione, adesso = new Date()): string 
 }
 
 /**
- * Esegue l'automazione che aspetta, se è l'ora e il modello è libero.
- * Una per volta: le altre toccano ai giri dopo.
+ * Runs the automation that is waiting, if it is time and the model is free.
+ * One at a time: the others get their turn in later rounds.
+ *
+ * @param adesso - the current moment
+ * @param pronta - called when an answer is ready to be announced
  */
 export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: Pronta) => void = () => {}): Promise<void> {
   if (lavorando || rispostaInCorso() || !prossimaDaEseguire(getAutomazioni(), adesso)) return
   lavorando = true
   let sveglio: number | undefined
   try {
-    // Se il modello non risponde non conta come tentativo: si riprova al prossimo giro.
+    // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || rispostaInCorso()) return
-    // Si rilegge: nell'attesa può essere stata spenta o spostata.
+    // Read again: during the wait it may have been turned off or moved.
     const scelta = prossimaDaEseguire(getAutomazioni(), adesso)
     if (!scelta) return
     const { automazione, previsto } = scelta
     sveglio = powerSaveBlocker?.start('prevent-app-suspension')
 
     const chat = preparaChat(automazione, adesso)
-    // Il giorno in cui si scrive, non quello dell'appuntamento: recuperato dopo mezzanotte
-    // porta le notizie di oggi, e le pagine più vecchie sul telefono aprono quella con il loro tasto.
+    // The day it is written, not the scheduled one: caught up after midnight it carries today's
+    // news, and older pages on the phone open that one with their button.
     if (automazione.id === ID_DIGEST) chat.digestDel = giornoLocale(adesso)
     saveConversation(chat)
     const tentativo = nuovoTentativo(automazione, previsto, adesso)
@@ -88,17 +110,17 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
 
     const scritta = getConversation(chat.id)
     const risposta = scritta?.messages.at(-1)
-    // Eliminata mentre scriveva: chi l'ha tolta non la vuole di nuovo tra un quarto d'ora.
+    // Deleted while writing: whoever removed it does not want it again in a quarter of an hour.
     if (!scritta || (risposta && !risposta.error)) {
       segnaEsito(automazione.id, { ...tentativo, fatto: true })
-      // Fermata a mano prima di scrivere: non c'è niente da annunciare.
+      // Stopped by hand before writing: there is nothing to announce.
       if (risposta?.content.trim()) pronta({ automazione, chatId: chat.id })
     } else if (restanoTentativi(tentativo.tentativi)) {
-      // Si riproverà: la chat andata male non resta in elenco.
+      // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)
       pubblica({ type: 'risincronizza' })
     }
-    // Gli schermi con le automazioni aperte rileggono com'è andata.
+    // Screens with the automations open read again how it went.
     pubblica({ type: 'cambiato' })
   } catch (error) {
     console.error('Automazione non riuscita:', error instanceof Error ? error.message : error)
@@ -108,10 +130,16 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
   }
 }
 
+/**
+ * Checks every minute, shortly after startup and after waking up.
+ *
+ * @param pronta - passed to `controllaAutomazioni`
+ */
 export function avviaAutomazioni(pronta?: (fatta: Pronta) => void): void {
+  /** One check, with the current time. */
   const controlla = () => void controllaAutomazioni(new Date(), pronta)
   setInterval(controlla, 60_000)
   setTimeout(controlla, 15_000)
-  // Al risveglio la rete torna dopo qualche secondo.
+  // After waking up the network takes a few seconds to come back.
   powerMonitor.on('resume', () => setTimeout(controlla, 20_000))
 }

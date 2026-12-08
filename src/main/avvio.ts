@@ -3,15 +3,23 @@ import { readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { inProva } from './percorsi'
 
-/** Le copie di prova non si iscrivono: partirebbero al posto di quella installata. */
+/**
+ * Turns opening at login on or off. Test copies never register: they would start instead of
+ * the installed one.
+ *
+ * @param acceso - whether to open at login
+ */
 export function iscriviAllAvvio(acceso: boolean): void {
   if (inProva()) return
   app.setLoginItemSettings({ openAtLogin: acceso })
 }
 
 /**
- * Se l'app ha cambiato posto (da Lume.app a Fioca.app), l'iscrizione punta ancora a quello di prima.
- * Si rifà una volta sola: chi la toglie dalle impostazioni del sistema non se la ritrova.
+ * If the app moved (from Lume.app to Fioca.app), the login entry still points to the old
+ * place. It is redone only once: whoever removes it from the system settings does not get
+ * it back.
+ *
+ * @param acceso - the current setting
  */
 export function rinnovaAvvio(acceso: boolean): void {
   if (inProva()) return
@@ -20,12 +28,12 @@ export function rinnovaAvvio(acceso: boolean): void {
   try {
     if (readFileSync(segno, 'utf8') === qui) return
   } catch {
-    /* la prima volta il segno non c'è */
+    /* the first time there is no marker */
   }
   try {
     if (acceso) iscriviAllAvvio(true)
     writeFileSync(segno, qui, 'utf8')
   } catch {
-    /* si riprova alla prossima apertura */
+    /* retried at the next launch */
   }
 }

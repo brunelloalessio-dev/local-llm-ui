@@ -4,6 +4,7 @@ import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
 
+/** What strumenti.py returns: results, page content or an error. */
 export type ToolPayload = {
   query?: string
   url?: string
@@ -17,11 +18,23 @@ export type ToolPayload = {
   truncated?: boolean
 }
 
+/**
+ * Where strumenti.py is.
+ *
+ * @returns its path, packaged or from the sources
+ */
 function scriptPath(): string {
   if (app.isPackaged) return join(process.resourcesPath, 'python', 'strumenti.py')
   return join(app.getAppPath(), 'python', 'strumenti.py')
 }
 
+/**
+ * Reads the script's JSON reply, tolerating extra lines printed before it.
+ *
+ * @param stdout - the whole output
+ * @returns the last JSON object
+ * @throws if there is none
+ */
 function parseStdout(stdout: string): ToolPayload {
   const trimmed = stdout.trim()
   if (!trimmed) throw new Error('Lo script Python non ha restituito nulla.')
@@ -34,25 +47,42 @@ function parseStdout(stdout: string): ToolPayload {
       try {
         return JSON.parse(lines[i]) as ToolPayload
       } catch {
-        /* prova la riga precedente */
+        /* try the line before */
       }
     }
     throw new Error('Lo script Python ha risposto in un formato non valido.')
   }
 }
 
+/** A tool failure; `missingPython` tells that search cannot work at all on this computer. */
 export class ToolError extends Error {
   readonly missingPython: boolean
 
+  /**
+   * @param message - what went wrong, shown to the user
+   * @param missingPython - whether the interpreter is missing
+   */
   constructor(message: string, missingPython: boolean) {
     super(message)
     this.missingPython = missingPython
   }
 }
 
-// Gli errori degli strumenti si leggono anche dal telefono: niente percorsi del computer.
+// Tool errors are read from the phone too: no paths from the computer.
 const SENZA_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
 
+/**
+ * Runs web search or page reading as a Python process.
+ *
+ * @param pythonPath - the interpreter
+ * @param cmd - which tool
+ * @param args - what the model asked for, not trusted
+ * @param maxResults - cap on search results
+ * @param signal - Stop kills the process
+ * @param maxCaratteri - cap on page text
+ * @returns the tool's result
+ * @throws {ToolError} on failure, timeout or abort
+ */
 export function runTool(
   pythonPath: string,
   cmd: 'web_search' | 'fetch_page',
@@ -83,7 +113,7 @@ export function runTool(
     if (timelimit === 'd' || timelimit === 'w' || timelimit === 'm' || timelimit === 'y') {
       payload.timelimit = timelimit
     }
-    // Certi modelli scrivono "true" tra virgolette.
+    // Some models write "true" in quotes.
     if (args.notizie === true || args.notizie === 'true') payload.notizie = true
   } else {
     payload.url = String(args.url ?? '')
@@ -92,7 +122,7 @@ export function runTool(
 
   return new Promise((resolve, reject) => {
     const child = spawn(pythonPath, [script], {
-      // Su Windows, senza, a ogni ricerca lampeggia una finestra nera.
+      // On Windows, without this a black window flashes at every search.
       windowsHide: true,
       env: {
         ...process.env,
@@ -107,7 +137,7 @@ export function runTool(
       child.kill('SIGKILL')
       reject(new ToolError('Lo strumento ha impiegato troppo tempo ed è stato interrotto.', false))
     }, attesa)
-    // Stop ferma anche la ricerca in corso, non solo quello che verrebbe dopo.
+    // Stop also halts the search in progress, not just what would come after.
     const ferma = () => {
       clearTimeout(timer)
       child.kill('SIGKILL')
@@ -115,7 +145,7 @@ export function runTool(
     }
     signal?.addEventListener('abort', ferma, { once: true })
     child.on('close', () => signal?.removeEventListener('abort', ferma))
-    // Un processo già chiuso rifiuta la scrittura: senza ascoltatore l'app cadrebbe.
+    // A process already closed rejects the write: without a listener the app would crash.
     child.stdin.on('error', () => undefined)
     child.stdout.setEncoding('utf8')
     child.stderr.setEncoding('utf8')
@@ -140,7 +170,7 @@ export function runTool(
         }
         resolve(parsed)
       } catch (error) {
-        // Il resoconto di Python è pieno di percorsi: resta nel registro del computer.
+        // Python's traceback is full of paths: it stays in the computer's log.
         if (stderr.trim()) console.error(stderr.trim().slice(0, 400))
         const missing = /No module named ['"]ddgs['"]/.test(stderr)
         const message = missing

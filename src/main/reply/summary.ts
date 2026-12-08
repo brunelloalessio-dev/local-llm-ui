@@ -6,14 +6,25 @@ import { askOnce } from '../ollama'
 import { getConversation, getSettings, saveConversation } from '../store'
 import { staScrivendo } from './running'
 
-/** Compatta in corso: Stop ferma anche quello. */
+/** The compaction in progress: Stop aborts it too. */
 export let riassumendo: AbortController | null = null
 
+/** Prompt that turns a chat into a summary the model can carry on from. */
 const RIASSUNTO = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
 Tieni decisioni, fatti, nomi, numeri e il contenuto utile dei documenti.
 Niente preamboli e niente elenchi di fonti.`
 
-/** Una chat che non entra intera si riassume a parti: nessuna resta fuori. */
+/**
+ * Summarises a text. A chat too big to fit whole is summarised in parts, so none is left out.
+ *
+ * @param settings - the model server and context size
+ * @param model - the model that writes the summary
+ * @param testo - the chat as plain text
+ * @param signal - aborts the work
+ * @param avanzamento - receives progress messages when there are several parts
+ * @returns the part summaries joined together
+ * @throws if aborted, or if the model writes nothing
+ */
 async function riassumi(
   settings: Settings,
   model: string,
@@ -42,7 +53,13 @@ async function riassumi(
   return riassunti.join('\n\n')
 }
 
-/** Sostituisce il contesto del modello con un riassunto. I messaggi in chat restano. */
+/**
+ * Replaces the model's context with a summary. The messages shown in the chat stay.
+ *
+ * @param id - the chat to compact
+ * @param avanzamento - receives progress messages
+ * @returns `ok`, or the reason in words the user can read
+ */
 export async function compattaConversazione(
   id: string,
   avanzamento: (testo: string) => void = () => {}
@@ -74,7 +91,7 @@ export async function compattaConversazione(
   }
   const fresco = getConversation(id)
   if (!fresco) return { ok: false, errore: 'Chat non trovata.' }
-  // Un messaggio arrivato intanto da un altro dispositivo non deve sparire dal contesto.
+  // A message that arrived meanwhile from another device must not vanish from the context.
   if (fresco.transcript !== turni || fresco.transcript.length !== quanti) {
     return { ok: false, errore: 'Intanto la chat è cambiata. Riprova.' }
   }

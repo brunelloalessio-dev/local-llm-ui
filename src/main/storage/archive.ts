@@ -10,6 +10,12 @@ import { data } from './state'
 import { cartellaCopie, giorno, persist } from './disk'
 import { sortedConversations } from './conversations'
 
+/**
+ * Tidies the chats in memory: shortens saved web pages, moves orphan chats to the base
+ * project, keeps at most two pinned and drops the expired ones. Does not write to disk.
+ *
+ * @returns true if something changed and needs saving
+ */
 export function sistemaArchivio(): boolean {
   let changed = false
   for (const conversation of data.conversations) {
@@ -36,6 +42,11 @@ export function sistemaArchivio(): boolean {
   return changed
 }
 
+/**
+ * Everything a backup file holds: projects and chats, without the settings.
+ *
+ * @returns the content of «Scarica una copia»
+ */
 export function esportaArchivio(): ArchivioFile {
   return {
     lume: 1,
@@ -46,12 +57,16 @@ export function esportaArchivio(): ArchivioFile {
   }
 }
 
+/** Names of the safety copies made before a restore, and how many of them are kept. */
 const PRIMA_DI_RIMETTERE = /^prima-di-rimettere-[\d-]+\.json$/
 const PRIMA_TENUTE = 3
 
 /**
- * La copia del giorno è di stamattina: quello fatto dopo andrebbe perso.
- * Si scrive nel formato di «Scarica una copia», così si può rimettere da Fioca.
+ * Saves the current chats before a restore replaces them: the daily copy dates from this
+ * morning, so anything done since would be lost. Written in the «Scarica una copia» format,
+ * so it can be restored from Fioca.
+ *
+ * @throws if the file cannot be written
  */
 function copiaPrimaDiRimettere(): void {
   const cartella = cartellaCopie()
@@ -64,6 +79,13 @@ function copiaPrimaDiRimettere(): void {
   for (const vecchia of vecchie.slice(0, -PRIMA_TENUTE)) unlinkSync(join(cartella, vecchia))
 }
 
+/**
+ * Replaces chats and projects with those of a backup file, after saving the current ones.
+ *
+ * @param raw - the parsed file, not yet trusted
+ * @returns how many chats were rejected as invalid and how many had already expired,
+ *   or why nothing was touched
+ */
 export function importaArchivio(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
@@ -86,7 +108,7 @@ export function importaArchivio(
   })
   data.conversations = letto.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
-  // Quelle oltre i giorni di conservazione non tornano: va detto.
+  // Chats older than the retention period do not come back: the user has to be told.
   const piene = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length
   const prima = piene()
   sistemaArchivio()
@@ -94,7 +116,7 @@ export function importaArchivio(
   try {
     scriviQuaderni(data.settings.quaderni)
   } catch {
-    /* la copia è già nello stato: i file si riallineano al prossimo avvio */
+    /* the backup is already in the state: the files realign at the next start */
   }
   persist()
   return { ok: true, scartate: letto.scartate, scadute }

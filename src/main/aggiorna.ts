@@ -7,16 +7,26 @@ import { basename, dirname, join } from 'path'
 import { Readable } from 'stream'
 import { pipeline } from 'stream/promises'
 
+/** The GitHub repository whose releases are the updates. */
 const REPO = 'brunelloalessio-dev/local-llm-ui'
 
-// Lume si chiama ora Fioca: un disco o una copia installata possono avere ancora il nome di prima.
+// Lume is now called Fioca: a disk image or an installed copy may still carry the old name.
 const NOMI_APP = ['Fioca.app', 'Lume.app']
 const INSTALLATE = NOMI_APP.map((nome) => `/Applications/${nome}`)
 
+/** What is read from the GitHub API, and `Trovata`: the update that fits this computer. */
 type Asset = { name?: string; browser_download_url?: string; digest?: string }
 type Trovata = { version: string; url: string; name: string; digest?: string }
 type Release = { tag_name?: string; assets?: Asset[] }
 
+/**
+ * Compares two version numbers.
+ *
+ * @param latest - the published version
+ * @param current - the installed one
+ * @returns true if `latest` is higher
+ * @example piuNuova('1.10.0', '1.9.3') // true
+ */
 function piuNuova(latest: string, current: string): boolean {
   const a = latest.split('.').map((part) => Number(part) || 0)
   const b = current.split('.').map((part) => Number(part) || 0)
@@ -29,10 +39,21 @@ function piuNuova(latest: string, current: string): boolean {
   return false
 }
 
+/**
+ * Quotes a value for the shell script.
+ *
+ * @param value - any text, typically a path
+ * @returns it between single quotes, with inner ones escaped
+ */
 function sh(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`
 }
 
+/**
+ * The `.app` folder this process runs from.
+ *
+ * @returns its path, or null outside a macOS bundle
+ */
 function bundleAttuale(): string | null {
   const exe = app.getPath('exe')
   const marker = '.app/Contents/MacOS/'
@@ -41,13 +62,26 @@ function bundleAttuale(): string | null {
   return exe.slice(0, index + 4)
 }
 
-/** Il file della release che va bene per questo computer. */
+/**
+ * Whether a release file suits this computer.
+ *
+ * @param nome - the file name
+ * @param piattaforma - `process.platform`
+ * @param arch - `process.arch`
+ * @returns true for the `.exe` on Windows or the `.dmg` of the right chip on Mac
+ */
 export function fileAdatto(nome: string, piattaforma: string, arch: string): boolean {
   if (piattaforma === 'win32') return nome.endsWith('.exe')
   if (piattaforma !== 'darwin' || !nome.endsWith('.dmg')) return false
   return arch === 'arm64' ? nome.includes('arm64') : !nome.includes('arm64')
 }
 
+/**
+ * Asks GitHub for the latest release.
+ *
+ * @returns the update, or null if there is none newer or no suitable file
+ * @throws if GitHub answers with an error
+ */
 async function releaseRecente(): Promise<Trovata | null> {
   const response = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: {
@@ -65,6 +99,13 @@ async function releaseRecente(): Promise<Trovata | null> {
   return { version, url: asset.browser_download_url, name: basename(asset.name), digest: asset.digest }
 }
 
+/**
+ * Downloads a file to disk.
+ *
+ * @param url - where from
+ * @param destinazione - where to
+ * @throws if the download fails
+ */
 async function scarica(url: string, destinazione: string): Promise<void> {
   const response = await net.fetch(url, {
     headers: { 'User-Agent': 'Fioca', Accept: 'application/octet-stream' }
@@ -74,7 +115,14 @@ async function scarica(url: string, destinazione: string): Promise<void> {
   await pipeline(flusso, createWriteStream(destinazione))
 }
 
-/** GitHub dichiara lo sha256 di ogni file: un download rovinato non si installa. */
+/**
+ * Checks a download against the sha256 GitHub declares for every file: a damaged one is not
+ * installed. Without a declared digest nothing is checked.
+ *
+ * @param file - the downloaded file
+ * @param digest - `sha256:…` as given by the API
+ * @throws if they do not match
+ */
 export async function controllaImpronta(file: string, digest: string | undefined): Promise<void> {
   const attesa = /^sha256:([0-9a-f]{64})$/i.exec(digest || '')?.[1]
   if (!attesa) return
@@ -83,6 +131,13 @@ export async function controllaImpronta(file: string, digest: string | undefined
   if (hash.digest('hex') !== attesa.toLowerCase()) throw new Error('Il file scaricato non corrisponde alla release.')
 }
 
+/**
+ * Mounts a disk image (macOS).
+ *
+ * @param dmg - the image
+ * @returns the mounted volume's path
+ * @throws if it cannot be mounted
+ */
 function monta(dmg: string): string {
   const result = spawnSync('hdiutil', ['attach', '-nobrowse', '-readonly', dmg], { encoding: 'utf8' })
   if (result.status !== 0) throw new Error(result.stderr || 'Non riesco ad aprire il disco dell\'aggiornamento.')
@@ -97,7 +152,16 @@ function monta(dmg: string): string {
   throw new Error('Il disco dell\'aggiornamento non ha un volume.')
 }
 
-/** La copia di prima si toglie solo quando la nuova è al suo posto. */
+/**
+ * The bash script that replaces the app after it quits and opens it again.
+ * ! The old copy is removed only once the new one is in place.
+ *
+ * @param opzioni.pid - the process to wait for
+ * @param opzioni.volume - the mounted disk image
+ * @param opzioni.dmg - the image, opened by hand if the swap fails
+ * @param opzioni.destinazione - the installed app
+ * @returns the script text
+ */
 export function scriptSostituzione(opzioni: {
   pid: number
   volume: string
@@ -107,7 +171,7 @@ export function scriptSostituzione(opzioni: {
   const { pid, volume, dmg, destinazione } = opzioni
   const nome = NOMI_APP.find((candidato) => existsSync(join(volume, candidato))) ?? basename(destinazione)
   const origine = join(volume, nome)
-  // L'app prende il nome che ha sul disco: quella di prima si sposta, e resta se qualcosa va storto.
+  // The app takes the name it has on the disk: the old one is moved aside and kept if anything fails.
   const arrivo = join(dirname(destinazione), nome)
   const nuova = sh(`${arrivo}.nuova`)
   const vecchia = sh(`${destinazione}.vecchia`)
@@ -130,6 +194,13 @@ fi
 `
 }
 
+/**
+ * Starts the replacement script, detached, and quits.
+ *
+ * @param volume - the mounted disk image
+ * @param dmg - the image
+ * @param destinazione - the installed app
+ */
 function sostituisciERiapri(volume: string, dmg: string, destinazione: string): void {
   const script = join(tmpdir(), 'lume-aggiorna.sh')
   writeFileSync(script, scriptSostituzione({ pid: process.pid, volume, dmg, destinazione }), {
@@ -140,6 +211,12 @@ function sostituisciERiapri(volume: string, dmg: string, destinazione: string): 
   app.quit()
 }
 
+/**
+ * Looks for an update and, if the user agrees, installs it.
+ *
+ * @param finestra - parent of the dialogs, if open
+ * @param manuale - asked from the menu: then «up to date» and errors are shown too
+ */
 export async function controllaAggiornamenti(finestra: BrowserWindow | null, manuale: boolean): Promise<void> {
   if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
     if (manuale) {
@@ -188,7 +265,8 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   if (scelta.response !== 0) return
   const bundle = bundleAttuale()
   const scaricato = join(app.getPath('temp'), trovato.name)
-  // La finestra può essere chiusa anche a metà download: Fioca resta accesa lo stesso.
+  // The window may be closed halfway through the download: Fioca stays on anyway.
+  /** Shows download progress; 2 means «unknown», -1 removes the bar. */
   const avanza = (valore: number) => {
     if (finestra && !finestra.isDestroyed()) finestra.setProgressBar(valore)
   }
@@ -204,7 +282,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     return
   }
   if (process.platform === 'win32') {
-    // L'installer di Windows chiude Fioca, la aggiorna e la riapre.
+    // The Windows installer closes Fioca, updates it and opens it again.
     spawn(scaricato, [], { detached: true, stdio: 'ignore' }).unref()
     app.quit()
     return

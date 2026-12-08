@@ -1,5 +1,6 @@
 import { DEFAULT_MODEL, type PersistedState } from '../../shared/types'
 
+/** The state in memory. These values are placeholders until `loadStore` runs. */
 export let data: PersistedState = {
   settings: {
     ollamaUrl: 'http://127.0.0.1:11434',
@@ -26,7 +27,12 @@ export let data: PersistedState = {
   activeId: null
 }
 
-/** The other modules read `data` and change its fields; only this replaces it whole. */
+/**
+ * Replaces the whole state. The other modules read `data` and change its fields; only this
+ * swaps it for another object.
+ *
+ * @param next - the new state
+ */
 export function setData(next: PersistedState): void {
   data = next
 }

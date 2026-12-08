@@ -2,6 +2,14 @@ import { calcola } from '../../shared/calcolatrice'
 import type { ToolTrace } from '../../shared/types'
 import type { ToolPayload } from '../tools'
 
+/**
+ * Turns the result of a web tool into the step shown above the answer.
+ *
+ * @param name - which tool ran
+ * @param args - what the model asked for
+ * @param payload - what the tool returned, or its error
+ * @returns the label, detail and sources of the step
+ */
 export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unknown>, payload: ToolPayload): ToolTrace {
   if (payload.error) {
     const subject = name === 'web_search' ? String(args.query || 'ricerca') : String(args.url || 'pagina')
@@ -35,7 +43,7 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
   try {
     host = new URL(url).hostname
   } catch {
-    /* url già usato come etichetta */
+    /* the url is already the label */
   }
   const preview = (payload.content || '').slice(0, 700)
   return {
@@ -47,7 +55,13 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
   }
 }
 
-/** Il conto si mostra tra i passi, così chi legge può controllare i numeri entrati. */
+/**
+ * Runs the calculator for the model. The sum is shown among the steps, so the reader can
+ * check which numbers went in.
+ *
+ * @param args - expects `espressione`
+ * @returns `risposta` for the model (JSON) and `trace` for the screen
+ */
 export function contoFatto(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
   const espressione = String(args.espressione ?? '').trim()
   const conto = calcola(espressione)
@@ -63,6 +77,12 @@ export function contoFatto(args: Record<string, unknown>): { risposta: string; t
   }
 }
 
+/**
+ * The sources of a step: web links only, without duplicates.
+ *
+ * @param results - titles and addresses as the tool returned them
+ * @returns each address once, with a title (the address if there is none)
+ */
 export function fonti(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
   const seen = new Set<string>()
   const out: { title: string; url: string }[] = []

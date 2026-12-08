@@ -1,7 +1,8 @@
 /**
- * I file del computer scritti in un messaggio. Si leggono solo dalla finestra e solo
- * dopo il permesso: il modello non ha uno strumento per aprirli da solo, così una
- * pagina web letta durante una ricerca non può fargli prendere niente.
+ * Files on the computer named in a message. They are read only from the window and only
+ * after permission.
+ * ! The model has no tool to open them on its own, so a web page read during a search
+ * ! cannot make it take anything.
  */
 import { dialog, type BrowserWindow } from 'electron'
 import { readdirSync, readFileSync, realpathSync, statSync } from 'fs'
@@ -14,9 +15,10 @@ import type { FileGuardati, GiaAllegati } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
 
+/** Largest file read, and most entries listed for a folder. */
 const FILE_MAX = 20 * 1024 * 1024
 const VOCI_MAX = 300
-/** Due documenti e una foto: di più un messaggio non ne porta. */
+/** Two documents and a photo: a message carries no more than that. */
 const INSIEME_MAX = 3
 const FOTO: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -26,21 +28,33 @@ const FOTO: Record<string, string> = {
   '.gif': 'image/gif'
 }
 
+/** A path from the message that exists. */
 type Trovato = { percorso: string; cartella: boolean }
 
-/** Il percorso scritto, diventato un percorso vero. Gli indirizzi di rete restano fuori. */
+/**
+ * Turns a written path into a real one. Network addresses stay out.
+ *
+ * @param scritto - a path, `~/…` or `file:` URL
+ * @returns the resolved path, or null if unusable
+ */
 function vero(scritto: string): string | null {
   try {
     const percorso = (/^file:/i.test(scritto) ? fileURLToPath(scritto) : scritto).replace(/^~(?=[\\/]|$)/, homedir())
-    // Anche solo guardare \\server\cartella manderebbe fuori le credenziali di Windows.
+    // ! Even just looking at \\server\folder would send the Windows credentials out.
     if (/^[\\/]{2}/.test(percorso) || !isAbsolute(percorso)) return null
-    // Con i collegamenti si chiede il permesso per dove portano davvero.
+    // With links, permission is asked for where they really lead.
     return realpathSync(percorso)
   } catch {
     return null
   }
 }
 
+/**
+ * The files and folders a message names.
+ *
+ * @param testo - the message
+ * @returns each existing one once
+ */
 function trovaNelTesto(testo: string): Trovato[] {
   const trovati = new Map<string, Trovato>()
   for (const candidati of percorsiNelTesto(testo)) {
@@ -49,7 +63,7 @@ function trovaNelTesto(testo: string): Trovato[] {
       if (!percorso) continue
       try {
         const info = statSync(percorso)
-        // Niente dispositivi o code: leggerli non finirebbe mai.
+        // No devices or pipes: reading them would never end.
         if (info.isFile() || info.isDirectory()) trovati.set(percorso, { percorso, cartella: info.isDirectory() })
       } catch {
         continue
@@ -60,11 +74,23 @@ function trovaNelTesto(testo: string): Trovato[] {
   return [...trovati.values()]
 }
 
+/**
+ * The name the attachment will have.
+ *
+ * @param trovato - a file or folder
+ * @returns the file name, or «Elenco di … .txt» for a folder
+ */
 function nomeAllegato({ percorso, cartella }: Trovato): string {
   const nome = basename(percorso) || percorso
   return (cartella ? `Elenco di ${nome}.txt` : nome).slice(0, 120)
 }
 
+/**
+ * A file's size for the folder listing.
+ *
+ * @param file - its path
+ * @returns for example ` (12 KB)`, or empty if unknown
+ */
 function peso(file: string): string {
   try {
     const byte = statSync(file).size
@@ -75,7 +101,12 @@ function peso(file: string): string {
   }
 }
 
-/** Di una cartella si vedono i nomi, non i contenuti. I file nascosti restano fuori. */
+/**
+ * Lists a folder: names only, not contents. Hidden files stay out.
+ *
+ * @param percorso - the folder
+ * @returns the listing as text
+ */
 function elenco(percorso: string): string {
   const voci = readdirSync(percorso, { withFileTypes: true })
     .filter((voce) => !voce.name.startsWith('.'))
@@ -92,6 +123,13 @@ function elenco(percorso: string): string {
   ].join('\n')
 }
 
+/**
+ * Reads an allowed file or folder.
+ *
+ * @param trovato - what to read
+ * @returns name, MIME type and bytes
+ * @throws with a readable message if too big or not PDF, text or photo
+ */
 function leggi(trovato: Trovato): { nome: string; mime: string; dati: Uint8Array } {
   const nome = nomeAllegato(trovato)
   if (trovato.cartella) return { nome, mime: 'text/plain', dati: Buffer.from(elenco(trovato.percorso)) }
@@ -100,13 +138,20 @@ function leggi(trovato: Trovato): { nome: string; mime: string; dati: Uint8Array
   const estensione = extname(trovato.percorso).toLowerCase()
   if (FOTO[estensione]) return { nome, mime: FOTO[estensione], dati }
   if (estensione === '.pdf') return { nome, mime: 'application/pdf', dati }
-  // Codice, appunti, registri: se non ci sono byte a zero è testo.
+  // Code, notes, logs: without zero bytes it is text.
   if (dati.subarray(0, 8000).includes(0)) {
     throw new Error(`«${nome}» non lo so leggere: servono un PDF, un testo o una foto.`)
   }
   return { nome, mime: 'text/plain', dati }
 }
 
+/**
+ * Turns a read error into words.
+ *
+ * @param errore - what was thrown
+ * @param percorso - the file concerned
+ * @returns the message, with a hint about macOS privacy settings
+ */
 function spiega(errore: unknown, percorso: string): string {
   const codice = (errore as NodeJS.ErrnoException).code
   if (codice === 'EPERM' || codice === 'EACCES') {
@@ -116,16 +161,30 @@ function spiega(errore: unknown, percorso: string): string {
   return errore instanceof Error ? errore.message : 'Non riesco a leggere quel file.'
 }
 
-/** Dove finirà il contenuto, se esce da questo computer, con il modello di quella chat. */
+/**
+ * Where the content will end up if it leaves this computer with that chat's model.
+ *
+ * @param modello - the chat's model, or empty for the default
+ * @returns the external service's name, or null if it stays here
+ */
 async function doveEsce(modello: string): Promise<string | null> {
   const settings = getSettings()
   const scelto = modello || settings.defaultModel
   const subito = servizioEsterno(settings, scelto)
   if (subito || settings.provider === 'openai') return subito
-  // Un modello remoto può avere un nome qualsiasi: in quel caso lo sa solo Ollama.
+  // A remote model can have any name: in that case only Ollama knows.
   return servizioEsterno(settings, scelto, (await ollamaStatus(settings)).remoti)
 }
 
+/**
+ * Finds the paths in a message, asks permission and reads them.
+ *
+ * @param finestra - the window asking; without it nothing is read
+ * @param testo - the message
+ * @param gia - what is already attached
+ * @param modello - the chat's model
+ * @returns `letti` with the contents, `niente` to send as is, `annulla`, or `errore`
+ */
 export async function guardaPercorsi(
   finestra: BrowserWindow | null,
   testo: string,
@@ -133,7 +192,7 @@ export async function guardaPercorsi(
   modello = ''
 ): Promise<FileGuardati> {
   const trovati = trovaNelTesto(String(testo || ''))
-    // Dopo «Modifica» gli allegati ci sono già: non si richiede un'altra volta.
+    // After «Modifica» the attachments are already there: do not ask again.
     .filter((trovato) => !gia.documenti.includes(nomeAllegato(trovato)))
     .filter((trovato) => !(gia.foto && FOTO[extname(trovato.percorso).toLowerCase()]))
     .slice(0, INSIEME_MAX)

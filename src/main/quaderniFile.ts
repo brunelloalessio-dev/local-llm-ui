@@ -3,10 +3,19 @@ import { join } from 'path'
 import { cartellaQuaderni } from './percorsi'
 import type { Quaderno } from '../shared/types'
 
+/** Longest note read from a file. */
 const NOTA_MAX = 20000
 
+/** Project id to file name. */
 type Indice = Record<string, string>
 
+/**
+ * A file-name version of a project name.
+ *
+ * @param nome - the project name
+ * @returns lowercase ASCII with dashes, `quaderno` if nothing is left
+ * @example slug('Casa è mia') // 'casa-e-mia'
+ */
 function slug(nome: string): string {
   const base = nome
     .normalize('NFD')
@@ -18,10 +27,20 @@ function slug(nome: string): string {
   return base || 'quaderno'
 }
 
+/**
+ * The hidden index file.
+ *
+ * @returns its path
+ */
 function indicePath(): string {
   return join(cartellaQuaderni(), '.lume.json')
 }
 
+/**
+ * Reads the index, dropping names that could point outside the folder.
+ *
+ * @returns the valid entries; empty if unreadable
+ */
 function leggiIndice(): Indice {
   try {
     const raw = JSON.parse(readFileSync(indicePath(), 'utf8')) as { file?: unknown }
@@ -38,6 +57,12 @@ function leggiIndice(): Indice {
   }
 }
 
+/**
+ * Chooses a distinct file name for every project.
+ *
+ * @param quaderni - the projects
+ * @returns id to file name, numbering duplicates
+ */
 function nomeFile(quaderni: Quaderno[]): Map<string, string> {
   const assegnati = new Map<string, string>()
   const presi = new Set<string>()
@@ -55,7 +80,12 @@ function nomeFile(quaderni: Quaderno[]): Map<string, string> {
   return assegnati
 }
 
-/** Se il file c'è, la sua nota sostituisce quella in memoria. */
+/**
+ * If the file exists, its note replaces the one in memory.
+ *
+ * @param quaderni - the projects
+ * @returns them with the notes read from disk
+ */
 export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
   const dir = cartellaQuaderni()
   if (!existsSync(dir)) return quaderni
@@ -66,7 +96,7 @@ export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
     const percorso = join(dir, nome)
     if (!existsSync(percorso)) return quaderno
     try {
-      // Il Blocco note di Windows va a capo con \r\n: la nota resta uguale su ogni computer.
+      // Windows Notepad ends lines with \r\n: the note stays the same on every computer.
       const nota = readFileSync(percorso, 'utf8').replace(/\u0000/g, '').replace(/\r\n/g, '\n').trim().slice(0, NOTA_MAX)
       return nota === quaderno.nota ? quaderno : { ...quaderno, nota }
     } catch {
@@ -75,6 +105,12 @@ export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
   })
 }
 
+/**
+ * Whether any project has no note file.
+ *
+ * @param quaderni - the projects
+ * @returns true if one is missing
+ */
 export function mancaQualcheFile(quaderni: Quaderno[]): boolean {
   const dir = cartellaQuaderni()
   const indice = leggiIndice()
@@ -84,7 +120,12 @@ export function mancaQualcheFile(quaderni: Quaderno[]): boolean {
   })
 }
 
-/** Scrive i file e toglie quelli dei quaderni che non ci sono più. */
+/**
+ * Writes the files and removes those of projects that no longer exist.
+ *
+ * @param quaderni - the current projects
+ * @throws if a file cannot be written
+ */
 export function scriviQuaderni(quaderni: Quaderno[]): void {
   const dir = cartellaQuaderni()
   mkdirSync(dir, { recursive: true })
@@ -101,7 +142,7 @@ export function scriviQuaderni(quaderni: Quaderno[]): void {
         try {
           renameSync(da, a)
         } catch {
-          /* il contenuto viene scritto sotto col nome nuovo */
+          /* the content is written below under the new name */
         }
       }
     }
@@ -113,12 +154,18 @@ export function scriviQuaderni(quaderni: Quaderno[]): void {
     try {
       unlinkSync(join(dir, name))
     } catch {
-      /* il file resta sul disco */
+      /* the file stays on disk */
     }
   }
   writeFileSync(indicePath(), `${JSON.stringify({ file: Object.fromEntries(assegnati) }, null, 2)}\n`, 'utf8')
 }
 
+/**
+ * The note file of a project.
+ *
+ * @param id - the project
+ * @returns its path, or null if there is none
+ */
 export function percorsoQuaderno(id: string): string | null {
   const nome = leggiIndice()[id]
   if (!nome) return null

@@ -17,6 +17,15 @@ import { traceFrom, contoFatto } from './traces'
 import { proponi } from './suggestions'
 import { finishError, aborted } from './outcome'
 
+/**
+ * Writes one reply: adds the two messages, checks the server, streams the answer, runs the
+ * tools the model asks for (up to `LIMITS.maxRounds` rounds) and saves the chat as it goes.
+ * On Stop the abort listener closes the reply at once and this function just returns.
+ *
+ * @param emit - sends the events to the clients
+ * @param request - the message to answer
+ * @param controller - aborting it stops the reply
+ */
 export async function scrivi(emit: Emit, request: ChatStart, controller: AbortController): Promise<void> {
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
@@ -64,13 +73,14 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     versioni: versioniRichiesta(request.versioni)
   }
   conversation.messages.push(userMessage, draft)
+  // Only the latest photo goes to the model: older ones are dropped from its context.
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
   const spazio = spazioDocumenti(getSettings().numCtx, getSettings().provider === 'openai')
   const aParti = troppoLunghi(documenti, spazio)
   const richiestaBreve = text || 'Dimmi cosa contiene.'
-  // Un documento lungo non entra mai intero: finché non è letto, resta solo il suo nome.
+  // A long document never goes in whole: until it has been read, only its name is there.
   const turno: OllamaMessage = {
     role: 'user',
     content: aParti
@@ -83,21 +93,23 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   saveConversation(conversation)
   setScrivendo({ conversationId: conversation.id, messageId: draft.id, controller })
 
-  /** Dove comincia, nel testo a schermo, quello del giro in corso. */
+  /** Where the current round starts in the text on screen. */
   let inizioGiro = 0
-  /** Dove comincia, nel contesto, un giro di ricerca non ancora finito. */
+  /** Where an unfinished search round starts in the model's context. */
   let giroAperto: number | null = null
-  // Conta solo il tempo in cui arriva il ragionamento, non il caricamento del modello né le ricerche.
+  // Only the time the reasoning is arriving counts, not model loading or searches.
   let pensaDa = 0
   let pensato = 0
+  /** Stops the reasoning timer and adds the elapsed time to the draft. */
   const chiudiPensiero = () => {
     if (!pensaDa) return
     pensato += Date.now() - pensaDa
     pensaDa = 0
     draft.ragionato = Math.max(1, Math.round(pensato / 1000))
   }
-  // Quello che si vede resta anche al modello, altrimenti «continua» non ha da dove partire.
-  // Un giro di ricerca a metà esce: ogni chiamata vuole il suo risultato.
+  // ! What is on screen stays in the model's context too, or «continue» has nothing to start from.
+  // ! A half-done search round is removed: every tool call needs its result.
+  /** Moves the partial answer of the current round into the model's context. */
   const tieniParziale = () => {
     chiudiPensiero()
     if (giroAperto !== null) conversation.transcript.length = giroAperto
@@ -106,15 +118,18 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     if (parziale.trim()) conversation.transcript.push({ role: 'assistant', content: parziale })
     inizioGiro = draft.content.length
   }
-  // Stop chiude la risposta nello stesso istante, prima che arrivi un altro messaggio:
-  // quello che finisce dopo non tocca più la chat.
+  // Stop closes the reply in the same instant, before another message can arrive:
+  // whatever finishes afterwards no longer touches the chat.
+  /** Abort listener: keeps the partial answer, saves and reports the interruption. */
   const interrompi = () => {
     tieniParziale()
     compattaPagine(conversation.transcript)
     aborted(emit, conversation)
   }
   controller.signal.addEventListener('abort', interrompi, { once: true })
+  /** Removes the abort listener: from here on, Stop no longer rewrites this reply. */
   const chiusa = () => controller.signal.removeEventListener('abort', interrompi)
+  /** Closes the reply with an error. @param message - what the user reads */
   const fallita = (message: string) => {
     chiusa()
     finishError(emit, conversation, draft.id, message)
@@ -128,7 +143,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   const status = await ollamaStatus(settings)
   if (controller.signal.aborted) return
   const openai = settings.provider === 'openai'
-  // Un modello di Ollama Cloud non si carica qui: niente avviso di attesa su questo computer.
+  // An Ollama Cloud model is not loaded here: no warning about waiting for this computer.
   const coldStart =
     status.gestisceMemoria !== false && !modelloCloud(request.model, status.remoti) && !modelIsLoaded(status, request.model)
   if (!status.online) {
@@ -163,7 +178,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     quaderno ? quaderno.nota : notaQuaderno(settings, conversation.quadernoId),
     quaderno?.consegna,
     quaderno?.fonti,
-    // Dipende solo da server e modello, quindi nella stessa chat le istruzioni non cambiano.
+    // Depends only on server and model, so the instructions do not change within one chat.
     servizioEsterno(settings, request.model, status.remoti) !== null
   )
 
@@ -227,6 +242,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
         })
         for (const call of result.toolCalls) {
           const args = call.function.arguments || {}
+          /** Records a step on screen and its result in the model's context. */
           const aggiungi = (trace: ToolTrace, risposta: string) => {
             const indice = draft.traces?.length ?? 0
             draft.traces = [...(draft.traces || []), trace]
@@ -253,7 +269,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
           let payload: ToolPayload
           try {
             if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
-            // Il modello può chiedere una ricerca anche quando non gliel'abbiamo offerta.
+            // The model can ask for a search even when we did not offer it.
             if (!web) throw new ToolError('La ricerca web è spenta.', false)
             const pagina = caratteriPagina(settings.numCtx, settings.provider === 'openai')
             payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pagina)
@@ -268,7 +284,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
         giroAperto = null
         inizioGiro = draft.content.length
         saveConversation(conversation)
-        // Una volta sola: senza strumenti di ricerca il modello va avanti con la calcolatrice.
+        // Only once: without the search tools the model carries on with the calculator.
         if (pythonBroken && web) {
           web = false
           conversation.transcript.push({
@@ -291,7 +307,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
         })
         const pieno = caratteri(conversation.transcript)
         compattaPagine(conversation.transcript)
-        // Le pagine accorciate non occuperanno più posto al prossimo messaggio.
+        // The shortened pages will no longer take up room at the next message.
         conversation.contestoToken = result.token
           ? Math.max(1, result.token - tokenDa(pieno - caratteri(conversation.transcript)))
           : undefined
@@ -302,6 +318,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
         return
       }
 
+      // No text and no tool call left to run: nudge it a couple of times before giving up.
       emptyReplies += 1
       if (emptyReplies > 2 || round === LIMITS.maxRounds) break
       conversation.transcript.push({ role: 'user', hidden: true, content: web ? NUDGE : NUDGE_SENZA_WEB })

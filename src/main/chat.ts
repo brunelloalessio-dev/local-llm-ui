@@ -10,21 +10,31 @@ import { riassumendo } from './reply/summary'
 export { rispostaInCorso, staScrivendo } from './reply/running'
 export { compattaConversazione } from './reply/summary'
 
+/** The reply in progress, so that Stop and a new message can abort it. */
 let current: AbortController | null = null
 
+/** Shown when a new reply is refused because another one is still being written. */
 export const OCCUPATO = 'Il computer sta già rispondendo. Aspetta che finisca, oppure premi Stop.'
 
+/** The Stop button: aborts the reply being written and a summary in progress, if any. */
 export function stopChat(): void {
   current?.abort()
   riassumendo?.abort()
 }
 
-/** `automatico`: la chat non l'ha scritta nessuno, quindi non diventa quella aperta. */
+/**
+ * Runs one whole reply, from the user's message to the saved answer. Any earlier reply is aborted.
+ * Never throws: failures reach the clients as an `error` event.
+ *
+ * @param emit - sends each event of the reply to every connected client
+ * @param request - the message to answer, with the ids chosen by whoever sent it
+ * @param options.automatico - nobody typed this chat, so it does not become the open one
+ */
 export async function startChat(emit: Emit, request: ChatStart, { automatico = false } = {}): Promise<void> {
   current?.abort()
   const controller = new AbortController()
   current = controller
-  // Una domanda dal telefono non deve restare a metà perché il computer si addormenta.
+  // A question sent from the phone must not stop halfway because the computer goes to sleep.
   const sveglio = powerSaveBlocker?.start('prevent-app-suspension')
   try {
     if (!automatico && getConversation(request.conversationId)) setActive(request.conversationId)
@@ -37,7 +47,7 @@ export async function startChat(emit: Emit, request: ChatStart, { automatico = f
       message: error instanceof Error ? error.message : String(error)
     })
   } finally {
-    // Qualunque cosa succeda, il Mac non resta segnato come occupato.
+    // Whatever happens, the computer must not stay marked as busy.
     finita(controller)
     if (current === controller) current = null
     if (sveglio !== undefined) powerSaveBlocker.stop(sveglio)
