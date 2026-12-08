@@ -7,6 +7,7 @@ import { linguaDa } from '../../shared/lingue/index'
 import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
 import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
+import { choiceHandlers, unsavedChat } from './app/chatChoices'
 import type { SentMessage } from './app/conversationState'
 import type { Sheet } from './app/sheet'
 import { useChatActions } from './app/useChatActions'
@@ -19,6 +20,18 @@ import { ExpiryNotice } from './components/sidebar/ExpiryNotice'
 import { readSeenExpiries, saveSeenExpiries } from './components/sidebar/seenExpiries'
 import { ServerUnreachable } from './components/onboarding/ServerUnreachable'
 import { ChatPane } from './components/chat/ChatPane'
+import {
+  ChatAlertsContext,
+  ChatChoicesContext,
+  ChatCommandsContext,
+  MessageBoxContext,
+  OpenChatContext,
+  type ChatAlerts,
+  type ChatChoices,
+  type ChatCommands,
+  type MessageBox,
+  type OpenChat
+} from './components/chat/conversation'
 import { useFirstTries } from './components/onboarding/FirstTries'
 import { closeSplash } from './splash'
 import { LanguageContext } from './language'
@@ -278,6 +291,50 @@ export default function App() {
   const narrow = window.matchMedia('(max-width: 767px)').matches
   const openness = narrow ? (drag ?? (menu ? 1 : 0)) : 1
 
+  // What the chat screen reads, one slice per topic.
+  const openChat: OpenChat = {
+    // Before the first message there is no chat yet: show an empty one with the choices made so far.
+    conversation: active
+      ? { ...active, model: active.model || state.settings.defaultModel }
+      : unsavedChat(idleMode, settings.defaultModel, idleSearch),
+    status,
+    busy: streaming !== null || compacting,
+    activity: compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : '',
+    streamingMessageId: streaming && streaming.conversationId === active?.id ? streaming.messageId : null
+  }
+  const messageBox: MessageBox = {
+    draft,
+    onDraft: setDraft,
+    image: photo,
+    onImage: setPhoto,
+    documents,
+    onDocuments: setDocuments,
+    onSend: (text) => void send(text),
+    onStop: () => window.lume.stopChat()
+  }
+  const choices: ChatChoices = {
+    ...choiceHandlers({ active, idleSearch, setIdleMode, setIdleSearch, mutate, mergeSnapshot }),
+    think: settings.think,
+    numCtx: settings.numCtx,
+    external: externalService(settings, model, status?.remoti)
+  }
+  const commands: ChatCommands = {
+    onNew: () => void newChat(),
+    onOpenMenu: () => setMenu(true),
+    onEditLast: () => void editLast(),
+    onRetryLast: () => void retryLast(),
+    onFollowUp: (text) => void send(text, undefined, null, null),
+    onQuote: (text) => void send(text, undefined, null, null),
+    onMemory: (tieni) => void decideMemory(tieni),
+    onCompact: () => void compact()
+  }
+  const alerts: ChatAlerts = {
+    compactError,
+    warning: notice,
+    hint,
+    onFix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
+  }
+
   return (
     <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
     <Tooltip.Provider delayDuration={350}>
@@ -344,93 +401,34 @@ export default function App() {
           onClose={() => setMenu(false)}
         />
       </div>
-      <ChatPane
-        onOpenMenu={() => setMenu(true)}
-        conversation={
-          // Before the first message there is no chat yet: show an empty one with the choices made so far.
-          active
-            ? { ...active, model: active.model || state.settings.defaultModel }
-            : {
-                id: '',
-                title: 'Nuova chat',
-                mode: idleMode,
-                model: settings.defaultModel,
-                webSearch: idleSearch,
-                createdAt: 0,
-                updatedAt: 0,
-                messages: [],
-                transcript: []
-              }
-        }
-        status={status}
-        draft={draft}
-        onDraft={setDraft}
-        image={photo}
-        onImage={setPhoto}
-        documents={documents}
-        onDocuments={setDocuments}
-        initialSearch={pendingSearch}
-        projectName={activeProject && `Progetto ${activeProject.nome}`}
-        busy={streaming !== null || compacting}
-        activity={compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
-        onCompact={() => void compact()}
-        compactError={compactError}
-        warning={notice}
-        hint={hint}
-        onFix={window.lume.preparazione ? () => setSheet('preparazione') : undefined}
-        numCtx={settings.numCtx}
-        external={externalService(settings, model, status?.remoti)}
-        expiryNotice={
-          needsWarning(expiring, seenExpiries) ? (
-            <ExpiryNotice
-              list={expiring}
-              pinnedCount={pinnedCount}
-              onShow={() => setSheet('scadenze')}
-              onDismiss={() => {
-                const marks = expiring.map(({ chat }) => expiryMark(chat))
-                saveSeenExpiries(marks)
-                setSeenExpiries(marks)
-              }}
-            />
-          ) : undefined
-        }
-        streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
-        onSend={(text) => void send(text)}
-        onFollowUp={(text) => void send(text, undefined, null, null)}
-        onQuote={(text) => void send(text, undefined, null, null)}
-        onMemory={(tieni) => void decideMemory(tieni)}
-        onNew={() => void newChat()}
-        onStop={() => window.lume.stopChat()}
-        onMode={(mode) => {
-          const webSearch = mode === 'chat' ? (active?.webSearch ?? idleSearch) : true
-          if (!active) {
-            setIdleMode(mode)
-            setIdleSearch(webSearch)
-            return
+      <OpenChatContext.Provider value={openChat}>
+      <MessageBoxContext.Provider value={messageBox}>
+      <ChatChoicesContext.Provider value={choices}>
+      <ChatCommandsContext.Provider value={commands}>
+      <ChatAlertsContext.Provider value={alerts}>
+        <ChatPane
+          initialSearch={pendingSearch}
+          projectName={activeProject && `Progetto ${activeProject.nome}`}
+          expiryNotice={
+            needsWarning(expiring, seenExpiries) ? (
+              <ExpiryNotice
+                list={expiring}
+                pinnedCount={pinnedCount}
+                onShow={() => setSheet('scadenze')}
+                onDismiss={() => {
+                  const marks = expiring.map(({ chat }) => expiryMark(chat))
+                  saveSeenExpiries(marks)
+                  setSeenExpiries(marks)
+                }}
+              />
+            ) : undefined
           }
-          void mutate(() => window.lume.patchConversation(active.id, { mode, webSearch }))
-        }}
-        onModel={(next) => {
-          if (!active) {
-            void window.lume.saveSettings({ defaultModel: next }).then(mergeSnapshot)
-            return
-          }
-          void mutate(() => window.lume.patchConversation(active.id, { model: next }))
-        }}
-        onWebSearch={(webSearch) => {
-          if (!active) {
-            setIdleSearch(webSearch)
-            return
-          }
-          void mutate(() => window.lume.patchConversation(active.id, { webSearch }))
-        }}
-        think={settings.think}
-        onThink={(think) => {
-          void window.lume.saveSettings({ think }).then(mergeSnapshot)
-        }}
-        onEditLast={() => void editLast()}
-        onRetryLast={() => void retryLast()}
-      />
+        />
+      </ChatAlertsContext.Provider>
+      </ChatCommandsContext.Provider>
+      </ChatChoicesContext.Provider>
+      </MessageBoxContext.Provider>
+      </OpenChatContext.Provider>
       <PageUpdater busy={streaming != null} />
       <AppSheets
         state={state}
