@@ -1,8 +1,8 @@
-import type { Lingua } from '../../shared/lingue/index'
 /**
  * Reads answers aloud with the speech synthesis of the browser.
  * ! On iPhone the sentence must be spoken inside the tap, without cancelling first.
  */
+import type { Lingua } from '../../shared/lingue/index'
 
 /** Longest piece spoken at once, in characters: browsers cut off or stall on long ones. */
 const LIMIT = 140
