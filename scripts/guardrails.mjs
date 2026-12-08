@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 
 /** Most lines of code a file can have, comment lines excluded. */
 export const MAX_LINES = 450
+/** Most props a component can receive. */
+export const MAX_PROPS = 3
 
 const FOLDERS = ['src', 'test', 'e2e', 'scripts', 'python', '.claude/hooks']
 const CODE = /\.(tsx?|[cm]?js|css|html|py|swift)$/
@@ -14,7 +16,30 @@ const SKIPPED = new Set(['node_modules', '__pycache__'])
 
 // Files that broke a rule when the rules arrived. This list can only get shorter:
 // test/guardrails.test.mjs refuses new entries and bigger numbers.
-export const EXCEPTIONS = {}
+export const EXCEPTIONS = {
+  'src/renderer/src/app/AppSheets.tsx': { props: 27 },
+  'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
+  'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
+  'src/renderer/src/components/common/Select.tsx': { props: 5 },
+  'src/renderer/src/components/common/Sheet.tsx': { props: 4 },
+  'src/renderer/src/components/composer/ChoiceMenu.tsx': { props: 7 },
+  'src/renderer/src/components/composer/Composer.tsx': { props: 20 },
+  'src/renderer/src/components/composer/Flag.tsx': { props: 6 },
+  'src/renderer/src/components/onboarding/FirstTries.tsx': { props: 7 },
+  'src/renderer/src/components/settings/DataTab.tsx': { props: 6 },
+  'src/renderer/src/components/settings/Field.tsx': { props: 4 },
+  'src/renderer/src/components/settings/GeneralTab.tsx': { props: 7 },
+  'src/renderer/src/components/settings/MemoryTab.tsx': { props: 4 },
+  'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
+  'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
+  'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
+  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 },
+  'src/renderer/src/components/sidebar/ExpiringChats.tsx': { props: 5 },
+  'src/renderer/src/components/sidebar/ExpiryNotice.tsx': { props: 4 },
+  'src/renderer/src/components/sidebar/ProjectSheet.tsx': { props: 4 },
+  'src/renderer/src/components/sidebar/Sidebar.tsx': { props: 21 },
+  'src/renderer/src/components/sidebar/SidebarFooter.tsx': { props: 8 }
+}
 
 /**
  * A path with forward slashes, so that Windows paths compare like the others.
@@ -106,12 +131,58 @@ export const componentsIn = (source) => [
   ...new Set(DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) => /[a-z]/.test(name)))
 ]
 
+// A component that unpacks its props where it declares them, also inside `memo` or as an arrow.
+const UNPACKED =
+  /^(?:export\s+)?(?:default\s+)?(?:(?:const\s+[A-Z]\w*\s*=\s*(?:(?:memo|forwardRef)\(\s*)?)?(?:async\s+)?(?:function\s+[A-Z]\w*\s*)?)\(\s*\{/gm
+
+/**
+ * How many props the components of a source receive: the names between the braces of their first argument.
+ *
+ * ? A component that takes `props` whole is not counted: nobody does here, and a reviewer would see it.
+ *
+ * @param {string} source Text of a `.tsx` file, better without comment lines.
+ * @returns {number} The most received by one component; 0 if none.
+ * @example propsIn('function Flag({ a, b = [1, 2] }: Props) {}') // 2
+ */
+export function propsIn(source) {
+  let most = 0
+  for (const match of source.matchAll(UNPACKED)) {
+    let depth = 0
+    let quote = ''
+    let count = 0
+    let pending = false // a name seen since the last comma
+    for (let i = match.index + match[0].length - 1; i < source.length; i += 1) {
+      const char = source[i]
+      if (quote) {
+        if (char === '\\') i += 1
+        else if (char === quote) quote = ''
+        continue
+      }
+      if (char === '/' && source[i + 1] === '/') {
+        i = source.indexOf('\n', i)
+        if (i < 0) break
+        continue
+      }
+      if (`'"\``.includes(char)) quote = char
+      else if ('{[('.includes(char)) depth += 1
+      else if ('}])'.includes(char)) depth -= 1
+      if (depth === 0) break
+      if (depth === 1 && char === ',') {
+        if (pending) count += 1
+        pending = false
+      } else if (i > match.index + match[0].length - 1 && /\S/.test(char)) pending = true
+    }
+    most = Math.max(most, count + (pending ? 1 : 0))
+  }
+  return most
+}
+
 /**
  * What a file does against the rules.
  *
  * @param {string} file Path from the root of the repository, with forward slashes.
  * @param {string} source Text of the file.
- * @returns {{lines?: number, components?: number, name?: string}} Only the broken rules; `{}` if none.
+ * @returns {{lines?: number, components?: number, name?: string, props?: number}} Only the broken rules; `{}` if none.
  */
 export function measure(file, source) {
   const broken = {}
@@ -123,6 +194,8 @@ export function measure(file, source) {
     const found = componentsIn(code.join('\n'))
     if (found.length > 1) broken.components = found.length
     else if (found.length === 1 && found[0] !== basename(file, '.tsx')) broken.name = found[0]
+    const props = propsIn(code.join('\n'))
+    if (props > MAX_PROPS) broken.props = props
   }
   return broken
 }
@@ -130,7 +203,8 @@ export function measure(file, source) {
 const EXPLAIN = {
   lines: (value) => `${value} righe senza i commenti, il massimo è ${MAX_LINES}: va diviso`,
   components: (value) => `${value} componenti nello stesso file: uno solo per file`,
-  name: (value) => `il componente è ${value}: il file deve chiamarsi ${value}.tsx`
+  name: (value) => `il componente è ${value}: il file deve chiamarsi ${value}.tsx`,
+  props: (value) => `un componente riceve ${value} proprietà, il massimo è ${MAX_PROPS}: hook, contesti o si divide`
 }
 
 /**
@@ -220,7 +294,7 @@ export function checkRepository(root, exceptions = EXCEPTIONS) {
 function main() {
   const problems = checkRepository(fileURLToPath(new URL('..', import.meta.url)))
   if (problems.length) {
-    console.error(`Guardrail (vedi AGENTS.md, «Grandezza dei file»):\n- ${problems.join('\n- ')}`)
+    console.error(`Guardrail (vedi AGENTS.md, «Grandezza dei file» e «Proprietà dei componenti»):\n- ${problems.join('\n- ')}`)
     process.exit(1)
   }
   const open = Object.keys(EXCEPTIONS).length

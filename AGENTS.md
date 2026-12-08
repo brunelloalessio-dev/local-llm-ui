@@ -11,7 +11,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Finestra di sviluppo (porta 8788, dati a parte) | `npm run dev` |
 | Guardrail, tipi, lint e test | `npm run controlla` |
 | Solo il lint (`oxlint`, regole in `.oxlintrc.json`) | `npm run lint` |
-| Solo grandezza dei file e componenti | `npm run guardrails` |
+| Solo grandezza dei file, componenti e proprietà | `npm run guardrails` |
 | Prove sull’app vera e sulla pagina del telefono, con chat e Ollama finti | `npm run e2e` (la prima volta `npx playwright install webkit`: chiedere prima, sono 85 MB) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
@@ -29,7 +29,7 @@ Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `np
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test: per esempio `requests.ts` controlla quello che arriva dalla rete, `modelLocation.ts` dice se una chat va online, `retention.ts` quali chat scadono, `qr.ts` dove porta il QR.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/FirstChoices.tsx` sono le due domande di chi installa da zero e `sidebar/ExpiryNotice.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
-- `scripts/guardrails.mjs` — le regole sulla grandezza dei file; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
+- `scripts/guardrails.mjs` — le regole sulla grandezza dei file e sulle proprietà; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
 - `python/search_tools.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
 - `e2e/` — Playwright sull’app costruita: `app.ts` apre una copia con dati finti in una cartella temporanea, `fakeOllama.ts` fa da modello. Su GitHub è un lavoro a parte.
@@ -85,6 +85,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - Se ne servono di più, prima di aggiungerle si ripensa: un hook che il componente chiama da sé, un contesto per ciò che attraversa più livelli, lo stato diviso a fette per argomento. Oppure il componente fa troppe cose e si divide.
 - Raggruppare tutto in un oggetto solo non vale: l'elenco resta, solo nascosto.
 - Niente librerie di stato nuove se bastano hook e contesti.
+- Lo controlla `scripts/guardrails.mjs`: chi sforava già sta in `EXCEPTIONS`, che può solo diminuire.
 - Vale per i componenti nuovi o cambiati. Quelli di prima che sforano si sistemano in chat a parte: non mentre si fa altro, e senza aggiungerne di proprietà.
 
 ## Regole che non si vedono dal codice

@@ -14,13 +14,37 @@ import {
   isGuarded,
   MAX_LINES,
   measure,
+  propsIn,
   staleExceptions,
   violations
 } from '../scripts/guardrails.mjs'
 
-// What was already broken when the rules arrived. Lower or delete entries here as files get fixed;
+// What was already broken when each rule arrived. Lower or delete entries here as files get fixed;
 // never add one or raise a number.
-const CEILING = {}
+const CEILING = {
+  'src/renderer/src/app/AppSheets.tsx': { props: 27 },
+  'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
+  'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
+  'src/renderer/src/components/common/Select.tsx': { props: 5 },
+  'src/renderer/src/components/common/Sheet.tsx': { props: 4 },
+  'src/renderer/src/components/composer/ChoiceMenu.tsx': { props: 7 },
+  'src/renderer/src/components/composer/Composer.tsx': { props: 20 },
+  'src/renderer/src/components/composer/Flag.tsx': { props: 6 },
+  'src/renderer/src/components/onboarding/FirstTries.tsx': { props: 7 },
+  'src/renderer/src/components/settings/DataTab.tsx': { props: 6 },
+  'src/renderer/src/components/settings/Field.tsx': { props: 4 },
+  'src/renderer/src/components/settings/GeneralTab.tsx': { props: 7 },
+  'src/renderer/src/components/settings/MemoryTab.tsx': { props: 4 },
+  'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
+  'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
+  'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
+  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 },
+  'src/renderer/src/components/sidebar/ExpiringChats.tsx': { props: 5 },
+  'src/renderer/src/components/sidebar/ExpiryNotice.tsx': { props: 4 },
+  'src/renderer/src/components/sidebar/ProjectSheet.tsx': { props: 4 },
+  'src/renderer/src/components/sidebar/Sidebar.tsx': { props: 21 },
+  'src/renderer/src/components/sidebar/SidebarFooter.tsx': { props: 8 }
+}
 
 /** A source with this many lines of code, plus a comment line. */
 const long = (lines) => '// not counted\n' + 'x\n'.repeat(lines)
@@ -89,6 +113,17 @@ test('one component per .tsx file, named like the file', () => {
   assert.deepEqual(measure('src/flag.tsx', 'export function Flag() {}'), { name: 'Flag' })
   assert.deepEqual(measure('src/Flag.tsx', 'function Flag() {}\nfunction Menu() {}'), { components: 2 })
   assert.deepEqual(measure('src/types.ts', 'class One {}\nclass Two {}'), {})
+})
+
+test('the props of a component are counted, whatever they hold', () => {
+  assert.equal(propsIn('function Flag() {}'), 0)
+  assert.equal(propsIn('export function Flag({ a, b }: { a: A; b: B }) {}'), 2)
+  assert.equal(propsIn("function Flag({\n  a = [1, 2],\n  b: { c, d }, // e, f\n  g = 'h, i',\n  ...rest\n}: Props) {}"), 4)
+  assert.equal(propsIn('export const Flag = memo(function Flag({ a, b, c, d }: Props) {})'), 4)
+  assert.equal(propsIn('const Flag = ({ a, }: Props) => null'), 1)
+  assert.equal(propsIn('function useFlag({ a, b, c, d }: Options) {}'), 0)
+  assert.deepEqual(measure('src/Flag.tsx', 'export function Flag({ a, b, c }: Props) {}'), {})
+  assert.deepEqual(measure('src/Flag.tsx', 'export function Flag({ a, b, c, d }: Props) {}'), { props: 4 })
 })
 
 test('an exception covers what was there, not what gets worse', () => {
