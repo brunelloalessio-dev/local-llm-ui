@@ -29,7 +29,6 @@ export const EXCEPTIONS = {
   'src/renderer/src/components/SettingsModal.tsx': { lines: 740, components: 7 },
   'src/renderer/src/components/Sidebar.tsx': { lines: 493 },
   'src/renderer/src/components/Telefono.tsx': { components: 3 },
-  'src/renderer/src/index.css': { lines: 779 },
   'src/renderer/src/main.tsx': { name: 'Root' }
 }
 

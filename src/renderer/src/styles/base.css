@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  background: #0a0a0a;
+}
+
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+.markdown,
+.selezionabile {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@media (max-width: 767px) {
+  #root {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+
+  .phone-dock {
+    position: fixed;
+    right: 0;
+    bottom: var(--dock-bottom, 0px);
+    left: 0;
+    z-index: 20;
+    background: #101010;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Il riquadro per scrivere più la riga sotto, che dice dove va la chat. */
+  .phone-scroll {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .markdown {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+}
+
+/* Nell'app sulla Home la pagina deve arrivare al bordo. Le icone di prima hanno la barra di
+   stato trasparente, dove 100dvh resta corto di una barra; in quelle nuove la pagina comincia
+   sotto la barra, e 100vh sarebbe lungo di altrettanto. Il minore dei due va bene a tutte. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body,
+  #root {
+    height: 100vh;
+    height: min(100vh, calc(100dvh + env(safe-area-inset-top)));
+  }
+}
+
+html.pwa,
+html.pwa body,
+html.pwa #root {
+  height: 100vh;
+  height: min(100vh, calc(100dvh + env(safe-area-inset-top)));
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.barra-di-sistema aside > .app-drag {
+  display: none;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.tono {
+  background: #f4efe6;
+  color: #1a140c;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 10px;
+}
+
+.markdown pre {
+  margin: 0;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0c0c0c;
+  padding: 0.5rem 0.75rem;
+  font-size: 16px;
+  outline: none;
+}
+
+.field:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.levetta {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.levetta::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #f4efe6;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.levetta:checked {
+  background: #f4efe6;
+}
+
+.levetta:checked::after {
+  background: #1a140c;
+  transform: translateX(1rem);
+}
+
+.levetta:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.levetta:disabled {
+  cursor: default;
+  opacity: 0.45;
+}

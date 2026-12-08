@@ -1,0 +1,171 @@
+/* La nuova chat: --accensione la decide LuceNuovaChat, secondo che ci siano faville in arrivo. */
+/* La luce sfuma ai bordi: senza, si vedrebbe dove finisce il riquadro. */
+.luce-sfumata {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+}
+
+.si-accende {
+  transform-origin: 50% 80%;
+  animation: si-accende 600ms cubic-bezier(0.2, 1.8, 0.4, 1) var(--accensione, 200ms) both;
+}
+
+.sorge {
+  animation: sorge 450ms ease calc(var(--accensione, 200ms) + 90ms + var(--n, 0) * 80ms) both;
+}
+
+@keyframes si-accende {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sorge {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.msg-in {
+  animation: msg-in 220ms ease;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* La chat mentre il modello lavora: candela, riga che luccica, siti che compaiono, parole in dissolvenza. */
+/* Il ritmo della fiamma (--passo) dice cosa succede: lento se pensa, svelto se scrive. */
+.candela-attesa {
+  display: inline-grid;
+  transform-origin: 50% 80%;
+  animation: candela-attesa var(--passo, 1.7s) ease-in-out infinite;
+}
+
+@keyframes candela-attesa {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(0.96, 1);
+  }
+  30% {
+    transform: rotate(3deg) scale(1, 1.1);
+  }
+  65% {
+    transform: rotate(-1deg) scale(1.04, 0.94);
+  }
+}
+
+/* Alto due righe: il testo entra dal basso e la riga di sopra sfuma. */
+.pensiero {
+  display: flex;
+  height: 2.5rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%);
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+
+.pensiero > p {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes candela-lavora {
+  0%,
+  100% {
+    transform: scale(0.88, 0.84);
+  }
+  50% {
+    transform: scale(1.06, 1.12);
+  }
+}
+
+.testo-lucido {
+  background: linear-gradient(90deg, rgba(244, 239, 230, 0.45) 35%, #f4efe6 50%, rgba(244, 239, 230, 0.45) 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: testo-lucido 1.6s linear infinite;
+}
+
+@keyframes testo-lucido {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.entra {
+  animation: msg-in 380ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.spunta {
+  animation: spunta 420ms cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+
+@keyframes spunta {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Alta quanto il contenuto, si richiude senza far saltare il testo sotto. */
+.ritira {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 350ms ease,
+    opacity 350ms ease;
+}
+
+.ritirata {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Solo la partenza: finita la dissolvenza la parola non tiene più filtri. */
+.parola {
+  animation: parola 450ms ease backwards;
+}
+
+@keyframes parola {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+.scrivendo > :not(ul, ol, table, pre):last-child::after,
+.scrivendo > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.3em;
+  border-radius: 999px;
+  background: #e7a33a;
+  animation: candela-lavora 1s ease-in-out infinite;
+}
