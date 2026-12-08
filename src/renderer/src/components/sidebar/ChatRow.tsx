@@ -1,6 +1,7 @@
 import { Pin } from 'lucide-react'
 import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
+import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
 import { ChatMenu } from './ChatMenu'
 import { useListView } from './listView'
@@ -13,7 +14,8 @@ import { useChatList, useRowCommands } from './sidebarState'
  * @returns the list item
  */
 export function ChatRow({ conversation }: { conversation: Conversation }) {
-  const labels = useLanguage().testi.barra
+  const all = useLanguage().testi
+  const labels = all.barra
   const { activeId, answeringId } = useChatList()
   const { onSelect, onRename } = useRowCommands()
   const { query, renaming, setRenaming } = useListView()
@@ -61,7 +63,7 @@ export function ChatRow({ conversation }: { conversation: Conversation }) {
           >
             <span className="flex w-full min-w-0 items-center gap-1.5">
               {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
-              <span className="truncate">{conversation.title}</span>
+              <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
             </span>
             {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/40">{snippet}</span>}
           </button>

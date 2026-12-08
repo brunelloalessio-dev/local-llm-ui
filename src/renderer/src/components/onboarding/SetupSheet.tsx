@@ -321,46 +321,48 @@ export function SetupSheet({
   const subtitle = !data ? labels.checking : left === 0 ? labels.allSet : labels.progress(done, left)
 
   return (
-    <Sheet title={labels.title} subtitle={subtitle}>
-      <ul>
-        {list.map((row) => (
-          <li key={row.id} className="border-b border-white/10 py-3 last:border-0">
-            <div className="flex items-start gap-3">
-              <StatusIcon status={row.status} />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-white/90">{row.title}</p>
-                <p className="selezionabile break-words text-xs leading-5 text-white/55">{row.text}</p>
+    <div lang={language} className="contents">
+      <Sheet title={labels.title} subtitle={subtitle}>
+        <ul>
+          {list.map((row) => (
+            <li key={row.id} className="border-b border-white/10 py-3 last:border-0">
+              <div className="flex items-start gap-3">
+                <StatusIcon status={row.status} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-white/90">{row.title}</p>
+                  <p className="selezionabile break-words text-xs leading-5 text-white/55">{row.text}</p>
+                </div>
+                {row.action && (
+                  <button
+                    type="button"
+                    className={row.action.primary ? primaryButton : outlineButton}
+                    onClick={row.action.run}
+                  >
+                    {row.action.label}
+                  </button>
+                )}
               </div>
-              {row.action && (
-                <button
-                  type="button"
-                  className={row.action.primary ? primaryButton : outlineButton}
-                  onClick={row.action.run}
-                >
-                  {row.action.label}
-                </button>
-              )}
-            </div>
-            {row.extra && <div className="mt-2 space-y-2 pl-8">{row.extra}</div>}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 flex justify-between gap-2">
-        <button
-          type="button"
-          disabled={checking}
-          className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/80 hover:bg-white/10 disabled:opacity-40"
-          onClick={() => {
-            setChecking(true)
-            void read(true).finally(() => setChecking(false))
-          }}
-        >
-          {checking ? labels.checking : labels.recheck}
-        </button>
-        <button type="button" onClick={onClose} className="tono rounded-full px-4 py-2 text-sm font-medium">
-          {labels.start}
-        </button>
-      </div>
-    </Sheet>
+              {row.extra && <div className="mt-2 space-y-2 pl-8">{row.extra}</div>}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex justify-between gap-2">
+          <button
+            type="button"
+            disabled={checking}
+            className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/80 hover:bg-white/10 disabled:opacity-40"
+            onClick={() => {
+              setChecking(true)
+              void read(true).finally(() => setChecking(false))
+            }}
+          >
+            {checking ? labels.checking : labels.recheck}
+          </button>
+          <button type="button" onClick={onClose} className="tono rounded-full px-4 py-2 text-sm font-medium">
+            {labels.start}
+          </button>
+        </div>
+      </Sheet>
+    </div>
   )
 }

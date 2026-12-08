@@ -1,5 +1,6 @@
 import { Menu, Search, Share, SquarePen } from 'lucide-react'
 import { FindBar } from './FindBar'
+import { computerLine } from './computerLine'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
 import { useLanguage } from '../../language'
@@ -66,7 +67,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
               <Menu size={22} />
             </button>
             <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">
-              {conversation?.title || 'Fioca'}
+              {conversation?.title ? computerLine(conversation.title, labels) : 'Fioca'}
             </h1>
             <button
               type="button"

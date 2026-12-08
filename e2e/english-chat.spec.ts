@@ -28,6 +28,8 @@ test('the chat speaks English: toolbar, answer, find and the empty chat', async 
 
   await window.getByRole('button', { name: 'New chat' }).filter({ visible: true }).first().click()
   await expect(window.getByRole('heading', { name: 'What would you like to know?' })).toBeVisible()
+  // The title of an empty chat is saved in Italian and shown in the language of the screen.
+  await expect(window.getByText('Nuova chat', { exact: true })).toHaveCount(0)
   await expect(window.getByText('The model runs on your computer.')).toBeVisible()
   await expect(window.getByRole('button', { name: 'Tell me in two sentences what you can do' })).toBeVisible()
 })

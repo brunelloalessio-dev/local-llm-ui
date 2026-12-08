@@ -72,7 +72,8 @@ export function FirstTries({
   onSettings: (patch: Partial<Settings>) => void
 }) {
   const { done, onPhoneConnected, onTry, onCheckSetup } = useFirstTriesState()
-  const { tries: labels, setup } = useLanguage().testi
+  const { lingua: language, testi: all } = useLanguage()
+  const { tries: labels, setup } = all
   const [phoneOpen, setPhoneOpen] = useState(false)
   const count = FIRST_TRIES.filter((entry) => done.has(entry.id)).length
 
@@ -88,71 +89,73 @@ export function FirstTries({
   }, [phoneDone, onPhoneConnected])
 
   return (
-    <Sheet title={labels.title} subtitle={labels.progress(count, FIRST_TRIES.length)}>
-      <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
-        <div
-          className="h-1 rounded-full bg-[#e7a33a] transition-[width]"
-          style={{ width: `${(count / FIRST_TRIES.length) * 100}%` }}
-        />
-      </div>
-      <ul className="mt-2">
-        {FIRST_TRIES.map((item) => {
-          const entry: FirstTry = { ...item, ...labels.list[item.id] }
-          const isDone = done.has(entry.id)
-          const isPhone = entry.id === 'telefono'
-          return (
-            <li key={entry.id} className="border-b border-white/10 py-3 last:border-0">
-              <div className="flex items-center gap-3">
-                {isDone ? (
-                  <CircleCheck
-                    size={20}
-                    strokeWidth={1.75}
-                    className="shrink-0 text-emerald-400"
-                    aria-label={labels.done}
-                  />
-                ) : (
-                  <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white/35" aria-label={labels.todo} />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className={`text-sm ${isDone ? 'text-white/50' : 'text-white/90'}`}>{entry.titolo}</p>
-                  {!isDone && entry.id === 'quaderno' && (
-                    <p className="text-xs leading-5 text-white/45">{entry.aiuto}</p>
+    <div lang={language} className="contents">
+      <Sheet title={labels.title} subtitle={labels.progress(count, FIRST_TRIES.length)}>
+        <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
+          <div
+            className="h-1 rounded-full bg-[#e7a33a] transition-[width]"
+            style={{ width: `${(count / FIRST_TRIES.length) * 100}%` }}
+          />
+        </div>
+        <ul className="mt-2">
+          {FIRST_TRIES.map((item) => {
+            const entry: FirstTry = { ...item, ...labels.list[item.id] }
+            const isDone = done.has(entry.id)
+            const isPhone = entry.id === 'telefono'
+            return (
+              <li key={entry.id} className="border-b border-white/10 py-3 last:border-0">
+                <div className="flex items-center gap-3">
+                  {isDone ? (
+                    <CircleCheck
+                      size={20}
+                      strokeWidth={1.75}
+                      className="shrink-0 text-emerald-400"
+                      aria-label={labels.done}
+                    />
+                  ) : (
+                    <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white/35" aria-label={labels.todo} />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-sm ${isDone ? 'text-white/50' : 'text-white/90'}`}>{entry.titolo}</p>
+                    {!isDone && entry.id === 'quaderno' && (
+                      <p className="text-xs leading-5 text-white/45">{entry.aiuto}</p>
+                    )}
+                  </div>
+                  {(!isDone || isPhone) && (
+                    <button
+                      type="button"
+                      className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
+                      onClick={() => (isPhone ? setPhoneOpen((open) => !open) : onTry(entry))}
+                    >
+                      {isPhone ? (phoneOpen ? setup.closeSteps : labels.showSteps) : labels.run}
+                    </button>
                   )}
                 </div>
-                {(!isDone || isPhone) && (
-                  <button
-                    type="button"
-                    className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
-                    onClick={() => (isPhone ? setPhoneOpen((open) => !open) : onTry(entry))}
-                  >
-                    {isPhone ? (phoneOpen ? setup.closeSteps : labels.showSteps) : labels.run}
-                  </button>
+                {isPhone && phoneOpen && (
+                  <div className="mt-3 pl-8">
+                    <PhoneSetup settings={settings} onSettings={onSettings} />
+                  </div>
                 )}
-              </div>
-              {isPhone && phoneOpen && (
-                <div className="mt-3 pl-8">
-                  <PhoneSetup settings={settings} onSettings={onSettings} />
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="mt-3 text-xs leading-5 text-white/50">{labels.how}</p>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
-        {onCheckSetup && (
-          <button type="button" className="underline decoration-white/25 underline-offset-2" onClick={onCheckSetup}>
-            {labels.checkSetup}
+              </li>
+            )
+          })}
+        </ul>
+        <p className="mt-3 text-xs leading-5 text-white/50">{labels.how}</p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+          {onCheckSetup && (
+            <button type="button" className="underline decoration-white/25 underline-offset-2" onClick={onCheckSetup}>
+              {labels.checkSetup}
+            </button>
+          )}
+          <button
+            type="button"
+            className="underline decoration-white/25 underline-offset-2"
+            onClick={() => void window.lume.openExternal(GUIDE_URL)}
+          >
+            {labels.guide}
           </button>
-        )}
-        <button
-          type="button"
-          className="underline decoration-white/25 underline-offset-2"
-          onClick={() => void window.lume.openExternal(GUIDE_URL)}
-        >
-          {labels.guide}
-        </button>
-      </div>
-    </Sheet>
+        </div>
+      </Sheet>
+    </div>
   )
 }

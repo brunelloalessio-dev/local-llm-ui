@@ -385,7 +385,7 @@ export default function App() {
               type="button"
               className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
               style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
-              aria-label="Chiudi conversazioni"
+              aria-label={TESTI[language].chat.closeChats}
               tabIndex={openness > 0 ? 0 : -1}
               onClick={() => setMenu(false)}
             />

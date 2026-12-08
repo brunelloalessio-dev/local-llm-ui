@@ -4,6 +4,7 @@ export const chat = {
   find: 'Cerca in questa chat',
   newChat: 'Nuova chat',
   chats: 'Conversazioni',
+  closeChats: 'Chiudi conversazioni',
   previousMatch: 'Precedente',
   nextMatch: 'Successivo',
   closeFind: 'Chiudi ricerca',

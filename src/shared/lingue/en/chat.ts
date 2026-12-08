@@ -6,6 +6,7 @@ export const chat: typeof model = {
   find: 'Find in this chat',
   newChat: 'New chat',
   chats: 'Chats',
+  closeChats: 'Close chats',
   previousMatch: 'Previous',
   nextMatch: 'Next',
   closeFind: 'Close find',
