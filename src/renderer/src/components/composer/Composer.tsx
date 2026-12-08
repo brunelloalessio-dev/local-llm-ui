@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import * as Tooltip from '@radix-ui/react-tooltip'
-import { ArrowUp, Brain, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
+import { ArrowUp, Brain, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
 import { MAX_DOCUMENTI } from '../../../../shared/allegati'
 import { troppoLunghi } from '../../../../shared/documenti'
 import { MODES, type Documento, type Mode } from '../../../../shared/types'
@@ -9,6 +8,9 @@ import { avviaDettatura } from '../../detta'
 import { preparaDocumento } from '../../documento'
 import { preparaFoto } from '../../foto'
 import { useLingua } from '../../lingua'
+import { etichettaModello } from './modelNames'
+import { MenuScelta } from './MenuScelta'
+import { Flag } from './Flag'
 
 export function Composer({
   value,
@@ -346,123 +348,5 @@ export function Composer({
         </div>
       </div>
     </div>
-  )
-}
-
-function nomeCorto(name: string): string {
-  const base = name.split(':')[0] || name
-  const match = base.match(/^([A-Za-z]+)(\d+(?:\.\d+)?)?/)
-  if (!match) return base
-  const parola = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase()
-  return match[2] ? `${parola} ${match[2]}` : parola
-}
-
-function etichettaModello(name: string, tutti: string[]): string {
-  const corto = nomeCorto(name)
-  const uguali = tutti.filter((item) => nomeCorto(item) === corto)
-  if (uguali.length < 2) return corto
-  const tag = name.split(':')[1]?.split('-')[0]
-  return tag ? `${corto} ${tag}` : name
-}
-
-function MenuScelta({
-  label,
-  value,
-  display,
-  disabled,
-  compatto,
-  items,
-  onChange
-}: {
-  label: string
-  value: string
-  display: string
-  disabled: boolean
-  compatto?: boolean
-  items: { id: string; label: string; hint?: string }[]
-  onChange: (id: string) => void
-}) {
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          aria-label={label}
-          className={`flex h-9 min-w-0 items-center gap-1 rounded-full px-2.5 text-xs text-[#f4efe6]/80 hover:bg-white/[0.06] disabled:opacity-40 ${compatto ? 'max-w-[7.5rem]' : ''}`}
-        >
-          <span className="truncate">{display}</span>
-          <ChevronDown size={12} className="shrink-0 text-white/40" />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          side="top"
-          align="start"
-          sideOffset={8}
-          className="z-50 max-h-72 min-w-[220px] overflow-y-auto rounded-2xl border border-white/10 bg-[#1c1c1c] p-1 text-sm text-white shadow-xl"
-        >
-          <div className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-wide text-white/40">{label}</div>
-          {items.map((item) => (
-            <DropdownMenu.Item
-              key={item.id || item.label}
-              disabled={!item.id}
-              onSelect={() => item.id && onChange(item.id)}
-              className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 outline-none data-[disabled]:cursor-default data-[highlighted]:bg-white/10"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{item.label}</span>
-                {item.hint && item.hint !== item.label && <span className="block truncate text-xs text-white/40">{item.hint}</span>}
-              </span>
-              {item.id === value && <Check size={14} className="shrink-0 text-[#f4efe6]" />}
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  )
-}
-
-function Flag({
-  pressed,
-  disabled,
-  label,
-  hint,
-  onClick,
-  children
-}: {
-  pressed: boolean
-  disabled: boolean
-  label: string
-  hint: string
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <button
-          type="button"
-          aria-pressed={pressed}
-          aria-label={label}
-          disabled={disabled}
-          onClick={onClick}
-          className={`flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs disabled:opacity-50 md:h-auto md:w-auto md:px-2.5 md:py-1.5 ${
-            pressed ? 'tono' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
-          }`}
-        >
-          {children}
-        </button>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          side="top"
-          sideOffset={8}
-          className="tono z-30 max-w-[220px] rounded-lg px-2.5 py-1.5 text-xs shadow-lg"
-        >
-          {hint}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
   )
 }
