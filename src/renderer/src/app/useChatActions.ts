@@ -98,7 +98,6 @@ export function useChatActions({
       if (!result.ok) setCompactError(result.errore || 'Non riesco a riassumere.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
-      // ! Matched against the Italian error messages: change them together.
       if (window.lume.kind === 'remote' && saysUnreachable(message)) setDisconnected(true)
       else setCompactError(message)
     } finally {

@@ -72,8 +72,6 @@ export class ToolError extends Error {
   }
 }
 
-// Tool errors are read from the phone too: no paths from the computer.
-
 /**
  * Runs web search or page reading as a Python process.
  *

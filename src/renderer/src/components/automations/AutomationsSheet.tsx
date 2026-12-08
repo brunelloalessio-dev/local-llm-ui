@@ -168,8 +168,10 @@ export function AutomationsSheet() {
   }
 
   const saved = automations.find((automation) => automation.id === draft.id)
+  // Compared as the sheet shows it: the translated digest is not a change.
+  const shown = saved && draftOf(saved, texts)
   const changed =
-    !saved || (Object.keys(draft) as (keyof Draft)[]).some((field) => String(draft[field]) !== String(saved[field]))
+    !shown || (Object.keys(draft) as (keyof Draft)[]).some((field) => String(draft[field]) !== String(shown[field]))
   const projects = projectsOf(notebooks)
   /**
    * Changes one field of the draft. The warning was about how it was before, so it goes away.

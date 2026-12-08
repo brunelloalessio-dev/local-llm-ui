@@ -71,6 +71,7 @@ export function snapshot(caller: Caller) {
 
 /** A request that runs by itself is decided by whoever is at the computer, or has the code. */
 const automationsLocked = (caller: Caller): boolean => caller.remoto && !getSettings().richiediCodice
+/** Why a phone without the code cannot change the automations. */
 const onlyWithCode = (): string => computerTexts().errors.automationsNeedCode
 
 /** One operation: receives the request body and the caller. */

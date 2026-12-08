@@ -9,7 +9,7 @@ import { titleFrom } from './request'
 /** Prompt for the extra request after an answer: new memory lines, follow-ups and a title, as JSON. */
 const TAIL_PROMPT = `Rispondi soltanto con un oggetto JSON, senza testo intorno.
 Forma: {"memoria":[],"seguiti":[],"titolo":""}
-memoria: zero, una o due frasi nuove e stabili sull'utente, nella lingua del messaggio, (dove vive, gusti, lavoro, progetti). Niente notizie, niente fatti del giorno, niente cose già scritte nella nota. Ogni frase sta in 140 caratteri. Se non c'è niente, array vuoto.
+memoria: zero, una o due frasi nuove e stabili sull'utente (dove vive, gusti, lavoro, progetti), nella lingua del messaggio. Niente notizie, niente fatti del giorno, niente cose già scritte nella nota. Ogni frase sta in 140 caratteri. Se non c'è niente, array vuoto.
 seguiti: tre messaggi brevi che l'utente potrebbe scrivere adesso per continuare, concreti, nella lingua del messaggio, massimo 90 caratteri. Non scrivere "dimmi di più".
 titolo: di che cosa parla questo scambio, da 2 a 6 parole nella lingua del messaggio, senza virgolette e senza punto.`
 
