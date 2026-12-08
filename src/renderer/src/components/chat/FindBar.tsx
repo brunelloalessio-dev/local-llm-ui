@@ -6,26 +6,26 @@ import { ChevronDown, ChevronUp, X } from 'lucide-react'
  *
  * @param props.value the searched text
  * @param props.onChange called with the new text
- * @param props.indice number of the current match, counted from 1 (0 when there is none)
- * @param props.totale how many matches there are
+ * @param props.position number of the current match, counted from 1 (0 when there is none)
+ * @param props.total how many matches there are
  * @param props.onPrev goes to the previous match
  * @param props.onNext goes to the next match
  * @param props.onClose closes the search
  * @returns the search row
  */
-export function BarraTrova({
+export function FindBar({
   value,
   onChange,
-  indice,
-  totale,
+  position,
+  total,
   onPrev,
   onNext,
   onClose
 }: {
   value: string
   onChange: (value: string) => void
-  indice: number
-  totale: number
+  position: number
+  total: number
   onPrev: () => void
   onNext: () => void
   onClose: () => void
@@ -52,7 +52,7 @@ export function BarraTrova({
         aria-label="Cerca in questa chat"
         className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/40 md:text-sm"
       />
-      <span className="shrink-0 text-xs text-white/45">{totale ? `${indice}/${totale}` : '0'}</span>
+      <span className="shrink-0 text-xs text-white/45">{total ? `${position}/${total}` : '0'}</span>
       <button type="button" aria-label="Precedente" onClick={onPrev} className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10">
         <ChevronUp size={16} />
       </button>

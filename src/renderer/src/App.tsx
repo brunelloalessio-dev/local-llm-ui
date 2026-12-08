@@ -366,20 +366,20 @@ export default function App() {
         onDraft={setDraft}
         image={photo}
         onImage={setPhoto}
-        documenti={documents}
-        onDocumenti={setDocuments}
-        cercaIniziale={pendingSearch}
-        quadernoNome={activeProject && `Progetto ${activeProject.nome}`}
+        documents={documents}
+        onDocuments={setDocuments}
+        initialSearch={pendingSearch}
+        projectName={activeProject && `Progetto ${activeProject.nome}`}
         busy={streaming !== null || compacting}
         activity={compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
-        onCompatta={() => void compact()}
-        compattaErrore={compactError}
-        avviso={notice}
-        suggerimento={hint}
-        onSistema={window.lume.preparazione ? () => setSheet('preparazione') : undefined}
+        onCompact={() => void compact()}
+        compactError={compactError}
+        warning={notice}
+        hint={hint}
+        onFix={window.lume.preparazione ? () => setSheet('preparazione') : undefined}
         numCtx={settings.numCtx}
-        esterno={externalService(settings, model, status?.remoti)}
-        scadenza={
+        external={externalService(settings, model, status?.remoti)}
+        expiryNotice={
           needsWarning(expiring, seenExpiries) ? (
             <AvvisoScadenza
               lista={expiring}
@@ -395,9 +395,9 @@ export default function App() {
         }
         streamingMessageId={streaming && streaming.conversationId === active?.id ? streaming.messageId : null}
         onSend={(text) => void send(text)}
-        onSeguito={(text) => void send(text, undefined, null, null)}
-        onCitazione={(text) => void send(text, undefined, null, null)}
-        onMemoria={(tieni) => void decideMemory(tieni)}
+        onFollowUp={(text) => void send(text, undefined, null, null)}
+        onQuote={(text) => void send(text, undefined, null, null)}
+        onMemory={(tieni) => void decideMemory(tieni)}
         onNew={() => void newChat()}
         onStop={() => window.lume.stopChat()}
         onMode={(mode) => {

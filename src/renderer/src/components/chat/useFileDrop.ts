@@ -8,25 +8,25 @@ import { useLanguage } from '../../language'
 /**
  * A photo or documents dropped on the chat go into the message being written.
  *
- * @param documenti documents already attached
+ * @param documents documents already attached
  * @param onImage attaches the photo
- * @param onDocumenti replaces the attached documents
- * @returns whether files are hovering (sopra), the last error and the four drag handlers
+ * @param onDocuments replaces the attached documents
+ * @returns whether files are hovering (dragOver), the last error and the four drag handlers
  */
 export function useFileDrop({
-  documenti,
+  documents,
   onImage,
-  onDocumenti
+  onDocuments
 }: {
-  documenti: Attachment[]
+  documents: Attachment[]
   onImage: (image: string | null) => void
-  onDocumenti: (documenti: Attachment[]) => void
+  onDocuments: (documents: Attachment[]) => void
 }) {
-  const { allegati } = useLanguage().testi
-  const [sopra, setSopra] = useState(false)
-  const [erroreFile, setErroreFile] = useState('')
+  const { allegati: labels } = useLanguage().testi
+  const [dragOver, setDragOver] = useState(false)
+  const [fileError, setFileError] = useState('')
   // Entering and leaving fire for every child too: counting them avoids a flickering overlay.
-  const profondita = useRef(0)
+  const depth = useRef(0)
 
   /**
    * Tells dragged files from dragged text.
@@ -34,7 +34,7 @@ export function useFileDrop({
    * @param event the drag event
    * @returns true if files are being dragged
    */
-  function haFile(event: DragEvent) {
+  function hasFiles(event: DragEvent) {
     return [...event.dataTransfer.types].includes('Files')
   }
 
@@ -43,11 +43,11 @@ export function useFileDrop({
    *
    * @param event the drag enter event
    */
-  function entraFile(event: DragEvent) {
-    if (!haFile(event)) return
+  function enterFile(event: DragEvent) {
+    if (!hasFiles(event)) return
     event.preventDefault()
-    profondita.current += 1
-    setSopra(true)
+    depth.current += 1
+    setDragOver(true)
   }
 
   /**
@@ -55,15 +55,15 @@ export function useFileDrop({
    *
    * @param event the drag over event
    */
-  function muoviFile(event: DragEvent) {
-    if (!haFile(event)) return
+  function moveFile(event: DragEvent) {
+    if (!hasFiles(event)) return
     event.preventDefault()
   }
 
   /** Hides the overlay once the pointer has really left. */
-  function esciFile() {
-    profondita.current = Math.max(0, profondita.current - 1)
-    if (profondita.current === 0) setSopra(false)
+  function leaveFile() {
+    depth.current = Math.max(0, depth.current - 1)
+    if (depth.current === 0) setDragOver(false)
   }
 
   /**
@@ -71,41 +71,41 @@ export function useFileDrop({
    *
    * @param event the drop event
    */
-  async function lasciaFile(event: DragEvent) {
+  async function dropFile(event: DragEvent) {
     event.preventDefault()
-    profondita.current = 0
-    setSopra(false)
+    depth.current = 0
+    setDragOver(false)
     const files = [...event.dataTransfer.files]
-    let fotoMessa = false
-    let docs = [...documenti]
-    let aggiunti = 0
-    let errore = ''
+    let photoAdded = false
+    let docs = [...documents]
+    let added = 0
+    let problem = ''
     for (const file of files) {
-      const foto = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)
-      if (foto) {
-        if (fotoMessa) continue
+      const isPhoto = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)
+      if (isPhoto) {
+        if (photoAdded) continue
         try {
-          onImage(await preparePhoto(file, allegati))
-          fotoMessa = true
+          onImage(await preparePhoto(file, labels))
+          photoAdded = true
         } catch (error) {
-          errore = error instanceof Error ? error.message : allegati.fotoIlleggibile
+          problem = error instanceof Error ? error.message : labels.fotoIlleggibile
         }
         continue
       }
       if (docs.length >= MAX_ATTACHMENTS) {
-        errore = allegati.soloDue
+        problem = labels.soloDue
         continue
       }
       try {
-        docs = [...docs, await prepareDocument(file, allegati)]
-        aggiunti += 1
+        docs = [...docs, await prepareDocument(file, labels)]
+        added += 1
       } catch (error) {
-        errore = error instanceof Error ? error.message : allegati.documentoIlleggibile
+        problem = error instanceof Error ? error.message : labels.documentoIlleggibile
       }
     }
-    if (aggiunti) onDocumenti(docs)
-    setErroreFile(errore)
+    if (added) onDocuments(docs)
+    setFileError(problem)
   }
 
-  return { sopra, erroreFile, entraFile, muoviFile, esciFile, lasciaFile }
+  return { dragOver, fileError, enterFile, moveFile, leaveFile, dropFile }
 }
