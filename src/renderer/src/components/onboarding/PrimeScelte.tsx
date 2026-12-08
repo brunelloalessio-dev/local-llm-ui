@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { linguaDa, TESTI, type Testi } from '../../../shared/lingue/index'
-import type { Settings } from '../../../shared/types'
-import { Mark } from './Mark'
-import { chiEntra, SCELTE } from './Telefono'
+import { linguaDa, TESTI, type Testi } from '../../../../shared/lingue/index'
+import type { Settings } from '../../../../shared/types'
+import { Mark } from '../common/Mark'
+import { chiEntra, SCELTE } from '../phone/Telefono'
 
 type Scelta = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
 

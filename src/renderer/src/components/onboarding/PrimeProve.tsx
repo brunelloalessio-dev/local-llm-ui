@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Circle, CircleCheck } from 'lucide-react'
-import { PROVE, proveFatte, type Prova, type ProvaId } from '../../../shared/prove'
-import type { Conversation, Quaderno, Settings } from '../../../shared/types'
-import { Foglio } from './Foglio'
-import { Telefono } from './Telefono'
+import { PROVE, proveFatte, type Prova, type ProvaId } from '../../../../shared/prove'
+import type { Conversation, Quaderno, Settings } from '../../../../shared/types'
+import { Foglio } from '../common/Foglio'
+import { Telefono } from '../phone/Telefono'
 
 const CHIAVE = 'lume-prove'
 const GUIDA = 'https://github.com/brunelloalessio-dev/local-llm-ui/blob/main/docs/guida.md'

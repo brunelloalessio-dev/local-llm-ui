@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { disegnoQR, type Destinazione } from '../../../shared/qr'
-import { useLingua } from '../lingua'
+import { disegnoQR, type Destinazione } from '../../../../shared/qr'
+import { useLingua } from '../../lingua'
 
 /** Scuro su crema anche se Fioca è scura: i lettori vogliono il fondo chiaro. */
 function CodiceQR({ testo, etichetta }: { testo: string; etichetta: string }) {

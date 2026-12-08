@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ArrowUp, Brain, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
-import { MAX_DOCUMENTI } from '../../../shared/allegati'
-import { troppoLunghi } from '../../../shared/documenti'
-import { MODES, type Documento, type Mode } from '../../../shared/types'
-import { avviaDettatura } from '../detta'
-import { preparaDocumento } from '../documento'
-import { preparaFoto } from '../foto'
-import { useLingua } from '../lingua'
+import { MAX_DOCUMENTI } from '../../../../shared/allegati'
+import { troppoLunghi } from '../../../../shared/documenti'
+import { MODES, type Documento, type Mode } from '../../../../shared/types'
+import { avviaDettatura } from '../../detta'
+import { preparaDocumento } from '../../documento'
+import { preparaFoto } from '../../foto'
+import { useLingua } from '../../lingua'
 
 export function Composer({
   value,

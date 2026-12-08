@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { firmaRemota, rinfrescaCopia } from '../../../shared/pagina'
+import { firmaRemota, rinfrescaCopia } from '../../../../shared/pagina'
 
 function firmePagina(): string {
   return [...document.querySelectorAll('script[src], link[rel="stylesheet"]')]

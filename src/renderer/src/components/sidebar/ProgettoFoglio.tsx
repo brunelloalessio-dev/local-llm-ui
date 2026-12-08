@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Quaderno } from '../../../shared/types'
-import { Foglio } from './Foglio'
+import type { Quaderno } from '../../../../shared/types'
+import { Foglio } from '../common/Foglio'
 
 export type DatiProgetto = Pick<Quaderno, 'nome' | 'nota' | 'consegna' | 'fonti'>
 

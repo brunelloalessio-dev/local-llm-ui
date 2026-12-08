@@ -10,12 +10,12 @@ import {
   ultimaVolta,
   type Automazione,
   type GiaPronta
-} from '../../../shared/automazioni'
-import { progettiDi } from '../../../shared/quaderni'
-import { MODES, type AutomazioneRisultato, type Mode, type PersistedState, type Quaderno } from '../../../shared/types'
-import { nuovoId } from '../nuovoId'
-import { Foglio } from './Foglio'
-import { Scelta } from './Scelta'
+} from '../../../../shared/automazioni'
+import { progettiDi } from '../../../../shared/quaderni'
+import { MODES, type AutomazioneRisultato, type Mode, type PersistedState, type Quaderno } from '../../../../shared/types'
+import { nuovoId } from '../../nuovoId'
+import { Foglio } from '../common/Foglio'
+import { Scelta } from '../common/Scelta'
 
 type Bozza = Pick<Automazione, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
 

@@ -21,18 +21,18 @@ import {
 // never add one or raise a number.
 const CEILING = {
   'src/renderer/src/App.tsx': { lines: 1087 },
-  'src/renderer/src/components/Accesso.tsx': { components: 2 },
-  'src/renderer/src/components/AutomazioniFoglio.tsx': { components: 3 },
-  'src/renderer/src/components/ChatPane.tsx': { lines: 1218, components: 13 },
-  'src/renderer/src/components/CodiceQR.tsx': { components: 2 },
-  'src/renderer/src/components/Composer.tsx': { lines: 468, components: 3 },
-  'src/renderer/src/components/LuceNuovaChat.tsx': { components: 2 },
-  'src/renderer/src/components/MarkdownView.tsx': { components: 2 },
-  'src/renderer/src/components/Preparazione.tsx': { components: 2 },
-  'src/renderer/src/components/Scadenze.tsx': { components: 2 },
-  'src/renderer/src/components/SettingsModal.tsx': { lines: 740, components: 7 },
-  'src/renderer/src/components/Sidebar.tsx': { lines: 493 },
-  'src/renderer/src/components/Telefono.tsx': { components: 3 },
+  'src/renderer/src/components/onboarding/Accesso.tsx': { components: 2 },
+  'src/renderer/src/components/automations/AutomazioniFoglio.tsx': { components: 3 },
+  'src/renderer/src/components/chat/ChatPane.tsx': { lines: 1218, components: 13 },
+  'src/renderer/src/components/phone/CodiceQR.tsx': { components: 2 },
+  'src/renderer/src/components/composer/Composer.tsx': { lines: 468, components: 3 },
+  'src/renderer/src/components/chat/LuceNuovaChat.tsx': { components: 2 },
+  'src/renderer/src/components/chat/MarkdownView.tsx': { components: 2 },
+  'src/renderer/src/components/onboarding/Preparazione.tsx': { components: 2 },
+  'src/renderer/src/components/sidebar/Scadenze.tsx': { components: 2 },
+  'src/renderer/src/components/settings/SettingsModal.tsx': { lines: 740, components: 7 },
+  'src/renderer/src/components/sidebar/Sidebar.tsx': { lines: 493 },
+  'src/renderer/src/components/phone/Telefono.tsx': { components: 3 },
   'src/renderer/src/main.tsx': { name: 'Root' }
 }
 

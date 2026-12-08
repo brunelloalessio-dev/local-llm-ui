@@ -1,5 +1,5 @@
-import { comeTenerle, fraseScadenza, quandoScade, type InScadenza } from '../../../shared/archivio'
-import { Foglio } from './Foglio'
+import { comeTenerle, fraseScadenza, quandoScade, type InScadenza } from '../../../../shared/archivio'
+import { Foglio } from '../common/Foglio'
 
 // «Va bene» vale per questo dispositivo: l'altro avvisa per conto suo.
 const VISTE = 'lume-scadenze-viste'

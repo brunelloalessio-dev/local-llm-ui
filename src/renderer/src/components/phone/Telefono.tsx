@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../shared/qr'
-import type { RemoteInfo, Settings } from '../../../shared/types'
-import { useLingua } from '../lingua'
+import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../../shared/qr'
+import type { RemoteInfo, Settings } from '../../../../shared/types'
+import { useLingua } from '../../lingua'
 import { MostraQR } from './CodiceQR'
 
 /** Le usa anche la prima domanda del primo avvio. */

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Circle, CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
-import { installato } from '../../../shared/modelli'
-import type { EsitoProva, Preparazione as Stato, Settings } from '../../../shared/types'
-import { Foglio } from './Foglio'
-import { Telefono } from './Telefono'
+import { installato } from '../../../../shared/modelli'
+import type { EsitoProva, Preparazione as Stato, Settings } from '../../../../shared/types'
+import { Foglio } from '../common/Foglio'
+import { Telefono } from '../phone/Telefono'
 
 type Segno = 'ok' | 'manca' | 'attesa' | 'lavoro'
 

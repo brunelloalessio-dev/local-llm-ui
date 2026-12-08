@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CandelaSpenta } from './CandelaSpenta'
-import { Installa } from './Installa'
-import { Mark } from './Mark'
-import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../remoteClient'
-import { chiudiAvvio } from '../avvio'
+import { Installa } from '../phone/Installa'
+import { Mark } from '../common/Mark'
+import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../../remoteClient'
+import { chiudiAvvio } from '../../avvio'
 
 const CASA = 'http://lume.local:8787'
 

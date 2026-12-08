@@ -1,12 +1,12 @@
 import { Brain, ChevronRight, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { linguaDa, LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../shared/lingue/index'
-import { nomeDiPython } from '../../../shared/python'
-import { quadernoBase } from '../../../shared/quaderni'
-import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../shared/types'
-import { Scelta } from './Scelta'
-import { LinguaContext } from '../lingua'
-import { QRImpostazioni } from './Telefono'
+import { linguaDa, LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../../shared/lingue/index'
+import { nomeDiPython } from '../../../../shared/python'
+import { quadernoBase } from '../../../../shared/quaderni'
+import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../../shared/types'
+import { Scelta } from '../common/Scelta'
+import { LinguaContext } from '../../lingua'
+import { QRImpostazioni } from '../phone/Telefono'
 
 const SCHEDE = [
   ['generali', SlidersHorizontal],

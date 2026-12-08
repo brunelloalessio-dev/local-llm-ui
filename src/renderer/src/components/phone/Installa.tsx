@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLingua } from '../lingua'
+import { useLingua } from '../../lingua'
 
 type PromptInstallazione = Event & { prompt: () => Promise<void> }
 

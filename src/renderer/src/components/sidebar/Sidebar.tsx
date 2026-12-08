@@ -18,14 +18,14 @@ import {
   Trash2,
   X
 } from 'lucide-react'
-import type { Testi } from '../../../shared/lingue/index'
-import { PROVE } from '../../../shared/prove'
-import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../shared/quaderni'
-import { Installa } from './Installa'
-import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
-import { Mark } from './Mark'
-import { useLingua } from '../lingua'
-import { NomeFioca } from './NomeFioca'
+import type { Testi } from '../../../../shared/lingue/index'
+import { PROVE } from '../../../../shared/prove'
+import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../../shared/quaderni'
+import { Installa } from '../phone/Installa'
+import type { Conversation, OllamaStatus, Quaderno } from '../../../../shared/types'
+import { Mark } from '../common/Mark'
+import { useLingua } from '../../lingua'
+import { NomeFioca } from '../common/NomeFioca'
 
 function estratto(conversation: Conversation, filtro: string): string {
   for (const message of conversation.messages) {
