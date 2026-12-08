@@ -11,87 +11,87 @@ import type { SettingsTab, SetSetting } from './tabs'
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest and checklist.
  *
- * @param props.scheda tab open now
+ * @param props.tab tab open now
  * @param props.form settings being edited
  * @param props.set changes one setting in the form
- * @param props.testi all the texts in the chosen language
- * @param props.sulMac true in the window of the computer that acts as server
- * @param props.digestChiuso true when the digest cannot be changed from this device
- * @param props.onControlla opens the checklist; absent when there is none
+ * @param props.all all the texts in the chosen language
+ * @param props.onServer true in the window of the computer that acts as server
+ * @param props.digestLocked true when the digest cannot be changed from this device
+ * @param props.onCheckSetup opens the checklist; absent when there is none
  * @returns the panel of the tab
  */
 export function GeneralTab({
-  scheda,
+  tab,
   form,
   set,
-  testi,
-  sulMac,
-  digestChiuso,
-  onControlla
+  all,
+  onServer,
+  digestLocked,
+  onCheckSetup
 }: {
-  scheda: SettingsTab
+  tab: SettingsTab
   form: Settings
   set: SetSetting
-  testi: Testi
-  sulMac: boolean
-  digestChiuso: boolean
-  onControlla?: () => void
+  all: Testi
+  onServer: boolean
+  digestLocked: boolean
+  onCheckSetup?: () => void
 }) {
-  const t = testi.impostazioni
+  const t = all.impostazioni
   return (
-    <TabPanel id="generali" selected={scheda}>
+    <TabPanel id="generali" selected={tab}>
       <SettingsGroup>
         {/* First, and named in two languages: someone who does not read Italian has to find it. */}
-        <SettingRow name="Lingua · Language" note={testi.lingua.spiegazione}>
+        <SettingRow name="Lingua · Language" note={all.lingua.spiegazione}>
           <Select
             label="Lingua · Language"
             value={form.lingua}
             onChange={(id) => set('lingua', id as SceltaLingua)}
-            options={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
+            options={[['auto', all.lingua.automatica], ...LINGUE.map((code): [string, string] => [code, TESTI[code].nome])]}
           />
         </SettingRow>
-        {sulMac && (
+        {onServer && (
           <Toggle
             name={t.avvio.nome}
             note={t.avvio.nota}
             checked={Boolean(form.apriAllAvvio)}
-            onChange={(acceso) => set('apriAllAvvio', acceso)}
+            onChange={(on) => set('apriAllAvvio', on)}
           />
         )}
         <Toggle
           name={t.ragiona.nome}
           note={t.ragiona.nota}
           checked={form.think}
-          onChange={(acceso) => set('think', acceso)}
+          onChange={(on) => set('think', on)}
         />
       </SettingsGroup>
       <SettingsGroup>
         <Toggle
           name={t.digest.nome}
           note={t.digest.nota}
-          disabled={digestChiuso}
+          disabled={digestLocked}
           checked={Boolean(form.digestOra)}
-          onChange={(acceso) => set('digestOra', acceso ? '07:30' : '')}
+          onChange={(on) => set('digestOra', on ? '07:30' : '')}
         />
         {form.digestOra && (
           <SettingRow name={t.digest.aCheOra}>
             <input
               type="time"
               value={form.digestOra}
-              disabled={digestChiuso}
+              disabled={digestLocked}
               aria-label={t.digest.ora}
               onChange={(event) => event.target.value && set('digestOra', event.target.value)}
               className="field w-32"
             />
           </SettingRow>
         )}
-        {digestChiuso && (
+        {digestLocked && (
           <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>
         )}
       </SettingsGroup>
-      {onControlla && (
+      {onCheckSetup && (
         <SettingsGroup>
-          <button type="button" onClick={onControlla} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
+          <button type="button" onClick={onCheckSetup} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
             <span>
               {t.controlla.nome}
               <span className="block text-xs leading-5 text-white/45">{t.controlla.nota}</span>

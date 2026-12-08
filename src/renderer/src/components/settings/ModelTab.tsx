@@ -14,35 +14,35 @@ import type { SettingsTab, SetSetting } from './tabs'
  * ! Server, address, key and Python path are shown only on the computer that acts as server:
  * ! they must not be readable or changeable from other devices.
  *
- * @param props.scheda tab open now
+ * @param props.tab tab open now
  * @param props.form settings being edited
  * @param props.set changes one setting in the form
  * @param props.t Settings texts
- * @param props.sulMac true in the window of the computer that acts as server
+ * @param props.onServer true in the window of the computer that acts as server
  * @param props.pythonMsg error about the Python path, empty if none
  * @param props.setPythonMsg changes that error
  * @returns the panel of the tab
  */
 export function ModelTab({
-  scheda,
+  tab,
   form,
   set,
   t,
-  sulMac,
+  onServer,
   pythonMsg,
   setPythonMsg
 }: {
-  scheda: SettingsTab
+  tab: SettingsTab
   form: Settings
   set: SetSetting
   t: Testi['impostazioni']
-  sulMac: boolean
+  onServer: boolean
   pythonMsg: string
   setPythonMsg: (message: string) => void
 }) {
   return (
-    <TabPanel id="modello" selected={scheda}>
-      {sulMac ? (
+    <TabPanel id="modello" selected={tab}>
+      {onServer ? (
         <SettingsGroup>
           <SettingRow name={t.server.nome} note={t.server.nota}>
             <Select
@@ -143,7 +143,7 @@ export function ModelTab({
             className="field w-20"
           />
         </SettingRow>
-        {sulMac && (
+        {onServer && (
           <div className="px-4 py-3">
             <span className="block">{t.modello.python}</span>
             <div className="mt-2 flex gap-2">

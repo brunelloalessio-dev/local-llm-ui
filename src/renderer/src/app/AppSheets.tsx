@@ -119,7 +119,7 @@ export function AppSheets({
             mergeSnapshot(snapshot, snapshot.activeId)
             setSettingsOpen(false)
           }}
-          onControlla={
+          onCheckSetup={
             window.lume.preparazione
               ? () => {
                   setSettingsOpen(false)

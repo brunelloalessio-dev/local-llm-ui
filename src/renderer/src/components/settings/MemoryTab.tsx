@@ -9,57 +9,57 @@ import type { SettingsTab } from './tabs'
 /**
  * The "memory" tab: what the model remembers, how it answers and which sites it prefers.
  *
- * @param props.scheda tab open now
- * @param props.attivo notebook being edited
- * @param props.scriviQuaderno applies a change to that notebook
+ * @param props.tab tab open now
+ * @param props.notebook notebook being edited
+ * @param props.editNotebook applies a change to that notebook
  * @param props.t Settings texts
  * @returns the panel of the tab
  */
 export function MemoryTab({
-  scheda,
-  attivo,
-  scriviQuaderno,
+  tab,
+  notebook,
+  editNotebook,
   t
 }: {
-  scheda: SettingsTab
-  attivo: Notebook
-  scriviQuaderno: (patch: Partial<Notebook>) => void
+  tab: SettingsTab
+  notebook: Notebook
+  editNotebook: (patch: Partial<Notebook>) => void
   t: Testi['impostazioni']
 }) {
   const [fileMsg, setFileMsg] = useState('')
 
   return (
-    <TabPanel id="memoria" selected={scheda}>
+    <TabPanel id="memoria" selected={tab}>
       <p className="px-1 text-xs leading-5 text-white/45">
         {t.memoria.dove}
       </p>
-      {attivo && (
+      {notebook && (
         <>
           <SettingsGroup>
-            <Field label={t.memoria.ricorda} counter={`${attivo.nota.length} / 20000`}>
+            <Field label={t.memoria.ricorda} counter={`${notebook.nota.length} / 20000`}>
               <textarea
-                value={attivo.nota}
-                onChange={(event) => scriviQuaderno({ nota: event.target.value })}
+                value={notebook.nota}
+                onChange={(event) => editNotebook({ nota: event.target.value })}
                 rows={6}
                 maxLength={20000}
                 placeholder={t.memoria.ricordaEsempio}
                 className="field min-h-28 resize-y"
               />
             </Field>
-            <Field label={t.memoria.rispondi} counter={`${(attivo.consegna || '').length} / 8000`}>
+            <Field label={t.memoria.rispondi} counter={`${(notebook.consegna || '').length} / 8000`}>
               <textarea
-                value={attivo.consegna || ''}
-                onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
+                value={notebook.consegna || ''}
+                onChange={(event) => editNotebook({ consegna: event.target.value })}
                 rows={3}
                 maxLength={8000}
                 placeholder={t.memoria.rispondiEsempio}
                 className="field min-h-20 resize-y"
               />
             </Field>
-            <Field label={t.memoria.siti} counter={`${(attivo.fonti || '').length} / 2000`}>
+            <Field label={t.memoria.siti} counter={`${(notebook.fonti || '').length} / 2000`}>
               <textarea
-                value={attivo.fonti || ''}
-                onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
+                value={notebook.fonti || ''}
+                onChange={(event) => editNotebook({ fonti: event.target.value })}
                 rows={3}
                 maxLength={2000}
                 placeholder={t.memoria.sitiEsempio}
@@ -72,8 +72,8 @@ export function MemoryTab({
               type="button"
               onClick={() => {
                 setFileMsg('')
-                void window.lume.apriQuaderno(attivo.id).then((risultato) => {
-                  if (!risultato.ok) setFileMsg(risultato.errore || t.memoria.nonSiApre)
+                void window.lume.apriQuaderno(notebook.id).then((result) => {
+                  if (!result.ok) setFileMsg(result.errore || t.memoria.nonSiApre)
                 })
               }}
               className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"

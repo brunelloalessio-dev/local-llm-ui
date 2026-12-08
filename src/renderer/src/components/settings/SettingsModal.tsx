@@ -20,7 +20,7 @@ import { TABS, type SettingsTab } from './tabs'
  * @param props.onClose closes the sheet without saving
  * @param props.onSave receives the settings to save
  * @param props.onImported called with the new state after a copy is restored
- * @param props.onControlla opens the checklist; only on the computer
+ * @param props.onCheckSetup opens the checklist; only on the computer
  * @returns the sheet over a dark backdrop
  */
 export function SettingsModal({
@@ -28,41 +28,41 @@ export function SettingsModal({
   onClose,
   onSave,
   onImported,
-  onControlla
+  onCheckSetup
 }: {
   initial: Settings
   onClose: () => void
   onSave: (settings: Partial<Settings>) => void
   onImported: (state: PersistedState) => void
   /** Only on the computer: opens the checklist. */
-  onControlla?: () => void
+  onCheckSetup?: () => void
 }) {
   const [form, setForm] = useState(initial)
-  const [scheda, setScheda] = useState<SettingsTab>('generali')
-  const corpo = useRef<HTMLDivElement>(null)
-  const [digestAllApertura] = useState(initial.digestOra)
+  const [tab, setTab] = useState<SettingsTab>('generali')
+  const body = useRef<HTMLDivElement>(null)
+  const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
   const [link, setLink] = useState('')
-  const [rete, setRete] = useState<RemoteInfo | null>(null)
-  const [erroreRete, setErroreRete] = useState('')
-  const sulMac = window.lume.kind !== 'remote'
+  const [network, setNetwork] = useState<RemoteInfo | null>(null)
+  const [networkError, setNetworkError] = useState('')
+  const onServer = window.lume.kind !== 'remote'
   // The digest is an automation: from another device it changes only when the code is on.
-  const digestChiuso = !sulMac && !initial.richiediCodice
-  const [tirata, setTirata] = useState(0)
-  const [trascinando, setTrascinando] = useState(false)
+  const digestLocked = !onServer && !initial.richiediCodice
+  const [pull, setPull] = useState(0)
+  const [dragging, setDragging] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
   // Kept in a ref so the touch listeners, added once, always call the latest onClose.
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
   useEffect(() => {
-    if (!sulMac || !window.lume.remoteInfo) return
+    if (!onServer || !window.lume.remoteInfo) return
     void window.lume.remoteInfo().then((info) => {
-      setRete(info)
+      setNetwork(info)
       setLink(initial.richiediCodice ? info.lanLink || '' : '')
-      setErroreRete(info.errore || '')
+      setNetworkError(info.errore || '')
     })
-  }, [sulMac, initial.richiediCodice])
+  }, [onServer, initial.richiediCodice])
 
   // Native listeners: touchmove must not be passive, to stop the page from scrolling while dragging.
   useEffect(() => {
@@ -87,16 +87,16 @@ export function SettingsModal({
       const dy = Math.max(0, touch.clientY - startY)
       if (dy > 4) event.preventDefault()
       last = dy
-      setTirata(dy)
-      setTrascinando(true)
+      setPull(dy)
+      setDragging(true)
     }
     /** Closes the sheet if it was dragged far enough, otherwise puts it back. */
     const up = () => {
       if (!active) return
       active = false
-      setTrascinando(false)
+      setDragging(false)
       if (last > 90) closeRef.current()
-      else setTirata(0)
+      else setPull(0)
     }
     handle.addEventListener('touchstart', down, { passive: true })
     handle.addEventListener('touchmove', move, { passive: false })
@@ -111,8 +111,8 @@ export function SettingsModal({
   }, [])
 
   useEffect(() => {
-    corpo.current?.scrollTo(0, 0)
-  }, [scheda])
+    body.current?.scrollTo(0, 0)
+  }, [tab])
 
   /**
    * Changes one setting in the form, without saving it.
@@ -124,56 +124,56 @@ export function SettingsModal({
     setForm((current) => ({ ...current, [key]: value }))
   }
 
-  const attivo = baseNotebook(form.quaderni)
+  const notebook = baseNotebook(form.quaderni)
   // From the choice in the sheet, not the saved one: the new language shows right away.
-  const lingua = linguaDa(form.lingua, navigator.language)
-  const testi = TESTI[lingua]
-  const t = testi.impostazioni
+  const language = linguaDa(form.lingua, navigator.language)
+  const all = TESTI[language]
+  const t = all.impostazioni
 
   /**
    * Applies a change to the base notebook in the form.
    *
    * @param patch notebook fields to replace
-   * @example scriviQuaderno({ nota: 'Rispondi breve.' })
+   * @example editNotebook({ nota: 'Rispondi breve.' })
    */
-  function scriviQuaderno(patch: Partial<Notebook>) {
+  function editNotebook(patch: Partial<Notebook>) {
     setForm((current) => {
       const id = baseNotebook(current.quaderni).id
-      const quaderni = current.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, ...patch } : quaderno))
-      return { ...current, quaderni, quadernoId: id, nota: baseNotebook(quaderni).nota }
+      const notebooks = current.quaderni.map((item) => (item.id === id ? { ...item, ...patch } : item))
+      return { ...current, quaderni: notebooks, quadernoId: id, nota: baseNotebook(notebooks).nota }
     })
   }
 
   return (
-    <LanguageContext.Provider value={lingua}>
-    <div lang={lingua} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
+    <LanguageContext.Provider value={language}>
+    <div lang={language} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
         ref={panel}
-        className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${trascinando ? 'is-dragging' : ''}`}
-        style={tirata > 0 ? { transform: `translateY(${tirata}px)` } : undefined}
+        className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${dragging ? 'is-dragging' : ''}`}
+        style={pull > 0 ? { transform: `translateY(${pull}px)` } : undefined}
         onMouseDown={(event) => event.stopPropagation()}
         onInvalidCapture={(event) => {
           // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
-          const campo = event.target as HTMLInputElement
-          const dove = campo.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
-          if (!dove || dove === scheda) return
-          setScheda(dove)
-          requestAnimationFrame(() => campo.reportValidity())
+          const input = event.target as HTMLInputElement
+          const owner = input.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
+          if (!owner || owner === tab) return
+          setTab(owner)
+          requestAnimationFrame(() => input.reportValidity())
         }}
         onSubmit={(event) => {
           event.preventDefault()
           const pythonPath = (form.pythonPath || '').trim()
-          if (sulMac && pythonPath && !isPythonName(pythonPath)) {
+          if (onServer && pythonPath && !isPythonName(pythonPath)) {
             setPythonMsg(t.modello.pythonNome)
-            setScheda('modello')
+            setTab('modello')
             return
           }
           setPythonMsg('')
           // The digest is sent only if touched: another device may have changed it meanwhile.
-          const { digestOra, ...resto } = form
+          const { digestOra, ...rest } = form
           onSave({
-            ...resto,
-            ...(digestOra === digestAllApertura ? {} : { digestOra }),
+            ...rest,
+            ...(digestOra === digestAtOpen ? {} : { digestOra }),
             ollamaUrl: (form.ollamaUrl || '').trim(),
             openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
             apiKey: (form.apiKey || '').trim(),
@@ -184,8 +184,8 @@ export function SettingsModal({
             maxResults: Number(form.maxResults),
             retentionDays: Number(form.retentionDays),
             quaderni: form.quaderni,
-            quadernoId: attivo.id,
-            nota: (attivo?.nota || '').trim()
+            quadernoId: notebook.id,
+            nota: (notebook?.nota || '').trim()
           })
         }}
       >
@@ -200,55 +200,55 @@ export function SettingsModal({
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
           <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
-            {TABS.map(([id, Icona]) => (
+            {TABS.map(([id, Icon]) => (
               <button
                 key={id}
                 type="button"
-                onClick={() => setScheda(id)}
-                aria-current={scheda === id ? 'page' : undefined}
-                className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${scheda === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
+                onClick={() => setTab(id)}
+                aria-current={tab === id ? 'page' : undefined}
+                className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${tab === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
               >
-                <Icona size={16} className="hidden sm:block" aria-hidden="true" />
+                <Icon size={16} className="hidden sm:block" aria-hidden="true" />
                 {t.schede[id]}
               </button>
             ))}
           </nav>
-          <div ref={corpo} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
+          <div ref={body} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
             <GeneralTab
-              scheda={scheda}
+              tab={tab}
               form={form}
               set={set}
-              testi={testi}
-              sulMac={sulMac}
-              digestChiuso={digestChiuso}
-              onControlla={onControlla}
+              all={all}
+              onServer={onServer}
+              digestLocked={digestLocked}
+              onCheckSetup={onCheckSetup}
             />
 
             <ModelTab
-              scheda={scheda}
+              tab={tab}
               form={form}
               set={set}
               t={t}
-              sulMac={sulMac}
+              onServer={onServer}
               pythonMsg={pythonMsg}
               setPythonMsg={setPythonMsg}
             />
 
-            <MemoryTab scheda={scheda} attivo={attivo} scriviQuaderno={scriviQuaderno} t={t} />
+            <MemoryTab tab={tab} notebook={notebook} editNotebook={editNotebook} t={t} />
 
             <PhoneTab
-              scheda={scheda}
+              tab={tab}
               initial={initial}
               form={form}
               set={set}
               t={t}
-              sulMac={sulMac}
+              onServer={onServer}
               link={link}
-              rete={rete}
-              erroreRete={erroreRete}
+              network={network}
+              networkError={networkError}
             />
 
-            <DataTab scheda={scheda} form={form} set={set} t={t} sulMac={sulMac} onImported={onImported} />
+            <DataTab tab={tab} form={form} set={set} t={t} onServer={onServer} onImported={onImported} />
             <Credits labels={t.crediti} />
           </div>
         </div>
