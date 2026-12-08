@@ -39,7 +39,7 @@ export function hasAttemptsLeft(attempts: number): boolean {
 }
 
 /**
- * The «HH:MM» time on the day of `giorno`, by the computer's clock.
+ * The «HH:MM» time on the day of `day`, by the computer's clock.
  *
  * @param day Any moment of the wanted day; not changed.
  * @param time HH:MM.

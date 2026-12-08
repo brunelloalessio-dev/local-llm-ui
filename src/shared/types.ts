@@ -341,7 +341,7 @@ export type LumeApi = {
   preparazione?: SetupApi
   /**
    * Only in the computer's window: reads the files written in the message, after permission.
-   * `modello` is the chat's model: if it goes online, the permission request says so.
+   * `model` is the chat's model: if it goes online, the permission request says so.
    */
   guardaPercorsi?: (text: string, already: AlreadyAttached, model: string) => Promise<InspectedFiles>
 }
@@ -394,7 +394,7 @@ export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore
 
 /** Setup calls, window only. ! Never add them to operations.ts. */
 export type SetupApi = {
-  /** With `ricontrolla`, Python is checked again too, which takes a few seconds. */
+  /** With `recheck`, Python is checked again too, which takes a few seconds. */
   stato: (recheck?: boolean) => Promise<SetupState>
   scarica: (name: string) => Promise<void>
   ferma: () => Promise<void>

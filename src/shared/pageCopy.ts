@@ -32,7 +32,7 @@ export async function remoteSignature(fetcher: Fetcher): Promise<string | null> 
 /**
  * Puts today's page, the one the icon opens, back into the browser's storage.
  *
- * ! `riquadro` is for Safari: a page requested with fetch replaces the kept copy, but the
+ * ! `loadInFrame` is for Safari: a page requested with fetch replaces the kept copy, but the
  * ! icon then does not open it and with the computer off it stays black. It must be
  * ! reloaded as a page.
  *

@@ -149,7 +149,7 @@ export function expiryWhen(days: number): string {
  * The sentence of the warning.
  *
  * @param list The expiring chats.
- * @example expirySentence(lista) // '2 chat si cancellano entro 3 giorni.'
+ * @example expirySentence(list) // '2 chat si cancellano entro 3 giorni.'
  */
 export function expirySentence(list: Expiring[]): string {
   const last = Math.max(0, ...list.map((entry) => entry.giorni))

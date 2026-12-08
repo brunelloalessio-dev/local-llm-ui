@@ -65,7 +65,7 @@ export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 /**
  * Italian name of a weekday.
  *
- * @param giorno As in Date.getDay().
+ * @param day As in Date.getDay().
  */
 export const dayName = (day: number): string => DAY_NAMES[day]
 
@@ -118,7 +118,7 @@ export function nextRunLabel(automation: Automation, now: Date): string {
 /**
  * The line about the last automatic run: when it happened and whether it worked.
  *
- * @param automazione Only its `esito` is read.
+ * @param automation Only its `esito` is read.
  * @param now Current time, to say «oggi».
  */
 export function lastRunLabel({ esito: outcome }: Automation, now: Date): string {
@@ -334,7 +334,7 @@ function isOriginalDigest(automation: Automation): boolean {
  *
  * @param automation The automation that ran.
  * @param when Day of the run.
- * @example chatTitle(automazione, new Date(2026, 11, 8)) // 'Notizie a pranzo · 08/12'
+ * @example chatTitle(automation, new Date(2026, 11, 8)) // 'Notizie a pranzo · 08/12'
  */
 export function chatTitle(automation: Automation, when: Date): string {
   const [, month, day] = localDay(when).split('-')

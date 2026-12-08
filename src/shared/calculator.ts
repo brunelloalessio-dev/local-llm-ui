@@ -46,7 +46,7 @@ function tokenize(expression: string): (number | string)[] {
 /**
  * Computes a split expression, one inner function per level of precedence.
  *
- * @param tokens Output of `pezzi`.
+ * @param tokens Output of `tokenize`.
  * @returns The numeric result.
  * @throws InvalidCalculation If the expression is incomplete, divides by zero or nests too deep.
  */

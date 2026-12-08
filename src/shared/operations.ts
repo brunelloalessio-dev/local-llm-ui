@@ -29,8 +29,8 @@ const asBody = (value: unknown): Body => (value && typeof value === 'object' ? (
 /**
  * Body builder that gives each positional argument its name.
  *
- * @param nomi Field names, in the order of the arguments.
- * @example campi('id', 'title')('a1', 'Spesa') // { id: 'a1', title: 'Spesa' }
+ * @param names Field names, in the order of the arguments.
+ * @example fields('id', 'title')('a1', 'Spesa') // { id: 'a1', title: 'Spesa' }
  */
 const fields =
   (...names: string[]) =>
