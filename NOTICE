@@ -80,9 +80,10 @@ them.
 Third-party components. Fioca includes software and fonts made by others,
 among them Electron (with Chromium and Node.js), React, Radix UI, Lucide,
 pdf.js, highlight.js and the Nunito Sans typeface. They remain under their own
-licenses, and nothing here limits them. The Python library used for web search
-(ddgs) is not part of the installer: it is installed separately on your
-computer, under its own license.
+licenses, and nothing here limits them. The license texts of the libraries in
+the interface are in LICENZE-LIBRERIE.txt, in the installed application.
+The Python library used for web search (ddgs) is not part of the installer: it
+is installed separately on your computer, under its own license.
 
 Models. The models you download have their own terms of use, set by whoever
 publishes them.

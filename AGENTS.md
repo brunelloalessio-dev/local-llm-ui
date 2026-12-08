@@ -31,6 +31,7 @@ Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `np
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/FirstChoices.tsx` sono le due domande di chi installa da zero e `sidebar/ExpiryNotice.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
 - `scripts/guardrails.mjs` — le regole sulla grandezza dei file e sulle proprietà; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
+- `scripts/thirdPartyLicenses.mjs` — raccoglie durante `build:web` le licenze delle librerie incluse; a una libreria senza il suo file serve il testo in `resources/licenses/`.
 - `python/search_tools.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
 - `e2e/` — Playwright sull’app costruita: `app.ts` apre una copia con dati finti in una cartella temporanea, `fakeOllama.ts` fa da modello. Su GitHub è un lavoro a parte.

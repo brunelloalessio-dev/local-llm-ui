@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- Con l’app viaggiano anche i **testi di licenza delle librerie** e del carattere che usa, nel file `LICENZE-LIBRERIE.txt`.
+
 ## 1.21.0 — 2026-12-08
 
 - **Il modello risponde nella lingua del tuo messaggio**, qualunque sia la lingua di Fioca.

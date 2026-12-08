@@ -3,11 +3,12 @@ import autoprefixer from 'autoprefixer'
 import tailwindcss from 'tailwindcss'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
+import { thirdPartyLicenses } from './scripts/thirdPartyLicenses.mjs'
 
 export default defineConfig({
   root: fileURLToPath(new URL('./src/renderer', import.meta.url)),
   publicDir: 'public',
-  plugins: [react()],
+  plugins: [react(), thirdPartyLicenses()],
   resolve: {
     dedupe: ['react', 'react-dom']
   },

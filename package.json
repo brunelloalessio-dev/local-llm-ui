@@ -57,6 +57,10 @@
       {
         "from": "NOTICE",
         "to": "NOTICE.txt"
+      },
+      {
+        "from": "out/web/third-party-licenses.txt",
+        "to": "LICENZE-LIBRERIE.txt"
       }
     ],
     "directories": {
