@@ -5,6 +5,7 @@ import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { NEWS_EDITION, NEWS_KEY } from '../src/shared/whatsNew'
 import { FAKE_MODEL, startFakeOllama } from './fakeOllama'
 
 /** The title of the made-up chat that is open when the app starts. */
@@ -13,7 +14,13 @@ export const SEEDED_TITLE = 'Il faro'
 /** A second made-up chat, for the tests that need more than one. */
 export type SeededChat = { id: string; title: string; question: string; daysAgo: number }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
-export type Extra = { chats?: SeededChat[]; retentionDays?: number; firstStart?: boolean; language?: 'it' | 'en' }
+export type Extra = {
+  chats?: SeededChat[]
+  retentionDays?: number
+  firstStart?: boolean
+  language?: 'it' | 'en'
+  news?: boolean
+}
 
 /** What a test receives. */
 type Fioca = {
@@ -118,6 +125,15 @@ function launch(folder: string, port: number): Promise<ElectronApplication> {
   return _electron.launch({ args, cwd: resolve(__dirname, '..'), env })
 }
 
+/**
+ * Marks the news as already seen, so that sheet does not cover what a test looks at.
+ *
+ * @param page Window or phone page, before or after it has loaded.
+ */
+export async function skipNews(page: Page): Promise<void> {
+  await page.addInitScript(([key, edition]) => localStorage.setItem(key, edition), [NEWS_KEY, NEWS_EDITION])
+}
+
 export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
   extra: [{}, { option: true }],
   fioca: async ({ extra }, use, testInfo) => {
@@ -127,6 +143,10 @@ export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
     seed(folder, ollama.url, extra)
     const app = await launch(folder, port)
     const window = await app.firstWindow()
+    if (!extra.news && !extra.firstStart) {
+      await skipNews(window)
+      await window.reload()
+    }
     await use({ app, window, address: `http://127.0.0.1:${port}`, ollama })
     // A picture of the window is what explains a failure on a machine nobody can look at.
     if (testInfo.status !== testInfo.expectedStatus) {

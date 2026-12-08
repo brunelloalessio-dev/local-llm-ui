@@ -1,6 +1,7 @@
 import { CloseSheetContext } from '../components/common/closeSheet'
 import { FirstChoices } from '../components/onboarding/FirstChoices'
 import { SetupSheet } from '../components/onboarding/SetupSheet'
+import { WhatsNew } from '../components/onboarding/WhatsNew'
 import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
 import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { AutomationsOverlay } from './AutomationsOverlay'
@@ -14,7 +15,7 @@ import { TriesOverlay } from './TriesOverlay'
  * With no props: it reads the slices of `sheetState`, and `useExpiry` through the expiring chats.
  */
 export function AppSheets() {
-  const { sheet, finishChoices, closeSetup } = useOpenOverlays()
+  const { sheet, setSheet, finishChoices, closeSetup } = useOpenOverlays()
   const { settings } = useSheetData()
   const { applySettings } = useSheetActions()
   const { deleted, setDeleted, undoDelete } = useChanges()
@@ -34,6 +35,11 @@ export function AppSheets() {
         </CloseSheetContext.Provider>
       )}
       {sheet === 'prove' && <TriesOverlay />}
+      {sheet === 'novita' && (
+        <CloseSheetContext.Provider value={() => setSheet(null)}>
+          <WhatsNew />
+        </CloseSheetContext.Provider>
+      )}
     </>
   )
 }

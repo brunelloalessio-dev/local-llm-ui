@@ -184,6 +184,8 @@ In fondo alle Impostazioni: chi ha creato Fioca, la licenza (AGPL-3.0, [in parol
 
 All'apertura, e da **Fioca › Cerca aggiornamenti…**, l'app installata guarda se su GitHub c'è una versione più nuova. Se c'è, chiede conferma, scarica, controlla il file e si aggiorna. Le chat non si toccano. Su Windows il menu compare premendo **Alt**.
 
+Dopo un aggiornamento, alla prima apertura **Cosa c'è di nuovo** lo dice in poche righe, sul computer e sul telefono. Si riapre da **Impostazioni → Novità**.
+
 Chi ha il codice aggiorna con `git pull` e `npm run installa`.
 
 Sul telefono, dopo un aggiornamento la pagina si ricarica da sola; mentre sta rispondendo compare invece **Aggiorna Fioca**. Se non compare, chiudi Fioca dall'elenco delle app aperte e riaprila dall'icona.

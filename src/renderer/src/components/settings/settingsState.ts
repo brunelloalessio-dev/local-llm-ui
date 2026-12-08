@@ -15,6 +15,8 @@ export type SettingsHost = {
   onImported: (state: PersistedState) => void
   /** Opens the checklist; only on the computer. */
   onCheckSetup?: () => void
+  /** Shows again what is new. */
+  onNews: () => void
 }
 
 /** The copy being edited, kept only on save. */

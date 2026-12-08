@@ -9,6 +9,7 @@ import { expiry } from './it/expiry'
 import { projects } from './it/projects'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
+import { news } from './it/news'
 import { impostazioni } from './it/settings'
 import { chiEntra, telefono, qr } from './it/phone'
 import { barra } from './it/sidebar'
@@ -53,6 +54,7 @@ export const it = {
     spiegazione:
       'Automatica segue il dispositivo; errori e righe di attività seguono il computer. Il modello risponde nella lingua del tuo messaggio.'
   },
+  news,
   chat,
   access,
   setup,

@@ -10,6 +10,7 @@ import { expiry } from './en/expiry'
 import { projects } from './en/projects'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
+import { news } from './en/news'
 import { impostazioni } from './en/settings'
 import { chiEntra, telefono, qr } from './en/phone'
 import { barra } from './en/sidebar'
@@ -54,6 +55,7 @@ export const en: Testi = {
     spiegazione:
       'Automatic follows the device; errors and activity lines follow the computer. The model answers in the language of your message.'
   },
+  news,
   chat,
   access,
   setup,

@@ -2,13 +2,14 @@
 // ! WebKit here is not Safari on a real iPhone: the checks on a real phone are still needed.
 import { devices, webkit } from '@playwright/test'
 import { makeXlsx } from '../test/officeFiles'
-import { expect, test } from './app'
+import { expect, test, skipNews } from './app'
 import { FAKE_REPLY } from './fakeOllama'
 
 test('from the phone a message is sent and both screens show the reply', async ({ fioca }) => {
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
     await phone.goto(fioca.address)
     await expect(phone.getByText('Una lente raccoglie la luce')).toBeVisible()
 
@@ -29,6 +30,7 @@ test('on the phone the list of chats opens over the chat and closes again', asyn
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
     await phone.goto(fioca.address)
     const drawer = phone.locator('.phone-drawer')
     await expect(drawer).toHaveAttribute('aria-hidden', 'true')
@@ -47,6 +49,7 @@ test('from the phone an Excel file is attached and its text is sent', async ({ f
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
     await phone.goto(fioca.address)
     const box = phone.locator('#messaggio')
     await expect(box).toBeEnabled()

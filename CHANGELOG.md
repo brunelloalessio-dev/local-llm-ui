@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora pubblicato
 
+- Dopo un aggiornamento, **una schermata dice cosa c’è di nuovo**, una volta sola, sul computer e sul telefono. Si riapre da Impostazioni → Novità.
 - Con Fioca in inglese, **la ricerca web e «Leggi»** non sono più in italiano: si cerca in tutto il mondo e si legge con una voce inglese.
 - In inglese anche la schermata di avvio sul telefono, gli errori delle pagine che non si aprono e il titolo di una chat che comincia con una foto.
 

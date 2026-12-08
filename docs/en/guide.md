@@ -211,6 +211,8 @@ At the bottom of the settings: who created Fioca, the license (AGPL-3.0, with th
 
 When it opens, and from the menu **Fioca › Cerca aggiornamenti…** (Check for updates), the installed app checks whether there is a newer version on GitHub. If there is, it asks you, downloads it, checks the file and updates. Your chats are not touched. On Windows press **Alt** to show the menu.
 
+After an update, **What’s new** says it in a few lines the first time you open Fioca, on the computer and on the phone. Open it again from **Settings → What’s new**.
+
 If you run Fioca from the source code, update with `git pull` and `npm run installa` (Mac).
 
 On the phone, after an update the page reloads by itself; while it is answering you see **Aggiorna Fioca** (Update Fioca) instead. If that does not appear, close Fioca from the list of open apps and open it again from the icon.

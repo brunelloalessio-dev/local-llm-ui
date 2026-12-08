@@ -36,7 +36,11 @@ export function SettingsOverlay() {
           setSettingsOpen(false)
           setSheet('preparazione')
         }
-      : undefined
+      : undefined,
+    onNews: () => {
+      setSettingsOpen(false)
+      setSheet('novita')
+    }
   }
   return (
     <CloseSheetContext.Provider value={() => setSettingsOpen(false)}>

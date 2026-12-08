@@ -10,14 +10,14 @@ import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
 
 /**
- * The "general" tab: language, opening at login, reasoning, daily digest and checklist.
+ * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
  * With no props.
  *
  * @returns the panel of the tab
  */
 export function GeneralTab() {
   const { form, set } = useSettingsForm()
-  const { saved, onCheckSetup } = useSettingsHost()
+  const { saved, onCheckSetup, onNews } = useSettingsHost()
   const { testi: all } = useLanguage()
   const onServer = isOnServer()
   // The digest is an automation: from another device it changes only when the code is on.
@@ -83,6 +83,19 @@ export function GeneralTab() {
           </button>
         </SettingsGroup>
       )}
+      <SettingsGroup>
+        <button
+          type="button"
+          onClick={onNews}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5"
+        >
+          <span>
+            {all.news.rowName}
+            <span className="block text-xs leading-5 text-white/45">{all.news.rowNote}</span>
+          </span>
+          <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
+        </button>
+      </SettingsGroup>
     </TabPanel>
   )
 }

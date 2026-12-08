@@ -1,6 +1,6 @@
 // The page for the phone, in English, when it cannot reach the computer.
 import { devices, webkit } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, test, skipNews } from './app'
 
 test.use({ extra: { language: 'en' } })
 
@@ -21,6 +21,7 @@ test('with no computer answering, the access screen is in English', async ({ fio
         close() {}
       }
     })
+    await skipNews(phone)
     await phone.goto(fioca.address)
     await expect(phone.getByRole('heading', { name: 'Fioca cannot be reached' })).toBeVisible()
     await expect(phone.getByRole('button', { name: 'Try again' })).toBeVisible()

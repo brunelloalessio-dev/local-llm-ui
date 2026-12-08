@@ -27,6 +27,8 @@ npm version X.Y.Z --no-git-tag-version
 
 In `CHANGELOG.md` il titolo «Non ancora uscito» diventa `X.Y.Z — AAAA-MM-GG`; se non c'è, la sezione va in cima (o è già lì). Controlla con `git log` dall'ultima versione che non manchi niente di visibile, scritto per chi usa l'app.
 
+Se la versione ha qualcosa da mostrare, la schermata delle novità si aggiorna: le righe in `src/shared/lingue/it/news.ts` e `en/news.ts` (3 o 4, semplici) e `NEWS_EDITION` in `src/shared/whatsNew.ts`. Per le sole correzioni non si tocca niente, così non ricompare.
+
 ## 4. Controlli e prova sul Mac
 
 ```bash
