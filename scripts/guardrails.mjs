@@ -18,7 +18,6 @@ export const EXCEPTIONS = {
   'src/renderer/src/components/onboarding/Accesso.tsx': { components: 2 },
   'src/renderer/src/components/automations/AutomazioniFoglio.tsx': { components: 3 },
   'src/renderer/src/components/chat/ChatPane.tsx': { lines: 1218, components: 13 },
-  'src/renderer/src/components/phone/CodiceQR.tsx': { components: 2 },
   'src/renderer/src/components/composer/Composer.tsx': { lines: 468, components: 3 },
   'src/renderer/src/components/chat/LuceNuovaChat.tsx': { components: 2 },
   'src/renderer/src/components/chat/MarkdownView.tsx': { components: 2 },

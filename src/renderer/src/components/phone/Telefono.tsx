@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../../shared/types'
 import { useLingua } from '../../lingua'
-import { MostraQR } from './CodiceQR'
+import { MostraQR } from './MostraQR'
 
 /** Le usa anche la prima domanda del primo avvio. */
 export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
