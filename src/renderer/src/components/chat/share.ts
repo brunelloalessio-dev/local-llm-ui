@@ -4,7 +4,7 @@
  * @param text what to share
  * @returns 'ok' if shared, 'copiato' if copied instead, 'annullato' if neither
  */
-export async function condividiTesto(text: string): Promise<'ok' | 'annullato' | 'copiato'> {
+export async function shareText(text: string): Promise<'ok' | 'annullato' | 'copiato'> {
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: 'Fioca', text })
@@ -13,7 +13,7 @@ export async function condividiTesto(text: string): Promise<'ok' | 'annullato' |
       if (error instanceof DOMException && error.name === 'AbortError') return 'annullato'
     }
   }
-  return copiaTesto(text) ? 'copiato' : 'annullato'
+  return copyText(text) ? 'copiato' : 'annullato'
 }
 
 /**
@@ -22,7 +22,7 @@ export async function condividiTesto(text: string): Promise<'ok' | 'annullato' |
  * @param text what to copy
  * @returns false only when the old copy command fails
  */
-export function copiaTesto(text: string): boolean {
+export function copyText(text: string): boolean {
   if (window.isSecureContext && navigator.clipboard?.writeText) {
     void navigator.clipboard.writeText(text).catch(() => undefined)
     return true

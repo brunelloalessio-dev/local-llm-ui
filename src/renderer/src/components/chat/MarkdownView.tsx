@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { CodeBlock } from './CodeBlock'
 
 // A node of the HTML tree handed over by rehype, reduced to what is read here.
-type Nodo = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Nodo[] }
+type HastNode = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: HastNode[] }
 
 /**
  * A rehype plugin that puts every word in its own span: React keeps the ones already on screen,
@@ -12,30 +12,30 @@ type Nodo = { type: string; tagName?: string; value?: string; properties?: Recor
  *
  * @returns the transform applied to the tree
  */
-function parolaPerParola() {
+function wordByWord() {
   /**
    * Splits the text of a node and of its children into words. Code is left untouched.
    *
-   * @param nodo the node, changed in place
+   * @param node the node, changed in place
    */
-  const dividi = (nodo: Nodo) => {
-    if (!nodo.children || nodo.tagName === 'pre' || nodo.tagName === 'code') return
-    nodo.children = nodo.children.flatMap((figlio): Nodo[] => {
-      if (figlio.type !== 'text') {
-        dividi(figlio)
-        return [figlio]
+  const split = (node: HastNode) => {
+    if (!node.children || node.tagName === 'pre' || node.tagName === 'code') return
+    node.children = node.children.flatMap((child): HastNode[] => {
+      if (child.type !== 'text') {
+        split(child)
+        return [child]
       }
-      return (figlio.value || '')
+      return (child.value || '')
         .split(/(\s+)/)
         .filter(Boolean)
-        .map((pezzo) =>
-          pezzo.trim()
-            ? { type: 'element', tagName: 'span', properties: { className: ['parola'] }, children: [{ type: 'text', value: pezzo }] }
-            : { type: 'text', value: pezzo }
+        .map((piece) =>
+          piece.trim()
+            ? { type: 'element', tagName: 'span', properties: { className: ['parola'] }, children: [{ type: 'text', value: piece }] }
+            : { type: 'text', value: piece }
         )
     })
   }
-  return (albero: Nodo) => dividi(albero)
+  return (tree: HastNode) => split(tree)
 }
 
 /**
@@ -51,7 +51,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
     <div className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={streaming ? [parolaPerParola] : []}
+        rehypePlugins={streaming ? [wordByWord] : []}
         components={{
           // The frame is drawn by the code renderer below: the default <pre> would double it.
           pre({ children }) {
@@ -79,9 +79,9 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
           img({ src, alt }) {
             const href = typeof src === 'string' ? src : ''
             if (!/^https?:\/\//i.test(href)) return <span>{alt || 'Immagine'}</span>
-            let sito = href
+            let site = href
             try {
-              sito = new URL(href).hostname
+              site = new URL(href).hostname
             } catch {
               /* keeps the whole address */
             }
@@ -93,7 +93,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
                   void window.lume.openExternal(href)
                 }}
               >
-                {alt || 'Immagine'} ({sito})
+                {alt || 'Immagine'} ({site})
               </a>
             )
           },

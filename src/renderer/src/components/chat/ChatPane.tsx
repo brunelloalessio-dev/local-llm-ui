@@ -13,8 +13,8 @@ import { stopReading } from '../../readAloud'
 import { Destination } from './Destination'
 import { SuggerimentoHome } from './SuggerimentoHome'
 import { Empty } from './Empty'
-import { messaggiConAzioni, testoChat } from './messages'
-import { condividiTesto } from './share'
+import { messagesWithActions, chatText } from './messages'
+import { shareText } from './share'
 import { Message } from './Message'
 import { ActivityLine } from './ActivityLine'
 
@@ -301,7 +301,7 @@ export function ChatPane({
   /** Shares the whole chat as text, or copies it where sharing is not available. */
   function condividiChat() {
     if (!conversation || conversation.messages.length === 0 || busy) return
-    void condividiTesto(testoChat(conversation)).then((esito) => {
+    void shareText(chatText(conversation)).then((esito) => {
       if (esito === 'copiato') setChatCondivisa('Copiato')
     })
   }
@@ -378,7 +378,7 @@ export function ChatPane({
                   Il modello tiene il riassunto. I messaggi restano in questa chat.
                 </p>
               )}
-              {messaggiConAzioni(conversation.messages, busy).map((item, index) => (
+              {messagesWithActions(conversation.messages, busy).map((item, index) => (
                 <div key={item.message.id} id={`msg-${item.message.id}`} className={index === corrente ? 'rounded-2xl ring-1 ring-[#f4efe6]/40' : undefined}>
                 <Message
                   message={item.message}
@@ -389,8 +389,8 @@ export function ChatPane({
                   query={query}
                   onEdit={onEditLast}
                   onRetry={onRetryLast}
-                  onSeguito={onSeguito}
-                  onMemoria={onMemoria}
+                  onFollowUp={onSeguito}
+                  onMemory={onMemoria}
                 />
                 </div>
               ))}

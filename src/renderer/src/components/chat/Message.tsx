@@ -4,8 +4,8 @@ import { attachmentsOf } from '../../../../shared/attachments'
 import type { UiMessage } from '../../../../shared/types'
 import { MarkdownView } from './MarkdownView'
 import { isReading, readAloud, onReadingChange } from '../../readAloud'
-import { indiceVersione, vistaMessaggio } from './messages'
-import { condividiTesto, copiaTesto } from './share'
+import { versionIndex, messageView } from './messages'
+import { shareText, copyText } from './share'
 import { Sources } from './Sources'
 import { WorkLog } from './WorkLog'
 
@@ -22,8 +22,8 @@ import { WorkLog } from './WorkLog'
  * @param props.query text searched in the chat, or empty
  * @param props.onEdit edits this message
  * @param props.onRetry asks for the answer again
- * @param props.onSeguito sends one of the suggested follow-ups
- * @param props.onMemoria keeps (true) or discards (false) the proposed notes
+ * @param props.onFollowUp sends one of the suggested follow-ups
+ * @param props.onMemory keeps (true) or discards (false) the proposed notes
  * @returns the user bubble or the answer
  */
 export function Message({
@@ -35,8 +35,8 @@ export function Message({
   query,
   onEdit,
   onRetry,
-  onSeguito,
-  onMemoria
+  onFollowUp,
+  onMemory
 }: {
   message: UiMessage
   streaming: boolean
@@ -46,37 +46,37 @@ export function Message({
   query: string
   onEdit: () => void
   onRetry: () => void
-  onSeguito: (text: string) => void
-  onMemoria: (tieni: boolean) => void
+  onFollowUp: (text: string) => void
+  onMemory: (keep: boolean) => void
 }) {
   // Older versions of a redone answer; the index equal to their number is the current one.
-  const precedenti = message.versioni?.length || 0
-  const [vista, setVista] = useState(precedenti)
+  const previous = message.versioni?.length || 0
+  const [view, setView] = useState(previous)
   const [copied, setCopied] = useState(false)
-  const [condiviso, setCondiviso] = useState('')
-  const [letta, setLetta] = useState(() => isReading(message.id))
-  useEffect(() => onReadingChange(() => setLetta(isReading(message.id))), [message.id])
+  const [shared, setShared] = useState('')
+  const [reading, setReading] = useState(() => isReading(message.id))
+  useEffect(() => onReadingChange(() => setReading(isReading(message.id))), [message.id])
   // A new answer or a new version brings the view back to the latest.
   useEffect(() => {
-    setVista(message.versioni?.length || 0)
+    setView(message.versioni?.length || 0)
   }, [message.id, message.versioni?.length])
   // While searching, shows the version that contains the searched text.
   useEffect(() => {
     if (!query) return
-    const trovata = indiceVersione(message, query)
-    if (trovata != null) setVista(trovata)
+    const found = versionIndex(message, query)
+    if (found != null) setView(found)
   }, [message.id, message.content, message.versioni, query])
-  const mostrato = vistaMessaggio(message, vista)
-  const ultima = vista >= precedenti
+  const shown = messageView(message, view)
+  const latest = view >= previous
   // "Copied" goes back to the normal label after a moment.
   useEffect(() => {
-    if (!copied && !condiviso) return
+    if (!copied && !shared) return
     const timer = window.setTimeout(() => {
       setCopied(false)
-      setCondiviso('')
+      setShared('')
     }, 1500)
     return () => window.clearTimeout(timer)
-  }, [copied, condiviso])
+  }, [copied, shared])
   if (message.role === 'user') {
     return (
       <div className="msg-in flex flex-col items-end gap-1">
@@ -111,82 +111,82 @@ export function Message({
   return (
     <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
       <WorkLog
-        traces={mostrato.traces || []}
-        running={streaming && ultima}
-        written={Boolean(mostrato.content)}
+        traces={shown.traces || []}
+        running={streaming && latest}
+        written={Boolean(shown.content)}
         activity={activity}
         messageId={message.id}
-        thinking={mostrato.thinking || ''}
-        reasonedFor={mostrato.ragionato}
+        thinking={shown.thinking || ''}
+        reasonedFor={shown.ragionato}
       />
-      {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
+      {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
       {/* Sources show once the answer is over: before that they would move at every line. */}
-      {!(streaming && ultima) && <Sources message={mostrato} />}
-      {mostrato.error && <p className="mt-2 text-sm text-red-300">{mostrato.error}</p>}
-      {canRetry && !streaming && precedenti > 0 && (
+      {!(streaming && latest) && <Sources message={shown} />}
+      {shown.error && <p className="mt-2 text-sm text-red-300">{shown.error}</p>}
+      {canRetry && !streaming && previous > 0 && (
         <div className="mt-3 flex items-center gap-1" aria-label="Versioni della risposta">
           <button
             type="button"
             aria-label="Risposta precedente"
-            disabled={vista === 0}
-            onClick={() => setVista((corrente) => Math.max(0, corrente - 1))}
+            disabled={view === 0}
+            onClick={() => setView((current) => Math.max(0, current - 1))}
             className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
           >
             <ChevronLeft size={16} />
           </button>
           <span className="text-xs text-white/45">
-            {vista + 1} di {precedenti + 1}
+            {view + 1} di {previous + 1}
           </span>
           <button
             type="button"
             aria-label="Risposta successiva"
-            disabled={vista >= precedenti}
-            onClick={() => setVista((corrente) => Math.min(precedenti, corrente + 1))}
+            disabled={view >= previous}
+            onClick={() => setView((current) => Math.min(previous, current + 1))}
             className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
           >
             <ChevronRight size={16} />
           </button>
         </div>
       )}
-      {canRetry && ultima && !!message.seguiti?.length && (
+      {canRetry && latest && !!message.seguiti?.length && (
         <div className="mt-4 flex flex-col items-start gap-2.5">
-          {message.seguiti.map((testo) => (
+          {message.seguiti.map((followUp) => (
             <button
-              key={testo}
+              key={followUp}
               type="button"
-              onClick={() => onSeguito(testo)}
+              onClick={() => onFollowUp(followUp)}
               className="max-w-full rounded-2xl border border-white/10 px-3 py-2 text-left text-sm text-white/75 hover:bg-white/10"
             >
-              {testo}
+              {followUp}
             </button>
           ))}
         </div>
       )}
-      {canRetry && ultima && message.memoria?.stato === 'proposta' && (
+      {canRetry && latest && message.memoria?.stato === 'proposta' && (
         <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
           <p className="text-xs text-white/45">Tenere in nota?</p>
           <ul className="mt-1 space-y-1 text-sm text-white/80">
-            {message.memoria.righe.map((riga) => (
-              <li key={riga}>{riga}</li>
+            {message.memoria.righe.map((line) => (
+              <li key={line}>{line}</li>
             ))}
           </ul>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => onMemoria(true)} className="tono rounded-full px-3 py-1 text-xs font-medium">
+            <button type="button" onClick={() => onMemory(true)} className="tono rounded-full px-3 py-1 text-xs font-medium">
               Tieni
             </button>
-            <button type="button" onClick={() => onMemoria(false)} className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10">
+            <button type="button" onClick={() => onMemory(false)} className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10">
               No
             </button>
           </div>
         </div>
       )}
-      {!streaming && mostrato.content && (
+      {!streaming && shown.content && (
         <div className="mt-2 flex flex-wrap gap-1">
           <button
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              if (!copiaTesto(mostrato.content)) return
+              if (!copyText(shown.content)) return
               setCopied(true)
             }}
           >
@@ -196,29 +196,29 @@ export function Message({
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              void condividiTesto(mostrato.content).then((esito) => {
-                if (esito === 'copiato') setCondiviso('Copiato')
+              void shareText(shown.content).then((result) => {
+                if (result === 'copiato') setShared('Copiato')
               })
             }}
           >
-            {condiviso || 'Condividi'}
+            {shared || 'Condividi'}
           </button>
-          {canRetry && ultima && (
+          {canRetry && latest && (
             <button
               type="button"
-              aria-pressed={letta}
+              aria-pressed={reading}
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
-              onClick={() => readAloud(message.id, mostrato.content)}
+              onClick={() => readAloud(message.id, shown.content)}
             >
-              {letta ? 'Stop' : 'Leggi'}
+              {reading ? 'Stop' : 'Leggi'}
             </button>
           )}
           <button
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              const name = mostrato.content.split('\n').find((line) => line.trim()) || 'risposta'
-              void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), mostrato.content)
+              const name = shown.content.split('\n').find((line) => line.trim()) || 'risposta'
+              void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
             }}
           >
             Esporta .md

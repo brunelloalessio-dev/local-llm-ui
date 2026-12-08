@@ -1,5 +1,5 @@
 import type { UiMessage } from '../../../../shared/types'
-import { fontiMessaggio } from './messages'
+import { messageSources } from './messages'
 
 /**
  * The sources of an answer, as links that open outside the app.
@@ -8,7 +8,7 @@ import { fontiMessaggio } from './messages'
  * @returns the list, or null when it has no sources
  */
 export function Sources({ message }: { message: UiMessage }) {
-  const sources = fontiMessaggio(message)
+  const sources = messageSources(message)
   if (sources.length === 0) return null
   return (
     <div className="msg-in mt-3">

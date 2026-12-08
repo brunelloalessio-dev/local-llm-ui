@@ -10,17 +10,17 @@ import { siteOf } from '../../../../shared/workSummary'
  * @param busy true while the model is working
  * @returns every message with canEdit and canRetry
  */
-export function messaggiConAzioni(messages: UiMessage[], busy: boolean) {
-  let ultimoUtente = -1
+export function messagesWithActions(messages: UiMessage[], busy: boolean) {
+  let lastUser = -1
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     if (messages[i].role === 'user') {
-      ultimoUtente = i
+      lastUser = i
       break
     }
   }
   return messages.map((message, index) => ({
     message,
-    canEdit: !busy && message.role === 'user' && index === ultimoUtente,
+    canEdit: !busy && message.role === 'user' && index === lastUser,
     canRetry: !busy && message.role === 'assistant' && index === messages.length - 1
   }))
 }
@@ -35,33 +35,33 @@ const URL_RE = /https?:\/\/[^\s<>)\]]+/g
  * @param query the searched text, already lower case
  * @returns the version index (the number of old versions means the current one), or null
  */
-export function indiceVersione(message: UiMessage, query: string): number | null {
+export function versionIndex(message: UiMessage, query: string): number | null {
   if (!query) return null
-  const precedenti = message.versioni || []
-  if (message.content.toLocaleLowerCase('it').includes(query)) return precedenti.length
-  const indice = precedenti.findIndex((versione) => versione.content.toLocaleLowerCase('it').includes(query))
-  return indice >= 0 ? indice : null
+  const previous = message.versioni || []
+  if (message.content.toLocaleLowerCase('it').includes(query)) return previous.length
+  const found = previous.findIndex((version) => version.content.toLocaleLowerCase('it').includes(query))
+  return found >= 0 ? found : null
 }
 
 /**
  * Builds the message as it was in a given version.
  *
  * @param message the answer with its old versions
- * @param vista version index
+ * @param view version index
  * @returns the current message, or a copy with the old content and no follow-ups or notes
  */
-export function vistaMessaggio(message: UiMessage, vista: number): UiMessage {
-  const precedenti = message.versioni || []
-  if (vista >= precedenti.length) return message
-  const scelta = precedenti[vista]
-  if (!scelta) return message
+export function messageView(message: UiMessage, view: number): UiMessage {
+  const previous = message.versioni || []
+  if (view >= previous.length) return message
+  const picked = previous[view]
+  if (!picked) return message
   return {
     ...message,
-    content: scelta.content,
-    thinking: scelta.thinking,
-    traces: scelta.traces,
-    ragionato: scelta.ragionato,
-    error: scelta.error,
+    content: picked.content,
+    thinking: picked.thinking,
+    traces: picked.traces,
+    ragionato: picked.ragionato,
+    error: picked.error,
     seguiti: undefined,
     memoria: undefined
   }
@@ -73,19 +73,19 @@ export function vistaMessaggio(message: UiMessage, vista: number): UiMessage {
  * @param conversation the chat
  * @returns title and messages; photos and documents are only named
  */
-export function testoChat(conversation: Conversation): string {
-  const righe = [`# ${conversation.title}`, '']
+export function chatText(conversation: Conversation): string {
+  const lines = [`# ${conversation.title}`, '']
   for (const message of conversation.messages) {
-    const chi = message.role === 'user' ? 'Tu' : 'Fioca'
+    const who = message.role === 'user' ? 'Tu' : 'Fioca'
     const extra = [
       message.image ? 'Foto allegata.' : '',
       ...attachmentsOf(message).map((doc) => `Documento: ${doc.nome}`)
     ].filter(Boolean)
-    const corpo = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')
-    if (!corpo) continue
-    righe.push(`**${chi}**`, '', corpo, '')
+    const body = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')
+    if (!body) continue
+    lines.push(`**${who}**`, '', body, '')
   }
-  return righe.join('\n').trim()
+  return lines.join('\n').trim()
 }
 
 /**
@@ -94,7 +94,7 @@ export function testoChat(conversation: Conversation): string {
  * @param message the answer
  * @returns title and address of each page; without a title, the site name
  */
-export function fontiMessaggio(message: UiMessage): { title: string; url: string }[] {
+export function messageSources(message: UiMessage): { title: string; url: string }[] {
   const seen = new Set<string>()
   const out: { title: string; url: string }[] = []
   /**
