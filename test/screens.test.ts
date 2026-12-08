@@ -9,25 +9,25 @@ import type { ChatEvent, PersistedState } from '../src/shared/types'
 
 loadStore()
 
-test('chi cambia qualcosa avvisa gli altri schermi, chi guarda soltanto no', async () => {
-  const servizio = createService(() => {})
-  const eventi: ChatEvent[] = []
-  const smetti = subscribe((event) => eventi.push(event))
+test('who changes something tells the other screens, who only looks does not', async () => {
+  const service = createService(() => {})
+  const events: ChatEvent[] = []
+  const unsubscribe = subscribe((event) => events.push(event))
   /** How many «something changed» notices arrived. */
-  const avvisi = () => eventi.filter((event) => event.type === 'cambiato').length
-  servizio.createConversation({}, { remoto: true })
+  const notices = () => events.filter((event) => event.type === 'cambiato').length
+  service.createConversation({}, { remoto: true })
   const id = getState().activeId!
-  servizio.renameConversation({ id, title: 'Dal telefono' }, { remoto: true })
-  assert.equal(avvisi(), 2)
-  servizio.setActive({ id }, { remoto: true })
-  servizio.getState({}, { remoto: true })
-  assert.equal(avvisi(), 2)
-  await servizio.compattaChat({ id }, { remoto: true })
-  assert.equal(avvisi(), 3)
-  smetti()
+  service.renameConversation({ id, title: 'Dal telefono' }, { remoto: true })
+  assert.equal(notices(), 2)
+  service.setActive({ id }, { remoto: true })
+  service.getState({}, { remoto: true })
+  assert.equal(notices(), 2)
+  await service.compattaChat({ id }, { remoto: true })
+  assert.equal(notices(), 3)
+  unsubscribe()
 })
 
-test('uno schermo resta sulla sua chat anche se sul computer è aperta un’altra', () => {
+test('a screen stays on its chat even if another is open on the computer', () => {
   const snapshot = { activeId: 'telefono', conversations: [{ id: 'telefono' }, { id: 'mia' }] } as PersistedState
   assert.equal(stayOn(snapshot, 'mia').activeId, 'mia')
   assert.equal(stayOn(snapshot, 'cancellata').activeId, 'telefono')
