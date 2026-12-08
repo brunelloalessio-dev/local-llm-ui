@@ -78,7 +78,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
 
     const chat = preparaChat(automazione, adesso)
     // Il giorno in cui si scrive, non quello dell'appuntamento: recuperato dopo mezzanotte
-    // porta le notizie di oggi, ed è quello che «Digest di oggi» deve aprire.
+    // porta le notizie di oggi, e le pagine più vecchie sul telefono aprono quella con il loro tasto.
     if (automazione.id === ID_DIGEST) chat.digestDel = giornoLocale(adesso)
     saveConversation(chat)
     const tentativo = nuovoTentativo(automazione, previsto, adesso)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pagineLette, riassuntoPassi, sitoDi } from '../src/shared/siti'
+import { it } from '../src/shared/lingue/it'
+import { pagineLette, riassuntoLavoro, riassuntoPassi, sitoDi } from '../src/shared/siti'
 import type { ToolTrace } from '../src/shared/types'
 
 const passo = (name: ToolTrace['name'], label: string, url?: string): ToolTrace => ({
@@ -30,4 +31,12 @@ test('le targhette sono i siti delle pagine lette, una volta sola', () => {
 test('senza pagine lette dice se ha cercato o se è andata male', () => {
   assert.equal(riassuntoPassi([passo('web_search', 'Ho cercato: x', 'https://a.example')]), 'Ho cercato in rete')
   assert.equal(riassuntoPassi([passo('web_search', 'Ricerca non riuscita: x')]), 'La ricerca non è riuscita')
+})
+
+test('la riga sopra la risposta dice quanto ha ragionato e cosa ha fatto', () => {
+  const testi = it.lavoro
+  const cercato = [passo('web_search', 'Ho cercato: x', 'https://a.example')]
+  assert.equal(riassuntoLavoro(cercato, true, 12, testi), 'Ragionato 12 s · Ho cercato in rete')
+  assert.equal(riassuntoLavoro([], true, undefined, testi), 'Ragionamento')
+  assert.equal(riassuntoLavoro(cercato, false, 12, testi), 'Ho cercato in rete')
 })

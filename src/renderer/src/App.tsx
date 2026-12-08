@@ -3,7 +3,6 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizzaQuaderni, progettiDi, quadernoBase } from '../../shared/quaderni'
 import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
-import { giornoLocale, richiestaDigest } from '../../shared/digest'
 import { restaSu } from '../../shared/schermo'
 import { servizioEsterno } from '../../shared/modello'
 import { daAvvisare, inScadenza, segnoScadenza } from '../../shared/archivio'
@@ -597,28 +596,6 @@ export default function App() {
     })
   }
 
-  async function digestOggi() {
-    // Se il Mac l'ha già preparato stamattina, si apre quello.
-    const pronto = state?.conversations.find((chat) => chat.digestDel === giornoLocale())
-    if (pronto) {
-      setMenu(false)
-      await mutate(() => window.lume.setActive(pronto.id), true)
-      return
-    }
-    if (streaming) return
-    let id = active?.id && active.messages.length === 0 ? active.id : null
-    if (!id) {
-      const created = await window.lume.createConversation(state ? quadernoBase(state.settings.quaderni).id : undefined)
-      id = created.activeId
-    }
-    if (!id) return
-    const snapshot = await window.lume.patchConversation(id, { mode: 'digest', webSearch: true })
-    mergeSnapshot(snapshot, id)
-    const quaderno = snapshot.settings.quaderni.find((item) => item.id === (snapshot.conversations.find((chat) => chat.id === id)?.quadernoId || snapshot.settings.quadernoId))
-    setDraft(richiestaDigest(Boolean(quaderno?.fonti?.trim())))
-    setMenu(false)
-  }
-
   async function unload() {
     if (!state || streaming || unloading) return
     const model = active?.model || state.settings.defaultModel
@@ -651,7 +628,7 @@ export default function App() {
     const tenute = [
       ...(ultima?.versioni || []),
       ultima && (ultima.content || ultima.error)
-        ? { content: ultima.content, thinking: ultima.thinking, traces: ultima.traces, error: ultima.error }
+        ? { content: ultima.content, thinking: ultima.thinking, traces: ultima.traces, ragionato: ultima.ragionato, error: ultima.error }
         : null
     ].filter((item): item is Versione => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
@@ -875,7 +852,6 @@ export default function App() {
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
           onDelete={(id) => void elimina(id)}
           onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
-          onDigest={() => void digestOggi()}
           // Un computer non ancora aggiornato non manda l'elenco: allora la voce non c'è.
           onAutomazioni={
             state.automazioni
@@ -982,7 +958,6 @@ export default function App() {
         }}
         onEditLast={() => void editLast()}
         onRetryLast={() => void retryLast()}
-        onDigest={() => void digestOggi()}
       />
       <AggiornaPagina occupata={streaming != null} />
       {eliminata && (

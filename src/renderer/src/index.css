@@ -547,10 +547,40 @@ summary::-webkit-details-marker {
 }
 
 /* La chat mentre il modello lavora: candela, riga che luccica, siti che compaiono, parole in dissolvenza. */
-.candela-lavora {
+/* Il ritmo della fiamma (--passo) dice cosa succede: lento se pensa, svelto se scrive. */
+.candela-attesa {
   display: inline-grid;
   transform-origin: 50% 80%;
-  animation: candela-lavora 1.2s ease-in-out infinite;
+  animation: candela-attesa var(--passo, 1.7s) ease-in-out infinite;
+}
+
+@keyframes candela-attesa {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(0.96, 1);
+  }
+  30% {
+    transform: rotate(3deg) scale(1, 1.1);
+  }
+  65% {
+    transform: rotate(-1deg) scale(1.04, 0.94);
+  }
+}
+
+/* Alto due righe: il testo entra dal basso e la riga di sopra sfuma. */
+.pensiero {
+  display: flex;
+  height: 2.5rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%);
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+
+.pensiero > p {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
 }
 
 @keyframes candela-lavora {
@@ -698,7 +728,7 @@ summary::-webkit-details-marker {
   .candela-cuore,
   .candela-punta,
   .msg-in,
-  .candela-lavora,
+  .candela-attesa,
   .entra,
   .spunta,
   .parola,

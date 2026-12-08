@@ -81,9 +81,9 @@ Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di l
 
 ## Il digest
 
-**Digest di oggi**, nello storico o nella schermata vuota, prepara una chat in modalità Digest con la richiesta già scritta.
+Per un digest al volo scegli **Digest** nella capsula sotto il riquadro e scrivi cosa ti interessa.
 
-In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Fioca deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat, e anche **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Fioca all’accensione** nelle Impostazioni.
+In Impostazioni o in **Automazioni**, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Fioca deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat: lo trovi anche tra le chat. Perché parta anche dopo un riavvio, accendi **Apri Fioca all’accensione** nelle Impostazioni.
 
 Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
 

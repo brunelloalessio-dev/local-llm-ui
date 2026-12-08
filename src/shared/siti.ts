@@ -25,6 +25,17 @@ export function pagineLette(passi: ToolTrace[]): { sito: string; url: string }[]
   return [...viste].map(([sito, url]) => ({ sito, url }))
 }
 
+/** La riga che resta sopra la risposta. Le chat di prima non hanno i secondi. */
+export function riassuntoLavoro(
+  passi: ToolTrace[],
+  pensiero: boolean,
+  secondi: number | undefined,
+  testi: { ragionamento: string; ragionato: (secondi: number) => string }
+): string {
+  const ragionato = pensiero ? (secondi ? testi.ragionato(secondi) : testi.ragionamento) : ''
+  return [ragionato, passi.length ? riassuntoPassi(passi) : ''].filter(Boolean).join(' · ')
+}
+
 /** Il titolo che riassume i passi, quando la risposta è finita. */
 export function riassuntoPassi(passi: ToolTrace[]): string {
   const lette = pagineLette(passi).length

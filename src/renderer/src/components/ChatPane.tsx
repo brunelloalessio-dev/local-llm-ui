@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Globe, Laptop, Menu, Search, Share, SquarePen, X } from 'lucide-react'
 import { documentiDi, MAX_DOCUMENTI } from '../../../shared/allegati'
 import { avvisoSpento } from '../../../shared/avviso'
@@ -6,7 +6,8 @@ import type { Conversation, Documento, OllamaStatus, ToolTrace, UiMessage } from
 import { contestoDi } from '../../../shared/contesto'
 import { installato } from '../../../shared/modelli'
 import { spazioDocumenti } from '../../../shared/documenti'
-import { pagineLette, riassuntoPassi, sitoDi } from '../../../shared/siti'
+import { pagineLette, riassuntoLavoro, sitoDi } from '../../../shared/siti'
+import { TESTI } from '../../../shared/lingue'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
 import { Composer } from './Composer'
@@ -43,7 +44,6 @@ export function ChatPane({
   onOpenMenu,
   onEditLast,
   onRetryLast,
-  onDigest,
   onCompatta,
   compattaErrore,
   avviso,
@@ -80,7 +80,6 @@ export function ChatPane({
   onOpenMenu: () => void
   onEditLast: () => void
   onRetryLast: () => void
-  onDigest: () => void
   onCompatta: () => void
   compattaErrore: string
   avviso?: string
@@ -455,7 +454,6 @@ export function ChatPane({
                 onDraft(text)
                 onSend(text)
               }}
-              onDigest={onDigest}
             />
           ) : (
             <div className="space-y-7 pt-5 md:space-y-9 md:pt-3">
@@ -620,17 +618,14 @@ function SuggerimentoHome() {
 function Empty({
   esterno,
   quadernoNome,
-  onPick,
-  onDigest
+  onPick
 }: {
   esterno: string | null
   quadernoNome?: string
   onPick: (text: string) => void
-  onDigest: () => void
 }) {
   const ideas = [
-    'Spiegami in due frasi cosa sai fare',
-    'Digest: notizie sull\'energia in Italia oggi'
+    'Spiegami in due frasi cosa sai fare'
   ]
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
@@ -648,19 +643,12 @@ function Empty({
         servono fonti aggiornate.
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
-        <button
-          type="button"
-          onClick={onDigest}
-          className="sorge [--n:3] rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
-        >
-          Digest di oggi
-        </button>
         {ideas.map((idea, indice) => (
           <button
             key={idea}
             type="button"
             onClick={() => onPick(idea)}
-            style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (indice + 4)}ms)` }}
+            style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (indice + 3)}ms)` }}
             className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
             {idea}
@@ -771,13 +759,10 @@ function Message({
         inCorso={streaming && ultima}
         scritto={Boolean(mostrato.content)}
         activity={activity}
+        messaggio={message.id}
+        pensiero={mostrato.thinking || ''}
+        ragionato={mostrato.ragionato}
       />
-      {mostrato.thinking && (
-        <details className="mb-3 rounded-xl bg-white/[0.04] px-3 py-2 text-sm text-white/55">
-          <summary className="cursor-pointer select-none">Ragionamento</summary>
-          <p className="mt-2 whitespace-pre-wrap text-xs leading-5">{mostrato.thinking}</p>
-        </details>
-      )}
       {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
       {/* Le fonti arrivano a risposta finita: prima si sposterebbero a ogni riga. */}
       {!(streaming && ultima) && <Fonti message={mostrato} />}
@@ -918,6 +903,7 @@ function vistaMessaggio(message: UiMessage, vista: number): UiMessage {
     content: scelta.content,
     thinking: scelta.thinking,
     traces: scelta.traces,
+    ragionato: scelta.ragionato,
     error: scelta.error,
     seguiti: undefined,
     memoria: undefined
@@ -1071,46 +1057,112 @@ function BarraTrova({
   )
 }
 
-/** La riga con la candela: cosa sta facendo adesso il modello. */
-function Attivita({ testo, lucida = true }: { testo: string; lucida?: boolean }) {
+/** La chat è ancora tutta in italiano: questi testi cambiano lingua insieme al resto della schermata. */
+const TESTI_LAVORO = TESTI.it.lavoro
+
+/** Fuori dai componenti: cambiando chat e tornando il conto non riparte. */
+const partenze = new Map<string, number>()
+
+function Secondi({ messaggio }: { messaggio: string }) {
+  const [adesso, setAdesso] = useState(Date.now)
+  if (!partenze.has(messaggio)) partenze.set(messaggio, Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setAdesso(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const secondi = Math.floor((adesso - partenze.get(messaggio)!) / 1000)
+  if (secondi < 1) return null
   return (
-    <p className="flex items-center gap-2 text-sm leading-6 text-white/55" role="status">
-      <span className="candela-lavora shrink-0">
-        <Mark size={18} />
+    <span className="shrink-0 text-xs tabular-nums text-white/40" aria-hidden="true">
+      {secondi} s
+    </span>
+  )
+}
+
+/** La riga con la candela: cosa sta facendo adesso il modello. `passo` è il ritmo della fiamma. */
+function Attivita({ testo, lucida = true, passo, messaggio }: { testo: string; lucida?: boolean; passo?: string; messaggio?: string }) {
+  return (
+    <div className="flex items-center gap-2.5 text-sm leading-6 text-white/55" style={passo ? ({ '--passo': passo } as CSSProperties) : undefined}>
+      <span className="candela-attesa shrink-0">
+        <Mark size={26} accesa />
       </span>
       {/* La chiave fa rientrare il testo con una dissolvenza ogni volta che cambia. */}
-      <span key={testo} className="entra min-w-0">
+      <span key={testo} className="entra min-w-0" role="status">
         <span className={lucida ? 'testo-lucido' : undefined}>{testo}</span>
       </span>
-    </p>
+      {messaggio && <Secondi messaggio={messaggio} />}
+    </div>
+  )
+}
+
+/** Le ultime due righe di quello che il modello sta pensando. */
+function Pensiero({ testo }: { testo: string }) {
+  // L'inizio avanza a scatti: se seguisse ogni parola, le righe andrebbero a capo di continuo in punti diversi.
+  const da = Math.floor(Math.max(0, testo.length - 600) / 400) * 400
+  return (
+    <div className="pensiero ml-9 mt-1 text-xs leading-5 text-white/45" aria-hidden="true">
+      <p>{testo.slice(da)}</p>
+    </div>
   )
 }
 
 /**
- * Sopra la risposta: mentre lavora la candela e i siti che compaiono, poi i passi richiusi.
- * Per una risposta senza ricerche la riga si ritira appena arriva il testo.
+ * Sopra la risposta: mentre lavora la candela, il ragionamento che scorre e i siti che compaiono;
+ * poi una riga sola, che si apre. Senza ragionamento né ricerche si ritira appena arriva il testo.
  */
-function Lavoro({ passi, inCorso, scritto, activity }: { passi: ToolTrace[]; inCorso: boolean; scritto: boolean; activity: string }) {
+function Lavoro({
+  passi,
+  inCorso,
+  scritto,
+  activity,
+  messaggio,
+  pensiero,
+  ragionato
+}: {
+  passi: ToolTrace[]
+  inCorso: boolean
+  scritto: boolean
+  activity: string
+  messaggio: string
+  pensiero: string
+  ragionato?: number
+}) {
   const [vissuta] = useState(inCorso)
   const pagine = pagineLette(passi)
-  const aperta = inCorso && (!scritto || passi.length > 0)
-  // Una chat riletta senza ricerche non ha niente da mostrare, nemmeno lo spazio.
-  if (!passi.length && !inCorso && !vissuta) return null
-  const testo = activity || 'Scrivo…'
+  const rimane = passi.length > 0 || Boolean(pensiero)
+  const aperta = inCorso && (!scritto || rimane)
+  // Una chat riletta senza niente da raccontare non occupa nemmeno lo spazio.
+  if (!rimane && !inCorso && !vissuta) return null
+  // «Scrivo…» arriva dal computer anche prima della prima parola.
+  const pensa = !scritto && (!activity || activity === 'Scrivo…')
+  const testo = pensa ? TESTI_LAVORO.pensa : activity || 'Scrivo…'
   return (
-    <div className={`ritira ${aperta || passi.length ? '' : 'ritirata'}`}>
+    <div className={`ritira ${aperta || rimane ? '' : 'ritirata'}`}>
       <div className="min-h-0 overflow-hidden">
         <div className="pb-3">
           {inCorso ? (
-            <Attivita testo={testo} lucida={!scritto || testo !== 'Scrivo…'} />
+            <>
+              <Attivita
+                testo={testo}
+                lucida={!scritto || testo !== 'Scrivo…'}
+                passo={scritto ? '1.1s' : pensa ? '2.6s' : '1.7s'}
+                messaggio={messaggio}
+              />
+              {!scritto && pensiero && <Pensiero testo={pensiero} />}
+            </>
           ) : (
-            passi.length > 0 && (
+            rimane && (
               <details className="group entra">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
                   <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
-                  {riassuntoPassi(passi)}
+                  {riassuntoLavoro(passi, Boolean(pensiero), ragionato, TESTI_LAVORO)}
                 </summary>
                 <div className="mt-2 space-y-1.5">
+                  {pensiero && (
+                    <p className="selezionabile whitespace-pre-wrap rounded-xl bg-white/[0.04] px-3 py-2 text-xs leading-5 text-white/55">
+                      {pensiero}
+                    </p>
+                  )}
                   {passi.map((passo) => (
                     <Trace key={passo.id} trace={passo} />
                   ))}

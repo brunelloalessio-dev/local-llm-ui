@@ -108,9 +108,9 @@ The «context» is the model's working memory. On a computer screen, under the m
 
 ## The digest
 
-**Digest di oggi** (Today's digest), in the left bar or on the empty screen, prepares a chat in Digest mode with the request already written.
+For a digest on the spot, choose **Digest** in the capsule under the message box and write what you are interested in.
 
-In the settings, **Digest del mattino** (Morning digest) has it prepared by itself at the time you choose. It is off to begin with. If you switch it on, or change the time, after today's time has passed, it starts tomorrow. Fioca must be open; if the computer was asleep, it starts on waking, within eight hours. If it fails it tries twice more. When it is ready a notification opens the chat (no notification if you are already looking at Fioca), and **Digest di oggi** opens that one too. So that it also starts after a restart, switch on **Apri Fioca all'accensione** (Open Fioca at startup) in the settings.
+In the settings or under **Automazioni** (Automations), **Digest del mattino** (Morning digest) has it prepared by itself at the time you choose. It is off to begin with. If you switch it on, or change the time, after today's time has passed, it starts tomorrow. Fioca must be open; if the computer was asleep, it starts on waking, within eight hours. If it fails it tries twice more. When it is ready a notification opens the chat (no notification if you are already looking at Fioca). You also find it among your chats. So that it also starts after a restart, switch on **Apri Fioca all'accensione** (Open Fioca at startup) in the settings.
 
 The morning digest uses the sources listed in the settings, those for chats outside projects. For news it looks at newspaper articles, which carry a date.
 

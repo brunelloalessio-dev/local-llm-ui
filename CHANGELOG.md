@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- Mentre aspetti, la candela cambia passo e sotto scorre quello che il modello sta pensando.
+- Sopra la risposta resta una riga sola, «Ragionato 12 s», da aprire se vuoi leggere il ragionamento e i passi.
+- Via il tasto «Digest di oggi» dal menu e dalla chat nuova: il digest del mattino sta in Automazioni, e per uno al volo c'è la modalità Digest.
+
 ## 1.17.0 — 2026-12-08
 
 - Le **Impostazioni** sono divise in cinque schede: Generali, Modello, Memoria, Telefono e Dati. **Annulla** e **Salva** restano sempre in vista.

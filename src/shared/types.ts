@@ -77,6 +77,7 @@ export type Versione = {
   content: string
   thinking?: string
   traces?: ToolTrace[]
+  ragionato?: number
   error?: string
 }
 
@@ -92,6 +93,8 @@ export type UiMessage = {
   documenti?: Documento[]
   thinking?: string
   traces?: ToolTrace[]
+  /** Secondi passati a ragionare, per la riga sopra la risposta. */
+  ragionato?: number
   error?: string
   /** Tre continuazioni possibili, sull'ultima risposta. */
   seguiti?: string[]

@@ -19,6 +19,11 @@ export const it = {
     cambiaIdea: 'Puoi cambiare idea nelle Impostazioni.',
     avanti: 'Avanti'
   },
+  lavoro: {
+    pensa: 'Ci penso…',
+    ragionamento: 'Ragionamento',
+    ragionato: (secondi: number) => `Ragionato ${secondi} s`
+  },
   impostazioni: { generali: 'Generali', modello: 'Modello', memoria: 'Memoria', telefono: 'Telefono', dati: 'Dati' },
   lingua: {
     automatica: 'Automatica',

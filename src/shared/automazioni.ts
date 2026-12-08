@@ -28,7 +28,7 @@ export type DaEseguire = { automazione: Automazione; previsto: Date }
 export type GiaPronta = Omit<Automazione, 'dal' | 'esito'>
 
 export const MAX_AUTOMAZIONI = 20
-/** L'automazione nata dal digest del mattino: `digestOra` e «Digest di oggi» guardano questa. */
+/** L'automazione nata dal digest del mattino: `digestOra` guarda questa. */
 export const ID_DIGEST = 'digest'
 const NOME_DIGEST = 'Digest del mattino'
 const NOME_MAX = 40

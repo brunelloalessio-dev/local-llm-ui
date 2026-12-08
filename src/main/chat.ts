@@ -158,6 +158,7 @@ function versioniRichiesta(input: Versione[] | undefined): Versione[] | undefine
       content,
       thinking: typeof item.thinking === 'string' ? item.thinking.slice(0, 100_000) : undefined,
       traces: Array.isArray(item.traces) ? item.traces.slice(0, 20) : undefined,
+      ragionato: typeof item.ragionato === 'number' && item.ragionato > 0 ? Math.round(item.ragionato) : undefined,
       error
     })
     if (out.length === 2) break
@@ -276,9 +277,19 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
   let inizioGiro = 0
   /** Dove comincia, nel contesto, un giro di ricerca non ancora finito. */
   let giroAperto: number | null = null
+  // Conta solo il tempo in cui arriva il ragionamento, non il caricamento del modello né le ricerche.
+  let pensaDa = 0
+  let pensato = 0
+  const chiudiPensiero = () => {
+    if (!pensaDa) return
+    pensato += Date.now() - pensaDa
+    pensaDa = 0
+    draft.ragionato = Math.max(1, Math.round(pensato / 1000))
+  }
   // Quello che si vede resta anche al modello, altrimenti «continua» non ha da dove partire.
   // Un giro di ricerca a metà esce: ogni chiamata vuole il suo risultato.
   const tieniParziale = () => {
+    chiudiPensiero()
     if (giroAperto !== null) conversation.transcript.length = giroAperto
     giroAperto = null
     const parziale = draft.content.slice(inizioGiro)
@@ -376,6 +387,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           signal: controller.signal,
           onContent: (delta) => {
             if (controller.signal.aborted) return
+            chiudiPensiero()
             if (!draft.content) {
               emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
             }
@@ -385,6 +397,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
           },
           onThinking: (delta) => {
             if (controller.signal.aborted) return
+            pensaDa ||= Date.now()
             const da = draft.thinking?.length ?? 0
             draft.thinking = `${draft.thinking || ''}${delta}`
             emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da })
@@ -392,6 +405,7 @@ async function scrivi(emit: Emit, request: ChatStart, controller: AbortControlle
         }
       )
       if (controller.signal.aborted) return
+      chiudiPensiero()
 
       if (result.toolCalls.length && round < LIMITS.maxRounds) {
         giroAperto = conversation.transcript.length

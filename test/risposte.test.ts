@@ -11,6 +11,8 @@ import type { ChatEvent, ChatStart } from '../src/shared/types'
 
 /** Un Ollama finto che scrive mezza risposta e aspetta che le si dica di finire. */
 let finisci: () => void = () => {}
+/** Il ragionamento che arriva prima della risposta, se c'è. */
+let pensiero = ''
 /** Quello che risponde alle richieste in un colpo solo: seguiti, memoria, titolo. */
 let coda = '{}'
 const finto = createServer((req, res) => {
@@ -20,6 +22,7 @@ const finto = createServer((req, res) => {
   req.on('data', (pezzo) => (corpo += pezzo))
   req.on('end', () => {
     if (JSON.parse(corpo).stream === false) return void res.end(JSON.stringify({ message: { content: coda } }))
+    if (pensiero) res.write(JSON.stringify({ message: { thinking: pensiero } }) + '\n')
     res.write(JSON.stringify({ message: { content: 'Mezza ' } }) + '\n')
     finisci = () => res.end(JSON.stringify({ message: { content: 'risposta' }, done: true }) + '\n')
   })
@@ -124,4 +127,20 @@ test('per lume.local si preferisce la Wi-Fi alla VPN', () => {
   const rete = (address: string) => [{ address, family: 'IPv4' as const, internal: false, netmask: '', mac: '', cidr: null }]
   assert.equal(indirizzoDiCasa({ utun4: rete('100.64.0.2'), en0: rete('192.168.1.20') }), '192.168.1.20')
   assert.equal(indirizzoDiCasa({ en0: rete('169.254.1.1') }), null)
+})
+
+test('di un ragionamento resta quanto è durato, di una risposta senza no', async () => {
+  const durata = async (n: number) => {
+    const eventi: ChatEvent[] = []
+    const chat = createConversation()
+    const lavoro = startChat((event) => eventi.push(event), richiesta(chat.id, n))
+    await finche(() => eventi.some((e) => e.type === 'token'))
+    finisci()
+    await lavoro
+    return getConversation(chat.id)?.messages.at(-1)?.ragionato
+  }
+  pensiero = 'Ci penso.'
+  assert.equal(await durata(90), 1)
+  pensiero = ''
+  assert.equal(await durata(91), undefined)
 })

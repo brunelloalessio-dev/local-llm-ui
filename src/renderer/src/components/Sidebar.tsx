@@ -10,7 +10,6 @@ import {
   FolderPlus,
   ListChecks,
   MoreHorizontal,
-  Newspaper,
   Pencil,
   Pin,
   Plus,
@@ -84,7 +83,6 @@ export function Sidebar({
   onRename,
   onDelete,
   onFissa,
-  onDigest,
   onAutomazioni,
   onUnload,
   unloading,
@@ -108,7 +106,6 @@ export function Sidebar({
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
   onFissa: (id: string, fissata: boolean) => void
-  onDigest: () => void
   onAutomazioni?: () => void
   onUnload: () => void
   unloading: boolean
@@ -331,15 +328,6 @@ export function Sidebar({
         >
           <Plus size={16} strokeWidth={1.75} />
           Nuova chat
-        </button>
-        <button
-          type="button"
-          onClick={onDigest}
-          disabled={streamingConversationId !== null}
-          className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 disabled:opacity-40 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-        >
-          <Newspaper size={16} strokeWidth={1.75} />
-          Digest di oggi
         </button>
         {onAutomazioni && (
           <button

@@ -20,6 +20,11 @@ export const en: Testi = {
     cambiaIdea: 'You can change your mind in Settings.',
     avanti: 'Next'
   },
+  lavoro: {
+    pensa: 'Thinking…',
+    ragionamento: 'Reasoning',
+    ragionato: (secondi: number) => `Thought for ${secondi} s`
+  },
   impostazioni: { generali: 'General', modello: 'Model', memoria: 'Memory', telefono: 'Phone', dati: 'Data' },
   lingua: {
     automatica: 'Automatic',

@@ -28,6 +28,9 @@ function documento(value: unknown): Documento | undefined {
   return { nome, testo: corpo, tagliato: Boolean(row.tagliato) }
 }
 
+const secondi = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : undefined
+
 function versioni(value: unknown): Versione[] | undefined {
   if (!Array.isArray(value)) return undefined
   const out: Versione[] = []
@@ -41,6 +44,7 @@ function versioni(value: unknown): Versione[] | undefined {
       content,
       thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
       traces: Array.isArray(row.traces) ? row.traces.slice(0, 20) : undefined,
+      ragionato: secondi(row.ragionato),
       error
     })
     if (out.length === 2) break
@@ -66,6 +70,7 @@ function messaggio(value: unknown): UiMessage | null {
     documenti: documenti.length ? documenti : undefined,
     thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
     traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
+    ragionato: secondi(row.ragionato),
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
     seguiti: Array.isArray(row.seguiti) ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3) : undefined,
     memoria: row.memoria,
