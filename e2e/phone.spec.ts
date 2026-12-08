@@ -32,8 +32,8 @@ test('on the phone the list of chats opens over the chat and closes again', asyn
     const drawer = phone.locator('.phone-drawer')
     await expect(drawer).toHaveAttribute('aria-hidden', 'true')
 
-    // ? Right of the middle on purpose: touches within 28px of the edge are taken for a swipe (useSwipeMenu).
-    await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap({ position: { x: 34, y: 22 } })
+    // The middle of the button is within 28px of the edge, where a swipe of the menu also starts.
+    await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
     await expect(drawer).toHaveAttribute('aria-hidden', 'false')
     await drawer.getByRole('button', { name: 'Chiudi', exact: true }).tap()
     await expect(drawer).toHaveAttribute('aria-hidden', 'true')

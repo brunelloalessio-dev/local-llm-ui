@@ -39,9 +39,11 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
       const touch = event.touches[0]
       const target = event.target
       const fromEdge = touch.clientX < 28 || (target instanceof Element && !!target.closest('.menu-presa'))
-      if (!fromEdge && target instanceof Element && target.closest('input, textarea, button, select, a')) return
+      const onControl = target instanceof Element && !!target.closest('input, textarea, button, select, a')
+      if (!fromEdge && onControl) return
       // ! Keeps the browser from using a swipe from the edge for itself, like «back». Needs `passive: false` below.
-      if (fromEdge && !menuRef.current) event.preventDefault()
+      // ! Not on a control: preventing `touchstart` also cancels the tap, and the menu button reaches the edge.
+      if (fromEdge && !onControl && !menuRef.current) event.preventDefault()
       startX = touch.clientX
       startY = touch.clientY
       base = menuRef.current ? 1 : 0

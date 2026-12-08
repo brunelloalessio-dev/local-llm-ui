@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora pubblicato
+
+- Sul telefono il tasto delle conversazioni si apre anche toccandolo al centro o a sinistra.
+
 ## 1.20.0 — 2026-12-08
 
 - In inglese ci sono anche le **Impostazioni**, con il QR e i passi per collegare il telefono. Cambiando lingua il foglio cambia subito.
