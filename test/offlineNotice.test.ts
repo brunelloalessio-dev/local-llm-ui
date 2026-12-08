@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { offlineNotice } from '../src/shared/offlineNotice'
 
-test('nell’avviso del server spento il punto è uno solo', () => {
+test('the notice for a server that is off has a single full stop', () => {
   assert.equal(
     offlineNotice({ error: 'Ollama non è attivo su questo indirizzo.' }),
     "Ollama non è attivo su questo indirizzo. Avvialo e controlla l'URL nelle impostazioni."

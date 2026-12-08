@@ -8,20 +8,20 @@ import { asksForAddress, addressReply } from '../src/shared/mdns'
 import { isPythonName } from '../src/shared/python'
 
 /** A fake network card with one IPv4 address. */
-const rete = (address: string, mac = 'aa:bb:cc:dd:ee:ff') => [
+const card = (address: string, mac = 'aa:bb:cc:dd:ee:ff') => [
   { address, mac, family: 'IPv4' as const, internal: false, netmask: '', cidr: null }
 ]
 
-test('su Windows si preferisce la Wi-Fi alle schede virtuali', () => {
-  const reti = {
-    'vEthernet (WSL)': rete('172.20.0.1'),
-    'Ethernet 2': rete('192.168.56.1', '0a:00:27:00:00:0c'),
-    'Wi-Fi': rete('192.168.1.40')
+test('on Windows Wi-Fi is preferred to virtual cards', () => {
+  const cards = {
+    'vEthernet (WSL)': card('172.20.0.1'),
+    'Ethernet 2': card('192.168.56.1', '0a:00:27:00:00:0c'),
+    'Wi-Fi': card('192.168.1.40')
   }
-  assert.equal(homeAddress(reti), '192.168.1.40')
+  assert.equal(homeAddress(cards), '192.168.1.40')
 })
 
-test('python si riconosce anche con .exe, e nient’altro passa', () => {
+test('python is recognised with .exe too, and nothing else passes', () => {
   assert.ok(isPythonName('C:\\Users\\a\\AppData\\Local\\Lume\\python\\Scripts\\python.exe'))
   assert.ok(isPythonName('/Users/a/Documents/llm-locale/.venv/bin/python3.12'))
   assert.ok(!isPythonName('C:\\Windows\\System32\\cmd.exe'))
@@ -30,44 +30,44 @@ test('python si riconosce anche con .exe, e nient’altro passa', () => {
   assert.match(defaultPython('darwin'), /\.venv.bin.python$/)
 })
 
-test('ogni computer scarica il suo file dalla release', () => {
-  const file = ['Lume-2.0.0-arm64.dmg', 'Lume-2.0.0-setup.exe', 'Lume-2.0.0-setup.exe.blockmap', 'latest.yml']
-  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'darwin', 'arm64')), ['Lume-2.0.0-arm64.dmg'])
-  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'win32', 'x64')), ['Lume-2.0.0-setup.exe'])
-  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'darwin', 'x64')), [])
+test('each computer downloads its own file from the release', () => {
+  const assets = ['Lume-2.0.0-arm64.dmg', 'Lume-2.0.0-setup.exe', 'Lume-2.0.0-setup.exe.blockmap', 'latest.yml']
+  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'darwin', 'arm64')), ['Lume-2.0.0-arm64.dmg'])
+  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'win32', 'x64')), ['Lume-2.0.0-setup.exe'])
+  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'darwin', 'x64')), [])
 })
 
 /**
  * A minimal mDNS packet with one question.
  *
- * @param nome Name asked for, such as `lume.local`.
- * @param tipo Record type: 1 is an IPv4 address, 28 an IPv6 one.
- * @param risposta True to mark the packet as an answer.
+ * @param name Name asked for, such as `lume.local`.
+ * @param type Record type: 1 is an IPv4 address, 28 an IPv6 one.
+ * @param isAnswer True to mark the packet as an answer.
  */
-function domanda(nome: string, tipo = 1, risposta = false): Uint8Array {
-  const pezzi = nome.split('.').flatMap((parte) => [parte.length, ...Buffer.from(parte)])
-  return new Uint8Array([0, 0, risposta ? 0x84 : 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...pezzi, 0, 0, tipo, 0, 1])
+function question(name: string, type = 1, isAnswer = false): Uint8Array {
+  const labels = name.split('.').flatMap((part) => [part.length, ...Buffer.from(part)])
+  return new Uint8Array([0, 0, isAnswer ? 0x84 : 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...labels, 0, 0, type, 0, 1])
 }
 
-test('lume.local risponde solo a chi chiede il suo indirizzo', () => {
-  assert.ok(asksForAddress(domanda('Lume.local'), 'lume.local'))
-  assert.ok(!asksForAddress(domanda('altro.local'), 'lume.local'))
-  assert.ok(!asksForAddress(domanda('lume.local', 28), 'lume.local'))
-  assert.ok(!asksForAddress(domanda('lume.local', 1, true), 'lume.local'))
+test('lume.local answers only who asks for its address', () => {
+  assert.ok(asksForAddress(question('Lume.local'), 'lume.local'))
+  assert.ok(!asksForAddress(question('altro.local'), 'lume.local'))
+  assert.ok(!asksForAddress(question('lume.local', 28), 'lume.local'))
+  assert.ok(!asksForAddress(question('lume.local', 1, true), 'lume.local'))
   // Two questions, the second pointing back to the «local» of the first, as phones do.
-  const prima = domanda('altro.local')
-  const doppia = new Uint8Array([...prima, 4, ...Buffer.from('lume'), 0xc0, 12 + 6, 0, 1, 0, 1])
-  doppia[5] = 2
-  assert.ok(asksForAddress(doppia, 'lume.local'))
+  const first = question('altro.local')
+  const twoQuestions = new Uint8Array([...first, 4, ...Buffer.from('lume'), 0xc0, 12 + 6, 0, 1, 0, 1])
+  twoQuestions[5] = 2
+  assert.ok(asksForAddress(twoQuestions, 'lume.local'))
   // A broken packet crashes nothing, not even a pointer to itself.
   assert.ok(!asksForAddress(new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0xc0, 12]), 'lume.local'))
   assert.ok(!asksForAddress(new Uint8Array([1, 2, 3]), 'lume.local'))
 })
 
-test('la risposta porta il nome e l’indirizzo', () => {
-  const risposta = addressReply('lume.local', '192.168.1.40')
-  assert.equal(risposta[2], 0x84)
-  assert.equal(risposta[7], 1)
-  assert.ok(Buffer.from(risposta).includes(Buffer.from('\x04lume\x05local\x00', 'latin1')))
-  assert.deepEqual([...risposta.slice(-6)], [0, 4, 192, 168, 1, 40])
+test('the answer carries the name and the address', () => {
+  const reply = addressReply('lume.local', '192.168.1.40')
+  assert.equal(reply[2], 0x84)
+  assert.equal(reply[7], 1)
+  assert.ok(Buffer.from(reply).includes(Buffer.from('\x04lume\x05local\x00', 'latin1')))
+  assert.deepEqual([...reply.slice(-6)], [0, 4, 192, 168, 1, 40])
 })
