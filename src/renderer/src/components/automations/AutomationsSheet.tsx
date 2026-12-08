@@ -106,7 +106,7 @@ export function AutomationsSheet() {
     setDraft(next)
   }
 
-  /** Lights or puts out an automation, saving it. @param automazione the one tapped */
+  /** Lights or puts out an automation, saving it. @param automation the one tapped */
   const toggleCandle = (automation: ReadyAutomation) =>
     void ask(() => window.lume.salvaAutomazione({ ...automation, attiva: !automation.attiva }))
 
@@ -165,8 +165,8 @@ export function AutomationsSheet() {
   /**
    * Changes one field of the draft. The warning was about how it was before, so it goes away.
    *
-   * @param campo field name
-   * @param valore new value
+   * @param field field name
+   * @param value new value
    */
   const update = <C extends keyof Draft>(field: C, value: Draft[C]) => {
     setErrorText('')
