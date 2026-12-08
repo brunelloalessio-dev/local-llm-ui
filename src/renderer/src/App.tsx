@@ -19,7 +19,7 @@ import { ExpiryNotice } from './components/sidebar/ExpiryNotice'
 import { readSeenExpiries, saveSeenExpiries } from './components/sidebar/seenExpiries'
 import { ServerUnreachable } from './components/onboarding/ServerUnreachable'
 import { ChatPane } from './components/chat/ChatPane'
-import { useProve } from './components/onboarding/PrimeProve'
+import { useFirstTries } from './components/onboarding/FirstTries'
 import { closeSplash } from './splash'
 import { LanguageContext } from './language'
 import { Sidebar } from './components/sidebar/Sidebar'
@@ -119,7 +119,7 @@ export default function App() {
     if (pageReady || disconnected) closeSplash()
   }, [pageReady, disconnected])
 
-  const tries = useProve(state?.conversations, state?.settings.quaderni)
+  const tries = useFirstTries(state?.conversations, state?.settings.quaderni)
 
   // The first time starts from the two questions, then the checklist. The computer says whether it is
   // a first time: the checklist alone also opens as long as nothing has been written.
@@ -335,7 +335,7 @@ export default function App() {
           onUnload={() => void unload()}
           unloading={unloading}
           onOpenSettings={openSettings}
-          triesDone={tries.fatte.size}
+          triesDone={tries.done.size}
           onFirstTries={() => {
             setMenu(false)
             setSheet('prove')

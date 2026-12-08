@@ -5,28 +5,28 @@ import { Mark } from '../common/Mark'
 import { accessFrom, ACCESS_CHOICES } from '../phone/PhoneSetup'
 
 /** One answer: its texts and the settings it applies. */
-type Scelta = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
+type Choice = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
 
 /**
  * The two questions of the first start, with their answers, in one language.
  *
- * @param testi texts of that language
+ * @param all texts of that language
  * @returns who can get in, then how long chats are kept
  */
-function domandeIn(testi: Testi): { domanda: string; scelte: Scelta[] }[] {
-  const t = testi.primeScelte
+function questionsIn(all: Testi): { question: string; choices: Choice[] }[] {
+  const t = all.primeScelte
   return [
     {
-      domanda: t.chiPuoEntrare,
+      question: t.chiPuoEntrare,
       // Here each row has to say what happens: the link one alone only gives advice.
-      scelte: ACCESS_CHOICES.map(({ id, patch }) => {
-        const voce = testi.chiEntra[id]
-        return { id, patch, titolo: voce.titolo, testo: id === 'codice' ? `${t.entraConLink} ${voce.testo}` : voce.testo }
+      choices: ACCESS_CHOICES.map(({ id, patch }) => {
+        const item = all.chiEntra[id]
+        return { id, patch, titolo: item.titolo, testo: id === 'codice' ? `${t.entraConLink} ${item.testo}` : item.testo }
       })
     },
     {
-      domanda: t.quantoRestano,
-      scelte: [
+      question: t.quantoRestano,
+      choices: [
         { id: 'sempre', ...t.sempre, patch: { retentionDays: 0 } },
         { id: 'mese', ...t.mese, patch: { retentionDays: 30 } }
       ]
@@ -41,38 +41,38 @@ function domandeIn(testi: Testi): { domanda: string; scelte: Scelta[] }[] {
  *
  * @param props.settings current settings
  * @param props.onSettings saves a change to the settings
- * @param props.onFine called after the last question
+ * @param props.onDone called after the last question
  * @returns the full-screen dialog
  */
-export function PrimeScelte({
+export function FirstChoices({
   settings,
   onSettings,
-  onFine
+  onDone
 }: {
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
-  onFine: () => void
+  onDone: () => void
 }) {
-  const [passo, setPasso] = useState(0)
+  const [step, setStep] = useState(0)
   // The settings already in place start out selected.
-  const [segnate, setSegnate] = useState<string[]>(() => [accessFrom(settings), settings.retentionDays ? 'mese' : 'sempre'])
-  const lingua = linguaDa(settings.lingua, navigator.language)
-  const testi = TESTI[lingua]
-  const domande = domandeIn(testi)
-  const { domanda, scelte } = domande[passo]
+  const [picked, setPicked] = useState<string[]>(() => [accessFrom(settings), settings.retentionDays ? 'mese' : 'sempre'])
+  const language = linguaDa(settings.lingua, navigator.language)
+  const all = TESTI[language]
+  const questions = questionsIn(all)
+  const { question, choices } = questions[step]
 
   /** Saves the selected answer and goes to the next question, or finishes. */
-  function avanti() {
-    const scelta = scelte.find((voce) => voce.id === segnate[passo])
-    if (scelta) onSettings(scelta.patch)
-    if (passo + 1 < domande.length) setPasso(passo + 1)
-    else onFine()
+  function next() {
+    const choice = choices.find((item) => item.id === picked[step])
+    if (choice) onSettings(choice.patch)
+    if (step + 1 < questions.length) setStep(step + 1)
+    else onDone()
   }
 
   return (
-    <div lang={lingua} role="dialog" aria-modal="true" aria-labelledby="scelta-domanda" className="app-no-drag fixed inset-0 z-50 flex flex-col bg-[#0a0a0a]">
+    <div lang={language} role="dialog" aria-modal="true" aria-labelledby="scelta-domanda" className="app-no-drag fixed inset-0 z-50 flex flex-col bg-[#0a0a0a]">
       <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/55">
-        {testi.primeScelte.passo(passo + 1, domande.length)}
+        {all.primeScelte.passo(step + 1, questions.length)}
       </p>
       {/* In a short window it scrolls: the button to go on does not stay out of view. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -82,32 +82,32 @@ export function PrimeScelte({
             {/* The wax under the flame, as in the chosen drawing. The margin removes the gap at the bottom of the drawing. */}
             <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-[#e9e1d2]" />
           </div>
-          <div key={passo} className="entra w-full">
+          <div key={step} className="entra w-full">
             <h1 id="scelta-domanda" className="mt-5 text-center text-2xl font-semibold tracking-tight">
-              {domanda}
+              {question}
             </h1>
             <div role="radiogroup" aria-labelledby="scelta-domanda" className="mt-5 space-y-2">
-              {scelte.map((scelta) => {
-                const segnata = segnate[passo] === scelta.id
+              {choices.map((choice) => {
+                const isPicked = picked[step] === choice.id
                 return (
                   <button
-                    key={scelta.id}
+                    key={choice.id}
                     type="button"
                     role="radio"
-                    aria-checked={segnata}
-                    onClick={() => setSegnate((prima) => prima.map((voce, indice) => (indice === passo ? scelta.id : voce)))}
-                    className={`block w-full rounded-2xl border px-4 py-3 text-left ${segnata ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
+                    aria-checked={isPicked}
+                    onClick={() => setPicked((current) => current.map((item, index) => (index === step ? choice.id : item)))}
+                    className={`block w-full rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
                   >
-                    <span className="block text-[15px] text-white/90">{scelta.titolo}</span>
-                    <span className="mt-0.5 block text-xs leading-5 text-white/55">{scelta.testo}</span>
+                    <span className="block text-[15px] text-white/90">{choice.titolo}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-white/55">{choice.testo}</span>
                   </button>
                 )
               })}
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-white/45">{testi.primeScelte.cambiaIdea}</p>
-          <button type="button" autoFocus onClick={avanti} className="tono press mt-5 rounded-full px-10 py-2.5 text-sm font-medium">
-            {testi.primeScelte.avanti}
+          <p className="mt-3 text-center text-xs text-white/45">{all.primeScelte.cambiaIdea}</p>
+          <button type="button" autoFocus onClick={next} className="tono press mt-5 rounded-full px-10 py-2.5 text-sm font-medium">
+            {all.primeScelte.avanti}
           </button>
         </div>
       </div>

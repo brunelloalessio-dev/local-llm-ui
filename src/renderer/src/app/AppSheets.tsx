@@ -5,8 +5,8 @@ import { baseNotebook } from '../../../shared/notebooks'
 import type { OllamaStatus, PersistedState, Settings } from '../../../shared/types'
 import { AutomationsSheet } from '../components/automations/AutomationsSheet'
 import { SetupSheet } from '../components/onboarding/SetupSheet'
-import { PrimeProve, type useProve } from '../components/onboarding/PrimeProve'
-import { PrimeScelte } from '../components/onboarding/PrimeScelte'
+import { FirstTries, type useFirstTries } from '../components/onboarding/FirstTries'
+import { FirstChoices } from '../components/onboarding/FirstChoices'
 import { SettingsModal } from '../components/settings/SettingsModal'
 import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
 import { ExpiringChats } from '../components/sidebar/ExpiringChats'
@@ -84,7 +84,7 @@ export function AppSheets({
   scadenze: ReturnType<typeof expiringChats>
   fissate: number
   streaming: { conversationId: string; messageId: string } | null
-  prove: ReturnType<typeof useProve>
+  prove: ReturnType<typeof useFirstTries>
   setStatus: Dispatch<SetStateAction<OllamaStatus | null>>
   setCercaPronta: (value: string) => void
   setSuggerimento: (value: string) => void
@@ -170,18 +170,18 @@ export function AppSheets({
           onClose={() => setFoglio(null)}
         />
       )}
-      {foglio === 'scelte' && <PrimeScelte settings={impostazioni} onSettings={salvaImpostazioni} onFine={fineScelte} />}
+      {foglio === 'scelte' && <FirstChoices settings={impostazioni} onSettings={salvaImpostazioni} onDone={fineScelte} />}
       {foglio === 'preparazione' && (
         <SetupSheet settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
       )}
       {foglio === 'prove' && (
-        <PrimeProve
-          fatte={prove.fatte}
+        <FirstTries
+          done={prove.done}
           settings={impostazioni}
           onSettings={salvaImpostazioni}
-          onCollegato={prove.collegato}
-          onProva={(prova) => void faiProva(prova)}
-          onControlla={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
+          onPhoneConnected={prove.markPhone}
+          onTry={(prova) => void faiProva(prova)}
+          onCheckSetup={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
           onClose={() => setFoglio(null)}
         />
       )}
