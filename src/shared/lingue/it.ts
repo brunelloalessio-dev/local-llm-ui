@@ -1,4 +1,5 @@
 // The Italian texts. They are the model: every other language must have the same entries.
+import { activity } from './it/activity'
 import { automations } from './it/automations'
 import { chat } from './it/chat'
 import { computer } from './it/computer'
@@ -61,7 +62,8 @@ export const it = {
   automations,
   projects,
   computer,
-  errors
+  errors,
+  activity
 }
 
 /** Shape of the texts of a language. */

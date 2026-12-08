@@ -22,7 +22,7 @@ export type Held = {
  */
 export async function startFakeOllama() {
   const questions: string[] = []
-  const replies: string[] = []
+  const replies: (string | { tool: string; args: Record<string, unknown> })[] = []
   const contexts: string[] = []
   const asked: { model: string; think: boolean; images: number }[] = []
   let held: (Held & { start: string }) | null = null
@@ -49,7 +49,12 @@ export async function startFakeOllama() {
         // No end(): the answer stays half written until the app gives up.
         return void res.write(JSON.stringify({ message: { content: reply.start }, done: false }) + '\n')
       }
-      res.end(JSON.stringify({ message: { content: replies.shift() ?? FAKE_REPLY }, done: true }) + '\n')
+      const next = replies.shift() ?? FAKE_REPLY
+      const message =
+        typeof next === 'string'
+          ? { content: next }
+          : { content: '', tool_calls: [{ function: { name: next.tool, arguments: next.args } }] }
+      res.end(JSON.stringify({ message, done: true }) + '\n')
     })
   })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
@@ -60,7 +65,7 @@ export async function startFakeOllama() {
     contexts,
     /** For each question: the model asked, whether to reason and how many pictures came with it. */
     asked,
-    /** Texts for the next replies, in order. */
+    /** Texts, or tool calls, for the next replies, in order. */
     replies,
     /**
      * Makes the next reply stop halfway.

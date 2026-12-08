@@ -165,7 +165,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     emit({
       type: 'activity',
       conversationId: conversation.id,
-      text: `Il modello «${request.model}» non è in memoria. Lo carico adesso: su questo computer può volerci un minuto.`
+      text: computerTexts().activity.loading(request.model)
     })
   } else {
     emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
@@ -207,7 +207,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
         emit({
           type: 'activity',
           conversationId: conversation.id,
-          text: web && round > 1 ? `Passaggio ${round} di ${LIMITS.maxRounds}…` : 'Scrivo…'
+          text: web && round > 1 ? computerTexts().activity.round(round, LIMITS.maxRounds) : 'Scrivo…'
         })
       }
 
@@ -259,7 +259,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
             conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: answer })
           }
           if (call.function.name === 'calcola') {
-            emit({ type: 'activity', conversationId: conversation.id, text: 'Faccio i conti…' })
+            emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
             const { trace, risposta: answer } = runCalculation(args)
             addTrace(trace, answer)
             continue
@@ -270,10 +270,10 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
             type: 'activity',
             conversationId: conversation.id,
             text: !known
-              ? 'Strumento sconosciuto…'
+              ? computerTexts().activity.unknownTool
               : name === 'web_search'
-                ? `Cerco: ${String(args.query || '')}`
-                : `Leggo ${siteOf(String(args.url || 'la pagina'))}…`
+                ? computerTexts().activity.searching(String(args.query || ''))
+                : computerTexts().activity.reading(siteOf(String(args.url || computerTexts().activity.thePage)))
           })
           let payload: ToolPayload
           try {
@@ -334,7 +334,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
       emit({
         type: 'activity',
         conversationId: conversation.id,
-        text: 'Il modello non ha ancora scritto: gli chiedo la risposta finale…'
+        text: computerTexts().activity.askingAgain
       })
     }
 

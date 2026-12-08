@@ -51,7 +51,7 @@ export async function readInParts(
     for (const [index, part] of parts.entries()) {
       signal.throwIfAborted()
       readCount += 1
-      onProgress(`Leggo il documento: parte ${readCount} di ${total}…`)
+      onProgress(computerTexts().activity.documentPart(readCount, total))
       const note = await askOnce(
         settings,
         model,

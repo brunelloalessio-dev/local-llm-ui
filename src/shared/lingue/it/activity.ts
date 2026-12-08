@@ -1,0 +1,47 @@
+// What the computer is doing, and the steps that stay above an answer.
+// ! «Scrivo…» is not here: screens recognise it and say it in their own language.
+export const activity = {
+  /** @param model Name of the model. */
+  loading: (model: string) =>
+    `Il modello «${model}» non è in memoria. Lo carico adesso: su questo computer può volerci un minuto.`,
+  /**
+   * @param round Current round of tools.
+   * @param total Most rounds allowed.
+   */
+  round: (round: number, total: number) => `Passaggio ${round} di ${total}…`,
+  maths: 'Faccio i conti…',
+  unknownTool: 'Strumento sconosciuto…',
+  /** @param query What is being searched. */
+  searching: (query: string) => `Cerco: ${query}`,
+  /** @param site Name of the site. */
+  reading: (site: string) => `Leggo ${site}…`,
+  thePage: 'la pagina',
+  askingAgain: 'Il modello non ha ancora scritto: gli chiedo la risposta finale…',
+  /**
+   * @param part Part being read.
+   * @param total How many parts.
+   */
+  documentPart: (part: number, total: number) => `Leggo il documento: parte ${part} di ${total}…`,
+  /**
+   * @param part Part being summarised.
+   * @param total How many parts.
+   */
+  summaryPart: (part: number, total: number) => `Riassumo la chat: parte ${part} di ${total}…`,
+  search: 'ricerca',
+  page: 'pagina',
+  /** @param subject What was searched. */
+  searchFailed: (subject: string) => `Ricerca non riuscita: ${subject}`,
+  /** @param subject Address of the page. */
+  readFailed: (subject: string) => `Lettura non riuscita: ${subject}`,
+  untitled: 'Senza titolo',
+  noResults: 'Nessun risultato.',
+  emptyQuery: 'query vuota',
+  /** @param query What was searched. */
+  searched: (query: string) => `Ho cercato: ${query}`,
+  /** @param title Title of the page, or its site. */
+  read: (title: string) => `Ho letto: ${title}`,
+  /** @param sum The expression. */
+  wrongSum: (sum: string) => `Conto da rifare: ${sum}`,
+  /** @param sum The expression. */
+  calculated: (sum: string) => `Ho calcolato: ${sum}`
+}

@@ -16,12 +16,14 @@ export function traceFrom(
   args: Record<string, unknown>,
   payload: ToolPayload
 ): ToolTrace {
+  const texts = computerTexts().activity
   if (payload.error) {
-    const subject = name === 'web_search' ? String(args.query || 'ricerca') : String(args.url || 'pagina')
+    const subject = name === 'web_search' ? String(args.query || texts.search) : String(args.url || texts.page)
     return {
       id: crypto.randomUUID(),
       name,
-      label: name === 'web_search' ? `Ricerca non riuscita: ${subject}` : `Lettura non riuscita: ${subject}`,
+      label: name === 'web_search' ? texts.searchFailed(subject) : texts.readFailed(subject),
+      failed: true,
       detail: payload.error
     }
   }
@@ -29,16 +31,16 @@ export function traceFrom(
     const query = payload.query || String(args.query || '')
     const results = payload.results || []
     const lines = results.map((result, index) => {
-      const title = result.title || result.url || 'Senza titolo'
+      const title = result.title || result.url || texts.untitled
       const when = [result.source, result.date].filter(Boolean).join(' · ')
       return [`${index + 1}. ${title}`, when, result.url, result.snippet].filter(Boolean).join('\n')
     })
     if (payload.nota) lines.push(payload.nota)
-    if (!lines.length) lines.push('Nessun risultato.')
+    if (!lines.length) lines.push(texts.noResults)
     return {
       id: crypto.randomUUID(),
       name,
-      label: `Ho cercato: ${query || 'query vuota'}`,
+      label: texts.searched(query || texts.emptyQuery),
       detail: lines.join('\n\n'),
       sources: sourcesFrom(results)
     }
@@ -54,7 +56,7 @@ export function traceFrom(
   return {
     id: crypto.randomUUID(),
     name,
-    label: `Ho letto: ${payload.title || host}`,
+    label: texts.read(payload.title || host),
     detail: [url, preview].filter(Boolean).join('\n\n'),
     sources: sourcesFrom([{ title: payload.title || host, url }])
   }
@@ -76,7 +78,8 @@ export function runCalculation(args: Record<string, unknown>): { risposta: strin
     trace: {
       id: crypto.randomUUID(),
       name: 'calcola',
-      label: 'errore' in calculation ? `Conto da rifare: ${short}` : `Ho calcolato: ${short}`,
+      label:
+        'errore' in calculation ? computerTexts().activity.wrongSum(short) : computerTexts().activity.calculated(short),
       detail: 'errore' in calculation ? calculation.errore : `${expression}\n= ${calculation.risultato}`
     }
   }

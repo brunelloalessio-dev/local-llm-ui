@@ -76,6 +76,8 @@ export type ToolTrace = {
   label: string
   detail: string
   sources?: { title: string; url: string }[]
+  /** The search or the reading did not work. Older chats do not have it: see `workSummary`. */
+  failed?: boolean
 }
 
 /** An answer already replaced by redo. Two are kept, plus the one in the chat. */

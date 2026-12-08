@@ -39,7 +39,7 @@ async function summarize(
   for (const [index, part] of parts.entries()) {
     signal.throwIfAborted()
     const several = parts.length > 1
-    if (several) onProgress(`Riassumo la chat: parte ${index + 1} di ${parts.length}…`)
+    if (several) onProgress(computerTexts().activity.summaryPart(index + 1, parts.length))
     const raw = await askOnce(
       settings,
       model,

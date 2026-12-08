@@ -21,8 +21,8 @@ type StepWords = {
   searched: string
 }
 
-/** True for a step that failed. ! It relies on the wording of the label, saved in chats. */
-const failed = (step: ToolTrace): boolean => step.label.includes('non riuscita')
+/** True for a step that failed. ! Older chats only say it in the words of the label, in Italian. */
+const failed = (step: ToolTrace): boolean => step.failed === true || step.label.includes('non riuscita')
 
 /**
  * The pages actually read, one per site: they are the tags above the answer.
