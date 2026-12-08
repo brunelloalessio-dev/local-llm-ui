@@ -46,6 +46,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install install-electron
+      # The engine of Safari, for the page of the phone. --with-deps adds what Linux lacks.
+      - run: npx --no-install playwright install --with-deps webkit
       # Linux machines have no screen: xvfb pretends there is one.
       - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run e2e
       - uses: actions/upload-artifact@v7

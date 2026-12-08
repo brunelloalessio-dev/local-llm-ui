@@ -123,7 +123,7 @@ The development copy and the trial copy have their own data folder and port. `np
 
 `npm run controlla` checks the types, lints the code and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
 
-`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message and waits for the reply. A window shows up for a moment.
+`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. A window shows up for a moment. The first time, run `npx playwright install webkit` (about 85 MB).
 
 ### GitHub runs them again
 

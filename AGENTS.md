@@ -12,7 +12,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Guardrail, tipi, lint e test | `npm run controlla` |
 | Solo il lint (`oxlint`, regole in `.oxlintrc.json`) | `npm run lint` |
 | Solo grandezza dei file e componenti | `npm run guardrails` |
-| Prove sull’app vera, con chat e Ollama finti | `npm run e2e` |
+| Prove sull’app vera e sulla pagina del telefono, con chat e Ollama finti | `npm run e2e` (la prima volta `npx playwright install webkit`: chiedere prima, sono 85 MB) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
