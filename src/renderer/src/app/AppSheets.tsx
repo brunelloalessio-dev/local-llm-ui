@@ -17,99 +17,99 @@ import type { Sheet } from './sheet'
  * Everything that opens over the chat: sheets, settings and the «deleted» notice.
  *
  * @param props.state Chats, settings and automations.
- * @param props.impostazioni Settings with the projects already tidied up.
- * @param props.foglio The open sheet, with `setFoglio`.
+ * @param props.settings Settings with the projects already tidied up.
+ * @param props.sheet The open sheet, with `setSheet`.
  * @param props.settingsOpen Whether the settings are open, with `setSettingsOpen`.
- * @param props.progetto Project whose sheet is open (empty string for a new one), with `setProgetto`.
- * @param props.eliminata Chat just deleted, with `setEliminata` and `annullaElimina`.
- * @param props.salvaProgetto Creates or changes a project.
- * @param props.eliminaProgetto Deletes a project.
- * @param props.scadenze Chats about to be deleted for their age.
- * @param props.fissate How many chats are pinned.
+ * @param props.projectId Project whose sheet is open (empty string for a new one), with `setProjectId`.
+ * @param props.deleted Chat just deleted, with `setDeleted` and `undoDelete`.
+ * @param props.saveProject Creates or changes a project.
+ * @param props.deleteProject Deletes a project.
+ * @param props.expiring Chats about to be deleted for their age.
+ * @param props.pinnedCount How many chats are pinned.
  * @param props.streaming Answer in progress, if any.
- * @param props.prove Which first tries are done.
+ * @param props.tries Which first tries are done.
  * @param props.setStatus Sets the status of the model.
- * @param props.setCercaPronta Sets the words to search for when a chat opens.
- * @param props.setSuggerimento Sets the hint shown to the user.
+ * @param props.setPendingSearch Sets the words to search for when a chat opens.
+ * @param props.setHint Sets the hint shown to the user.
  * @param props.setMenu Opens or closes the phone menu.
  * @param props.mutate Runs an operation and shows the new state.
  * @param props.mergeSnapshot Takes a new state from the computer.
- * @param props.salvaImpostazioni Saves some settings.
- * @param props.fineScelte Called after the first-run questions.
- * @param props.chiudiPreparazione Closes the checklist.
- * @param props.faiProva Starts one of the first tries.
+ * @param props.applySettings Saves some settings.
+ * @param props.finishChoices Called after the first-run questions.
+ * @param props.closeSetup Closes the checklist.
+ * @param props.startTry Starts one of the first tries.
  */
 export function AppSheets({
   state,
-  impostazioni,
-  foglio,
-  setFoglio,
+  settings,
+  sheet,
+  setSheet,
   settingsOpen,
   setSettingsOpen,
-  progetto,
-  setProgetto,
-  eliminata,
-  setEliminata,
-  annullaElimina,
-  salvaProgetto,
-  eliminaProgetto,
-  scadenze,
-  fissate,
+  projectId,
+  setProjectId,
+  deleted,
+  setDeleted,
+  undoDelete,
+  saveProject,
+  deleteProject,
+  expiring,
+  pinnedCount,
   streaming,
-  prove,
+  tries,
   setStatus,
-  setCercaPronta,
-  setSuggerimento,
+  setPendingSearch,
+  setHint,
   setMenu,
   mutate,
   mergeSnapshot,
-  salvaImpostazioni,
-  fineScelte,
-  chiudiPreparazione,
-  faiProva
+  applySettings,
+  finishChoices,
+  closeSetup,
+  startTry
 }: {
   state: PersistedState
-  impostazioni: Settings
-  foglio: Sheet
-  setFoglio: (sheet: Sheet) => void
+  settings: Settings
+  sheet: Sheet
+  setSheet: (sheet: Sheet) => void
   settingsOpen: boolean
   setSettingsOpen: (open: boolean) => void
-  progetto: string | null
-  setProgetto: (id: string | null) => void
-  eliminata: { id: string; aperta: boolean } | null
-  setEliminata: (value: null) => void
-  annullaElimina: () => Promise<void>
-  salvaProgetto: (id: string, data: ProjectData) => Promise<void>
-  eliminaProgetto: (id: string) => Promise<void>
-  scadenze: ReturnType<typeof expiringChats>
-  fissate: number
+  projectId: string | null
+  setProjectId: (id: string | null) => void
+  deleted: { id: string; aperta: boolean } | null
+  setDeleted: (value: null) => void
+  undoDelete: () => Promise<void>
+  saveProject: (id: string, data: ProjectData) => Promise<void>
+  deleteProject: (id: string) => Promise<void>
+  expiring: ReturnType<typeof expiringChats>
+  pinnedCount: number
   streaming: { conversationId: string; messageId: string } | null
-  prove: ReturnType<typeof useFirstTries>
+  tries: ReturnType<typeof useFirstTries>
   setStatus: Dispatch<SetStateAction<OllamaStatus | null>>
-  setCercaPronta: (value: string) => void
-  setSuggerimento: (value: string) => void
+  setPendingSearch: (value: string) => void
+  setHint: (value: string) => void
   setMenu: (open: boolean) => void
-  mutate: (run: () => Promise<PersistedState>, segui?: boolean) => Promise<void>
-  mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
-  salvaImpostazioni: (patch: Partial<Settings>) => void
-  fineScelte: () => void
-  chiudiPreparazione: () => void
-  faiProva: (prova: FirstTry) => Promise<void>
+  mutate: (run: () => Promise<PersistedState>, follow?: boolean) => Promise<void>
+  mergeSnapshot: (snapshot: PersistedState, openId?: string | null) => void
+  applySettings: (patch: Partial<Settings>) => void
+  finishChoices: () => void
+  closeSetup: () => void
+  startTry: (firstTry: FirstTry) => Promise<void>
 }) {
   return (
     <>
-      {eliminata && (
-        <DeletedChatBar key={eliminata.id} onUndo={() => void annullaElimina()} onExpire={() => setEliminata(null)} />
+      {deleted && (
+        <DeletedChatBar key={deleted.id} onUndo={() => void undoDelete()} onExpire={() => setDeleted(null)} />
       )}
       {settingsOpen && (
         <SettingsModal
-          initial={impostazioni}
+          initial={settings}
           onClose={() => setSettingsOpen(false)}
-          onSave={(settings) => {
+          onSave={(edited) => {
             // ! A phone may have changed the projects while this was open: only the rest is saved from here.
-            const mine = baseNotebook(settings.quaderni || impostazioni.quaderni)
-            const notebooks = impostazioni.quaderni.map((notebook) => (notebook.id === mine.id ? mine : notebook))
-            void window.lume.saveSettings({ ...settings, quaderni: notebooks }).then((snapshot) => {
+            const mine = baseNotebook(edited.quaderni || settings.quaderni)
+            const notebooks = settings.quaderni.map((notebook) => (notebook.id === mine.id ? mine : notebook))
+            void window.lume.saveSettings({ ...edited, quaderni: notebooks }).then((snapshot) => {
               mergeSnapshot(snapshot)
               setSettingsOpen(false)
               void window.lume.ollamaStatus().then(setStatus)
@@ -123,66 +123,66 @@ export function AppSheets({
             window.lume.preparazione
               ? () => {
                   setSettingsOpen(false)
-                  setFoglio('preparazione')
+                  setSheet('preparazione')
                 }
               : undefined
           }
         />
       )}
-      {progetto !== null && (
+      {projectId !== null && (
         <ProjectSheet
-          key={progetto}
-          project={impostazioni.quaderni.find((notebook) => notebook.id === progetto) ?? null}
-          onSave={(data) => void salvaProgetto(progetto, data)}
-          onDelete={() => void eliminaProgetto(progetto)}
-          onClose={() => setProgetto(null)}
+          key={projectId}
+          project={settings.quaderni.find((notebook) => notebook.id === projectId) ?? null}
+          onSave={(data) => void saveProject(projectId, data)}
+          onDelete={() => void deleteProject(projectId)}
+          onClose={() => setProjectId(null)}
         />
       )}
-      {foglio === 'scadenze' && (
+      {sheet === 'scadenze' && (
         <ExpiringChats
-          list={scadenze}
-          pinnedCount={fissate}
+          list={expiring}
+          pinnedCount={pinnedCount}
           onOpen={(id) => {
-            setFoglio(null)
-            setCercaPronta('')
-            setSuggerimento('')
+            setSheet(null)
+            setPendingSearch('')
+            setHint('')
             setMenu(false)
             void mutate(() => window.lume.setActive(id), true)
           }}
           onPin={(id) => void mutate(() => window.lume.fissaConversazione(id, true))}
-          onClose={() => setFoglio(null)}
+          onClose={() => setSheet(null)}
         />
       )}
-      {foglio === 'automazioni' && (
+      {sheet === 'automazioni' && (
         <AutomationsSheet
           automations={state.automazioni ?? []}
-          notebooks={impostazioni.quaderni}
-          readOnly={window.lume.kind === 'remote' && !impostazioni.richiediCodice}
+          notebooks={settings.quaderni}
+          readOnly={window.lume.kind === 'remote' && !settings.richiediCodice}
           busy={streaming !== null}
           onState={mergeSnapshot}
           onOpenChat={(chatId, snapshot) => {
-            setFoglio(null)
-            setCercaPronta('')
-            setSuggerimento('')
+            setSheet(null)
+            setPendingSearch('')
+            setHint('')
             mergeSnapshot(snapshot, chatId)
             void mutate(() => window.lume.setActive(chatId), true)
           }}
-          onClose={() => setFoglio(null)}
+          onClose={() => setSheet(null)}
         />
       )}
-      {foglio === 'scelte' && <FirstChoices settings={impostazioni} onSettings={salvaImpostazioni} onDone={fineScelte} />}
-      {foglio === 'preparazione' && (
-        <SetupSheet settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
+      {sheet === 'scelte' && <FirstChoices settings={settings} onSettings={applySettings} onDone={finishChoices} />}
+      {sheet === 'preparazione' && (
+        <SetupSheet settings={settings} onSettings={applySettings} onClose={closeSetup} />
       )}
-      {foglio === 'prove' && (
+      {sheet === 'prove' && (
         <FirstTries
-          done={prove.done}
-          settings={impostazioni}
-          onSettings={salvaImpostazioni}
-          onPhoneConnected={prove.markPhone}
-          onTry={(prova) => void faiProva(prova)}
-          onCheckSetup={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
-          onClose={() => setFoglio(null)}
+          done={tries.done}
+          settings={settings}
+          onSettings={applySettings}
+          onPhoneConnected={tries.markPhone}
+          onTry={(firstTry) => void startTry(firstTry)}
+          onCheckSetup={window.lume.preparazione ? () => setSheet('preparazione') : undefined}
+          onClose={() => setSheet(null)}
         />
       )}
     </>

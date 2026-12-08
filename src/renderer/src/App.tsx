@@ -433,32 +433,32 @@ export default function App() {
       <PageUpdater busy={streaming != null} />
       <AppSheets
         state={state}
-        impostazioni={settings}
-        foglio={sheet}
-        setFoglio={setSheet}
+        settings={settings}
+        sheet={sheet}
+        setSheet={setSheet}
         settingsOpen={settingsOpen}
         setSettingsOpen={setSettingsOpen}
-        progetto={projectId}
-        setProgetto={setProjectId}
-        eliminata={deleted}
-        setEliminata={setDeleted}
-        annullaElimina={undoDelete}
-        salvaProgetto={saveProject}
-        eliminaProgetto={deleteProject}
-        scadenze={expiring}
-        fissate={pinnedCount}
+        projectId={projectId}
+        setProjectId={setProjectId}
+        deleted={deleted}
+        setDeleted={setDeleted}
+        undoDelete={undoDelete}
+        saveProject={saveProject}
+        deleteProject={deleteProject}
+        expiring={expiring}
+        pinnedCount={pinnedCount}
         streaming={streaming}
-        prove={tries}
+        tries={tries}
         setStatus={setStatus}
-        setCercaPronta={setPendingSearch}
-        setSuggerimento={setHint}
+        setPendingSearch={setPendingSearch}
+        setHint={setHint}
         setMenu={setMenu}
         mutate={mutate}
         mergeSnapshot={mergeSnapshot}
-        salvaImpostazioni={applySettings}
-        fineScelte={finishChoices}
-        chiudiPreparazione={closeSetup}
-        faiProva={startTry}
+        applySettings={applySettings}
+        finishChoices={finishChoices}
+        closeSetup={closeSetup}
+        startTry={startTry}
       />
     </div>
     </Tooltip.Provider>
