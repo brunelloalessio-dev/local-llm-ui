@@ -10,6 +10,11 @@ import { FAKE_MODEL, startFakeOllama } from './fakeOllama'
 /** The title of the made-up chat that is open when the app starts. */
 export const SEEDED_TITLE = 'Il faro'
 
+/** A second made-up chat, for the tests that need more than one. */
+export type SeededChat = { id: string; title: string; question: string; daysAgo: number }
+/** What a test can add to the starting data, with `test.use({ extra: … })`. */
+export type Extra = { chats?: SeededChat[]; retentionDays?: number }
+
 /** What a test receives. */
 type Fioca = {
   window: Page
@@ -37,16 +42,42 @@ async function freePort(): Promise<number> {
  *
  * @param folder Empty folder that becomes the data folder.
  * @param ollamaUrl Address of the fake Ollama.
+ * @param extra Chats and settings a test adds.
  */
-function seed(folder: string, ollamaUrl: string): void {
+function seed(folder: string, ollamaUrl: string, extra: Extra): void {
   const time = Date.now()
   const turn = [
     { role: 'user', content: 'Come funziona un faro?' },
     { role: 'assistant', content: 'Una lente raccoglie la luce della lampada in un fascio.' }
   ]
+  const others = (extra.chats ?? []).map((chat) => {
+    const when = time - chat.daysAgo * 86_400_000
+    const messages = [
+      { role: 'user', content: chat.question },
+      { role: 'assistant', content: 'Va bene.' }
+    ]
+    return {
+      id: chat.id,
+      title: chat.title,
+      mode: 'chat',
+      model: FAKE_MODEL,
+      webSearch: false,
+      createdAt: when,
+      updatedAt: when,
+      quadernoId: 'personale',
+      messages: messages.map((message, i) => ({ id: `${chat.id}-${i}`, ...message })),
+      transcript: messages
+    }
+  })
   const data = {
     // ! soloMac keeps the test copy off the home network.
-    settings: { ollamaUrl, model: FAKE_MODEL, soloMac: true, lingua: 'it' },
+    settings: {
+      ollamaUrl,
+      model: FAKE_MODEL,
+      soloMac: true,
+      lingua: 'it',
+      ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
+    },
     conversations: [
       {
         id: 'faro',
@@ -59,7 +90,8 @@ function seed(folder: string, ollamaUrl: string): void {
         quadernoId: 'personale',
         messages: turn.map((message, i) => ({ id: `faro-${i}`, ...message })),
         transcript: turn
-      }
+      },
+      ...others
     ],
     activeId: 'faro'
   }
@@ -82,12 +114,13 @@ function launch(folder: string, port: number): Promise<ElectronApplication> {
   return _electron.launch({ args, cwd: resolve(__dirname, '..'), env })
 }
 
-export const test = base.extend<{ fioca: Fioca }>({
-  fioca: async ({}, use, testInfo) => {
+export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
+  extra: [{}, { option: true }],
+  fioca: async ({ extra }, use, testInfo) => {
     const folder = mkdtempSync(join(tmpdir(), 'lume-e2e-'))
     const ollama = await startFakeOllama()
     const port = await freePort()
-    seed(folder, ollama.url)
+    seed(folder, ollama.url, extra)
     const app = await launch(folder, port)
     const window = await app.firstWindow()
     await use({ window, address: `http://127.0.0.1:${port}`, ollama })

@@ -23,3 +23,21 @@ test('from the phone a message is sent and both screens show the reply', async (
     await browser.close()
   }
 })
+
+test('on the phone the list of chats opens over the chat and closes again', async ({ fioca }) => {
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await phone.goto(fioca.address)
+    const drawer = phone.locator('.phone-drawer')
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+
+    // ? Right of the middle on purpose: touches within 28px of the edge are taken for a swipe (useSwipeMenu).
+    await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap({ position: { x: 34, y: 22 } })
+    await expect(drawer).toHaveAttribute('aria-hidden', 'false')
+    await drawer.getByRole('button', { name: 'Chiudi', exact: true }).tap()
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+  } finally {
+    await browser.close()
+  }
+})
