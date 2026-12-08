@@ -1,3 +1,5 @@
+// Checks how full the context is, that the time goes at the end of the message and not in the system
+// prompt, and where the questions go (`shared/contesto.ts`, `shared/modello.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
@@ -5,6 +7,12 @@ import { contestoDi, testoDelTurno } from '../src/shared/contesto'
 import { servizioEsterno } from '../src/shared/modello'
 import type { Conversation } from '../src/shared/types'
 
+/**
+ * A chat with a single message.
+ *
+ * @param parole Length of the message in characters.
+ * @param token Count of the context as the model gave it, if any.
+ */
 function chat(parole: number, token?: number): Conversation {
   return {
     id: 'c',
@@ -54,9 +62,9 @@ test('un modello di Ollama Cloud va online anche con Ollama su questo computer',
   for (const nome of ['gpt-oss:120b-cloud', 'glm-4.6:cloud', 'GPT-OSS:20B-CLOUD']) {
     assert.equal(servizioEsterno(base, nome), 'Ollama Cloud', nome)
   }
-  // Anche da un server in formato OpenAI su questo computer, che può essere Ollama.
+  // Also from a server in OpenAI format on this computer, which may be Ollama.
   assert.equal(servizioEsterno({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:11434/v1' }, 'x:cloud'), 'Ollama Cloud')
-  // Con un nome qualsiasi lo dice Ollama.
+  // With any name at all, Ollama says so.
   assert.equal(servizioEsterno(base, 'mio', ['mio:latest']), 'Ollama Cloud')
   assert.equal(servizioEsterno(base, 'mio', ['altro']), null)
   for (const nome of ['', 'cloudy:7b', 'nuvola-cloud:latest', 'gemma4:12b']) assert.equal(servizioEsterno(base, nome), null, nome)

@@ -1,3 +1,4 @@
+// Checks the first-start setup: recommended model, download and trial answer, against a fake Ollama.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -9,6 +10,7 @@ import { proveFatte } from '../src/shared/prove'
 import { versioneBasta } from '../src/shared/python'
 import { leggiRiga, somma, type Strati } from '../src/shared/scaricamento'
 
+// What the fake Ollama has downloaded and the `num_ctx` of its last chat request.
 let scaricati: string[] = []
 let numCtxUsato = 0
 const finto = createServer((req, res) => {
@@ -39,6 +41,7 @@ after(() => {
   finto.close()
 })
 
+/** Waits up to 2 seconds for something to become true, and fails if it never does. */
 async function finoA(vero: () => Promise<boolean>) {
   for (let giro = 0; giro < 100; giro += 1) {
     if (await vero()) return
@@ -48,12 +51,13 @@ async function finoA(vero: () => Promise<boolean>) {
 }
 
 test('ogni computer ha il suo modello consigliato', () => {
+  /** Recommended model for a computer with this memory, Mac or not, and this video memory (GB). */
   const nome = (memoriaGb: number, mac: boolean, videoGb?: number) => modelloConsigliato({ memoriaGb, mac, videoGb }).nome
   assert.equal(nome(8, true), 'gemma4:e2b-it-qat')
   assert.equal(nome(16, true), 'gemma4:12b-it-qat')
   assert.equal(nome(24, true), 'gemma4:26b-a4b-it-qat')
   assert.equal(nome(64, true), 'gemma4:31b-it-qat')
-  // Windows dichiara un po' meno del taglio in commercio.
+  // Windows declares a bit less than the size sold in shops.
   assert.equal(nome(15.7, false), 'gemma4:e2b-it-qat')
   assert.equal(nome(31.8, false), 'gemma4:12b-it-qat')
   assert.equal(nome(15.7, false, 7.99), 'gemma4:e2b-it-qat')

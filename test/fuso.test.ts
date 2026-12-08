@@ -1,8 +1,9 @@
+// Checks that date and time given to the model are those of the computer's time zone.
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { oraAdesso, systemPrompt } from '../src/main/prompts'
 
-// Un istante in cui giorno e anno cambiano da un fuso all'altro.
+// A moment in which day and year differ from one time zone to another.
 const ISTANTE = Date.parse('2026-12-31T23:30:00Z')
 
 test('data e ora sono quelle del computer, non quelle italiane', (t) => {
@@ -24,7 +25,7 @@ test('data e ora sono quelle del computer, non quelle italiane', (t) => {
     const prompt = systemPrompt('chat', true)
     assert.ok(prompt.includes(`Oggi è ${data} (${fuso}). `), fuso)
     assert.ok(prompt.includes(`oppure con ${anno} se serve`), fuso)
-    // L'ora resta fuori dal prompt di sistema: va in coda al messaggio.
+    // The time stays out of the system prompt: it goes at the end of the message.
     assert.ok(!prompt.includes(ora), fuso)
   }
 })

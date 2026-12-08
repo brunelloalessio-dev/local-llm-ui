@@ -1,3 +1,4 @@
+// Checks that every request to Ollama carries the same `num_ctx`, against a fake server.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -5,6 +6,7 @@ import { after, before, test } from 'node:test'
 import { askOnce, streamChat } from '../src/main/ollama'
 import { defaultSettings } from '../src/main/store'
 
+// Bodies received by the fake Ollama.
 const richieste: { options?: { num_ctx?: number }; stream?: boolean }[] = []
 const finto = createServer((req, res) => {
   let corpo = ''

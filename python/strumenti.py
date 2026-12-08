@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Strumenti di ricerca per Fioca.
+"""Search tools for Fioca.
 
-Legge un JSON da stdin e scrive un JSON su stdout. La logica di ricerca è la
-stessa di ~/Documents/llm-locale/digest.py: libreria ddgs, niente chiave API,
-anni passati tolti dalla query, e un secondo tentativo se il primo è vuoto.
+Reads a JSON object from stdin and writes a JSON object to stdout. The search logic is the same as in
+~/Documents/llm-locale/digest.py: the ddgs library, no API key, past years removed from the query, and
+a second attempt if the first one comes back empty.
 
-Comandi:
+Commands:
   {"cmd":"web_search","query":"...","max_results":5,"timelimit":"w","notizie":false}
   {"cmd":"fetch_page","url":"https://...","max_caratteri":8000}
 """
@@ -23,6 +23,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
+# Limits on what goes to the model: a local one has little room for context.
 MAX_CARATTERI_PAGINA = 8000
 MAX_CARATTERI_SNIPPET = 500
 MAX_RISULTATI_CAP = 8
@@ -30,12 +31,28 @@ MAX_REINDIRIZZAMENTI = 5
 
 
 def oggi() -> datetime:
-    # L'ora del computer, senza zoneinfo: su Windows vorrebbe la libreria tzdata.
+    """The current date and time of the computer.
+
+    ! Without zoneinfo: on Windows it would need the tzdata library.
+
+    Returns:
+        The local time.
+    """
     return datetime.now()
 
 
 def pulisci_query(query: str) -> str:
-    """Toglie gli anni passati: i modelli locali tendono a scrivere 2024."""
+    """Removes past years from a query: local models tend to write 2024.
+
+    Args:
+        query: What the model asked to search for.
+
+    Returns:
+        The query without past years and with single spaces.
+
+    Example:
+        pulisci_query("prezzi  2020 benzina")  # "prezzi benzina"
+    """
     anno = oggi().year
     query = re.sub(
         r"\b(20\d\d)\b",
@@ -46,7 +63,14 @@ def pulisci_query(query: str) -> str:
 
 
 def data_articolo(valore: Any) -> str:
-    """Solo il giorno: l'ora non serve e ogni motore ha il suo fuso."""
+    """Date of an article, only the day: the time is not needed and each engine has its own time zone.
+
+    Args:
+        valore: Date as the engine gives it, in any form, or None.
+
+    Returns:
+        "2026-03-01", or words such as "19 ore fa", or the first 40 characters; "" if there is none.
+    """
     testo = str(valore or "").strip()
     if re.match(r"\d{4}-\d{2}-\d{2}", testo):
         return testo[:10]
@@ -58,6 +82,18 @@ def data_articolo(valore: Any) -> str:
 def web_search(
     query: str, max_results: int = 5, timelimit: str | None = None, notizie: bool = False
 ) -> dict[str, Any]:
+    """Searches the web or the news with DuckDuckGo (ddgs).
+
+    Args:
+        query: Words to search for.
+        max_results: How many results, from 1 to MAX_RISULTATI_CAP.
+        timelimit: "d", "w", "m" or "y" for the last day, week, month or year; None for any time.
+        notizie: True to search the news first.
+
+    Returns:
+        {"query", "results"}, each result with "title", "url", "snippet" and, if known, "date" and
+        "source". With no results there is also "nota", which tells the model what to try.
+    """
     from ddgs import DDGS
 
     n = max(1, min(int(max_results or 5), MAX_RISULTATI_CAP))
@@ -74,8 +110,8 @@ def web_search(
     if timelimit in {"d", "w", "m", "y"}:
         base["timelimit"] = timelimit
 
-    # Primo tentativo con la regione italiana. Se è vuoto, si riprova in
-    # worldwide e senza filtro temporale, come chiesto dall'app.
+    # First attempt in the Italian region. If it is empty, try again worldwide and with no time
+    # filter, as the app asks.
     tentativi = [base]
     ripiego = {k: v for k, v in base.items() if k != "timelimit"}
     ripiego["region"] = "wt-wt"
@@ -83,16 +119,18 @@ def web_search(
 
     risultati: list[dict[str, Any]] = []
     ultimo_errore = ""
-    # Tra gli articoli ogni risultato ha la data. Se lì non c'è niente, si cerca nel web.
+    # Every news result has a date. If there is nothing there, search the web.
     for motore in ("news", "text") if notizie else ("text",):
         for indice, tentativo in enumerate(tentativi):
             try:
                 risultati = list(getattr(DDGS(), motore)(**tentativo) or [])
-            except Exception as exc:  # ddgs alza DDGSException se un backend non trova nulla
+            # ddgs raises DDGSException when a backend finds nothing.
+            except Exception as exc:
                 ultimo_errore = f"{type(exc).__name__}: {exc}"
                 risultati = []
             if risultati:
                 break
+            # A short pause before the second attempt, not to hit the engine twice in a row.
             if indice == 0:
                 time.sleep(0.6)
         if risultati:
@@ -120,14 +158,23 @@ def web_search(
 
 
 def _interno(ip: str) -> bool:
+    """Whether an IP address must not be reached: home network, this computer and other special ranges.
+
+    Args:
+        ip: IPv4 or IPv6 address, possibly with a zone ("%en0").
+
+    Returns:
+        True if it is not a public address. Also True if it cannot be read: when in doubt, refuse.
+    """
     try:
         indirizzo = ipaddress.ip_address(ip.split("%", 1)[0])
     except ValueError:
         return True
+    # An IPv4 address written as IPv6 is judged as the IPv4 it stands for.
     mappato = getattr(indirizzo, "ipv4_mapped", None)
     if mappato is not None:
         indirizzo = mappato
-    # is_global esclude anche 100.64.0.0/10, gli indirizzi di Tailscale.
+    # ! is_global also excludes 100.64.0.0/10, the Tailscale addresses.
     return (
         not indirizzo.is_global
         or indirizzo.is_multicast
@@ -137,7 +184,20 @@ def _interno(ip: str) -> bool:
 
 
 def pagina_pubblica(url: str) -> str | None:
-    """Errore se l'URL non è una pagina http o https su un host pubblico."""
+    """Checks that a URL is an http or https page on a public host.
+
+    ! The model chooses the URL, and a web page can suggest it: this is what keeps it away from the
+    computer and the home network.
+
+    Args:
+        url: Address to check.
+
+    Returns:
+        None if it can be read, otherwise the error, in Italian.
+
+    Example:
+        pagina_pubblica("http://192.168.1.1")  # "Si leggono solo pagine pubbliche, ..."
+    """
     try:
         pezzi = urlparse((url or "").strip())
     except ValueError:
@@ -163,8 +223,10 @@ def pagina_pubblica(url: str) -> str | None:
         if _interno(str(letterale)):
             return "Si leggono solo pagine pubbliche, non indirizzi della rete di casa."
         return None
+    # A host made only of digits is an IP address written in disguise.
     if re.fullmatch(r"\d+", host):
         return "URL non valido. Serve un indirizzo http o https."
+    # The name is resolved to check where it really points.
     precedente = socket.getdefaulttimeout()
     socket.setdefaulttimeout(4)
     try:
@@ -182,14 +244,32 @@ def pagina_pubblica(url: str) -> str | None:
 
 
 def _cliente():
+    """HTTP client that looks like a browser.
+
+    Returns:
+        A primp client that does not follow redirects.
+    """
     import primp
 
-    # I reindirizzamenti li segue scarica(), uno alla volta, per ricontrollarli.
+    # ! Redirects are followed by scarica(), one at a time, to check each again.
     return primp.Client(impersonate="random", impersonate_os="random", follow_redirects=False, timeout=10)
 
 
 def scarica(url: str, cliente: Any) -> tuple[str, Any]:
-    """Segue la catena a mano: un sito pubblico non deve portare sul Mac o sul router."""
+    """Downloads a page, following redirects by hand.
+
+    ! A public site must not lead to the computer or the router: every step is checked.
+
+    Args:
+        url: Address to read.
+        cliente: Object with a get(url) method, such as the primp client.
+
+    Returns:
+        The final address and the response.
+
+    Raises:
+        ValueError: With a message in Italian, if the page cannot be read.
+    """
     for _ in range(MAX_REINDIRIZZAMENTI + 1):
         rifiuto = pagina_pubblica(url)
         if rifiuto:
@@ -208,6 +288,16 @@ def scarica(url: str, cliente: Any) -> tuple[str, Any]:
 
 
 def fetch_page(url: str, cliente: Any = None, max_caratteri: int = MAX_CARATTERI_PAGINA) -> dict[str, Any]:
+    """Reads a page as Markdown.
+
+    Args:
+        url: Address to read.
+        cliente: Client to use; None creates one. Tests pass a fake one.
+        max_caratteri: Characters of text to keep, from 500 to MAX_CARATTERI_PAGINA.
+
+    Returns:
+        {"url", "title", "content", "truncated"}, or {"error"}.
+    """
     url = (url or "").strip()
     massimo = max(500, min(int(max_caratteri or MAX_CARATTERI_PAGINA), MAX_CARATTERI_PAGINA))
     try:
@@ -225,6 +315,14 @@ def fetch_page(url: str, cliente: Any = None, max_caratteri: int = MAX_CARATTERI
 
 
 def esegui(richiesta: dict[str, Any]) -> dict[str, Any]:
+    """Runs one command of the request.
+
+    Args:
+        richiesta: Object with "cmd" and its fields.
+
+    Returns:
+        The result of the command, or {"error"}.
+    """
     cmd = richiesta.get("cmd")
     if cmd == "web_search":
         return web_search(
@@ -239,6 +337,11 @@ def esegui(richiesta: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    """Reads one request from stdin and writes the answer to stdout.
+
+    Returns:
+        Exit code: 1 if the request is not a JSON object, otherwise 0, also when the command fails.
+    """
     grezzo = sys.stdin.read()
     try:
         richiesta = json.loads(grezzo or "{}")
@@ -250,7 +353,8 @@ def main() -> int:
         return 1
     try:
         risultato = esegui(richiesta)
-    except Exception as exc:  # noqa: BLE001 — l'errore torna al modello, non deve far crashare l'app
+    # The error goes back to the model: it must not crash the app.
+    except Exception as exc:  # noqa: BLE001
         risultato = {"error": f"{type(exc).__name__}: {exc}"}
     sys.stdout.write(json.dumps(risultato, ensure_ascii=False))
     return 0

@@ -1,3 +1,4 @@
+// Checks reading long documents in parts (`shared/documenti.ts`) and what reaches the model.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -7,7 +8,7 @@ import { createConversation, getConversation, loadStore, updateSettings } from '
 import { caratteriPagina, dividi, spazioDocumenti, troppoLunghi } from '../src/shared/documenti'
 import type { ChatEvent } from '../src/shared/types'
 
-/** Un modello finto che prende un appunto per parte, poi risponde. */
+/** A fake model that takes one note per part, then answers. */
 const richieste: { stream: boolean; messages: { content: string }[] }[] = []
 const finto = createServer((req, res) => {
   if (req.url === '/api/tags') return void res.end(JSON.stringify({ models: [] }))
@@ -69,7 +70,7 @@ test('un documento lungo si legge a parti e al modello arrivano gli appunti', as
   assert.match(alModello, new RegExp(`letto in ${attese} parti`))
   assert.match(alModello, new RegExp(`appunto ${attese}`))
   assert.ok(alModello.length < 10_000)
-  // In chat il documento resta intero, per rileggerlo o rifare la risposta.
+  // In the chat the document stays whole, to read it again or redo the answer.
   assert.equal(getConversation(chat.id)?.messages[0].documento?.testo.length, testo.trim().length)
   assert.equal(getConversation(chat.id)?.messages.at(-1)?.content, 'Ecco.')
 })

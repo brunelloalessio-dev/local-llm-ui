@@ -1,3 +1,4 @@
+// Checks which language the interface uses (`shared/lingue/`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { linguaDa, linguaValida, LINGUE } from '../src/shared/lingue/index'
@@ -6,7 +7,7 @@ import { impostazioniRicevute } from '../src/shared/richieste'
 test('di partenza si segue la lingua del dispositivo', () => {
   assert.equal(linguaDa('auto', 'it-IT'), 'it')
   assert.equal(linguaDa(undefined, 'en-US'), 'en')
-  // Chi non ha la sua lingua legge l'inglese.
+  // Whoever does not have their own language reads English.
   assert.equal(linguaDa('auto', 'de-DE'), 'en')
 })
 

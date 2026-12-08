@@ -1,9 +1,11 @@
+// Checks the short lines that tell what a reply did on the web (`shared/siti.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { it } from '../src/shared/lingue/it'
 import { pagineLette, riassuntoLavoro, riassuntoPassi, sitoDi } from '../src/shared/siti'
 import type { ToolTrace } from '../src/shared/types'
 
+/** A tool step; without `url` it is one that failed. */
 const passo = (name: ToolTrace['name'], label: string, url?: string): ToolTrace => ({
   id: label,
   name,

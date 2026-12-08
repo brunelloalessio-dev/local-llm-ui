@@ -1,8 +1,10 @@
+// Checks where the QR code for the phone leads and how it is drawn (`shared/qr.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { destinazioneQR, disegnoQR, MARGINE, PAGINA } from '../src/shared/qr'
 import type { RemoteInfo } from '../src/shared/types'
 
+// A made-up access key and network.
 const CHIAVE = 'eyJ1cmwiOiJodHRwOi8vMTkyLjE2OC4xLjIwOjg3ODciLCJ0b2tlbiI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIn0'
 const rete: RemoteInfo = {
   role: 'host',
@@ -14,7 +16,7 @@ const rete: RemoteInfo = {
 
 test('il QR porta dove portano i passi scritti', () => {
   assert.equal(destinazioneQR('aperta', 'iphone', rete)?.link, 'http://lume.local:8787')
-  // La copia di prova non ha il nome lume.local.
+  // The test copy does not have the lume.local name.
   assert.equal(destinazioneQR('aperta', 'iphone', { ...rete, nome: null })?.link, 'http://192.168.1.20:8787')
   assert.deepEqual(destinazioneQR('aperta', 'android', rete), { link: `https://${PAGINA}`, indirizzo: PAGINA, conCodice: false })
 })
@@ -31,15 +33,21 @@ test('con il codice il QR porta il link con la chiave, che sotto non si scrive',
 test('niente QR quando il telefono non può entrare', () => {
   assert.equal(destinazioneQR('nessuno', 'iphone', rete), null)
   assert.equal(destinazioneQR('aperta', 'iphone', null), null)
-  // Senza rete il nome c'è lo stesso, ma non porta da nessuna parte.
+  // With no network the name is there anyway, but leads nowhere.
   assert.equal(destinazioneQR('aperta', 'iphone', { ...rete, indirizzo: null, lanLink: null }), null)
   assert.equal(destinazioneQR('aperta', 'android', { ...rete, indirizzo: null }), null)
   assert.equal(destinazioneQR('aperta', 'iphone', { ...rete, errore: 'La porta 8787 è occupata.' }), null)
   assert.equal(destinazioneQR('codice', 'iphone', { ...rete, lanLink: null }), null)
-  // Quello che riceve un altro dispositivo.
+  // What another device receives.
   assert.equal(destinazioneQR('codice', 'iphone', { role: 'client', lanLink: null }), null)
 })
 
+/**
+ * Reads the drawing back.
+ *
+ * @param testo What the QR holds.
+ * @returns Side in squares and the dark ones, as "x,y".
+ */
 function quadratini(testo: string) {
   const { lato, tracciato } = disegnoQR(testo)
   const scuri = new Set([...tracciato.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((trovato) => `${trovato[1]},${trovato[2]}`))
@@ -50,7 +58,7 @@ test('il disegno ha il margine chiaro e i tre angoli che i lettori cercano', () 
   assert.equal(MARGINE, 4)
   for (const testo of ['http://lume.local:8787', rete.lanLink!]) {
     const { lato, scuri } = quadratini(testo)
-    // Un QR ha 21 quadratini di lato, poi quattro in più per ogni misura.
+    // A QR is 21 squares wide, then four more for each size up.
     assert.equal((lato - 2 * MARGINE - 21) % 4, 0)
     for (const punto of scuri) {
       for (const valore of punto.split(',').map(Number)) assert.ok(valore >= MARGINE && valore < lato - MARGINE, punto)

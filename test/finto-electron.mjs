@@ -1,15 +1,22 @@
-// Quello che serve di Electron, con tutti i percorsi in una cartella temporanea:
-// i test non vedono mai i dati veri.
+// Not a test file: the part of Electron the sources need, with every path in a temporary folder.
+// ! The tests never see the real data.
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+/** The temporary folder that holds everything the fake Electron writes. */
 export const radice = mkdtempSync(join(tmpdir(), 'lume-test-'))
 const percorsi = new Map()
 process.resourcesPath ??= join(radice, 'resources')
 
 export const app = {
   isPackaged: false,
+  /**
+   * Like Electron's `app.getPath`, but each name is a folder inside `radice`, created when first asked.
+   *
+   * @param {string} nome Name of the path, such as `userData`.
+   * @returns {string}
+   */
   getPath(nome) {
     if (!percorsi.has(nome)) {
       const cartella = join(radice, nome)
@@ -32,7 +39,7 @@ export const BrowserWindow = {}
 export const powerMonitor = { on: () => {} }
 export const powerSaveBlocker = { start: () => 1, stop: () => {} }
 
-// Cifratura finta ma reversibile, per provare che la chiave non resti in chiaro.
+// Fake but reversible encryption, to check that the key is not left in clear text.
 export const safeStorage = {
   isEncryptionAvailable: () => true,
   encryptString: (testo) => Buffer.from(`cifrato:${Buffer.from(testo).toString('base64')}`),

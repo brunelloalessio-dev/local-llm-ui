@@ -1,3 +1,5 @@
+// Checks which chats expire and how the user is warned (`shared/archivio.ts`), plus a few small
+// readers of saved data: the tail of a reply, backup copies and projects.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -16,6 +18,12 @@ import type { Conversation, OllamaMessage } from '../src/shared/types'
 
 const GIORNO = 86_400_000
 
+/**
+ * A chat with one message, just written.
+ *
+ * @param id Id, also used as title.
+ * @param extra Fields to change.
+ */
 function chat(id: string, extra: Partial<Conversation> = {}): Conversation {
   return {
     id,
@@ -46,10 +54,12 @@ test('con zero giorni si tengono tutte', () => {
   assert.equal(conservaChat([vecchia], 'vecchia', 0).conversations.length, 1)
 })
 
-// Mezzogiorno di giugno: i conti sui giorni non dipendono da quando girano i test.
+// Noon on a day in June: counting days does not depend on when the tests run.
 const ADESSO = new Date(2026, 5, 15, 12).getTime()
+/** A chat that has not been touched for `giorni` days at `ADESSO`. */
 const ferma = (id: string, giorni: number, extra: Partial<Conversation> = {}) =>
   chat(id, { updatedAt: ADESSO - giorni * GIORNO, ...extra })
+/** The chats about to expire, as pairs of id and days left. */
 const scadenze = (lista: Conversation[], giorni = 30) =>
   inScadenza(lista, giorni, ADESSO).map((voce) => [voce.chat.id, voce.giorni])
 
@@ -71,16 +81,17 @@ test('si avvisa da tre giorni prima, anche di quelle già oltre ma ancora lì', 
 test('l’avviso dice il vero su cosa toglierà conservaChat', () => {
   const lista = Array.from({ length: 40 }, (_, giorni) => ferma(`g${giorni}`, giorni + 0.25))
   const avvisate = new Set(inScadenza(lista, 30, ADESSO).map((voce) => voce.chat.id))
+  // Ids of the chats still there if the cleanup ran at that moment.
   const restano = (quando: number) => new Set(conservaChat(lista, null, 30, quando).conversations.map((c) => c.id))
   const traQuattro = restano(ADESSO + 4 * GIORNO)
   const traDue = restano(ADESSO + 2 * GIORNO)
   for (const { id } of lista) {
-    // Quelle avvisate spariscono davvero, e di quelle che spariscono presto nessuna resta zitta.
+    // Those warned about really disappear, and none that disappears soon goes unannounced.
     if (avvisate.has(id)) assert.equal(traQuattro.has(id), false, id)
     if (!traDue.has(id)) assert.equal(avvisate.has(id), true, id)
   }
   for (const voce of inScadenza(lista, 30, ADESSO)) {
-    // Prima del giorno annunciato è ancora lì.
+    // Before the announced day it is still there.
     if (voce.giorni) assert.equal(restano(ADESSO + (voce.giorni - 1) * GIORNO).has(voce.chat.id), true, voce.chat.id)
   }
 })
@@ -97,12 +108,13 @@ test('«Va bene» vale finché non ne entrano altre in scadenza', () => {
   assert.equal(daAvvisare(prima, visti), false)
   assert.equal(daAvvisare(prima.slice(1), visti), false)
   assert.equal(daAvvisare(inScadenza([ferma('a', 28), ferma('b', 29), ferma('c', 27)], 30, ADESSO), visti), true)
-  // La stessa chat, ripresa e poi di nuovo ferma, è una scadenza nuova.
+  // The same chat, used again and then left alone again, is a new deadline.
   assert.equal(daAvvisare(inScadenza([ferma('a', 27.5)], 30, ADESSO), visti), true)
   assert.equal(daAvvisare([], []), false)
 })
 
 test('la frase conta le chat e non promette più tempo di quello che c’è', () => {
+  // «frase» builds the warning for chats that have these numbers of days left.
   const frase = (...giorni: number[]) => fraseScadenza(giorni.map((n, i) => ({ chat: chat(`${i}`), giorni: n })))
   assert.equal(frase(3, 3), '2 chat si cancellano tra 3 giorni.')
   assert.equal(frase(1), '1 chat si cancella da domani.')

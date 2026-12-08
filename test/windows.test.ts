@@ -1,3 +1,4 @@
+// Checks what differs between Windows and Mac, and the answers for lume.local (`shared/mdns.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fileAdatto } from '../src/main/aggiorna'
@@ -6,6 +7,7 @@ import { pythonDiPartenza } from '../src/main/percorsi'
 import { chiedeIndirizzo, rispostaIndirizzo } from '../src/shared/mdns'
 import { nomeDiPython } from '../src/shared/python'
 
+/** A fake network card with one IPv4 address. */
 const rete = (address: string, mac = 'aa:bb:cc:dd:ee:ff') => [
   { address, mac, family: 'IPv4' as const, internal: false, netmask: '', cidr: null }
 ]
@@ -35,6 +37,13 @@ test('ogni computer scarica il suo file dalla release', () => {
   assert.deepEqual(file.filter((nome) => fileAdatto(nome, 'darwin', 'x64')), [])
 })
 
+/**
+ * A minimal mDNS packet with one question.
+ *
+ * @param nome Name asked for, such as `lume.local`.
+ * @param tipo Record type: 1 is an IPv4 address, 28 an IPv6 one.
+ * @param risposta True to mark the packet as an answer.
+ */
 function domanda(nome: string, tipo = 1, risposta = false): Uint8Array {
   const pezzi = nome.split('.').flatMap((parte) => [parte.length, ...Buffer.from(parte)])
   return new Uint8Array([0, 0, risposta ? 0x84 : 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...pezzi, 0, 0, tipo, 0, 1])
@@ -45,12 +54,12 @@ test('lume.local risponde solo a chi chiede il suo indirizzo', () => {
   assert.ok(!chiedeIndirizzo(domanda('altro.local'), 'lume.local'))
   assert.ok(!chiedeIndirizzo(domanda('lume.local', 28), 'lume.local'))
   assert.ok(!chiedeIndirizzo(domanda('lume.local', 1, true), 'lume.local'))
-  // Due domande, la seconda con un rimando al «local» della prima, come fanno i telefoni.
+  // Two questions, the second pointing back to the «local» of the first, as phones do.
   const prima = domanda('altro.local')
   const doppia = new Uint8Array([...prima, 4, ...Buffer.from('lume'), 0xc0, 12 + 6, 0, 1, 0, 1])
   doppia[5] = 2
   assert.ok(chiedeIndirizzo(doppia, 'lume.local'))
-  // Un pacchetto rovinato non fa cadere niente, nemmeno un rimando su se stesso.
+  // A broken packet crashes nothing, not even a pointer to itself.
   assert.ok(!chiedeIndirizzo(new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0xc0, 12]), 'lume.local'))
   assert.ok(!chiedeIndirizzo(new Uint8Array([1, 2, 3]), 'lume.local'))
 })

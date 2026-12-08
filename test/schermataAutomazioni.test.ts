@@ -1,3 +1,5 @@
+// Checks the automations screen: creating and changing them, what a phone may do, «Prova ora» and
+// the words for days and appointments.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -8,6 +10,7 @@ import { getAutomazioni, getConversation, getSettings, getState, loadStore, setA
 import { prossimaVolta, quandoRipete, ultimaVolta, type Automazione } from '../src/shared/automazioni'
 import type { AutomazioneRisultato } from '../src/shared/types'
 
+// A fake model that always answers with the news.
 const finto = createServer((req, res) => {
   if (req.url === '/api/tags' || req.url === '/api/ps') return void res.end(JSON.stringify({ models: [] }))
   let corpo = ''
@@ -29,9 +32,11 @@ after(() => {
 })
 
 const servizio = creaServizio(() => {})
+// A request from the computer and one from another device.
 const qui = { remoto: false }
 const telefono = { remoto: true }
 const pranzo = { nome: 'Notizie a pranzo', richiesta: 'Le notizie', ora: '12:30', giorni: [1, 2, 3, 4, 5], attiva: true }
+/** Calls an automation operation as the screen would. */
 const chiedi = (nome: 'salvaAutomazione' | 'eliminaAutomazione' | 'provaAutomazione', corpo: object, chi = qui) =>
   servizio[nome](corpo as Record<string, unknown>, chi) as AutomazioneRisultato
 
@@ -87,7 +92,8 @@ test('i giorni e gli appuntamenti si dicono a parole', () => {
   assert.equal(quandoRipete([1]), 'Ogni lunedì')
   assert.equal(quandoRipete([0, 3, 1]), 'Lun, mer, dom')
 
-  // Il 7 dicembre 2026 è un lunedì.
+  // 7 December 2026 is a Monday.
+  /** A moment in December 2026. */
   const il = (giorno: number, ora: number) => new Date(2026, 11, giorno, ora, 0)
   const base: Automazione = { ...pranzo, id: 'x', quadernoId: '', webSearch: true, mode: 'chat', dal: il(7, 9).getTime() }
   assert.equal(prossimaVolta(base, il(7, 9)), 'Oggi')

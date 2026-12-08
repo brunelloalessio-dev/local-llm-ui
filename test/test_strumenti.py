@@ -1,3 +1,5 @@
+"""Checks python/strumenti.py: queries, time zone, news, page length and refused addresses."""
+
 import os
 import pathlib
 import sys
@@ -20,7 +22,7 @@ class Query(unittest.TestCase):
 @unittest.skipUnless(hasattr(time, "tzset"), "su Windows il fuso non si cambia da dentro il processo")
 class Fuso(unittest.TestCase):
     def test_vale_quello_del_computer(self):
-        # Nella forma POSIX il segno è al contrario: XXX-14 è quattordici ore avanti.
+        # In the POSIX form the sign is reversed: XXX-14 is fourteen hours ahead.
         for tz, ore in (("XXX-14", 14), ("XXX+11", -11)):
             try:
                 with self.subTest(tz=tz), mock.patch.dict(os.environ, {"TZ": tz}):
@@ -33,6 +35,16 @@ class Fuso(unittest.TestCase):
 
 
 def finto_ddgs(notizie, web):
+    """
+    A fake ddgs module that notes which engine is asked.
+
+    Args:
+        notizie: What a news search returns.
+        web: What a web search returns.
+
+    Returns:
+        The fake module and the list of calls, "news" or "text".
+    """
     chiamate = []
 
     class DDGS:
@@ -49,6 +61,17 @@ def finto_ddgs(notizie, web):
 
 class Notizie(unittest.TestCase):
     def cerca(self, articoli, pagine, **opzioni):
+        """
+        Searches with the fake ddgs and no pauses.
+
+        Args:
+            articoli: What the news return.
+            pagine: What the web returns.
+            opzioni: Passed on to web_search.
+
+        Returns:
+            The result and the list of engines asked.
+        """
         modulo, chiamate = finto_ddgs(articoli, pagine)
         with mock.patch.dict(sys.modules, {"ddgs": modulo}), mock.patch("time.sleep"):
             return strumenti.web_search("energia", **opzioni), chiamate
@@ -101,6 +124,7 @@ class SoloPaginePubbliche(unittest.TestCase):
 
 
 class Risposta:
+    """A fake HTTP response, with only what scarica and fetch_page read."""
     def __init__(self, codice, location="", testo="<title>Un &amp; titolo</title>"):
         self.status_code = codice
         self.headers = {"location": location} if location else {}
@@ -109,6 +133,7 @@ class Risposta:
 
 
 class Cliente:
+    """A fake client that answers from a dictionary and notes the addresses asked."""
     def __init__(self, risposte):
         self.risposte = risposte
         self.chiesti = []

@@ -1,3 +1,5 @@
+// Checks restoring a backup copy: what is there now is saved first, long chats come back whole and
+// what does not come back is counted.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,10 +10,19 @@ import type { ArchivioFile, Conversation } from '../src/shared/types'
 
 loadStore()
 
+/** The folder of the backups, inside the temporary data. */
 const cartella = () => join(app.getPath('userData'), 'backup')
+/** Names of the files saved just before a restore, oldest first. */
 const prime = () => readdirSync(cartella()).filter((nome) => nome.startsWith('prima-di-rimettere-')).sort()
+/** A copy of the current archive with no chats. */
 const vuota = (): ArchivioFile => ({ ...structuredClone(esportaArchivio()), conversations: [] })
 
+/**
+ * A saved chat.
+ *
+ * @param titolo Title, also the prefix of the message ids.
+ * @param quanti How many messages.
+ */
 function chat(titolo: string, quanti = 1): Conversation {
   const nuova = getConversation(createConversation().id)!
   nuova.title = titolo
@@ -32,6 +43,7 @@ test('prima di rimettere una copia, quello di adesso resta in un file che si puÃ
 
 test('di quelle copie restano le ultime tre', async () => {
   for (let i = 0; i < 5; i += 1) {
+    // The file names carry the time: a short wait keeps them apart.
     await new Promise((resolve) => setTimeout(resolve, 3))
     importaArchivio(vuota())
   }

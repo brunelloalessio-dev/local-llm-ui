@@ -1,5 +1,5 @@
-// Il «per sempre» di partenza vale solo per chi installa da zero. Chi ha già dei dati
-// non deve trovarsi niente di diverso, e senza risposta alle domande non si perde niente.
+// Checks the first start. The «forever» default applies only to who installs from scratch: whoever
+// already has data must find nothing different, and with no answer to the questions nothing is lost.
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,6 +10,7 @@ import { PREPARAZIONE } from '../src/main/preparazione'
 import { getSettings, getState, importaArchivio, loadStore, primaVolta, sceltaFatta } from '../src/main/store'
 import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
 
+// ! Every system folder points to a temporary one, so no real data is ever read.
 const radice = mkdtempSync(join(tmpdir(), 'lume-avvio-'))
 for (const nome of ['appData', 'home', 'documents'] as const) {
   mkdirSync(join(radice, nome))
@@ -18,7 +19,7 @@ for (const nome of ['appData', 'home', 'documents'] as const) {
 delete process.env.LUME_DATI
 after(() => rmSync(radice, { recursive: true, force: true }))
 
-/** Una cartella dati a parte per ogni caso, con dentro quello che si vuole trovare. */
+/** A separate data folder for each case, with inside what one wants to find. */
 function cartellaDati(dati?: object | string): string {
   const cartella = mkdtempSync(join(radice, 'dati-'))
   app.setPath('userData', cartella)
@@ -26,14 +27,18 @@ function cartellaDati(dati?: object | string): string {
   return cartella
 }
 
+/** Writes a daily backup in a data folder. */
 function copia(cartella: string, dati: object): void {
   mkdirSync(join(cartella, 'backup'))
   writeFileSync(join(cartella, 'backup', 'dati-2026-01-01.json'), JSON.stringify(dati))
 }
 
+/** The saved file. */
 const suDisco = () => JSON.parse(readFileSync(join(app.getPath('userData'), 'dati.json'), 'utf8'))
+/** Ids of the chats left. */
 const rimaste = () => getState().conversations.map((chat) => chat.id)
 
+/** A saved chat last used `giorniFa` days ago. */
 function chat(id: string, giorniFa: number) {
   const quando = Date.now() - giorniFa * 86_400_000
   return {
@@ -109,14 +114,14 @@ test('l’importazione dalla vecchia app resta a 30 giorni, senza domande', () =
   mkdirSync(vecchiaApp)
   writeFileSync(join(vecchiaApp, 'dati.json'), JSON.stringify({ settings: {}, ...DUE_CHAT }))
   cartellaDati()
-  // La vecchia app si importa solo dall'app installata.
+  // The old app is imported only by the installed app.
   Object.assign(app, { isPackaged: true })
   try {
     loadStore()
     assert.equal(getSettings().retentionDays, 30)
     assert.equal(primaVolta(), false)
     assert.deepEqual(rimaste(), ['recente'])
-    // Anche se il file di prima non si legge: Lume c'era già.
+    // Even if the earlier file cannot be read: Lume was already there.
     writeFileSync(join(vecchiaApp, 'dati.json'), '{ rotto')
     cartellaDati()
     loadStore()

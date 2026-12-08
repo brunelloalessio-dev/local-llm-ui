@@ -1,3 +1,5 @@
+// Checks Stop, errors halfway and deleting a chat that is answering: what stays in the context and
+// that the pending searches do not start. Uses a fake model and a fake Python.
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -10,7 +12,7 @@ import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
 
-/** Un modello finto che si ferma a metà frase, oppure chiede tre ricerche. */
+/** A fake model that stops mid sentence, fails, or asks for three searches. */
 let modo: 'testo' | 'meta' | 'errore' | 'ricerche' = 'testo'
 let giri = 0
 const finto = createServer((req, res) => {
@@ -32,6 +34,7 @@ const finto = createServer((req, res) => {
   })
 })
 
+// Folder of the fake Python and the file where it notes each start.
 const cartella = mkdtempSync(join(tmpdir(), 'lume-python-'))
 const avviate = join(cartella, 'avviate')
 
@@ -39,7 +42,7 @@ before(async () => {
   await new Promise<void>((pronto) => finto.listen(0, '127.0.0.1', pronto))
   loadStore()
   updateSettings({ ollamaUrl: `http://127.0.0.1:${(finto.address() as AddressInfo).port}` })
-  // Un Python finto e lento, che segna ogni volta che parte. Su Windows non è uno script eseguibile.
+  // A fake, slow Python that notes every time it starts. On Windows a script is not executable.
   if (process.platform === 'win32') return
   const python = join(cartella, 'python3')
   writeFileSync(python, `#!/bin/sh\necho x >> '${avviate}'\nexec sleep 30\n`)
@@ -51,18 +54,22 @@ after(() => {
   finto.close()
 })
 
+/** Waits for `ms` milliseconds. */
 const attesa = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+/** Waits up to 3 seconds for a condition, and fails if it never comes true. */
 async function finche(condizione: () => boolean) {
   for (let giro = 0; giro < 300 && !condizione(); giro += 1) await attesa(10)
   assert.ok(condizione())
 }
 
 let n = 0
+/** A question with new message ids each time. */
 function richiesta(conversationId: string, text: string, webSearch = false): ChatStart {
   n += 1
   return { conversationId, userId: `u${n}`, assistantId: `a${n}`, text, mode: 'chat', model: 'm', webSearch }
 }
 
+/** The roles of the context of a chat, in order. */
 const ruoli = (id: string) => getConversation(id)!.transcript.map((turno) => turno.role)
 
 test('dopo Stop il modello ricorda la risposta a metà', async () => {
@@ -112,7 +119,7 @@ test('Stop durante la ricerca chiude subito e non fa partire le altre', { skip: 
   await finche(() => existsSync(avviate))
   const da = Date.now()
   stopChat()
-  // La chiusura è nello stesso istante: il messaggio dopo trova il contesto in ordine.
+  // It closes in the same instant: the next message finds the context in order.
   assert.ok(eventi.some((e) => e.type === 'aborted'))
   await startChat(() => {}, richiesta(chat.id, 'seconda domanda'))
   await lavoro

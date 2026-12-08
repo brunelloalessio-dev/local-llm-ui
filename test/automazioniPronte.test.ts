@@ -1,3 +1,5 @@
+// Checks the ready-made automations: what they hold, that turning one on does not run it at once,
+// and when they appear in the list of suggestions.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { creaServizio } from '../src/main/servizio'
@@ -15,8 +17,9 @@ import {
 loadStore()
 
 const [notizie, settimana] = GIA_PRONTE
-/** Dicembre 2026: il 7 è un lunedì. */
+/** A moment in December 2026, where the 7th is a Monday. */
 const il = (giorno: number, ore: number, minuti = 0) => new Date(2026, 11, giorno, ore, minuti)
+/** Ids of the ready-made automations still offered. */
 const inElenco = () => pronteDaMostrare(getAutomazioni()).map((pronta) => pronta.id)
 
 test('le due pronte si salvano così come sono, spente finché non le si tocca', () => {
@@ -27,7 +30,7 @@ test('le due pronte si salvano così come sono, spente finché non le si tocca',
       { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false }
     ]
   )
-  // Niente si perde passando dai controlli: né un nome troppo lungo né un campo scritto male.
+  // Nothing is lost going through the checks: no name too long and no field written wrong.
   for (const pronta of GIA_PRONTE) assert.deepEqual(normalizzaAutomazione(pronta), { ...pronta, dal: 0, esito: undefined })
   assert.equal(new Set([ID_DIGEST, ...GIA_PRONTE.map((pronta) => pronta.id)]).size, GIA_PRONTE.length + 1)
   assert.match(settimana.richiesta, /ricordi di me/)

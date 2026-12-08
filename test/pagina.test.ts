@@ -1,11 +1,20 @@
+// Checks how the phone refreshes its saved copy of the page (`shared/pagina.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { rinfrescaCopia, type Chiedi } from '../src/shared/pagina'
 
+/** A tiny page, told apart by the name of its script. */
 const pagina = (nome: string) => `<script src="/assets/${nome}.js"></script>`
 
+/**
+ * A fake `fetch` that notes what is asked.
+ *
+ * @param risposte Answer to give for each address.
+ * @returns The fake function and the list of requests received.
+ */
 function finto(risposte: (url: string) => Response) {
   const chieste: { url: string; cache?: string }[] = []
+  // Notes address and cache mode, then answers.
   const chiedi: Chiedi = async (url, opzioni) => {
     chieste.push({ url, cache: opzioni.cache })
     return risposte(url)

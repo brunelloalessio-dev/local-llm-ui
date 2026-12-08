@@ -1,3 +1,5 @@
+// Checks the data on disk: daily backup, recovery from a broken file, encrypted API key and cleanup
+// of old chats.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,7 +15,9 @@ import {
   updateSettings
 } from '../src/main/store'
 
+/** Path of the data file, inside the temporary data. */
 const dati = () => join(app.getPath('userData'), 'dati.json')
+/** Path of the backup folder. */
 const copie = () => join(app.getPath('userData'), 'backup')
 
 test('si fa una copia al giorno, con i dati di prima delle modifiche', () => {
@@ -48,7 +52,7 @@ test('una nota cambiata nel suo file non fa saltare la pulizia delle chat vecchi
   const vecchia = createConversation()
   vecchia.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
   vecchia.updatedAt = Date.now() - 40 * 86_400_000
-  // Crearne un'altra salva anche la vecchia com'è adesso, e le toglie il posto di chat aperta.
+  // Creating another one saves the old one too as it is now, and it is no longer the open chat.
   createConversation()
   const file = fileQuaderno(getSettings().quadernoId)!
   writeFileSync(file, 'Scritta a mano nel file.\n')

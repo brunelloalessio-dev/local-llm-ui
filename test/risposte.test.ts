@@ -1,3 +1,5 @@
+// Checks a reply while it is being written: what is in progress, Stop, repeated pieces, titles and
+// who falls behind. Uses a fake Ollama.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -9,11 +11,11 @@ import { createConversation, getConversation, loadStore, renameConversation, upd
 import { mettiVoce, unisciPezzo } from '../src/shared/pezzi'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
 
-/** Un Ollama finto che scrive mezza risposta e aspetta che le si dica di finire. */
+/** A fake Ollama that writes half a reply and waits to be told to finish. */
 let finisci: () => void = () => {}
-/** Il ragionamento che arriva prima della risposta, se c'è. */
+/** The reasoning that arrives before the reply, if any. */
 let pensiero = ''
-/** Quello che risponde alle richieste in un colpo solo: seguiti, memoria, titolo. */
+/** What it answers to one-shot requests: follow-ups, memory, title. */
 let coda = '{}'
 const finto = createServer((req, res) => {
   if (req.url === '/api/tags') return void res.end(JSON.stringify({ models: [{ name: 'm' }] }))
@@ -38,10 +40,12 @@ after(() => {
   finto.close()
 })
 
+/** A simple question in a chat; `n` keeps the message ids apart. */
 function richiesta(conversationId: string, n: number): ChatStart {
   return { conversationId, userId: `u${n}`, assistantId: `a${n}`, text: 'ciao', mode: 'chat', model: 'm', webSearch: false }
 }
 
+/** Waits up to 2 seconds for a condition, and fails if it never comes true. */
 async function finche(condizione: () => boolean) {
   for (let giro = 0; giro < 200 && !condizione(); giro += 1) await new Promise((r) => setTimeout(r, 10))
   assert.ok(condizione())
@@ -81,6 +85,7 @@ test('l’inizio è una foto del momento, e i pezzi ripetuti non raddoppiano il 
   const inizio = eventi.find((e) => e.type === 'inizio')
   assert.equal(inizio?.type === 'inizio' && inizio.conversation.messages.at(-1)?.content, '')
   const pezzi = eventi.filter((e) => e.type === 'token')
+  // Applies every piece received to a text, as a screen that already has part of it would.
   const applica = (testo: string) => pezzi.reduce((t, e) => unisciPezzo(t, e.delta, e.da), testo)
   assert.equal(applica(''), 'Mezza risposta')
   assert.equal(applica('Mezza risposta'), 'Mezza risposta')
@@ -91,6 +96,14 @@ test('l’inizio è una foto del momento, e i pezzi ripetuti non raddoppiano il 
 
 test('il titolo lo sceglie il modello al primo scambio, quello scritto a mano resta', async () => {
   coda = '{"titolo":"Saluti del mattino"}'
+  /**
+   * Gets one reply in a chat.
+   *
+   * @param id Chat.
+   * @param n Number for the message ids.
+   * @param mentreScrive Run while the reply is half written.
+   * @returns The `coda` event, with the title if any.
+   */
   const rispondi = async (id: string, n: number, mentreScrive = () => {}) => {
     const eventi: ChatEvent[] = []
     const lavoro = startChat((event) => eventi.push(event), richiesta(id, n))
@@ -124,12 +137,14 @@ test('chi resta indietro riceve il punto di partenza e capisce di aver perso pez
 })
 
 test('per lume.local si preferisce la Wi-Fi alla VPN', () => {
+  // A fake network card with one IPv4 address.
   const rete = (address: string) => [{ address, family: 'IPv4' as const, internal: false, netmask: '', mac: '', cidr: null }]
   assert.equal(indirizzoDiCasa({ utun4: rete('100.64.0.2'), en0: rete('192.168.1.20') }), '192.168.1.20')
   assert.equal(indirizzoDiCasa({ en0: rete('169.254.1.1') }), null)
 })
 
 test('di un ragionamento resta quanto è durato, di una risposta senza no', async () => {
+  /** Gets one reply and returns how many seconds of reasoning were saved with it. */
   const durata = async (n: number) => {
     const eventi: ChatEvent[] = []
     const chat = createConversation()

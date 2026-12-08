@@ -1,3 +1,5 @@
+// Checks that what arrives from the network is checked before use (`shared/richieste.ts`): wrong
+// shapes break nothing and change nothing.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,25 +10,26 @@ import { createConversation, getConversation, getSettings, getState, loadStore, 
 import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
 import { impostazioniRicevute, richiestaChat } from '../src/shared/richieste'
 
-// Valori a caso possono rimettere l'indirizzo di partenza, cioè l'Ollama vero: da qui non esce niente.
+// ! Random values can put back the default address, that is the real Ollama: nothing leaves here.
 globalThis.fetch = async () => {
   throw new Error('fetch failed')
 }
 
 loadStore()
 const servizio = creaServizio(() => {})
+// Who is asking: another device or the computer that acts as the server.
 const daFuori = { remoto: true }
 const dalComputer = { remoto: false }
 
 test('nessuna operazione cade su valori della forma sbagliata', async () => {
-  // «toString» che non è una funzione fa cadere chi prova a farne un testo.
+  // A «toString» that is not a function crashes whoever tries to turn it into text.
   const strano = { toString: 1, valueOf: 1 }
   const campi = ['id', 'title', 'model', 'quadernoId', 'conversationId', 'messageId', 'tieni', 'fissata', 'mode', 'webSearch']
   const impostazioni = Object.keys(getSettings())
   for (const valore of [undefined, null, 7, true, '', 'x'.repeat(5000), [], ['a'], {}, strano]) {
     const corpo = Object.fromEntries([...campi, ...impostazioni].map((campo) => [campo, valore]))
     for (const nome of NOMI_OPERAZIONI) {
-      // La prova avvierebbe il modello, e il file si aprirebbe davvero.
+      // The trial would start the model, and the file would really open.
       if (nome === 'provaAutomazione' || nome === 'apriQuaderno') continue
       for (const chi of [daFuori, dalComputer]) await assert.doesNotReject(async () => servizio[nome](corpo, chi), nome)
     }
@@ -76,18 +79,18 @@ test('un elenco di progetti rovinato non cancella i progetti né i loro file', (
 
 test('quello che mandano le pagine, anche le vecchie, passa come prima', () => {
   const tutte = getSettings()
-  // Le Impostazioni rimandano tutti i campi, con i numeri già numeri.
+  // The Settings send back every field, with numbers already numbers.
   assert.deepEqual(impostazioniRicevute({ ...tutte }), tutte)
   assert.deepEqual(impostazioniRicevute({ quadernoId: 'casa' }), { quadernoId: 'casa' })
   assert.deepEqual(impostazioniRicevute({ nota: 'solo la nota', digestOra: '' }), { nota: 'solo la nota', digestOra: '' })
-  // Dalla finestra i campi lasciati vuoti possono arrivare come undefined.
+  // From the window the fields left empty can arrive as undefined.
   const quaderni = [{ id: 'personale', nome: 'Personale', nota: '', consegna: undefined, fonti: undefined }]
   assert.deepEqual(impostazioniRicevute({ quaderni }), { quaderni })
 
   servizio.saveSettings({ ...tutte, temperature: 1.2, numCtx: 999999 }, daFuori)
   assert.equal(getSettings().temperature, 1.2)
   assert.equal(getSettings().numCtx, 131072)
-  // Senza indicare il progetto, come facevano le prime versioni.
+  // Without naming the project, as the first versions did.
   const quante = getState().conversations.length
   servizio.createConversation({}, daFuori)
   assert.equal(getState().conversations.length, quante + 1)
@@ -113,7 +116,7 @@ test('una chat cambia solo con valori che esistono', () => {
   servizio.decidiMemoria({ conversationId: chat.id, messageId: 'm', tieni: 'false' }, daFuori)
   assert.equal(chat.messages[0].memoria?.stato, 'proposta')
 
-  // Un id che non è di nessuna chat, e un elenco al posto di un id.
+  // An id that belongs to no chat, and a list in place of an id.
   servizio.setActive({ id: chat.id }, daFuori)
   servizio.setActive({ id: 'inventato' }, daFuori)
   servizio.deleteConversation({ id: [chat.id] }, daFuori)

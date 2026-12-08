@@ -1,3 +1,4 @@
+// Checks that screens are told about changes, and that each one stays on its own chat.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ascolta } from '../src/main/flusso'
@@ -12,6 +13,7 @@ test('chi cambia qualcosa avvisa gli altri schermi, chi guarda soltanto no', asy
   const servizio = creaServizio(() => {})
   const eventi: ChatEvent[] = []
   const smetti = ascolta((event) => eventi.push(event))
+  /** How many «something changed» notices arrived. */
   const avvisi = () => eventi.filter((event) => event.type === 'cambiato').length
   servizio.createConversation({}, { remoto: true })
   const id = getState().activeId!

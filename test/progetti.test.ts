@@ -1,3 +1,4 @@
+// Checks projects (`shared/quaderni.ts`): their instructions, and moving chats in and out.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
@@ -7,6 +8,7 @@ import { progettiDi, quadernoBase, quadernoDi } from '../src/shared/quaderni'
 
 loadStore()
 const servizio = creaServizio(() => {})
+// A request from the computer that acts as the server, not from another device.
 const qui = { remoto: false }
 
 updateSettings({
@@ -27,7 +29,7 @@ test('una chat nata in un progetto ne prende le istruzioni', async () => {
   assert.equal(chat.quadernoId, 'bagno')
   const progetto = quadernoDi(getSettings(), chat.quadernoId)!
   assert.match(systemPrompt('chat', false, progetto.nota, progetto.consegna), /prezzi in euro/)
-  // Un progetto che non c'è non si inventa.
+  // A project that does not exist is not made up.
   assert.equal(createConversation({ quadernoId: 'sparito' }).quadernoId, 'personale')
 })
 

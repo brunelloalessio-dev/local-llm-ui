@@ -1,3 +1,4 @@
+// Checks the disk space and the errors of a model download, against a fake Ollama.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -6,7 +7,7 @@ import { PREPARAZIONE } from '../src/main/preparazione'
 import { loadStore, updateSettings } from '../src/main/store'
 import { mancaSpazio, ollamaQui } from '../src/shared/scaricamento'
 
-/** Un Ollama finto: non scarica niente, manda solo le righe. */
+/** A fake Ollama: it downloads nothing, it only sends the lines. */
 let richiestaChiusa = false
 const finto = createServer((req, res) => {
   if (req.url !== '/api/pull') return void res.end(JSON.stringify({ models: [] }))
@@ -15,7 +16,7 @@ const finto = createServer((req, res) => {
   req.on('end', () => {
     if (JSON.parse(corpo).model === 'enorme:1b') {
       res.on('close', () => (richiestaChiusa = true))
-      // Un modello che non sta su nessun disco; la richiesta resta aperta, come uno scaricamento vero.
+      // A model that fits on no disk; the request stays open, as a real download would.
       return void res.write('{"status":"pulling a","digest":"a","total":1000000000000000000}\n')
     }
     res.write('{"status":"pulling a","digest":"a","total":100,"completed":40}\n')
@@ -33,6 +34,7 @@ after(() => {
   finto.close()
 })
 
+/** Starts a download and waits for the error it ends with. */
 async function errore(nome: string): Promise<string> {
   await PREPARAZIONE.scarica(nome)
   for (let giro = 0; giro < 150; giro += 1) {
@@ -47,9 +49,9 @@ test('il posto sul disco conta quello che resta da scaricare, più un margine', 
   assert.equal(mancaSpazio(20e9, 16e9), '')
   assert.match(mancaSpazio(10e9, 16e9), /almeno 7 GB/)
   assert.match(mancaSpazio(10.25e9, 16e9), /almeno 6,8 GB/)
-  // Ripreso a 14 GB su 16: bastano quelli che mancano.
+  // Resumed at 14 GB out of 16: what is missing is enough.
   assert.equal(mancaSpazio(5e9, 16e9 - 14e9), '')
-  // I pezzetti alla fine non fermano niente, e se il disco non si legge si va avanti.
+  // The small pieces at the end stop nothing, and if the disk cannot be read it goes on.
   assert.equal(mancaSpazio(1e9, 12_000), '')
   assert.equal(mancaSpazio(null, 16e9), '')
 })

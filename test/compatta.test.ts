@@ -1,3 +1,4 @@
+// Checks «Compatta», the summary that replaces the context of a long chat, against a fake model.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -6,7 +7,7 @@ import { compattaConversazione, startChat, stopChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, rewindLastTurn, saveConversation, updateSettings } from '../src/main/store'
 import { testoPerRiassunto } from '../src/shared/riassunto'
 
-/** Un modello finto che tiene da parte quello che gli chiedono di riassumere. */
+/** A fake model that keeps aside what it is asked to summarise; «trattieni» leaves it unanswered. */
 let daRiassumere: string[] = []
 let trattieni = false
 const finto = createServer((req, res) => {
@@ -34,11 +35,13 @@ after(() => {
 })
 
 let n = 0
+/** Sends a message in the chat `id` and waits for the reply. */
 async function scrivi(id: string, text: string) {
   n += 1
   await startChat(() => {}, { conversationId: id, userId: `u${n}`, assistantId: `a${n}`, text, mode: 'chat', model: 'm', webSearch: false })
 }
 
+/** What the model would read of the chat `id`, turn by turn. */
 const contesto = (id: string) => getConversation(id)!.transcript.map((turno) => turno.content)
 
 test('dopo Compatta, Rifai e Modifica non svuotano il contesto', async () => {
@@ -50,12 +53,12 @@ test('dopo Compatta, Rifai e Modifica non svuotano il contesto', async () => {
   assert.match(contesto(chat.id)[0], /^Riassunto della chat fin qui/)
   assert.equal(getConversation(chat.id)!.contestoCompatto, true)
 
-  // Un turno scritto dopo il riassunto si toglie come sempre, e il riassunto resta.
+  // A turn written after the summary is removed as always, and the summary stays.
   await scrivi(chat.id, 'E in inverno?')
   rewindLastTurn(chat.id)
   assert.equal(contesto(chat.id).length, 2)
 
-  // Tolto anche l'ultimo messaggio, non resta niente da ricordare.
+  // With the last message removed too, there is nothing left to remember.
   rewindLastTurn(chat.id)
   assert.deepEqual(contesto(chat.id), [])
   assert.equal(getConversation(chat.id)!.contestoCompatto, false)

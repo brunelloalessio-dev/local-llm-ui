@@ -1,3 +1,4 @@
+// Checks the operations shared by window and web page, and what another device can see and change.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { creaServizio, fotografia } from '../src/main/servizio'
@@ -32,6 +33,7 @@ test('da un altro dispositivo la chiave non si vede e i campi del Mac non cambia
 
 test('agli altri dispositivi non arrivano Python e indirizzo, solo il nome di un server altrove', () => {
   const prima = getSettings()
+  /** The fields that point at the computer, as another device receives them. */
   const visti = () => {
     const { pythonPath, ollamaUrl, openaiBaseUrl } = fotografia({ remoto: true }).settings
     return { pythonPath, ollamaUrl, openaiBaseUrl }

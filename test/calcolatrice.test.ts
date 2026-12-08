@@ -1,3 +1,5 @@
+// Checks the calculator (`shared/calcolatrice.ts`) and how a reply uses it as a tool, against a
+// fake Ollama.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -47,9 +49,12 @@ test('davanti a un conto ambiguo si ferma invece di indovinare', () => {
   assert.ok('errore' in calcola(undefined))
 })
 
+// What the fake Ollama received, and how it behaves in the current test: it asks for a
+// calculation, refuses tools, or asks for a web search that is off.
 type Richiesta = { stream?: boolean; messages: OllamaMessage[]; tools?: { function: { name: string } }[] }
 const richieste: Richiesta[] = []
 let modo: 'conto' | 'senza-strumenti' | 'ricerca-spenta' = 'conto'
+// The fake Ollama: asks for a tool after a user message, answers «Fatto.» after the tool result.
 const finto = createServer((req, res) => {
   if (req.url === '/api/tags' || req.url === '/api/ps') return void res.end(JSON.stringify({ models: [] }))
   let corpo = ''
@@ -82,6 +87,12 @@ after(() => {
   finto.close()
 })
 
+/**
+ * Sends one question in a new chat, with web search off, and waits for the reply.
+ *
+ * @param n Number that keeps the message ids apart.
+ * @returns The events sent, the saved chat and its last message.
+ */
 async function chiedi(n: number) {
   richieste.length = 0
   const chat = createConversation()

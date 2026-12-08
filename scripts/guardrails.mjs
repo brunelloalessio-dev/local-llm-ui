@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+/** Most lines of code a file can have, comment lines excluded. */
 export const MAX_LINES = 450
 
 const FOLDERS = ['src', 'test', 'scripts', 'python', '.claude/hooks']
@@ -15,8 +16,21 @@ const SKIPPED = new Set(['node_modules', '__pycache__'])
 // test/guardrails.test.mjs refuses new entries and bigger numbers.
 export const EXCEPTIONS = {}
 
+/**
+ * A path with forward slashes, so that Windows paths compare like the others.
+ *
+ * @param {string} path Path with either kind of slash.
+ * @returns {string} The same path with `/`.
+ */
 export const toPosix = (path) => path.replaceAll('\\', '/')
 
+/**
+ * Whether the rules apply to a file: code, inside the guarded folders or in the root.
+ *
+ * @param {string} file Path from the root of the repository.
+ * @returns {boolean}
+ * @example isGuarded('src/main/chat.ts') // true
+ */
 export const isGuarded = (file) => {
   const parts = toPosix(file).split('/')
   if (parts.some((part) => SKIPPED.has(part)) || !CODE.test(file)) return false
@@ -82,6 +96,12 @@ const DECLARATIONS = [
   /^export\s+default\s+(?:memo|forwardRef)\(\s*(?:function\s+)?([A-Z]\w*)/gm
 ]
 
+/**
+ * The components declared in a source, each name once.
+ *
+ * @param {string} source Text of a `.tsx` file, better without comments.
+ * @returns {string[]} Their names.
+ */
 export const componentsIn = (source) => [
   ...new Set(DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) => /[a-z]/.test(name)))
 ]
@@ -148,6 +168,13 @@ export function staleExceptions(sources, exceptions = EXCEPTIONS) {
   })
 }
 
+/**
+ * Reads every guarded file under a folder, subfolders included.
+ *
+ * @param {string} root Root of the repository.
+ * @param {string} folder Folder to read, from the root.
+ * @param {Record<string, string>} found Filled with the text of each file, by path.
+ */
 function walk(root, folder, found) {
   if (!existsSync(join(root, folder))) return
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
@@ -158,6 +185,12 @@ function walk(root, folder, found) {
   }
 }
 
+/**
+ * Everything the rules look at.
+ *
+ * @param {string} root Root of the repository.
+ * @returns {Record<string, string>} Text of every guarded file, by path.
+ */
 export function sourcesOf(root) {
   const found = {}
   for (const folder of FOLDERS) walk(root, folder, found)
@@ -168,6 +201,13 @@ export function sourcesOf(root) {
   return found
 }
 
+/**
+ * Checks the whole repository.
+ *
+ * @param {string} root Root of the repository.
+ * @param {object} [exceptions] What each file is still allowed to break.
+ * @returns {string[]} One sentence in Italian for each problem; empty if all is well.
+ */
 export function checkRepository(root, exceptions = EXCEPTIONS) {
   const sources = sourcesOf(root)
   return [
@@ -176,6 +216,7 @@ export function checkRepository(root, exceptions = EXCEPTIONS) {
   ]
 }
 
+/** Run from the command line: prints the problems and exits with 1 if there are any. */
 function main() {
   const problems = checkRepository(fileURLToPath(new URL('..', import.meta.url)))
   if (problems.length) {
@@ -186,7 +227,13 @@ function main() {
   console.log(open ? `Guardrail a posto, con ${open} file ancora in eccezione.` : 'Guardrail a posto.')
 }
 
-// Compared after resolving links: a plain comparison could exit 0 without checking anything.
+/**
+ * Whether this file was started with `node`, and not imported by the hook or by a test.
+ *
+ * ! Paths are compared after resolving links: a plain comparison could exit 0 without checking anything.
+ *
+ * @returns {boolean}
+ */
 const startedDirectly = () => {
   try {
     return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))

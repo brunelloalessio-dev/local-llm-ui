@@ -1,5 +1,7 @@
-// Apre una copia di Fioca con chat inventate, accanto all'app vera e senza toccarla.
-// npm run prova -- [--porta 8795] [--dati <cartella>] [--debug 9335] [--senza-build] [--senza-modello]
+// Opens a copy of Fioca with made-up chats, next to the real app and without touching it.
+// npm run prova -- [--porta 8795] [--dati <folder>] [--debug 9335] [--senza-build] [--senza-modello]
+// porta: port · dati: data folder · debug: remote debugging port · senza-build: skip the build ·
+// senza-modello: no model is reached
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -22,9 +24,19 @@ if (values.porta === '8787') throw new Error('La 8787 è dell’app installata: 
 const dati = values.dati ? resolve(values.dati) : mkdtempSync(join(tmpdir(), 'lume-prova-'))
 mkdirSync(dati, { recursive: true })
 const archivio = join(dati, 'dati.json')
-// Un indirizzo dove non risponde nessuno: la copia non può svegliare il modello.
+// ! An address where nobody answers: with --senza-modello the copy cannot wake the model.
 const SPENTO = 'http://127.0.0.1:9'
 
+/**
+ * A made-up chat, in the shape the app saves on disk.
+ *
+ * @param {string} id Id of the chat, also the prefix of its message ids.
+ * @param {string} title Title in the sidebar.
+ * @param {[string, string][]} turni Pairs of question and answer.
+ * @param {number} minutiFa How many minutes ago it was written.
+ * @returns {object} The chat.
+ * @example chat('faro', 'Il faro', [['E di giorno?', 'Si riconosce dai colori.']], 5)
+ */
 function chat(id, title, turni, minutiFa) {
   const quando = Date.now() - minutiFa * 60_000
   const messages = []
@@ -59,7 +71,7 @@ if (!existsSync(archivio)) {
     ], 60),
     { ...chat('piastrelle', 'Piastrelle del bagno', [['Quante piastrelle servono per 6 metri quadri?', 'Con piastrelle da 20 × 20 cm ne servono 150, più un 10% di scorta: 165.']], 90), quadernoId: 'casa' }
   ]
-  // Un progetto di esempio, per vedere le cartelle.
+  // A sample project, to see the folders.
   const settings = {
     quaderni: [
       { id: 'personale', nome: 'Personale', nota: '' },
@@ -70,13 +82,19 @@ if (!existsSync(archivio)) {
   }
   writeFileSync(archivio, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
 }
-// Dati già lì non si riscrivono: se parlano con un modello vero, meglio fermarsi.
+// Data already there is not rewritten: if it talks to a real model, better to stop.
 if (values['senza-modello'] && JSON.parse(readFileSync(archivio, 'utf8')).settings?.ollamaUrl !== SPENTO) {
   throw new Error('Quella cartella parla già con un modello: togli --dati o --senza-modello.')
 }
 
-// Su Windows npm e npx sono file .cmd: si lanciano attraverso la shell.
+// On Windows npm and npx are .cmd files: they are launched through the shell.
 const shell = process.platform === 'win32'
+/**
+ * Runs a command from the root of the repository, showing its output. Throws if it fails.
+ *
+ * @param {string} comando Program to run.
+ * @param {string[]} argomenti Its arguments.
+ */
 function esegui(comando, argomenti) {
   execFileSync(comando, argomenti, { cwd: radice, stdio: 'inherit', shell })
 }
@@ -94,5 +112,6 @@ const app = spawn('npx', argomenti, {
   shell,
   env: { ...process.env, LUME_DATI: dati, LUME_PORTA: values.porta }
 })
+// Closing this script closes the copy too.
 for (const segnale of ['SIGINT', 'SIGTERM']) process.on(segnale, () => app.kill(segnale))
 app.on('exit', (codice) => process.exit(codice ?? 0))

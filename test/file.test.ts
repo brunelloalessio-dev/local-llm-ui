@@ -1,3 +1,5 @@
+// Checks reading the files of the computer written in a message (`main/fileDelComputer.ts`):
+// how paths are recognised, and that nothing is read without permission.
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,9 +12,10 @@ import { loadStore, updateSettings } from '../src/main/store'
 import { percorsiNelTesto } from '../src/shared/fileScritti'
 
 loadStore()
-// Prima del permesso si chiede a Ollama se il modello è remoto: qui non deve rispondere nessuno.
+// ! Before the permission Ollama is asked whether the model is remote: here nobody must answer.
 updateSettings({ ollamaUrl: 'http://127.0.0.1:9' })
 
+// A temporary folder with a text file, a hidden file and a binary one.
 const cartella = realpathSync(mkdtempSync(join(tmpdir(), 'lume-file-')))
 mkdirSync(join(cartella, 'La mia cartella'))
 writeFileSync(join(cartella, 'La mia cartella', 'nota spese.txt'), 'pane 3 euro')
@@ -21,7 +24,7 @@ writeFileSync(join(cartella, 'programma.bin'), Buffer.from([1, 0, 2]))
 const nota = join(cartella, 'La mia cartella', 'nota spese.txt')
 after(() => rmSync(cartella, { recursive: true, force: true }))
 
-/** La finestrella del permesso, finta: si decide prima cosa si preme. */
+/** The fake permission box: what gets pressed is decided beforehand. */
 let premuto = 0
 let domande: { message: string; detail?: string }[] = []
 Object.assign(dialog, {
@@ -31,10 +34,12 @@ Object.assign(dialog, {
   }
 })
 const finestra = {} as BrowserWindow
+/** Checks a message for paths, with these documents already attached. */
 const guarda = (testo: string, documenti: string[] = []) => {
   domande = []
   return guardaPercorsi(finestra, testo, { documenti, foto: false })
 }
+/** Like `guarda`, expects the files to be read and returns pairs of name and content. */
 const letto = async (testo: string) => {
   const esito = await guarda(testo)
   assert.equal(esito.esito, 'letti', testo)
@@ -70,7 +75,7 @@ test('senza permesso non legge niente', async () => {
   assert.ok(domande[0].detail?.includes(nota))
   premuto = 2
   assert.deepEqual(await guarda(nota), { esito: 'annulla' })
-  // Già allegato: non si chiede un'altra volta.
+  // Already attached: it is not asked again.
   assert.deepEqual(await guarda(nota, ['nota spese.txt']), { esito: 'niente' })
   assert.equal(domande.length, 0)
 })

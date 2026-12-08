@@ -1,3 +1,5 @@
+// Checks the automations as they run, starting with the daily digest: the move from the old setting,
+// catching up, retries and one reply at a time. Uses a fake model.
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -23,9 +25,10 @@ import {
 import { MAX_AUTOMAZIONI, testoPronta, type Automazione } from '../src/shared/automazioni'
 import { richiestaDigest } from '../src/shared/digest'
 
+// How the fake model behaves: what it answers and whether it looks switched off.
 let risposta = 'Ecco il digest.'
 let spento = false
-/** Acceso: la risposta resta in sospeso finché non si chiama `finisci`. */
+/** On: the answer stays pending until `finisci` is called. */
 let trattieni = false
 let finisci: (() => void) | null = null
 const finto = createServer((req, res) => {
@@ -38,11 +41,13 @@ const finto = createServer((req, res) => {
   req.on('data', (pezzo) => (corpo += pezzo))
   req.on('end', () => {
     if (JSON.parse(corpo).stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
+    // Sends the whole answer and closes.
     const scrivi = () => res.end(JSON.stringify({ message: { content: risposta }, done: true }) + '\n')
     if (trattieni) finisci = scrivi
     else scrivi()
   })
 })
+/** Address of the fake model. */
 const indirizzo = () => `http://127.0.0.1:${(finto.address() as AddressInfo).port}`
 
 before(() => new Promise<void>((pronto) => finto.listen(0, '127.0.0.1', pronto)))
@@ -51,13 +56,15 @@ after(() => {
   finto.close()
 })
 
-/** Dicembre 2026: il 7 è un lunedì. */
+/** A moment in December 2026, where the 7th is a Monday. */
 const il = (giorno: number, ore: number, minuti = 0) => new Date(2026, 11, giorno, ore, minuti)
+/** The outcome of an automation done at the first attempt on that day. */
 const fatto = (giorno: string) => ({ giorno, tentativi: 1, fatto: true, quando: 1 })
 
+/** What an earlier version left in `dati.json`. */
 type Prima = { settings?: Record<string, unknown>; digest?: unknown; automazioni?: unknown }
 
-/** Un computer a parte: con il dati.json lasciato da prima, oppure appena installato. */
+/** A separate computer: with the dati.json left from before, or just installed. */
 function parti(prima?: Prima): void {
   const cartella = mkdtempSync(join(app.getPath('temp'), 'caso-'))
   app.setPath('userData', cartella)
@@ -70,21 +77,36 @@ function parti(prima?: Prima): void {
   risposta = 'Ecco il digest.'
 }
 
+/** The saved file, as it is now. */
 const suDisco = () => JSON.parse(readFileSync(join(app.getPath('userData'), 'dati.json'), 'utf8'))
+/** The digest automation, as it is now. */
 const digest = () => getAutomazioni().find((automazione) => automazione.id === 'digest')!
+/** The saved chats, as they are now. */
 const chat = () => getState().conversations
 
+/**
+ * One round of the automation check.
+ *
+ * @param quando The time to pretend it is.
+ * @returns The automations whose reply is ready.
+ */
 async function giro(quando: Date): Promise<Pronta[]> {
   const pronte: Pronta[] = []
   await controllaAutomazioni(quando, (pronta) => pronte.push(pronta))
   return pronte
 }
 
+/** Waits up to 2 seconds for a condition, and fails if it never comes true. */
 async function finche(condizione: () => boolean) {
   for (let n = 0; n < 200 && !condizione(); n += 1) await new Promise((r) => setTimeout(r, 10))
   assert.ok(condizione())
 }
 
+/**
+ * An automation that is on, every day at 07:00, ready to be saved.
+ *
+ * @param altro Fields to change.
+ */
 function nuova(altro: Partial<Automazione>) {
   return {
     id: 'a',
@@ -142,11 +164,11 @@ test('il passaggio si fa una volta sola: un elenco vuoto resta vuoto', async () 
   loadStore()
   assert.deepEqual(getAutomazioni(), [])
   assert.deepEqual(suDisco().automazioni, [])
-  // Quello che si legge dice la verità: non c'è nessun digest acceso.
+  // What is read tells the truth: no digest is on.
   assert.equal(getSettings().digestOra, '')
   await giro(il(7, 7, 31))
   assert.equal(chat().length, 0)
-  // Chi lo riaccende dalle Impostazioni lo ritrova.
+  // Whoever turns it on again from the Settings finds it.
   updateSettings({ digestOra: '07:30' }, il(7, 6))
   assert.equal(digest().attiva, true)
   assert.equal(getSettings().digestOra, '07:30')
@@ -166,18 +188,18 @@ test('acceso o spostato quando l’ora di oggi è già passata, aspetta domani',
   updateSettings({ digestOra: '07:30' }, il(7, 8))
   await giro(il(7, 8, 1))
   assert.equal(chat().length, 0)
-  // Le Impostazioni risalvano tutto, anche quello che non si è toccato.
+  // The Settings save everything again, also what was not touched.
   updateSettings({ ...getSettings() }, il(7, 9))
   assert.equal(digest().dal, il(7, 8).getTime())
   await giro(il(8, 7, 30))
   assert.equal(chat().length, 1)
 
-  // Spostato più avanti dopo averlo fatto: per oggi basta.
+  // Moved later after it was done: that is enough for today.
   updateSettings({ digestOra: '09:00' }, il(8, 8))
   await giro(il(8, 9))
   assert.equal(chat().length, 1)
 
-  // Spostato indietro, a un'ora già passata.
+  // Moved earlier, to a time already past.
   updateSettings({ digestOra: '06:00' }, il(9, 12))
   await giro(il(9, 12, 1))
   assert.equal(chat().length, 1)
@@ -199,7 +221,7 @@ test('prepara la chat senza spostare quella aperta', async () => {
   parti()
   const aperta = createConversation()
   setActive(aperta.id)
-  // Anche con un progetto scelto, il digest del mattino resta fuori dalle cartelle.
+  // Even with a project chosen, the morning digest stays out of the folders.
   updateSettings({ quaderni: [...getSettings().quaderni, { id: 'casa', nome: 'Casa', nota: '' }], quadernoId: 'casa' })
   updateSettings({ digestOra: '07:30' }, il(7, 7))
   const pronte = await giro(il(7, 7, 31))

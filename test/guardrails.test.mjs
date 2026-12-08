@@ -1,3 +1,4 @@
+// Checks the file rules (`scripts/guardrails.mjs`) and the Claude Code hook that applies them.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -21,6 +22,7 @@ import {
 // never add one or raise a number.
 const CEILING = {}
 
+/** A source with this many lines of code, plus a comment line. */
 const long = (lines) => '// not counted\n' + 'x\n'.repeat(lines)
 
 test('the repository respects the rules', () => {
@@ -45,6 +47,7 @@ test('blank lines count, a final newline does not, and the limit is included', (
   assert.deepEqual(measure('src/a.ts', long(MAX_LINES + 1)), { lines: MAX_LINES + 1 })
 })
 
+/** How many lines count in a file made of these lines. */
 const count = (file, ...lines) => codeLines(lines.join('\n'), file).length
 
 test('comment lines do not count, code next to a comment does', () => {
@@ -117,10 +120,12 @@ writeFileSync(
   `export * from ${JSON.stringify(new URL('../scripts/guardrails.mjs', import.meta.url).href)}\n`
 )
 
+/** Runs the hook as Claude Code does, with the given text on stdin. */
 function hook(input) {
   const path = fileURLToPath(new URL('../.claude/hooks/guardrails.mjs', import.meta.url))
   return spawnSync(process.execPath, [path], { input, encoding: 'utf8' })
 }
+/** Writes a file in the fake project and returns what the hook would receive for it. */
 const written = (name, content) => {
   const file_path = join(project, 'src', name)
   writeFileSync(file_path, content)

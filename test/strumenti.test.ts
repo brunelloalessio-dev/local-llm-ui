@@ -1,3 +1,4 @@
+// Checks the web tools from the app side: the Python error and the warning to the model about pages.
 import assert from 'node:assert/strict'
 import { homedir } from 'node:os'
 import { join } from 'node:path'

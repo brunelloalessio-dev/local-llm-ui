@@ -1,7 +1,9 @@
+// Checks where the window opens again (`shared/finestra.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { finestraDaRiaprire } from '../src/shared/finestra'
 
+// Two screens: the laptop and an external one to its right.
 const portatile = { x: 0, y: 25, width: 1512, height: 920 }
 const esterno = { x: 1512, y: 0, width: 2560, height: 1410 }
 

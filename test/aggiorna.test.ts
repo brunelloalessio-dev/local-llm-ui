@@ -1,3 +1,5 @@
+// Checks the app update (`main/aggiorna.ts`): the script that swaps the old copy for the new one,
+// and the sha256 check of the downloaded file.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -6,6 +8,14 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { controllaImpronta, scriptSostituzione } from '../src/main/aggiorna'
 
+/**
+ * Builds a fake installed app and a fake mounted disk, then runs the swap script on them.
+ *
+ * @param conNuova Whether the disk holds the new version.
+ * @param nome Name of the app on the disk.
+ * @returns The path of the installed app.
+ * @example scena(false) // the copy fails: the old version must stay
+ */
 function scena(conNuova: boolean, nome = 'Lume.app') {
   const radice = mkdtempSync(join(tmpdir(), 'lume-aggiorna-'))
   const bin = join(radice, 'bin')
@@ -19,7 +29,7 @@ function scena(conNuova: boolean, nome = 'Lume.app') {
     mkdirSync(join(volume, nome))
     writeFileSync(join(volume, nome, 'versione'), 'nuova')
   }
-  // Comandi di macOS finti: lo script non deve aprire né smontare nulla.
+  // ! Fake macOS commands: the script must not open or unmount anything.
   for (const nome of ['open', 'xattr', 'hdiutil']) {
     writeFileSync(join(bin, nome), '#!/bin/sh\nexit 0\n')
     chmodSync(join(bin, nome), 0o755)
@@ -29,7 +39,7 @@ function scena(conNuova: boolean, nome = 'Lume.app') {
   return destinazione
 }
 
-// Lo script di sostituzione è per il Mac: su Windows fa tutto l'installer.
+// The swap script is for the Mac: on Windows the installer does it all.
 const nonSuWindows = { skip: process.platform === 'win32' }
 
 test('l’aggiornamento mette la versione nuova', nonSuWindows, () => {

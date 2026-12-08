@@ -1,8 +1,13 @@
+// Saves the icon that macOS shows for an app bundle, already shaped as the system draws it, as a
+// 1024 × 1024 PNG with a transparent background. Run by `scripts/icona.mjs`.
+//
+// Usage: swift dock.swift <bundle.app> <out.png>
 import AppKit
 
 let bundle = CommandLine.arguments[1]
 let out = CommandLine.arguments[2]
 let image = NSWorkspace.shared.icon(forFile: bundle)
+// A bitmap of our own fixes the size in pixels: drawing into an NSImage would follow the screen scale.
 let rep = NSBitmapImageRep(
   bitmapDataPlanes: nil,
   pixelsWide: 1024,
