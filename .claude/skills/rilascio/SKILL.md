@@ -49,7 +49,7 @@ Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde. Se chi usa
 
 ## 5. Commit
 
-Messaggio: «Porta Fioca alla versione X.Y.Z.» Poi `git push`.
+Messaggio: «Bumps Fioca to version X.Y.Z.» Poi `git push`.
 
 ## 6. Installer e release (chiedi prima)
 
