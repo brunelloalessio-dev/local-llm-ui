@@ -23,8 +23,55 @@ export const isGuarded = (file) => {
   return parts.length === 1 || FOLDERS.some((folder) => toPosix(file).startsWith(`${folder}/`))
 }
 
-// Counted like `wc -l`, so the numbers match what anyone can check by hand.
-export const countLines = (text) => (text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0))
+/**
+ * Drops the lines that hold only a comment, so that explaining the code never makes a file «too long».
+ *
+ * ! A block comment is recognised only when it opens at the start of a line: a `/*` inside a string,
+ * such as `'image/*'`, must not hide the code after it. A line with code and a comment is code.
+ *
+ * @param {string} source Text of the file.
+ * @param {string} file Its name: the extension says which comments the language has.
+ * @returns {string[]} The lines that count, blank ones included.
+ * @example codeLines('// why\nconst a = 1\n', 'a.ts') // ['const a = 1']
+ */
+export function codeLines(source, file) {
+  const lines = source.split('\n')
+  if (lines.at(-1) === '') lines.pop()
+  const python = file.endsWith('.py')
+  const opening = python ? /^("""|''')/ : file.endsWith('.html') ? /^(<!--)/ : /^\{?(\/\*)/
+  const single = python ? /^#(?!!)/ : /\.(css|html)$/.test(file) ? null : /^\/\//
+  const closing = { '/*': '*/', '<!--': '-->', '"""': '"""', "'''": "'''" }
+  const kept = []
+  let end = '' // what closes the comment we are inside
+  let text = '' // what closes a Python string opened after some code: its lines are code
+  for (const line of lines) {
+    let rest = line.trim()
+    if (text) {
+      kept.push(line)
+      if (rest.includes(text)) text = ''
+      continue
+    }
+    if (!end) {
+      const opened = rest.match(opening)
+      if (!opened) {
+        if (single?.test(rest)) continue
+        kept.push(line)
+        const quotes = python && ['"""', "'''"].find((mark) => rest.split(mark).length % 2 === 0)
+        if (quotes) text = quotes
+        continue
+      }
+      end = closing[opened[1]]
+      rest = rest.slice(opened[0].length)
+    }
+    const at = rest.indexOf(end)
+    if (at < 0) continue
+    // Something after the closing mark (other than the brace of a JSX comment) is code.
+    const after = rest.slice(at + end.length).replace(/^\}/, '').trim()
+    end = ''
+    if (after && !single?.test(after)) kept.push(line)
+  }
+  return kept
+}
 
 // Only declarations at the start of a line. A lowercase letter is required, so that constants
 // such as `URL_RE` are not taken for components. Components declared inside another one are
@@ -39,13 +86,21 @@ export const componentsIn = (source) => [
   ...new Set(DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) => /[a-z]/.test(name)))
 ]
 
-/** What a file does against the rules: `lines`, `components` and `name`, only when broken. */
+/**
+ * What a file does against the rules.
+ *
+ * @param {string} file Path from the root of the repository, with forward slashes.
+ * @param {string} source Text of the file.
+ * @returns {{lines?: number, components?: number, name?: string}} Only the broken rules; `{}` if none.
+ */
 export function measure(file, source) {
   const broken = {}
-  const lines = countLines(source)
+  const code = codeLines(source, file)
+  const lines = code.length
   if (lines > MAX_LINES) broken.lines = lines
   if (file.endsWith('.tsx')) {
-    const found = componentsIn(source)
+    // Comments are left out: an example in one is not a component.
+    const found = componentsIn(code.join('\n'))
     if (found.length > 1) broken.components = found.length
     else if (found.length === 1 && found[0] !== basename(file, '.tsx')) broken.name = found[0]
   }
@@ -53,12 +108,19 @@ export function measure(file, source) {
 }
 
 const EXPLAIN = {
-  lines: (value) => `${value} righe, il massimo è ${MAX_LINES}: va diviso`,
+  lines: (value) => `${value} righe senza i commenti, il massimo è ${MAX_LINES}: va diviso`,
   components: (value) => `${value} componenti nello stesso file: uno solo per file`,
   name: (value) => `il componente è ${value}: il file deve chiamarsi ${value}.tsx`
 }
 
-/** New violations, or old ones that got worse. */
+/**
+ * New violations, or old ones that got worse.
+ *
+ * @param {string} file Path from the root of the repository, with forward slashes.
+ * @param {string} source Text of the file.
+ * @param {object} [exceptions] What each file is still allowed to break.
+ * @returns {string[]} One sentence in Italian for each problem.
+ */
 export function violations(file, source, exceptions = EXCEPTIONS) {
   const allowed = exceptions[file] ?? {}
   return Object.entries(measure(file, source))
@@ -66,7 +128,13 @@ export function violations(file, source, exceptions = EXCEPTIONS) {
     .map(([rule, value]) => `${file}: ${EXPLAIN[rule](value)}`)
 }
 
-/** Exceptions that promise more than the file needs: they must be lowered or removed. */
+/**
+ * Exceptions that promise more than the file needs: they must be lowered or removed.
+ *
+ * @param {Record<string, string>} sources Text of every guarded file, by path.
+ * @param {object} [exceptions] What each file is still allowed to break.
+ * @returns {string[]} One sentence in Italian for each exception to fix.
+ */
 export function staleExceptions(sources, exceptions = EXCEPTIONS) {
   return Object.entries(exceptions).flatMap(([file, allowed]) => {
     const broken = file in sources ? measure(file, sources[file]) : {}

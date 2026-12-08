@@ -20,6 +20,8 @@ file, types, tests). Look for what it cannot see:
    stays only in the window, «Resta sul computer» must be true.
 2. **Language:** new code, comments and test names in English; interface texts in Italian and English
    in `src/shared/lingue/`. Names saved on disk or sent over the network are not renamed.
+   Functions and components that are new or changed carry the comment asked in «Commenti», and it
+   matches what the code does.
 3. **Components declared inside another component**, which the guardrail script cannot see.
 4. **When the task is a move or a split:** behaviour, markup, class names, texts, hook order and the
    order of effects must be as before. A lost `key`, a state that now lives one level lower, a

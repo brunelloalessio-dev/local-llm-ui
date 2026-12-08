@@ -50,14 +50,24 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 - L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - Commit: una frase al presente, terza persona («Fa…», «Aggiunge…», «Non ricarica più…»), poi se serve poche righe sul perché.
-- I commenti dicono il perché, non il cosa.
+- Come si commenta: vedi «Commenti».
 - Niente librerie nuove se bastano poche righe.
+
+## Commenti
+
+Il codice è pubblico e qualcuno lo leggerà e lo toccherà: i commenti, in inglese, servono a lui.
+
+- **Sopra ogni funzione e componente** un blocco `/** … */` (in Python una docstring): cosa fa, i parametri (`@param`), cosa restituisce (`@returns`) e un `@example` quando da solo non si capisce. Di un componente si dice cosa mostra e cosa sono le sue props.
+- **Dentro il codice** si spiega il perché, non si ripete il cosa.
+- Le evidenze di Better Comments (estensione di VS Code): `!` una trappola da non rompere, `?` un dubbio aperto, `TODO:` una cosa da fare, `*` un punto da notare. Niente codice lasciato commentato.
+- Il codice scritto o cambiato da ora segue la regola. A quello di prima i commenti si aggiungono con calma, in chat a parte (vedi il piano).
 
 ## Grandezza dei file
 
 Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code le sente anche mentre scrive (`.claude/hooks/guardrails.mjs`); gli altri agenti lanciano `npm run guardrails`.
 
 - **Al massimo 450 righe per file**: codice, CSS, HTML, test, script, Python e testi delle lingue. Non valgono per Markdown, JSON, YAML e licenze.
+- **I commenti non contano**: le righe fatte solo di commento sono escluse, le righe vuote no. Spiegare non deve mai costare spazio.
 - **Un solo componente per file `.tsx`**, anche se piccolo, e il file porta il suo nome, in PascalCase.
 - Un componente non si dichiara dentro un altro: lo script non lo vede.
 - Le eccezioni stanno in `EXCEPTIONS`, nello script, e possono solo diminuire. Non se ne aggiungono: si divide il file.

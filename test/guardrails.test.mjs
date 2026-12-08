@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import {
   checkRepository,
   componentsIn,
-  countLines,
+  codeLines,
   EXCEPTIONS,
   isGuarded,
   MAX_LINES,
@@ -21,7 +21,7 @@ import {
 // never add one or raise a number.
 const CEILING = {}
 
-const long = (lines) => 'x\n'.repeat(lines)
+const long = (lines) => '// not counted\n' + 'x\n'.repeat(lines)
 
 test('the repository respects the rules', () => {
   assert.deepEqual(checkRepository(fileURLToPath(new URL('..', import.meta.url))), [])
@@ -37,12 +37,32 @@ test('the exceptions can only get shorter', () => {
   }
 })
 
-test('lines are counted like wc, and the limit is included', () => {
-  assert.equal(countLines(''), 0)
-  assert.equal(countLines('a\n'), 1)
-  assert.equal(countLines('a\r\nb'), 2)
+test('blank lines count, a final newline does not, and the limit is included', () => {
+  assert.equal(codeLines('', 'a.ts').length, 0)
+  assert.equal(codeLines('a\n', 'a.ts').length, 1)
+  assert.equal(codeLines('a\r\n\r\nb', 'a.ts').length, 3)
   assert.deepEqual(measure('src/a.ts', long(MAX_LINES)), {})
   assert.deepEqual(measure('src/a.ts', long(MAX_LINES + 1)), { lines: MAX_LINES + 1 })
+})
+
+const count = (file, ...lines) => codeLines(lines.join('\n'), file).length
+
+test('comment lines do not count, code next to a comment does', () => {
+  assert.equal(count('a.ts', '// one', '/**', ' * @param a', ' */', 'a() // why', '/* x */ b()'), 2)
+  assert.equal(count('a.tsx', '{/* one */}', '{/* two', '   three */}', '<div />'), 1)
+  assert.equal(count('a.css', '/* one', ' two */', '.a {}'), 1)
+  assert.equal(count('a.html', '<!-- one', 'two -->', '<p></p>'), 1)
+  assert.equal(count('a.py', '# one', 'def f():', '    """Two', '', '    lines."""', '    return 1'), 2)
+})
+
+test('a mark inside a string does not hide the code after it', () => {
+  assert.equal(count('a.ts', "const type = 'image/*'", 'a()', 'b()'), 3)
+  assert.equal(count('a.py', 'text = """', '# not a comment', '"""', 'a()'), 4)
+  assert.equal(count('a.py', '#!/usr/bin/env python3'), 1)
+})
+
+test('a component named in a comment is not a component', () => {
+  assert.deepEqual(measure('src/Flag.tsx', '/*\nfunction Menu() {}\n*/\nexport function Flag() {}'), {})
 })
 
 test('components are found in every usual form, and constants are not', () => {
