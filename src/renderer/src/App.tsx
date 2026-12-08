@@ -8,7 +8,7 @@ import { servizioEsterno } from '../../shared/modello'
 import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { daAvvisare, inScadenza, segnoScadenza } from '../../shared/archivio'
 import type { Prova } from '../../shared/prove'
-import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
+import type { ChatEvent, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
 import { AggiornaPagina } from './components/phone/AggiornaPagina'
 import { AvvisoScadenza, ChatInScadenza, leggiViste, segnaViste } from './components/sidebar/Scadenze'
 import { ChatEliminata } from './components/sidebar/ChatEliminata'
@@ -26,16 +26,7 @@ import { chiudiAvvio } from './avvio'
 import { LinguaContext } from './lingua'
 import { SettingsModal } from './components/settings/SettingsModal'
 import { Sidebar } from './components/sidebar/Sidebar'
-
-type Pending = {
-  conversationId: string
-  messageId: string
-  content: string
-  thinking: string
-  da?: number
-  daThinking?: number
-}
-type Attesa = { conversationId: string; text: string; image: string | null; documenti: Documento[] }
+import { type Pending, type Attesa, replaceConversation, patchMessage } from './app/conversationState'
 
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
@@ -1054,34 +1045,4 @@ export default function App() {
     </Tooltip.Provider>
     </LinguaContext.Provider>
   )
-}
-
-function replaceConversation(current: PersistedState | null, conversation: Conversation): PersistedState | null {
-  if (!current) return current
-  const exists = current.conversations.some((item) => item.id === conversation.id)
-  const conversations = exists
-    ? current.conversations.map((item) => (item.id === conversation.id ? conversation : item))
-    : [conversation, ...current.conversations]
-  return {
-    ...current,
-    conversations: conversations.sort((a, b) => b.updatedAt - a.updatedAt),
-    activeId: current.activeId
-  }
-}
-
-function patchMessage(
-  current: PersistedState | null,
-  conversationId: string,
-  messageId: string,
-  update: (message: Conversation['messages'][number]) => Conversation['messages'][number]
-): PersistedState | null {
-  if (!current) return current
-  return {
-    ...current,
-    conversations: current.conversations.map((conversation) =>
-      conversation.id === conversationId
-        ? { ...conversation, messages: conversation.messages.map((message) => (message.id === messageId ? update(message) : message)) }
-        : conversation
-    )
-  }
 }

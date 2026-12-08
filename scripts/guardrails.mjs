@@ -14,7 +14,7 @@ const SKIPPED = new Set(['node_modules', '__pycache__'])
 // Files that broke a rule when the rules arrived. This list can only get shorter:
 // test/guardrails.test.mjs refuses new entries and bigger numbers.
 export const EXCEPTIONS = {
-  'src/renderer/src/App.tsx': { lines: 1087 },
+  'src/renderer/src/App.tsx': { lines: 1048 },
   'src/renderer/src/components/onboarding/Accesso.tsx': { components: 2 },
   'src/renderer/src/components/automations/AutomazioniFoglio.tsx': { components: 3 },
   'src/renderer/src/components/chat/ChatPane.tsx': { lines: 1218, components: 13 },
