@@ -1,7 +1,16 @@
 import { comeTenerle, fraseScadenza, quandoScade, type InScadenza } from '../../../../shared/archivio'
 import { Foglio } from '../common/Foglio'
 
-/** I titoli, per aprirle o fissarle. */
+/**
+ * The sheet with the titles of the chats about to be deleted, to open or pin them.
+ *
+ * @param props.lista chats about to be deleted, with the days left
+ * @param props.fissate how many chats are already pinned: no more than two
+ * @param props.onApri opens a chat
+ * @param props.onFissa pins a chat
+ * @param props.onClose closes the sheet
+ * @returns the sheet
+ */
 export function ChatInScadenza({
   lista,
   fissate,
@@ -41,7 +50,7 @@ export function ChatInScadenza({
         ))}
       </ul>
       {lista.length > 0 && (
-        // Aprirla non cambia la sua data: va detto, o sembra di averla salvata.
+        // Opening it does not change its date: say so, or it looks like it has been saved.
         <p className="mt-3 text-xs leading-5 text-white/55">Aprirla non basta a tenerla. {comeTenerle(lista.length, fissate)}</p>
       )}
     </Foglio>

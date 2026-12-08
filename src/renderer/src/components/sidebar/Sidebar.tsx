@@ -24,10 +24,37 @@ import { SidebarFooter } from './SidebarFooter'
 import { NomeFioca } from '../common/NomeFioca'
 import { estratto, type Gruppo, gruppoDi, CARTELLE, cartelleRicordate } from './chatList'
 
+// Classes shared by the menus: one entry, the box, and the three-dots button (on touch screens always visible).
 const VOCE = 'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[disabled]:cursor-default data-[disabled]:text-white/30 data-[highlighted]:bg-white/10'
 const MENU = 'z-20 w-48 rounded-xl border border-white/10 bg-[#1a1a1a] p-1 text-sm shadow-xl'
 const PUNTINI = 'rounded-md p-1 text-white/45 opacity-100 hover:bg-white/10 hover:text-white focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 data-[state=open]:opacity-100'
 
+/**
+ * The left column: new chat, automations, search, project folders and chats by date.
+ *
+ * @param props.quaderni all notebooks: the base one and the projects
+ * @param props.onNewIn starts a chat inside a project
+ * @param props.onProgetto opens the instructions of a project; an empty id creates one
+ * @param props.onSposta moves a chat to another notebook
+ * @param props.conversations all chats
+ * @param props.activeId chat on screen
+ * @param props.status state of the model server
+ * @param props.model model in use
+ * @param props.streamingConversationId chat that is being answered, if any
+ * @param props.onNew starts a chat
+ * @param props.onSelect opens a chat, optionally on the searched words
+ * @param props.onRename changes a title
+ * @param props.onDelete deletes a chat
+ * @param props.onFissa pins or unpins a chat
+ * @param props.onAutomazioni opens the automations; absent to hide the entry
+ * @param props.onUnload frees the memory used by the model
+ * @param props.unloading true while freeing it
+ * @param props.onOpenSettings opens Settings
+ * @param props.proveFatte how many first steps are done
+ * @param props.onProve opens the first steps
+ * @param props.onClose closes the drawer on a phone
+ * @returns the sidebar
+ */
 export function Sidebar({
   quaderni,
   onNewIn,
@@ -53,7 +80,7 @@ export function Sidebar({
 }: {
   quaderni: Quaderno[]
   onNewIn: (progettoId: string) => void
-  /** Apre le istruzioni di un progetto; senza id ne crea uno. */
+  /** Opens the instructions of a project; without an id it creates one. */
   onProgetto: (id: string) => void
   onSposta: (conversationId: string, quadernoId: string) => void
   conversations: Conversation[]
@@ -83,6 +110,7 @@ export function Sidebar({
   const visibili = (filtro
     ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(filtro) || Boolean(estratto(conversation, filtro)))
     : conversations
+  // Pinned chats first, then the most recently changed.
   ).slice().sort((a, b) => {
     const fa = a.fissata ? 1 : 0
     const fb = b.fissata ? 1 : 0
@@ -93,9 +121,10 @@ export function Sidebar({
 
   const base = quadernoBase(quaderni)
   const progetti = progettiDi(quaderni)
+  /** Whether a chat sits in a project folder that still exists. @param conversation chat to check */
   const inCartella = (conversation: Conversation) => progetti.some((progetto) => progetto.id === conversation.quadernoId)
 
-  // Cercando, le cartelle spariscono: i risultati stanno tutti in un elenco solo.
+  // While searching, folders disappear: all results are in a single list.
   const groups: { id: Gruppo; items: Conversation[] }[] = []
   for (const conversation of visibili) {
     if (!filtro && !conversation.fissata && inCartella(conversation)) continue
@@ -109,15 +138,27 @@ export function Sidebar({
 
   const [aperte, setAperte] = useState(cartelleRicordate)
   const attivaIn = conversations.find((conversation) => conversation.id === activeId)?.quadernoId
-  // Mai toccata: aperta se ci sei dentro, o se è vuota e serve sapere come cominciare.
+  // Never touched: open if you are inside it, or if it is empty and you need to see how to start.
   const eAperta = (id: string) =>
     aperte[id] ?? (id === attivaIn || !conversations.some((conversation) => conversation.quadernoId === id))
+  /**
+   * Opens or closes a project folder and remembers it on this device.
+   *
+   * @param id project id
+   * @param aperta whether it is open
+   */
   function segna(id: string, aperta: boolean) {
     const nuove = { ...aperte, [id]: aperta }
     setAperte(nuove)
     localStorage.setItem(CARTELLE, JSON.stringify(nuove))
   }
 
+  /**
+   * One chat of the list, with its menu; while renaming, a text field instead.
+   *
+   * @param conversation chat to show
+   * @returns the list item
+   */
   function riga(conversation: Conversation) {
     const active = conversation.id === activeId
     const pezzo = filtro && !conversation.title.toLocaleLowerCase('it').includes(filtro) ? estratto(conversation, filtro) : ''
@@ -199,7 +240,7 @@ export function Sidebar({
                     <Pencil size={14} />
                     {testi.rinomina}
                   </DropdownMenu.Item>
-                  {/* Voci in fila e non un sottomenu: sul telefono un sottomenu si chiude prima di toccarlo. */}
+                  {/* Entries in a row and not a submenu: on a phone a submenu closes before you can touch it. */}
                   {progetti.length > 0 && (
                     <>
                       <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
@@ -243,6 +284,12 @@ export function Sidebar({
     )
   }
 
+  /**
+   * A date heading with its chats.
+   *
+   * @param group heading key and chats under it
+   * @returns the block
+   */
   const gruppo = (group: { id: Gruppo; items: Conversation[] }) => (
     <div key={group.id}>
       <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{testi.gruppi[group.id]}</div>
@@ -305,7 +352,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => onProgetto('')}
-                // Oltre il massimo il nuovo si perderebbe in silenzio.
+                // Past the maximum the new one would be lost silently.
                 disabled={progetti.length >= MAX_PROGETTI}
                 aria-label={testi.nuovoProgetto}
                 title={progetti.length >= MAX_PROGETTI ? testi.troppiProgetti(MAX_PROGETTI) : testi.nuovoProgetto}

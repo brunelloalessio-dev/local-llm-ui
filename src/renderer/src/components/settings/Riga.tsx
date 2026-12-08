@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react'
 
-/** Nome a sinistra, un controllo piccolo a destra. */
+/**
+ * A setting with a small control: name on the left, control on the right.
+ *
+ * @param props.nome name of the setting
+ * @param props.nota explanation under the name
+ * @param props.children the control
+ * @returns the row
+ */
 export function Riga({ nome, nota, children }: { nome: string; nota?: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-3">

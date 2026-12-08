@@ -1,7 +1,13 @@
 import { useMemo } from 'react'
 import { disegnoQR } from '../../../../shared/qr'
 
-/** Scuro su crema anche se Fioca è scura: i lettori vogliono il fondo chiaro. */
+/**
+ * A QR code. Dark on cream although Fioca is dark: readers want a light background.
+ *
+ * @param props.testo text inside the code
+ * @param props.etichetta description for screen readers
+ * @returns the drawing
+ */
 export function CodiceQR({ testo, etichetta }: { testo: string; etichetta: string }) {
   const { lato, tracciato } = useMemo(() => disegnoQR(testo), [testo])
   return (

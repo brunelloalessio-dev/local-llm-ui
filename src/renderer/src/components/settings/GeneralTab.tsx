@@ -8,6 +8,18 @@ import { Pannello } from './Pannello'
 import { Riga } from './Riga'
 import type { Scheda, SetSetting } from './tabs'
 
+/**
+ * The "general" tab: language, opening at login, reasoning, daily digest and checklist.
+ *
+ * @param props.scheda tab open now
+ * @param props.form settings being edited
+ * @param props.set changes one setting in the form
+ * @param props.testi all the texts in the chosen language
+ * @param props.sulMac true in the window of the computer that acts as server
+ * @param props.digestChiuso true when the digest cannot be changed from this device
+ * @param props.onControlla opens the checklist; absent when there is none
+ * @returns the panel of the tab
+ */
 export function GeneralTab({
   scheda,
   form,
@@ -29,7 +41,7 @@ export function GeneralTab({
   return (
     <Pannello id="generali" scelta={scheda}>
       <Gruppo>
-        {/* Per prima, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
+        {/* First, and named in two languages: someone who does not read Italian has to find it. */}
         <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
           <Scelta
             label="Lingua · Language"

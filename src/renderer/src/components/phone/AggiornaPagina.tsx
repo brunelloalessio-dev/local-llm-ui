@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { firmaRemota, rinfrescaCopia } from '../../../../shared/pagina'
 
+/**
+ * Fingerprint of the page that is running: the names of its built scripts and styles.
+ *
+ * @returns the /assets/ paths, sorted and joined by |; empty if there are none (as in development)
+ */
 function firmePagina(): string {
   return [...document.querySelectorAll('script[src], link[rel="stylesheet"]')]
     .map((elemento) => elemento.getAttribute('src') || elemento.getAttribute('href') || '')
@@ -10,12 +15,20 @@ function firmePagina(): string {
     .join('|')
 }
 
-/** Ricarica «/» in un riquadro nascosto, dove non parte niente, e ne torna il testo. */
+/**
+ * Reloads / in a hidden frame, where nothing runs, and gives back its text.
+ *
+ * ! In Apple browsers do not refresh / with fetch: the new copy takes the place of the good one
+ * ! and the icon stays black while the computer is off.
+ *
+ * @returns the HTML of the reloaded page; rejects after 15 seconds or on a browser error page
+ */
 function inUnRiquadro(): Promise<string> {
   return new Promise((fatto, fallito) => {
     const riquadro = document.createElement('iframe')
     riquadro.setAttribute('sandbox', 'allow-same-origin')
     riquadro.hidden = true
+    /** Cancels the timeout and removes the frame. */
     const chiudi = () => {
       window.clearTimeout(scadenza)
       riquadro.onload = null
@@ -25,7 +38,7 @@ function inUnRiquadro(): Promise<string> {
       chiudi()
       fallito(new Error('La pagina non arriva.'))
     }, 15_000)
-    // Il primo caricamento può venire dalla copia di prima: è la ricarica che la cambia.
+    // The first load may come from the old copy: it is the reload that changes it.
     let ricaricata = false
     riquadro.onload = () => {
       try {
@@ -38,7 +51,7 @@ function inUnRiquadro(): Promise<string> {
         chiudi()
         fatto(testo)
       } catch (errore) {
-        // A computer sparito a metà, nel riquadro c'è la pagina d'errore del browser.
+        // If the computer vanished halfway, the frame holds the browser error page.
         chiudi()
         fallito(errore)
       }
@@ -48,10 +61,21 @@ function inUnRiquadro(): Promise<string> {
   })
 }
 
+/**
+ * Renews the stored copy of the page that the home screen icon opens.
+ *
+ * @returns whether the copy was renewed
+ */
 const rinfresca = () => rinfrescaCopia(fetch, navigator.vendor.startsWith('Apple') ? inUnRiquadro : undefined)
 
+/**
+ * Renews the stored copy, drops service workers and caches, then reloads the page.
+ * Does nothing if the computer does not answer.
+ *
+ * @param segna fingerprint of the new page, remembered so that it is not reloaded in a loop
+ */
 async function ricarica(segna?: string): Promise<void> {
-  // Prima la copia che apre l'icona. A computer spento si resta con la pagina che c'è.
+  // First the copy that the icon opens. With the computer off, keep the page there is.
   if (!(await rinfresca())) return
   if (segna) sessionStorage.setItem('lume-pagina', segna)
   try {
@@ -64,25 +88,33 @@ async function ricarica(segna?: string): Promise<void> {
       await Promise.all(chiavi.map((chiave) => caches.delete(chiave)))
     }
   } catch {
-    /* su http://lume.local non c'è un service worker */
+    /* on http://lume.local there is no service worker */
   }
   const url = new URL(window.location.href)
   url.searchParams.set('v', String(Date.now()))
   window.location.replace(url.toString())
 }
 
+/**
+ * Keeps the web page up to date with the computer. It reloads by itself, or shows a button
+ * when reloading would interrupt something.
+ *
+ * @param props.occupata true while a reload would lose something
+ * @returns the update button, or nothing
+ */
 export function AggiornaPagina({ occupata }: { occupata: boolean }) {
   const [visibile, setVisibile] = useState(false)
   const occupataRef = useRef(occupata)
   occupataRef.current = occupata
 
   useEffect(() => {
-    // Solo nel browser: lì window.lume c'è già, ed è il ponte verso il computer.
+    // Only in the browser: there window.lume already exists, and it is the bridge to the computer.
     if (window.lume?.kind !== 'remote') return
     let fermo = false
     let inCorso = false
     let rinnovata = false
 
+    /** Compares the page with the computer's one; skipped if already running or hidden. */
     async function guarda() {
       if (fermo || inCorso || document.visibilityState === 'hidden') return
       const locale = firmePagina()
@@ -96,7 +128,7 @@ export function AggiornaPagina({ occupata }: { occupata: boolean }) {
         const remota = await firmaRemota(fetch)
         if (fermo || !remota) return
         if (remota === locale) {
-          // Stessi file, ma la pagina può essere cambiata: si rinnova la copia, che così non scade.
+          // Same files, but the page may have changed: renew the copy, so it does not expire.
           if (!rinnovata) rinnovata = await rinfresca()
           return
         }
@@ -107,7 +139,7 @@ export function AggiornaPagina({ occupata }: { occupata: boolean }) {
         }
         await ricarica(remota)
       } catch {
-        /* il Mac può essere spento: la pagina resta com'è */
+        /* the computer may be off: the page stays as it is */
       } finally {
         inCorso = false
       }

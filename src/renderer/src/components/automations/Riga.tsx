@@ -1,7 +1,18 @@
 import type { GiaPronta } from '../../../../shared/automazioni'
 import { Candelina } from './Candelina'
 
-/** La candela e, accanto, ora e nome. Tratteggiata e senza fondo: pronta, ma non ancora salvata. */
+/**
+ * One automation: the candle and, next to it, time and name.
+ * Dashed and without background: ready-made, but not saved yet.
+ *
+ * @param props.automazione automation shown
+ * @param props.sotto line under the name
+ * @param props.pronta true for a ready-made one
+ * @param props.soloGuardare true when the candle cannot be pressed
+ * @param props.onCandela lights or puts out the candle
+ * @param props.onApri opens it
+ * @returns the list item
+ */
 export function Riga({
   automazione: { nome, ora, attiva },
   sotto,

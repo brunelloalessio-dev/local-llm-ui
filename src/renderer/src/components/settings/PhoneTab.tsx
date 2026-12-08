@@ -7,6 +7,20 @@ import { Levetta } from './Levetta'
 import { Pannello } from './Pannello'
 import type { Scheda, SetSetting } from './tabs'
 
+/**
+ * The "phone" tab: who can reach this computer, the link with the code and the QR.
+ *
+ * @param props.scheda tab open now
+ * @param props.initial settings as saved
+ * @param props.form settings being edited
+ * @param props.set changes one setting in the form
+ * @param props.t Settings texts
+ * @param props.sulMac true in the window of the computer that acts as server
+ * @param props.link link that includes the code, empty if there is none
+ * @param props.rete network addresses of this computer, null until known
+ * @param props.erroreRete network error, empty if none
+ * @returns the panel of the tab
+ */
 export function PhoneTab({
   scheda,
   initial,
@@ -75,7 +89,7 @@ export function PhoneTab({
             {t.rete.aperta}
           </p>
         )}
-        {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
+        {/* Only for what is already saved: before saving, the QR would lead where nobody can get in yet. */}
         {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
           <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
         )}

@@ -2,9 +2,18 @@ import { useState } from 'react'
 import type { Quaderno } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 
+/** The fields of a project that this sheet edits. */
 export type DatiProgetto = Pick<Quaderno, 'nome' | 'nota' | 'consegna' | 'fonti'>
 
-/** Le istruzioni di un progetto. Senza `progetto` ne nasce uno nuovo. */
+/**
+ * The sheet with the instructions of a project.
+ *
+ * @param props.progetto project being edited; null to create a new one
+ * @param props.onSave receives the trimmed fields
+ * @param props.onDelete deletes the project, after confirmation
+ * @param props.onClose closes the sheet
+ * @returns the sheet with its form
+ */
 export function ProgettoFoglio({
   progetto,
   onSave,
@@ -22,6 +31,7 @@ export function ProgettoFoglio({
   const [fonti, setFonti] = useState(progetto?.fonti || '')
   const [fileErrore, setFileErrore] = useState('')
 
+  /** Asks for confirmation, saying what is lost, then deletes the project. */
   function elimina() {
     const domanda = `Eliminare il progetto «${progetto?.nome}»? Le chat restano, fuori dalla cartella. Istruzioni e cose da ricordare si perdono.`
     if (window.confirm(domanda)) onDelete()

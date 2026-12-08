@@ -5,17 +5,29 @@ import { useLingua } from '../../lingua'
 import { MostraQR } from './MostraQR'
 import { SceltaTelefono } from './SceltaTelefono'
 
-/** Le usa anche la prima domanda del primo avvio. */
+/** The choices of who can get in, with their settings. The first question of the first start uses them too. */
 export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
   { id: 'aperta', patch: { soloMac: false, richiediCodice: false } },
   { id: 'codice', patch: { soloMac: false, richiediCodice: true } },
   { id: 'nessuno', patch: { soloMac: true } }
 ]
 
+/**
+ * Which of those choices the settings correspond to.
+ *
+ * @param settings current settings
+ * @returns 'nessuno', 'codice' or 'aperta'
+ */
 export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
   soloMac ? 'nessuno' : richiediCodice ? 'codice' : 'aperta'
 
-/** Come mettere Fioca sulla schermata Home del telefono, e chi può entrare. */
+/**
+ * How to put Fioca on the phone's home screen and, on the computer, who can get in.
+ *
+ * @param props.settings current settings
+ * @param props.onSettings saves a change to the settings
+ * @returns the choices, the steps for that phone, QR and link
+ */
 export function Telefono({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
   const sulComputer = window.lume.kind !== 'remote'
   const [info, setInfo] = useState<RemoteInfo | null>(null)
@@ -27,6 +39,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
 
   useEffect(() => {
     if (!sulComputer) return
+    /** Reads addresses and whether a device has connected. */
     const leggi = () => void window.lume.remoteInfo?.().then(setInfo)
     leggi()
     const giro = window.setInterval(leggi, 3000)
@@ -39,7 +52,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
 
   const indirizzo = info?.nome || info?.indirizzo || 'http://lume.local:8787'
   const conLink = sulComputer && chi === 'codice'
-  // Fuori dal computer `info` resta vuoto, quindi niente QR.
+  // Away from the computer info stays empty, so there is no QR.
   const destinazione = destinazioneQR(chi, quale, info)
   const passi =
     quale === 'iphone'

@@ -8,6 +8,21 @@ import { Pannello } from './Pannello'
 import { Riga } from './Riga'
 import type { Scheda, SetSetting } from './tabs'
 
+/**
+ * The "model" tab: which server answers, default model, context, temperature, search and Python.
+ *
+ * ! Server, address, key and Python path are shown only on the computer that acts as server:
+ * ! they must not be readable or changeable from other devices.
+ *
+ * @param props.scheda tab open now
+ * @param props.form settings being edited
+ * @param props.set changes one setting in the form
+ * @param props.t Settings texts
+ * @param props.sulMac true in the window of the computer that acts as server
+ * @param props.pythonMsg error about the Python path, empty if none
+ * @param props.setPythonMsg changes that error
+ * @returns the panel of the tab
+ */
 export function ModelTab({
   scheda,
   form,

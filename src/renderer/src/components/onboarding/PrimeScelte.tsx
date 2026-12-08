@@ -4,14 +4,21 @@ import type { Settings } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
 import { chiEntra, SCELTE } from '../phone/Telefono'
 
+/** One answer: its texts and the settings it applies. */
 type Scelta = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
 
+/**
+ * The two questions of the first start, with their answers, in one language.
+ *
+ * @param testi texts of that language
+ * @returns who can get in, then how long chats are kept
+ */
 function domandeIn(testi: Testi): { domanda: string; scelte: Scelta[] }[] {
   const t = testi.primeScelte
   return [
     {
       domanda: t.chiPuoEntrare,
-      // Qui ogni riga deve dire cosa succede: quella del link da sola dà solo un consiglio.
+      // Here each row has to say what happens: the link one alone only gives advice.
       scelte: SCELTE.map(({ id, patch }) => {
         const voce = testi.chiEntra[id]
         return { id, patch, titolo: voce.titolo, testo: id === 'codice' ? `${t.entraConLink} ${voce.testo}` : voce.testo }
@@ -27,7 +34,16 @@ function domandeIn(testi: Testi): { domanda: string; scelte: Scelta[] }[] {
   ]
 }
 
-/** Le due domande di chi installa da zero, una per schermata. Ogni risposta si salva con «Avanti». */
+/**
+ * The two questions for someone installing from scratch, one per screen. Each answer is saved on moving on.
+ *
+ * ! The preselected answers come from the current settings: do not change those defaults without asking.
+ *
+ * @param props.settings current settings
+ * @param props.onSettings saves a change to the settings
+ * @param props.onFine called after the last question
+ * @returns the full-screen dialog
+ */
 export function PrimeScelte({
   settings,
   onSettings,
@@ -38,13 +54,14 @@ export function PrimeScelte({
   onFine: () => void
 }) {
   const [passo, setPasso] = useState(0)
-  // Segnate in partenza le impostazioni che ci sono già.
+  // The settings already in place start out selected.
   const [segnate, setSegnate] = useState<string[]>(() => [chiEntra(settings), settings.retentionDays ? 'mese' : 'sempre'])
   const lingua = linguaDa(settings.lingua, navigator.language)
   const testi = TESTI[lingua]
   const domande = domandeIn(testi)
   const { domanda, scelte } = domande[passo]
 
+  /** Saves the selected answer and goes to the next question, or finishes. */
   function avanti() {
     const scelta = scelte.find((voce) => voce.id === segnate[passo])
     if (scelta) onSettings(scelta.patch)
@@ -57,12 +74,12 @@ export function PrimeScelte({
       <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/55">
         {testi.primeScelte.passo(passo + 1, domande.length)}
       </p>
-      {/* In una finestra bassa si scorre: il tasto «Avanti» non resta fuori. */}
+      {/* In a short window it scrolls: the button to go on does not stay out of view. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center px-5 pb-8">
           <div className="si-accende flex flex-col items-center">
             <Mark size={44} accesa />
-            {/* La cera sotto la fiamma, come nel disegno scelto. Il margine toglie il vuoto in fondo al disegno. */}
+            {/* The wax under the flame, as in the chosen drawing. The margin removes the gap at the bottom of the drawing. */}
             <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-[#e9e1d2]" />
           </div>
           <div key={passo} className="entra w-full">

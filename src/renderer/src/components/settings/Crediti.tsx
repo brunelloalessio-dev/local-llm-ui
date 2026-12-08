@@ -2,7 +2,14 @@ import type { Testi } from '../../../../shared/lingue/index'
 
 const PROGETTO = 'https://github.com/brunelloalessio-dev/local-llm-ui'
 
-/** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Fioca. */
+/**
+ * Who made the app, with licence and warranty.
+ *
+ * ! NOTICE asks that this stays visible, also for whoever modifies Fioca: do not remove it.
+ *
+ * @param props.testi credit texts in the chosen language
+ * @returns the footer of Settings, with links to licence, conditions and source
+ */
 export function Crediti({ testi }: { testi: Testi['impostazioni']['crediti'] }) {
   const carte = [
     [testi.licenza, `${PROGETTO}/blob/main/LICENSE`],

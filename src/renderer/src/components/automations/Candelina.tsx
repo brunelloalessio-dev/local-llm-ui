@@ -1,3 +1,9 @@
+/**
+ * The small candle of an automation.
+ *
+ * @param props.accesa whether it is lit
+ * @returns a decorative drawing
+ */
 export function Candelina({ accesa }: { accesa: boolean }) {
   return (
     <svg width="24" height="48" viewBox="0 0 24 48" aria-hidden="true">

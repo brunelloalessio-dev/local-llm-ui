@@ -4,7 +4,14 @@ import type { RemoteInfo } from '../../../../shared/types'
 import { MostraQR } from './MostraQR'
 import { SceltaTelefono } from './SceltaTelefono'
 
-/** Nelle Impostazioni non ci sono i passi: il telefono si chiede solo quando cambia dove porta il QR. */
+/**
+ * The QR in Settings. There are no steps there: the phone type is asked only when it changes
+ * where the QR leads.
+ *
+ * @param props.chi who can get in
+ * @param props.rete network addresses of this computer, null until known
+ * @returns the choice and the QR button, or nothing if there is nowhere to lead
+ */
 export function QRImpostazioni({ chi, rete }: { chi: ChiEntra; rete: RemoteInfo | null }) {
   const [quale, setQuale] = useState<TipoTelefono>('iphone')
   const destinazione = destinazioneQR(chi, quale, rete)

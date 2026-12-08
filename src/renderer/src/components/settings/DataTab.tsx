@@ -7,6 +7,17 @@ import { Pannello } from './Pannello'
 import { Riga } from './Riga'
 import type { Scheda, SetSetting } from './tabs'
 
+/**
+ * The "data" tab: how many days chats are kept, and downloading or restoring a copy.
+ *
+ * @param props.scheda tab open now
+ * @param props.form settings being edited
+ * @param props.set changes one setting in the form
+ * @param props.t Settings texts
+ * @param props.sulMac true in the window of the computer that acts as server
+ * @param props.onImported called with the new state after a copy is restored
+ * @returns the panel of the tab
+ */
 export function DataTab({
   scheda,
   form,
@@ -26,6 +37,9 @@ export function DataTab({
   const [archivioOk, setArchivioOk] = useState('')
   const importaFile = useRef<HTMLInputElement>(null)
 
+  /**
+   * Saves a copy of all the chats to a file. A save dialog closed by the user says nothing.
+   */
   async function scaricaArchivio() {
     setArchivioErrore('')
     setArchivioOk('')
@@ -39,6 +53,11 @@ export function DataTab({
     }
   }
 
+  /**
+   * Restores a copy after asking for confirmation, then says which chats did not come back.
+   *
+   * @param file the JSON file picked by the user
+   */
   async function rimettiArchivio(file: File) {
     setArchivioErrore('')
     setArchivioOk('')
@@ -109,6 +128,7 @@ export function DataTab({
               className="hidden"
               onChange={(event) => {
                 const scelto = event.target.files?.[0]
+                // Cleared so that picking the same file again fires the change.
                 event.target.value = ''
                 if (scelto) void rimettiArchivio(scelto)
               }}

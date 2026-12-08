@@ -5,8 +5,14 @@ import { Mark } from '../common/Mark'
 import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../../remoteClient'
 import { chiudiAvvio } from '../../avvio'
 
+/** Home address of the computer. ! Phone icons already installed rely on it: do not rename. */
 const CASA = 'http://lume.local:8787'
 
+/**
+ * Says whether this is the public page opened in Safari or on iPhone/iPad, which cannot reach the local network.
+ *
+ * @returns true only over https on those browsers
+ */
 function safariSullaPaginaPubblica(): boolean {
   if (location.protocol !== 'https:') return false
   const ua = navigator.userAgent
@@ -14,19 +20,27 @@ function safariSullaPaginaPubblica(): boolean {
   return /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|CriOS|EdgiOS|FxiOS|Firefox/.test(ua)
 }
 
+/**
+ * The screen of the web page before it is connected: it looks for the computer on the network
+ * and says what is missing (permission, code, computer switched off).
+ *
+ * @param props.onTrovato called once a computer is found and can be entered
+ * @returns the full screen with title, explanation and buttons
+ */
 export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   const [stato, setStato] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari' | 'codice'>(() =>
     safariSullaPaginaPubblica() ? 'safari' : 'cerco'
   )
 
-  // Qui c'è già qualcosa da leggere: la schermata di avvio si toglie.
+  // There is already something to read here: remove the startup screen.
   useEffect(() => chiudiAvvio(), [])
 
+  /** Looks for the computer and either enters or says why it cannot. */
   async function cerca() {
     setStato('cerco')
     const url = await cercaServer()
     if (!url) {
-      // La pagina servita dal computer non ha permessi da chiedere: se non risponde, è lui.
+      // A page served by the computer has no permission to ask for: if there is no answer, it is the computer.
       const negato = location.protocol !== 'http:' && (await permessoRete()) === 'denied'
       setStato(negato ? 'negato' : 'niente')
       return
@@ -34,6 +48,11 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     await entra(url)
   }
 
+  /**
+   * Enters the computer at this address, unless it asks for a code.
+   *
+   * @param url address of the computer that answered
+   */
   async function entra(url: string) {
     if (await chiedeCodice(url)) {
       setStato('codice')
@@ -43,11 +62,12 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     onTrovato()
   }
 
-  // A computer spento si riprova da soli, senza tornare a «Cerco…»: la schermata lampeggerebbe.
+  // With the computer off, retry on its own without going back to searching: the screen would flash.
   useEffect(() => {
     if (stato !== 'niente') return
     let qui = true
     let inCorso = false
+    /** One quiet attempt; skipped if one is already running or the page is hidden. */
     async function riprova() {
       if (inCorso || document.visibilityState === 'hidden') return
       inCorso = true
@@ -66,7 +86,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
 
   useEffect(() => {
     if (stato === 'safari') return
-    // La pagina servita dal Mac parla con se stessa: non serve nessun permesso.
+    // A page served by the computer talks to itself: no permission needed.
     if (location.protocol === 'http:') {
       void cerca()
       return
@@ -91,7 +111,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
 
   const cerco = stato === 'cerco'
   const spenta = stato === 'niente'
-  // La pagina che arriva dal computer sa già dov'è: se non risponde, è spento o chiuso.
+  // A page that comes from the computer already knows where it is: no answer means off or closed.
   const delComputer = location.protocol === 'http:'
 
   return (

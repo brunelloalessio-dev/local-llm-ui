@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react'
 
-/** Per i campi larghi: nome sopra, spiegazione sotto. */
+/**
+ * A setting with a wide control: name above, explanation below.
+ *
+ * @param props.label name of the setting
+ * @param props.hint explanation under the control
+ * @param props.conta character count shown next to the name, e.g. "12 / 8000"
+ * @param props.children the control
+ * @returns the labelled block
+ */
 export function Campo({ label, hint, conta, children }: { label: string; hint?: string; conta?: string; children: ReactNode }) {
   return (
     <div className="px-4 py-3">

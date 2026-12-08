@@ -1,10 +1,14 @@
-/** La candela quando il computer non risponde: cera, stoppino a brace e fumo che sale. */
+/**
+ * The candle shown when the computer does not answer: wax, glowing wick and rising smoke.
+ *
+ * @returns a decorative drawing, hidden from screen readers
+ */
 export function CandelaSpenta() {
   return (
     <svg width="112" height="140" viewBox="0 0 120 150" aria-hidden="true">
       <ellipse cx="60" cy="138" rx="34" ry="5" fill="#1d1b19" />
       <path d="M44 86q0-6 6-6h20q6 0 6 6v50H44Z" fill="#a8a299" />
-      {/* La cera colata */}
+      {/* The dripped wax */}
       <path d="M44 86q0-6 6-6h20q6 0 6 6v3q-4 0-4 8t-5 6q-4 0-4-9t-6-4H44Z" fill="#c9c3b8" />
       <path d="M60 80q0-6 3-10" fill="none" stroke="#4a443d" strokeWidth="2.4" strokeLinecap="round" />
       <circle className="spenta-brace" cx="63" cy="70" r="2.4" fill="#e7a33a" />

@@ -4,7 +4,19 @@ import type { OllamaStatus } from '../../../../shared/types'
 import { useLingua } from '../../lingua'
 import { Installa } from '../phone/Installa'
 
-/** The bottom of the sidebar: model status, first steps and settings. */
+/**
+ * The bottom of the sidebar: model status, first steps and settings.
+ *
+ * @param props.status state of the model server, null while checking
+ * @param props.model model in use
+ * @param props.streamingConversationId chat that is being answered, if any
+ * @param props.onUnload frees the memory used by the model
+ * @param props.unloading true while freeing it
+ * @param props.onOpenSettings opens Settings
+ * @param props.proveFatte how many first steps are done
+ * @param props.onProve opens the first steps
+ * @returns the footer
+ */
 export function SidebarFooter({
   status,
   model,
@@ -26,6 +38,7 @@ export function SidebarFooter({
 }) {
   const testi = useLingua().testi.barra
   const online = status?.online === true
+  // Servers in OpenAI format manage their own memory: nothing to show or free for them.
   const memoria = status?.gestisceMemoria !== false
   const loaded =
     online && (!memoria || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))

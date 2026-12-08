@@ -4,8 +4,13 @@ import { useLingua } from '../../lingua'
 import { CodiceQR } from './CodiceQR'
 
 /**
- * Il tasto «Mostra il QR» e, dopo il tocco, il QR con sotto dove porta.
- * Con il codice il QR è la chiave di casa: chi lo usa gli dà una `key` che cambia con la scelta, così si richiude.
+ * The button that shows the QR and, once pressed, the QR with where it leads below.
+ *
+ * ! With the code on, the QR is the key to the house: whoever uses this gives it a key prop that
+ * ! changes with the choice, so that it closes again.
+ *
+ * @param props.destinazione link in the QR, address to show and whether the code is inside
+ * @returns the button and, when open, the code
  */
 export function MostraQR({ destinazione }: { destinazione: Destinazione }) {
   const [aperto, setAperto] = useState(false)
@@ -13,7 +18,7 @@ export function MostraQR({ destinazione }: { destinazione: Destinazione }) {
   const { link, indirizzo, conCodice } = destinazione
   const t = useLingua().testi.qr
 
-  // In fondo a un foglio il QR nascerebbe fuori vista.
+  // At the bottom of a sheet the QR would appear out of view.
   useEffect(() => {
     if (aperto) quadro.current?.scrollIntoView({ block: 'nearest' })
   }, [aperto])

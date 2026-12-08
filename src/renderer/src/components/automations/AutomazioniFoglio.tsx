@@ -24,8 +24,14 @@ import { Foglio } from '../common/Foglio'
 import { Scelta } from '../common/Scelta'
 import { Riga } from './Riga'
 
+/** The automation as it is being written in the sheet. */
 type Bozza = Pick<Automazione, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
 
+/**
+ * A blank draft: every day at 12:30, with web search.
+ *
+ * @returns the draft, with a new id
+ */
 const nuova = (): Bozza => ({
   id: nuovoId(),
   nome: '',
@@ -38,7 +44,13 @@ const nuova = (): Bozza => ({
   attiva: true
 })
 
-/** Solo quello che si scrive nel foglio: `dal` ed `esito` li tiene il computer. */
+/**
+ * Takes from a saved automation only what is written in the sheet.
+ *
+ * The computer keeps dal and esito on its own side.
+ *
+ * @returns the draft
+ */
 const bozzaDi = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode, attiva }: Automazione): Bozza => ({
   id,
   nome,
@@ -51,7 +63,19 @@ const bozzaDi = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode
   attiva
 })
 
-/** Le richieste che partono da sole: una candela ciascuna, accesa o spenta. */
+/**
+ * The sheet of the requests that start on their own: one candle each, lit or unlit.
+ * It shows the list or, once one is opened, its form.
+ *
+ * @param props.automazioni saved automations
+ * @param props.quaderni notebooks, to offer the projects
+ * @param props.soloGuardare true when they cannot be changed from this device
+ * @param props.occupata true while an answer is being written
+ * @param props.onStato receives the new state after each operation
+ * @param props.onApri opens the chat of a test run
+ * @param props.onClose closes the sheet
+ * @returns the sheet
+ */
 export function AutomazioniFoglio({
   automazioni,
   quaderni,
@@ -63,11 +87,11 @@ export function AutomazioniFoglio({
 }: {
   automazioni: Automazione[]
   quaderni: Quaderno[]
-  /** Dal telefono senza codice si guarda e si prova, ma non si cambia. */
+  /** From a phone without the code you can look and try, but not change. */
   soloGuardare: boolean
   occupata: boolean
   onStato: (state: PersistedState) => void
-  /** Apre la chat in cui «Prova ora» sta scrivendo. */
+  /** Opens the chat where the test run is writing. */
   onApri: (chatId: string, state: PersistedState) => void
   onClose: () => void
 }) {
@@ -75,12 +99,18 @@ export function AutomazioniFoglio({
   const [errore, setErrore] = useState('')
   const [, setMinuto] = useState(0)
 
-  // «Oggi» e «Domani» cambiano con l'ora anche a foglio aperto.
+  // Today and tomorrow change with the time, also while the sheet is open.
   useEffect(() => {
     const timer = window.setInterval(() => setMinuto((n) => n + 1), 30_000)
     return () => window.clearInterval(timer)
   }, [])
 
+  /**
+   * Runs an operation on the computer, keeps the new state and shows what went wrong.
+   *
+   * @param operazione call to make
+   * @returns the result if it went well, otherwise null
+   */
   async function chiedi(operazione: () => Promise<AutomazioneRisultato>): Promise<AutomazioneRisultato | null> {
     setErrore('')
     try {
@@ -94,24 +124,30 @@ export function AutomazioniFoglio({
     return null
   }
 
+  /**
+   * Opens a draft in the form, or goes back to the list, clearing the error.
+   *
+   * @param prossima draft to edit; null for the list
+   */
   function apri(prossima: Bozza | null) {
     setErrore('')
     setBozza(prossima)
   }
 
+  /** Lights or puts out an automation, saving it. @param automazione the one tapped */
   const cambiaCandela = (automazione: GiaPronta) =>
     void chiedi(() => window.lume.salvaAutomazione({ ...automazione, attiva: !automazione.attiva }))
 
   if (!bozza) {
     const adesso = new Date()
-    // Chi può solo guardare non le potrebbe accendere.
+    // Whoever can only look could not switch them on.
     const pronte = soloGuardare ? [] : pronteDaMostrare(automazioni)
     return (
       <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
         <div className="space-y-2 text-sm">
           {!automazioni.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
           <ul className="space-y-2">
-            {/* Un elenco solo: così una pronta, appena accesa, resta la stessa riga. */}
+            {/* A single list: so a ready-made one, once switched on, stays the same row. */}
             {[
               ...automazioni.map((automazione) => (
                 <Riga
@@ -135,7 +171,7 @@ export function AutomazioniFoglio({
                   sotto={rigaPronta(pronta)}
                   soloGuardare={soloGuardare}
                   onCandela={() => cambiaCandela(pronta)}
-                  // Salvando dal foglio nasce accesa, come ogni automazione nuova.
+                  // Saved from the sheet it starts switched on, like every new automation.
                   onApri={() => apri({ ...pronta, attiva: true })}
                 />
               ))
@@ -160,13 +196,23 @@ export function AutomazioniFoglio({
   const cambiata =
     !salvata || (Object.keys(bozza) as (keyof Bozza)[]).some((campo) => String(bozza[campo]) !== String(salvata[campo]))
   const progetti = progettiDi(quaderni)
-  // L'avviso parlava di com'era prima: appena si tocca un campo se ne va.
+  /**
+   * Changes one field of the draft. The warning was about how it was before, so it goes away.
+   *
+   * @param campo field name
+   * @param valore new value
+   */
   const metti = <C extends keyof Bozza>(campo: C, valore: Bozza[C]) => {
     setErrore('')
     setBozza({ ...bozza, [campo]: valore })
   }
   const completa = bozza.nome.trim() && bozza.richiesta.trim() && bozza.ora && bozza.giorni.length
 
+  /**
+   * Saves the draft, unless something required is missing.
+   *
+   * @returns whether it was saved
+   */
   async function salva(): Promise<boolean> {
     if (!completa) {
       setErrore('Servono un nome, la richiesta, l’ora e almeno un giorno.')
@@ -175,8 +221,9 @@ export function AutomazioniFoglio({
     return Boolean(await chiedi(() => window.lume.salvaAutomazione(bozza!)))
   }
 
+  /** Runs the automation now and opens its chat. */
   async function prova() {
-    // Si prova quello che si legge: prima si salva, se è cambiato qualcosa.
+    // Try what is on screen: save first, if something changed.
     if (!soloGuardare && cambiata && !(await salva())) return
     const esito = await chiedi(() => window.lume.provaAutomazione(bozza!.id))
     if (esito?.chatId) onApri(esito.chatId, esito.state)
@@ -237,7 +284,7 @@ export function AutomazioniFoglio({
                     onClick={() =>
                       metti(
                         'giorni',
-                        // In ordine, come li salva il computer: così il confronto con quella salvata torna.
+                        // In order, as the computer saves them: so the comparison with the saved one holds.
                         [0, 1, 2, 3, 4, 5, 6].filter((g) => (g === giorno ? !scelto : bozza.giorni.includes(g)))
                       )
                     }

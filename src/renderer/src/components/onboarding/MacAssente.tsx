@@ -1,5 +1,15 @@
 import { CandelaSpenta } from './CandelaSpenta'
 
+/**
+ * The full screen shown when the connected computer stops answering.
+ *
+ * ! "Mac" in the name means the computer that acts as server, Windows too.
+ *
+ * @param props.riprovo true while trying to reconnect
+ * @param props.attesa true when a message is waiting to be sent
+ * @param props.onRiprova tries again now
+ * @returns the screen with the unlit candle
+ */
 export function MacAssente({
   riprovo,
   attesa,

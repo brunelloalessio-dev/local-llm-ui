@@ -5,6 +5,7 @@ import { Foglio } from '../common/Foglio'
 import { Telefono } from '../phone/Telefono'
 import { type Segno, Icona } from './Icona'
 
+/** One row of the checklist: state, texts, an optional button and optional content below. */
 type Riga = {
   id: string
   segno: Segno
@@ -14,13 +15,31 @@ type Riga = {
   sotto?: ReactNode
 }
 
+/**
+ * Formats a size in gigabytes, Italian style.
+ *
+ * @param byte size in bytes
+ * @returns the text
+ * @example giga(4_700_000_000) // '4,7 GB'
+ */
 const giga = (byte: number): string => `${(byte / 1e9).toLocaleString('it', { maximumFractionDigits: 1 })} GB`
 
+// Button looks: shared shape, highlighted, outlined.
 const bottone = 'shrink-0 rounded-full px-3 py-1.5 text-xs'
 const chiaro = `${bottone} tono font-medium`
 const bordo = `${bottone} border border-white/20 text-white/80 hover:bg-white/10`
 
-/** La lista di controllo: cosa c'è, cosa manca, e il tasto per sistemarlo. */
+/**
+ * The checklist: what is there, what is missing, and the button to fix it.
+ * Rows: model server, model, a test answer, web search and phone.
+ *
+ * ! Only in the window: downloading and installing must not be reachable from the network.
+ *
+ * @param props.settings current settings
+ * @param props.onSettings saves a change to the settings
+ * @param props.onClose closes the sheet
+ * @returns the sheet with the list
+ */
 export function Preparazione({
   settings,
   onSettings,
@@ -38,6 +57,11 @@ export function Preparazione({
   const [controllo, setControllo] = useState(false)
   const [telefono, setTelefono] = useState(false)
 
+  /**
+   * Reads the state of the setup. A failed read is ignored: the next round tries again.
+   *
+   * @param ricontrolla true to check everything again instead of using what is already known
+   */
   const leggi = useCallback(
     (ricontrolla = false) =>
       api
@@ -54,14 +78,16 @@ export function Preparazione({
     void leggi(true)
   }, [leggi])
 
+  // Faster while downloading, so the progress bar moves.
   useEffect(() => {
     const giro = window.setInterval(() => void leggi(), scaricando ? 800 : 3000)
     return () => window.clearInterval(giro)
   }, [leggi, scaricando])
 
-  // Con un altro modello la prova di prima non dice più niente.
+  // With another model the earlier test says nothing any more.
   useEffect(() => setEsito(null), [dati?.modello])
 
+  /** Asks the model for a short answer and keeps the outcome, errors included. */
   async function provaRisposta() {
     setProvando(true)
     setEsito(null)
@@ -75,10 +101,21 @@ export function Preparazione({
     }
   }
 
+  /**
+   * Chooses an installed model, then reads the state again.
+   *
+   * @param nome model name
+   */
   function usa(nome: string) {
     void api.usa(nome).then(() => leggi())
   }
 
+  /**
+   * Builds the rows of the checklist from the state. Each row waits for the ones it depends on.
+   *
+   * @param stato state read from the computer
+   * @returns server, model, test, web search and phone rows, in this order
+   */
   function righe(stato: Stato): Riga[] {
     const openai = settings.provider === 'openai'
     const acceso = stato.status.online

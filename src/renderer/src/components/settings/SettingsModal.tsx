@@ -12,6 +12,17 @@ import { ModelTab } from './ModelTab'
 import { PhoneTab } from './PhoneTab'
 import { SCHEDE, type Scheda } from './tabs'
 
+/**
+ * The Settings sheet. It edits a copy of the settings and hands them over only on save.
+ * On a phone it can be dragged down to close it.
+ *
+ * @param props.initial settings as saved
+ * @param props.onClose closes the sheet without saving
+ * @param props.onSave receives the settings to save
+ * @param props.onImported called with the new state after a copy is restored
+ * @param props.onControlla opens the checklist; only on the computer
+ * @returns the sheet over a dark backdrop
+ */
 export function SettingsModal({
   initial,
   onClose,
@@ -23,7 +34,7 @@ export function SettingsModal({
   onClose: () => void
   onSave: (settings: Partial<Settings>) => void
   onImported: (state: PersistedState) => void
-  /** Solo sul computer: apre la lista di controllo. */
+  /** Only on the computer: opens the checklist. */
   onControlla?: () => void
 }) {
   const [form, setForm] = useState(initial)
@@ -35,11 +46,12 @@ export function SettingsModal({
   const [rete, setRete] = useState<RemoteInfo | null>(null)
   const [erroreRete, setErroreRete] = useState('')
   const sulMac = window.lume.kind !== 'remote'
-  // Il digest è un'automazione: da fuori si cambia solo con il codice.
+  // The digest is an automation: from another device it changes only when the code is on.
   const digestChiuso = !sulMac && !initial.richiediCodice
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
+  // Kept in a ref so the touch listeners, added once, always call the latest onClose.
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
@@ -52,12 +64,14 @@ export function SettingsModal({
     })
   }, [sulMac, initial.richiediCodice])
 
+  // Native listeners: touchmove must not be passive, to stop the page from scrolling while dragging.
   useEffect(() => {
     const handle = panel.current?.querySelector('.sheet-handle')
     if (!handle) return
     let startY = 0
     let active = false
     let last = 0
+    /** Remembers where the finger touched the handle. @param event touchstart event */
     const down = (event: Event) => {
       const touch = (event as TouchEvent).touches[0]
       if (!touch) return
@@ -65,6 +79,7 @@ export function SettingsModal({
       active = true
       last = 0
     }
+    /** Moves the sheet down with the finger, never up. @param event touchmove event */
     const move = (event: Event) => {
       if (!active) return
       const touch = (event as TouchEvent).touches[0]
@@ -75,6 +90,7 @@ export function SettingsModal({
       setTirata(dy)
       setTrascinando(true)
     }
+    /** Closes the sheet if it was dragged far enough, otherwise puts it back. */
     const up = () => {
       if (!active) return
       active = false
@@ -98,16 +114,28 @@ export function SettingsModal({
     corpo.current?.scrollTo(0, 0)
   }, [scheda])
 
+  /**
+   * Changes one setting in the form, without saving it.
+   *
+   * @param key name of the setting
+   * @param value new value
+   */
   function set<K extends keyof Settings>(key: K, value: Settings[K]) {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
   const attivo = quadernoBase(form.quaderni)
-  // Dalla scelta nel foglio, non da quella salvata: la lingua si vede subito.
+  // From the choice in the sheet, not the saved one: the new language shows right away.
   const lingua = linguaDa(form.lingua, navigator.language)
   const testi = TESTI[lingua]
   const t = testi.impostazioni
 
+  /**
+   * Applies a change to the base notebook in the form.
+   *
+   * @param patch notebook fields to replace
+   * @example scriviQuaderno({ nota: 'Rispondi breve.' })
+   */
   function scriviQuaderno(patch: Partial<Quaderno>) {
     setForm((current) => {
       const id = quadernoBase(current.quaderni).id
@@ -125,7 +153,7 @@ export function SettingsModal({
         style={tirata > 0 ? { transform: `translateY(${tirata}px)` } : undefined}
         onMouseDown={(event) => event.stopPropagation()}
         onInvalidCapture={(event) => {
-          // Un campo sbagliato in una scheda chiusa fermerebbe «Salva» senza dire niente.
+          // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
           const campo = event.target as HTMLInputElement
           const dove = campo.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as Scheda | undefined
           if (!dove || dove === scheda) return
@@ -141,7 +169,7 @@ export function SettingsModal({
             return
           }
           setPythonMsg('')
-          // Il digest si manda solo se toccato: intanto può averlo cambiato un altro dispositivo.
+          // The digest is sent only if touched: another device may have changed it meanwhile.
           const { digestOra, ...resto } = form
           onSave({
             ...resto,

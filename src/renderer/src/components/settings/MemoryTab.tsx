@@ -6,6 +6,15 @@ import { Gruppo } from './Gruppo'
 import { Pannello } from './Pannello'
 import type { Scheda } from './tabs'
 
+/**
+ * The "memory" tab: what the model remembers, how it answers and which sites it prefers.
+ *
+ * @param props.scheda tab open now
+ * @param props.attivo notebook being edited
+ * @param props.scriviQuaderno applies a change to that notebook
+ * @param props.t Settings texts
+ * @returns the panel of the tab
+ */
 export function MemoryTab({
   scheda,
   attivo,

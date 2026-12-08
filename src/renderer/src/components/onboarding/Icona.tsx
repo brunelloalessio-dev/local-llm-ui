@@ -1,7 +1,14 @@
 import { Circle, CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 
+/** State of a checklist row: done, to fix, not done yet, in progress. */
 export type Segno = 'ok' | 'manca' | 'attesa' | 'lavoro'
 
+/**
+ * The mark at the start of a checklist row.
+ *
+ * @param props.segno state of the row
+ * @returns the icon for that state, with its spoken label
+ */
 export function Icona({ segno }: { segno: Segno }) {
   const comune = { size: 20, strokeWidth: 1.75, className: 'mt-0.5 shrink-0' }
   if (segno === 'ok') return <CircleCheck {...comune} className={`${comune.className} text-emerald-400`} aria-label="A posto" />

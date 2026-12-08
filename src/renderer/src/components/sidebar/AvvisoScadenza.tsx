@@ -1,6 +1,14 @@
 import { comeTenerle, fraseScadenza, type InScadenza } from '../../../../shared/archivio'
 
-/** Il riquadro sopra la chat, qualche giorno prima di una cancellazione automatica. */
+/**
+ * The box above the chat, a few days before an automatic deletion.
+ *
+ * @param props.lista chats about to be deleted
+ * @param props.fissate how many chats are already pinned
+ * @param props.onGuarda opens the list of those chats
+ * @param props.onVaBene dismisses the notice
+ * @returns the box
+ */
 export function AvvisoScadenza({
   lista,
   fissate,

@@ -5,9 +5,15 @@ import type { Conversation, Quaderno, Settings } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 import { Telefono } from '../phone/Telefono'
 
+// localStorage key of the first steps already done.
 const CHIAVE = 'lume-prove'
 const GUIDA = 'https://github.com/brunelloalessio-dev/local-llm-ui/blob/main/docs/guida.md'
 
+/**
+ * Reads which first steps were done on this device, keeping only ids that still exist.
+ *
+ * @returns the ids; empty if nothing readable was saved
+ */
 function ricordate(): ProvaId[] {
   try {
     const lette = JSON.parse(localStorage.getItem(CHIAVE) || '[]') as unknown
@@ -17,18 +23,25 @@ function ricordate(): ProvaId[] {
   }
 }
 
-/** Una prova fatta resta fatta, anche quando la chat scade o si cancella. */
+/**
+ * Tracks the first steps. A step once done stays done, even when its chat expires or is deleted.
+ *
+ * @param conversations chats, used to detect what has been tried
+ * @param quaderni notebooks, used for the same
+ * @returns fatte: the ids done; collegato: call it when a phone connects
+ */
 export function useProve(conversations: Conversation[] | undefined, quaderni: Quaderno[] | undefined) {
   const [tenute, setTenute] = useState(ricordate)
   const [viste, setViste] = useState<ProvaId[]>([])
   const dalleChat = useMemo(() => proveFatte(conversations || [], quaderni || []), [conversations, quaderni])
 
   useEffect(() => {
-    // Sul telefono, aperta dall'icona, la prova del telefono è fatta.
+    // On the phone, opened from its icon, the phone step is done.
     if (window.lume?.kind === 'remote' && document.documentElement.classList.contains('pwa')) setViste(['telefono'])
   }, [])
 
   const nuove = [...dalleChat, ...viste].filter((id) => !tenute.includes(id))
+  // No dependency list: it runs after each render and stops once nothing is new.
   useEffect(() => {
     if (!nuove.length) return
     const tutte = [...tenute, ...new Set(nuove)]
@@ -43,6 +56,18 @@ export function useProve(conversations: Conversation[] | undefined, quaderni: Qu
   return { fatte: new Set<ProvaId>([...tenute, ...nuove]), collegato }
 }
 
+/**
+ * The sheet with the first things to try, and which ones are done.
+ *
+ * @param props.fatte ids of the steps done
+ * @param props.settings current settings
+ * @param props.onSettings saves a change to the settings
+ * @param props.onCollegato called when a phone has connected
+ * @param props.onProva starts a step by writing its request
+ * @param props.onControlla reopens the checklist; only on the computer
+ * @param props.onClose closes the sheet
+ * @returns the sheet
+ */
 export function PrimeProve({
   fatte,
   settings,
@@ -57,7 +82,7 @@ export function PrimeProve({
   onSettings: (patch: Partial<Settings>) => void
   onCollegato: () => void
   onProva: (prova: Prova) => void
-  /** Solo sul computer: riapre la lista di controllo. */
+  /** Only on the computer: reopens the checklist. */
   onControlla?: () => void
   onClose: () => void
 }) {
@@ -68,6 +93,7 @@ export function PrimeProve({
 
   useEffect(() => {
     if (telefonoFatto || !window.lume.remoteInfo) return
+    /** Asks the computer whether another device has been seen. */
     const leggi = () => void window.lume.remoteInfo?.().then((info) => info.visto && onCollegato())
     leggi()
     const giro = window.setInterval(leggi, 3000)

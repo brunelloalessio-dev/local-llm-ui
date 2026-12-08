@@ -1,6 +1,14 @@
 import type { Testi } from '../../../../shared/lingue/index'
 import type { Conversation } from '../../../../shared/types'
 
+/**
+ * The piece of a chat around the searched words, from any version of its messages.
+ *
+ * @param conversation chat to look into
+ * @param filtro searched text, already lowercase
+ * @returns a one-line excerpt, with a leading … if cut; empty if not found
+ * @example estratto(chat, 'idraulico') // '…domani chiamo l’idraulico per il bagno'
+ */
 export function estratto(conversation: Conversation, filtro: string): string {
   for (const message of conversation.messages) {
     const pezzi = [message.content, ...(message.versioni || []).map((versione) => versione.content)]
@@ -16,11 +24,19 @@ export function estratto(conversation: Conversation, filtro: string): string {
   return ''
 }
 
+/** Key of a heading in the chat list, which is also the key of its translated name. */
 export type Gruppo = keyof Testi['barra']['gruppi']
 
+/**
+ * Which date heading a chat goes under, counting calendar days and not hours.
+ *
+ * @param timestamp last change, in milliseconds
+ * @returns 'oggi', 'ieri', 'settimana' (less than 7 days) or 'prima'
+ */
 export function gruppoDi(timestamp: number): Gruppo {
   const date = new Date(timestamp)
   const now = new Date()
+  /** Midnight of that day, to compare dates without the time. @param value any moment of the day */
   const start = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
   const day = start(now)
   const then = start(date)
@@ -31,9 +47,14 @@ export function gruppoDi(timestamp: number): Gruppo {
   return 'prima'
 }
 
+/** localStorage key of the open folders. */
 export const CARTELLE = 'lume-cartelle'
 
-/** Quali cartelle sono aperte, ricordate su questo dispositivo. */
+/**
+ * Which folders are open, as remembered on this device.
+ *
+ * @returns project id to open flag; empty if nothing readable was saved
+ */
 export function cartelleRicordate(): Record<string, boolean> {
   try {
     const lette = JSON.parse(localStorage.getItem(CARTELLE) || '{}') as unknown
