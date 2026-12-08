@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CandelaSpenta } from './CandelaSpenta'
-import { Installa } from '../phone/Installa'
+import { InstallButton } from '../phone/InstallButton'
 import { Mark } from '../common/Mark'
 import { findServer, needsCode, networkPermission, rememberServer, recheckServer } from '../../remoteClient'
 import { closeSplash } from '../../splash'
@@ -178,7 +178,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
             {stato === 'chiedi' ? 'Consenti e collega' : spenta && delComputer ? 'Riprova' : 'Cerca di nuovo'}
           </button>
         )}
-        <Installa className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />
+        <InstallButton className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />
         {stato !== 'cerco' && (
           <p className="mt-4 text-xs text-white/35">
             <a href={CASA} className="underline decoration-white/20 underline-offset-2">

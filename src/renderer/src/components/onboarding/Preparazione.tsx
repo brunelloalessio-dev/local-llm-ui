@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import type { TrialResult, SetupState as Stato, Settings } from '../../../../shared/types'
 import { Sheet } from '../common/Sheet'
-import { Telefono } from '../phone/Telefono'
+import { PhoneSetup } from '../phone/PhoneSetup'
 import { type Segno, Icona } from './Icona'
 
 /** One row of the checklist: state, texts, an optional button and optional content below. */
@@ -252,7 +252,7 @@ export function Preparazione({
       titolo: stato.dispositivoVisto ? 'Un dispositivo si è collegato' : 'Telefono',
       testo: stato.dispositivoVisto ? 'Fioca si usa anche da lì.' : 'Facoltativo: usa Fioca dal telefono, sulla stessa Wi-Fi.',
       azione: { nome: telefono ? 'Chiudi i passi' : 'Collega', fai: () => setTelefono((aperto) => !aperto) },
-      sotto: telefono ? <Telefono settings={settings} onSettings={onSettings} /> : undefined
+      sotto: telefono ? <PhoneSetup settings={settings} onSettings={onSettings} /> : undefined
     }
 
     return [server, modello, risposta, web, cellulare]

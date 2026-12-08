@@ -334,14 +334,14 @@ function serveFile(req: IncomingMessage, res: ServerResponse): void {
   commonHeaders(req, res)
   res.setHeader('Content-Type', CONTENT_TYPES[extension] || 'application/octet-stream')
   // Another site cannot put it in a frame. The page itself cannot say so: it only works as a header.
-  // «self» because AggiornaPagina reloads it precisely in a frame.
+  // «self» because PageUpdater reloads it precisely in a frame.
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self'")
   if (file.startsWith(assets)) {
     // In assets/ the name carries a hash of the content: the phone may keep them without asking.
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
   } else if (exists && file === page) {
     // The phone opens it from its own copy, even with the computer off: without a lifetime it would
-    // ask the computer first. The page itself looks for new versions (AggiornaPagina).
+    // ask the computer first. The page itself looks for new versions (PageUpdater).
     // 30 days, renewed at each connection: a broken version does not stay on the phone forever.
     res.setHeader('Cache-Control', 'max-age=2592000')
   } else if (extension === '.html' || extension === '.webmanifest' || file.endsWith('sw.js')) {

@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
 
 /** The browser's install event, which TypeScript does not describe. */
-type PromptInstallazione = Event & { prompt: () => Promise<void> }
+type InstallPromptEvent = Event & { prompt: () => Promise<void> }
 
 /**
  * Registers the service worker of the web page. Does nothing if window.lume is already there, or outside a secure context.
  */
-export function registraPwa(): void {
+export function registerPwa(): void {
   if (window.lume) return
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').then((registro) => registro.update())
+    void navigator.serviceWorker.register('/sw.js').then((registration) => registration.update())
   })
 }
 
@@ -21,32 +21,32 @@ export function registraPwa(): void {
  * @param props.className look of the button, chosen by whoever places it
  * @returns the button, or nothing if there is no offer or it is already installed
  */
-export function Installa({ className }: { className?: string }) {
-  const [evento, setEvento] = useState<PromptInstallazione | null>(null)
-  const { testi } = useLanguage()
+export function InstallButton({ className }: { className?: string }) {
+  const [offer, setOffer] = useState<InstallPromptEvent | null>(null)
+  const { testi: labels } = useLanguage()
 
   useEffect(() => {
     /** Holds the browser's own offer back, to show it from our button. @param event beforeinstallprompt */
-    const prendi = (event: Event) => {
+    const capture = (event: Event) => {
       event.preventDefault()
-      setEvento(event as PromptInstallazione)
+      setOffer(event as InstallPromptEvent)
     }
-    window.addEventListener('beforeinstallprompt', prendi)
-    return () => window.removeEventListener('beforeinstallprompt', prendi)
+    window.addEventListener('beforeinstallprompt', capture)
+    return () => window.removeEventListener('beforeinstallprompt', capture)
   }, [])
 
-  if (!evento || window.matchMedia('(display-mode: standalone)').matches) return null
+  if (!offer || window.matchMedia('(display-mode: standalone)').matches) return null
 
   return (
     <button
       type="button"
       className={className}
       onClick={() => {
-        void evento.prompt()
-        setEvento(null)
+        void offer.prompt()
+        setOffer(null)
       }}
     >
-      {testi.barra.installa}
+      {labels.barra.installa}
     </button>
   )
 }

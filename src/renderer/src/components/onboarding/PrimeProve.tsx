@@ -3,7 +3,7 @@ import { Circle, CircleCheck } from 'lucide-react'
 import { FIRST_TRIES, completedTries, type FirstTry, type FirstTryId } from '../../../../shared/firstTries'
 import type { Conversation, Notebook, Settings } from '../../../../shared/types'
 import { Sheet } from '../common/Sheet'
-import { Telefono } from '../phone/Telefono'
+import { PhoneSetup } from '../phone/PhoneSetup'
 
 // localStorage key of the first steps already done.
 const CHIAVE = 'lume-prove'
@@ -133,7 +133,7 @@ export function PrimeProve({
               </div>
               {cellulare && telefono && (
                 <div className="mt-3 pl-8">
-                  <Telefono settings={settings} onSettings={onSettings} />
+                  <PhoneSetup settings={settings} onSettings={onSettings} />
                 </div>
               )}
             </li>

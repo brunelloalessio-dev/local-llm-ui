@@ -7,7 +7,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Root } from './components/onboarding/Root'
-import { registraPwa } from './components/phone/Installa'
+import { registerPwa } from './components/phone/InstallButton'
 import '@fontsource/nunito-sans/latin-400.css'
 import '@fontsource/nunito-sans/latin-ext-400.css'
 import '@fontsource/nunito-sans/latin-500.css'
@@ -19,7 +19,7 @@ import '@fontsource/nunito-sans/latin-ext-700.css'
 import './index.css'
 
 // Entry point of the interface, for both the desktop window and the web page.
-registraPwa()
+registerPwa()
 
 // On Windows the window keeps the system title bar: no room is needed for the Mac traffic lights.
 // `window.lume` already exists here only in the desktop window, where the preload puts it.

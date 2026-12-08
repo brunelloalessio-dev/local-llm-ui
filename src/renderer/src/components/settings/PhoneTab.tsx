@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Testi } from '../../../../shared/lingue/index'
 import type { RemoteInfo, Settings } from '../../../../shared/types'
-import { QRImpostazioni } from '../phone/QRImpostazioni'
+import { SettingsQr } from '../phone/SettingsQr'
 import { Gruppo } from './Gruppo'
 import { Levetta } from './Levetta'
 import { Pannello } from './Pannello'
@@ -91,7 +91,7 @@ export function PhoneTab({
         )}
         {/* Only for what is already saved: before saving, the QR would lead where nobody can get in yet. */}
         {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
-          <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
+          <SettingsQr access={initial.richiediCodice ? 'codice' : 'aperta'} network={rete} />
         )}
       </div>
     </Pannello>

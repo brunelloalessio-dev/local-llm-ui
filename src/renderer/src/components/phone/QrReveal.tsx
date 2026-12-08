@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { QrTarget } from '../../../../shared/qr'
 import { useLanguage } from '../../language'
-import { CodiceQR } from './CodiceQR'
+import { QrCode } from './QrCode'
 
 /**
  * The button that shows the QR and, once pressed, the QR with where it leads below.
@@ -9,33 +9,33 @@ import { CodiceQR } from './CodiceQR'
  * ! With the code on, the QR is the key to the house: whoever uses this gives it a key prop that
  * ! changes with the choice, so that it closes again.
  *
- * @param props.destinazione link in the QR, address to show and whether the code is inside
+ * @param props.target link in the QR, address to show and whether the code is inside
  * @returns the button and, when open, the code
  */
-export function MostraQR({ destinazione }: { destinazione: QrTarget }) {
-  const [aperto, setAperto] = useState(false)
-  const quadro = useRef<HTMLDivElement>(null)
-  const { link, indirizzo, conCodice } = destinazione
+export function QrReveal({ target }: { target: QrTarget }) {
+  const [open, setOpen] = useState(false)
+  const panel = useRef<HTMLDivElement>(null)
+  const { link, indirizzo, conCodice } = target
   const t = useLanguage().testi.qr
 
   // At the bottom of a sheet the QR would appear out of view.
   useEffect(() => {
-    if (aperto) quadro.current?.scrollIntoView({ block: 'nearest' })
-  }, [aperto])
+    if (open) panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [open])
 
   return (
     <div className="space-y-2">
       <button
         type="button"
-        aria-expanded={aperto}
-        onClick={() => setAperto((prima) => !prima)}
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
         className="rounded-full border border-white/20 px-3 py-1.5 text-xs hover:bg-white/10"
       >
-        {aperto ? t.nascondi : t.mostra}
+        {open ? t.nascondi : t.mostra}
       </button>
-      {aperto && (
-        <div ref={quadro} className="space-y-1.5">
-          <CodiceQR testo={link} etichetta={conCodice ? t.conLink : t.portaA(indirizzo)} />
+      {open && (
+        <div ref={panel} className="space-y-1.5">
+          <QrCode text={link} label={conCodice ? t.conLink : t.portaA(indirizzo)} />
           <p className="selezionabile break-all text-xs leading-5 text-white/70">
             {conCodice ? t.conDentro(indirizzo) : indirizzo}
           </p>

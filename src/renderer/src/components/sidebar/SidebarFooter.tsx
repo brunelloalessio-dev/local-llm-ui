@@ -2,7 +2,7 @@ import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
 import type { OllamaStatus } from '../../../../shared/types'
 import { useLanguage } from '../../language'
-import { Installa } from '../phone/Installa'
+import { InstallButton } from '../phone/InstallButton'
 
 /**
  * The bottom of the sidebar: model status, first steps and settings.
@@ -99,7 +99,7 @@ export function SidebarFooter({
         <Settings size={15} strokeWidth={1.75} />
         {testi.impostazioni}
       </button>
-      <Installa className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
+      <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
     </div>
   )
 }

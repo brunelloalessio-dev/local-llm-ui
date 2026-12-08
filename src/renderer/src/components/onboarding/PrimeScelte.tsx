@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { linguaDa, TESTI, type Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
-import { chiEntra, SCELTE } from '../phone/Telefono'
+import { accessFrom, ACCESS_CHOICES } from '../phone/PhoneSetup'
 
 /** One answer: its texts and the settings it applies. */
 type Scelta = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
@@ -19,7 +19,7 @@ function domandeIn(testi: Testi): { domanda: string; scelte: Scelta[] }[] {
     {
       domanda: t.chiPuoEntrare,
       // Here each row has to say what happens: the link one alone only gives advice.
-      scelte: SCELTE.map(({ id, patch }) => {
+      scelte: ACCESS_CHOICES.map(({ id, patch }) => {
         const voce = testi.chiEntra[id]
         return { id, patch, titolo: voce.titolo, testo: id === 'codice' ? `${t.entraConLink} ${voce.testo}` : voce.testo }
       })
@@ -55,7 +55,7 @@ export function PrimeScelte({
 }) {
   const [passo, setPasso] = useState(0)
   // The settings already in place start out selected.
-  const [segnate, setSegnate] = useState<string[]>(() => [chiEntra(settings), settings.retentionDays ? 'mese' : 'sempre'])
+  const [segnate, setSegnate] = useState<string[]>(() => [accessFrom(settings), settings.retentionDays ? 'mese' : 'sempre'])
   const lingua = linguaDa(settings.lingua, navigator.language)
   const testi = TESTI[lingua]
   const domande = domandeIn(testi)

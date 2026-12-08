@@ -14,7 +14,7 @@ import { useConnection } from './app/useConnection'
 import { useReplyEvents } from './app/useReplyEvents'
 import { useSend } from './app/useSend'
 import { useSwipeMenu } from './app/useSwipeMenu'
-import { AggiornaPagina } from './components/phone/AggiornaPagina'
+import { PageUpdater } from './components/phone/PageUpdater'
 import { AvvisoScadenza } from './components/sidebar/AvvisoScadenza'
 import { leggiViste, segnaViste } from './components/sidebar/seenExpiries'
 import { MacAssente } from './components/onboarding/MacAssente'
@@ -430,7 +430,7 @@ export default function App() {
         onEditLast={() => void editLast()}
         onRetryLast={() => void retryLast()}
       />
-      <AggiornaPagina occupata={streaming != null} />
+      <PageUpdater busy={streaming != null} />
       <AppSheets
         state={state}
         impostazioni={settings}
