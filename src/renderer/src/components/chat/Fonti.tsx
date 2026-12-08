@@ -1,0 +1,25 @@
+import type { UiMessage } from '../../../../shared/types'
+import { fontiMessaggio } from './messages'
+
+export function Fonti({ message }: { message: UiMessage }) {
+  const fonti = fontiMessaggio(message)
+  if (fonti.length === 0) return null
+  return (
+    <div className="msg-in mt-3">
+      <p className="mb-1.5 text-xs text-white/55">Fonti</p>
+      <ul className="flex flex-col gap-1.5">
+        {fonti.map((source) => (
+          <li key={source.url}>
+            <button
+              type="button"
+              onClick={() => void window.lume.openExternal(source.url)}
+              className="max-w-full truncate text-left text-sm text-white/75 underline decoration-white/20 underline-offset-2 hover:text-white"
+            >
+              {source.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
