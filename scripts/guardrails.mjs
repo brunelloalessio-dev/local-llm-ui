@@ -15,7 +15,6 @@ const SKIPPED = new Set(['node_modules', '__pycache__'])
 // test/guardrails.test.mjs refuses new entries and bigger numbers.
 export const EXCEPTIONS = {
   'src/renderer/src/App.tsx': { lines: 1050 },
-  'src/renderer/src/components/onboarding/Accesso.tsx': { components: 2 },
   'src/renderer/src/components/automations/AutomazioniFoglio.tsx': { components: 3 },
   'src/renderer/src/components/chat/ChatPane.tsx': { lines: 1218, components: 13 },
   'src/renderer/src/components/composer/Composer.tsx': { lines: 468, components: 3 },
