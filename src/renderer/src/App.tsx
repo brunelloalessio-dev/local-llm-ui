@@ -4,7 +4,7 @@ import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
 import { stayOn } from '../../shared/keepActiveChat'
 import { externalService } from '../../shared/modelLocation'
 import { linguaDa } from '../../shared/lingue/index'
-import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
+import { needsWarning, expiringChats } from '../../shared/retention'
 import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
 import { choiceHandlers, unsavedChat } from './app/chatChoices'
@@ -13,11 +13,12 @@ import type { Sheet } from './app/sheet'
 import { useChatActions } from './app/useChatActions'
 import { useConnection } from './app/useConnection'
 import { useReplyEvents } from './app/useReplyEvents'
+import { sidebarHandlers } from './app/sidebarSlices'
 import { useSend } from './app/useSend'
 import { useSwipeMenu } from './app/useSwipeMenu'
 import { PageUpdater } from './components/phone/PageUpdater'
 import { ExpiryNotice } from './components/sidebar/ExpiryNotice'
-import { readSeenExpiries, saveSeenExpiries } from './components/sidebar/seenExpiries'
+import { readSeenExpiries } from './components/sidebar/seenExpiries'
 import { ServerUnreachable } from './components/onboarding/ServerUnreachable'
 import { ChatPane } from './components/chat/ChatPane'
 import {
@@ -36,6 +37,16 @@ import { useFirstTries } from './components/onboarding/FirstTries'
 import { closeSplash } from './splash'
 import { LanguageContext } from './language'
 import { Sidebar } from './components/sidebar/Sidebar'
+import {
+  ChatListContext,
+  ExpiryContext,
+  FooterContext,
+  RowCommandsContext,
+  SidebarCommandsContext,
+  type ChatList,
+  type Expiry,
+  type FooterState
+} from './components/sidebar/sidebarState'
 
 /**
  * The whole screen once access is settled: the sidebar, the chat and what opens over them.
@@ -286,13 +297,51 @@ export default function App() {
   const model = active?.model || settings.defaultModel
   const activeProject = projectsOf(notebooks.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
   const expiring = expiringChats(state.conversations, settings.retentionDays)
-  const pinnedCount = state.conversations.filter((chat) => chat.fissata).length
 
   // On a narrow screen the sidebar is a drawer: `openness` goes from 0, closed, to 1, open.
   const narrow = window.matchMedia('(max-width: 767px)').matches
   const openness = narrow ? (drag ?? (menu ? 1 : 0)) : 1
 
-  // What the chat screen reads, one slice per topic.
+  // What the sidebar and the chat screen read, one slice per topic.
+  const sidebar = sidebarHandlers(
+    {
+      setMenu,
+      setSheet,
+      setProjectId,
+      setPendingSearch,
+      setHint,
+      setSeenExpiries,
+      newChat,
+      deleteChat,
+      mutate,
+      mergeSnapshot
+    },
+    Boolean(state.automazioni),
+    expiring
+  )
+  const chatList: ChatList = {
+    conversations: state.conversations,
+    notebooks: settings.quaderni,
+    activeId: state.activeId,
+    answeringId: streaming?.conversationId ?? null
+  }
+  const footer: FooterState = {
+    status,
+    model,
+    unloading,
+    onUnload: () => void unload(),
+    onOpenSettings: openSettings,
+    triesDone: tries.done.size,
+    onFirstTries: () => {
+      setMenu(false)
+      setSheet('prove')
+    }
+  }
+  const expiry: Expiry = {
+    ...sidebar.expiry,
+    list: expiring,
+    pinnedCount: state.conversations.filter((chat) => chat.fissata).length
+  }
   const openChat: OpenChat = {
     // Before the first message there is no chat yet: show an empty one with the choices made so far.
     conversation: active
@@ -339,131 +388,80 @@ export default function App() {
   return (
     <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
       <Tooltip.Provider delayDuration={350}>
-        <div ref={shell} className="flex h-full">
-          <div className="menu-presa" aria-hidden="true" />
-          <button
-            type="button"
-            className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
-            style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
-            aria-label="Chiudi conversazioni"
-            tabIndex={openness > 0 ? 0 : -1}
-            onClick={() => setMenu(false)}
-          />
-          <div
-            className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
-            style={
-              narrow
-                ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
-                : undefined
-            }
-            aria-hidden={narrow ? openness === 0 : undefined}
-          >
-            <Sidebar
-              notebooks={settings.quaderni}
-              onNewIn={(id) => void newChat(id)}
-              onProject={(id) => {
-                setMenu(false)
-                setProjectId(id)
-              }}
-              onMove={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
-              conversations={state.conversations}
-              activeId={state.activeId}
-              status={status}
-              model={model}
-              streamingConversationId={streaming?.conversationId ?? null}
-              onNew={() => void newChat()}
-              onSelect={(id, search) => {
-                setPendingSearch(search || '')
-                setHint('')
-                setMenu(false)
-                void mutate(() => window.lume.setActive(id), true)
-              }}
-              onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
-              onDelete={(id) => void deleteChat(id)}
-              onPin={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
-              // A computer not yet updated does not send the list: then the entry is not there.
-              onAutomations={
-                state.automazioni
-                  ? () => {
-                      setMenu(false)
-                      setSheet('automazioni')
-                      void window.lume
-                        .getState()
-                        .then(mergeSnapshot)
-                        .catch(() => undefined)
-                    }
+        <ExpiryContext.Provider value={expiry}>
+          <div ref={shell} className="flex h-full">
+            <div className="menu-presa" aria-hidden="true" />
+            <button
+              type="button"
+              className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
+              style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
+              aria-label="Chiudi conversazioni"
+              tabIndex={openness > 0 ? 0 : -1}
+              onClick={() => setMenu(false)}
+            />
+            <div
+              className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
+              style={
+                narrow
+                  ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
                   : undefined
               }
-              onUnload={() => void unload()}
-              unloading={unloading}
-              onOpenSettings={openSettings}
-              triesDone={tries.done.size}
-              onFirstTries={() => {
-                setMenu(false)
-                setSheet('prove')
-              }}
-              onClose={() => setMenu(false)}
+              aria-hidden={narrow ? openness === 0 : undefined}
+            >
+              <ChatListContext.Provider value={chatList}>
+                <RowCommandsContext.Provider value={sidebar.rows}>
+                  <SidebarCommandsContext.Provider value={sidebar.commands}>
+                    <FooterContext.Provider value={footer}>
+                      <Sidebar />
+                    </FooterContext.Provider>
+                  </SidebarCommandsContext.Provider>
+                </RowCommandsContext.Provider>
+              </ChatListContext.Provider>
+            </div>
+            <OpenChatContext.Provider value={openChat}>
+              <MessageBoxContext.Provider value={messageBox}>
+                <ChatChoicesContext.Provider value={choices}>
+                  <ChatCommandsContext.Provider value={commands}>
+                    <ChatAlertsContext.Provider value={alerts}>
+                      <ChatPane
+                        initialSearch={pendingSearch}
+                        projectName={activeProject && `Progetto ${activeProject.nome}`}
+                        expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
+                      />
+                    </ChatAlertsContext.Provider>
+                  </ChatCommandsContext.Provider>
+                </ChatChoicesContext.Provider>
+              </MessageBoxContext.Provider>
+            </OpenChatContext.Provider>
+            <PageUpdater busy={streaming != null} />
+            <AppSheets
+              state={state}
+              settings={settings}
+              sheet={sheet}
+              setSheet={setSheet}
+              settingsOpen={settingsOpen}
+              setSettingsOpen={setSettingsOpen}
+              projectId={projectId}
+              setProjectId={setProjectId}
+              deleted={deleted}
+              setDeleted={setDeleted}
+              undoDelete={undoDelete}
+              saveProject={saveProject}
+              deleteProject={deleteProject}
+              streaming={streaming}
+              tries={tries}
+              setStatus={setStatus}
+              setPendingSearch={setPendingSearch}
+              setHint={setHint}
+              mutate={mutate}
+              mergeSnapshot={mergeSnapshot}
+              applySettings={applySettings}
+              finishChoices={finishChoices}
+              closeSetup={closeSetup}
+              startTry={startTry}
             />
           </div>
-          <OpenChatContext.Provider value={openChat}>
-            <MessageBoxContext.Provider value={messageBox}>
-              <ChatChoicesContext.Provider value={choices}>
-                <ChatCommandsContext.Provider value={commands}>
-                  <ChatAlertsContext.Provider value={alerts}>
-                    <ChatPane
-                      initialSearch={pendingSearch}
-                      projectName={activeProject && `Progetto ${activeProject.nome}`}
-                      expiryNotice={
-                        needsWarning(expiring, seenExpiries) ? (
-                          <ExpiryNotice
-                            list={expiring}
-                            pinnedCount={pinnedCount}
-                            onShow={() => setSheet('scadenze')}
-                            onDismiss={() => {
-                              const marks = expiring.map(({ chat }) => expiryMark(chat))
-                              saveSeenExpiries(marks)
-                              setSeenExpiries(marks)
-                            }}
-                          />
-                        ) : undefined
-                      }
-                    />
-                  </ChatAlertsContext.Provider>
-                </ChatCommandsContext.Provider>
-              </ChatChoicesContext.Provider>
-            </MessageBoxContext.Provider>
-          </OpenChatContext.Provider>
-          <PageUpdater busy={streaming != null} />
-          <AppSheets
-            state={state}
-            settings={settings}
-            sheet={sheet}
-            setSheet={setSheet}
-            settingsOpen={settingsOpen}
-            setSettingsOpen={setSettingsOpen}
-            projectId={projectId}
-            setProjectId={setProjectId}
-            deleted={deleted}
-            setDeleted={setDeleted}
-            undoDelete={undoDelete}
-            saveProject={saveProject}
-            deleteProject={deleteProject}
-            expiring={expiring}
-            pinnedCount={pinnedCount}
-            streaming={streaming}
-            tries={tries}
-            setStatus={setStatus}
-            setPendingSearch={setPendingSearch}
-            setHint={setHint}
-            setMenu={setMenu}
-            mutate={mutate}
-            mergeSnapshot={mergeSnapshot}
-            applySettings={applySettings}
-            finishChoices={finishChoices}
-            closeSetup={closeSetup}
-            startTry={startTry}
-          />
-        </div>
+        </ExpiryContext.Provider>
       </Tooltip.Provider>
     </LanguageContext.Provider>
   )

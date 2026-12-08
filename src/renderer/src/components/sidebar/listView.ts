@@ -1,0 +1,52 @@
+// How the list is being looked at right now: searched words, the title being changed, open folders.
+// It belongs to the sidebar, not to a row, so a title being written survives a chat that changes place.
+import { createContext, useState } from 'react'
+import { useProvided } from '../chat/conversation'
+import { FOLDERS_KEY, rememberedFolders } from './chatList'
+import { useChatList } from './sidebarState'
+
+/** What the rows and the folders share. */
+export type ListView = {
+  /** The search field as written. */
+  query: string
+  setQuery: (value: string) => void
+  /** The chat whose title is being changed and what is written so far; null if none. */
+  renaming: { id: string; draft: string } | null
+  setRenaming: (value: { id: string; draft: string } | null) => void
+  /** Whether a project folder is open. */
+  isOpen: (id: string) => boolean
+  /** Opens or closes a folder and remembers it on this device. */
+  setFolderOpen: (id: string, open: boolean) => void
+}
+
+export const ListViewContext = createContext<ListView | null>(null)
+/** @returns how the list is being looked at */
+export const useListView = () => useProvided(ListViewContext)
+
+/**
+ * Holds the view of the list, for the sidebar to provide.
+ *
+ * @returns the searched words, the renaming and the folders
+ */
+export function useListViewState(): ListView {
+  const { conversations, activeId } = useChatList()
+  const [query, setQuery] = useState('')
+  const [renaming, setRenaming] = useState<ListView['renaming']>(null)
+  const [openFolders, setOpenFolders] = useState(rememberedFolders)
+  const activeFolder = conversations.find((conversation) => conversation.id === activeId)?.quadernoId
+  // Never touched: open if you are inside it, or if it is empty and you need to see how to start.
+  const isOpen = (id: string) =>
+    openFolders[id] ?? (id === activeFolder || !conversations.some((conversation) => conversation.quadernoId === id))
+  /**
+   * Opens or closes a project folder and remembers it on this device.
+   *
+   * @param id project id
+   * @param open whether it is open
+   */
+  function setFolderOpen(id: string, open: boolean) {
+    const next = { ...openFolders, [id]: open }
+    setOpenFolders(next)
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(next))
+  }
+  return { query, setQuery, renaming, setRenaming, isOpen, setFolderOpen }
+}

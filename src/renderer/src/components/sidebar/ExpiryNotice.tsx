@@ -1,25 +1,14 @@
-import { howToKeep, expirySentence, type Expiring } from '../../../../shared/retention'
+import { howToKeep, expirySentence } from '../../../../shared/retention'
+import { useExpiry } from './sidebarState'
 
 /**
  * The box above the chat, a few days before an automatic deletion.
+ * With no props: it reads `useExpiry`.
  *
- * @param props.list chats about to be deleted
- * @param props.pinnedCount how many chats are already pinned
- * @param props.onShow opens the list of those chats
- * @param props.onDismiss dismisses the notice
  * @returns the box
  */
-export function ExpiryNotice({
-  list,
-  pinnedCount,
-  onShow,
-  onDismiss
-}: {
-  list: Expiring[]
-  pinnedCount: number
-  onShow: () => void
-  onDismiss: () => void
-}) {
+export function ExpiryNotice() {
+  const { list, pinnedCount, onShow, onDismiss } = useExpiry()
   return (
     <section aria-label="Chat che si cancellano" className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
       <div className="rounded-2xl border border-[#e7a33a]/40 bg-[#e7a33a]/[0.08] px-4 py-3">

@@ -22,7 +22,7 @@ import {
 // What was already broken when each rule arrived. Lower or delete entries here as files get fixed;
 // never add one or raise a number.
 const CEILING = {
-  'src/renderer/src/app/AppSheets.tsx': { props: 27 },
+  'src/renderer/src/app/AppSheets.tsx': { props: 24 },
   'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
   'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
   'src/renderer/src/components/common/Select.tsx': { props: 5 },
@@ -35,12 +35,7 @@ const CEILING = {
   'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
   'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
   'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
-  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 },
-  'src/renderer/src/components/sidebar/ExpiringChats.tsx': { props: 5 },
-  'src/renderer/src/components/sidebar/ExpiryNotice.tsx': { props: 4 },
-  'src/renderer/src/components/sidebar/ProjectSheet.tsx': { props: 4 },
-  'src/renderer/src/components/sidebar/Sidebar.tsx': { props: 21 },
-  'src/renderer/src/components/sidebar/SidebarFooter.tsx': { props: 8 }
+  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 }
 }
 
 /** A source with this many lines of code, plus a comment line. */

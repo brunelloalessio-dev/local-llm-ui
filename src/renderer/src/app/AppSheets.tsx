@@ -1,5 +1,4 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { expiringChats } from '../../../shared/retention'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
 import type { OllamaStatus, PersistedState, Settings } from '../../../shared/types'
@@ -24,14 +23,11 @@ import type { Sheet } from './sheet'
  * @param props.deleted Chat just deleted, with `setDeleted` and `undoDelete`.
  * @param props.saveProject Creates or changes a project.
  * @param props.deleteProject Deletes a project.
- * @param props.expiring Chats about to be deleted for their age.
- * @param props.pinnedCount How many chats are pinned.
  * @param props.streaming Answer in progress, if any.
  * @param props.tries Which first tries are done.
  * @param props.setStatus Sets the status of the model.
  * @param props.setPendingSearch Sets the words to search for when a chat opens.
  * @param props.setHint Sets the hint shown to the user.
- * @param props.setMenu Opens or closes the phone menu.
  * @param props.mutate Runs an operation and shows the new state.
  * @param props.mergeSnapshot Takes a new state from the computer.
  * @param props.applySettings Saves some settings.
@@ -53,14 +49,11 @@ export function AppSheets({
   undoDelete,
   saveProject,
   deleteProject,
-  expiring,
-  pinnedCount,
   streaming,
   tries,
   setStatus,
   setPendingSearch,
   setHint,
-  setMenu,
   mutate,
   mergeSnapshot,
   applySettings,
@@ -81,14 +74,11 @@ export function AppSheets({
   undoDelete: () => Promise<void>
   saveProject: (id: string, data: ProjectData) => Promise<void>
   deleteProject: (id: string) => Promise<void>
-  expiring: ReturnType<typeof expiringChats>
-  pinnedCount: number
   streaming: { conversationId: string; messageId: string } | null
   tries: ReturnType<typeof useFirstTries>
   setStatus: Dispatch<SetStateAction<OllamaStatus | null>>
   setPendingSearch: (value: string) => void
   setHint: (value: string) => void
-  setMenu: (open: boolean) => void
   mutate: (run: () => Promise<PersistedState>, follow?: boolean) => Promise<void>
   mergeSnapshot: (snapshot: PersistedState, openId?: string | null) => void
   applySettings: (patch: Partial<Settings>) => void
@@ -133,26 +123,11 @@ export function AppSheets({
         <ProjectSheet
           key={projectId}
           project={settings.quaderni.find((notebook) => notebook.id === projectId) ?? null}
-          onSave={(data) => void saveProject(projectId, data)}
-          onDelete={() => void deleteProject(projectId)}
+          onSave={(data) => void (data ? saveProject(projectId, data) : deleteProject(projectId))}
           onClose={() => setProjectId(null)}
         />
       )}
-      {sheet === 'scadenze' && (
-        <ExpiringChats
-          list={expiring}
-          pinnedCount={pinnedCount}
-          onOpen={(id) => {
-            setSheet(null)
-            setPendingSearch('')
-            setHint('')
-            setMenu(false)
-            void mutate(() => window.lume.setActive(id), true)
-          }}
-          onPin={(id) => void mutate(() => window.lume.fissaConversazione(id, true))}
-          onClose={() => setSheet(null)}
-        />
-      )}
+      {sheet === 'scadenze' && <ExpiringChats />}
       {sheet === 'automazioni' && (
         <AutomationsSheet
           automations={state.automazioni ?? []}

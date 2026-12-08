@@ -87,12 +87,12 @@ export const ChatAlertsContext = createContext<ChatAlerts | null>(null)
 /**
  * Reads a context that must have been provided.
  *
- * @param context one of the contexts of the chat
+ * @param context one of the contexts of the chat or of the sidebar
  * @returns its value
  */
 export function useProvided<T>(context: Context<T | null>): T {
   const value = useContext(context)
-  if (value === null) throw new Error('A chat component is outside its context.')
+  if (value === null) throw new Error('A component is outside its context.')
   return value
 }
 

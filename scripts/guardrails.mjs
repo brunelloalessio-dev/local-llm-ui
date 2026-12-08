@@ -17,7 +17,7 @@ const SKIPPED = new Set(['node_modules', '__pycache__'])
 // Files that broke a rule when the rules arrived. This list can only get shorter:
 // test/guardrails.test.mjs refuses new entries and bigger numbers.
 export const EXCEPTIONS = {
-  'src/renderer/src/app/AppSheets.tsx': { props: 27 },
+  'src/renderer/src/app/AppSheets.tsx': { props: 24 },
   'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
   'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
   'src/renderer/src/components/common/Select.tsx': { props: 5 },
@@ -30,12 +30,7 @@ export const EXCEPTIONS = {
   'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
   'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
   'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
-  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 },
-  'src/renderer/src/components/sidebar/ExpiringChats.tsx': { props: 5 },
-  'src/renderer/src/components/sidebar/ExpiryNotice.tsx': { props: 4 },
-  'src/renderer/src/components/sidebar/ProjectSheet.tsx': { props: 4 },
-  'src/renderer/src/components/sidebar/Sidebar.tsx': { props: 21 },
-  'src/renderer/src/components/sidebar/SidebarFooter.tsx': { props: 8 }
+  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 }
 }
 
 /**

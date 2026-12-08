@@ -1,5 +1,5 @@
 import type { Testi } from '../../../../shared/lingue/index'
-import type { Conversation } from '../../../../shared/types'
+import type { Conversation, Notebook } from '../../../../shared/types'
 
 /**
  * The piece of a chat around the searched words, from any version of its messages.
@@ -65,4 +65,51 @@ export function rememberedFolders(): Record<string, boolean> {
   } catch {
     return {}
   }
+}
+
+/** A date heading and the chats under it. */
+export type Group = { id: DateGroup; items: Conversation[] }
+
+/**
+ * What the list shows for a search: pinned chats first, then the most recently changed.
+ *
+ * @param conversations all chats
+ * @param projects project folders that exist
+ * @param needle searched text, trimmed and lowercase; empty when not searching
+ * @returns the matching chats in order, the headings above the folders and those below
+ */
+export function listParts(
+  conversations: Conversation[],
+  projects: Notebook[],
+  needle: string
+): { visible: Conversation[]; top: Group[]; below: Group[] } {
+  const visible = (
+    needle
+      ? conversations.filter(
+          (conversation) =>
+            conversation.title.toLocaleLowerCase('it').includes(needle) || Boolean(excerpt(conversation, needle))
+        )
+      : conversations
+  )
+    .slice()
+    .sort((a, b) => {
+      const pinnedA = a.fissata ? 1 : 0
+      const pinnedB = b.fissata ? 1 : 0
+      if (pinnedA !== pinnedB) return pinnedB - pinnedA
+      return b.updatedAt - a.updatedAt
+    })
+
+  // While searching, folders disappear: all results are in a single list.
+  const groups: Group[] = []
+  for (const conversation of visible) {
+    const inFolder = projects.some((project) => project.id === conversation.quadernoId)
+    if (!needle && !conversation.fissata && inFolder) continue
+    const id = conversation.fissata ? 'fissate' : dateGroupOf(conversation.updatedAt)
+    const current = groups.find((group) => group.id === id)
+    if (current) current.items.push(conversation)
+    else groups.push({ id, items: [conversation] })
+  }
+  const top = needle ? [] : groups.filter((group) => group.id === 'fissate')
+  const below = needle ? groups : groups.filter((group) => group.id !== 'fissate')
+  return { visible, top, below }
 }

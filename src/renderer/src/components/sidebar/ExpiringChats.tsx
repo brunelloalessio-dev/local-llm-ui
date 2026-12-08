@@ -1,29 +1,15 @@
-import { howToKeep, expirySentence, expiryWhen, type Expiring } from '../../../../shared/retention'
+import { howToKeep, expirySentence, expiryWhen } from '../../../../shared/retention'
 import { Sheet } from '../common/Sheet'
+import { useExpiry } from './sidebarState'
 
 /**
  * The sheet with the titles of the chats about to be deleted, to open or pin them.
+ * With no props: it reads `useExpiry`.
  *
- * @param props.list chats about to be deleted, with the days left
- * @param props.pinnedCount how many chats are already pinned: no more than two
- * @param props.onOpen opens a chat
- * @param props.onPin pins a chat
- * @param props.onClose closes the sheet
  * @returns the sheet
  */
-export function ExpiringChats({
-  list,
-  pinnedCount,
-  onOpen,
-  onPin,
-  onClose
-}: {
-  list: Expiring[]
-  pinnedCount: number
-  onOpen: (id: string) => void
-  onPin: (id: string) => void
-  onClose: () => void
-}) {
+export function ExpiringChats() {
+  const { list, pinnedCount, onOpen, onPin, onClose } = useExpiry()
   return (
     <Sheet
       title="Chat in scadenza"

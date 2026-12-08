@@ -1,0 +1,79 @@
+import { Pin } from 'lucide-react'
+import type { Conversation } from '../../../../shared/types'
+import { useLanguage } from '../../language'
+import { excerpt } from './chatList'
+import { ChatMenu } from './ChatMenu'
+import { useListView } from './listView'
+import { useChatList, useRowCommands } from './sidebarState'
+
+/**
+ * One chat of the list, with its menu; while renaming, a text field instead.
+ *
+ * @param props.conversation chat to show
+ * @returns the list item
+ */
+export function ChatRow({ conversation }: { conversation: Conversation }) {
+  const labels = useLanguage().testi.barra
+  const { activeId, answeringId } = useChatList()
+  const { onSelect, onRename } = useRowCommands()
+  const { query, renaming, setRenaming } = useListView()
+  const needle = query.trim().toLocaleLowerCase('it')
+  const active = conversation.id === activeId
+  const snippet =
+    needle && !conversation.title.toLocaleLowerCase('it').includes(needle) ? excerpt(conversation, needle) : ''
+
+  /** Saves the title written in the field and goes back to the row. @param title what was written */
+  function save(title: string) {
+    onRename(conversation.id, title)
+    setRenaming(null)
+  }
+
+  return (
+    <li>
+      {renaming?.id === conversation.id ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            save(renaming.draft)
+          }}
+        >
+          <input
+            autoFocus
+            value={renaming.draft}
+            onChange={(event) => setRenaming({ id: conversation.id, draft: event.target.value })}
+            onBlur={() => save(renaming.draft)}
+            className="w-full rounded-lg border border-white/15 bg-black px-2.5 py-2 text-sm outline-none"
+            aria-label={labels.nuovoTitolo}
+          />
+        </form>
+      ) : (
+        <div
+          className={`group flex items-center rounded-lg ${
+            active ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/[0.06]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => onSelect(conversation.id, snippet ? query.trim() : '')}
+            onDoubleClick={() => setRenaming({ id: conversation.id, draft: conversation.title })}
+            className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
+            aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}
+          >
+            <span className="flex w-full min-w-0 items-center gap-1.5">
+              {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
+              <span className="truncate">{conversation.title}</span>
+            </span>
+            {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/40">{snippet}</span>}
+          </button>
+          {answeringId === conversation.id && (
+            <span
+              className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white"
+              aria-label={labels.inGenerazione}
+            />
+          )}
+          <ChatMenu conversation={conversation} />
+        </div>
+      )}
+    </li>
+  )
+}

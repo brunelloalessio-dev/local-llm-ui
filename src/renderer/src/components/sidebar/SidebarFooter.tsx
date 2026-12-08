@@ -1,41 +1,18 @@
 import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
-import type { OllamaStatus } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { InstallButton } from '../phone/InstallButton'
+import { useChatList, useFooter } from './sidebarState'
 
 /**
  * The bottom of the sidebar: model status, first steps and settings.
+ * With no props: it reads the slices of `sidebarState`.
  *
- * @param props.status state of the model server, null while checking
- * @param props.model model in use
- * @param props.streamingConversationId chat that is being answered, if any
- * @param props.onUnload frees the memory used by the model
- * @param props.unloading true while freeing it
- * @param props.onOpenSettings opens Settings
- * @param props.triesDone how many first steps are done
- * @param props.onFirstTries opens the first steps
  * @returns the footer
  */
-export function SidebarFooter({
-  status,
-  model,
-  streamingConversationId,
-  onUnload,
-  unloading,
-  onOpenSettings,
-  triesDone,
-  onFirstTries
-}: {
-  status: OllamaStatus | null
-  model: string
-  streamingConversationId: string | null
-  onUnload: () => void
-  unloading: boolean
-  onOpenSettings: () => void
-  triesDone: number
-  onFirstTries: () => void
-}) {
+export function SidebarFooter() {
+  const { status, model, unloading, onUnload, onOpenSettings, triesDone, onFirstTries } = useFooter()
+  const { answeringId } = useChatList()
   const labels = useLanguage().testi.barra
   const online = status?.online === true
   // Servers in OpenAI format manage their own memory: nothing to show or free for them.
@@ -72,7 +49,7 @@ export function SidebarFooter({
         <button
           type="button"
           onClick={onUnload}
-          disabled={unloading || streamingConversationId !== null}
+          disabled={unloading || answeringId !== null}
           title={labels.liberaSpiegazione}
           className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
         >
