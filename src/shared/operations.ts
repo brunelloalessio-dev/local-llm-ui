@@ -3,7 +3,7 @@
  * devices over HTTP: preload and client build them from this table.
  *
  * A new operation needs three things: its signature in LumeApi (types.ts), a row here
- * and the code in main/servizio.ts.
+ * and the code in main/service.ts.
  *
  * ! The paths stay as they are: the public page and the icons already installed use them.
  */

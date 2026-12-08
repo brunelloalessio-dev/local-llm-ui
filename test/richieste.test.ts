@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { notebooksFolder } from '../src/main/paths'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
 import { OPERATION_NAMES } from '../src/shared/operations'
 import { receivedSettings, chatRequest } from '../src/shared/requests'
@@ -16,7 +16,7 @@ globalThis.fetch = async () => {
 }
 
 loadStore()
-const servizio = creaServizio(() => {})
+const servizio = createService(() => {})
 // Who is asking: another device or the computer that acts as the server.
 const daFuori = { remoto: true }
 const dalComputer = { remoto: false }

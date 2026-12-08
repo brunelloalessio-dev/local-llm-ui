@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { replyInProgress } from '../src/main/chat'
-import { creaServizio, fotografia } from '../src/main/servizio'
+import { createService, snapshot } from '../src/main/service'
 import { getAutomations, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
 import type { AutomationResult } from '../src/shared/types'
@@ -31,7 +31,7 @@ after(() => {
   finto.close()
 })
 
-const servizio = creaServizio(() => {})
+const servizio = createService(() => {})
 // A request from the computer and one from another device.
 const qui = { remoto: false }
 const telefono = { remoto: true }
@@ -49,7 +49,7 @@ test('dal computer si crea, si cambia e si elimina, e lo schermo riceve l’elen
   assert.equal(getAutomations().find((a) => a.id === nuova.id)?.ora, '13:00')
   assert.equal(chiedi('salvaAutomazione', { ...nuova, giorni: [] }).ok, false)
   chiedi('eliminaAutomazione', { id: nuova.id })
-  assert.equal(fotografia(telefono).automazioni.some((a) => a.id === nuova.id), false)
+  assert.equal(snapshot(telefono).automazioni.some((a) => a.id === nuova.id), false)
 })
 
 test('dal telefono si cambiano solo con il codice acceso, digest compreso', () => {

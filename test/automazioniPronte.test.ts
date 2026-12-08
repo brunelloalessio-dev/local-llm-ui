@@ -2,7 +2,7 @@
 // and when they appear in the list of suggestions.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import { deleteAutomation, getAutomations, loadStore, saveAutomation } from '../src/main/store'
 import {
   dueTime,
@@ -54,7 +54,7 @@ test('accesa dopo l’ora di oggi, una pronta non parte subito', () => {
 
 test('salvata sparisce dalle pronte, anche con un altro nome, ed eliminata ci torna', () => {
   assert.deepEqual(inElenco(), [notizie.id, settimana.id])
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   servizio.salvaAutomazione({ ...notizie, attiva: true }, { remoto: false })
   assert.deepEqual(inElenco(), [settimana.id])
   saveAutomation({ ...notizie, nome: 'Il mio pranzo', ora: '13:00' })

@@ -16,7 +16,7 @@ import { replyInProgress } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus, streamChat } from './ollama'
 import { defaultPython } from './paths'
-import { dispositivoVisto } from './remote'
+import { deviceSeen } from './remote'
 import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
 
 /** Outcome of an external command. */
@@ -376,7 +376,7 @@ async function stato(ricontrolla = false): Promise<SetupState> {
     modello: settings.defaultModel,
     scaricamento: scaricamento && { ...scaricamento },
     ricerca: preparando ? { ...attuale, inCorso: true, errore: undefined } : attuale,
-    dispositivoVisto: dispositivoVisto()
+    dispositivoVisto: deviceSeen()
   }
 }
 

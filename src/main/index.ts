@@ -19,8 +19,8 @@ import { guardaPercorsi } from './fileDelComputer'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
 import { PREPARAZIONE } from './preparazione'
-import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
-import { creaServizio } from './servizio'
+import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
+import { createService } from './service'
 import { getConversation, getSettings, loadStore } from './store'
 
 /** The window, if open, and the tray icon (not on Mac). */
@@ -313,7 +313,7 @@ app.on('before-quit', () => {
 })
 
 // The channels the window's preload talks to follow.
-const servizio = creaServizio(() => applicaRete())
+const servizio = createService(() => applyNetwork())
 
 ipcMain.handle('operazione', (_event, nome: OperationName, corpo: Body) => {
   if (!Object.hasOwn(servizio, nome)) throw new Error('Operazione sconosciuta.')

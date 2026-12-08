@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { startChat, stopChat } from '../src/main/chat'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
 
@@ -88,7 +88,7 @@ test('dopo Stop il modello ricorda la risposta a metà', async () => {
 
 test('eliminare la chat che sta rispondendo la ferma, e «Annulla» la riporta', async () => {
   modo = 'meta'
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   const chat = createConversation()
   const eventi: ChatEvent[] = []
   const lavoro = startChat((event) => eventi.push(event), richiesta(chat.id, 'Elenca tre punti'))

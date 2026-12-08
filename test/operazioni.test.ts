@@ -1,7 +1,7 @@
 // Checks the operations shared by window and web page, and what another device can see and change.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { creaServizio, fotografia } from '../src/main/servizio'
+import { createService, snapshot } from '../src/main/service'
 import { getSettings, loadStore, updateSettings } from '../src/main/store'
 import { OPERATION_NAMES, OPERATIONS } from '../src/shared/operations'
 import type { ImportResult } from '../src/shared/types'
@@ -9,7 +9,7 @@ import type { ImportResult } from '../src/shared/types'
 loadStore()
 
 test('ogni operazione ha il suo codice e un indirizzo diverso', () => {
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   assert.deepEqual(Object.keys(servizio).sort(), [...OPERATION_NAMES].sort())
   const indirizzi = OPERATION_NAMES.map((nome) => `${OPERATIONS[nome].metodo} ${OPERATIONS[nome].percorso}`)
   assert.equal(new Set(indirizzi).size, indirizzi.length)
@@ -21,10 +21,10 @@ test('gli argomenti diventano il corpo della richiesta', () => {
 })
 
 test('da un altro dispositivo la chiave non si vede e i campi del Mac non cambiano', () => {
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   updateSettings({ apiKey: 'segreta', ollamaUrl: 'http://127.0.0.1:11434' })
-  assert.equal('apiKey' in fotografia({ remoto: true }).settings, false)
-  assert.equal(fotografia({ remoto: false }).settings.apiKey, 'segreta')
+  assert.equal('apiKey' in snapshot({ remoto: true }).settings, false)
+  assert.equal(snapshot({ remoto: false }).settings.apiKey, 'segreta')
   servizio.saveSettings({ ollamaUrl: 'http://altrove:1', apiKey: 'altra', temperature: 1 }, { remoto: true })
   assert.equal(getSettings().ollamaUrl, 'http://127.0.0.1:11434')
   assert.equal(getSettings().apiKey, 'segreta')
@@ -35,24 +35,24 @@ test('agli altri dispositivi non arrivano Python e indirizzo, solo il nome di un
   const prima = getSettings()
   /** The fields that point at the computer, as another device receives them. */
   const visti = () => {
-    const { pythonPath, ollamaUrl, openaiBaseUrl } = fotografia({ remoto: true }).settings
+    const { pythonPath, ollamaUrl, openaiBaseUrl } = snapshot({ remoto: true }).settings
     return { pythonPath, ollamaUrl, openaiBaseUrl }
   }
   updateSettings({ ollamaUrl: 'http://127.0.0.1:11434', openaiBaseUrl: 'http://127.0.0.1:1234/v1' })
   assert.deepEqual(visti(), { pythonPath: '', ollamaUrl: '', openaiBaseUrl: '' })
   updateSettings({ provider: 'openai', openaiBaseUrl: 'https://nome:parola@esempio.test:8443/v1' })
   assert.deepEqual(visti(), { pythonPath: '', ollamaUrl: '', openaiBaseUrl: 'http://esempio.test' })
-  assert.equal(fotografia({ remoto: false }).settings.pythonPath, prima.pythonPath)
+  assert.equal(snapshot({ remoto: false }).settings.pythonPath, prima.pythonPath)
   updateSettings({ provider: prima.provider, ollamaUrl: prima.ollamaUrl, openaiBaseUrl: prima.openaiBaseUrl })
 })
 
 test('da un altro dispositivo non si accorcia la scadenza e non si rimette una copia', async () => {
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   updateSettings({ retentionDays: 30 })
   servizio.saveSettings({ retentionDays: 1, apriAllAvvio: true }, { remoto: true })
   assert.equal(getSettings().retentionDays, 30)
   assert.equal(getSettings().apriAllAvvio, false)
-  const prima = fotografia({ remoto: false }).conversations.length
+  const prima = snapshot({ remoto: false }).conversations.length
   const copia = { conversations: [], quaderni: [] }
   const esito = (await servizio.importaArchivio(copia, { remoto: true })) as ImportResult
   assert.deepEqual({ ok: esito.ok, errore: esito.errore }, { ok: false, errore: 'Una copia si rimette solo dal computer.' })

@@ -9,7 +9,7 @@ import { after, before, test } from 'node:test'
 import { app } from 'electron'
 import { controllaAutomazioni, type Pronta } from '../src/main/automazioni'
 import { startChat } from '../src/main/chat'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import {
   createConversation,
   exportArchive,
@@ -361,7 +361,7 @@ test('eliminata mentre scrive, non torna un quarto d’ora dopo', async () => {
   finisci = null
   const lavoro = giro(il(7, 7, 31))
   await finche(() => finisci !== null)
-  await creaServizio(() => {}).deleteConversation({ id: chat()[0].id }, { remoto: false })
+  await createService(() => {}).deleteConversation({ id: chat()[0].id }, { remoto: false })
   trattieni = false
   assert.deepEqual(await lavoro, [])
   assert.equal(digest().esito?.fatto, true)

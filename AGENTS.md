@@ -21,7 +21,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Mappa
 
-- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guard.ts` il server per gli altri dispositivi, `servizio.ts` le operazioni, `eventStream.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automazioni.ts` le richieste che partono da sole, a cominciare dal digest, `documentReader.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `paths.ts` cartelle e porta. `chat.ts` e `store.ts` sono la porta d'ingresso: il resto sta in `reply/` e `storage/`.
+- `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guard.ts` il server per gli altri dispositivi, `service.ts` le operazioni, `eventStream.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automazioni.ts` le richieste che partono da sole, a cominciare dal digest, `documentReader.ts` la lettura a parti, `fileDelComputer.ts` i file scritti nel messaggio, `preparazione.ts` la lista di controllo del primo avvio, `paths.ts` cartelle e porta. `chat.ts` e `store.ts` sono la porta d'ingresso: il resto sta in `reply/` e `storage/`.
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test: per esempio `requests.ts` controlla quello che arriva dalla rete, `modelLocation.ts` dice se una chat va online, `retention.ts` quali chat scadono, `qr.ts` dove porta il QR.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/PrimeScelte.tsx` sono le due domande di chi installa da zero e `sidebar/AvvisoScadenza.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
@@ -83,11 +83,11 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 
 ## Regole che non si vedono dal codice
 
-- **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Nel codice `solo Mac` e `CAMPI_SOLO_MAC` vogliono dire «solo il computer che fa da server».
+- **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Nel codice `solo Mac` e `SERVER_ONLY_FIELDS` vogliono dire «solo il computer che fa da server».
 - **Le chat vere non si toccano.** Stanno in `~/Library/Application Support/Lume/` (su Windows `%APPDATA%\Lume`). Per provare si usa `npm run prova` (chat inventate) o `npm run dev`; a mano, `LUME_DATI=<cartella> LUME_PORTA=<porta>`.
 - **Non cambiare `num_ctx` tra una richiesta e l'altra** (risposta, titolo, suggerimenti, compattazione): Ollama ricarica il modello, circa 16 GB.
 - **Niente cose che cambiano nel prompt di sistema** (l'ora, contatori): Ollama rileggerebbe tutta la chat. L'ora va in coda al messaggio.
-- **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operations.ts`, il codice in `main/servizio.ts`.
+- **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operations.ts`, il codice in `main/service.ts`.
 - **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operations.ts`: dalla rete non si deve poter chiedere.
 - **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operations.ts`.
 - **Quello che arriva dalla rete si controlla** prima di usarlo (`shared/requests.ts`). Un'impostazione nuova vuole la sua riga in `CHECKS`.
@@ -95,7 +95,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **«Resta sul computer» deve essere vero.** Chi dice dove vanno i dati usa `externalService` con il modello di quella chat: Ollama Cloud va online anche con Ollama installato qui.
 - **Il credito resta** (`NOTICE`): la riga in fondo alle Impostazioni e le intestazioni nei sorgenti non si tolgono. Librerie nuove solo con licenze permissive (MIT, BSD, ISC, Apache).
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
-- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
+- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`SERVER_ONLY_FIELDS`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
 - **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`PrimeScelte.tsx`) con queste due risposte già segnate. Chi ha già Fioca tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.
 - **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`AggiornaPagina.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.

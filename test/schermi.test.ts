@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { subscribe } from '../src/main/eventStream'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import { getState, loadStore } from '../src/main/store'
 import { stayOn } from '../src/shared/keepActiveChat'
 import type { ChatEvent, PersistedState } from '../src/shared/types'
@@ -10,7 +10,7 @@ import type { ChatEvent, PersistedState } from '../src/shared/types'
 loadStore()
 
 test('chi cambia qualcosa avvisa gli altri schermi, chi guarda soltanto no', async () => {
-  const servizio = creaServizio(() => {})
+  const servizio = createService(() => {})
   const eventi: ChatEvent[] = []
   const smetti = subscribe((event) => eventi.push(event))
   /** How many «something changed» notices arrived. */

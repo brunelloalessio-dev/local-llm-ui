@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { replyInProgress, startChat, stopChat } from '../src/main/chat'
-import { indirizzoDiCasa } from '../src/main/annuncio'
+import { homeAddress } from '../src/main/mdnsAnnouncer'
 import { readFrom, publish, latestNumber } from '../src/main/eventStream'
 import { createConversation, getConversation, loadStore, renameConversation, updateSettings } from '../src/main/store'
 import { setEntry, appendChunk } from '../src/shared/streamChunks'
@@ -139,8 +139,8 @@ test('chi resta indietro riceve il punto di partenza e capisce di aver perso pez
 test('per lume.local si preferisce la Wi-Fi alla VPN', () => {
   // A fake network card with one IPv4 address.
   const rete = (address: string) => [{ address, family: 'IPv4' as const, internal: false, netmask: '', mac: '', cidr: null }]
-  assert.equal(indirizzoDiCasa({ utun4: rete('100.64.0.2'), en0: rete('192.168.1.20') }), '192.168.1.20')
-  assert.equal(indirizzoDiCasa({ en0: rete('169.254.1.1') }), null)
+  assert.equal(homeAddress({ utun4: rete('100.64.0.2'), en0: rete('192.168.1.20') }), '192.168.1.20')
+  assert.equal(homeAddress({ en0: rete('169.254.1.1') }), null)
 })
 
 test('di un ragionamento resta quanto è durato, di una risposta senza no', async () => {

@@ -6,7 +6,7 @@ import { request, type IncomingHttpHeaders } from 'node:http'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
-import { PAGINA_WEB, startRemote, stopRemote } from '../src/main/remote'
+import { WEB_PAGE, startRemote, stopRemote } from '../src/main/remote'
 import { getState, loadStore, updateSettings } from '../src/main/store'
 
 // A port of its own, so that two runs at once do not collide.
@@ -73,7 +73,7 @@ test('un altro sito non può mandare comandi', async () => {
 })
 
 test('la pagina pubblica, la stessa origine e i programmi senza origine passano', async () => {
-  for (const headers of [{ origin: PAGINA_WEB }, { origin: `http://127.0.0.1:${PORTA}` }, {}] as Record<string, string>[]) {
+  for (const headers of [{ origin: WEB_PAGE }, { origin: `http://127.0.0.1:${PORTA}` }, {}] as Record<string, string>[]) {
     assert.equal((await chiedi('/api/conversations', { method: 'POST', headers })).status, 200)
   }
 })

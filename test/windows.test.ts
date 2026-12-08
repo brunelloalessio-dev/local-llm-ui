@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fileAdatto } from '../src/main/aggiorna'
-import { indirizzoDiCasa } from '../src/main/annuncio'
+import { homeAddress } from '../src/main/mdnsAnnouncer'
 import { defaultPython } from '../src/main/paths'
 import { asksForAddress, addressReply } from '../src/shared/mdns'
 import { isPythonName } from '../src/shared/python'
@@ -18,7 +18,7 @@ test('su Windows si preferisce la Wi-Fi alle schede virtuali', () => {
     'Ethernet 2': rete('192.168.56.1', '0a:00:27:00:00:0c'),
     'Wi-Fi': rete('192.168.1.40')
   }
-  assert.equal(indirizzoDiCasa(reti), '192.168.1.40')
+  assert.equal(homeAddress(reti), '192.168.1.40')
 })
 
 test('python si riconosce anche con .exe, e nient’altro passa', () => {

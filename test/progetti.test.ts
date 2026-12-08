@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
-import { creaServizio } from '../src/main/servizio'
+import { createService } from '../src/main/service'
 import { createConversation, getConversation, getSettings, loadStore, updateSettings } from '../src/main/store'
 import { projectsOf, baseNotebook, notebookOf } from '../src/shared/notebooks'
 
 loadStore()
-const servizio = creaServizio(() => {})
+const servizio = createService(() => {})
 // A request from the computer that acts as the server, not from another device.
 const qui = { remoto: false }
 
