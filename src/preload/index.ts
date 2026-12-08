@@ -6,11 +6,11 @@ import type { ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo }
  * The shared operations (see `shared/operations.ts`) as functions of `window.lume`: each one turns its
  * arguments into the same body the web page would send, and hands it to the main process.
  */
-const operazioni = Object.fromEntries(
-  OPERATION_NAMES.map((nome) => [
-    nome,
-    (...argomenti: unknown[]) =>
-      ipcRenderer.invoke('operazione', nome, (OPERATIONS[nome] as Operation).corpo(...argomenti))
+const operations = Object.fromEntries(
+  OPERATION_NAMES.map((name) => [
+    name,
+    (...args: unknown[]) =>
+      ipcRenderer.invoke('operazione', name, (OPERATIONS[name] as Operation).corpo(...args))
   ])
 )
 
@@ -20,7 +20,7 @@ const operazioni = Object.fromEntries(
  *
  * ! The `on…` functions return the function that removes the listener: whoever subscribes must call it.
  */
-const soloMac: Omit<LumeApi, OperationName | 'kind'> = {
+const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   startChat: (request: ChatStart): void => {
     ipcRenderer.send('chat:start', request)
   },
@@ -46,12 +46,12 @@ const soloMac: Omit<LumeApi, OperationName | 'kind'> = {
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
-  guardaPercorsi: (testo, gia, modello) => ipcRenderer.invoke('file:guarda', testo, gia, modello),
+  guardaPercorsi: (text, already, model) => ipcRenderer.invoke('file:guarda', text, already, model),
   preparazione: {
-    stato: (ricontrolla) => ipcRenderer.invoke('preparazione', 'stato', ricontrolla),
-    scarica: (nome) => ipcRenderer.invoke('preparazione', 'scarica', nome),
+    stato: (recheck) => ipcRenderer.invoke('preparazione', 'stato', recheck),
+    scarica: (name) => ipcRenderer.invoke('preparazione', 'scarica', name),
     ferma: () => ipcRenderer.invoke('preparazione', 'ferma'),
-    usa: (nome) => ipcRenderer.invoke('preparazione', 'usa', nome),
+    usa: (name) => ipcRenderer.invoke('preparazione', 'usa', name),
     prova: () => ipcRenderer.invoke('preparazione', 'prova'),
     preparaRicerca: () => ipcRenderer.invoke('preparazione', 'preparaRicerca'),
     primaVolta: () => ipcRenderer.invoke('preparazione', 'primaVolta'),
@@ -59,5 +59,5 @@ const soloMac: Omit<LumeApi, OperationName | 'kind'> = {
   }
 }
 
-// The cast is needed because `operazioni` is built from a list of names, so its type is lost.
-contextBridge.exposeInMainWorld('lume', { ...operazioni, ...soloMac } as unknown as LumeApi)
+// The cast is needed because `operations` is built from a list of names, so its type is lost.
+contextBridge.exposeInMainWorld('lume', { ...operations, ...windowOnly } as unknown as LumeApi)
