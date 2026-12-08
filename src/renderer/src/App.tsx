@@ -17,7 +17,7 @@ import { useSwipeMenu } from './app/useSwipeMenu'
 import { PageUpdater } from './components/phone/PageUpdater'
 import { ExpiryNotice } from './components/sidebar/ExpiryNotice'
 import { readSeenExpiries, saveSeenExpiries } from './components/sidebar/seenExpiries'
-import { MacAssente } from './components/onboarding/MacAssente'
+import { ServerUnreachable } from './components/onboarding/ServerUnreachable'
 import { ChatPane } from './components/chat/ChatPane'
 import { useProve } from './components/onboarding/PrimeProve'
 import { closeSplash } from './splash'
@@ -27,7 +27,7 @@ import { Sidebar } from './components/sidebar/Sidebar'
 /**
  * The whole screen once access is settled: the sidebar, the chat and what opens over them.
  * It holds the state shared by those parts; the logic lives in the hooks of `app/`.
- * With no props. Shows a waiting line while loading, and `MacAssente` if a browser loses the computer.
+ * With no props. Shows a waiting line while loading, and `ServerUnreachable` if a browser loses the computer.
  */
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
@@ -255,7 +255,7 @@ export default function App() {
   }
 
   if (disconnected && window.lume.kind === 'remote') {
-    return <MacAssente riprovo={retrying} attesa={waiting} onRiprova={() => void retryServer()} />
+    return <ServerUnreachable retrying={retrying} waiting={waiting} onRetry={() => void retryServer()} />
   }
 
   if (!state) {

@@ -3,7 +3,7 @@
  *
  * @returns a decorative drawing, hidden from screen readers
  */
-export function CandelaSpenta() {
+export function UnlitCandle() {
   return (
     <svg width="112" height="140" viewBox="0 0 120 150" aria-hidden="true">
       <ellipse cx="60" cy="138" rx="34" ry="5" fill="#1d1b19" />
