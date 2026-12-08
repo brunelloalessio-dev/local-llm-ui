@@ -8,7 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Wi
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
-Le due domande, la barra a lato, la casella dove si scrive e le Impostazioni compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
+Il primo avvio, la chat, la barra a lato, le Impostazioni e le schermate di collegamento compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti. Per ora automazioni, progetti, notifiche e i messaggi che arrivano dal computer sono solo in italiano.
 
 Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
@@ -69,7 +69,7 @@ Sotto ogni risposta ci sono **Copia**, **Condividi** ed **Esporta .md**. L'ultim
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.
 
-Selezionando un passaggio compaiono **Traduci** (italiano ↔ inglese, o verso l'italiano) e **Chiedi su questo**. L'icona accanto alla lente condivide la chat intera; la lente cerca dentro la chat aperta.
+Selezionando un passaggio compaiono **Traduci** (italiano ↔ inglese, o verso l'italiano; con Fioca in inglese, le altre lingue vanno verso l'inglese) e **Chiedi su questo**. L'icona accanto alla lente condivide la chat intera; la lente cerca dentro la chat aperta.
 
 Le immagini che il modello cita dalla rete compaiono come link: non si scaricano da sole.
 

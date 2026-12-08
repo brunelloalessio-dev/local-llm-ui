@@ -44,7 +44,8 @@ export const en: Testi = {
   qr,
   lingua: {
     automatica: 'Automatic',
-    spiegazione: 'Automatic follows the device. In English so far: first run, sidebar, message box and Settings.'
+    spiegazione:
+      'Automatic follows the device. Still in Italian: automations, projects, notifications and messages from the computer.'
   },
   chat,
   access,

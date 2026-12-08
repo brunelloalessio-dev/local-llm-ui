@@ -22,7 +22,7 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 ## A word about language
 
-Fioca is being translated. The first-run questions, the sidebar, the message box and Settings already appear in English if your device is not set to Italian; the other screens are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
+Fioca is being translated. First run, the chat, the sidebar, Settings and the connection screens already appear in English if your device is not set to Italian; automations, projects, notifications and the messages coming from the computer are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
 
 It is not only the screens:
 
@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-The two questions, the sidebar, the message box and Settings appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
+First run, the chat, the sidebar, Settings and the connection screens appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. For now automations, projects, notifications and the messages coming from the computer are in Italian only.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
@@ -96,7 +96,7 @@ Every answer has **Copia** (Copy), **Condividi** (Share) and **Esporta .md** (Ex
 
 Your last message has **Modifica** (Edit): it goes back into the box and, when you send it again, the answer is replaced.
 
-Select a passage in an answer and two buttons appear: **Traduci** (Translate: Italian into English, any other language into Italian) and **Chiedi su questo** (Ask about this). At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
+Select a passage in an answer and two buttons appear: **Traduci** (Translate: with Fioca in English, English into Italian and any other language into English) and **Chiedi su questo** (Ask about this). At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
 
 Images that the model quotes from the web appear as links: they are not downloaded by themselves.
 

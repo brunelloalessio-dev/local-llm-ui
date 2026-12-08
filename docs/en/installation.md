@@ -2,7 +2,7 @@
 
 Four things: **Fioca**, **Ollama**, a **model** and, for web search, **Python**. It takes about 20 minutes, most of it downloading. Once Fioca is installed, it walks you through the rest.
 
-Fioca is being translated into English: the first-run questions, the sidebar, the message box and Settings already are, the other screens are still in Italian. Buttons are written here with their Italian name in bold, followed by the English meaning. System menus (macOS, Windows) are given with their English names.
+Fioca is being translated into English: first run, the chat, the sidebar, Settings and the connection screens already are; automations, projects, notifications and the messages from the computer are still in Italian. Buttons are written here with their Italian name in bold, followed by the English meaning. System menus (macOS, Windows) are given with their English names.
 
 - [The «unsigned app» warning](#the-unsigned-app-warning)
 - [Mac](#mac)

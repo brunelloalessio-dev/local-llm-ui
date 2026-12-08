@@ -44,7 +44,7 @@ export const it = {
   lingua: {
     automatica: 'Automatica',
     spiegazione:
-      'Automatica segue il dispositivo. In inglese per ora: primo avvio, barra a lato, casella e Impostazioni.'
+      'Automatica segue il dispositivo. Ancora in italiano: automazioni, progetti, notifiche e i messaggi del computer.'
   },
   chat,
   access,

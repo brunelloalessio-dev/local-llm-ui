@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora pubblicato
 
+- In inglese ci sono anche la **chat**, il **primo avvio** (la lista di controllo e le Prime prove) e le **schermate di collegamento** dal telefono. Restano in italiano automazioni, progetti, notifiche e i messaggi del computer.
 - Sul telefono il tasto delle conversazioni si apre anche toccandolo al centro o a sinistra.
 
 ## 1.20.0 — 2026-12-08
