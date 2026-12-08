@@ -4,10 +4,10 @@ import { ArrowUp, Brain, FileText, Globe, Image as ImageIcon, Mic, Plus, Square,
 import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
 import { tooLong } from '../../../../shared/documentParts'
 import { MODES, type Attachment, type Mode } from '../../../../shared/types'
-import { avviaDettatura } from '../../detta'
-import { preparaDocumento } from '../../documento'
-import { preparaFoto } from '../../foto'
-import { useLingua } from '../../lingua'
+import { startDictation } from '../../dictation'
+import { prepareDocument } from '../../textDocument'
+import { preparePhoto } from '../../photo'
+import { useLanguage } from '../../language'
 import { etichettaModello } from './modelNames'
 import { MenuScelta } from './MenuScelta'
 import { Flag } from './Flag'
@@ -75,7 +75,7 @@ export function Composer({
   /** Characters of documents that fit whole in the context. */
   spazio: number
 }) {
-  const { lingua, testi: tutti } = useLingua()
+  const { lingua, testi: tutti } = useLanguage()
   const testi = tutti.casella
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -103,7 +103,7 @@ export function Composer({
     baseDetta.current = value.trim()
     setAllegatoErrore('')
     setAscolto(true)
-    fermaDetta.current = avviaDettatura(
+    fermaDetta.current = startDictation(
       (dettato) => {
         const pezzo = dettato.replace(/\s+/g, ' ').trim()
         onChange([baseDetta.current, pezzo].filter(Boolean).join(' '))
@@ -140,7 +140,7 @@ export function Composer({
         break
       }
       try {
-        prossimo.push(await preparaDocumento(file, tutti.allegati))
+        prossimo.push(await prepareDocument(file, tutti.allegati))
       } catch (error) {
         errore = error instanceof Error ? error.message : tutti.allegati.documentoIlleggibile
       }
@@ -159,7 +159,7 @@ export function Composer({
     const foto = voci.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile()
     if (!foto) return
     event.preventDefault()
-    void preparaFoto(foto, tutti.allegati)
+    void preparePhoto(foto, tutti.allegati)
       .then((data) => {
         setAllegatoErrore('')
         onImage(data)
@@ -249,7 +249,7 @@ export function Composer({
             // Cleared so that choosing the same file again fires the change.
             event.target.value = ''
             if (!scelto) return
-            void preparaFoto(scelto, tutti.allegati)
+            void preparePhoto(scelto, tutti.allegati)
               .then((data) => {
                 setAllegatoErrore('')
                 onImage(data)

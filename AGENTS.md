@@ -47,7 +47,7 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 
 - **Codice e commenti nuovi in inglese**, compresi i nomi di file, cartelle e test: così li legge chiunque. Il codice scritto prima è in italiano e si traduce in chat a parte: non mentre si fa altro.
 - **Restano in italiano** i messaggi di commit, questo file e il piano. Restano come sono anche i nomi salvati su disco o che viaggiano in rete (`quadernoId`, nomi delle operazioni, `/api/...`).
-- I testi nuovi dell'interfaccia nascono in italiano e inglese, in `src/shared/lingue/` (l'italiano fa da modello: `it.ts` e le parti per schermata in `it/`). Quelli già scritti nei componenti si spostano una schermata alla volta. Un componente li prende con `useLingua()` (`renderer/src/lingua.ts`); le funzioni senza React li ricevono come argomento.
+- I testi nuovi dell'interfaccia nascono in italiano e inglese, in `src/shared/lingue/` (l'italiano fa da modello: `it.ts` e le parti per schermata in `it/`). Quelli già scritti nei componenti si spostano una schermata alla volta. Un componente li prende con `useLanguage()` (`renderer/src/language.ts`); le funzioni senza React li ricevono come argomento.
 - L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - Commit: una frase al presente, terza persona («Fa…», «Aggiunge…», «Non ricarica più…»), poi se serve poche righe sul perché.

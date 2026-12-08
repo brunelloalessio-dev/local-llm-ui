@@ -9,7 +9,7 @@ import { PrimaDiCambiare, type FotoChat } from './PrimaDiCambiare'
 import { ChatNotices } from './ChatNotices'
 import { ChatToolbar } from './ChatToolbar'
 import { useFileDrop } from './useFileDrop'
-import { fermaVoce } from '../../voce'
+import { stopReading } from '../../readAloud'
 import { DoveVa } from './DoveVa'
 import { SuggerimentoHome } from './SuggerimentoHome'
 import { Empty } from './Empty'
@@ -172,7 +172,7 @@ export function ChatPane({
     setCursore(0)
     setCitazione('')
     setChatCondivisa('')
-    return () => fermaVoce()
+    return () => stopReading()
   }, [chatId, cercaIniziale])
 
   useEffect(() => {
@@ -183,7 +183,7 @@ export function ChatPane({
 
   // A new answer silences the reading of the old one.
   useEffect(() => {
-    if (busy) fermaVoce()
+    if (busy) stopReading()
   }, [busy])
 
   // ⌘F on the Mac, Ctrl+F elsewhere: find in this chat. On the Mac Ctrl+F stays with the cursor.

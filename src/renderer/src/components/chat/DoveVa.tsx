@@ -1,5 +1,5 @@
 import { Globe, Laptop } from 'lucide-react'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 
 /**
  * Always visible under the composer, on the phone too: whether the chat stays home or goes online.
@@ -10,7 +10,7 @@ import { useLingua } from '../../lingua'
  * @returns the small line with the icon
  */
 export function DoveVa({ esterno, percento, web }: { esterno: string | null; percento: number | null; web: boolean }) {
-  const { lingua, testi: tutti } = useLingua()
+  const { lingua, testi: tutti } = useLanguage()
   const testi = tutti.casella
   // On the phone "this computer" would sound like the phone itself.
   const resta = window.lume.kind === 'remote' ? testi.restaACasa : testi.restaQui

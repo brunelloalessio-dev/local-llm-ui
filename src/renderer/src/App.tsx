@@ -20,8 +20,8 @@ import { leggiViste, segnaViste } from './components/sidebar/seenExpiries'
 import { MacAssente } from './components/onboarding/MacAssente'
 import { ChatPane } from './components/chat/ChatPane'
 import { useProve } from './components/onboarding/PrimeProve'
-import { chiudiAvvio } from './avvio'
-import { LinguaContext } from './lingua'
+import { closeSplash } from './splash'
+import { LanguageContext } from './language'
 import { Sidebar } from './components/sidebar/Sidebar'
 
 /**
@@ -116,7 +116,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (paginaPronta || scollegato) chiudiAvvio()
+    if (paginaPronta || scollegato) closeSplash()
   }, [paginaPronta, scollegato])
 
   const prove = useProve(state?.conversations, state?.settings.quaderni)
@@ -278,7 +278,7 @@ export default function App() {
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
 
   return (
-    <LinguaContext.Provider value={linguaDa(impostazioni.lingua, navigator.language)}>
+    <LanguageContext.Provider value={linguaDa(impostazioni.lingua, navigator.language)}>
     <Tooltip.Provider delayDuration={350}>
     <div ref={shell} className="flex h-full">
       <div className="menu-presa" aria-hidden="true" />
@@ -462,6 +462,6 @@ export default function App() {
       />
     </div>
     </Tooltip.Provider>
-    </LinguaContext.Provider>
+    </LanguageContext.Provider>
   )
 }

@@ -1,5 +1,5 @@
 import type { PhoneKind } from '../../../../shared/qr'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 
 /**
  * The two buttons to say which phone you have.
@@ -9,7 +9,7 @@ import { useLingua } from '../../lingua'
  * @returns iPhone and Android buttons
  */
 export function SceltaTelefono({ quale, onScelta }: { quale: PhoneKind; onScelta: (tipo: PhoneKind) => void }) {
-  const { testi } = useLingua()
+  const { testi } = useLanguage()
   return (
     <div className="flex gap-1.5" role="group" aria-label={testi.telefono.quale}>
       {(['iphone', 'android'] as const).map((tipo) => (

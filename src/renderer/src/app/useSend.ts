@@ -4,8 +4,8 @@ import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } from '../../../shared/types'
-import { allegaLetti } from '../dalComputer'
-import { nuovoId } from '../nuovoId'
+import { attachFromComputer } from '../computerAttachments'
+import { newId } from '../newId'
 import type { Attesa } from './conversationState'
 
 /** The answer being written, if any. */
@@ -114,7 +114,7 @@ export function useSend({
         if (letti.esito === 'annulla') return
         if (letti.esito === 'errore') return setSuggerimento(letti.errore)
         if (letti.esito === 'letti') {
-          const uniti = await allegaLetti(letti.elementi, allegata, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
+          const uniti = await attachFromComputer(letti.elementi, allegata, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
           allegata = uniti.foto
           docs = uniti.documenti
         }
@@ -134,8 +134,8 @@ export function useSend({
     const mode = conversation?.mode ?? idleMode
     const webSearch = conversation?.webSearch ?? idleSearch
     const model = conversation?.model || base.settings.defaultModel
-    const userId = nuovoId()
-    const assistantId = nuovoId()
+    const userId = newId()
+    const assistantId = newId()
     const conversationId = conversation.id
     setDraft('')
     setFoto(null)

@@ -19,7 +19,7 @@ import {
   type PersistedState,
   type Notebook
 } from '../../../../shared/types'
-import { nuovoId } from '../../nuovoId'
+import { newId } from '../../newId'
 import { Foglio } from '../common/Foglio'
 import { Scelta } from '../common/Scelta'
 import { Riga } from './Riga'
@@ -33,7 +33,7 @@ type Bozza = Pick<Automation, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | '
  * @returns the draft, with a new id
  */
 const nuova = (): Bozza => ({
-  id: nuovoId(),
+  id: newId(),
   nome: '',
   richiesta: '',
   ora: '12:30',

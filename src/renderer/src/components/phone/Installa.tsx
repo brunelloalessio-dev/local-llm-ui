@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 
 /** The browser's install event, which TypeScript does not describe. */
 type PromptInstallazione = Event & { prompt: () => Promise<void> }
@@ -23,7 +23,7 @@ export function registraPwa(): void {
  */
 export function Installa({ className }: { className?: string }) {
   const [evento, setEvento] = useState<PromptInstallazione | null>(null)
-  const { testi } = useLingua()
+  const { testi } = useLanguage()
 
   useEffect(() => {
     /** Holds the browser's own offer back, to show it from our button. @param event beforeinstallprompt */

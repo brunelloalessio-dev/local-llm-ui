@@ -1,9 +1,9 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
 import type { Attachment } from '../../../../shared/types'
-import { preparaDocumento } from '../../documento'
-import { preparaFoto } from '../../foto'
-import { useLingua } from '../../lingua'
+import { prepareDocument } from '../../textDocument'
+import { preparePhoto } from '../../photo'
+import { useLanguage } from '../../language'
 
 /**
  * A photo or documents dropped on the chat go into the message being written.
@@ -22,7 +22,7 @@ export function useFileDrop({
   onImage: (image: string | null) => void
   onDocumenti: (documenti: Attachment[]) => void
 }) {
-  const { allegati } = useLingua().testi
+  const { allegati } = useLanguage().testi
   const [sopra, setSopra] = useState(false)
   const [erroreFile, setErroreFile] = useState('')
   // Entering and leaving fire for every child too: counting them avoids a flickering overlay.
@@ -85,7 +85,7 @@ export function useFileDrop({
       if (foto) {
         if (fotoMessa) continue
         try {
-          onImage(await preparaFoto(file, allegati))
+          onImage(await preparePhoto(file, allegati))
           fotoMessa = true
         } catch (error) {
           errore = error instanceof Error ? error.message : allegati.fotoIlleggibile
@@ -97,7 +97,7 @@ export function useFileDrop({
         continue
       }
       try {
-        docs = [...docs, await preparaDocumento(file, allegati)]
+        docs = [...docs, await prepareDocument(file, allegati)]
         aggiunti += 1
       } catch (error) {
         errore = error instanceof Error ? error.message : allegati.documentoIlleggibile

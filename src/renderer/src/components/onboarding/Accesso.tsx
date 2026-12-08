@@ -3,7 +3,7 @@ import { CandelaSpenta } from './CandelaSpenta'
 import { Installa } from '../phone/Installa'
 import { Mark } from '../common/Mark'
 import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../../remoteClient'
-import { chiudiAvvio } from '../../avvio'
+import { closeSplash } from '../../splash'
 
 /** Home address of the computer. ! Phone icons already installed rely on it: do not rename. */
 const CASA = 'http://lume.local:8787'
@@ -33,7 +33,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   )
 
   // There is already something to read here: remove the startup screen.
-  useEffect(() => chiudiAvvio(), [])
+  useEffect(() => closeSplash(), [])
 
   /** Looks for the computer and either enters or says why it cannot. */
   async function cerca() {

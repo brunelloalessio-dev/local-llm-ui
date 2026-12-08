@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { QrTarget } from '../../../../shared/qr'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 import { CodiceQR } from './CodiceQR'
 
 /**
@@ -16,7 +16,7 @@ export function MostraQR({ destinazione }: { destinazione: QrTarget }) {
   const [aperto, setAperto] = useState(false)
   const quadro = useRef<HTMLDivElement>(null)
   const { link, indirizzo, conCodice } = destinazione
-  const t = useLingua().testi.qr
+  const t = useLanguage().testi.qr
 
   // At the bottom of a sheet the QR would appear out of view.
   useEffect(() => {

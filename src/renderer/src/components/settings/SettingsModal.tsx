@@ -3,7 +3,7 @@ import { linguaDa, TESTI } from '../../../../shared/lingue/index'
 import { isPythonName } from '../../../../shared/python'
 import { baseNotebook } from '../../../../shared/notebooks'
 import type { PersistedState, Notebook, RemoteInfo, Settings } from '../../../../shared/types'
-import { LinguaContext } from '../../lingua'
+import { LanguageContext } from '../../language'
 import { Crediti } from './Crediti'
 import { DataTab } from './DataTab'
 import { GeneralTab } from './GeneralTab'
@@ -145,7 +145,7 @@ export function SettingsModal({
   }
 
   return (
-    <LinguaContext.Provider value={lingua}>
+    <LanguageContext.Provider value={lingua}>
     <div lang={lingua} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
         ref={panel}
@@ -262,6 +262,6 @@ export function SettingsModal({
         </div>
       </form>
     </div>
-    </LinguaContext.Provider>
+    </LanguageContext.Provider>
   )
 }

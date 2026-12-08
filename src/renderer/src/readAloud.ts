@@ -4,18 +4,18 @@
  */
 
 /** Longest piece spoken at once, in characters: browsers cut off or stall on long ones. */
-const LIMITE = 140
+const LIMIT = 140
 
-// `giro` grows at every start or stop, so callbacks of an older reading know they are stale.
-// `attivaId` is the message being read, `vive` holds on to the last utterances.
-let giro = 0
-let attivaId: string | null = null
-const ascoltatori = new Set<() => void>()
-const vive: SpeechSynthesisUtterance[] = []
+// `turn` grows at every start or stop, so callbacks of an older reading know they are stale.
+// `activeId` is the message being read, `alive` holds on to the last utterances.
+let turn = 0
+let activeId: string | null = null
+const listeners = new Set<() => void>()
+const alive: SpeechSynthesisUtterance[] = []
 
 /** Tells every subscriber that what is being read has changed. */
-function avvisa(): void {
-  for (const fn of ascoltatori) fn()
+function notify(): void {
+  for (const fn of listeners) fn()
 }
 
 /**
@@ -23,7 +23,7 @@ function avvisa(): void {
  *
  * @returns True on iOS and iPadOS.
  */
-function ios(): boolean {
+function isIos(): boolean {
   const ua = navigator.userAgent
   return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
@@ -31,11 +31,11 @@ function ios(): boolean {
 /**
  * Keeps a reference to an utterance: if it gets garbage collected, its events may never fire.
  *
- * @param frase The utterance about to be spoken.
+ * @param utterance The utterance about to be spoken.
  */
-function tieni(frase: SpeechSynthesisUtterance): void {
-  vive.push(frase)
-  if (vive.length > 12) vive.shift()
+function keepAlive(utterance: SpeechSynthesisUtterance): void {
+  alive.push(utterance)
+  if (alive.length > 12) alive.shift()
 }
 
 /**
@@ -44,8 +44,8 @@ function tieni(frase: SpeechSynthesisUtterance): void {
  * @param id Message identifier.
  * @returns True while that message is being read.
  */
-export function inLettura(id: string): boolean {
-  return attivaId === id
+export function isReading(id: string): boolean {
+  return activeId === id
 }
 
 /**
@@ -54,21 +54,21 @@ export function inLettura(id: string): boolean {
  * @param fn Called at every change.
  * @returns The function that unsubscribes.
  */
-export function suLettura(fn: () => void): () => void {
-  ascoltatori.add(fn)
-  return () => ascoltatori.delete(fn)
+export function onReadingChange(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
 }
 
 /** Stops whatever is being read, if anything. */
-export function fermaVoce(): void {
-  giro += 1
-  attivaId = null
+export function stopReading(): void {
+  turn += 1
+  activeId = null
   try {
     window.speechSynthesis?.cancel()
   } catch {
     /* the browser has no speech synthesis */
   }
-  avvisa()
+  notify()
 }
 
 /**
@@ -77,9 +77,9 @@ export function fermaVoce(): void {
  *
  * @param text Markdown of the answer.
  * @returns Plain text on a single line.
- * @example pulisciPerVoce('**Hi** [there](https://x.y)') // 'Hi there'
+ * @example cleanForSpeech('**Hi** [there](https://x.y)') // 'Hi there'
  */
-export function pulisciPerVoce(text: string): string {
+export function cleanForSpeech(text: string): string {
   return text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
@@ -98,37 +98,37 @@ export function pulisciPerVoce(text: string): string {
  * @param text Plain text, already cleaned up.
  * @returns At most 80 pieces: the rest of a very long answer is not read.
  */
-export function spezzaPerVoce(text: string): string[] {
-  const parti = text.match(/[^.!?;:]+[.!?;:]?/g) || []
+export function splitForSpeech(text: string): string[] {
+  const parts = text.match(/[^.!?;:]+[.!?;:]?/g) || []
   const out: string[] = []
   let buf = ''
   /** Moves what has been gathered so far to the output. */
-  const chiudi = () => {
+  const flush = () => {
     if (!buf) return
     out.push(buf)
     buf = ''
   }
-  for (const parte of parti) {
-    const pezzo = parte.trim()
-    if (!pezzo) continue
+  for (const part of parts) {
+    const piece = part.trim()
+    if (!piece) continue
     // A sentence too long by itself is sliced, even in the middle of a word.
-    if (pezzo.length > LIMITE) {
-      chiudi()
-      for (let i = 0; i < pezzo.length; i += LIMITE) {
-        const fetta = pezzo.slice(i, i + LIMITE).trim()
-        if (fetta) out.push(fetta)
+    if (piece.length > LIMIT) {
+      flush()
+      for (let i = 0; i < piece.length; i += LIMIT) {
+        const slice = piece.slice(i, i + LIMIT).trim()
+        if (slice) out.push(slice)
       }
       continue
     }
-    const unito = buf ? `${buf} ${pezzo}` : pezzo
-    if (buf && unito.length > LIMITE) {
-      chiudi()
-      buf = pezzo
+    const joined = buf ? `${buf} ${piece}` : piece
+    if (buf && joined.length > LIMIT) {
+      flush()
+      buf = piece
     } else {
-      buf = unito
+      buf = joined
     }
   }
-  chiudi()
+  flush()
   return out.slice(0, 80)
 }
 
@@ -137,13 +137,13 @@ export function spezzaPerVoce(text: string): string[] {
  *
  * @returns The voice, or undefined to leave the choice to the browser. On iOS only local voices are used.
  */
-function voceItaliana(): SpeechSynthesisVoice | undefined {
+function italianVoice(): SpeechSynthesisVoice | undefined {
   const synth = window.speechSynthesis
   if (!synth) return undefined
   const it = synth.getVoices().filter((item) => item.lang.toLowerCase().startsWith('it'))
-  const locale = it.find((item) => item.localService)
-  if (ios()) return locale
-  return locale || it[0]
+  const local = it.find((item) => item.localService)
+  if (isIos()) return local
+  return local || it[0]
 }
 
 /**
@@ -152,105 +152,105 @@ function voceItaliana(): SpeechSynthesisVoice | undefined {
  * @param id Message identifier, used by the buttons to show what is playing.
  * @param text Markdown of the message.
  */
-export function leggiVoce(id: string, text: string): void {
+export function readAloud(id: string, text: string): void {
   const synth = window.speechSynthesis
   if (!synth) return
-  if (attivaId === id) {
-    fermaVoce()
+  if (activeId === id) {
+    stopReading()
     return
   }
-  const pezzi = spezzaPerVoce(pulisciPerVoce(text))
-  if (pezzi.length === 0) return
-  const gia = attivaId !== null
-  giro += 1
-  const mio = giro
-  attivaId = id
-  avvisa()
-  let passo = 0
+  const pieces = splitForSpeech(cleanForSpeech(text))
+  if (pieces.length === 0) return
+  const wasReading = activeId !== null
+  turn += 1
+  const mine = turn
+  activeId = id
+  notify()
+  let step = 0
 
   /** Speaks the next piece, and itself again when that one is over. */
-  const lancia = () => {
-    if (giro !== mio) return
-    if (passo >= pezzi.length) {
-      attivaId = null
-      avvisa()
+  const speakNext = () => {
+    if (turn !== mine) return
+    if (step >= pieces.length) {
+      activeId = null
+      notify()
       return
     }
-    const indice = passo
-    const frase = new SpeechSynthesisUtterance(pezzi[indice])
-    frase.lang = 'it-IT'
-    frase.rate = 1
-    frase.pitch = 1
-    frase.volume = 1
-    const voce = voceItaliana()
-    if (voce) frase.voice = voce
-    tieni(frase)
-    passo += 1
-    let chiuso = false
+    const index = step
+    const utterance = new SpeechSynthesisUtterance(pieces[index])
+    utterance.lang = 'it-IT'
+    utterance.rate = 1
+    utterance.pitch = 1
+    utterance.volume = 1
+    const voice = italianVoice()
+    if (voice) utterance.voice = voice
+    keepAlive(utterance)
+    step += 1
+    let done = false
     let timer = 0
     /** Goes on to the next piece, only once even if both the event and the timer ask. */
-    const avanti = () => {
-      if (chiuso || giro !== mio) return
-      chiuso = true
+    const advance = () => {
+      if (done || turn !== mine) return
+      done = true
       window.clearInterval(timer)
-      lancia()
+      speakNext()
     }
-    frase.onend = avanti
-    frase.onerror = (evento) => {
-      const codice = (evento as SpeechSynthesisErrorEvent).error
+    utterance.onend = advance
+    utterance.onerror = (event) => {
+      const code = (event as SpeechSynthesisErrorEvent).error
       // These two arrive when we stop the voice ourselves: not a failure.
-      if (codice === 'canceled' || codice === 'interrupted') return
-      if (giro !== mio) return
-      chiuso = true
+      if (code === 'canceled' || code === 'interrupted') return
+      if (turn !== mine) return
+      done = true
       window.clearInterval(timer)
-      attivaId = null
-      avvisa()
+      activeId = null
+      notify()
     }
     // ! Browsers do not always fire the events: this timer watches the engine, wakes it if it paused
     // (iOS also needs a nudge every 10 seconds) and moves on when it has gone silent.
-    const nato = Date.now()
-    let ultimoSblocco = nato
-    let sentito = false
-    frase.onstart = () => {
-      sentito = true
+    const born = Date.now()
+    let lastNudge = born
+    let heard = false
+    utterance.onstart = () => {
+      heard = true
     }
     timer = window.setInterval(() => {
-      if (giro !== mio || chiuso) {
+      if (turn !== mine || done) {
         window.clearInterval(timer)
         return
       }
-      if (synth.speaking || synth.pending) sentito = true
+      if (synth.speaking || synth.pending) heard = true
       if (synth.paused) synth.resume()
-      else if (ios() && synth.speaking && Date.now() - ultimoSblocco > 10000) {
-        ultimoSblocco = Date.now()
+      else if (isIos() && synth.speaking && Date.now() - lastNudge > 10000) {
+        lastNudge = Date.now()
         synth.pause()
         synth.resume()
       }
-      const fermo = !synth.speaking && !synth.pending && Date.now() - nato > 1200
-      if (!fermo) return
+      const silent = !synth.speaking && !synth.pending && Date.now() - born > 1200
+      if (!silent) return
       // The first piece never started: speech is blocked, so give up instead of running through all of them.
-      if (!sentito && indice === 0) {
-        chiuso = true
+      if (!heard && index === 0) {
+        done = true
         window.clearInterval(timer)
-        attivaId = null
-        avvisa()
+        activeId = null
+        notify()
         return
       }
-      avanti()
+      advance()
     }, 400)
-    synth.speak(frase)
+    synth.speak(utterance)
     synth.resume()
   }
 
   // Cancel only when something is playing (see the top of the file), then give the browser a moment.
-  if (gia) {
+  if (wasReading) {
     try {
       synth.cancel()
     } catch {
       /* nothing queued */
     }
-    window.setTimeout(lancia, 80)
+    window.setTimeout(speakNext, 80)
     return
   }
-  lancia()
+  speakNext()
 }

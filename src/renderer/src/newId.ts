@@ -3,7 +3,7 @@
  *
  * @returns A UUID where the browser can make one, otherwise a time and random string.
  */
-export function nuovoId(): string {
+export function newId(): string {
   try {
     return crypto.randomUUID()
   } catch {

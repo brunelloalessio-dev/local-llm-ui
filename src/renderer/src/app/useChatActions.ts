@@ -3,7 +3,7 @@ import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
 import type { Conversation, Attachment, OllamaStatus, PersistedState } from '../../../shared/types'
 import type { DatiProgetto } from '../components/sidebar/ProgettoFoglio'
-import { nuovoId } from '../nuovoId'
+import { newId } from '../newId'
 
 /**
  * What can be done to chats and projects from the sidebar, the chat and the sheets.
@@ -138,7 +138,7 @@ export function useChatActions({
     const quaderni = state.settings.quaderni
     const prossimi = id
       ? quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, ...dati } : quaderno))
-      : [...quaderni, { id: nuovoId(), ...dati }]
+      : [...quaderni, { id: newId(), ...dati }]
     setProgetto(null)
     mergeSnapshot(await window.lume.saveSettings({ quaderni: prossimi }))
   }

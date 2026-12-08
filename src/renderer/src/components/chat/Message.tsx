@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import type { UiMessage } from '../../../../shared/types'
 import { MarkdownView } from './MarkdownView'
-import { inLettura, leggiVoce, suLettura } from '../../voce'
+import { isReading, readAloud, onReadingChange } from '../../readAloud'
 import { indiceVersione, vistaMessaggio } from './messages'
 import { condividiTesto, copiaTesto } from './share'
 import { Fonti } from './Fonti'
@@ -54,8 +54,8 @@ export function Message({
   const [vista, setVista] = useState(precedenti)
   const [copied, setCopied] = useState(false)
   const [condiviso, setCondiviso] = useState('')
-  const [letta, setLetta] = useState(() => inLettura(message.id))
-  useEffect(() => suLettura(() => setLetta(inLettura(message.id))), [message.id])
+  const [letta, setLetta] = useState(() => isReading(message.id))
+  useEffect(() => onReadingChange(() => setLetta(isReading(message.id))), [message.id])
   // A new answer or a new version brings the view back to the latest.
   useEffect(() => {
     setVista(message.versioni?.length || 0)
@@ -208,7 +208,7 @@ export function Message({
               type="button"
               aria-pressed={letta}
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
-              onClick={() => leggiVoce(message.id, mostrato.content)}
+              onClick={() => readAloud(message.id, mostrato.content)}
             >
               {letta ? 'Stop' : 'Leggi'}
             </button>

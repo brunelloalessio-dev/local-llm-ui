@@ -1,7 +1,7 @@
 import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
 import type { OllamaStatus } from '../../../../shared/types'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 import { Installa } from '../phone/Installa'
 
 /**
@@ -36,7 +36,7 @@ export function SidebarFooter({
   proveFatte: number
   onProve: () => void
 }) {
-  const testi = useLingua().testi.barra
+  const testi = useLanguage().testi.barra
   const online = status?.online === true
   // Servers in OpenAI format manage their own memory: nothing to show or free for them.
   const memoria = status?.gestisceMemoria !== false

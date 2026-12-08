@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { qrTarget, PAGE_HOST, type WhoCanEnter, type PhoneKind } from '../../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../../shared/types'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 import { MostraQR } from './MostraQR'
 import { SceltaTelefono } from './SceltaTelefono'
 
@@ -34,7 +34,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   const [quale, setQuale] = useState<PhoneKind>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
   const [copiato, setCopiato] = useState(false)
   const chi = chiEntra(settings)
-  const { testi } = useLingua()
+  const { testi } = useLanguage()
   const t = testi.telefono
 
   useEffect(() => {

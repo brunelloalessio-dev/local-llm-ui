@@ -19,7 +19,7 @@ import {
 import { MAX_PROJECTS, projectsOf, baseNotebook } from '../../../../shared/notebooks'
 import type { Conversation, OllamaStatus, Notebook } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
-import { useLingua } from '../../lingua'
+import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
 import { NomeFioca } from '../common/NomeFioca'
 import { estratto, type Gruppo, gruppoDi, CARTELLE, cartelleRicordate } from './chatList'
@@ -101,7 +101,7 @@ export function Sidebar({
   onProve: () => void
   onClose: () => void
 }) {
-  const { lingua, testi: tutti } = useLingua()
+  const { lingua, testi: tutti } = useLanguage()
   const testi = tutti.barra
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
