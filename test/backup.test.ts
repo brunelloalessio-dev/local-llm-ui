@@ -1,0 +1,72 @@
+// Checks restoring a backup copy: what is there now is saved first, long chats come back whole and
+// what does not come back is counted.
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { app } from 'electron'
+import { createConversation, exportArchive, getConversation, getState, importArchive, loadStore, saveConversation, updateSettings } from '../src/main/store'
+import type { BackupFile, Conversation } from '../src/shared/types'
+
+loadStore()
+
+/** The folder of the backups, inside the temporary data. */
+const folder = () => join(app.getPath('userData'), 'backup')
+/** Names of the files saved just before a restore, oldest first. */
+const safetyCopies = () => readdirSync(folder()).filter((name) => name.startsWith('prima-di-rimettere-')).sort()
+/** A copy of the current archive with no chats. */
+const emptyCopy = (): BackupFile => ({ ...structuredClone(exportArchive()), conversations: [] })
+
+/**
+ * A saved chat.
+ *
+ * @param title Title, also the prefix of the message ids.
+ * @param count How many messages.
+ */
+function chat(title: string, count = 1): Conversation {
+  const created = getConversation(createConversation().id)!
+  created.title = title
+  for (let i = 0; i < count; i += 1) created.messages.push({ id: `${title}-${i}`, role: i % 2 ? 'assistant' : 'user', content: 'x' })
+  saveConversation(created)
+  return created
+}
+
+test('before restoring a copy, what is there now stays in a file that can be restored', () => {
+  chat('Scritta oggi')
+  assert.deepEqual(importArchive(emptyCopy()), { ok: true, scartate: 0, scadute: 0 })
+  assert.equal(getState().conversations.length, 0)
+  const saved = JSON.parse(readFileSync(join(folder(), safetyCopies().at(-1)!), 'utf8'))
+  assert.equal(saved.lume, 1)
+  assert.ok(importArchive(saved).ok)
+  assert.ok(getState().conversations.some((item) => item.title === 'Scritta oggi'))
+})
+
+test('of those copies the last three remain', async () => {
+  for (let i = 0; i < 5; i += 1) {
+    // The file names carry the time: a short wait keeps them apart.
+    await new Promise((resolve) => setTimeout(resolve, 3))
+    importArchive(emptyCopy())
+  }
+  assert.equal(safetyCopies().length, 3)
+})
+
+test('a very long chat comes back whole', () => {
+  chat('Lunga', 1200)
+  const copy = structuredClone(exportArchive())
+  assert.ok(importArchive(copy).ok)
+  assert.equal(getState().conversations.find((item) => item.title === 'Lunga')?.messages.length, 1200)
+})
+
+test('what does not come back is counted', () => {
+  updateSettings({ retentionDays: 30 })
+  const copy = emptyCopy()
+  const old = { ...chat('Vecchia'), updatedAt: Date.now() - 90 * 86_400_000 }
+  copy.conversations = [structuredClone(old), { id: 'rotta' } as Conversation]
+  assert.deepEqual(importArchive(copy), { ok: true, scartate: 1, scadute: 1 })
+})
+
+test('a file that is not a copy touches nothing', () => {
+  const before = safetyCopies().length
+  assert.equal(importArchive({ altro: true }).ok, false)
+  assert.equal(safetyCopies().length, before)
+})

@@ -7,9 +7,9 @@ import { createConversation, getConversation, getSettings, loadStore, updateSett
 import { projectsOf, baseNotebook, notebookOf } from '../src/shared/notebooks'
 
 loadStore()
-const servizio = createService(() => {})
+const service = createService(() => {})
 // A request from the computer that acts as the server, not from another device.
-const qui = { remoto: false }
+const here = { remoto: false }
 
 updateSettings({
   quaderni: [
@@ -18,26 +18,26 @@ updateSettings({
   ]
 })
 
-test('il quaderno di prima resta per le chat sciolte, gli altri sono progetti', () => {
+test('the earlier notebook stays for loose chats, the others are projects', () => {
   assert.equal(baseNotebook(getSettings().quaderni).id, 'personale')
   assert.deepEqual(projectsOf(getSettings().quaderni).map((p) => p.nome), ['Bagno'])
 })
 
-test('una chat nata in un progetto ne prende le istruzioni', async () => {
-  await servizio.createConversation({ quadernoId: 'bagno' }, qui)
+test('a chat born in a project takes its instructions', async () => {
+  await service.createConversation({ quadernoId: 'bagno' }, here)
   const chat = createConversation({ quadernoId: 'bagno' })
   assert.equal(chat.quadernoId, 'bagno')
-  const progetto = notebookOf(getSettings(), chat.quadernoId)!
-  assert.match(systemPrompt('chat', false, progetto.nota, progetto.consegna), /prezzi in euro/)
+  const project = notebookOf(getSettings(), chat.quadernoId)!
+  assert.match(systemPrompt('chat', false, project.nota, project.consegna), /prezzi in euro/)
   // A project that does not exist is not made up.
   assert.equal(createConversation({ quadernoId: 'sparito' }).quadernoId, 'personale')
 })
 
-test('una chat si sposta dentro e fuori, e resta se il progetto si elimina', async () => {
+test('a chat moves in and out, and stays if the project is deleted', async () => {
   const chat = createConversation({ quadernoId: 'personale' })
-  await servizio.patchConversation({ id: chat.id, quadernoId: 'bagno' }, qui)
+  await service.patchConversation({ id: chat.id, quadernoId: 'bagno' }, here)
   assert.equal(getConversation(chat.id)?.quadernoId, 'bagno')
-  await servizio.patchConversation({ id: chat.id, quadernoId: 'sparito' }, qui)
+  await service.patchConversation({ id: chat.id, quadernoId: 'sparito' }, here)
   assert.equal(getConversation(chat.id)?.quadernoId, 'bagno')
   updateSettings({ quaderni: getSettings().quaderni.filter((q) => q.id !== 'bagno'), quadernoId: 'personale' })
   assert.equal(getConversation(chat.id)?.quadernoId, 'personale')

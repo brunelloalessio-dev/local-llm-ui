@@ -16,48 +16,48 @@ import {
 } from '../src/main/store'
 
 /** Path of the data file, inside the temporary data. */
-const dati = () => join(app.getPath('userData'), 'dati.json')
+const dataFile = () => join(app.getPath('userData'), 'dati.json')
 /** Path of the backup folder. */
-const copie = () => join(app.getPath('userData'), 'backup')
+const backups = () => join(app.getPath('userData'), 'backup')
 
-test('si fa una copia al giorno, con i dati di prima delle modifiche', () => {
+test('one copy a day is made, with the data from before the changes', () => {
   loadStore()
   const chat = createConversation()
   renameConversation(chat.id, 'Prima')
-  const nomi = readdirSync(copie())
-  assert.equal(nomi.length, 1)
-  assert.match(nomi[0], /^dati-\d{4}-\d{2}-\d{2}\.json$/)
+  const names = readdirSync(backups())
+  assert.equal(names.length, 1)
+  assert.match(names[0], /^dati-\d{4}-\d{2}-\d{2}\.json$/)
 })
 
-test('se dati.json si rovina, si riparte dall’ultima copia', () => {
-  const nome = readdirSync(copie())[0]
-  writeFileSync(join(copie(), nome), readFileSync(dati(), 'utf8'))
-  writeFileSync(dati(), '{ rotto')
+test('if dati.json breaks, it starts again from the last copy', () => {
+  const name = readdirSync(backups())[0]
+  writeFileSync(join(backups(), name), readFileSync(dataFile(), 'utf8'))
+  writeFileSync(dataFile(), '{ rotto')
   loadStore()
   assert.equal(getState().conversations[0].title, 'Prima')
   assert.ok(readdirSync(app.getPath('userData')).some((file) => file.includes('corrotto')))
 })
 
-test('la chiave del server non resta in chiaro su disco e si rilegge', () => {
+test('the server key does not stay in clear text on disk and is read back', () => {
   updateSettings({ apiKey: 'chiave-di-prova' })
-  assert.ok(!readFileSync(dati(), 'utf8').includes('chiave-di-prova'))
+  assert.ok(!readFileSync(dataFile(), 'utf8').includes('chiave-di-prova'))
   loadStore()
   assert.equal(getSettings().apiKey, 'chiave-di-prova')
   updateSettings({ apiKey: '' })
-  assert.ok(!readFileSync(dati(), 'utf8').includes('apiKeyCifrata'))
+  assert.ok(!readFileSync(dataFile(), 'utf8').includes('apiKeyCifrata'))
 })
 
-test('una nota cambiata nel suo file non fa saltare la pulizia delle chat vecchie', () => {
+test('a note changed in its own file does not skip the cleanup of old chats', () => {
   updateSettings({ retentionDays: 30 })
-  const vecchia = createConversation()
-  vecchia.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
-  vecchia.updatedAt = Date.now() - 40 * 86_400_000
+  const old = createConversation()
+  old.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
+  old.updatedAt = Date.now() - 40 * 86_400_000
   // Creating another one saves the old one too as it is now, and it is no longer the open chat.
   createConversation()
   const file = notebookFile(getSettings().quadernoId)!
   writeFileSync(file, 'Scritta a mano nel file.\n')
   loadStore()
   assert.equal(getSettings().nota, 'Scritta a mano nel file.')
-  assert.ok(!getState().conversations.some((chat) => chat.id === vecchia.id))
-  assert.ok(!readFileSync(dati(), 'utf8').includes(vecchia.id))
+  assert.ok(!getState().conversations.some((chat) => chat.id === old.id))
+  assert.ok(!readFileSync(dataFile(), 'utf8').includes(old.id))
 })
