@@ -21,6 +21,7 @@ export type Held = {
 export async function startFakeOllama() {
   const questions: string[] = []
   const replies: string[] = []
+  const contexts: string[] = []
   let held: (Held & { start: string }) | null = null
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
@@ -33,6 +34,8 @@ export async function startFakeOllama() {
       // Titles and follow-up suggestions are asked in one piece: an empty object skips them.
       if (request.stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
       if (req.url !== '/api/chat') return void res.end('{}')
+      // Everything but the system prompt: the turns the model is given.
+      contexts.push(JSON.stringify(request.messages?.slice(1)))
       questions.push(String(request.messages?.at(-1)?.content ?? ''))
       if (held) {
         const reply = held
@@ -48,6 +51,8 @@ export async function startFakeOllama() {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     questions,
+    /** For each question, the whole chat that came with it, as JSON. */
+    contexts,
     /** Texts for the next replies, in order. */
     replies,
     /**
