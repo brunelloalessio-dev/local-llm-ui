@@ -1,10 +1,11 @@
 import { Brain, ChevronRight, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { linguaDa, LINGUE, TESTI, type SceltaLingua } from '../../../shared/lingue/index'
+import { linguaDa, LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../shared/lingue/index'
 import { nomeDiPython } from '../../../shared/python'
 import { quadernoBase } from '../../../shared/quaderni'
 import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../shared/types'
 import { Scelta } from './Scelta'
+import { LinguaContext } from '../lingua'
 import { QRImpostazioni } from './Telefono'
 
 const SCHEDE = [
@@ -113,7 +114,10 @@ export function SettingsModal({
   }
 
   const attivo = quadernoBase(form.quaderni)
-  const testi = TESTI[linguaDa(form.lingua, navigator.language)]
+  // Dalla scelta nel foglio, non da quella salvata: la lingua si vede subito.
+  const lingua = linguaDa(form.lingua, navigator.language)
+  const testi = TESTI[lingua]
+  const t = testi.impostazioni
 
   function scriviQuaderno(patch: Partial<Quaderno>) {
     setForm((current) => {
@@ -130,9 +134,9 @@ export function SettingsModal({
       const file = await window.lume.leggiArchivio()
       const result = await window.lume.salvaFile('lume-archivio', JSON.stringify(file, null, 2))
       if (result.canceled) return
-      setArchivioOk(result.path ? `Copia salvata.` : 'Copia pronta.')
+      setArchivioOk(result.path ? t.dati.salvata : t.dati.pronta)
     } catch (error) {
-      setArchivioErrore(error instanceof Error ? error.message : 'Non riesco a fare la copia.')
+      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonCopia)
     }
   }
 
@@ -143,31 +147,30 @@ export function SettingsModal({
     try {
       parsed = JSON.parse(await file.text())
     } catch {
-      setArchivioErrore('Questo file non si legge.')
+      setArchivioErrore(t.dati.illeggibile)
       return
     }
     if (
-      !window.confirm(
-        'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.'
-      )
+      !window.confirm(t.dati.conferma)
     )
       return
     try {
       const result = await window.lume.importaArchivio(parsed)
       if (!result.ok) {
-        setArchivioErrore(result.errore || 'Non riesco a rimettere la copia.')
+        setArchivioErrore(result.errore || t.dati.nonRimessa)
         return
       }
-      const mancano = chatNonTornate(result.scartate || 0, result.scadute || 0, form.retentionDays)
+      const mancano = chatNonTornate(result.scartate || 0, result.scadute || 0, form.retentionDays, t.dati)
       if (mancano) window.alert(mancano)
       onImported(result.state)
     } catch (error) {
-      setArchivioErrore(error instanceof Error ? error.message : 'Non riesco a rimettere la copia.')
+      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonRimessa)
     }
   }
 
   return (
-    <div className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
+    <LinguaContext.Provider value={lingua}>
+    <div lang={lingua} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
         ref={panel}
         className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${trascinando ? 'is-dragging' : ''}`}
@@ -185,7 +188,7 @@ export function SettingsModal({
           event.preventDefault()
           const pythonPath = (form.pythonPath || '').trim()
           if (sulMac && pythonPath && !nomeDiPython(pythonPath)) {
-            setPythonMsg('Il file deve chiamarsi python o python3 (su Windows python.exe).')
+            setPythonMsg(t.modello.pythonNome)
             setScheda('modello')
             return
           }
@@ -214,9 +217,9 @@ export function SettingsModal({
           <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
         </div>
         <div className="flex shrink-0 items-center justify-between px-5 pb-3 sm:pt-4">
-          <h2 className="text-lg font-semibold">Impostazioni</h2>
-          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label="Chiudi">
-            Chiudi
+          <h2 className="text-lg font-semibold">{t.titolo}</h2>
+          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label={t.chiudi}>
+            {t.chiudi}
           </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
@@ -230,7 +233,7 @@ export function SettingsModal({
                 className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${scheda === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
               >
                 <Icona size={16} className="hidden sm:block" aria-hidden="true" />
-                {testi.impostazioni[id]}
+                {t.schede[id]}
               </button>
             ))}
           </nav>
@@ -240,7 +243,7 @@ export function SettingsModal({
                 {/* Per prima, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
                 <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
                   <Scelta
-                    label="Lingua"
+                    label="Lingua · Language"
                     value={form.lingua}
                     onChange={(id) => set('lingua', id as SceltaLingua)}
                     voci={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
@@ -248,49 +251,49 @@ export function SettingsModal({
                 </Riga>
                 {sulMac && (
                   <Levetta
-                    nome="Apri Fioca all’accensione"
-                    nota="Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano."
+                    nome={t.avvio.nome}
+                    nota={t.avvio.nota}
                     checked={Boolean(form.apriAllAvvio)}
                     onChange={(acceso) => set('apriAllAvvio', acceso)}
                   />
                 )}
                 <Levetta
-                  nome="Ragiona prima di rispondere"
-                  nota="Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio."
+                  nome={t.ragiona.nome}
+                  nota={t.ragiona.nota}
                   checked={form.think}
                   onChange={(acceso) => set('think', acceso)}
                 />
               </Gruppo>
               <Gruppo>
                 <Levetta
-                  nome="Digest del mattino"
-                  nota="Una rassegna di notizie pronta ogni giorno, con i siti scritti in Memoria. Fioca deve essere aperta: se il computer dorme, la prepara al risveglio, entro otto ore."
+                  nome={t.digest.nome}
+                  nota={t.digest.nota}
                   disabled={digestChiuso}
                   checked={Boolean(form.digestOra)}
                   onChange={(acceso) => set('digestOra', acceso ? '07:30' : '')}
                 />
                 {form.digestOra && (
-                  <Riga nome="A che ora">
+                  <Riga nome={t.digest.aCheOra}>
                     <input
                       type="time"
                       value={form.digestOra}
                       disabled={digestChiuso}
-                      aria-label="Ora del digest"
+                      aria-label={t.digest.ora}
                       onChange={(event) => event.target.value && set('digestOra', event.target.value)}
                       className="field w-32"
                     />
                   </Riga>
                 )}
                 {digestChiuso && (
-                  <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">Si cambia dal computer, o da qui con il codice d’accesso acceso.</p>
+                  <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>
                 )}
               </Gruppo>
               {onControlla && (
                 <Gruppo>
                   <button type="button" onClick={onControlla} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
                     <span>
-                      Controlla che sia tutto a posto
-                      <span className="block text-xs leading-5 text-white/45">Ollama, modello, ricerca web e telefono, uno per uno.</span>
+                      {t.controlla.nome}
+                      <span className="block text-xs leading-5 text-white/45">{t.controlla.nota}</span>
                     </span>
                     <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
                   </button>
@@ -301,20 +304,20 @@ export function SettingsModal({
             <Pannello id="modello" scelta={scheda}>
               {sulMac ? (
                 <Gruppo>
-                  <Riga nome="Server del modello" nota="Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, llama.cpp, vLLM.">
+                  <Riga nome={t.server.nome} nota={t.server.nota}>
                     <Scelta
-                      label="Server del modello"
+                      label={t.server.nome}
                       value={form.provider || 'ollama'}
                       onChange={(id) => set('provider', id === 'openai' ? 'openai' : 'ollama')}
                       voci={[
                         ['ollama', 'Ollama'],
-                        ['openai', 'Formato OpenAI']
+                        ['openai', t.server.formatoOpenAI]
                       ]}
                     />
                   </Riga>
                   {form.provider === 'openai' ? (
                     <>
-                      <Campo label="Indirizzo del server" hint="Per LM Studio di solito è http://127.0.0.1:1234/v1.">
+                      <Campo label={t.server.indirizzo} hint={t.server.indirizzoNota}>
                         <input
                           value={form.openaiBaseUrl || ''}
                           onChange={(event) => set('openaiBaseUrl', event.target.value)}
@@ -323,7 +326,7 @@ export function SettingsModal({
                           placeholder="http://127.0.0.1:1234/v1"
                         />
                       </Campo>
-                      <Campo label="Chiave API" hint="Serve solo ai servizi online. Resta su questo computer, cifrata.">
+                      <Campo label={t.server.chiave} hint={t.server.chiaveNota}>
                         <input
                           type="password"
                           value={form.apiKey || ''}
@@ -331,17 +334,17 @@ export function SettingsModal({
                           className="field"
                           spellCheck={false}
                           autoComplete="off"
-                          placeholder="Vuota se il server è su questo computer"
+                          placeholder={t.server.chiaveVuota}
                         />
                       </Campo>
                       {esceDalComputer(form.openaiBaseUrl) && (
                         <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">
-                          Questo indirizzo non è il tuo computer: le chat escono da qui.
+                          {t.server.esce}
                         </p>
                       )}
                     </>
                   ) : (
-                    <Campo label="Indirizzo di Ollama" hint="Lascialo com’è se Ollama è su questo computer.">
+                    <Campo label={t.server.ollama} hint={t.server.ollamaNota}>
                       <input
                         value={form.ollamaUrl}
                         onChange={(event) => set('ollamaUrl', event.target.value)}
@@ -352,40 +355,36 @@ export function SettingsModal({
                   )}
                 </Gruppo>
               ) : (
-                <p className="px-1 text-xs leading-5 text-white/55">Indirizzo del modello, chiave e Python si cambiano solo sul computer.</p>
+                <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
               )}
               <Gruppo>
                 <Campo
-                  label="Modello delle chat nuove"
-                  hint="Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat."
+                  label={t.modello.nuove}
+                  hint={t.modello.nuoveNota}
                 >
                   <input value={form.defaultModel} onChange={(event) => set('defaultModel', event.target.value)} className="field" spellCheck={false} />
                 </Campo>
                 <Riga
-                  nome="Memoria della chat (token)"
-                  nota={
-                    form.provider === 'openai'
-                      ? 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.'
-                      : 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.'
-                  }
+                  nome={t.modello.contesto}
+                  nota={form.provider === 'openai' ? t.modello.contestoOpenAI : t.modello.contestoNota}
                 >
                   <input
                     type="number"
                     min={1024}
                     max={131072}
-                    aria-label="Memoria della chat (token)"
+                    aria-label={t.modello.contesto}
                     value={form.numCtx}
                     onChange={(event) => set('numCtx', Number(event.target.value))}
                     className="field w-28"
                   />
                 </Riga>
-                <Riga nome="Fantasia" nota="Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.">
+                <Riga nome={t.modello.fantasia} nota={t.modello.fantasiaNota}>
                   <input
                     type="number"
                     min={0}
                     max={2}
                     step={0.1}
-                    aria-label="Fantasia"
+                    aria-label={t.modello.fantasia}
                     value={form.temperature}
                     onChange={(event) => set('temperature', Number(event.target.value))}
                     className="field w-20"
@@ -393,12 +392,12 @@ export function SettingsModal({
                 </Riga>
               </Gruppo>
               <Gruppo>
-                <Riga nome="Risultati per ricerca web" nota="Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.">
+                <Riga nome={t.modello.risultati} nota={t.modello.risultatiNota}>
                   <input
                     type="number"
                     min={1}
                     max={8}
-                    aria-label="Risultati per ricerca web"
+                    aria-label={t.modello.risultati}
                     value={form.maxResults}
                     onChange={(event) => set('maxResults', Number(event.target.value))}
                     className="field w-20"
@@ -406,11 +405,11 @@ export function SettingsModal({
                 </Riga>
                 {sulMac && (
                   <div className="px-4 py-3">
-                    <span className="block">Python per la ricerca web</span>
+                    <span className="block">{t.modello.python}</span>
                     <div className="mt-2 flex gap-2">
                       <input
                         value={form.pythonPath}
-                        aria-label="Python per la ricerca web"
+                        aria-label={t.modello.python}
                         onChange={(event) => {
                           setPythonMsg('')
                           set('pythonPath', event.target.value)
@@ -430,12 +429,12 @@ export function SettingsModal({
                           })
                         }}
                       >
-                        Sfoglia
+                        {t.modello.sfoglia}
                       </button>
                     </div>
                     {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
                     <p className="mt-1 text-xs leading-5 text-white/45">
-                      Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca.
+                      {t.modello.pythonNota}
                     </p>
                   </div>
                 )}
@@ -444,38 +443,38 @@ export function SettingsModal({
 
             <Pannello id="memoria" scelta={scheda}>
               <p className="px-1 text-xs leading-5 text-white/45">
-                Per le chat fuori dai progetti. I progetti, con le loro istruzioni, si creano dalla barra a sinistra.
+                {t.memoria.dove}
               </p>
               {attivo && (
                 <>
                   <Gruppo>
-                    <Campo label="Cose da ricordare" conta={`${attivo.nota.length} / 20000`}>
+                    <Campo label={t.memoria.ricorda} conta={`${attivo.nota.length} / 20000`}>
                       <textarea
                         value={attivo.nota}
                         onChange={(event) => scriviQuaderno({ nota: event.target.value })}
                         rows={6}
                         maxLength={20000}
-                        placeholder="Per esempio: abito a Torino, ho due figli, lavoro in cucina."
+                        placeholder={t.memoria.ricordaEsempio}
                         className="field min-h-28 resize-y"
                       />
                     </Campo>
-                    <Campo label="Come rispondere" conta={`${(attivo.consegna || '').length} / 8000`}>
+                    <Campo label={t.memoria.rispondi} conta={`${(attivo.consegna || '').length} / 8000`}>
                       <textarea
                         value={attivo.consegna || ''}
                         onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
                         rows={3}
                         maxLength={8000}
-                        placeholder="Per esempio: breve, in italiano, senza preamboli."
+                        placeholder={t.memoria.rispondiEsempio}
                         className="field min-h-20 resize-y"
                       />
                     </Campo>
-                    <Campo label="Siti da leggere per il digest" conta={`${(attivo.fonti || '').length} / 2000`}>
+                    <Campo label={t.memoria.siti} conta={`${(attivo.fonti || '').length} / 2000`}>
                       <textarea
                         value={attivo.fonti || ''}
                         onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
                         rows={3}
                         maxLength={2000}
-                        placeholder="Un sito o un feed per riga. Il digest li legge prima di cercare il resto."
+                        placeholder={t.memoria.sitiEsempio}
                         className="field min-h-20 resize-y"
                       />
                     </Campo>
@@ -486,15 +485,15 @@ export function SettingsModal({
                       onClick={() => {
                         setFileMsg('')
                         void window.lume.apriQuaderno(attivo.id).then((risultato) => {
-                          if (!risultato.ok) setFileMsg(risultato.errore || 'Il file non si apre.')
+                          if (!risultato.ok) setFileMsg(risultato.errore || t.memoria.nonSiApre)
                         })
                       }}
                       className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
                     >
-                      Apri la nota come file
+                      {t.memoria.apri}
                     </button>
                     <p className="mt-1 text-xs leading-5 text-white/45">
-                      La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.
+                      {t.memoria.file}
                     </p>
                     {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
                   </div>
@@ -505,20 +504,20 @@ export function SettingsModal({
             <Pannello id="telefono" scelta={scheda}>
               {erroreRete && <p className="px-1 text-xs leading-5 text-red-300">{erroreRete}</p>}
               <Gruppo>
-                <Levetta nome="Solo questo computer" checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
+                <Levetta nome={t.rete.soloQui} checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
                 <Levetta
-                  nome="Codice per gli altri dispositivi"
+                  nome={t.rete.codice}
                   checked={Boolean(form.richiediCodice)}
                   onChange={(acceso) => set('richiediCodice', acceso)}
                 />
               </Gruppo>
               <div className="space-y-2 px-1">
                 {form.soloMac ? (
-                  <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Fioca finché questa voce è accesa.</p>
+                  <p className="text-xs leading-5 text-white/50">{t.rete.chiusa}</p>
                 ) : form.richiediCodice ? (
                   link ? (
                     <div className="space-y-1">
-                      <input readOnly value={link} aria-label="Link di accesso" className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
+                      <input readOnly value={link} aria-label={t.rete.link} className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
                       <button
                         type="button"
                         className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
@@ -529,22 +528,21 @@ export function SettingsModal({
                           )
                         }}
                       >
-                        {copiato ? 'Link copiato' : 'Copia link'}
+                        {copiato ? t.rete.copiato : t.rete.copia}
                       </button>
                     </div>
                   ) : (
                     <p className="text-xs leading-5 text-white/50">
                       {sulMac
                         ? initial.richiediCodice
-                          ? 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.'
-                          : 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.'
-                        : 'Il link da copiare sta nelle Impostazioni sul computer.'}
+                          ? t.rete.senzaRete
+                          : t.rete.primaSalva
+                        : t.rete.linkSulComputer}
                     </p>
                   )
                 ) : (
                   <p className="text-xs leading-5 text-white/50">
-                    Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono:
-                    lume.local:8787. Su una rete non tua, accendi una delle due.
+                    {t.rete.aperta}
                   </p>
                 )}
                 {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
@@ -557,14 +555,14 @@ export function SettingsModal({
             <Pannello id="dati" scelta={scheda}>
               <Gruppo>
                 <Riga
-                  nome="Per quanti giorni tenere le chat"
-                  nota={`All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.${sulMac ? '' : ' Si cambia sul computer.'}`}
+                  nome={t.dati.giorni}
+                  nota={sulMac ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
                 >
                   <input
                     type="number"
                     min={0}
                     max={365}
-                    aria-label="Per quanti giorni tenere le chat"
+                    aria-label={t.dati.giorni}
                     disabled={!sulMac}
                     value={form.retentionDays}
                     onChange={(event) => set('retentionDays', Number(event.target.value))}
@@ -574,18 +572,18 @@ export function SettingsModal({
               </Gruppo>
               <Gruppo>
                 <div className="px-4 py-3">
-                  <span className="block">Copia dello storico</span>
+                  <span className="block">{t.dati.copia}</span>
                   <p className="mb-2 text-xs leading-5 text-white/45">
-                    Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.
-                    {sulMac ? '' : ' Per rimetterla serve il computer.'}
+                    {t.dati.copiaNota}
+                    {sulMac ? '' : ` ${t.dati.rimettiSulComputer}`}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                      Scarica una copia
+                      {t.dati.scarica}
                     </button>
                     {sulMac && (
                       <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                        Rimetti una copia
+                        {t.dati.rimetti}
                       </button>
                     )}
                     <input
@@ -605,37 +603,38 @@ export function SettingsModal({
                 </div>
               </Gruppo>
             </Pannello>
-            <Crediti />
+            <Crediti testi={t.crediti} />
           </div>
         </div>
         <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10">
-            Annulla
+            {t.annulla}
           </button>
           <button type="submit" className="tono rounded-full px-4 py-2 text-sm font-medium">
-            Salva
+            {t.salva}
           </button>
         </div>
       </form>
     </div>
+    </LinguaContext.Provider>
   )
 }
 
 const PROGETTO = 'https://github.com/brunelloalessio-dev/local-llm-ui'
-const CARTE: [string, string][] = [
-  ['Licenza', `${PROGETTO}/blob/main/LICENSE`],
-  ['Condizioni', `${PROGETTO}/blob/main/NOTICE`],
-  ['Codice sorgente', PROGETTO]
-]
 
 /** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Fioca. */
-function Crediti() {
+function Crediti({ testi }: { testi: Testi['impostazioni']['crediti'] }) {
+  const carte = [
+    [testi.licenza, `${PROGETTO}/blob/main/LICENSE`],
+    [testi.condizioni, `${PROGETTO}/blob/main/NOTICE`],
+    [testi.sorgente, PROGETTO]
+  ]
   return (
     <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
-      <p className="text-white/60">Fioca · creata da Alessio Brunello</p>
-      <p>© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.</p>
+      <p className="text-white/60">{testi.creata}</p>
+      <p>{testi.licenzaBreve}</p>
       <p className="flex flex-wrap justify-center gap-x-3">
-        {CARTE.map(([nome, url]) => (
+        {carte.map(([nome, url]) => (
           <button
             key={nome}
             type="button"
@@ -651,14 +650,10 @@ function Crediti() {
 }
 
 /** Cosa dire se una copia non è tornata tutta. Vuoto se c'è tutto. */
-function chatNonTornate(scartate: number, scadute: number, giorni: number): string {
+function chatNonTornate(scartate: number, scadute: number, giorni: number, testi: Testi['impostazioni']['dati']): string {
   const righe: string[] = []
-  if (scadute) {
-    righe.push(
-      `Chat più vecchie di ${giorni} giorni, non tornate: ${scadute}. Per tenerle, metti 0 in «Per quanti giorni tenere le chat», salva e rimetti la copia.`
-    )
-  }
-  if (scartate) righe.push(`Chat che non si leggono, non tornate: ${scartate}.`)
+  if (scadute) righe.push(testi.scadute(giorni, scadute))
+  if (scartate) righe.push(testi.scartate(scartate))
   return righe.join('\n\n')
 }
 

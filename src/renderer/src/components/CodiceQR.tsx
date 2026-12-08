@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { disegnoQR, type Destinazione } from '../../../shared/qr'
+import { useLingua } from '../lingua'
 
 /** Scuro su crema anche se Fioca è scura: i lettori vogliono il fondo chiaro. */
 function CodiceQR({ testo, etichetta }: { testo: string; etichetta: string }) {
@@ -26,6 +27,7 @@ export function MostraQR({ destinazione }: { destinazione: Destinazione }) {
   const [aperto, setAperto] = useState(false)
   const quadro = useRef<HTMLDivElement>(null)
   const { link, indirizzo, conCodice } = destinazione
+  const t = useLingua().testi.qr
 
   // In fondo a un foglio il QR nascerebbe fuori vista.
   useEffect(() => {
@@ -40,15 +42,15 @@ export function MostraQR({ destinazione }: { destinazione: Destinazione }) {
         onClick={() => setAperto((prima) => !prima)}
         className="rounded-full border border-white/20 px-3 py-1.5 text-xs hover:bg-white/10"
       >
-        {aperto ? 'Nascondi il QR' : 'Mostra il QR'}
+        {aperto ? t.nascondi : t.mostra}
       </button>
       {aperto && (
         <div ref={quadro} className="space-y-1.5">
-          <CodiceQR testo={link} etichetta={conCodice ? 'Codice QR con il tuo link di accesso' : `Codice QR che porta a ${indirizzo}`} />
+          <CodiceQR testo={link} etichetta={conCodice ? t.conLink : t.portaA(indirizzo)} />
           <p className="selezionabile break-all text-xs leading-5 text-white/70">
-            {conCodice ? `Porta a ${indirizzo}, con il codice dentro.` : indirizzo}
+            {conCodice ? t.conDentro(indirizzo) : indirizzo}
           </p>
-          {conCodice && <p className="text-xs leading-5 text-amber-100/80">È la chiave di casa: chi lo inquadra entra.</p>}
+          {conCodice && <p className="text-xs leading-5 text-amber-100/80">{t.chiave}</p>}
         </div>
       )}
     </div>

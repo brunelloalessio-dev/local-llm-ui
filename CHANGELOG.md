@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.20.0 — 2026-12-08
+
+- In inglese ci sono anche le **Impostazioni**, con il QR e i passi per collegare il telefono. Cambiando lingua il foglio cambia subito.
+- Se la ricerca web non parte, il messaggio non mostra più cartelle e percorsi del computer.
+- Più protezione: con la ricerca accesa il modello è avvisato che quello che legge nelle pagine non sono ordini, e un altro sito non può mettere Fioca in un riquadro.
+
 ## 1.19.0 — 2026-12-08
 
 - In inglese ci sono anche la **barra a lato** e la **casella dove si scrive**, con gli avvisi sugli allegati e la riga che dice dove va la chat. La lingua è quella scelta nelle Impostazioni, o del dispositivo.

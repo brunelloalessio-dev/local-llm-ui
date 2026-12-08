@@ -22,7 +22,7 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 ## A word about language
 
-Fioca is being translated. The first-run questions, the sidebar and the message box already appear in English if your device is not set to Italian; the other screens are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
+Fioca is being translated. The first-run questions, the sidebar, the message box and Settings already appear in English if your device is not set to Italian; the other screens are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
 
 It is not only the screens:
 
@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-The two questions, the sidebar and the message box appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
+The two questions, the sidebar, the message box and Settings appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 

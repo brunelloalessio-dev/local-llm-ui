@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { it } from '../../../shared/lingue/it'
 import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../shared/types'
+import { useLingua } from '../lingua'
 import { MostraQR } from './CodiceQR'
 
 /** Le usa anche la prima domanda del primo avvio. */
-export const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Partial<Settings> }[] = [
-  { id: 'aperta', ...it.chiEntra.aperta, patch: { soloMac: false, richiediCodice: false } },
-  { id: 'codice', ...it.chiEntra.codice, patch: { soloMac: false, richiediCodice: true } },
-  { id: 'nessuno', ...it.chiEntra.nessuno, patch: { soloMac: true } }
+export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
+  { id: 'aperta', patch: { soloMac: false, richiediCodice: false } },
+  { id: 'codice', patch: { soloMac: false, richiediCodice: true } },
+  { id: 'nessuno', patch: { soloMac: true } }
 ]
 
 export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
@@ -21,6 +21,8 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   const [quale, setQuale] = useState<TipoTelefono>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
   const [copiato, setCopiato] = useState(false)
   const chi = chiEntra(settings)
+  const { testi } = useLingua()
+  const t = testi.telefono
 
   useEffect(() => {
     if (!sulComputer) return
@@ -31,7 +33,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   }, [sulComputer, chi])
 
   if (!sulComputer && document.documentElement.classList.contains('pwa')) {
-    return <p className="text-sm leading-6 text-white/60">Fioca è già sulla schermata Home di questo dispositivo.</p>
+    return <p className="text-sm leading-6 text-white/60">{t.giaInHome}</p>
   }
 
   const indirizzo = info?.nome || info?.indirizzo || 'http://lume.local:8787'
@@ -40,24 +42,19 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   const destinazione = destinazioneQR(chi, quale, info)
   const passi =
     quale === 'iphone'
-      ? [
-          'Collega il telefono alla stessa Wi-Fi del computer.',
-          conLink ? 'In Safari apri il link che hai copiato.' : `In Safari apri ${indirizzo}`,
-          'Premi Condividi, poi «Aggiungi a Home».',
-          'Apri Fioca dall’icona.'
-        ]
+      ? [t.stessaWifi, conLink ? t.safariLink : t.safari(indirizzo), t.condividi, t.apriIcona]
       : [
-          'Collega il telefono alla stessa Wi-Fi del computer.',
-          conLink ? 'In Chrome apri il link che hai copiato.' : `In Chrome apri ${PAGINA}`,
-          conLink ? 'Dal menu scegli «Aggiungi a schermata Home».' : 'Premi «Installa l’app», o dal menu «Aggiungi a schermata Home».',
-          conLink ? 'Apri Fioca dall’icona.' : 'Consenti l’accesso alla rete locale.'
+          t.stessaWifi,
+          conLink ? t.chromeLink : t.chrome(PAGINA),
+          conLink ? t.dalMenu : t.premiInstalla,
+          conLink ? t.apriIcona : t.reteLocale
         ]
 
   return (
     <div className="space-y-3 text-sm">
       {sulComputer && (
-        <div className="space-y-1.5" role="radiogroup" aria-label="Chi può entrare">
-          <p className="text-xs text-white/50">Chi può entrare</p>
+        <div className="space-y-1.5" role="radiogroup" aria-label={t.chiPuoEntrare}>
+          <p className="text-xs text-white/50">{t.chiPuoEntrare}</p>
           {SCELTE.map((scelta) => (
             <button
               key={scelta.id}
@@ -70,15 +67,15 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
               }}
               className={`block w-full rounded-xl border px-3 py-2 text-left ${chi === scelta.id ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
             >
-              <span className="block text-white/90">{scelta.titolo}</span>
-              <span className="block text-xs text-white/50">{scelta.testo}</span>
+              <span className="block text-white/90">{testi.chiEntra[scelta.id].titolo}</span>
+              <span className="block text-xs text-white/50">{testi.chiEntra[scelta.id].testo}</span>
             </button>
           ))}
         </div>
       )}
       {info?.errore && <p className="text-xs leading-5 text-red-300">{info.errore}</p>}
       {sulComputer && chi === 'nessuno' ? (
-        <p className="text-xs leading-5 text-white/50">Per collegare il telefono scegli una delle prime due voci.</p>
+        <p className="text-xs leading-5 text-white/50">{t.scegliVoce}</p>
       ) : (
         <>
           <SceltaTelefono quale={quale} onScelta={setQuale} />
@@ -96,16 +93,16 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
                 void navigator.clipboard.writeText(info.lanLink || '').then(() => setCopiato(true))
               }}
             >
-              {copiato ? 'Link copiato' : 'Copia il link'}
+              {copiato ? t.linkCopiato : t.copiaLink}
             </button>
           )}
           {sulComputer && !conLink && quale === 'iphone' && (
             <p className="selezionabile text-xs leading-5 text-white/50">
-              {info?.nome && info.indirizzo ? `Se non si apre, prova ${info.indirizzo}. ` : ''}
-              Su iPhone va aperto l’indirizzo del computer: dalla pagina pubblica Safari non lo raggiunge.
+              {info?.nome && info.indirizzo ? `${t.altroIndirizzo(info.indirizzo)} ` : ''}
+              {t.soloIndirizzo}
             </p>
           )}
-          {info?.visto && <p className="text-xs text-emerald-300">Un dispositivo si è collegato.</p>}
+          {info?.visto && <p className="text-xs text-emerald-300">{t.collegato}</p>}
         </>
       )}
     </div>
@@ -113,8 +110,9 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
 }
 
 function SceltaTelefono({ quale, onScelta }: { quale: TipoTelefono; onScelta: (tipo: TipoTelefono) => void }) {
+  const { testi } = useLingua()
   return (
-    <div className="flex gap-1.5" role="group" aria-label="Che telefono hai">
+    <div className="flex gap-1.5" role="group" aria-label={testi.telefono.quale}>
       {(['iphone', 'android'] as const).map((tipo) => (
         <button
           key={tipo}
