@@ -1,4 +1,5 @@
 import { readReplyTail } from '../../shared/replyTail'
+import { computerTexts } from '../language'
 import { notebookNote } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { askOnce } from '../ollama'
@@ -62,7 +63,7 @@ export async function suggest(
     if (tail.memoria.length) message.memoria = { righe: tail.memoria, stato: 'proposta' }
     // The title is chosen on the first exchange and only over the provisional one: a typed one stays.
     const first = fresh.messages[0]
-    const provisional = titleFrom(first.content || first.documenti?.[0]?.nome || 'Foto')
+    const provisional = titleFrom(first.content || first.documenti?.[0]?.nome || computerTexts().computer.photoTitle)
     const title = fresh.messages.length === 2 && fresh.title === provisional ? tail.titolo : undefined
     if (title) fresh.title = title
     saveConversation(fresh)

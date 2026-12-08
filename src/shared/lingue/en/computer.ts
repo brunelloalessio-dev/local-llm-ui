@@ -2,6 +2,8 @@ import type { Testi } from '../it'
 
 export const computer: Testi['computer'] = {
   onYourBehalf: { photo: 'Look at this photo.', document: 'Tell me what is in it.' },
+  // Title of a chat that starts with a photo and no words.
+  photoTitle: 'Photo',
   menu: {
     updates: 'Check for updates…',
     quit: 'Quit Fioca',
@@ -30,6 +32,8 @@ export const computer: Testi['computer'] = {
   },
   tray: { running: 'Fioca is on', open: 'Open Fioca', quit: 'Quit' },
   save: {
+    shareTitle: 'Fioca copy',
+    pythonPrompt: 'Path of Python on the computer',
     reply: 'Export the answer',
     replyFile: 'answer',
     copy: 'Save the copy',

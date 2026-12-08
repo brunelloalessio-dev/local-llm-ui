@@ -256,7 +256,9 @@ export default function App() {
   // What is not a component, such as the bridge to the computer, reads the language from here.
   useEffect(() => {
     document.documentElement.lang = language
-  }, [language])
+    // The splash screen of the next opening is drawn before the settings arrive.
+    if (state) localStorage.setItem('lume-lingua', language)
+  }, [language, state])
 
   if (disconnected && window.lume.kind === 'remote') {
     return (

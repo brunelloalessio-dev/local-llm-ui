@@ -172,7 +172,14 @@ export function useSend({
                 webSearch,
                 title:
                   item.title === 'Nuova chat'
-                    ? (content || docs[0]?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48)
+                    ? (
+                        content ||
+                        docs[0]?.nome ||
+                        TESTI[linguaDa(origin.settings.lingua, navigator.language)].computer.photoTitle
+                      )
+                        .replace(/\s+/g, ' ')
+                        .trim()
+                        .slice(0, 48)
                     : item.title,
                 messages: [
                   ...item.messages,

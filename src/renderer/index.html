@@ -15,7 +15,7 @@
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self';
-        script-src 'self' 'sha256-+3/FwdKD9tKl2Aej2uGjpRy5YvQOfIQk5OFFS4xAKNY=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-+dy+WMVQOi/Mco/KqfM5xNgguV41GmSgmjux1AQF2eU=';
+        script-src 'self' 'sha256-8bJGkRqP/ilYiCEz45Q3TTRyqANs1SQ71GmETzvIoTk=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-7Ue5eM3frGH3Ca4p3jK9qZCooHMxl4NV/2SNIc6IgMM=';
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: blob:;
         connect-src 'self' http:;
@@ -237,9 +237,12 @@
                 if (!programma) return
                 var velo = document.getElementById('avvio')
                 if (velo) velo.remove()
+                var italiano = (localStorage.getItem('lume-lingua') || navigator.language).slice(0, 2) === 'it'
                 document.getElementById('root').innerHTML =
                   '<p style="margin:40vh 24px 0;text-align:center;font:16px/1.6 system-ui;color:#a8a49d">' +
-                  'Fioca non si carica.<br />Controlla che sia aperta sul computer, poi riapri questa pagina.</p>'
+                  (italiano
+                    ? 'Fioca non si carica.<br />Controlla che sia aperta sul computer, poi riapri questa pagina.</p>'
+                    : 'Fioca does not load.<br />Check that it is open on the computer, then reopen this page.</p>')
               })
           },
           true
@@ -301,6 +304,9 @@
       ;(function () {
         var velo = document.getElementById('avvio')
         if (!document.documentElement.classList.contains('pwa')) return
+        // La lingua dell'ultima volta, o quella del dispositivo.
+        var lingua = localStorage.getItem('lume-lingua') || navigator.language
+        if (lingua.slice(0, 2) !== 'it') velo.querySelector('.sotto').textContent = 'your local llm'
         // Le faville: partono sparse in basso e si raccolgono dove si accende la candela.
         for (var i = 0; i < 28; i++) {
           var favilla = document.createElement('i')

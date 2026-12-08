@@ -3,7 +3,9 @@ import type { ChatEvent, ChatStart, LumeApi, RemoteInfo } from '../../shared/typ
 import { TESTI } from '../../shared/lingue/index'
 
 /** The errors in the language of the screen: the page writes it on its root element. */
-const pageErrors = () => TESTI[document.documentElement.lang === 'en' ? 'en' : 'it'].errors
+const pageTexts = () => TESTI[document.documentElement.lang === 'en' ? 'en' : 'it']
+/** The error messages among them. */
+const pageErrors = () => pageTexts().errors
 
 /**
  * The bridge used when the interface runs in a browser: the same `LumeApi` as the window,
@@ -473,7 +475,7 @@ export function createRemoteApi(url: string): LumeApi {
       const file = new File([content.endsWith('\n') ? content : `${content}\n`], name, { type: 'application/json' })
       const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: 'Copia di Fioca' })
+        await nav.share({ files: [file], title: pageTexts().computer.save.shareTitle })
         return { ok: true }
       }
       const url = URL.createObjectURL(file)
@@ -499,7 +501,7 @@ export function createRemoteApi(url: string): LumeApi {
       URL.revokeObjectURL(file)
       return { ok: true }
     },
-    pickPython: async () => window.prompt('Percorso di Python sul computer'),
+    pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
     },

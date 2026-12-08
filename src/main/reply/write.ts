@@ -57,7 +57,8 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   conversation.mode = request.mode
   conversation.model = request.model
   conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documents[0]?.nome || 'Foto')
+  if (conversation.title === 'Nuova chat')
+    conversation.title = titleFrom(text || documents[0]?.nome || computerTexts().computer.photoTitle)
 
   const userMessage: UiMessage = {
     id: request.userId,

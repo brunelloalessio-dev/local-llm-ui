@@ -1,6 +1,6 @@
 // The language of what the computer itself shows: menu, notification area, dialogs, notifications.
 import { app } from 'electron'
-import { linguaDa, TESTI, type Testi } from '../shared/lingue/index'
+import { linguaDa, TESTI, type Lingua, type Testi } from '../shared/lingue/index'
 import { getSettings } from './store'
 
 /**
@@ -10,8 +10,18 @@ import { getSettings } from './store'
  * @example computerTexts().computer.menu.quit
  */
 export function computerTexts(): Testi {
+  return TESTI[computerLanguage()]
+}
+
+/**
+ * The code of that same language, for whoever needs more than the texts.
+ *
+ * @returns the language code
+ * @example computerLanguage() // 'it'
+ */
+export function computerLanguage(): Lingua {
   const system = app.getPreferredSystemLanguages()[0] ?? app.getLocale()
-  return TESTI[linguaDa(getSettings().lingua, system)]
+  return linguaDa(getSettings().lingua, system)
 }
 
 /** Who redraws something when the language changes. */

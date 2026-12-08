@@ -27,7 +27,7 @@ Fioca is being translated. First run, the chat, the sidebar, Settings, the conne
 It is not only the screens:
 
 - Fioca asks the model to answer in the language of your message. Its instructions are written in Italian, and how reliably models follow this has not been tested: if an answer comes in Italian, ask for your language in the message or in **Come rispondere** (How to answer) in the settings.
-- Web search asks for Italian results first, and tries worldwide if it finds nothing.
+- With Fioca in Italian, web search asks for Italian results first and tries worldwide if it finds nothing; in English it searches worldwide.
 - Reading aloud uses Italian. Dictation listens in the language of the message box, Italian or English.
 - The ready-made digest asks for news from Italy and the world.
 
@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. With **Automatic**, what the computer writes (errors, activity lines, the steps above an answer) follows the language of the computer, on the phone too. The model answers in the language of your message, whatever the language of Fioca. For now web search puts Italian results first and **Leggi** (Read aloud) uses an Italian voice.
+First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. With **Automatic**, what the computer writes (errors, activity lines, the steps above an answer) follows the language of the computer, on the phone too. The model answers in the language of your message, whatever the language of Fioca. Web search and **Leggi** (Read aloud) follow the language of Fioca: in English they search worldwide and read in English.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 

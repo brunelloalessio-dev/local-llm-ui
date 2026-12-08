@@ -1,3 +1,4 @@
+import type { Lingua } from '../../shared/lingue/index'
 /**
  * Reads answers aloud with the speech synthesis of the browser.
  * ! On iPhone the sentence must be spoken inside the tap, without cancelling first.
@@ -12,6 +13,8 @@ let turn = 0
 let activeId: string | null = null
 const listeners = new Set<() => void>()
 const alive: SpeechSynthesisUtterance[] = []
+/** The code the speech engine wants for each language. */
+const SPEECH_CODES: Record<Lingua, string> = { it: 'it-IT', en: 'en-US' }
 
 /** Tells every subscriber that what is being read has changed. */
 function notify(): void {
@@ -133,17 +136,18 @@ export function splitForSpeech(text: string): string[] {
 }
 
 /**
- * Picks an Italian voice, preferring one installed on the device.
+ * Picks a voice of that language, preferring one installed on the device.
  *
+ * @param language Language of the screen.
  * @returns The voice, or undefined to leave the choice to the browser. On iOS only local voices are used.
  */
-function italianVoice(): SpeechSynthesisVoice | undefined {
+function voiceFor(language: Lingua): SpeechSynthesisVoice | undefined {
   const synth = window.speechSynthesis
   if (!synth) return undefined
-  const it = synth.getVoices().filter((item) => item.lang.toLowerCase().startsWith('it'))
-  const local = it.find((item) => item.localService)
+  const voices = synth.getVoices().filter((item) => item.lang.toLowerCase().startsWith(language))
+  const local = voices.find((item) => item.localService)
   if (isIos()) return local
-  return local || it[0]
+  return local || voices[0]
 }
 
 /**
@@ -151,8 +155,9 @@ function italianVoice(): SpeechSynthesisVoice | undefined {
  *
  * @param id Message identifier, used by the buttons to show what is playing.
  * @param text Markdown of the message.
+ * @param language Language of the screen, which picks the voice.
  */
-export function readAloud(id: string, text: string): void {
+export function readAloud(id: string, text: string, language: Lingua): void {
   const synth = window.speechSynthesis
   if (!synth) return
   if (activeId === id) {
@@ -178,11 +183,11 @@ export function readAloud(id: string, text: string): void {
     }
     const index = step
     const utterance = new SpeechSynthesisUtterance(pieces[index])
-    utterance.lang = 'it-IT'
+    utterance.lang = SPEECH_CODES[language]
     utterance.rate = 1
     utterance.pitch = 1
     utterance.volume = 1
-    const voice = italianVoice()
+    const voice = voiceFor(language)
     if (voice) utterance.voice = voice
     keepAlive(utterance)
     step += 1

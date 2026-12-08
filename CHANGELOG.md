@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora pubblicato
+
+- Con Fioca in inglese, **la ricerca web e «Leggi»** non sono più in italiano: si cerca in tutto il mondo e si legge con una voce inglese.
+- In inglese anche la schermata di avvio sul telefono, gli errori delle pagine che non si aprono e il titolo di una chat che comincia con una foto.
+
 ## 1.23.0 — 2026-12-08
 
 - Con Ollama su **un altro computer di casa**, sotto il riquadro c’è scritto «Resta nella rete di casa» e non più «Va online». Un modello di Ollama Cloud su quel computer continua a risultare online.

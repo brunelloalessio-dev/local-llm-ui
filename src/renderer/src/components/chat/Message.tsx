@@ -26,7 +26,8 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
   const { streamingMessageId } = useOpenChat()
   const { onEditLast: onEdit, onRetryLast: onRetry, onFollowUp, onMemory } = useChatCommands()
   const { query } = useFind()
-  const labels = useLanguage().testi.chat
+  const { lingua: language, testi: all } = useLanguage()
+  const labels = all.chat
   const streaming = message.id === streamingMessageId
   // Older versions of a redone answer; the index equal to their number is the current one.
   const previous = message.versioni?.length || 0
@@ -195,7 +196,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               type="button"
               aria-pressed={reading}
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
-              onClick={() => readAloud(message.id, shown.content)}
+              onClick={() => readAloud(message.id, shown.content, language)}
             >
               {reading ? labels.stop : labels.read}
             </button>

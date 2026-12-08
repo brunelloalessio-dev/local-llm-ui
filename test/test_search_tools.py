@@ -13,6 +13,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "python"))
 import search_tools  # noqa: E402
 
 
+class Language(unittest.TestCase):
+    def test_page_errors_follow_the_language(self):
+        request = {"cmd": "fetch_page", "url": "http://localhost", "lingua": "en"}
+        # No client is needed: the address is refused before asking for the page.
+        with mock.patch.object(search_tools, "_client", return_value=None):
+            self.assertEqual(
+                search_tools.run(request)["error"], "Only public pages can be read, not addresses of the home network."
+            )
+        self.assertEqual(search_tools.in_language("La pagina ha risposto 404.", "en"), "The page answered 404.")
+        self.assertEqual(search_tools.in_language("Troppi reindirizzamenti.", "it"), "Troppi reindirizzamenti.")
+
+
 class Query(unittest.TestCase):
     def test_drops_past_years(self):
         year = search_tools.today().year

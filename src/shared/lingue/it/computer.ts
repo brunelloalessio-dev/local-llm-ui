@@ -2,6 +2,8 @@
 export const computer = {
   // What is asked to the model when a photo or a document is sent without a word.
   onYourBehalf: { photo: 'Guarda questa foto.', document: 'Dimmi cosa contiene.' },
+  // Title of a chat that starts with a photo and no words.
+  photoTitle: 'Foto',
   menu: {
     updates: 'Cerca aggiornamenti…',
     quit: 'Esci da Fioca',
@@ -30,6 +32,8 @@ export const computer = {
   },
   tray: { running: 'Fioca è accesa', open: 'Apri Fioca', quit: 'Esci' },
   save: {
+    shareTitle: 'Copia di Fioca',
+    pythonPrompt: 'Percorso di Python sul computer',
     reply: 'Esporta la risposta',
     replyFile: 'risposta',
     copy: 'Salva la copia',

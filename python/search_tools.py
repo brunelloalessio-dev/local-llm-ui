@@ -8,6 +8,8 @@ a second attempt if the first one comes back empty.
 Commands:
   {"cmd":"web_search","query":"...","max_results":5,"timelimit":"w","notizie":false}
   {"cmd":"fetch_page","url":"https://...","max_caratteri":8000}
+
+Both take "lingua" ("it" or "en"): it picks the region searched first and the language of page errors.
 """
 
 from __future__ import annotations
@@ -28,6 +30,36 @@ MAX_PAGE_CHARS = 8000
 MAX_SNIPPET_CHARS = 500
 MAX_RESULTS_CAP = 8
 MAX_REDIRECTS = 5
+
+# Page errors are written in Italian where they arise; this is how they read in English.
+ENGLISH_ERRORS = {
+    "URL non valido. Serve un indirizzo http o https.": "Invalid URL. An http or https address is needed.",
+    "Si leggono solo pagine pubbliche, non indirizzi della rete di casa.": "Only public pages can be read, not addresses of the home network.",
+    "Questo indirizzo non si risolve.": "This address does not resolve.",
+    "La pagina rimanda altrove senza dire dove.": "The page redirects without saying where.",
+    "Troppi reindirizzamenti.": "Too many redirects.",
+}
+
+
+def in_language(message: str, language: str) -> str:
+    """Says a page error in the language of Fioca.
+
+    Args:
+        message: Error in Italian.
+        language: "it" or "en".
+
+    Returns:
+        The English wording if asked and known, otherwise the message as it is.
+
+    Example:
+        in_language("Troppi reindirizzamenti.", "en")  # "Too many redirects."
+    """
+    if language != "en":
+        return message
+    status = re.fullmatch(r"La pagina ha risposto (\d+)\.", message)
+    if status:
+        return f"The page answered {status.group(1)}."
+    return ENGLISH_ERRORS.get(message, message)
 
 
 def today() -> datetime:
@@ -80,7 +112,7 @@ def article_date(value: Any) -> str:
 
 
 def web_search(
-    query: str, max_results: int = 5, timelimit: str | None = None, news: bool = False
+    query: str, max_results: int = 5, timelimit: str | None = None, news: bool = False, language: str = "it"
 ) -> dict[str, Any]:
     """Searches the web or the news with DuckDuckGo (ddgs).
 
@@ -89,6 +121,7 @@ def web_search(
         max_results: How many results, from 1 to MAX_RESULTS_CAP.
         timelimit: "d", "w", "m" or "y" for the last day, week, month or year; None for any time.
         news: True to search the news first.
+        language: "it" searches Italy first; anything else searches worldwide.
 
     Returns:
         {"query", "results"}, each result with "title", "url", "snippet" and, if known, "date" and
@@ -103,14 +136,14 @@ def web_search(
 
     base: dict[str, Any] = {
         "query": query,
-        "region": "it-it",
+        "region": "it-it" if language == "it" else "wt-wt",
         "max_results": n,
         "safesearch": "moderate",
     }
     if timelimit in {"d", "w", "m", "y"}:
         base["timelimit"] = timelimit
 
-    # First attempt in the Italian region. If it is empty, try again worldwide and with no time
+    # First attempt in the region of Fioca's language. If it is empty, try again worldwide and with no time
     # filter, as the app asks.
     attempts = [base]
     fallback = {k: v for k, v in base.items() if k != "timelimit"}
@@ -324,15 +357,20 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         The result of the command, or {"error"}.
     """
     cmd = request.get("cmd")
+    language = "en" if request.get("lingua") == "en" else "it"
     if cmd == "web_search":
         return web_search(
             query=str(request.get("query") or ""),
             max_results=int(request.get("max_results") or 5),
             timelimit=request.get("timelimit"),
             news=request.get("notizie") is True,
+            language=language,
         )
     if cmd == "fetch_page":
-        return fetch_page(str(request.get("url") or ""), max_chars=request.get("max_caratteri"))
+        result = fetch_page(str(request.get("url") or ""), max_chars=request.get("max_caratteri"))
+        if "error" in result:
+            result["error"] = in_language(result["error"], language)
+        return result
     return {"error": f"Comando sconosciuto: {cmd}"}
 
 

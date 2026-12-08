@@ -9,7 +9,7 @@
 [Italiano](README.md)
 
 > [!NOTE]
-> **Fioca speaks Italian, and is learning English.** The screens, notifications, menus, dialogs and the messages of the computer are already in English, and the model is asked to answer in the language of your message. Web search still puts Italian results first, and reading aloud is in Italian. These English pages give every button its Italian name, with the English meaning next to it.
+> **Fioca speaks Italian, and is learning English.** The screens, notifications, menus, dialogs and the messages of the computer are already in English, and the model is asked to answer in the language of your message. Web search and reading aloud follow that language too. These English pages give every button its Italian name, with the English meaning next to it.
 
 <p align="center">
   <img src="docs/immagini/fioca-computer.png" alt="Fioca on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">

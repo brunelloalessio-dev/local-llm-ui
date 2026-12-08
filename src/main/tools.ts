@@ -3,7 +3,7 @@ import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
-import { computerTexts } from './language'
+import { computerLanguage, computerTexts } from './language'
 
 /** What search_tools.py returns: results, page content or an error. */
 export type ToolPayload = {
@@ -101,7 +101,7 @@ export function runTool(
     return Promise.reject(new ToolError(computerTexts().errors.noPython, true))
   }
 
-  const payload: Record<string, unknown> = { cmd }
+  const payload: Record<string, unknown> = { cmd, lingua: computerLanguage() }
   if (cmd === 'web_search') {
     const requested = Number(args.max_results ?? maxResults)
     payload.query = String(args.query ?? '')
