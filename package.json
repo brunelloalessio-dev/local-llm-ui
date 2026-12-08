@@ -15,8 +15,9 @@
     "installa": "node scripts/installa.mjs",
     "prova": "node scripts/prova.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
-    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" && node scripts/test-python.mjs",
-    "controlla": "npm run typecheck && npm test"
+    "guardrails": "node scripts/guardrails.mjs",
+    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
+    "controlla": "npm run guardrails && npm run typecheck && npm test"
   },
   "build": {
     "appId": "app.lume.desktop",

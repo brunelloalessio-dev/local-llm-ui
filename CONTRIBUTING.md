@@ -4,7 +4,7 @@
 
 Fioca è un progetto personale. Prima di un lavoro grosso, [apri una segnalazione](https://github.com/brunelloalessio-dev/local-llm-ui/issues) per parlarne: non è detto che entri. Non incollare chat o dati personali: la pagina è pubblica.
 
-Nomi, commenti, testi e messaggi di commit sono in italiano. Prima di mandare una modifica, `npm run controlla` deve passare. Il resto è in [docs/sviluppo.md](docs/sviluppo.md) e [AGENTS.md](AGENTS.md).
+Codice e commenti nuovi si scrivono in inglese (quelli di prima sono ancora in italiano), i testi dell'interfaccia in italiano e inglese, i messaggi di commit in italiano. Prima di mandare una modifica, `npm run controlla` deve passare: controlla anche che i file stiano entro 450 righe, con un componente per file. Il resto è in [docs/sviluppo.md](docs/sviluppo.md) e [AGENTS.md](AGENTS.md).
 
 Su `main` scrive solo il titolare. Una modifica si fa in un ramo (nel tuo fork) e si propone con una pull request: decide lui se entra.
 
@@ -40,7 +40,7 @@ Se nella pull request ci sono commit di più persone, ognuna scrive la riga in u
 
 Fioca is a personal project. Before starting anything large, [open an issue](https://github.com/brunelloalessio-dev/local-llm-ui/issues): it may not be merged. Do not paste chats or personal data: the page is public.
 
-Names, comments, interface texts and commit messages are in Italian. `npm run controlla` must pass. See [docs/sviluppo.md](docs/sviluppo.md) and [AGENTS.md](AGENTS.md).
+New code and comments are written in English (older ones are still in Italian), interface texts in Italian and English, commit messages in Italian. `npm run controlla` must pass: it also checks that files stay within 450 lines, with one component per file. See [docs/sviluppo.md](docs/sviluppo.md) and [AGENTS.md](AGENTS.md).
 
 Only the owner writes to `main`. Make your change on a branch (in your fork) and open a pull request: the owner decides whether it is merged.
 

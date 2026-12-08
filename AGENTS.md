@@ -9,7 +9,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Cosa | Comando |
 | --- | --- |
 | Finestra di sviluppo (porta 8788, dati a parte) | `npm run dev` |
-| Controllo dei tipi e test | `npm run controlla` |
+| Guardrail, tipi e test | `npm run controlla` |
+| Solo grandezza dei file e componenti | `npm run guardrails` |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
@@ -43,13 +44,23 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 
 ## Come si scrive qui
 
-- Nomi, commenti e messaggi di commit in italiano.
+- **Codice e commenti nuovi in inglese**, compresi i nomi di file, cartelle e test: così li legge chiunque. Il codice scritto prima è in italiano e si traduce in chat a parte: non mentre si fa altro.
+- **Restano in italiano** i messaggi di commit, questo file e il piano. Restano come sono anche i nomi salvati su disco o che viaggiano in rete (`quadernoId`, nomi delle operazioni, `/api/...`).
 - I testi nuovi dell'interfaccia nascono in italiano e inglese, in `src/shared/lingue/` (`it.ts` fa da modello). Quelli già scritti nei componenti si spostano una schermata alla volta. Un componente li prende con `useLingua()` (`renderer/src/lingua.ts`); le funzioni senza React li ricevono come argomento.
 - L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - Commit: una frase al presente, terza persona («Fa…», «Aggiunge…», «Non ricarica più…»), poi se serve poche righe sul perché.
 - I commenti dicono il perché, non il cosa.
 - Niente librerie nuove se bastano poche righe.
+
+## Grandezza dei file
+
+Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code le sente anche mentre scrive (`.claude/hooks/guardrails.mjs`); gli altri agenti lanciano `npm run guardrails`.
+
+- **Al massimo 450 righe per file**: codice, CSS, HTML, test, script, Python e testi delle lingue. Non valgono per Markdown, JSON, YAML e licenze.
+- **Un solo componente per file `.tsx`**, anche se piccolo, e il file porta il suo nome, in PascalCase.
+- Un componente non si dichiara dentro un altro: lo script non lo vede.
+- Le eccezioni stanno in `EXCEPTIONS`, nello script, e possono solo diminuire. Non se ne aggiungono: si divide il file.
 
 ## Regole che non si vedono dal codice
 

@@ -33,7 +33,8 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | --- | --- |
 | `npm run dev` | finestra con ricarica, dati in `Lume Sviluppo`, porta 8788 |
 | `npm run prova` | copia con chat finte, porta 8795 |
-| `npm run controlla` | tipi e test |
+| `npm run controlla` | guardrail, tipi e test |
+| `npm run guardrails` | solo 450 righe per file e un componente per file (`scripts/guardrails.mjs`) |
 | `npm run installa` | costruisce e sostituisce l'app in `/Applications` (solo Mac) |
 | `npm run dist` | `.dmg` in `release/` |
 | `npm run dist:win` | installer `.exe` in `release/`, da un PC Windows |
