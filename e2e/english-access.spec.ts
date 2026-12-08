@@ -12,6 +12,15 @@ test('with no computer answering, the access screen is in English', async ({ fio
   try {
     const phone = await browser.newPage(IPHONE)
     await phone.route('**/api/**', (route) => route.abort())
+    // Finding nothing, the page tries every address of the network it is on: on some machines
+    // that takes longer than the test waits. Here it is told of no network.
+    await phone.addInitScript(() => {
+      ;(globalThis as any).RTCPeerConnection = class {
+        createDataChannel() {}
+        createOffer = () => new Promise(() => {})
+        close() {}
+      }
+    })
     await phone.goto(fioca.address)
     await expect(phone.getByRole('heading', { name: 'Fioca cannot be reached' })).toBeVisible()
     await expect(phone.getByRole('button', { name: 'Try again' })).toBeVisible()
