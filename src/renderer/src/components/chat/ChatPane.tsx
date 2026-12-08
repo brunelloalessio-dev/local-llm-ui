@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { documentBudget } from '../../../../shared/documentParts'
 import { Composer } from '../composer/Composer'
 import { NewChatLight } from './NewChatLight'
 import { SnapshotBeforeSwitch, type ChatSnapshot } from './SnapshotBeforeSwitch'
@@ -37,9 +36,9 @@ export function ChatPane({
   projectName?: string
   expiryNotice?: ReactNode
 }) {
-  const { conversation, status, busy, activity, streamingMessageId } = useOpenChat()
-  const { draft, onDraft, image, onImage, documents, onDocuments, onSend, onStop } = useMessageBox()
-  const { onMode, onModel, onWebSearch, think, onThink, numCtx, external } = useChatChoices()
+  const { conversation, busy, activity, streamingMessageId } = useOpenChat()
+  const { draft, onDraft, onImage, documents, onDocuments, onSend } = useMessageBox()
+  const { external } = useChatChoices()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
   const { shareChat, shareNote } = useShareChat()
@@ -49,10 +48,7 @@ export function ChatPane({
     onDocuments
   })
   const chatId = conversation?.id || ''
-  const mode = conversation?.mode ?? 'chat'
-  const model = conversation?.model ?? ''
   const webSearch = conversation?.webSearch ?? false
-  const online = status?.online !== false
   const empty = !conversation || conversation.messages.length === 0
   const area = useRef<HTMLDivElement>(null)
   const snapshot = useRef<ChatSnapshot>({ chat: '', boxes: [], takenAt: 0 })
@@ -126,28 +122,7 @@ export function ChatPane({
         <div className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
           <div className="mx-auto w-full max-w-[760px]">
             <ChatNotices shareNote={shareNote} fileError={fileError} />
-            <Composer
-              value={draft}
-              onChange={onDraft}
-              image={image}
-              onImage={onImage}
-              documents={documents}
-              onDocuments={onDocuments}
-              onSubmit={() => onSend()}
-              onStop={onStop}
-              busy={busy}
-              mode={mode}
-              onMode={onMode}
-              model={model}
-              models={status?.models ?? (model ? [model] : [])}
-              onModel={onModel}
-              webSearch={webSearch}
-              onWebSearch={onWebSearch}
-              think={think}
-              onThink={onThink}
-              disabled={!online}
-              space={documentBudget(numCtx, status?.gestisceMemoria === false)}
-            />
+            <Composer />
             <Destination external={external} percent={percent} web={webSearch} />
           </div>
         </div>

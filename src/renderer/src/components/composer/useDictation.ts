@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react'
+import { startDictation } from '../../dictation'
+import { useLanguage } from '../../language'
+import { useMessageBox, useOpenChat } from '../chat/conversation'
+
+/**
+ * The microphone of the composer: what is heard is added to the message being written.
+ * It goes off by itself when the model starts working or the composer leaves the screen.
+ *
+ * @param onProblem shows why dictation could not go on; called with an empty string when it starts
+ * @returns listening, toggle (starts or stops) and stop
+ */
+export function useDictation(onProblem: (problem: string) => void) {
+  const { dettatura: labels } = useLanguage().testi
+  const { draft, onDraft } = useMessageBox()
+  const { busy } = useOpenChat()
+  // How to stop the dictation in progress, and the text that was there when it started.
+  const stopListening = useRef<(() => void) | null>(null)
+  const dictationBase = useRef('')
+  const [listening, setListening] = useState(false)
+
+  /** Stops listening, if it was. */
+  function stop() {
+    stopListening.current?.()
+    stopListening.current = null
+    setListening(false)
+  }
+
+  /** The microphone button: starts the dictation, or stops it. */
+  function toggle() {
+    if (listening) {
+      stop()
+      return
+    }
+    // Dictation sends the whole phrase again as it improves: it is appended to what was there before.
+    dictationBase.current = draft.trim()
+    onProblem('')
+    setListening(true)
+    stopListening.current = startDictation(
+      (heard) => {
+        const piece = heard.replace(/\s+/g, ' ').trim()
+        onDraft([dictationBase.current, piece].filter(Boolean).join(' '))
+      },
+      (problem) => {
+        stopListening.current = null
+        setListening(false)
+        if (problem) onProblem(problem)
+      },
+      labels
+    )
+  }
+
+  // Once a message is on its way the microphone goes off.
+  useEffect(() => {
+    if (!busy) return
+    stop()
+  }, [busy])
+
+  // ! Leaving the screen must not leave the microphone on.
+  useEffect(() => () => stopListening.current?.(), [])
+
+  return { listening, toggle, stop }
+}

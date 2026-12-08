@@ -29,6 +29,7 @@ async function attach(
  *
  * @param name Its name.
  * @param text What it says.
+ * @returns the file as the file chooser wants it
  */
 const note = (name: string, text: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })
 

@@ -1,0 +1,3 @@
+/** Classes of the closed button of the mode and model menus. */
+export const CHOICE_TRIGGER =
+  'flex h-9 min-w-0 items-center gap-1 rounded-full px-2.5 text-xs text-[#f4efe6]/80 hover:bg-white/[0.06] disabled:opacity-40'

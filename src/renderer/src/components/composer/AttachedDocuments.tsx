@@ -1,0 +1,35 @@
+import { FileText } from 'lucide-react'
+import { documentBudget, tooLong } from '../../../../shared/documentParts'
+import { useLanguage } from '../../language'
+import { useChatChoices, useMessageBox, useOpenChat } from '../chat/conversation'
+import { RemoveButton } from './RemoveButton'
+
+/**
+ * One line for each attached document: its name, whether it was cut or will be read in parts,
+ * and the cross that removes it. No props.
+ *
+ * @returns the lines, none without documents
+ */
+export function AttachedDocuments() {
+  const { casella: labels } = useLanguage().testi
+  const { documents, onDocuments } = useMessageBox()
+  const { status } = useOpenChat()
+  const { numCtx } = useChatChoices()
+  // Characters of documents that fit whole in the context.
+  const space = documentBudget(numCtx, status?.gestisceMemoria === false)
+  return documents.map((doc, index) => (
+    <div key={`${doc.nome}-${index}`} className="flex items-center gap-2 px-3 pt-2">
+      <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
+        <FileText size={15} className="shrink-0" />
+        <span className="truncate">{doc.nome}</span>
+        {(doc.tagliato || tooLong(documents, space)) && (
+          <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
+        )}
+      </span>
+      <RemoveButton
+        label={labels.togli(doc.nome)}
+        onClick={() => onDocuments(documents.filter((_, i) => i !== index))}
+      />
+    </div>
+  ))
+}

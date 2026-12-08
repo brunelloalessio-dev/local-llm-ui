@@ -1,0 +1,83 @@
+import { useRef } from 'react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { FileText, Image as ImageIcon, Plus } from 'lucide-react'
+import { useLanguage } from '../../language'
+import { useOpenChat } from '../chat/conversation'
+import { useAttachments } from './useAttachments'
+
+/**
+ * The plus button: attaches a photo or documents through the system's file picker.
+ *
+ * @param props.onProblem shows why a file was refused
+ * @returns the button, its menu and the two hidden file inputs
+ */
+export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void }) {
+  const { casella: labels } = useLanguage().testi
+  const { busy } = useOpenChat()
+  const { addPhoto, addDocuments } = useAttachments(onProblem)
+  const photoInput = useRef<HTMLInputElement>(null)
+  const documentInput = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        ref={photoInput}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(event) => {
+          const chosen = event.target.files?.[0]
+          // Cleared so that choosing the same file again fires the change.
+          event.target.value = ''
+          if (chosen) addPhoto(chosen)
+        }}
+      />
+      <input
+        ref={documentInput}
+        type="file"
+        accept=".pdf,.txt,.md,.markdown,.csv,.json,application/pdf,text/plain"
+        className="hidden"
+        multiple
+        onChange={(event) => {
+          const chosenFiles = [...(event.target.files || [])]
+          event.target.value = ''
+          if (chosenFiles.length) void addDocuments(chosenFiles)
+        }}
+      />
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button
+            type="button"
+            disabled={busy}
+            aria-label={labels.allega}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
+          >
+            <Plus size={18} strokeWidth={1.75} />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            side="top"
+            align="start"
+            sideOffset={8}
+            className="z-50 min-w-[180px] rounded-2xl border border-white/10 bg-[#1c1c1c] p-1 text-sm text-white shadow-xl"
+          >
+            <DropdownMenu.Item
+              onSelect={() => photoInput.current?.click()}
+              className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+            >
+              <ImageIcon size={15} />
+              {labels.foto}
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
+              onSelect={() => documentInput.current?.click()}
+              className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+            >
+              <FileText size={15} />
+              {labels.documento}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    </>
+  )
+}
