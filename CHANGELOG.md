@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.19.0 — 2026-12-08
+
+- In inglese ci sono anche la **barra a lato** e la **casella dove si scrive**, con gli avvisi sugli allegati e la riga che dice dove va la chat. La lingua è quella scelta nelle Impostazioni, o del dispositivo.
+- Con la casella in inglese, anche la dettatura ascolta in inglese.
+- La guida all'avviso «app non firmata» spiega meglio i passi per Mac e Windows, compresi il browser che trattiene il file e il Controllo intelligente delle app.
+
 ## 1.18.0 — 2026-12-08
 
 - Mentre aspetti, la candela cambia passo e sotto scorre quello che il modello sta pensando.

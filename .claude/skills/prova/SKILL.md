@@ -26,6 +26,7 @@ Di partenza usa `--senza-modello`: il modello scalda il computer e si accende so
 - **Mac:** la finestra aperta dallo script.
 - **Telefono:** `http://127.0.0.1:8795` in un browser largo circa 390 px. È la stessa pagina che usa il telefono.
 - Quello che hai cambiato, e intorno: chat nuova, una chat vecchia, storico, Impostazioni.
+- Se hai toccato dei testi: anche in inglese, da **Impostazioni › Generali › Lingua**, a misura di telefono.
 - Se hai toccato le risposte: scrivi un messaggio dalla finestra e seguilo anche dal browser.
 - Errori in console, e testi tagliati o sovrapposti a larghezza di telefono.
 - Se hai toccato animazioni: la prima apertura, il passaggio da una chat all'altra, «riduci movimento».

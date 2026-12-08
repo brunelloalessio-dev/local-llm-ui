@@ -45,7 +45,7 @@ ls release/mac-arm64/Fioca.app/Contents/Resources/LICENZA.txt release/mac-arm64/
 
 Se è entrata una libreria nuova, controlla che la sua licenza sia permissiva e che `NOTICE` dica ancora il vero. Il codice della versione pubblicata deve stare su GitHub, con il suo tag.
 
-Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde.
+Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde. Se chi usa Fioca vuole aggiornarla dal suo tasto, **non** installare: dopo la release, nell'app, menu **Fioca › Cerca aggiornamenti…** › **Installa e riapri**.
 
 ## 5. Commit
 
