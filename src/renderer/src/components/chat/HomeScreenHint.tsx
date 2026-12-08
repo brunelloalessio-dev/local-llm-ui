@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLanguage } from '../../language'
 
 /**
  * A hint to add Fioca to the Home screen, only on iPhone and iPad, in the browser.
@@ -7,6 +8,7 @@ import { useEffect, useState } from 'react'
  */
 export function HomeScreenHint() {
   const [show, setShow] = useState(false)
+  const labels = useLanguage().testi.chat
 
   useEffect(() => {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
@@ -20,7 +22,7 @@ export function HomeScreenHint() {
   if (!show) return null
   return (
     <p className="bg-[#141414] px-4 py-2 text-center text-[12px] leading-4 text-white/55 md:hidden">
-      I tasti di Safari spariscono se apri Fioca dall’icona sulla Home. Condividi, poi Aggiungi a Home.
+      {labels.homeScreen}
     </p>
   )
 }

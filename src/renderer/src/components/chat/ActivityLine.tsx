@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Mark } from '../common/Mark'
 import { ElapsedSeconds } from './ElapsedSeconds'
+import { useLanguage } from '../../language'
 
 // How fast the flame moves in each phase of an answer.
 const FLAME_PACE = { thinking: '2.6s', working: '1.7s', writing: '1.1s' }
@@ -24,8 +25,9 @@ export function ActivityLine({
   messageId?: string
 }) {
   const pace = phase && FLAME_PACE[phase]
+  const labels = useLanguage().testi.chat
   // A shine runs across the text, except while the words are already arriving below.
-  const shine = phase !== 'writing' || text !== 'Scrivo…'
+  const shine = phase !== 'writing' || text !== labels.writing
   return (
     <div
       className="flex items-center gap-2.5 text-sm leading-6 text-white/55"

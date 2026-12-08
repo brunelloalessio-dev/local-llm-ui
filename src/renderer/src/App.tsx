@@ -408,7 +408,7 @@ export default function App() {
                     <ChatAlertsContext.Provider value={alerts}>
                       <ChatPane
                         initialSearch={pendingSearch}
-                        projectName={activeProject && `Progetto ${activeProject.nome}`}
+                        projectName={activeProject?.nome}
                         expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
                       />
                     </ChatAlertsContext.Provider>

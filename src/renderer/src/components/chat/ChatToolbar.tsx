@@ -2,6 +2,7 @@ import { Menu, Search, Share, SquarePen } from 'lucide-react'
 import { FindBar } from './FindBar'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
+import { useLanguage } from '../../language'
 
 /**
  * The buttons above a chat, one bar for the computer and one for the phone, with the find field.
@@ -13,6 +14,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
   const { conversation, busy } = useOpenChat()
   const { onNew, onOpenMenu } = useChatCommands()
   const { open: findOpen, setOpen: setFindOpen } = useFind()
+  const labels = useLanguage().testi.chat
   return (
     <>
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
@@ -20,7 +22,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           type="button"
           onClick={onShare}
           disabled={!conversation?.messages.length || busy}
-          aria-label="Condividi la chat"
+          aria-label={labels.share}
           className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30"
         >
           <Share size={18} />
@@ -28,7 +30,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
         <button
           type="button"
           onClick={() => setFindOpen((open) => !open)}
-          aria-label="Cerca in questa chat"
+          aria-label={labels.find}
           aria-pressed={findOpen}
           className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
         >
@@ -37,7 +39,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
         <button
           type="button"
           onClick={onNew}
-          aria-label="Nuova chat"
+          aria-label={labels.newChat}
           className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
         >
           <SquarePen size={18} />
@@ -58,7 +60,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <button
               type="button"
               onClick={onOpenMenu}
-              aria-label="Conversazioni"
+              aria-label={labels.chats}
               className="press grid h-11 w-11 place-items-center rounded-full text-white"
             >
               <Menu size={22} />
@@ -70,7 +72,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
               type="button"
               onClick={onShare}
               disabled={!conversation?.messages.length || busy}
-              aria-label="Condividi la chat"
+              aria-label={labels.share}
               className="press grid h-11 w-11 place-items-center rounded-full text-white disabled:opacity-30"
             >
               <Share size={20} />
@@ -78,7 +80,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <button
               type="button"
               onClick={() => setFindOpen(true)}
-              aria-label="Cerca in questa chat"
+              aria-label={labels.find}
               className="press grid h-11 w-11 place-items-center rounded-full text-white"
             >
               <Search size={20} />
@@ -86,7 +88,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <button
               type="button"
               onClick={onNew}
-              aria-label="Nuova chat"
+              aria-label={labels.newChat}
               className="press grid h-11 w-11 place-items-center rounded-full text-white"
             >
               <SquarePen size={20} />

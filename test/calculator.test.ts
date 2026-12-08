@@ -8,6 +8,7 @@ import { startChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
 import { calculate } from '../src/shared/calculator'
 import { stepsSummary } from '../src/shared/workSummary'
+import { it } from '../src/shared/lingue/it'
 import type { ChatEvent, ChatStart, OllamaMessage } from '../src/shared/types'
 
 test('does sums with school precedence, without decimal tails', () => {
@@ -125,7 +126,7 @@ test('with web off the model has only the calculator, and the sum shows among th
   assert.equal(reply.content, 'Fatto.')
   assert.equal(reply.traces?.[0].name, 'calcola')
   assert.match(reply.traces![0].detail, /1847\.30\/1\.22\n= 1514\.18/)
-  assert.equal(stepsSummary(reply.traces!), 'Ho fatto i conti')
+  assert.equal(stepsSummary(reply.traces!, it.chat), 'Ho fatto i conti')
   assert.deepEqual(
     saved.transcript.map((turn) => turn.role),
     ['user', 'assistant', 'tool', 'assistant']

@@ -1,4 +1,5 @@
 import { attachmentsOf } from '../../../../shared/attachments'
+import type { Testi } from '../../../../shared/lingue'
 import type { Conversation, UiMessage } from '../../../../shared/types'
 import { siteOf } from '../../../../shared/workSummary'
 
@@ -71,15 +72,16 @@ export function messageView(message: UiMessage, view: number): UiMessage {
  * Writes the chat as Markdown, to share it.
  *
  * @param conversation the chat
+ * @param texts the words of the chat
  * @returns title and messages; photos and documents are only named
  */
-export function chatText(conversation: Conversation): string {
+export function chatText(conversation: Conversation, texts: Testi['chat']): string {
   const lines = [`# ${conversation.title}`, '']
   for (const message of conversation.messages) {
-    const who = message.role === 'user' ? 'Tu' : 'Fioca'
+    const who = message.role === 'user' ? texts.you : 'Fioca'
     const extra = [
-      message.image ? 'Foto allegata.' : '',
-      ...attachmentsOf(message).map((doc) => `Documento: ${doc.nome}`)
+      message.image ? texts.photoAttached : '',
+      ...attachmentsOf(message).map((doc) => texts.document(doc.nome))
     ].filter(Boolean)
     const body = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')
     if (!body) continue

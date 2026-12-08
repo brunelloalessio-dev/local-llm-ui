@@ -13,7 +13,7 @@ export const SEEDED_TITLE = 'Il faro'
 /** A second made-up chat, for the tests that need more than one. */
 export type SeededChat = { id: string; title: string; question: string; daysAgo: number }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
-export type Extra = { chats?: SeededChat[]; retentionDays?: number; firstStart?: boolean }
+export type Extra = { chats?: SeededChat[]; retentionDays?: number; firstStart?: boolean; language?: 'it' | 'en' }
 
 /** What a test receives. */
 type Fioca = {
@@ -75,7 +75,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       ollamaUrl,
       model: FAKE_MODEL,
       soloMac: true,
-      lingua: 'it',
+      lingua: extra.language ?? 'it',
       ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
     },
     conversations: [

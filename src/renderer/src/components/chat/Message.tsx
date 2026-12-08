@@ -10,6 +10,7 @@ import { Sources } from './Sources'
 import { WorkLog } from './WorkLog'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
+import { useLanguage } from '../../language'
 
 /**
  * One message of the chat: the bubble of the user, or the answer with its work, sources,
@@ -25,6 +26,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
   const { streamingMessageId } = useOpenChat()
   const { onEditLast: onEdit, onRetryLast: onRetry, onFollowUp, onMemory } = useChatCommands()
   const { query } = useFind()
+  const labels = useLanguage().testi.chat
   const streaming = message.id === streamingMessageId
   // Older versions of a redone answer; the index equal to their number is the current one.
   const previous = message.versioni?.length || 0
@@ -73,7 +75,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
             <details key={`${doc.nome}-${index}`} className="mb-2">
               <summary className="cursor-pointer text-sm text-white/70">
                 {doc.nome}
-                {doc.tagliato ? ' · testo accorciato' : ''}
+                {doc.tagliato ? ` · ${labels.shortened}` : ''}
               </summary>
               <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">
                 {doc.testo}
@@ -88,7 +90,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
             onClick={onEdit}
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
           >
-            Modifica
+            {labels.edit}
           </button>
         )}
       </div>
@@ -103,22 +105,20 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
       {!(streaming && latest) && <Sources message={shown} />}
       {shown.error && <p className="mt-2 text-sm text-red-300">{shown.error}</p>}
       {canRetry && !streaming && previous > 0 && (
-        <div className="mt-3 flex items-center gap-1" aria-label="Versioni della risposta">
+        <div className="mt-3 flex items-center gap-1" aria-label={labels.versions}>
           <button
             type="button"
-            aria-label="Risposta precedente"
+            aria-label={labels.previousAnswer}
             disabled={view === 0}
             onClick={() => setView((current) => Math.max(0, current - 1))}
             className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="text-xs text-white/45">
-            {view + 1} di {previous + 1}
-          </span>
+          <span className="text-xs text-white/45">{labels.versionOf(view + 1, previous + 1)}</span>
           <button
             type="button"
-            aria-label="Risposta successiva"
+            aria-label={labels.nextAnswer}
             disabled={view >= previous}
             onClick={() => setView((current) => Math.min(previous, current + 1))}
             className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
@@ -143,7 +143,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
       )}
       {canRetry && latest && message.memoria?.stato === 'proposta' && (
         <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-          <p className="text-xs text-white/45">Tenere in nota?</p>
+          <p className="text-xs text-white/45">{labels.keepNote}</p>
           <ul className="mt-1 space-y-1 text-sm text-white/80">
             {message.memoria.righe.map((line) => (
               <li key={line}>{line}</li>
@@ -155,14 +155,14 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               onClick={() => onMemory(true)}
               className="tono rounded-full px-3 py-1 text-xs font-medium"
             >
-              Tieni
+              {labels.keep}
             </button>
             <button
               type="button"
               onClick={() => onMemory(false)}
               className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10"
             >
-              No
+              {labels.no}
             </button>
           </div>
         </div>
@@ -177,7 +177,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               setCopied(true)
             }}
           >
-            {copied ? 'Copiato' : 'Copia'}
+            {copied ? labels.copied : labels.copy}
           </button>
           <button
             type="button"
@@ -188,7 +188,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               })
             }}
           >
-            {shared || 'Condividi'}
+            {shared ? labels.copied : labels.shareAnswer}
           </button>
           {canRetry && latest && (
             <button
@@ -197,18 +197,18 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
               onClick={() => readAloud(message.id, shown.content)}
             >
-              {reading ? 'Stop' : 'Leggi'}
+              {reading ? labels.stop : labels.read}
             </button>
           )}
           <button
             type="button"
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             onClick={() => {
-              const name = shown.content.split('\n').find((line) => line.trim()) || 'risposta'
+              const name = shown.content.split('\n').find((line) => line.trim()) || labels.answerName
               void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
             }}
           >
-            Esporta .md
+            {labels.exportMarkdown}
           </button>
           {canRetry && (
             <button
@@ -216,7 +216,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
               onClick={onRetry}
               className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
             >
-              Rifai
+              {labels.retry}
             </button>
           )}
         </div>
@@ -227,7 +227,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           onClick={onRetry}
           className="mt-2 rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
         >
-          Rifai
+          {labels.retry}
         </button>
       )}
     </article>

@@ -13,6 +13,14 @@ export function siteOf(url: string): string {
   }
 }
 
+/** The words that sum up the tool steps. */
+type StepWords = {
+  readPages: (count: number) => string
+  calculated: string
+  searchFailed: string
+  searched: string
+}
+
 /** True for a step that failed. ! It relies on the wording of the label, saved in chats. */
 const failed = (step: ToolTrace): boolean => step.label.includes('non riuscita')
 
@@ -47,22 +55,23 @@ export function workSummary(
   steps: ToolTrace[],
   thought: boolean,
   seconds: number | undefined,
-  texts: { ragionamento: string; ragionato: (seconds: number) => string }
+  texts: { ragionamento: string; ragionato: (seconds: number) => string } & StepWords
 ): string {
   const reasoned = thought ? (seconds ? texts.ragionato(seconds) : texts.ragionamento) : ''
-  return [reasoned, steps.length ? stepsSummary(steps) : ''].filter(Boolean).join(' · ')
+  return [reasoned, steps.length ? stepsSummary(steps, texts) : ''].filter(Boolean).join(' · ')
 }
 
 /**
  * The title summing up the steps, once the answer is finished.
  *
  * @param steps The tool steps.
- * @returns A short sentence in Italian.
+ * @param texts Words in the interface language.
+ * @returns A short sentence.
  */
-export function stepsSummary(steps: ToolTrace[]): string {
+export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
   const read = pagesRead(steps).length
-  if (read) return read === 1 ? 'Ho letto 1 pagina' : `Ho letto ${read} pagine`
+  if (read) return texts.readPages(read)
   const searches = steps.filter((step) => step.name !== 'calcola')
-  if (!searches.length) return 'Ho fatto i conti'
-  return searches.every(failed) ? 'La ricerca non è riuscita' : 'Ho cercato in rete'
+  if (!searches.length) return texts.calculated
+  return searches.every(failed) ? texts.searchFailed : texts.searched
 }

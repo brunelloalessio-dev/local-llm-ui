@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useChatCommands, useOpenChat } from './conversation'
+import { useLanguage } from '../../language'
 
 /**
  * The passage selected in an answer, and the two questions that can be asked about it.
@@ -10,6 +11,7 @@ export function useQuote() {
   const { conversation, busy } = useOpenChat()
   const { onQuote } = useChatCommands()
   const [quote, setQuote] = useState('')
+  const labels = useLanguage().testi.chat
   const chatId = conversation?.id || ''
 
   useEffect(() => {
@@ -58,11 +60,8 @@ export function useQuote() {
   return {
     quote,
     /** Asks to explain the passage. */
-    askAboutQuote: () => send('Spiegami questo passaggio, restando su quello che dice:'),
-    /** Asks to translate it, to or from Italian. */
-    translateQuote: () =>
-      send(
-        "Traduci questo passaggio. Se è in italiano, traducilo in inglese. Se è in un'altra lingua, traducilo in italiano. Resta fedele al testo:"
-      )
+    askAboutQuote: () => send(labels.explainRequest),
+    /** Asks to translate it, to or from the language of the screen. */
+    translateQuote: () => send(labels.translateRequest)
   }
 }

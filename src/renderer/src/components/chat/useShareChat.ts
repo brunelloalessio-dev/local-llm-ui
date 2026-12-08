@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useOpenChat } from './conversation'
 import { chatText } from './messages'
 import { shareText } from './share'
+import { useLanguage } from '../../language'
 
 /**
  * Sharing the whole chat.
@@ -11,6 +12,7 @@ import { shareText } from './share'
 export function useShareChat() {
   const { conversation, busy } = useOpenChat()
   const [shareNote, setShareNote] = useState('')
+  const labels = useLanguage().testi.chat
   const chatId = conversation?.id || ''
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function useShareChat() {
   /** Shares the whole chat as text, or copies it where sharing is not available. */
   function shareChat() {
     if (!conversation || conversation.messages.length === 0 || busy) return
-    void shareText(chatText(conversation)).then((result) => {
+    void shareText(chatText(conversation, labels)).then((result) => {
       if (result === 'copiato') setShareNote('Copiato')
     })
   }

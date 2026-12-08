@@ -1,3 +1,4 @@
+import type { Testi } from './lingue'
 import type { OllamaStatus } from './types'
 
 /**
@@ -5,17 +6,20 @@ import type { OllamaStatus } from './types'
  *
  * @param status The reason given, and whether the server is Ollama (`gestisceMemoria`
  * is false for an OpenAI-style server).
- * @returns The warning in Italian, with what to do.
+ * @param texts Words in the interface language.
+ * @returns The warning, with what to do.
  */
-export function offlineNotice({ error, gestisceMemoria }: Pick<OllamaStatus, 'error' | 'gestisceMemoria'>): string {
+export function offlineNotice(
+  { error, gestisceMemoria }: Pick<OllamaStatus, 'error' | 'gestisceMemoria'>,
+  texts: Testi['chat']
+): string {
   // The reason already ends with a period: keeping it would show two.
   const clean = error?.replace(/\.$/, '') ?? ''
   // Some reasons already start like this: repeating it would look like a Fioca bug.
+  // ! The computer writes its reasons in Italian, whatever the language of the screen.
   if (gestisceMemoria !== false && clean.startsWith('Ollama non è attivo')) {
-    return `${clean}. Avvialo e controlla l'URL nelle impostazioni.`
+    return `${texts.ollamaOffReason(clean)}. ${texts.startAndCheck}`
   }
   const reason = clean ? `: ${clean}` : ''
-  return gestisceMemoria === false
-    ? `Il server non risponde${reason}. Controlla l'URL nelle impostazioni.`
-    : `Ollama non è attivo${reason}. Avvialo e controlla l'URL nelle impostazioni.`
+  return gestisceMemoria === false ? texts.serverOff(reason) : texts.ollamaOff(reason)
 }

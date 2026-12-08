@@ -27,16 +27,16 @@ test('the tags are the sites of the pages read, once each', () => {
     step('fetch_page', 'Lettura non riuscita: tre')
   ]
   assert.deepEqual(pagesRead(steps), [{ sito: 'ansa.it', url: 'https://www.ansa.it/a' }])
-  assert.equal(stepsSummary(steps), 'Ho letto 1 pagina')
+  assert.equal(stepsSummary(steps, it.chat), 'Ho letto 1 pagina')
 })
 
 test('with no page read it says whether it searched or it went wrong', () => {
-  assert.equal(stepsSummary([step('web_search', 'Ho cercato: x', 'https://a.example')]), 'Ho cercato in rete')
-  assert.equal(stepsSummary([step('web_search', 'Ricerca non riuscita: x')]), 'La ricerca non è riuscita')
+  assert.equal(stepsSummary([step('web_search', 'Ho cercato: x', 'https://a.example')], it.chat), 'Ho cercato in rete')
+  assert.equal(stepsSummary([step('web_search', 'Ricerca non riuscita: x')], it.chat), 'La ricerca non è riuscita')
 })
 
 test('the line above the reply says how long it reasoned and what it did', () => {
-  const labels = it.lavoro
+  const labels = { ...it.lavoro, ...it.chat }
   const searched = [step('web_search', 'Ho cercato: x', 'https://a.example')]
   assert.equal(workSummary(searched, true, 12, labels), 'Ragionato 12 s · Ho cercato in rete')
   assert.equal(workSummary([], true, undefined, labels), 'Ragionamento')

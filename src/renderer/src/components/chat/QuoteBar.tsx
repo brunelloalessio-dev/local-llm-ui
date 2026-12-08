@@ -1,5 +1,6 @@
 import { useOpenChat } from './conversation'
 import { useQuote } from './useQuote'
+import { useLanguage } from '../../language'
 
 /**
  * The passage selected in an answer, with the buttons that ask about it.
@@ -9,6 +10,7 @@ import { useQuote } from './useQuote'
 export function QuoteBar() {
   const { busy } = useOpenChat()
   const { quote, translateQuote, askAboutQuote } = useQuote()
+  const labels = useLanguage().testi.chat
   if (!quote) return null
   return (
     <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
@@ -19,7 +21,7 @@ export function QuoteBar() {
         onClick={translateQuote}
         className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 disabled:opacity-40"
       >
-        Traduci
+        {labels.translate}
       </button>
       <button
         type="button"
@@ -27,7 +29,7 @@ export function QuoteBar() {
         onClick={askAboutQuote}
         className="tono shrink-0 rounded-full px-3 py-1.5 text-xs font-medium disabled:opacity-40"
       >
-        Chiedi su questo
+        {labels.askAbout}
       </button>
     </div>
   )

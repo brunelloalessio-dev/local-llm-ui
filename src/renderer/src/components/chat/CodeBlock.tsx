@@ -9,6 +9,7 @@ import sql from 'highlight.js/lib/languages/sql'
 import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 import 'highlight.js/styles/github-dark.css'
+import { useLanguage } from '../../language'
 
 // Only the languages likely to show up are registered, to keep the bundle small.
 hljs.registerLanguage('bash', bash)
@@ -62,6 +63,7 @@ function highlight(code: string, lang?: string): string {
  */
 export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   const [copied, setCopied] = useState(false)
+  const labels = useLanguage().testi.chat
   const html = useMemo(() => highlight(code, lang), [code, lang])
 
   /** Copies the code and shows the confirmation on the button for a moment. */
@@ -74,13 +76,13 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   return (
     <div className="my-3 overflow-hidden rounded-xl border border-white/10 bg-[#101010]">
       <div className="flex items-center justify-between px-3 py-1.5 text-xs text-white/50">
-        <span>{lang || 'codice'}</span>
+        <span>{lang || labels.code}</span>
         <button
           type="button"
           onClick={() => void copy()}
           className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
         >
-          {copied ? 'Copiato' : 'Copia'}
+          {copied ? labels.copied : labels.copy}
         </button>
       </div>
       <pre className="overflow-x-auto px-3 pb-3 text-[13px] leading-6">

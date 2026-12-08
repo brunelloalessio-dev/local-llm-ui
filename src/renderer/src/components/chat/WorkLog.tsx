@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { UiMessage } from '../../../../shared/types'
 import { pagesRead, workSummary } from '../../../../shared/workSummary'
-import { TESTI } from '../../../../shared/lingue'
+import { useLanguage } from '../../language'
+import { computerLine } from './computerLine'
 import { ActivityLine } from './ActivityLine'
 import { ThoughtTail } from './ThoughtTail'
 import { Trace } from './Trace'
 import { useOpenChat } from './conversation'
-
-// The chat is still all in Italian: these texts will follow the language with the rest of the screen.
-const WORK_TEXTS = TESTI.it.lavoro
 
 /**
  * Above the answer: while working, the candle, the scrolling reasoning and the sites as they appear;
@@ -22,6 +20,7 @@ const WORK_TEXTS = TESTI.it.lavoro
  */
 export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean }) {
   const chat = useOpenChat()
+  const { lavoro: work, chat: labels } = useLanguage().testi
   // What the computer says it is doing concerns only the answer being written.
   const activity = shown.id === chat.streamingMessageId ? chat.activity : ''
   const traces = shown.traces || []
@@ -37,7 +36,7 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
   if (!keeps && !running && !seenRunning) return null
   // ! "Scrivo…" is compared as text: the computer sends it even before the first word.
   const isThinking = !written && (!activity || activity === 'Scrivo…')
-  const text = isThinking ? WORK_TEXTS.pensa : activity || 'Scrivo…'
+  const text = isThinking ? work.pensa : computerLine(activity || 'Scrivo…', labels)
   return (
     <div className={`ritira ${open || keeps ? '' : 'ritirata'}`}>
       <div className="min-h-0 overflow-hidden">
@@ -56,7 +55,7 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
               <details className="group entra">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
                   <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
-                  {workSummary(traces, Boolean(thinking), shown.ragionato, WORK_TEXTS)}
+                  {workSummary(traces, Boolean(thinking), shown.ragionato, { ...work, ...labels })}
                 </summary>
                 <div className="mt-2 space-y-1.5">
                   {thinking && (
@@ -72,7 +71,7 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
             )
           )}
           {pages.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Pagine lette">
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={labels.pagesRead}>
               {pages.map((page) => (
                 <li key={page.sito} className="spunta">
                   <button

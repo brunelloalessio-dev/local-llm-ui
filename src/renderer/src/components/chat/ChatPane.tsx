@@ -12,11 +12,13 @@ import { Empty } from './Empty'
 import { messagesWithActions } from './messages'
 import { Message } from './Message'
 import { ActivityLine } from './ActivityLine'
+import { computerLine } from './computerLine'
 import { useChatChoices, useMessageBox, useOpenChat } from './conversation'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
 import { useContextUse } from './useContextUse'
 import { useShareChat } from './useShareChat'
+import { useLanguage } from '../../language'
 
 /**
  * The chat screen: toolbar, messages or the empty chat, notices, composer and where the data goes.
@@ -53,6 +55,8 @@ export function ChatPane({
   const area = useRef<HTMLDivElement>(null)
   const snapshot = useRef<ChatSnapshot>({ chat: '', boxes: [], takenAt: 0 })
   const { percent } = useContextUse()
+  const { lingua: language, testi: all } = useLanguage()
+  const labels = all.chat
 
   // Leaving a chat stops the reading aloud.
   useEffect(() => () => stopReading(), [chatId, initialSearch])
@@ -65,6 +69,7 @@ export function ChatPane({
   return (
     <FindContext.Provider value={find}>
       <section
+        lang={language}
         className="gesture-y relative flex min-w-0 flex-1 flex-col bg-[#0a0a0a]"
         onDragEnter={enterFile}
         onDragOver={moveFile}
@@ -74,7 +79,7 @@ export function ChatPane({
         {dragOver && (
           <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/55">
             <p className="rounded-2xl border border-white/20 bg-[#141414] px-4 py-3 text-sm text-white">
-              Lascia la foto o il documento
+              {labels.dropHere}
             </p>
           </div>
         )}
@@ -98,9 +103,7 @@ export function ChatPane({
               ) : (
                 <div className="space-y-7 pt-5 md:space-y-9 md:pt-3">
                   {conversation.contestoCompatto && (
-                    <p className="text-xs leading-5 text-white/50">
-                      Il modello tiene il riassunto. I messaggi restano in questa chat.
-                    </p>
+                    <p className="text-xs leading-5 text-white/50">{labels.summaryKept}</p>
                   )}
                   {messagesWithActions(conversation.messages, busy).map((item, index) => (
                     <div
@@ -112,7 +115,7 @@ export function ChatPane({
                     </div>
                   ))}
                   {/* During an answer the status line sits inside it: here it stays for the summary. */}
-                  {busy && activity && !streamingMessageId && <ActivityLine text={activity} />}
+                  {busy && activity && !streamingMessageId && <ActivityLine text={computerLine(activity, labels)} />}
                 </div>
               )}
             </div>
