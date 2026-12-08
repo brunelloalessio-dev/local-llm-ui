@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CandelaSpenta } from './CandelaSpenta'
 import { Installa } from '../phone/Installa'
 import { Mark } from '../common/Mark'
-import { cercaServer, chiedeCodice, permessoRete, ricordaServer, ripassaServer } from '../../remoteClient'
+import { findServer, needsCode, networkPermission, rememberServer, recheckServer } from '../../remoteClient'
 import { closeSplash } from '../../splash'
 
 /** Home address of the computer. ! Phone icons already installed rely on it: do not rename. */
@@ -38,10 +38,10 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
   /** Looks for the computer and either enters or says why it cannot. */
   async function cerca() {
     setStato('cerco')
-    const url = await cercaServer()
+    const url = await findServer()
     if (!url) {
       // A page served by the computer has no permission to ask for: if there is no answer, it is the computer.
-      const negato = location.protocol !== 'http:' && (await permessoRete()) === 'denied'
+      const negato = location.protocol !== 'http:' && (await networkPermission()) === 'denied'
       setStato(negato ? 'negato' : 'niente')
       return
     }
@@ -54,11 +54,11 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
    * @param url address of the computer that answered
    */
   async function entra(url: string) {
-    if (await chiedeCodice(url)) {
+    if (await needsCode(url)) {
       setStato('codice')
       return
     }
-    ricordaServer(url)
+    rememberServer(url)
     onTrovato()
   }
 
@@ -71,7 +71,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
     async function riprova() {
       if (inCorso || document.visibilityState === 'hidden') return
       inCorso = true
-      const url = await ripassaServer()
+      const url = await recheckServer()
       inCorso = false
       if (url && qui) await entra(url)
     }
@@ -92,7 +92,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
       return
     }
     let vivo = true
-    void permessoRete().then((permesso) => {
+    void networkPermission().then((permesso) => {
       if (!vivo) return
       if (permesso === 'prompt') {
         setStato('chiedi')

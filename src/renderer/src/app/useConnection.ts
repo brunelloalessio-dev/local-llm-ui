@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { ChatEvent, OllamaStatus, PersistedState } from '../../../shared/types'
-import { cercaServer, ricordaServer } from '../remoteClient'
+import { findServer, rememberServer } from '../remoteClient'
 
 /**
  * First read of the data, model status every few seconds, and finding the computer again.
@@ -101,13 +101,13 @@ export function useConnection({
   /** Looks for the computer on the network and, if found, reconnects to it. */
   async function riprovaMac() {
     setRiprovo(true)
-    const url = await cercaServer()
+    const url = await findServer()
     if (!url) {
       setRiprovo(false)
       setScollegato(true)
       return
     }
-    ricordaServer(url)
+    rememberServer(url)
     try {
       const snapshot = await window.lume.getState()
       mancati.current = 0
