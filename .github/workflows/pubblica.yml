@@ -35,4 +35,10 @@ jobs:
           echo "$nomi" | grep -q '\.exe$'
           awk -v titolo="## ${TAG#v} " 'index($0, titolo) == 1 { dentro = 1; next } /^## / { dentro = 0 } dentro' CHANGELOG.md > note.md
           test -s note.md
-          gh release edit "$TAG" --draft=false --latest --notes-file note.md
+          # Una versione vecchia che finisce dopo la nuova non deve diventare «Latest»: lo è solo
+          # la più alta tra quelle già uscite e questa.
+          uscite=$(gh release list --limit 100 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          massima=$(printf '%s\n%s\n' "$uscite" "$TAG" | sort -V | tail -n 1)
+          ultima=false
+          if [ "$massima" = "$TAG" ]; then ultima=true; fi
+          gh release edit "$TAG" --draft=false --latest="$ultima" --notes-file note.md
