@@ -1,5 +1,6 @@
 // The Italian texts. They are the model: every other language must have the same entries.
 import { chat } from './it/chat'
+import { setup, tries } from './it/setup'
 import { impostazioni } from './it/settings'
 import { chiEntra, telefono, qr } from './it/phone'
 import { barra } from './it/sidebar'
@@ -45,6 +46,8 @@ export const it = {
       'Automatica segue il dispositivo. In inglese per ora: primo avvio, barra a lato, casella e Impostazioni.'
   },
   chat,
+  setup,
+  tries,
   barra,
   casella,
   allegati,

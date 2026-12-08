@@ -59,6 +59,7 @@ export const chat: typeof model = {
   waiting: 'Waiting for the model…',
   summarising: 'Summarising the chat…',
   cannotSummarise: 'I cannot summarise it.',
+  requestWritten: 'The request is written: press Enter.',
   cannotReadFile: 'I cannot read that file.',
   readPages: (count) => (count === 1 ? 'I read 1 page' : `I read ${count} pages`),
   calculated: 'I did the maths',

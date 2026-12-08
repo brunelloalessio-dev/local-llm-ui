@@ -1,6 +1,7 @@
 // The English texts. The type makes sure no entry of the Italian model is missing.
 import type { Testi } from './it'
 import { chat } from './en/chat'
+import { setup, tries } from './en/setup'
 import { impostazioni } from './en/settings'
 import { chiEntra, telefono, qr } from './en/phone'
 import { barra } from './en/sidebar'
@@ -45,6 +46,8 @@ export const en: Testi = {
     spiegazione: 'Automatic follows the device. In English so far: first run, sidebar, message box and Settings.'
   },
   chat,
+  setup,
+  tries,
   barra,
   casella,
   allegati,

@@ -6,7 +6,8 @@ const KNOWN = {
   'Attendo il modello…': 'waiting',
   'Riassumo la chat…': 'summarising',
   'Non riesco a riassumere.': 'cannotSummarise',
-  'Non riesco a leggere quel file.': 'cannotReadFile'
+  'Non riesco a leggere quel file.': 'cannotReadFile',
+  'La richiesta è già scritta: premi invio.': 'requestWritten'
 } as const
 
 /**

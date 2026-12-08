@@ -64,6 +64,7 @@ export const chat = {
   waiting: 'Attendo il modello…',
   summarising: 'Riassumo la chat…',
   cannotSummarise: 'Non riesco a riassumere.',
+  requestWritten: 'La richiesta è già scritta: premi invio.',
   cannotReadFile: 'Non riesco a leggere quel file.',
   readPages: (count: number) => (count === 1 ? 'Ho letto 1 pagina' : `Ho letto ${count} pagine`),
   calculated: 'Ho fatto i conti',

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Circle, CircleCheck } from 'lucide-react'
-import { FIRST_TRIES, completedTries, type FirstTryId } from '../../../../shared/firstTries'
+import { FIRST_TRIES, completedTries, type FirstTry, type FirstTryId } from '../../../../shared/firstTries'
 import type { Conversation, Notebook, Settings } from '../../../../shared/types'
 import { Sheet } from '../common/Sheet'
 import { PhoneSetup } from '../phone/PhoneSetup'
 import { useFirstTriesState } from './firstTriesState'
+import { useLanguage } from '../../language'
 
 // localStorage key of the first steps already done.
 const STORAGE_KEY = 'lume-prove'
@@ -71,6 +72,7 @@ export function FirstTries({
   onSettings: (patch: Partial<Settings>) => void
 }) {
   const { done, onPhoneConnected, onTry, onCheckSetup } = useFirstTriesState()
+  const { tries: labels, setup } = useLanguage().testi
   const [phoneOpen, setPhoneOpen] = useState(false)
   const count = FIRST_TRIES.filter((entry) => done.has(entry.id)).length
 
@@ -86,7 +88,7 @@ export function FirstTries({
   }, [phoneDone, onPhoneConnected])
 
   return (
-    <Sheet title="Prime prove" subtitle={`${count} di ${FIRST_TRIES.length} fatte`}>
+    <Sheet title={labels.title} subtitle={labels.progress(count, FIRST_TRIES.length)}>
       <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
         <div
           className="h-1 rounded-full bg-[#e7a33a] transition-[width]"
@@ -94,16 +96,22 @@ export function FirstTries({
         />
       </div>
       <ul className="mt-2">
-        {FIRST_TRIES.map((entry) => {
+        {FIRST_TRIES.map((item) => {
+          const entry: FirstTry = { ...item, ...labels.list[item.id] }
           const isDone = done.has(entry.id)
           const isPhone = entry.id === 'telefono'
           return (
             <li key={entry.id} className="border-b border-white/10 py-3 last:border-0">
               <div className="flex items-center gap-3">
                 {isDone ? (
-                  <CircleCheck size={20} strokeWidth={1.75} className="shrink-0 text-emerald-400" aria-label="Fatta" />
+                  <CircleCheck
+                    size={20}
+                    strokeWidth={1.75}
+                    className="shrink-0 text-emerald-400"
+                    aria-label={labels.done}
+                  />
                 ) : (
-                  <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white/35" aria-label="Da fare" />
+                  <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white/35" aria-label={labels.todo} />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${isDone ? 'text-white/50' : 'text-white/90'}`}>{entry.titolo}</p>
@@ -117,7 +125,7 @@ export function FirstTries({
                     className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
                     onClick={() => (isPhone ? setPhoneOpen((open) => !open) : onTry(entry))}
                   >
-                    {isPhone ? (phoneOpen ? 'Chiudi i passi' : 'Mostra i passi') : 'Prova'}
+                    {isPhone ? (phoneOpen ? setup.closeSteps : labels.showSteps) : labels.run}
                   </button>
                 )}
               </div>
@@ -130,13 +138,11 @@ export function FirstTries({
           )
         })}
       </ul>
-      <p className="mt-3 text-xs leading-5 text-white/50">
-        «Prova» scrive la richiesta nel riquadro. Il segno compare quando arriva la risposta.
-      </p>
+      <p className="mt-3 text-xs leading-5 text-white/50">{labels.how}</p>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
         {onCheckSetup && (
           <button type="button" className="underline decoration-white/25 underline-offset-2" onClick={onCheckSetup}>
-            Controlla i collegamenti
+            {labels.checkSetup}
           </button>
         )}
         <button
@@ -144,7 +150,7 @@ export function FirstTries({
           className="underline decoration-white/25 underline-offset-2"
           onClick={() => void window.lume.openExternal(GUIDE_URL)}
         >
-          Guida completa
+          {labels.guide}
         </button>
       </div>
     </Sheet>

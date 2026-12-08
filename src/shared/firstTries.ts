@@ -4,7 +4,7 @@ import type { Conversation, Notebook } from './types'
 /** The first things to try, shown to who has just installed. */
 export type FirstTryId = 'domanda' | 'web' | 'foto' | 'documento' | 'quaderno' | 'telefono'
 
-/** One entry of that list. */
+/** One entry of that list, as the screen shows it in its language. */
 export type FirstTry = {
   id: FirstTryId
   titolo: string
@@ -16,37 +16,14 @@ export type FirstTry = {
   aiuto?: string
 }
 
-/** The list, in the order shown. ! The ids tie each entry to `completedTries`. */
-export const FIRST_TRIES: FirstTry[] = [
-  {
-    id: 'domanda',
-    titolo: 'Fai una domanda',
-    richiesta: 'Spiegami in tre righe cos’è un modello di intelligenza artificiale.'
-  },
-  {
-    id: 'web',
-    titolo: 'Cerca una notizia sul web',
-    richiesta: 'Che notizie ci sono oggi in Italia? Dammi tre punti con le fonti.',
-    web: true
-  },
-  {
-    id: 'foto',
-    titolo: 'Allega una foto',
-    richiesta: 'Cosa vedi in questa foto?',
-    aiuto: 'Premi + e scegli Foto, poi invia.'
-  },
-  {
-    id: 'documento',
-    titolo: 'Fai leggere un PDF',
-    richiesta: 'Riassumi questo documento in cinque punti.',
-    aiuto: 'Premi + e scegli Documento, poi invia.'
-  },
-  {
-    id: 'quaderno',
-    titolo: 'Salva una cosa da ricordare',
-    aiuto: 'Nelle Impostazioni scrivi in «Cose da ricordare», poi Salva.'
-  },
-  { id: 'telefono', titolo: 'Metti Fioca sul telefono' }
+/** The list, in the order shown. ! The ids tie each entry to `completedTries` and to its texts. */
+export const FIRST_TRIES: { id: FirstTryId; web?: boolean }[] = [
+  { id: 'domanda' },
+  { id: 'web', web: true },
+  { id: 'foto' },
+  { id: 'documento' },
+  { id: 'quaderno' },
+  { id: 'telefono' }
 ]
 
 /**

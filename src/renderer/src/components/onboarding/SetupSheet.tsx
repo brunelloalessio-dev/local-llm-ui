@@ -4,6 +4,7 @@ import type { TrialResult, SetupState, Settings } from '../../../../shared/types
 import { useCloseSheet } from '../common/closeSheet'
 import { Sheet } from '../common/Sheet'
 import { PhoneSetup } from '../phone/PhoneSetup'
+import { useLanguage } from '../../language'
 import { type Status, StatusIcon } from './StatusIcon'
 
 /** One row of the checklist: state, texts, an optional button and optional content below. */
@@ -17,13 +18,15 @@ type CheckRow = {
 }
 
 /**
- * Formats a size in gigabytes, Italian style.
+ * Formats a size in gigabytes, with the decimal mark of the language.
  *
  * @param bytes size in bytes
+ * @param language language code
  * @returns the text
- * @example gigabytes(4_700_000_000) // '4,7 GB'
+ * @example gigabytes(4_700_000_000, 'it') // '4,7 GB'
  */
-const gigabytes = (bytes: number): string => `${(bytes / 1e9).toLocaleString('it', { maximumFractionDigits: 1 })} GB`
+const gigabytes = (bytes: number, language: string): string =>
+  `${(bytes / 1e9).toLocaleString(language, { maximumFractionDigits: 1 })} GB`
 
 // Button looks: shared shape, highlighted, outlined.
 const button = 'shrink-0 rounded-full px-3 py-1.5 text-xs'
@@ -48,6 +51,8 @@ export function SetupSheet({
   onSettings: (patch: Partial<Settings>) => void
 }) {
   const onClose = useCloseSheet()
+  const { lingua: language, testi: all } = useLanguage()
+  const labels = all.setup
   const api = window.lume.preparazione!
   const [data, setData] = useState<SetupState | null>(null)
   const [trial, setTrial] = useState<TrialResult | null>(null)
@@ -124,23 +129,23 @@ export function SetupSheet({
       ? {
           id: 'server',
           status: 'ok',
-          title: openai ? 'Il server del modello risponde' : 'Ollama è acceso',
-          text: openai ? settings.openaiBaseUrl : 'È il programma che fa girare il modello.'
+          title: openai ? labels.serverUp : labels.ollamaUp,
+          text: openai ? settings.openaiBaseUrl : labels.ollamaWhat
         }
       : openai
         ? {
             id: 'server',
             status: 'manca',
-            title: 'Il server del modello non risponde',
-            text: 'Controlla indirizzo e chiave nelle Impostazioni.'
+            title: labels.serverDown,
+            text: labels.checkAddress
           }
         : {
             id: 'server',
             status: 'manca',
-            title: 'Ollama non risponde',
-            text: 'È il programma gratuito che fa girare il modello. Scaricalo, installalo, aprilo: questa riga si aggiorna da sola.',
+            title: labels.ollamaDown,
+            text: labels.getOllamaText,
             action: {
-              label: 'Scarica Ollama',
+              label: labels.getOllama,
               primary: true,
               run: () => void window.lume.openExternal('https://ollama.com/download')
             }
@@ -155,11 +160,11 @@ export function SetupSheet({
       modelRow = {
         id: 'modello',
         status: 'lavoro',
-        title: 'Scarico il modello',
+        title: labels.downloading,
         text: download.totale
-          ? `${download.nome}: ${gigabytes(download.fatto)} di ${gigabytes(download.totale)}`
-          : `${download.nome}: comincio…`,
-        action: { label: 'Ferma', run: () => void api.ferma().then(() => read()) },
+          ? labels.downloaded(download.nome, gigabytes(download.fatto, language), gigabytes(download.totale, language))
+          : labels.beginning(download.nome),
+        action: { label: labels.stop, run: () => void api.ferma().then(() => read()) },
         extra: (
           <div
             className="h-1.5 rounded-full bg-white/10"
@@ -173,34 +178,38 @@ export function SetupSheet({
         )
       }
     } else if (ready) {
-      modelRow = { id: 'modello', status: 'ok', title: 'Modello pronto', text: state.modello }
+      modelRow = { id: 'modello', status: 'ok', title: labels.modelReady, text: state.modello }
     } else if (!online) {
       modelRow = {
         id: 'modello',
         status: 'attesa',
-        title: 'Modello',
-        text: openai ? 'Prima serve il server.' : 'Prima serve Ollama.'
+        title: labels.model,
+        text: openai ? labels.needsServer : labels.needsOllama
       }
     } else {
-      const computer = `Questo computer ha ${Math.round(state.memoriaGb)} GB di memoria${state.videoGb ? ` e una scheda video da ${Math.round(state.videoGb)} GB` : ''}`
+      const computer = labels.computer(Math.round(state.memoriaGb), state.videoGb ? Math.round(state.videoGb) : 0)
+      // The size is written the Italian way: other languages use a dot.
+      const size = language === 'it' ? suggested.peso : suggested.peso.replace(',', '.')
       modelRow = {
         id: 'modello',
         status: 'manca',
-        title: openai ? 'Modello da scegliere' : 'Manca il modello',
+        title: openai ? labels.chooseModel : labels.modelMissing,
         text: openai
-          ? `Il server non ha «${state.modello}». Scegline uno qui sotto, o scrivilo nelle Impostazioni.`
-          : `${computer}: ti consiglio ${suggested.nome}${installed ? ', che hai già.' : `, ${suggested.peso} da scaricare.`}`,
+          ? labels.notOnServer(state.modello)
+          : installed
+            ? labels.suggestInstalled(computer, suggested.nome)
+            : labels.suggestDownload(computer, suggested.nome, size),
         action: openai
           ? undefined
           : installed
-            ? { label: 'Usa questo', primary: true, run: () => chooseModel(suggested.nome) }
-            : { label: 'Scarica', primary: true, run: () => void api.scarica(suggested.nome).then(() => read()) },
+            ? { label: labels.useThis, primary: true, run: () => chooseModel(suggested.nome) }
+            : { label: labels.download, primary: true, run: () => void api.scarica(suggested.nome).then(() => read()) },
         extra: (
           <>
             {download?.errore && <p className="text-xs leading-5 text-red-300">{download.errore}</p>}
             {others.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-white/50">Oppure usa quello che hai:</span>
+                <span className="text-white/50">{labels.orUseYours}</span>
                 {others.map((name) => (
                   <button
                     key={name}
@@ -219,59 +228,58 @@ export function SetupSheet({
     }
 
     let replyRow: CheckRow
-    if (!ready)
-      replyRow = { id: 'prova', status: 'attesa', title: 'Prova di risposta', text: 'Prima serve il modello.' }
+    if (!ready) replyRow = { id: 'prova', status: 'attesa', title: labels.test, text: labels.needsModel }
     else if (trying)
       replyRow = {
         id: 'prova',
         status: 'lavoro',
-        title: 'Aspetto la risposta…',
-        text: 'La prima volta può metterci un minuto.'
+        title: labels.waitingReply,
+        text: labels.firstTimeSlow
       }
     else if (trial?.ok)
       replyRow = {
         id: 'prova',
         status: 'ok',
-        title: 'Prova riuscita',
-        text: `${trial.secondi} ${trial.secondi === 1 ? 'secondo' : 'secondi'}. «${trial.testo}»`
+        title: labels.testPassed,
+        text: labels.testReply(trial.secondi, trial.testo ?? '')
       }
     else if (trial) {
       replyRow = {
         id: 'prova',
         status: 'manca',
-        title: 'La prova non è riuscita',
+        title: labels.testFailed,
         text: trial.errore || '',
-        action: { label: 'Riprova', run: () => void tryReply() }
+        action: { label: labels.again, run: () => void tryReply() }
       }
     } else {
       replyRow = {
         id: 'prova',
         status: 'attesa',
-        title: 'Prova di risposta',
-        text: 'Controlla che il modello risponda davvero.',
-        action: { label: 'Prova', primary: true, run: () => void tryReply() }
+        title: labels.test,
+        text: labels.testWhat,
+        action: { label: labels.runTest, primary: true, run: () => void tryReply() }
       }
     }
 
     const search = state.ricerca
     let webRow: CheckRow
     if (search.inCorso || installing)
-      webRow = { id: 'web', status: 'lavoro', title: 'Preparo la ricerca web…', text: 'Può volerci un paio di minuti.' }
+      webRow = { id: 'web', status: 'lavoro', title: labels.preparingWeb, text: labels.fewMinutes }
     else if (search.stato === 'pronta')
       webRow = {
         id: 'web',
         status: 'ok',
-        title: 'Ricerca web pronta',
-        text: 'Il modello può cercare notizie e fatti di oggi.'
+        title: labels.webReady,
+        text: labels.webWhat
       }
     else if (search.stato === 'manca-python') {
       webRow = {
         id: 'web',
         status: 'manca',
-        title: 'Ricerca web',
-        text: 'Facoltativa. Serve Python 3.10 o più recente: installalo, poi premi Ricontrolla.',
+        title: labels.web,
+        text: labels.needsPython,
         action: {
-          label: 'Scarica Python',
+          label: labels.getPython,
           run: () => void window.lume.openExternal('https://www.python.org/downloads/')
         }
       }
@@ -279,10 +287,10 @@ export function SetupSheet({
       webRow = {
         id: 'web',
         status: 'manca',
-        title: 'Ricerca web',
-        text: search.errore || 'Python c’è, manca la libreria per cercare. La scarico in una cartella a parte.',
+        title: labels.web,
+        text: search.errore || labels.needsLibrary,
         action: {
-          label: 'Prepara',
+          label: labels.prepare,
           primary: true,
           run: () => {
             setInstalling(true)
@@ -298,11 +306,9 @@ export function SetupSheet({
     const phoneRow: CheckRow = {
       id: 'telefono',
       status: state.dispositivoVisto ? 'ok' : 'attesa',
-      title: state.dispositivoVisto ? 'Un dispositivo si è collegato' : 'Telefono',
-      text: state.dispositivoVisto
-        ? 'Fioca si usa anche da lì.'
-        : 'Facoltativo: usa Fioca dal telefono, sulla stessa Wi-Fi.',
-      action: { label: phoneOpen ? 'Chiudi i passi' : 'Collega', run: () => setPhoneOpen((open) => !open) },
+      title: state.dispositivoVisto ? labels.phoneSeen : labels.phone,
+      text: state.dispositivoVisto ? labels.phoneSeenText : labels.phoneText,
+      action: { label: phoneOpen ? labels.closeSteps : labels.connect, run: () => setPhoneOpen((open) => !open) },
       extra: phoneOpen ? <PhoneSetup settings={settings} onSettings={onSettings} /> : undefined
     }
 
@@ -312,14 +318,10 @@ export function SetupSheet({
   const list = data ? rows(data) : []
   const done = list.filter((row) => row.status === 'ok').length
   const left = list.length - done
-  const subtitle = !data
-    ? 'Controllo…'
-    : left === 0
-      ? 'È tutto a posto.'
-      : `${done} ${done === 1 ? 'cosa' : 'cose'} a posto, ${left} da vedere`
+  const subtitle = !data ? labels.checking : left === 0 ? labels.allSet : labels.progress(done, left)
 
   return (
-    <Sheet title="Prepariamo Fioca" subtitle={subtitle}>
+    <Sheet title={labels.title} subtitle={subtitle}>
       <ul>
         {list.map((row) => (
           <li key={row.id} className="border-b border-white/10 py-3 last:border-0">
@@ -353,10 +355,10 @@ export function SetupSheet({
             void read(true).finally(() => setChecking(false))
           }}
         >
-          {checking ? 'Controllo…' : 'Ricontrolla'}
+          {checking ? labels.checking : labels.recheck}
         </button>
         <button type="button" onClick={onClose} className="tono rounded-full px-4 py-2 text-sm font-medium">
-          Comincia a scrivere
+          {labels.start}
         </button>
       </div>
     </Sheet>

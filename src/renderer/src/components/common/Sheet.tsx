@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useCloseSheet } from './closeSheet'
+import { useLanguage } from '../../language'
 
 /**
  * The sheet that opens over the chat: from the bottom on the phone, centred on the computer.
@@ -14,6 +15,7 @@ import { useCloseSheet } from './closeSheet'
  */
 export function Sheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const onClose = useCloseSheet()
+  const label = useLanguage().testi.setup.close
   // A ref keeps the latest onClose without adding the key listener again at every render.
   const close = useRef(onClose)
   close.current = onClose
@@ -53,7 +55,7 @@ export function Sheet({ title, subtitle, children }: { title: string; subtitle?:
             onClick={onClose}
             className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10"
           >
-            Chiudi
+            {label}
           </button>
         </div>
         {children}
