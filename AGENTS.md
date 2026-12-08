@@ -73,6 +73,14 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - Un componente non si dichiara dentro un altro: lo script non lo vede.
 - Le eccezioni stanno in `EXCEPTIONS`, nello script, e possono solo diminuire. Non se ne aggiungono: si divide il file.
 
+## Proprietà dei componenti
+
+- **Un componente riceve al massimo 3 proprietà**, tra funzioni e valori.
+- Se ne servono di più, prima di aggiungerle si ripensa: un hook che il componente chiama da sé, un contesto per ciò che attraversa più livelli, lo stato diviso a fette per argomento. Oppure il componente fa troppe cose e si divide.
+- Raggruppare tutto in un oggetto solo non vale: l'elenco resta, solo nascosto.
+- Niente librerie di stato nuove se bastano hook e contesti.
+- Vale per i componenti nuovi o cambiati. Quelli di prima che sforano si sistemano in chat a parte: non mentre si fa altro, e senza aggiungerne di proprietà.
+
 ## Regole che non si vedono dal codice
 
 - **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Nel codice `solo Mac` e `CAMPI_SOLO_MAC` vogliono dire «solo il computer che fa da server».
