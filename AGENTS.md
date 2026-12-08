@@ -26,7 +26,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/FirstChoices.tsx` sono le due domande di chi installa da zero e `sidebar/ExpiryNotice.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
 - `scripts/guardrails.mjs` — le regole sulla grandezza dei file; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
-- `python/strumenti.py` — ricerca e lettura delle pagine, chiamato come processo.
+- `python/search_tools.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
 - `test/` — `node --test` sui sorgenti `.ts` con un Electron finto, più `unittest` per il Python.
 - `README.md` e `docs/` per chi la usa, con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme.

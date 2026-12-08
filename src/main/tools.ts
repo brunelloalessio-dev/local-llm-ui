@@ -4,7 +4,7 @@ import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
 
-/** What strumenti.py returns: results, page content or an error. */
+/** What search_tools.py returns: results, page content or an error. */
 export type ToolPayload = {
   query?: string
   url?: string
@@ -19,13 +19,13 @@ export type ToolPayload = {
 }
 
 /**
- * Where strumenti.py is.
+ * Where search_tools.py is.
  *
  * @returns its path, packaged or from the sources
  */
 function scriptPath(): string {
-  if (app.isPackaged) return join(process.resourcesPath, 'python', 'strumenti.py')
-  return join(app.getAppPath(), 'python', 'strumenti.py')
+  if (app.isPackaged) return join(process.resourcesPath, 'python', 'search_tools.py')
+  return join(app.getAppPath(), 'python', 'search_tools.py')
 }
 
 /**

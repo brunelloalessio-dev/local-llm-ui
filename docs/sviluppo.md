@@ -51,7 +51,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Preparazione.** La lista del primo avvio (`main/setup.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
 
-**Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calculator.ts`, sempre; la ricerca con `tools.ts` → `python/strumenti.py` a web acceso) fino a otto giri, salva.
+**Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calculator.ts`, sempre; la ricerca con `tools.ts` → `python/search_tools.py` a web acceso) fino a otto giri, salva.
 
 **Eventi.** `main/eventStream.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/streamChunks.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
 
@@ -66,7 +66,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 - `main/guard.ts`: il server risponde solo se chiamato con un nome o un indirizzo di casa, e accetta modifiche solo dalla pagina pubblica o dalla pagina che serve lui.
 - `shared/requests.ts`: quello che arriva dalla rete con la forma sbagliata si ignora, non finisce su disco.
 - `renderer/index.html`: la pagina esegue solo i file di Fioca e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
-- `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
+- `python/search_tools.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
 - `main/storage/disk.ts`: la chiave del server è cifrata con `safeStorage`.
 - `updater.ts`: il dmg o l'exe scaricato deve avere lo sha256 dichiarato da GitHub.

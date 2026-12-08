@@ -136,7 +136,7 @@ function refreshSearch(): Promise<SearchSetup> {
  */
 async function checkSearch(): Promise<SearchSetup> {
   const python = getSettings().pythonPath
-  // Besides Python, strumenti.py only needs the library.
+  // Besides Python, search_tools.py only needs the library.
   if (python && existsSync(python) && (await run(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
   if (existsSync(defaultPython()) || (await systemPython())) return { stato: 'da-preparare' }
   return { stato: 'manca-python' }

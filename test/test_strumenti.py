@@ -1,4 +1,4 @@
-"""Checks python/strumenti.py: queries, time zone, news, page length and refused addresses."""
+"""Checks python/search_tools.py: queries, time zone, news, page length and refused addresses."""
 
 import os
 import pathlib
@@ -10,13 +10,13 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "python"))
-import strumenti  # noqa: E402
+import search_tools  # noqa: E402
 
 
 class Query(unittest.TestCase):
     def test_toglie_gli_anni_passati(self):
-        anno = strumenti.oggi().year
-        self.assertEqual(strumenti.pulisci_query(f"notizie 2020 energia {anno}"), f"notizie energia {anno}")
+        anno = search_tools.today().year
+        self.assertEqual(search_tools.clean_query(f"notizie 2020 energia {anno}"), f"notizie energia {anno}")
 
 
 @unittest.skipUnless(hasattr(time, "tzset"), "su Windows il fuso non si cambia da dentro il processo")
@@ -28,7 +28,7 @@ class Fuso(unittest.TestCase):
                 with self.subTest(tz=tz), mock.patch.dict(os.environ, {"TZ": tz}):
                     time.tzset()
                     utc = datetime.now(timezone.utc).replace(tzinfo=None)
-                    scarto = strumenti.oggi() - utc - timedelta(hours=ore)
+                    scarto = search_tools.today() - utc - timedelta(hours=ore)
                     self.assertLess(abs(scarto.total_seconds()), 5)
             finally:
                 time.tzset()
@@ -74,20 +74,20 @@ class Notizie(unittest.TestCase):
         """
         modulo, chiamate = finto_ddgs(articoli, pagine)
         with mock.patch.dict(sys.modules, {"ddgs": modulo}), mock.patch("time.sleep"):
-            return strumenti.web_search("energia", **opzioni), chiamate
+            return search_tools.web_search("energia", **opzioni), chiamate
 
     def test_gli_articoli_hanno_il_giorno(self):
         articolo = {"title": "T", "url": "https://a.it", "body": "b", "date": "2026-12-07T08:30:00+00:00", "source": "A"}
-        esito, chiamate = self.cerca([articolo], [], notizie=True)
+        esito, chiamate = self.cerca([articolo], [], news=True)
         self.assertEqual(chiamate, ["news"])
         self.assertEqual((esito["results"][0]["date"], esito["results"][0]["source"]), ("2026-12-07", "A"))
 
     def test_toglie_le_etichette_dalla_data(self):
-        self.assertEqual(strumenti.data_articolo("Opinion19 ore fa"), "19 ore fa")
-        self.assertEqual(strumenti.data_articolo(None), "")
+        self.assertEqual(search_tools.article_date("Opinion19 ore fa"), "19 ore fa")
+        self.assertEqual(search_tools.article_date(None), "")
 
     def test_senza_articoli_cerca_nel_web(self):
-        esito, chiamate = self.cerca([], [{"title": "P", "href": "https://b.it", "body": "b"}], notizie=True)
+        esito, chiamate = self.cerca([], [{"title": "P", "href": "https://b.it", "body": "b"}], news=True)
         self.assertEqual(chiamate, ["news", "news", "text"])
         self.assertNotIn("date", esito["results"][0])
 
@@ -101,7 +101,7 @@ class LunghezzaPagina(unittest.TestCase):
         risposta = Risposta(200)
         risposta.text_markdown = "x" * 5000
         cliente = Cliente({"https://93.184.215.14/": risposta})
-        esito = strumenti.fetch_page("https://93.184.215.14/", cliente, max_caratteri=3000)
+        esito = search_tools.fetch_page("https://93.184.215.14/", cliente, max_chars=3000)
         self.assertEqual((len(esito["content"]), esito["truncated"]), (3000, True))
 
 
@@ -117,14 +117,14 @@ class SoloPaginePubbliche(unittest.TestCase):
             "http://utente:segreto@example.com/",
         ):
             with self.subTest(url=url):
-                self.assertIsNotNone(strumenti.pagina_pubblica(url))
+                self.assertIsNotNone(search_tools.public_page_error(url))
 
     def test_accetta_un_indirizzo_pubblico(self):
-        self.assertIsNone(strumenti.pagina_pubblica("https://93.184.215.14/"))
+        self.assertIsNone(search_tools.public_page_error("https://93.184.215.14/"))
 
 
 class Risposta:
-    """A fake HTTP response, with only what scarica and fetch_page read."""
+    """A fake HTTP response, with only what download and fetch_page read."""
     def __init__(self, codice, location="", testo="<title>Un &amp; titolo</title>"):
         self.status_code = codice
         self.headers = {"location": location} if location else {}
@@ -146,7 +146,7 @@ class Cliente:
 class Reindirizzamenti(unittest.TestCase):
     def test_non_segue_un_salto_verso_il_mac(self):
         cliente = Cliente({"https://93.184.215.14/": Risposta(302, "http://127.0.0.1:8787/api/archivio")})
-        esito = strumenti.fetch_page("https://93.184.215.14/", cliente)
+        esito = search_tools.fetch_page("https://93.184.215.14/", cliente)
         self.assertIn("error", esito)
         self.assertEqual(cliente.chiesti, ["https://93.184.215.14/"])
 
@@ -157,13 +157,13 @@ class Reindirizzamenti(unittest.TestCase):
                 "https://93.184.215.14/nuovo": Risposta(200),
             }
         )
-        esito = strumenti.fetch_page("https://93.184.215.14/", cliente)
+        esito = search_tools.fetch_page("https://93.184.215.14/", cliente)
         self.assertEqual(esito["url"], "https://93.184.215.14/nuovo")
         self.assertEqual(esito["title"], "Un & titolo")
 
     def test_rifiuta_gli_indirizzi_di_tailscale(self):
-        self.assertIsNotNone(strumenti.pagina_pubblica("http://100.101.102.103/"))
-        self.assertIsNotNone(strumenti.pagina_pubblica("http://[::ffff:127.0.0.1]/"))
+        self.assertIsNotNone(search_tools.public_page_error("http://100.101.102.103/"))
+        self.assertIsNotNone(search_tools.public_page_error("http://[::ffff:127.0.0.1]/"))
 
 
 if __name__ == "__main__":

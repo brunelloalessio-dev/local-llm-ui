@@ -102,7 +102,7 @@ test('an exception covers what was there, not what gets worse', () => {
 })
 
 test('only code is guarded, with both kinds of slashes', () => {
-  for (const file of ['src/renderer/src/index.css', 'python\\strumenti.py', '.claude/hooks/guardrails.mjs', 'vite.web.config.ts']) {
+  for (const file of ['src/renderer/src/index.css', 'python\\search_tools.py', '.claude/hooks/guardrails.mjs', 'vite.web.config.ts']) {
     assert.ok(isGuarded(file), file)
   }
   for (const file of ['README.md', 'package-lock.json', 'out/main/index.js', 'piano/a.ts', 'src/node_modules/a.js']) {
