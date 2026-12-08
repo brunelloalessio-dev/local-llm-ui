@@ -1,4 +1,5 @@
-import { nextRunLabel, readyLine, repeatLabel, type ReadyAutomation } from '../../../../shared/automations'
+import { nextRunLabel, readyLine, repeatLabel, shownName, type ReadyAutomation } from '../../../../shared/automations'
+import { useLanguage } from '../../language'
 import { useAutomations } from './automationsState'
 import { Candle } from './Candle'
 
@@ -21,14 +22,16 @@ export function AutomationRow({
   onOpen: () => void
 }) {
   const { automations, readOnly } = useAutomations()
-  const { nome, ora, attiva } = automation
+  const texts = useLanguage().testi.automations
+  const { ora, attiva } = automation
+  const name = shownName(automation, texts)
   const saved = automations.find((item) => item.id === automation.id)
   const ready = !saved
   const caption = !saved
-    ? readyLine(automation)
+    ? readyLine(automation, texts)
     : saved.attiva
-      ? `${nextRunLabel(saved, new Date())} · ${repeatLabel(saved.giorni).toLocaleLowerCase('it')}`
-      : 'Spenta'
+      ? `${nextRunLabel(saved, new Date(), texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts))}`
+      : texts.off
   return (
     <li
       className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}
@@ -37,8 +40,8 @@ export function AutomationRow({
         type="button"
         disabled={readOnly}
         aria-pressed={attiva}
-        aria-label={`${attiva ? 'Spegni' : 'Accendi'} «${nome}»`}
-        title={readOnly ? undefined : attiva ? 'Spegni' : 'Accendi'}
+        aria-label={attiva ? texts.switchOffNamed(name) : texts.switchOnNamed(name)}
+        title={readOnly ? undefined : attiva ? texts.switchOff : texts.switchOn}
         onClick={onToggle}
         className="press grid w-14 shrink-0 place-items-center rounded-l-2xl enabled:hover:bg-white/[0.06]"
       >
@@ -50,7 +53,7 @@ export function AutomationRow({
         className={`min-w-0 flex-1 rounded-r-2xl py-2.5 pl-1 pr-3 text-left hover:bg-white/[0.06] ${attiva ? '' : 'text-white/50'}`}
       >
         <span className="block text-2xl leading-7 tabular-nums">{ora}</span>
-        <span className="block truncate">{nome}</span>
+        <span className="block truncate">{name}</span>
         <span className="block text-xs text-white/50">{caption}</span>
       </button>
     </li>

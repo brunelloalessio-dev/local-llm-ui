@@ -1,0 +1,106 @@
+/** Two digits, with a leading zero. */
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export const automations = {
+  title: 'Automazioni',
+  subtitle: 'Partono con il computer acceso e Fioca aperta.',
+  none: 'Nessuna automazione, per ora.',
+  readOnlyNote: 'Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.',
+  lightNew: 'Accendine una nuova',
+  newTitle: 'Nuova automazione',
+  all: 'Tutte',
+  name: 'Nome',
+  namePlaceholder: 'Per esempio: Notizie a pranzo',
+  request: 'Cosa deve chiedere',
+  requestPlaceholder: 'Per esempio: dimmi le notizie di oggi in poche righe.',
+  time: 'A che ora',
+  onDays: 'In quali giorni',
+  answerKind: 'Tipo di risposta',
+  project: 'Progetto',
+  noProject: 'Nessuno',
+  web: 'Cerca in rete',
+  save: 'Salva',
+  saveAndTry: 'Salva e prova',
+  tryNow: 'Prova ora',
+  waitForReply: 'Aspetta che finisca la risposta.',
+  remove: 'Elimina',
+  /**
+   * Question before deleting.
+   * @param name Name of the automation.
+   */
+  confirmRemove: (name: string) => `Eliminare «${name}»? Le chat già preparate restano.`,
+  missing: 'Servono un nome, la richiesta, l’ora e almeno un giorno.',
+  failed: 'Non è riuscito.',
+  unreachable: 'Non raggiungo il computer.',
+  off: 'Spenta',
+  switchOn: 'Accendi',
+  switchOff: 'Spegni',
+  /**
+   * Accessible name of an unlit candle.
+   * @param name Name of the automation.
+   */
+  switchOnNamed: (name: string) => `Accendi «${name}»`,
+  /**
+   * Accessible name of a lit candle.
+   * @param name Name of the automation.
+   */
+  switchOffNamed: (name: string) => `Spegni «${name}»`,
+  /** Weekdays as in Date.getDay(): Sunday first. */
+  dayNames: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
+  shortDays: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'],
+  everyDay: 'Ogni giorno',
+  mondayToFriday: 'Dal lunedì al venerdì',
+  weekend: 'Sabato e domenica',
+  /**
+   * An automation running once a week.
+   * @param day Name of the weekday.
+   */
+  every: (day: string) => `Ogni ${day}`,
+  /**
+   * How a repetition reads after something else on the same line.
+   * @param repetition For example «Ogni giorno».
+   */
+  midSentence: (repetition: string) => repetition.toLocaleLowerCase('it'),
+  asap: 'Parte appena può',
+  today: 'Oggi',
+  tomorrow: 'Domani',
+  neverRun: 'Non è ancora partita da sola.',
+  /**
+   * Day and time of a run.
+   * @param when Moment of the run.
+   * @param isToday Whether it happened today.
+   */
+  moment: (when: Date, isToday: boolean) =>
+    `${isToday ? 'oggi' : `il ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`} alle ${pad(when.getHours())}:${pad(when.getMinutes())}`,
+  /**
+   * A run that worked.
+   * @param moment Day and time.
+   */
+  lastRun: (moment: string) => `Ultima volta: ${moment}.`,
+  /**
+   * A run that did not work.
+   * @param moment Day and time.
+   */
+  failedRun: (moment: string) => `Provata ${moment}: non è ancora riuscita.`,
+  readyHint: 'Pronta: tocca la candela',
+  /**
+   * A ready-made automation that does not run daily.
+   * @param repetition How often, already in the middle of a sentence.
+   */
+  readyOn: (repetition: string) => `Pronta · ${repetition}`,
+  digestName: 'Digest del mattino',
+  /** The ready-made automations, by their id. */
+  presets: {
+    'pronta-notizie': {
+      nome: 'Notizie a pranzo',
+      richiesta:
+        'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.'
+    },
+    // There is no calendar yet: without the ban the model would fill the week with made-up events.
+    'pronta-settimana': {
+      nome: 'La mia settimana',
+      richiesta:
+        'Prepariamo la mia settimana. Parti da quello che ricordi di me e dimmi in poche righe cosa conviene tenere presente; se non ricordi niente di utile, dillo. Non hai il mio calendario: non inventare impegni, date o scadenze. Poi chiedimi quali impegni ho questa settimana.'
+    }
+  }
+}

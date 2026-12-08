@@ -15,6 +15,7 @@ import {
   setActive,
   updateSettings
 } from '../src/main/store'
+import { automations as words } from '../src/shared/lingue/it/automations'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
 import type { AutomationResult } from '../src/shared/types'
 
@@ -97,29 +98,29 @@ test('«Prova ora» writes in a new chat without counting as an appointment', as
 })
 
 test('days and appointments are said in words', () => {
-  assert.equal(repeatLabel([0, 1, 2, 3, 4, 5, 6]), 'Ogni giorno')
-  assert.equal(repeatLabel([1, 2, 3, 4, 5]), 'Dal lunedì al venerdì')
-  assert.equal(repeatLabel([0, 6]), 'Sabato e domenica')
-  assert.equal(repeatLabel([1]), 'Ogni lunedì')
-  assert.equal(repeatLabel([0, 3, 1]), 'Lun, mer, dom')
+  assert.equal(repeatLabel([0, 1, 2, 3, 4, 5, 6], words), 'Ogni giorno')
+  assert.equal(repeatLabel([1, 2, 3, 4, 5], words), 'Dal lunedì al venerdì')
+  assert.equal(repeatLabel([0, 6], words), 'Sabato e domenica')
+  assert.equal(repeatLabel([1], words), 'Ogni lunedì')
+  assert.equal(repeatLabel([0, 3, 1], words), 'Lun, mer, dom')
 
   // 7 December 2026 is a Monday.
   /** A moment in December 2026. */
   const at = (day: number, hour: number) => new Date(2026, 11, day, hour, 0)
   const base: Automation = { ...lunch, id: 'x', quadernoId: '', webSearch: true, mode: 'chat', dal: at(7, 9).getTime() }
-  assert.equal(nextRunLabel(base, at(7, 9)), 'Oggi')
-  assert.equal(nextRunLabel(base, at(7, 12)), 'Oggi')
-  assert.equal(nextRunLabel(base, at(7, 13)), 'Parte appena può')
-  assert.equal(nextRunLabel({ ...base, dal: at(7, 13).getTime() }, at(7, 13)), 'Domani')
-  assert.equal(nextRunLabel({ ...base, giorni: [1], dal: at(7, 13).getTime() }, at(7, 13)), 'Lunedì')
-  assert.equal(nextRunLabel({ ...base, attiva: false }, at(7, 9)), 'Spenta')
+  assert.equal(nextRunLabel(base, at(7, 9), words), 'Oggi')
+  assert.equal(nextRunLabel(base, at(7, 12), words), 'Oggi')
+  assert.equal(nextRunLabel(base, at(7, 13), words), 'Parte appena può')
+  assert.equal(nextRunLabel({ ...base, dal: at(7, 13).getTime() }, at(7, 13), words), 'Domani')
+  assert.equal(nextRunLabel({ ...base, giorni: [1], dal: at(7, 13).getTime() }, at(7, 13), words), 'Lunedì')
+  assert.equal(nextRunLabel({ ...base, attiva: false }, at(7, 9), words), 'Spenta')
   const done = { giorno: '2026-12-07', tentativi: 1, fatto: true, quando: at(7, 8).getTime() }
-  assert.equal(nextRunLabel({ ...base, esito: done }, at(7, 9)), 'Domani')
+  assert.equal(nextRunLabel({ ...base, esito: done }, at(7, 9), words), 'Domani')
 
-  assert.equal(lastRunLabel(base, at(7, 9)), 'Non è ancora partita da sola.')
-  assert.equal(lastRunLabel({ ...base, esito: done }, at(7, 9)), 'Ultima volta: oggi alle 08:00.')
+  assert.equal(lastRunLabel(base, at(7, 9), words), 'Non è ancora partita da sola.')
+  assert.equal(lastRunLabel({ ...base, esito: done }, at(7, 9), words), 'Ultima volta: oggi alle 08:00.')
   assert.equal(
-    lastRunLabel({ ...base, esito: { ...done, fatto: false } }, at(8, 9)),
+    lastRunLabel({ ...base, esito: { ...done, fatto: false } }, at(8, 9), words),
     'Provata il 07/12 alle 08:00: non è ancora riuscita.'
   )
 })

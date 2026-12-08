@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import {
-  dayName,
   readyToShow,
   WEEK_ORDER,
   lastRunLabel,
+  shownName,
   type Automation,
   type ReadyAutomation
 } from '../../../../shared/automations'
 import { projectsOf } from '../../../../shared/notebooks'
 import { MODES, type AutomationResult, type Mode } from '../../../../shared/types'
+import { useLanguage } from '../../language'
 import { newId } from '../../newId'
 import { Sheet } from '../common/Sheet'
 import { Select } from '../common/Select'
@@ -67,6 +68,8 @@ const draftOf = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode
  */
 export function AutomationsSheet() {
   const { automations, notebooks, readOnly, busy, onState, onOpenChat } = useAutomations()
+  const { testi: all } = useLanguage()
+  const texts = all.automations
   const [draft, setDraft] = useState<Draft | null>(null)
   const [errorText, setErrorText] = useState('')
   const [, setMinute] = useState(0)
@@ -89,9 +92,9 @@ export function AutomationsSheet() {
       const result = await operation()
       onState(result.state)
       if (result.ok) return result
-      setErrorText(result.errore || 'Non è riuscito.')
+      setErrorText(result.errore || texts.failed)
     } catch (error) {
-      setErrorText(error instanceof Error ? error.message : 'Non raggiungo il computer.')
+      setErrorText(error instanceof Error ? error.message : texts.unreachable)
     }
     return null
   }
@@ -112,11 +115,11 @@ export function AutomationsSheet() {
 
   if (!draft) {
     // Whoever can only look could not switch them on.
-    const presets = readOnly ? [] : readyToShow(automations)
+    const presets = readOnly ? [] : readyToShow(automations, texts)
     return (
-      <Sheet title="Automazioni" subtitle="Partono con il computer acceso e Fioca aperta.">
+      <Sheet title={texts.title} subtitle={texts.subtitle}>
         <div className="space-y-2 text-sm">
-          {!automations.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
+          {!automations.length && <p className="py-3 text-white/55">{texts.none}</p>}
           <ul className="space-y-2">
             {/* A single list: so a ready-made one, once switched on, stays the same row. */}
             {[
@@ -141,16 +144,14 @@ export function AutomationsSheet() {
           </ul>
           {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
           {readOnly ? (
-            <p className="pt-1 text-xs leading-5 text-white/50">
-              Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.
-            </p>
+            <p className="pt-1 text-xs leading-5 text-white/50">{texts.readOnlyNote}</p>
           ) : (
             <button
               type="button"
               onClick={() => show(newDraft())}
               className="tono press w-full rounded-full py-2.5 font-medium"
             >
-              Accendine una nuova
+              {texts.lightNew}
             </button>
           )}
         </div>
@@ -181,7 +182,7 @@ export function AutomationsSheet() {
    */
   async function save(): Promise<boolean> {
     if (!complete) {
-      setErrorText('Servono un nome, la richiesta, l’ora e almeno un giorno.')
+      setErrorText(texts.missing)
       return false
     }
     return Boolean(await ask(() => window.lume.salvaAutomazione(draft!)))
@@ -196,7 +197,7 @@ export function AutomationsSheet() {
   }
 
   return (
-    <Sheet title={saved ? saved.nome : 'Nuova automazione'}>
+    <Sheet title={saved ? shownName(saved, texts) : texts.newTitle}>
       <form
         noValidate
         className="space-y-3 text-sm"
@@ -211,32 +212,32 @@ export function AutomationsSheet() {
           className="-ml-1 flex items-center gap-1 text-white/60 hover:text-white"
         >
           <ChevronLeft size={16} aria-hidden="true" />
-          Tutte
+          {texts.all}
         </button>
         <fieldset disabled={readOnly} className="space-y-3 disabled:opacity-60">
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Nome</span>
+            <span className="mb-1 block text-xs text-white/50">{texts.name}</span>
             <input
               value={draft.nome}
               maxLength={40}
-              placeholder="Per esempio: Notizie a pranzo"
+              placeholder={texts.namePlaceholder}
               onChange={(event) => update('nome', event.target.value)}
               className="field"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">Cosa deve chiedere</span>
+            <span className="mb-1 block text-xs text-white/50">{texts.request}</span>
             <textarea
               value={draft.richiesta}
               maxLength={4000}
               rows={4}
-              placeholder="Per esempio: dimmi le notizie di oggi in poche righe."
+              placeholder={texts.requestPlaceholder}
               onChange={(event) => update('richiesta', event.target.value)}
               className="field resize-y"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">A che ora</span>
+            <span className="mb-1 block text-xs text-white/50">{texts.time}</span>
             <input
               type="time"
               value={draft.ora}
@@ -245,7 +246,7 @@ export function AutomationsSheet() {
             />
           </label>
           <div>
-            <span className="mb-1 block text-xs text-white/50">In quali giorni</span>
+            <span className="mb-1 block text-xs text-white/50">{texts.onDays}</span>
             <div className="flex gap-1.5">
               {WEEK_ORDER.map((day) => {
                 const chosen = draft.giorni.includes(day)
@@ -254,8 +255,8 @@ export function AutomationsSheet() {
                     key={day}
                     type="button"
                     aria-pressed={chosen}
-                    aria-label={dayName(day)}
-                    title={dayName(day)}
+                    aria-label={texts.dayNames[day]}
+                    title={texts.dayNames[day]}
                     onClick={() =>
                       update(
                         'giorni',
@@ -267,25 +268,28 @@ export function AutomationsSheet() {
                     }
                     className={`h-9 w-9 rounded-full text-xs uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white/55'}`}
                   >
-                    {dayName(day).charAt(0)}
+                    {texts.dayNames[day].charAt(0)}
                   </button>
                 )
               })}
             </div>
           </div>
-          <ChoiceField label="Tipo di risposta">
+          <ChoiceField label={texts.answerKind}>
             <Select
               value={draft.mode}
               onChange={(id) => update('mode', id as Mode)}
-              options={MODES.map((option): [string, string] => [option.id, option.label])}
+              options={MODES.map(({ id }): [string, string] => [id, all.casella.modi[id].nome])}
             />
           </ChoiceField>
           {projects.length > 0 && (
-            <ChoiceField label="Progetto">
+            <ChoiceField label={texts.project}>
               <Select
                 value={projects.some((project) => project.id === draft.quadernoId) ? draft.quadernoId : ''}
                 onChange={(id) => update('quadernoId', id)}
-                options={[['', 'Nessuno'], ...projects.map((project): [string, string] => [project.id, project.nome])]}
+                options={[
+                  ['', texts.noProject],
+                  ...projects.map((project): [string, string] => [project.id, project.nome])
+                ]}
               />
             </ChoiceField>
           )}
@@ -295,39 +299,39 @@ export function AutomationsSheet() {
               checked={draft.webSearch}
               onChange={(event) => update('webSearch', event.target.checked)}
             />
-            Cerca in rete
+            {texts.web}
           </label>
         </fieldset>
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {!readOnly && (
             <button type="submit" className="tono press rounded-full px-5 py-2 font-medium">
-              Salva
+              {texts.save}
             </button>
           )}
           <button
             type="button"
             disabled={busy}
-            title={busy ? 'Aspetta che finisca la risposta.' : undefined}
+            title={busy ? texts.waitForReply : undefined}
             onClick={() => void tryNow()}
             className="press rounded-full border border-white/20 px-4 py-2 hover:bg-white/10 disabled:opacity-40"
           >
-            {!readOnly && changed ? 'Salva e prova' : 'Prova ora'}
+            {!readOnly && changed ? texts.saveAndTry : texts.tryNow}
           </button>
           {!readOnly && saved && (
             <button
               type="button"
               onClick={() => {
-                if (!window.confirm(`Eliminare «${saved.nome}»? Le chat già preparate restano.`)) return
+                if (!window.confirm(texts.confirmRemove(shownName(saved, texts)))) return
                 void ask(() => window.lume.eliminaAutomazione(saved.id)).then((result) => result && show(null))
               }}
               className="ml-auto rounded-full px-3 py-2 text-red-300 hover:bg-white/10"
             >
-              Elimina
+              {texts.remove}
             </button>
           )}
         </div>
-        {saved && <p className="text-xs text-white/45">{lastRunLabel(saved, new Date())}</p>}
+        {saved && <p className="text-xs text-white/45">{lastRunLabel(saved, new Date(), texts)}</p>}
       </form>
     </Sheet>
   )

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createService } from '../src/main/service'
 import { deleteAutomation, getAutomations, loadStore, saveAutomation } from '../src/main/store'
+import { automations as words } from '../src/shared/lingue/it/automations'
 import {
   dueTime,
   READY_AUTOMATIONS,
@@ -20,7 +21,7 @@ const [news, week] = READY_AUTOMATIONS
 /** A moment in December 2026, where the 7th is a Monday. */
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 /** Ids of the ready-made automations still offered. */
-const offered = () => readyToShow(getAutomations()).map((ready) => ready.id)
+const offered = () => readyToShow(getAutomations(), words).map((ready) => ready.id)
 
 test('the two ready ones are saved as they are, off until someone touches them', () => {
   assert.deepEqual(
@@ -36,8 +37,8 @@ test('the two ready ones are saved as they are, off until someone touches them',
   assert.equal(new Set([DIGEST_ID, ...READY_AUTOMATIONS.map((ready) => ready.id)]).size, READY_AUTOMATIONS.length + 1)
   assert.match(week.richiesta, /ricordi di me/)
   assert.match(week.richiesta, /non inventare impegni/)
-  assert.equal(readyLine(news), 'Pronta: tocca la candela')
-  assert.equal(readyLine(week), 'Pronta · ogni lunedì')
+  assert.equal(readyLine(news, words), 'Pronta: tocca la candela')
+  assert.equal(readyLine(week, words), 'Pronta · ogni lunedì')
 })
 
 test('turned on after today’s time, a ready one does not run at once', () => {

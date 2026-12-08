@@ -1,0 +1,71 @@
+import type { Testi } from '../it'
+
+/** Short month names, so that a date cannot be read the other way round. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** Two digits, with a leading zero. */
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export const automations: Testi['automations'] = {
+  title: 'Automations',
+  subtitle: 'They run while the computer is on and Fioca is open.',
+  none: 'No automations yet.',
+  readOnlyNote: 'To change them from here, turn on the access code in the computer’s Settings.',
+  lightNew: 'Light a new one',
+  newTitle: 'New automation',
+  all: 'All',
+  name: 'Name',
+  namePlaceholder: 'For example: Lunchtime news',
+  request: 'What it should ask',
+  requestPlaceholder: 'For example: tell me today’s news in a few lines.',
+  time: 'At what time',
+  onDays: 'On which days',
+  answerKind: 'Kind of answer',
+  project: 'Project',
+  noProject: 'None',
+  web: 'Search the web',
+  save: 'Save',
+  saveAndTry: 'Save and try',
+  tryNow: 'Try now',
+  waitForReply: 'Wait for the answer to finish.',
+  remove: 'Delete',
+  confirmRemove: (name: string) => `Delete “${name}”? The chats it already made stay.`,
+  missing: 'It needs a name, the request, a time and at least one day.',
+  failed: 'That did not work.',
+  unreachable: 'I cannot reach the computer.',
+  off: 'Off',
+  switchOn: 'Switch on',
+  switchOff: 'Switch off',
+  switchOnNamed: (name: string) => `Switch on “${name}”`,
+  switchOffNamed: (name: string) => `Switch off “${name}”`,
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  shortDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  everyDay: 'Every day',
+  mondayToFriday: 'Monday to Friday',
+  weekend: 'Weekends',
+  every: (day: string) => `Every ${day}`,
+  // Names of days keep their capital letter.
+  midSentence: (repetition: string) => repetition.replace(/^(Every|Weekends)/, (word) => word.toLowerCase()),
+  asap: 'Runs as soon as it can',
+  today: 'Today',
+  tomorrow: 'Tomorrow',
+  neverRun: 'It has not run on its own yet.',
+  moment: (when: Date, isToday: boolean) =>
+    `${isToday ? 'today' : `on ${when.getDate()} ${MONTHS[when.getMonth()]}`} at ${pad(when.getHours())}:${pad(when.getMinutes())}`,
+  lastRun: (moment: string) => `Last time: ${moment}.`,
+  failedRun: (moment: string) => `Tried ${moment}: it has not worked yet.`,
+  readyHint: 'Ready: tap the candle',
+  readyOn: (repetition: string) => `Ready · ${repetition}`,
+  digestName: 'Morning digest',
+  presets: {
+    'pronta-notizie': {
+      nome: 'Lunchtime news',
+      richiesta:
+        'Tell me today’s main news, in my country and in the world, in a few lines. Search the web, read the useful pages and cite your sources.'
+    },
+    'pronta-settimana': {
+      nome: 'My week',
+      richiesta:
+        'Let’s get my week ready. Start from what you remember about me and tell me in a few lines what is worth keeping in mind; if you remember nothing useful, say so. You do not have my calendar: do not make up appointments, dates or deadlines. Then ask me what I have on this week.'
+    }
+  }
+}

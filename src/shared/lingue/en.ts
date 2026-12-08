@@ -1,5 +1,6 @@
 // The English texts. The type makes sure no entry of the Italian model is missing.
 import type { Testi } from './it'
+import { automations } from './en/automations'
 import { chat } from './en/chat'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -54,5 +55,6 @@ export const en: Testi = {
   barra,
   casella,
   allegati,
-  dettatura
+  dettatura,
+  automations
 }

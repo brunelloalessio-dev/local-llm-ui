@@ -1,5 +1,7 @@
 /** Automations: requests that start on their own. Here: when one is due, which one, and how it reads. */
 
+import { automations as ITALIAN } from './lingue/it/automations'
+import type { Testi } from './lingue/it'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
 
@@ -28,6 +30,9 @@ export type DueRun = { automazione: Automation; previsto: Date }
 
 /** An automation before it is saved: the computer adds `dal` and `esito`. */
 export type ReadyAutomation = Omit<Automation, 'dal' | 'esito'>
+
+/** The words of the automations in one language. */
+export type AutomationTexts = Testi['automations']
 
 export const MAX_AUTOMATIONS = 20
 /** The automation born from the morning digest: `digestTime` looks at this one. */
@@ -59,36 +64,30 @@ export function dueTime(automation: Automation, now: Date): Date | null {
   return null
 }
 
-const DAY_NAMES = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
 /** Order in which the days are shown: the week starts on Monday. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
-/**
- * Italian name of a weekday.
- *
- * @param day As in Date.getDay().
- */
-export const dayName = (day: number): string => DAY_NAMES[day]
 
 /** The text with its first letter in upper case. */
 const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
- * How often an automation repeats, in Italian.
+ * How often an automation repeats, in words.
  *
  * @param days Weekdays as in Date.getDay().
- * @example repeatLabel([1, 2, 3, 4, 5]) // 'Dal lunedì al venerdì'
+ * @param texts Words of the language.
+ * @example repeatLabel([1, 2, 3, 4, 5], italian) // 'Dal lunedì al venerdì'
  */
-export function repeatLabel(days: number[]): string {
+export function repeatLabel(days: number[], texts: AutomationTexts): string {
   /** True if the chosen days are exactly the expected ones. */
   const matches = (...expected: number[]) =>
     days.length === expected.length && expected.every((day) => days.includes(day))
-  if (days.length === 7) return 'Ogni giorno'
-  if (matches(1, 2, 3, 4, 5)) return 'Dal lunedì al venerdì'
-  if (matches(6, 0)) return 'Sabato e domenica'
-  if (days.length === 1) return `Ogni ${DAY_NAMES[days[0]]}`
+  if (days.length === 7) return texts.everyDay
+  if (matches(1, 2, 3, 4, 5)) return texts.mondayToFriday
+  if (matches(6, 0)) return texts.weekend
+  if (days.length === 1) return texts.every(texts.dayNames[days[0]])
   return capitalized(
     WEEK_ORDER.filter((day) => days.includes(day))
-      .map((day) => DAY_NAMES[day].slice(0, 3))
+      .map((day) => texts.shortDays[day])
       .join(', ')
   )
 }
@@ -98,12 +97,13 @@ export function repeatLabel(days: number[]): string {
  *
  * @param automation The automation.
  * @param now Current time.
- * @returns 'Spenta', 'Oggi', 'Domani', a weekday name, or '' if no day is found.
+ * @param texts Words of the language.
+ * @returns Off, today, tomorrow, a weekday name, or '' if no day is found.
  */
-export function nextRunLabel(automation: Automation, now: Date): string {
+export function nextRunLabel(automation: Automation, now: Date, texts: AutomationTexts): string {
   const { attiva: active, ora: time, giorni: days, esito: outcome } = automation
-  if (!active) return 'Spenta'
-  if (dueTime(automation, now)) return 'Parte appena può'
+  if (!active) return texts.off
+  if (dueTime(automation, now)) return texts.asap
   for (let ahead = 0; ahead <= 7; ahead += 1) {
     const day = new Date(now)
     day.setDate(day.getDate() + ahead)
@@ -111,7 +111,7 @@ export function nextRunLabel(automation: Automation, now: Date): string {
     if (scheduled <= now || !days.includes(scheduled.getDay())) continue
     // Once a day: if today's one is done, moving the time does not start another.
     if (outcome?.giorno === localDay(scheduled) && (outcome.fatto || !hasAttemptsLeft(outcome.tentativi))) continue
-    return ahead === 0 ? 'Oggi' : ahead === 1 ? 'Domani' : capitalized(DAY_NAMES[scheduled.getDay()])
+    return ahead === 0 ? texts.today : ahead === 1 ? texts.tomorrow : capitalized(texts.dayNames[scheduled.getDay()])
   }
   return ''
 }
@@ -120,16 +120,14 @@ export function nextRunLabel(automation: Automation, now: Date): string {
  * The line about the last automatic run: when it happened and whether it worked.
  *
  * @param automation Only its `esito` is read.
- * @param now Current time, to say «oggi».
+ * @param now Current time, to say «today».
+ * @param texts Words of the language.
  */
-export function lastRunLabel({ esito: outcome }: Automation, now: Date): string {
-  if (!outcome) return 'Non è ancora partita da sola.'
+export function lastRunLabel({ esito: outcome }: Automation, now: Date, texts: AutomationTexts): string {
+  if (!outcome) return texts.neverRun
   const when = new Date(outcome.quando)
-  /** Two digits, with a leading zero. */
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const day = localDay(when) === localDay(now) ? 'oggi' : `il ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`
-  const moment = `${day} alle ${pad(when.getHours())}:${pad(when.getMinutes())}`
-  return outcome.fatto ? `Ultima volta: ${moment}.` : `Provata ${moment}: non è ancora riuscita.`
+  const moment = texts.moment(when, localDay(when) === localDay(now))
+  return outcome.fatto ? texts.lastRun(moment) : texts.failedRun(moment)
 }
 
 /**
@@ -292,9 +290,7 @@ export function digestTimeOf(automations: Automation[]): string {
 export const READY_AUTOMATIONS: ReadyAutomation[] = [
   {
     id: 'pronta-notizie',
-    nome: 'Notizie a pranzo',
-    richiesta:
-      'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.',
+    ...ITALIAN.presets['pronta-notizie'],
     ora: '12:30',
     giorni: [0, 1, 2, 3, 4, 5, 6],
     quadernoId: '',
@@ -304,10 +300,7 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
   },
   {
     id: 'pronta-settimana',
-    nome: 'La mia settimana',
-    // There is no calendar yet: without the ban the model would fill the week with made-up events.
-    richiesta:
-      'Prepariamo la mia settimana. Parti da quello che ricordi di me e dimmi in poche righe cosa conviene tenere presente; se non ricordi niente di utile, dillo. Non hai il mio calendario: non inventare impegni, date o scadenze. Poi chiedimi quali impegni ho questa settimana.',
+    ...ITALIAN.presets['pronta-settimana'],
     ora: '07:00',
     giorni: [1],
     quadernoId: '',
@@ -318,18 +311,25 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
   }
 ]
 
-/** The ready-made proposals that have not been saved yet. */
-export function readyToShow(automations: Automation[]): ReadyAutomation[] {
-  return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id))
+/**
+ * The ready-made proposals that have not been saved yet.
+ *
+ * @param automations The saved ones.
+ * @param texts Words of the language: name and request are written in it.
+ */
+export function readyToShow(automations: Automation[], texts: AutomationTexts): ReadyAutomation[] {
+  return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id)).map(
+    (ready) => ({ ...ready, ...texts.presets[ready.id as keyof AutomationTexts['presets']] })
+  )
 }
 
 /** The small line under a proposal: one that does not run daily says so before being switched on. */
-export function readyLine({ giorni: days }: ReadyAutomation): string {
-  return days.length === 7 ? 'Pronta: tocca la candela' : `Pronta · ${repeatLabel(days).toLocaleLowerCase('it')}`
+export function readyLine({ giorni: days }: ReadyAutomation, texts: AutomationTexts): string {
+  return days.length === 7 ? texts.readyHint : texts.readyOn(texts.midSentence(repeatLabel(days, texts)))
 }
 
 /** The digest, as long as it keeps its name, keeps its usual wording. */
-function isOriginalDigest(automation: Automation): boolean {
+function isOriginalDigest(automation: ReadyAutomation): boolean {
   return automation.id === DIGEST_ID && automation.nome === DIGEST_NAME
 }
 
@@ -348,4 +348,14 @@ export function chatTitle(automation: Automation, when: Date): string {
 /** Text of the notification saying the answer is ready. */
 export function doneMessage(automation: Automation): string {
   return isOriginalDigest(automation) ? 'Il digest di oggi è pronto.' : `«${automation.nome}»: la risposta è pronta.`
+}
+
+/**
+ * The name to show. The digest is saved with an Italian name: as long as it keeps it, it is translated on screen.
+ *
+ * @param automation The automation.
+ * @param texts Words of the language.
+ */
+export function shownName(automation: ReadyAutomation, texts: AutomationTexts): string {
+  return isOriginalDigest(automation) ? texts.digestName : automation.nome
 }
