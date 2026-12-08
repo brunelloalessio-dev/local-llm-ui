@@ -21,6 +21,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 `npm run controlla` deve passare prima di ogni commit. GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS.
 
+Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
+
 ## Mappa
 
 - `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guard.ts` il server per gli altri dispositivi, `service.ts` le operazioni, `eventStream.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automationRunner.ts` le richieste che partono da sole, a cominciare dal digest, `documentReader.ts` la lettura a parti, `computerFiles.ts` i file scritti nel messaggio, `setup.ts` la lista di controllo del primo avvio, `paths.ts` cartelle e porta. `chat.ts` e `store.ts` sono la porta d'ingresso: il resto sta in `reply/` e `storage/`.
