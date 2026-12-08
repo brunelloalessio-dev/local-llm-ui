@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.15.0 — 2026-12-08
+
+- Nelle Impostazioni, in cima, si sceglie la **lingua**: Automatica, Italiano o English. Per ora in inglese ci sono solo le domande del primo avvio.
+- Sul Mac, l’aggiornamento automatico è pronto a un cambio di nome dell’app: **Lume diventerà Fioca**. Aggiorna a questa versione prima di quella col nome nuovo.
+
 ## 1.14.0 — 2026-12-08
 
 Nuovo:

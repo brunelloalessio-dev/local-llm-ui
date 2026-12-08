@@ -33,7 +33,9 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Come si scrive qui
 
-- Nomi, commenti, testi dell'interfaccia e messaggi di commit in italiano.
+- Nomi, commenti e messaggi di commit in italiano.
+- I testi nuovi dell'interfaccia nascono in italiano e inglese, in `src/shared/lingue/` (`it.ts` fa da modello). Quelli già scritti nei componenti si spostano una schermata alla volta.
+- Lume sta per chiamarsi **Fioca**, solo nel nome che si vede. Cartella delle chat, `appId`, chiavi `lume-…`, `LUME_DATI`, `lume.local` e indirizzo della pagina restano.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - Commit: una frase al presente, terza persona («Fa…», «Aggiunge…», «Non ricarica più…»), poi se serve poche righe sul perché.
 - I commenti dicono il perché, non il cosa.
