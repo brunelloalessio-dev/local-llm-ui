@@ -2,8 +2,10 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-/** The only model the fake offers. */
+/** The model the made-up chat uses. */
 export const FAKE_MODEL = 'finto:1b'
+/** A second one, to try the choice of the model. */
+export const OTHER_MODEL = 'altro:2b'
 /** What the fake answers, when a test has not asked for something else. */
 export const FAKE_REPLY = 'Questa risposta arriva dal finto Ollama.'
 
@@ -22,10 +24,11 @@ export async function startFakeOllama() {
   const questions: string[] = []
   const replies: string[] = []
   const contexts: string[] = []
+  const asked: { model: string; think: boolean; images: number }[] = []
   let held: (Held & { start: string }) | null = null
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
-      return void res.end(JSON.stringify({ models: [{ name: FAKE_MODEL }] }))
+      return void res.end(JSON.stringify({ models: [{ name: FAKE_MODEL }, { name: OTHER_MODEL }] }))
     }
     let body = ''
     req.on('data', (chunk) => (body += chunk))
@@ -36,7 +39,9 @@ export async function startFakeOllama() {
       if (req.url !== '/api/chat') return void res.end('{}')
       // Everything but the system prompt: the turns the model is given.
       contexts.push(JSON.stringify(request.messages?.slice(1)))
-      questions.push(String(request.messages?.at(-1)?.content ?? ''))
+      const last = request.messages?.at(-1)
+      questions.push(String(last?.content ?? ''))
+      asked.push({ model: String(request.model), think: Boolean(request.think), images: last?.images?.length ?? 0 })
       if (held) {
         const reply = held
         held = null
@@ -53,6 +58,8 @@ export async function startFakeOllama() {
     questions,
     /** For each question, the whole chat that came with it, as JSON. */
     contexts,
+    /** For each question: the model asked, whether to reason and how many pictures came with it. */
+    asked,
     /** Texts for the next replies, in order. */
     replies,
     /**

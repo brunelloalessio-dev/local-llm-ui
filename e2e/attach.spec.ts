@@ -1,0 +1,95 @@
+// Photos and documents attached from the composer.
+import type { Page } from '@playwright/test'
+import { expect, test } from './app'
+import { FAKE_REPLY } from './fakeOllama'
+
+/** A picture of one pixel. */
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4fyYNAAT/AjICkaCbAAAAAElFTkSuQmCC'
+
+/**
+ * Picks files through the «Allega» menu, as a person would.
+ *
+ * @param window The page of the app.
+ * @param entry Which entry of the menu to choose.
+ * @param files Names and contents of the files picked.
+ */
+async function attach(
+  window: Page,
+  entry: 'Foto' | 'Documento',
+  files: { name: string; mimeType: string; buffer: Buffer }[]
+) {
+  await window.getByRole('button', { name: 'Allega' }).click()
+  const chooser = window.waitForEvent('filechooser')
+  await window.getByRole('menuitem', { name: entry }).click()
+  await (await chooser).setFiles(files)
+}
+
+/**
+ * A made-up text file.
+ *
+ * @param name Its name.
+ * @param text What it says.
+ */
+const note = (name: string, text: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })
+
+test('a photo is attached, removed, attached again and sent', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  const photo = { name: 'punto.png', mimeType: 'image/png', buffer: Buffer.from(PIXEL, 'base64') }
+  const preview = window.getByAltText('Foto allegata')
+  const send = window.getByRole('button', { name: 'Invia' })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await expect(send).toBeDisabled()
+
+  await attach(window, 'Foto', [photo])
+  await expect(preview).toBeVisible()
+  await expect(send).toBeEnabled()
+  await window.getByRole('button', { name: 'Togli la foto' }).click()
+  await expect(preview).toBeHidden()
+  await expect(send).toBeDisabled()
+
+  await attach(window, 'Foto', [photo])
+  await expect(preview).toBeVisible()
+  await send.click()
+  await expect(window.getByText(FAKE_REPLY)).toBeVisible()
+  await expect(preview).toBeHidden()
+  expect(ollama.asked.at(-1)?.images).toBe(1)
+})
+
+test('a pasted picture is attached', async ({ fioca }) => {
+  const { window } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.locator('#messaggio').evaluate((box, pixel) => {
+    const bytes = Uint8Array.from(atob(pixel), (char) => char.charCodeAt(0))
+    const data = new DataTransfer()
+    data.items.add(new File([bytes], 'punto.png', { type: 'image/png' }))
+    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  }, PIXEL)
+  await expect(window.getByAltText('Foto allegata')).toBeVisible()
+})
+
+test('two documents at most are attached, and what is left is sent', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  const box = window.locator('#messaggio')
+  await expect(box).toBeEnabled()
+
+  await attach(window, 'Documento', [{ name: 'foto.bin', mimeType: 'application/zip', buffer: Buffer.from('x') }])
+  await expect(window.getByText('Usa un PDF o un file di testo.')).toBeVisible()
+
+  await attach(window, 'Documento', [
+    note('primo.txt', 'Il guardiano sale alle sei.'),
+    note('secondo.txt', 'La lampada si cambia a marzo.'),
+    note('terzo.txt', 'Non deve entrare.')
+  ])
+  await expect(window.getByText('Puoi allegare due documenti.')).toBeVisible()
+  await expect(window.getByText('secondo.txt')).toBeVisible()
+  await expect(window.getByText('terzo.txt')).toBeHidden()
+
+  await window.getByRole('button', { name: 'Togli primo.txt' }).click()
+  await expect(window.getByText('primo.txt')).toBeHidden()
+
+  await box.fill('Quando si cambia?')
+  await box.press('Enter')
+  await expect(window.getByText(FAKE_REPLY)).toBeVisible()
+  expect(ollama.questions.at(-1)).toContain('La lampada si cambia a marzo.')
+  expect(ollama.questions.at(-1)).not.toContain('Il guardiano sale alle sei.')
+})
