@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { replyInProgress } from '../src/main/chat'
 import { creaServizio, fotografia } from '../src/main/servizio'
-import { getAutomazioni, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
+import { getAutomations, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
 import type { AutomationResult } from '../src/shared/types'
 
@@ -46,7 +46,7 @@ test('dal computer si crea, si cambia e si elimina, e lo schermo riceve l’elen
   const nuova = creata.state.automazioni!.find((a) => a.nome === 'Notizie a pranzo')!
   assert.ok(nuova.id)
   chiedi('salvaAutomazione', { ...nuova, ora: '13:00' })
-  assert.equal(getAutomazioni().find((a) => a.id === nuova.id)?.ora, '13:00')
+  assert.equal(getAutomations().find((a) => a.id === nuova.id)?.ora, '13:00')
   assert.equal(chiedi('salvaAutomazione', { ...nuova, giorni: [] }).ok, false)
   chiedi('eliminaAutomazione', { id: nuova.id })
   assert.equal(fotografia(telefono).automazioni.some((a) => a.id === nuova.id), false)
@@ -60,7 +60,7 @@ test('dal telefono si cambiano solo con il codice acceso, digest compreso', () =
   assert.equal(chiedi('eliminaAutomazione', { id: 'digest' }, telefono).ok, false)
   servizio.saveSettings({ digestOra: '06:00' }, telefono)
   assert.equal(getSettings().digestOra, '')
-  assert.ok(getAutomazioni().some((a) => a.id === 'digest' && !a.attiva))
+  assert.ok(getAutomations().some((a) => a.id === 'digest' && !a.attiva))
 
   updateSettings({ richiediCodice: true })
   assert.equal(chiedi('salvaAutomazione', { ...pranzo, id: 'dal-telefono' }, telefono).ok, true)
@@ -81,7 +81,7 @@ test('«Prova ora» scrive in una chat nuova senza contare come appuntamento', a
   assert.equal(chat.messages.at(-1)?.content, 'Ecco le notizie.')
   assert.equal(chat.digestDel, undefined)
   assert.equal(getState().activeId, null)
-  assert.equal(getAutomazioni().find((a) => a.id === 'prova')?.esito, undefined)
+  assert.equal(getAutomations().find((a) => a.id === 'prova')?.esito, undefined)
   assert.equal(chiedi('provaAutomazione', { id: 'sparita' }).ok, false)
 })
 

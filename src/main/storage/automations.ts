@@ -15,24 +15,24 @@ import { persist } from './disk'
 /**
  * The morning digest expressed as an automation.
  *
- * @param ora - its time, `HH:MM`
- * @param ultimo - result of its last run, if any
+ * @param time - its time, `HH:MM`
+ * @param lastOutcome - result of its last run, if any
  * @returns the automation, aware of whether the base project has sources
  */
-function digestNuovo(ora: string, ultimo?: RunOutcome): Automation {
-  const conFonti = Boolean(baseNotebook(data.settings.quaderni).fonti?.trim())
-  return automationFromDigest(ora, ultimo, conFonti)
+function newDigest(time: string, lastOutcome?: RunOutcome): Automation {
+  const withSources = Boolean(baseNotebook(data.settings.quaderni).fonti?.trim())
+  return automationFromDigest(time, lastOutcome, withSources)
 }
 
 /**
  * ! The only place that changes the automations, so `digestTime` always mirrors the digest.
  * Does not write to disk.
  *
- * @param automazioni - the new list
+ * @param automations - the new list
  */
-function mettiAutomazioni(automazioni: Automation[]): void {
-  data.automazioni = automazioni
-  data.settings = { ...data.settings, digestOra: digestTimeOf(automazioni) }
+function setAutomations(automations: Automation[]): void {
+  data.automazioni = automations
+  data.settings = { ...data.settings, digestOra: digestTimeOf(automations) }
 }
 
 /**
@@ -41,22 +41,22 @@ function mettiAutomazioni(automazioni: Automation[]): void {
  *
  * @returns true if there is something to save
  */
-export function sistemaAutomazioni(): boolean {
+export function tidyAutomations(): boolean {
   const { digestOra } = data.settings
-  const daPassare = data.automazioni === undefined
-  mettiAutomazioni(data.automazioni ?? [digestNuovo(digestOra, data.digest)])
-  return daPassare || data.settings.digestOra !== digestOra
+  const needsMigration = data.automazioni === undefined
+  setAutomations(data.automazioni ?? [newDigest(digestOra, data.digest)])
+  return needsMigration || data.settings.digestOra !== digestOra
 }
 
 /**
  * Turns the digest on, moves it or turns it off. When off, it keeps its previous time.
  *
  * @param digestTime - new time, or empty to turn it off
- * @param adesso - the current moment
+ * @param now - the current moment
  */
-export function cambiaDigest(digestOra: string, adesso: Date): void {
-  const prima = getAutomazioni().find((automazione) => automazione.id === DIGEST_ID) ?? digestNuovo('')
-  mettiAutomazione({ ...prima, attiva: Boolean(digestOra), ora: digestOra || prima.ora }, adesso)
+export function changeDigest(digestOra: string, now: Date): void {
+  const previous = getAutomations().find((automation) => automation.id === DIGEST_ID) ?? newDigest('')
+  putAutomation({ ...previous, attiva: Boolean(digestOra), ora: digestOra || previous.ora }, now)
 }
 
 /**
@@ -64,7 +64,7 @@ export function cambiaDigest(digestOra: string, adesso: Date): void {
  *
  * @returns the list, empty if there are none
  */
-export function getAutomazioni(): Automation[] {
+export function getAutomations(): Automation[] {
   return data.automazioni ?? []
 }
 
@@ -72,33 +72,33 @@ export function getAutomazioni(): Automation[] {
  * Adds or updates one automation in memory.
  *
  * @param value - the automation as received
- * @param adesso - the current moment
+ * @param now - the current moment
  * @returns what was stored, or null if invalid or over `MAX_AUTOMATIONS`
  */
-function mettiAutomazione(value: unknown, adesso: Date): Automation | null {
-  const nuova = normalizeAutomation(value)
-  const elenco = getAutomazioni()
-  const prima = elenco.find((automazione) => automazione.id === nuova?.id)
-  const salvata = nuova && (prima || elenco.length < MAX_AUTOMATIONS) ? readyToSave(nuova, prima, adesso) : null
+function putAutomation(value: unknown, now: Date): Automation | null {
+  const incoming = normalizeAutomation(value)
+  const list = getAutomations()
+  const previous = list.find((automation) => automation.id === incoming?.id)
+  const saved = incoming && (previous || list.length < MAX_AUTOMATIONS) ? readyToSave(incoming, previous, now) : null
   // Even when nothing is saved: `digestTime` goes back to saying how things really are.
-  mettiAutomazioni(
-    !salvata ? elenco : prima ? elenco.map((item) => (item === prima ? salvata : item)) : [...elenco, salvata]
+  setAutomations(
+    !saved ? list : previous ? list.map((item) => (item === previous ? saved : item)) : [...list, saved]
   )
-  return salvata
+  return saved
 }
 
 /**
  * Creates or changes an automation and saves to disk. The id is already chosen.
  *
  * @param value - the automation as received
- * @param adesso - the current moment
+ * @param now - the current moment
  * @returns the saved automation; null means something is missing or there are too many,
  *   and the user must be told
  */
-export function salvaAutomazione(value: unknown, adesso = new Date()): Automation | null {
-  const salvata = mettiAutomazione(value, adesso)
-  if (salvata) persist()
-  return salvata
+export function saveAutomation(value: unknown, now = new Date()): Automation | null {
+  const saved = putAutomation(value, now)
+  if (saved) persist()
+  return saved
 }
 
 /**
@@ -106,8 +106,8 @@ export function salvaAutomazione(value: unknown, adesso = new Date()): Automatio
  *
  * @param id - which one
  */
-export function eliminaAutomazione(id: string): void {
-  mettiAutomazioni(getAutomazioni().filter((item) => item.id !== id))
+export function deleteAutomation(id: string): void {
+  setAutomations(getAutomations().filter((item) => item.id !== id))
   persist()
 }
 
@@ -115,9 +115,9 @@ export function eliminaAutomazione(id: string): void {
  * Records the result of a run.
  *
  * @param id - which automation
- * @param esito - how it went
+ * @param outcome - how it went
  */
-export function segnaEsito(id: string, esito: RunOutcome): void {
-  mettiAutomazioni(getAutomazioni().map((item) => (item.id === id ? { ...item, esito } : item)))
+export function recordOutcome(id: string, outcome: RunOutcome): void {
+  setAutomations(getAutomations().map((item) => (item.id === id ? { ...item, esito: outcome } : item)))
   persist()
 }

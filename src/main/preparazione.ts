@@ -17,7 +17,7 @@ import { publish } from './eventStream'
 import { ollamaStatus, streamChat } from './ollama'
 import { defaultPython } from './paths'
 import { dispositivoVisto } from './remote'
-import { getSettings, getState, primaVolta, saveConversation, sceltaFatta, updateSettings } from './store'
+import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
 
 /** Outcome of an external command. */
 type Esito = { ok: boolean; uscita: string; errori: string }
@@ -388,6 +388,6 @@ export const PREPARAZIONE: SetupApi = {
   usa: (nome) => usa(String(nome)),
   prova,
   preparaRicerca,
-  primaVolta: async () => primaVolta(),
-  sceltaFatta: async () => sceltaFatta()
+  primaVolta: async () => isFirstRun(),
+  sceltaFatta: async () => markChosen()
 }

@@ -9,7 +9,7 @@ import { notebookNote, notebookOf } from '../../shared/notebooks'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
 import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from '../prompts'
-import { allineaQuaderni, getConversation, getSettings, saveConversation } from '../store'
+import { syncNotebooks, getConversation, getSettings, saveConversation } from '../store'
 import { ToolError, runTool, type ToolPayload } from '../tools'
 import { type Emit, finishReply, setWriting } from './running'
 import { titleFrom, photoBase64, requestDocuments, requestVersions, assistantMessage } from './request'
@@ -138,7 +138,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   emit({ type: 'inizio', conversation: structuredClone(conversation), messageId: draft.id })
 
   compactPages(conversation.transcript)
-  allineaQuaderni()
+  syncNotebooks()
   const settings = getSettings()
   const status = await ollamaStatus(settings)
   if (controller.signal.aborted) return

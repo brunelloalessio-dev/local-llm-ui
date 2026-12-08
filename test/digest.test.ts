@@ -12,13 +12,13 @@ import { startChat } from '../src/main/chat'
 import { creaServizio } from '../src/main/servizio'
 import {
   createConversation,
-  esportaArchivio,
-  getAutomazioni,
+  exportArchive,
+  getAutomations,
   getSettings,
   getState,
-  importaArchivio,
+  importArchive,
   loadStore,
-  salvaAutomazione,
+  saveAutomation,
   setActive,
   updateSettings
 } from '../src/main/store'
@@ -80,7 +80,7 @@ function parti(prima?: Prima): void {
 /** The saved file, as it is now. */
 const suDisco = () => JSON.parse(readFileSync(join(app.getPath('userData'), 'dati.json'), 'utf8'))
 /** The digest automation, as it is now. */
-const digest = () => getAutomazioni().find((automazione) => automazione.id === 'digest')!
+const digest = () => getAutomations().find((automazione) => automazione.id === 'digest')!
 /** The saved chats, as they are now. */
 const chat = () => getState().conversations
 
@@ -124,7 +124,7 @@ function nuova(altro: Partial<Automation>) {
 
 test('il digest acceso resta acceso alla stessa ora, e nel giorno del passaggio non riparte', async () => {
   parti({ settings: { digestOra: '06:15' }, digest: fatto('2026-12-07') })
-  assert.equal(getAutomazioni().length, 1)
+  assert.equal(getAutomations().length, 1)
   assert.deepEqual(
     { ora: digest().ora, attiva: digest().attiva, esito: digest().esito, richiesta: digest().richiesta },
     { ora: '06:15', attiva: true, esito: fatto('2026-12-07'), richiesta: digestPrompt(false) }
@@ -150,7 +150,7 @@ test('al passaggio quello di oggi non ancora partito si recupera, quello già fa
 test('chi l’aveva spento e chi installa adesso lo trovano spento, alle 07:30', async () => {
   for (const prima of [{ settings: { digestOra: '' }, digest: fatto('2026-12-01') }, undefined]) {
     parti(prima)
-    assert.equal(getAutomazioni().length, 1)
+    assert.equal(getAutomations().length, 1)
     assert.deepEqual({ ora: digest().ora, attiva: digest().attiva }, { ora: '07:30', attiva: false })
     assert.equal(getSettings().digestOra, '')
     assert.equal(suDisco().automazioni.length, 1)
@@ -162,7 +162,7 @@ test('chi l’aveva spento e chi installa adesso lo trovano spento, alle 07:30',
 test('il passaggio si fa una volta sola: un elenco vuoto resta vuoto', async () => {
   parti({ settings: { digestOra: '07:30' }, automazioni: [] })
   loadStore()
-  assert.deepEqual(getAutomazioni(), [])
+  assert.deepEqual(getAutomations(), [])
   assert.deepEqual(suDisco().automazioni, [])
   // What is read tells the truth: no digest is on.
   assert.equal(getSettings().digestOra, '')
@@ -276,8 +276,8 @@ test('se il modello non risponde il tentativo non conta', async () => {
 test('una per volta, prima quella che aspetta da più tempo, ognuna nel suo progetto', async () => {
   parti()
   updateSettings({ quaderni: [...getSettings().quaderni, { id: 'casa', nome: 'Casa', nota: '' }] })
-  salvaAutomazione(nuova({ id: 'tarda', ora: '08:00', quadernoId: 'casa', mode: 'recap', webSearch: false }), il(7, 6))
-  salvaAutomazione(nuova({ id: 'presto', nome: 'Il meteo', quadernoId: 'sparito' }), il(7, 6))
+  saveAutomation(nuova({ id: 'tarda', ora: '08:00', quadernoId: 'casa', mode: 'recap', webSearch: false }), il(7, 6))
+  saveAutomation(nuova({ id: 'presto', nome: 'Il meteo', quadernoId: 'sparito' }), il(7, 6))
 
   const [prima] = await giro(il(7, 9))
   assert.equal(chat().length, 1)
@@ -299,18 +299,18 @@ test('una per volta, prima quella che aspetta da più tempo, ognuna nel suo prog
 
 test('quella che non si può salvare non entra', () => {
   parti()
-  assert.equal(salvaAutomazione(nuova({ richiesta: '  ' })), null)
-  assert.equal(getAutomazioni().length, 1)
-  for (let n = 1; n < MAX_AUTOMATIONS; n += 1) assert.ok(salvaAutomazione(nuova({ id: String(n) })))
-  assert.equal(salvaAutomazione(nuova({ id: 'di-troppo' })), null)
-  assert.ok(salvaAutomazione(nuova({ id: '1', nome: 'Cambiata' })))
-  assert.equal(getAutomazioni().length, MAX_AUTOMATIONS)
+  assert.equal(saveAutomation(nuova({ richiesta: '  ' })), null)
+  assert.equal(getAutomations().length, 1)
+  for (let n = 1; n < MAX_AUTOMATIONS; n += 1) assert.ok(saveAutomation(nuova({ id: String(n) })))
+  assert.equal(saveAutomation(nuova({ id: 'di-troppo' })), null)
+  assert.ok(saveAutomation(nuova({ id: '1', nome: 'Cambiata' })))
+  assert.equal(getAutomations().length, MAX_AUTOMATIONS)
 })
 
 test('con una risposta in corso aspetta, e mentre ne scrive una non ne parte un’altra', async () => {
   parti()
-  salvaAutomazione(nuova({ id: 'una' }), il(7, 6))
-  salvaAutomazione(nuova({ id: 'due' }), il(7, 6))
+  saveAutomation(nuova({ id: 'una' }), il(7, 6))
+  saveAutomation(nuova({ id: 'due' }), il(7, 6))
   trattieni = true
   finisci = null
   const aMano = createConversation()
@@ -326,7 +326,7 @@ test('con una risposta in corso aspetta, e mentre ne scrive una non ne parte un�
   await finche(() => finisci !== null)
   await giro(il(7, 7))
   assert.equal(chat().length, 1)
-  assert.ok(getAutomazioni().every((automazione) => !automazione.esito))
+  assert.ok(getAutomations().every((automazione) => !automazione.esito))
   finisci!()
   await domanda
 
@@ -372,10 +372,10 @@ test('eliminata mentre scrive, non torna un quarto d’ora dopo', async () => {
 test('rimettere una copia non tocca le automazioni', () => {
   parti()
   updateSettings({ digestOra: '07:30' }, il(7, 7))
-  salvaAutomazione(nuova({}), il(7, 7))
-  const prima = structuredClone(getAutomazioni())
-  assert.ok(importaArchivio(structuredClone(esportaArchivio())).ok)
+  saveAutomation(nuova({}), il(7, 7))
+  const prima = structuredClone(getAutomations())
+  assert.ok(importArchive(structuredClone(exportArchive())).ok)
   loadStore()
-  assert.deepEqual(getAutomazioni(), prima)
+  assert.deepEqual(getAutomations(), prima)
   assert.equal(getSettings().digestOra, '07:30')
 })

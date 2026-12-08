@@ -1,34 +1,34 @@
-import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from '../quaderniFile'
+import { readNotesFromFiles, someFileMissing, notebookPath, writeNotebooks } from '../notebookFiles'
 import { baseNotebook } from '../../shared/notebooks'
 import type { Settings } from '../../shared/types'
-import { pythonAccettato, clampSettings } from './settings'
+import { acceptedPython, clampSettings } from './settings'
 import { data } from './state'
 import { persist } from './disk'
-import { cambiaDigest } from './automations'
+import { changeDigest } from './automations'
 
 /**
  * Applies a settings change: validates it, keeps projects, chats, digest and note files in
  * step, and saves.
  *
  * @param partial - only the fields to change
- * @param adesso - the current moment, for the digest
+ * @param now - the current moment, for the digest
  * @returns the resulting settings
  */
-export function updateSettings(partial: Partial<Settings>, adesso = new Date()): Settings {
-  if (partial.quaderni === undefined) allineaQuaderni()
-  const corretto =
+export function updateSettings(partial: Partial<Settings>, now = new Date()): Settings {
+  if (partial.quaderni === undefined) syncNotebooks()
+  const checked =
     partial.pythonPath === undefined
       ? partial
-      : { ...partial, pythonPath: pythonAccettato(partial.pythonPath, data.settings.pythonPath) }
-  const next: Settings = { ...data.settings, ...corretto }
+      : { ...partial, pythonPath: acceptedPython(partial.pythonPath, data.settings.pythonPath) }
+  const next: Settings = { ...data.settings, ...checked }
   if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
     const id = partial.quadernoId || data.settings.quadernoId
     next.quaderni = next.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, nota: partial.nota as string } : quaderno))
   }
-  const digestPrima = data.settings.digestOra
+  const digestBefore = data.settings.digestOra
   data.settings = clampSettings(next)
   // Settings sends every field back: only a different value touches the automation.
-  if (data.settings.digestOra !== digestPrima) cambiaDigest(data.settings.digestOra, adesso)
+  if (data.settings.digestOra !== digestBefore) changeDigest(data.settings.digestOra, now)
   for (const conversation of data.conversations) {
     // Chats of a deleted project stay, outside the folders.
     if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
@@ -36,7 +36,7 @@ export function updateSettings(partial: Partial<Settings>, adesso = new Date()):
     }
   }
   try {
-    scriviQuaderni(data.settings.quaderni)
+    writeNotebooks(data.settings.quaderni)
   } catch {
     /* the note stays in dati.json even if the file cannot be written */
   }
@@ -49,18 +49,18 @@ export function updateSettings(partial: Partial<Settings>, adesso = new Date()):
  *
  * @returns true if a note had changed and was saved; false also on error
  */
-export function allineaQuaderni(): boolean {
+export function syncNotebooks(): boolean {
   try {
-    const letti = leggiNoteDaFile(data.settings.quaderni)
-    const prima = JSON.stringify(data.settings.quaderni)
-    const diversi = JSON.stringify(letti) !== prima
-    if (diversi) {
-      data.settings = clampSettings({ ...data.settings, quaderni: letti })
-      scriviQuaderni(data.settings.quaderni)
+    const fromFiles = readNotesFromFiles(data.settings.quaderni)
+    const before = JSON.stringify(data.settings.quaderni)
+    const differ = JSON.stringify(fromFiles) !== before
+    if (differ) {
+      data.settings = clampSettings({ ...data.settings, quaderni: fromFiles })
+      writeNotebooks(data.settings.quaderni)
       persist()
       return true
     }
-    if (mancaQualcheFile(data.settings.quaderni)) scriviQuaderni(data.settings.quaderni)
+    if (someFileMissing(data.settings.quaderni)) writeNotebooks(data.settings.quaderni)
     return false
   } catch {
     return false
@@ -73,8 +73,8 @@ export function allineaQuaderni(): boolean {
  * @param id - the project
  * @returns its path, or null if there is no such project
  */
-export function fileQuaderno(id: string): string | null {
+export function notebookFile(id: string): string | null {
   if (!data.settings.quaderni.some((quaderno) => quaderno.id === id)) return null
-  allineaQuaderni()
-  return percorsoQuaderno(id)
+  syncNotebooks()
+  return notebookPath(id)
 }

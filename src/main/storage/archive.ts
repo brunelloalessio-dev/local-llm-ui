@@ -2,12 +2,12 @@ import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { compactPages, retainChats, compareChats } from '../../shared/retention'
 import { readBackup } from '../../shared/backup'
-import { scriviQuaderni } from '../quaderniFile'
+import { writeNotebooks } from '../notebookFiles'
 import { notebookNote, baseNotebook } from '../../shared/notebooks'
 import type { BackupFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
-import { cartellaCopie, giorno, persist } from './disk'
+import { copiesFolder, dayStamp, persist } from './disk'
 import { sortedConversations } from './conversations'
 
 /**
@@ -16,7 +16,7 @@ import { sortedConversations } from './conversations'
  *
  * @returns true if something changed and needs saving
  */
-export function sistemaArchivio(): boolean {
+export function tidyArchive(): boolean {
   let changed = false
   for (const conversation of data.conversations) {
     if (compactPages(conversation.transcript)) changed = true
@@ -28,17 +28,17 @@ export function sistemaArchivio(): boolean {
       changed = true
     }
   }
-  const fissate = data.conversations.filter((conversation) => conversation.fissata).sort(compareChats)
-  for (const extra of fissate.slice(2)) {
+  const pinned = data.conversations.filter((conversation) => conversation.fissata).sort(compareChats)
+  for (const extra of pinned.slice(2)) {
     extra.fissata = false
     changed = true
   }
-  const prima = data.conversations.length
-  const attivo = data.activeId
-  const tenuto = retainChats(data.conversations, data.activeId, data.settings.retentionDays)
-  data.conversations = tenuto.conversations
-  data.activeId = tenuto.activeId
-  if (data.conversations.length !== prima || data.activeId !== attivo) changed = true
+  const before = data.conversations.length
+  const activeBefore = data.activeId
+  const retained = retainChats(data.conversations, data.activeId, data.settings.retentionDays)
+  data.conversations = retained.conversations
+  data.activeId = retained.activeId
+  if (data.conversations.length !== before || data.activeId !== activeBefore) changed = true
   return changed
 }
 
@@ -47,7 +47,7 @@ export function sistemaArchivio(): boolean {
  *
  * @returns the content of «Scarica una copia»
  */
-export function esportaArchivio(): BackupFile {
+export function exportArchive(): BackupFile {
   return {
     lume: 1,
     esportato: Date.now(),
@@ -58,8 +58,8 @@ export function esportaArchivio(): BackupFile {
 }
 
 /** Names of the safety copies made before a restore, and how many of them are kept. */
-const PRIMA_DI_RIMETTERE = /^prima-di-rimettere-[\d-]+\.json$/
-const PRIMA_TENUTE = 3
+const BEFORE_RESTORE = /^prima-di-rimettere-[\d-]+\.json$/
+const BEFORE_RESTORE_KEPT = 3
 
 /**
  * Saves the current chats before a restore replaces them: the daily copy dates from this
@@ -68,15 +68,15 @@ const PRIMA_TENUTE = 3
  *
  * @throws if the file cannot be written
  */
-function copiaPrimaDiRimettere(): void {
-  const cartella = cartellaCopie()
-  mkdirSync(cartella, { recursive: true })
-  const ora = new Date()
-  const secondi = [ora.getHours(), ora.getMinutes(), ora.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
-  const nome = `prima-di-rimettere-${giorno(ora)}-${secondi}-${String(ora.getMilliseconds()).padStart(3, '0')}.json`
-  writeFileSync(join(cartella, nome), JSON.stringify(esportaArchivio()), 'utf8')
-  const vecchie = readdirSync(cartella).filter((file) => PRIMA_DI_RIMETTERE.test(file)).sort()
-  for (const vecchia of vecchie.slice(0, -PRIMA_TENUTE)) unlinkSync(join(cartella, vecchia))
+function copyBeforeRestore(): void {
+  const folder = copiesFolder()
+  mkdirSync(folder, { recursive: true })
+  const now = new Date()
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
+  const name = `prima-di-rimettere-${dayStamp(now)}-${time}-${String(now.getMilliseconds()).padStart(3, '0')}.json`
+  writeFileSync(join(folder, name), JSON.stringify(exportArchive()), 'utf8')
+  const oldCopies = readdirSync(folder).filter((file) => BEFORE_RESTORE.test(file)).sort()
+  for (const oldCopy of oldCopies.slice(0, -BEFORE_RESTORE_KEPT)) unlinkSync(join(folder, oldCopy))
 }
 
 /**
@@ -86,38 +86,38 @@ function copiaPrimaDiRimettere(): void {
  * @returns how many chats were rejected as invalid and how many had already expired,
  *   or why nothing was touched
  */
-export function importaArchivio(
+export function importArchive(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
-  const letto = readBackup(raw)
-  if (!letto.ok) return letto
+  const backup = readBackup(raw)
+  if (!backup.ok) return backup
   try {
-    copiaPrimaDiRimettere()
+    copyBeforeRestore()
   } catch (error) {
     console.error('Copia prima di rimettere non riuscita:', error instanceof Error ? error.message : error)
     return { ok: false, errore: 'Non riesco a salvare le chat di adesso, quindi non le sostituisco.' }
   }
   data.settings = clampSettings({
     ...data.settings,
-    quaderni: letto.file.quaderni,
-    quadernoId: letto.file.quadernoId,
+    quaderni: backup.file.quaderni,
+    quadernoId: backup.file.quadernoId,
     nota: notebookNote(
-      { quaderni: letto.file.quaderni, quadernoId: letto.file.quadernoId, nota: '' },
-      letto.file.quadernoId
+      { quaderni: backup.file.quaderni, quadernoId: backup.file.quadernoId, nota: '' },
+      backup.file.quadernoId
     )
   })
-  data.conversations = letto.file.conversations
+  data.conversations = backup.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
   // Chats older than the retention period do not come back: the user has to be told.
-  const piene = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length
-  const prima = piene()
-  sistemaArchivio()
-  const scadute = prima - piene()
+  const countNonEmpty = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length
+  const before = countNonEmpty()
+  tidyArchive()
+  const expired = before - countNonEmpty()
   try {
-    scriviQuaderni(data.settings.quaderni)
+    writeNotebooks(data.settings.quaderni)
   } catch {
     /* the backup is already in the state: the files realign at the next start */
   }
   persist()
-  return { ok: true, scartate: letto.scartate, scadute }
+  return { ok: true, scartate: backup.scartate, scadute: expired }
 }

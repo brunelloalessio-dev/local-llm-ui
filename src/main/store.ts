@@ -5,29 +5,29 @@ import { existsSync, renameSync } from 'fs'
 import { join } from 'path'
 import { isTestCopy } from './paths'
 import type { PersistedState, Settings } from '../shared/types'
-import { defaultSettings, datiNuovi } from './storage/settings'
+import { defaultSettings, freshData } from './storage/settings'
 import { data, setData } from './storage/state'
-import { filePath, copie, copiaDelGiorno, ultimaCopiaBuona, persist, leggi } from './storage/disk'
-import { sistemaAutomazioni } from './storage/automations'
-import { allineaQuaderni } from './storage/preferences'
-import { sistemaArchivio } from './storage/archive'
+import { filePath, dailyCopies, copyOfTheDay, lastGoodCopy, persist, readData } from './storage/disk'
+import { tidyAutomations } from './storage/automations'
+import { syncNotebooks } from './storage/preferences'
+import { tidyArchive } from './storage/archive'
 
-export { eliminaAutomazione, getAutomazioni, salvaAutomazione, segnaEsito } from './storage/automations'
-export { esportaArchivio, importaArchivio } from './storage/archive'
+export { deleteAutomation, getAutomations, saveAutomation, recordOutcome } from './storage/automations'
+export { exportArchive, importArchive } from './storage/archive'
 export {
   createConversation,
-  decidiMemoria,
+  decideMemory,
   deleteConversation,
-  fissaConversazione,
+  pinConversation,
   getConversation,
   renameConversation,
   rewindLastTurn,
-  ripristinaConversazione,
+  restoreConversation,
   saveConversation,
   setActive,
   sortedConversations
 } from './storage/conversations'
-export { allineaQuaderni, fileQuaderno, updateSettings } from './storage/preferences'
+export { syncNotebooks, notebookFile, updateSettings } from './storage/preferences'
 export { defaultSettings } from './storage/settings'
 
 /**
@@ -40,27 +40,27 @@ export { defaultSettings } from './storage/settings'
 export function loadStore(): PersistedState {
   const target = filePath()
   if (!existsSync(target)) {
-    const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
-    const daPrima = !isTestCopy() && existsSync(precedente)
-    const importato = daPrima ? leggi(precedente) : null
+    const legacy = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
+    const hasLegacy = !isTestCopy() && existsSync(legacy)
+    const imported = hasLegacy ? readData(legacy) : null
     // With the old app or some backups next to it, Fioca was already here even without dati.json.
-    const daZero = !daPrima && copie().length === 0
-    setData(importato ?? (daZero ? datiNuovi() : { settings: defaultSettings(), conversations: [], activeId: null }))
-    allineaQuaderni()
-    sistemaArchivio()
-    sistemaAutomazioni()
+    const fromScratch = !hasLegacy && dailyCopies().length === 0
+    setData(imported ?? (fromScratch ? freshData() : { settings: defaultSettings(), conversations: [], activeId: null }))
+    syncNotebooks()
+    tidyArchive()
+    tidyAutomations()
     persist()
     return data
   }
-  const letto = leggi(target)
-  if (letto) {
-    copiaDelGiorno()
-    setData(letto)
-    const note = allineaQuaderni()
-    const automazioni = sistemaAutomazioni()
+  const loaded = readData(target)
+  if (loaded) {
+    copyOfTheDay()
+    setData(loaded)
+    const notesChanged = syncNotebooks()
+    const automationsChanged = tidyAutomations()
     // ! Clean up before deciding whether to save: inside the `||` a changed note would skip it.
-    const archivio = sistemaArchivio()
-    if (note || archivio || automazioni) persist()
+    const archiveChanged = tidyArchive()
+    if (notesChanged || archiveChanged || automationsChanged) persist()
   } else {
     const broken = target.replace(/\.json$/, `.corrotto-${Date.now()}.json`)
     try {
@@ -68,9 +68,9 @@ export function loadStore(): PersistedState {
     } catch {
       /* if it cannot be renamed, a clean state overwrites it anyway */
     }
-    setData(ultimaCopiaBuona() ?? { settings: defaultSettings(), conversations: [], activeId: null })
-    allineaQuaderni()
-    sistemaAutomazioni()
+    setData(lastGoodCopy() ?? { settings: defaultSettings(), conversations: [], activeId: null })
+    syncNotebooks()
+    tidyAutomations()
     persist()
   }
   return data
@@ -91,14 +91,14 @@ export function getState(): PersistedState {
  *
  * @returns true while the questions are still unanswered
  */
-export function primaVolta(): boolean {
+export function isFirstRun(): boolean {
   // A chat written meanwhile from the phone: the starting choices stay, and we stop asking.
-  if (data.daScegliere && data.conversations.some((chat) => chat.messages.length > 0)) sceltaFatta()
+  if (data.daScegliere && data.conversations.some((chat) => chat.messages.length > 0)) markChosen()
   return data.daScegliere === true
 }
 
 /** Records that the first-run questions are answered. */
-export function sceltaFatta(): void {
+export function markChosen(): void {
   if (!data.daScegliere) return
   delete data.daScegliere
   persist()

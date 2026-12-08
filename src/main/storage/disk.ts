@@ -25,29 +25,29 @@ export function filePath(): string {
 }
 
 /** How many daily copies are kept, their file name, and the last one already taken. */
-const COPIE_TENUTE = 7
-const NOME_COPIA = /^dati-\d{4}-\d{2}-\d{2}\.json$/
-let ultimaCopia = ''
+const COPIES_KEPT = 7
+const COPY_NAME = /^dati-\d{4}-\d{2}-\d{2}\.json$/
+let lastCopy = ''
 
 /**
  * The backups folder.
  *
  * @returns its full path
  */
-export function cartellaCopie(): string {
+export function copiesFolder(): string {
   return join(app.getPath('userData'), 'backup')
 }
 
 /**
  * A date in local time, as used in file names.
  *
- * @param quando - the moment, now by default
+ * @param when - the moment, now by default
  * @returns `YYYY-MM-DD`
  */
-export function giorno(quando = new Date()): string {
+export function dayStamp(when = new Date()): string {
   /** Two digits, zero padded. */
-  const due = (n: number) => String(n).padStart(2, '0')
-  return `${quando.getFullYear()}-${due(quando.getMonth() + 1)}-${due(quando.getDate())}`
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`
 }
 
 /**
@@ -55,9 +55,9 @@ export function giorno(quando = new Date()): string {
  *
  * @returns their file names, oldest first; empty if the folder cannot be read
  */
-export function copie(): string[] {
+export function dailyCopies(): string[] {
   try {
-    return readdirSync(cartellaCopie()).filter((nome) => NOME_COPIA.test(nome)).sort()
+    return readdirSync(copiesFolder()).filter((nome) => COPY_NAME.test(nome)).sort()
   } catch {
     return []
   }
@@ -67,18 +67,18 @@ export function copie(): string[] {
  * One copy of dati.json a day, as it was before today's changes. The last seven are kept.
  * A failure is only logged: it must not stop the save.
  */
-export function copiaDelGiorno(): void {
-  const oggi = `${filePath()}:${giorno()}`
-  if (ultimaCopia === oggi) return
+export function copyOfTheDay(): void {
+  const today = `${filePath()}:${dayStamp()}`
+  if (lastCopy === today) return
   try {
     if (!existsSync(filePath())) return
-    const destinazione = join(cartellaCopie(), `dati-${giorno()}.json`)
-    if (!existsSync(destinazione)) {
-      mkdirSync(cartellaCopie(), { recursive: true })
-      copyFileSync(filePath(), destinazione)
-      for (const vecchia of copie().slice(0, -COPIE_TENUTE)) unlinkSync(join(cartellaCopie(), vecchia))
+    const destination = join(copiesFolder(), `dati-${dayStamp()}.json`)
+    if (!existsSync(destination)) {
+      mkdirSync(copiesFolder(), { recursive: true })
+      copyFileSync(filePath(), destination)
+      for (const oldCopy of dailyCopies().slice(0, -COPIES_KEPT)) unlinkSync(join(copiesFolder(), oldCopy))
     }
-    ultimaCopia = oggi
+    lastCopy = today
   } catch (error) {
     console.error('Copia del giorno non riuscita:', error instanceof Error ? error.message : error)
   }
@@ -89,29 +89,29 @@ export function copiaDelGiorno(): void {
  *
  * @returns its content, or null if no copy can be read
  */
-export function ultimaCopiaBuona(): PersistedState | null {
-  for (const nome of copie().reverse()) {
-    const letta = leggi(join(cartellaCopie(), nome))
-    if (letta) return letta
+export function lastGoodCopy(): PersistedState | null {
+  for (const nome of dailyCopies().reverse()) {
+    const state = readData(join(copiesFolder(), nome))
+    if (state) return state
   }
   return null
 }
 
 /** A saved key this installation cannot decrypt: it is kept as it is. */
-let chiaveIlleggibile = ''
+let unreadableKey = ''
 
 /**
  * Decrypts the stored API key.
  *
- * @param cifrata - base64 of the encrypted key
+ * @param encrypted - base64 of the encrypted key
  * @returns the key, or empty if missing or unreadable
  */
-function decifra(cifrata: unknown): string {
-  if (typeof cifrata !== 'string' || !cifrata) return ''
+function decrypt(encrypted: unknown): string {
+  if (typeof encrypted !== 'string' || !encrypted) return ''
   try {
-    return safeStorage.decryptString(Buffer.from(cifrata, 'base64'))
+    return safeStorage.decryptString(Buffer.from(encrypted, 'base64'))
   } catch {
-    chiaveIlleggibile = cifrata
+    unreadableKey = encrypted
     return ''
   }
 }
@@ -123,46 +123,46 @@ function decifra(cifrata: unknown): string {
  *
  * @returns the object to serialise
  */
-function perIlDisco(): unknown {
+function forDisk(): unknown {
   const { apiKey } = data.settings
   if (apiKey) {
-    chiaveIlleggibile = ''
+    unreadableKey = ''
     if (!safeStorage.isEncryptionAvailable()) return data
     const apiKeyCifrata = safeStorage.encryptString(apiKey).toString('base64')
     return { ...data, settings: { ...data.settings, apiKey: '', apiKeyCifrata } }
   }
-  if (!chiaveIlleggibile) return data
-  return { ...data, settings: { ...data.settings, apiKeyCifrata: chiaveIlleggibile } }
+  if (!unreadableKey) return data
+  return { ...data, settings: { ...data.settings, apiKeyCifrata: unreadableKey } }
 }
 
 /** Writes the state to disk through a temporary file, so a crash cannot leave it half written. */
 export function persist(): void {
-  copiaDelGiorno()
+  copyOfTheDay()
   const dir = app.getPath('userData')
   mkdirSync(dir, { recursive: true })
   const target = filePath()
   const tmp = target + '.tmp'
-  writeFileSync(tmp, JSON.stringify(perIlDisco(), null, 2), 'utf8')
-  sostituisci(tmp, target)
+  writeFileSync(tmp, JSON.stringify(forDisk(), null, 2), 'utf8')
+  replaceFile(tmp, target)
 }
 
 /**
  * Renames a file over another. On Windows an antivirus may hold the file open for a moment,
  * so it retries.
  *
- * @param da - the temporary file
- * @param a - the destination
+ * @param from - the temporary file
+ * @param to - the destination
  * @throws if it still fails
  */
-function sostituisci(da: string, a: string): void {
-  for (let giro = 1; ; giro += 1) {
+function replaceFile(from: string, to: string): void {
+  for (let attempt = 1; ; attempt += 1) {
     try {
-      renameSync(da, a)
+      renameSync(from, to)
       return
     } catch (error) {
-      const codice = (error as NodeJS.ErrnoException).code || ''
-      if (process.platform !== 'win32' || giro >= 6 || !['EPERM', 'EACCES', 'EBUSY'].includes(codice)) throw error
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * giro)
+      const code = (error as NodeJS.ErrnoException).code || ''
+      if (process.platform !== 'win32' || attempt >= 6 || !['EPERM', 'EACCES', 'EBUSY'].includes(code)) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * attempt)
     }
   }
 }
@@ -170,15 +170,15 @@ function sostituisci(da: string, a: string): void {
 /**
  * Reads a data file, correcting out-of-range settings.
  *
- * @param percorso - dati.json or one of its copies
+ * @param path - dati.json or one of its copies
  * @returns the state, or null if it cannot be read or parsed
  */
-export function leggi(percorso: string): PersistedState | null {
+export function readData(path: string): PersistedState | null {
   try {
-    const parsed = JSON.parse(readFileSync(percorso, 'utf8')) as Partial<PersistedState>
-    const salvate = parsed.settings as (Settings & { apiKeyCifrata?: string }) | undefined
+    const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<PersistedState>
+    const stored = parsed.settings as (Settings & { apiKeyCifrata?: string }) | undefined
     return {
-      settings: clampSettings({ ...salvate, apiKey: salvate?.apiKey || decifra(salvate?.apiKeyCifrata) }),
+      settings: clampSettings({ ...stored, apiKey: stored?.apiKey || decrypt(stored?.apiKeyCifrata) }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
       // ! A missing field stays missing: it marks that the move from the digest is still to do.

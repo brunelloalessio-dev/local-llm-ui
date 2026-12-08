@@ -9,23 +9,23 @@ import { compactConversation, BUSY, replyInProgress, stopChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
-  allineaQuaderni,
+  syncNotebooks,
   createConversation,
-  decidiMemoria,
+  decideMemory,
   deleteConversation,
-  eliminaAutomazione,
-  esportaArchivio,
-  fileQuaderno,
-  fissaConversazione,
-  getAutomazioni,
+  deleteAutomation,
+  exportArchive,
+  notebookFile,
+  pinConversation,
+  getAutomations,
   getConversation,
   getSettings,
   getState,
-  importaArchivio,
+  importArchive,
   renameConversation,
   rewindLastTurn,
-  ripristinaConversazione,
-  salvaAutomazione,
+  restoreConversation,
+  saveAutomation,
   saveConversation,
   setActive,
   sortedConversations,
@@ -54,7 +54,7 @@ export const CAMPI_SOLO_MAC = [
  * @returns settings, chats, automations and the reply in progress
  */
 export function fotografia(chi: Chiamante) {
-  allineaQuaderni()
+  syncNotebooks()
   const state = getState()
   const { apiKey, ...senzaChiave } = state.settings
   // ! API key, Python path and model address never go out to the other devices.
@@ -63,7 +63,7 @@ export function fotografia(chi: Chiamante) {
     settings: (chi.remoto ? perGliAltri : state.settings) as Settings,
     conversations: sortedConversations(),
     activeId: state.activeId,
-    automazioni: getAutomazioni(),
+    automazioni: getAutomations(),
     inCorso: replyInProgress()
   }
 }
@@ -166,12 +166,12 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
     },
 
     ripristinaConversazione: (corpo, chi) => {
-      ripristinaConversazione(boundedText(corpo.id))
+      restoreConversation(boundedText(corpo.id))
       return fotografia(chi)
     },
 
     fissaConversazione: (corpo, chi) => {
-      if (typeof corpo.fissata === 'boolean') fissaConversazione(boundedText(corpo.id), corpo.fissata)
+      if (typeof corpo.fissata === 'boolean') pinConversation(boundedText(corpo.id), corpo.fissata)
       return fotografia(chi)
     },
 
@@ -194,7 +194,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
 
     decidiMemoria: (corpo, chi) => {
       // Only a real yes or no: the string "false" must not count as yes.
-      if (typeof corpo.tieni === 'boolean') decidiMemoria(boundedText(corpo.conversationId), boundedText(corpo.messageId), corpo.tieni)
+      if (typeof corpo.tieni === 'boolean') decideMemory(boundedText(corpo.conversationId), boundedText(corpo.messageId), corpo.tieni)
       return fotografia(chi)
     },
 
@@ -223,7 +223,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
       return fotografia(chi)
     },
 
-    leggiArchivio: () => esportaArchivio(),
+    leggiArchivio: () => exportArchive(),
 
     importaArchivio: (corpo, chi) => {
       // It replaces everything: with the home network open, only whoever is at the computer may.
@@ -232,12 +232,12 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
         : replyInProgress()
           ? 'Aspetta che finisca la risposta, poi riprova.'
           : ''
-      const result = rifiuto ? { ok: false, errore: rifiuto } : importaArchivio(corpo)
+      const result = rifiuto ? { ok: false, errore: rifiuto } : importArchive(corpo)
       return { ...result, state: fotografia(chi) }
     },
 
     apriQuaderno: async (corpo) => {
-      const percorso = fileQuaderno(boundedText(corpo.id))
+      const percorso = notebookFile(boundedText(corpo.id))
       if (!percorso) return { ok: false, errore: 'Salva le impostazioni, poi apri il file.' }
       const errore = await shell.openPath(percorso)
       return errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
@@ -246,7 +246,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
     salvaAutomazione: (corpo, chi) => {
       const rifiuto = automazioniChiuse(chi)
         ? SOLO_CON_CODICE
-        : salvaAutomazione({ ...corpo, id: boundedText(corpo.id, 80) || crypto.randomUUID() })
+        : saveAutomation({ ...corpo, id: boundedText(corpo.id, 80) || crypto.randomUUID() })
           ? ''
           : 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.'
       return { ok: !rifiuto, errore: rifiuto || undefined, state: fotografia(chi) }
@@ -254,13 +254,13 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
 
     eliminaAutomazione: (corpo, chi) => {
       if (automazioniChiuse(chi)) return { ok: false, errore: SOLO_CON_CODICE, state: fotografia(chi) }
-      eliminaAutomazione(boundedText(corpo.id))
+      deleteAutomation(boundedText(corpo.id))
       return { ok: true, state: fotografia(chi) }
     },
 
     // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (corpo, chi) => {
-      const automazione = getAutomazioni().find((item) => item.id === boundedText(corpo.id))
+      const automazione = getAutomations().find((item) => item.id === boundedText(corpo.id))
       const rifiuto = !automazione ? 'Questa automazione non c’è più.' : replyInProgress() ? BUSY : ''
       const chatId = automazione && !rifiuto ? provaOra(automazione) : undefined
       return { ok: !rifiuto, errore: rifiuto || undefined, chatId, state: fotografia(chi) }

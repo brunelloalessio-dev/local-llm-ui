@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { app } from 'electron'
 import {
   createConversation,
-  fileQuaderno,
+  notebookFile,
   getSettings,
   getState,
   loadStore,
@@ -54,7 +54,7 @@ test('una nota cambiata nel suo file non fa saltare la pulizia delle chat vecchi
   vecchia.updatedAt = Date.now() - 40 * 86_400_000
   // Creating another one saves the old one too as it is now, and it is no longer the open chat.
   createConversation()
-  const file = fileQuaderno(getSettings().quadernoId)!
+  const file = notebookFile(getSettings().quadernoId)!
   writeFileSync(file, 'Scritta a mano nel file.\n')
   loadStore()
   assert.equal(getSettings().nota, 'Scritta a mano nel file.')

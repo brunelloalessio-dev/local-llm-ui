@@ -5,7 +5,7 @@ import { baseNotebook } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { data } from './state'
 import { persist } from './disk'
-import { updateSettings, allineaQuaderni } from './preferences'
+import { updateSettings, syncNotebooks } from './preferences'
 
 /**
  * The chats in display order.
@@ -34,7 +34,7 @@ export function getConversation(id: string): Conversation | null {
  * @returns the new chat
  * @example createConversation({ attiva: false })
  */
-export function createConversation({ attiva = true, quadernoId = '' } = {}): Conversation {
+export function createConversation({ attiva: makeActive = true, quadernoId = '' } = {}): Conversation {
   const now = Date.now()
   const conversation: Conversation = {
     id: crypto.randomUUID(),
@@ -50,7 +50,7 @@ export function createConversation({ attiva = true, quadernoId = '' } = {}): Con
     transcript: []
   }
   data.conversations.unshift(conversation)
-  if (attiva) data.activeId = conversation.id
+  if (makeActive) data.activeId = conversation.id
   persist()
   return conversation
 }
@@ -76,14 +76,14 @@ export function renameConversation(id: string, title: string): Conversation | nu
  * Pins or unpins a chat. A third pin is silently ignored.
  *
  * @param id - which chat
- * @param fissata - true to pin
+ * @param pinned - true to pin
  */
-export function fissaConversazione(id: string, fissata: boolean): void {
+export function pinConversation(id: string, pinned: boolean): void {
   const conversation = getConversation(id)
   if (!conversation) return
-  if (fissata) {
-    const altre = data.conversations.filter((item) => item.fissata && item.id !== id)
-    if (altre.length >= 2) return
+  if (pinned) {
+    const others = data.conversations.filter((item) => item.fissata && item.id !== id)
+    if (others.length >= 2) return
     conversation.fissata = true
   } else {
     conversation.fissata = false
@@ -93,7 +93,7 @@ export function fissaConversazione(id: string, fissata: boolean): void {
 }
 
 /** Chats deleted since Fioca was opened: they serve «Annulla» and are not stored on disk. */
-const eliminate = new Map<string, Conversation>()
+const deleted = new Map<string, Conversation>()
 
 /**
  * Deletes a chat, keeping it aside so it can be restored.
@@ -102,8 +102,8 @@ const eliminate = new Map<string, Conversation>()
  * @returns the id of the chat now open, or null
  */
 export function deleteConversation(id: string): string | null {
-  const tolta = getConversation(id)
-  if (tolta) eliminate.set(id, tolta)
+  const removed = getConversation(id)
+  if (removed) deleted.set(id, removed)
   data.conversations = data.conversations.filter((c) => c.id !== id)
   if (data.activeId === id) {
     data.activeId = sortedConversations()[0]?.id ?? null
@@ -117,10 +117,10 @@ export function deleteConversation(id: string): string | null {
  *
  * @param id - which chat
  */
-export function ripristinaConversazione(id: string): void {
-  const chat = eliminate.get(id)
+export function restoreConversation(id: string): void {
+  const chat = deleted.get(id)
   if (!chat || getConversation(id)) return
-  eliminate.delete(id)
+  deleted.delete(id)
   // Meanwhile its project may be gone, or the two pinned chats may be others.
   if (!data.settings.quaderni.some((quaderno) => quaderno.id === chat.quadernoId)) {
     chat.quadernoId = baseNotebook(data.settings.quaderni).id
@@ -156,8 +156,8 @@ export function rewindLastTurn(id: string): {
   if (userIndex < 0) return null
   const text = conversation.messages[userIndex].content
   const image = conversation.messages[userIndex].image ?? null
-  const documenti = attachmentsOf(conversation.messages[userIndex])
-  const documento = documenti[0] ?? null
+  const attachments = attachmentsOf(conversation.messages[userIndex])
+  const firstAttachment = attachments[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
   // Find the last turn the user typed, skipping hidden nudges.
   // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.
@@ -174,7 +174,7 @@ export function rewindLastTurn(id: string): {
   conversation.contestoCompatto = conversation.transcript.some(isSummary)
   delete conversation.contestoToken
   saveConversation(conversation)
-  return { text, image, documento, documenti }
+  return { text, image, documento: firstAttachment, documenti: attachments }
 }
 
 /**
@@ -182,23 +182,23 @@ export function rewindLastTurn(id: string): {
  *
  * @param conversationId - the chat
  * @param messageId - the answer carrying the proposal
- * @param tieni - true to keep
+ * @param keep - true to keep
  */
-export function decidiMemoria(conversationId: string, messageId: string, tieni: boolean): void {
+export function decideMemory(conversationId: string, messageId: string, keep: boolean): void {
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || !message?.memoria || message.memoria.stato !== 'proposta') return
-  if (tieni) {
-    allineaQuaderni()
+  if (keep) {
+    syncNotebooks()
     const id = conversation.quadernoId || data.settings.quadernoId
-    const quaderni = data.settings.quaderni.map((quaderno) => {
+    const notebooks = data.settings.quaderni.map((quaderno) => {
       if (quaderno.id !== id) return quaderno
-      const nuove = message.memoria!.righe.filter((riga) => riga && !quaderno.nota.toLowerCase().includes(riga.toLowerCase()))
-      return { ...quaderno, nota: [quaderno.nota.trim(), ...nuove].filter(Boolean).join('\n') }
+      const newLines = message.memoria!.righe.filter((line) => line && !quaderno.nota.toLowerCase().includes(line.toLowerCase()))
+      return { ...quaderno, nota: [quaderno.nota.trim(), ...newLines].filter(Boolean).join('\n') }
     })
-    updateSettings({ quaderni })
+    updateSettings({ quaderni: notebooks })
   }
-  message.memoria = { ...message.memoria, stato: tieni ? 'tenuta' : 'scartata' }
+  message.memoria = { ...message.memoria, stato: keep ? 'tenuta' : 'scartata' }
   saveConversation(conversation)
 }
 
@@ -221,7 +221,7 @@ export function saveConversation(conversation: Conversation): void {
   const index = data.conversations.findIndex((c) => c.id === conversation.id)
   conversation.updatedAt = Date.now()
   // Work finishing after «Elimina» must not make the chat reappear.
-  if (index === -1 && eliminate.has(conversation.id)) return
+  if (index === -1 && deleted.has(conversation.id)) return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
   persist()

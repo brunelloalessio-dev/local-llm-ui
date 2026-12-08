@@ -9,11 +9,11 @@ import { ollamaStatus } from './ollama'
 import {
   createConversation,
   deleteConversation,
-  getAutomazioni,
+  getAutomations,
   getConversation,
   getSettings,
   saveConversation,
-  segnaEsito
+  recordOutcome
 } from './store'
 
 /** The automation just prepared, for whoever has to notify. */
@@ -86,14 +86,14 @@ export function provaOra(automazione: Automation, adesso = new Date()): string {
  * @param pronta - called when an answer is ready to be announced
  */
 export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: Pronta) => void = () => {}): Promise<void> {
-  if (lavorando || replyInProgress() || !nextDueRun(getAutomazioni(), adesso)) return
+  if (lavorando || replyInProgress() || !nextDueRun(getAutomations(), adesso)) return
   lavorando = true
   let sveglio: number | undefined
   try {
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.
-    const scelta = nextDueRun(getAutomazioni(), adesso)
+    const scelta = nextDueRun(getAutomations(), adesso)
     if (!scelta) return
     const { automazione, previsto } = scelta
     sveglio = powerSaveBlocker?.start('prevent-app-suspension')
@@ -104,7 +104,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     if (automazione.id === DIGEST_ID) chat.digestDel = localDay(adesso)
     saveConversation(chat)
     const tentativo = newAttempt(automazione, previsto, adesso)
-    segnaEsito(automazione.id, tentativo)
+    recordOutcome(automazione.id, tentativo)
 
     await scrivi(automazione, chat)
 
@@ -112,7 +112,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     const risposta = scritta?.messages.at(-1)
     // Deleted while writing: whoever removed it does not want it again in a quarter of an hour.
     if (!scritta || (risposta && !risposta.error)) {
-      segnaEsito(automazione.id, { ...tentativo, fatto: true })
+      recordOutcome(automazione.id, { ...tentativo, fatto: true })
       // Stopped by hand before writing: there is nothing to announce.
       if (risposta?.content.trim()) pronta({ automazione, chatId: chat.id })
     } else if (hasAttemptsLeft(tentativo.tentativi)) {

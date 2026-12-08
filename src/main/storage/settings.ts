@@ -10,17 +10,17 @@ import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../..
  * Accepts a Python path: an existing executable named python or python3 is preferred,
  * otherwise the previous path is kept.
  *
- * @param candidato - the proposed path
- * @param ripiego - the previous one
+ * @param candidate - the proposed path
+ * @param fallback - the previous one
  * @returns the first usable of the two, or the default location
  */
-export function pythonAccettato(candidato: string, ripiego: string): string {
-  const scelto = candidato.trim()
-  const precedente = ripiego.trim()
-  if (isPythonName(scelto) && existsSync(scelto)) return scelto
-  if (isPythonName(precedente) && existsSync(precedente)) return precedente
-  if (isPythonName(scelto)) return scelto
-  if (isPythonName(precedente)) return precedente
+export function acceptedPython(candidate: string, fallback: string): string {
+  const chosen = candidate.trim()
+  const previous = fallback.trim()
+  if (isPythonName(chosen) && existsSync(chosen)) return chosen
+  if (isPythonName(previous) && existsSync(previous)) return previous
+  if (isPythonName(chosen)) return chosen
+  if (isPythonName(previous)) return previous
   return defaultPython()
 }
 
@@ -61,7 +61,7 @@ export function defaultSettings(): Settings {
  *
  * @returns an empty state, marked `daScegliere`
  */
-export function datiNuovi(): PersistedState {
+export function freshData(): PersistedState {
   return { settings: { ...defaultSettings(), retentionDays: 0 }, conversations: [], activeId: null, daScegliere: true }
 }
 
@@ -85,7 +85,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.numCtxMax, Math.max(LIMITS.numCtxMin, Math.round(numCtx)))
       : base.numCtx,
     temperature: Number.isFinite(temperature) ? Math.min(2, Math.max(0, temperature)) : base.temperature,
-    pythonPath: pythonAccettato(String(src.pythonPath || base.pythonPath), base.pythonPath),
+    pythonPath: acceptedPython(String(src.pythonPath || base.pythonPath), base.pythonPath),
     maxResults: Number.isFinite(maxResults)
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
