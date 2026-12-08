@@ -50,7 +50,25 @@ export const computer = {
     goesOut: (where: string) => `Il modello è su ${where}: il contenuto uscirà da questo computer.`,
     allow: 'Consenti',
     sendWithout: 'Invia senza leggere',
-    cancel: 'Annulla'
+    cancel: 'Annulla',
+    // What the reading gives back: errors, and the list of a folder.
+    /** @param name Name of the folder. */
+    listingName: (name: string) => `Elenco di ${name}.txt`,
+    /** @param path Path of the folder. */
+    listingOf: (path: string) => `Cartella: ${path}`,
+    listingNote: 'Qui ci sono solo i nomi: per leggere un file serve il suo percorso completo.',
+    /** @param count Entries left out. */
+    more: (count: number) => `…e altri ${count} elementi.`,
+    empty: '(vuota)',
+    decimal: ',',
+    /** @param name Name of the file. */
+    tooBig: (name: string) => `«${name}» è troppo pesante.`,
+    /** @param name Name of the file. */
+    unreadable: (name: string) => `«${name}» non lo so leggere: servono un PDF, un testo o una foto.`,
+    /** @param name Name of the file. */
+    notAllowed: (name: string) => `Il computer non lascia aprire «${name}».`,
+    macPrivacy: 'Controlla in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.',
+    cannotRead: 'Non riesco a leggere quel file.'
   },
   update: {
     onlyInstalled: "Il controllo degli aggiornamenti è nell'app installata.",

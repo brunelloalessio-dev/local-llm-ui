@@ -83,7 +83,7 @@ function findInText(text: string): Found[] {
  */
 function attachmentName({ percorso: path, cartella: isFolder }: Found): string {
   const name = basename(path) || path
-  return (isFolder ? `Elenco di ${name}.txt` : name).slice(0, 120)
+  return (isFolder ? computerTexts().computer.files.listingName(name) : name).slice(0, 120)
 }
 
 /**
@@ -96,7 +96,7 @@ function sizeLabel(file: string): string {
   try {
     const bytes = statSync(file).size
     if (bytes < 1024 * 1024) return ` (${Math.max(1, Math.round(bytes / 1024))} KB)`
-    return ` (${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB)`
+    return ` (${(bytes / 1024 / 1024).toFixed(1).replace('.', computerTexts().computer.files.decimal)} MB)`
   } catch {
     return ''
   }
@@ -115,13 +115,9 @@ function folderListing(path: string): string {
   const lines = entries
     .slice(0, ENTRIES_MAX)
     .map((entry) => (entry.isDirectory() ? `${entry.name}${sep}` : `${entry.name}${sizeLabel(join(path, entry.name))}`))
-  if (entries.length > ENTRIES_MAX) lines.push(`…e altri ${entries.length - ENTRIES_MAX} elementi.`)
-  return [
-    `Cartella: ${path}`,
-    'Qui ci sono solo i nomi: per leggere un file serve il suo percorso completo.',
-    '',
-    ...(lines.length ? lines : ['(vuota)'])
-  ].join('\n')
+  const texts = computerTexts().computer.files
+  if (entries.length > ENTRIES_MAX) lines.push(texts.more(entries.length - ENTRIES_MAX))
+  return [texts.listingOf(path), texts.listingNote, '', ...(lines.length ? lines : [texts.empty])].join('\n')
 }
 
 /**
@@ -134,14 +130,14 @@ function folderListing(path: string): string {
 function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array } {
   const name = attachmentName(item)
   if (item.cartella) return { nome: name, mime: 'text/plain', dati: Buffer.from(folderListing(item.percorso)) }
-  if (statSync(item.percorso).size > FILE_MAX) throw new Error(`«${name}» è troppo pesante.`)
+  if (statSync(item.percorso).size > FILE_MAX) throw new Error(computerTexts().computer.files.tooBig(name))
   const data = readFileSync(item.percorso)
   const extension = extname(item.percorso).toLowerCase()
   if (PHOTO_TYPES[extension]) return { nome: name, mime: PHOTO_TYPES[extension], dati: data }
   if (extension === '.pdf') return { nome: name, mime: 'application/pdf', dati: data }
   // Code, notes, logs: without zero bytes it is text.
   if (data.subarray(0, 8000).includes(0)) {
-    throw new Error(`«${name}» non lo so leggere: servono un PDF, un testo o una foto.`)
+    throw new Error(computerTexts().computer.files.unreadable(name))
   }
   return { nome: name, mime: 'text/plain', dati: data }
 }
@@ -155,14 +151,12 @@ function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array 
  */
 function explainError(error: unknown, path: string): string {
   const code = (error as NodeJS.ErrnoException).code
+  const texts = computerTexts().computer.files
   if (code === 'EPERM' || code === 'EACCES') {
-    const where =
-      process.platform === 'darwin'
-        ? ' Controlla in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.'
-        : ''
-    return `Il computer non lascia aprire «${basename(path)}».${where}`
+    const where = process.platform === 'darwin' ? ` ${texts.macPrivacy}` : ''
+    return `${texts.notAllowed(basename(path))}${where}`
   }
-  return error instanceof Error ? error.message : 'Non riesco a leggere quel file.'
+  return error instanceof Error ? error.message : texts.cannotRead
 }
 
 /**

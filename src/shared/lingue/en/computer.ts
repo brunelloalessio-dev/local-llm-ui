@@ -43,7 +43,18 @@ export const computer: Testi['computer'] = {
     goesOut: (where: string) => `The model is on ${where}: the content will leave this computer.`,
     allow: 'Allow',
     sendWithout: 'Send without reading',
-    cancel: 'Cancel'
+    cancel: 'Cancel',
+    listingName: (name) => `List of ${name}.txt`,
+    listingOf: (path) => `Folder: ${path}`,
+    listingNote: 'Only the names are here: to read a file its full path is needed.',
+    more: (count) => `…and ${count} more items.`,
+    empty: '(empty)',
+    decimal: '.',
+    tooBig: (name) => `“${name}” is too large.`,
+    unreadable: (name) => `I cannot read “${name}”: a PDF, a text or a photo is needed.`,
+    notAllowed: (name) => `The computer does not let me open “${name}”.`,
+    macPrivacy: 'Check in System Settings, Privacy & Security, Files and Folders.',
+    cannotRead: 'I cannot read that file.'
   },
   update: {
     onlyInstalled: 'Checking for updates works in the installed app.',
