@@ -3,6 +3,7 @@ import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../
 import type { RemoteInfo, Settings } from '../../../../shared/types'
 import { useLingua } from '../../lingua'
 import { MostraQR } from './MostraQR'
+import { SceltaTelefono } from './SceltaTelefono'
 
 /** Le usa anche la prima domanda del primo avvio. */
 export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
@@ -105,38 +106,6 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
           {info?.visto && <p className="text-xs text-emerald-300">{t.collegato}</p>}
         </>
       )}
-    </div>
-  )
-}
-
-function SceltaTelefono({ quale, onScelta }: { quale: TipoTelefono; onScelta: (tipo: TipoTelefono) => void }) {
-  const { testi } = useLingua()
-  return (
-    <div className="flex gap-1.5" role="group" aria-label={testi.telefono.quale}>
-      {(['iphone', 'android'] as const).map((tipo) => (
-        <button
-          key={tipo}
-          type="button"
-          aria-pressed={quale === tipo}
-          onClick={() => onScelta(tipo)}
-          className={`rounded-full px-3 py-1 text-xs ${quale === tipo ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
-        >
-          {tipo === 'iphone' ? 'iPhone' : 'Android'}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-/** Nelle Impostazioni non ci sono i passi: il telefono si chiede solo quando cambia dove porta il QR. */
-export function QRImpostazioni({ chi, rete }: { chi: ChiEntra; rete: RemoteInfo | null }) {
-  const [quale, setQuale] = useState<TipoTelefono>('iphone')
-  const destinazione = destinazioneQR(chi, quale, rete)
-  if (!destinazione) return null
-  return (
-    <div className="space-y-2">
-      {chi === 'aperta' && <SceltaTelefono quale={quale} onScelta={setQuale} />}
-      <MostraQR key={`${chi}-${quale}`} destinazione={destinazione} />
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { quadernoBase } from '../../../../shared/quaderni'
 import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../../shared/types'
 import { Scelta } from '../common/Scelta'
 import { LinguaContext } from '../../lingua'
-import { QRImpostazioni } from '../phone/Telefono'
+import { QRImpostazioni } from '../phone/QRImpostazioni'
 
 const SCHEDE = [
   ['generali', SlidersHorizontal],

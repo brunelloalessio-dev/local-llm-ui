@@ -26,8 +26,7 @@ const CEILING = {
   'src/renderer/src/components/composer/Composer.tsx': { lines: 468, components: 3 },
   'src/renderer/src/components/chat/LuceNuovaChat.tsx': { components: 2 },
   'src/renderer/src/components/settings/SettingsModal.tsx': { lines: 740, components: 7 },
-  'src/renderer/src/components/sidebar/Sidebar.tsx': { lines: 493 },
-  'src/renderer/src/components/phone/Telefono.tsx': { components: 3 }
+  'src/renderer/src/components/sidebar/Sidebar.tsx': { lines: 493 }
 }
 
 const long = (lines) => 'x\n'.repeat(lines)
