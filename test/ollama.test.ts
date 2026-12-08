@@ -7,25 +7,25 @@ import { askOnce, streamChat } from '../src/main/ollama'
 import { defaultSettings } from '../src/main/store'
 
 // Bodies received by the fake Ollama.
-const richieste: { options?: { num_ctx?: number }; stream?: boolean }[] = []
-const finto = createServer((req, res) => {
-  let corpo = ''
-  req.on('data', (pezzo) => (corpo += pezzo))
+const requests: { options?: { num_ctx?: number }; stream?: boolean }[] = []
+const fake = createServer((req, res) => {
+  let body = ''
+  req.on('data', (chunk) => (body += chunk))
   req.on('end', () => {
-    const richiesta = JSON.parse(corpo)
-    richieste.push(richiesta)
+    const request = JSON.parse(body)
+    requests.push(request)
     res.end(JSON.stringify({ message: { content: 'ok' }, done: true }) + '\n')
   })
 })
 let url = ''
 
 before(async () => {
-  await new Promise<void>((pronto) => finto.listen(0, '127.0.0.1', pronto))
-  url = `http://127.0.0.1:${(finto.address() as AddressInfo).port}`
+  await new Promise<void>((ready) => fake.listen(0, '127.0.0.1', ready))
+  url = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`
 })
-after(() => void finto.close())
+after(() => void fake.close())
 
-test('la chat e le richieste brevi usano lo stesso num_ctx, così Ollama non ricarica', async () => {
+test('chat and short requests use the same num_ctx, so Ollama does not reload', async () => {
   const settings = { ...defaultSettings(), ollamaUrl: url, numCtx: 16384 }
   const signal = new AbortController().signal
   await streamChat(settings, 'm', 'sistema', [{ role: 'user', content: 'ciao' }], null, {
@@ -34,5 +34,5 @@ test('la chat e le richieste brevi usano lo stesso num_ctx, così Ollama non ric
     onThinking: () => {}
   })
   await askOnce(settings, 'm', 'sistema', 'ciao', signal)
-  assert.deepEqual(richieste.map((r) => r.options?.num_ctx), [16384, 16384])
+  assert.deepEqual(requests.map((r) => r.options?.num_ctx), [16384, 16384])
 })
