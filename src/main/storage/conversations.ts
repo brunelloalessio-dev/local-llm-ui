@@ -43,7 +43,7 @@ export function createConversation({ attiva: makeActive = true, quadernoId = '' 
     model: data.settings.defaultModel,
     webSearch: true,
     // Without a choice the saved one applies: older pages on the phone rely on this.
-    quadernoId: data.settings.quaderni.some((quaderno) => quaderno.id === quadernoId) ? quadernoId : data.settings.quadernoId,
+    quadernoId: data.settings.quaderni.some((notebook) => notebook.id === quadernoId) ? quadernoId : data.settings.quadernoId,
     createdAt: now,
     updatedAt: now,
     messages: [],
@@ -122,7 +122,7 @@ export function restoreConversation(id: string): void {
   if (!chat || getConversation(id)) return
   deleted.delete(id)
   // Meanwhile its project may be gone, or the two pinned chats may be others.
-  if (!data.settings.quaderni.some((quaderno) => quaderno.id === chat.quadernoId)) {
+  if (!data.settings.quaderni.some((notebook) => notebook.id === chat.quadernoId)) {
     chat.quadernoId = baseNotebook(data.settings.quaderni).id
   }
   if (data.conversations.filter((item) => item.fissata).length >= 2) chat.fissata = false
@@ -191,10 +191,10 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
   if (keep) {
     syncNotebooks()
     const id = conversation.quadernoId || data.settings.quadernoId
-    const notebooks = data.settings.quaderni.map((quaderno) => {
-      if (quaderno.id !== id) return quaderno
-      const newLines = message.memoria!.righe.filter((line) => line && !quaderno.nota.toLowerCase().includes(line.toLowerCase()))
-      return { ...quaderno, nota: [quaderno.nota.trim(), ...newLines].filter(Boolean).join('\n') }
+    const notebooks = data.settings.quaderni.map((notebook) => {
+      if (notebook.id !== id) return notebook
+      const newLines = message.memoria!.righe.filter((line) => line && !notebook.nota.toLowerCase().includes(line.toLowerCase()))
+      return { ...notebook, nota: [notebook.nota.trim(), ...newLines].filter(Boolean).join('\n') }
     })
     updateSettings({ quaderni: notebooks })
   }

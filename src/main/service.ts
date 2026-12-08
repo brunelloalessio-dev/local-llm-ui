@@ -216,7 +216,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
         updateSettings({ defaultModel: model })
       }
       if (typeof body.webSearch === 'boolean') conversation.webSearch = body.webSearch
-      if (getSettings().quaderni.some((quaderno) => quaderno.id === body.quadernoId)) {
+      if (getSettings().quaderni.some((notebook) => notebook.id === body.quadernoId)) {
         conversation.quadernoId = String(body.quadernoId)
       }
       saveConversation(conversation)
@@ -266,6 +266,6 @@ export function createService(afterSettings: () => void): Record<OperationName, 
       return { ok: !refusal, errore: refusal || undefined, chatId, state: snapshot(caller) }
     }
   }
-  for (const nome of MUTATING) operations[nome] = notifying(operations[nome])
+  for (const name of MUTATING) operations[name] = notifying(operations[name])
   return operations
 }

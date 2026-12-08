@@ -23,7 +23,7 @@ export function tidyArchive(): boolean {
   }
   for (const conversation of data.conversations) {
     const id = conversation.quadernoId
-    if (!id || !data.settings.quaderni.some((quaderno) => quaderno.id === id)) {
+    if (!id || !data.settings.quaderni.some((notebook) => notebook.id === id)) {
       conversation.quadernoId = baseNotebook(data.settings.quaderni).id
       changed = true
     }

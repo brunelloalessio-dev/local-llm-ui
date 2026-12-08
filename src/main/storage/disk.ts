@@ -57,7 +57,7 @@ export function dayStamp(when = new Date()): string {
  */
 export function dailyCopies(): string[] {
   try {
-    return readdirSync(copiesFolder()).filter((nome) => COPY_NAME.test(nome)).sort()
+    return readdirSync(copiesFolder()).filter((name) => COPY_NAME.test(name)).sort()
   } catch {
     return []
   }
@@ -90,8 +90,8 @@ export function copyOfTheDay(): void {
  * @returns its content, or null if no copy can be read
  */
 export function lastGoodCopy(): PersistedState | null {
-  for (const nome of dailyCopies().reverse()) {
-    const state = readData(join(copiesFolder(), nome))
+  for (const name of dailyCopies().reverse()) {
+    const state = readData(join(copiesFolder(), name))
     if (state) return state
   }
   return null

@@ -23,7 +23,7 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
   const next: Settings = { ...data.settings, ...checked }
   if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
     const id = partial.quadernoId || data.settings.quadernoId
-    next.quaderni = next.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, nota: partial.nota as string } : quaderno))
+    next.quaderni = next.quaderni.map((notebook) => (notebook.id === id ? { ...notebook, nota: partial.nota as string } : notebook))
   }
   const digestBefore = data.settings.digestOra
   data.settings = clampSettings(next)
@@ -31,7 +31,7 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
   if (data.settings.digestOra !== digestBefore) changeDigest(data.settings.digestOra, now)
   for (const conversation of data.conversations) {
     // Chats of a deleted project stay, outside the folders.
-    if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
+    if (!conversation.quadernoId || !data.settings.quaderni.some((notebook) => notebook.id === conversation.quadernoId)) {
       conversation.quadernoId = baseNotebook(data.settings.quaderni).id
     }
   }
@@ -74,7 +74,7 @@ export function syncNotebooks(): boolean {
  * @returns its path, or null if there is no such project
  */
 export function notebookFile(id: string): string | null {
-  if (!data.settings.quaderni.some((quaderno) => quaderno.id === id)) return null
+  if (!data.settings.quaderni.some((notebook) => notebook.id === id)) return null
   syncNotebooks()
   return notebookPath(id)
 }
