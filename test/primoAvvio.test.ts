@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { app } from 'electron'
-import { PREPARAZIONE } from '../src/main/preparazione'
+import { SETUP } from '../src/main/setup'
 import { getSettings, getState, importArchive, loadStore, isFirstRun, markChosen } from '../src/main/store'
 import { OPERATION_NAMES } from '../src/shared/operations'
 
@@ -168,8 +168,8 @@ test('«Rimetti una copia» non cambia i giorni: con 30 le vecchie non tornano, 
 test('le domande passano solo dalla finestra, non dalla rete', async () => {
   cartellaDati()
   loadStore()
-  assert.equal(await PREPARAZIONE.primaVolta(), true)
-  await PREPARAZIONE.sceltaFatta()
-  assert.equal(await PREPARAZIONE.primaVolta(), false)
+  assert.equal(await SETUP.primaVolta(), true)
+  await SETUP.sceltaFatta()
+  assert.equal(await SETUP.primaVolta(), false)
   assert.deepEqual(OPERATION_NAMES.filter((nome) => /primaVolta|sceltaFatta/.test(nome)), [])
 })

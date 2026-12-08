@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { dialog, type BrowserWindow } from 'electron'
 import { startChat } from '../src/main/chat'
-import { guardaPercorsi } from '../src/main/fileDelComputer'
+import { inspectPaths } from '../src/main/computerFiles'
 import { ollamaStatus } from '../src/main/ollama'
 import { createConversation, getSettings, loadStore, updateSettings } from '../src/main/store'
 import type { ChatEvent } from '../src/shared/types'
@@ -70,7 +70,7 @@ test('prima di mandare un file avvisa secondo il modello della chat', async () =
   /** Pastes the file in a message for this model, and returns the warning shown. */
   const chiedi = async (modello: string) => {
     avviso = ''
-    await guardaPercorsi({} as BrowserWindow, nota, { documenti: [], foto: false }, modello)
+    await inspectPaths({} as BrowserWindow, nota, { documenti: [], foto: false }, modello)
     return avviso
   }
   assert.doesNotMatch(await chiedi('qui:7b'), /uscirà/)

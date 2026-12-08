@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
-import { PREPARAZIONE } from '../src/main/preparazione'
+import { SETUP } from '../src/main/setup'
 import { createConversation, getState, loadStore, updateSettings } from '../src/main/store'
 import { isInstalled, recommendedModel } from '../src/shared/recommendedModel'
 import { completedTries } from '../src/shared/firstTries'
@@ -81,9 +81,9 @@ test('lo scaricamento si somma pezzo per pezzo', () => {
 
 test('scarica il modello e lo mette di partenza, anche nella chat vuota', async () => {
   const chat = createConversation()
-  await PREPARAZIONE.scarica('gemma4:12b-it-qat')
-  await finoA(async () => Boolean((await PREPARAZIONE.stato()).scaricamento?.finito))
-  const ora = await PREPARAZIONE.stato()
+  await SETUP.scarica('gemma4:12b-it-qat')
+  await finoA(async () => Boolean((await SETUP.stato()).scaricamento?.finito))
+  const ora = await SETUP.stato()
   assert.deepEqual([ora.scaricamento?.fatto, ora.scaricamento?.totale], [100, 100])
   assert.equal(ora.modello, 'gemma4:12b-it-qat')
   assert.ok(ora.status.models.includes(ora.modello))
@@ -91,16 +91,16 @@ test('scarica il modello e lo mette di partenza, anche nella chat vuota', async 
 })
 
 test('uno scaricamento andato male lo dice, e un nome strano non parte', async () => {
-  await PREPARAZIONE.scarica('manca:1b')
-  await finoA(async () => Boolean((await PREPARAZIONE.stato()).scaricamento?.errore))
-  assert.match((await PREPARAZIONE.stato()).scaricamento!.errore!, /non riuscito/)
-  await PREPARAZIONE.ferma()
-  await PREPARAZIONE.scarica('due parole; rm')
-  assert.equal((await PREPARAZIONE.stato()).scaricamento, null)
+  await SETUP.scarica('manca:1b')
+  await finoA(async () => Boolean((await SETUP.stato()).scaricamento?.errore))
+  assert.match((await SETUP.stato()).scaricamento!.errore!, /non riuscito/)
+  await SETUP.ferma()
+  await SETUP.scarica('due parole; rm')
+  assert.equal((await SETUP.stato()).scaricamento, null)
 })
 
 test('la prova usa la stessa memoria delle chat', async () => {
-  const esito = await PREPARAZIONE.prova()
+  const esito = await SETUP.prova()
   assert.deepEqual([esito.ok, esito.testo], [true, 'Sono pronto.'])
   assert.equal(numCtxUsato, getState().settings.numCtx)
 })

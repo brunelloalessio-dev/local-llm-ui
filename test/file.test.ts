@@ -1,4 +1,4 @@
-// Checks reading the files of the computer written in a message (`main/fileDelComputer.ts`):
+// Checks reading the files of the computer written in a message (`main/computerFiles.ts`):
 // how paths are recognised, and that nothing is read without permission.
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { dialog, type BrowserWindow } from 'electron'
-import { guardaPercorsi } from '../src/main/fileDelComputer'
+import { inspectPaths } from '../src/main/computerFiles'
 import { loadStore, updateSettings } from '../src/main/store'
 import { pathsInText } from '../src/shared/typedPaths'
 
@@ -37,7 +37,7 @@ const finestra = {} as BrowserWindow
 /** Checks a message for paths, with these documents already attached. */
 const guarda = (testo: string, documenti: string[] = []) => {
   domande = []
-  return guardaPercorsi(finestra, testo, { documenti, foto: false })
+  return inspectPaths(finestra, testo, { documenti, foto: false })
 }
 /** Like `guarda`, expects the files to be read and returns pairs of name and content. */
 const letto = async (testo: string) => {

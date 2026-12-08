@@ -1,7 +1,7 @@
 // Checks what differs between Windows and Mac, and the answers for lume.local (`shared/mdns.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fileAdatto } from '../src/main/aggiorna'
+import { isRightAsset } from '../src/main/updater'
 import { homeAddress } from '../src/main/mdnsAnnouncer'
 import { defaultPython } from '../src/main/paths'
 import { asksForAddress, addressReply } from '../src/shared/mdns'
@@ -32,9 +32,9 @@ test('python si riconosce anche con .exe, e nient’altro passa', () => {
 
 test('ogni computer scarica il suo file dalla release', () => {
   const file = ['Lume-2.0.0-arm64.dmg', 'Lume-2.0.0-setup.exe', 'Lume-2.0.0-setup.exe.blockmap', 'latest.yml']
-  assert.deepEqual(file.filter((nome) => fileAdatto(nome, 'darwin', 'arm64')), ['Lume-2.0.0-arm64.dmg'])
-  assert.deepEqual(file.filter((nome) => fileAdatto(nome, 'win32', 'x64')), ['Lume-2.0.0-setup.exe'])
-  assert.deepEqual(file.filter((nome) => fileAdatto(nome, 'darwin', 'x64')), [])
+  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'darwin', 'arm64')), ['Lume-2.0.0-arm64.dmg'])
+  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'win32', 'x64')), ['Lume-2.0.0-setup.exe'])
+  assert.deepEqual(file.filter((nome) => isRightAsset(nome, 'darwin', 'x64')), [])
 })
 
 /**

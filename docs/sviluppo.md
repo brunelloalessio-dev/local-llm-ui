@@ -49,7 +49,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Operazioni.** La finestra le chiama via IPC, gli altri dispositivi via HTTP. L'elenco è uno solo (`shared/operations.ts`), il codice è in `main/service.ts`, che sa se chi chiede è il computer stesso o un altro dispositivo.
 
-**Preparazione.** La lista del primo avvio (`main/preparazione.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
+**Preparazione.** La lista del primo avvio (`main/setup.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
 
 **Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calculator.ts`, sempre; la ricerca con `tools.ts` → `python/strumenti.py` a web acceso) fino a otto giri, salva.
 
@@ -69,7 +69,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 - `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
 - `main/storage/disk.ts`: la chiave del server è cifrata con `safeStorage`.
-- `aggiorna.ts`: il dmg o l'exe scaricato deve avere lo sha256 dichiarato da GitHub.
+- `updater.ts`: il dmg o l'exe scaricato deve avere lo sha256 dichiarato da GitHub.
 
 ## Mac e Windows
 
@@ -80,7 +80,7 @@ Il codice è uno solo. Le differenze stanno in pochi punti:
 | Finestra (`index.ts`) | barra nascosta, resta nel Dock | barra del sistema, resta nell'area di notifica |
 | `lume.local` (`mdnsAnnouncer.ts`) | lo annuncia `dns-sd` | risponde Fioca stessa (`shared/mdns.ts`) |
 | Python (`paths.ts`) | `~/Documents/llm-locale/.venv` | `%LOCALAPPDATA%\Lume\python` |
-| Aggiornamento (`aggiorna.ts`) | sostituisce l'app dal dmg | avvia l'installer |
+| Aggiornamento (`updater.ts`) | sostituisce l'app dal dmg | avvia l'installer |
 
 Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, ma evita che l'app risulti danneggiata. L'exe non è firmato.
 

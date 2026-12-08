@@ -11,35 +11,35 @@ import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
 import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
 import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
-import { controllaAggiornamenti } from './aggiorna'
-import { avviaAutomazioni, type Pronta } from './automazioni'
+import { checkForUpdates } from './updater'
+import { startAutomations, type Finished } from './automationRunner'
 import { renewLoginItem } from './loginItem'
 import { BUSY, replyInProgress, startChat, stopChat } from './chat'
-import { guardaPercorsi } from './fileDelComputer'
+import { inspectPaths } from './computerFiles'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
-import { PREPARAZIONE } from './preparazione'
+import { SETUP } from './setup'
 import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
 import { createService } from './service'
 import { getConversation, getSettings, loadStore } from './store'
 
 /** The window, if open, and the tray icon (not on Mac). */
 let mainWindow: BrowserWindow | null = null
-let vassoio: Tray | null = null
-const suMac = process.platform === 'darwin'
+let tray: Tray | null = null
+const onMac = process.platform === 'darwin'
 
 /** Where the window's size and position are kept. */
-const fileFinestra = () => join(app.getPath('userData'), 'finestra.json')
+const windowFile = () => join(app.getPath('userData'), 'finestra.json')
 
 /**
  * The saved window geometry.
  *
  * @returns it, or null if missing or no longer on any screen
  */
-function misureSalvate(): WindowBounds | null {
+function savedBounds(): WindowBounds | null {
   try {
-    const salvata = JSON.parse(readFileSync(fileFinestra(), 'utf8')) as unknown
-    return windowToRestore(salvata, screen.getAllDisplays().map((schermo) => schermo.workArea))
+    const saved = JSON.parse(readFileSync(windowFile(), 'utf8')) as unknown
+    return windowToRestore(saved, screen.getAllDisplays().map((display) => display.workArea))
   } catch {
     return null
   }
@@ -48,12 +48,12 @@ function misureSalvate(): WindowBounds | null {
 /**
  * Remembers the window geometry; failures are ignored.
  *
- * @param finestra - the window being closed
+ * @param window - the window being closed
  */
-function salvaMisure(finestra: BrowserWindow): void {
+function saveBounds(window: BrowserWindow): void {
   try {
-    const misure: WindowBounds = { ...finestra.getNormalBounds(), massimizzata: finestra.isMaximized() }
-    writeFileSync(fileFinestra(), JSON.stringify(misure), 'utf8')
+    const bounds: WindowBounds = { ...window.getNormalBounds(), massimizzata: window.isMaximized() }
+    writeFileSync(windowFile(), JSON.stringify(bounds), 'utf8')
   } catch {
     /* next time it opens at the default size */
   }
@@ -61,18 +61,18 @@ function salvaMisure(finestra: BrowserWindow): void {
 
 /** Creates the main window, locked down to its own page, and sets the menu. */
 function createWindow(): void {
-  const prima = misureSalvate()
+  const previous = savedBounds()
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 820,
-    ...(prima ? { x: prima.x, y: prima.y, width: prima.width, height: prima.height } : {}),
+    ...(previous ? { x: previous.x, y: previous.y, width: previous.width, height: previous.height } : {}),
     minWidth: MIN_WINDOW.width,
     minHeight: MIN_WINDOW.height,
     show: false,
     title: 'Fioca',
     backgroundColor: '#0a0a0a',
     // The Mac has the three dots inside the window; elsewhere the system bar stays, menu hidden.
-    ...(suMac
+    ...(onMac
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 18 } }
       : { autoHideMenuBar: true }),
     webPreferences: {
@@ -83,15 +83,15 @@ function createWindow(): void {
     }
   })
 
-  const finestra = mainWindow
-  finestra.once('ready-to-show', () => {
-    if (prima?.massimizzata) finestra.maximize()
-    finestra.show()
+  const window = mainWindow
+  window.once('ready-to-show', () => {
+    if (previous?.massimizzata) window.maximize()
+    window.show()
   })
-  finestra.on('close', () => salvaMisure(finestra))
+  window.on('close', () => saveBounds(window))
   // A closed window cannot be used again: the menu and notifications open another.
-  finestra.on('closed', () => {
-    if (mainWindow === finestra) mainWindow = null
+  window.on('closed', () => {
+    if (mainWindow === window) mainWindow = null
   })
 
   mainWindow.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => {
@@ -113,7 +113,7 @@ function createWindow(): void {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate(vociMenu()))
+  Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate()))
 }
 
 /**
@@ -121,35 +121,35 @@ function createWindow(): void {
  *
  * @returns the template, which differs slightly outside the Mac
  */
-function vociMenu(): MenuItemConstructorOptions[] {
-  const aggiornamenti: MenuItemConstructorOptions = {
+function menuTemplate(): MenuItemConstructorOptions[] {
+  const updates: MenuItemConstructorOptions = {
     label: 'Cerca aggiornamenti…',
-    click: () => void controllaAggiornamenti(mainWindow, true)
+    click: () => void checkForUpdates(mainWindow, true)
   }
-  const esci: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Fioca' }
-  const separa: MenuItemConstructorOptions = { type: 'separator' }
+  const quit: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Fioca' }
+  const separator: MenuItemConstructorOptions = { type: 'separator' }
   return [
     {
       label: 'Fioca',
-      submenu: suMac
+      submenu: onMac
         ? [
             { role: 'about', label: 'Informazioni su Fioca' },
-            aggiornamenti,
-            separa,
+            updates,
+            separator,
             { role: 'hide', label: 'Nascondi Fioca' },
             { role: 'hideOthers', label: 'Nascondi le altre' },
             { role: 'unhide', label: 'Mostra tutto' },
-            separa,
-            esci
+            separator,
+            quit
           ]
-        : [aggiornamenti, separa, esci]
+        : [updates, separator, quit]
     },
     {
       label: 'Modifica',
       submenu: [
         { role: 'undo', label: 'Annulla' },
         { role: 'redo', label: 'Ripeti' },
-        separa,
+        separator,
         { role: 'cut', label: 'Taglia' },
         { role: 'copy', label: 'Copia' },
         { role: 'paste', label: 'Incolla' },
@@ -170,12 +170,12 @@ function vociMenu(): MenuItemConstructorOptions[] {
         {
           label: 'Nuova chat',
           accelerator: 'CmdOrCtrl+N',
-          click: () => comando('new-chat')
+          click: () => sendCommand('new-chat')
         },
         {
           label: 'Impostazioni',
           accelerator: 'CmdOrCtrl+,',
-          click: () => comando('settings')
+          click: () => sendCommand('settings')
         }
       ]
     },
@@ -183,7 +183,7 @@ function vociMenu(): MenuItemConstructorOptions[] {
       label: 'Finestra',
       submenu: [
         { role: 'minimize', label: 'Contrai' },
-        ...(suMac ? [{ role: 'zoom' as const, label: 'Zoom' }] : []),
+        ...(onMac ? [{ role: 'zoom' as const, label: 'Zoom' }] : []),
         { role: 'close', label: 'Chiudi' }
       ]
     }
@@ -191,7 +191,7 @@ function vociMenu(): MenuItemConstructorOptions[] {
 }
 
 /** Brings the window to the front, creating it if closed. */
-function mostraFinestra(): void {
+function showWindow(): void {
   if (!mainWindow || mainWindow.isDestroyed()) {
     createWindow()
     return
@@ -204,56 +204,56 @@ function mostraFinestra(): void {
 /**
  * Sends a command to the page, opening the window first if needed.
  *
- * @param nome - for example `new-chat` or `apri:<chat id>`
+ * @param name - for example `new-chat` or `apri:<chat id>`
  */
-function comando(nome: Command): void {
-  const eraChiusa = !mainWindow
-  mostraFinestra()
-  const finestra = mainWindow
-  if (!finestra) return
+function sendCommand(name: Command): void {
+  const wasClosed = !mainWindow
+  showWindow()
+  const window = mainWindow
+  if (!window) return
   /** Sends the command, if the window still exists. */
-  const manda = () => {
-    if (!finestra.isDestroyed()) finestra.webContents.send('command', nome)
+  const send = () => {
+    if (!window.isDestroyed()) window.webContents.send('command', name)
   }
   // Just reopened, the page is not listening yet: a moment later it is.
-  if (eraChiusa) finestra.webContents.once('did-finish-load', () => setTimeout(manda, 600))
-  else manda()
+  if (wasClosed) window.webContents.once('did-finish-load', () => setTimeout(send, 600))
+  else send()
 }
 
 /** Kept aside: a garbage-collected notification no longer responds to clicks. */
-const avvisi = new Map<string, Notification>()
+const notifications = new Map<string, Notification>()
 
 /**
  * Notifies that an automation has written its chat.
  *
- * @param pronta - the automation and its chat
+ * @param finished - the automation and its chat
  */
-function avvisaPronta({ automazione, chatId }: Pronta): void {
+function notifyFinished({ automazione: automation, chatId }: Finished): void {
   // With the window in front, the new chat is already visible.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  const avviso = new Notification({ title: 'Fioca', body: doneMessage(automazione) })
+  const notification = new Notification({ title: 'Fioca', body: doneMessage(automation) })
   // It opens that very chat, even if the click comes the next day.
-  avviso.on('click', () => (getConversation(chatId) ? comando(`apri:${chatId}`) : mostraFinestra()))
-  avvisi.set(automazione.id, avviso)
-  avviso.show()
+  notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
+  notifications.set(automation.id, notification)
+  notification.show()
 }
 
 /** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */
-function creaVassoio(): void {
-  if (suMac) return
+function createTray(): void {
+  if (onMac) return
   const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
-  const icona = nativeImage.createFromPath(file)
-  if (icona.isEmpty()) return
-  vassoio = new Tray(icona.resize({ width: 32, height: 32 }))
-  vassoio.setToolTip('Fioca è accesa')
-  vassoio.setContextMenu(
+  const icon = nativeImage.createFromPath(file)
+  if (icon.isEmpty()) return
+  tray = new Tray(icon.resize({ width: 32, height: 32 }))
+  tray.setToolTip('Fioca è accesa')
+  tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Apri Fioca', click: mostraFinestra },
+      { label: 'Apri Fioca', click: showWindow },
       { type: 'separator' },
       { label: 'Esci', click: () => app.quit() }
     ])
   )
-  vassoio.on('click', mostraFinestra)
+  tray.on('click', showWindow)
 }
 
 // * The internal name stays «Lume»: it must not be renamed.
@@ -262,11 +262,11 @@ if (process.platform === 'win32') app.setAppUserModelId('app.lume.desktop')
 setUpPaths()
 
 // Two copies on the same data folder would overwrite each other's chats.
-const unica = app.requestSingleInstanceLock()
-if (!unica) app.quit()
+const isOnlyInstance = app.requestSingleInstanceLock()
+if (!isOnlyInstance) app.quit()
 
 app.on('second-instance', () => {
-  if (app.isReady()) mostraFinestra()
+  if (app.isReady()) showWindow()
 })
 
 /**
@@ -274,30 +274,30 @@ app.on('second-instance', () => {
  *
  * @returns the image path, or null when nothing has to be set
  */
-function iconaDock(): string | null {
+function dockIcon(): string | null {
   // The installed app uses the bundle icon, which macOS cuts into a squircle. setIcon shows the
   // bitmap as it is, so only in development do we pass the already shaped image.
   if (app.isPackaged || process.platform !== 'darwin') return null
-  const candidati = [join(app.getAppPath(), 'build', 'icon-dock.png'), join(process.cwd(), 'build', 'icon-dock.png')]
-  return candidati.find((percorso) => existsSync(percorso)) ?? null
+  const candidates = [join(app.getAppPath(), 'build', 'icon-dock.png'), join(process.cwd(), 'build', 'icon-dock.png')]
+  return candidates.find((path) => existsSync(path)) ?? null
 }
 
 app.whenReady().then(() => {
-  if (!unica) return
-  const percorso = iconaDock()
-  if (percorso) {
-    const icona = nativeImage.createFromPath(percorso)
-    if (!icona.isEmpty()) app.dock?.setIcon(icona)
+  if (!isOnlyInstance) return
+  const path = dockIcon()
+  if (path) {
+    const icon = nativeImage.createFromPath(path)
+    if (!icon.isEmpty()) app.dock?.setIcon(icon)
   }
-  if (!suMac) nativeTheme.themeSource = 'dark'
+  if (!onMac) nativeTheme.themeSource = 'dark'
   loadStore()
   renewLoginItem(getSettings().apriAllAvvio)
   app.setAboutPanelOptions({ applicationName: 'Fioca' })
   startRemote()
   createWindow()
-  creaVassoio()
-  avviaAutomazioni(avvisaPronta)
-  setTimeout(() => void controllaAggiornamenti(mainWindow, false), 4000)
+  createTray()
+  startAutomations(notifyFinished)
+  setTimeout(() => void checkForUpdates(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
@@ -305,7 +305,7 @@ app.whenReady().then(() => {
 
 // Closing the window does not turn Fioca off: the phone stays connected.
 app.on('window-all-closed', () => {
-  if (!suMac && !vassoio) app.quit()
+  if (!onMac && !tray) app.quit()
 })
 
 app.on('before-quit', () => {
@@ -313,24 +313,24 @@ app.on('before-quit', () => {
 })
 
 // The channels the window's preload talks to follow.
-const servizio = createService(() => applyNetwork())
+const service = createService(() => applyNetwork())
 
-ipcMain.handle('operazione', (_event, nome: OperationName, corpo: Body) => {
-  if (!Object.hasOwn(servizio, nome)) throw new Error('Operazione sconosciuta.')
-  return servizio[nome](corpo || {}, { remoto: false })
+ipcMain.handle('operazione', (_event, name: OperationName, body: Body) => {
+  if (!Object.hasOwn(service, name)) throw new Error('Operazione sconosciuta.')
+  return service[name](body || {}, { remoto: false })
 })
 
 ipcMain.handle('remote:info', () => remoteInfo())
 
 // Window only: downloading models and installing libraries does not go through the network.
-ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
-  if (!Object.hasOwn(PREPARAZIONE, nome)) throw new Error('Operazione sconosciuta.')
-  return (PREPARAZIONE[nome as keyof SetupApi] as (valore: unknown) => unknown)(valore)
+ipcMain.handle('preparazione', (_event, name: string, value?: unknown) => {
+  if (!Object.hasOwn(SETUP, name)) throw new Error('Operazione sconosciuta.')
+  return (SETUP[name as keyof SetupApi] as (value: unknown) => unknown)(value)
 })
 
 // Window only, as above: nobody on the network must be able to ask for a file.
-ipcMain.handle('file:guarda', (event, testo: string, gia: AlreadyAttached, modello: string) =>
-  guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia, modello)
+ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, model: string) =>
+  inspectPaths(BrowserWindow.fromWebContents(event.sender), text, already, model)
 )
 
 subscribe((payload) => {
@@ -371,10 +371,10 @@ ipcMain.handle('dialog:export', async (event, defaultName: string, content: stri
 
 ipcMain.handle('dialog:salva', async (event, defaultName: string, content: string) => {
   const win = BrowserWindow.fromWebContents(event.sender)
-  const nome = String(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 80) || 'lume-archivio'
+  const name = String(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 80) || 'lume-archivio'
   const options = {
     title: 'Salva la copia',
-    defaultPath: nome.endsWith('.json') ? nome : `${nome}.json`,
+    defaultPath: name.endsWith('.json') ? name : `${name}.json`,
     filters: [{ name: 'JSON', extensions: ['json'] }]
   }
   const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)

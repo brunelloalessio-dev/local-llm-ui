@@ -1,4 +1,4 @@
-// Checks the app update (`main/aggiorna.ts`): the script that swaps the old copy for the new one,
+// Checks the app update (`main/updater.ts`): the script that swaps the old copy for the new one,
 // and the sha256 check of the downloaded file.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -6,7 +6,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { controllaImpronta, scriptSostituzione } from '../src/main/aggiorna'
+import { verifyDigest, swapScript } from '../src/main/updater'
 
 /**
  * Builds a fake installed app and a fake mounted disk, then runs the swap script on them.
@@ -34,7 +34,7 @@ function scena(conNuova: boolean, nome = 'Lume.app') {
     writeFileSync(join(bin, nome), '#!/bin/sh\nexit 0\n')
     chmodSync(join(bin, nome), 0o755)
   }
-  const script = scriptSostituzione({ pid: 999_999_999, volume, dmg: join(radice, 'x.dmg'), destinazione })
+  const script = swapScript({ pid: 999_999_999, volume, dmg: join(radice, 'x.dmg'), destinazione })
   execFileSync('bash', ['-c', script], { env: { PATH: `${bin}:/bin:/usr/bin` }, stdio: 'ignore' })
   return destinazione
 }
@@ -63,7 +63,7 @@ test('se la copia fallisce, resta la versione di prima', nonSuWindows, () => {
 test('un file che non corrisponde allo sha256 viene rifiutato', async () => {
   const file = join(mkdtempSync(join(tmpdir(), 'lume-impronta-')), 'x')
   writeFileSync(file, 'abc')
-  await controllaImpronta(file, 'sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
-  await controllaImpronta(file, undefined)
-  await assert.rejects(() => controllaImpronta(file, `sha256:${'0'.repeat(64)}`))
+  await verifyDigest(file, 'sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+  await verifyDigest(file, undefined)
+  await assert.rejects(() => verifyDigest(file, `sha256:${'0'.repeat(64)}`))
 })

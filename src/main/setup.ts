@@ -20,42 +20,42 @@ import { deviceSeen } from './remote'
 import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
 
 /** Outcome of an external command. */
-type Esito = { ok: boolean; uscita: string; errori: string }
+type RunResult = { ok: boolean; uscita: string; errori: string }
 
 /**
  * Runs a command, never rejecting.
  *
- * @param comando - the executable
- * @param argomenti - its arguments
- * @param attesa - timeout in milliseconds
+ * @param command - the executable
+ * @param args - its arguments
+ * @param timeout - timeout in milliseconds
  * @returns success flag, stdout and stderr
  */
-function esegui(comando: string, argomenti: string[], attesa = 20_000): Promise<Esito> {
+function run(command: string, args: string[], timeout = 20_000): Promise<RunResult> {
   return new Promise((resolve) => {
     execFile(
-      comando,
-      argomenti,
-      { timeout: attesa, windowsHide: true, maxBuffer: 8_000_000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
-      (errore, uscita, errori) => resolve({ ok: !errore, uscita: String(uscita), errori: String(errori) })
+      command,
+      args,
+      { timeout: timeout, windowsHide: true, maxBuffer: 8_000_000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
+      (error, stdout, stderr) => resolve({ ok: !error, uscita: String(stdout), errori: String(stderr) })
     )
   })
 }
 
 /** The video memory reading, done once. */
-let scheda: Promise<number | null> | null = null
+let videoCard: Promise<number | null> | null = null
 
 /**
  * Video memory, read only from NVIDIA cards: for the others the advice is based on RAM.
  *
  * @returns gigabytes, or null if unknown
  */
-function memoriaVideo(): Promise<number | null> {
+function videoMemory(): Promise<number | null> {
   if (process.platform === 'darwin') return Promise.resolve(null)
-  scheda ??= esegui('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then((esito) => {
-    const mib = esito.ok ? Math.max(0, ...esito.uscita.split('\n').map(Number).filter(Number.isFinite)) : 0
+  videoCard ??= run('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then((result) => {
+    const mib = result.ok ? Math.max(0, ...result.uscita.split('\n').map(Number).filter(Number.isFinite)) : 0
     return mib ? mib / 1024 : null
   })
-  return scheda
+  return videoCard
 }
 
 /**
@@ -63,8 +63,8 @@ function memoriaVideo(): Promise<number | null> {
  *
  * @returns RAM, video memory and the suggested model
  */
-async function consigliato() {
-  const videoGb = await memoriaVideo()
+async function recommended() {
+  const videoGb = await videoMemory()
   const memoriaGb = totalmem() / 1024 ** 3
   return { memoriaGb, videoGb, modello: recommendedModel({ memoriaGb, videoGb, mac: process.platform === 'darwin' }) }
 }
@@ -74,18 +74,18 @@ async function consigliato() {
  *
  * @returns pairs of command and leading arguments
  */
-function candidati(): [string, string[]][] {
+function pythonCandidates(): [string, string[]][] {
   if (process.platform === 'win32') {
     // Just installed, it is not yet in Fioca's PATH: also look where it usually ends up.
     const base = join(process.env.LOCALAPPDATA || '', 'Programs', 'Python')
-    const installati = existsSync(base)
+    const installed = existsSync(base)
       ? readdirSync(base)
-          .filter((nome) => /^Python3\d+/.test(nome))
-          .map((nome) => join(base, nome, 'python.exe'))
+          .filter((name) => /^Python3\d+/.test(name))
+          .map((name) => join(base, name, 'python.exe'))
           .filter(existsSync)
           .reverse()
       : []
-    return [['py', ['-3']], ...installati.map((file): [string, string[]] => [file, []]), ['python', []]]
+    return [['py', ['-3']], ...installed.map((file): [string, string[]] => [file, []]), ['python', []]]
   }
   if (process.platform !== 'darwin') return [['python3', []]]
   // An app opened from the Finder lacks the Terminal's PATH. Not /usr/bin/python3: without
@@ -104,29 +104,29 @@ function candidati(): [string, string[]][] {
  *
  * @returns command and arguments, or null
  */
-async function pythonDiSistema(): Promise<[string, string[]] | null> {
-  for (const [comando, prima] of candidati()) {
-    const esito = await esegui(comando, [...prima, '-c', 'import sys; print("%d.%d" % sys.version_info[:2])'])
-    if (esito.ok && isVersionEnough(esito.uscita)) return [comando, prima]
+async function systemPython(): Promise<[string, string[]] | null> {
+  for (const [command, prefix] of pythonCandidates()) {
+    const result = await run(command, [...prefix, '-c', 'import sys; print("%d.%d" % sys.version_info[:2])'])
+    if (result.ok && isVersionEnough(result.uscita)) return [command, prefix]
   }
   return null
 }
 
 /** Last known state of web search, whether it is being set up, and the check in progress. */
-let ricerca: SearchSetup | null = null
-let preparando = false
-let inControllo: Promise<SearchSetup> | null = null
+let search: SearchSetup | null = null
+let preparing = false
+let checking: Promise<SearchSetup> | null = null
 
 /**
  * Checks web search again. Simultaneous requests wait for the same check.
  *
  * @returns the new state
  */
-function aggiornaRicerca(): Promise<SearchSetup> {
-  inControllo ??= controllaRicerca()
-    .then((esito) => (ricerca = esito))
-    .finally(() => (inControllo = null))
-  return inControllo
+function refreshSearch(): Promise<SearchSetup> {
+  checking ??= checkSearch()
+    .then((result) => (search = result))
+    .finally(() => (checking = null))
+  return checking
 }
 
 /**
@@ -134,11 +134,11 @@ function aggiornaRicerca(): Promise<SearchSetup> {
  *
  * @returns the state
  */
-async function controllaRicerca(): Promise<SearchSetup> {
+async function checkSearch(): Promise<SearchSetup> {
   const python = getSettings().pythonPath
   // Besides Python, strumenti.py only needs the library.
-  if (python && existsSync(python) && (await esegui(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
-  if (existsSync(defaultPython()) || (await pythonDiSistema())) return { stato: 'da-preparare' }
+  if (python && existsSync(python) && (await run(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
+  if (existsSync(defaultPython()) || (await systemPython())) return { stato: 'da-preparare' }
   return { stato: 'manca-python' }
 }
 
@@ -147,7 +147,7 @@ async function controllaRicerca(): Promise<SearchSetup> {
  *
  * @returns the path of requirements.txt
  */
-function requisiti(): string {
+function requirementsPath(): string {
   const base = app.isPackaged ? process.resourcesPath : app.getAppPath()
   return join(base, 'python', 'requirements.txt')
 }
@@ -155,14 +155,14 @@ function requisiti(): string {
 /**
  * Records a failed setup, adding the last line of the error output.
  *
- * @param frase - what failed
- * @param esito - the command's outcome
+ * @param sentence - what failed
+ * @param result - the command's outcome
  * @returns the state to show
  */
-function nonRiuscita(frase: string, esito: Esito): SearchSetup {
-  const ultima = esito.errori.trim().split('\n').filter(Boolean).pop() || ''
-  ricerca = { stato: 'da-preparare', errore: `${frase} ${ultima.slice(0, 200)}`.trim() }
-  return ricerca
+function failed(sentence: string, result: RunResult): SearchSetup {
+  const lastLine = result.errori.trim().split('\n').filter(Boolean).pop() || ''
+  search = { stato: 'da-preparare', errore: `${sentence} ${lastLine.slice(0, 200)}`.trim() }
+  return search
 }
 
 /**
@@ -170,45 +170,45 @@ function nonRiuscita(frase: string, esito: Esito): SearchSetup {
  *
  * @returns the resulting state
  */
-async function preparaRicerca(): Promise<SearchSetup> {
-  if (preparando) return { stato: 'da-preparare', inCorso: true }
-  preparando = true
+async function prepareSearch(): Promise<SearchSetup> {
+  if (preparing) return { stato: 'da-preparare', inCorso: true }
+  preparing = true
   try {
     const python = defaultPython()
     if (!existsSync(python)) {
-      const sistema = await pythonDiSistema()
-      if (!sistema) return (ricerca = { stato: 'manca-python' })
-      const creato = await esegui(sistema[0], [...sistema[1], '-m', 'venv', dirname(dirname(python))], 180_000)
-      if (!creato.ok) return nonRiuscita('Non riesco a creare la cartella di Python.', creato)
+      const system = await systemPython()
+      if (!system) return (search = { stato: 'manca-python' })
+      const created = await run(system[0], [...system[1], '-m', 'venv', dirname(dirname(python))], 180_000)
+      if (!created.ok) return failed('Non riesco a creare la cartella di Python.', created)
     }
-    const messa = await esegui(python, ['-m', 'pip', 'install', '-r', requisiti()], 300_000)
-    if (!messa.ok) return nonRiuscita('La libreria non si è installata.', messa)
+    const installation = await run(python, ['-m', 'pip', 'install', '-r', requirementsPath()], 300_000)
+    if (!installation.ok) return failed('La libreria non si è installata.', installation)
     updateSettings({ pythonPath: python })
     publish({ type: 'risincronizza' })
-    return await aggiornaRicerca()
+    return await refreshSearch()
   } finally {
-    preparando = false
+    preparing = false
   }
 }
 
 /** The model download in progress, and what stops it. */
-let scaricamento: DownloadProgress | null = null
-let fermo: AbortController | null = null
+let download: DownloadProgress | null = null
+let downloadAbort: AbortController | null = null
 
 /**
  * Makes a model the default, also for chats still empty. For the suggested model the context
  * is reduced if it needs less.
  *
- * @param nome - the model
+ * @param name - the model
  */
-async function usa(nome: string): Promise<void> {
+async function useModel(name: string): Promise<void> {
   const settings = getSettings()
-  const { modello } = await consigliato()
-  const stringi = nome === modello.nome && modello.numCtx < settings.numCtx
-  updateSettings({ defaultModel: nome, ...(stringi ? { numCtx: modello.numCtx } : {}) })
+  const { modello: model } = await recommended()
+  const shrink = name === model.nome && model.numCtx < settings.numCtx
+  updateSettings({ defaultModel: name, ...(shrink ? { numCtx: model.numCtx } : {}) })
   for (const chat of getState().conversations) {
-    if (chat.messages.length || chat.model === nome) continue
-    chat.model = nome
+    if (chat.messages.length || chat.model === name) continue
+    chat.model = name
     saveConversation(chat)
   }
   publish({ type: 'risincronizza' })
@@ -219,105 +219,105 @@ async function usa(nome: string): Promise<void> {
  *
  * @returns bytes, or `null` if it cannot be known
  */
-async function spazioPerModelli(): Promise<number | null> {
+async function spaceForModels(): Promise<number | null> {
   // Same place on Mac and Windows, unless OLLAMA_MODELS says otherwise.
-  let cartella = process.env.OLLAMA_MODELS || join(app.getPath('home'), '.ollama', 'models')
+  let folder = process.env.OLLAMA_MODELS || join(app.getPath('home'), '.ollama', 'models')
   // At the first model the folder may not exist yet: the disk of the one above counts.
-  while (!existsSync(cartella) && dirname(cartella) !== cartella) cartella = dirname(cartella)
+  while (!existsSync(folder) && dirname(folder) !== folder) folder = dirname(folder)
   try {
-    const disco = await statfs(cartella)
-    return disco.bavail * disco.bsize
+    const disk = await statfs(folder)
+    return disk.bavail * disk.bsize
   } catch {
     return null
   }
 }
 
 /** Message for a download cut short; retrying resumes it. */
-const INTERROTTO = 'Lo scaricamento si è interrotto. Riprova: riparte da dove era.'
+const INTERRUPTED = 'Lo scaricamento si è interrotto. Riprova: riparte da dove era.'
 
 /**
  * Downloads a model through Ollama, updating the progress as it goes and stopping if the
  * disk is too full.
  *
- * @param stato - progress, modified in place
- * @param segnale - aborts the download
+ * @param progress - what is shown on screen, modified in place
+ * @param signal - aborts the download
  * @throws with a readable message on failure
  */
-async function scaricaDaOllama(stato: DownloadProgress, segnale: AbortSignal): Promise<void> {
-  const radice = getSettings().ollamaUrl.replace(/\/+$/, '')
-  const risposta = await fetch(`${radice}/api/pull`, {
+async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): Promise<void> {
+  const root = getSettings().ollamaUrl.replace(/\/+$/, '')
+  const response = await fetch(`${root}/api/pull`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: stato.nome, stream: true }),
-    signal: segnale
+    body: JSON.stringify({ model: progress.nome, stream: true }),
+    signal: signal
   })
-  if (!risposta.ok || !risposta.body) throw new Error(`Ollama non riesce a scaricarlo (${risposta.status}).`)
-  const strati: Layers = new Map()
-  const lettore = risposta.body.getReader()
-  const testo = new TextDecoder()
-  let resto = ''
-  let finito = false
-  let controllato = 0
+  if (!response.ok || !response.body) throw new Error(`Ollama non riesce a scaricarlo (${response.status}).`)
+  const layers: Layers = new Map()
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let rest = ''
+  let finished = false
+  let checkedTotal = 0
   while (true) {
-    const { value, done } = await lettore.read()
-    resto += done ? '\n' : testo.decode(value, { stream: true })
-    const righe = resto.split('\n')
-    resto = righe.pop() || ''
-    for (const riga of righe) {
-      const esito = readPullLine(strati, riga)
-      if (esito.errore) throw new Error(`Scaricamento non riuscito: ${esito.errore.slice(0, 200)}`)
-      if (esito.finito) finito = true
+    const { value, done } = await reader.read()
+    rest += done ? '\n' : decoder.decode(value, { stream: true })
+    const lines = rest.split('\n')
+    rest = lines.pop() || ''
+    for (const line of lines) {
+      const result = readPullLine(layers, line)
+      if (result.errore) throw new Error(`Scaricamento non riuscito: ${result.errore.slice(0, 200)}`)
+      if (result.finito) finished = true
     }
-    Object.assign(stato, sumLayers(strati))
+    Object.assign(progress, sumLayers(layers))
     // Only Ollama knows the size, one layer at a time: check as soon as one appears, before the
     // gigabytes arrive. What was downloaded last time does not count.
-    if (stato.totale > controllato && isLocalOllama(radice)) {
-      controllato = stato.totale
-      const rifiuto = missingSpace(await spazioPerModelli(), stato.totale - stato.fatto)
-      if (rifiuto) {
+    if (progress.totale > checkedTotal && isLocalOllama(root)) {
+      checkedTotal = progress.totale
+      const refusal = missingSpace(await spaceForModels(), progress.totale - progress.fatto)
+      if (refusal) {
         // Closing the request stops the download inside Ollama too.
-        await lettore.cancel().catch(() => undefined)
-        throw new Error(rifiuto)
+        await reader.cancel().catch(() => undefined)
+        throw new Error(refusal)
       }
     }
     if (done) break
   }
-  if (!finito) throw new Error(INTERROTTO)
+  if (!finished) throw new Error(INTERRUPTED)
 }
 
 /**
  * Starts a download in the background, unless one is already running or the name is invalid.
  *
- * @param nome - the model to download
+ * @param name - the model to download
  */
-function scarica(nome: string): void {
-  if (scaricamento && !scaricamento.finito && !scaricamento.errore) return
-  if (!/^[\w.:/-]{1,120}$/.test(nome)) return
-  const stato: DownloadProgress = { nome, fatto: 0, totale: 0 }
-  const controllo = new AbortController()
-  scaricamento = stato
-  fermo = controllo
-  void scaricaDaOllama(stato, controllo.signal)
+function startDownload(name: string): void {
+  if (download && !download.finito && !download.errore) return
+  if (!/^[\w.:/-]{1,120}$/.test(name)) return
+  const progress: DownloadProgress = { nome: name, fatto: 0, totale: 0 }
+  const controller = new AbortController()
+  download = progress
+  downloadAbort = controller
+  void pullFromOllama(progress, controller.signal)
     .then(async () => {
-      await usa(nome)
-      stato.finito = true
+      await useModel(name)
+      progress.finito = true
     })
     .catch((error: unknown) => {
-      if (controllo.signal.aborted) return
+      if (controller.signal.aborted) return
       const message = error instanceof Error ? error.message : String(error)
-      stato.errore = /fetch failed|ECONNREFUSED/i.test(message)
+      progress.errore = /fetch failed|ECONNREFUSED/i.test(message)
         ? 'Ollama non risponde.'
         : // This is what Node calls a connection dropped halfway, e.g. if Ollama closes.
           /terminated|ECONNRESET|other side closed/i.test(message)
-          ? INTERROTTO
+          ? INTERRUPTED
           : message
     })
 }
 
 /** Stops the download and forgets it. */
-function ferma(): void {
-  fermo?.abort()
-  scaricamento = null
+function stopDownload(): void {
+  downloadAbort?.abort()
+  download = null
 }
 
 /**
@@ -325,15 +325,15 @@ function ferma(): void {
  *
  * @returns the sentence and the seconds taken, or why it failed
  */
-async function prova(): Promise<TrialResult> {
+async function tryModel(): Promise<TrialResult> {
   if (replyInProgress()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
   const settings = getSettings()
-  const inizio = Date.now()
+  const start = Date.now()
   /** Seconds since the test started, at least 1. */
-  const secondi = () => Math.max(1, Math.round((Date.now() - inizio) / 1000))
+  const seconds = () => Math.max(1, Math.round((Date.now() - start) / 1000))
   try {
     // Same num_ctx as the chats, so the model stays loaded for the first real question.
-    const risposta = await streamChat(
+    const response = await streamChat(
       { ...settings, think: false },
       settings.defaultModel,
       'Sei un assistente. Rispondi in italiano con una sola frase breve.',
@@ -341,14 +341,14 @@ async function prova(): Promise<TrialResult> {
       null,
       { onContent: () => undefined, onThinking: () => undefined, signal: AbortSignal.timeout(300_000) }
     )
-    const testo = risposta.content.trim()
-    if (!testo) return { ok: false, secondi: secondi(), errore: 'Il modello non ha risposto niente.' }
-    return { ok: true, secondi: secondi(), testo: testo.slice(0, 160) }
+    const decoder = response.content.trim()
+    if (!decoder) return { ok: false, secondi: seconds(), errore: 'Il modello non ha risposto niente.' }
+    return { ok: true, secondi: seconds(), testo: decoder.slice(0, 160) }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
       ok: false,
-      secondi: secondi(),
+      secondi: seconds(),
       errore: /abort|timeout/i.test(message) ? 'Dopo cinque minuti non ha ancora risposto.' : message
     }
   }
@@ -357,14 +357,14 @@ async function prova(): Promise<TrialResult> {
 /**
  * The whole checklist as the window shows it.
  *
- * @param ricontrolla - check web search again instead of using the last result
+ * @param recheck - check web search again instead of using the last result
  * @returns computer, model, download, search and devices
  */
-async function stato(ricontrolla = false): Promise<SetupState> {
+async function setupState(recheck = false): Promise<SetupState> {
   const settings = getSettings()
-  if (!preparando && (ricontrolla || !ricerca)) await aggiornaRicerca()
-  const [status, computer] = await Promise.all([ollamaStatus(settings), consigliato()])
-  const attuale = ricerca ?? { stato: 'da-preparare' as const }
+  if (!preparing && (recheck || !search)) await refreshSearch()
+  const [status, computer] = await Promise.all([ollamaStatus(settings), recommended()])
+  const current = search ?? { stato: 'da-preparare' as const }
   return {
     memoriaGb: computer.memoriaGb,
     videoGb: computer.videoGb,
@@ -374,20 +374,20 @@ async function stato(ricontrolla = false): Promise<SetupState> {
       ? { ...status, models: [...new Set([...status.models, settings.defaultModel])] }
       : status,
     modello: settings.defaultModel,
-    scaricamento: scaricamento && { ...scaricamento },
-    ricerca: preparando ? { ...attuale, inCorso: true, errore: undefined } : attuale,
+    scaricamento: download && { ...download },
+    ricerca: preparing ? { ...current, inCorso: true, errore: undefined } : current,
     dispositivoVisto: deviceSeen()
   }
 }
 
 /** The operations the window can call over IPC; they are not in `operations.ts` on purpose. */
-export const PREPARAZIONE: SetupApi = {
-  stato,
-  scarica: async (nome) => scarica(String(nome)),
-  ferma: async () => ferma(),
-  usa: (nome) => usa(String(nome)),
-  prova,
-  preparaRicerca,
+export const SETUP: SetupApi = {
+  stato: setupState,
+  scarica: async (name) => startDownload(String(name)),
+  ferma: async () => stopDownload(),
+  usa: (name) => useModel(String(name)),
+  prova: tryModel,
+  preparaRicerca: prepareSearch,
   primaVolta: async () => isFirstRun(),
   sceltaFatta: async () => markChosen()
 }

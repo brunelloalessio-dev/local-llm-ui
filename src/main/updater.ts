@@ -11,12 +11,12 @@ import { pipeline } from 'stream/promises'
 const REPO = 'brunelloalessio-dev/local-llm-ui'
 
 // Lume is now called Fioca: a disk image or an installed copy may still carry the old name.
-const NOMI_APP = ['Fioca.app', 'Lume.app']
-const INSTALLATE = NOMI_APP.map((nome) => `/Applications/${nome}`)
+const APP_NAMES = ['Fioca.app', 'Lume.app']
+const INSTALLED_PATHS = APP_NAMES.map((name) => `/Applications/${name}`)
 
-/** What is read from the GitHub API, and `Trovata`: the update that fits this computer. */
+/** What is read from the GitHub API, and `FoundRelease`: the update that fits this computer. */
 type Asset = { name?: string; browser_download_url?: string; digest?: string }
-type Trovata = { version: string; url: string; name: string; digest?: string }
+type FoundRelease = { version: string; url: string; name: string; digest?: string }
 type Release = { tag_name?: string; assets?: Asset[] }
 
 /**
@@ -25,9 +25,9 @@ type Release = { tag_name?: string; assets?: Asset[] }
  * @param latest - the published version
  * @param current - the installed one
  * @returns true if `latest` is higher
- * @example piuNuova('1.10.0', '1.9.3') // true
+ * @example isNewer('1.10.0', '1.9.3') // true
  */
-function piuNuova(latest: string, current: string): boolean {
+function isNewer(latest: string, current: string): boolean {
   const a = latest.split('.').map((part) => Number(part) || 0)
   const b = current.split('.').map((part) => Number(part) || 0)
   for (let i = 0; i < 3; i += 1) {
@@ -54,7 +54,7 @@ function sh(value: string): string {
  *
  * @returns its path, or null outside a macOS bundle
  */
-function bundleAttuale(): string | null {
+function currentBundle(): string | null {
   const exe = app.getPath('exe')
   const marker = '.app/Contents/MacOS/'
   const index = exe.indexOf(marker)
@@ -65,15 +65,15 @@ function bundleAttuale(): string | null {
 /**
  * Whether a release file suits this computer.
  *
- * @param nome - the file name
- * @param piattaforma - `process.platform`
+ * @param name - the file name
+ * @param platform - `process.platform`
  * @param arch - `process.arch`
  * @returns true for the `.exe` on Windows or the `.dmg` of the right chip on Mac
  */
-export function fileAdatto(nome: string, piattaforma: string, arch: string): boolean {
-  if (piattaforma === 'win32') return nome.endsWith('.exe')
-  if (piattaforma !== 'darwin' || !nome.endsWith('.dmg')) return false
-  return arch === 'arm64' ? nome.includes('arm64') : !nome.includes('arm64')
+export function isRightAsset(name: string, platform: string, arch: string): boolean {
+  if (platform === 'win32') return name.endsWith('.exe')
+  if (platform !== 'darwin' || !name.endsWith('.dmg')) return false
+  return arch === 'arm64' ? name.includes('arm64') : !name.includes('arm64')
 }
 
 /**
@@ -82,7 +82,7 @@ export function fileAdatto(nome: string, piattaforma: string, arch: string): boo
  * @returns the update, or null if there is none newer or no suitable file
  * @throws if GitHub answers with an error
  */
-async function releaseRecente(): Promise<Trovata | null> {
+async function newerRelease(): Promise<FoundRelease | null> {
   const response = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: {
       Accept: 'application/vnd.github+json',
@@ -93,8 +93,8 @@ async function releaseRecente(): Promise<Trovata | null> {
   if (!response.ok) throw new Error(`GitHub ha risposto ${response.status}`)
   const release = (await response.json()) as Release
   const version = String(release.tag_name || '').replace(/^v/, '')
-  if (!version || !piuNuova(version, app.getVersion())) return null
-  const asset = (release.assets || []).find((item) => fileAdatto(item.name || '', process.platform, process.arch))
+  if (!version || !isNewer(version, app.getVersion())) return null
+  const asset = (release.assets || []).find((item) => isRightAsset(item.name || '', process.platform, process.arch))
   if (!asset?.browser_download_url || !asset.name) return null
   return { version, url: asset.browser_download_url, name: basename(asset.name), digest: asset.digest }
 }
@@ -103,16 +103,16 @@ async function releaseRecente(): Promise<Trovata | null> {
  * Downloads a file to disk.
  *
  * @param url - where from
- * @param destinazione - where to
+ * @param destination - where to
  * @throws if the download fails
  */
-async function scarica(url: string, destinazione: string): Promise<void> {
+async function downloadFile(url: string, destination: string): Promise<void> {
   const response = await net.fetch(url, {
     headers: { 'User-Agent': 'Fioca', Accept: 'application/octet-stream' }
   })
   if (!response.ok || !response.body) throw new Error(`Download non riuscito (${response.status})`)
-  const flusso = Readable.fromWeb(response.body as import('stream/web').ReadableStream)
-  await pipeline(flusso, createWriteStream(destinazione))
+  const stream = Readable.fromWeb(response.body as import('stream/web').ReadableStream)
+  await pipeline(stream, createWriteStream(destination))
 }
 
 /**
@@ -123,12 +123,12 @@ async function scarica(url: string, destinazione: string): Promise<void> {
  * @param digest - `sha256:…` as given by the API
  * @throws if they do not match
  */
-export async function controllaImpronta(file: string, digest: string | undefined): Promise<void> {
-  const attesa = /^sha256:([0-9a-f]{64})$/i.exec(digest || '')?.[1]
-  if (!attesa) return
+export async function verifyDigest(file: string, digest: string | undefined): Promise<void> {
+  const expected = /^sha256:([0-9a-f]{64})$/i.exec(digest || '')?.[1]
+  if (!expected) return
   const hash = createHash('sha256')
-  for await (const pezzo of createReadStream(file)) hash.update(pezzo as Buffer)
-  if (hash.digest('hex') !== attesa.toLowerCase()) throw new Error('Il file scaricato non corrisponde alla release.')
+  for await (const chunk of createReadStream(file)) hash.update(chunk as Buffer)
+  if (hash.digest('hex') !== expected.toLowerCase()) throw new Error('Il file scaricato non corrisponde alla release.')
 }
 
 /**
@@ -138,7 +138,7 @@ export async function controllaImpronta(file: string, digest: string | undefined
  * @returns the mounted volume's path
  * @throws if it cannot be mounted
  */
-function monta(dmg: string): string {
+function mountDmg(dmg: string): string {
   const result = spawnSync('hdiutil', ['attach', '-nobrowse', '-readonly', dmg], { encoding: 'utf8' })
   if (result.status !== 0) throw new Error(result.stderr || 'Non riesco ad aprire il disco dell\'aggiornamento.')
   const output = `${result.stdout || ''}\n${result.stderr || ''}`
@@ -156,38 +156,38 @@ function monta(dmg: string): string {
  * The bash script that replaces the app after it quits and opens it again.
  * ! The old copy is removed only once the new one is in place.
  *
- * @param opzioni.pid - the process to wait for
- * @param opzioni.volume - the mounted disk image
- * @param opzioni.dmg - the image, opened by hand if the swap fails
- * @param opzioni.destinazione - the installed app
+ * @param options.pid - the process to wait for
+ * @param options.volume - the mounted disk image
+ * @param options.dmg - the image, opened by hand if the swap fails
+ * @param options.destinazione - the installed app
  * @returns the script text
  */
-export function scriptSostituzione(opzioni: {
+export function swapScript(options: {
   pid: number
   volume: string
   dmg: string
   destinazione: string
 }): string {
-  const { pid, volume, dmg, destinazione } = opzioni
-  const nome = NOMI_APP.find((candidato) => existsSync(join(volume, candidato))) ?? basename(destinazione)
-  const origine = join(volume, nome)
+  const { pid, volume, dmg, destinazione: destination } = options
+  const name = APP_NAMES.find((candidate) => existsSync(join(volume, candidate))) ?? basename(destination)
+  const source = join(volume, name)
   // The app takes the name it has on the disk: the old one is moved aside and kept if anything fails.
-  const arrivo = join(dirname(destinazione), nome)
-  const nuova = sh(`${arrivo}.nuova`)
-  const vecchia = sh(`${destinazione}.vecchia`)
-  const prima = sh(destinazione)
-  const meta = sh(arrivo)
+  const target = join(dirname(destination), name)
+  const fresh = sh(`${target}.nuova`)
+  const old = sh(`${destination}.vecchia`)
+  const previous = sh(destination)
+  const final = sh(target)
   return `#!/bin/bash
 while kill -0 ${pid} 2>/dev/null; do sleep 0.2; done
-rm -rf ${nuova} ${vecchia}
-if cp -R ${sh(origine)} ${nuova} && mv ${prima} ${vecchia} && rm -rf ${meta} && mv ${nuova} ${meta}; then
-  rm -rf ${vecchia}
-  xattr -dr com.apple.quarantine ${meta} || true
+rm -rf ${fresh} ${old}
+if cp -R ${sh(source)} ${fresh} && mv ${previous} ${old} && rm -rf ${final} && mv ${fresh} ${final}; then
+  rm -rf ${old}
+  xattr -dr com.apple.quarantine ${final} || true
   hdiutil detach ${sh(volume)} -quiet || true
-  open -a ${meta}
+  open -a ${final}
 else
-  [ -d ${prima} ] || mv ${vecchia} ${prima}
-  rm -rf ${nuova}
+  [ -d ${previous} ] || mv ${old} ${previous}
+  rm -rf ${fresh}
   hdiutil detach ${sh(volume)} -quiet || true
   open ${sh(dmg)}
 fi
@@ -199,11 +199,11 @@ fi
  *
  * @param volume - the mounted disk image
  * @param dmg - the image
- * @param destinazione - the installed app
+ * @param destination - the installed app
  */
-function sostituisciERiapri(volume: string, dmg: string, destinazione: string): void {
+function swapAndReopen(volume: string, dmg: string, destination: string): void {
   const script = join(tmpdir(), 'lume-aggiorna.sh')
-  writeFileSync(script, scriptSostituzione({ pid: process.pid, volume, dmg, destinazione }), {
+  writeFileSync(script, swapScript({ pid: process.pid, volume, dmg, destinazione: destination }), {
     mode: 0o755
   })
   chmodSync(script, 0o755)
@@ -214,12 +214,12 @@ function sostituisciERiapri(volume: string, dmg: string, destinazione: string): 
 /**
  * Looks for an update and, if the user agrees, installs it.
  *
- * @param finestra - parent of the dialogs, if open
- * @param manuale - asked from the menu: then «up to date» and errors are shown too
+ * @param window - parent of the dialogs, if open
+ * @param manual - asked from the menu: then «up to date» and errors are shown too
  */
-export async function controllaAggiornamenti(finestra: BrowserWindow | null, manuale: boolean): Promise<void> {
+export async function checkForUpdates(window: BrowserWindow | null, manual: boolean): Promise<void> {
   if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
-    if (manuale) {
+    if (manual) {
       await dialog.showMessageBox({
         title: 'Fioca',
         type: 'info',
@@ -229,17 +229,17 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     }
     return
   }
-  let trovato: Trovata | null = null
+  let found: FoundRelease | null = null
   try {
-    trovato = await releaseRecente()
+    found = await newerRelease()
   } catch (error) {
-    if (!manuale) return
+    if (!manual) return
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Non riesco a cercare aggiornamenti.', detail: message, buttons: ['OK'] })
     return
   }
-  if (!trovato) {
-    if (manuale) {
+  if (!found) {
+    if (manual) {
       await dialog.showMessageBox({
         title: 'Fioca',
         type: 'info',
@@ -249,51 +249,51 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
     }
     return
   }
-  const avviso = {
+  const notice = {
     title: 'Fioca',
     type: 'info' as const,
-    message: `È pronta la versione ${trovato.version}`,
+    message: `È pronta la versione ${found.version}`,
     detail: 'Fioca scarica l\'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.',
     buttons: ['Installa e riapri', 'Più tardi'],
     defaultId: 0,
     cancelId: 1
   }
-  const scelta =
-    finestra && !finestra.isDestroyed()
-      ? await dialog.showMessageBox(finestra, avviso)
-      : await dialog.showMessageBox(avviso)
-  if (scelta.response !== 0) return
-  const bundle = bundleAttuale()
-  const scaricato = join(app.getPath('temp'), trovato.name)
+  const choice =
+    window && !window.isDestroyed()
+      ? await dialog.showMessageBox(window, notice)
+      : await dialog.showMessageBox(notice)
+  if (choice.response !== 0) return
+  const bundle = currentBundle()
+  const downloaded = join(app.getPath('temp'), found.name)
   // The window may be closed halfway through the download: Fioca stays on anyway.
   /** Shows download progress; 2 means «unknown», -1 removes the bar. */
-  const avanza = (valore: number) => {
-    if (finestra && !finestra.isDestroyed()) finestra.setProgressBar(valore)
+  const setProgress = (value: number) => {
+    if (window && !window.isDestroyed()) window.setProgressBar(value)
   }
   try {
-    avanza(2)
-    await scarica(trovato.url, scaricato)
-    await controllaImpronta(scaricato, trovato.digest)
-    avanza(-1)
+    setProgress(2)
+    await downloadFile(found.url, downloaded)
+    await verifyDigest(downloaded, found.digest)
+    setProgress(-1)
   } catch (error) {
-    avanza(-1)
+    setProgress(-1)
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
     return
   }
   if (process.platform === 'win32') {
     // The Windows installer closes Fioca, updates it and opens it again.
-    spawn(scaricato, [], { detached: true, stdio: 'ignore' }).unref()
+    spawn(downloaded, [], { detached: true, stdio: 'ignore' }).unref()
     app.quit()
     return
   }
-  if (!bundle || !INSTALLATE.includes(bundle)) {
-    await shell.openPath(scaricato)
+  if (!bundle || !INSTALLED_PATHS.includes(bundle)) {
+    await shell.openPath(downloaded)
     return
   }
   try {
-    const volume = monta(scaricato)
-    sostituisciERiapri(volume, scaricato, bundle)
+    const volume = mountDmg(downloaded)
+    swapAndReopen(volume, downloaded, bundle)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({
@@ -303,6 +303,6 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
       detail: `${message} Apro il disco: trascina Fioca in Applicazioni.`,
       buttons: ['OK']
     })
-    await shell.openPath(scaricato)
+    await shell.openPath(downloaded)
   }
 }

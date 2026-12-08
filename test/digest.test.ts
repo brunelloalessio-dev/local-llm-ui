@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { app } from 'electron'
-import { controllaAutomazioni, type Pronta } from '../src/main/automazioni'
+import { checkAutomations, type Finished } from '../src/main/automationRunner'
 import { startChat } from '../src/main/chat'
 import { createService } from '../src/main/service'
 import {
@@ -90,9 +90,9 @@ const chat = () => getState().conversations
  * @param quando The time to pretend it is.
  * @returns The automations whose reply is ready.
  */
-async function giro(quando: Date): Promise<Pronta[]> {
-  const pronte: Pronta[] = []
-  await controllaAutomazioni(quando, (pronta) => pronte.push(pronta))
+async function giro(quando: Date): Promise<Finished[]> {
+  const pronte: Finished[] = []
+  await checkAutomations(quando, (pronta) => pronte.push(pronta))
   return pronte
 }
 

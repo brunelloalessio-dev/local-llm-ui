@@ -3,7 +3,7 @@ import { addressesForOthers } from '../shared/modelLocation'
 import type { Body, OperationName } from '../shared/operations'
 import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
-import { provaOra } from './automazioni'
+import { runNow } from './automationRunner'
 import { setOpenAtLogin } from './loginItem'
 import { compactConversation, BUSY, replyInProgress, stopChat } from './chat'
 import { publish } from './eventStream'
@@ -262,7 +262,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     provaAutomazione: (body, caller) => {
       const automation = getAutomations().find((item) => item.id === boundedText(body.id))
       const refusal = !automation ? 'Questa automazione non c’è più.' : replyInProgress() ? BUSY : ''
-      const chatId = automation && !refusal ? provaOra(automation) : undefined
+      const chatId = automation && !refusal ? runNow(automation) : undefined
       return { ok: !refusal, errore: refusal || undefined, chatId, state: snapshot(caller) }
     }
   }

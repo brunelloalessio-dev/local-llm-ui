@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
-import { PREPARAZIONE } from '../src/main/preparazione'
+import { SETUP } from '../src/main/setup'
 import { loadStore, updateSettings } from '../src/main/store'
 import { missingSpace, isLocalOllama } from '../src/shared/download'
 
@@ -36,9 +36,9 @@ after(() => {
 
 /** Starts a download and waits for the error it ends with. */
 async function errore(nome: string): Promise<string> {
-  await PREPARAZIONE.scarica(nome)
+  await SETUP.scarica(nome)
   for (let giro = 0; giro < 150; giro += 1) {
-    const scritto = (await PREPARAZIONE.stato()).scaricamento?.errore
+    const scritto = (await SETUP.stato()).scaricamento?.errore
     if (scritto) return scritto
     await new Promise((ancora) => setTimeout(ancora, 20))
   }
