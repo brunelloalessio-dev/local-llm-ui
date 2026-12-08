@@ -4,6 +4,7 @@
  *
  * Qui si guarda solo la forma. Limiti e correzioni dei valori restano dove si salvano.
  */
+import { linguaValida } from './lingue/index'
 import { ORA_VALIDA } from './digest'
 import { MODES, type ChatStart, type Documento, type Mode, type Settings, type Versione } from './types'
 
@@ -90,7 +91,8 @@ const FORME: Record<keyof Settings, Forma> = {
   digestOra: (valore) => valore === '' || (typeof valore === 'string' && ORA_VALIDA.test(valore)),
   nota: scritta(),
   quaderni,
-  quadernoId: scritta(80)
+  quadernoId: scritta(80),
+  lingua: linguaValida
 }
 
 /** Solo le impostazioni che esistono e hanno la forma giusta. Le altre restano come sono. */

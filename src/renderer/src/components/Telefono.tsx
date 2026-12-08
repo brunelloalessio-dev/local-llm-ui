@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
+import { it } from '../../../shared/lingue/it'
 import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../shared/types'
 import { MostraQR } from './CodiceQR'
 
 /** Le usa anche la prima domanda del primo avvio. */
 export const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Partial<Settings> }[] = [
-  { id: 'aperta', titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Lume senza chiedere niente, chat comprese.', patch: { soloMac: false, richiediCodice: false } },
-  { id: 'codice', titolo: 'Solo con il mio link', testo: 'Meglio se la rete non è solo tua.', patch: { soloMac: false, richiediCodice: true } },
-  { id: 'nessuno', titolo: 'Nessuno', testo: 'Lume si usa solo da questo computer.', patch: { soloMac: true } }
+  { id: 'aperta', ...it.chiEntra.aperta, patch: { soloMac: false, richiediCodice: false } },
+  { id: 'codice', ...it.chiEntra.codice, patch: { soloMac: false, richiediCodice: true } },
+  { id: 'nessuno', ...it.chiEntra.nessuno, patch: { soloMac: true } }
 ]
 
 export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>

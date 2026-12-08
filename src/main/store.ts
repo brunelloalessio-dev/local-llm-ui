@@ -1,4 +1,5 @@
 import { app, safeStorage } from 'electron'
+import { linguaValida } from '../shared/lingue/index'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { compattaPagine, conservaChat, confrontaChat } from '../shared/archivio'
@@ -63,7 +64,8 @@ export function defaultSettings(): Settings {
     digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
-    quadernoId: 'personale'
+    quadernoId: 'personale',
+    lingua: 'auto'
   }
 }
 
@@ -104,6 +106,7 @@ function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
     digestOra: ORA_VALIDA.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
+    lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
     ...normalizzaQuaderni({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }
@@ -127,7 +130,8 @@ let data: PersistedState = {
     digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
-    quadernoId: 'personale'
+    quadernoId: 'personale',
+    lingua: 'auto'
   },
   conversations: [],
   activeId: null

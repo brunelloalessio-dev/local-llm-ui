@@ -35,6 +35,8 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
+The two questions appear in Italian or English, following the device language. At the top of Settings (**Impostazioni**), **Lingua · Language** fixes it for everyone; for now the rest of Lume is in Italian only.
+
 Then **Prepariamo Lume** (Let's set up Lume) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
 **Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Lume on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.

@@ -1,3 +1,4 @@
+import type { SceltaLingua } from './lingue/index'
 import type { Automazione } from './automazioni'
 import type { EsitoDigest } from './digest'
 
@@ -59,6 +60,8 @@ export type Settings = {
   quaderni: Quaderno[]
   /** Quaderno delle chat nuove. */
   quadernoId: string
+  /** Lingua dell'interfaccia. `auto` segue il dispositivo. */
+  lingua: SceltaLingua
 }
 
 export type ToolTrace = {

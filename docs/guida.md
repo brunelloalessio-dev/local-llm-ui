@@ -8,6 +8,8 @@ Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Win
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
+Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In cima alle **Impostazioni**, **Lingua · Language** la fissa per tutti; per ora il resto di Lume è solo in italiano.
+
 Poi si apre **Prepariamo Lume**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.

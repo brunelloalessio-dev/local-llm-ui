@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { linguaDa, LINGUE, TESTI, type SceltaLingua } from '../../../shared/lingue/index'
 import { nomeDiPython } from '../../../shared/python'
 import { quadernoBase } from '../../../shared/quaderni'
 import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../shared/types'
@@ -94,6 +95,7 @@ export function SettingsModal({
   }
 
   const attivo = quadernoBase(form.quaderni)
+  const testi = TESTI[linguaDa(form.lingua, navigator.language)]
 
   function scriviQuaderno(patch: Partial<Quaderno>) {
     setForm((current) => {
@@ -191,6 +193,17 @@ export function SettingsModal({
           </button>
         </div>
         <div className="space-y-3 text-sm">
+          {/* Prima di tutto, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
+          <Field label="Lingua · Language" hint={testi.lingua.spiegazione}>
+            <select value={form.lingua} onChange={(event) => set('lingua', event.target.value as SceltaLingua)} className="field">
+              <option value="auto">{testi.lingua.automatica}</option>
+              {LINGUE.map((lingua) => (
+                <option key={lingua} value={lingua}>
+                  {TESTI[lingua].nome}
+                </option>
+              ))}
+            </select>
+          </Field>
           {onControlla && (
             <button type="button" onClick={onControlla} className="w-full rounded-xl border border-white/15 px-3 py-2 text-left text-white/85 hover:bg-white/10">
               Controlla che sia tutto a posto
