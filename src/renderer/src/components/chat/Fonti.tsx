@@ -1,6 +1,12 @@
 import type { UiMessage } from '../../../../shared/types'
 import { fontiMessaggio } from './messages'
 
+/**
+ * The sources of an answer, as links that open outside the app.
+ *
+ * @param props.message the answer
+ * @returns the list, or null when it has no sources
+ */
 export function Fonti({ message }: { message: UiMessage }) {
   const fonti = fontiMessaggio(message)
   if (fonti.length === 0) return null

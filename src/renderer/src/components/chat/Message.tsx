@@ -9,6 +9,23 @@ import { condividiTesto, copiaTesto } from './share'
 import { Fonti } from './Fonti'
 import { Lavoro } from './Lavoro'
 
+/**
+ * One message of the chat: the bubble of the user, or the answer with its work, sources,
+ * versions, follow-up questions, notes to keep and buttons.
+ *
+ * @param props.message the message
+ * @param props.streaming true while this answer is being written
+ * @param props.activity what the computer says it is doing, or empty
+ * @param props.canEdit whether the user message can be edited
+ * @param props.canRetry whether the answer can be redone; it also unlocks versions, follow-ups,
+ *   notes and reading aloud
+ * @param props.query text searched in the chat, or empty
+ * @param props.onEdit edits this message
+ * @param props.onRetry asks for the answer again
+ * @param props.onSeguito sends one of the suggested follow-ups
+ * @param props.onMemoria keeps (true) or discards (false) the proposed notes
+ * @returns the user bubble or the answer
+ */
 export function Message({
   message,
   streaming,
@@ -32,15 +49,18 @@ export function Message({
   onSeguito: (text: string) => void
   onMemoria: (tieni: boolean) => void
 }) {
+  // Older versions of a redone answer; the index equal to their number is the current one.
   const precedenti = message.versioni?.length || 0
   const [vista, setVista] = useState(precedenti)
   const [copied, setCopied] = useState(false)
   const [condiviso, setCondiviso] = useState('')
   const [letta, setLetta] = useState(() => inLettura(message.id))
   useEffect(() => suLettura(() => setLetta(inLettura(message.id))), [message.id])
+  // A new answer or a new version brings the view back to the latest.
   useEffect(() => {
     setVista(message.versioni?.length || 0)
   }, [message.id, message.versioni?.length])
+  // While searching, shows the version that contains the searched text.
   useEffect(() => {
     if (!query) return
     const trovata = indiceVersione(message, query)
@@ -48,6 +68,7 @@ export function Message({
   }, [message.id, message.content, message.versioni, query])
   const mostrato = vistaMessaggio(message, vista)
   const ultima = vista >= precedenti
+  // "Copied" goes back to the normal label after a moment.
   useEffect(() => {
     if (!copied && !condiviso) return
     const timer = window.setTimeout(() => {
@@ -99,7 +120,7 @@ export function Message({
         ragionato={mostrato.ragionato}
       />
       {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
-      {/* Le fonti arrivano a risposta finita: prima si sposterebbero a ogni riga. */}
+      {/* Sources show once the answer is over: before that they would move at every line. */}
       {!(streaming && ultima) && <Fonti message={mostrato} />}
       {mostrato.error && <p className="mt-2 text-sm text-red-300">{mostrato.error}</p>}
       {canRetry && !streaming && precedenti > 0 && (

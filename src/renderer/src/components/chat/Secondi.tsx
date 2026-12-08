@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
 
-/** La chat è ancora tutta in italiano: questi testi cambiano lingua insieme al resto della schermata. */
-/** Fuori dai componenti: cambiando chat e tornando il conto non riparte. */
+// Outside the components: switching chat and coming back does not restart the count.
 const partenze = new Map<string, number>()
 
+/**
+ * The seconds spent so far on an answer.
+ *
+ * @param props.messaggio id of the answer
+ * @returns the counter, or null during the first second
+ */
 export function Secondi({ messaggio }: { messaggio: string }) {
   const [adesso, setAdesso] = useState(Date.now)
   if (!partenze.has(messaggio)) partenze.set(messaggio, Date.now())

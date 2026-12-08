@@ -1,6 +1,17 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
-/** Il foglio che si apre sopra la chat: dal basso sul telefono, al centro sul computer. */
+/**
+ * The sheet that opens over the chat: from the bottom on the phone, centred on the computer.
+ * It closes with the button, Escape or a click outside.
+ *
+ * ! The class sheet-panel tells the chat that a sheet is open, so its find shortcut stays off.
+ *
+ * @param props.titolo heading of the sheet
+ * @param props.sotto line under the heading
+ * @param props.onClose closes it
+ * @param props.children its content
+ * @returns the shade and the dialog
+ */
 export function Foglio({
   titolo,
   sotto,
@@ -12,10 +23,16 @@ export function Foglio({
   onClose: () => void
   children: ReactNode
 }) {
+  // A ref keeps the latest onClose without adding the key listener again at every render.
   const chiudi = useRef(onClose)
   chiudi.current = onClose
 
   useEffect(() => {
+    /**
+     * Closes on Escape, unless something inside has already used the key.
+     *
+     * @param event the key pressed
+     */
     const tasto = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) chiudi.current()
     }

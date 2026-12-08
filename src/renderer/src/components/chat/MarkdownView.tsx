@@ -3,13 +3,21 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CodeBlock } from './CodeBlock'
 
+// A node of the HTML tree handed over by rehype, reduced to what is read here.
 type Nodo = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Nodo[] }
 
 /**
- * Mette ogni parola in un suo span: React tiene quelli già a schermo,
- * quindi la dissolvenza parte solo per le parole appena arrivate.
+ * A rehype plugin that puts every word in its own span: React keeps the ones already on screen,
+ * so the fade starts only for the words that have just arrived.
+ *
+ * @returns the transform applied to the tree
  */
 function parolaPerParola() {
+  /**
+   * Splits the text of a node and of its children into words. Code is left untouched.
+   *
+   * @param nodo the node, changed in place
+   */
   const dividi = (nodo: Nodo) => {
     if (!nodo.children || nodo.tagName === 'pre' || nodo.tagName === 'code') return
     nodo.children = nodo.children.flatMap((figlio): Nodo[] => {
@@ -30,7 +38,14 @@ function parolaPerParola() {
   return (albero: Nodo) => dividi(albero)
 }
 
-/** Con `memo` a ogni parola che arriva si ridisegna solo la risposta in corso, non tutta la chat. */
+/**
+ * An answer written in Markdown. Links open outside the app and remote images are not loaded.
+ * Thanks to `memo`, each arriving word redraws only the answer in progress, not the whole chat.
+ *
+ * @param props.text the Markdown
+ * @param props.streaming true while it is still being written
+ * @returns the formatted answer
+ */
 export const MarkdownView = memo(function MarkdownView({ text, streaming }: { text: string; streaming?: boolean }) {
   return (
     <div className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}>
@@ -38,6 +53,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
         remarkPlugins={[remarkGfm]}
         rehypePlugins={streaming ? [parolaPerParola] : []}
         components={{
+          // The frame is drawn by the code renderer below: the default <pre> would double it.
           pre({ children }) {
             return <>{children}</>
           },
@@ -48,6 +64,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
             if (inline) {
               return <code className={className}>{children}</code>
             }
+            // While streaming, plain code: colouring it again at every word would be wasted work.
             if (streaming) {
               return (
                 <pre className="my-3 overflow-x-auto rounded-xl border border-white/10 bg-[#101010] px-3 py-3 text-[13px]">
@@ -57,8 +74,8 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
             }
             return <CodeBlock code={raw} lang={lang} />
           },
-          // Un'immagine remota partirebbe da sola e porterebbe fuori ciò che c'è nel suo indirizzo.
-          // Resta un collegamento, con il sito in chiaro: la apre solo chi tocca.
+          // ! A remote image would load by itself and carry out whatever is in its address.
+          // It stays a link, with the site in the open: only whoever taps it opens it.
           img({ src, alt }) {
             const href = typeof src === 'string' ? src : ''
             if (!/^https?:\/\//i.test(href)) return <span>{alt || 'Immagine'}</span>
@@ -66,7 +83,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
             try {
               sito = new URL(href).hostname
             } catch {
-              /* resta l'indirizzo intero */
+              /* keeps the whole address */
             }
             return (
               <a

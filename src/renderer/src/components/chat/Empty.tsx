@@ -1,5 +1,15 @@
 import { Mark } from '../common/Mark'
 
+/**
+ * The new chat: the flame, the question and a ready-made idea to tap.
+ *
+ * ! LuceNuovaChat finds the flame through data-fiamma and tilts it through data-inclina.
+ *
+ * @param props.esterno outside service that receives the questions, or null
+ * @param props.quadernoNome name of the project, if the chat is in one
+ * @param props.onPick sends the chosen idea
+ * @returns the centred welcome
+ */
 export function Empty({
   esterno,
   quadernoNome,
@@ -33,6 +43,7 @@ export function Empty({
             key={idea}
             type="button"
             onClick={() => onPick(idea)}
+            // Each idea comes in after the flame has lit (--accensione), one after the other.
             style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (indice + 3)}ms)` }}
             className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >

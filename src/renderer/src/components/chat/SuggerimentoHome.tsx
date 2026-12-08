@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
 
+/**
+ * A hint to add Fioca to the Home screen, only on iPhone and iPad, in the browser.
+ *
+ * @returns the line, or null elsewhere and when already opened from the icon
+ */
 export function SuggerimentoHome() {
   const [mostra, setMostra] = useState(false)
 
@@ -8,7 +13,7 @@ export function SuggerimentoHome() {
     const sola =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true
-    // Nel browser window.lume c'è già: è il ponte verso il computer.
+    // In the browser window.lume exists too: it is the bridge to the computer.
     setMostra(ios && !sola && window.lume?.kind === 'remote')
   }, [])
 

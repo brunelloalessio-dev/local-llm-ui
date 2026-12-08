@@ -1,5 +1,18 @@
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 
+/**
+ * The find field of a chat: what to look for, which match is shown and the arrows to move.
+ * Enter goes to the next match, Shift+Enter to the previous one, Escape closes.
+ *
+ * @param props.value the searched text
+ * @param props.onChange called with the new text
+ * @param props.indice number of the current match, counted from 1 (0 when there is none)
+ * @param props.totale how many matches there are
+ * @param props.onPrev goes to the previous match
+ * @param props.onNext goes to the next match
+ * @param props.onClose closes the search
+ * @returns the search row
+ */
 export function BarraTrova({
   value,
   onChange,

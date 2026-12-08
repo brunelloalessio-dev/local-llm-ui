@@ -10,6 +10,7 @@ import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 import 'highlight.js/styles/github-dark.css'
 
+// Only the languages likely to show up are registered, to keep the bundle small.
 hljs.registerLanguage('bash', bash)
 hljs.registerLanguage('sh', bash)
 hljs.registerLanguage('css', css)
@@ -28,19 +29,42 @@ hljs.registerLanguage('jsx', typescript)
 hljs.registerLanguage('html', xml)
 hljs.registerLanguage('xml', xml)
 
+/**
+ * Makes plain text safe to be inserted as HTML.
+ *
+ * @param value the raw text
+ * @returns the text with &, < and > turned into entities
+ */
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+/**
+ * Colours a piece of code.
+ *
+ * ! The result goes into dangerouslySetInnerHTML: every path must return escaped HTML.
+ *
+ * @param code the source to colour
+ * @param lang language written after the opening fence, if any
+ * @returns HTML; for an unknown language, the escaped code without colours
+ */
 function highlight(code: string, lang?: string): string {
   if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, { language: lang }).value
   return escapeHtml(code)
 }
 
+/**
+ * A block of code with its language and a button to copy it.
+ *
+ * @param props.code the source to show
+ * @param props.lang its language, if known
+ * @returns the framed block
+ */
 export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   const [copied, setCopied] = useState(false)
   const html = useMemo(() => highlight(code, lang), [code, lang])
 
+  /** Copies the code and shows the confirmation on the button for a moment. */
   async function copy() {
     await navigator.clipboard.writeText(code)
     setCopied(true)

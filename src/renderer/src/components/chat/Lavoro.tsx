@@ -7,11 +7,22 @@ import { Attivita } from './Attivita'
 import { Pensiero } from './Pensiero'
 import { Trace } from './Trace'
 
+// The chat is still all in Italian: these texts will follow the language with the rest of the screen.
 const TESTI_LAVORO = TESTI.it.lavoro
 
 /**
- * Sopra la risposta: mentre lavora la candela, il ragionamento che scorre e i siti che compaiono;
- * poi una riga sola, che si apre. Senza ragionamento né ricerche si ritira appena arriva il testo.
+ * Above the answer: while working, the candle, the scrolling reasoning and the sites as they appear;
+ * afterwards a single line that opens. With no reasoning and no searches it folds away
+ * as soon as the text arrives.
+ *
+ * @param props.passi tool calls made for this answer
+ * @param props.inCorso true while the answer is being written
+ * @param props.scritto true once some of the answer text is there
+ * @param props.activity what the computer says it is doing, or empty
+ * @param props.messaggio id of the answer, used to count the seconds
+ * @param props.pensiero reasoning of the model, or empty
+ * @param props.ragionato how long it reasoned, if known
+ * @returns the block, or null when there is nothing to tell
  */
 export function Lavoro({
   passi,
@@ -30,13 +41,15 @@ export function Lavoro({
   pensiero: string
   ragionato?: number
 }) {
+  // Remembers that this block was shown while working, so it can fold with its animation
+  // instead of vanishing when the answer ends.
   const [vissuta] = useState(inCorso)
   const pagine = pagineLette(passi)
   const rimane = passi.length > 0 || Boolean(pensiero)
   const aperta = inCorso && (!scritto || rimane)
-  // Una chat riletta senza niente da raccontare non occupa nemmeno lo spazio.
+  // A reopened chat with nothing to tell takes no space at all.
   if (!rimane && !inCorso && !vissuta) return null
-  // «Scrivo…» arriva dal computer anche prima della prima parola.
+  // ! "Scrivo…" is compared as text: the computer sends it even before the first word.
   const pensa = !scritto && (!activity || activity === 'Scrivo…')
   const testo = pensa ? TESTI_LAVORO.pensa : activity || 'Scrivo…'
   return (

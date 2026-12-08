@@ -4,7 +4,27 @@ import { installato } from '../../../../shared/modelli'
 import type { Conversation, OllamaStatus } from '../../../../shared/types'
 import { Sistema } from './Sistema'
 
-/** The lines between the messages and the composer: what is wrong, what to do, the selected quote. */
+/**
+ * The lines between the messages and the composer: what is wrong, what to do, the selected quote.
+ *
+ * @param props.conversation the open chat, or null for a new one
+ * @param props.status state of the model server, null while unknown
+ * @param props.model the model chosen for this chat
+ * @param props.busy true while an answer is being written
+ * @param props.contesto how full the model context is, null if unknown
+ * @param props.percento the same as a percentage, null when it cannot be computed
+ * @param props.onSistema opens the setup checklist; missing where it cannot be fixed from here
+ * @param props.onCompatta shortens the chat to free some context
+ * @param props.compattaErrore why compacting failed, or empty
+ * @param props.chatCondivisa outcome of sharing the chat
+ * @param props.erroreFile why an attachment was refused, or empty
+ * @param props.avviso warning about the answer in progress
+ * @param props.suggerimento hint shown once the answer is over
+ * @param props.citazione text selected in a message, or empty
+ * @param props.traduciCitazione asks to translate the quote
+ * @param props.chiediCitazione asks about the quote
+ * @returns only the notices that apply, possibly none
+ */
 export function ChatNotices({
   conversation,
   status,

@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 
+/**
+ * An on/off button of the composer, with a tooltip.
+ *
+ * @param props.pressed whether it is on
+ * @param props.disabled whether it can be pressed
+ * @param props.label name read by screen readers
+ * @param props.hint text of the tooltip
+ * @param props.onClick toggles it
+ * @param props.children icon and short name
+ * @returns the button with its tooltip
+ */
 export function Flag({
   pressed,
   disabled,

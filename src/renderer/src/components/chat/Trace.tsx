@@ -1,5 +1,11 @@
 import type { ToolTrace } from '../../../../shared/types'
 
+/**
+ * One tool call, closed on its label and open on the details.
+ *
+ * @param props.trace the call
+ * @returns the expandable row
+ */
 export function Trace({ trace }: { trace: ToolTrace }) {
   return (
     <details className="group rounded-xl bg-white/[0.04] px-3 py-2 text-sm text-white/65">

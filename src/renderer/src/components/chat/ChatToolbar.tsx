@@ -3,7 +3,23 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { Conversation } from '../../../../shared/types'
 import { BarraTrova } from './BarraTrova'
 
-/** The buttons above a chat, one bar for the computer and one for the phone, with the find field. */
+/**
+ * The buttons above a chat, one bar for the computer and one for the phone, with the find field.
+ *
+ * @param props.conversation the open chat, or null for a new one
+ * @param props.busy true while an answer is being written (sharing is off meanwhile)
+ * @param props.trova the searched text
+ * @param props.setTrova changes the searched text
+ * @param props.trovaAperta whether the find field is open
+ * @param props.setTrovaAperta opens or closes the find field
+ * @param props.indici positions of the messages that match
+ * @param props.cursore which of those matches is current, counted from 0
+ * @param props.vaiTrova moves among the matches: -1 back, 1 forward
+ * @param props.condividiChat shares the whole chat
+ * @param props.onNew starts a new chat
+ * @param props.onOpenMenu opens the list of chats (phone only)
+ * @returns both bars; CSS shows the one that fits the screen
+ */
 export function ChatToolbar({
   conversation,
   busy,

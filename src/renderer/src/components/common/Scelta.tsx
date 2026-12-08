@@ -1,7 +1,16 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Check, ChevronsUpDown } from 'lucide-react'
 
-/** Al posto del menu a tendina del sistema: stessa cornice e stesso elenco su Mac, Windows e telefono. */
+/**
+ * Replaces the system drop-down: same frame and same list on Mac, Windows and phone.
+ *
+ * @param props.label what is being chosen, for screen readers
+ * @param props.value id of the chosen entry
+ * @param props.voci entries as [id, name] pairs
+ * @param props.onChange called with the id picked
+ * @param props.larga takes the whole width
+ * @returns the button and its menu
+ */
 export function Scelta({
   label,
   value,

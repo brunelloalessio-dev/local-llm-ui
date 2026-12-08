@@ -18,6 +18,43 @@ import { condividiTesto } from './share'
 import { Message } from './Message'
 import { Attivita } from './Attivita'
 
+/**
+ * The chat screen: toolbar, messages or the empty chat, notices, composer and where the data goes.
+ * It keeps scrolling, find in chat, the selected quote and dropped files.
+ *
+ * @param props.conversation the open chat, or null for a new one
+ * @param props.status state of the model server, null while unknown
+ * @param props.draft text being written; onDraft changes it
+ * @param props.image attached photo as a data URL, or null; onImage changes it
+ * @param props.documenti attached documents; onDocumenti changes them
+ * @param props.cercaIniziale text to look for as soon as the chat opens
+ * @param props.quadernoNome name of the project the chat belongs to
+ * @param props.busy true while the model is working
+ * @param props.activity what it is doing, or empty
+ * @param props.streamingMessageId id of the answer being written, or null
+ * @param props.onSend sends the given text, or the draft
+ * @param props.onSeguito sends a suggested follow-up
+ * @param props.onCitazione sends a question about a selected passage
+ * @param props.onMemoria keeps or discards the proposed notes
+ * @param props.onNew starts a new chat
+ * @param props.onStop stops the answer
+ * @param props.onMode changes the mode of the chat
+ * @param props.onModel changes its model
+ * @param props.onWebSearch turns web search on or off
+ * @param props.think whether the model reasons before answering; onThink changes it
+ * @param props.onOpenMenu opens the list of chats (phone)
+ * @param props.onEditLast edits the last user message
+ * @param props.onRetryLast redoes the last answer
+ * @param props.onCompatta shortens the context
+ * @param props.compattaErrore why that failed, or empty
+ * @param props.avviso warning about the answer in progress
+ * @param props.suggerimento what to do now, during a first try
+ * @param props.onSistema opens the setup checklist
+ * @param props.numCtx context size set for the model
+ * @param props.esterno outside service that receives the questions, or null
+ * @param props.scadenza notice about chats close to deletion
+ * @returns the whole chat column
+ */
 export function ChatPane({
   conversation,
   status,
@@ -85,17 +122,18 @@ export function ChatPane({
   onCompatta: () => void
   compattaErrore: string
   avviso?: string
-  /** Cosa fare adesso, durante una delle prime prove. */
+  /** What to do now, during one of the first tries. */
   suggerimento?: string
-  /** Solo sul computer: apre la lista di controllo. */
+  /** Only on the computer: opens the setup checklist. */
   onSistema?: () => void
   numCtx: number
-  /** Dove vanno le domande, se non restano sul computer: dipende dal server e dal modello della chat. */
+  /** Where the questions go if they leave the computer: depends on the server and the chat's model. */
   esterno: string | null
-  /** L'avviso delle chat che stanno per essere cancellate. */
+  /** The notice about the chats that are about to be deleted. */
   scadenza?: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
+  // Whether the view follows the bottom as the answer grows.
   const stick = useRef(true)
   const [trovaAperta, setTrovaAperta] = useState(false)
   const [trova, setTrova] = useState('')
@@ -105,6 +143,7 @@ export function ChatPane({
   const { sopra, erroreFile, entraFile, muoviFile, esciFile, lasciaFile } = useFileDrop({ documenti, onImage, onDocumenti })
   const chatId = conversation?.id || ''
   const query = trova.trim().toLocaleLowerCase('it')
+  // Messages that match: their text, the names of their documents and their older versions.
   const indici = !query
     ? []
     : (conversation?.messages ?? []).flatMap((message, index) => {
@@ -126,6 +165,7 @@ export function ChatPane({
     : null
   const percento = contesto?.quota == null ? null : Math.round(contesto.quota * 100)
 
+  // Another chat starts clean; leaving it also stops the reading aloud.
   useEffect(() => {
     setTrova(cercaIniziale || '')
     setTrovaAperta(Boolean(cercaIniziale))
@@ -141,14 +181,20 @@ export function ChatPane({
     return () => window.clearTimeout(timer)
   }, [chatCondivisa])
 
+  // A new answer silences the reading of the old one.
   useEffect(() => {
     if (busy) fermaVoce()
   }, [busy])
 
-  // ⌘F sul Mac, Ctrl+F altrove: cerca in questa chat. Sul Mac Ctrl+F resta al cursore.
+  // ⌘F on the Mac, Ctrl+F elsewhere: find in this chat. On the Mac Ctrl+F stays with the cursor.
   useEffect(() => {
     if (vuota) return
     const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+    /**
+     * Opens the find field on the shortcut, unless a sheet is open.
+     *
+     * @param event the key pressed
+     */
     const tasto = (event: KeyboardEvent) => {
       const comando = mac ? event.metaKey : event.ctrlKey
       if (!comando || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
@@ -156,7 +202,7 @@ export function ChatPane({
       event.preventDefault()
       setTrovaAperta(true)
       requestAnimationFrame(() => {
-        // Le barre sono due, per computer e telefono: si prende quella che si vede.
+        // There are two bars, for computer and phone: take the visible one.
         const campo = [...document.querySelectorAll<HTMLInputElement>('[data-trova]')].find((el) => el.offsetParent)
         campo?.focus()
         campo?.select()
@@ -170,12 +216,14 @@ export function ChatPane({
     setCursore(0)
   }, [query])
 
-  // Un solo inseguimento, che va avanti da un aggiornamento all'altro.
+  // A single chase of the bottom, which carries on from one update to the next.
   const inseguo = useRef(0)
   const scorrimentoPrima = useRef(0)
 
+  /** Glides towards the bottom, a fifth of what is left at each frame. Does nothing if already gliding. */
   function insegui() {
     if (inseguo.current) return
+    /** One step of the glide; it ends at the bottom or when the reader scrolls away. */
     const passo = () => {
       const el = scroller.current
       const manca = el ? el.scrollHeight - el.clientHeight - el.scrollTop : 0
@@ -194,7 +242,7 @@ export function ChatPane({
   useEffect(() => {
     const el = scroller.current
     if (!el || !stick.current || query) return
-    // Mentre arriva la risposta si scivola verso il fondo, non a scatti. Aprendo una chat si va subito.
+    // While the answer arrives the view glides to the bottom, without jumps. Opening a chat goes at once.
     if (streamingMessageId && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) insegui()
     else el.scrollTop = el.scrollHeight
   }, [conversation?.messages, activity, streamingMessageId, query])
@@ -206,7 +254,9 @@ export function ChatPane({
     document.getElementById(`msg-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [corrente, conversation?.messages, query])
 
+  // A selection inside the text of an answer becomes a quote to ask about.
   useEffect(() => {
+    /** Reads the current selection: too short, too long or outside an answer clears the quote. */
     const aggiorna = () => {
       const sel = window.getSelection()
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
@@ -230,6 +280,7 @@ export function ChatPane({
     return () => document.removeEventListener('selectionchange', aggiorna)
   }, [])
 
+  /** Sends a request to explain the selected passage. */
   function chiediCitazione() {
     if (!citazione || busy) return
     const testo = `Spiegami questo passaggio, restando su quello che dice:\n\n> ${citazione}`
@@ -238,6 +289,7 @@ export function ChatPane({
     onCitazione(testo)
   }
 
+  /** Sends a request to translate the selected passage, to or from Italian. */
   function traduciCitazione() {
     if (!citazione || busy) return
     const testo = `Traduci questo passaggio. Se è in italiano, traducilo in inglese. Se è in un'altra lingua, traducilo in italiano. Resta fedele al testo:\n\n> ${citazione}`
@@ -246,6 +298,7 @@ export function ChatPane({
     onCitazione(testo)
   }
 
+  /** Shares the whole chat as text, or copies it where sharing is not available. */
   function condividiChat() {
     if (!conversation || conversation.messages.length === 0 || busy) return
     void condividiTesto(testoChat(conversation)).then((esito) => {
@@ -253,6 +306,11 @@ export function ChatPane({
     })
   }
 
+  /**
+   * Moves among the matches, wrapping around at both ends.
+   *
+   * @param verso -1 for the previous one, 1 for the next
+   */
   function vaiTrova(verso: number) {
     if (!indici.length) return
     setCursore((indice) => (indice + verso + indici.length) % indici.length)
@@ -295,7 +353,7 @@ export function ChatPane({
         onScroll={(event) => {
           const el = event.currentTarget
           const manca = el.scrollHeight - el.scrollTop - el.clientHeight
-          // Si stacca solo chi torna su: un blocco alto appena comparso non conta.
+          // ! Only scrolling back up detaches from the bottom: a tall block that has just appeared does not count.
           if (manca < 2) stick.current = true
           else if (el.scrollTop < scorrimentoPrima.current - 1) stick.current = false
           else if (manca < 80) stick.current = true
@@ -336,7 +394,7 @@ export function ChatPane({
                 />
                 </div>
               ))}
-              {/* Durante una risposta la riga sta dentro la risposta: qui resta per il riassunto. */}
+              {/* During an answer the status line sits inside it: here it stays for the summary. */}
               {busy && activity && !streamingMessageId && <Attivita testo={activity} />}
             </div>
           )}

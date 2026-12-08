@@ -1,6 +1,18 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Check, ChevronDown } from 'lucide-react'
 
+/**
+ * A small menu of the composer, opening upwards, with a tick on the chosen entry.
+ *
+ * @param props.label title of the menu, also read by screen readers
+ * @param props.value id of the chosen entry
+ * @param props.display text on the closed button
+ * @param props.disabled whether it can be opened
+ * @param props.compatto limits the width of the button
+ * @param props.items entries; one with an empty id cannot be chosen
+ * @param props.onChange called with the id picked
+ * @returns the button and its menu
+ */
 export function MenuScelta({
   label,
   value,

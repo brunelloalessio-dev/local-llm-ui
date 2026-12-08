@@ -12,6 +12,25 @@ import { etichettaModello } from './modelNames'
 import { MenuScelta } from './MenuScelta'
 import { Flag } from './Flag'
 
+/**
+ * The box where the message is written: attachments, text, mode and model, Web, reasoning,
+ * dictation and the button that sends or stops. Enter sends, Shift+Enter goes to a new line.
+ *
+ * @param props.value the text; onChange changes it
+ * @param props.image attached photo as a data URL, or null; onImage changes it
+ * @param props.documenti attached documents; onDocumenti changes them
+ * @param props.onSubmit sends the message
+ * @param props.onStop stops the answer
+ * @param props.busy true while the model is working
+ * @param props.mode mode of the chat; onMode changes it
+ * @param props.model chosen model; onModel changes it
+ * @param props.models models offered by the server
+ * @param props.webSearch whether web search is on; onWebSearch changes it
+ * @param props.think whether reasoning is on; onThink changes it
+ * @param props.disabled true when the model server does not answer
+ * @param props.spazio characters of documents that fit whole in the context
+ * @returns the composer
+ */
 export function Composer({
   value,
   onChange,
@@ -53,7 +72,7 @@ export function Composer({
   think: boolean
   onThink: (value: boolean) => void
   disabled: boolean
-  /** Caratteri di documenti che entrano interi nel contesto. */
+  /** Characters of documents that fit whole in the context. */
   spazio: number
 }) {
   const { lingua, testi: tutti } = useLingua()
@@ -61,22 +80,26 @@ export function Composer({
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const docFile = useRef<HTMLInputElement>(null)
+  // How to stop the dictation in progress, and the text that was there when it started.
   const fermaDetta = useRef<(() => void) | null>(null)
   const baseDetta = useRef('')
   const [ascolto, setAscolto] = useState(false)
   const [allegatoErrore, setAllegatoErrore] = useState('')
 
+  /** Stops listening, if it was. */
   function fermaDettatura() {
     fermaDetta.current?.()
     fermaDetta.current = null
     setAscolto(false)
   }
 
+  /** The microphone button: starts the dictation, or stops it. */
   function detta() {
     if (ascolto) {
       fermaDettatura()
       return
     }
+    // Dictation sends the whole phrase again as it improves: it is appended to what was there before.
     baseDetta.current = value.trim()
     setAllegatoErrore('')
     setAscolto(true)
@@ -94,13 +117,20 @@ export function Composer({
     )
   }
 
+  // Once a message is on its way the microphone goes off.
   useEffect(() => {
     if (!busy) return
     fermaDettatura()
   }, [busy])
 
+  // ! Leaving the screen must not leave the microphone on.
   useEffect(() => () => fermaDetta.current?.(), [])
 
+  /**
+   * Reads and attaches documents, up to the limit.
+   *
+   * @param files the chosen files
+   */
   async function aggiungiDocumenti(files: File[]) {
     const prossimo = [...documenti]
     let errore = ''
@@ -119,6 +149,11 @@ export function Composer({
     if (prossimo.length !== documenti.length) onDocumenti(prossimo)
   }
 
+  /**
+   * Attaches a pasted picture; pasted text is left to the textarea.
+   *
+   * @param event the paste event
+   */
   function incolla(event: ClipboardEvent<HTMLTextAreaElement>) {
     const voci = [...(event.clipboardData?.items || [])]
     const foto = voci.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile()
@@ -134,6 +169,7 @@ export function Composer({
       })
   }
 
+  // The box grows with the text up to a limit; resetting first lets it shrink too.
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -141,6 +177,7 @@ export function Composer({
     el.style.height = `${Math.min(el.scrollHeight, 180)}px`
   }, [value])
 
+  // The chat's model stays in the list even if the server no longer offers it.
   const options = models.includes(model) || !model ? models : [model, ...models]
   const canSend = !disabled && Boolean(value.trim() || image || documenti.length) && Boolean(model)
 
@@ -209,6 +246,7 @@ export function Composer({
           className="hidden"
           onChange={(event) => {
             const scelto = event.target.files?.[0]
+            // Cleared so that choosing the same file again fires the change.
             event.target.value = ''
             if (!scelto) return
             void preparaFoto(scelto, tutti.allegati)
