@@ -61,7 +61,10 @@ export async function startFakeOllama() {
      * @param start The only piece of text it sends.
      * @returns the reply, which says when the app drops it
      */
-    hold: (start: string): Held => (held = { start, dropped: false }),
+    hold: (start: string): Held => {
+      held = { start, dropped: false }
+      return held
+    },
     close: () => {
       server.closeAllConnections()
       server.close()
