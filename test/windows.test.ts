@@ -5,7 +5,7 @@ import { fileAdatto } from '../src/main/aggiorna'
 import { indirizzoDiCasa } from '../src/main/annuncio'
 import { pythonDiPartenza } from '../src/main/percorsi'
 import { chiedeIndirizzo, rispostaIndirizzo } from '../src/shared/mdns'
-import { nomeDiPython } from '../src/shared/python'
+import { isPythonName } from '../src/shared/python'
 
 /** A fake network card with one IPv4 address. */
 const rete = (address: string, mac = 'aa:bb:cc:dd:ee:ff') => [
@@ -22,10 +22,10 @@ test('su Windows si preferisce la Wi-Fi alle schede virtuali', () => {
 })
 
 test('python si riconosce anche con .exe, e nient’altro passa', () => {
-  assert.ok(nomeDiPython('C:\\Users\\a\\AppData\\Local\\Lume\\python\\Scripts\\python.exe'))
-  assert.ok(nomeDiPython('/Users/a/Documents/llm-locale/.venv/bin/python3.12'))
-  assert.ok(!nomeDiPython('C:\\Windows\\System32\\cmd.exe'))
-  assert.ok(!nomeDiPython('/bin/sh'))
+  assert.ok(isPythonName('C:\\Users\\a\\AppData\\Local\\Lume\\python\\Scripts\\python.exe'))
+  assert.ok(isPythonName('/Users/a/Documents/llm-locale/.venv/bin/python3.12'))
+  assert.ok(!isPythonName('C:\\Windows\\System32\\cmd.exe'))
+  assert.ok(!isPythonName('/bin/sh'))
   assert.match(pythonDiPartenza('win32'), /Scripts.python\.exe$/)
   assert.match(pythonDiPartenza('darwin'), /\.venv.bin.python$/)
 })

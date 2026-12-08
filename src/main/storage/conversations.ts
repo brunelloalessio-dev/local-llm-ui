@@ -1,6 +1,6 @@
 import { compareChats } from '../../shared/retention'
 import { attachmentsOf } from '../../shared/attachments'
-import { eRiassunto } from '../../shared/riassunto'
+import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { data } from './state'
@@ -163,7 +163,7 @@ export function rewindLastTurn(id: string): {
   // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.
   for (let i = conversation.transcript.length - 1; i >= 0; i -= 1) {
     const message = conversation.transcript[i]
-    if (message.role !== 'user' || message.hidden || eRiassunto(message, i)) continue
+    if (message.role !== 'user' || message.hidden || isSummary(message, i)) continue
     conversation.transcript = conversation.transcript.slice(0, i)
     break
   }
@@ -171,7 +171,7 @@ export function rewindLastTurn(id: string): {
     conversation.title = 'Nuova chat'
     conversation.transcript = []
   }
-  conversation.contestoCompatto = conversation.transcript.some(eRiassunto)
+  conversation.contestoCompatto = conversation.transcript.some(isSummary)
   delete conversation.contestoToken
   saveConversation(conversation)
   return { text, image, documento, documenti }

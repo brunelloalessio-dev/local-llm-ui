@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { compattaConversazione, startChat, stopChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, rewindLastTurn, saveConversation, updateSettings } from '../src/main/store'
-import { testoPerRiassunto } from '../src/shared/riassunto'
+import { textToSummarize } from '../src/shared/summary'
 
 /** A fake model that keeps aside what it is asked to summarise; «trattieni» leaves it unanswered. */
 let daRiassumere: string[] = []
@@ -85,7 +85,7 @@ test('una chat lunga si riassume tutta, a parti', async () => {
 })
 
 test('al riassunto vanno gli appunti dei documenti, non i risultati grezzi', () => {
-  const testo = testoPerRiassunto([
+  const testo = textToSummarize([
     { role: 'user', content: 'Riassumi\n\nAppunti del documento: la rata è 300 euro' },
     { role: 'tool', content: '{"content":"grezzo"}' },
     { role: 'user', content: 'sollecito', hidden: true },

@@ -1,6 +1,6 @@
 import { powerSaveBlocker } from 'electron'
 import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
-import { testoPerRiassunto, turniDalRiassunto } from '../../shared/riassunto'
+import { textToSummarize, turnsFromSummary } from '../../shared/summary'
 import type { Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
 import { getConversation, getSettings, saveConversation } from '../store'
@@ -72,7 +72,7 @@ export async function compattaConversazione(
   }
   const turni = conversation.transcript
   const quanti = turni.length
-  const testo = testoPerRiassunto(turni)
+  const testo = textToSummarize(turni)
   if (testo.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
   const settings = getSettings()
   const controller = new AbortController()
@@ -95,7 +95,7 @@ export async function compattaConversazione(
   if (fresco.transcript !== turni || fresco.transcript.length !== quanti) {
     return { ok: false, errore: 'Intanto la chat è cambiata. Riprova.' }
   }
-  fresco.transcript = turniDalRiassunto(riassunto)
+  fresco.transcript = turnsFromSummary(riassunto)
   fresco.contestoCompatto = true
   delete fresco.contestoToken
   saveConversation(fresco)

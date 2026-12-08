@@ -5,10 +5,10 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { PREPARAZIONE } from '../src/main/preparazione'
 import { createConversation, getState, loadStore, updateSettings } from '../src/main/store'
-import { installato, modelloConsigliato } from '../src/shared/modelli'
+import { isInstalled, recommendedModel } from '../src/shared/recommendedModel'
 import { completedTries } from '../src/shared/firstTries'
-import { versioneBasta } from '../src/shared/python'
-import { leggiRiga, somma, type Strati } from '../src/shared/scaricamento'
+import { isVersionEnough } from '../src/shared/python'
+import { readPullLine, sumLayers, type Layers } from '../src/shared/download'
 
 // What the fake Ollama has downloaded and the `num_ctx` of its last chat request.
 let scaricati: string[] = []
@@ -52,7 +52,7 @@ async function finoA(vero: () => Promise<boolean>) {
 
 test('ogni computer ha il suo modello consigliato', () => {
   /** Recommended model for a computer with this memory, Mac or not, and this video memory (GB). */
-  const nome = (memoriaGb: number, mac: boolean, videoGb?: number) => modelloConsigliato({ memoriaGb, mac, videoGb }).nome
+  const nome = (memoriaGb: number, mac: boolean, videoGb?: number) => recommendedModel({ memoriaGb, mac, videoGb }).nome
   assert.equal(nome(8, true), 'gemma4:e2b-it-qat')
   assert.equal(nome(16, true), 'gemma4:12b-it-qat')
   assert.equal(nome(24, true), 'gemma4:26b-a4b-it-qat')
@@ -63,20 +63,20 @@ test('ogni computer ha il suo modello consigliato', () => {
   assert.equal(nome(15.7, false, 7.99), 'gemma4:e2b-it-qat')
   assert.equal(nome(31.8, false, 11.99), 'gemma4:12b-it-qat')
   assert.equal(nome(63.8, false, 23.99), 'gemma4:26b-a4b-it-qat')
-  assert.ok(installato(['llama3:latest'], 'llama3'))
-  assert.ok(!installato(['gemma4:12b-it-qat'], 'gemma4'))
+  assert.ok(isInstalled(['llama3:latest'], 'llama3'))
+  assert.ok(!isInstalled(['gemma4:12b-it-qat'], 'gemma4'))
 })
 
 test('lo scaricamento si somma pezzo per pezzo', () => {
-  const strati: Strati = new Map()
-  leggiRiga(strati, '{"digest":"a","total":10,"completed":4}')
-  leggiRiga(strati, '{"digest":"b","total":30}')
-  leggiRiga(strati, '{"digest":"a","total":10,"completed":10}')
-  assert.deepEqual(somma(strati), { fatto: 10, totale: 40 })
-  assert.deepEqual(leggiRiga(strati, '{"status":"success"}'), { finito: true })
-  assert.deepEqual(leggiRiga(strati, '{"error":"no"}'), { errore: 'no' })
-  assert.deepEqual(leggiRiga(strati, 'non è json'), {})
-  assert.ok(versioneBasta('3.10\n') && versioneBasta('3.14') && !versioneBasta('3.9') && !versioneBasta(''))
+  const strati: Layers = new Map()
+  readPullLine(strati, '{"digest":"a","total":10,"completed":4}')
+  readPullLine(strati, '{"digest":"b","total":30}')
+  readPullLine(strati, '{"digest":"a","total":10,"completed":10}')
+  assert.deepEqual(sumLayers(strati), { fatto: 10, totale: 40 })
+  assert.deepEqual(readPullLine(strati, '{"status":"success"}'), { finito: true })
+  assert.deepEqual(readPullLine(strati, '{"error":"no"}'), { errore: 'no' })
+  assert.deepEqual(readPullLine(strati, 'non è json'), {})
+  assert.ok(isVersionEnough('3.10\n') && isVersionEnough('3.14') && !isVersionEnough('3.9') && !isVersionEnough(''))
 })
 
 test('scarica il modello e lo mette di partenza, anche nella chat vuota', async () => {

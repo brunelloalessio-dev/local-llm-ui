@@ -9,8 +9,8 @@ import { readdirSync, readFileSync, realpathSync, statSync } from 'fs'
 import { homedir } from 'os'
 import { basename, extname, isAbsolute, join, sep } from 'path'
 import { fileURLToPath } from 'url'
-import { percorsiNelTesto } from '../shared/fileScritti'
-import { servizioEsterno } from '../shared/modello'
+import { pathsInText } from '../shared/typedPaths'
+import { externalService } from '../shared/modelLocation'
 import type { FileGuardati, GiaAllegati } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
@@ -57,7 +57,7 @@ function vero(scritto: string): string | null {
  */
 function trovaNelTesto(testo: string): Trovato[] {
   const trovati = new Map<string, Trovato>()
-  for (const candidati of percorsiNelTesto(testo)) {
+  for (const candidati of pathsInText(testo)) {
     for (const scritto of candidati) {
       const percorso = vero(scritto)
       if (!percorso) continue
@@ -170,10 +170,10 @@ function spiega(errore: unknown, percorso: string): string {
 async function doveEsce(modello: string): Promise<string | null> {
   const settings = getSettings()
   const scelto = modello || settings.defaultModel
-  const subito = servizioEsterno(settings, scelto)
+  const subito = externalService(settings, scelto)
   if (subito || settings.provider === 'openai') return subito
   // A remote model can have any name: in that case only Ollama knows.
-  return servizioEsterno(settings, scelto, (await ollamaStatus(settings)).remoti)
+  return externalService(settings, scelto, (await ollamaStatus(settings)).remoti)
 }
 
 /**

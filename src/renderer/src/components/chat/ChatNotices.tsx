@@ -1,6 +1,6 @@
-import { avvisoSpento } from '../../../../shared/avviso'
-import type { contestoDi } from '../../../../shared/contesto'
-import { installato } from '../../../../shared/modelli'
+import { offlineNotice } from '../../../../shared/offlineNotice'
+import type { contextOf } from '../../../../shared/context'
+import { isInstalled } from '../../../../shared/recommendedModel'
 import type { Conversation, OllamaStatus } from '../../../../shared/types'
 import { Sistema } from './Sistema'
 
@@ -47,7 +47,7 @@ export function ChatNotices({
   status: OllamaStatus | null
   model: string
   busy: boolean
-  contesto: ReturnType<typeof contestoDi> | null
+  contesto: ReturnType<typeof contextOf> | null
   percento: number | null
   onSistema?: () => void
   onCompatta: () => void
@@ -64,11 +64,11 @@ export function ChatNotices({
     <>
       {status && !status.online && (
         <p className="mb-2 px-3 text-sm text-red-200/90">
-          {avvisoSpento(status)}
+          {offlineNotice(status)}
           {onSistema && <Sistema onClick={onSistema} />}
         </p>
       )}
-      {status?.online && model && (status.gestisceMemoria !== false || status.models.length > 0) && !installato(status.models, model) && (
+      {status?.online && model && (status.gestisceMemoria !== false || status.models.length > 0) && !isInstalled(status.models, model) && (
         <p className="mb-2 px-3 text-sm text-amber-100/90">
           {status.gestisceMemoria === false
             ? `Il modello «${model}» non risulta su questo server.`

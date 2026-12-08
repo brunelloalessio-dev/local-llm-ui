@@ -1,5 +1,5 @@
-import { rifiutaLaCalcolatrice } from '../shared/calcolatrice'
-import { testoDelTurno } from '../shared/contesto'
+import { refusesCalculator } from '../shared/calculator'
+import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 
@@ -126,7 +126,7 @@ export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
 function toApiMessage(message: OllamaMessage): Record<string, unknown> {
   const out: Record<string, unknown> = {
     role: message.role,
-    content: testoDelTurno(message)
+    content: turnText(message)
   }
   if (message.thinking) out.thinking = message.thinking
   if (message.tool_calls?.length) out.tool_calls = message.tool_calls
@@ -412,7 +412,7 @@ export async function streamChat(
 
   let response = await invia()
   let rifiuto = response.ok ? '' : await response.text().catch(() => '')
-  if (rifiutaLaCalcolatrice(tools, rifiuto)) {
+  if (refusesCalculator(tools, rifiuto)) {
     delete body.tools
     response = await invia()
     rifiuto = response.ok ? '' : await response.text().catch(() => '')

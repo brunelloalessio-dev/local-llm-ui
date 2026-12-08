@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import type { Conversation, Attachment, OllamaStatus } from '../../../../shared/types'
-import { contestoDi } from '../../../../shared/contesto'
+import { contextOf } from '../../../../shared/context'
 import { documentBudget } from '../../../../shared/documentParts'
 import { Composer } from '../composer/Composer'
 import { LuceNuovaChat } from './LuceNuovaChat'
@@ -161,7 +161,7 @@ export function ChatPane({
   const area = useRef<HTMLDivElement>(null)
   const foto = useRef<FotoChat>({ chat: '', messaggi: [], quando: 0 })
   const contesto = conversation?.messages.length
-    ? contestoDi(conversation, numCtx, status?.gestisceMemoria === false)
+    ? contextOf(conversation, numCtx, status?.gestisceMemoria === false)
     : null
   const percento = contesto?.quota == null ? null : Math.round(contesto.quota * 100)
 

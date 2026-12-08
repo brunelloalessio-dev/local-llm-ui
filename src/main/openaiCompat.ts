@@ -1,5 +1,5 @@
-import { rifiutaLaCalcolatrice } from '../shared/calcolatrice'
-import { testoDelTurno } from '../shared/contesto'
+import { refusesCalculator } from '../shared/calculator'
+import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 
@@ -171,13 +171,13 @@ function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<str
   }
   if (message.role === 'user' && message.images?.length) {
     const parti: Record<string, unknown>[] = []
-    if (message.content) parti.push({ type: 'text', text: testoDelTurno(message) })
+    if (message.content) parti.push({ type: 'text', text: turnText(message) })
     for (const raw of message.images) {
       parti.push({ type: 'image_url', image_url: { url: dataUrlImmagine(raw) } })
     }
     return { attesi, riga: { role: 'user', content: parti } }
   }
-  return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: testoDelTurno(message) } }
+  return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: turnText(message) } }
 }
 
 /**
@@ -336,7 +336,7 @@ export async function streamOpenAi(
 
   let response = await invia()
   let rifiuto = response.ok ? '' : await response.text().catch(() => '')
-  if (rifiutaLaCalcolatrice(tools, rifiuto)) {
+  if (refusesCalculator(tools, rifiuto)) {
     delete body.tools
     response = await invia()
     rifiuto = response.ok ? '' : await response.text().catch(() => '')

@@ -5,17 +5,17 @@
  * @param raw Model output, which may have text around the JSON.
  * @returns Trimmed and capped lists; empty ones if nothing can be read.
  */
-export function leggiCoda(raw: string): { memoria: string[]; seguiti: string[]; titolo?: string } {
+export function readReplyTail(raw: string): { memoria: string[]; seguiti: string[]; titolo?: string } {
   const start = raw.indexOf('{')
   const end = raw.lastIndexOf('}')
   if (start < 0 || end <= start) return { memoria: [], seguiti: [] }
   try {
     const data = JSON.parse(raw.slice(start, end + 1)) as { memoria?: unknown; seguiti?: unknown; titolo?: unknown }
-    const titolo = titoloPulito(data.titolo)
+    const title = cleanTitle(data.titolo)
     return {
-      memoria: voci(data.memoria, 2, 160),
-      seguiti: voci(data.seguiti, 3, 120),
-      ...(titolo ? { titolo } : {})
+      memoria: entries(data.memoria, 2, 160),
+      seguiti: entries(data.seguiti, 3, 120),
+      ...(title ? { titolo: title } : {})
     }
   } catch {
     return { memoria: [], seguiti: [] }
@@ -23,7 +23,7 @@ export function leggiCoda(raw: string): { memoria: string[]; seguiti: string[]; 
 }
 
 /** The title without the quotes and the final period models like to add. */
-function titoloPulito(value: unknown): string {
+function cleanTitle(value: unknown): string {
   if (typeof value !== 'string') return ''
   return value
     .replace(/\s+/g, ' ')
@@ -39,13 +39,13 @@ function titoloPulito(value: unknown): string {
  *
  * @param value Anything.
  * @param max How many items to keep.
- * @param lettere Maximum length of each one.
+ * @param letters Maximum length of each one.
  */
-function voci(value: unknown, max: number, lettere: number): string[] {
+function entries(value: unknown, max: number, letters: number): string[] {
   if (!Array.isArray(value)) return []
   return value
     .map((item) => String(item || '').replace(/\s+/g, ' ').trim())
     .filter(Boolean)
     .slice(0, max)
-    .map((item) => item.slice(0, lettere))
+    .map((item) => item.slice(0, letters))
 }

@@ -51,9 +51,9 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Preparazione.** La lista del primo avvio (`main/preparazione.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
 
-**Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calcolatrice.ts`, sempre; la ricerca con `tools.ts` → `python/strumenti.py` a web acceso) fino a otto giri, salva.
+**Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calculator.ts`, sempre; la ricerca con `tools.ts` → `python/strumenti.py` a web acceso) fino a otto giri, salva.
 
-**Eventi.** `main/flusso.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/pezzi.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
+**Eventi.** `main/flusso.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/streamChunks.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
 
 **Rete.** Le risposte oltre 1 KB e i file di testo escono compressi. In `assets/` i nomi portano l'impronta del contenuto, quindi il browser li tiene senza richiederli.
 

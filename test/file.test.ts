@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { dialog, type BrowserWindow } from 'electron'
 import { guardaPercorsi } from '../src/main/fileDelComputer'
 import { loadStore, updateSettings } from '../src/main/store'
-import { percorsiNelTesto } from '../src/shared/fileScritti'
+import { pathsInText } from '../src/shared/typedPaths'
 
 loadStore()
 // ! Before the permission Ollama is asked whether the model is remote: here nobody must answer.
@@ -65,7 +65,7 @@ test('non scambia per file un sito, una frase o una cartella di rete', async () 
     assert.equal((await guarda(testo)).esito, 'niente', testo)
     assert.equal(domande.length, 0, testo)
   }
-  assert.deepEqual(percorsiNelTesto('file e //commento'), [])
+  assert.deepEqual(pathsInText('file e //commento'), [])
 })
 
 test('senza permesso non legge niente', async () => {

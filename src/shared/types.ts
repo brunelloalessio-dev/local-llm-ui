@@ -214,7 +214,7 @@ export type ChatEvent =
   | { type: 'risincronizza' }
   /** A device changed chats or settings: reread, without touching the answer in progress. */
   | { type: 'cambiato' }
-  /** `da` and `indice` say where the piece goes: see shared/pezzi.ts. */
+  /** `da` and `indice` say where the piece goes: see shared/streamChunks.ts. */
   | { type: 'thinking'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }

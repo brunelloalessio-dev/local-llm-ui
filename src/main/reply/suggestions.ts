@@ -1,4 +1,4 @@
-import { leggiCoda } from '../../shared/coda'
+import { readReplyTail } from '../../shared/replyTail'
 import { notebookNote } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { askOnce } from '../ollama'
@@ -57,7 +57,7 @@ export async function proponi(
       emit(vuota)
       return
     }
-    const coda = leggiCoda(raw)
+    const coda = readReplyTail(raw)
     message.seguiti = coda.seguiti
     if (coda.memoria.length) message.memoria = { righe: coda.memoria, stato: 'proposta' }
     // The title is chosen on the first exchange and only over the provisional one: a typed one stays.

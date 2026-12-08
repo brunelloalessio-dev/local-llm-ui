@@ -1,5 +1,5 @@
 import { shell } from 'electron'
-import { indirizziPerGliAltri } from '../shared/modello'
+import { addressesForOthers } from '../shared/modelLocation'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
@@ -58,7 +58,7 @@ export function fotografia(chi: Chiamante) {
   const state = getState()
   const { apiKey, ...senzaChiave } = state.settings
   // ! API key, Python path and model address never go out to the other devices.
-  const perGliAltri = { ...senzaChiave, pythonPath: '', ...indirizziPerGliAltri(state.settings) }
+  const perGliAltri = { ...senzaChiave, pythonPath: '', ...addressesForOthers(state.settings) }
   return {
     settings: (chi.remoto ? perGliAltri : state.settings) as Settings,
     conversations: sortedConversations(),

@@ -1,8 +1,8 @@
-import { caratteri, tokenDa } from '../../shared/contesto'
+import { charCount, tokensFrom } from '../../shared/context'
 import { pageChars, documentBudget, tooLong } from '../../shared/documentParts'
 import { leggiAParti } from '../documenti'
-import { modelloCloud, servizioEsterno } from '../../shared/modello'
-import { sitoDi } from '../../shared/siti'
+import { isCloudModel, externalService } from '../../shared/modelLocation'
+import { siteOf } from '../../shared/workSummary'
 import { compactPages } from '../../shared/retention'
 import { withAttachments } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
@@ -145,7 +145,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   const openai = settings.provider === 'openai'
   // An Ollama Cloud model is not loaded here: no warning about waiting for this computer.
   const coldStart =
-    status.gestisceMemoria !== false && !modelloCloud(request.model, status.remoti) && !modelIsLoaded(status, request.model)
+    status.gestisceMemoria !== false && !isCloudModel(request.model, status.remoti) && !modelIsLoaded(status, request.model)
   if (!status.online) {
     fallita(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
@@ -179,7 +179,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     quaderno?.consegna,
     quaderno?.fonti,
     // Depends only on server and model, so the instructions do not change within one chat.
-    servizioEsterno(settings, request.model, status.remoti) !== null
+    externalService(settings, request.model, status.remoti) !== null
   )
 
   try {
@@ -264,7 +264,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
               ? 'Strumento sconosciuto…'
               : name === 'web_search'
                 ? `Cerco: ${String(args.query || '')}`
-                : `Leggo ${sitoDi(String(args.url || 'la pagina'))}…`
+                : `Leggo ${siteOf(String(args.url || 'la pagina'))}…`
           })
           let payload: ToolPayload
           try {
@@ -305,11 +305,11 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
           content: result.content,
           thinking: result.thinking || undefined
         })
-        const pieno = caratteri(conversation.transcript)
+        const pieno = charCount(conversation.transcript)
         compactPages(conversation.transcript)
         // The shortened pages will no longer take up room at the next message.
         conversation.contestoToken = result.token
-          ? Math.max(1, result.token - tokenDa(pieno - caratteri(conversation.transcript)))
+          ? Math.max(1, result.token - tokensFrom(pieno - charCount(conversation.transcript)))
           : undefined
         saveConversation(conversation)
         finita(controller)

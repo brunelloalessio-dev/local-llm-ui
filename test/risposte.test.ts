@@ -8,7 +8,7 @@ import { rispostaInCorso, startChat, stopChat } from '../src/main/chat'
 import { indirizzoDiCasa } from '../src/main/annuncio'
 import { leggiDa, pubblica, ultimoNumero } from '../src/main/flusso'
 import { createConversation, getConversation, loadStore, renameConversation, updateSettings } from '../src/main/store'
-import { mettiVoce, unisciPezzo } from '../src/shared/pezzi'
+import { setEntry, appendChunk } from '../src/shared/streamChunks'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
 
 /** A fake Ollama that writes half a reply and waits to be told to finish. */
@@ -86,12 +86,12 @@ test('l’inizio è una foto del momento, e i pezzi ripetuti non raddoppiano il 
   assert.equal(inizio?.type === 'inizio' && inizio.conversation.messages.at(-1)?.content, '')
   const pezzi = eventi.filter((e) => e.type === 'token')
   // Applies every piece received to a text, as a screen that already has part of it would.
-  const applica = (testo: string) => pezzi.reduce((t, e) => unisciPezzo(t, e.delta, e.da), testo)
+  const applica = (testo: string) => pezzi.reduce((t, e) => appendChunk(t, e.delta, e.da), testo)
   assert.equal(applica(''), 'Mezza risposta')
   assert.equal(applica('Mezza risposta'), 'Mezza risposta')
   assert.equal(applica('Mezz'), 'Mezza risposta')
-  assert.deepEqual(mettiVoce(['a'], 'a', 0), ['a'])
-  assert.deepEqual(mettiVoce(['a'], 'b', 1), ['a', 'b'])
+  assert.deepEqual(setEntry(['a'], 'a', 0), ['a'])
+  assert.deepEqual(setEntry(['a'], 'b', 1), ['a', 'b'])
 })
 
 test('il titolo lo sceglie il modello al primo scambio, quello scritto a mano resta', async () => {

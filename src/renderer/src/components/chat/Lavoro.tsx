@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { ToolTrace } from '../../../../shared/types'
-import { pagineLette, riassuntoLavoro } from '../../../../shared/siti'
+import { pagesRead, workSummary } from '../../../../shared/workSummary'
 import { TESTI } from '../../../../shared/lingue'
 import { Attivita } from './Attivita'
 import { Pensiero } from './Pensiero'
@@ -44,7 +44,7 @@ export function Lavoro({
   // Remembers that this block was shown while working, so it can fold with its animation
   // instead of vanishing when the answer ends.
   const [vissuta] = useState(inCorso)
-  const pagine = pagineLette(passi)
+  const pagine = pagesRead(passi)
   const rimane = passi.length > 0 || Boolean(pensiero)
   const aperta = inCorso && (!scritto || rimane)
   // A reopened chat with nothing to tell takes no space at all.
@@ -71,7 +71,7 @@ export function Lavoro({
               <details className="group entra">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
                   <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
-                  {riassuntoLavoro(passi, Boolean(pensiero), ragionato, TESTI_LAVORO)}
+                  {workSummary(passi, Boolean(pensiero), ragionato, TESTI_LAVORO)}
                 </summary>
                 <div className="mt-2 space-y-1.5">
                   {pensiero && (

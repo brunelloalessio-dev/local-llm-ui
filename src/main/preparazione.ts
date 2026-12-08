@@ -8,9 +8,9 @@ import { existsSync, readdirSync } from 'fs'
 import { statfs } from 'fs/promises'
 import { totalmem } from 'os'
 import { dirname, join } from 'path'
-import { installato, modelloConsigliato } from '../shared/modelli'
-import { versioneBasta } from '../shared/python'
-import { leggiRiga, mancaSpazio, ollamaQui, somma, type Strati } from '../shared/scaricamento'
+import { isInstalled, recommendedModel } from '../shared/recommendedModel'
+import { isVersionEnough } from '../shared/python'
+import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
 import type { EsitoProva, Preparazione, PreparazioneApi, Ricerca, Scaricamento } from '../shared/types'
 import { rispostaInCorso } from './chat'
 import { pubblica } from './flusso'
@@ -66,7 +66,7 @@ function memoriaVideo(): Promise<number | null> {
 async function consigliato() {
   const videoGb = await memoriaVideo()
   const memoriaGb = totalmem() / 1024 ** 3
-  return { memoriaGb, videoGb, modello: modelloConsigliato({ memoriaGb, videoGb, mac: process.platform === 'darwin' }) }
+  return { memoriaGb, videoGb, modello: recommendedModel({ memoriaGb, videoGb, mac: process.platform === 'darwin' }) }
 }
 
 /**
@@ -107,7 +107,7 @@ function candidati(): [string, string[]][] {
 async function pythonDiSistema(): Promise<[string, string[]] | null> {
   for (const [comando, prima] of candidati()) {
     const esito = await esegui(comando, [...prima, '-c', 'import sys; print("%d.%d" % sys.version_info[:2])'])
-    if (esito.ok && versioneBasta(esito.uscita)) return [comando, prima]
+    if (esito.ok && isVersionEnough(esito.uscita)) return [comando, prima]
   }
   return null
 }
@@ -252,7 +252,7 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
     signal: segnale
   })
   if (!risposta.ok || !risposta.body) throw new Error(`Ollama non riesce a scaricarlo (${risposta.status}).`)
-  const strati: Strati = new Map()
+  const strati: Layers = new Map()
   const lettore = risposta.body.getReader()
   const testo = new TextDecoder()
   let resto = ''
@@ -264,16 +264,16 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
     const righe = resto.split('\n')
     resto = righe.pop() || ''
     for (const riga of righe) {
-      const esito = leggiRiga(strati, riga)
+      const esito = readPullLine(strati, riga)
       if (esito.errore) throw new Error(`Scaricamento non riuscito: ${esito.errore.slice(0, 200)}`)
       if (esito.finito) finito = true
     }
-    Object.assign(stato, somma(strati))
+    Object.assign(stato, sumLayers(strati))
     // Only Ollama knows the size, one layer at a time: check as soon as one appears, before the
     // gigabytes arrive. What was downloaded last time does not count.
-    if (stato.totale > controllato && ollamaQui(radice)) {
+    if (stato.totale > controllato && isLocalOllama(radice)) {
       controllato = stato.totale
-      const rifiuto = mancaSpazio(await spazioPerModelli(), stato.totale - stato.fatto)
+      const rifiuto = missingSpace(await spazioPerModelli(), stato.totale - stato.fatto)
       if (rifiuto) {
         // Closing the request stops the download inside Ollama too.
         await lettore.cancel().catch(() => undefined)
@@ -370,7 +370,7 @@ async function stato(ricontrolla = false): Promise<Preparazione> {
     videoGb: computer.videoGb,
     consigliato: computer.modello,
     // A model written without a tag is called «:latest» in Ollama: it is the same one.
-    status: installato(status.models, settings.defaultModel)
+    status: isInstalled(status.models, settings.defaultModel)
       ? { ...status, models: [...new Set([...status.models, settings.defaultModel])] }
       : status,
     modello: settings.defaultModel,

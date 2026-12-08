@@ -1,6 +1,6 @@
 import { attachmentsOf } from '../../../../shared/attachments'
 import type { Conversation, UiMessage } from '../../../../shared/types'
-import { sitoDi } from '../../../../shared/siti'
+import { siteOf } from '../../../../shared/workSummary'
 
 /**
  * Says which buttons each message gets: only the last user message can be edited and only
@@ -107,7 +107,7 @@ export function fontiMessaggio(message: UiMessage): { title: string; url: string
     const clean = url.replace(/[.,;]+$/, '')
     if (!clean.startsWith('http') || seen.has(clean)) return
     seen.add(clean)
-    out.push({ url: clean, title: title?.trim() || sitoDi(clean) })
+    out.push({ url: clean, title: title?.trim() || siteOf(clean) })
   }
   for (const trace of message.traces || []) {
     const listed = trace.sources || []

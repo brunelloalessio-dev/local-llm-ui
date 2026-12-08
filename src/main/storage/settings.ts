@@ -1,7 +1,7 @@
 import { linguaValida } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
 import { pythonDiPartenza } from '../percorsi'
-import { nomeDiPython } from '../../shared/python'
+import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { ORA_VALIDA } from '../../shared/digest'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
@@ -17,10 +17,10 @@ import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../..
 export function pythonAccettato(candidato: string, ripiego: string): string {
   const scelto = candidato.trim()
   const precedente = ripiego.trim()
-  if (nomeDiPython(scelto) && existsSync(scelto)) return scelto
-  if (nomeDiPython(precedente) && existsSync(precedente)) return precedente
-  if (nomeDiPython(scelto)) return scelto
-  if (nomeDiPython(precedente)) return precedente
+  if (isPythonName(scelto) && existsSync(scelto)) return scelto
+  if (isPythonName(precedente) && existsSync(precedente)) return precedente
+  if (isPythonName(scelto)) return scelto
+  if (isPythonName(precedente)) return precedente
   return pythonDiPartenza()
 }
 

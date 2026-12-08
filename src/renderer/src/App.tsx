@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
 import { restaSu } from '../../shared/schermo'
-import { servizioEsterno } from '../../shared/modello'
+import { externalService } from '../../shared/modelLocation'
 import { linguaDa } from '../../shared/lingue/index'
 import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
 import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
@@ -378,7 +378,7 @@ export default function App() {
         suggerimento={suggerimento}
         onSistema={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
         numCtx={impostazioni.numCtx}
-        esterno={servizioEsterno(impostazioni, model, status?.remoti)}
+        esterno={externalService(impostazioni, model, status?.remoti)}
         scadenza={
           needsWarning(scadenze, scadenzeViste) ? (
             <AvvisoScadenza

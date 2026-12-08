@@ -1,4 +1,4 @@
-import { calcola } from '../../shared/calcolatrice'
+import { calculate } from '../../shared/calculator'
 import type { ToolTrace } from '../../shared/types'
 import type { ToolPayload } from '../tools'
 
@@ -64,7 +64,7 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
  */
 export function contoFatto(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
   const espressione = String(args.espressione ?? '').trim()
-  const conto = calcola(espressione)
+  const conto = calculate(espressione)
   const breve = espressione.length > 60 ? `${espressione.slice(0, 60)}…` : espressione
   return {
     risposta: JSON.stringify(conto),

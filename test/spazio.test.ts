@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { PREPARAZIONE } from '../src/main/preparazione'
 import { loadStore, updateSettings } from '../src/main/store'
-import { mancaSpazio, ollamaQui } from '../src/shared/scaricamento'
+import { missingSpace, isLocalOllama } from '../src/shared/download'
 
 /** A fake Ollama: it downloads nothing, it only sends the lines. */
 let richiestaChiusa = false
@@ -46,19 +46,19 @@ async function errore(nome: string): Promise<string> {
 }
 
 test('il posto sul disco conta quello che resta da scaricare, più un margine', () => {
-  assert.equal(mancaSpazio(20e9, 16e9), '')
-  assert.match(mancaSpazio(10e9, 16e9), /almeno 7 GB/)
-  assert.match(mancaSpazio(10.25e9, 16e9), /almeno 6,8 GB/)
+  assert.equal(missingSpace(20e9, 16e9), '')
+  assert.match(missingSpace(10e9, 16e9), /almeno 7 GB/)
+  assert.match(missingSpace(10.25e9, 16e9), /almeno 6,8 GB/)
   // Resumed at 14 GB out of 16: what is missing is enough.
-  assert.equal(mancaSpazio(5e9, 16e9 - 14e9), '')
+  assert.equal(missingSpace(5e9, 16e9 - 14e9), '')
   // The small pieces at the end stop nothing, and if the disk cannot be read it goes on.
-  assert.equal(mancaSpazio(1e9, 12_000), '')
-  assert.equal(mancaSpazio(null, 16e9), '')
+  assert.equal(missingSpace(1e9, 12_000), '')
+  assert.equal(missingSpace(null, 16e9), '')
 })
 
 test('il disco si guarda solo se Ollama è su questo computer', () => {
-  for (const url of ['http://127.0.0.1:11434', 'http://localhost:11434', 'http://[::1]:11434']) assert.ok(ollamaQui(url), url)
-  for (const url of ['http://192.168.1.5:11434', 'https://127.esempio.it', 'boh']) assert.ok(!ollamaQui(url), url)
+  for (const url of ['http://127.0.0.1:11434', 'http://localhost:11434', 'http://[::1]:11434']) assert.ok(isLocalOllama(url), url)
+  for (const url of ['http://192.168.1.5:11434', 'https://127.esempio.it', 'boh']) assert.ok(!isLocalOllama(url), url)
 })
 
 test('senza spazio lo scaricamento non parte, e Ollama viene fermato', async () => {

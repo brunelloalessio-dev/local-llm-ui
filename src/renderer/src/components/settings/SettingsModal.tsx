@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { linguaDa, TESTI } from '../../../../shared/lingue/index'
-import { nomeDiPython } from '../../../../shared/python'
+import { isPythonName } from '../../../../shared/python'
 import { baseNotebook } from '../../../../shared/notebooks'
 import type { PersistedState, Notebook, RemoteInfo, Settings } from '../../../../shared/types'
 import { LinguaContext } from '../../lingua'
@@ -163,7 +163,7 @@ export function SettingsModal({
         onSubmit={(event) => {
           event.preventDefault()
           const pythonPath = (form.pythonPath || '').trim()
-          if (sulMac && pythonPath && !nomeDiPython(pythonPath)) {
+          if (sulMac && pythonPath && !isPythonName(pythonPath)) {
             setPythonMsg(t.modello.pythonNome)
             setScheda('modello')
             return

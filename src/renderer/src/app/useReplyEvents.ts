@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { mettiVoce, unisciPezzo } from '../../../shared/pezzi'
+import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { restaSu } from '../../../shared/schermo'
 import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
 import { type Attesa, type Pending, patchMessage, replaceConversation } from './conversationState'
@@ -88,9 +88,9 @@ export function useReplyEvents({
               message.id === extra.messageId
                 ? {
                     ...message,
-                    content: unisciPezzo(message.content, extra.content, extra.da),
+                    content: appendChunk(message.content, extra.content, extra.da),
                     thinking: extra.thinking
-                      ? unisciPezzo(message.thinking || '', extra.thinking, extra.daThinking)
+                      ? appendChunk(message.thinking || '', extra.thinking, extra.daThinking)
                       : message.thinking
                   }
                 : message
@@ -227,7 +227,7 @@ export function useReplyEvents({
               ...conversation,
               messages: conversation.messages.map((message) =>
                 message.id === event.messageId
-                  ? { ...message, traces: mettiVoce(message.traces || [], event.trace, event.indice) }
+                  ? { ...message, traces: setEntry(message.traces || [], event.trace, event.indice) }
                   : message
               )
             }

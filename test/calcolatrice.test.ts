@@ -1,4 +1,4 @@
-// Checks the calculator (`shared/calcolatrice.ts`) and how a reply uses it as a tool, against a
+// Checks the calculator (`shared/calculator.ts`) and how a reply uses it as a tool, against a
 // fake Ollama.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -6,8 +6,8 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { startChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
-import { calcola } from '../src/shared/calcolatrice'
-import { riassuntoPassi } from '../src/shared/siti'
+import { calculate } from '../src/shared/calculator'
+import { stepsSummary } from '../src/shared/workSummary'
 import type { ChatEvent, ChatStart, OllamaMessage } from '../src/shared/types'
 
 test('fa i conti con le precedenze di scuola, senza le code dei decimali', () => {
@@ -23,10 +23,10 @@ test('fa i conti con le precedenze di scuola, senza le code dei decimali', () =>
     ['10 × 3 ÷ 4', '7.5'],
     ['.5 * -4', '-2']
   ]
-  for (const [espressione, atteso] of casi) assert.deepEqual(calcola(espressione), { risultato: atteso }, espressione)
-  const rata = calcola('18000*0.005/(1-1.005^-48)')
+  for (const [espressione, atteso] of casi) assert.deepEqual(calculate(espressione), { risultato: atteso }, espressione)
+  const rata = calculate('18000*0.005/(1-1.005^-48)')
   assert.ok('risultato' in rata && Math.abs(Number(rata.risultato) - 422.73) < 0.005)
-  assert.ok('nota' in calcola('123456789 * 987654321'))
+  assert.ok('nota' in calculate('123456789 * 987654321'))
 })
 
 test('davanti a un conto ambiguo si ferma invece di indovinare', () => {
@@ -45,8 +45,8 @@ test('davanti a un conto ambiguo si ferma invece di indovinare', () => {
     `${'('.repeat(200)}1${')'.repeat(200)}`,
     '1+'.repeat(1500) + '1'
   ]
-  for (const espressione of sbagliate) assert.ok('errore' in calcola(espressione), espressione.slice(0, 40))
-  assert.ok('errore' in calcola(undefined))
+  for (const espressione of sbagliate) assert.ok('errore' in calculate(espressione), espressione.slice(0, 40))
+  assert.ok('errore' in calculate(undefined))
 })
 
 // What the fake Ollama received, and how it behaves in the current test: it asks for a
@@ -121,7 +121,7 @@ test('a web spento il modello ha solo la calcolatrice, e il conto si vede tra i 
   assert.equal(risposta.content, 'Fatto.')
   assert.equal(risposta.traces?.[0].name, 'calcola')
   assert.match(risposta.traces![0].detail, /1847\.30\/1\.22\n= 1514\.18/)
-  assert.equal(riassuntoPassi(risposta.traces!), 'Ho fatto i conti')
+  assert.equal(stepsSummary(risposta.traces!), 'Ho fatto i conti')
   assert.deepEqual(salvata.transcript.map((turno) => turno.role), ['user', 'assistant', 'tool', 'assistant'])
 })
 

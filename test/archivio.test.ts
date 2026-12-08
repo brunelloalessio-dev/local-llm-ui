@@ -11,7 +11,7 @@ import {
   expiringChats,
   expiryMark
 } from '../src/shared/retention'
-import { leggiCoda } from '../src/shared/coda'
+import { readReplyTail } from '../src/shared/replyTail'
 import { readBackup } from '../src/shared/backup'
 import { normalizeNotebooks } from '../src/shared/notebooks'
 import type { Conversation, OllamaMessage } from '../src/shared/types'
@@ -141,13 +141,13 @@ test('il testo lungo di una pagina letta esce dal contesto', () => {
 })
 
 test('la coda tiene al massimo tre seguiti e due fatti', () => {
-  const coda = leggiCoda('prima {"memoria":["a","b","c"],"seguiti":["1","2","3","4"]} dopo')
+  const coda = readReplyTail('prima {"memoria":["a","b","c"],"seguiti":["1","2","3","4"]} dopo')
   assert.equal(coda.memoria.length, 2)
   assert.equal(coda.seguiti.length, 3)
-  assert.deepEqual(leggiCoda('niente'), { memoria: [], seguiti: [] })
-  assert.equal(leggiCoda('{"titolo":"«Pane in casa»."}').titolo, 'Pane in casa')
-  assert.equal(leggiCoda('{"titolo":"Il film «Dune»"}').titolo, 'Il film «Dune»')
-  assert.equal(leggiCoda('{"titolo":"  "}').titolo, undefined)
+  assert.deepEqual(readReplyTail('niente'), { memoria: [], seguiti: [] })
+  assert.equal(readReplyTail('{"titolo":"«Pane in casa»."}').titolo, 'Pane in casa')
+  assert.equal(readReplyTail('{"titolo":"Il film «Dune»"}').titolo, 'Il film «Dune»')
+  assert.equal(readReplyTail('{"titolo":"  "}').titolo, undefined)
 })
 
 test('una copia che non è di Lume viene rifiutata', () => {

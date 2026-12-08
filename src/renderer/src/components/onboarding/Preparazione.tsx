@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { installato } from '../../../../shared/modelli'
+import { isInstalled } from '../../../../shared/recommendedModel'
 import type { EsitoProva, Preparazione as Stato, Settings } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 import { Telefono } from '../phone/Telefono'
@@ -140,7 +140,7 @@ export function Preparazione({
 
     const suo = stato.consigliato
     const altri = stato.status.models.filter((nome) => nome !== stato.modello).slice(0, 6)
-    const gia = installato(stato.status.models, suo.nome)
+    const gia = isInstalled(stato.status.models, suo.nome)
     let modello: Riga
     if (scaricando && scarico) {
       const parte = scarico.totale ? Math.round((scarico.fatto / scarico.totale) * 100) : 0
