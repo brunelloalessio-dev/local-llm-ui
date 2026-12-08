@@ -5,7 +5,7 @@ import { computerTexts } from './language'
 
 /** Prompt for taking notes on one part of a long document. */
 const NOTES_PROMPT = `Stai leggendo un documento lungo, una parte alla volta.
-Scrivi in italiano appunti fedeli su questa parte: fatti, nomi, numeri, date e decisioni, prima di tutto quelli utili alla richiesta dell'utente.
+Scrivi, nella lingua della richiesta dell'utente, appunti fedeli su questa parte: fatti, nomi, numeri, date e decisioni, prima di tutto quelli utili alla richiesta dell'utente.
 Niente preamboli e niente commenti. Non aggiungere cose che nel testo non ci sono. Se la parte non dice niente di utile, scrivi solo «niente».`
 
 /**

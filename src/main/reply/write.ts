@@ -8,7 +8,7 @@ import { withAttachments } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
-import { NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
+import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
 import { syncNotebooks, getConversation, getSettings, saveConversation } from '../store'
 import { ToolError, runTool, type ToolPayload } from '../tools'
 import { type Emit, finishReply, setWriting } from './running'
@@ -43,7 +43,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   const photo = photoBase64(request.image)
   const documents = requestDocuments(request)
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
-  const forModel = body || (photo ? 'Guarda questa foto.' : '')
+  const forModel = body || (photo ? computerTexts().computer.onYourBehalf.photo : '')
   if (!forModel) {
     emit({
       type: 'error',
@@ -80,7 +80,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   }
   const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
   const inParts = tooLong(documents, budget)
-  const shortRequest = text || 'Dimmi cosa contiene.'
+  const shortRequest = text || computerTexts().computer.onYourBehalf.document
   // A long document never goes in whole: until it has been read, only its name is there.
   const turn: OllamaMessage = {
     role: 'user',
@@ -299,9 +299,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
           conversation.transcript.push({
             role: 'user',
             hidden: true,
-            content:
-              'Gli strumenti di ricerca non sono disponibili su questo computer. ' +
-              "Scrivi ora la risposta con quello che sai e di' all'utente che la ricerca web non è partita, spiegando l'errore."
+            content: NO_SEARCH_NOTICE
           })
         }
         continue

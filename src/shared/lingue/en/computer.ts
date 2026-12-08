@@ -1,6 +1,7 @@
 import type { Testi } from '../it'
 
 export const computer: Testi['computer'] = {
+  onYourBehalf: { photo: 'Look at this photo.', document: 'Tell me what is in it.' },
   menu: {
     updates: 'Check for updates…',
     quit: 'Quit Fioca',

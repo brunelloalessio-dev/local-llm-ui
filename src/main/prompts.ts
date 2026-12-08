@@ -3,8 +3,21 @@ import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 import type { Mode } from '../shared/types'
 
+// * The instructions are written in Italian, but the answer follows the person writing, whatever
+// * the language of Fioca. The English sentence is for a model that would drift to Italian.
+const REPLY_LANGUAGE =
+  "Rispondi nella lingua in cui scrive l'utente, anche se queste istruzioni sono in italiano, " +
+  "salvo che l'utente o le istruzioni del quaderno ne chiedano un'altra. " +
+  'Always reply in the language the user writes in.'
+
+// The report prompt, also the one the user may have written, asks for Italian and has Italian headings.
+const REPORT_LANGUAGE =
+  "Sulla lingua vale questa regola, anche se sopra c'è scritto altro: scrivi tutto il report, " +
+  "titoli delle sezioni compresi, nella lingua della richiesta dell'utente. " +
+  'Write the whole report, headings included, in the language of the request.'
+
 /** Report prompt used when no prompt file is found. The model reads these Italian texts. */
-const FALLBACK = `Sei un assistente di ricerca locale. Lavori in italiano, in modo chiaro e diretto.
+const FALLBACK = `Sei un assistente di ricerca locale. Lavori in modo chiaro e diretto.
 Il tuo compito è informare, non decidere al posto dell'utente.
 Non inventare fatti, cifre, date, citazioni o link.
 Quando hai gli strumenti, cerca in rete e leggi le pagine più utili prima di concludere.
@@ -91,7 +104,7 @@ function dateBlock(): string {
     "In coda ai messaggi dell'utente c'è l'ora in cui sono stati scritti, tra parentesi quadre: usala se serve, senza citarla. " +
     'Usa questa data nelle risposte, non una data inventata. ' +
     'Il tuo addestramento è più vecchio: NON mettere anni passati (es. 2024 o 2025) nelle query di ricerca. ' +
-    `Scrivi query brevi in italiano senza anno, oppure con ${year} se serve, e usa timelimit ` +
+    `Scrivi query brevi nella lingua della richiesta, senza anno, oppure con ${year} se serve, e usa timelimit ` +
     "('d' per oggi, 'w' per la settimana, 'm' per il mese)."
   )
 }
@@ -134,7 +147,7 @@ const UNTRUSTED_WARNING =
 /** Tells the model to use the calculator. */
 const CALCULATOR_HINT =
   'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
-  "Nella risposta scrivi i numeri all'italiana, con la virgola per i decimali."
+  'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
 /**
  * The project's preferred sources, only for a digest with web search on.
@@ -192,7 +205,8 @@ export function systemPrompt(
       external
         ? "Sei l'assistente di Fioca."
         : "Sei l'assistente di Fioca. Il modello gira sul computer dell'utente, non in un servizio cloud.",
-      "Lavori in italiano, in modo chiaro e diretto. Informi, non decidi al posto dell'utente.",
+      "Lavori in modo chiaro e diretto. Informi, non decidi al posto dell'utente.",
+      REPLY_LANGUAGE,
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
       "Se nel messaggio c'è una foto, guardala e rispondi su quello che si vede.",
@@ -217,6 +231,7 @@ export function systemPrompt(
     : 'ATTENZIONE: in questo turno gli strumenti di ricerca non sono disponibili. Scrivi comunque il report e dichiaralo in «Cosa resta incerto».'
   return [
     base,
+    REPORT_LANGUAGE,
     `Per questo messaggio il campo **Tipo:** del report è: ${REPORT_TYPE[mode]}.`,
     toolsNote,
     webSearch ? UNTRUSTED_WARNING : '',
@@ -230,8 +245,18 @@ export function systemPrompt(
     .join('\n\n')
 }
 
+// ! These go in as if the user had written them: they must not change the language of the answer.
+const SAME_LANGUAGE = "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso."
+
+/** Hidden follow-up when the search tools turn out not to work on this computer. */
+export const NO_SEARCH_NOTICE =
+  'Gli strumenti di ricerca non sono disponibili su questo computer. ' +
+  "Scrivi ora la risposta con quello che sai e di' all'utente che la ricerca web non è partita, spiegando l'errore. " +
+  SAME_LANGUAGE
+
 /** Hidden follow-up when the model stops without writing, with and without web search. */
 export const NUDGE =
-  "Hai già abbastanza materiale. Se ti serve, fai al massimo un'altra ricerca con una query breve e senza anni; altrimenti scrivi ORA la risposta finale completa in Markdown, citando solo le fonti che hai davvero ricevuto."
+  "Hai già abbastanza materiale. Se ti serve, fai al massimo un'altra ricerca con una query breve e senza anni; altrimenti scrivi ORA la risposta finale completa in Markdown, citando solo le fonti che hai davvero ricevuto. " +
+  SAME_LANGUAGE
 
-export const NUDGE_NO_WEB = 'Scrivi ORA la risposta finale completa in Markdown, con quello che hai.'
+export const NUDGE_NO_WEB = `Scrivi ORA la risposta finale completa in Markdown, con quello che hai. ${SAME_LANGUAGE}`

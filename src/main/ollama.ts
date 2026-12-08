@@ -75,7 +75,7 @@ export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
         name: 'web_search',
         description:
           'Cerca in rete e restituisce titolo, URL e un breve riassunto per ogni risultato. ' +
-          'Usa query specifiche in italiano o nella lingua delle fonti attese. ' +
+          'Usa query specifiche nella lingua della richiesta o in quella delle fonti attese. ' +
           'Per notizie recenti imposta timelimit a d (giorno), w (settimana), m (mese) o y (anno). ' +
           'Non inserire anni passati nella query.',
         parameters: {

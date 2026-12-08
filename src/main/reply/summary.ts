@@ -11,7 +11,7 @@ import { computerTexts } from '../language'
 export let summarizing: AbortController | null = null
 
 /** Prompt that turns a chat into a summary the model can carry on from. */
-const SUMMARY_PROMPT = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
+const SUMMARY_PROMPT = `Riassumi la chat, nella lingua in cui scrive l'utente, così un assistente può continuare senza i messaggi originali.
 Tieni decisioni, fatti, nomi, numeri e il contenuto utile dei documenti.
 Niente preamboli e niente elenchi di fonti.`
 

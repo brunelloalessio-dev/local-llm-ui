@@ -24,6 +24,7 @@ export async function startFakeOllama() {
   const questions: string[] = []
   const replies: (string | { tool: string; args: Record<string, unknown> })[] = []
   const contexts: string[] = []
+  const systems: string[] = []
   const asked: { model: string; think: boolean; images: number }[] = []
   let held: (Held & { start: string }) | null = null
   const server = createServer((req, res) => {
@@ -37,6 +38,7 @@ export async function startFakeOllama() {
       // Titles and follow-up suggestions are asked in one piece: an empty object skips them.
       if (request.stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
       if (req.url !== '/api/chat') return void res.end('{}')
+      systems.push(String(request.messages?.[0]?.content ?? ''))
       // Everything but the system prompt: the turns the model is given.
       contexts.push(JSON.stringify(request.messages?.slice(1)))
       const last = request.messages?.at(-1)
@@ -61,6 +63,8 @@ export async function startFakeOllama() {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     questions,
+    /** For each question, the instructions that came with it. */
+    systems,
     /** For each question, the whole chat that came with it, as JSON. */
     contexts,
     /** For each question: the model asked, whether to reason and how many pictures came with it. */

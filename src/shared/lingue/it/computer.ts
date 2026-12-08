@@ -1,5 +1,7 @@
 // What the computer itself shows: menu, notification area, dialogs.
 export const computer = {
+  // What is asked to the model when a photo or a document is sent without a word.
+  onYourBehalf: { photo: 'Guarda questa foto.', document: 'Dimmi cosa contiene.' },
   menu: {
     updates: 'Cerca aggiornamenti…',
     quit: 'Esci da Fioca',
