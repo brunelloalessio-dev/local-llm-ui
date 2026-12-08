@@ -9,7 +9,7 @@ import { pipeline } from 'stream/promises'
 
 const REPO = 'brunelloalessio-dev/local-llm-ui'
 
-// Lume cambierà nome in Fioca: le copie di oggi devono già saper prendere la versione col nome nuovo.
+// Lume si chiama ora Fioca: un disco o una copia installata possono avere ancora il nome di prima.
 const NOMI_APP = ['Fioca.app', 'Lume.app']
 const INSTALLATE = NOMI_APP.map((nome) => `/Applications/${nome}`)
 
@@ -52,7 +52,7 @@ async function releaseRecente(): Promise<Trovata | null> {
   const response = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'Lume'
+      'User-Agent': 'Fioca'
     }
   })
   if (response.status === 404) return null
@@ -67,7 +67,7 @@ async function releaseRecente(): Promise<Trovata | null> {
 
 async function scarica(url: string, destinazione: string): Promise<void> {
   const response = await net.fetch(url, {
-    headers: { 'User-Agent': 'Lume', Accept: 'application/octet-stream' }
+    headers: { 'User-Agent': 'Fioca', Accept: 'application/octet-stream' }
   })
   if (!response.ok || !response.body) throw new Error(`Download non riuscito (${response.status})`)
   const flusso = Readable.fromWeb(response.body as import('stream/web').ReadableStream)
@@ -144,6 +144,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
     if (manuale) {
       await dialog.showMessageBox({
+        title: 'Fioca',
         type: 'info',
         message: 'Il controllo degli aggiornamenti è nell\'app installata.',
         buttons: ['OK']
@@ -157,23 +158,25 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   } catch (error) {
     if (!manuale) return
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({ type: 'warning', message: 'Non riesco a cercare aggiornamenti.', detail: message, buttons: ['OK'] })
+    await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Non riesco a cercare aggiornamenti.', detail: message, buttons: ['OK'] })
     return
   }
   if (!trovato) {
     if (manuale) {
       await dialog.showMessageBox({
+        title: 'Fioca',
         type: 'info',
-        message: `Lume ${app.getVersion()} è aggiornato.`,
+        message: `Fioca ${app.getVersion()} è aggiornato.`,
         buttons: ['OK']
       })
     }
     return
   }
   const avviso = {
+    title: 'Fioca',
     type: 'info' as const,
     message: `È pronta la versione ${trovato.version}`,
-    detail: 'Lume scarica l\'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.',
+    detail: 'Fioca scarica l\'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.',
     buttons: ['Installa e riapri', 'Più tardi'],
     defaultId: 0,
     cancelId: 1
@@ -185,7 +188,7 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   if (scelta.response !== 0) return
   const bundle = bundleAttuale()
   const scaricato = join(app.getPath('temp'), trovato.name)
-  // La finestra può essere chiusa anche a metà download: Lume resta accesa lo stesso.
+  // La finestra può essere chiusa anche a metà download: Fioca resta accesa lo stesso.
   const avanza = (valore: number) => {
     if (finestra && !finestra.isDestroyed()) finestra.setProgressBar(valore)
   }
@@ -197,11 +200,11 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   } catch (error) {
     avanza(-1)
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({ type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
+    await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
     return
   }
   if (process.platform === 'win32') {
-    // L'installer di Windows chiude Lume, la aggiorna e la riapre.
+    // L'installer di Windows chiude Fioca, la aggiorna e la riapre.
     spawn(scaricato, [], { detached: true, stdio: 'ignore' }).unref()
     app.quit()
     return
@@ -216,9 +219,10 @@ export async function controllaAggiornamenti(finestra: BrowserWindow | null, man
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await dialog.showMessageBox({
+      title: 'Fioca',
       type: 'warning',
       message: 'Non riesco a sostituire l\'app da solo.',
-      detail: `${message} Apro il disco: trascina Lume in Applicazioni.`,
+      detail: `${message} Apro il disco: trascina Fioca in Applicazioni.`,
       buttons: ['OK']
     })
     await shell.openPath(scaricato)

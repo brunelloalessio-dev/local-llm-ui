@@ -62,13 +62,13 @@ export function conservaChat(
 
 export type InScadenza = {
   chat: Conversation
-  /** Giorni di calendario che mancano. 0: da oggi, alla prima apertura di Lume. */
+  /** Giorni di calendario che mancano. 0: da oggi, alla prima apertura di Fioca. */
   giorni: number
 }
 
 /**
  * Le chat con dei messaggi che `conservaChat` toglierà entro pochi giorni, dalla più vicina.
- * Comprende quelle già oltre: spariscono solo quando Lume si riapre.
+ * Comprende quelle già oltre: spariscono solo quando Fioca si riapre.
  */
 export function inScadenza(conversations: Conversation[], retentionDays: number, now = Date.now()): InScadenza[] {
   if (retentionDays <= 0) return []

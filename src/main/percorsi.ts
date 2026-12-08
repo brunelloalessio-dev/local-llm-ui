@@ -13,10 +13,10 @@ export function inProva(): boolean {
 
 /** Va chiamata prima di leggere qualsiasi percorso di userData. */
 export function preparaPercorsi(): void {
-  if (!inProva()) return
+  // L'app si chiama Fioca, ma le chat restano nella cartella di sempre.
   const cartella = process.env.LUME_DATI
     ? resolve(process.env.LUME_DATI)
-    : join(app.getPath('appData'), 'Lume Sviluppo')
+    : join(app.getPath('appData'), app.isPackaged ? 'Lume' : 'Lume Sviluppo')
   mkdirSync(cartella, { recursive: true })
   app.setPath('userData', cartella)
 }
@@ -42,7 +42,7 @@ export function pythonDiPartenza(piattaforma = process.platform): string {
   if (piattaforma === 'win32') {
     // Non in Documenti: OneDrive sincronizzerebbe migliaia di file.
     const locale = process.env.LOCALAPPDATA || app.getPath('userData')
-    return join(locale, 'Lume', 'python', 'Scripts', 'python.exe')
+    return join(locale, 'Fioca', 'python', 'Scripts', 'python.exe')
   }
   return join(app.getPath('home'), 'Documents', 'llm-locale', '.venv', 'bin', 'python')
 }

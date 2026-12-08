@@ -6,7 +6,7 @@ import { chiedeIndirizzo, rispostaIndirizzo } from '../shared/mdns'
 /**
  * lume.local: il nome si registra con l'indirizzo del momento, quindi va rifatto
  * quando il computer cambia rete o si sveglia. Il Mac lo fa con dns-sd; altrove
- * risponde Lume.
+ * risponde Fioca.
  */
 const OGNI = 15_000
 const NOME = 'lume.local'
@@ -94,7 +94,7 @@ function registra(indirizzo: string): Annuncio {
   if (process.platform !== 'darwin') {
     nuovo = rispondiComeNome(NOME, indirizzo, caduto)
   } else {
-    const figlio = spawn('dns-sd', ['-P', 'Lume', '_http._tcp', 'local', String(portaAttuale), NOME, indirizzo], {
+    const figlio = spawn('dns-sd', ['-P', 'Fioca', '_http._tcp', 'local', String(portaAttuale), NOME, indirizzo], {
       stdio: 'ignore'
     })
     figlio.on('error', caduto)

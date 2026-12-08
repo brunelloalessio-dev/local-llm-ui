@@ -99,7 +99,7 @@ export function AutomazioniFoglio({
     // Chi può solo guardare non le potrebbe accendere.
     const pronte = soloGuardare ? [] : pronteDaMostrare(automazioni)
     return (
-      <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Lume aperta." onClose={onClose}>
+      <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
         <div className="space-y-2 text-sm">
           {!automazioni.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
           <ul className="space-y-2">

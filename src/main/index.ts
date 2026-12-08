@@ -1,5 +1,5 @@
 /*
- * Lume. Copyright (C) 2026 Alessio Brunello.
+ * Fioca. Copyright (C) 2026 Alessio Brunello.
  * SPDX-License-Identifier: AGPL-3.0-only
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
@@ -13,6 +13,7 @@ import { FINESTRA_MINIMA, finestraDaRiaprire, type MisureFinestra } from '../sha
 import type { ChatStart, Comando, GiaAllegati, PreparazioneApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { avviaAutomazioni, type Pronta } from './automazioni'
+import { rinnovaAvvio } from './avvio'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
 import { guardaPercorsi } from './fileDelComputer'
 import { ascolta, pubblica } from './flusso'
@@ -55,7 +56,7 @@ function createWindow(): void {
     minWidth: FINESTRA_MINIMA.width,
     minHeight: FINESTRA_MINIMA.height,
     show: false,
-    title: 'Lume',
+    title: 'Fioca',
     backgroundColor: '#0a0a0a',
     // Il Mac ha i tre pallini dentro la finestra; altrove resta la barra di sistema, senza menu in vista.
     ...(suMac
@@ -107,17 +108,17 @@ function vociMenu(): MenuItemConstructorOptions[] {
     label: 'Cerca aggiornamenti…',
     click: () => void controllaAggiornamenti(mainWindow, true)
   }
-  const esci: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Lume' }
+  const esci: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Fioca' }
   const separa: MenuItemConstructorOptions = { type: 'separator' }
   return [
     {
-      label: 'Lume',
+      label: 'Fioca',
       submenu: suMac
         ? [
-            { role: 'about', label: 'Informazioni su Lume' },
+            { role: 'about', label: 'Informazioni su Fioca' },
             aggiornamenti,
             separa,
-            { role: 'hide', label: 'Nascondi Lume' },
+            { role: 'hide', label: 'Nascondi Fioca' },
             { role: 'hideOthers', label: 'Nascondi le altre' },
             { role: 'unhide', label: 'Mostra tutto' },
             separa,
@@ -200,24 +201,24 @@ const avvisi = new Map<string, Notification>()
 function avvisaPronta({ automazione, chatId }: Pronta): void {
   // Con la finestra davanti, la chat nuova si vede già.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  const avviso = new Notification({ title: 'Lume', body: testoPronta(automazione) })
+  const avviso = new Notification({ title: 'Fioca', body: testoPronta(automazione) })
   // Si apre proprio quella chat, anche se il clic arriva il giorno dopo.
   avviso.on('click', () => (getConversation(chatId) ? comando(`apri:${chatId}`) : mostraFinestra()))
   avvisi.set(automazione.id, avviso)
   avviso.show()
 }
 
-/** Fuori dal Mac non c'è il Dock: Lume resta accesa nell'area di notifica, per il telefono. */
+/** Fuori dal Mac non c'è il Dock: Fioca resta accesa nell'area di notifica, per il telefono. */
 function creaVassoio(): void {
   if (suMac) return
   const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
   const icona = nativeImage.createFromPath(file)
   if (icona.isEmpty()) return
   vassoio = new Tray(icona.resize({ width: 32, height: 32 }))
-  vassoio.setToolTip('Lume è accesa')
+  vassoio.setToolTip('Fioca è accesa')
   vassoio.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Apri Lume', click: mostraFinestra },
+      { label: 'Apri Fioca', click: mostraFinestra },
       { type: 'separator' },
       { label: 'Esci', click: () => app.quit() }
     ])
@@ -255,6 +256,8 @@ app.whenReady().then(() => {
   }
   if (!suMac) nativeTheme.themeSource = 'dark'
   loadStore()
+  rinnovaAvvio(getSettings().apriAllAvvio)
+  app.setAboutPanelOptions({ applicationName: 'Fioca' })
   startRemote()
   createWindow()
   creaVassoio()
@@ -265,7 +268,7 @@ app.whenReady().then(() => {
   })
 })
 
-// Chiudere la finestra non spegne Lume: il telefono resta collegato.
+// Chiudere la finestra non spegne Fioca: il telefono resta collegato.
 app.on('window-all-closed', () => {
   if (!suMac && !vassoio) app.quit()
 })

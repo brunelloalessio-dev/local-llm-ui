@@ -39,7 +39,7 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
-  /** Lume si apre da sola quando si accende il computer. */
+  /** Fioca si apre da sola quando si accende il computer. */
   apriAllAvvio: boolean
   /** Spento: la porta 8787 è sulla rete di casa. Acceso: solo questo Mac. */
   soloMac: boolean
@@ -278,7 +278,7 @@ export type LumeApi = {
   createConversation: (quadernoId?: string) => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
-  /** Rimette una chat eliminata da quando Lume è aperto. */
+  /** Rimette una chat eliminata da quando Fioca è aperto. */
   ripristinaConversazione: (id: string) => Promise<PersistedState>
   fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
@@ -331,7 +331,7 @@ export type RemoteInfo = {
   /** Gli indirizzi da aprire sul telefono, senza il codice. */
   indirizzo?: string | null
   nome?: string | null
-  /** Un altro dispositivo si è collegato da quando Lume è aperta. */
+  /** Un altro dispositivo si è collegato da quando Fioca è aperta. */
   visto?: boolean
 }
 

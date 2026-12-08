@@ -8,7 +8,7 @@ import { linguaValida } from './lingue/index'
 import { ORA_VALIDA } from './digest'
 import { MODES, type ChatStart, type Documento, type Mode, type Settings, type Versione } from './types'
 
-/** Il testo ricevuto, o vuoto se non è un testo o è troppo lungo per essere di Lume. */
+/** Il testo ricevuto, o vuoto se non è un testo o è troppo lungo per essere di Fioca. */
 export function testo(valore: unknown, max = 200): string {
   return typeof valore === 'string' && valore.length <= max ? valore : ''
 }
@@ -26,7 +26,7 @@ const documento = (valore: unknown): valore is Documento =>
   oggetto(valore) && typeof valore.nome === 'string' && typeof valore.testo === 'string'
 
 /**
- * La richiesta di una risposta arrivata dalla rete. Null: non è di Lume e non va salvata, perché
+ * La richiesta di una risposta arrivata dalla rete. Null: non è di Fioca e non va salvata, perché
  * un modello che non è un testo farebbe cadere l'interfaccia ovunque si apra quella chat.
  */
 export function richiestaChat(valore: unknown): ChatStart | null {

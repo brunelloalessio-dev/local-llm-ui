@@ -1,4 +1,4 @@
-// Apre una copia di Lume con chat inventate, accanto all'app vera e senza toccarla.
+// Apre una copia di Fioca con chat inventate, accanto all'app vera e senza toccarla.
 // npm run prova -- [--porta 8795] [--dati <cartella>] [--debug 9335] [--senza-build] [--senza-modello]
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'

@@ -133,8 +133,8 @@ rmSync(bundle, { recursive: true, force: true })
 mkdirSync(join(bundle, 'Contents', 'MacOS'), { recursive: true })
 mkdirSync(join(bundle, 'Contents', 'Resources'), { recursive: true })
 copyFileSync(icns, join(bundle, 'Contents', 'Resources', 'icon.icns'))
-copyFileSync('/bin/echo', join(bundle, 'Contents', 'MacOS', 'Lume'))
-chmodSync(join(bundle, 'Contents', 'MacOS', 'Lume'), 0o755)
+copyFileSync('/bin/echo', join(bundle, 'Contents', 'MacOS', 'Fioca'))
+chmodSync(join(bundle, 'Contents', 'MacOS', 'Fioca'), 0o755)
 writeFileSync(
   join(bundle, 'Contents', 'Info.plist'),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -146,11 +146,11 @@ writeFileSync(
   <key>CFBundleIdentifier</key>
   <string>app.lume.icona</string>
   <key>CFBundleName</key>
-  <string>Lume</string>
+  <string>Fioca</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleExecutable</key>
-  <string>Lume</string>
+  <string>Fioca</string>
   <key>CFBundleShortVersionString</key>
   <string>1.0</string>
   <key>CFBundleVersion</key>

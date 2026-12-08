@@ -24,6 +24,7 @@ import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../shared/quaderni
 import { Installa } from './Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
+import { NomeFioca } from './NomeFioca'
 
 function estratto(conversation: Conversation, filtro: string): string {
   for (const message of conversation.messages) {
@@ -312,7 +313,7 @@ export function Sidebar({
       <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
         <div className="flex items-center gap-2">
           <Mark size={22} />
-          <span className="text-lg font-semibold tracking-tight">Lume</span>
+          <NomeFioca className="text-lg font-semibold tracking-tight" />
         </div>
         <button type="button" onClick={onClose} aria-label="Chiudi" className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
           <X size={20} />
@@ -321,7 +322,7 @@ export function Sidebar({
       <div className="px-3 pb-2">
         <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
           <Mark size={18} />
-          <span className="text-[15px] font-semibold tracking-tight">Lume</span>
+          <NomeFioca className="text-[15px] font-semibold tracking-tight" />
         </div>
         <button
           type="button"

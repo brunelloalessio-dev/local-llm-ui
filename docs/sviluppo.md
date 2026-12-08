@@ -64,7 +64,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 - `main/guardia.ts`: il server risponde solo se chiamato con un nome o un indirizzo di casa, e accetta modifiche solo dalla pagina pubblica o dalla pagina che serve lui.
 - `shared/richieste.ts`: quello che arriva dalla rete con la forma sbagliata si ignora, non finisce su disco.
-- `renderer/index.html`: la pagina esegue solo i file di Lume e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
+- `renderer/index.html`: la pagina esegue solo i file di Fioca e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
 - `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
 - `store.ts`: la chiave del server è cifrata con `safeStorage`.
@@ -77,7 +77,7 @@ Il codice è uno solo. Le differenze stanno in pochi punti:
 | Cosa | Mac | Windows |
 | --- | --- | --- |
 | Finestra (`index.ts`) | barra nascosta, resta nel Dock | barra del sistema, resta nell'area di notifica |
-| `lume.local` (`annuncio.ts`) | lo annuncia `dns-sd` | risponde Lume stessa (`shared/mdns.ts`) |
+| `lume.local` (`annuncio.ts`) | lo annuncia `dns-sd` | risponde Fioca stessa (`shared/mdns.ts`) |
 | Python (`percorsi.ts`) | `~/Documents/llm-locale/.venv` | `%LOCALAPPDATA%\Lume\python` |
 | Aggiornamento (`aggiorna.ts`) | sostituisce l'app dal dmg | avvia l'installer |
 

@@ -34,7 +34,7 @@ export function AvvisoScadenza({
       <div className="rounded-2xl border border-[#e7a33a]/40 bg-[#e7a33a]/[0.08] px-4 py-3">
         <p className="text-sm font-medium text-white/90">{fraseScadenza(lista)}</p>
         <p className="mt-0.5 text-xs leading-5 text-white/65">
-          Succede quando Lume si riapre sul computer. {comeTenerle(lista.length, fissate)}
+          Succede quando Fioca si riapre sul computer. {comeTenerle(lista.length, fissate)}
         </p>
         <div className="mt-2 flex gap-2">
           <button type="button" onClick={onGuarda} className="tono press rounded-full px-3 py-1.5 text-xs font-medium">

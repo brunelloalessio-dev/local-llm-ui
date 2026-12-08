@@ -53,7 +53,7 @@ async function consigliato() {
 /** I Python installati sul computer, dal più probabile. */
 function candidati(): [string, string[]][] {
   if (process.platform === 'win32') {
-    // Appena installato non è ancora nel PATH di Lume: si guarda anche dove finisce di solito.
+    // Appena installato non è ancora nel PATH di Fioca: si guarda anche dove finisce di solito.
     const base = join(process.env.LOCALAPPDATA || '', 'Programs', 'Python')
     const installati = existsSync(base)
       ? readdirSync(base)
@@ -115,7 +115,7 @@ function nonRiuscita(frase: string, esito: Esito): Ricerca {
   return ricerca
 }
 
-/** Crea il Python di Lume, se non c'è, e ci mette la libreria. Non cancella niente. */
+/** Crea il Python di Fioca, se non c'è, e ci mette la libreria. Non cancella niente. */
 async function preparaRicerca(): Promise<Ricerca> {
   if (preparando) return { stato: 'da-preparare', inCorso: true }
   preparando = true

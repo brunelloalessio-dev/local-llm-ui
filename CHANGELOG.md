@@ -2,26 +2,31 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.16.0 — 2026-12-08
+
+- Il nome dell’app è **Fioca**. La candela resta, e il nome accanto si fa fioco lettera dopo lettera. Chat e impostazioni restano quelle di prima.
+- Sul telefono l’icona già sulla schermata Home può tenere il nome vecchio: per cambiarlo va tolta e rimessa.
+- Gli altri dispositivi non ricevono più l’indirizzo del modello né il percorso di Python. Se il modello sta su un altro server, ne vedono solo il nome, per dire dove vanno le domande.
+
 ## 1.15.0 — 2026-12-08
 
 - Nelle Impostazioni, in cima, si sceglie la **lingua**: Automatica, Italiano o English. Per ora in inglese ci sono solo le domande del primo avvio.
-- Sul Mac, l’aggiornamento automatico è pronto a un cambio di nome dell’app: **Lume diventerà Fioca**. Aggiorna a questa versione prima di quella col nome nuovo.
 
 ## 1.14.0 — 2026-12-08
 
 Nuovo:
 
-- Chi installa da zero risponde a due domande: chi può entrare e quanto restano le chat (già segnato: per sempre). Chi ha già Lume non cambia niente.
+- Chi installa da zero risponde a due domande: chi può entrare e quanto restano le chat (già segnato: per sempre). Chi ha già Fioca non cambia niente.
 - Due **automazioni già pronte** da accendere con un tocco: **Notizie a pranzo** e **La mia settimana**.
 - **Mostra il QR**: il telefono si collega inquadrandolo, senza scrivere l’indirizzo.
 - Sotto il riquadro, anche sul telefono, si legge se la chat **resta sul computer** o **va online**.
-- Nei tre giorni prima che delle chat si cancellino da sole, aprendo Lume un riquadro avvisa e fa vedere quali.
-- Se sul disco non c’è posto per un modello, Lume ferma subito lo scaricamento e dice quanto liberare.
+- Nei tre giorni prima che delle chat si cancellino da sole, aprendo Fioca un riquadro avvisa e fa vedere quali.
+- Se sul disco non c’è posto per un modello, Fioca ferma subito lo scaricamento e dice quanto liberare.
 - La guida e le pagine di presentazione ci sono anche in inglese.
 
 Cambiato:
 
-- Lume passa alla licenza **AGPL-3.0**; le versioni fino alla 1.13.2 restano com’erano. In fondo alle Impostazioni si legge chi l’ha creata.
+- Fioca passa alla licenza **AGPL-3.0**; le versioni fino alla 1.13.2 restano com’erano. In fondo alle Impostazioni si legge chi l’ha creata.
 - Più prudente con quello che arriva dalla rete e con il codice che la pagina può eseguire.
 
 Corretto:
@@ -33,11 +38,11 @@ Corretto:
 
 ## 1.13.2 — 2026-12-07
 
-- Sull'iPhone il titolo in alto non è più sfumato. Serve togliere l'icona di Lume e aggiungerla di nuovo da Safari: iPhone legge questa impostazione solo quando la crea.
+- Sull'iPhone il titolo in alto non è più sfumato. Serve togliere l'icona di Fioca e aggiungerla di nuovo da Safari: iPhone legge questa impostazione solo quando la crea.
 
 ## 1.13.1 — 2026-12-07
 
-- Sull'iPhone, a computer spento o con Lume chiusa, l'icona si apre e mostra la candela spenta, invece di restare nera o dare l'errore di Safari. Dopo l'aggiornamento apri Lume dal telefono una volta con il computer acceso.
+- Sull'iPhone, a computer spento o con Fioca chiusa, l'icona si apre e mostra la candela spenta, invece di restare nera o dare l'errore di Safari. Dopo l'aggiornamento apri Fioca dal telefono una volta con il computer acceso.
 
 ## 1.13.0 — 2026-12-07
 
@@ -56,20 +61,20 @@ Da sapere: dall’icona di `lume.local`, a computer spento, l’iPhone può anco
 
 ## 1.11.0 — 2026-12-07
 
-- Dall’icona sul telefono, a computer spento Lume non resta più nera: si apre e dice che non lo trova. Serve essersi collegati almeno una volta dopo l’aggiornamento.
-- Data e ora seguono il fuso orario del computer su cui è installata Lume, non più quello italiano. Su Windows la ricerca web ha una libreria in meno da installare.
-- Sul telefono, quando Lume si aggiorna, la pagina prende da sola la versione nuova.
+- Dall’icona sul telefono, a computer spento Fioca non resta più nera: si apre e dice che non lo trova. Serve essersi collegati almeno una volta dopo l’aggiornamento.
+- Data e ora seguono il fuso orario del computer su cui è installata Fioca, non più quello italiano. Su Windows la ricerca web ha una libreria in meno da installare.
+- Sul telefono, quando Fioca si aggiorna, la pagina prende da sola la versione nuova.
 
 ## 1.10.0 — 2026-12-07
 
 Nuovo:
 
 - **Progetti**: cartelle di chat nella barra a sinistra, ognuna con le sue istruzioni e un **+** per aprire una chat lì dentro. I quaderni in più diventano progetti.
-- Scrivendo nella finestra il percorso di un file o di una cartella, Lume chiede il permesso e lo guarda.
+- Scrivendo nella finestra il percorso di un file o di una cartella, Fioca chiede il permesso e lo guarda.
 - Il titolo della chat dice di che cosa si parla, non ripete la prima riga.
 - Il digest usa gli articoli di giornale, con la data, e una notifica avvisa quando è pronto.
 - Dopo **Elimina**, per qualche secondo c’è **Annulla**.
-- **Apri Lume all’accensione**, nelle Impostazioni.
+- **Apri Fioca all’accensione**, nelle Impostazioni.
 - **Esc** ferma la risposta, ⌘F o Ctrl+F cerca nella chat, il testo si ingrandisce dal menu Vista e la finestra si riapre dov’era.
 - Mentre risponde, il computer non si addormenta.
 - Al telefono la pagina e le chat arrivano compresse, quindi più in fretta.
@@ -92,9 +97,9 @@ Corretto:
 
 Nuovo:
 
-- Lume funziona anche su Windows. Chiudendo la finestra resta accesa vicino all'orologio.
-- Al primo avvio **Prepariamo Lume** controlla cosa manca e ha il tasto per sistemarlo: Ollama, modello, prova, ricerca web, telefono.
-- **Prime prove**: sei cose da fare per scoprire Lume, con i passi per metterla sul telefono.
+- Fioca funziona anche su Windows. Chiudendo la finestra resta accesa vicino all'orologio.
+- Al primo avvio **Prepariamo Fioca** controlla cosa manca e ha il tasto per sistemarlo: Ollama, modello, prova, ricerca web, telefono.
+- **Prime prove**: sei cose da fare per scoprire Fioca, con i passi per metterla sul telefono.
 - Aperta dall'icona sul telefono, parte con le faville che si raccolgono nella candela.
 - Mentre il modello lavora si vede la candela, i siti letti compaiono uno a uno e il testo arriva in dissolvenza.
 - Guide nuove per installarla e per scegliere il modello.
@@ -132,7 +137,7 @@ Corretto:
 
 Sicurezza:
 
-- Un sito aperto nel browser non può usare Lume.
+- Un sito aperto nel browser non può usare Fioca.
 - Le immagini nelle risposte sono link e non si scaricano da sole.
 - La lettura delle pagine ricontrolla l'indirizzo dopo ogni reindirizzamento.
 - La chiave del server è cifrata dal Portachiavi.

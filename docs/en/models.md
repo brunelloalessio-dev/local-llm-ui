@@ -2,11 +2,11 @@
 
 A bigger model gives better answers, but needs more memory and writes more slowly. The rule: **it must fit comfortably**. If the computer starts to stutter, go down one size.
 
-Sizes and abilities come from the [Ollama library](https://ollama.com/library), checked on 7 December 2026. Only `gemma4:26b-a4b-it-qat` has been used with Lume for a long time: the others are suggestions based on their size and declared abilities.
+Sizes and abilities come from the [Ollama library](https://ollama.com/library), checked on 7 December 2026. Only `gemma4:26b-a4b-it-qat` has been used with Fioca for a long time: the others are suggestions based on their size and declared abilities.
 
-You do not have to work it out yourself: **Prepariamo Lume** (Let's set up Lume) looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
+You do not have to work it out yourself: **Prepariamo Fioca** (Let's set up Fioca) looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
 
-Keep in mind that Lume tells the model to work in Italian: see [A word about language](guide.md#a-word-about-language).
+Keep in mind that Fioca tells the model to work in Italian: see [A word about language](guide.md#a-word-about-language).
 
 ## How much memory you have
 
@@ -23,7 +23,7 @@ Keep in mind that Lume tells the model to work in Italian: see [A word about lan
 | 32 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `qwen3.8:27b` (18 GB) |
 | 48 GB or more | `gemma4:31b-it-qat` | 19 GB | 16384 or 32768 | `qwen4:35b-a3b` (about 36 GB) |
 
-**Chat memory** is how much text the model keeps in mind, counted in tokens (pieces of words). In Lume it is **Memoria della chat (token)** in the settings.
+**Chat memory** is how much text the model keeps in mind, counted in tokens (pieces of words). In Fioca it is **Memoria della chat (token)** in the settings.
 
 With 8 GB you can do simple things: close the other apps and do not expect miracles.
 
@@ -60,7 +60,7 @@ Without a dedicated card, answers arrive slowly, even with small models.
    ollama pull gemma4:12b-it-qat
    ```
 
-2. In Lume pick it in the model menu under the message box. It applies to that chat, and also becomes the model for new chats.
+2. In Fioca pick it in the model menu under the message box. It applies to that chat, and also becomes the model for new chats.
 3. You can also write its name by hand in **Impostazioni** (Settings) › **Modello delle chat nuove** (Model for new chats).
 4. In the same place set **Memoria della chat** (Chat memory). If the model does not load, lower it.
 
@@ -68,4 +68,4 @@ To see the models you have: `ollama list`. To remove one and free disk space: `o
 
 ## Online models
 
-Lume can also use Ollama Cloud models or a server in the OpenAI format. They work even on a small computer, but **your chats leave the computer** and the service may charge you. See the [guide](guide.md#the-model).
+Fioca can also use Ollama Cloud models or a server in the OpenAI format. They work even on a small computer, but **your chats leave the computer** and the service may charge you. See the [guide](guide.md#the-model).

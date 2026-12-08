@@ -146,12 +146,13 @@ export async function guardaPercorsi(
     esterno ? `Il modello è su ${esterno}: il contenuto uscirà da questo computer.` : ''
   ].filter(Boolean)
   const { response } = await dialog.showMessageBox(finestra, {
+    title: 'Fioca',
     type: 'question',
     message: !uno
-      ? 'Far guardare a Lume questi file?'
+      ? 'Far guardare a Fioca questi file?'
       : trovati[0].cartella
-        ? 'Far guardare a Lume questa cartella?'
-        : 'Far leggere a Lume questo file?',
+        ? 'Far guardare a Fioca questa cartella?'
+        : 'Far leggere a Fioca questo file?',
     detail: [trovati.map((trovato) => trovato.percorso).join('\n'), ...note].join('\n\n'),
     buttons: ['Consenti', 'Invia senza leggere', 'Annulla'],
     defaultId: 0,

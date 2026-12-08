@@ -814,7 +814,7 @@ export default function App() {
   }
 
   if (!state) {
-    return <div className="grid h-full place-items-center text-sm text-white/50">Apro Lume…</div>
+    return <div className="grid h-full place-items-center text-sm text-white/50">Apro Fioca…</div>
   }
 
   const quaderniPronti = normalizzaQuaderni({

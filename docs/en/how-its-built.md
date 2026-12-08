@@ -1,20 +1,20 @@
-# How Lume is built
+# How Fioca is built
 
 [In italiano](../come-e-fatta.md)
 
-Lume is a chat for an AI model that runs on your own computer at home, Mac or Windows. Here are the main technical choices and the reasons for them, and how it is built with coding agents without losing control of it.
+Fioca is a chat for an AI model that runs on your own computer at home, Mac or Windows. Here are the main technical choices and the reasons for them, and how it is built with coding agents without losing control of it.
 
 To use it, the [guide](guide.md) is enough. To work on it: the [development notes](../sviluppo.md) (in Italian, like the code and its comments).
 
 ## In one picture
 
 ```
- phone and other computers                Lume's window
+ phone and other computers                Fioca's window
              |                                 |
              | home network, port 8787         | internal link
              v                                 v
         +-------------------------------------------+
-        |    Lume on the computer: one program      |
+        |    Fioca on the computer: one program      |
         +-------------------------------------------+
              |                |                 |
              v                v                 v
@@ -23,7 +23,7 @@ To use it, the [guide](guide.md) is enough. To work on it: the [development note
        server
 ```
 
-It is written in TypeScript, with Electron and React. The model is not inside Lume: Ollama runs it, or a server that speaks the OpenAI format. Web search is a small Python file with a single library, with no keys to buy or register.
+It is written in TypeScript, with Electron and React. The model is not inside Fioca: Ollama runs it, or a server that speaks the OpenAI format. Web search is a small Python file with a single library, with no keys to buy or register.
 
 ## The choices, and why
 
@@ -42,7 +42,7 @@ The addresses of the operations are never renamed. The page already on a phone m
 Whoever is on the home network can use the chats, but not everything:
 
 - downloading a model and installing the search library is possible only from the window;
-- so is letting Lume read a file on the computer, and it asks permission every time;
+- so is letting Fioca read a file on the computer, and it asks permission every time;
 - model address, key, Python, how long chats are kept, opening at startup and restoring a copy can only be changed there;
 - from the phone, automations can be changed only with the access code on;
 - the server key is encrypted by the system and never reaches the other devices.
@@ -53,11 +53,11 @@ The model has no tool for opening files. So a web page read during a search cann
 
 Out of the box it is open, with no code, on purpose: the phone connects with no extra steps. The settings say so, and you can require the code or close it altogether.
 
-A website you visit in your browser, on the other hand, must not be able to use Lume. The server answers only when called by an address or a home-network name, and accepts changes only from its own page or from Lume's public page.
+A website you visit in your browser, on the other hand, must not be able to use Fioca. The server answers only when called by an address or a home-network name, and accepts changes only from its own page or from Fioca's public page.
 
-Whatever arrives over the network in the wrong shape is ignored before it can reach the disk. And the page runs only Lume's own code, not code that came from somewhere else.
+Whatever arrives over the network in the wrong shape is ignored before it can reach the disk. And the page runs only Fioca's own code, not code that came from somewhere else.
 
-Worth knowing: on the home network the connection is plain `http`, not encrypted. Lume is not made to be on the internet.
+Worth knowing: on the home network the connection is plain `http`, not encrypted. Fioca is not made to be on the internet.
 
 ### Not making the model start over
 
@@ -80,21 +80,21 @@ The computer writes one answer at a time and numbers everything that happens. Th
 
 ### A file, not a database
 
-Chats and settings are in one file, `dati.json`. A new version is first written aside and then put in place of the good one. A copy is saved every day, the last seven are kept, and if the file gets damaged Lume starts from the most recent one.
+Chats and settings are in one file, `dati.json`. A new version is first written aside and then put in place of the good one. A copy is saved every day, the last seven are kept, and if the file gets damaged Fioca starts from the most recent one.
 
 ### The phone opens even with the computer off
 
 The phone's browser keeps the page for 30 days, renewed at every connection. Not forever: a version that came out wrong must not stay there.
 
-An example of how the work goes: for a while, with the computer off, the icon on the iPhone stayed black. The cause was one line in Lume: the way it refreshed the copy spoiled it, in Safari. The fault was first reproduced with Safari's engine, then fixed, then tried on a real phone.
+An example of how the work goes: for a while, with the computer off, the icon on the iPhone stayed black. The cause was one line in Fioca: the way it refreshed the copy spoiled it, in Safari. The fault was first reproduced with Safari's engine, then fixed, then tried on a real phone.
 
 ### Simple automations
 
-There is no extra system service: while it is open, Lume checks every minute whether something is due, and runs one at a time. If the computer was asleep it catches up within eight hours, with three attempts at most. A time that has already passed when you switch one on does not start anything straight away: fewer surprises.
+There is no extra system service: while it is open, Fioca checks every minute whether something is due, and runs one at a time. If the computer was asleep it catches up within eight hours, with three attempts at most. A time that has already passed when you switch one on does not start anything straight away: fewer surprises.
 
 ### Mac and Windows from the same code
 
-The differences are in a few places: the window, the name `lume.local`, the Python folder, updating. Where a system tool is missing, as for `lume.local` on Windows, Lume does it itself in a few lines. That is the general rule: no new library if a few lines will do.
+The differences are in a few places: the window, the name `lume.local`, the Python folder, updating. Where a system tool is missing, as for `lume.local` on Windows, Fioca does it itself in a few lines. That is the general rule: no new library if a few lines will do.
 
 ### Updates
 

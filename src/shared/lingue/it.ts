@@ -2,9 +2,9 @@
 export const it = {
   nome: 'Italiano',
   chiEntra: {
-    aperta: { titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Lume senza chiedere niente, chat comprese.' },
+    aperta: { titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Fioca senza chiedere niente, chat comprese.' },
     codice: { titolo: 'Solo con il mio link', testo: 'Meglio se la rete non è solo tua.' },
-    nessuno: { titolo: 'Nessuno', testo: 'Lume si usa solo da questo computer.' }
+    nessuno: { titolo: 'Nessuno', testo: 'Fioca si usa solo da questo computer.' }
   },
   primeScelte: {
     passo: (numero: number, totale: number) => `${numero} di ${totale}`,
@@ -14,7 +14,7 @@ export const it = {
     sempre: { titolo: 'Per sempre', testo: 'Restano finché non le elimini tu.' },
     mese: {
       titolo: '30 giorni',
-      testo: 'Quelle ferme da più di 30 giorni si cancellano quando Lume si riapre, tranne le due che puoi fissare in cima.'
+      testo: 'Quelle ferme da più di 30 giorni si cancellano quando Fioca si riapre, tranne le due che puoi fissare in cima.'
     },
     cambiaIdea: 'Puoi cambiare idea nelle Impostazioni.',
     avanti: 'Avanti'

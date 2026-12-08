@@ -1,18 +1,18 @@
-# Lume
+# Fioca
 
 **Your AI assistant that runs on your own computer.** No subscriptions and no accounts.
 
 [Italiano](README.md)
 
 > [!NOTE]
-> **Lume speaks Italian.** The app's screens are in Italian only, for now. Lume also tells the model to work in Italian, searches the web with Italian results first, and reads aloud and takes dictation in Italian. These English pages give every button its Italian name, with the English meaning next to it.
+> **Fioca speaks Italian.** The app's screens are in Italian only, for now. Fioca also tells the model to work in Italian, searches the web with Italian results first, and reads aloud and takes dictation in Italian. These English pages give every button its Italian name, with the English meaning next to it.
 
 <p align="center">
-  <img src="docs/immagini/lume-computer.png" alt="Lume on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">
-  <img src="docs/immagini/lume-telefono.png" alt="Lume on a phone, with a chat open" width="21%">
+  <img src="docs/immagini/fioca-computer.png" alt="Fioca on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">
+  <img src="docs/immagini/fioca-telefono.png" alt="Fioca on a phone, with a chat open" width="21%">
 </p>
 
-The model lives on your computer, run by [Ollama](https://ollama.com) (free). Lume is the window you talk to it through: on the computer, and on your phone when you are on the same Wi-Fi.
+The model lives on your computer, run by [Ollama](https://ollama.com) (free). Fioca is the window you talk to it through: on the computer, and on your phone when you are on the same Wi-Fi.
 
 ## What it can do
 
@@ -36,14 +36,14 @@ Memory: **8 GB** is enough for a small model, **16 GB** or more works well. You 
 
 ## Getting started
 
-1. **Download Lume** from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): the `.dmg` file for Mac, the `.exe` file for Windows.
+1. **Download Fioca** from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): the `.dmg` file for Mac, the `.exe` file for Windows.
 2. **Install it.** The first time, your computer warns you that the app is not signed: [here is what to press](docs/en/installation.md).
-3. **Open Lume and follow «Prepariamo Lume»** (Let's set up Lume). First it asks two questions: who can get in, and how long chats are kept. Then comes a checklist that shows what is there and what is missing, with a button to fix it:
+3. **Open Fioca and follow «Prepariamo Fioca»** (Let's set up Fioca). First it asks two questions: who can get in, and how long chats are kept. Then comes a checklist that shows what is there and what is missing, with a button to fix it:
    - **Ollama**, the free program that runs the model: download it, open it, and the line ticks itself;
    - the **model** recommended for your computer: one button downloads it;
    - a **test answer**;
    - if you like, **web search** (it needs [Python](https://www.python.org/downloads/)) and your **phone**.
-4. **Try the «Prime prove»** (First tries), bottom left: six things to try to see what Lume can do.
+4. **Try the «Prime prove»** (First tries), bottom left: six things to try to see what Fioca can do.
 
 If you prefer commands, you can do everything [by hand](docs/en/installation.md#by-hand).
 
@@ -59,15 +59,15 @@ If you have a graphics card, or want to try other models: [which model to choose
 
 ## On your phone
 
-With Lume open on the computer and the phone on the same Wi-Fi:
+With Fioca open on the computer and the phone on the same Wi-Fi:
 
 - **iPhone:** in Safari open `http://lume.local:8787`, then **Share › Add to Home Screen**.
 - **Android:** in Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app) and allow access to the local network.
 
-The same steps are inside the app, under **Prime prove** (First tries) › **Metti Lume sul telefono** (Put Lume on your phone), where **Mostra il QR** (Show the QR code) saves you typing the address. If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
+The same steps are inside the app, under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), where **Mostra il QR** (Show the QR code) saves you typing the address. If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
 
 > [!IMPORTANT]
-> Out of the box, **anyone on your Wi-Fi can open Lume and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
+> Out of the box, **anyone on your Wi-Fi can open Fioca and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
 
 ## What stays with you, and what leaves
 
@@ -75,14 +75,14 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 
 **Goes out to the internet:**
 
-- web searches: the words searched for go to public search engines, and Lume opens the pages it reads. You can switch off **Web** under the message box;
+- web searches: the words searched for go to public search engines, and Fioca opens the pages it reads. You can switch off **Web** under the message box;
 - the check for updates, on GitHub;
 - dictation with the browser's microphone, where the browser sends your voice out;
 - the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter): the line under the message box says «Va online» (Goes online) and where.
 
 The public page for the phone is served by Vercel, but chats travel directly between phone and computer.
 
-The first time you open Lume you choose how long chats are kept: **forever** (already selected) or **30 days**. If you already had Lume, nothing changes. With a number of days, chats you have not touched for that long are deleted when Lume starts again, except the two you can pin to the top; during the last three days a box reminds you, if you open it. You can change the number in the settings, on the computer.
+The first time you open Fioca you choose how long chats are kept: **forever** (already selected) or **30 days**. If you already had Fioca, nothing changes. With a number of days, chats you have not touched for that long are deleted when Fioca starts again, except the two you can pin to the top; during the last three days a box reminds you, if you open it. You can change the number in the settings, on the computer.
 
 ## Help
 
@@ -97,14 +97,14 @@ Instead of Ollama you can also use a server that speaks the OpenAI format (LM St
 
 ## License
 
-© 2026 Alessio Brunello. Lume is free software under the [GNU AGPL, version 3 only](LICENSE), with [additional terms](NOTICE). You may use it, change it and give it to others, but:
+© 2026 Alessio Brunello. Fioca is free software under the [GNU AGPL, version 3 only](LICENSE), with [additional terms](NOTICE). You may use it, change it and give it to others, but:
 
 - whoever gets it from you must also be able to get the source code, under the same license; the same applies if you change it and let others use it over a network;
 - the creator, Alessio Brunello, stays visibly credited, and a changed version says that it is one;
-- the name «Lume», the logo and the candle artwork are not granted as trademarks.
+- the name «Fioca», the logo and the candle artwork are not granted as trademarks.
 
-What you write in Lume and the answers you get remain yours. No warranty. Versions up to and including 1.13.2 remain under the license they were released with. This is only a summary: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count. Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md#contributing-to-lume) first.
+What you write in Fioca and the answers you get remain yours. No warranty. Versions up to and including 1.13.2 remain under the license they were released with. This is only a summary: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count. Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md#contributing-to-fioca) first.
 
 ## For developers
 
-[How Lume is built](docs/en/how-its-built.md) explains the technical choices and how it is made with coding agents. The [development notes](docs/sviluppo.md) and the rules for agents in [AGENTS.md](AGENTS.md) are in Italian, like the code and its comments.
+[How Fioca is built](docs/en/how-its-built.md) explains the technical choices and how it is made with coding agents. The [development notes](docs/sviluppo.md) and the rules for agents in [AGENTS.md](AGENTS.md) are in Italian, like the code and its comments.

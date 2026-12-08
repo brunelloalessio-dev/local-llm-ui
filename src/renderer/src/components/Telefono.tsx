@@ -14,7 +14,7 @@ export const SCELTE: { id: ChiEntra; titolo: string; testo: string; patch: Parti
 export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
   soloMac ? 'nessuno' : richiediCodice ? 'codice' : 'aperta'
 
-/** Come mettere Lume sulla schermata Home del telefono, e chi può entrare. */
+/** Come mettere Fioca sulla schermata Home del telefono, e chi può entrare. */
 export function Telefono({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
   const sulComputer = window.lume.kind !== 'remote'
   const [info, setInfo] = useState<RemoteInfo | null>(null)
@@ -31,7 +31,7 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   }, [sulComputer, chi])
 
   if (!sulComputer && document.documentElement.classList.contains('pwa')) {
-    return <p className="text-sm leading-6 text-white/60">Lume è già sulla schermata Home di questo dispositivo.</p>
+    return <p className="text-sm leading-6 text-white/60">Fioca è già sulla schermata Home di questo dispositivo.</p>
   }
 
   const indirizzo = info?.nome || info?.indirizzo || 'http://lume.local:8787'
@@ -44,13 +44,13 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
           'Collega il telefono alla stessa Wi-Fi del computer.',
           conLink ? 'In Safari apri il link che hai copiato.' : `In Safari apri ${indirizzo}`,
           'Premi Condividi, poi «Aggiungi a Home».',
-          'Apri Lume dall’icona.'
+          'Apri Fioca dall’icona.'
         ]
       : [
           'Collega il telefono alla stessa Wi-Fi del computer.',
           conLink ? 'In Chrome apri il link che hai copiato.' : `In Chrome apri ${PAGINA}`,
           conLink ? 'Dal menu scegli «Aggiungi a schermata Home».' : 'Premi «Installa l’app», o dal menu «Aggiungi a schermata Home».',
-          conLink ? 'Apri Lume dall’icona.' : 'Consenti l’accesso alla rete locale.'
+          conLink ? 'Apri Fioca dall’icona.' : 'Consenti l’accesso alla rete locale.'
         ]
 
   return (

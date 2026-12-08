@@ -130,7 +130,7 @@ export function SettingsModal({
     }
     if (
       !window.confirm(
-        'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Lume salva quelli di adesso nella cartella delle copie.'
+        'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.'
       )
     )
       return
@@ -383,7 +383,7 @@ export function SettingsModal({
                   Apri la nota come file
                 </button>
                 <p className="text-xs leading-5 text-white/45">
-                  La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Lume lo rilegge.
+                  La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.
                 </p>
                 {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
               </div>
@@ -422,7 +422,7 @@ export function SettingsModal({
           {sulMac && (
             <Field
               label="Python per la ricerca web"
-              hint="Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Lume."
+              hint="Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca."
             >
               <div className="flex gap-2">
                 <input
@@ -474,7 +474,7 @@ export function SettingsModal({
               />
             )}
             <p className="text-xs leading-5 text-white/50">
-              Una rassegna di notizie pronta all’ora che scegli, con i siti del quaderno selezionato. Lume deve essere aperta: se
+              Una rassegna di notizie pronta all’ora che scegli, con i siti del quaderno selezionato. Fioca deve essere aperta: se
               il computer dorme, la prepara al risveglio, entro otto ore.
             </p>
             {digestChiuso && (
@@ -498,7 +498,7 @@ export function SettingsModal({
                   checked={Boolean(form.apriAllAvvio)}
                   onChange={(event) => set('apriAllAvvio', event.target.checked)}
                 />
-                Apri Lume all’accensione
+                Apri Fioca all’accensione
               </label>
               <p className="mt-1 text-xs leading-5 text-white/45">
                 Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.
@@ -521,7 +521,7 @@ export function SettingsModal({
               Codice per gli altri dispositivi
             </label>
             {form.soloMac ? (
-              <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Lume finché questa voce è accesa.</p>
+              <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Fioca finché questa voce è accesa.</p>
             ) : form.richiediCodice ? (
               link ? (
                 <div className="space-y-1">
@@ -550,7 +550,7 @@ export function SettingsModal({
               )
             ) : (
               <p className="text-xs leading-5 text-white/50">
-                Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat. Dal telefono:
+                Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono:
                 lume.local:8787. Su una rete non tua, accendi una delle due.
               </p>
             )}
@@ -581,11 +581,11 @@ const CARTE: [string, string][] = [
   ['Codice sorgente', PROGETTO]
 ]
 
-/** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Lume. */
+/** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Fioca. */
 function Crediti() {
   return (
     <div className="mt-4 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
-      <p className="text-white/60">Lume · creata da Alessio Brunello</p>
+      <p className="text-white/60">Fioca · creata da Alessio Brunello</p>
       <p>© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.</p>
       <p className="flex flex-wrap justify-center gap-x-3">
         {CARTE.map(([nome, url]) => (

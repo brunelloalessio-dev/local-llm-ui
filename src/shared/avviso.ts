@@ -4,7 +4,7 @@ import type { OllamaStatus } from './types'
 export function avvisoSpento({ error, gestisceMemoria }: Pick<OllamaStatus, 'error' | 'gestisceMemoria'>): string {
   // Il motivo arriva già con il suo punto: lasciandolo se ne vedrebbero due.
   const pulito = error?.replace(/\.$/, '') ?? ''
-  // Certi motivi cominciano già così: ripeterlo sembrerebbe un errore di Lume.
+  // Certi motivi cominciano già così: ripeterlo sembrerebbe un errore di Fioca.
   if (gestisceMemoria !== false && pulito.startsWith('Ollama non è attivo')) {
     return `${pulito}. Avvialo e controlla l'URL nelle impostazioni.`
   }

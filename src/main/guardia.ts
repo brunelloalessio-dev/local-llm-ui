@@ -3,7 +3,7 @@ import { hostname } from 'os'
 
 /**
  * La rete di casa resta aperta, ma un sito visitato nel browser non deve poter
- * usare Lume. Due controlli: il nome con cui si chiama il server e chi manda.
+ * usare Fioca. Due controlli: il nome con cui si chiama il server e chi manda.
  */
 
 const DI_CASA = ['.local', '.lan', '.home.arpa', '.ts.net']
@@ -24,7 +24,7 @@ export function hostAmmesso(host: string): boolean {
   return DI_CASA.some((coda) => nome.endsWith(coda)) || nome === hostname().toLowerCase()
 }
 
-/** La pagina pubblica di Lume, oppure la pagina servita da questo stesso indirizzo. */
+/** La pagina pubblica di Fioca, oppure la pagina servita da questo stesso indirizzo. */
 export function origineAmmessa(origin: string, host: string, paginaPubblica: string): boolean {
   if (origin === paginaPubblica.replace(/\/$/, '')) return true
   try {

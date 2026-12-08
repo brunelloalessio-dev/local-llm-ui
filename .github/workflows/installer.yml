@@ -54,4 +54,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" file/* --draft --verify-tag --title "Lume ${TAG#v}" --notes "Le novità sono nel CHANGELOG."
+        run: gh release create "$TAG" file/* --draft --verify-tag --title "Fioca ${TAG#v}" --notes "Le novità sono nel CHANGELOG."

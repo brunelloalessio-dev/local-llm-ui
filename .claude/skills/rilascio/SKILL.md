@@ -1,9 +1,9 @@
 ---
 name: rilascio
-description: Prepara e pubblica una versione nuova di Lume (numero, controlli, installer per Mac e Windows, tag, release su GitHub, pagina web). Da usare quando si chiede di fare un rilascio, pubblicare o aggiornare la versione.
+description: Prepara e pubblica una versione nuova di Fioca (numero, controlli, installer per Mac e Windows, tag, release su GitHub, pagina web). Da usare quando si chiede di fare un rilascio, pubblicare o aggiornare la versione.
 ---
 
-# Rilasciare Lume
+# Rilasciare Fioca
 
 L'app installata cerca aggiornamenti nell'ultima **release** di GitHub. Senza release non trova niente, anche se il codice è già su `main`.
 
@@ -37,10 +37,10 @@ npm run controlla
 npm run dist
 ```
 
-Deve esistere `release/Lume-X.Y.Z-arm64.dmg`. Lume è AGPL-3.0: licenza e condizioni devono viaggiare con l'app.
+Deve esistere `release/Fioca-X.Y.Z-arm64.dmg`. Fioca è AGPL-3.0: licenza e condizioni devono viaggiare con l'app.
 
 ```bash
-ls release/mac-arm64/Lume.app/Contents/Resources/LICENZA.txt release/mac-arm64/Lume.app/Contents/Resources/NOTICE.txt
+ls release/mac-arm64/Fioca.app/Contents/Resources/LICENZA.txt release/mac-arm64/Fioca.app/Contents/Resources/NOTICE.txt
 ```
 
 Se è entrata una libreria nuova, controlla che la sua licenza sia permissiva e che `NOTICE` dica ancora il vero. Il codice della versione pubblicata deve stare su GitHub, con il suo tag.
@@ -49,7 +49,7 @@ Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde.
 
 ## 5. Commit
 
-Messaggio: «Porta Lume alla versione X.Y.Z.» Poi `git push`.
+Messaggio: «Porta Fioca alla versione X.Y.Z.» Poi `git push`.
 
 ## 6. Installer e release (chiedi prima)
 

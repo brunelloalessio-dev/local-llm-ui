@@ -1,5 +1,5 @@
 /**
- * Le operazioni di Lume, con la loro forma. La finestra le manda via IPC e gli
+ * Le operazioni di Fioca, con la loro forma. La finestra le manda via IPC e gli
  * altri dispositivi via HTTP: preload e client le costruiscono da questa tabella.
  *
  * Un'operazione nuova vuole tre cose: la firma in LumeApi (types.ts), una riga

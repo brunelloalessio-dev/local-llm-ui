@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { disegnoQR, type Destinazione } from '../../../shared/qr'
 
-/** Scuro su crema anche se Lume è scura: i lettori vogliono il fondo chiaro. */
+/** Scuro su crema anche se Fioca è scura: i lettori vogliono il fondo chiaro. */
 function CodiceQR({ testo, etichetta }: { testo: string; etichetta: string }) {
   const { lato, tracciato } = useMemo(() => disegnoQR(testo), [testo])
   return (

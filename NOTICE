@@ -1,12 +1,12 @@
-Lume
+Fioca
 Copyright (C) 2026 Alessio Brunello
 
-Lume is free software: you can redistribute it and/or modify it under the
+Fioca is free software: you can redistribute it and/or modify it under the
 terms of the GNU Affero General Public License, version 3 only, as published
 by the Free Software Foundation, supplemented by the additional terms below,
 added under section 7 of that license.
 
-Lume is distributed in the hope that it will be useful, but WITHOUT ANY
+Fioca is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
 A PARTICULAR PURPOSE. See the GNU Affero General Public License for details.
 
@@ -23,7 +23,7 @@ La spiegazione in italiano è più in basso.
 ADDITIONAL TERMS (GNU AGPL version 3, section 7)
 =========================================================================
 
-These terms apply to all the material in Lume whose copyright is held by
+These terms apply to all the material in Fioca whose copyright is held by
 Alessio Brunello, or by contributors who have agreed to them. They do not
 apply to third-party components, which keep their own licenses.
 
@@ -33,11 +33,11 @@ You must preserve the following author attribution, both in the material and
 in the Appropriate Legal Notices displayed by works containing it, including
 modified versions:
 
-    Lume, created by Alessio Brunello
+    Fioca, created by Alessio Brunello
     https://github.com/brunelloalessio-dev/local-llm-ui
 
 The attribution may be translated, and the address may be given as a link. In
-a modified version it may read "Based on Lume, created by Alessio Brunello",
+a modified version it may read "Based on Fioca, created by Alessio Brunello",
 with the same address. You may add your own notices next to it.
 
 You must also preserve this file and the copyright notices in the source
@@ -46,23 +46,23 @@ files.
 2. Origin and modified versions (section 7(c))
 
 You must not misrepresent the origin of this material. In particular, you must
-not claim that you wrote the original Lume, or present your version as the
+not claim that you wrote the original Fioca, or present your version as the
 original one or as coming from Alessio Brunello.
 
 Modified versions must be marked in reasonable ways as different from the
 original version: state that it is a modified version, and not the original
-Lume, in the Appropriate Legal Notices it displays and in the documentation
+Fioca, in the Appropriate Legal Notices it displays and in the documentation
 that accompanies it (for example the README).
 
 3. Trademarks (section 7(e))
 
-No rights are granted under trademark law to use the name "Lume", the Lume
+No rights are granted under trademark law to use the name "Fioca", the Fioca
 logo or the candle artwork (the flame drawing used as application icon and in
 the interface) as trade names, trademarks or service marks.
 
 This license therefore does not allow you to use them as the name or icon of
 your own product or modified version. Uses that trademark law permits anyway,
-such as saying truthfully that your work is based on Lume, are not affected.
+such as saying truthfully that your work is based on Fioca, are not affected.
 To ask for permission, open an issue in the repository above.
 
 
@@ -70,14 +70,14 @@ To ask for permission, open an issue in the repository above.
 NOTES (information, not additional terms)
 =========================================================================
 
-Your content. The author of Lume claims no rights over what you write in Lume
+Your content. The author of Fioca claims no rights over what you write in Fioca
 or over the answers you get: they are yours.
 
-No warranty. Lume is provided "as is" (see sections 15 and 16 of the license).
+No warranty. Fioca is provided "as is" (see sections 15 and 16 of the license).
 The answers of a language model can be wrong: check them before relying on
 them.
 
-Third-party components. Lume includes software and fonts made by others,
+Third-party components. Fioca includes software and fonts made by others,
 among them Electron (with Chromium and Node.js), React, Radix UI, Lucide,
 pdf.js, highlight.js and the Nunito Sans typeface. They remain under their own
 licenses, and nothing here limits them. The Python library used for web search
@@ -98,7 +98,7 @@ IN PAROLE SEMPLICI (italiano)
 Questa è solo una spiegazione: fanno fede il testo inglese qui sopra e quello
 della licenza, nel file LICENSE (LICENZA.txt nell'app installata).
 
-Lume è software libero, con licenza GNU AGPL versione 3 (solo la 3). Puoi
+Fioca è software libero, con licenza GNU AGPL versione 3 (solo la 3). Puoi
 usarla, studiarla, modificarla e darla ad altri, anche a pagamento, a queste
 condizioni:
 
@@ -107,18 +107,18 @@ condizioni:
 - se la modifichi e altri la usano attraverso la rete, offri anche a loro il
   codice della tua versione;
 - il creatore resta citato in modo visibile, nel codice e nell'interfaccia,
-  anche nelle versioni modificate: «Lume, creata da Alessio Brunello», con
+  anche nelle versioni modificate: «Fioca, creata da Alessio Brunello», con
   l'indirizzo del progetto;
 - non spacci l'origine: una versione modificata dice di essere modificata,
   non l'originale, e da quando è cambiata;
-- il nome «Lume», il logo e la grafica della candela non sono concessi come
+- il nome «Fioca», il logo e la grafica della candela non sono concessi come
   marchi: non puoi usarli come nome o icona di un tuo prodotto, o di una tua
   versione modificata.
 
 Da sapere (non sono condizioni):
 
-- quello che scrivi in Lume e le risposte che ottieni restano tuoi;
-- nessuna garanzia: Lume è fornita «così com'è». Le risposte di un modello
+- quello che scrivi in Fioca e le risposte che ottieni restano tuoi;
+- nessuna garanzia: Fioca è fornita «così com'è». Le risposte di un modello
   possono essere sbagliate, controllale prima di farci affidamento;
 - le librerie e i caratteri di altri restano soggetti alle loro licenze;
 - i modelli che scarichi hanno le loro condizioni d'uso, stabilite da chi li

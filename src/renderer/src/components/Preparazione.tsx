@@ -215,7 +215,7 @@ export function Preparazione({
       id: 'telefono',
       segno: stato.dispositivoVisto ? 'ok' : 'attesa',
       titolo: stato.dispositivoVisto ? 'Un dispositivo si è collegato' : 'Telefono',
-      testo: stato.dispositivoVisto ? 'Lume si usa anche da lì.' : 'Facoltativo: usa Lume dal telefono, sulla stessa Wi-Fi.',
+      testo: stato.dispositivoVisto ? 'Fioca si usa anche da lì.' : 'Facoltativo: usa Fioca dal telefono, sulla stessa Wi-Fi.',
       azione: { nome: telefono ? 'Chiudi i passi' : 'Collega', fai: () => setTelefono((aperto) => !aperto) },
       sotto: telefono ? <Telefono settings={settings} onSettings={onSettings} /> : undefined
     }
@@ -233,7 +233,7 @@ export function Preparazione({
       : `${aPosto} ${aPosto === 1 ? 'cosa' : 'cose'} a posto, ${mancano} da vedere`
 
   return (
-    <Foglio titolo="Prepariamo Lume" sotto={sotto} onClose={onClose}>
+    <Foglio titolo="Prepariamo Fioca" sotto={sotto} onClose={onClose}>
       <ul>
         {elenco.map((riga) => (
           <li key={riga.id} className="border-b border-white/10 py-3 last:border-0">

@@ -146,7 +146,7 @@ export function runTool(
         const detail = stderr.trim().slice(0, 400)
         const missing = /No module named ['"]ddgs['"]/.test(stderr)
         const message = missing
-          ? 'Nel Python scelto manca la libreria ddgs. Nella guida di Lume c’è come installarla.'
+          ? 'Nel Python scelto manca la libreria ddgs. Nella guida di Fioca c’è come installarla.'
           : error instanceof Error
             ? `${error.message}${detail ? ` (${detail})` : ''}`
             : detail || `Python uscito con codice ${code}`

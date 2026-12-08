@@ -133,7 +133,7 @@ export function cercaServer(): Promise<string | null> {
 
 /** Il giro leggero, che si può ripetere: solo gli indirizzi probabili, senza passare tutta la rete. */
 export async function ripassaServer(): Promise<string | null> {
-  // Una pagina servita da Lume parla con il suo stesso indirizzo, anche su un'altra porta.
+  // Una pagina servita da Fioca parla con il suo stesso indirizzo, anche su un'altra porta.
   if (location.protocol === 'http:' && (await vivo(location.origin))) return location.origin
   const salvato = localStorage.getItem(CHIAVE)
   return primaViva([...(salvato ? [salvato] : []), ...FISSI])
@@ -261,7 +261,7 @@ export function createRemoteApi(url: string): LumeApi {
         targetAddressSpace: spazioDi(base)
       } as RequestInit)
     } catch {
-      throw new Error('Non raggiungo il computer. Controlla che Lume sia aperta e che siate sulla stessa rete.')
+      throw new Error('Non raggiungo il computer. Controlla che Fioca sia aperta e che siate sulla stessa rete.')
     } finally {
       window.clearTimeout(scaduto)
     }
@@ -340,7 +340,7 @@ export function createRemoteApi(url: string): LumeApi {
       const file = new File([content.endsWith('\n') ? content : `${content}\n`], nome, { type: 'application/json' })
       const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: 'Copia di Lume' })
+        await nav.share({ files: [file], title: 'Copia di Fioca' })
         return { ok: true }
       }
       const url = URL.createObjectURL(file)

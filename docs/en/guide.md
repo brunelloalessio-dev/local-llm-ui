@@ -1,8 +1,8 @@
-# Guide to Lume
+# Guide to Fioca
 
 To install it: [Installation](installation.md). To choose a model: [Which model](models.md).
 
-Here «the computer» means the one Lume is installed on, Mac or Windows.
+Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 - [A word about language](#a-word-about-language)
 - [The first time](#the-first-time)
@@ -22,11 +22,11 @@ Here «the computer» means the one Lume is installed on, Mac or Windows.
 
 ## A word about language
 
-Lume's screens are in **Italian only**, for now. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning.
+Fioca's screens are in **Italian only**, for now. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning.
 
 It is not only the screens:
 
-- Lume tells the model to work in Italian, so expect answers in Italian. You can ask for English in your message, or write it in **Come rispondere** (How to answer) in the settings. How reliably models follow this has not been tested.
+- Fioca tells the model to work in Italian, so expect answers in Italian. You can ask for English in your message, or write it in **Come rispondere** (How to answer) in the settings. How reliably models follow this has not been tested.
 - Web search asks for Italian results first, and tries worldwide if it finds nothing.
 - Reading aloud and dictation use Italian.
 - The ready-made digest asks for news from Italy and the world.
@@ -35,15 +35,15 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-The two questions appear in Italian or English, following the device language. At the top of Settings (**Impostazioni**), **Lingua · Language** fixes it for everyone; for now the rest of Lume is in Italian only.
+The two questions appear in Italian or English, following the device language. At the top of Settings (**Impostazioni**), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
 
-Then **Prepariamo Lume** (Let's set up Lume) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
+Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
-**Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Lume on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
+**Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Fioca on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
 
 ## The model
 
-Out of the box, Lume talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
+Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
 
 The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free the memory) takes the model out of memory when you are done: it stays installed.
 
@@ -62,9 +62,9 @@ In the settings you can switch **Server del modello** (Model server) to a server
 - **Ragiona** (Think) adds a step of reasoning before the answer. It is slower.
 - For sums the model has a calculator, even with **Web** off. Above the answer appears **Ho fatto i conti** (I did the sums): open it to read the numbers it used, which is the thing to check. This needs a model that can use tools.
 - The kind of answer and the model are chosen in the capsule under the message box. **Chat** is ordinary questions and answers. **Digest** (news round-up), **Recap** (summary of a period) and **Analisi** (comparison of sources) produce a report; they follow the instructions in `Documents/llm-locale/prompt_sistema.md` in your home folder, if that file exists, otherwise the ones inside the app.
-- The microphone, next to **Ragiona**, takes dictation in Italian with the browser's speech recognition: where there is one, your voice may leave the computer. **It does not work in Lume's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
+- The microphone, next to **Ragiona**, takes dictation in Italian with the browser's speech recognition: where there is one, your voice may leave the computer. **It does not work in Fioca's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
 
-The model always receives today's date and the time of each message, in the time zone of the computer Lume is installed on.
+The model always receives today's date and the time of each message, in the time zone of the computer Fioca is installed on.
 
 ## Attachments
 
@@ -76,7 +76,7 @@ The **+** attaches a **Foto** (photo) or a **Documento** (document): one photo a
 
 ### Files and folders on the computer
 
-In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Lume asks permission and shows what it is about to open: **Consenti** (Allow), **Invia senza leggere** (Send without reading) or **Annulla** (Cancel).
+In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Fioca asks permission and shows what it is about to open: **Consenti** (Allow), **Invia senza leggere** (Send without reading) or **Annulla** (Cancel).
 
 - It reads the contents of a file as if you had attached it: PDFs, text (code too) and photos. Not Word or Excel.
 - Of a folder it only sees the file names. To read one, it needs that file's path.
@@ -110,7 +110,7 @@ The «context» is the model's working memory. On a computer screen, under the m
 
 **Digest di oggi** (Today's digest), in the left bar or on the empty screen, prepares a chat in Digest mode with the request already written.
 
-In the settings, **Digest del mattino** (Morning digest) has it prepared by itself at the time you choose. It is off to begin with. If you switch it on, or change the time, after today's time has passed, it starts tomorrow. Lume must be open; if the computer was asleep, it starts on waking, within eight hours. If it fails it tries twice more. When it is ready a notification opens the chat (no notification if you are already looking at Lume), and **Digest di oggi** opens that one too. So that it also starts after a restart, switch on **Apri Lume all'accensione** (Open Lume at startup) in the settings.
+In the settings, **Digest del mattino** (Morning digest) has it prepared by itself at the time you choose. It is off to begin with. If you switch it on, or change the time, after today's time has passed, it starts tomorrow. Fioca must be open; if the computer was asleep, it starts on waking, within eight hours. If it fails it tries twice more. When it is ready a notification opens the chat (no notification if you are already looking at Fioca), and **Digest di oggi** opens that one too. So that it also starts after a restart, switch on **Apri Fioca all'accensione** (Open Fioca at startup) in the settings.
 
 The morning digest uses the sources listed in the settings, those for chats outside projects. For news it looks at newspaper articles, which carry a date.
 
@@ -118,11 +118,11 @@ The morning digest uses the sources listed in the settings, those for chats outs
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.
 
-- Two come **ready-made**, with a dashed outline: **Notizie a pranzo** (News at lunchtime: every day at 12:30, searches the web) and **La mia settimana** (My week: Mondays at 7:00, no web: it starts from what Lume remembers and asks you about your appointments, because it cannot see your calendar). Their requests are written in Italian. Tap the candle to switch one on as it is, or the rest of the line to change it first. If you delete it, it comes back among the ready-made ones.
+- Two come **ready-made**, with a dashed outline: **Notizie a pranzo** (News at lunchtime: every day at 12:30, searches the web) and **La mia settimana** (My week: Mondays at 7:00, no web: it starts from what Fioca remembers and asks you about your appointments, because it cannot see your calendar). Their requests are written in Italian. Tap the candle to switch one on as it is, or the rest of the line to change it first. If you delete it, it comes back among the ready-made ones.
 - **Accendine una nuova** (Light a new one) asks for a name, the request, a time, the days, the kind of answer, a project (if you have any) and whether to search the web. At most 20.
 - Tap the candle to switch it on or off; tap the rest to change it, delete it or try it straight away with **Prova ora** (Try now).
 - The morning digest is one of them, already in the list.
-- They run only with the computer on and Lume open, with the same rules as the digest: if the computer was asleep, within eight hours. One switched on after today's time has passed waits for the next time.
+- They run only with the computer on and Fioca open, with the same rules as the digest: if the computer was asleep, within eight hours. One switched on after today's time has passed waits for the next time.
 - From the phone you can look at them and try them. To create or change them from there, the **access code** must be on; without it, the ready-made ones are not shown.
 - The downloaded copy of your data does not include them.
 
@@ -131,8 +131,8 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 - You can rename and delete chats, and search with **Cerca** (Search) by title and inside messages. **Elimina** (Delete) does not ask for confirmation: for a few seconds there is **Annulla** (Undo) at the bottom. If the chat was answering, the answer stops.
 - The model suggests the title after the first answer; a title you write yourself stays.
 - **Fissa in cima** (Pin to top): two chats stay above the others and do not expire.
-- With a number of days in the settings (0 keeps them all), at startup Lume keeps the chats touched in that period. A brand new installation starts at 0, unless you choose 30 the first time; if you already had Lume, nothing changes. Empty chats are removed, except the open one.
-- During the last three days a box says how many chats are about to be deleted: **Guarda quali** (See which) lists them and lets you pin them, **Va bene** (OK) hides it, on that device, until more chats join them. You only see it if you open Lume during those days. Opening a chat is not enough to save it: pin it, or write in it again.
+- With a number of days in the settings (0 keeps them all), at startup Fioca keeps the chats touched in that period. A brand new installation starts at 0, unless you choose 30 the first time; if you already had Fioca, nothing changes. Empty chats are removed, except the open one.
+- During the last three days a box says how many chats are about to be deleted: **Guarda quali** (See which) lists them and lets you pin them, **Va bene** (OK) hides it, on that device, until more chats join them. You only see it if you open Fioca during those days. Opening a chat is not enough to save it: pin it, or write in it again.
 
 A **project** is a folder of chats with its own instructions, for example Home or Work. You can have 19.
 
@@ -145,7 +145,7 @@ A **project** is a folder of chats with its own instructions, for example Home o
 Each project has:
 
 - **Istruzioni** (Instructions): what it is about and how to answer, up to 8,000 characters;
-- **Cose da ricordare** (Things to remember): facts, up to 20,000 characters. The longer they are, the less room is left for the conversation. They are also a file in the folder `llm-locale/quaderni` inside Documents: **Apri le cose da ricordare come file** (Open as a file) opens it, and Lume reads your saved changes;
+- **Cose da ricordare** (Things to remember): facts, up to 20,000 characters. The longer they are, the less room is left for the conversation. They are also a file in the folder `llm-locale/quaderni` inside Documents: **Apri le cose da ricordare come file** (Open as a file) opens it, and Fioca reads your saved changes;
 - **Siti da leggere per il digest** (Sites to read for the digest): one site or feed per line, which the digest reads first.
 
 For chats outside projects, the same three things are in the settings: **Cose da ricordare**, **Come rispondere** (How to answer) and **Siti da leggere per il digest**.
@@ -154,13 +154,13 @@ If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a not
 
 ## Where your data is
 
-- Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Lume.
-- One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Lume starts again from the most recent copy.
+- Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Fioca.
+- One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
 
 ## From other devices
 
-Lume must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).
+Fioca must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).
 
 **Computer.** In Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) and allow access to the local network: it finds the computer by itself. Safari does not ask for that permission: go to [http://lume.local:8787](http://lume.local:8787).
 
@@ -168,21 +168,21 @@ Lume must be open on the computer, and the device on the same Wi-Fi. The first t
 
 1. In **Safari** open `http://lume.local:8787` and wait until you see the chat.
 2. **Share** › **Add to Home Screen**, then confirm.
-3. Open Lume from the icon.
+3. Open Fioca from the icon.
 
 Opened from the icon, only the clock and the battery remain around the app. If you still see Safari's buttons, the icon has a white or double border, or the title at the top is faded, remove it and repeat the steps.
 
 **Android.** In **Chrome** open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app), or use the menu's «Add to Home screen», and allow access to the local network.
 
-**With the QR code, without typing the address.** On the computer press **Mostra il QR** (Show the QR code) and point your phone's camera at it. The button is under **Prime prove** (First tries) › **Metti Lume sul telefono** (Put Lume on your phone), on the **Telefono** (Phone) line of **Prepariamo Lume**, and in the settings under **Telefono e altri computer** (Phone and other computers). With the access code on, the QR code contains the code: whoever scans it gets in.
+**With the QR code, without typing the address.** On the computer press **Mostra il QR** (Show the QR code) and point your phone's camera at it. The button is under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), on the **Telefono** (Phone) line of **Prepariamo Fioca**, and in the settings under **Telefono e altri computer** (Phone and other computers). With the access code on, the QR code contains the code: whoever scans it gets in.
 
-**On the phone.** Open the chat list from the menu at the top left, or by swiping to the right. **Condividi** (Share) opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Leggi** (Read aloud). If the computer is asleep or Lume is closed, you see a candle that has gone out with **Lume non si raggiunge** (Lume cannot be reached); it reconnects by itself, and a message that did not leave waits and goes as soon as it can. The candle also appears when you open the icon with the computer off, if the phone has connected in the last 30 days.
+**On the phone.** Open the chat list from the menu at the top left, or by swiping to the right. **Condividi** (Share) opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Leggi** (Read aloud). If the computer is asleep or Fioca is closed, you see a candle that has gone out with **Fioca non si raggiunge** (Fioca cannot be reached); it reconnects by itself, and a message that did not leave waits and goes as soon as it can. The candle also appears when you open the icon with the computer off, if the phone has connected in the last 30 days.
 
 From the phone you can change almost all the settings. Only on the computer: Python, model address, type of server, key, how many days chats are kept, opening at startup, and **Rimetti una copia** (Restore a copy).
 
 ### Who can get in
 
-Out of the box, anyone on your Wi-Fi can open Lume, and so read your chats. In the settings:
+Out of the box, anyone on your Wi-Fi can open Fioca, and so read your chats. In the settings:
 
 - **Solo questo computer** (This computer only): other devices can no longer find it.
 - **Codice per gli altri dispositivi** (Code for other devices): they need the link copied from the computer, or its QR code.
@@ -195,21 +195,21 @@ As it is, it does not connect from outside. It can be done with [Tailscale](http
 
 1. Install Tailscale on the computer and on the phone, with the same account.
 2. On the phone open `http://COMPUTER-NAME:8787` (the name is the one Tailscale shows; the `.ts.net` name or the `100.…` address also work).
-3. The computer must be on, not asleep, with Lume open.
+3. The computer must be on, not asleep, with Fioca open.
 
-Do not open port 8787 on your router: Lume is not made to be on the internet. The public page does not reach the computer from outside: use the address above.
+Do not open port 8787 on your router: Fioca is not made to be on the internet. The public page does not reach the computer from outside: use the address above.
 
 ## Who made it, and the license
 
-At the bottom of the settings: who created Lume, the license (AGPL-3.0, with the [additional terms](../../NOTICE)) and the source code.
+At the bottom of the settings: who created Fioca, the license (AGPL-3.0, with the [additional terms](../../NOTICE)) and the source code.
 
 ## Updates
 
-When it opens, and from the menu **Lume › Cerca aggiornamenti…** (Check for updates), the installed app checks whether there is a newer version on GitHub. If there is, it asks you, downloads it, checks the file and updates. Your chats are not touched. On Windows press **Alt** to show the menu.
+When it opens, and from the menu **Fioca › Cerca aggiornamenti…** (Check for updates), the installed app checks whether there is a newer version on GitHub. If there is, it asks you, downloads it, checks the file and updates. Your chats are not touched. On Windows press **Alt** to show the menu.
 
-If you run Lume from the source code, update with `git pull` and `npm run installa` (Mac).
+If you run Fioca from the source code, update with `git pull` and `npm run installa` (Mac).
 
-On the phone, after an update the page reloads by itself; while it is answering you see **Aggiorna Lume** (Update Lume) instead. If that does not appear, close Lume from the list of open apps and open it again from the icon.
+On the phone, after an update the page reloads by itself; while it is answering you see **Aggiorna Fioca** (Update Fioca) instead. If that does not appear, close Fioca from the list of open apps and open it again from the icon.
 
 ## Common problems
 
@@ -219,14 +219,14 @@ For almost everything, start from **Impostazioni** (Settings) › **Controlla ch
 
 **Ollama non è attivo** (Ollama is not running). Open the Ollama app, or type `ollama serve` in Terminal (on Windows: PowerShell). The address in the settings is `http://127.0.0.1:11434`.
 
-**The model is not installed.** `ollama pull` followed by the name you see in Lume, for example `ollama pull gemma4:12b-it-qat`.
+**The model is not installed.** `ollama pull` followed by the name you see in Fioca, for example `ollama pull gemma4:12b-it-qat`.
 
-**Sul disco non c'è abbastanza spazio** (Not enough room on the disk). **Prepariamo Lume** says this when it downloads a model: free the GB it asks for and press **Scarica** (Download) again.
+**Sul disco non c'è abbastanza spazio** (Not enough room on the disk). **Prepariamo Fioca** says this when it downloads a model: free the GB it asks for and press **Scarica** (Download) again.
 
 **The first answer is slow.** The model has to be loaded into memory. If Ollama says there is not enough memory, close other apps, lower **Memoria della chat** (Chat memory) or choose a [smaller model](models.md).
 
 **Every answer is slow.** The model is too big for the computer, or **Ragiona** (Think) is on.
 
-**Web search does not work.** In the settings, **Python per la ricerca web** (Python for web search) must point to the one prepared for Lume. If it is missing, or the library is: [Web search](installation.md#web-search).
+**Web search does not work.** In the settings, **Python per la ricerca web** (Python for web search) must point to the one prepared for Fioca. If it is missing, or the library is: [Web search](installation.md#web-search).
 
-**The phone does not connect.** Check that Lume is open, that both devices are on the same Wi-Fi (not a guest network) and that **Solo questo computer** (This computer only) is off. If the code is on, open the link copied from the computer. Chrome must be reloaded after you allow the local network. If `lume.local` does not answer right after changing network, wait a few seconds. On Windows check that the network is marked as **private** and that the firewall lets Lume through.
+**The phone does not connect.** Check that Fioca is open, that both devices are on the same Wi-Fi (not a guest network) and that **Solo questo computer** (This computer only) is off. If the code is on, open the link copied from the computer. Chrome must be reloaded after you allow the local network. If `lume.local` does not answer right after changing network, wait a few seconds. On Windows check that the network is marked as **private** and that the firewall lets Fioca through.

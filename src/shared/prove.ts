@@ -18,7 +18,7 @@ export const PROVE: Prova[] = [
   { id: 'foto', titolo: 'Allega una foto', richiesta: 'Cosa vedi in questa foto?', aiuto: 'Premi + e scegli Foto, poi invia.' },
   { id: 'documento', titolo: 'Fai leggere un PDF', richiesta: 'Riassumi questo documento in cinque punti.', aiuto: 'Premi + e scegli Documento, poi invia.' },
   { id: 'quaderno', titolo: 'Salva una cosa da ricordare', aiuto: 'Nelle Impostazioni scrivi in «Cose da ricordare», poi Salva.' },
-  { id: 'telefono', titolo: 'Metti Lume sul telefono' }
+  { id: 'telefono', titolo: 'Metti Fioca sul telefono' }
 ]
 
 /** Quali prove risultano già fatte guardando le chat e i quaderni. */

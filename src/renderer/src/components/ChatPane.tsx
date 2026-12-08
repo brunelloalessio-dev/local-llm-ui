@@ -399,7 +399,7 @@ export function ChatPane({
             >
               <Menu size={22} />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">{conversation?.title || 'Lume'}</h1>
+            <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">{conversation?.title || 'Fioca'}</h1>
             <button
               type="button"
               onClick={condividiChat}
@@ -612,7 +612,7 @@ function SuggerimentoHome() {
   if (!mostra) return null
   return (
     <p className="bg-[#141414] px-4 py-2 text-center text-[12px] leading-4 text-white/55 md:hidden">
-      I tasti di Safari spariscono se apri Lume dall’icona sulla Home. Condividi, poi Aggiungi a Home.
+      I tasti di Safari spariscono se apri Fioca dall’icona sulla Home. Condividi, poi Aggiungi a Home.
     </p>
   )
 }
@@ -927,7 +927,7 @@ function vistaMessaggio(message: UiMessage, vista: number): UiMessage {
 function testoChat(conversation: Conversation): string {
   const righe = [`# ${conversation.title}`, '']
   for (const message of conversation.messages) {
-    const chi = message.role === 'user' ? 'Tu' : 'Lume'
+    const chi = message.role === 'user' ? 'Tu' : 'Fioca'
     const extra = [
       message.image ? 'Foto allegata.' : '',
       ...documentiDi(message).map((doc) => `Documento: ${doc.nome}`)
@@ -984,7 +984,7 @@ function Fonti({ message }: { message: UiMessage }) {
 async function condividiTesto(text: string): Promise<'ok' | 'annullato' | 'copiato'> {
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: 'Lume', text })
+      await navigator.share({ title: 'Fioca', text })
       return 'ok'
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'annullato'

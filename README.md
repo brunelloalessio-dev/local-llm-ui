@@ -1,15 +1,15 @@
-# Lume
+# Fioca
 
 **Il tuo assistente AI che gira sul tuo computer.** In italiano, senza abbonamenti e senza account.
 
 [English](README.en.md)
 
 <p align="center">
-  <img src="docs/immagini/lume-computer.png" alt="Lume sul computer: lo storico delle chat a sinistra, la candela di una chat nuova al centro" width="72%">
-  <img src="docs/immagini/lume-telefono.png" alt="Lume sul telefono, con una chat aperta" width="21%">
+  <img src="docs/immagini/fioca-computer.png" alt="Fioca sul computer: lo storico delle chat a sinistra, la candela di una chat nuova al centro" width="72%">
+  <img src="docs/immagini/fioca-telefono.png" alt="Fioca sul telefono, con una chat aperta" width="21%">
 </p>
 
-Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (gratis). Lume è la finestra con cui ci parli: dal computer, e dal telefono quando sei sulla stessa Wi-Fi.
+Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (gratis). Fioca è la finestra con cui ci parli: dal computer, e dal telefono quando sei sulla stessa Wi-Fi.
 
 ## Cosa sa fare
 
@@ -33,9 +33,9 @@ Per la memoria: **8 GB** bastano per un modello piccolo, da **16 GB** in su si l
 
 ## Per partire
 
-1. **Scarica Lume** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il file `.dmg` per Mac, il file `.exe` per Windows.
+1. **Scarica Fioca** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il file `.dmg` per Mac, il file `.exe` per Windows.
 2. **Installala.** La prima volta il computer ti avvisa che l'app non è firmata: [ecco cosa premere](docs/installazione.md).
-3. **Apri Lume e segui «Prepariamo Lume».** Prima ti fa due domande: chi può entrare e quanto restano le chat. Poi c'è una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
+3. **Apri Fioca e segui «Prepariamo Fioca».** Prima ti fa due domande: chi può entrare e quanto restano le chat. Poi c'è una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
    - **Ollama**, il programma gratuito che fa girare il modello: lo scarichi, lo apri, la riga si spunta da sola;
    - il **modello** consigliato per il tuo computer: un tasto lo scarica;
    - una **prova di risposta**;
@@ -56,15 +56,15 @@ Con una scheda video, o per provare altri modelli: [quale modello scegliere](doc
 
 ## Dal telefono
 
-Con Lume aperta sul computer e il telefono sulla stessa Wi-Fi:
+Con Fioca aperta sul computer e il telefono sulla stessa Wi-Fi:
 
 - **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
 - **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
 
-Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
+Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
 
 > [!IMPORTANT]
-> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Lume e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
+> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
 
 ## Cosa resta tuo e cosa esce
 
@@ -72,14 +72,14 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Lume sul telefono**: 
 
 **Esce su internet:**
 
-- le ricerche web: le parole cercate vanno a motori di ricerca pubblici, e Lume apre le pagine che legge. Puoi spegnere **Web** sotto il riquadro;
+- le ricerche web: le parole cercate vanno a motori di ricerca pubblici, e Fioca apre le pagine che legge. Puoi spegnere **Web** sotto il riquadro;
 - il controllo degli aggiornamenti, su GitHub;
 - la dettatura dal microfono del browser, dove il browser la manda fuori;
 - tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto.
 
 La pagina pubblica per il telefono arriva da Vercel, ma le chat passano direttamente tra telefono e computer.
 
-Alla prima apertura scegli quanto restano le chat: **per sempre** (già segnato) o **30 giorni**. Chi aveva già Lume resta com'era. Con un numero di giorni, le chat che non tocchi da allora si cancellano da sole quando Lume si riapre, tranne le due che puoi fissare in cima; negli ultimi tre giorni un riquadro te lo ricorda, se la apri. Il numero si cambia nelle Impostazioni.
+Alla prima apertura scegli quanto restano le chat: **per sempre** (già segnato) o **30 giorni**. Chi aveva già Fioca resta com'era. Con un numero di giorni, le chat che non tocchi da allora si cancellano da sole quando Fioca si riapre, tranne le due che puoi fissare in cima; negli ultimi tre giorni un riquadro te lo ricorda, se la apri. Il numero si cambia nelle Impostazioni.
 
 ## Aiuto
 
@@ -94,14 +94,14 @@ Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, Ope
 
 ## Licenza
 
-© 2026 Alessio Brunello. Lume è software libero con licenza [GNU AGPL-3.0](LICENSE) e alcune [condizioni aggiuntive](NOTICE). Puoi usarla, modificarla e darla ad altri, ma:
+© 2026 Alessio Brunello. Fioca è software libero con licenza [GNU AGPL-3.0](LICENSE) e alcune [condizioni aggiuntive](NOTICE). Puoi usarla, modificarla e darla ad altri, ma:
 
 - chi la riceve da te deve poter avere anche il codice, con la stessa licenza; lo stesso se la modifichi e la fai usare dalla rete;
 - il creatore resta citato in modo visibile, e una versione modificata dice di esserlo;
-- il nome «Lume», il logo e la candela non sono concessi come marchi.
+- il nome «Fioca», il logo e la candela non sono concessi come marchi.
 
 Quello che scrivi e le risposte che ottieni restano tuoi. Nessuna garanzia. Le versioni fino alla 1.13.2 restano con la licenza di allora. Vuoi contribuire? Leggi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Per chi sviluppa
 
-[Come è fatta Lume](docs/come-e-fatta.md) racconta le scelte; [Sviluppo](docs/sviluppo.md) spiega come lavorarci; [AGENTS.md](AGENTS.md) ha le regole per gli agenti che scrivono codice qui.
+[Come è fatta Fioca](docs/come-e-fatta.md) racconta le scelte; [Sviluppo](docs/sviluppo.md) spiega come lavorarci; [AGENTS.md](AGENTS.md) ha le regole per gli agenti che scrivono codice qui.

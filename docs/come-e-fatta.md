@@ -1,20 +1,20 @@
-# Come è fatta Lume
+# Come è fatta Fioca
 
 [In English](en/how-its-built.md)
 
-Lume è una chat per un modello di intelligenza artificiale che gira sul computer di casa, Mac o Windows. Qui ci sono le scelte tecniche principali con il loro perché, e il modo in cui viene costruita con gli agenti di programmazione senza perderne il controllo.
+Fioca è una chat per un modello di intelligenza artificiale che gira sul computer di casa, Mac o Windows. Qui ci sono le scelte tecniche principali con il loro perché, e il modo in cui viene costruita con gli agenti di programmazione senza perderne il controllo.
 
 Per usarla basta la [guida](guida.md). Per metterci le mani: [Sviluppo](sviluppo.md).
 
 ## In una figura
 
 ```
- telefono e altri computer              finestra di Lume
+ telefono e altri computer              finestra di Fioca
              |                                 |
              | rete di casa, porta 8787        | collegamento interno
              v                                 v
         +-------------------------------------------+
-        |   Lume sul computer: un solo programma    |
+        |   Fioca sul computer: un solo programma    |
         +-------------------------------------------+
              |                |                 |
              v                v                 v
@@ -22,7 +22,7 @@ Per usarla basta la [guida](guida.md). Per metterci le mani: [Sviluppo](sviluppo
        formato OpenAI    (un file Python)   (un file sul disco)
 ```
 
-È scritta in TypeScript, con Electron e React. Il modello non è dentro Lume: lo fa girare Ollama, oppure un server in formato OpenAI. La ricerca web è un piccolo file Python con una sola libreria, senza chiavi da comprare o registrare.
+È scritta in TypeScript, con Electron e React. Il modello non è dentro Fioca: lo fa girare Ollama, oppure un server in formato OpenAI. La ricerca web è un piccolo file Python con una sola libreria, senza chiavi da comprare o registrare.
 
 ## Le scelte, e perché
 
@@ -41,7 +41,7 @@ Gli indirizzi delle operazioni non si rinominano. La pagina già sul telefono pu
 Chi è sulla rete di casa usa le chat, ma non tutto:
 
 - scaricare un modello e installare la libreria della ricerca si può solo dalla finestra;
-- anche far leggere un file del computer, e ogni volta Lume chiede il permesso;
+- anche far leggere un file del computer, e ogni volta Fioca chiede il permesso;
 - indirizzo del modello, chiave, Python, giorni delle chat, apertura all'accensione e ripristino di una copia si cambiano solo da lì;
 - dal telefono le automazioni si cambiano solo con il codice d'accesso acceso;
 - la chiave del server è cifrata dal sistema e non arriva agli altri dispositivi.
@@ -52,11 +52,11 @@ Il modello non ha uno strumento per aprire i file. Così una pagina web letta du
 
 Di partenza è aperta senza codice, per scelta: il telefono si collega senza passaggi in più. Le Impostazioni lo dicono, e si può chiedere il codice o chiudere del tutto.
 
-Un sito visitato nel browser, invece, non deve poter usare Lume. Il server risponde solo se chiamato con un indirizzo o un nome di casa, e accetta modifiche solo dalla sua pagina o da quella pubblica di Lume.
+Un sito visitato nel browser, invece, non deve poter usare Fioca. Il server risponde solo se chiamato con un indirizzo o un nome di casa, e accetta modifiche solo dalla sua pagina o da quella pubblica di Fioca.
 
-Quello che arriva dalla rete con la forma sbagliata si ignora, prima di finire su disco. E la pagina esegue solo il codice di Lume, non quello arrivato da altrove.
+Quello che arriva dalla rete con la forma sbagliata si ignora, prima di finire su disco. E la pagina esegue solo il codice di Fioca, non quello arrivato da altrove.
 
-Da sapere: sulla rete di casa il collegamento è in `http`, non cifrato. Lume non è fatta per stare su internet.
+Da sapere: sulla rete di casa il collegamento è in `http`, non cifrato. Fioca non è fatta per stare su internet.
 
 ### Non far ricominciare il modello
 
@@ -79,21 +79,21 @@ Il computer scrive una risposta per volta e numera quello che succede. La finest
 
 ### Un file, non un database
 
-Chat e impostazioni stanno in un file, `dati.json`. Si scrive prima una copia a parte e poi si sostituisce quella buona. Ogni giorno se ne salva una, restano le ultime sette, e se il file si rovina Lume riparte dalla più recente.
+Chat e impostazioni stanno in un file, `dati.json`. Si scrive prima una copia a parte e poi si sostituisce quella buona. Ogni giorno se ne salva una, restano le ultime sette, e se il file si rovina Fioca riparte dalla più recente.
 
 ### Il telefono si apre anche a computer spento
 
 Il browser del telefono tiene la pagina per 30 giorni, rinnovati a ogni collegamento. Non per sempre: una versione venuta male non deve restare lì.
 
-Un esempio di come si lavora: per un periodo, a computer spento, l'icona sull'iPhone restava nera. La causa era una riga di Lume: il modo in cui rinfrescava la copia, in Safari, la rovinava. Prima il difetto è stato riprodotto con il motore di Safari, poi corretto, poi provato su un telefono vero.
+Un esempio di come si lavora: per un periodo, a computer spento, l'icona sull'iPhone restava nera. La causa era una riga di Fioca: il modo in cui rinfrescava la copia, in Safari, la rovinava. Prima il difetto è stato riprodotto con il motore di Safari, poi corretto, poi provato su un telefono vero.
 
 ### Automazioni semplici
 
-Non c'è un servizio di sistema in più: finché è aperta, Lume guarda ogni minuto se è l'ora di qualcosa, e ne esegue una per volta. Se il computer dormiva recupera entro otto ore, con tre tentativi al massimo. Un'ora già passata quando la accendi non fa partire niente subito: meno sorprese.
+Non c'è un servizio di sistema in più: finché è aperta, Fioca guarda ogni minuto se è l'ora di qualcosa, e ne esegue una per volta. Se il computer dormiva recupera entro otto ore, con tre tentativi al massimo. Un'ora già passata quando la accendi non fa partire niente subito: meno sorprese.
 
 ### Mac e Windows con lo stesso codice
 
-Le differenze stanno in pochi punti: la finestra, il nome `lume.local`, la cartella di Python, l'aggiornamento. Dove manca uno strumento del sistema, come per `lume.local` su Windows, Lume risponde da sé con poche righe. La regola vale in generale: niente librerie nuove se bastano poche righe.
+Le differenze stanno in pochi punti: la finestra, il nome `lume.local`, la cartella di Python, l'aggiornamento. Dove manca uno strumento del sistema, come per `lume.local` su Windows, Fioca risponde da sé con poche righe. La regola vale in generale: niente librerie nuove se bastano poche righe.
 
 ### Aggiornamenti
 

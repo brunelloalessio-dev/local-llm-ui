@@ -1,22 +1,22 @@
-# Guida a Lume
+# Guida a Fioca
 
 Per installarla: [Installazione](installazione.md). Per scegliere il modello: [Quale modello](modelli.md).
 
-Dove qui si legge «il computer» è quello su cui è installata Lume, Mac o Windows.
+Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Windows.
 
 ## La prima volta
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
-Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In cima alle **Impostazioni**, **Lingua · Language** la fissa per tutti; per ora il resto di Lume è solo in italiano.
+Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In cima alle **Impostazioni**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
 
-Poi si apre **Prepariamo Lume**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-lume)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
+Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
-**Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Lume sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
+**Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Fioca sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
 ## Il modello
 
-Di partenza Lume parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
+Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
 Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato.
 
@@ -35,9 +35,9 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
 - Per i conti il modello ha una calcolatrice, anche con **Web** spento. Sopra la risposta compare **Ho fatto i conti**: aprendolo si leggono i numeri che ci ha messo dentro, che è la cosa da controllare. Serve un modello che sappia usare gli strumenti.
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
-- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Lume non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
+- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Fioca non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
 
-Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Lume.
+Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Fioca.
 
 ## Allegati
 
@@ -49,7 +49,7 @@ Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per me
 
 ### File e cartelle del computer
 
-Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso di un file o di una cartella (o un indirizzo `file://`). Prima di inviare, Lume chiede il permesso e mostra che cosa sta per aprire: **Consenti**, **Invia senza leggere** o **Annulla**.
+Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso di un file o di una cartella (o un indirizzo `file://`). Prima di inviare, Fioca chiede il permesso e mostra che cosa sta per aprire: **Consenti**, **Invia senza leggere** o **Annulla**.
 
 - Di un file legge il contenuto, come se lo avessi allegato: PDF, testi (anche codice) e foto. Word ed Excel no.
 - Di una cartella vede solo i nomi dei file. Per leggerne uno serve il suo percorso.
@@ -83,7 +83,7 @@ Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di l
 
 **Digest di oggi**, nello storico o nella schermata vuota, prepara una chat in modalità Digest con la richiesta già scritta.
 
-In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Lume deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat, e anche **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Lume all’accensione** nelle Impostazioni.
+In Impostazioni, **Digest del mattino** lo fa preparare da solo all'ora scelta. È spento di partenza. Se lo accendi o cambi l'ora quando quella di oggi è già passata, parte da domani. Fioca deve essere aperta; se il computer dormiva, parte al risveglio, entro otto ore. Se non riesce riprova ancora due volte. Quando è pronto arriva una notifica che apre la chat, e anche **Digest di oggi** apre quello. Perché parta anche dopo un riavvio, accendi **Apri Fioca all’accensione** nelle Impostazioni.
 
 Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
 
@@ -91,11 +91,11 @@ Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori da
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
-- Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: parte da quello che Lume ricorda e ti chiede gli impegni, perché non vede il tuo calendario). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
+- Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: parte da quello che Fioca ricorda e ti chiede gli impegni, perché non vede il tuo calendario). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
 - Il digest del mattino è la prima della lista.
-- Partono solo con il computer acceso e Lume aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
+- Partono solo con il computer acceso e Fioca aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
 - Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso; senza, le pronte non si vedono.
 - La copia scaricata non le comprende.
 
@@ -104,8 +104,8 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
-- Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Lume resta com'era. Le chat vuote si tolgono, tranne quella aperta.
-- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Si vede solo aprendo Lume in quei giorni. Aprire una chat non basta a salvarla: va fissata, oppure ci si scrive di nuovo.
+- Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Fioca resta com'era. Le chat vuote si tolgono, tranne quella aperta.
+- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Si vede solo aprendo Fioca in quei giorni. Aprire una chat non basta a salvarla: va fissata, oppure ci si scrive di nuovo.
 
 Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa o Lavoro. Se ne possono tenere 19.
 
@@ -128,12 +128,12 @@ Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: 
 ## Dove stanno i dati
 
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.
-- Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Lume riparte dalla più recente.
+- Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
 
 ## Dagli altri dispositivi
 
-Lume deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La prima volta il sistema può chiedere di lasciar entrare le connessioni: accetta (su Windows, per le reti private).
+Fioca deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La prima volta il sistema può chiedere di lasciar entrare le connessioni: accetta (su Windows, per le reti private).
 
 **Computer.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e consenti l'accesso alla rete locale: cerca il computer da sola. Safari non chiede quel permesso: vai su [http://lume.local:8787](http://lume.local:8787).
 
@@ -141,21 +141,21 @@ Lume deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La pr
 
 1. In **Safari** apri `http://lume.local:8787` e aspetta di vedere la chat.
 2. **Condividi** › **Aggiungi a Home**, poi conferma.
-3. Apri Lume dall'icona.
+3. Apri Fioca dall'icona.
 
 Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, l'icona ha un bordo bianco o doppio, o il titolo in alto è sfumato, toglila e rifai i passi.
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
-**Con il QR, senza scrivere l'indirizzo.** Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono. Il tasto è in **Prime prove › Metti Lume sul telefono**, alla riga **Telefono** di **Prepariamo Lume** e nelle **Impostazioni**, sotto **Telefono e altri computer**. Con il codice acceso il QR contiene il codice: chi lo inquadra entra.
+**Con il QR, senza scrivere l'indirizzo.** Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono. Il tasto è in **Prime prove › Metti Fioca sul telefono**, alla riga **Telefono** di **Prepariamo Fioca** e nelle **Impostazioni**, sotto **Telefono e altri computer**. Con il codice acceso il QR contiene il codice: chi lo inquadra entra.
 
-**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Lume è chiusa compare una candela spenta con **Lume non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può. Compare anche aprendo l’icona a computer spento, se il telefono si è collegato negli ultimi 30 giorni.
+**Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Fioca è chiusa compare una candela spenta con **Fioca non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può. Compare anche aprendo l’icona a computer spento, se il telefono si è collegato negli ultimi 30 giorni.
 
 Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python, indirizzo del modello, tipo di server, chiave, giorni delle chat, apertura all'accensione e **Rimetti una copia**.
 
 ### Chi può entrare
 
-Di partenza chiunque sia sulla tua Wi-Fi può aprire Lume, e quindi leggere le chat. In Impostazioni:
+Di partenza chiunque sia sulla tua Wi-Fi può aprire Fioca, e quindi leggere le chat. In Impostazioni:
 
 - **Solo questo computer**: gli altri dispositivi non la trovano più.
 - **Codice per gli altri dispositivi**: serve il link copiato dal computer, o il suo QR.
@@ -168,21 +168,21 @@ Così com'è, da fuori non si collega. Si può fare con [Tailscale](https://tail
 
 1. Installa Tailscale sul computer e sul telefono, con lo stesso account.
 2. Sul telefono apri `http://NOME-DEL-COMPUTER:8787` (il nome è quello che Tailscale mostra; vanno bene anche il nome `.ts.net` o l'indirizzo `100.…`).
-3. Il computer deve essere acceso, non in stop, con Lume aperta.
+3. Il computer deve essere acceso, non in stop, con Fioca aperta.
 
-Non aprire la porta 8787 sul router: Lume non è fatta per stare su internet. La pagina pubblica non raggiunge il computer da fuori, va usato l'indirizzo qui sopra.
+Non aprire la porta 8787 sul router: Fioca non è fatta per stare su internet. La pagina pubblica non raggiunge il computer da fuori, va usato l'indirizzo qui sopra.
 
 ## Chi l'ha fatta e la licenza
 
-In fondo alle Impostazioni: chi ha creato Lume, la licenza (AGPL-3.0, [in parole semplici](../NOTICE)), e il codice sorgente.
+In fondo alle Impostazioni: chi ha creato Fioca, la licenza (AGPL-3.0, [in parole semplici](../NOTICE)), e il codice sorgente.
 
 ## Aggiornamenti
 
-All'apertura, e da **Lume › Cerca aggiornamenti…**, l'app installata guarda se su GitHub c'è una versione più nuova. Se c'è, chiede conferma, scarica, controlla il file e si aggiorna. Le chat non si toccano. Su Windows il menu compare premendo **Alt**.
+All'apertura, e da **Fioca › Cerca aggiornamenti…**, l'app installata guarda se su GitHub c'è una versione più nuova. Se c'è, chiede conferma, scarica, controlla il file e si aggiorna. Le chat non si toccano. Su Windows il menu compare premendo **Alt**.
 
 Chi ha il codice aggiorna con `git pull` e `npm run installa`.
 
-Sul telefono, dopo un aggiornamento la pagina si ricarica da sola; mentre sta rispondendo compare invece **Aggiorna Lume**. Se non compare, chiudi Lume dall'elenco delle app aperte e riaprila dall'icona.
+Sul telefono, dopo un aggiornamento la pagina si ricarica da sola; mentre sta rispondendo compare invece **Aggiorna Fioca**. Se non compare, chiudi Fioca dall'elenco delle app aperte e riaprila dall'icona.
 
 ## Problemi comuni
 
@@ -192,14 +192,14 @@ Per quasi tutto conviene cominciare da **Impostazioni › Controlla che sia tutt
 
 **Ollama non è attivo.** Apri l'app Ollama, o scrivi `ollama serve` nel Terminale (su Windows: PowerShell). L'indirizzo in Impostazioni è `http://127.0.0.1:11434`.
 
-**Il modello non è installato.** `ollama pull` seguito dal nome che vedi in Lume, per esempio `ollama pull gemma4:12b-it-qat`.
+**Il modello non è installato.** `ollama pull` seguito dal nome che vedi in Fioca, per esempio `ollama pull gemma4:12b-it-qat`.
 
-**Sul disco non c'è abbastanza spazio.** Lo dice **Prepariamo Lume** quando scarica un modello: libera i GB indicati e premi di nuovo **Scarica**.
+**Sul disco non c'è abbastanza spazio.** Lo dice **Prepariamo Fioca** quando scarica un modello: libera i GB indicati e premi di nuovo **Scarica**.
 
 **La prima risposta è lenta.** Il modello va caricato in memoria. Se Ollama dice che non c'è memoria, chiudi altre app, abbassa la **Memoria della chat** o scegli un [modello più piccolo](modelli.md).
 
 **Tutte le risposte sono lente.** Il modello è troppo grande per il computer, oppure **Ragiona** è acceso.
 
-**La ricerca web non va.** In Impostazioni, **Python per la ricerca web** deve puntare a quello preparato per Lume. Se manca, o manca la libreria: [Ricerca web](installazione.md#ricerca-web).
+**La ricerca web non va.** In Impostazioni, **Python per la ricerca web** deve puntare a quello preparato per Fioca. Se manca, o manca la libreria: [Ricerca web](installazione.md#ricerca-web).
 
-**Il telefono non si collega.** Controlla che Lume sia aperta, che i dispositivi siano sulla stessa Wi-Fi (non su una rete ospiti) e che **Solo questo computer** sia spento. Se è acceso il codice, apri il link copiato dal computer. Chrome va ricaricato dopo aver concesso la rete locale. Se `lume.local` non risponde subito dopo un cambio di rete, aspetta qualche secondo. Su Windows controlla che la rete sia segnata come **privata** e che il firewall lasci passare Lume.
+**Il telefono non si collega.** Controlla che Fioca sia aperta, che i dispositivi siano sulla stessa Wi-Fi (non su una rete ospiti) e che **Solo questo computer** sia spento. Se è acceso il codice, apri il link copiato dal computer. Chrome va ricaricato dopo aver concesso la rete locale. Se `lume.local` non risponde subito dopo un cambio di rete, aspetta qualche secondo. Su Windows controlla che la rete sia segnata come **privata** e che il firewall lasci passare Fioca.

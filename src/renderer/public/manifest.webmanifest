@@ -1,6 +1,6 @@
 {
-  "name": "Lume",
-  "short_name": "Lume",
+  "name": "Fioca",
+  "short_name": "Fioca",
   "description": "Chat con il modello sul tuo computer, dalla stessa rete.",
   "start_url": "/",
   "scope": "/",

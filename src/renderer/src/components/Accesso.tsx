@@ -29,11 +29,11 @@ export function MacAssente({
         <div className="mx-auto mb-6 grid place-items-center">
           <CandelaSpenta />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il computer…' : 'Lume non si raggiunge'}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{riprovo ? 'Cerco il computer…' : 'Fioca non si raggiunge'}</h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {attesa
-            ? 'Il messaggio resta qui e parte da solo appena il computer risponde. Lume deve essere aperta, sulla stessa Wi-Fi.'
-            : 'Il computer è spento o Lume è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'}
+            ? 'Il messaggio resta qui e parte da solo appena il computer risponde. Fioca deve essere aperta, sulla stessa Wi-Fi.'
+            : 'Il computer è spento o Fioca è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'}
         </p>
         <button
           type="button"
@@ -150,7 +150,7 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
         )}
         <h1 className="text-2xl font-semibold tracking-tight">
           {stato === 'cerco'
-            ? 'Cerco Lume su questa rete…'
+            ? 'Cerco Fioca su questa rete…'
             : stato === 'safari'
               ? 'Safari non chiede il permesso'
               : stato === 'chiedi'
@@ -160,8 +160,8 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                   : stato === 'codice'
                     ? 'Serve il link dal computer'
                     : delComputer
-                      ? 'Lume non si raggiunge'
-                      : 'Lume non è su questa rete'}
+                      ? 'Fioca non si raggiunge'
+                      : 'Fioca non è su questa rete'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {stato === 'cerco'
@@ -175,12 +175,12 @@ export function Accesso({ onTrovato }: { onTrovato: () => void }) {
                   : stato === 'codice'
                     ? 'Sul computer, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
                     : delComputer
-                      ? 'Il computer è spento o Lume è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'
-                      : 'Apri Lume sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
+                      ? 'Il computer è spento o Fioca è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'
+                      : 'Apri Fioca sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
         </p>
         {stato === 'safari' && (
           <a href={CASA} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">
-            Apri Lume
+            Apri Fioca
           </a>
         )}
         {stato !== 'cerco' && stato !== 'safari' && (

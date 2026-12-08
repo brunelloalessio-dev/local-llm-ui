@@ -2,9 +2,9 @@
 
 Un modello più grande risponde meglio, ma vuole più memoria e scrive più piano. La regola: **deve starci comodo**. Se il computer comincia ad andare a scatti, scendi di una taglia.
 
-Pesi e funzioni vengono dalla [libreria di Ollama](https://ollama.com/library), controllata il 7 dicembre 2026. Con Lume è stato provato a lungo solo `gemma4:26b-a4b-it-qat`: gli altri sono consigli in base al peso e alle funzioni dichiarate.
+Pesi e funzioni vengono dalla [libreria di Ollama](https://ollama.com/library), controllata il 7 dicembre 2026. Con Fioca è stato provato a lungo solo `gemma4:26b-a4b-it-qat`: gli altri sono consigli in base al peso e alle funzioni dichiarate.
 
-Non devi fare i conti: **Prepariamo Lume** guarda il tuo computer, propone il modello di queste tabelle e lo scarica con un tasto.
+Non devi fare i conti: **Prepariamo Fioca** guarda il tuo computer, propone il modello di queste tabelle e lo scarica con un tasto.
 
 ## Quanta memoria hai
 
@@ -56,7 +56,7 @@ Senza scheda dedicata le risposte arrivano piano, anche con modelli piccoli.
    ollama pull gemma4:12b-it-qat
    ```
 
-2. In Lume sceglilo nel selettore sotto il riquadro: vale per quella chat e diventa anche quello delle chat nuove.
+2. In Fioca sceglilo nel selettore sotto il riquadro: vale per quella chat e diventa anche quello delle chat nuove.
 3. Il nome si può anche scrivere a mano in **Impostazioni › Modello delle chat nuove**.
 4. Nelle Impostazioni metti la **Memoria della chat**. Se il modello non si carica, abbassala.
 
@@ -64,4 +64,4 @@ Per vedere quelli che hai: `ollama list`. Per toglierne uno e liberare spazio: `
 
 ## Modelli online
 
-Lume può usare anche i modelli di Ollama Cloud o un server in formato OpenAI. Vanno anche su un computer piccolo, ma **le chat escono dal computer** e il servizio può essere a pagamento. Vedi la [guida](guida.md#il-modello).
+Fioca può usare anche i modelli di Ollama Cloud o un server in formato OpenAI. Vanno anche su un computer piccolo, ma **le chat escono dal computer** e il servizio può essere a pagamento. Vedi la [guida](guida.md#il-modello).

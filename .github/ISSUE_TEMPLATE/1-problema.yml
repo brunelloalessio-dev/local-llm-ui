@@ -1,5 +1,5 @@
 name: Qualcosa non va / Something is wrong
-description: Lume non fa quello che dovrebbe. / Lume is not doing what it should.
+description: Fioca non fa quello che dovrebbe. / Fioca is not doing what it should.
 labels: [bug]
 body:
   # In ogni modulo: chi scrive spesso non sa che qui legge chiunque.
@@ -15,9 +15,9 @@ body:
     attributes:
       label: Dove succede? / Where does it happen?
       description: |
-        Se succede sul telefono, scegli anche il computer su cui è installata Lume.
+        Se succede sul telefono, scegli anche il computer su cui è installata Fioca.
 
-        *If it happens on your phone, also pick the computer Lume is installed on.*
+        *If it happens on your phone, also pick the computer Fioca is installed on.*
       multiple: true
       options:
         - Mac
@@ -30,11 +30,11 @@ body:
   - type: input
     id: versione
     attributes:
-      label: Versione di Lume / Lume version
+      label: Versione di Fioca / Fioca version
       description: |
-        Mac: in alto, menu **Lume › Informazioni su Lume**. Windows: **Impostazioni › App › App installate** (su Windows 10, **App e funzionalità**). Il telefono non la mostra: guarda sul computer. Se non la trovi, scrivi «non so».
+        Mac: in alto, menu **Fioca › Informazioni su Fioca**. Windows: **Impostazioni › App › App installate** (su Windows 10, **App e funzionalità**). Il telefono non la mostra: guarda sul computer. Se non la trovi, scrivi «non so».
 
-        *Mac: menu bar, **Lume › Informazioni su Lume**. Windows: **Settings › Apps › Installed apps** (on Windows 10, **Apps & features**). Phones don’t show it: check on the computer. If you can’t find it, write “don’t know”.*
+        *Mac: menu bar, **Fioca › Informazioni su Fioca**. Windows: **Settings › Apps › Installed apps** (on Windows 10, **Apps & features**). Phones don’t show it: check on the computer. If you can’t find it, write “don’t know”.*
       placeholder: "1.2.3"
     validations:
       required: true

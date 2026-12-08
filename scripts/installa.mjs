@@ -1,4 +1,4 @@
-// Costruisce Lume e sostituisce la copia in /Applications, poi la riapre.
+// Costruisce Fioca e sostituisce la copia in /Applications, poi la riapre.
 // Le chat stanno in Application Support e non si toccano. I dmg in release/ restano.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs'
@@ -47,7 +47,7 @@ esegui('ditto', [costruita, nuova])
 if (aperta()) {
   spawnSync('pkill', ['-TERM', '-f', processo])
   for (let giro = 0; giro < 50 && aperta(); giro += 1) aspetta(200)
-  if (aperta()) throw new Error('Lume non si chiude: chiudila a mano e rilancia npm run installa.')
+  if (aperta()) throw new Error('Fioca non si chiude: chiudila a mano e rilancia npm run installa.')
 }
 
 // La copia di prima si toglie solo quando la nuova è al suo posto.
@@ -62,4 +62,4 @@ try {
 rmSync(vecchia, { recursive: true, force: true })
 for (const altra of altri) rmSync(altra, { recursive: true, force: true })
 esegui('open', ['-a', destinazione])
-console.log('Lume aggiornata in /Applications e riaperta.')
+console.log('Fioca aggiornata in /Applications e riaperta.')

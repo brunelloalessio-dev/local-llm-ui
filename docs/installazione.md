@@ -1,10 +1,10 @@
-# Installare Lume
+# Installare Fioca
 
-Quattro cose: **Lume**, **Ollama**, un **modello** e, per la ricerca web, **Python**. Servono circa 20 minuti, quasi tutti di download. Installata Lume, al resto ti accompagna lei.
+Quattro cose: **Fioca**, **Ollama**, un **modello** e, per la ricerca web, **Python**. Servono circa 20 minuti, quasi tutti di download. Installata Fioca, al resto ti accompagna lei.
 
 - [Mac](#mac)
 - [Windows](#windows)
-- [Prepariamo Lume](#prepariamo-lume)
+- [Prepariamo Fioca](#prepariamo-fioca)
 - [A mano](#a-mano): [Ollama e il modello](#ollama-e-il-modello), [Ricerca web](#ricerca-web)
 - [Controllare che funzioni](#controllare-che-funzioni)
 - [Aggiornare e togliere](#aggiornare-e-togliere)
@@ -14,39 +14,39 @@ Quattro cose: **Lume**, **Ollama**, un **modello** e, per la ricerca web, **Pyth
 Serve un Mac con Apple Silicon (M1 o successivo) e macOS 14 o più recente. Per sapere cos'hai: menu  › **Informazioni su questo Mac**.
 
 1. Scarica il file `.dmg` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
-2. Aprilo e trascina **Lume** nella cartella **Applicazioni**.
-3. Apri Lume. macOS la blocca, perché non è firmata con un certificato Apple. Chiudi l'avviso senza spostarla nel Cestino.
-4. Apri **Impostazioni di Sistema › Privacy e sicurezza**, scorri fino alla riga che parla di Lume e premi **Apri comunque**. Conferma.
+2. Aprilo e trascina **Fioca** nella cartella **Applicazioni**.
+3. Apri Fioca. macOS la blocca, perché non è firmata con un certificato Apple. Chiudi l'avviso senza spostarla nel Cestino.
+4. Apri **Impostazioni di Sistema › Privacy e sicurezza**, scorri fino alla riga che parla di Fioca e premi **Apri comunque**. Conferma.
 
 Da lì in poi si apre come le altre app.
 
-Se non compare **Apri comunque**, o macOS dice che l'app è danneggiata, incolla questo nel Terminale e riapri Lume:
+Se non compare **Apri comunque**, o macOS dice che l'app è danneggiata, incolla questo nel Terminale e riapri Fioca:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Lume.app"
+xattr -dr com.apple.quarantine "/Applications/Fioca.app"
 ```
 
-La prima volta macOS può chiedere se Lume può **accettare connessioni in entrata** o trovare dispositivi sulla rete: serve solo per usarla dal telefono.
+La prima volta macOS può chiedere se Fioca può **accettare connessioni in entrata** o trovare dispositivi sulla rete: serve solo per usarla dal telefono.
 
 ## Windows
 
 Serve Windows 10 (22H2) o 11 a 64 bit.
 
-1. Scarica il file `Lume-…-setup.exe` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
+1. Scarica il file `Fioca-…-setup.exe` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
 2. Aprilo. Se compare **Windows ha protetto il PC**, premi **Ulteriori informazioni** e poi **Esegui comunque**. Succede perché l'app non è firmata.
-3. Lume si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start.
+3. Fioca si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start.
 4. Se Windows chiede di consentire l'accesso alla rete, scegli le **reti private**. Serve solo per usarla dal telefono.
 
-**Chiudere la finestra non spegne Lume:** resta nell'area di notifica, vicino all'orologio, così il telefono continua a funzionare. Per spegnerla: tasto destro sull'icona › **Esci**.
+**Chiudere la finestra non spegne Fioca:** resta nell'area di notifica, vicino all'orologio, così il telefono continua a funzionare. Per spegnerla: tasto destro sull'icona › **Esci**.
 
 Il menu in alto è nascosto: compare premendo **Alt**.
 
-## Prepariamo Lume
+## Prepariamo Fioca
 
-La prima volta Lume fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
+La prima volta Fioca fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
 1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo. La riga si aggiorna da sola.
-2. **Modello.** Lume guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se sul disco non c'è abbastanza spazio si ferma e dice quanto liberare. Se ne hai già altri, puoi usare quelli.
+2. **Modello.** Fioca guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. Se sul disco non c'è abbastanza spazio si ferma e dice quanto liberare. Se ne hai già altri, puoi usare quelli.
 3. **Prova di risposta.** **Prova** manda una domanda e dice in quanti secondi risponde. La prima volta il modello si deve caricare.
 4. **Ricerca web** (facoltativa). Se manca Python, installalo da [python.org](https://www.python.org/downloads/) e premi **Ricontrolla**; poi **Prepara** scarica il resto in una cartella a parte.
 5. **Telefono** (facoltativo). **Collega** mostra chi può entrare, i passi per iPhone e Android e il tasto **Mostra il QR**, per non scrivere l'indirizzo.
@@ -70,13 +70,13 @@ Ollama è il programma che fa girare il modello.
    ollama pull gemma4:12b-it-qat
    ```
 
-5. In Lume sceglilo nel selettore sotto il riquadro (diventa anche quello delle chat nuove), oppure scrivilo in **Impostazioni › Modello delle chat nuove**. In **Memoria della chat** metti il numero indicato in [quale modello](modelli.md).
+5. In Fioca sceglilo nel selettore sotto il riquadro (diventa anche quello delle chat nuove), oppure scrivilo in **Impostazioni › Modello delle chat nuove**. In **Memoria della chat** metti il numero indicato in [quale modello](modelli.md).
 
 Il pallino in basso a sinistra dice se Ollama risponde.
 
 ### Ricerca web
 
-Si può saltare: senza, Lume risponde con quello che il modello sa già.
+Si può saltare: senza, Fioca risponde con quello che il modello sa già.
 
 Serve **Python 3.10 o più recente**, da [python.org/downloads](https://www.python.org/downloads/). Poi due comandi, una volta sola.
 
@@ -102,7 +102,7 @@ py -m venv "$env:LOCALAPPDATA\Lume\python"
 & "$env:LOCALAPPDATA\Lume\python\Scripts\python.exe" -m pip install "ddgs>=9.16.0"
 ```
 
-In tutti e due i casi Lume cerca Python proprio lì: non c'è niente da scrivere nelle Impostazioni. Se l'hai messo altrove, indicalo in **Impostazioni › Python per la ricerca web**.
+In tutti e due i casi Fioca cerca Python proprio lì: non c'è niente da scrivere nelle Impostazioni. Se l'hai messo altrove, indicalo in **Impostazioni › Python per la ricerca web**.
 
 ## Controllare che funzioni
 
@@ -115,9 +115,9 @@ Se un passaggio non riesce: [Problemi comuni](guida.md#problemi-comuni).
 
 ## Aggiornare e togliere
 
-**Aggiornare.** All'apertura Lume cerca una versione nuova e chiede prima di installarla. Si può cercare a mano da **Lume › Cerca aggiornamenti…**. Le chat restano.
+**Aggiornare.** All'apertura Fioca cerca una versione nuova e chiede prima di installarla. Si può cercare a mano da **Fioca › Cerca aggiornamenti…**. Le chat restano.
 
-**Togliere.** Sul Mac butta Lume nel Cestino; su Windows **Impostazioni › App › App installate › Lume › Disinstalla**. Le chat restano su disco finché non cancelli anche la loro cartella:
+**Togliere.** Sul Mac butta Fioca nel Cestino; su Windows **Impostazioni › App › App installate › Fioca › Disinstalla**. Le chat restano su disco finché non cancelli anche la loro cartella:
 
 | | Chat e impostazioni | Quaderni |
 | --- | --- | --- |

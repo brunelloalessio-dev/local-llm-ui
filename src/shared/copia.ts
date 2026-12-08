@@ -5,7 +5,7 @@ import { DOCUMENTO_MAX } from './documenti'
 
 const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
-// Contro i file assurdi, non contro l'uso vero: una copia fatta da Lume deve tornare tutta.
+// Contro i file assurdi, non contro l'uso vero: una copia fatta da Fioca deve tornare tutta.
 const CHAT_MAX = 5000
 const MESSAGGI_MAX = 10_000
 const TURNI_MAX = 40_000
@@ -105,11 +105,11 @@ function conversazione(value: unknown): Conversation | null {
 /** `scartate`: le chat della copia che non si leggono, da dire a chi la rimette. */
 export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { ok: false, errore: 'Questo file non è una copia di Lume.' }
+    return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
   }
   const body = raw as { lume?: unknown; quaderni?: unknown; quadernoId?: unknown; conversations?: unknown }
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
-    return { ok: false, errore: 'Questo file non è una copia di Lume.' }
+    return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
   }
   if (body.conversations.length > CHAT_MAX) return { ok: false, errore: 'La copia ha troppe chat.' }
   const conversations = body.conversations.map(conversazione).filter((item): item is Conversation => item !== null)

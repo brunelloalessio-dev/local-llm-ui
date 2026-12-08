@@ -259,7 +259,7 @@ export function loadStore(): PersistedState {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
     const daPrima = !inProva() && existsSync(precedente)
     const importato = daPrima ? leggi(precedente) : null
-    // Con la vecchia app o delle copie lì accanto Lume c'era già, anche se dati.json non c'è.
+    // Con la vecchia app o delle copie lì accanto Fioca c'era già, anche se dati.json non c'è.
     const daZero = !daPrima && copie().length === 0
     data = importato ?? (daZero ? datiNuovi() : { settings: defaultSettings(), conversations: [], activeId: null })
     allineaQuaderni()
@@ -508,7 +508,7 @@ export function fissaConversazione(id: string, fissata: boolean): void {
   persist()
 }
 
-/** Le chat eliminate da quando Lume è aperto: servono ad «Annulla» e non stanno su disco. */
+/** Le chat eliminate da quando Fioca è aperto: servono ad «Annulla» e non stanno su disco. */
 const eliminate = new Map<string, Conversation>()
 
 export function deleteConversation(id: string): string | null {
@@ -613,7 +613,7 @@ const PRIMA_TENUTE = 3
 
 /**
  * La copia del giorno è di stamattina: quello fatto dopo andrebbe perso.
- * Si scrive nel formato di «Scarica una copia», così si può rimettere da Lume.
+ * Si scrive nel formato di «Scarica una copia», così si può rimettere da Fioca.
  */
 function copiaPrimaDiRimettere(): void {
   const cartella = cartellaCopie()

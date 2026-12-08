@@ -1,4 +1,4 @@
-# Lume
+# Fioca
 
 Chat desktop in italiano (Electron + React + TypeScript) per un modello locale con Ollama, o un server in formato OpenAI, per Mac e Windows. Il computer su cui è installata fa da server: telefono e altri computer di casa usano la stessa interfaccia dal browser. È un progetto personale di una sola persona, che la usa ogni giorno.
 
@@ -35,7 +35,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 - Nomi, commenti e messaggi di commit in italiano.
 - I testi nuovi dell'interfaccia nascono in italiano e inglese, in `src/shared/lingue/` (`it.ts` fa da modello). Quelli già scritti nei componenti si spostano una schermata alla volta.
-- Lume sta per chiamarsi **Fioca**, solo nel nome che si vede. Cartella delle chat, `appId`, chiavi `lume-…`, `LUME_DATI`, `lume.local` e indirizzo della pagina restano.
+- L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - Commit: una frase al presente, terza persona («Fa…», «Aggiunge…», «Non ricarica più…»), poi se serve poche righe sul perché.
 - I commenti dicono il perché, non il cosa.
@@ -56,7 +56,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - **Il credito resta** (`NOTICE`): la riga in fondo alle Impostazioni e le intestazioni nei sorgenti non si tolgono. Librerie nuove solo con licenze permissive (MIT, BSD, ISC, Apache).
 - **I percorsi `/api/...` non si rinominano.** La pagina pubblica e le icone già installate sul telefono li usano, anche se sono più vecchie del computer che trovano.
 - **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`CAMPI_SOLO_MAC`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
-- **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`PrimeScelte.tsx`) con queste due risposte già segnate. Chi ha già Lume tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.
+- **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`PrimeScelte.tsx`) con queste due risposte già segnate. Chi ha già Fioca tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.
 - **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`AggiornaPagina.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
