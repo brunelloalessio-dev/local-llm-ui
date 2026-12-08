@@ -1,6 +1,10 @@
 # Fioca
 
-**Il tuo assistente AI che gira sul tuo computer.** In italiano, senza abbonamenti e senza account.
+**Il tuo assistente AI che gira sul tuo computer, e lo usi anche dal telefono.** In italiano, senza abbonamenti e senza account.
+
+[![Ultima versione](https://img.shields.io/github/v/release/brunelloalessio-dev/local-llm-ui?label=versione&color=e7a33a)](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest)
+[![Mac e Windows](https://img.shields.io/badge/Mac%20e%20Windows-555)](#che-computer-serve)
+[![licenza AGPL-3.0](https://img.shields.io/badge/licenza-AGPL--3.0-555)](LICENSE)
 
 [English](README.en.md)
 
@@ -10,6 +14,18 @@
 </p>
 
 Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (gratis). Fioca è la finestra con cui ci parli: dal computer, e dal telefono quando sei sulla stessa Wi-Fi.
+
+## Dal telefono
+
+Prima si installa sul computer ([per partire](#per-partire)). Poi, con Fioca aperta sul computer e il telefono sulla stessa Wi-Fi:
+
+- **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
+- **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
+
+Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
+
+> [!IMPORTANT]
+> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
 
 ## Cosa sa fare
 
@@ -53,18 +69,6 @@ Se preferisci i comandi, si può fare tutto [a mano](docs/installazione.md#a-man
 | 24 GB o più | `gemma4:26b-a4b-it-qat` | 16 GB |
 
 Con una scheda video, o per provare altri modelli: [quale modello scegliere](docs/modelli.md).
-
-## Dal telefono
-
-Con Fioca aperta sul computer e il telefono sulla stessa Wi-Fi:
-
-- **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
-- **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
-
-Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
-
-> [!IMPORTANT]
-> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
 
 ## Cosa resta tuo e cosa esce
 

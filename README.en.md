@@ -1,6 +1,10 @@
 # Fioca
 
-**Your AI assistant that runs on your own computer.** No subscriptions and no accounts.
+**Your AI assistant that runs on your own computer, and you can use it from your phone too.** No subscriptions and no accounts.
+
+[![Latest version](https://img.shields.io/github/v/release/brunelloalessio-dev/local-llm-ui?label=version&color=e7a33a)](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest)
+[![Mac and Windows](https://img.shields.io/badge/Mac%20and%20Windows-555)](#what-computer-you-need)
+[![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-555)](LICENSE)
 
 [Italiano](README.md)
 
@@ -13,6 +17,18 @@
 </p>
 
 The model lives on your computer, run by [Ollama](https://ollama.com) (free). Fioca is the window you talk to it through: on the computer, and on your phone when you are on the same Wi-Fi.
+
+## On your phone
+
+First install it on the computer ([getting started](#getting-started)). Then, with Fioca open on the computer and the phone on the same Wi-Fi:
+
+- **iPhone:** in Safari open `http://lume.local:8787`, then **Share › Add to Home Screen**.
+- **Android:** in Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app) and allow access to the local network.
+
+The same steps are inside the app, under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), where **Mostra il QR** (Show the QR code) saves you typing the address. If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
+
+> [!IMPORTANT]
+> Out of the box, **anyone on your Wi-Fi can open Fioca and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
 
 ## What it can do
 
@@ -56,18 +72,6 @@ If you prefer commands, you can do everything [by hand](docs/en/installation.md#
 | 24 GB or more | `gemma4:26b-a4b-it-qat` | 16 GB |
 
 If you have a graphics card, or want to try other models: [which model to choose](docs/en/models.md).
-
-## On your phone
-
-With Fioca open on the computer and the phone on the same Wi-Fi:
-
-- **iPhone:** in Safari open `http://lume.local:8787`, then **Share › Add to Home Screen**.
-- **Android:** in Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app) and allow access to the local network.
-
-The same steps are inside the app, under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), where **Mostra il QR** (Show the QR code) saves you typing the address. If it does not connect: [the step-by-step guide](docs/en/guide.md#from-other-devices).
-
-> [!IMPORTANT]
-> Out of the box, **anyone on your Wi-Fi can open Fioca and read your chats**. On a network that is not only yours, open **Impostazioni** (Settings) and switch on **Solo questo computer** (This computer only) or **Codice per gli altri dispositivi** (Code for other devices).
 
 ## What stays with you, and what leaves
 
