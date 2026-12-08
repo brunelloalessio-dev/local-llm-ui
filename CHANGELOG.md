@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 1.18.0 — 2026-12-08
 
 - Mentre aspetti, la candela cambia passo e sotto scorre quello che il modello sta pensando.
 - Sopra la risposta resta una riga sola, «Ragionato 12 s», da aprire se vuoi leggere il ragionamento e i passi.
