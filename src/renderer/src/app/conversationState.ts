@@ -1,5 +1,9 @@
 import type { Conversation, Documento, PersistedState } from '../../../shared/types'
 
+/**
+ * Text of an answer received but not yet drawn. `da` and `daThinking` are the positions
+ * where `content` and `thinking` start in the full text, when the computer says so.
+ */
 export type Pending = {
   conversationId: string
   messageId: string
@@ -8,8 +12,16 @@ export type Pending = {
   da?: number
   daThinking?: number
 }
+/** A message as it was sent, kept so it can go back to the box or be sent again. */
 export type Attesa = { conversationId: string; text: string; image: string | null; documenti: Documento[] }
 
+/**
+ * Puts a new copy of a chat into the state, adding it if it was not there.
+ *
+ * @param current State of the screen, null while loading.
+ * @param conversation The new copy.
+ * @returns A new state with chats sorted from the most recent. The open chat does not change.
+ */
 export function replaceConversation(current: PersistedState | null, conversation: Conversation): PersistedState | null {
   if (!current) return current
   const exists = current.conversations.some((item) => item.id === conversation.id)
@@ -23,6 +35,15 @@ export function replaceConversation(current: PersistedState | null, conversation
   }
 }
 
+/**
+ * Changes one message of one chat.
+ *
+ * @param current State of the screen, null while loading.
+ * @param conversationId Chat that holds the message.
+ * @param messageId Message to change.
+ * @param update Receives the message and returns its new version.
+ * @returns A new state, or null if there was none.
+ */
 export function patchMessage(
   current: PersistedState | null,
   conversationId: string,

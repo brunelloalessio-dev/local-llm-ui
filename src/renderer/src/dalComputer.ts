@@ -4,7 +4,16 @@ import type { Documento, FileGuardati } from '../../shared/types'
 import { preparaDocumento } from './documento'
 import { preparaFoto } from './foto'
 
-/** I file letti sul computer diventano gli stessi allegati del tasto «+». */
+/**
+ * Files read from the computer become the same attachments as the ones added with «+».
+ *
+ * @param elementi The files that were read: name, MIME type and bytes.
+ * @param foto The photo already attached, if any.
+ * @param documenti The documents already attached.
+ * @param testi Error messages in the user's language.
+ * @returns The photo and the documents to send, old and new together.
+ * @throws If there would be a second photo or more than `MAX_DOCUMENTI` documents.
+ */
 export async function allegaLetti(
   elementi: Extract<FileGuardati, { esito: 'letti' }>['elementi'],
   foto: string | null,

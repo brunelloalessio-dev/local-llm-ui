@@ -24,6 +24,11 @@ import { chiudiAvvio } from './avvio'
 import { LinguaContext } from './lingua'
 import { Sidebar } from './components/sidebar/Sidebar'
 
+/**
+ * The whole screen once access is settled: the sidebar, the chat and what opens over them.
+ * It holds the state shared by those parts; the logic lives in the hooks of `app/`.
+ * With no props. Shows a waiting line while loading, and `MacAssente` if a browser loses the computer.
+ */
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
@@ -31,22 +36,29 @@ export default function App() {
   const [foglio, setFoglio] = useState<Sheet>(null)
   const [scadenzeViste, setScadenzeViste] = useState(leggiViste)
   const [suggerimento, setSuggerimento] = useState('')
+  // The first-run check happens only once.
   const primoAvvio = useRef(false)
   const [draft, setDraft] = useState('')
   const [foto, setFoto] = useState<string | null>(null)
   const [documenti, setDocumenti] = useState<Documento[]>([])
+  // A message is waiting for the computer to come back.
   const [attesa, setAttesa] = useState(false)
   const [cercaPronta, setCercaPronta] = useState('')
+  // Mode and web search chosen before the chat exists.
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const [scollegato, setScollegato] = useState(false)
   const settingsRef = useRef(settingsOpen)
-  /** Il progetto di cui si guardano le istruzioni; stringa vuota per uno nuovo. */
+  /** The project whose instructions are being looked at; empty string for a new one. */
   const [progetto, setProgetto] = useState<string | null>(null)
+  // True while anything is open over the chat: then Esc and swipes are not for the chat.
   settingsRef.current = settingsOpen || foglio !== null || progetto !== null
+  // The hooks below are subscribed once or need each other, so they talk through refs:
+  // the message just sent, the one waiting to be sent again, and whether that one has left.
   const ultimoInvio = useRef<Attesa | null>(null)
   const attesaRef = useRef<Attesa | null>(null)
   const invioPartito = useRef(false)
+  // These three are filled in further down, when what they need exists.
   const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
   const nuovaChatRef = useRef<() => void>(() => undefined)
   const apriRef = useRef<(id: string) => void>(() => undefined)
@@ -91,8 +103,9 @@ export default function App() {
     apriRef
   })
 
-  // Esc ferma la risposta. Un foglio, un menu o un campo aperto si chiudono prima: Esc è loro.
+  // Esc stops the answer. An open sheet, menu or field closes first: Esc is theirs.
   useEffect(() => {
+    /** Stops the answer or the summary when Esc belongs to nobody else. */
     const tasto = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
       if (settingsRef.current || event.target instanceof HTMLInputElement) return
@@ -108,8 +121,8 @@ export default function App() {
 
   const prove = useProve(state?.conversations, state?.settings.quaderni)
 
-  // La prima volta si parte dalle due domande, poi dalla lista di controllo. Se è una prima volta
-  // lo dice il computer: la lista da sola si apre anche finché non si è scritto niente.
+  // The first time starts from the two questions, then the checklist. The computer says whether it is
+  // a first time: the checklist alone also opens as long as nothing has been written.
   useEffect(() => {
     if (!state || primoAvvio.current) return
     primoAvvio.current = true
@@ -125,21 +138,29 @@ export default function App() {
       })
   }, [state])
 
+  /** Records that the first-run questions were answered and goes on to the checklist. */
   function fineScelte() {
     void window.lume.preparazione?.sceltaFatta()
     setFoglio('preparazione')
   }
 
+  /** Closes the checklist for good and reads the model status again. */
   function chiudiPreparazione() {
     localStorage.setItem('lume-preparata', '1')
     setFoglio(null)
     void window.lume.ollamaStatus().then(setStatus)
   }
 
+  /**
+   * Saves some settings and shows the result.
+   *
+   * @param patch Only the settings that change.
+   */
   function salvaImpostazioni(patch: Partial<Settings>) {
     void window.lume.saveSettings(patch).then(mergeSnapshot)
   }
 
+  /** Opens the settings with fresh values: another device may have changed them. */
   function apriImpostazioni() {
     setMenu(false)
     setFoglio(null)
@@ -212,12 +233,13 @@ export default function App() {
   nuovaChatRef.current = () => {
     void nuovaChat()
   }
-  // Dal clic sulla notifica di un'automazione.
+  // From a click on the notification of an automation.
   apriRef.current = (id) => {
     setMenu(false)
     void mutate(() => window.lume.setActive(id), true)
   }
 
+  // After a reconnection: send the waiting message in its own chat, otherwise just catch up.
   inviaAttesa.current = (snapshot) => {
     const pending = attesaRef.current
     if (pending && !streamingRef.current) {
@@ -251,6 +273,7 @@ export default function App() {
   const scadenze = inScadenza(state.conversations, impostazioni.retentionDays)
   const fissate = state.conversations.filter((chat) => chat.fissata).length
 
+  // On a narrow screen the sidebar is a drawer: `aperto` goes from 0, closed, to 1, open.
   const stretto = window.matchMedia('(max-width: 767px)').matches
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
 
@@ -299,7 +322,7 @@ export default function App() {
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
           onDelete={(id) => void elimina(id)}
           onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
-          // Un computer non ancora aggiornato non manda l'elenco: allora la voce non c'è.
+          // A computer not yet updated does not send the list: then the entry is not there.
           onAutomazioni={
             state.automazioni
               ? () => {
@@ -323,6 +346,7 @@ export default function App() {
       <ChatPane
         onOpenMenu={() => setMenu(true)}
         conversation={
+          // Before the first message there is no chat yet: show an empty one with the choices made so far.
           active
             ? { ...active, model: active.model || state.settings.defaultModel }
             : {

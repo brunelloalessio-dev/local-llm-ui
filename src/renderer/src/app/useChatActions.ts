@@ -5,7 +5,27 @@ import type { Conversation, Documento, OllamaStatus, PersistedState } from '../.
 import type { DatiProgetto } from '../components/sidebar/ProgettoFoglio'
 import { nuovoId } from '../nuovoId'
 
-/** What can be done to chats and projects from the sidebar, the chat and the sheets. */
+/**
+ * What can be done to chats and projects from the sidebar, the chat and the sheets.
+ *
+ * @param state Chats and settings on screen, null while loading.
+ * @param active The open chat, if any.
+ * @param streaming Answer in progress, if any.
+ * @param setStatus Sets the status of the model.
+ * @param setActivity Sets the line that says what the model is doing.
+ * @param setScollegato Says that the computer is out of reach.
+ * @param setMenu Opens or closes the phone menu.
+ * @param setFoglio Closes the sheet over the chat.
+ * @param setProgetto Opens or closes the sheet of a project.
+ * @param setCercaPronta Sets the words to search for when a chat opens.
+ * @param setSuggerimento Sets the hint shown to the user.
+ * @param setDraft Sets the text in the message box.
+ * @param setFoto Sets the attached photo.
+ * @param setDocumenti Sets the attached documents.
+ * @param apriImpostazioni Opens the settings.
+ * @param mergeSnapshot Takes a new state from the computer.
+ * @returns The actions, with the state of the slow ones and of the last deletion.
+ */
 export function useChatActions({
   state,
   active,
@@ -44,9 +64,10 @@ export function useChatActions({
   const [unloading, setUnloading] = useState(false)
   const [compattando, setCompattando] = useState(false)
   const [compattaErrore, setCompattaErrore] = useState('')
-  /** L'ultima chat eliminata, finché si può ancora annullare. */
+  /** The last deleted chat, while it can still be undone. `aperta`: it was the one on screen. */
   const [eliminata, setEliminata] = useState<{ id: string; aperta: boolean } | null>(null)
 
+  /** Frees the memory taken by the model. An error ends up in the model status. */
   async function unload() {
     if (!state || streaming || unloading) return
     const model = active?.model || state.settings.defaultModel
@@ -64,6 +85,7 @@ export function useChatActions({
     }
   }
 
+  /** Summarises the open chat, so the model has less to read. */
   async function compatta() {
     if (!active || streaming || compattando) return
     setCompattaErrore('')
@@ -75,6 +97,7 @@ export function useChatActions({
       if (!result.ok) setCompattaErrore(result.errore || 'Non riesco a riassumere.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
+      // ! Matched against the Italian error messages: change them together.
       if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(message)) setScollegato(true)
       else setCompattaErrore(message)
     } finally {
@@ -83,7 +106,12 @@ export function useChatActions({
     }
   }
 
-  /** Senza progetto la chat va fuori dalle cartelle. Una chat ancora vuota si sposta: non se ne crea un'altra. */
+  /**
+   * Starts a new chat. Without a project it goes outside the folders.
+   * A chat that is still empty is moved instead: no second one is created.
+   *
+   * @param progettoId Project for the chat.
+   */
   async function nuovaChat(progettoId?: string) {
     if (!state) return
     const dove = progettoId ?? quadernoBase(state.settings.quaderni).id
@@ -99,6 +127,12 @@ export function useChatActions({
     await mutate(() => window.lume.createConversation(dove), true)
   }
 
+  /**
+   * Creates or changes a project.
+   *
+   * @param id Project to change, empty string for a new one.
+   * @param dati What was written in the project sheet.
+   */
   async function salvaProgetto(id: string, dati: DatiProgetto) {
     if (!state) return
     const quaderni = state.settings.quaderni
@@ -109,13 +143,23 @@ export function useChatActions({
     mergeSnapshot(await window.lume.saveSettings({ quaderni: prossimi }))
   }
 
+  /**
+   * Deletes a project.
+   *
+   * @param id Project to delete.
+   */
   async function eliminaProgetto(id: string) {
     if (!state) return
     setProgetto(null)
     mergeSnapshot(await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((quaderno) => quaderno.id !== id) }))
   }
 
-  /** Una prova parte in una chat vuota, con la richiesta già scritta: la manda chi prova. */
+  /**
+   * A first try starts in an empty chat with the request already written: the user sends it.
+   * One without a request opens the settings.
+   *
+   * @param prova The thing to try.
+   */
   async function faiProva(prova: Prova) {
     setFoglio(null)
     setMenu(false)
@@ -137,6 +181,11 @@ export function useChatActions({
     setSuggerimento(prova.aiuto || 'La richiesta è già scritta: premi invio.')
   }
 
+  /**
+   * Keeps or discards what the last answer proposed to remember.
+   *
+   * @param tieni True to keep it.
+   */
   async function memoria(tieni: boolean) {
     if (!active || streaming) return
     const message = [...active.messages].reverse().find((item) => item.role === 'assistant' && item.memoria?.stato === 'proposta')
@@ -144,18 +193,30 @@ export function useChatActions({
     mergeSnapshot(await window.lume.decidiMemoria(active.id, message.id, tieni))
   }
 
-  /** Con `segui` si apre la chat che l'operazione ha scelto. */
+  /**
+   * Runs an operation that returns the new state, and shows it.
+   *
+   * @param run The operation.
+   * @param segui Open the chat the operation chose, instead of staying where we are.
+   * @example await mutate(() => window.lume.setActive(id), true)
+   */
   async function mutate(run: () => Promise<PersistedState>, segui = false) {
     const snapshot = await run()
     mergeSnapshot(snapshot, segui ? snapshot.activeId : undefined)
   }
 
+  /**
+   * Deletes a chat and remembers it, so it can be undone.
+   *
+   * @param id Chat to delete.
+   */
   async function elimina(id: string) {
     const aperta = state?.activeId === id
     await mutate(() => window.lume.deleteConversation(id))
     setEliminata({ id, aperta })
   }
 
+  /** Brings back the last deleted chat, opening it again if it was on screen. */
   async function annullaElimina() {
     if (!eliminata) return
     const { id, aperta } = eliminata

@@ -1,5 +1,5 @@
-/* La nuova chat: --accensione la decide LuceNuovaChat, secondo che ci siano faville in arrivo. */
-/* La luce sfuma ai bordi: senza, si vedrebbe dove finisce il riquadro. */
+/* The new chat: LuceNuovaChat sets --accensione, depending on whether sparks are on their way. */
+/* The light fades at the edges: without it you would see where the box ends. */
 .luce-sfumata {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);
@@ -51,8 +51,8 @@
   }
 }
 
-/* La chat mentre il modello lavora: candela, riga che luccica, siti che compaiono, parole in dissolvenza. */
-/* Il ritmo della fiamma (--passo) dice cosa succede: lento se pensa, svelto se scrive. */
+/* The chat while the model works: candle, shimmering line, sites appearing, words fading in. */
+/* The rhythm of the flame (--passo) says what is happening: slow when thinking, quick when writing. */
 .candela-attesa {
   display: inline-grid;
   transform-origin: 50% 80%;
@@ -72,7 +72,7 @@
   }
 }
 
-/* Alto due righe: il testo entra dal basso e la riga di sopra sfuma. */
+/* Two lines tall: the text comes in from below and the line above fades. */
 .pensiero {
   display: flex;
   height: 2.5rem;
@@ -131,7 +131,7 @@
   }
 }
 
-/* Alta quanto il contenuto, si richiude senza far saltare il testo sotto. */
+/* As tall as its content, it closes without making the text below jump. */
 .ritira {
   display: grid;
   grid-template-rows: 1fr;
@@ -146,7 +146,7 @@
   visibility: hidden;
 }
 
-/* Solo la partenza: finita la dissolvenza la parola non tiene più filtri. */
+/* Only the start: once faded in, the word keeps no filter. */
 .parola {
   animation: parola 450ms ease backwards;
 }

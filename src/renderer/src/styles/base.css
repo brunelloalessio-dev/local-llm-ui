@@ -43,7 +43,7 @@ textarea,
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Il riquadro per scrivere più la riga sotto, che dice dove va la chat. */
+  /* The message box plus the line under it, which says where the chat goes. */
   .phone-scroll {
     padding-bottom: calc(9rem + env(safe-area-inset-bottom));
   }
@@ -58,9 +58,9 @@ textarea,
   }
 }
 
-/* Nell'app sulla Home la pagina deve arrivare al bordo. Le icone di prima hanno la barra di
-   stato trasparente, dove 100dvh resta corto di una barra; in quelle nuove la pagina comincia
-   sotto la barra, e 100vh sarebbe lungo di altrettanto. Il minore dei due va bene a tutte. */
+/* In the app on the Home screen the page must reach the edge. Older icons have a transparent status
+   bar, where 100dvh falls one bar short; in newer ones the page starts below the bar, and 100vh
+   would be one bar too long. The smaller of the two suits them all. */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body,

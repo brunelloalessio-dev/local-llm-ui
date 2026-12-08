@@ -8,9 +8,30 @@ import { allegaLetti } from '../dalComputer'
 import { nuovoId } from '../nuovoId'
 import type { Attesa } from './conversationState'
 
+/** The answer being written, if any. */
 type Streaming = { conversationId: string; messageId: string } | null
 
-/** Sending a message, and taking the last turn back to edit or retry it. */
+/**
+ * Sending a message, and taking the last turn back to edit or retry it.
+ *
+ * @param state Chats and settings on screen, null while loading.
+ * @param setState Sets them.
+ * @param active The open chat, null before the first message of a new one.
+ * @param draft Text in the message box, with `setDraft`.
+ * @param foto Attached photo, with `setFoto`.
+ * @param documenti Attached documents, with `setDocumenti`.
+ * @param idleMode Mode chosen before the chat exists.
+ * @param idleSearch Web search chosen before the chat exists.
+ * @param streaming Answer in progress, with `setStreaming` and `streamingRef`.
+ * @param setActivity Sets the line that says what the model is doing.
+ * @param setAvviso Sets the notice about the answer.
+ * @param setAttesa Says that a message is waiting for the computer.
+ * @param setSuggerimento Sets the hint or error shown to the user.
+ * @param attesaRef The message waiting to be sent again.
+ * @param ultimoInvio The message just sent, until its answer ends.
+ * @param mergeSnapshot Takes a new state from the computer.
+ * @returns `send`, `editLast` and `retryLast`.
+ */
 export function useSend({
   state,
   setState,
@@ -56,8 +77,20 @@ export function useSend({
   ultimoInvio: RefObject<Attesa | null>
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
+  // True while the files named in a message are being read, so a second Enter does not send twice.
   const guardandoRef = useRef(false)
 
+  /**
+   * Sends a message: shows it at once with an empty answer under it, then asks the computer.
+   * Does nothing while another answer is being written.
+   *
+   * @param text Text to send; when omitted, what is in the message box.
+   * @param source State to start from, when the one on screen is out of date.
+   * @param image Photo to send; omitted means the attached one, null means none.
+   * @param documentiAllegati Documents to send; omitted means the attached ones, null means none.
+   * @param versioni Earlier answers to keep, when retrying.
+   * @example void send('Hello', undefined, null, null) // text only
+   */
   async function send(
     text?: string,
     source?: PersistedState,
@@ -70,7 +103,7 @@ export function useSend({
     const content = (text ?? draft).trim()
     const base = source ?? state
     if ((!content && !allegata && !docs.length) || streaming || !base) return
-    // Solo da quello che si scrive nel riquadro: un suggerimento del modello non apre file.
+    // ! Only for what is typed in the box: a suggestion from the model must never open files.
     if (text === undefined && content && window.lume.guardaPercorsi) {
       if (guardandoRef.current) return
       guardandoRef.current = true
@@ -168,6 +201,7 @@ export function useSend({
     })
   }
 
+  /** Takes back the last turn and puts the message in the box again, to change it. */
   async function editLast() {
     if (!active || streaming) return
     const result = await window.lume.rewindLastTurn(active.id)
@@ -177,6 +211,7 @@ export function useSend({
     setDocumenti(documentiDi(result))
   }
 
+  /** Takes back the last turn and sends the same message, keeping up to two earlier answers. */
   async function retryLast() {
     if (!active || streaming) return
     const ultima = [...active.messages].reverse().find((message) => message.role === 'assistant')
@@ -187,7 +222,7 @@ export function useSend({
         : null
     ].filter((item): item is Versione => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
-    // La risposta si rifà in questa chat, anche se un altro dispositivo intanto ne guarda un'altra.
+    // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = restaSu(result.state, active.id)
     const docs = documentiDi(result)
     if (!result.text && !result.image && !docs.length) {

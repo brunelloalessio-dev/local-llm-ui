@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
-/** The phone menu, which follows the finger from the left edge. */
+/**
+ * The phone menu, which follows the finger from the left edge.
+ *
+ * @param paginaPronta True once the page is drawn: only then there is an element to listen on.
+ * @param settingsRef True while something is open over the chat, when swiping is ignored.
+ * @returns `menu` and `setMenu` for open or closed, `trascina` how far it is open while dragging
+ *   (0 to 1, otherwise null) and `shell`, the ref for the element that receives the touches.
+ */
 export function useSwipeMenu(paginaPronta: boolean, settingsRef: RefObject<boolean>) {
   const [menu, setMenu] = useState(false)
   const [trascina, setTrascina] = useState<number | null>(null)
   const shell = useRef<HTMLDivElement>(null)
+  // The listeners are attached once: they read the current values from refs.
   const menuRef = useRef(menu)
   const dragRef = useRef<number | null>(null)
   menuRef.current = menu
@@ -18,11 +26,13 @@ export function useSwipeMenu(paginaPronta: boolean, settingsRef: RefObject<boole
     let axis: '' | 'x' | 'y' = ''
     let active = false
 
+    /** Records how far the menu is open, for both the listeners and the drawing. */
     function setLive(value: number | null) {
       dragRef.current = value
       setTrascina(value)
     }
 
+    /** Finger down: decides whether this touch may become a swipe of the menu. */
     function down(event: TouchEvent) {
       if (window.innerWidth >= 768 || settingsRef.current) return
       if (event.touches.length !== 1) return
@@ -30,6 +40,7 @@ export function useSwipeMenu(paginaPronta: boolean, settingsRef: RefObject<boole
       const target = event.target
       const bordo = touch.clientX < 28 || (target instanceof Element && !!target.closest('.menu-presa'))
       if (!bordo && target instanceof Element && target.closest('input, textarea, button, select, a')) return
+      // ! Keeps the browser from using a swipe from the edge for itself, like «back». Needs `passive: false` below.
       if (bordo && !menuRef.current) event.preventDefault()
       startX = touch.clientX
       startY = touch.clientY
@@ -38,6 +49,7 @@ export function useSwipeMenu(paginaPronta: boolean, settingsRef: RefObject<boole
       active = true
     }
 
+    /** Finger moving: the first 10 pixels decide whether it is a swipe or a scroll. */
     function move(event: TouchEvent) {
       if (!active || event.touches.length !== 1) return
       const touch = event.touches[0]
@@ -56,6 +68,7 @@ export function useSwipeMenu(paginaPronta: boolean, settingsRef: RefObject<boole
       setLive(Math.min(1, Math.max(0, base + dx / window.innerWidth)))
     }
 
+    /** Finger up: the menu settles open or closed. */
     function up() {
       if (!active && dragRef.current == null) return
       active = false

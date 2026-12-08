@@ -13,7 +13,32 @@ import { ChatInScadenza } from '../components/sidebar/ChatInScadenza'
 import { ProgettoFoglio, type DatiProgetto } from '../components/sidebar/ProgettoFoglio'
 import type { Sheet } from './sheet'
 
-/** Everything that opens over the chat: sheets, settings and the «deleted» notice. */
+/**
+ * Everything that opens over the chat: sheets, settings and the «deleted» notice.
+ *
+ * @param props.state Chats, settings and automations.
+ * @param props.impostazioni Settings with the projects already tidied up.
+ * @param props.foglio The open sheet, with `setFoglio`.
+ * @param props.settingsOpen Whether the settings are open, with `setSettingsOpen`.
+ * @param props.progetto Project whose sheet is open (empty string for a new one), with `setProgetto`.
+ * @param props.eliminata Chat just deleted, with `setEliminata` and `annullaElimina`.
+ * @param props.salvaProgetto Creates or changes a project.
+ * @param props.eliminaProgetto Deletes a project.
+ * @param props.scadenze Chats about to be deleted for their age.
+ * @param props.fissate How many chats are pinned.
+ * @param props.streaming Answer in progress, if any.
+ * @param props.prove Which first tries are done.
+ * @param props.setStatus Sets the status of the model.
+ * @param props.setCercaPronta Sets the words to search for when a chat opens.
+ * @param props.setSuggerimento Sets the hint shown to the user.
+ * @param props.setMenu Opens or closes the phone menu.
+ * @param props.mutate Runs an operation and shows the new state.
+ * @param props.mergeSnapshot Takes a new state from the computer.
+ * @param props.salvaImpostazioni Saves some settings.
+ * @param props.fineScelte Called after the first-run questions.
+ * @param props.chiudiPreparazione Closes the checklist.
+ * @param props.faiProva Starts one of the first tries.
+ */
 export function AppSheets({
   state,
   impostazioni,
@@ -81,7 +106,7 @@ export function AppSheets({
           initial={impostazioni}
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
-            // Un telefono può aver cambiato i progetti mentre il foglio era aperto: da qui si salva solo il resto.
+            // ! A phone may have changed the projects while this was open: only the rest is saved from here.
             const mio = quadernoBase(settings.quaderni || impostazioni.quaderni)
             const quaderni = impostazioni.quaderni.map((quaderno) => (quaderno.id === mio.id ? mio : quaderno))
             void window.lume.saveSettings({ ...settings, quaderni }).then((snapshot) => {

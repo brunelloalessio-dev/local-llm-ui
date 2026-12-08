@@ -6,7 +6,18 @@ import { type Attesa, type Pending, patchMessage, replaceConversation } from './
 
 /**
  * The answer being written, as this screen follows it: events from the computer go into the state.
- * `applyEvent` is subscribed once, so it may only use setters, refs and stable callbacks.
+ * ! `applyEvent` is subscribed once, so it may only use setters, refs and stable callbacks.
+ *
+ * @param setState Sets the chats and settings shown on screen.
+ * @param setDraft Sets the text in the message box.
+ * @param setFoto Sets the attached photo.
+ * @param setDocumenti Sets the attached documents.
+ * @param setAttesa Says that a message is waiting for the computer to come back.
+ * @param setScollegato Says that the computer is out of reach.
+ * @param ultimoInvio The message just sent, until its answer ends.
+ * @param attesaRef The message to send again once reconnected.
+ * @param invioPartito True from when a waiting message is sent again until its answer ends.
+ * @returns The notice, the answer in progress, the activity line and the functions that feed them.
  */
 export function useReplyEvents({
   setState,
@@ -37,7 +48,13 @@ export function useReplyEvents({
   const streamingRef = useRef(streaming)
   streamingRef.current = streaming
 
-  /** `apri`: la chat da mostrare. Senza, si resta su quella che si sta guardando. */
+  /**
+   * Takes a new state from the computer, keeping the screen's own copy of the chat being answered,
+   * which is further ahead.
+   *
+   * @param snapshot State read from the computer.
+   * @param apri Chat to show. Without it, stay on the one being looked at.
+   */
   const mergeSnapshot = useCallback((snapshot: PersistedState, apri?: string | null) => {
     setState((current) => {
       const visto = restaSu(snapshot, apri ?? current?.activeId)
@@ -53,6 +70,7 @@ export function useReplyEvents({
     })
   }, [])
 
+  /** Adds the buffered text to its message. */
   const flush = useCallback(() => {
     frame.current = 0
     const extra = pending.current
@@ -83,12 +101,22 @@ export function useReplyEvents({
     })
   }, [])
 
+  /**
+   * Buffers a piece of the answer and draws at the next frame: redrawing at every word is too slow.
+   *
+   * @param conversationId Chat being answered.
+   * @param messageId Message being written.
+   * @param kind `content` for the answer, `thinking` for the reasoning.
+   * @param delta The new text.
+   * @param da Position of the new text in the full one, if known.
+   */
   const queue = useCallback(
     (conversationId: string, messageId: string, kind: 'content' | 'thinking', delta: string, da?: number) => {
       const dove = kind === 'content' ? 'da' : 'daThinking'
       const current = pending.current
       const salta =
         current && current[kind] && da !== undefined && da !== (current[dove] ?? 0) + current[kind].length
+      // A piece that does not follow on from the buffered ones cannot be glued to them.
       if (!current || current.messageId !== messageId || salta) {
         if (current) flush()
         pending.current = { conversationId, messageId, content: '', thinking: '' }
@@ -100,7 +128,11 @@ export function useReplyEvents({
     [flush]
   )
 
-  /** Se il Mac sta già scrivendo, lo schermo se ne accorge e segue. */
+  /**
+   * If the computer is already writing, the screen notices and follows.
+   *
+   * @param snapshot State read from the computer.
+   */
   function adotta(snapshot: PersistedState) {
     const corso = snapshot.inCorso ?? null
     streamingRef.current = corso
@@ -108,7 +140,7 @@ export function useReplyEvents({
     setActivity(corso ? 'Scrivo…' : '')
   }
 
-  /** Rilegge tutto, restando sulla chat che si sta guardando. */
+  /** Reads everything again, staying on the chat being looked at. */
   function riallinea() {
     void window.lume
       .getState()
@@ -120,11 +152,17 @@ export function useReplyEvents({
       .catch(() => undefined)
   }
 
-  /** Vero se l'evento riguarda la risposta che lo schermo sta seguendo. */
+  /**
+   * Says whether an event is about the answer this screen is following.
+   *
+   * @param conversationId Chat of the event.
+   * @returns True if it is.
+   */
   function seguita(conversationId: string): boolean {
     return streamingRef.current?.conversationId === conversationId
   }
 
+  /** Clears everything that belongs to the answer in progress. */
   function chiudiRisposta() {
     pending.current = null
     invioPartito.current = false
@@ -134,6 +172,11 @@ export function useReplyEvents({
     setAvviso('')
   }
 
+  /**
+   * Applies one event of the computer to the screen.
+   *
+   * @param event Start, piece of text, activity, end, error or a request to read again.
+   */
   function applyEvent(event: ChatEvent) {
     if (event.type === 'risincronizza') {
       riallinea()
@@ -168,6 +211,7 @@ export function useReplyEvents({
       setActivity(event.text)
       return
     }
+    // What follows changes the message itself: first draw the text still buffered.
     if (frame.current) {
       cancelAnimationFrame(frame.current)
       flush()
@@ -220,7 +264,7 @@ export function useReplyEvents({
     }
     if (event.type === 'error') {
       if (event.occupato) {
-        // Il messaggio non è entrato: torna nel riquadro e si segue la risposta che c'è.
+        // The message did not get in: it goes back to the box, and the screen follows the answer in progress.
         const invio = ultimoInvio.current
         ultimoInvio.current = null
         chiudiRisposta()
@@ -234,6 +278,7 @@ export function useReplyEvents({
         return
       }
       if (seguita(event.conversationId)) chiudiRisposta()
+      // It never reached the computer: keep it and send it once reconnected.
       if (event.perso && ultimoInvio.current) {
         const invio = ultimoInvio.current
         ultimoInvio.current = null
@@ -245,6 +290,7 @@ export function useReplyEvents({
         setScollegato(true)
         return
       }
+      // ! These words are matched against the Italian error messages: change them together.
       if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(event.message)) {
         setScollegato(true)
       }

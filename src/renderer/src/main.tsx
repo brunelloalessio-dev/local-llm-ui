@@ -18,9 +18,11 @@ import '@fontsource/nunito-sans/latin-700.css'
 import '@fontsource/nunito-sans/latin-ext-700.css'
 import './index.css'
 
+// Entry point of the interface, for both the desktop window and the web page.
 registraPwa()
 
-// Nella finestra di Windows la barra è quella di sistema: lo spazio per i pallini del Mac non serve.
+// On Windows the window keeps the system title bar: no room is needed for the Mac traffic lights.
+// `window.lume` already exists here only in the desktop window, where the preload puts it.
 if (window.lume && !/Mac/.test(navigator.userAgent)) document.documentElement.classList.add('barra-di-sistema')
 
 createRoot(document.getElementById('root')!).render(
