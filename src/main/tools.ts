@@ -3,7 +3,6 @@ import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
-import { pythonDiPartenza } from './percorsi'
 
 export type ToolPayload = {
   query?: string
@@ -51,6 +50,9 @@ export class ToolError extends Error {
   }
 }
 
+// Gli errori degli strumenti si leggono anche dal telefono: niente percorsi del computer.
+const SENZA_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
+
 export function runTool(
   pythonPath: string,
   cmd: 'web_search' | 'fetch_page',
@@ -62,16 +64,10 @@ export function runTool(
   if (signal?.aborted) return Promise.reject(new ToolError('Interrotto.', false))
   const script = scriptPath()
   if (!existsSync(script)) {
-    return Promise.reject(new ToolError(`Manca lo script degli strumenti: ${script}`, false))
+    return Promise.reject(new ToolError('Manca un file di Fioca per la ricerca web. Reinstallala.', false))
   }
   if (!pythonPath || !existsSync(pythonPath)) {
-    return Promise.reject(
-      new ToolError(
-        `Python non trovato in «${pythonPath || '(vuoto)'}». ` +
-          `Apri Impostazioni e controlla il percorso. Di solito è ${pythonDiPartenza()}.`,
-        true
-      )
-    )
+    return Promise.reject(new ToolError(SENZA_PYTHON, true))
   }
 
   const payload: Record<string, unknown> = { cmd }
@@ -131,7 +127,8 @@ export function runTool(
     })
     child.on('error', (error) => {
       clearTimeout(timer)
-      reject(new ToolError(error.message, (error as NodeJS.ErrnoException).code === 'ENOENT'))
+      console.error(error)
+      reject(new ToolError(SENZA_PYTHON, (error as NodeJS.ErrnoException).code === 'ENOENT'))
     })
     child.on('close', (code) => {
       clearTimeout(timer)
@@ -143,13 +140,14 @@ export function runTool(
         }
         resolve(parsed)
       } catch (error) {
-        const detail = stderr.trim().slice(0, 400)
+        // Il resoconto di Python è pieno di percorsi: resta nel registro del computer.
+        if (stderr.trim()) console.error(stderr.trim().slice(0, 400))
         const missing = /No module named ['"]ddgs['"]/.test(stderr)
         const message = missing
           ? 'Nel Python scelto manca la libreria ddgs. Nella guida di Fioca c’è come installarla.'
           : error instanceof Error
-            ? `${error.message}${detail ? ` (${detail})` : ''}`
-            : detail || `Python uscito con codice ${code}`
+            ? error.message
+            : `Python uscito con codice ${code}`
         reject(new ToolError(message, false))
       }
     })

@@ -75,6 +75,10 @@ test('una cartella o un indirizzo scritto male non fanno cadere il server', asyn
   assert.equal((await chiedi('/api/health')).status, 200)
 })
 
+test('un altro sito non può mettere la pagina in un riquadro', async () => {
+  assert.equal((await chiedi('/')).intestazioni['content-security-policy'], "frame-ancestors 'self'")
+})
+
 const compresso = { 'accept-encoding': 'gzip, deflate' }
 
 test('al telefono la pagina e le chat arrivano compresse', async () => {

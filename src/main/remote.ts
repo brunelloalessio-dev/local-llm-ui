@@ -218,6 +218,9 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
   const corpo = compresso ? fileCompresso(file) : readFileSync(file)
   intestazioni(req, res)
   res.setHeader('Content-Type', TIPI[estensione] || 'application/octet-stream')
+  // Un altro sito non la mette in un riquadro. Nella pagina non si può dire: vale solo come intestazione.
+  // «self» perché AggiornaPagina la ricarica proprio in un riquadro.
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'")
   if (file.startsWith(assets)) {
     // In assets/ il nome porta l'impronta del contenuto: il telefono può tenerli senza richiederli.
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
