@@ -17,7 +17,9 @@
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
     "guardrails": "node scripts/guardrails.mjs",
     "test": "node --import ./test/resolve.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
-    "controlla": "npm run guardrails && npm run typecheck && npm run lint && npm test",
+    "formatta": "prettier --write .",
+    "formato": "prettier --check .",
+    "controlla": "npm run guardrails && npm run formato && npm run typecheck && npm run lint && npm test",
     "lint": "oxlint --deny-warnings --report-unused-disable-directives",
     "e2e": "npm run build:web && npm run build && playwright test"
   },

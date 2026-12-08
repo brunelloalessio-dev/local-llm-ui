@@ -121,7 +121,7 @@ The development copy and the trial copy have their own data folder and port. `np
 
 ### Checks before every commit
 
-`npm run controlla` checks the types, lints the code and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
+`npm run formatta` formats the code and CSS with Prettier: run it before every commit and push. `npm run controlla` checks that formatting and the types, lints the code and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
 
 `npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. In the window it also tries stop, redo, edit, delete and undo, and find in chat. A window shows up for a moment. The first time, run `npx playwright install webkit` (about 85 MB).
 

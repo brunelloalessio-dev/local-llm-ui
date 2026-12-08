@@ -33,7 +33,9 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | --- | --- |
 | `npm run dev` | finestra con ricarica, dati in `Lume Sviluppo`, porta 8788 |
 | `npm run prova` | copia con chat finte, porta 8795 |
-| `npm run controlla` | guardrail, tipi, lint e test |
+| `npm run controlla` | guardrail, formato, tipi, lint e test |
+| `npm run formatta` | formatta codice e CSS con `prettier` (regole in `.prettierrc.json`): da lanciare prima di ogni commit e push |
+| `npm run formato` | controlla solo che sia tutto formattato |
 | `npm run lint` | solo gli errori che il lint sa trovare (`oxlint`, regole in `.oxlintrc.json`) |
 | `npm run e2e` | costruisce l’app, la apre con chat finte e un Ollama finto e manda un messaggio dalla finestra e dalla pagina del telefono; nella finestra prova anche ferma, rifai, modifica, eliminare e annullare, cercare nella chat (si vede una finestra per un momento). La prima volta: `npx playwright install webkit` (circa 85 MB) |
 | `npm run guardrails` | solo 450 righe per file (commenti esclusi), un componente per file e al massimo 3 proprietà (`scripts/guardrails.mjs`) |

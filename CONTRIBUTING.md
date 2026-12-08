@@ -4,7 +4,7 @@
 
 Fioca è un progetto personale. Prima di un lavoro grosso, [apri una segnalazione](https://github.com/brunelloalessio-dev/local-llm-ui/issues) per parlarne: non è detto che entri. Non incollare chat o dati personali: la pagina è pubblica.
 
-Codice e commenti nuovi si scrivono in inglese (quelli di prima sono ancora in italiano), i testi dell'interfaccia in italiano e inglese, i messaggi di commit in inglese. Prima di mandare una modifica, `npm run controlla` deve passare: controlla anche che i file stiano entro 450 righe, commenti esclusi, con un componente per file. Sopra funzioni e componenti va un commento che dice cosa fanno, cosa prendono e cosa restituiscono. Il resto è in [docs/sviluppo.md](docs/sviluppo.md) e [AGENTS.md](AGENTS.md).
+Codice e commenti nuovi si scrivono in inglese (quelli di prima sono ancora in italiano), i testi dell'interfaccia in italiano e inglese, i messaggi di commit in inglese. Prima di ogni commit e push lancia `npm run formatta` (Prettier). Prima di mandare una modifica, `npm run controlla` deve passare: controlla anche che il codice sia formattato e che i file stiano entro 450 righe, commenti esclusi, con un componente per file. Sopra funzioni e componenti va un commento che dice cosa fanno, cosa prendono e cosa restituiscono. Il resto è in [docs/sviluppo.md](docs/sviluppo.md) e [AGENTS.md](AGENTS.md).
 
 Su `main` scrive solo il titolare. Una modifica si fa in un ramo (nel tuo fork) e si propone con una pull request: decide lui se entra.
 
@@ -40,7 +40,7 @@ Se nella pull request ci sono commit di più persone, ognuna scrive la riga in u
 
 Fioca is a personal project. Before starting anything large, [open an issue](https://github.com/brunelloalessio-dev/local-llm-ui/issues): it may not be merged. Do not paste chats or personal data: the page is public.
 
-New code and comments are written in English (older ones are still in Italian), interface texts in Italian and English, commit messages in English. `npm run controlla` must pass: it also checks that files stay within 450 lines, comments not counted, with one component per file. Functions and components carry a comment saying what they do, what they take and what they return. See [docs/sviluppo.md](docs/sviluppo.md) and [AGENTS.md](AGENTS.md).
+New code and comments are written in English (older ones are still in Italian), interface texts in Italian and English, commit messages in English. Run `npm run formatta` (Prettier) before every commit and push. `npm run controlla` must pass: it also checks that the code is formatted and that files stay within 450 lines, comments not counted, with one component per file. Functions and components carry a comment saying what they do, what they take and what they return. See [docs/sviluppo.md](docs/sviluppo.md) and [AGENTS.md](AGENTS.md).
 
 Only the owner writes to `main`. Make your change on a branch (in your fork) and open a pull request: the owner decides whether it is merged.
 
