@@ -1,4 +1,4 @@
-/* The new chat: LuceNuovaChat sets --accensione, depending on whether sparks are on their way. */
+/* The new chat: NewChatLight sets --accensione, depending on whether sparks are on their way. */
 /* The light fades at the edges: without it you would see where the box ends. */
 .luce-sfumata {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 90px), transparent);

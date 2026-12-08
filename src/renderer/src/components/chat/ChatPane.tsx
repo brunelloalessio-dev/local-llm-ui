@@ -4,14 +4,14 @@ import type { Conversation, Attachment, OllamaStatus } from '../../../../shared/
 import { contextOf } from '../../../../shared/context'
 import { documentBudget } from '../../../../shared/documentParts'
 import { Composer } from '../composer/Composer'
-import { LuceNuovaChat } from './LuceNuovaChat'
-import { PrimaDiCambiare, type FotoChat } from './PrimaDiCambiare'
+import { NewChatLight } from './NewChatLight'
+import { SnapshotBeforeSwitch, type ChatSnapshot } from './SnapshotBeforeSwitch'
 import { ChatNotices } from './ChatNotices'
 import { ChatToolbar } from './ChatToolbar'
 import { useFileDrop } from './useFileDrop'
 import { stopReading } from '../../readAloud'
 import { Destination } from './Destination'
-import { SuggerimentoHome } from './SuggerimentoHome'
+import { HomeScreenHint } from './HomeScreenHint'
 import { Empty } from './Empty'
 import { messagesWithActions, chatText } from './messages'
 import { shareText } from './share'
@@ -159,7 +159,7 @@ export function ChatPane({
   const online = status?.online !== false
   const empty = !conversation || conversation.messages.length === 0
   const area = useRef<HTMLDivElement>(null)
-  const snapshot = useRef<FotoChat>({ chat: '', messaggi: [], quando: 0 })
+  const snapshot = useRef<ChatSnapshot>({ chat: '', boxes: [], takenAt: 0 })
   const context = conversation?.messages.length
     ? contextOf(conversation, numCtx, status?.gestisceMemoria === false)
     : null
@@ -343,9 +343,9 @@ export function ChatPane({
         onNew={onNew}
         onOpenMenu={onOpenMenu}
       />
-      <SuggerimentoHome />
+      <HomeScreenHint />
       {expiryNotice}
-      <PrimaDiCambiare chat={chatId} area={area} foto={snapshot} />
+      <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
       <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
@@ -364,8 +364,8 @@ export function ChatPane({
           {!conversation || empty ? (
             <Empty
               key={chatId}
-              esterno={external}
-              quadernoNome={projectName}
+              external={external}
+              projectName={projectName}
               onPick={(text) => {
                 onDraft(text)
                 onSend(text)
@@ -400,7 +400,7 @@ export function ChatPane({
           )}
         </div>
       </div>
-      {empty && <LuceNuovaChat chat={chatId} foto={snapshot} scritto={draft.length} />}
+      {empty && <NewChatLight chat={chatId} snapshot={snapshot} typed={draft.length} />}
       </div>
       <div className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
         <div className="mx-auto w-full max-w-[760px]">
