@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { contextOf } from '../../../../shared/context'
 import { documentBudget } from '../../../../shared/documentParts'
 import { Composer } from '../composer/Composer'
 import { NewChatLight } from './NewChatLight'
@@ -14,10 +13,10 @@ import { Empty } from './Empty'
 import { messagesWithActions } from './messages'
 import { Message } from './Message'
 import { ActivityLine } from './ActivityLine'
-import { useChatAlerts, useChatChoices, useChatCommands, useMessageBox, useOpenChat } from './conversation'
+import { useChatChoices, useChatCommands, useMessageBox, useOpenChat } from './conversation'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
-import { useQuote } from './useQuote'
+import { useContextUse } from './useContextUse'
 import { useShareChat } from './useShareChat'
 
 /**
@@ -41,11 +40,9 @@ export function ChatPane({
   const { conversation, status, busy, activity, streamingMessageId } = useOpenChat()
   const { draft, onDraft, image, onImage, documents, onDocuments, onSend, onStop } = useMessageBox()
   const { onMode, onModel, onWebSearch, think, onThink, numCtx, external } = useChatChoices()
-  const { onEditLast, onRetryLast, onFollowUp, onMemory, onCompact } = useChatCommands()
-  const { compactError, warning, hint, onFix } = useChatAlerts()
+  const { onEditLast, onRetryLast, onFollowUp, onMemory } = useChatCommands()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
-  const { quote, translateQuote, askAboutQuote } = useQuote()
   const { shareChat, shareNote } = useShareChat()
   const { dragOver, fileError, enterFile, moveFile, leaveFile, dropFile } = useFileDrop({ documents, onImage, onDocuments })
   const chatId = conversation?.id || ''
@@ -56,10 +53,7 @@ export function ChatPane({
   const empty = !conversation || conversation.messages.length === 0
   const area = useRef<HTMLDivElement>(null)
   const snapshot = useRef<ChatSnapshot>({ chat: '', boxes: [], takenAt: 0 })
-  const context = conversation?.messages.length
-    ? contextOf(conversation, numCtx, status?.gestisceMemoria === false)
-    : null
-  const percent = context?.quota == null ? null : Math.round(context.quota * 100)
+  const { percent } = useContextUse()
 
   // Leaving a chat stops the reading aloud.
   useEffect(() => () => stopReading(), [chatId, initialSearch])
@@ -138,24 +132,7 @@ export function ChatPane({
       </div>
       <div className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
         <div className="mx-auto w-full max-w-[760px]">
-          <ChatNotices
-            conversation={conversation}
-            status={status}
-            model={model}
-            busy={busy}
-            context={context}
-            percent={percent}
-            onFix={onFix}
-            onCompact={onCompact}
-            compactError={compactError}
-            shareNote={shareNote}
-            fileError={fileError}
-            warning={warning}
-            hint={hint}
-            quote={quote}
-            translateQuote={translateQuote}
-            askAboutQuote={askAboutQuote}
-          />
+          <ChatNotices shareNote={shareNote} fileError={fileError} />
           <Composer
             value={draft}
             onChange={onDraft}
