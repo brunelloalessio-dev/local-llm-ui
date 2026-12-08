@@ -5,7 +5,7 @@ import { Accesso } from './Accesso'
 /**
  * The top of the interface: the app, or the search for the computer when there is no bridge yet.
  *
- * @returns Access until connected, then App
+ * @returns Accesso until connected, then App
  */
 export function Root() {
   const [pronto, setPronto] = useState(() => Boolean(window.lume))

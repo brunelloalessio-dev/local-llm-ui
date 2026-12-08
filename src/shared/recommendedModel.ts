@@ -12,7 +12,7 @@ const LARGEST: RecommendedModel = { nome: 'gemma4:31b-it-qat', peso: '19 GB', nu
  *
  * @param computer RAM in GB, whether it is a Mac, and the video memory.
  * @returns The suggested model.
- * @example recommendedModel({ ramGb: 24, mac: true }).nome // 'gemma4:26b-a4b-it-qat'
+ * @example recommendedModel({ memoriaGb: 24, mac: true }).nome // 'gemma4:26b-a4b-it-qat'
  */
 export function recommendedModel(computer: {
   memoriaGb: number
