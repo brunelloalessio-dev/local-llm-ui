@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora pubblicato
+## 1.21.0 — 2026-12-08
 
 - **Il modello risponde nella lingua del tuo messaggio**, qualunque sia la lingua di Fioca.
 - In inglese ci sono anche gli **errori**, le righe di attività, i passi sopra le risposte, la lista di controllo, i titoli delle automazioni e l'avviso delle chat in scadenza. Con «Automatica», quello che scrive il computer segue la lingua del computer.
