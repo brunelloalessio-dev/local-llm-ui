@@ -1,0 +1,25 @@
+// The first start: the two questions, then the checklist.
+import { expect, test } from './app'
+
+test.use({ extra: { firstStart: true } })
+
+test('the two questions are answered, then the checklist opens', async ({ fioca }) => {
+  const { window } = fioca
+  const questions = window.getByRole('dialog', { name: 'Chi può entrare?' })
+  // ! The answer already marked keeps the test copy off the home network: it is not changed.
+  await expect(questions.getByRole('radio', { name: /Nessuno/ })).toBeChecked()
+  await questions.getByRole('button', { name: 'Avanti' }).click()
+  const days = window.getByRole('dialog')
+  await days.getByRole('radio').nth(1).click()
+  await days.getByRole('button', { name: 'Avanti' }).click()
+
+  const checklist = window.getByRole('dialog', { name: 'Prepariamo Fioca' })
+  await expect(checklist).toBeVisible()
+  await checklist.getByRole('button', { name: 'Chiudi', exact: true }).click()
+  await expect(checklist).toBeHidden()
+
+  await window.getByRole('button', { name: 'Impostazioni' }).click()
+  const settings = window.locator('form.sheet-panel')
+  await settings.getByRole('navigation').getByRole('button', { name: 'Dati' }).click()
+  await expect(settings.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' })).toHaveValue('30')
+})

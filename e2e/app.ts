@@ -13,7 +13,7 @@ export const SEEDED_TITLE = 'Il faro'
 /** A second made-up chat, for the tests that need more than one. */
 export type SeededChat = { id: string; title: string; question: string; daysAgo: number }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
-export type Extra = { chats?: SeededChat[]; retentionDays?: number }
+export type Extra = { chats?: SeededChat[]; retentionDays?: number; firstStart?: boolean }
 
 /** What a test receives. */
 type Fioca = {
@@ -95,7 +95,9 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
     ],
     activeId: 'faro'
   }
-  writeFileSync(join(folder, 'dati.json'), JSON.stringify(data))
+  // Someone who has just installed: no chats yet and the two first questions still to answer.
+  const fresh = { daScegliere: true, settings: data.settings, conversations: [] }
+  writeFileSync(join(folder, 'dati.json'), JSON.stringify(extra.firstStart ? fresh : data))
 }
 
 /**
