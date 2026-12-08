@@ -21,7 +21,6 @@ import {
 // never add one or raise a number.
 const CEILING = {
   'src/main/chat.ts': { lines: 671 },
-  'src/main/store.ts': { lines: 673 },
   'src/renderer/src/App.tsx': { lines: 1087 },
   'src/renderer/src/components/Accesso.tsx': { components: 2 },
   'src/renderer/src/components/AutomazioniFoglio.tsx': { components: 3 },
