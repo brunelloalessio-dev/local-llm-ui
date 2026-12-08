@@ -1,0 +1,45 @@
+---
+name: fine-chat
+description: Chiude una chat di lavoro su Fioca (controlli, commit, push, release se serve, piano, prompt per la chat dopo). Da usare quando il lavoro chiesto è finito, anche se nessuno lo ricorda.
+---
+
+# Chiudere una chat
+
+Le regole stanno in `AGENTS.md`; qui c'è l'ordine. Commit, push e release di fine chat non si richiedono.
+
+## 1. Controlli
+
+- `npm run formatta`, poi `npm run controlla`.
+- Se è cambiato `src/`: `npm run e2e`, di nuovo `npm run controlla` e, in parallelo, il `critic` una volta.
+- Una riga nel `CHANGELOG.md` se il cambiamento si nota; testi e guide in italiano e inglese.
+
+## 2. Commit e push
+
+- Commit in inglese (vedi «Come si scrive qui»), poi `git push`. I controlli su GitHub non si aspettano.
+- Togliere rami e worktree finiti.
+
+## 3. Release
+
+Si applica «Release» di `AGENTS.md`. Se serve, skill `rilascio`.
+
+## 4. Piano
+
+Solo se c'è `piano/.git` (altrimenti si salta e lo si dice).
+
+- Spunta nel file del passo, stato in `00-indice.md`, tre righe in `diario.md`.
+- Quello che resta, e quello che non si è provato, va scritto: non si propongono attività a parte.
+- `passaggio.md` riscritto: dove siamo, cosa controllare all'inizio, cosa non è provato, il prompt.
+- `git -C piano add -A`, commit, push.
+
+## 5. Il prompt per la chat dopo
+
+Corto e valido per Claude Code e Grok Build: le regole fisse non si ripetono. Contiene:
+
+- cosa leggere (`AGENTS.md`, `git -C piano pull`, `piano/00-indice.md`, `piano/passaggio.md`);
+- cosa controllare all'inizio;
+- i pezzi da fare e cosa serve (telefono, grafica, modello vero);
+- il paragrafo «Release», sempre, anche se è già in `AGENTS.md`: l'ha chiesto chi usa Fioca.
+
+## 6. Il resoconto
+
+In italiano, breve: cosa è fatto, cosa no, release sì o no e perché, limite consumato, il prompt in un blocco di codice.

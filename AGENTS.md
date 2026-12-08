@@ -2,7 +2,7 @@
 
 Chat desktop in italiano (Electron + React + TypeScript) per un modello locale con Ollama, o un server in formato OpenAI, per Mac e Windows. Il computer su cui è installata fa da server: telefono e altri computer di casa usano la stessa interfaccia dal browser. È un progetto personale di una sola persona, che la usa ogni giorno.
 
-Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico: non aggiungere un `CLAUDE.md`, altrimenti le istruzioni si sdoppiano.
+Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico: non aggiungere un `CLAUDE.md`, altrimenti le istruzioni si sdoppiano. Una preferenza nuova di chi usa Fioca si scrive qui, non nella memoria di un solo strumento. Skill, agente e hook stanno in `.claude/`: Grok Build li legge da lì, quindi niente copie in `.grok/` o `.cursor/`.
 
 ## Comandi
 
@@ -24,13 +24,29 @@ Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve pa
 
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
+## Come lavoriamo
+
+Valgono in ogni chat, anche se il prompt non le ripete.
+
+- Si risponde in italiano.
+- **Grafica e animazioni:** prima 2 o 3 proposte in chat, poi si aspetta il sì. I difetti grafici si correggono e basta.
+- **Risparmiare:** 2 o 3 pezzi a chat, nessun subagente tranne il `critic`. Se lo strumento lo permette, si misura il limite all'inizio e alla fine e lo si dice.
+- **Niente attività a parte:** non si propongono nuove chat o schede. Il seguito va nel piano e nel prompt per la chat dopo.
+- **Il modello locale resta spento:** scalda il Mac. Se una prova vera serve, si chiede: una domanda sola di pochi secondi. Anche build e copie di prova si fanno una alla volta.
+- **Prima di dire che una cosa manca o è da fare** si guarda il codice: il piano può essere indietro.
+- **I controlli su GitHub non si aspettano:** si controlla in locale, si manda, e si guardano al giro dopo.
+- **Rami e worktree finiti** si tolgono al push, dopo aver visto con `git cherry main <ramo>` che è tutto in `main`. Per le proposte di Dependabot si chiede. Su `main` scrive solo il proprietario: l'avviso «Cannot update this protected ref» compare, ma il push passa.
+- **Prove da fare a mano** (telefono, Windows): si dice con parole semplici cosa vuol dire «riuscita».
+- **Il nome è solo Fioca:** nei testi per chi la usa non si ricorda quello vecchio.
+- **Fine chat:** si segue `.claude/skills/fine-chat` senza che venga chiesto: controlli, commit, push, release se serve, piano e prompt.
+
 ## Mappa
 
 - `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guard.ts` il server per gli altri dispositivi, `service.ts` le operazioni, `eventStream.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automationRunner.ts` le richieste che partono da sole, a cominciare dal digest, `documentReader.ts` la lettura a parti, `computerFiles.ts` i file scritti nel messaggio, `setup.ts` la lista di controllo del primo avvio, `paths.ts` cartelle e porta. `chat.ts` e `store.ts` sono la porta d'ingresso: il resto sta in `reply/` e `storage/`.
 - `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test: per esempio `requests.ts` controlla quello che arriva dalla rete, `modelLocation.ts` dice se una chat va online, `retention.ts` quali chat scadono, `qr.ts` dove porta il QR.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/FirstChoices.tsx` sono le due domande di chi installa da zero e `sidebar/ExpiryNotice.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
-- `scripts/guardrails.mjs` — le regole sulla grandezza dei file e sulle proprietà; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
+- `scripts/guardrails.mjs` — le regole sulla grandezza dei file e sulle proprietà; `.claude/hooks/` le fa sentire all'agente mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
 - `scripts/thirdPartyLicenses.mjs` — raccoglie durante `build:web` le licenze delle librerie incluse; a una libreria senza il suo file serve il testo in `resources/licenses/`.
 - `python/search_tools.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
@@ -46,7 +62,7 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 
 - Per continuare il lavoro: `git -C piano pull`, poi `piano/00-indice.md` e `piano/passaggio.md`.
 - Se `piano/.git` non c'è: `git clone https://github.com/brunelloalessio-dev/fioca-piano.git piano`. Senza accesso, si va avanti senza piano. Prima di quel controllo niente `git -C piano`: agirebbe su questo repository.
-- A fine chat si aggiorna, si committa e si manda anche il piano.
+- A fine chat si aggiorna, si committa e si manda anche il piano (skill `fine-chat`).
 - Nei worktree la cartella non c'è: sta solo nella copia principale.
 - Dal piano non si copia niente qui, in commit o in pagine pubbliche: questo repository lo vedono tutti.
 
@@ -75,7 +91,7 @@ Il codice è pubblico e qualcuno lo leggerà e lo toccherà: i commenti, in ingl
 
 ## Grandezza dei file
 
-Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code le sente anche mentre scrive (`.claude/hooks/guardrails.mjs`); gli altri agenti lanciano `npm run guardrails`.
+Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code le sente anche mentre scrive (`.claude/hooks/guardrails.mjs`). Grok Build legge lo stesso hook, ma può non mostrarne l'avviso (nel terminale va anche autorizzato con `/hooks-trust`): lì, e con gli altri agenti, dopo aver scritto codice si lancia `npm run guardrails`.
 
 - **Al massimo 450 righe per file**: codice, CSS, HTML, test, script, Python e testi delle lingue. Non valgono per Markdown, JSON, YAML e licenze.
 - **I commenti non contano**: le righe fatte solo di commento sono escluse, le righe vuote no. Spiegare non deve mai costare spazio.
@@ -110,9 +126,13 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`PageUpdater.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
+## Release
+
+A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca nota. Se sì, la release si fa **senza chiedere** (skill `rilascio`: versione, tag, release, pagina web, app sul Mac con `npm run installa`). Se no, bastano commit e push. In tutti e due i casi si dice cosa si è deciso e perché. Mandare un tag `v…` pubblica la release; `git push` da solo non pubblica la pagina.
+
 ## Chiedere prima
 
-- Pubblicare una release su GitHub o la pagina su Vercel (`git push` non pubblica la pagina). Mandare un tag `v…` pubblica la release.
+- Pubblicare release o pagina fuori dalla regola qui sopra (a metà lavoro, o senza niente che si noti).
 - Scaricare modelli o altri file pesanti.
 - Cancellare o riscrivere chat, quaderni o copie.
 - `git push --force`, riscrivere la storia, cambiare visibilità del repo.
@@ -133,3 +153,4 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - [CHANGELOG.md](CHANGELOG.md) — cosa è cambiato. Una riga per ogni cambiamento che si nota.
 - `.claude/skills/prova` — provare l'app con dati finti.
 - `.claude/skills/rilascio` — fare una versione nuova.
+- `.claude/skills/fine-chat` — chiudere una chat.

@@ -2,6 +2,8 @@
 name: critic
 description: Independent, read-only review of the changes to src/ before they are pushed. Use once at the end of a piece of work, at most two rounds.
 tools: Read, Grep, Glob
+# `tools` is how Claude Code keeps it read-only, `readonly` is how Grok Build does.
+readonly: true
 model: sonnet
 effort: medium
 ---

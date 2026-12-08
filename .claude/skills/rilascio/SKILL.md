@@ -7,7 +7,7 @@ description: Prepara e pubblica una versione nuova di Fioca (numero, controlli, 
 
 L'app installata cerca aggiornamenti nell'ultima **release** di GitHub. Senza release non trova niente, anche se il codice è già su `main`.
 
-Preparare (passi 1–5) si può fare da soli. Pubblicare (passi 6–7) richiede un sì esplicito, ogni volta: per la release il sì va chiesto prima del tag.
+Quando si fa lo dice «Release» in `AGENTS.md`: a fine chat, se c'è qualcosa che si nota, tutti i passi senza chiedere. Fuori da quel caso, prima del tag (passo 6) e della pagina (passo 7) serve un sì.
 
 ## 1. Partire puliti
 
@@ -17,7 +17,7 @@ Preparare (passi 1–5) si può fare da soli. Pubblicare (passi 6–7) richiede 
 
 ## 2. Numero di versione
 
-Chiedi quale, proponendo: terza cifra per le correzioni, seconda per le novità che si notano.
+Si sceglie e si dice: terza cifra per le correzioni, seconda per le novità che si notano.
 
 ```bash
 npm version X.Y.Z --no-git-tag-version
@@ -45,17 +45,17 @@ ls release/mac-arm64/Fioca.app/Contents/Resources/LICENZA.txt release/mac-arm64/
 
 Se è entrata una libreria nuova, controlla che la sua licenza sia permissiva e che `NOTICE` dica ancora il vero. Il codice della versione pubblicata deve stare su GitHub, con il suo tag.
 
-Poi `npm run installa` e apri l'app: parte, mostra le chat, risponde. Se chi usa Fioca vuole aggiornarla dal suo tasto, **non** installare: dopo la release, nell'app, menu **Fioca › Cerca aggiornamenti…** › **Installa e riapri**.
+Poi `npm run installa` e apri l'app: parte e mostra le chat. Non si scrive nessun messaggio: sono le chat vere e il modello resta spento. Se chi usa Fioca ha detto che vuole aggiornarla dal suo tasto, **non** installare: dopo la release, nell'app, menu **Fioca › Cerca aggiornamenti…** › **Installa e riapri**.
 
 ## 5. Commit
 
 Messaggio: «Bumps Fioca to version X.Y.Z.» Poi `git push`.
 
-## 6. Installer e release (chiedi prima)
+## 6. Installer e release
 
 **Mandare il tag vuol dire pubblicare.** GitHub costruisce il dmg e l'exe, li mette in una bozza e, se è andato tutto bene e ci sono tutti e due, la pubblica da sé (`.github/workflows/pubblica.yml`) con la sezione del CHANGELOG come note. Nessuno deve restare ad aspettare.
 
-Prima del tag mostra numero e note, di' che l'exe non si può provare dal Mac e che non ci sarà un secondo momento per farlo, e aspetta il sì.
+Scrivi numero e note prima del tag, e nel resoconto di' che l'exe non è stato provato: dal Mac non si può e non c'è un secondo momento.
 
 ```bash
 git tag vX.Y.Z
@@ -75,6 +75,8 @@ gh run list --workflow installer.yml --limit 1
 gh release view vX.Y.Z --json isDraft,assets --jq '.isDraft, .assets[].name'
 ```
 
+Le macchine macOS di GitHub a volte restano in coda a lungo: non si aspetta, si scrive nel passaggio di controllare. «Latest» va solo alla versione più alta.
+
 Se resta in bozza, guarda il registro di «Pubblica la release».
 
 L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag `vX.Y.Z`, un file che finisce in `.dmg` e contiene `arm64`, e uno che finisce in `.exe`. Verifica:
@@ -83,7 +85,7 @@ L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag 
 gh api repos/brunelloalessio-dev/local-llm-ui/releases/latest --jq '.tag_name, .assets[].name'
 ```
 
-## 7. Pagina web (chiedi prima)
+## 7. Pagina web
 
 `git push` non pubblica la pagina di https://lume-lemon-eight.vercel.app.
 
@@ -98,8 +100,10 @@ mkdir <copia>/.vercel && cp .vercel/project.json <copia>/.vercel/
 ```
 
 ```bash
-npx vercel deploy --prod --cwd <copia>
+node "$(ls -dt ~/.npm/_npx/*/node_modules/vercel | head -1)/dist/vc.js" deploy --prod --yes --cwd <copia>
 ```
+
+Così si usa la versione già presente: `npx vercel` ne scaricherebbe una nuova. Se non c'è, scaricarla si chiede.
 
 Prima di pubblicarla:
 

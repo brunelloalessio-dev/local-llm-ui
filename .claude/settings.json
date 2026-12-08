@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.mjs\""
+            "command": "node \"${CLAUDE_PROJECT_DIR:-$GROK_WORKSPACE_ROOT}/.claude/hooks/guardrails.mjs\""
           }
         ]
       }
