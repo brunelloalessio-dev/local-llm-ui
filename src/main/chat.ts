@@ -28,7 +28,7 @@ export function stopChat(): void {
  *
  * @param emit - sends each event of the reply to every connected client
  * @param request - the message to answer, with the ids chosen by whoever sent it
- * @param options.automatic - nobody typed this chat, so it does not become the open one
+ * @param options.automatico - nobody typed this chat, so it does not become the open one
  */
 export async function startChat(emit: Emit, request: ChatStart, { automatico: automatic = false } = {}): Promise<void> {
   current?.abort()
