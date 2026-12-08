@@ -29,7 +29,9 @@ export function AutomationRow({
   onOpen: () => void
 }) {
   return (
-    <li className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}>
+    <li
+      className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}
+    >
       <button
         type="button"
         disabled={readOnly}

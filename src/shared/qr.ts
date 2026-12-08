@@ -30,7 +30,8 @@ export type QrTarget = {
 export function qrTarget(access: WhoCanEnter, phone: PhoneKind, network: RemoteInfo | null): QrTarget | null {
   // Without a network address, or with the server stopped, the phone would get nowhere.
   if (access === 'nessuno' || !network?.indirizzo || network.errore) return null
-  if (access === 'codice') return network.lanLink ? { link: network.lanLink, indirizzo: network.indirizzo, conCodice: true } : null
+  if (access === 'codice')
+    return network.lanLink ? { link: network.lanLink, indirizzo: network.indirizzo, conCodice: true } : null
   if (phone === 'android') return { link: `https://${PAGE_HOST}`, indirizzo: PAGE_HOST, conCodice: false }
   const address = network.nome || network.indirizzo
   return { link: address, indirizzo: address, conCodice: false }

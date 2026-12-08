@@ -23,7 +23,9 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
   const next: Settings = { ...data.settings, ...checked }
   if (typeof partial.nota === 'string' && partial.quaderni === undefined) {
     const id = partial.quadernoId || data.settings.quadernoId
-    next.quaderni = next.quaderni.map((notebook) => (notebook.id === id ? { ...notebook, nota: partial.nota as string } : notebook))
+    next.quaderni = next.quaderni.map((notebook) =>
+      notebook.id === id ? { ...notebook, nota: partial.nota as string } : notebook
+    )
   }
   const digestBefore = data.settings.digestOra
   data.settings = clampSettings(next)
@@ -31,7 +33,10 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
   if (data.settings.digestOra !== digestBefore) changeDigest(data.settings.digestOra, now)
   for (const conversation of data.conversations) {
     // Chats of a deleted project stay, outside the folders.
-    if (!conversation.quadernoId || !data.settings.quaderni.some((notebook) => notebook.id === conversation.quadernoId)) {
+    if (
+      !conversation.quadernoId ||
+      !data.settings.quaderni.some((notebook) => notebook.id === conversation.quadernoId)
+    ) {
       conversation.quadernoId = baseNotebook(data.settings.quaderni).id
     }
   }

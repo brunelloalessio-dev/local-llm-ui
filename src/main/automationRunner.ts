@@ -85,7 +85,10 @@ export function runNow(automation: Automation, now = new Date()): string {
  * @param now - the current moment
  * @param onFinished - called when an answer is ready to be announced
  */
-export async function checkAutomations(now = new Date(), onFinished: (finished: Finished) => void = () => {}): Promise<void> {
+export async function checkAutomations(
+  now = new Date(),
+  onFinished: (finished: Finished) => void = () => {}
+): Promise<void> {
   if (working || replyInProgress() || !nextDueRun(getAutomations(), now)) return
   working = true
   let keepAwake: number | undefined

@@ -4,8 +4,14 @@ export const impostazioni = {
   annulla: 'Annulla',
   salva: 'Salva',
   schede: { generali: 'Generali', modello: 'Modello', memoria: 'Memoria', telefono: 'Telefono', dati: 'Dati' },
-  avvio: { nome: 'Apri Fioca all’accensione', nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.' },
-  ragiona: { nome: 'Ragiona prima di rispondere', nota: 'Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.' },
+  avvio: {
+    nome: 'Apri Fioca all’accensione',
+    nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.'
+  },
+  ragiona: {
+    nome: 'Ragiona prima di rispondere',
+    nota: 'Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.'
+  },
   digest: {
     nome: 'Digest del mattino',
     nota: 'Una rassegna di notizie pronta ogni giorno, con i siti scritti in Memoria. Fioca deve essere aperta: se il computer dorme, la prepara al risveglio, entro otto ore.',
@@ -30,9 +36,11 @@ export const impostazioni = {
   },
   modello: {
     nuove: 'Modello delle chat nuove',
-    nuoveNota: 'Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat.',
+    nuoveNota:
+      'Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat.',
     contesto: 'Memoria della chat (token)',
-    contestoNota: 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.',
+    contestoNota:
+      'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.',
     contestoOpenAI: 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.',
     fantasia: 'Fantasia',
     fantasiaNota: 'Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.',
@@ -65,11 +73,13 @@ export const impostazioni = {
     senzaRete: 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.',
     primaSalva: 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.',
     linkSulComputer: 'Il link da copiare sta nelle Impostazioni sul computer.',
-    aperta: 'Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono: lume.local:8787. Su una rete non tua, accendi una delle due.'
+    aperta:
+      'Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono: lume.local:8787. Su una rete non tua, accendi una delle due.'
   },
   dati: {
     giorni: 'Per quanti giorni tenere le chat',
-    giorniNota: 'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',
+    giorniNota:
+      'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',
     giorniSulComputer: 'Si cambia sul computer.',
     copia: 'Copia dello storico',
     copiaNota: 'Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.',
@@ -80,7 +90,8 @@ export const impostazioni = {
     pronta: 'Copia pronta.',
     nonCopia: 'Non riesco a fare la copia.',
     illeggibile: 'Questo file non si legge.',
-    conferma: 'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.',
+    conferma:
+      'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.',
     nonRimessa: 'Non riesco a rimettere la copia.',
     /**
      * After restoring a backup: chats too old to come back.
@@ -97,7 +108,8 @@ export const impostazioni = {
   },
   crediti: {
     creata: 'Fioca · creata da Alessio Brunello',
-    licenzaBreve: '© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.',
+    licenzaBreve:
+      '© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.',
     licenza: 'Licenza',
     condizioni: 'Condizioni',
     sorgente: 'Codice sorgente'

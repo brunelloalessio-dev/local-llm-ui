@@ -155,7 +155,10 @@ function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array 
 function explainError(error: unknown, path: string): string {
   const code = (error as NodeJS.ErrnoException).code
   if (code === 'EPERM' || code === 'EACCES') {
-    const where = process.platform === 'darwin' ? ' Controlla in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.' : ''
+    const where =
+      process.platform === 'darwin'
+        ? ' Controlla in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.'
+        : ''
     return `Il computer non lascia aprire «${basename(path)}».${where}`
   }
   return error instanceof Error ? error.message : 'Non riesco a leggere quel file.'

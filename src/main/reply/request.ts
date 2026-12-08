@@ -37,8 +37,14 @@ export function photoBase64(dataUrl: string | undefined): string | null {
  */
 function cleanDocument(input: Attachment | undefined): Attachment | null {
   if (!input) return null
-  const name = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
-  const text = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENT_MAX)
+  const name = input.nome
+    .replace(/[\r\n]/g, ' ')
+    .trim()
+    .slice(0, 120)
+  const text = input.testo
+    .replace(/\u0000/g, '')
+    .trim()
+    .slice(0, DOCUMENT_MAX)
   if (!name || !text) return null
   return { nome: name, testo: text, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX }
 }

@@ -21,11 +21,11 @@ function field(value: unknown, max: number): string {
  * @param input The list, the active id and the old single note.
  * @returns At least one project, a valid active id and that project's note.
  */
-export function normalizeNotebooks(input: {
-  quaderni?: unknown
-  quadernoId?: unknown
-  nota?: unknown
-}): { quaderni: Notebook[]; quadernoId: string; nota: string } {
+export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unknown; nota?: unknown }): {
+  quaderni: Notebook[]
+  quadernoId: string
+  nota: string
+} {
   const initialNote = typeof input.nota === 'string' ? input.nota.trim().slice(0, NOTE_MAX) : ''
   const rawList = Array.isArray(input.quaderni) ? input.quaderni : []
   const seen = new Set<string>()
@@ -33,11 +33,19 @@ export function normalizeNotebooks(input: {
   for (const item of rawList) {
     if (!item || typeof item !== 'object') continue
     const row = item as { id?: unknown; nome?: unknown; nota?: unknown; consegna?: unknown; fonti?: unknown }
-    const id = String(row.id || '').trim().slice(0, 80)
+    const id = String(row.id || '')
+      .trim()
+      .slice(0, 80)
     if (!id || seen.has(id)) continue
     seen.add(id)
-    const name = String(row.nome || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) || 'Progetto'
-    const note = String(row.nota || '').trim().slice(0, NOTE_MAX)
+    const name =
+      String(row.nome || '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, NAME_MAX) || 'Progetto'
+    const note = String(row.nota || '')
+      .trim()
+      .slice(0, NOTE_MAX)
     const instructions = field(row.consegna, INSTRUCTIONS_MAX)
     const sources = field(row.fonti, SOURCES_MAX)
     notebooks.push({
@@ -74,7 +82,10 @@ export function projectsOf(notebooks: Notebook[]): Notebook[] {
  * @param settings Projects, active id and the active note.
  * @param id The chat's project; the active one if missing.
  */
-export function notebookNote(settings: { quaderni: Notebook[]; quadernoId: string; nota: string }, id?: string): string {
+export function notebookNote(
+  settings: { quaderni: Notebook[]; quadernoId: string; nota: string },
+  id?: string
+): string {
   const chosen = id || settings.quadernoId
   return settings.quaderni.find((notebook) => notebook.id === chosen)?.nota ?? settings.nota
 }
@@ -86,10 +97,7 @@ export function notebookNote(settings: { quaderni: Notebook[]; quadernoId: strin
  * @param id The wanted project; the active one if missing.
  * @returns The project, or undefined if the id no longer exists.
  */
-export function notebookOf(
-  settings: { quaderni: Notebook[]; quadernoId: string },
-  id?: string
-): Notebook | undefined {
+export function notebookOf(settings: { quaderni: Notebook[]; quadernoId: string }, id?: string): Notebook | undefined {
   const chosen = id || settings.quadernoId
   return settings.quaderni.find((notebook) => notebook.id === chosen)
 }

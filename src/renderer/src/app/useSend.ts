@@ -109,12 +109,18 @@ export function useSend({
       readingRef.current = true
       try {
         const already = { documenti: docs.map((doc) => doc.nome), foto: Boolean(attached) }
-        const modelName = base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
+        const modelName =
+          base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
         const inspected = await window.lume.guardaPercorsi(content, already, modelName)
         if (inspected.esito === 'annulla') return
         if (inspected.esito === 'errore') return setHint(inspected.errore)
         if (inspected.esito === 'letti') {
-          const merged = await attachFromComputer(inspected.elementi, attached, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
+          const merged = await attachFromComputer(
+            inspected.elementi,
+            attached,
+            docs,
+            TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati
+          )
           attached = merged.foto
           docs = merged.documenti
         }
@@ -164,7 +170,10 @@ export function useSend({
                 mode,
                 model,
                 webSearch,
-                title: item.title === 'Nuova chat' ? (content || docs[0]?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48) : item.title,
+                title:
+                  item.title === 'Nuova chat'
+                    ? (content || docs[0]?.nome || 'Foto').replace(/\s+/g, ' ').trim().slice(0, 48)
+                    : item.title,
                 messages: [
                   ...item.messages,
                   {
@@ -218,9 +227,17 @@ export function useSend({
     const kept = [
       ...(lastReply?.versioni || []),
       lastReply && (lastReply.content || lastReply.error)
-        ? { content: lastReply.content, thinking: lastReply.thinking, traces: lastReply.traces, ragionato: lastReply.ragionato, error: lastReply.error }
+        ? {
+            content: lastReply.content,
+            thinking: lastReply.thinking,
+            traces: lastReply.traces,
+            ragionato: lastReply.ragionato,
+            error: lastReply.error
+          }
         : null
-    ].filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error))).slice(-2)
+    ]
+      .filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error)))
+      .slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = stayOn(result.state, active.id)

@@ -9,8 +9,7 @@ import type { ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo }
 const operations = Object.fromEntries(
   OPERATION_NAMES.map((name) => [
     name,
-    (...args: unknown[]) =>
-      ipcRenderer.invoke('operazione', name, (OPERATIONS[name] as Operation).corpo(...args))
+    (...args: unknown[]) => ipcRenderer.invoke('operazione', name, (OPERATIONS[name] as Operation).corpo(...args))
   ])
 )
 

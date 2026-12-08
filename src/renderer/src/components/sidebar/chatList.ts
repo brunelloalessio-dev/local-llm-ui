@@ -17,7 +17,10 @@ export function excerpt(conversation: Conversation, search: string): string {
       const at = lower.indexOf(search)
       if (at < 0) continue
       const from = Math.max(0, at - 28)
-      const cut = text.slice(from, at + search.length + 42).replace(/\s+/g, ' ').trim()
+      const cut = text
+        .slice(from, at + search.length + 42)
+        .replace(/\s+/g, ' ')
+        .trim()
       return from > 0 ? `…${cut}` : cut
     }
   }

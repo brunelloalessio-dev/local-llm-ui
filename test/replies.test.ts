@@ -42,7 +42,15 @@ after(() => {
 
 /** A simple question in a chat; `n` keeps the message ids apart. */
 function question(conversationId: string, n: number): ChatStart {
-  return { conversationId, userId: `u${n}`, assistantId: `a${n}`, text: 'ciao', mode: 'chat', model: 'm', webSearch: false }
+  return {
+    conversationId,
+    userId: `u${n}`,
+    assistantId: `a${n}`,
+    text: 'ciao',
+    mode: 'chat',
+    model: 'm',
+    webSearch: false
+  }
 }
 
 /** Waits up to 2 seconds for a condition, and fails if it never comes true. */
@@ -61,7 +69,10 @@ test('while writing it is known which reply is in progress, and at the end no lo
   finish()
   await work
   assert.equal(replyInProgress(), null)
-  assert.deepEqual(events.filter((e) => e.type === 'done' || e.type === 'coda').map((e) => e.type), ['done', 'coda'])
+  assert.deepEqual(
+    events.filter((e) => e.type === 'done' || e.type === 'coda').map((e) => e.type),
+    ['done', 'coda']
+  )
 })
 
 test('after Stop the computer is free at once', async () => {
@@ -138,7 +149,9 @@ test('who falls behind gets the starting point and understands that pieces were 
 
 test('for lume.local Wi-Fi is preferred to the VPN', () => {
   // A fake network card with one IPv4 address.
-  const card = (address: string) => [{ address, family: 'IPv4' as const, internal: false, netmask: '', mac: '', cidr: null }]
+  const card = (address: string) => [
+    { address, family: 'IPv4' as const, internal: false, netmask: '', mac: '', cidr: null }
+  ]
   assert.equal(homeAddress({ utun4: card('100.64.0.2'), en0: card('192.168.1.20') }), '192.168.1.20')
   assert.equal(homeAddress({ en0: card('169.254.1.1') }), null)
 })

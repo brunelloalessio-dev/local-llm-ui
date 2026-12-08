@@ -146,122 +146,135 @@ export function SettingsModal({
 
   return (
     <LanguageContext.Provider value={language}>
-    <div lang={language} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
-      <form
-        ref={panel}
-        className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${dragging ? 'is-dragging' : ''}`}
-        style={pull > 0 ? { transform: `translateY(${pull}px)` } : undefined}
-        onMouseDown={(event) => event.stopPropagation()}
-        onInvalidCapture={(event) => {
-          // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
-          const input = event.target as HTMLInputElement
-          const owner = input.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
-          if (!owner || owner === tab) return
-          setTab(owner)
-          requestAnimationFrame(() => input.reportValidity())
-        }}
-        onSubmit={(event) => {
-          event.preventDefault()
-          const pythonPath = (form.pythonPath || '').trim()
-          if (onServer && pythonPath && !isPythonName(pythonPath)) {
-            setPythonMsg(t.modello.pythonNome)
-            setTab('modello')
-            return
-          }
-          setPythonMsg('')
-          // The digest is sent only if touched: another device may have changed it meanwhile.
-          const { digestOra, ...rest } = form
-          onSave({
-            ...rest,
-            ...(digestOra === digestAtOpen ? {} : { digestOra }),
-            ollamaUrl: (form.ollamaUrl || '').trim(),
-            openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
-            apiKey: (form.apiKey || '').trim(),
-            defaultModel: form.defaultModel.trim(),
-            pythonPath,
-            numCtx: Number(form.numCtx),
-            temperature: Number(form.temperature),
-            maxResults: Number(form.maxResults),
-            retentionDays: Number(form.retentionDays),
-            quaderni: form.quaderni,
-            quadernoId: notebook.id,
-            nota: (notebook?.nota || '').trim()
-          })
-        }}
+      <div
+        lang={language}
+        className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6"
+        onMouseDown={onClose}
       >
-        <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
-          <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
-        </div>
-        <div className="flex shrink-0 items-center justify-between px-5 pb-3 sm:pt-4">
-          <h2 className="text-lg font-semibold">{t.titolo}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label={t.chiudi}>
-            {t.chiudi}
-          </button>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
-          <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
-            {TABS.map(([id, Icon]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                aria-current={tab === id ? 'page' : undefined}
-                className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${tab === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
-              >
-                <Icon size={16} className="hidden sm:block" aria-hidden="true" />
-                {t.schede[id]}
-              </button>
-            ))}
-          </nav>
-          <div ref={body} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
-            <GeneralTab
-              tab={tab}
-              form={form}
-              set={set}
-              all={all}
-              onServer={onServer}
-              digestLocked={digestLocked}
-              onCheckSetup={onCheckSetup}
-            />
-
-            <ModelTab
-              tab={tab}
-              form={form}
-              set={set}
-              t={t}
-              onServer={onServer}
-              pythonMsg={pythonMsg}
-              setPythonMsg={setPythonMsg}
-            />
-
-            <MemoryTab tab={tab} notebook={notebook} editNotebook={editNotebook} t={t} />
-
-            <PhoneTab
-              tab={tab}
-              initial={initial}
-              form={form}
-              set={set}
-              t={t}
-              onServer={onServer}
-              link={link}
-              network={network}
-              networkError={networkError}
-            />
-
-            <DataTab tab={tab} form={form} set={set} t={t} onServer={onServer} onImported={onImported} />
-            <Credits labels={t.crediti} />
+        <form
+          ref={panel}
+          className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${dragging ? 'is-dragging' : ''}`}
+          style={pull > 0 ? { transform: `translateY(${pull}px)` } : undefined}
+          onMouseDown={(event) => event.stopPropagation()}
+          onInvalidCapture={(event) => {
+            // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
+            const input = event.target as HTMLInputElement
+            const owner = input.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
+            if (!owner || owner === tab) return
+            setTab(owner)
+            requestAnimationFrame(() => input.reportValidity())
+          }}
+          onSubmit={(event) => {
+            event.preventDefault()
+            const pythonPath = (form.pythonPath || '').trim()
+            if (onServer && pythonPath && !isPythonName(pythonPath)) {
+              setPythonMsg(t.modello.pythonNome)
+              setTab('modello')
+              return
+            }
+            setPythonMsg('')
+            // The digest is sent only if touched: another device may have changed it meanwhile.
+            const { digestOra, ...rest } = form
+            onSave({
+              ...rest,
+              ...(digestOra === digestAtOpen ? {} : { digestOra }),
+              ollamaUrl: (form.ollamaUrl || '').trim(),
+              openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
+              apiKey: (form.apiKey || '').trim(),
+              defaultModel: form.defaultModel.trim(),
+              pythonPath,
+              numCtx: Number(form.numCtx),
+              temperature: Number(form.temperature),
+              maxResults: Number(form.maxResults),
+              retentionDays: Number(form.retentionDays),
+              quaderni: form.quaderni,
+              quadernoId: notebook.id,
+              nota: (notebook?.nota || '').trim()
+            })
+          }}
+        >
+          <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
+            <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
           </div>
-        </div>
-        <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10">
-            {t.annulla}
-          </button>
-          <button type="submit" className="tono rounded-full px-4 py-2 text-sm font-medium">
-            {t.salva}
-          </button>
-        </div>
-      </form>
-    </div>
+          <div className="flex shrink-0 items-center justify-between px-5 pb-3 sm:pt-4">
+            <h2 className="text-lg font-semibold">{t.titolo}</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10"
+              aria-label={t.chiudi}
+            >
+              {t.chiudi}
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
+            <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
+              {TABS.map(([id, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  aria-current={tab === id ? 'page' : undefined}
+                  className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${tab === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
+                >
+                  <Icon size={16} className="hidden sm:block" aria-hidden="true" />
+                  {t.schede[id]}
+                </button>
+              ))}
+            </nav>
+            <div ref={body} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
+              <GeneralTab
+                tab={tab}
+                form={form}
+                set={set}
+                all={all}
+                onServer={onServer}
+                digestLocked={digestLocked}
+                onCheckSetup={onCheckSetup}
+              />
+
+              <ModelTab
+                tab={tab}
+                form={form}
+                set={set}
+                t={t}
+                onServer={onServer}
+                pythonMsg={pythonMsg}
+                setPythonMsg={setPythonMsg}
+              />
+
+              <MemoryTab tab={tab} notebook={notebook} editNotebook={editNotebook} t={t} />
+
+              <PhoneTab
+                tab={tab}
+                initial={initial}
+                form={form}
+                set={set}
+                t={t}
+                onServer={onServer}
+                link={link}
+                network={network}
+                networkError={networkError}
+              />
+
+              <DataTab tab={tab} form={form} set={set} t={t} onServer={onServer} onImported={onImported} />
+              <Credits labels={t.crediti} />
+            </div>
+          </div>
+          <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+            >
+              {t.annulla}
+            </button>
+            <button type="submit" className="tono rounded-full px-4 py-2 text-sm font-medium">
+              {t.salva}
+            </button>
+          </div>
+        </form>
+      </div>
     </LanguageContext.Provider>
   )
 }

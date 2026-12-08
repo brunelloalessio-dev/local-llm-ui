@@ -81,9 +81,7 @@ function putAutomation(value: unknown, now: Date): Automation | null {
   const previous = list.find((automation) => automation.id === incoming?.id)
   const saved = incoming && (previous || list.length < MAX_AUTOMATIONS) ? readyToSave(incoming, previous, now) : null
   // Even when nothing is saved: `digestTime` goes back to saying how things really are.
-  setAutomations(
-    !saved ? list : previous ? list.map((item) => (item === previous ? saved : item)) : [...list, saved]
-  )
+  setAutomations(!saved ? list : previous ? list.map((item) => (item === previous ? saved : item)) : [...list, saved])
   return saved
 }
 

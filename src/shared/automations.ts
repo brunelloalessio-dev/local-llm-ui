@@ -80,7 +80,8 @@ const capitalized = (text: string): string => text.charAt(0).toUpperCase() + tex
  */
 export function repeatLabel(days: number[]): string {
   /** True if the chosen days are exactly the expected ones. */
-  const matches = (...expected: number[]) => days.length === expected.length && expected.every((day) => days.includes(day))
+  const matches = (...expected: number[]) =>
+    days.length === expected.length && expected.every((day) => days.includes(day))
   if (days.length === 7) return 'Ogni giorno'
   if (matches(1, 2, 3, 4, 5)) return 'Dal lunedì al venerdì'
   if (matches(6, 0)) return 'Sabato e domenica'
@@ -126,8 +127,7 @@ export function lastRunLabel({ esito: outcome }: Automation, now: Date): string 
   const when = new Date(outcome.quando)
   /** Two digits, with a leading zero. */
   const pad = (n: number) => String(n).padStart(2, '0')
-  const day =
-    localDay(when) === localDay(now) ? 'oggi' : `il ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`
+  const day = localDay(when) === localDay(now) ? 'oggi' : `il ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`
   const moment = `${day} alle ${pad(when.getHours())}:${pad(when.getMinutes())}`
   return outcome.fatto ? `Ultima volta: ${moment}.` : `Provata ${moment}: non è ancora riuscita.`
 }
@@ -254,7 +254,11 @@ export function normalizeAutomations(value: unknown): Automation[] {
  * @param last Outcome of the last digest.
  * @param withSources The base project has sites to read.
  */
-export function automationFromDigest(digestTime: string, last: RunOutcome | undefined, withSources: boolean): Automation {
+export function automationFromDigest(
+  digestTime: string,
+  last: RunOutcome | undefined,
+  withSources: boolean
+): Automation {
   const active = VALID_TIME.test(digestTime)
   return {
     id: DIGEST_ID,

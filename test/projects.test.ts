@@ -20,7 +20,10 @@ updateSettings({
 
 test('the earlier notebook stays for loose chats, the others are projects', () => {
   assert.equal(baseNotebook(getSettings().quaderni).id, 'personale')
-  assert.deepEqual(projectsOf(getSettings().quaderni).map((p) => p.nome), ['Bagno'])
+  assert.deepEqual(
+    projectsOf(getSettings().quaderni).map((p) => p.nome),
+    ['Bagno']
+  )
 })
 
 test('a chat born in a project takes its instructions', async () => {

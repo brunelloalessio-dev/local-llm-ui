@@ -229,7 +229,7 @@ export function explainOllamaError(status: number, body: string): string {
     return 'Ollama non ha abbastanza memoria per questo modello o per questo contesto. Chiudi le altre app, scegli un modello più piccolo, oppure nelle Impostazioni abbassa «Memoria della chat» (per esempio a 8192).'
   }
   if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
-    return 'Ollama non è attivo. Aprilo e controlla l\'URL nelle impostazioni.'
+    return "Ollama non è attivo. Aprilo e controlla l'URL nelle impostazioni."
   }
   return `Ollama ha risposto con un errore (${status}): ${text || 'nessun dettaglio'}`
 }
@@ -250,7 +250,13 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       fetch(`${root}/api/ps`, { signal: AbortSignal.timeout(2500) })
     ])
     if (!tagsRes.ok) {
-      return { online: false, models: [], loaded: [], gestisceMemoria: true, error: `Ollama ha risposto ${tagsRes.status} su /api/tags.` }
+      return {
+        online: false,
+        models: [],
+        loaded: [],
+        gestisceMemoria: true,
+        error: `Ollama ha risposto ${tagsRes.status} su /api/tags.`
+      }
     }
     const tags = (await tagsRes.json()) as {
       models?: { name?: string; model?: string; remote_model?: string; remote_host?: string }[]

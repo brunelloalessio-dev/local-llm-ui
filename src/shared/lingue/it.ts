@@ -20,7 +20,8 @@ export const it = {
     sempre: { titolo: 'Per sempre', testo: 'Restano finché non le elimini tu.' },
     mese: {
       titolo: '30 giorni',
-      testo: 'Quelle ferme da più di 30 giorni si cancellano quando Fioca si riapre, tranne le due che puoi fissare in cima.'
+      testo:
+        'Quelle ferme da più di 30 giorni si cancellano quando Fioca si riapre, tranne le due che puoi fissare in cima.'
     },
     cambiaIdea: 'Puoi cambiare idea nelle Impostazioni.',
     avanti: 'Avanti'
@@ -39,7 +40,8 @@ export const it = {
   qr,
   lingua: {
     automatica: 'Automatica',
-    spiegazione: 'Automatica segue il dispositivo. In inglese per ora: primo avvio, barra a lato, casella e Impostazioni.'
+    spiegazione:
+      'Automatica segue il dispositivo. In inglese per ora: primo avvio, barra a lato, casella e Impostazioni.'
   },
   barra,
   casella,

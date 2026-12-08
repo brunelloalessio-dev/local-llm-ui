@@ -171,9 +171,7 @@ export function AppSheets({
         />
       )}
       {sheet === 'scelte' && <FirstChoices settings={settings} onSettings={applySettings} onDone={finishChoices} />}
-      {sheet === 'preparazione' && (
-        <SetupSheet settings={settings} onSettings={applySettings} onClose={closeSetup} />
-      )}
+      {sheet === 'preparazione' && <SetupSheet settings={settings} onSettings={applySettings} onClose={closeSetup} />}
       {sheet === 'prove' && (
         <FirstTries
           done={tries.done}

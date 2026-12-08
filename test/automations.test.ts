@@ -54,7 +54,11 @@ test('it is due at the chosen time and is caught up within 8 hours', () => {
 
 test('three attempts, a quarter of an hour apart', () => {
   let a = automation()
-  for (const [minutes, count] of [[30, 1], [45, 2], [60, 3]]) {
+  for (const [minutes, count] of [
+    [30, 1],
+    [45, 2],
+    [60, 3]
+  ]) {
     const now = at(7, 12, minutes)
     const due = dueTime(a, now)!
     a = { ...a, esito: newAttempt(a, due, now) }
@@ -145,7 +149,14 @@ test('when more than one is due it chooses the one waiting longest', () => {
 test('it cleans what arrives from disk or from outside', () => {
   const good = automation({ esito: { giorno: '2026-12-07', tentativi: 1, fatto: true, quando: 1 } })
   assert.deepEqual(normalizeAutomation(JSON.parse(JSON.stringify(good))), good)
-  for (const broken of [null, 'x', { ...good, id: '' }, { ...good, richiesta: '  ' }, { ...good, ora: '25:00' }, { ...good, giorni: [7, '1'] }]) {
+  for (const broken of [
+    null,
+    'x',
+    { ...good, id: '' },
+    { ...good, richiesta: '  ' },
+    { ...good, ora: '25:00' },
+    { ...good, giorni: [7, '1'] }
+  ]) {
     assert.equal(normalizeAutomation(broken), null)
   }
   const cleaned = normalizeAutomation({
@@ -161,7 +172,16 @@ test('it cleans what arrives from disk or from outside', () => {
   })!
   assert.deepEqual(
     { ...cleaned, richiesta: cleaned.richiesta.length },
-    { ...automation(), id: 'b', nome: 'La mia settimana', richiesta: 4000, ora: '07:00', giorni: [1, 5], attiva: false, esito: undefined }
+    {
+      ...automation(),
+      id: 'b',
+      nome: 'La mia settimana',
+      richiesta: 4000,
+      ora: '07:00',
+      giorni: [1, 5],
+      attiva: false,
+      esito: undefined
+    }
   )
   const many = Array.from({ length: 30 }, (_, n) => automation({ id: String(n) }))
   assert.equal(normalizeAutomations([good, good, null, ...many]).length, MAX_AUTOMATIONS)
@@ -171,7 +191,10 @@ test('it cleans what arrives from disk or from outside', () => {
 test('today’s digest becomes the first automation', () => {
   const last = { giorno: '2026-12-07', tentativi: 2, fatto: true, quando: at(7, 6, 45).getTime() }
   const turnedOn = automationFromDigest('06:15', last, false)
-  assert.deepEqual({ ora: turnedOn.ora, attiva: turnedOn.attiva, esito: turnedOn.esito }, { ora: '06:15', attiva: true, esito: last })
+  assert.deepEqual(
+    { ora: turnedOn.ora, attiva: turnedOn.attiva, esito: turnedOn.esito },
+    { ora: '06:15', attiva: true, esito: last }
+  )
   assert.deepEqual(normalizeAutomation(turnedOn), turnedOn)
   assert.equal(dueTime(turnedOn, at(7, 8)), null)
   assert.equal(automationFromDigest('', last, true).attiva, false)

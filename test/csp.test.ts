@@ -44,7 +44,8 @@ function checkPage(html: string): void {
   const allowed = rules(html).get('script-src') ?? []
   for (const { src, code } of scriptsOf(html)) {
     if (src) assert.match(src, /^\.?\/(?!\/)/, `script da un altro indirizzo: ${src}`)
-    else assert.ok(allowed.includes(hashOf(code)), `in script-src manca ${hashOf(code)} per: ${code.trim().slice(0, 80)}`)
+    else
+      assert.ok(allowed.includes(hashOf(code)), `in script-src manca ${hashOf(code)} per: ${code.trim().slice(0, 80)}`)
   }
   const tagsOnly = withoutComments(html).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
   assert.doesNotMatch(tagsOnly, /<[^>]*\son[a-z]+\s*=/i, 'un gestore scritto in un attributo non parte')
@@ -83,7 +84,17 @@ after(() => rmSync(output, { recursive: true, force: true }))
 test('the built page has nothing its rule would stop', () => {
   const result = spawnSync(
     process.execPath,
-    ['node_modules/vite/bin/vite.js', 'build', '--config', 'vite.web.config.ts', '--outDir', output, '--emptyOutDir', '--logLevel', 'error'],
+    [
+      'node_modules/vite/bin/vite.js',
+      'build',
+      '--config',
+      'vite.web.config.ts',
+      '--outDir',
+      output,
+      '--emptyOutDir',
+      '--logLevel',
+      'error'
+    ],
     { encoding: 'utf8' }
   )
   assert.equal(result.status, 0, result.stderr)
@@ -101,7 +112,11 @@ test('the built page has nothing its rule would stop', () => {
     const css = readFileSync(join(output, 'assets', name), 'utf8')
     // Fonts and backgrounds must be Lume's files: inside the sheet (data:) only images pass.
     for (const [, address] of css.matchAll(/url\(\s*["']?([^"')]+)/g)) {
-      assert.match(address, /^(\.?\/(?!\/)|\.\.\/|#|data:image\/|[\w-]+[\w.-]*$)/, `${name} chiede ${address.slice(0, 60)}`)
+      assert.match(
+        address,
+        /^(\.?\/(?!\/)|\.\.\/|#|data:image\/|[\w-]+[\w.-]*$)/,
+        `${name} chiede ${address.slice(0, 60)}`
+      )
     }
     assert.doesNotMatch(css, /@import\s+(url\()?["']?(https?:)?\/\//, `${name} importa da fuori`)
   }

@@ -300,7 +300,12 @@ export function useReplyEvents({
         setState((current) => replaceConversation(current, event.conversation!))
         return
       }
-      setState((current) => patchMessage(current, event.conversationId, event.messageId, (message) => ({ ...message, error: event.message })))
+      setState((current) =>
+        patchMessage(current, event.conversationId, event.messageId, (message) => ({
+          ...message,
+          error: event.message
+        }))
+      )
     }
   }
 

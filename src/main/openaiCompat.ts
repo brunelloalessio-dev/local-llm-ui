@@ -53,7 +53,9 @@ function explainError(status: number, body: string): string {
     return 'Nessun server a questo indirizzo. Per LM Studio di solito è http://127.0.0.1:1234/v1.'
   }
   if (/abort|timeout/i.test(text)) return 'Il server non risponde in tempo.'
-  return text ? `Il server ha risposto con un errore (${status}): ${text}` : `Il server ha risposto con un errore (${status}).`
+  return text
+    ? `Il server ha risposto con un errore (${status}): ${text}`
+    : `Il server ha risposto con un errore (${status}).`
 }
 
 /**
@@ -177,7 +179,10 @@ function toApiTurn(message: OllamaMessage, pendingIds: string[]): { riga: Record
     }
     return { attesi: pendingIds, riga: { role: 'user', content: parts } }
   }
-  return { attesi: pendingIds, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: turnText(message) } }
+  return {
+    attesi: pendingIds,
+    riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: turnText(message) }
+  }
 }
 
 /**
@@ -237,7 +242,13 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
     })
     if (!response.ok) {
       const text = await response.text().catch(() => '')
-      return { online: false, models: [], loaded: [], gestisceMemoria: false, error: explainError(response.status, text) }
+      return {
+        online: false,
+        models: [],
+        loaded: [],
+        gestisceMemoria: false,
+        error: explainError(response.status, text)
+      }
     }
     const data = (await response.json()) as { data?: { id?: string }[] }
     const models = (data.data || []).map((item) => item.id || '').filter(Boolean)

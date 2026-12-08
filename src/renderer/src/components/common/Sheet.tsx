@@ -41,7 +41,10 @@ export function Sheet({
   }, [])
 
   return (
-    <div className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
+    <div
+      className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6"
+      onMouseDown={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -54,7 +57,11 @@ export function Sheet({
             <h2 className="text-lg font-semibold">{title}</h2>
             {subtitle && <p className="text-sm text-white/55">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10"
+          >
             Chiudi
           </button>
         </div>

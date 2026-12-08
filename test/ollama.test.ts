@@ -34,5 +34,8 @@ test('chat and short requests use the same num_ctx, so Ollama does not reload', 
     onThinking: () => {}
   })
   await askOnce(settings, 'm', 'sistema', 'ciao', signal)
-  assert.deepEqual(requests.map((r) => r.options?.num_ctx), [16384, 16384])
+  assert.deepEqual(
+    requests.map((r) => r.options?.num_ctx),
+    [16384, 16384]
+  )
 })

@@ -21,7 +21,11 @@ GlobalWorkerOptions.workerSrc = workerUrl
  * @throws If no text is left after cleaning up.
  */
 function trimDocument(name: string, text: string, texts: Testi['allegati']): Attachment {
-  const clean = text.replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  const clean = text
+    .replace(/\u0000/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
   if (clean.length < 1) throw new Error(texts.senzaTesto)
   const cut = clean.length > DOCUMENT_MAX
   return { nome: name.slice(0, 120), testo: clean.slice(0, DOCUMENT_MAX), tagliato: cut }
@@ -51,7 +55,8 @@ async function pdfText(file: File): Promise<string> {
         .trim()
       if (line) blocks.push(line)
     }
-    if (pdf.numPages > PAGES_MAX) blocks.push(`Il documento continua oltre le prime ${PAGES_MAX} pagine, che non sono state lette.`)
+    if (pdf.numPages > PAGES_MAX)
+      blocks.push(`Il documento continua oltre le prime ${PAGES_MAX} pagine, che non sono state lette.`)
     return blocks.join('\n\n')
   } finally {
     await loading.destroy()

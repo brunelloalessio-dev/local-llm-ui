@@ -51,7 +51,11 @@ test('the time goes at the end of the message and not in the instructions', () =
 })
 
 test('it says where the questions go', () => {
-  const base = { provider: 'ollama' as const, ollamaUrl: 'http://127.0.0.1:11434', openaiBaseUrl: 'https://openrouter.ai/api/v1' }
+  const base = {
+    provider: 'ollama' as const,
+    ollamaUrl: 'http://127.0.0.1:11434',
+    openaiBaseUrl: 'https://openrouter.ai/api/v1'
+  }
   assert.equal(externalService(base, 'gemma4:12b'), null)
   assert.equal(externalService({ ...base, provider: 'openai' }, 'm'), 'openrouter.ai')
   assert.equal(externalService({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:1234/v1' }, 'm'), null)
@@ -63,9 +67,13 @@ test('an Ollama Cloud model goes online even with Ollama on this computer', () =
     assert.equal(externalService(base, name), 'Ollama Cloud', name)
   }
   // Also from a server in OpenAI format on this computer, which may be Ollama.
-  assert.equal(externalService({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:11434/v1' }, 'x:cloud'), 'Ollama Cloud')
+  assert.equal(
+    externalService({ ...base, provider: 'openai', openaiBaseUrl: 'localhost:11434/v1' }, 'x:cloud'),
+    'Ollama Cloud'
+  )
   // With any name at all, Ollama says so.
   assert.equal(externalService(base, 'mio', ['mio:latest']), 'Ollama Cloud')
   assert.equal(externalService(base, 'mio', ['altro']), null)
-  for (const name of ['', 'cloudy:7b', 'nuvola-cloud:latest', 'gemma4:12b']) assert.equal(externalService(base, name), null, name)
+  for (const name of ['', 'cloudy:7b', 'nuvola-cloud:latest', 'gemma4:12b'])
+    assert.equal(externalService(base, name), null, name)
 })

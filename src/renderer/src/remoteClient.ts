@@ -411,11 +411,7 @@ export function createRemoteApi(url: string): LumeApi {
       return [
         name,
         (...args: unknown[]) =>
-          call(
-            path,
-            method === 'POST' ? { method: 'POST', body: JSON.stringify(body(...args)) } : undefined,
-            timeout
-          )
+          call(path, method === 'POST' ? { method: 'POST', body: JSON.stringify(body(...args)) } : undefined, timeout)
       ]
     })
   )
@@ -464,7 +460,12 @@ export function createRemoteApi(url: string): LumeApi {
     onCommand: () => () => undefined,
     // The phone offers its share sheet; elsewhere the file is downloaded.
     salvaFile: async (defaultName, content) => {
-      const name = `${(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 60) || 'lume-archivio'}.json`.replace(/\.json\.json$/, '.json')
+      const name = `${
+        (defaultName || 'lume-archivio')
+          .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+          .trim()
+          .slice(0, 60) || 'lume-archivio'
+      }.json`.replace(/\.json\.json$/, '.json')
       const file = new File([content.endsWith('\n') ? content : `${content}\n`], name, { type: 'application/json' })
       const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
@@ -484,7 +485,12 @@ export function createRemoteApi(url: string): LumeApi {
       const file = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = file
-      link.download = `${(defaultName || 'risposta').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 60) || 'risposta'}.md`
+      link.download = `${
+        (defaultName || 'risposta')
+          .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+          .trim()
+          .slice(0, 60) || 'risposta'
+      }.md`
       link.click()
       URL.revokeObjectURL(file)
       return { ok: true }

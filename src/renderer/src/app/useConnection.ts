@@ -45,39 +45,48 @@ export function useConnection({
 
   useEffect(() => {
     let alive = true
-    void window.lume.getState().then((snapshot) => {
-      if (!alive) return
-      missed.current = 0
-      setDisconnected(false)
-      setState(snapshot)
-      adoptReply(snapshot)
-    }).catch(() => {
-      if (alive && window.lume.kind === 'remote') setDisconnected(true)
-    })
-    /** Asks for the model status, which also tells whether the computer still answers. */
-    const pullStatus = () => {
-      void window.lume.ollamaStatus().then((next) => {
+    void window.lume
+      .getState()
+      .then((snapshot) => {
         if (!alive) return
         missed.current = 0
-        setStatus(next)
-        // Just back after being unreachable: events were missed, so read everything again.
-        setDisconnected((wasDisconnected) => {
-          if (wasDisconnected) {
-            void window.lume.getState().then((snapshot) => {
-              if (!alive) return
-              reconnectedRef.current(snapshot)
-            }).catch(() => {
-              if (alive) setDisconnected(true)
-            })
-          }
-          return false
-        })
-      }).catch(() => {
-        if (!alive || window.lume.kind !== 'remote') return
-        // One missed answer can be a hiccup: two in a row mean the computer is gone.
-        missed.current += 1
-        if (missed.current >= 2) setDisconnected(true)
+        setDisconnected(false)
+        setState(snapshot)
+        adoptReply(snapshot)
       })
+      .catch(() => {
+        if (alive && window.lume.kind === 'remote') setDisconnected(true)
+      })
+    /** Asks for the model status, which also tells whether the computer still answers. */
+    const pullStatus = () => {
+      void window.lume
+        .ollamaStatus()
+        .then((next) => {
+          if (!alive) return
+          missed.current = 0
+          setStatus(next)
+          // Just back after being unreachable: events were missed, so read everything again.
+          setDisconnected((wasDisconnected) => {
+            if (wasDisconnected) {
+              void window.lume
+                .getState()
+                .then((snapshot) => {
+                  if (!alive) return
+                  reconnectedRef.current(snapshot)
+                })
+                .catch(() => {
+                  if (alive) setDisconnected(true)
+                })
+            }
+            return false
+          })
+        })
+        .catch(() => {
+          if (!alive || window.lume.kind !== 'remote') return
+          // One missed answer can be a hiccup: two in a row mean the computer is gone.
+          missed.current += 1
+          if (missed.current >= 2) setDisconnected(true)
+        })
     }
     pullStatus()
     const timer = window.setInterval(pullStatus, 5000)

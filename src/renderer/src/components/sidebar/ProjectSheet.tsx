@@ -47,7 +47,8 @@ export function ProjectSheet({
         className="space-y-3 text-sm"
         onSubmit={(event) => {
           event.preventDefault()
-          if (name.trim()) onSave({ nome: name.trim(), consegna: instructions.trim(), nota: notes.trim(), fonti: sources.trim() })
+          if (name.trim())
+            onSave({ nome: name.trim(), consegna: instructions.trim(), nota: notes.trim(), fonti: sources.trim() })
         }}
       >
         <label className="block">
@@ -118,7 +119,11 @@ export function ProjectSheet({
           ) : (
             <span />
           )}
-          <button type="submit" disabled={!name.trim()} className="tono press rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40">
+          <button
+            type="submit"
+            disabled={!name.trim()}
+            className="tono press rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
+          >
             {project ? 'Salva' : 'Crea'}
           </button>
         </div>

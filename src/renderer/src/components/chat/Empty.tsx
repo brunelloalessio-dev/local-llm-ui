@@ -19,9 +19,7 @@ export function Empty({
   projectName?: string
   onPick: (text: string) => void
 }) {
-  const ideas = [
-    'Spiegami in due frasi cosa sai fare'
-  ]
+  const ideas = ['Spiegami in due frasi cosa sai fare']
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
       <div data-fiamma className="h-11 w-11">
@@ -34,8 +32,8 @@ export function Empty({
       {projectName && <p className="sorge mt-4 text-xs text-white/50">{projectName}</p>}
       <h1 className="sorge mt-5 text-[1.7rem] font-semibold tracking-tight [--n:1] sm:text-4xl">Cosa vuoi sapere?</h1>
       <p className="sorge mt-3 max-w-md text-sm text-white/45 [--n:2]">
-        {external ? `Le domande vanno a ${external}.` : 'Il modello gira sul tuo computer.'} Attiva la ricerca web quando ti
-        servono fonti aggiornate.
+        {external ? `Le domande vanno a ${external}.` : 'Il modello gira sul tuo computer.'} Attiva la ricerca web
+        quando ti servono fonti aggiornate.
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
         {ideas.map((idea, index) => (

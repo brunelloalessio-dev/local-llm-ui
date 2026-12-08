@@ -60,7 +60,9 @@ export function ChoiceMenu({
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{item.label}</span>
-                {item.hint && item.hint !== item.label && <span className="block truncate text-xs text-white/40">{item.hint}</span>}
+                {item.hint && item.hint !== item.label && (
+                  <span className="block truncate text-xs text-white/40">{item.hint}</span>
+                )}
               </span>
               {item.id === value && <Check size={14} className="shrink-0 text-[#f4efe6]" />}
             </DropdownMenu.Item>

@@ -28,7 +28,13 @@ export const accessFrom = ({ soloMac, richiediCodice }: Settings): WhoCanEnter =
  * @param props.onSettings saves a change to the settings
  * @returns the choices, the steps for that phone, QR and link
  */
-export function PhoneSetup({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
+export function PhoneSetup({
+  settings,
+  onSettings
+}: {
+  settings: Settings
+  onSettings: (patch: Partial<Settings>) => void
+}) {
   const onComputer = window.lume.kind !== 'remote'
   const [info, setInfo] = useState<RemoteInfo | null>(null)
   const [phone, setPhone] = useState<PhoneKind>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))

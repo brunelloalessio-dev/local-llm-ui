@@ -12,20 +12,17 @@ import {
   type ReadyAutomation
 } from '../../../../shared/automations'
 import { projectsOf } from '../../../../shared/notebooks'
-import {
-  MODES,
-  type AutomationResult,
-  type Mode,
-  type PersistedState,
-  type Notebook
-} from '../../../../shared/types'
+import { MODES, type AutomationResult, type Mode, type PersistedState, type Notebook } from '../../../../shared/types'
 import { newId } from '../../newId'
 import { Sheet } from '../common/Sheet'
 import { Select } from '../common/Select'
 import { AutomationRow } from './AutomationRow'
 
 /** The automation as it is being written in the sheet. */
-type Draft = Pick<Automation, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
+type Draft = Pick<
+  Automation,
+  'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'
+>
 
 /**
  * A blank draft: every day at 12:30, with web search.
@@ -183,7 +180,11 @@ export function AutomationsSheet({
               Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.
             </p>
           ) : (
-            <button type="button" onClick={() => show(newDraft())} className="tono press w-full rounded-full py-2.5 font-medium">
+            <button
+              type="button"
+              onClick={() => show(newDraft())}
+              className="tono press w-full rounded-full py-2.5 font-medium"
+            >
               Accendine una nuova
             </button>
           )}
@@ -239,7 +240,11 @@ export function AutomationsSheet({
           void save().then((ok) => ok && show(null))
         }}
       >
-        <button type="button" onClick={() => show(null)} className="-ml-1 flex items-center gap-1 text-white/60 hover:text-white">
+        <button
+          type="button"
+          onClick={() => show(null)}
+          className="-ml-1 flex items-center gap-1 text-white/60 hover:text-white"
+        >
           <ChevronLeft size={16} aria-hidden="true" />
           Tutte
         </button>
@@ -267,7 +272,12 @@ export function AutomationsSheet({
           </label>
           <label className="block">
             <span className="mb-1 block text-xs text-white/50">A che ora</span>
-            <input type="time" value={draft.ora} onChange={(event) => update('ora', event.target.value)} className="field w-32" />
+            <input
+              type="time"
+              value={draft.ora}
+              onChange={(event) => update('ora', event.target.value)}
+              className="field w-32"
+            />
           </label>
           <div>
             <span className="mb-1 block text-xs text-white/50">In quali giorni</span>
@@ -285,7 +295,9 @@ export function AutomationsSheet({
                       update(
                         'giorni',
                         // In order, as the computer saves them: so the comparison with the saved one holds.
-                        [0, 1, 2, 3, 4, 5, 6].filter((other) => (other === day ? !chosen : draft.giorni.includes(other)))
+                        [0, 1, 2, 3, 4, 5, 6].filter((other) =>
+                          other === day ? !chosen : draft.giorni.includes(other)
+                        )
                       )
                     }
                     className={`h-9 w-9 rounded-full text-xs uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white/55'}`}
@@ -319,7 +331,11 @@ export function AutomationsSheet({
             </div>
           )}
           <label className="flex items-center gap-2 text-white/80">
-            <input type="checkbox" checked={draft.webSearch} onChange={(event) => update('webSearch', event.target.checked)} />
+            <input
+              type="checkbox"
+              checked={draft.webSearch}
+              onChange={(event) => update('webSearch', event.target.checked)}
+            />
             Cerca in rete
           </label>
         </fieldset>

@@ -60,7 +60,10 @@ test('who installs from scratch has the home network open, chats forever and the
   dataFolder()
   loadStore()
   const { retentionDays, soloMac, richiediCodice } = getSettings()
-  assert.deepEqual({ retentionDays, soloMac, richiediCodice }, { retentionDays: 0, soloMac: false, richiediCodice: false })
+  assert.deepEqual(
+    { retentionDays, soloMac, richiediCodice },
+    { retentionDays: 0, soloMac: false, richiediCodice: false }
+  )
   assert.equal(isFirstRun(), true)
   assert.equal(onDisk().settings.retentionDays, 0)
 })
@@ -77,7 +80,12 @@ test('closed without answering, the marked choices hold and it asks again on reo
 })
 
 test('if something was written meanwhile it no longer asks, and deletes nothing', () => {
-  dataFolder({ settings: { retentionDays: 0 }, conversations: [chat('vecchia', 400)], activeId: null, daScegliere: true })
+  dataFolder({
+    settings: { retentionDays: 0 },
+    conversations: [chat('vecchia', 400)],
+    activeId: null,
+    daScegliere: true
+  })
   loadStore()
   assert.deepEqual(remaining(), ['vecchia'])
   assert.equal(isFirstRun(), false)
@@ -104,7 +112,10 @@ test('who already chose keeps their settings', () => {
   dataFolder({ settings: { retentionDays: 90, soloMac: true, richiediCodice: true }, ...TWO_CHATS })
   loadStore()
   const { retentionDays, soloMac, richiediCodice } = getSettings()
-  assert.deepEqual({ retentionDays, soloMac, richiediCodice }, { retentionDays: 90, soloMac: true, richiediCodice: true })
+  assert.deepEqual(
+    { retentionDays, soloMac, richiediCodice },
+    { retentionDays: 90, soloMac: true, richiediCodice: true }
+  )
   assert.equal(isFirstRun(), false)
   assert.equal(remaining().length, 2)
 })
@@ -171,5 +182,8 @@ test('the questions go only through the window, not through the network', async 
   assert.equal(await SETUP.primaVolta(), true)
   await SETUP.sceltaFatta()
   assert.equal(await SETUP.primaVolta(), false)
-  assert.deepEqual(OPERATION_NAMES.filter((name) => /primaVolta|sceltaFatta/.test(name)), [])
+  assert.deepEqual(
+    OPERATION_NAMES.filter((name) => /primaVolta|sceltaFatta/.test(name)),
+    []
+  )
 })

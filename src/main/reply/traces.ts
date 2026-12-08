@@ -10,7 +10,11 @@ import type { ToolPayload } from '../tools'
  * @param payload - what the tool returned, or its error
  * @returns the label, detail and sources of the step
  */
-export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string, unknown>, payload: ToolPayload): ToolTrace {
+export function traceFrom(
+  name: 'web_search' | 'fetch_page',
+  args: Record<string, unknown>,
+  payload: ToolPayload
+): ToolTrace {
   if (payload.error) {
     const subject = name === 'web_search' ? String(args.query || 'ricerca') : String(args.url || 'pagina')
     return {

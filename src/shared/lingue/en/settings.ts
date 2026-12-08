@@ -6,8 +6,14 @@ export const impostazioni: Testi['impostazioni'] = {
   annulla: 'Cancel',
   salva: 'Save',
   schede: { generali: 'General', modello: 'Model', memoria: 'Memory', telefono: 'Phone', dati: 'Data' },
-  avvio: { nome: 'Open Fioca at startup', nota: 'After a restart your phone finds it and the digest starts without opening it by hand.' },
-  ragiona: { nome: 'Think before answering', nota: 'More careful but slower answers. It is the same “Think” button under the message.' },
+  avvio: {
+    nome: 'Open Fioca at startup',
+    nota: 'After a restart your phone finds it and the digest starts without opening it by hand.'
+  },
+  ragiona: {
+    nome: 'Think before answering',
+    nota: 'More careful but slower answers. It is the same “Think” button under the message.'
+  },
   digest: {
     nome: 'Morning digest',
     nota: 'A round-up of the news ready every day, using the sites written in Memory. Fioca must be open: if the computer is asleep, it prepares it on waking, within eight hours.',
@@ -32,9 +38,11 @@ export const impostazioni: Testi['impostazioni'] = {
   },
   modello: {
     nuove: 'Model for new chats',
-    nuoveNota: 'The name as written in Ollama. With 8 GB of memory: gemma4:e2b-it-qat. With 16 GB: gemma4:12b-it-qat. With 24 GB or more: gemma4:26b-a4b-it-qat.',
+    nuoveNota:
+      'The name as written in Ollama. With 8 GB of memory: gemma4:e2b-it-qat. With 16 GB: gemma4:12b-it-qat. With 24 GB or more: gemma4:26b-a4b-it-qat.',
     contesto: 'Chat memory (tokens)',
-    contestoNota: 'How much text the model keeps in mind. 8192 with 8 GB of memory, 16384 from 16 GB up. If it doesn’t load, lower it.',
+    contestoNota:
+      'How much text the model keeps in mind. 8192 with 8 GB of memory, 16384 from 16 GB up. If it doesn’t load, lower it.',
     contestoOpenAI: 'With an OpenAI-format server the server sets the limit: this value is not sent.',
     fantasia: 'Creativity',
     fantasiaNota: 'From 0 (precise and repeatable) to 2 (very free). 0.4 is almost always fine.',
@@ -67,11 +75,13 @@ export const impostazioni: Testi['impostazioni'] = {
     senzaRete: 'No network address found. The computer must be connected to your home network.',
     primaSalva: 'Save, then reopen Settings: the link and QR for other devices appear here.',
     linkSulComputer: 'The link to copy is in Settings on the computer.',
-    aperta: 'With both off, anyone on your Wi-Fi can open Fioca and read your chats. From your phone: lume.local:8787. On a network that isn’t yours, turn one of them on.'
+    aperta:
+      'With both off, anyone on your Wi-Fi can open Fioca and read your chats. From your phone: lume.local:8787. On a network that isn’t yours, turn one of them on.'
   },
   dati: {
     giorni: 'How many days to keep chats',
-    giorniNota: 'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',
+    giorniNota:
+      'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',
     giorniSulComputer: 'Change it on the computer.',
     copia: 'Copy of your history',
     copiaNota: 'Saves chats and notebooks to a file, to keep them safe or move them to another computer.',
@@ -82,7 +92,8 @@ export const impostazioni: Testi['impostazioni'] = {
     pronta: 'Copy ready.',
     nonCopia: 'Could not make the copy.',
     illeggibile: 'This file can’t be read.',
-    conferma: 'This copy replaces the chats and notebooks you have now. Model settings stay.\n\nFirst Fioca saves the current ones in the copies folder.',
+    conferma:
+      'This copy replaces the chats and notebooks you have now. Model settings stay.\n\nFirst Fioca saves the current ones in the copies folder.',
     nonRimessa: 'Could not restore the copy.',
     /**
      * After restoring a backup: chats too old to come back.
@@ -99,7 +110,8 @@ export const impostazioni: Testi['impostazioni'] = {
   },
   crediti: {
     creata: 'Fioca · created by Alessio Brunello',
-    licenzaBreve: '© 2026 · Free software (AGPL-3.0), without warranty: you may redistribute it under the terms of the license.',
+    licenzaBreve:
+      '© 2026 · Free software (AGPL-3.0), without warranty: you may redistribute it under the terms of the license.',
     licenza: 'License',
     condizioni: 'Terms',
     sorgente: 'Source code'

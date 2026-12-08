@@ -63,7 +63,9 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             >
               <Menu size={22} />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">{conversation?.title || 'Fioca'}</h1>
+            <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">
+              {conversation?.title || 'Fioca'}
+            </h1>
             <button
               type="button"
               onClick={onShare}

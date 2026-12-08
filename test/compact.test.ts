@@ -4,7 +4,14 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { compactConversation, startChat, stopChat } from '../src/main/chat'
-import { createConversation, getConversation, loadStore, rewindLastTurn, saveConversation, updateSettings } from '../src/main/store'
+import {
+  createConversation,
+  getConversation,
+  loadStore,
+  rewindLastTurn,
+  saveConversation,
+  updateSettings
+} from '../src/main/store'
 import { textToSummarize } from '../src/shared/summary'
 
 /** A fake model that keeps aside what it is asked to summarise; «hold» leaves it unanswered. */
@@ -38,7 +45,15 @@ let n = 0
 /** Sends a message in the chat `id` and waits for the reply. */
 async function write(id: string, text: string) {
   n += 1
-  await startChat(() => {}, { conversationId: id, userId: `u${n}`, assistantId: `a${n}`, text, mode: 'chat', model: 'm', webSearch: false })
+  await startChat(() => {}, {
+    conversationId: id,
+    userId: `u${n}`,
+    assistantId: `a${n}`,
+    text,
+    mode: 'chat',
+    model: 'm',
+    webSearch: false
+  })
 }
 
 /** What the model would read of the chat `id`, turn by turn. */

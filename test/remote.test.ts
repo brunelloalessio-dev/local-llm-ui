@@ -73,7 +73,10 @@ test('another site cannot send commands', async () => {
 })
 
 test('the public page, the same origin and programs without origin get through', async () => {
-  for (const headers of [{ origin: WEB_PAGE }, { origin: `http://127.0.0.1:${PORT}` }, {}] as Record<string, string>[]) {
+  for (const headers of [{ origin: WEB_PAGE }, { origin: `http://127.0.0.1:${PORT}` }, {}] as Record<
+    string,
+    string
+  >[]) {
     assert.equal((await ask('/api/conversations', { method: 'POST', headers })).status, 200)
   }
 })

@@ -75,7 +75,9 @@ function copyBeforeRestore(): void {
   const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
   const name = `prima-di-rimettere-${dayStamp(now)}-${time}-${String(now.getMilliseconds()).padStart(3, '0')}.json`
   writeFileSync(join(folder, name), JSON.stringify(exportArchive()), 'utf8')
-  const oldCopies = readdirSync(folder).filter((file) => BEFORE_RESTORE.test(file)).sort()
+  const oldCopies = readdirSync(folder)
+    .filter((file) => BEFORE_RESTORE.test(file))
+    .sort()
   for (const oldCopy of oldCopies.slice(0, -BEFORE_RESTORE_KEPT)) unlinkSync(join(folder, oldCopy))
 }
 

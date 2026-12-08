@@ -44,7 +44,11 @@ function cleanTitle(value: unknown): string {
 function entries(value: unknown, max: number, letters: number): string[] {
   if (!Array.isArray(value)) return []
   return value
-    .map((item) => String(item || '').replace(/\s+/g, ' ').trim())
+    .map((item) =>
+      String(item || '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
     .filter(Boolean)
     .slice(0, max)
     .map((item) => item.slice(0, letters))

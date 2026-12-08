@@ -6,7 +6,15 @@ import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { replyInProgress } from '../src/main/chat'
 import { createService, snapshot } from '../src/main/service'
-import { getAutomations, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
+import {
+  getAutomations,
+  getConversation,
+  getSettings,
+  getState,
+  loadStore,
+  setActive,
+  updateSettings
+} from '../src/main/store'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
 import type { AutomationResult } from '../src/shared/types'
 
@@ -49,7 +57,10 @@ test('from the computer one creates, changes and deletes, and the screen gets th
   assert.equal(getAutomations().find((a) => a.id === added.id)?.ora, '13:00')
   assert.equal(ask('salvaAutomazione', { ...added, giorni: [] }).ok, false)
   ask('eliminaAutomazione', { id: added.id })
-  assert.equal(snapshot(phone).automazioni.some((a) => a.id === added.id), false)
+  assert.equal(
+    snapshot(phone).automazioni.some((a) => a.id === added.id),
+    false
+  )
 })
 
 test('from the phone they change only with the code on, digest included', () => {

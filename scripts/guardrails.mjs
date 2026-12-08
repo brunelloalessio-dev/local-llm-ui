@@ -105,7 +105,10 @@ export function codeLines(source, file) {
     const at = rest.indexOf(end)
     if (at < 0) continue
     // Something after the closing mark (other than the brace of a JSX comment) is code.
-    const after = rest.slice(at + end.length).replace(/^\}/, '').trim()
+    const after = rest
+      .slice(at + end.length)
+      .replace(/^\}/, '')
+      .trim()
     end = ''
     if (after && !single?.test(after)) kept.push(line)
   }
@@ -128,7 +131,11 @@ const DECLARATIONS = [
  * @returns {string[]} Their names.
  */
 export const componentsIn = (source) => [
-  ...new Set(DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) => /[a-z]/.test(name)))
+  ...new Set(
+    DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) =>
+      /[a-z]/.test(name)
+    )
+  )
 ]
 
 // A component that unpacks its props where it declares them: plain, generic, arrow, typed, or wrapped
@@ -302,7 +309,9 @@ export function checkRepository(root, exceptions = EXCEPTIONS) {
 function main() {
   const problems = checkRepository(fileURLToPath(new URL('..', import.meta.url)))
   if (problems.length) {
-    console.error(`Guardrail (vedi AGENTS.md, «Grandezza dei file» e «Proprietà dei componenti»):\n- ${problems.join('\n- ')}`)
+    console.error(
+      `Guardrail (vedi AGENTS.md, «Grandezza dei file» e «Proprietà dei componenti»):\n- ${problems.join('\n- ')}`
+    )
     process.exit(1)
   }
   const open = Object.keys(EXCEPTIONS).length

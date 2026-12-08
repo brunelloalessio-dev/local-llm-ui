@@ -25,7 +25,9 @@ export function ServerUnreachable({
         <div className="mx-auto mb-6 grid place-items-center">
           <UnlitCandle />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{retrying ? 'Cerco il computer…' : 'Fioca non si raggiunge'}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {retrying ? 'Cerco il computer…' : 'Fioca non si raggiunge'}
+        </h1>
         <p className="mt-3 text-sm leading-6 text-white/50">
           {waiting
             ? 'Il messaggio resta qui e parte da solo appena il computer risponde. Fioca deve essere aperta, sulla stessa Wi-Fi.'

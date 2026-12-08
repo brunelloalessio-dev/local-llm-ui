@@ -55,6 +55,9 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
   const earlier = snapshot({ remoto: false }).conversations.length
   const copy = { conversations: [], quaderni: [] }
   const outcome = (await service.importaArchivio(copy, { remoto: true })) as ImportResult
-  assert.deepEqual({ ok: outcome.ok, errore: outcome.errore }, { ok: false, errore: 'Una copia si rimette solo dal computer.' })
+  assert.deepEqual(
+    { ok: outcome.ok, errore: outcome.errore },
+    { ok: false, errore: 'Una copia si rimette solo dal computer.' }
+  )
   assert.equal(outcome.state.conversations.length, earlier)
 })

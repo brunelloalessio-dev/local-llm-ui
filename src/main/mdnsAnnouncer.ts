@@ -18,7 +18,8 @@ type Networks = NodeJS.Dict<NetworkInterfaceInfo[]>
 type Announcement = { chiudi: () => void }
 
 // Virtual machines, VPNs and tunnels have an address, but the phone cannot reach it.
-const VIRTUAL_NAMES = /virtual|vethernet|vmware|vbox|wsl|hyper-v|docker|tailscale|zerotier|vpn|^(utun|tun|tap|bridge|awdl|llw)/i
+const VIRTUAL_NAMES =
+  /virtual|vethernet|vmware|vbox|wsl|hyper-v|docker|tailscale|zerotier|vpn|^(utun|tun|tap|bridge|awdl|llw)/i
 // On Windows the VirtualBox adapter may be called «Ethernet 2»: its MAC gives it away.
 const VIRTUAL_MACS = /^(0a:00:27|00:15:5d|00:50:56|00:0c:29|00:05:69)/i
 const REAL_NAMES = /^(en|eth|wl|wi-?fi)|\blan\b/i

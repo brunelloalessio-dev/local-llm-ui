@@ -52,7 +52,8 @@ async function waitFor(isTrue: () => Promise<boolean>) {
 
 test('every computer has its recommended model', () => {
   /** Recommended model for a computer with this memory, Mac or not, and this video memory (GB). */
-  const modelFor = (memoryGb: number, mac: boolean, videoGb?: number) => recommendedModel({ memoriaGb: memoryGb, mac, videoGb }).nome
+  const modelFor = (memoryGb: number, mac: boolean, videoGb?: number) =>
+    recommendedModel({ memoriaGb: memoryGb, mac, videoGb }).nome
   assert.equal(modelFor(8, true), 'gemma4:e2b-it-qat')
   assert.equal(modelFor(16, true), 'gemma4:12b-it-qat')
   assert.equal(modelFor(24, true), 'gemma4:26b-a4b-it-qat')
@@ -112,10 +113,21 @@ test('the first tries are marked only when there is the answer', () => {
     { id: '2', role: 'assistant', content: '' }
   ]
   assert.deepEqual(completedTries([chat], []), [])
-  chat.messages[1] = { id: '2', role: 'assistant', content: 'Un gatto.', traces: [{ id: 't', name: 'web_search', label: '', detail: '' }] }
+  chat.messages[1] = {
+    id: '2',
+    role: 'assistant',
+    content: 'Un gatto.',
+    traces: [{ id: 't', name: 'web_search', label: '', detail: '' }]
+  }
   chat.messages.push(
     { id: '3', role: 'user', content: 'Riassumi', documenti: [{ nome: 'a.pdf', testo: 'ciao' }] },
     { id: '4', role: 'assistant', content: 'Ciao.' }
   )
-  assert.deepEqual(completedTries([chat], [{ id: 'q', nome: 'Casa', nota: 'Il gatto si chiama Tito.' }]).sort(), ['documento', 'domanda', 'foto', 'quaderno', 'web'])
+  assert.deepEqual(completedTries([chat], [{ id: 'q', nome: 'Casa', nota: 'Il gatto si chiama Tito.' }]).sort(), [
+    'documento',
+    'domanda',
+    'foto',
+    'quaderno',
+    'web'
+  ])
 })

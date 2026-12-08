@@ -62,20 +62,57 @@ function chat(id, title, turns, minutesAgo) {
 
 if (!existsSync(dataFile)) {
   const conversations = [
-    chat('faro', 'Il faro', [
-      ['Raccontami in breve come funziona un faro.', 'Un faro ha una lampada al centro di una lente che ne raccoglie la luce in un fascio.\n\n- La lente di Fresnel concentra la luce.\n- La rotazione dà il ritmo di lampeggi.\n- Ogni faro ha il suo ritmo, così le navi lo riconoscono.'],
-      ['E di giorno?', 'Di giorno si riconosce dalla forma e dai colori della torre, che le carte nautiche descrivono.']
-    ], 5),
-    chat('codice', 'Un pezzo di codice', [
-      ['Come si sommano i numeri di una lista in Python?', 'Con `sum`:\n\n```python\nnumeri = [3, 5, 8]\nprint(sum(numeri))\n```\n\n| lista | somma |\n| --- | --- |\n| 3, 5, 8 | 16 |\n\nDi più nella [documentazione](https://docs.python.org/3/library/functions.html#sum).']
-    ], 60),
-    { ...chat('piastrelle', 'Piastrelle del bagno', [['Quante piastrelle servono per 6 metri quadri?', 'Con piastrelle da 20 × 20 cm ne servono 150, più un 10% di scorta: 165.']], 90), quadernoId: 'casa' }
+    chat(
+      'faro',
+      'Il faro',
+      [
+        [
+          'Raccontami in breve come funziona un faro.',
+          'Un faro ha una lampada al centro di una lente che ne raccoglie la luce in un fascio.\n\n- La lente di Fresnel concentra la luce.\n- La rotazione dà il ritmo di lampeggi.\n- Ogni faro ha il suo ritmo, così le navi lo riconoscono.'
+        ],
+        [
+          'E di giorno?',
+          'Di giorno si riconosce dalla forma e dai colori della torre, che le carte nautiche descrivono.'
+        ]
+      ],
+      5
+    ),
+    chat(
+      'codice',
+      'Un pezzo di codice',
+      [
+        [
+          'Come si sommano i numeri di una lista in Python?',
+          'Con `sum`:\n\n```python\nnumeri = [3, 5, 8]\nprint(sum(numeri))\n```\n\n| lista | somma |\n| --- | --- |\n| 3, 5, 8 | 16 |\n\nDi più nella [documentazione](https://docs.python.org/3/library/functions.html#sum).'
+        ]
+      ],
+      60
+    ),
+    {
+      ...chat(
+        'piastrelle',
+        'Piastrelle del bagno',
+        [
+          [
+            'Quante piastrelle servono per 6 metri quadri?',
+            'Con piastrelle da 20 × 20 cm ne servono 150, più un 10% di scorta: 165.'
+          ]
+        ],
+        90
+      ),
+      quadernoId: 'casa'
+    }
   ]
   // A sample project, to see the folders.
   const settings = {
     quaderni: [
       { id: 'personale', nome: 'Personale', nota: '' },
-      { id: 'casa', nome: 'Casa', nota: 'Il bagno è di 6 metri quadri.', consegna: 'Rispondi in poche righe, con i prezzi in euro.' }
+      {
+        id: 'casa',
+        nome: 'Casa',
+        nota: 'Il bagno è di 6 metri quadri.',
+        consegna: 'Rispondi in poche righe, con i prezzi in euro.'
+      }
     ],
     quadernoId: 'personale',
     ...(values['senza-modello'] ? { ollamaUrl: UNREACHABLE } : {})

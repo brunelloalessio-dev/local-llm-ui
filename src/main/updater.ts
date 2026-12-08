@@ -140,7 +140,7 @@ export async function verifyDigest(file: string, digest: string | undefined): Pr
  */
 function mountDmg(dmg: string): string {
   const result = spawnSync('hdiutil', ['attach', '-nobrowse', '-readonly', dmg], { encoding: 'utf8' })
-  if (result.status !== 0) throw new Error(result.stderr || 'Non riesco ad aprire il disco dell\'aggiornamento.')
+  if (result.status !== 0) throw new Error(result.stderr || "Non riesco ad aprire il disco dell'aggiornamento.")
   const output = `${result.stdout || ''}\n${result.stderr || ''}`
   for (const line of output.split('\n')) {
     const volume = line
@@ -149,7 +149,7 @@ function mountDmg(dmg: string): string {
       .find((part) => part.startsWith('/Volumes/'))
     if (volume) return volume
   }
-  throw new Error('Il disco dell\'aggiornamento non ha un volume.')
+  throw new Error("Il disco dell'aggiornamento non ha un volume.")
 }
 
 /**
@@ -162,12 +162,7 @@ function mountDmg(dmg: string): string {
  * @param options.destinazione - the installed app
  * @returns the script text
  */
-export function swapScript(options: {
-  pid: number
-  volume: string
-  dmg: string
-  destinazione: string
-}): string {
+export function swapScript(options: { pid: number; volume: string; dmg: string; destinazione: string }): string {
   const { pid, volume, dmg, destinazione: destination } = options
   const name = APP_NAMES.find((candidate) => existsSync(join(volume, candidate))) ?? basename(destination)
   const source = join(volume, name)
@@ -223,7 +218,7 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
       await dialog.showMessageBox({
         title: 'Fioca',
         type: 'info',
-        message: 'Il controllo degli aggiornamenti è nell\'app installata.',
+        message: "Il controllo degli aggiornamenti è nell'app installata.",
         buttons: ['OK']
       })
     }
@@ -235,7 +230,13 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
   } catch (error) {
     if (!manual) return
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Non riesco a cercare aggiornamenti.', detail: message, buttons: ['OK'] })
+    await dialog.showMessageBox({
+      title: 'Fioca',
+      type: 'warning',
+      message: 'Non riesco a cercare aggiornamenti.',
+      detail: message,
+      buttons: ['OK']
+    })
     return
   }
   if (!found) {
@@ -253,15 +254,13 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     title: 'Fioca',
     type: 'info' as const,
     message: `È pronta la versione ${found.version}`,
-    detail: 'Fioca scarica l\'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.',
+    detail: "Fioca scarica l'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.",
     buttons: ['Installa e riapri', 'Più tardi'],
     defaultId: 0,
     cancelId: 1
   }
   const choice =
-    window && !window.isDestroyed()
-      ? await dialog.showMessageBox(window, notice)
-      : await dialog.showMessageBox(notice)
+    window && !window.isDestroyed() ? await dialog.showMessageBox(window, notice) : await dialog.showMessageBox(notice)
   if (choice.response !== 0) return
   const bundle = currentBundle()
   const downloaded = join(app.getPath('temp'), found.name)
@@ -278,7 +277,13 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
   } catch (error) {
     setProgress(-1)
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({ title: 'Fioca', type: 'warning', message: 'Download non riuscito.', detail: message, buttons: ['OK'] })
+    await dialog.showMessageBox({
+      title: 'Fioca',
+      type: 'warning',
+      message: 'Download non riuscito.',
+      detail: message,
+      buttons: ['OK']
+    })
     return
   }
   if (process.platform === 'win32') {
@@ -299,7 +304,7 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     await dialog.showMessageBox({
       title: 'Fioca',
       type: 'warning',
-      message: 'Non riesco a sostituire l\'app da solo.',
+      message: "Non riesco a sostituire l'app da solo.",
       detail: `${message} Apro il disco: trascina Fioca in Applicazioni.`,
       buttons: ['OK']
     })

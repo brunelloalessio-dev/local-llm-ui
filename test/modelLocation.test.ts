@@ -109,6 +109,10 @@ test('the instructions do not promise a model at home if the chat leaves, and st
     const atHome = model === 'qui:7b'
     assert.equal(/gira sul computer/.test(replies[0].system), atHome, model)
     // Only a model from here is loaded on this computer.
-    assert.equal(steps.some((step) => /Lo carico adesso/.test(step)), atHome, model)
+    assert.equal(
+      steps.some((step) => /Lo carico adesso/.test(step)),
+      atHome,
+      model
+    )
   }
 })

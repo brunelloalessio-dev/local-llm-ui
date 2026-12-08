@@ -145,7 +145,9 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   const openai = settings.provider === 'openai'
   // An Ollama Cloud model is not loaded here: no warning about waiting for this computer.
   const coldStart =
-    status.gestisceMemoria !== false && !isCloudModel(request.model, status.remoti) && !modelIsLoaded(status, request.model)
+    status.gestisceMemoria !== false &&
+    !isCloudModel(request.model, status.remoti) &&
+    !modelIsLoaded(status, request.model)
   if (!status.online) {
     fail(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
@@ -184,8 +186,14 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
 
   try {
     if (inParts) {
-      const notes = await readInParts(settings, request.model, shortRequest, documents, budget, controller.signal, (text) =>
-        emit({ type: 'activity', conversationId: conversation.id, text: text })
+      const notes = await readInParts(
+        settings,
+        request.model,
+        shortRequest,
+        documents,
+        budget,
+        controller.signal,
+        (text) => emit({ type: 'activity', conversationId: conversation.id, text: text })
       )
       if (controller.signal.aborted) return
       turn.content = notes
@@ -292,7 +300,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
             hidden: true,
             content:
               'Gli strumenti di ricerca non sono disponibili su questo computer. ' +
-              'Scrivi ora la risposta con quello che sai e di\' all\'utente che la ricerca web non è partita, spiegando l\'errore.'
+              "Scrivi ora la risposta con quello che sai e di' all'utente che la ricerca web non è partita, spiegando l'errore."
           })
         }
         continue

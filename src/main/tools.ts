@@ -41,7 +41,10 @@ function parseStdout(stdout: string): ToolPayload {
   try {
     return JSON.parse(trimmed) as ToolPayload
   } catch {
-    const lines = trimmed.split('\n').map((line) => line.trim()).filter(Boolean)
+    const lines = trimmed
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
     for (let i = lines.length - 1; i >= 0; i -= 1) {
       if (!lines[i].startsWith('{')) continue
       try {
@@ -69,7 +72,8 @@ export class ToolError extends Error {
 }
 
 // Tool errors are read from the phone too: no paths from the computer.
-const NO_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
+const NO_PYTHON =
+  'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
 
 /**
  * Runs web search or page reading as a Python process.

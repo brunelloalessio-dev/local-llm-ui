@@ -5,7 +5,16 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { app } from 'electron'
-import { createConversation, exportArchive, getConversation, getState, importArchive, loadStore, saveConversation, updateSettings } from '../src/main/store'
+import {
+  createConversation,
+  exportArchive,
+  getConversation,
+  getState,
+  importArchive,
+  loadStore,
+  saveConversation,
+  updateSettings
+} from '../src/main/store'
 import type { BackupFile, Conversation } from '../src/shared/types'
 
 loadStore()
@@ -13,7 +22,10 @@ loadStore()
 /** The folder of the backups, inside the temporary data. */
 const folder = () => join(app.getPath('userData'), 'backup')
 /** Names of the files saved just before a restore, oldest first. */
-const safetyCopies = () => readdirSync(folder()).filter((name) => name.startsWith('prima-di-rimettere-')).sort()
+const safetyCopies = () =>
+  readdirSync(folder())
+    .filter((name) => name.startsWith('prima-di-rimettere-'))
+    .sort()
 /** A copy of the current archive with no chats. */
 const emptyCopy = (): BackupFile => ({ ...structuredClone(exportArchive()), conversations: [] })
 
@@ -26,7 +38,8 @@ const emptyCopy = (): BackupFile => ({ ...structuredClone(exportArchive()), conv
 function chat(title: string, count = 1): Conversation {
   const created = getConversation(createConversation().id)!
   created.title = title
-  for (let i = 0; i < count; i += 1) created.messages.push({ id: `${title}-${i}`, role: i % 2 ? 'assistant' : 'user', content: 'x' })
+  for (let i = 0; i < count; i += 1)
+    created.messages.push({ id: `${title}-${i}`, role: i % 2 ? 'assistant' : 'user', content: 'x' })
   saveConversation(created)
   return created
 }

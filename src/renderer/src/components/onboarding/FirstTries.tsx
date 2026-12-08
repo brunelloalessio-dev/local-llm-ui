@@ -50,10 +50,7 @@ export function useFirstTries(conversations: Conversation[] | undefined, noteboo
     setKept(all)
   })
 
-  const markPhone = useCallback(
-    () => setSeen((list) => (list.includes('telefono') ? list : [...list, 'telefono'])),
-    []
-  )
+  const markPhone = useCallback(() => setSeen((list) => (list.includes('telefono') ? list : [...list, 'telefono'])), [])
   return { done: new Set<FirstTryId>([...kept, ...fresh]), markPhone }
 }
 
@@ -104,7 +101,10 @@ export function FirstTries({
   return (
     <Sheet title="Prime prove" subtitle={`${count} di ${FIRST_TRIES.length} fatte`} onClose={onClose}>
       <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
-        <div className="h-1 rounded-full bg-[#e7a33a] transition-[width]" style={{ width: `${(count / FIRST_TRIES.length) * 100}%` }} />
+        <div
+          className="h-1 rounded-full bg-[#e7a33a] transition-[width]"
+          style={{ width: `${(count / FIRST_TRIES.length) * 100}%` }}
+        />
       </div>
       <ul className="mt-2">
         {FIRST_TRIES.map((entry) => {
@@ -120,7 +120,9 @@ export function FirstTries({
                 )}
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${isDone ? 'text-white/50' : 'text-white/90'}`}>{entry.titolo}</p>
-                  {!isDone && entry.id === 'quaderno' && <p className="text-xs leading-5 text-white/45">{entry.aiuto}</p>}
+                  {!isDone && entry.id === 'quaderno' && (
+                    <p className="text-xs leading-5 text-white/45">{entry.aiuto}</p>
+                  )}
                 </div>
                 {(!isDone || isPhone) && (
                   <button
@@ -150,7 +152,11 @@ export function FirstTries({
             Controlla i collegamenti
           </button>
         )}
-        <button type="button" className="underline decoration-white/25 underline-offset-2" onClick={() => void window.lume.openExternal(GUIDE_URL)}>
+        <button
+          type="button"
+          className="underline decoration-white/25 underline-offset-2"
+          onClick={() => void window.lume.openExternal(GUIDE_URL)}
+        >
           Guida completa
         </button>
       </div>

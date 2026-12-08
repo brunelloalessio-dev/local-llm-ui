@@ -24,7 +24,16 @@ export function Mark({ size = 16, lit = false }: { size?: number; lit?: boolean 
             <feGaussianBlur stdDeviation="2.4" />
           </filter>
         </defs>
-        <ellipse className="candela-alone" cx="32" cy="40" rx="13" ry="15" fill="#e7a33a" opacity="0.28" filter="url(#lume-glow)" />
+        <ellipse
+          className="candela-alone"
+          cx="32"
+          cy="40"
+          rx="13"
+          ry="15"
+          fill="#e7a33a"
+          opacity="0.28"
+          filter="url(#lume-glow)"
+        />
         <path fill="#f4efe6" d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />
         <path className="candela-lingua" fill="#f2c98a" d="M32 18.5 38.2 33.2a7.2 7.2 0 1 1-12.4 0Z" />
         <ellipse className="candela-cuore" cx="32" cy="40.3" rx="4.6" ry="7" fill="#e7a33a" />

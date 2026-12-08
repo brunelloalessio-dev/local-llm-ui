@@ -25,10 +25,14 @@ const SYMBOLS: Record<string, string> = { '×': '*', '·': '*', '÷': '/', '−'
 function tokenize(expression: string): (number | string)[] {
   const source = expression.replace(/[×·÷−–]/g, (symbol) => SYMBOLS[symbol]).replace(/\*\*/g, '^')
   if (source.includes(',')) {
-    throw new InvalidCalculation('Usa il punto per i decimali e nessun separatore delle migliaia: 1.847,30 si scrive 1847.30.')
+    throw new InvalidCalculation(
+      'Usa il punto per i decimali e nessun separatore delle migliaia: 1.847,30 si scrive 1847.30.'
+    )
   }
   if (source.includes('%')) {
-    throw new InvalidCalculation('Scrivi le percentuali come moltiplicazioni: il 22% di 50 è 50*0.22, uno sconto del 15% è *0.85.')
+    throw new InvalidCalculation(
+      'Scrivi le percentuali come moltiplicazioni: il 22% di 50 è 50*0.22, uno sconto del 15% è *0.85.'
+    )
   }
   const out: (number | string)[] = []
   const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^()]))/y
@@ -107,7 +111,8 @@ function evaluate(tokens: (number | string)[]): number {
   }
 
   const result = sum()
-  if (position < tokens.length) throw new InvalidCalculation('Manca un’operazione tra due numeri, o c’è una parentesi in più.')
+  if (position < tokens.length)
+    throw new InvalidCalculation('Manca un’operazione tra due numeri, o c’è una parentesi in più.')
   return result
 }
 
@@ -128,7 +133,9 @@ export function calculate(expression: unknown): Calculation {
     // Floating point leaves tails (0.1+0.2): 14 digits are kept.
     const rounded = Number.isSafeInteger(number) ? number : Number(number.toPrecision(14))
     const result = String(rounded === 0 ? 0 : rounded)
-    return Math.abs(rounded) >= 1e15 ? { risultato: result, nota: 'Numero molto grande: le ultime cifre sono arrotondate.' } : { risultato: result }
+    return Math.abs(rounded) >= 1e15
+      ? { risultato: result, nota: 'Numero molto grande: le ultime cifre sono arrotondate.' }
+      : { risultato: result }
   } catch (error) {
     if (error instanceof InvalidCalculation) return { errore: error.message }
     throw error

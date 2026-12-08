@@ -57,7 +57,9 @@ export function dayStamp(when = new Date()): string {
  */
 export function dailyCopies(): string[] {
   try {
-    return readdirSync(copiesFolder()).filter((name) => COPY_NAME.test(name)).sort()
+    return readdirSync(copiesFolder())
+      .filter((name) => COPY_NAME.test(name))
+      .sort()
   } catch {
     return []
   }

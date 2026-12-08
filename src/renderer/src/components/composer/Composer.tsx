@@ -182,7 +182,10 @@ export function Composer({
   const canSend = !disabled && Boolean(value.trim() || image || documents.length) && Boolean(model)
 
   return (
-    <div lang={language} className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
+    <div
+      lang={language}
+      className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
+    >
       {image && (
         <div className="flex items-center gap-2 px-3 pt-2">
           <img src={image} alt={labels.fotoAllegata} className="h-14 w-14 rounded-xl object-cover" />
@@ -360,29 +363,29 @@ export function Composer({
           <Mic size={16} strokeWidth={1.75} />
         </Flag>
         <div className="ml-auto">
-        {busy ? (
-          <button
-            type="button"
-            onClick={onStop}
-            aria-label={labels.interrompi}
-            className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-          >
-            <Square size={12} fill="currentColor" strokeWidth={0} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              stopDictation()
-              onSubmit()
-            }}
-            disabled={!canSend}
-            aria-label={labels.invia}
-            className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition disabled:bg-white/15 disabled:text-white/35"
-          >
-            <ArrowUp size={18} strokeWidth={2.25} />
-          </button>
-        )}
+          {busy ? (
+            <button
+              type="button"
+              onClick={onStop}
+              aria-label={labels.interrompi}
+              className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            >
+              <Square size={12} fill="currentColor" strokeWidth={0} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                stopDictation()
+                onSubmit()
+              }}
+              disabled={!canSend}
+              aria-label={labels.invia}
+              className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition disabled:bg-white/15 disabled:text-white/35"
+            >
+              <ArrowUp size={18} strokeWidth={2.25} />
+            </button>
+          )}
         </div>
       </div>
     </div>

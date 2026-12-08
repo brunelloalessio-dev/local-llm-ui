@@ -58,7 +58,10 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
   if (message.role === 'user') {
     return (
       <div className="msg-in flex flex-col items-end gap-1">
-        <div data-bolla className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]">
+        <div
+          data-bolla
+          className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]"
+        >
           {message.image && (
             <img
               src={message.image}
@@ -72,13 +75,19 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
                 {doc.nome}
                 {doc.tagliato ? ' · testo accorciato' : ''}
               </summary>
-              <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">{doc.testo}</p>
+              <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">
+                {doc.testo}
+              </p>
             </details>
           ))}
           {message.content}
         </div>
         {canEdit && (
-          <button type="button" onClick={onEdit} className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+          >
             Modifica
           </button>
         )}
@@ -141,10 +150,18 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
             ))}
           </ul>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => onMemory(true)} className="tono rounded-full px-3 py-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => onMemory(true)}
+              className="tono rounded-full px-3 py-1 text-xs font-medium"
+            >
               Tieni
             </button>
-            <button type="button" onClick={() => onMemory(false)} className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10">
+            <button
+              type="button"
+              onClick={() => onMemory(false)}
+              className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10"
+            >
               No
             </button>
           </div>
@@ -194,14 +211,22 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
             Esporta .md
           </button>
           {canRetry && (
-            <button type="button" onClick={onRetry} className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+            >
               Rifai
             </button>
           )}
         </div>
       )}
       {!streaming && !message.content && canRetry && (
-        <button type="button" onClick={onRetry} className="mt-2 rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-2 rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+        >
           Rifai
         </button>
       )}

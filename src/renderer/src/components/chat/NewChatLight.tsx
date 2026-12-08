@@ -76,7 +76,10 @@ export function NewChatLight({
       const scale = Math.min(1.5, window.devicePixelRatio || 1)
       W = area.clientWidth
       H = area.clientHeight
-      for (const [element, ctx] of [[lightCanvas, light], [shadeCanvas, shade]] as const) {
+      for (const [element, ctx] of [
+        [lightCanvas, light],
+        [shadeCanvas, shade]
+      ] as const) {
         element.width = W * scale
         element.height = H * scale
         ctx.setTransform(scale, 0, 0, scale, 0, 0)
@@ -349,8 +352,16 @@ export function NewChatLight({
 
   return (
     <>
-      <canvas ref={shadeRef} aria-hidden="true" className="luce-sfumata pointer-events-none absolute inset-0 h-full w-full" />
-      <canvas ref={lightRef} aria-hidden="true" className="luce-sfumata pointer-events-none absolute inset-0 h-full w-full mix-blend-screen" />
+      <canvas
+        ref={shadeRef}
+        aria-hidden="true"
+        className="luce-sfumata pointer-events-none absolute inset-0 h-full w-full"
+      />
+      <canvas
+        ref={lightRef}
+        aria-hidden="true"
+        className="luce-sfumata pointer-events-none absolute inset-0 h-full w-full mix-blend-screen"
+      />
     </>
   )
 }

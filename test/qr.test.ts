@@ -18,7 +18,11 @@ test('the QR leads where the written steps lead', () => {
   assert.equal(qrTarget('aperta', 'iphone', network)?.link, 'http://lume.local:8787')
   // The test copy does not have the lume.local name.
   assert.equal(qrTarget('aperta', 'iphone', { ...network, nome: null })?.link, 'http://192.168.1.20:8787')
-  assert.deepEqual(qrTarget('aperta', 'android', network), { link: `https://${PAGE_HOST}`, indirizzo: PAGE_HOST, conCodice: false })
+  assert.deepEqual(qrTarget('aperta', 'android', network), {
+    link: `https://${PAGE_HOST}`,
+    indirizzo: PAGE_HOST,
+    conCodice: false
+  })
 })
 
 test('with the code the QR carries the link with the key, which is not written below', () => {
@@ -64,7 +68,11 @@ test('the drawing has the light margin and the three corners readers look for', 
       for (const value of point.split(',').map(Number)) assert.ok(value >= QR_MARGIN && value < side - QR_MARGIN, point)
     }
     const far = side - QR_MARGIN - 7
-    for (const [x0, y0] of [[QR_MARGIN, QR_MARGIN], [far, QR_MARGIN], [QR_MARGIN, far]]) {
+    for (const [x0, y0] of [
+      [QR_MARGIN, QR_MARGIN],
+      [far, QR_MARGIN],
+      [QR_MARGIN, far]
+    ]) {
       for (let y = 0; y < 7; y++) {
         for (let x = 0; x < 7; x++) {
           const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3))

@@ -118,10 +118,20 @@ test('one component per .tsx file, named like the file', () => {
 test('the props of a component are counted, whatever they hold', () => {
   assert.equal(propsIn('function Flag() {}'), 0)
   assert.equal(propsIn('export function Flag({ a, b }: { a: A; b: B }) {}'), 2)
-  assert.equal(propsIn("function Flag({\n  a = [1, 2],\n  b: { c, d }, // e, f\n  g = 'h, i',\n  ...rest\n}: Props) {}"), 4)
+  assert.equal(
+    propsIn("function Flag({\n  a = [1, 2],\n  b: { c, d }, // e, f\n  g = 'h, i',\n  ...rest\n}: Props) {}"),
+    4
+  )
   assert.equal(propsIn('export const Flag = memo(function Flag({ a, b, c, d }: Props) {})'), 4)
   assert.equal(propsIn('const Flag = ({ a, }: Props) => null'), 1)
-  for (const start of ['function List<T>(', 'const Flag: FC<P> = (', 'export default memo(function Flag(', 'export default function (', 'const Flag = function (', 'export const Flag = forwardRef((']) {
+  for (const start of [
+    'function List<T>(',
+    'const Flag: FC<P> = (',
+    'export default memo(function Flag(',
+    'export default function (',
+    'const Flag = function (',
+    'export const Flag = forwardRef(('
+  ]) {
     assert.equal(propsIn(`${start}{ a, b }: P) {}`), 2, start)
   }
   assert.equal(propsIn("function Flag({ a /* x, y, it's */, b }: P) {}"), 2)
@@ -141,7 +151,12 @@ test('an exception covers what was there, not what gets worse', () => {
 })
 
 test('only code is guarded, with both kinds of slashes', () => {
-  for (const file of ['src/renderer/src/index.css', 'python\\search_tools.py', '.claude/hooks/guardrails.mjs', 'vite.web.config.ts']) {
+  for (const file of [
+    'src/renderer/src/index.css',
+    'python\\search_tools.py',
+    '.claude/hooks/guardrails.mjs',
+    'vite.web.config.ts'
+  ]) {
     assert.ok(isGuarded(file), file)
   }
   for (const file of ['README.md', 'package-lock.json', 'out/main/index.js', 'piano/a.ts', 'src/node_modules/a.js']) {

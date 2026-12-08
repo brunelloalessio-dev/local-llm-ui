@@ -26,16 +26,19 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
           {onFix && <FixLink onClick={onFix} />}
         </p>
       )}
-      {status?.online && model && (status.gestisceMemoria !== false || status.models.length > 0) && !isInstalled(status.models, model) && (
-        <p className="mb-2 px-3 text-sm text-amber-100/90">
-          {status.gestisceMemoria === false
-            ? `Il modello «${model}» non risulta su questo server.`
-            : onFix
-              ? `Il modello «${model}» non è installato.`
-              : `Il modello «${model}» non è installato sul computer.`}
-          {onFix && <FixLink onClick={onFix} />}
-        </p>
-      )}
+      {status?.online &&
+        model &&
+        (status.gestisceMemoria !== false || status.models.length > 0) &&
+        !isInstalled(status.models, model) && (
+          <p className="mb-2 px-3 text-sm text-amber-100/90">
+            {status.gestisceMemoria === false
+              ? `Il modello «${model}» non risulta su questo server.`
+              : onFix
+                ? `Il modello «${model}» non è installato.`
+                : `Il modello «${model}» non è installato sul computer.`}
+            {onFix && <FixLink onClick={onFix} />}
+          </p>
+        )}
       {context?.quasiPieno && !busy && (conversation?.messages.length ?? 0) >= 2 && (
         <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
           <p className="min-w-0 flex-1 text-xs leading-5 text-amber-100/90">
@@ -56,7 +59,11 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
       {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">Chat copiata.</p>}
       {fileError && <p className="mb-2 px-3 text-xs text-red-300">{fileError}</p>}
       {warning && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{warning}</p>}
-      {hint && !busy && <p className="mb-2 px-3 text-xs text-white/60" role="status">{hint}</p>}
+      {hint && !busy && (
+        <p className="mb-2 px-3 text-xs text-white/60" role="status">
+          {hint}
+        </p>
+      )}
       <QuoteBar />
     </>
   )

@@ -41,7 +41,9 @@ export function SidebarFooter({
   // Servers in OpenAI format manage their own memory: nothing to show or free for them.
   const managesMemory = status?.gestisceMemoria !== false
   const loaded =
-    online && (!managesMemory || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
+    online &&
+    (!managesMemory ||
+      status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
   const statusText = !status
     ? labels.controllo
     : !online
@@ -57,15 +59,15 @@ export function SidebarFooter({
   return (
     <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
       <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
-        <span className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`} />
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`}
+        />
         <span className="truncate">{statusText}</span>
       </div>
       {online && managesMemory && !loaded && model && (
         <p className="px-2 text-[11px] leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
       )}
-      {online && !managesMemory && (
-        <p className="px-2 text-[11px] leading-4 text-white/45">{labels.memoriaAltrove}</p>
-      )}
+      {online && !managesMemory && <p className="px-2 text-[11px] leading-4 text-white/45">{labels.memoriaAltrove}</p>}
       {online && managesMemory && loaded && (
         <button
           type="button"

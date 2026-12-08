@@ -31,7 +31,11 @@ export function ExpiryNotice({
           <button type="button" onClick={onShow} className="tono press rounded-full px-3 py-1.5 text-xs font-medium">
             Guarda quali
           </button>
-          <button type="button" onClick={onDismiss} className="press rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10">
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="press rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
+          >
             Va bene
           </button>
         </div>

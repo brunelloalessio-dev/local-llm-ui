@@ -21,7 +21,12 @@ function questionsIn(all: Testi): { question: string; choices: Choice[] }[] {
       // Here each row has to say what happens: the link one alone only gives advice.
       choices: ACCESS_CHOICES.map(({ id, patch }) => {
         const item = all.chiEntra[id]
-        return { id, patch, titolo: item.titolo, testo: id === 'codice' ? `${t.entraConLink} ${item.testo}` : item.testo }
+        return {
+          id,
+          patch,
+          titolo: item.titolo,
+          testo: id === 'codice' ? `${t.entraConLink} ${item.testo}` : item.testo
+        }
       })
     },
     {
@@ -55,7 +60,10 @@ export function FirstChoices({
 }) {
   const [step, setStep] = useState(0)
   // The settings already in place start out selected.
-  const [picked, setPicked] = useState<string[]>(() => [accessFrom(settings), settings.retentionDays ? 'mese' : 'sempre'])
+  const [picked, setPicked] = useState<string[]>(() => [
+    accessFrom(settings),
+    settings.retentionDays ? 'mese' : 'sempre'
+  ])
   const language = linguaDa(settings.lingua, navigator.language)
   const all = TESTI[language]
   const questions = questionsIn(all)
@@ -70,7 +78,13 @@ export function FirstChoices({
   }
 
   return (
-    <div lang={language} role="dialog" aria-modal="true" aria-labelledby="scelta-domanda" className="app-no-drag fixed inset-0 z-50 flex flex-col bg-[#0a0a0a]">
+    <div
+      lang={language}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scelta-domanda"
+      className="app-no-drag fixed inset-0 z-50 flex flex-col bg-[#0a0a0a]"
+    >
       <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/55">
         {all.primeScelte.passo(step + 1, questions.length)}
       </p>
@@ -95,7 +109,9 @@ export function FirstChoices({
                     type="button"
                     role="radio"
                     aria-checked={isPicked}
-                    onClick={() => setPicked((current) => current.map((item, index) => (index === step ? choice.id : item)))}
+                    onClick={() =>
+                      setPicked((current) => current.map((item, index) => (index === step ? choice.id : item)))
+                    }
                     className={`block w-full rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
                   >
                     <span className="block text-[15px] text-white/90">{choice.titolo}</span>
@@ -106,7 +122,12 @@ export function FirstChoices({
             </div>
           </div>
           <p className="mt-3 text-center text-xs text-white/45">{all.primeScelte.cambiaIdea}</p>
-          <button type="button" autoFocus onClick={next} className="tono press mt-5 rounded-full px-10 py-2.5 text-sm font-medium">
+          <button
+            type="button"
+            autoFocus
+            onClick={next}
+            className="tono press mt-5 rounded-full px-10 py-2.5 text-sm font-medium"
+          >
             {all.primeScelte.avanti}
           </button>
         </div>

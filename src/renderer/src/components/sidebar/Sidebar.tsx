@@ -25,9 +25,11 @@ import { FiocaName } from '../common/FiocaName'
 import { excerpt, type DateGroup, dateGroupOf, FOLDERS_KEY, rememberedFolders } from './chatList'
 
 // Classes shared by the menus: one entry, the box, and the three-dots button (on touch screens always visible).
-const MENU_ITEM = 'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[disabled]:cursor-default data-[disabled]:text-white/30 data-[highlighted]:bg-white/10'
+const MENU_ITEM =
+  'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[disabled]:cursor-default data-[disabled]:text-white/30 data-[highlighted]:bg-white/10'
 const MENU = 'z-20 w-48 rounded-xl border border-white/10 bg-[#1a1a1a] p-1 text-sm shadow-xl'
-const DOTS_BUTTON = 'rounded-md p-1 text-white/45 opacity-100 hover:bg-white/10 hover:text-white focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 data-[state=open]:opacity-100'
+const DOTS_BUTTON =
+  'rounded-md p-1 text-white/45 opacity-100 hover:bg-white/10 hover:text-white focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 data-[state=open]:opacity-100'
 
 /**
  * The left column: new chat, automations, search, project folders and chats by date.
@@ -107,16 +109,22 @@ export function Sidebar({
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase('it')
-  const visible = (needle
-    ? conversations.filter((conversation) => conversation.title.toLocaleLowerCase('it').includes(needle) || Boolean(excerpt(conversation, needle)))
-    : conversations
-  // Pinned chats first, then the most recently changed.
-  ).slice().sort((a, b) => {
-    const pinnedA = a.fissata ? 1 : 0
-    const pinnedB = b.fissata ? 1 : 0
-    if (pinnedA !== pinnedB) return pinnedB - pinnedA
-    return b.updatedAt - a.updatedAt
-  })
+  const visible = (
+    needle
+      ? conversations.filter(
+          (conversation) =>
+            conversation.title.toLocaleLowerCase('it').includes(needle) || Boolean(excerpt(conversation, needle))
+        )
+      : conversations
+  )
+    // Pinned chats first, then the most recently changed.
+    .slice()
+    .sort((a, b) => {
+      const pinnedA = a.fissata ? 1 : 0
+      const pinnedB = b.fissata ? 1 : 0
+      if (pinnedA !== pinnedB) return pinnedB - pinnedA
+      return b.updatedAt - a.updatedAt
+    })
   const pinnedCount = conversations.filter((conversation) => conversation.fissata).length
 
   const base = baseNotebook(notebooks)
@@ -161,7 +169,8 @@ export function Sidebar({
    */
   function chatRow(conversation: Conversation) {
     const active = conversation.id === activeId
-    const snippet = needle && !conversation.title.toLocaleLowerCase('it').includes(needle) ? excerpt(conversation, needle) : ''
+    const snippet =
+      needle && !conversation.title.toLocaleLowerCase('it').includes(needle) ? excerpt(conversation, needle) : ''
     const folder = inFolder(conversation) ? conversation.quadernoId : base.id
     return (
       <li key={conversation.id}>
@@ -208,7 +217,10 @@ export function Sidebar({
               {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/40">{snippet}</span>}
             </button>
             {streamingConversationId === conversation.id && (
-              <span className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label={labels.inGenerazione} />
+              <span
+                className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white"
+                aria-label={labels.inGenerazione}
+              />
             )}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
@@ -292,20 +304,30 @@ export function Sidebar({
    */
   const dateBlock = (group: { id: DateGroup; items: Conversation[] }) => (
     <div key={group.id}>
-      <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{labels.gruppi[group.id]}</div>
+      <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">
+        {labels.gruppi[group.id]}
+      </div>
       <ul className="space-y-0.5">{group.items.map(chatRow)}</ul>
     </div>
   )
 
   return (
-    <aside lang={language} className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
+    <aside
+      lang={language}
+      className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]"
+    >
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
       <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
         <div className="flex items-center gap-2">
           <Mark size={22} />
           <FiocaName className="text-lg font-semibold tracking-tight" />
         </div>
-        <button type="button" onClick={onClose} aria-label={labels.chiudi} className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={labels.chiudi}
+          className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10"
+        >
           <X size={20} />
         </button>
       </div>
@@ -361,13 +383,13 @@ export function Sidebar({
                 <FolderPlus size={15} strokeWidth={1.75} />
               </button>
             </div>
-            {projects.length === 0 && (
-              <p className="px-2.5 text-xs leading-5 text-white/35">{labels.cosEUnProgetto}</p>
-            )}
+            {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/35">{labels.cosEUnProgetto}</p>}
             <ul className="space-y-0.5">
               {projects.map((project) => {
                 const open = isOpen(project.id)
-                const inside = visible.filter((conversation) => conversation.quadernoId === project.id && !conversation.fissata)
+                const inside = visible.filter(
+                  (conversation) => conversation.quadernoId === project.id && !conversation.fissata
+                )
                 const writing = inside.some((conversation) => conversation.id === streamingConversationId)
                 return (
                   <li key={project.id}>
@@ -378,14 +400,31 @@ export function Sidebar({
                         onClick={() => setFolderOpen(project.id, !open)}
                         className="press flex min-w-0 flex-1 items-center gap-1.5 px-2 py-3 text-left text-base md:py-1.5 md:text-sm"
                       >
-                        {open ? <ChevronDown size={14} className="shrink-0 text-white/45" /> : <ChevronRight size={14} className="shrink-0 text-white/45" />}
-                        {open ? <FolderOpen size={15} strokeWidth={1.75} className="shrink-0" /> : <Folder size={15} strokeWidth={1.75} className="shrink-0" />}
+                        {open ? (
+                          <ChevronDown size={14} className="shrink-0 text-white/45" />
+                        ) : (
+                          <ChevronRight size={14} className="shrink-0 text-white/45" />
+                        )}
+                        {open ? (
+                          <FolderOpen size={15} strokeWidth={1.75} className="shrink-0" />
+                        ) : (
+                          <Folder size={15} strokeWidth={1.75} className="shrink-0" />
+                        )}
                         <span className="truncate">{project.nome}</span>
-                        {!open && writing && <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label={labels.inGenerazione} />}
+                        {!open && writing && (
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white"
+                            aria-label={labels.inGenerazione}
+                          />
+                        )}
                       </button>
                       <DropdownMenu.Root>
                         <DropdownMenu.Trigger asChild>
-                          <button type="button" aria-label={labels.azioniProgetto(project.nome)} className={DOTS_BUTTON}>
+                          <button
+                            type="button"
+                            aria-label={labels.azioniProgetto(project.nome)}
+                            className={DOTS_BUTTON}
+                          >
                             <MoreHorizontal size={16} />
                           </button>
                         </DropdownMenu.Trigger>
@@ -414,7 +453,9 @@ export function Sidebar({
                     {open && (
                       <ul className="space-y-0.5 pl-5">
                         {inside.map(chatRow)}
-                        {inside.length === 0 && <li className="px-2.5 py-1 text-xs text-white/35">{labels.premiPiu}</li>}
+                        {inside.length === 0 && (
+                          <li className="px-2.5 py-1 text-xs text-white/35">{labels.premiPiu}</li>
+                        )}
                       </ul>
                     )}
                   </li>

@@ -55,7 +55,10 @@ export function patchMessage(
     ...current,
     conversations: current.conversations.map((conversation) =>
       conversation.id === conversationId
-        ? { ...conversation, messages: conversation.messages.map((message) => (message.id === messageId ? update(message) : message)) }
+        ? {
+            ...conversation,
+            messages: conversation.messages.map((message) => (message.id === messageId ? update(message) : message))
+          }
         : conversation
     )
   }

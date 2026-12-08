@@ -45,7 +45,9 @@ export function loadStore(): PersistedState {
     const imported = hasLegacy ? readData(legacy) : null
     // With the old app or some backups next to it, Fioca was already here even without dati.json.
     const fromScratch = !hasLegacy && dailyCopies().length === 0
-    setData(imported ?? (fromScratch ? freshData() : { settings: defaultSettings(), conversations: [], activeId: null }))
+    setData(
+      imported ?? (fromScratch ? freshData() : { settings: defaultSettings(), conversations: [], activeId: null })
+    )
     syncNotebooks()
     tidyArchive()
     tidyAutomations()

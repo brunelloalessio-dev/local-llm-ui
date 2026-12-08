@@ -32,9 +32,18 @@ test('python is recognised with .exe too, and nothing else passes', () => {
 
 test('each computer downloads its own file from the release', () => {
   const assets = ['Lume-2.0.0-arm64.dmg', 'Lume-2.0.0-setup.exe', 'Lume-2.0.0-setup.exe.blockmap', 'latest.yml']
-  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'darwin', 'arm64')), ['Lume-2.0.0-arm64.dmg'])
-  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'win32', 'x64')), ['Lume-2.0.0-setup.exe'])
-  assert.deepEqual(assets.filter((name) => isRightAsset(name, 'darwin', 'x64')), [])
+  assert.deepEqual(
+    assets.filter((name) => isRightAsset(name, 'darwin', 'arm64')),
+    ['Lume-2.0.0-arm64.dmg']
+  )
+  assert.deepEqual(
+    assets.filter((name) => isRightAsset(name, 'win32', 'x64')),
+    ['Lume-2.0.0-setup.exe']
+  )
+  assert.deepEqual(
+    assets.filter((name) => isRightAsset(name, 'darwin', 'x64')),
+    []
+  )
 })
 
 /**

@@ -142,7 +142,8 @@ export default function App() {
     firstRunChecked.current = true
     const setup = window.lume.preparazione
     if (!setup) return
-    const needsCheck = !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
+    const needsCheck =
+      !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
     void setup
       .primaVolta()
       .catch(() => false)
@@ -337,130 +338,133 @@ export default function App() {
 
   return (
     <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
-    <Tooltip.Provider delayDuration={350}>
-    <div ref={shell} className="flex h-full">
-      <div className="menu-presa" aria-hidden="true" />
-      <button
-        type="button"
-        className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
-        style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
-        aria-label="Chiudi conversazioni"
-        tabIndex={openness > 0 ? 0 : -1}
-        onClick={() => setMenu(false)}
-      />
-      <div
-        className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
-        style={
-          narrow
-            ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
-            : undefined
-        }
-        aria-hidden={narrow ? openness === 0 : undefined}
-      >
-        <Sidebar
-          notebooks={settings.quaderni}
-          onNewIn={(id) => void newChat(id)}
-          onProject={(id) => {
-            setMenu(false)
-            setProjectId(id)
-          }}
-          onMove={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
-          conversations={state.conversations}
-          activeId={state.activeId}
-          status={status}
-          model={model}
-          streamingConversationId={streaming?.conversationId ?? null}
-          onNew={() => void newChat()}
-          onSelect={(id, search) => {
-            setPendingSearch(search || '')
-            setHint('')
-            setMenu(false)
-            void mutate(() => window.lume.setActive(id), true)
-          }}
-          onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
-          onDelete={(id) => void deleteChat(id)}
-          onPin={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
-          // A computer not yet updated does not send the list: then the entry is not there.
-          onAutomations={
-            state.automazioni
-              ? () => {
-                  setMenu(false)
-                  setSheet('automazioni')
-                  void window.lume.getState().then(mergeSnapshot).catch(() => undefined)
-                }
-              : undefined
-          }
-          onUnload={() => void unload()}
-          unloading={unloading}
-          onOpenSettings={openSettings}
-          triesDone={tries.done.size}
-          onFirstTries={() => {
-            setMenu(false)
-            setSheet('prove')
-          }}
-          onClose={() => setMenu(false)}
-        />
-      </div>
-      <OpenChatContext.Provider value={openChat}>
-      <MessageBoxContext.Provider value={messageBox}>
-      <ChatChoicesContext.Provider value={choices}>
-      <ChatCommandsContext.Provider value={commands}>
-      <ChatAlertsContext.Provider value={alerts}>
-        <ChatPane
-          initialSearch={pendingSearch}
-          projectName={activeProject && `Progetto ${activeProject.nome}`}
-          expiryNotice={
-            needsWarning(expiring, seenExpiries) ? (
-              <ExpiryNotice
-                list={expiring}
-                pinnedCount={pinnedCount}
-                onShow={() => setSheet('scadenze')}
-                onDismiss={() => {
-                  const marks = expiring.map(({ chat }) => expiryMark(chat))
-                  saveSeenExpiries(marks)
-                  setSeenExpiries(marks)
-                }}
-              />
-            ) : undefined
-          }
-        />
-      </ChatAlertsContext.Provider>
-      </ChatCommandsContext.Provider>
-      </ChatChoicesContext.Provider>
-      </MessageBoxContext.Provider>
-      </OpenChatContext.Provider>
-      <PageUpdater busy={streaming != null} />
-      <AppSheets
-        state={state}
-        settings={settings}
-        sheet={sheet}
-        setSheet={setSheet}
-        settingsOpen={settingsOpen}
-        setSettingsOpen={setSettingsOpen}
-        projectId={projectId}
-        setProjectId={setProjectId}
-        deleted={deleted}
-        setDeleted={setDeleted}
-        undoDelete={undoDelete}
-        saveProject={saveProject}
-        deleteProject={deleteProject}
-        expiring={expiring}
-        pinnedCount={pinnedCount}
-        streaming={streaming}
-        tries={tries}
-        setStatus={setStatus}
-        setPendingSearch={setPendingSearch}
-        setHint={setHint}
-        setMenu={setMenu}
-        mutate={mutate}
-        mergeSnapshot={mergeSnapshot}
-        applySettings={applySettings}
-        finishChoices={finishChoices}
-        closeSetup={closeSetup}
-        startTry={startTry}
-      />
-    </div>
-    </Tooltip.Provider>
+      <Tooltip.Provider delayDuration={350}>
+        <div ref={shell} className="flex h-full">
+          <div className="menu-presa" aria-hidden="true" />
+          <button
+            type="button"
+            className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
+            style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
+            aria-label="Chiudi conversazioni"
+            tabIndex={openness > 0 ? 0 : -1}
+            onClick={() => setMenu(false)}
+          />
+          <div
+            className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
+            style={
+              narrow
+                ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
+                : undefined
+            }
+            aria-hidden={narrow ? openness === 0 : undefined}
+          >
+            <Sidebar
+              notebooks={settings.quaderni}
+              onNewIn={(id) => void newChat(id)}
+              onProject={(id) => {
+                setMenu(false)
+                setProjectId(id)
+              }}
+              onMove={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
+              conversations={state.conversations}
+              activeId={state.activeId}
+              status={status}
+              model={model}
+              streamingConversationId={streaming?.conversationId ?? null}
+              onNew={() => void newChat()}
+              onSelect={(id, search) => {
+                setPendingSearch(search || '')
+                setHint('')
+                setMenu(false)
+                void mutate(() => window.lume.setActive(id), true)
+              }}
+              onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
+              onDelete={(id) => void deleteChat(id)}
+              onPin={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
+              // A computer not yet updated does not send the list: then the entry is not there.
+              onAutomations={
+                state.automazioni
+                  ? () => {
+                      setMenu(false)
+                      setSheet('automazioni')
+                      void window.lume
+                        .getState()
+                        .then(mergeSnapshot)
+                        .catch(() => undefined)
+                    }
+                  : undefined
+              }
+              onUnload={() => void unload()}
+              unloading={unloading}
+              onOpenSettings={openSettings}
+              triesDone={tries.done.size}
+              onFirstTries={() => {
+                setMenu(false)
+                setSheet('prove')
+              }}
+              onClose={() => setMenu(false)}
+            />
+          </div>
+          <OpenChatContext.Provider value={openChat}>
+            <MessageBoxContext.Provider value={messageBox}>
+              <ChatChoicesContext.Provider value={choices}>
+                <ChatCommandsContext.Provider value={commands}>
+                  <ChatAlertsContext.Provider value={alerts}>
+                    <ChatPane
+                      initialSearch={pendingSearch}
+                      projectName={activeProject && `Progetto ${activeProject.nome}`}
+                      expiryNotice={
+                        needsWarning(expiring, seenExpiries) ? (
+                          <ExpiryNotice
+                            list={expiring}
+                            pinnedCount={pinnedCount}
+                            onShow={() => setSheet('scadenze')}
+                            onDismiss={() => {
+                              const marks = expiring.map(({ chat }) => expiryMark(chat))
+                              saveSeenExpiries(marks)
+                              setSeenExpiries(marks)
+                            }}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  </ChatAlertsContext.Provider>
+                </ChatCommandsContext.Provider>
+              </ChatChoicesContext.Provider>
+            </MessageBoxContext.Provider>
+          </OpenChatContext.Provider>
+          <PageUpdater busy={streaming != null} />
+          <AppSheets
+            state={state}
+            settings={settings}
+            sheet={sheet}
+            setSheet={setSheet}
+            settingsOpen={settingsOpen}
+            setSettingsOpen={setSettingsOpen}
+            projectId={projectId}
+            setProjectId={setProjectId}
+            deleted={deleted}
+            setDeleted={setDeleted}
+            undoDelete={undoDelete}
+            saveProject={saveProject}
+            deleteProject={deleteProject}
+            expiring={expiring}
+            pinnedCount={pinnedCount}
+            streaming={streaming}
+            tries={tries}
+            setStatus={setStatus}
+            setPendingSearch={setPendingSearch}
+            setHint={setHint}
+            setMenu={setMenu}
+            mutate={mutate}
+            mergeSnapshot={mergeSnapshot}
+            applySettings={applySettings}
+            finishChoices={finishChoices}
+            closeSetup={closeSetup}
+            startTry={startTry}
+          />
+        </div>
+      </Tooltip.Provider>
     </LanguageContext.Provider>
   )
 }

@@ -11,8 +11,13 @@ export type Status = 'ok' | 'manca' | 'attesa' | 'lavoro'
  */
 export function StatusIcon({ status }: { status: Status }) {
   const common = { size: 20, strokeWidth: 1.75, className: 'mt-0.5 shrink-0' }
-  if (status === 'ok') return <CircleCheck {...common} className={`${common.className} text-emerald-400`} aria-label="A posto" />
-  if (status === 'manca') return <CircleAlert {...common} className={`${common.className} text-[#e7a33a]`} aria-label="Da sistemare" />
-  if (status === 'lavoro') return <LoaderCircle {...common} className={`${common.className} animate-spin text-white/70`} aria-label="In corso" />
+  if (status === 'ok')
+    return <CircleCheck {...common} className={`${common.className} text-emerald-400`} aria-label="A posto" />
+  if (status === 'manca')
+    return <CircleAlert {...common} className={`${common.className} text-[#e7a33a]`} aria-label="Da sistemare" />
+  if (status === 'lavoro')
+    return (
+      <LoaderCircle {...common} className={`${common.className} animate-spin text-white/70`} aria-label="In corso" />
+    )
   return <Circle {...common} className={`${common.className} text-white/35`} aria-label="Non ancora fatto" />
 }

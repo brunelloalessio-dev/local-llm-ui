@@ -45,7 +45,10 @@ test('expiry removes old and empty chats, not pinned ones', () => {
   const empty = chat('vuota', { messages: [] })
   const fresh = chat('nuova')
   const outcome = retainChats([old, pinned, empty, fresh], 'vecchia', 30)
-  assert.deepEqual(outcome.conversations.map((c) => c.id), ['fissata', 'nuova'])
+  assert.deepEqual(
+    outcome.conversations.map((c) => c.id),
+    ['fissata', 'nuova']
+  )
   assert.equal(outcome.activeId, 'fissata')
 })
 
@@ -74,7 +77,12 @@ test('the warning starts three days before, also for those past it but still the
     idle('fissata', 45, { fissata: true }),
     idle('vuota', 29, { messages: [] })
   ]
-  assert.deepEqual(expiries(list), [['oltre', 0], ['oggi', 0], ['domani', 1], ['tre', 3]])
+  assert.deepEqual(expiries(list), [
+    ['oltre', 0],
+    ['oggi', 0],
+    ['domani', 1],
+    ['tre', 3]
+  ])
   assert.deepEqual(expiries(list, 0), [])
 })
 
@@ -158,7 +166,9 @@ test('a copy that is not Lume’s is refused', () => {
 test('a good copy drops malformed messages', () => {
   const outcome = readBackup({
     lume: 1,
-    conversations: [{ id: 'a', messages: [{ id: '1', role: 'user', content: 'x' }, { role: 'sistema' }], transcript: [] }]
+    conversations: [
+      { id: 'a', messages: [{ id: '1', role: 'user', content: 'x' }, { role: 'sistema' }], transcript: [] }
+    ]
   })
   assert.ok(outcome.ok)
   assert.equal(outcome.file.conversations[0].messages.length, 1)

@@ -28,7 +28,11 @@ export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExp
         className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/15 bg-[#1f1f1f] py-1 pl-4 pr-1.5 text-sm text-white/80 shadow-xl"
       >
         <span>Chat eliminata</span>
-        <button type="button" onClick={onUndo} className="press rounded-full px-3 py-1.5 font-medium text-[#f4efe6] hover:bg-white/10">
+        <button
+          type="button"
+          onClick={onUndo}
+          className="press rounded-full px-3 py-1.5 font-medium text-[#f4efe6] hover:bg-white/10"
+        >
           Annulla
         </button>
       </div>

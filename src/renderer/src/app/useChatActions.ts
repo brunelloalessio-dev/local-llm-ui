@@ -121,7 +121,8 @@ export function useChatActions({
     setHint('')
     setMenu(false)
     if (current && current.messages.length === 0) {
-      if (current.quadernoId !== target) await mutate(() => window.lume.patchConversation(current.id, { quadernoId: target }))
+      if (current.quadernoId !== target)
+        await mutate(() => window.lume.patchConversation(current.id, { quadernoId: target }))
       return
     }
     await mutate(() => window.lume.createConversation(target), true)
@@ -151,7 +152,9 @@ export function useChatActions({
   async function deleteProject(id: string) {
     if (!state) return
     setProjectId(null)
-    mergeSnapshot(await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((notebook) => notebook.id !== id) }))
+    mergeSnapshot(
+      await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((notebook) => notebook.id !== id) })
+    )
   }
 
   /**
@@ -188,7 +191,9 @@ export function useChatActions({
    */
   async function decideMemory(keep: boolean) {
     if (!active || streaming) return
-    const message = [...active.messages].reverse().find((item) => item.role === 'assistant' && item.memoria?.stato === 'proposta')
+    const message = [...active.messages]
+      .reverse()
+      .find((item) => item.role === 'assistant' && item.memoria?.stato === 'proposta')
     if (!message) return
     mergeSnapshot(await window.lume.decidiMemoria(active.id, message.id, keep))
   }

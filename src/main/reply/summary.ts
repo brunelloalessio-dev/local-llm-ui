@@ -46,7 +46,10 @@ async function summarize(
       several ? `Parte ${index + 1} di ${parts.length} della chat:\n\n${part}` : part,
       AbortSignal.any([signal, AbortSignal.timeout(180_000)])
     )
-    const cleaned = raw.replace(/\s+\n/g, '\n').trim().slice(0, perPart * 2)
+    const cleaned = raw
+      .replace(/\s+\n/g, '\n')
+      .trim()
+      .slice(0, perPart * 2)
     if (!cleaned) throw new Error('Il modello non ha scritto il riassunto. Controlla che risponda e riprova.')
     summaries.push(cleaned)
   }
@@ -80,7 +83,13 @@ export async function compactConversation(
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   let summary = ''
   try {
-    summary = await summarize(settings, conversation.model || settings.defaultModel, text, controller.signal, onProgress)
+    summary = await summarize(
+      settings,
+      conversation.model || settings.defaultModel,
+      text,
+      controller.signal,
+      onProgress
+    )
   } catch (error) {
     if (controller.signal.aborted) return { ok: false, errore: 'Riassunto interrotto.' }
     const message = error instanceof Error ? error.message : ''

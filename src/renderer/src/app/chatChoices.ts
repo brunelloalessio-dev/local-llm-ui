@@ -10,7 +10,17 @@ import type { ChatChoices } from '../components/chat/conversation'
  * @returns an empty chat with no id
  */
 export function unsavedChat(mode: Mode, model: string, webSearch: boolean): Conversation {
-  return { id: '', title: 'Nuova chat', mode, model, webSearch, createdAt: 0, updatedAt: 0, messages: [], transcript: [] }
+  return {
+    id: '',
+    title: 'Nuova chat',
+    mode,
+    model,
+    webSearch,
+    createdAt: 0,
+    updatedAt: 0,
+    messages: [],
+    transcript: []
+  }
 }
 
 /**

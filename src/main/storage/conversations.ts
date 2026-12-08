@@ -43,7 +43,9 @@ export function createConversation({ attiva: makeActive = true, quadernoId = '' 
     model: data.settings.defaultModel,
     webSearch: true,
     // Without a choice the saved one applies: older pages on the phone rely on this.
-    quadernoId: data.settings.quaderni.some((notebook) => notebook.id === quadernoId) ? quadernoId : data.settings.quadernoId,
+    quadernoId: data.settings.quaderni.some((notebook) => notebook.id === quadernoId)
+      ? quadernoId
+      : data.settings.quadernoId,
     createdAt: now,
     updatedAt: now,
     messages: [],
@@ -193,7 +195,9 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
     const id = conversation.quadernoId || data.settings.quadernoId
     const notebooks = data.settings.quaderni.map((notebook) => {
       if (notebook.id !== id) return notebook
-      const newLines = message.memoria!.righe.filter((line) => line && !notebook.nota.toLowerCase().includes(line.toLowerCase()))
+      const newLines = message.memoria!.righe.filter(
+        (line) => line && !notebook.nota.toLowerCase().includes(line.toLowerCase())
+      )
       return { ...notebook, nota: [notebook.nota.trim(), ...newLines].filter(Boolean).join('\n') }
     })
     updateSettings({ quaderni: notebooks })

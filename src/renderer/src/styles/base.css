@@ -182,7 +182,9 @@ summary::-webkit-details-marker {
   height: 1rem;
   border-radius: 999px;
   background: #f4efe6;
-  transition: transform 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    background 0.15s;
 }
 
 .levetta:checked {

@@ -129,13 +129,22 @@ export function SetupSheet({
           text: openai ? settings.openaiBaseUrl : 'È il programma che fa girare il modello.'
         }
       : openai
-        ? { id: 'server', status: 'manca', title: 'Il server del modello non risponde', text: 'Controlla indirizzo e chiave nelle Impostazioni.' }
+        ? {
+            id: 'server',
+            status: 'manca',
+            title: 'Il server del modello non risponde',
+            text: 'Controlla indirizzo e chiave nelle Impostazioni.'
+          }
         : {
             id: 'server',
             status: 'manca',
             title: 'Ollama non risponde',
             text: 'È il programma gratuito che fa girare il modello. Scaricalo, installalo, aprilo: questa riga si aggiorna da sola.',
-            action: { label: 'Scarica Ollama', primary: true, run: () => void window.lume.openExternal('https://ollama.com/download') }
+            action: {
+              label: 'Scarica Ollama',
+              primary: true,
+              run: () => void window.lume.openExternal('https://ollama.com/download')
+            }
           }
 
     const suggested = state.consigliato
@@ -148,10 +157,18 @@ export function SetupSheet({
         id: 'modello',
         status: 'lavoro',
         title: 'Scarico il modello',
-        text: download.totale ? `${download.nome}: ${gigabytes(download.fatto)} di ${gigabytes(download.totale)}` : `${download.nome}: comincio…`,
+        text: download.totale
+          ? `${download.nome}: ${gigabytes(download.fatto)} di ${gigabytes(download.totale)}`
+          : `${download.nome}: comincio…`,
         action: { label: 'Ferma', run: () => void api.ferma().then(() => read()) },
         extra: (
-          <div className="h-1.5 rounded-full bg-white/10" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className="h-1.5 rounded-full bg-white/10"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div className="h-1.5 rounded-full bg-[#e7a33a]" style={{ width: `${percent}%` }} />
           </div>
         )
@@ -159,7 +176,12 @@ export function SetupSheet({
     } else if (ready) {
       modelRow = { id: 'modello', status: 'ok', title: 'Modello pronto', text: state.modello }
     } else if (!online) {
-      modelRow = { id: 'modello', status: 'attesa', title: 'Modello', text: openai ? 'Prima serve il server.' : 'Prima serve Ollama.' }
+      modelRow = {
+        id: 'modello',
+        status: 'attesa',
+        title: 'Modello',
+        text: openai ? 'Prima serve il server.' : 'Prima serve Ollama.'
+      }
     } else {
       const computer = `Questo computer ha ${Math.round(state.memoriaGb)} GB di memoria${state.videoGb ? ` e una scheda video da ${Math.round(state.videoGb)} GB` : ''}`
       modelRow = {
@@ -181,7 +203,12 @@ export function SetupSheet({
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 <span className="text-white/50">Oppure usa quello che hai:</span>
                 {others.map((name) => (
-                  <button key={name} type="button" className="rounded-full border border-white/15 px-2 py-0.5 hover:bg-white/10" onClick={() => chooseModel(name)}>
+                  <button
+                    key={name}
+                    type="button"
+                    className="rounded-full border border-white/15 px-2 py-0.5 hover:bg-white/10"
+                    onClick={() => chooseModel(name)}
+                  >
                     {name}
                   </button>
                 ))}
@@ -193,9 +220,22 @@ export function SetupSheet({
     }
 
     let replyRow: CheckRow
-    if (!ready) replyRow = { id: 'prova', status: 'attesa', title: 'Prova di risposta', text: 'Prima serve il modello.' }
-    else if (trying) replyRow = { id: 'prova', status: 'lavoro', title: 'Aspetto la risposta…', text: 'La prima volta può metterci un minuto.' }
-    else if (trial?.ok) replyRow = { id: 'prova', status: 'ok', title: 'Prova riuscita', text: `${trial.secondi} ${trial.secondi === 1 ? 'secondo' : 'secondi'}. «${trial.testo}»` }
+    if (!ready)
+      replyRow = { id: 'prova', status: 'attesa', title: 'Prova di risposta', text: 'Prima serve il modello.' }
+    else if (trying)
+      replyRow = {
+        id: 'prova',
+        status: 'lavoro',
+        title: 'Aspetto la risposta…',
+        text: 'La prima volta può metterci un minuto.'
+      }
+    else if (trial?.ok)
+      replyRow = {
+        id: 'prova',
+        status: 'ok',
+        title: 'Prova riuscita',
+        text: `${trial.secondi} ${trial.secondi === 1 ? 'secondo' : 'secondi'}. «${trial.testo}»`
+      }
     else if (trial) {
       replyRow = {
         id: 'prova',
@@ -216,15 +256,25 @@ export function SetupSheet({
 
     const search = state.ricerca
     let webRow: CheckRow
-    if (search.inCorso || installing) webRow = { id: 'web', status: 'lavoro', title: 'Preparo la ricerca web…', text: 'Può volerci un paio di minuti.' }
-    else if (search.stato === 'pronta') webRow = { id: 'web', status: 'ok', title: 'Ricerca web pronta', text: 'Il modello può cercare notizie e fatti di oggi.' }
+    if (search.inCorso || installing)
+      webRow = { id: 'web', status: 'lavoro', title: 'Preparo la ricerca web…', text: 'Può volerci un paio di minuti.' }
+    else if (search.stato === 'pronta')
+      webRow = {
+        id: 'web',
+        status: 'ok',
+        title: 'Ricerca web pronta',
+        text: 'Il modello può cercare notizie e fatti di oggi.'
+      }
     else if (search.stato === 'manca-python') {
       webRow = {
         id: 'web',
         status: 'manca',
         title: 'Ricerca web',
         text: 'Facoltativa. Serve Python 3.10 o più recente: installalo, poi premi Ricontrolla.',
-        action: { label: 'Scarica Python', run: () => void window.lume.openExternal('https://www.python.org/downloads/') }
+        action: {
+          label: 'Scarica Python',
+          run: () => void window.lume.openExternal('https://www.python.org/downloads/')
+        }
       }
     } else {
       webRow = {
@@ -250,7 +300,9 @@ export function SetupSheet({
       id: 'telefono',
       status: state.dispositivoVisto ? 'ok' : 'attesa',
       title: state.dispositivoVisto ? 'Un dispositivo si è collegato' : 'Telefono',
-      text: state.dispositivoVisto ? 'Fioca si usa anche da lì.' : 'Facoltativo: usa Fioca dal telefono, sulla stessa Wi-Fi.',
+      text: state.dispositivoVisto
+        ? 'Fioca si usa anche da lì.'
+        : 'Facoltativo: usa Fioca dal telefono, sulla stessa Wi-Fi.',
       action: { label: phoneOpen ? 'Chiudi i passi' : 'Collega', run: () => setPhoneOpen((open) => !open) },
       extra: phoneOpen ? <PhoneSetup settings={settings} onSettings={onSettings} /> : undefined
     }
@@ -279,7 +331,11 @@ export function SetupSheet({
                 <p className="selezionabile break-words text-xs leading-5 text-white/55">{row.text}</p>
               </div>
               {row.action && (
-                <button type="button" className={row.action.primary ? primaryButton : outlineButton} onClick={row.action.run}>
+                <button
+                  type="button"
+                  className={row.action.primary ? primaryButton : outlineButton}
+                  onClick={row.action.run}
+                >
                   {row.action.label}
                 </button>
               )}

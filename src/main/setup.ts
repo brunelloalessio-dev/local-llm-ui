@@ -51,10 +51,12 @@ let videoCard: Promise<number | null> | null = null
  */
 function videoMemory(): Promise<number | null> {
   if (process.platform === 'darwin') return Promise.resolve(null)
-  videoCard ??= run('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then((result) => {
-    const mib = result.ok ? Math.max(0, ...result.uscita.split('\n').map(Number).filter(Number.isFinite)) : 0
-    return mib ? mib / 1024 : null
-  })
+  videoCard ??= run('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then(
+    (result) => {
+      const mib = result.ok ? Math.max(0, ...result.uscita.split('\n').map(Number).filter(Number.isFinite)) : 0
+      return mib ? mib / 1024 : null
+    }
+  )
   return videoCard
 }
 

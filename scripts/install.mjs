@@ -55,7 +55,16 @@ run('npx', ['--no-install', 'electron-vite', 'build'])
 // Not signed: it is a copy for this computer only, and no certificate is looked for.
 run(
   'npx',
-  ['--no-install', 'electron-builder', '--mac', 'dir', '--arm64', '--publish', 'never', `-c.directories.output=${outputDir}`],
+  [
+    '--no-install',
+    'electron-builder',
+    '--mac',
+    'dir',
+    '--arm64',
+    '--publish',
+    'never',
+    `-c.directories.output=${outputDir}`
+  ],
   { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
 )
 if (!existsSync(built)) throw new Error(`Manca ${built}`)

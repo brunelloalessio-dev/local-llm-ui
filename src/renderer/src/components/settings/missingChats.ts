@@ -9,7 +9,12 @@ import type { Testi } from '../../../../shared/lingue/index'
  * @param labels texts of the "data" tab
  * @returns one paragraph per reason, or an empty string if everything is there
  */
-export function missingChatsMessage(dropped: number, expired: number, days: number, labels: Testi['impostazioni']['dati']): string {
+export function missingChatsMessage(
+  dropped: number,
+  expired: number,
+  days: number,
+  labels: Testi['impostazioni']['dati']
+): string {
   const lines: string[] = []
   if (expired) lines.push(labels.scadute(days, expired))
   if (dropped) lines.push(labels.scartate(dropped))

@@ -72,13 +72,31 @@ export function addressReply(name: string, address: string, seconds = 120): Uint
   const encoded = name.split('.').flatMap((label) => [label.length, ...Array.from(label, (c) => c.charCodeAt(0))])
   return new Uint8Array([
     // header: it is an answer, with one record
-    0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-    ...encoded, 0,
-    0, A_RECORD,
+    0,
+    0,
+    0x84,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    ...encoded,
+    0,
+    0,
+    A_RECORD,
     // internet class, and «throw away what you knew before»
-    0x80, 1,
-    (seconds >>> 24) & 255, (seconds >>> 16) & 255, (seconds >>> 8) & 255, seconds & 255,
-    0, 4,
+    0x80,
+    1,
+    (seconds >>> 24) & 255,
+    (seconds >>> 16) & 255,
+    (seconds >>> 8) & 255,
+    seconds & 255,
+    0,
+    4,
     ...address.split('.').map(Number)
   ])
 }

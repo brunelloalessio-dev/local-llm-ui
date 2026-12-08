@@ -75,7 +75,11 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
     <div className="my-3 overflow-hidden rounded-xl border border-white/10 bg-[#101010]">
       <div className="flex items-center justify-between px-3 py-1.5 text-xs text-white/50">
         <span>{lang || 'codice'}</span>
-        <button type="button" onClick={() => void copy()} className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
+        <button
+          type="button"
+          onClick={() => void copy()}
+          className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+        >
           {copied ? 'Copiato' : 'Copia'}
         </button>
       </div>

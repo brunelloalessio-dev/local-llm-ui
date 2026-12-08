@@ -61,7 +61,13 @@ test('recognises a path with spaces, in quotes, as a link or from the terminal',
 })
 
 test('does not take a site, a sentence or a network folder for a file', async () => {
-  for (const text of ['leggi https://example.com/a/b', 'pane e/o latte', 'quanto fa 10 / 2?', '\\\\server\\cartella', '//server/cartella']) {
+  for (const text of [
+    'leggi https://example.com/a/b',
+    'pane e/o latte',
+    'quanto fa 10 / 2?',
+    '\\\\server\\cartella',
+    '//server/cartella'
+  ]) {
     assert.equal((await inspect(text)).esito, 'niente', text)
     assert.equal(questions.length, 0, text)
   }

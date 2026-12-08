@@ -4,7 +4,20 @@
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeImage,
+  nativeTheme,
+  Notification,
+  screen,
+  shell,
+  Tray,
+  type MenuItemConstructorOptions
+} from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { doneMessage } from '../shared/automations'
@@ -39,7 +52,10 @@ const windowFile = () => join(app.getPath('userData'), 'finestra.json')
 function savedBounds(): WindowBounds | null {
   try {
     const saved = JSON.parse(readFileSync(windowFile(), 'utf8')) as unknown
-    return windowToRestore(saved, screen.getAllDisplays().map((display) => display.workArea))
+    return windowToRestore(
+      saved,
+      screen.getAllDisplays().map((display) => display.workArea)
+    )
   } catch {
     return null
   }
@@ -371,7 +387,11 @@ ipcMain.handle('dialog:export', async (event, defaultName: string, content: stri
 
 ipcMain.handle('dialog:salva', async (event, defaultName: string, content: string) => {
   const win = BrowserWindow.fromWebContents(event.sender)
-  const name = String(defaultName || 'lume-archivio').replace(/[^\p{L}\p{N}\s._-]+/gu, '').trim().slice(0, 80) || 'lume-archivio'
+  const name =
+    String(defaultName || 'lume-archivio')
+      .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+      .trim()
+      .slice(0, 80) || 'lume-archivio'
   const options = {
     title: 'Salva la copia',
     defaultPath: name.endsWith('.json') ? name : `${name}.json`,

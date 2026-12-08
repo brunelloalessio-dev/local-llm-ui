@@ -68,10 +68,7 @@ export function DataTab({
       setBackupError(t.dati.illeggibile)
       return
     }
-    if (
-      !window.confirm(t.dati.conferma)
-    )
-      return
+    if (!window.confirm(t.dati.conferma)) return
     try {
       const result = await window.lume.importaArchivio(parsed)
       if (!result.ok) {
@@ -113,11 +110,19 @@ export function DataTab({
             {onServer ? '' : ` ${t.dati.rimettiSulComputer}`}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void downloadBackup()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+            <button
+              type="button"
+              onClick={() => void downloadBackup()}
+              className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10"
+            >
               {t.dati.scarica}
             </button>
             {onServer && (
-              <button type="button" onClick={() => fileInput.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10"
+              >
                 {t.dati.rimetti}
               </button>
             )}

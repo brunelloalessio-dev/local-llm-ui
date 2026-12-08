@@ -70,7 +70,10 @@ function startWith(earlier?: OldData): void {
   app.setPath('userData', folder)
   if (earlier) {
     const settings = { ollamaUrl: address(), ...earlier.settings }
-    writeFileSync(join(folder, 'dati.json'), JSON.stringify({ conversations: [], activeId: null, ...earlier, settings }))
+    writeFileSync(
+      join(folder, 'dati.json'),
+      JSON.stringify({ conversations: [], activeId: null, ...earlier, settings })
+    )
   }
   loadStore()
   if (!earlier) updateSettings({ ollamaUrl: address() })
@@ -142,7 +145,10 @@ test('at the move, today’s not yet run is caught up, one already failed three 
   await check(at(7, 8))
   assert.equal(chat().length, 1)
 
-  startWith({ settings: { digestOra: '06:15' }, digest: { giorno: '2026-12-07', tentativi: 3, fatto: false, quando: 1 } })
+  startWith({
+    settings: { digestOra: '06:15' },
+    digest: { giorno: '2026-12-07', tentativi: 3, fatto: false, quando: 1 }
+  })
   await check(at(7, 8))
   assert.equal(chat().length, 0)
 })
@@ -226,7 +232,10 @@ test('it prepares the chat without moving the open one', async () => {
   updateSettings({ digestOra: '07:30' }, at(7, 7))
   const finished = await check(at(7, 7, 31))
   const prepared = chat().find((item) => item.digestDel === '2026-12-07')!
-  assert.deepEqual(finished.map((item) => item.chatId), [prepared.id])
+  assert.deepEqual(
+    finished.map((item) => item.chatId),
+    [prepared.id]
+  )
   assert.equal(doneMessage(finished[0].automazione), 'Il digest di oggi è pronto.')
   assert.equal(prepared.title, 'Digest del 07/12')
   assert.equal(prepared.quadernoId, 'personale')
@@ -247,7 +256,10 @@ test('if it goes wrong it retries later, and only the last time leaves the chat'
   answer = ''
   assert.deepEqual(await check(at(7, 7, 31)), [])
   assert.equal(chat().length, 0)
-  assert.deepEqual({ fatto: digest().esito?.fatto, tentativi: digest().esito?.tentativi }, { fatto: false, tentativi: 1 })
+  assert.deepEqual(
+    { fatto: digest().esito?.fatto, tentativi: digest().esito?.tentativi },
+    { fatto: false, tentativi: 1 }
+  )
   await check(at(7, 7, 40))
   assert.equal(digest().esito?.tentativi, 1)
   await check(at(7, 7, 46))

@@ -30,8 +30,12 @@ function timestamp(value: unknown): number {
 function attachment(value: unknown): Attachment | undefined {
   if (!value || typeof value !== 'object') return undefined
   const row = value as { nome?: unknown; testo?: unknown; tagliato?: unknown }
-  const name = textField(row.nome, 120).replace(/[\r\n]/g, ' ').trim()
-  const content = textField(row.testo, DOCUMENT_MAX).replace(/\u0000/g, '').trim()
+  const name = textField(row.nome, 120)
+    .replace(/[\r\n]/g, ' ')
+    .trim()
+  const content = textField(row.testo, DOCUMENT_MAX)
+    .replace(/\u0000/g, '')
+    .trim()
   if (!name || !content) return undefined
   return { nome: name, testo: content, tagliato: Boolean(row.tagliato) }
 }
@@ -78,7 +82,9 @@ function uiMessage(value: unknown): UiMessage | null {
   const image = typeof row.image === 'string' && row.image.length <= 2_000_000 ? row.image : undefined
   const attachments = attachmentsOf({
     documento: attachment(row.documento),
-    documenti: Array.isArray(row.documenti) ? row.documenti.map(attachment).filter((item): item is Attachment => Boolean(item)) : undefined
+    documenti: Array.isArray(row.documenti)
+      ? row.documenti.map(attachment).filter((item): item is Attachment => Boolean(item))
+      : undefined
   })
   return {
     id: row.id.slice(0, 80),
@@ -91,7 +97,9 @@ function uiMessage(value: unknown): UiMessage | null {
     traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
     ragionato: seconds(row.ragionato),
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
-    seguiti: Array.isArray(row.seguiti) ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3) : undefined,
+    seguiti: Array.isArray(row.seguiti)
+      ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3)
+      : undefined,
     memoria: row.memoria,
     versioni: replyVersions(row.versioni)
   }
@@ -138,7 +146,9 @@ function conversationFrom(value: unknown): Conversation | null {
  * @returns The cleaned archive with `scartate`, the chats that cannot be read (to be told
  * to whoever restores it), or an error message in Italian.
  */
-export function readBackup(raw: unknown): { ok: true; file: BackupFile; scartate: number } | { ok: false; errore: string } {
+export function readBackup(
+  raw: unknown
+): { ok: true; file: BackupFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
   }

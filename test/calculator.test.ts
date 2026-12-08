@@ -23,7 +23,8 @@ test('does sums with school precedence, without decimal tails', () => {
     ['10 × 3 ÷ 4', '7.5'],
     ['.5 * -4', '-2']
   ]
-  for (const [expression, expected] of cases) assert.deepEqual(calculate(expression), { risultato: expected }, expression)
+  for (const [expression, expected] of cases)
+    assert.deepEqual(calculate(expression), { risultato: expected }, expression)
   const payment = calculate('18000*0.005/(1-1.005^-48)')
   assert.ok('risultato' in payment && Math.abs(Number(payment.risultato) - 422.73) < 0.005)
   assert.ok('nota' in calculate('123456789 * 987654321'))
@@ -114,7 +115,10 @@ async function ask(n: number) {
 test('with web off the model has only the calculator, and the sum shows among the steps', async () => {
   mode = 'conto'
   const { saved, reply } = await ask(1)
-  assert.deepEqual(requests[0].tools?.map((s) => s.function.name), ['calcola'])
+  assert.deepEqual(
+    requests[0].tools?.map((s) => s.function.name),
+    ['calcola']
+  )
   const result = requests[1].messages.at(-1)!
   assert.equal(result.role, 'tool')
   assert.match(result.content, /1514\.18/)
@@ -122,7 +126,10 @@ test('with web off the model has only the calculator, and the sum shows among th
   assert.equal(reply.traces?.[0].name, 'calcola')
   assert.match(reply.traces![0].detail, /1847\.30\/1\.22\n= 1514\.18/)
   assert.equal(stepsSummary(reply.traces!), 'Ho fatto i conti')
-  assert.deepEqual(saved.transcript.map((turn) => turn.role), ['user', 'assistant', 'tool', 'assistant'])
+  assert.deepEqual(
+    saved.transcript.map((turn) => turn.role),
+    ['user', 'assistant', 'tool', 'assistant']
+  )
 })
 
 test('a model without tools answers all the same', async () => {
@@ -130,7 +137,10 @@ test('a model without tools answers all the same', async () => {
   const { reply } = await ask(2)
   assert.equal(reply.error, undefined)
   assert.equal(reply.content, 'Fatto.')
-  assert.deepEqual(requests.map((r) => Boolean(r.tools)), [true, false])
+  assert.deepEqual(
+    requests.map((r) => Boolean(r.tools)),
+    [true, false]
+  )
 })
 
 test('with web off a search asked anyway does not start', async () => {

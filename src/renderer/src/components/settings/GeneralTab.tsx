@@ -47,7 +47,10 @@ export function GeneralTab({
             label="Lingua · Language"
             value={form.lingua}
             onChange={(id) => set('lingua', id as SceltaLingua)}
-            options={[['auto', all.lingua.automatica], ...LINGUE.map((code): [string, string] => [code, TESTI[code].nome])]}
+            options={[
+              ['auto', all.lingua.automatica],
+              ...LINGUE.map((code): [string, string] => [code, TESTI[code].nome])
+            ]}
           />
         </SettingRow>
         {onServer && (
@@ -58,12 +61,7 @@ export function GeneralTab({
             onChange={(on) => set('apriAllAvvio', on)}
           />
         )}
-        <Toggle
-          name={t.ragiona.nome}
-          note={t.ragiona.nota}
-          checked={form.think}
-          onChange={(on) => set('think', on)}
-        />
+        <Toggle name={t.ragiona.nome} note={t.ragiona.nota} checked={form.think} onChange={(on) => set('think', on)} />
       </SettingsGroup>
       <SettingsGroup>
         <Toggle
@@ -85,13 +83,15 @@ export function GeneralTab({
             />
           </SettingRow>
         )}
-        {digestLocked && (
-          <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>
-        )}
+        {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
       </SettingsGroup>
       {onCheckSetup && (
         <SettingsGroup>
-          <button type="button" onClick={onCheckSetup} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
+          <button
+            type="button"
+            onClick={onCheckSetup}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5"
+          >
             <span>
               {t.controlla.nome}
               <span className="block text-xs leading-5 text-white/45">{t.controlla.nota}</span>

@@ -31,7 +31,8 @@ test('the two ready ones are saved as they are, off until someone touches them',
     ]
   )
   // Nothing is lost going through the checks: no name too long and no field written wrong.
-  for (const ready of READY_AUTOMATIONS) assert.deepEqual(normalizeAutomation(ready), { ...ready, dal: 0, esito: undefined })
+  for (const ready of READY_AUTOMATIONS)
+    assert.deepEqual(normalizeAutomation(ready), { ...ready, dal: 0, esito: undefined })
   assert.equal(new Set([DIGEST_ID, ...READY_AUTOMATIONS.map((ready) => ready.id)]).size, READY_AUTOMATIONS.length + 1)
   assert.match(week.richiesta, /ricordi di me/)
   assert.match(week.richiesta, /non inventare impegni/)

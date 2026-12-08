@@ -30,9 +30,7 @@ export function MemoryTab({
 
   return (
     <TabPanel id="memoria" selected={tab}>
-      <p className="px-1 text-xs leading-5 text-white/45">
-        {t.memoria.dove}
-      </p>
+      <p className="px-1 text-xs leading-5 text-white/45">{t.memoria.dove}</p>
       {notebook && (
         <>
           <SettingsGroup>
@@ -80,9 +78,7 @@ export function MemoryTab({
             >
               {t.memoria.apri}
             </button>
-            <p className="mt-1 text-xs leading-5 text-white/45">
-              {t.memoria.file}
-            </p>
+            <p className="mt-1 text-xs leading-5 text-white/45">{t.memoria.file}</p>
             {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
           </div>
         </>

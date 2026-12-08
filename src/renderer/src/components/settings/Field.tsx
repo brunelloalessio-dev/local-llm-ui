@@ -9,7 +9,17 @@ import type { ReactNode } from 'react'
  * @param props.children the control
  * @returns the labelled block
  */
-export function Field({ label, hint, counter, children }: { label: string; hint?: string; counter?: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  counter,
+  children
+}: {
+  label: string
+  hint?: string
+  counter?: string
+  children: ReactNode
+}) {
   return (
     <div className="px-4 py-3">
       <label className="block">

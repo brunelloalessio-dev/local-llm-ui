@@ -21,7 +21,9 @@ export function useFindInChat(initialSearch: string | undefined) {
   const matches = !query
     ? []
     : (conversation?.messages ?? []).flatMap((message, index) => {
-        const names = attachmentsOf(message).map((doc) => doc.nome).join('\n')
+        const names = attachmentsOf(message)
+          .map((doc) => doc.nome)
+          .join('\n')
         const older = (message.versioni || []).map((version) => version.content).join('\n')
         const searched = `${message.content}\n${names}\n${older}`.toLocaleLowerCase('it')
         return searched.includes(query) ? [index] : []

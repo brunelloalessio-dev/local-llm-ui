@@ -97,7 +97,11 @@ export function readNotesFromFiles(notebooks: Notebook[]): Notebook[] {
     if (!existsSync(path)) return notebook
     try {
       // Windows Notepad ends lines with \r\n: the note stays the same on every computer.
-      const note = readFileSync(path, 'utf8').replace(/\u0000/g, '').replace(/\r\n/g, '\n').trim().slice(0, NOTE_MAX)
+      const note = readFileSync(path, 'utf8')
+        .replace(/\u0000/g, '')
+        .replace(/\r\n/g, '\n')
+        .trim()
+        .slice(0, NOTE_MAX)
       return note === notebook.nota ? notebook : { ...notebook, nota: note }
     } catch {
       return notebook

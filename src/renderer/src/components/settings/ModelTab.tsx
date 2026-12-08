@@ -78,9 +78,7 @@ export function ModelTab({
                 />
               </Field>
               {leavesComputer(form.openaiBaseUrl) && (
-                <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">
-                  {t.server.esce}
-                </p>
+                <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.server.esce}</p>
               )}
             </>
           ) : (
@@ -98,11 +96,13 @@ export function ModelTab({
         <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
       )}
       <SettingsGroup>
-        <Field
-          label={t.modello.nuove}
-          hint={t.modello.nuoveNota}
-        >
-          <input value={form.defaultModel} onChange={(event) => set('defaultModel', event.target.value)} className="field" spellCheck={false} />
+        <Field label={t.modello.nuove} hint={t.modello.nuoveNota}>
+          <input
+            value={form.defaultModel}
+            onChange={(event) => set('defaultModel', event.target.value)}
+            className="field"
+            spellCheck={false}
+          />
         </Field>
         <SettingRow
           name={t.modello.contesto}
@@ -173,9 +173,7 @@ export function ModelTab({
               </button>
             </div>
             {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
-            <p className="mt-1 text-xs leading-5 text-white/45">
-              {t.modello.pythonNota}
-            </p>
+            <p className="mt-1 text-xs leading-5 text-white/45">{t.modello.pythonNota}</p>
           </div>
         )}
       </SettingsGroup>

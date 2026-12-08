@@ -21,7 +21,8 @@ export const en: Testi = {
     sempre: { titolo: 'Forever', testo: 'They stay until you delete them.' },
     mese: {
       titolo: '30 days',
-      testo: 'Chats untouched for more than 30 days are deleted when Fioca reopens, except the two you can pin to the top.'
+      testo:
+        'Chats untouched for more than 30 days are deleted when Fioca reopens, except the two you can pin to the top.'
     },
     cambiaIdea: 'You can change your mind in Settings.',
     avanti: 'Next'

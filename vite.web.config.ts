@@ -13,7 +13,10 @@ export default defineConfig({
   },
   css: {
     postcss: {
-      plugins: [tailwindcss({ config: fileURLToPath(new URL('./tailwind.config.cjs', import.meta.url)) }), autoprefixer()]
+      plugins: [
+        tailwindcss({ config: fileURLToPath(new URL('./tailwind.config.cjs', import.meta.url)) }),
+        autoprefixer()
+      ]
     }
   },
   build: {

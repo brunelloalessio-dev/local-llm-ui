@@ -14,12 +14,23 @@ const FLAME_PACE = { thinking: '2.6s', working: '1.7s', writing: '1.1s' }
  * @returns the status line
  * @example <ActivityLine text="Scrivo…" phase="writing" />
  */
-export function ActivityLine({ text, phase, messageId }: { text: string; phase?: keyof typeof FLAME_PACE; messageId?: string }) {
+export function ActivityLine({
+  text,
+  phase,
+  messageId
+}: {
+  text: string
+  phase?: keyof typeof FLAME_PACE
+  messageId?: string
+}) {
   const pace = phase && FLAME_PACE[phase]
   // A shine runs across the text, except while the words are already arriving below.
   const shine = phase !== 'writing' || text !== 'Scrivo…'
   return (
-    <div className="flex items-center gap-2.5 text-sm leading-6 text-white/55" style={pace ? ({ '--passo': pace } as CSSProperties) : undefined}>
+    <div
+      className="flex items-center gap-2.5 text-sm leading-6 text-white/55"
+      style={pace ? ({ '--passo': pace } as CSSProperties) : undefined}
+    >
       <span className="candela-attesa shrink-0">
         <Mark size={26} lit />
       </span>

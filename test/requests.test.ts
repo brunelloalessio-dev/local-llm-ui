@@ -6,7 +6,14 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { notebooksFolder } from '../src/main/paths'
 import { createService } from '../src/main/service'
-import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
+import {
+  createConversation,
+  getConversation,
+  getSettings,
+  getState,
+  loadStore,
+  updateSettings
+} from '../src/main/store'
 import { OPERATION_NAMES } from '../src/shared/operations'
 import { receivedSettings, chatRequest } from '../src/shared/requests'
 
@@ -24,20 +31,39 @@ const fromComputer = { remoto: false }
 test('no operation fails on values of the wrong shape', async () => {
   // A «toString» that is not a function crashes whoever tries to turn it into text.
   const odd = { toString: 1, valueOf: 1 }
-  const fields = ['id', 'title', 'model', 'quadernoId', 'conversationId', 'messageId', 'tieni', 'fissata', 'mode', 'webSearch']
+  const fields = [
+    'id',
+    'title',
+    'model',
+    'quadernoId',
+    'conversationId',
+    'messageId',
+    'tieni',
+    'fissata',
+    'mode',
+    'webSearch'
+  ]
   const settingNames = Object.keys(getSettings())
   for (const value of [undefined, null, 7, true, '', 'x'.repeat(5000), [], ['a'], {}, odd]) {
     const body = Object.fromEntries([...fields, ...settingNames].map((field) => [field, value]))
     for (const name of OPERATION_NAMES) {
       // The trial would start the model, and the file would really open.
       if (name === 'provaAutomazione' || name === 'apriQuaderno') continue
-      for (const who of [fromOutside, fromComputer]) await assert.doesNotReject(async () => service[name](body, who), name)
+      for (const who of [fromOutside, fromComputer])
+        await assert.doesNotReject(async () => service[name](body, who), name)
     }
   }
 })
 
 test('settings of the wrong shape do not change the earlier ones', () => {
-  updateSettings({ numCtx: 12000, temperature: 0.7, maxResults: 3, retentionDays: 90, digestOra: '08:15', think: false })
+  updateSettings({
+    numCtx: 12000,
+    temperature: 0.7,
+    maxResults: 3,
+    retentionDays: 90,
+    digestOra: '08:15',
+    think: false
+  })
   const earlier = structuredClone(getSettings())
   service.saveSettings(
     {
@@ -70,7 +96,15 @@ test('a broken list of projects does not delete the projects or their files', ()
   const file = join(notebooksFolder(), 'casa.md')
   assert.ok(existsSync(file))
   const earlier = structuredClone(getSettings().quaderni)
-  for (const notebooks of ['x', null, [], {}, [null], [{ nome: 'senza id' }], [{ id: 'personale' }, { id: 'casa', nota: 5 }]]) {
+  for (const notebooks of [
+    'x',
+    null,
+    [],
+    {},
+    [null],
+    [{ nome: 'senza id' }],
+    [{ id: 'personale' }, { id: 'casa', nota: 5 }]
+  ]) {
     service.saveSettings({ quaderni: notebooks, nota: 'altro' }, fromOutside)
     assert.deepEqual(getSettings().quaderni, earlier, JSON.stringify(notebooks))
     assert.ok(existsSync(file))
@@ -112,7 +146,9 @@ test('a chat changes only with values that exist', () => {
   service.fissaConversazione({ id: chat.id, fissata: 'false' }, fromOutside)
   assert.equal(chat.fissata, true)
 
-  chat.messages = [{ id: 'm', role: 'assistant', content: 'Ciao', memoria: { righe: ['Abita a Torino.'], stato: 'proposta' } }]
+  chat.messages = [
+    { id: 'm', role: 'assistant', content: 'Ciao', memoria: { righe: ['Abita a Torino.'], stato: 'proposta' } }
+  ]
   service.decidiMemoria({ conversationId: chat.id, messageId: 'm', tieni: 'false' }, fromOutside)
   assert.equal(chat.messages[0].memoria?.stato, 'proposta')
 
@@ -127,15 +163,35 @@ test('a chat changes only with values that exist', () => {
 })
 
 test('a crooked reply request does not get in, one of Lume’s does', () => {
-  const good = { conversationId: 'c', userId: 'u', assistantId: 'a', text: 'Ciao', mode: 'chat', model: 'm', webSearch: false }
+  const good = {
+    conversationId: 'c',
+    userId: 'u',
+    assistantId: 'a',
+    text: 'Ciao',
+    mode: 'chat',
+    model: 'm',
+    webSearch: false
+  }
   assert.equal(chatRequest(good)?.text, 'Ciao')
-  for (const crooked of [null, 'ciao', { ...good, model: {} }, { ...good, mode: 'altro' }, { ...good, text: 3 }, { ...good, userId: '' }]) {
+  for (const crooked of [
+    null,
+    'ciao',
+    { ...good, model: {} },
+    { ...good, mode: 'altro' },
+    { ...good, text: 3 },
+    { ...good, userId: '' }
+  ]) {
     assert.equal(chatRequest(crooked), null)
   }
-  const cleaned = chatRequest({ ...good, image: 7, documento: { nome: 1 }, documenti: [{ nome: 'a', testo: 'b' }, null], versioni: [null, { content: 'x' }] })
+  const cleaned = chatRequest({
+    ...good,
+    image: 7,
+    documento: { nome: 1 },
+    documenti: [{ nome: 'a', testo: 'b' }, null],
+    versioni: [null, { content: 'x' }]
+  })
   assert.equal(cleaned?.image, undefined)
   assert.equal(cleaned?.documento, undefined)
   assert.equal(cleaned?.documenti?.length, 1)
   assert.equal(cleaned?.versioni?.length, 1)
 })
-

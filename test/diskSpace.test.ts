@@ -57,13 +57,18 @@ test('the room on the disk counts what is left to download, plus a margin', () =
 })
 
 test('the disk is looked at only if Ollama is on this computer', () => {
-  for (const url of ['http://127.0.0.1:11434', 'http://localhost:11434', 'http://[::1]:11434']) assert.ok(isLocalOllama(url), url)
+  for (const url of ['http://127.0.0.1:11434', 'http://localhost:11434', 'http://[::1]:11434'])
+    assert.ok(isLocalOllama(url), url)
   for (const url of ['http://192.168.1.5:11434', 'https://127.esempio.it', 'boh']) assert.ok(!isLocalOllama(url), url)
 })
 
 test('without space the download does not start, and Ollama is stopped', async () => {
-  assert.match(await downloadError('enorme:1b'), /^Sul disco non c’è abbastanza spazio\. Libera almeno .+ GB e riprova\.$/)
-  for (let attempt = 0; attempt < 50 && !requestClosed; attempt += 1) await new Promise((again) => setTimeout(again, 20))
+  assert.match(
+    await downloadError('enorme:1b'),
+    /^Sul disco non c’è abbastanza spazio\. Libera almeno .+ GB e riprova\.$/
+  )
+  for (let attempt = 0; attempt < 50 && !requestClosed; attempt += 1)
+    await new Promise((again) => setTimeout(again, 20))
   assert.ok(requestClosed)
 })
 

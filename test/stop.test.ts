@@ -21,13 +21,17 @@ const fake = createServer((req, res) => {
   req.on('data', (chunk) => (body += chunk))
   req.on('end', () => {
     if (JSON.parse(body).stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
-    if (mode === 'meta') return void res.write(JSON.stringify({ message: { content: 'Il primo punto è questo' } }) + '\n')
+    if (mode === 'meta')
+      return void res.write(JSON.stringify({ message: { content: 'Il primo punto è questo' } }) + '\n')
     if (mode === 'errore') {
       res.write(JSON.stringify({ message: { content: 'Quasi' } }) + '\n')
       return void res.end(JSON.stringify({ error: 'out of memory' }) + '\n')
     }
     if (mode === 'ricerche' && rounds++ === 0) {
-      const tool_calls = [0, 1, 2].map((index) => ({ index, function: { name: 'web_search', arguments: { query: `q${index}` } } }))
+      const tool_calls = [0, 1, 2].map((index) => ({
+        index,
+        function: { name: 'web_search', arguments: { query: `q${index}` } }
+      }))
       return void res.end(JSON.stringify({ message: { content: 'Cerco.', tool_calls }, done: true }) + '\n')
     }
     res.end(JSON.stringify({ message: { content: 'ok' }, done: true }) + '\n')
@@ -110,21 +114,25 @@ test('even after an error halfway, what can be read stays', async () => {
   assert.equal(getConversation(chat.id)!.transcript.at(-1)?.content, 'Quasi')
 })
 
-test('Stop during the search closes at once and does not start the others', { skip: process.platform === 'win32' }, async () => {
-  mode = 'ricerche'
-  rounds = 0
-  const chat = createConversation()
-  const events: ChatEvent[] = []
-  const work = startChat((event) => events.push(event), question(chat.id, 'prima domanda', true))
-  await until(() => existsSync(starts))
-  const since = Date.now()
-  stopChat()
-  // It closes in the same instant: the next message finds the context in order.
-  assert.ok(events.some((e) => e.type === 'aborted'))
-  await startChat(() => {}, question(chat.id, 'seconda domanda'))
-  await work
-  assert.ok(Date.now() - since < 5000)
-  assert.equal(readFileSync(starts, 'utf8').trim().split('\n').length, 1)
-  assert.deepEqual(roles(chat.id), ['user', 'assistant', 'user', 'assistant'])
-  assert.equal(getConversation(chat.id)!.transcript[1].content, 'Cerco.')
-})
+test(
+  'Stop during the search closes at once and does not start the others',
+  { skip: process.platform === 'win32' },
+  async () => {
+    mode = 'ricerche'
+    rounds = 0
+    const chat = createConversation()
+    const events: ChatEvent[] = []
+    const work = startChat((event) => events.push(event), question(chat.id, 'prima domanda', true))
+    await until(() => existsSync(starts))
+    const since = Date.now()
+    stopChat()
+    // It closes in the same instant: the next message finds the context in order.
+    assert.ok(events.some((e) => e.type === 'aborted'))
+    await startChat(() => {}, question(chat.id, 'seconda domanda'))
+    await work
+    assert.ok(Date.now() - since < 5000)
+    assert.equal(readFileSync(starts, 'utf8').trim().split('\n').length, 1)
+    assert.deepEqual(roles(chat.id), ['user', 'assistant', 'user', 'assistant'])
+    assert.equal(getConversation(chat.id)!.transcript[1].content, 'Cerco.')
+  }
+)
