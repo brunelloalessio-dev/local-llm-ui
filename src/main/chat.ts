@@ -4,11 +4,11 @@ import { powerSaveBlocker } from 'electron'
 import type { ChatStart } from '../shared/types'
 import { getConversation, setActive } from './store'
 import { type Emit, finishReply } from './reply/running'
-import { scrivi } from './reply/write'
-import { riassumendo } from './reply/summary'
+import { writeReply } from './reply/write'
+import { summarizing } from './reply/summary'
 
 export { replyInProgress, isWriting } from './reply/running'
-export { compattaConversazione } from './reply/summary'
+export { compactConversation } from './reply/summary'
 
 /** The reply in progress, so that Stop and a new message can abort it. */
 let current: AbortController | null = null
@@ -19,7 +19,7 @@ export const BUSY = 'Il computer sta già rispondendo. Aspetta che finisca, oppu
 /** The Stop button: aborts the reply being written and a summary in progress, if any. */
 export function stopChat(): void {
   current?.abort()
-  riassumendo?.abort()
+  summarizing?.abort()
 }
 
 /**
@@ -28,7 +28,7 @@ export function stopChat(): void {
  *
  * @param emit - sends each event of the reply to every connected client
  * @param request - the message to answer, with the ids chosen by whoever sent it
- * @param options.automatico - nobody typed this chat, so it does not become the open one
+ * @param options.automatic - nobody typed this chat, so it does not become the open one
  */
 export async function startChat(emit: Emit, request: ChatStart, { automatico: automatic = false } = {}): Promise<void> {
   current?.abort()
@@ -38,7 +38,7 @@ export async function startChat(emit: Emit, request: ChatStart, { automatico: au
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   try {
     if (!automatic && getConversation(request.conversationId)) setActive(request.conversationId)
-    await scrivi(emit, request, controller)
+    await writeReply(emit, request, controller)
   } catch (error) {
     emit({
       type: 'error',

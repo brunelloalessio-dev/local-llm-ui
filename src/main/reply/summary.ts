@@ -7,10 +7,10 @@ import { getConversation, getSettings, saveConversation } from '../store'
 import { isWriting } from './running'
 
 /** The compaction in progress: Stop aborts it too. */
-export let riassumendo: AbortController | null = null
+export let summarizing: AbortController | null = null
 
 /** Prompt that turns a chat into a summary the model can carry on from. */
-const RIASSUNTO = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
+const SUMMARY_PROMPT = `Riassumi la chat in italiano, così un assistente può continuare senza i messaggi originali.
 Tieni decisioni, fatti, nomi, numeri e il contenuto utile dei documenti.
 Niente preamboli e niente elenchi di fonti.`
 
@@ -19,85 +19,85 @@ Niente preamboli e niente elenchi di fonti.`
  *
  * @param settings - the model server and context size
  * @param model - the model that writes the summary
- * @param testo - the chat as plain text
+ * @param text - the chat as plain text
  * @param signal - aborts the work
- * @param avanzamento - receives progress messages when there are several parts
+ * @param onProgress - receives progress messages when there are several parts
  * @returns the part summaries joined together
  * @throws if aborted, or if the model writes nothing
  */
-async function riassumi(
+async function summarize(
   settings: Settings,
   model: string,
-  testo: string,
+  text: string,
   signal: AbortSignal,
-  avanzamento: (testo: string) => void
+  onProgress: (text: string) => void
 ): Promise<string> {
-  const parti = splitIntoParts(testo, partSize(documentBudget(settings.numCtx, settings.provider === 'openai')))
-  const perParte = Math.max(600, Math.min(2000, Math.floor(4000 / parti.length)))
-  const riassunti: string[] = []
-  for (const [indice, parte] of parti.entries()) {
+  const parts = splitIntoParts(text, partSize(documentBudget(settings.numCtx, settings.provider === 'openai')))
+  const perPart = Math.max(600, Math.min(2000, Math.floor(4000 / parts.length)))
+  const summaries: string[] = []
+  for (const [index, part] of parts.entries()) {
     signal.throwIfAborted()
-    const piu = parti.length > 1
-    if (piu) avanzamento(`Riassumo la chat: parte ${indice + 1} di ${parti.length}…`)
+    const several = parts.length > 1
+    if (several) onProgress(`Riassumo la chat: parte ${index + 1} di ${parts.length}…`)
     const raw = await askOnce(
       settings,
       model,
-      `${RIASSUNTO} Massimo ${perParte} caratteri.`,
-      piu ? `Parte ${indice + 1} di ${parti.length} della chat:\n\n${parte}` : parte,
+      `${SUMMARY_PROMPT} Massimo ${perPart} caratteri.`,
+      several ? `Parte ${index + 1} di ${parts.length} della chat:\n\n${part}` : part,
       AbortSignal.any([signal, AbortSignal.timeout(180_000)])
     )
-    const pulito = raw.replace(/\s+\n/g, '\n').trim().slice(0, perParte * 2)
-    if (!pulito) throw new Error('Il modello non ha scritto il riassunto. Controlla che risponda e riprova.')
-    riassunti.push(pulito)
+    const cleaned = raw.replace(/\s+\n/g, '\n').trim().slice(0, perPart * 2)
+    if (!cleaned) throw new Error('Il modello non ha scritto il riassunto. Controlla che risponda e riprova.')
+    summaries.push(cleaned)
   }
-  return riassunti.join('\n\n')
+  return summaries.join('\n\n')
 }
 
 /**
  * Replaces the model's context with a summary. The messages shown in the chat stay.
  *
  * @param id - the chat to compact
- * @param avanzamento - receives progress messages
+ * @param onProgress - receives progress messages
  * @returns `ok`, or the reason in words the user can read
  */
-export async function compattaConversazione(
+export async function compactConversation(
   id: string,
-  avanzamento: (testo: string) => void = () => {}
+  onProgress: (text: string) => void = () => {}
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
   if (isWriting()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
-  if (riassumendo) return { ok: false, errore: 'Sto già riassumendo una chat.' }
+  if (summarizing) return { ok: false, errore: 'Sto già riassumendo una chat.' }
   const conversation = getConversation(id)
   if (!conversation || conversation.messages.length < 2) {
     return { ok: false, errore: 'Servono almeno un paio di messaggi.' }
   }
-  const turni = conversation.transcript
-  const quanti = turni.length
-  const testo = textToSummarize(turni)
-  if (testo.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
+  const turns = conversation.transcript
+  const count = turns.length
+  const text = textToSummarize(turns)
+  if (text.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
   const settings = getSettings()
   const controller = new AbortController()
-  riassumendo = controller
-  const sveglio = powerSaveBlocker?.start('prevent-app-suspension')
-  let riassunto = ''
+  summarizing = controller
+  const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
+  let summary = ''
   try {
-    riassunto = await riassumi(settings, conversation.model || settings.defaultModel, testo, controller.signal, avanzamento)
+    summary = await summarize(settings, conversation.model || settings.defaultModel, text, controller.signal, onProgress)
   } catch (error) {
     if (controller.signal.aborted) return { ok: false, errore: 'Riassunto interrotto.' }
     const message = error instanceof Error ? error.message : ''
     return { ok: false, errore: message || 'Non riesco a riassumere adesso.' }
   } finally {
-    riassumendo = null
-    if (sveglio !== undefined) powerSaveBlocker.stop(sveglio)
+    summarizing = null
+    if (keepAwake !== undefined) powerSaveBlocker.stop(keepAwake)
   }
-  const fresco = getConversation(id)
-  if (!fresco) return { ok: false, errore: 'Chat non trovata.' }
+  const fresh = getConversation(id)
+  if (!fresh) return { ok: false, errore: 'Chat non trovata.' }
   // A message that arrived meanwhile from another device must not vanish from the context.
-  if (fresco.transcript !== turni || fresco.transcript.length !== quanti) {
+  if (fresh.transcript !== turns || fresh.transcript.length !== count) {
     return { ok: false, errore: 'Intanto la chat è cambiata. Riprova.' }
   }
-  fresco.transcript = turnsFromSummary(riassunto)
-  fresco.contestoCompatto = true
-  delete fresco.contestoToken
-  saveConversation(fresco)
+  fresh.transcript = turnsFromSummary(summary)
+  fresh.contestoCompatto = true
+  delete fresh.contestoToken
+  saveConversation(fresh)
   return { ok: true }
 }

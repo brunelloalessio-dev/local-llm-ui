@@ -5,7 +5,7 @@ import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../sha
 import type { Settings } from '../shared/types'
 import { provaOra } from './automazioni'
 import { setOpenAtLogin } from './loginItem'
-import { compattaConversazione, BUSY, replyInProgress, stopChat } from './chat'
+import { compactConversation, BUSY, replyInProgress, stopChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
@@ -188,7 +188,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
 
     compattaChat: async (corpo, chi) => {
       const id = boundedText(corpo.id)
-      const result = await compattaConversazione(id, (text) => publish({ type: 'activity', conversationId: id, text }))
+      const result = await compactConversation(id, (text) => publish({ type: 'activity', conversationId: id, text }))
       return { ...result, state: fotografia(chi) }
     },
 

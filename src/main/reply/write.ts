@@ -12,9 +12,9 @@ import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from '../prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation } from '../store'
 import { ToolError, runTool, type ToolPayload } from '../tools'
 import { type Emit, finishReply, setWriting } from './running'
-import { titleFrom, base64Foto, documentiRichiesta, versioniRichiesta, assistantMessage } from './request'
-import { traceFrom, contoFatto } from './traces'
-import { proponi } from './suggestions'
+import { titleFrom, photoBase64, requestDocuments, requestVersions, assistantMessage } from './request'
+import { traceFrom, runCalculation } from './traces'
+import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
 
 /**
@@ -26,7 +26,7 @@ import { finishError, aborted } from './outcome'
  * @param request - the message to answer
  * @param controller - aborting it stops the reply
  */
-export async function scrivi(emit: Emit, request: ChatStart, controller: AbortController): Promise<void> {
+export async function writeReply(emit: Emit, request: ChatStart, controller: AbortController): Promise<void> {
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
     emit({
@@ -39,11 +39,11 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   }
 
   const text = request.text.trim()
-  const foto = base64Foto(request.image)
-  const documenti = documentiRichiesta(request)
-  const corpo = [text, ...documenti.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
-  const perIlModello = corpo || (foto ? 'Guarda questa foto.' : '')
-  if (!perIlModello) {
+  const photo = photoBase64(request.image)
+  const documents = requestDocuments(request)
+  const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
+  const forModel = body || (photo ? 'Guarda questa foto.' : '')
+  if (!forModel) {
     emit({
       type: 'error',
       conversationId: request.conversationId,
@@ -56,82 +56,82 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   conversation.mode = request.mode
   conversation.model = request.model
   conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documenti[0]?.nome || 'Foto')
+  if (conversation.title === 'Nuova chat') conversation.title = titleFrom(text || documents[0]?.nome || 'Foto')
 
   const userMessage: UiMessage = {
     id: request.userId,
     role: 'user',
     content: text,
-    image: foto ? request.image : undefined,
-    ...withAttachments(documenti)
+    image: photo ? request.image : undefined,
+    ...withAttachments(documents)
   }
   const draft: UiMessage = {
     id: request.assistantId,
     role: 'assistant',
     content: '',
     traces: [],
-    versioni: versioniRichiesta(request.versioni)
+    versioni: requestVersions(request.versioni)
   }
   conversation.messages.push(userMessage, draft)
   // Only the latest photo goes to the model: older ones are dropped from its context.
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
-  const spazio = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
-  const aParti = tooLong(documenti, spazio)
-  const richiestaBreve = text || 'Dimmi cosa contiene.'
+  const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
+  const inParts = tooLong(documents, budget)
+  const shortRequest = text || 'Dimmi cosa contiene.'
   // A long document never goes in whole: until it has been read, only its name is there.
-  const turno: OllamaMessage = {
+  const turn: OllamaMessage = {
     role: 'user',
-    content: aParti
-      ? [richiestaBreve, ...documenti.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
-      : perIlModello,
+    content: inParts
+      ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
+      : forModel,
     ora: oraAdesso()
   }
-  if (foto) turno.images = [foto]
-  conversation.transcript.push(turno)
+  if (photo) turn.images = [photo]
+  conversation.transcript.push(turn)
   saveConversation(conversation)
   setWriting({ conversationId: conversation.id, messageId: draft.id, controller })
 
   /** Where the current round starts in the text on screen. */
-  let inizioGiro = 0
+  let roundStart = 0
   /** Where an unfinished search round starts in the model's context. */
-  let giroAperto: number | null = null
+  let openRound: number | null = null
   // Only the time the reasoning is arriving counts, not model loading or searches.
-  let pensaDa = 0
-  let pensato = 0
+  let thinkingSince = 0
+  let thoughtMs = 0
   /** Stops the reasoning timer and adds the elapsed time to the draft. */
-  const chiudiPensiero = () => {
-    if (!pensaDa) return
-    pensato += Date.now() - pensaDa
-    pensaDa = 0
-    draft.ragionato = Math.max(1, Math.round(pensato / 1000))
+  const endThinking = () => {
+    if (!thinkingSince) return
+    thoughtMs += Date.now() - thinkingSince
+    thinkingSince = 0
+    draft.ragionato = Math.max(1, Math.round(thoughtMs / 1000))
   }
   // ! What is on screen stays in the model's context too, or «continue» has nothing to start from.
   // ! A half-done search round is removed: every tool call needs its result.
   /** Moves the partial answer of the current round into the model's context. */
-  const tieniParziale = () => {
-    chiudiPensiero()
-    if (giroAperto !== null) conversation.transcript.length = giroAperto
-    giroAperto = null
-    const parziale = draft.content.slice(inizioGiro)
-    if (parziale.trim()) conversation.transcript.push({ role: 'assistant', content: parziale })
-    inizioGiro = draft.content.length
+  const keepPartial = () => {
+    endThinking()
+    if (openRound !== null) conversation.transcript.length = openRound
+    openRound = null
+    const partial = draft.content.slice(roundStart)
+    if (partial.trim()) conversation.transcript.push({ role: 'assistant', content: partial })
+    roundStart = draft.content.length
   }
   // Stop closes the reply in the same instant, before another message can arrive:
   // whatever finishes afterwards no longer touches the chat.
   /** Abort listener: keeps the partial answer, saves and reports the interruption. */
-  const interrompi = () => {
-    tieniParziale()
+  const interrupt = () => {
+    keepPartial()
     compactPages(conversation.transcript)
     aborted(emit, conversation)
   }
-  controller.signal.addEventListener('abort', interrompi, { once: true })
+  controller.signal.addEventListener('abort', interrupt, { once: true })
   /** Removes the abort listener: from here on, Stop no longer rewrites this reply. */
-  const chiusa = () => controller.signal.removeEventListener('abort', interrompi)
+  const detach = () => controller.signal.removeEventListener('abort', interrupt)
   /** Closes the reply with an error. @param message - what the user reads */
-  const fallita = (message: string) => {
-    chiusa()
+  const fail = (message: string) => {
+    detach()
     finishError(emit, conversation, draft.id, message)
   }
 
@@ -147,11 +147,11 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   const coldStart =
     status.gestisceMemoria !== false && !isCloudModel(request.model, status.remoti) && !modelIsLoaded(status, request.model)
   if (!status.online) {
-    fallita(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
+    fail(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
     return
   }
   if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
-    fallita(
+    fail(
       openai
         ? `Il modello «${request.model}» non risulta su questo server.`
         : `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
@@ -171,29 +171,29 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   let web = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
-  const quaderno = notebookOf(settings, conversation.quadernoId)
+  const notebook = notebookOf(settings, conversation.quadernoId)
   const system = systemPrompt(
     request.mode,
     request.webSearch,
-    quaderno ? quaderno.nota : notebookNote(settings, conversation.quadernoId),
-    quaderno?.consegna,
-    quaderno?.fonti,
+    notebook ? notebook.nota : notebookNote(settings, conversation.quadernoId),
+    notebook?.consegna,
+    notebook?.fonti,
     // Depends only on server and model, so the instructions do not change within one chat.
     externalService(settings, request.model, status.remoti) !== null
   )
 
   try {
-    if (aParti) {
-      const appunti = await leggiAParti(settings, request.model, richiestaBreve, documenti, spazio, controller.signal, (testo) =>
-        emit({ type: 'activity', conversationId: conversation.id, text: testo })
+    if (inParts) {
+      const notes = await leggiAParti(settings, request.model, shortRequest, documents, budget, controller.signal, (text) =>
+        emit({ type: 'activity', conversationId: conversation.id, text: text })
       )
       if (controller.signal.aborted) return
-      turno.content = appunti
+      turn.content = notes
       saveConversation(conversation)
     }
     for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
       if (controller.signal.aborted) return
-      inizioGiro = draft.content.length
+      roundStart = draft.content.length
       if (!(coldStart && round === 1)) {
         emit({
           type: 'activity',
@@ -212,28 +212,28 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
           signal: controller.signal,
           onContent: (delta) => {
             if (controller.signal.aborted) return
-            chiudiPensiero()
+            endThinking()
             if (!draft.content) {
               emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
             }
-            const da = draft.content.length
+            const from = draft.content.length
             draft.content += delta
-            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta, da })
+            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta, da: from })
           },
           onThinking: (delta) => {
             if (controller.signal.aborted) return
-            pensaDa ||= Date.now()
-            const da = draft.thinking?.length ?? 0
+            thinkingSince ||= Date.now()
+            const from = draft.thinking?.length ?? 0
             draft.thinking = `${draft.thinking || ''}${delta}`
-            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da })
+            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da: from })
           }
         }
       )
       if (controller.signal.aborted) return
-      chiudiPensiero()
+      endThinking()
 
       if (result.toolCalls.length && round < LIMITS.maxRounds) {
-        giroAperto = conversation.transcript.length
+        openRound = conversation.transcript.length
         conversation.transcript.push({
           role: 'assistant',
           content: result.content,
@@ -243,16 +243,16 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
         for (const call of result.toolCalls) {
           const args = call.function.arguments || {}
           /** Records a step on screen and its result in the model's context. */
-          const aggiungi = (trace: ToolTrace, risposta: string) => {
-            const indice = draft.traces?.length ?? 0
+          const addTrace = (trace: ToolTrace, answer: string) => {
+            const index = draft.traces?.length ?? 0
             draft.traces = [...(draft.traces || []), trace]
-            emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice })
-            conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: risposta })
+            emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
+            conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: answer })
           }
           if (call.function.name === 'calcola') {
             emit({ type: 'activity', conversationId: conversation.id, text: 'Faccio i conti…' })
-            const { trace, risposta } = contoFatto(args)
-            aggiungi(trace, risposta)
+            const { trace, risposta: answer } = runCalculation(args)
+            addTrace(trace, answer)
             continue
           }
           const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
@@ -271,18 +271,18 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
             if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
             // The model can ask for a search even when we did not offer it.
             if (!web) throw new ToolError('La ricerca web è spenta.', false)
-            const pagina = pageChars(settings.numCtx, settings.provider === 'openai')
-            payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pagina)
+            const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')
+            payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pageLimit)
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
             payload = { error: message }
             if (error instanceof ToolError && error.missingPython) pythonBroken = true
           }
           if (controller.signal.aborted) return
-          aggiungi(traceFrom(name, args, payload), JSON.stringify(payload))
+          addTrace(traceFrom(name, args, payload), JSON.stringify(payload))
         }
-        giroAperto = null
-        inizioGiro = draft.content.length
+        openRound = null
+        roundStart = draft.content.length
         saveConversation(conversation)
         // Only once: without the search tools the model carries on with the calculator.
         if (pythonBroken && web) {
@@ -299,22 +299,22 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
       }
 
       if (result.content.trim()) {
-        chiusa()
+        detach()
         conversation.transcript.push({
           role: 'assistant',
           content: result.content,
           thinking: result.thinking || undefined
         })
-        const pieno = charCount(conversation.transcript)
+        const fullChars = charCount(conversation.transcript)
         compactPages(conversation.transcript)
         // The shortened pages will no longer take up room at the next message.
         conversation.contestoToken = result.token
-          ? Math.max(1, result.token - tokensFrom(pieno - charCount(conversation.transcript)))
+          ? Math.max(1, result.token - tokensFrom(fullChars - charCount(conversation.transcript)))
           : undefined
         saveConversation(conversation)
         finishReply(controller)
         emit({ type: 'done', conversation })
-        await proponi(emit, conversation, draft.id, perIlModello, result.content, controller.signal)
+        await suggest(emit, conversation, draft.id, forModel, result.content, controller.signal)
         return
       }
 
@@ -331,17 +331,17 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
 
     const visible = assistantMessage(conversation, draft.id)
     if (!visible.content.trim()) {
-      fallita('Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.')
+      fail('Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.')
       return
     }
-    chiusa()
+    detach()
     saveConversation(conversation)
     finishReply(controller)
     emit({ type: 'done', conversation })
-    await proponi(emit, conversation, draft.id, perIlModello, visible.content, controller.signal)
+    await suggest(emit, conversation, draft.id, forModel, visible.content, controller.signal)
   } catch (error) {
     if (controller.signal.aborted) return
-    tieniParziale()
-    fallita(error instanceof Error ? error.message : String(error))
+    keepPartial()
+    fail(error instanceof Error ? error.message : String(error))
   }
 }

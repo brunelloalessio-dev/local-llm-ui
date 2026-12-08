@@ -25,8 +25,8 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
     const results = payload.results || []
     const lines = results.map((result, index) => {
       const title = result.title || result.url || 'Senza titolo'
-      const quando = [result.source, result.date].filter(Boolean).join(' · ')
-      return [`${index + 1}. ${title}`, quando, result.url, result.snippet].filter(Boolean).join('\n')
+      const when = [result.source, result.date].filter(Boolean).join(' · ')
+      return [`${index + 1}. ${title}`, when, result.url, result.snippet].filter(Boolean).join('\n')
     })
     if (payload.nota) lines.push(payload.nota)
     if (!lines.length) lines.push('Nessun risultato.')
@@ -35,7 +35,7 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
       name,
       label: `Ho cercato: ${query || 'query vuota'}`,
       detail: lines.join('\n\n'),
-      sources: fonti(results)
+      sources: sourcesFrom(results)
     }
   }
   const url = payload.url || String(args.url || '')
@@ -51,7 +51,7 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
     name,
     label: `Ho letto: ${payload.title || host}`,
     detail: [url, preview].filter(Boolean).join('\n\n'),
-    sources: fonti([{ title: payload.title || host, url }])
+    sources: sourcesFrom([{ title: payload.title || host, url }])
   }
 }
 
@@ -62,17 +62,17 @@ export function traceFrom(name: 'web_search' | 'fetch_page', args: Record<string
  * @param args - expects `espressione`
  * @returns `risposta` for the model (JSON) and `trace` for the screen
  */
-export function contoFatto(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
-  const espressione = String(args.espressione ?? '').trim()
-  const conto = calculate(espressione)
-  const breve = espressione.length > 60 ? `${espressione.slice(0, 60)}…` : espressione
+export function runCalculation(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
+  const expression = String(args.espressione ?? '').trim()
+  const calculation = calculate(expression)
+  const short = expression.length > 60 ? `${expression.slice(0, 60)}…` : expression
   return {
-    risposta: JSON.stringify(conto),
+    risposta: JSON.stringify(calculation),
     trace: {
       id: crypto.randomUUID(),
       name: 'calcola',
-      label: 'errore' in conto ? `Conto da rifare: ${breve}` : `Ho calcolato: ${breve}`,
-      detail: 'errore' in conto ? conto.errore : `${espressione}\n= ${conto.risultato}`
+      label: 'errore' in calculation ? `Conto da rifare: ${short}` : `Ho calcolato: ${short}`,
+      detail: 'errore' in calculation ? calculation.errore : `${expression}\n= ${calculation.risultato}`
     }
   }
 }
@@ -83,7 +83,7 @@ export function contoFatto(args: Record<string, unknown>): { risposta: string; t
  * @param results - titles and addresses as the tool returned them
  * @returns each address once, with a title (the address if there is none)
  */
-export function fonti(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
+export function sourcesFrom(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
   const seen = new Set<string>()
   const out: { title: string; url: string }[] = []
   for (const result of results) {

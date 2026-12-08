@@ -20,7 +20,7 @@ export function titleFrom(text: string): string {
  * @param dataUrl - the `data:image/...` URL sent by the client
  * @returns the bare base64, or null if missing, malformed or too big
  */
-export function base64Foto(dataUrl: string | undefined): string | null {
+export function photoBase64(dataUrl: string | undefined): string | null {
   if (!dataUrl) return null
   const match = dataUrl.match(/^data:image\/(?:jpeg|jpg|png|webp);base64,([a-z0-9+/=\s]+)$/i)
   if (!match) return null
@@ -35,12 +35,12 @@ export function base64Foto(dataUrl: string | undefined): string | null {
  * @param input - the document as received
  * @returns the safe copy, marked `tagliato` if truncated, or null if empty
  */
-function documentoPulito(input: Attachment | undefined): Attachment | null {
+function cleanDocument(input: Attachment | undefined): Attachment | null {
   if (!input) return null
-  const nome = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
-  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENT_MAX)
-  if (!nome || !testo) return null
-  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX }
+  const name = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
+  const text = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENT_MAX)
+  if (!name || !text) return null
+  return { nome: name, testo: text, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX }
 }
 
 /**
@@ -49,12 +49,12 @@ function documentoPulito(input: Attachment | undefined): Attachment | null {
  * @param request - may carry `documenti` or the single `documento`
  * @returns the usable documents, possibly none
  */
-export function documentiRichiesta(request: ChatStart): Attachment[] {
-  const grezzi = request.documenti?.length ? request.documenti : request.documento ? [request.documento] : []
+export function requestDocuments(request: ChatStart): Attachment[] {
+  const rawItems = request.documenti?.length ? request.documenti : request.documento ? [request.documento] : []
   const out: Attachment[] = []
-  for (const item of grezzi) {
-    const pulito = documentoPulito(item)
-    if (pulito) out.push(pulito)
+  for (const item of rawItems) {
+    const cleaned = cleanDocument(item)
+    if (cleaned) out.push(cleaned)
     if (out.length === 2) break
   }
   return out
@@ -67,7 +67,7 @@ export function documentiRichiesta(request: ChatStart): Attachment[] {
  * @param input - the versions as received
  * @returns the safe versions, or undefined if there are none
  */
-export function versioniRichiesta(input: ReplyVersion[] | undefined): ReplyVersion[] | undefined {
+export function requestVersions(input: ReplyVersion[] | undefined): ReplyVersion[] | undefined {
   if (!Array.isArray(input)) return undefined
   const out: ReplyVersion[] = []
   for (const item of input) {
