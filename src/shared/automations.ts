@@ -75,6 +75,7 @@ const capitalized = (text: string): string => text.charAt(0).toUpperCase() + tex
  *
  * @param days Weekdays as in Date.getDay().
  * @param texts Words of the language.
+ * @returns The line to show, capitalised.
  * @example repeatLabel([1, 2, 3, 4, 5], italian) // 'Dal lunedì al venerdì'
  */
 export function repeatLabel(days: number[], texts: AutomationTexts): string {
@@ -122,6 +123,7 @@ export function nextRunLabel(automation: Automation, now: Date, texts: Automatio
  * @param automation Only its `esito` is read.
  * @param now Current time, to say «today».
  * @param texts Words of the language.
+ * @returns The line to show.
  */
 export function lastRunLabel({ esito: outcome }: Automation, now: Date, texts: AutomationTexts): string {
   if (!outcome) return texts.neverRun
@@ -316,6 +318,7 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
  *
  * @param automations The saved ones.
  * @param texts Words of the language: name and request are written in it.
+ * @returns The proposals still to offer.
  */
 export function readyToShow(automations: Automation[], texts: AutomationTexts): ReadyAutomation[] {
   return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id)).map(
@@ -323,7 +326,11 @@ export function readyToShow(automations: Automation[], texts: AutomationTexts): 
   )
 }
 
-/** The small line under a proposal: one that does not run daily says so before being switched on. */
+/**
+ * The small line under a proposal: one that does not run daily says so before being switched on.
+ *
+ * @returns The line to show.
+ */
 export function readyLine({ giorni: days }: ReadyAutomation, texts: AutomationTexts): string {
   return days.length === 7 ? texts.readyHint : texts.readyOn(texts.midSentence(repeatLabel(days, texts)))
 }
@@ -338,6 +345,7 @@ function isOriginalDigest(automation: ReadyAutomation): boolean {
  *
  * @param automation The automation that ran.
  * @param when Day of the run.
+ * @returns The title.
  * @example chatTitle(automation, new Date(2026, 11, 8)) // 'Notizie a pranzo · 08/12'
  */
 export function chatTitle(automation: Automation, when: Date): string {
@@ -350,6 +358,7 @@ export function chatTitle(automation: Automation, when: Date): string {
  *
  * @param automation The automation that ran.
  * @param texts Words of the language.
+ * @returns The text of the notification.
  */
 export function doneMessage(automation: Automation, texts: AutomationTexts): string {
   return isOriginalDigest(automation) ? texts.digestReady : texts.replyReady(automation.nome)
@@ -360,6 +369,7 @@ export function doneMessage(automation: Automation, texts: AutomationTexts): str
  *
  * @param automation The automation.
  * @param texts Words of the language.
+ * @returns The name for the screen.
  */
 export function shownName(automation: ReadyAutomation, texts: AutomationTexts): string {
   return isOriginalDigest(automation) ? texts.digestName : automation.nome
