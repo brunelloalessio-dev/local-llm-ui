@@ -427,8 +427,8 @@ export function ChatPane({
             onChange={onDraft}
             image={image}
             onImage={onImage}
-            documenti={documenti}
-            onDocumenti={onDocumenti}
+            documents={documenti}
+            onDocuments={onDocumenti}
             onSubmit={() => onSend()}
             onStop={onStop}
             busy={busy}
@@ -442,7 +442,7 @@ export function ChatPane({
             think={think}
             onThink={onThink}
             disabled={!online}
-            spazio={documentBudget(numCtx, status?.gestisceMemoria === false)}
+            space={documentBudget(numCtx, status?.gestisceMemoria === false)}
           />
           <DoveVa esterno={esterno} percento={percento} web={webSearch} />
         </div>

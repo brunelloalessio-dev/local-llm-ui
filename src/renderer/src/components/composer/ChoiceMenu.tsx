@@ -8,17 +8,17 @@ import { Check, ChevronDown } from 'lucide-react'
  * @param props.value id of the chosen entry
  * @param props.display text on the closed button
  * @param props.disabled whether it can be opened
- * @param props.compatto limits the width of the button
+ * @param props.compact limits the width of the button
  * @param props.items entries; one with an empty id cannot be chosen
  * @param props.onChange called with the id picked
  * @returns the button and its menu
  */
-export function MenuScelta({
+export function ChoiceMenu({
   label,
   value,
   display,
   disabled,
-  compatto,
+  compact,
   items,
   onChange
 }: {
@@ -26,7 +26,7 @@ export function MenuScelta({
   value: string
   display: string
   disabled: boolean
-  compatto?: boolean
+  compact?: boolean
   items: { id: string; label: string; hint?: string }[]
   onChange: (id: string) => void
 }) {
@@ -37,7 +37,7 @@ export function MenuScelta({
           type="button"
           disabled={disabled}
           aria-label={label}
-          className={`flex h-9 min-w-0 items-center gap-1 rounded-full px-2.5 text-xs text-[#f4efe6]/80 hover:bg-white/[0.06] disabled:opacity-40 ${compatto ? 'max-w-[7.5rem]' : ''}`}
+          className={`flex h-9 min-w-0 items-center gap-1 rounded-full px-2.5 text-xs text-[#f4efe6]/80 hover:bg-white/[0.06] disabled:opacity-40 ${compact ? 'max-w-[7.5rem]' : ''}`}
         >
           <span className="truncate">{display}</span>
           <ChevronDown size={12} className="shrink-0 text-white/40" />
