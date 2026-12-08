@@ -8,7 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Wi
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
-Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In cima alle **Impostazioni**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
+Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
 
 Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
@@ -121,7 +121,7 @@ Ogni progetto ha:
 - le **cose da ricordare**: fatti, fino a 20.000 caratteri. Più sono lunghe, meno contesto resta al dialogo. Sono anche un file nella cartella `llm-locale/quaderni` dentro Documenti: **Apri le cose da ricordare come file** lo apre, e le modifiche salvate vengono rilette;
 - le **fonti**: un sito o un feed per riga, che il digest legge per primi.
 
-Per le chat fuori dai progetti le stesse tre cose stanno in Impostazioni.
+Per le chat fuori dai progetti le stesse tre cose stanno in **Impostazioni › Memoria**.
 
 Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge a quelle cose da ricordare (del progetto, se la chat è in un progetto), **No** lo scarta. Niente viene scritto da solo.
 
@@ -147,7 +147,7 @@ Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Sa
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 
-**Con il QR, senza scrivere l'indirizzo.** Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono. Il tasto è in **Prime prove › Metti Fioca sul telefono**, alla riga **Telefono** di **Prepariamo Fioca** e nelle **Impostazioni**, sotto **Telefono e altri computer**. Con il codice acceso il QR contiene il codice: chi lo inquadra entra.
+**Con il QR, senza scrivere l'indirizzo.** Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono. Il tasto è in **Prime prove › Metti Fioca sul telefono**, alla riga **Telefono** di **Prepariamo Fioca** e in **Impostazioni › Telefono**. Con il codice acceso il QR contiene il codice: chi lo inquadra entra.
 
 **Sul telefono.** Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Fioca è chiusa compare una candela spenta con **Fioca non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può. Compare anche aprendo l’icona a computer spento, se il telefono si è collegato negli ultimi 30 giorni.
 

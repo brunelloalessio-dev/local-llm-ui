@@ -19,6 +19,7 @@ export const it = {
     cambiaIdea: 'Puoi cambiare idea nelle Impostazioni.',
     avanti: 'Avanti'
   },
+  impostazioni: { generali: 'Generali', modello: 'Modello', memoria: 'Memoria', telefono: 'Telefono', dati: 'Dati' },
   lingua: {
     automatica: 'Automatica',
     spiegazione: 'Automatica segue il dispositivo. Per ora in inglese ci sono solo le domande del primo avvio.'

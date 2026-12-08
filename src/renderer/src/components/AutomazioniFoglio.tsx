@@ -15,6 +15,7 @@ import { progettiDi } from '../../../shared/quaderni'
 import { MODES, type AutomazioneRisultato, type Mode, type PersistedState, type Quaderno } from '../../../shared/types'
 import { nuovoId } from '../nuovoId'
 import { Foglio } from './Foglio'
+import { Scelta } from './Scelta'
 
 type Bozza = Pick<Automazione, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
 
@@ -241,32 +242,27 @@ export function AutomazioniFoglio({
               })}
             </div>
           </div>
-          <label className="block">
+          <div>
             <span className="mb-1 block text-xs text-white/50">Tipo di risposta</span>
-            <select value={bozza.mode} onChange={(event) => metti('mode', event.target.value as Mode)} className="field">
-              {MODES.map((modo) => (
-                <option key={modo.id} value={modo.id}>
-                  {modo.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            <Scelta
+              larga
+              label="Tipo di risposta"
+              value={bozza.mode}
+              onChange={(id) => metti('mode', id as Mode)}
+              voci={MODES.map((modo): [string, string] => [modo.id, modo.label])}
+            />
+          </div>
           {progetti.length > 0 && (
-            <label className="block">
+            <div>
               <span className="mb-1 block text-xs text-white/50">Progetto</span>
-              <select
+              <Scelta
+                larga
+                label="Progetto"
                 value={progetti.some((progetto) => progetto.id === bozza.quadernoId) ? bozza.quadernoId : ''}
-                onChange={(event) => metti('quadernoId', event.target.value)}
-                className="field"
-              >
-                <option value="">Nessuno</option>
-                {progetti.map((progetto) => (
-                  <option key={progetto.id} value={progetto.id}>
-                    {progetto.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(id) => metti('quadernoId', id)}
+                voci={[['', 'Nessuno'], ...progetti.map((progetto): [string, string] => [progetto.id, progetto.nome])]}
+              />
+            </div>
           )}
           <label className="flex items-center gap-2 text-white/80">
             <input type="checkbox" checked={bozza.webSearch} onChange={(event) => metti('webSearch', event.target.checked)} />

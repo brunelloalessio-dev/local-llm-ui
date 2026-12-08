@@ -17,7 +17,7 @@ export function Foglio({
 
   useEffect(() => {
     const tasto = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') chiudi.current()
+      if (event.key === 'Escape' && !event.defaultPrevented) chiudi.current()
     }
     window.addEventListener('keydown', tasto)
     return () => window.removeEventListener('keydown', tasto)

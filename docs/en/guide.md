@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-The two questions appear in Italian or English, following the device language. At the top of Settings (**Impostazioni**), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
+The two questions appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
@@ -148,7 +148,7 @@ Each project has:
 - **Cose da ricordare** (Things to remember): facts, up to 20,000 characters. The longer they are, the less room is left for the conversation. They are also a file in the folder `llm-locale/quaderni` inside Documents: **Apri le cose da ricordare come file** (Open as a file) opens it, and Fioca reads your saved changes;
 - **Siti da leggere per il digest** (Sites to read for the digest): one site or feed per line, which the digest reads first.
 
-For chats outside projects, the same three things are in the settings: **Cose da ricordare**, **Come rispondere** (How to answer) and **Siti da leggere per il digest**.
+For chats outside projects, the same three things are in the settings, under **Memoria** (Memory): **Cose da ricordare**, **Come rispondere** (How to answer) and **Siti da leggere per il digest**.
 
 If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a note of this?) appears: **Tieni** (Keep) adds it to those things to remember (the project's, if the chat is in a project), **No** discards it. Nothing is written without your say.
 
@@ -174,7 +174,7 @@ Opened from the icon, only the clock and the battery remain around the app. If y
 
 **Android.** In **Chrome** open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app), or use the menu's «Add to Home screen», and allow access to the local network.
 
-**With the QR code, without typing the address.** On the computer press **Mostra il QR** (Show the QR code) and point your phone's camera at it. The button is under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), on the **Telefono** (Phone) line of **Prepariamo Fioca**, and in the settings under **Telefono e altri computer** (Phone and other computers). With the access code on, the QR code contains the code: whoever scans it gets in.
+**With the QR code, without typing the address.** On the computer press **Mostra il QR** (Show the QR code) and point your phone's camera at it. The button is under **Prime prove** (First tries) › **Metti Fioca sul telefono** (Put Fioca on your phone), on the **Telefono** (Phone) line of **Prepariamo Fioca**, and in **Impostazioni** (Settings) › **Telefono** (Phone). With the access code on, the QR code contains the code: whoever scans it gets in.
 
 **On the phone.** Open the chat list from the menu at the top left, or by swiping to the right. **Condividi** (Share) opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Leggi** (Read aloud). If the computer is asleep or Fioca is closed, you see a candle that has gone out with **Fioca non si raggiunge** (Fioca cannot be reached); it reconnects by itself, and a message that did not leave waits and goes as soon as it can. The candle also appears when you open the icon with the computer off, if the phone has connected in the last 30 days.
 

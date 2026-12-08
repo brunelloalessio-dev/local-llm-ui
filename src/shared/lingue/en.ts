@@ -20,6 +20,7 @@ export const en: Testi = {
     cambiaIdea: 'You can change your mind in Settings.',
     avanti: 'Next'
   },
+  impostazioni: { generali: 'General', modello: 'Model', memoria: 'Memory', telefono: 'Phone', dati: 'Data' },
   lingua: {
     automatica: 'Automatic',
     spiegazione: 'Automatic follows the device. For now only the first-run questions are in English.'

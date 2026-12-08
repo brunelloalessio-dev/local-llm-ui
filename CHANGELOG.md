@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.17.0 — 2026-12-08
+
+- Le **Impostazioni** sono divise in cinque schede: Generali, Modello, Memoria, Telefono e Dati. **Annulla** e **Salva** restano sempre in vista.
+- I menu a tendina e le caselle da spuntare hanno una grafica nuova, anche nelle Automazioni.
+
 ## 1.16.0 — 2026-12-08
 
 - Il nome dell’app è **Fioca**. La candela resta, e il nome accanto si fa fioco lettera dopo lettera. Chat e impostazioni restano quelle di prima.

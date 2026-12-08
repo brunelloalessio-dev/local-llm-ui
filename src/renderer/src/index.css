@@ -161,6 +161,49 @@ summary::-webkit-details-marker {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
+.levetta {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.levetta::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #f4efe6;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.levetta:checked {
+  background: #f4efe6;
+}
+
+.levetta:checked::after {
+  background: #1a140c;
+  transform: translateX(1rem);
+}
+
+.levetta:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.levetta:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
 .accesso-in {
   animation: accesso-in 0.55s ease both;
 }

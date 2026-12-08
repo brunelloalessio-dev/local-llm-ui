@@ -1,9 +1,21 @@
+import { Brain, ChevronRight, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { linguaDa, LINGUE, TESTI, type SceltaLingua } from '../../../shared/lingue/index'
 import { nomeDiPython } from '../../../shared/python'
 import { quadernoBase } from '../../../shared/quaderni'
 import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../shared/types'
+import { Scelta } from './Scelta'
 import { QRImpostazioni } from './Telefono'
+
+const SCHEDE = [
+  ['generali', SlidersHorizontal],
+  ['modello', Cpu],
+  ['memoria', Brain],
+  ['telefono', Smartphone],
+  ['dati', Database]
+] as const
+
+type Scheda = (typeof SCHEDE)[number][0]
 
 export function SettingsModal({
   initial,
@@ -20,6 +32,8 @@ export function SettingsModal({
   onControlla?: () => void
 }) {
   const [form, setForm] = useState(initial)
+  const [scheda, setScheda] = useState<Scheda>('generali')
+  const corpo = useRef<HTMLDivElement>(null)
   const [digestAllApertura] = useState(initial.digestOra)
   const [archivioErrore, setArchivioErrore] = useState('')
   const [archivioOk, setArchivioOk] = useState('')
@@ -90,6 +104,10 @@ export function SettingsModal({
     }
   }, [])
 
+  useEffect(() => {
+    corpo.current?.scrollTo(0, 0)
+  }, [scheda])
+
   function set<K extends keyof Settings>(key: K, value: Settings[K]) {
     setForm((current) => ({ ...current, [key]: value }))
   }
@@ -152,14 +170,23 @@ export function SettingsModal({
     <div className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
       <form
         ref={panel}
-        className={`sheet-panel app-no-drag max-h-[min(640px,92dvh)] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#141414] p-5 shadow-2xl sm:rounded-2xl ${trascinando ? 'is-dragging' : ''}`}
+        className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${trascinando ? 'is-dragging' : ''}`}
         style={tirata > 0 ? { transform: `translateY(${tirata}px)` } : undefined}
         onMouseDown={(event) => event.stopPropagation()}
+        onInvalidCapture={(event) => {
+          // Un campo sbagliato in una scheda chiusa fermerebbe «Salva» senza dire niente.
+          const campo = event.target as HTMLInputElement
+          const dove = campo.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as Scheda | undefined
+          if (!dove || dove === scheda) return
+          setScheda(dove)
+          requestAnimationFrame(() => campo.reportValidity())
+        }}
         onSubmit={(event) => {
           event.preventDefault()
           const pythonPath = (form.pythonPath || '').trim()
           if (sulMac && pythonPath && !nomeDiPython(pythonPath)) {
             setPythonMsg('Il file deve chiamarsi python o python3 (su Windows python.exe).')
+            setScheda('modello')
             return
           }
           setPythonMsg('')
@@ -183,384 +210,405 @@ export function SettingsModal({
           })
         }}
       >
-        <div className="sheet-handle mx-auto mb-3 h-6 w-full sm:hidden" aria-hidden="true">
-          <span className="mx-auto mt-1 block h-1 w-10 rounded-full bg-white/25" />
+        <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
+          <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
         </div>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between px-5 pb-3 sm:pt-4">
           <h2 className="text-lg font-semibold">Impostazioni</h2>
           <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label="Chiudi">
             Chiudi
           </button>
         </div>
-        <div className="space-y-3 text-sm">
-          {/* Prima di tutto, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
-          <Field label="Lingua · Language" hint={testi.lingua.spiegazione}>
-            <select value={form.lingua} onChange={(event) => set('lingua', event.target.value as SceltaLingua)} className="field">
-              <option value="auto">{testi.lingua.automatica}</option>
-              {LINGUE.map((lingua) => (
-                <option key={lingua} value={lingua}>
-                  {TESTI[lingua].nome}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {onControlla && (
-            <button type="button" onClick={onControlla} className="w-full rounded-xl border border-white/15 px-3 py-2 text-left text-white/85 hover:bg-white/10">
-              Controlla che sia tutto a posto
-              <span className="block text-xs text-white/45">Ollama, modello, ricerca web e telefono, uno per uno.</span>
-            </button>
-          )}
-          {sulMac ? (
-            <>
-              <Field label="Server del modello" hint="Il programma che fa girare il modello. Se non sai cosa scegliere, lascia Ollama.">
-                <select
-                  value={form.provider || 'ollama'}
-                  onChange={(event) => set('provider', event.target.value === 'openai' ? 'openai' : 'ollama')}
-                  className="field"
-                >
-                  <option value="ollama">Ollama</option>
-                  <option value="openai">Formato OpenAI (LM Studio, llama.cpp, vLLM)</option>
-                </select>
-              </Field>
-              {form.provider === 'openai' ? (
-                <>
-                  <Field label="Indirizzo del server" hint="Per LM Studio di solito è http://127.0.0.1:1234/v1.">
-                    <input
-                      value={form.openaiBaseUrl || ''}
-                      onChange={(event) => set('openaiBaseUrl', event.target.value)}
-                      className="field"
-                      spellCheck={false}
-                      placeholder="http://127.0.0.1:1234/v1"
-                    />
-                  </Field>
-                  <Field label="Chiave API" hint="Serve solo ai servizi online. Resta su questo computer, cifrata.">
-                    <input
-                      type="password"
-                      value={form.apiKey || ''}
-                      onChange={(event) => set('apiKey', event.target.value)}
-                      className="field"
-                      spellCheck={false}
-                      autoComplete="off"
-                      placeholder="Vuota se il server è su questo computer"
-                    />
-                  </Field>
-                  {esceDalComputer(form.openaiBaseUrl) && (
-                    <p className="text-xs leading-5 text-amber-100/80">
-                      Questo indirizzo non è il tuo computer: le chat escono da qui.
-                    </p>
-                  )}
-                </>
-              ) : (
-                <Field label="Indirizzo di Ollama" hint="Lascialo com’è se Ollama è su questo computer.">
-                  <input
-                    value={form.ollamaUrl}
-                    onChange={(event) => set('ollamaUrl', event.target.value)}
-                    className="field"
-                    spellCheck={false}
-                  />
-                </Field>
-              )}
-            </>
-          ) : (
-            <p className="text-xs leading-5 text-white/55">
-              Indirizzo del modello, chiave e Python si cambiano solo sul computer.
-            </p>
-          )}
-          <Field
-            label="Modello delle chat nuove"
-            hint="Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat."
-          >
-            <input
-              value={form.defaultModel}
-              onChange={(event) => set('defaultModel', event.target.value)}
-              className="field"
-              spellCheck={false}
-            />
-          </Field>
-          <Field
-            label="Memoria della chat (token)"
-            hint={
-              form.provider === 'openai'
-                ? 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.'
-                : 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.'
-            }
-          >
-            <input
-              type="number"
-              min={1024}
-              max={131072}
-              value={form.numCtx}
-              onChange={(event) => set('numCtx', Number(event.target.value))}
-              className="field"
-            />
-          </Field>
-          <Field label="Fantasia" hint="Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.">
-            <input
-              type="number"
-              min={0}
-              max={2}
-              step={0.1}
-              value={form.temperature}
-              onChange={(event) => set('temperature', Number(event.target.value))}
-              className="field"
-            />
-          </Field>
-          <Field label="Risultati per ricerca web" hint="Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.">
-            <input
-              type="number"
-              min={1}
-              max={8}
-              value={form.maxResults}
-              onChange={(event) => set('maxResults', Number(event.target.value))}
-              className="field"
-            />
-          </Field>
-          <Field
-            label="Per quanti giorni tenere le chat"
-            hint={`All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.${sulMac ? '' : ' Si cambia sul computer.'}`}
-          >
-            <input
-              type="number"
-              min={0}
-              max={365}
-              disabled={!sulMac}
-              value={form.retentionDays}
-              onChange={(event) => set('retentionDays', Number(event.target.value))}
-              className="field"
-            />
-          </Field>
-          <div>
-            <span className="mb-1 block text-xs text-white/50">Per le chat fuori dai progetti</span>
-            <p className="mb-2 text-xs leading-5 text-white/45">
-              Cosa ricordare, come rispondere, quali siti leggere. I progetti, con le loro istruzioni, si creano dalla barra a
-              sinistra.
-            </p>
-            {attivo && (
-              <div className="mt-2 space-y-2">
-                <Field label="Cose da ricordare">
-                  <textarea
-                    value={attivo.nota}
-                    onChange={(event) => scriviQuaderno({ nota: event.target.value })}
-                    rows={8}
-                    maxLength={20000}
-                    placeholder="Per esempio: abito a Torino, ho due figli, lavoro in cucina."
-                    className="field min-h-36 resize-y"
-                  />
-                </Field>
-                <span className="block text-right text-[11px] text-white/35">{attivo.nota.length} / 20000</span>
-                <Field label="Come rispondere">
-                  <textarea
-                    value={attivo.consegna || ''}
-                    onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
-                    rows={3}
-                    maxLength={8000}
-                    placeholder="Per esempio: breve, in italiano, senza preamboli."
-                    className="field min-h-20 resize-y"
-                  />
-                </Field>
-                <span className="block text-right text-[11px] text-white/35">{(attivo.consegna || '').length} / 8000</span>
-                <Field label="Siti da leggere per il digest">
-                  <textarea
-                    value={attivo.fonti || ''}
-                    onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
-                    rows={4}
-                    maxLength={2000}
-                    placeholder="Un sito o un feed per riga. Il digest li legge prima di cercare il resto."
-                    className="field min-h-24 resize-y"
-                  />
-                </Field>
-                <span className="block text-right text-[11px] text-white/35">{(attivo.fonti || '').length} / 2000</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFileMsg('')
-                    void window.lume.apriQuaderno(attivo.id).then((risultato) => {
-                      if (!risultato.ok) setFileMsg(risultato.errore || 'Il file non si apre.')
-                    })
-                  }}
-                  className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
-                >
-                  Apri la nota come file
-                </button>
-                <p className="text-xs leading-5 text-white/45">
-                  La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.
-                </p>
-                {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
-              </div>
-            )}
-          </div>
-          <div>
-            <span className="mb-1 block text-xs text-white/50">Copia dello storico</span>
-            <p className="mb-2 text-xs leading-5 text-white/45">
-              Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.
-              {sulMac ? '' : ' Per rimetterla serve il computer.'}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                Scarica una copia
+        <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
+          <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
+            {SCHEDE.map(([id, Icona]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setScheda(id)}
+                aria-current={scheda === id ? 'page' : undefined}
+                className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${scheda === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
+              >
+                <Icona size={16} className="hidden sm:block" aria-hidden="true" />
+                {testi.impostazioni[id]}
               </button>
-              {sulMac && (
-                <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                  Rimetti una copia
-                </button>
-              )}
-              <input
-                ref={importaFile}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={(event) => {
-                  const scelto = event.target.files?.[0]
-                  event.target.value = ''
-                  if (scelto) void rimettiArchivio(scelto)
-                }}
-              />
-            </div>
-            {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
-            {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
-          </div>
-          {sulMac && (
-            <Field
-              label="Python per la ricerca web"
-              hint="Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca."
-            >
-              <div className="flex gap-2">
-                <input
-                  value={form.pythonPath}
-                  onChange={(event) => {
-                    setPythonMsg('')
-                    set('pythonPath', event.target.value)
-                  }}
-                  className="field"
-                  spellCheck={false}
+            ))}
+          </nav>
+          <div ref={corpo} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
+            <Pannello id="generali" scelta={scheda}>
+              <Gruppo>
+                {/* Per prima, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
+                <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
+                  <Scelta
+                    label="Lingua"
+                    value={form.lingua}
+                    onChange={(id) => set('lingua', id as SceltaLingua)}
+                    voci={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
+                  />
+                </Riga>
+                {sulMac && (
+                  <Levetta
+                    nome="Apri Fioca all’accensione"
+                    nota="Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano."
+                    checked={Boolean(form.apriAllAvvio)}
+                    onChange={(acceso) => set('apriAllAvvio', acceso)}
+                  />
+                )}
+                <Levetta
+                  nome="Ragiona prima di rispondere"
+                  nota="Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio."
+                  checked={form.think}
+                  onChange={(acceso) => set('think', acceso)}
                 />
-                <button
-                  type="button"
-                  className="shrink-0 rounded-lg border border-white/15 px-3 hover:bg-white/10"
-                  onClick={() => {
-                    void window.lume.pickPython().then((path) => {
-                      if (path) {
-                        setPythonMsg('')
-                        set('pythonPath', path)
-                      }
-                    })
-                  }}
-                >
-                  Sfoglia
-                </button>
-              </div>
-              {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
-            </Field>
-          )}
-          <div className="space-y-2 rounded-xl border border-white/10 p-3">
-            <span className="block text-xs text-white/50">Digest del mattino</span>
-            <label className="flex items-center gap-2 text-white/80">
-              <input
-                type="checkbox"
-                disabled={digestChiuso}
-                checked={Boolean(form.digestOra)}
-                onChange={(event) => set('digestOra', event.target.checked ? '07:30' : '')}
-              />
-              Preparalo da solo ogni giorno
-            </label>
-            {form.digestOra && (
-              <input
-                type="time"
-                value={form.digestOra}
-                disabled={digestChiuso}
-                aria-label="Ora del digest"
-                onChange={(event) => event.target.value && set('digestOra', event.target.value)}
-                className="field w-32"
-              />
-            )}
-            <p className="text-xs leading-5 text-white/50">
-              Una rassegna di notizie pronta all’ora che scegli, con i siti del quaderno selezionato. Fioca deve essere aperta: se
-              il computer dorme, la prepara al risveglio, entro otto ore.
-            </p>
-            {digestChiuso && (
-              <p className="text-xs leading-5 text-amber-100/80">Si cambia dal computer, o da qui con il codice d’accesso acceso.</p>
-            )}
-          </div>
-          <div className="pt-1">
-            <label className="flex items-center gap-2 text-white/80">
-              <input type="checkbox" checked={form.think} onChange={(event) => set('think', event.target.checked)} />
-              Ragiona prima di rispondere
-            </label>
-            <p className="mt-1 text-xs leading-5 text-white/45">
-              Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.
-            </p>
-          </div>
-          {sulMac && (
-            <div>
-              <label className="flex items-center gap-2 text-white/80">
-                <input
-                  type="checkbox"
-                  checked={Boolean(form.apriAllAvvio)}
-                  onChange={(event) => set('apriAllAvvio', event.target.checked)}
+              </Gruppo>
+              <Gruppo>
+                <Levetta
+                  nome="Digest del mattino"
+                  nota="Una rassegna di notizie pronta ogni giorno, con i siti scritti in Memoria. Fioca deve essere aperta: se il computer dorme, la prepara al risveglio, entro otto ore."
+                  disabled={digestChiuso}
+                  checked={Boolean(form.digestOra)}
+                  onChange={(acceso) => set('digestOra', acceso ? '07:30' : '')}
                 />
-                Apri Fioca all’accensione
-              </label>
-              <p className="mt-1 text-xs leading-5 text-white/45">
-                Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.
-              </p>
-            </div>
-          )}
-          <div className="space-y-2 rounded-xl border border-white/10 p-3">
-            <span className="block text-xs text-white/50">Telefono e altri computer</span>
-            {erroreRete && <p className="text-xs leading-5 text-red-300">{erroreRete}</p>}
-            <label className="flex items-center gap-2 text-white/80">
-              <input type="checkbox" checked={Boolean(form.soloMac)} onChange={(event) => set('soloMac', event.target.checked)} />
-              Solo questo computer
-            </label>
-            <label className="flex items-center gap-2 text-white/80">
-              <input
-                type="checkbox"
-                checked={Boolean(form.richiediCodice)}
-                onChange={(event) => set('richiediCodice', event.target.checked)}
-              />
-              Codice per gli altri dispositivi
-            </label>
-            {form.soloMac ? (
-              <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Fioca finché questa voce è accesa.</p>
-            ) : form.richiediCodice ? (
-              link ? (
-                <div className="space-y-1">
-                  <input readOnly value={link} aria-label="Link di accesso" className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
-                  <button
-                    type="button"
-                    className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(link).then(
-                        () => setCopiato(true),
-                        () => setCopiato(false)
-                      )
-                    }}
-                  >
-                    {copiato ? 'Link copiato' : 'Copia link'}
+                {form.digestOra && (
+                  <Riga nome="A che ora">
+                    <input
+                      type="time"
+                      value={form.digestOra}
+                      disabled={digestChiuso}
+                      aria-label="Ora del digest"
+                      onChange={(event) => event.target.value && set('digestOra', event.target.value)}
+                      className="field w-32"
+                    />
+                  </Riga>
+                )}
+                {digestChiuso && (
+                  <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">Si cambia dal computer, o da qui con il codice d’accesso acceso.</p>
+                )}
+              </Gruppo>
+              {onControlla && (
+                <Gruppo>
+                  <button type="button" onClick={onControlla} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
+                    <span>
+                      Controlla che sia tutto a posto
+                      <span className="block text-xs leading-5 text-white/45">Ollama, modello, ricerca web e telefono, uno per uno.</span>
+                    </span>
+                    <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
                   </button>
-                </div>
+                </Gruppo>
+              )}
+            </Pannello>
+
+            <Pannello id="modello" scelta={scheda}>
+              {sulMac ? (
+                <Gruppo>
+                  <Riga nome="Server del modello" nota="Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, llama.cpp, vLLM.">
+                    <Scelta
+                      label="Server del modello"
+                      value={form.provider || 'ollama'}
+                      onChange={(id) => set('provider', id === 'openai' ? 'openai' : 'ollama')}
+                      voci={[
+                        ['ollama', 'Ollama'],
+                        ['openai', 'Formato OpenAI']
+                      ]}
+                    />
+                  </Riga>
+                  {form.provider === 'openai' ? (
+                    <>
+                      <Campo label="Indirizzo del server" hint="Per LM Studio di solito è http://127.0.0.1:1234/v1.">
+                        <input
+                          value={form.openaiBaseUrl || ''}
+                          onChange={(event) => set('openaiBaseUrl', event.target.value)}
+                          className="field"
+                          spellCheck={false}
+                          placeholder="http://127.0.0.1:1234/v1"
+                        />
+                      </Campo>
+                      <Campo label="Chiave API" hint="Serve solo ai servizi online. Resta su questo computer, cifrata.">
+                        <input
+                          type="password"
+                          value={form.apiKey || ''}
+                          onChange={(event) => set('apiKey', event.target.value)}
+                          className="field"
+                          spellCheck={false}
+                          autoComplete="off"
+                          placeholder="Vuota se il server è su questo computer"
+                        />
+                      </Campo>
+                      {esceDalComputer(form.openaiBaseUrl) && (
+                        <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">
+                          Questo indirizzo non è il tuo computer: le chat escono da qui.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <Campo label="Indirizzo di Ollama" hint="Lascialo com’è se Ollama è su questo computer.">
+                      <input
+                        value={form.ollamaUrl}
+                        onChange={(event) => set('ollamaUrl', event.target.value)}
+                        className="field"
+                        spellCheck={false}
+                      />
+                    </Campo>
+                  )}
+                </Gruppo>
               ) : (
-                <p className="text-xs leading-5 text-white/50">
-                  {sulMac
-                    ? initial.richiediCodice
-                      ? 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.'
-                      : 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.'
-                    : 'Il link da copiare sta nelle Impostazioni sul computer.'}
-                </p>
-              )
-            ) : (
-              <p className="text-xs leading-5 text-white/50">
-                Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono:
-                lume.local:8787. Su una rete non tua, accendi una delle due.
+                <p className="px-1 text-xs leading-5 text-white/55">Indirizzo del modello, chiave e Python si cambiano solo sul computer.</p>
+              )}
+              <Gruppo>
+                <Campo
+                  label="Modello delle chat nuove"
+                  hint="Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat."
+                >
+                  <input value={form.defaultModel} onChange={(event) => set('defaultModel', event.target.value)} className="field" spellCheck={false} />
+                </Campo>
+                <Riga
+                  nome="Memoria della chat (token)"
+                  nota={
+                    form.provider === 'openai'
+                      ? 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.'
+                      : 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.'
+                  }
+                >
+                  <input
+                    type="number"
+                    min={1024}
+                    max={131072}
+                    aria-label="Memoria della chat (token)"
+                    value={form.numCtx}
+                    onChange={(event) => set('numCtx', Number(event.target.value))}
+                    className="field w-28"
+                  />
+                </Riga>
+                <Riga nome="Fantasia" nota="Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.">
+                  <input
+                    type="number"
+                    min={0}
+                    max={2}
+                    step={0.1}
+                    aria-label="Fantasia"
+                    value={form.temperature}
+                    onChange={(event) => set('temperature', Number(event.target.value))}
+                    className="field w-20"
+                  />
+                </Riga>
+              </Gruppo>
+              <Gruppo>
+                <Riga nome="Risultati per ricerca web" nota="Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.">
+                  <input
+                    type="number"
+                    min={1}
+                    max={8}
+                    aria-label="Risultati per ricerca web"
+                    value={form.maxResults}
+                    onChange={(event) => set('maxResults', Number(event.target.value))}
+                    className="field w-20"
+                  />
+                </Riga>
+                {sulMac && (
+                  <div className="px-4 py-3">
+                    <span className="block">Python per la ricerca web</span>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        value={form.pythonPath}
+                        aria-label="Python per la ricerca web"
+                        onChange={(event) => {
+                          setPythonMsg('')
+                          set('pythonPath', event.target.value)
+                        }}
+                        className="field min-w-0"
+                        spellCheck={false}
+                      />
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-xl border border-white/15 px-3 hover:bg-white/10"
+                        onClick={() => {
+                          void window.lume.pickPython().then((path) => {
+                            if (path) {
+                              setPythonMsg('')
+                              set('pythonPath', path)
+                            }
+                          })
+                        }}
+                      >
+                        Sfoglia
+                      </button>
+                    </div>
+                    {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
+                    <p className="mt-1 text-xs leading-5 text-white/45">
+                      Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca.
+                    </p>
+                  </div>
+                )}
+              </Gruppo>
+            </Pannello>
+
+            <Pannello id="memoria" scelta={scheda}>
+              <p className="px-1 text-xs leading-5 text-white/45">
+                Per le chat fuori dai progetti. I progetti, con le loro istruzioni, si creano dalla barra a sinistra.
               </p>
-            )}
-            {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
-            {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
-              <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
-            )}
+              {attivo && (
+                <>
+                  <Gruppo>
+                    <Campo label="Cose da ricordare" conta={`${attivo.nota.length} / 20000`}>
+                      <textarea
+                        value={attivo.nota}
+                        onChange={(event) => scriviQuaderno({ nota: event.target.value })}
+                        rows={6}
+                        maxLength={20000}
+                        placeholder="Per esempio: abito a Torino, ho due figli, lavoro in cucina."
+                        className="field min-h-28 resize-y"
+                      />
+                    </Campo>
+                    <Campo label="Come rispondere" conta={`${(attivo.consegna || '').length} / 8000`}>
+                      <textarea
+                        value={attivo.consegna || ''}
+                        onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
+                        rows={3}
+                        maxLength={8000}
+                        placeholder="Per esempio: breve, in italiano, senza preamboli."
+                        className="field min-h-20 resize-y"
+                      />
+                    </Campo>
+                    <Campo label="Siti da leggere per il digest" conta={`${(attivo.fonti || '').length} / 2000`}>
+                      <textarea
+                        value={attivo.fonti || ''}
+                        onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
+                        rows={3}
+                        maxLength={2000}
+                        placeholder="Un sito o un feed per riga. Il digest li legge prima di cercare il resto."
+                        className="field min-h-20 resize-y"
+                      />
+                    </Campo>
+                  </Gruppo>
+                  <div className="px-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFileMsg('')
+                        void window.lume.apriQuaderno(attivo.id).then((risultato) => {
+                          if (!risultato.ok) setFileMsg(risultato.errore || 'Il file non si apre.')
+                        })
+                      }}
+                      className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+                    >
+                      Apri la nota come file
+                    </button>
+                    <p className="mt-1 text-xs leading-5 text-white/45">
+                      La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.
+                    </p>
+                    {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
+                  </div>
+                </>
+              )}
+            </Pannello>
+
+            <Pannello id="telefono" scelta={scheda}>
+              {erroreRete && <p className="px-1 text-xs leading-5 text-red-300">{erroreRete}</p>}
+              <Gruppo>
+                <Levetta nome="Solo questo computer" checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
+                <Levetta
+                  nome="Codice per gli altri dispositivi"
+                  checked={Boolean(form.richiediCodice)}
+                  onChange={(acceso) => set('richiediCodice', acceso)}
+                />
+              </Gruppo>
+              <div className="space-y-2 px-1">
+                {form.soloMac ? (
+                  <p className="text-xs leading-5 text-white/50">Telefono e altri computer non trovano Fioca finché questa voce è accesa.</p>
+                ) : form.richiediCodice ? (
+                  link ? (
+                    <div className="space-y-1">
+                      <input readOnly value={link} aria-label="Link di accesso" className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
+                      <button
+                        type="button"
+                        className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(link).then(
+                            () => setCopiato(true),
+                            () => setCopiato(false)
+                          )
+                        }}
+                      >
+                        {copiato ? 'Link copiato' : 'Copia link'}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-xs leading-5 text-white/50">
+                      {sulMac
+                        ? initial.richiediCodice
+                          ? 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.'
+                          : 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.'
+                        : 'Il link da copiare sta nelle Impostazioni sul computer.'}
+                    </p>
+                  )
+                ) : (
+                  <p className="text-xs leading-5 text-white/50">
+                    Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono:
+                    lume.local:8787. Su una rete non tua, accendi una delle due.
+                  </p>
+                )}
+                {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
+                {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
+                  <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
+                )}
+              </div>
+            </Pannello>
+
+            <Pannello id="dati" scelta={scheda}>
+              <Gruppo>
+                <Riga
+                  nome="Per quanti giorni tenere le chat"
+                  nota={`All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.${sulMac ? '' : ' Si cambia sul computer.'}`}
+                >
+                  <input
+                    type="number"
+                    min={0}
+                    max={365}
+                    aria-label="Per quanti giorni tenere le chat"
+                    disabled={!sulMac}
+                    value={form.retentionDays}
+                    onChange={(event) => set('retentionDays', Number(event.target.value))}
+                    className="field w-20"
+                  />
+                </Riga>
+              </Gruppo>
+              <Gruppo>
+                <div className="px-4 py-3">
+                  <span className="block">Copia dello storico</span>
+                  <p className="mb-2 text-xs leading-5 text-white/45">
+                    Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.
+                    {sulMac ? '' : ' Per rimetterla serve il computer.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+                      Scarica una copia
+                    </button>
+                    {sulMac && (
+                      <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+                        Rimetti una copia
+                      </button>
+                    )}
+                    <input
+                      ref={importaFile}
+                      type="file"
+                      accept="application/json,.json"
+                      className="hidden"
+                      onChange={(event) => {
+                        const scelto = event.target.files?.[0]
+                        event.target.value = ''
+                        if (scelto) void rimettiArchivio(scelto)
+                      }}
+                    />
+                  </div>
+                  {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
+                  {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
+                </div>
+              </Gruppo>
+            </Pannello>
+            <Crediti />
           </div>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10">
             Annulla
           </button>
@@ -568,7 +616,6 @@ export function SettingsModal({
             Salva
           </button>
         </div>
-        <Crediti />
       </form>
     </div>
   )
@@ -584,7 +631,7 @@ const CARTE: [string, string][] = [
 /** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Fioca. */
 function Crediti() {
   return (
-    <div className="mt-4 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
+    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
       <p className="text-white/60">Fioca · creata da Alessio Brunello</p>
       <p>© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.</p>
       <p className="flex flex-wrap justify-center gap-x-3">
@@ -626,11 +673,70 @@ function esceDalComputer(url: string): boolean {
   }
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Pannello({ id, scelta, children }: { id: Scheda; scelta: Scheda; children: ReactNode }) {
+  // Le schede chiuse restano nella pagina: «Salva» controlla anche i loro campi.
   return (
-    <div>
+    <section data-scheda={id} className={id === scelta ? 'space-y-3' : 'hidden'}>
+      {children}
+    </section>
+  )
+}
+
+function Gruppo({ children }: { children: ReactNode }) {
+  return <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">{children}</div>
+}
+
+/** Nome a sinistra, un controllo piccolo a destra. */
+function Riga({ nome, nota, children }: { nome: string; nota?: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <div className="min-w-0">
+        <span className="block">{nome}</span>
+        {nota && <p className="text-xs leading-5 text-white/45">{nota}</p>}
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  )
+}
+
+function Levetta({
+  nome,
+  nota,
+  checked,
+  disabled,
+  onChange
+}: {
+  nome: string
+  nota?: string
+  checked: boolean
+  disabled?: boolean
+  onChange: (acceso: boolean) => void
+}) {
+  return (
+    <label className="block cursor-pointer">
+      <Riga nome={nome} nota={nota}>
+        <input
+          type="checkbox"
+          role="switch"
+          className="levetta"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+      </Riga>
+    </label>
+  )
+}
+
+/** Per i campi larghi: nome sopra, spiegazione sotto. */
+function Campo({ label, hint, conta, children }: { label: string; hint?: string; conta?: string; children: ReactNode }) {
+  return (
+    <div className="px-4 py-3">
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{label}</span>
+        <span className="mb-2 flex items-baseline justify-between gap-3">
+          {label}
+          {conta && <span className="text-[11px] text-white/35">{conta}</span>}
+        </span>
         {children}
       </label>
       {hint && <p className="mt-1 text-xs leading-5 text-white/45">{hint}</p>}
