@@ -1,11 +1,12 @@
 // I testi in italiano. Sono il modello: ogni altra lingua deve avere le stesse voci.
+import { impostazioni } from './it/settings'
+import { chiEntra, telefono, qr } from './it/phone'
+import { barra } from './it/sidebar'
+import { casella, allegati, dettatura } from './it/composer'
+
 export const it = {
   nome: 'Italiano',
-  chiEntra: {
-    aperta: { titolo: 'Chiunque sulla mia Wi-Fi', testo: 'Apre Fioca senza chiedere niente, chat comprese.' },
-    codice: { titolo: 'Solo con il mio link', testo: 'Meglio se la rete non è solo tua.' },
-    nessuno: { titolo: 'Nessuno', testo: 'Fioca si usa solo da questo computer.' }
-  },
+  chiEntra,
   primeScelte: {
     passo: (numero: number, totale: number) => `${numero} di ${totale}`,
     chiPuoEntrare: 'Chi può entrare?',
@@ -24,236 +25,17 @@ export const it = {
     ragionamento: 'Ragionamento',
     ragionato: (secondi: number) => `Ragionato ${secondi} s`
   },
-  impostazioni: {
-    titolo: 'Impostazioni',
-    chiudi: 'Chiudi',
-    annulla: 'Annulla',
-    salva: 'Salva',
-    schede: { generali: 'Generali', modello: 'Modello', memoria: 'Memoria', telefono: 'Telefono', dati: 'Dati' },
-    avvio: { nome: 'Apri Fioca all’accensione', nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.' },
-    ragiona: { nome: 'Ragiona prima di rispondere', nota: 'Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.' },
-    digest: {
-      nome: 'Digest del mattino',
-      nota: 'Una rassegna di notizie pronta ogni giorno, con i siti scritti in Memoria. Fioca deve essere aperta: se il computer dorme, la prepara al risveglio, entro otto ore.',
-      aCheOra: 'A che ora',
-      ora: 'Ora del digest',
-      chiuso: 'Si cambia dal computer, o da qui con il codice d’accesso acceso.'
-    },
-    controlla: { nome: 'Controlla che sia tutto a posto', nota: 'Ollama, modello, ricerca web e telefono, uno per uno.' },
-    server: {
-      nome: 'Server del modello',
-      nota: 'Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, llama.cpp, vLLM.',
-      formatoOpenAI: 'Formato OpenAI',
-      indirizzo: 'Indirizzo del server',
-      indirizzoNota: 'Per LM Studio di solito è http://127.0.0.1:1234/v1.',
-      chiave: 'Chiave API',
-      chiaveNota: 'Serve solo ai servizi online. Resta su questo computer, cifrata.',
-      chiaveVuota: 'Vuota se il server è su questo computer',
-      esce: 'Questo indirizzo non è il tuo computer: le chat escono da qui.',
-      ollama: 'Indirizzo di Ollama',
-      ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',
-      soloComputer: 'Indirizzo del modello, chiave e Python si cambiano solo sul computer.'
-    },
-    modello: {
-      nuove: 'Modello delle chat nuove',
-      nuoveNota: 'Il nome scritto come in Ollama. Con 8 GB di memoria: gemma4:e2b-it-qat. Con 16 GB: gemma4:12b-it-qat. Con 24 GB o più: gemma4:26b-a4b-it-qat.',
-      contesto: 'Memoria della chat (token)',
-      contestoNota: 'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.',
-      contestoOpenAI: 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.',
-      fantasia: 'Fantasia',
-      fantasiaNota: 'Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.',
-      risultati: 'Risultati per ricerca web',
-      risultatiNota: 'Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.',
-      python: 'Python per la ricerca web',
-      sfoglia: 'Sfoglia',
-      pythonNome: 'Il file deve chiamarsi python o python3 (su Windows python.exe).',
-      pythonNota: 'Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca.'
-    },
-    memoria: {
-      dove: 'Per le chat fuori dai progetti. I progetti, con le loro istruzioni, si creano dalla barra a sinistra.',
-      ricorda: 'Cose da ricordare',
-      ricordaEsempio: 'Per esempio: abito a Torino, ho due figli, lavoro in cucina.',
-      rispondi: 'Come rispondere',
-      rispondiEsempio: 'Per esempio: breve, in italiano, senza preamboli.',
-      siti: 'Siti da leggere per il digest',
-      sitiEsempio: 'Un sito o un feed per riga. Il digest li legge prima di cercare il resto.',
-      apri: 'Apri la nota come file',
-      nonSiApre: 'Il file non si apre.',
-      file: 'La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.'
-    },
-    rete: {
-      soloQui: 'Solo questo computer',
-      codice: 'Codice per gli altri dispositivi',
-      chiusa: 'Telefono e altri computer non trovano Fioca finché questa voce è accesa.',
-      link: 'Link di accesso',
-      copia: 'Copia link',
-      copiato: 'Link copiato',
-      senzaRete: 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.',
-      primaSalva: 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.',
-      linkSulComputer: 'Il link da copiare sta nelle Impostazioni sul computer.',
-      aperta: 'Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono: lume.local:8787. Su una rete non tua, accendi una delle due.'
-    },
-    dati: {
-      giorni: 'Per quanti giorni tenere le chat',
-      giorniNota: 'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',
-      giorniSulComputer: 'Si cambia sul computer.',
-      copia: 'Copia dello storico',
-      copiaNota: 'Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.',
-      rimettiSulComputer: 'Per rimetterla serve il computer.',
-      scarica: 'Scarica una copia',
-      rimetti: 'Rimetti una copia',
-      salvata: 'Copia salvata.',
-      pronta: 'Copia pronta.',
-      nonCopia: 'Non riesco a fare la copia.',
-      illeggibile: 'Questo file non si legge.',
-      conferma: 'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.',
-      nonRimessa: 'Non riesco a rimettere la copia.',
-      scadute: (giorni: number, quante: number) =>
-        `Chat più vecchie di ${giorni} giorni, non tornate: ${quante}. Per tenerle, metti 0 in «Per quanti giorni tenere le chat», salva e rimetti la copia.`,
-      scartate: (quante: number) => `Chat che non si leggono, non tornate: ${quante}.`
-    },
-    crediti: {
-      creata: 'Fioca · creata da Alessio Brunello',
-      licenzaBreve: '© 2026 · Software libero (AGPL-3.0), senza garanzia: puoi ridistribuirla alle condizioni della licenza.',
-      licenza: 'Licenza',
-      condizioni: 'Condizioni',
-      sorgente: 'Codice sorgente'
-    }
-  },
-  telefono: {
-    giaInHome: 'Fioca è già sulla schermata Home di questo dispositivo.',
-    chiPuoEntrare: 'Chi può entrare',
-    stessaWifi: 'Collega il telefono alla stessa Wi-Fi del computer.',
-    safariLink: 'In Safari apri il link che hai copiato.',
-    safari: (indirizzo: string) => `In Safari apri ${indirizzo}`,
-    condividi: 'Premi Condividi, poi «Aggiungi a Home».',
-    apriIcona: 'Apri Fioca dall’icona.',
-    chromeLink: 'In Chrome apri il link che hai copiato.',
-    chrome: (indirizzo: string) => `In Chrome apri ${indirizzo}`,
-    dalMenu: 'Dal menu scegli «Aggiungi a schermata Home».',
-    premiInstalla: 'Premi «Installa l’app», o dal menu «Aggiungi a schermata Home».',
-    reteLocale: 'Consenti l’accesso alla rete locale.',
-    scegliVoce: 'Per collegare il telefono scegli una delle prime due voci.',
-    copiaLink: 'Copia il link',
-    linkCopiato: 'Link copiato',
-    altroIndirizzo: (indirizzo: string) => `Se non si apre, prova ${indirizzo}.`,
-    soloIndirizzo: 'Su iPhone va aperto l’indirizzo del computer: dalla pagina pubblica Safari non lo raggiunge.',
-    collegato: 'Un dispositivo si è collegato.',
-    quale: 'Che telefono hai'
-  },
-  qr: {
-    mostra: 'Mostra il QR',
-    nascondi: 'Nascondi il QR',
-    conLink: 'Codice QR con il tuo link di accesso',
-    portaA: (indirizzo: string) => `Codice QR che porta a ${indirizzo}`,
-    conDentro: (indirizzo: string) => `Porta a ${indirizzo}, con il codice dentro.`,
-    chiave: 'È la chiave di casa: chi lo inquadra entra.'
-  },
+  impostazioni,
+  telefono,
+  qr,
   lingua: {
     automatica: 'Automatica',
     spiegazione: 'Automatica segue il dispositivo. In inglese per ora: primo avvio, barra a lato, casella e Impostazioni.'
   },
-  barra: {
-    chiudi: 'Chiudi',
-    nuovaChat: 'Nuova chat',
-    automazioni: 'Automazioni',
-    cerca: 'Cerca',
-    cercaDove: 'Cerca titolo e messaggi',
-    elenco: 'Conversazioni',
-    gruppi: { fissate: 'Fissate', oggi: 'Oggi', ieri: 'Ieri', settimana: 'Ultimi 7 giorni', prima: 'Precedenti' },
-    nuovoTitolo: 'Nuovo titolo',
-    fissata: (titolo: string) => `${titolo}, fissata`,
-    inGenerazione: 'In generazione',
-    azioni: 'Azioni conversazione',
-    togli: 'Togli dalla cima',
-    giaDue: 'Già due in cima',
-    fissa: 'Fissa in cima',
-    rinomina: 'Rinomina',
-    sposta: 'Sposta in',
-    fuori: 'Fuori dai progetti',
-    elimina: 'Elimina',
-    progetti: 'Progetti',
-    nuovoProgetto: 'Nuovo progetto',
-    troppiProgetti: (massimo: number) => `Al massimo ${massimo} progetti`,
-    cosEUnProgetto: 'Una cartella di chat con le sue istruzioni.',
-    azioniProgetto: (nome: string) => `Azioni del progetto ${nome}`,
-    istruzioni: 'Istruzioni',
-    nuovaChatIn: (nome: string) => `Nuova chat in ${nome}`,
-    nuovaChatQui: 'Nuova chat in questo progetto',
-    premiPiu: 'Premi + per iniziare.',
-    vuoto: 'Le chat restano sul tuo computer.',
-    nessunRisultato: 'Nessuna chat con questo nome.',
-    controllo: 'Controllo…',
-    ollamaSpento: 'Ollama non attivo',
-    serverSpento: 'Server non attivo',
-    serverAcceso: 'Server attivo',
-    ollamaAcceso: 'Ollama attivo',
-    nonCaricato: 'Modello non caricato',
-    nonInMemoria: (modello: string) => `«${modello}» non è in memoria. La prima risposta lo carica.`,
-    memoriaAltrove: 'Con questo server la memoria non si libera da qui.',
-    liberaSpiegazione: 'Toglie il modello dalla memoria. La prossima risposta lo ricarica.',
-    libero: 'Libero la memoria…',
-    libera: 'Libera la memoria',
-    primeProve: 'Prime prove',
-    impostazioni: 'Impostazioni',
-    installa: 'Installa l’app'
-  },
-  casella: {
-    messaggio: 'Messaggio',
-    chiedi: 'Chiedi qualcosa',
-    modelloMuto: 'Il modello non risponde',
-    fotoAllegata: 'Foto allegata',
-    togliFoto: 'Togli la foto',
-    togli: (nome: string) => `Togli ${nome}`,
-    accorciato: 'accorciato',
-    aParti: 'lo leggo a parti',
-    allega: 'Allega',
-    foto: 'Foto',
-    documento: 'Documento',
-    modalita: 'Modalità',
-    modi: {
-      chat: { nome: 'Chat', corto: 'Chat', aiuto: 'Domande e risposte' },
-      digest: { nome: 'Digest notizie', corto: 'Digest', aiuto: 'Rassegna di notizie' },
-      recap: { nome: 'Recap', corto: 'Recap', aiuto: 'Riassunto di un periodo' },
-      analisi: { nome: 'Analisi', corto: 'Analisi', aiuto: 'Confronto tra fonti' }
-    },
-    modello: 'Modello',
-    nessuno: 'Nessuno',
-    nessunModello: 'Nessun modello',
-    web: { nome: 'Ricerca web', corto: 'Web', aiuto: 'Cerca sul web e legge le pagine utili' },
-    ragiona: { nome: 'Ragionamento', corto: 'Ragiona', aiuto: 'Il modello ragiona prima di rispondere. È più lento' },
-    detta: { nome: 'Detta', aiuto: 'Scrive quello che dici, in italiano' },
-    ferma: { nome: 'Ferma dettatura', aiuto: 'Tocca per fermare' },
-    interrompi: 'Interrompi',
-    invia: 'Invia',
-    restaQui: 'Resta su questo computer',
-    restaACasa: 'Resta sul computer di casa',
-    vaOnline: (dove: string) => `Va online: ${dove}`,
-    ricercheEscono: 'le ricerche web escono',
-    contesto: (percento: number) => `contesto ${percento}%`,
-    comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo'
-  },
-  allegati: {
-    soloDue: 'Puoi allegare due documenti.',
-    unaFoto: 'Puoi allegare una foto per volta.',
-    documentoIlleggibile: 'Questo documento non si legge.',
-    documentoPesante: 'Il documento è troppo pesante.',
-    senzaTesto: 'In questo file non c’è testo da leggere.',
-    pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
-    soloTesto: 'Usa un PDF o un file di testo.',
-    scegliFoto: 'Scegli una foto.',
-    fotoPesante: 'La foto è troppo pesante.',
-    fotoIlleggibile: 'Questa foto non si legge.'
-  },
-  dettatura: {
-    /** Il codice con cui il browser ascolta. */
-    codice: 'it-IT',
-    assente: 'La dettatura non è disponibile in questo browser.',
-    bloccato: 'Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.',
-    usaWindows: 'Qui il microfono non funziona: usa la dettatura di Windows (tasto Windows + H).',
-    usaMac: 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).',
-    nonPartita: 'La dettatura non è partita.'
-  }
+  barra,
+  casella,
+  allegati,
+  dettatura
 }
 
 export type Testi = typeof it

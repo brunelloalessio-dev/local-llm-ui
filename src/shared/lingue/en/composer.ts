@@ -1,0 +1,59 @@
+import type { Testi } from '../it'
+
+export const casella: Testi['casella'] = {
+  messaggio: 'Message',
+  chiedi: 'Ask something',
+  modelloMuto: 'The model is not answering',
+  fotoAllegata: 'Attached photo',
+  togliFoto: 'Remove the photo',
+  togli: (nome: string) => `Remove ${nome}`,
+  accorciato: 'shortened',
+  aParti: 'read in parts',
+  allega: 'Attach',
+  foto: 'Photo',
+  documento: 'Document',
+  modalita: 'Mode',
+  modi: {
+    chat: { nome: 'Chat', corto: 'Chat', aiuto: 'Questions and answers' },
+    digest: { nome: 'News digest', corto: 'Digest', aiuto: 'A round-up of the news' },
+    recap: { nome: 'Recap', corto: 'Recap', aiuto: 'Summary of a period' },
+    analisi: { nome: 'Analysis', corto: 'Analysis', aiuto: 'Compares sources' }
+  },
+  modello: 'Model',
+  nessuno: 'None',
+  nessunModello: 'No model',
+  web: { nome: 'Web search', corto: 'Web', aiuto: 'Searches the web and reads the useful pages' },
+  ragiona: { nome: 'Reasoning', corto: 'Think', aiuto: 'The model thinks before answering. It is slower' },
+  detta: { nome: 'Dictate', aiuto: 'Types what you say, in English' },
+  ferma: { nome: 'Stop dictation', aiuto: 'Tap to stop' },
+  interrompi: 'Stop',
+  invia: 'Send',
+  restaQui: 'Stays on this computer',
+  restaACasa: 'Stays on your home computer',
+  vaOnline: (dove: string) => `Goes online: ${dove}`,
+  ricercheEscono: 'web searches go out',
+  contesto: (percento: number) => `context ${percento}%`,
+  comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line'
+}
+
+export const allegati: Testi['allegati'] = {
+  soloDue: 'You can attach two documents.',
+  unaFoto: 'You can attach one photo at a time.',
+  documentoIlleggibile: 'This document can’t be read.',
+  documentoPesante: 'The document is too large.',
+  senzaTesto: 'There is no text to read in this file.',
+  pdfIlleggibile: 'This PDF can’t be read. If it is a scan, attach a photo of the page.',
+  soloTesto: 'Use a PDF or a text file.',
+  scegliFoto: 'Choose a photo.',
+  fotoPesante: 'The photo is too large.',
+  fotoIlleggibile: 'This photo can’t be read.'
+}
+
+export const dettatura: Testi['dettatura'] = {
+  codice: 'en-US',
+  assente: 'Dictation is not available in this browser.',
+  bloccato: 'The microphone is blocked. Allow it in your browser settings.',
+  usaWindows: 'The microphone doesn’t work here: use Windows dictation (Windows key + H).',
+  usaMac: 'The microphone doesn’t work here: use macOS dictation (System Settings › Keyboard › Dictation).',
+  nonPartita: 'Dictation did not start.'
+}

@@ -1,0 +1,98 @@
+import type { Testi } from '../it'
+
+export const impostazioni: Testi['impostazioni'] = {
+  titolo: 'Settings',
+  chiudi: 'Close',
+  annulla: 'Cancel',
+  salva: 'Save',
+  schede: { generali: 'General', modello: 'Model', memoria: 'Memory', telefono: 'Phone', dati: 'Data' },
+  avvio: { nome: 'Open Fioca at startup', nota: 'After a restart your phone finds it and the digest starts without opening it by hand.' },
+  ragiona: { nome: 'Think before answering', nota: 'More careful but slower answers. It is the same “Think” button under the message.' },
+  digest: {
+    nome: 'Morning digest',
+    nota: 'A round-up of the news ready every day, using the sites written in Memory. Fioca must be open: if the computer is asleep, it prepares it on waking, within eight hours.',
+    aCheOra: 'What time',
+    ora: 'Digest time',
+    chiuso: 'Change it on the computer, or from here with the access code on.'
+  },
+  controlla: { nome: 'Check that everything works', nota: 'Ollama, model, web search and phone, one by one.' },
+  server: {
+    nome: 'Model server',
+    nota: 'If you don’t know what to pick, keep Ollama. OpenAI format: LM Studio, llama.cpp, vLLM.',
+    formatoOpenAI: 'OpenAI format',
+    indirizzo: 'Server address',
+    indirizzoNota: 'For LM Studio it is usually http://127.0.0.1:1234/v1.',
+    chiave: 'API key',
+    chiaveNota: 'Only online services need it. It stays on this computer, encrypted.',
+    chiaveVuota: 'Empty if the server is on this computer',
+    esce: 'This address is not your computer: your chats leave from here.',
+    ollama: 'Ollama address',
+    ollamaNota: 'Leave it as it is if Ollama is on this computer.',
+    soloComputer: 'Model address, key and Python can only be changed on the computer.'
+  },
+  modello: {
+    nuove: 'Model for new chats',
+    nuoveNota: 'The name as written in Ollama. With 8 GB of memory: gemma4:e2b-it-qat. With 16 GB: gemma4:12b-it-qat. With 24 GB or more: gemma4:26b-a4b-it-qat.',
+    contesto: 'Chat memory (tokens)',
+    contestoNota: 'How much text the model keeps in mind. 8192 with 8 GB of memory, 16384 from 16 GB up. If it doesn’t load, lower it.',
+    contestoOpenAI: 'With an OpenAI-format server the server sets the limit: this value is not sent.',
+    fantasia: 'Creativity',
+    fantasiaNota: 'From 0 (precise and repeatable) to 2 (very free). 0.4 is almost always fine.',
+    risultati: 'Results per web search',
+    risultatiNota: 'From 1 to 8. More results give a better documented but slower answer.',
+    python: 'Python for web search',
+    sfoglia: 'Browse',
+    pythonNome: 'The file must be called python or python3 (on Windows python.exe).',
+    pythonNota: 'Only needed to search the web. Fioca’s guide explains how to set it up, step by step.'
+  },
+  memoria: {
+    dove: 'For chats outside projects. Projects, with their own instructions, are created from the sidebar.',
+    ricorda: 'Things to remember',
+    ricordaEsempio: 'For example: I live in Turin, I have two children, I work in a kitchen.',
+    rispondi: 'How to answer',
+    rispondiEsempio: 'For example: short, in English, no preamble.',
+    siti: 'Sites to read for the digest',
+    sitiEsempio: 'One site or feed per line. The digest reads them before searching for the rest.',
+    apri: 'Open the note as a file',
+    nonSiApre: 'The file does not open.',
+    file: 'The note is also a file in Documents › llm-locale › quaderni: if you change it there, Fioca reads it again.'
+  },
+  rete: {
+    soloQui: 'This computer only',
+    codice: 'Code for other devices',
+    chiusa: 'Phones and other computers can’t find Fioca while this is on.',
+    link: 'Access link',
+    copia: 'Copy link',
+    copiato: 'Link copied',
+    senzaRete: 'No network address found. The computer must be connected to your home network.',
+    primaSalva: 'Save, then reopen Settings: the link and QR for other devices appear here.',
+    linkSulComputer: 'The link to copy is in Settings on the computer.',
+    aperta: 'With both off, anyone on your Wi-Fi can open Fioca and read your chats. From your phone: lume.local:8787. On a network that isn’t yours, turn one of them on.'
+  },
+  dati: {
+    giorni: 'How many days to keep chats',
+    giorniNota: 'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',
+    giorniSulComputer: 'Change it on the computer.',
+    copia: 'Copy of your history',
+    copiaNota: 'Saves chats and notebooks to a file, to keep them safe or move them to another computer.',
+    rimettiSulComputer: 'Restoring it needs the computer.',
+    scarica: 'Download a copy',
+    rimetti: 'Restore a copy',
+    salvata: 'Copy saved.',
+    pronta: 'Copy ready.',
+    nonCopia: 'Could not make the copy.',
+    illeggibile: 'This file can’t be read.',
+    conferma: 'This copy replaces the chats and notebooks you have now. Model settings stay.\n\nFirst Fioca saves the current ones in the copies folder.',
+    nonRimessa: 'Could not restore the copy.',
+    scadute: (giorni: number, quante: number) =>
+      `Chats older than ${giorni} days, not restored: ${quante}. To keep them, set “How many days to keep chats” to 0, save and restore the copy again.`,
+    scartate: (quante: number) => `Unreadable chats, not restored: ${quante}.`
+  },
+  crediti: {
+    creata: 'Fioca · created by Alessio Brunello',
+    licenzaBreve: '© 2026 · Free software (AGPL-3.0), without warranty: you may redistribute it under the terms of the license.',
+    licenza: 'License',
+    condizioni: 'Terms',
+    sorgente: 'Source code'
+  }
+}
