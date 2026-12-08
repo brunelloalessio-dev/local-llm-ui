@@ -15,8 +15,8 @@ import { useReplyEvents } from './app/useReplyEvents'
 import { useSend } from './app/useSend'
 import { useSwipeMenu } from './app/useSwipeMenu'
 import { PageUpdater } from './components/phone/PageUpdater'
-import { AvvisoScadenza } from './components/sidebar/AvvisoScadenza'
-import { leggiViste, segnaViste } from './components/sidebar/seenExpiries'
+import { ExpiryNotice } from './components/sidebar/ExpiryNotice'
+import { readSeenExpiries, saveSeenExpiries } from './components/sidebar/seenExpiries'
 import { MacAssente } from './components/onboarding/MacAssente'
 import { ChatPane } from './components/chat/ChatPane'
 import { useProve } from './components/onboarding/PrimeProve'
@@ -34,7 +34,7 @@ export default function App() {
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [sheet, setSheet] = useState<Sheet>(null)
-  const [seenExpiries, setSeenExpiries] = useState(leggiViste)
+  const [seenExpiries, setSeenExpiries] = useState(readSeenExpiries)
   const [hint, setHint] = useState('')
   // The first-run check happens only once.
   const firstRunChecked = useRef(false)
@@ -381,13 +381,13 @@ export default function App() {
         external={externalService(settings, model, status?.remoti)}
         expiryNotice={
           needsWarning(expiring, seenExpiries) ? (
-            <AvvisoScadenza
-              lista={expiring}
-              fissate={pinnedCount}
-              onGuarda={() => setSheet('scadenze')}
-              onVaBene={() => {
+            <ExpiryNotice
+              list={expiring}
+              pinnedCount={pinnedCount}
+              onShow={() => setSheet('scadenze')}
+              onDismiss={() => {
                 const marks = expiring.map(({ chat }) => expiryMark(chat))
-                segnaViste(marks)
+                saveSeenExpiries(marks)
                 setSeenExpiries(marks)
               }}
             />

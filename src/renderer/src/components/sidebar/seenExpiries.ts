@@ -1,15 +1,15 @@
 // Dismissing the notice counts for this device only: each other device warns on its own.
-const VISTE = 'lume-scadenze-viste'
+const SEEN_KEY = 'lume-scadenze-viste'
 
 /**
  * Reads which expiry notices were already dismissed here.
  *
  * @returns their marks; empty if nothing readable was saved
  */
-export function leggiViste(): string[] {
+export function readSeenExpiries(): string[] {
   try {
-    const lette = JSON.parse(localStorage.getItem(VISTE) || '[]') as unknown
-    return Array.isArray(lette) ? lette.map(String) : []
+    const saved = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]') as unknown
+    return Array.isArray(saved) ? saved.map(String) : []
   } catch {
     return []
   }
@@ -18,8 +18,8 @@ export function leggiViste(): string[] {
 /**
  * Remembers the dismissed expiry notices on this device.
  *
- * @param segni marks to keep, replacing the previous ones
+ * @param marks marks to keep, replacing the previous ones
  */
-export function segnaViste(segni: string[]): void {
-  localStorage.setItem(VISTE, JSON.stringify(segni))
+export function saveSeenExpiries(marks: string[]): void {
+  localStorage.setItem(SEEN_KEY, JSON.stringify(marks))
 }

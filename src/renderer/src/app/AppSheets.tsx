@@ -8,8 +8,8 @@ import { Preparazione } from '../components/onboarding/Preparazione'
 import { PrimeProve, type useProve } from '../components/onboarding/PrimeProve'
 import { PrimeScelte } from '../components/onboarding/PrimeScelte'
 import { SettingsModal } from '../components/settings/SettingsModal'
-import { ChatEliminata } from '../components/sidebar/ChatEliminata'
-import { ChatInScadenza } from '../components/sidebar/ChatInScadenza'
+import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
+import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { ProgettoFoglio, type DatiProgetto } from '../components/sidebar/ProgettoFoglio'
 import type { Sheet } from './sheet'
 
@@ -99,7 +99,7 @@ export function AppSheets({
   return (
     <>
       {eliminata && (
-        <ChatEliminata key={eliminata.id} onAnnulla={() => void annullaElimina()} onFine={() => setEliminata(null)} />
+        <DeletedChatBar key={eliminata.id} onUndo={() => void annullaElimina()} onExpire={() => setEliminata(null)} />
       )}
       {settingsOpen && (
         <SettingsModal
@@ -139,17 +139,17 @@ export function AppSheets({
         />
       )}
       {foglio === 'scadenze' && (
-        <ChatInScadenza
-          lista={scadenze}
-          fissate={fissate}
-          onApri={(id) => {
+        <ExpiringChats
+          list={scadenze}
+          pinnedCount={fissate}
+          onOpen={(id) => {
             setFoglio(null)
             setCercaPronta('')
             setSuggerimento('')
             setMenu(false)
             void mutate(() => window.lume.setActive(id), true)
           }}
-          onFissa={(id) => void mutate(() => window.lume.fissaConversazione(id, true))}
+          onPin={(id) => void mutate(() => window.lume.fissaConversazione(id, true))}
           onClose={() => setFoglio(null)}
         />
       )}
