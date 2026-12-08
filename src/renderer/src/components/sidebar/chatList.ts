@@ -5,27 +5,27 @@ import type { Conversation } from '../../../../shared/types'
  * The piece of a chat around the searched words, from any version of its messages.
  *
  * @param conversation chat to look into
- * @param filtro searched text, already lowercase
+ * @param search searched text, already lowercase
  * @returns a one-line excerpt, with a leading … if cut; empty if not found
  * @example estratto(chat, 'idraulico') // '…domani chiamo l’idraulico per il bagno'
  */
-export function estratto(conversation: Conversation, filtro: string): string {
+export function excerpt(conversation: Conversation, search: string): string {
   for (const message of conversation.messages) {
-    const pezzi = [message.content, ...(message.versioni || []).map((versione) => versione.content)]
-    for (const pezzo of pezzi) {
-      const basso = pezzo.toLocaleLowerCase('it')
-      const at = basso.indexOf(filtro)
+    const texts = [message.content, ...(message.versioni || []).map((version) => version.content)]
+    for (const text of texts) {
+      const lower = text.toLocaleLowerCase('it')
+      const at = lower.indexOf(search)
       if (at < 0) continue
-      const da = Math.max(0, at - 28)
-      const testo = pezzo.slice(da, at + filtro.length + 42).replace(/\s+/g, ' ').trim()
-      return da > 0 ? `…${testo}` : testo
+      const from = Math.max(0, at - 28)
+      const cut = text.slice(from, at + search.length + 42).replace(/\s+/g, ' ').trim()
+      return from > 0 ? `…${cut}` : cut
     }
   }
   return ''
 }
 
 /** Key of a heading in the chat list, which is also the key of its translated name. */
-export type Gruppo = keyof Testi['barra']['gruppi']
+export type DateGroup = keyof Testi['barra']['gruppi']
 
 /**
  * Which date heading a chat goes under, counting calendar days and not hours.
@@ -33,7 +33,7 @@ export type Gruppo = keyof Testi['barra']['gruppi']
  * @param timestamp last change, in milliseconds
  * @returns 'oggi', 'ieri', 'settimana' (less than 7 days) or 'prima'
  */
-export function gruppoDi(timestamp: number): Gruppo {
+export function dateGroupOf(timestamp: number): DateGroup {
   const date = new Date(timestamp)
   const now = new Date()
   /** Midnight of that day, to compare dates without the time. @param value any moment of the day */
@@ -48,17 +48,17 @@ export function gruppoDi(timestamp: number): Gruppo {
 }
 
 /** localStorage key of the open folders. */
-export const CARTELLE = 'lume-cartelle'
+export const FOLDERS_KEY = 'lume-cartelle'
 
 /**
  * Which folders are open, as remembered on this device.
  *
  * @returns project id to open flag; empty if nothing readable was saved
  */
-export function cartelleRicordate(): Record<string, boolean> {
+export function rememberedFolders(): Record<string, boolean> {
   try {
-    const lette = JSON.parse(localStorage.getItem(CARTELLE) || '{}') as unknown
-    return lette && typeof lette === 'object' ? (lette as Record<string, boolean>) : {}
+    const saved = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '{}') as unknown
+    return saved && typeof saved === 'object' ? (saved as Record<string, boolean>) : {}
   } catch {
     return {}
   }

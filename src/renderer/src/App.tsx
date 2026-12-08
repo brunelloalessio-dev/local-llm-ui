@@ -300,13 +300,13 @@ export default function App() {
         aria-hidden={narrow ? openness === 0 : undefined}
       >
         <Sidebar
-          quaderni={settings.quaderni}
+          notebooks={settings.quaderni}
           onNewIn={(id) => void newChat(id)}
-          onProgetto={(id) => {
+          onProject={(id) => {
             setMenu(false)
             setProjectId(id)
           }}
-          onSposta={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
+          onMove={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
           conversations={state.conversations}
           activeId={state.activeId}
           status={status}
@@ -321,9 +321,9 @@ export default function App() {
           }}
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
           onDelete={(id) => void deleteChat(id)}
-          onFissa={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
+          onPin={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
           // A computer not yet updated does not send the list: then the entry is not there.
-          onAutomazioni={
+          onAutomations={
             state.automazioni
               ? () => {
                   setMenu(false)
@@ -335,8 +335,8 @@ export default function App() {
           onUnload={() => void unload()}
           unloading={unloading}
           onOpenSettings={openSettings}
-          proveFatte={tries.fatte.size}
-          onProve={() => {
+          triesDone={tries.fatte.size}
+          onFirstTries={() => {
             setMenu(false)
             setSheet('prove')
           }}
