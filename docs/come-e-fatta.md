@@ -120,7 +120,7 @@ La copia di sviluppo e quella di prova hanno cartella dati e porta proprie. `npm
 
 ### Controlli prima di ogni commit
 
-`npm run formatta` formatta codice e CSS con Prettier: si lancia prima di ogni commit e push. `npm run controlla` verifica il formato e i tipi ed esegue più di cento test, senza bisogno di Ollama né di internet. Alcuni difendono proprio le regole di sopra: che da un altro dispositivo non si cambino i campi del computer, che un altro sito non possa mandare comandi, che `num_ctx` resti uguale.
+`npm run formatta` formatta codice e CSS con Prettier: si lancia prima di ogni commit e push. `npm run controlla` verifica il formato e i tipi, passa il lint ed esegue più di cento test, senza bisogno di Ollama né di internet. Alcuni difendono proprio le regole di sopra: che da un altro dispositivo non si cambino i campi del computer, che un altro sito non possa mandare comandi, che `num_ctx` resti uguale.
 
 ### GitHub li ripete
 

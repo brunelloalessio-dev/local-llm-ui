@@ -20,7 +20,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Installer `.dmg` in `release/` | `npm run dist` |
 | Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
-Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare. Un commit che solo riformatta va da sé e il suo numero in `.git-blame-ignore-revs`. GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS.
+Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.
 
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
