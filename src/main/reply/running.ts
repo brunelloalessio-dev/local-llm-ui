@@ -4,16 +4,16 @@ import type { ChatEvent, InProgress } from '../../shared/types'
 export type Emit = (event: ChatEvent) => void
 
 /** The reply being written. Later, while suggestions are prepared, it is already null. */
-export let scrivendo: (InProgress & { controller: AbortController }) | null = null
+export let writing: (InProgress & { controller: AbortController }) | null = null
 
 /**
  * Which reply is being written right now.
  *
  * @returns its chat and message ids, or null if none or already stopped
  */
-export function rispostaInCorso(): InProgress | null {
-  if (!scrivendo || scrivendo.controller.signal.aborted) return null
-  return { conversationId: scrivendo.conversationId, messageId: scrivendo.messageId }
+export function replyInProgress(): InProgress | null {
+  if (!writing || writing.controller.signal.aborted) return null
+  return { conversationId: writing.conversationId, messageId: writing.messageId }
 }
 
 /**
@@ -21,8 +21,8 @@ export function rispostaInCorso(): InProgress | null {
  *
  * @returns true until it ends or is stopped
  */
-export function staScrivendo(): boolean {
-  return rispostaInCorso() !== null
+export function isWriting(): boolean {
+  return replyInProgress() !== null
 }
 
 /**
@@ -30,15 +30,15 @@ export function staScrivendo(): boolean {
  *
  * @param controller - the one that started the reply being closed
  */
-export function finita(controller: AbortController): void {
-  if (scrivendo?.controller === controller) scrivendo = null
+export function finishReply(controller: AbortController): void {
+  if (writing?.controller === controller) writing = null
 }
 
 /**
- * Replaces `scrivendo`: an imported binding cannot be reassigned from another module.
+ * Replaces `writing`: an imported binding cannot be reassigned from another module.
  *
  * @param next - the reply now being written, or null
  */
-export function setScrivendo(next: typeof scrivendo): void {
-  scrivendo = next
+export function setWriting(next: typeof writing): void {
+  writing = next
 }

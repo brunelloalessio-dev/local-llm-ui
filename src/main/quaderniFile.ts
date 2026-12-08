@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { cartellaQuaderni } from './percorsi'
+import { notebooksFolder } from './paths'
 import type { Notebook } from '../shared/types'
 
 /** Longest note read from a file. */
@@ -33,7 +33,7 @@ function slug(nome: string): string {
  * @returns its path
  */
 function indicePath(): string {
-  return join(cartellaQuaderni(), '.lume.json')
+  return join(notebooksFolder(), '.lume.json')
 }
 
 /**
@@ -87,7 +87,7 @@ function nomeFile(quaderni: Notebook[]): Map<string, string> {
  * @returns them with the notes read from disk
  */
 export function leggiNoteDaFile(quaderni: Notebook[]): Notebook[] {
-  const dir = cartellaQuaderni()
+  const dir = notebooksFolder()
   if (!existsSync(dir)) return quaderni
   const indice = leggiIndice()
   return quaderni.map((quaderno) => {
@@ -112,7 +112,7 @@ export function leggiNoteDaFile(quaderni: Notebook[]): Notebook[] {
  * @returns true if one is missing
  */
 export function mancaQualcheFile(quaderni: Notebook[]): boolean {
-  const dir = cartellaQuaderni()
+  const dir = notebooksFolder()
   const indice = leggiIndice()
   return quaderni.some((quaderno) => {
     const nome = indice[quaderno.id]
@@ -127,7 +127,7 @@ export function mancaQualcheFile(quaderni: Notebook[]): boolean {
  * @throws if a file cannot be written
  */
 export function scriviQuaderni(quaderni: Notebook[]): void {
-  const dir = cartellaQuaderni()
+  const dir = notebooksFolder()
   mkdirSync(dir, { recursive: true })
   const indice = leggiIndice()
   const assegnati = nomeFile(quaderni)
@@ -169,6 +169,6 @@ export function scriviQuaderni(quaderni: Notebook[]): void {
 export function percorsoQuaderno(id: string): string | null {
   const nome = leggiIndice()[id]
   if (!nome) return null
-  const percorso = join(cartellaQuaderni(), nome)
+  const percorso = join(notebooksFolder(), nome)
   return existsSync(percorso) ? percorso : null
 }

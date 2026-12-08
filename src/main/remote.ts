@@ -8,11 +8,11 @@ import { app, powerMonitor } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName } from '../shared/operations'
 import type { RemoteInfo } from '../shared/types'
 import { avviaAnnuncio, fermaAnnuncio, indirizzoDiCasa, rinnovaAnnuncio } from './annuncio'
-import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
-import { leggiDa, pubblica, ultimoNumero } from './flusso'
-import { hostAmmesso, origineAmmessa } from './guardia'
+import { BUSY, replyInProgress, startChat, stopChat } from './chat'
+import { readFrom, publish, latestNumber } from './eventStream'
+import { isAllowedHost, isAllowedOrigin } from './guard'
 import { chatRequest } from '../shared/requests'
-import { inProva, porta } from './percorsi'
+import { isTestCopy, serverPort } from './paths'
 import { creaServizio } from './servizio'
 import { getSettings } from './store'
 
@@ -79,10 +79,10 @@ export function linkAccesso(page: string, api: string): string {
  */
 export function remoteInfo(): RemoteInfo {
   const host = indirizzoDiCasa()
-  const lanApi = host ? `http://${host}:${porta()}` : null
+  const lanApi = host ? `http://${host}:${serverPort()}` : null
   const lanLink = lanApi ? linkAccesso(lanApi, lanApi) : null
   // The test copy does not announce itself: lume.local would lead to the installed app.
-  const nome = inProva() ? null : `http://lume.local:${porta()}`
+  const nome = isTestCopy() ? null : `http://lume.local:${serverPort()}`
   return { role: 'host', lanLink, errore: erroreRete, indirizzo: lanApi, nome, visto }
 }
 
@@ -133,7 +133,7 @@ function cors(req: IncomingMessage, res: ServerResponse): void {
   const origin = String(req.headers.origin || '')
   if (!origin) return
   const pagina = PAGINA_WEB.replace(/\/$/, '')
-  if (!origineAmmessa(origin, String(req.headers.host || ''), PAGINA_WEB)) return
+  if (!isAllowedOrigin(origin, String(req.headers.host || ''), PAGINA_WEB)) return
   res.setHeader('Access-Control-Allow-Origin', origin)
   res.setHeader('Vary', 'Origin')
   res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type')
@@ -371,7 +371,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   }
   if (req.method === 'GET' && pathname === '/api/chat/poll') {
     const after = Number(url.searchParams.get('after') || 0)
-    json(req, res, 200, { ...leggiDa(after), inCorso: rispostaInCorso() })
+    json(req, res, 200, { ...readFrom(after), inCorso: replyInProgress() })
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat/stop') {
@@ -385,12 +385,12 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
       json(req, res, 400, { error: 'Richiesta non valida.' })
       return
     }
-    if (rispostaInCorso()) {
-      json(req, res, 409, { error: OCCUPATO, occupato: true })
+    if (replyInProgress()) {
+      json(req, res, 409, { error: BUSY, occupato: true })
       return
     }
-    const after = ultimoNumero()
-    void startChat(pubblica, request)
+    const after = latestNumber()
+    void startChat(publish, request)
     json(req, res, 200, { ok: true, after })
     return
   }
@@ -429,14 +429,14 @@ function onRequest(req: IncomingMessage, res: ServerResponse): void {
  */
 function rispondi(req: IncomingMessage, res: ServerResponse): void {
   const host = String(req.headers.host || '')
-  if (!hostAmmesso(host)) {
+  if (!isAllowedHost(host)) {
     json(req, res, 403, { error: 'Indirizzo non ammesso.' })
     return
   }
   const origin = String(req.headers.origin || '')
   const legge = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS'
   // Another site cannot read the reply, but without this check the command would still run.
-  if (!legge && origin && !origineAmmessa(origin, host, PAGINA_WEB)) {
+  if (!legge && origin && !isAllowedOrigin(origin, host, PAGINA_WEB)) {
     json(req, res, 403, { error: 'Richiesta da un altro sito.' })
     return
   }
@@ -483,16 +483,16 @@ export function applicaRete(): void {
     server.on('error', (error: NodeJS.ErrnoException) => {
       erroreRete =
         error.code === 'EADDRINUSE'
-          ? `La porta ${porta()} è occupata: gli altri dispositivi non si collegano.`
+          ? `La porta ${serverPort()} è occupata: gli altri dispositivi non si collegano.`
           : 'La rete non è partita: gli altri dispositivi non si collegano.'
       console.error(erroreRete, error.message)
       server = null
       ascolto = null
     })
-    server.listen(porta(), host, () => {
+    server.listen(serverPort(), host, () => {
       if (giro !== generazione) return
       // The test copy does not present itself as lume.local: that name belongs to the installed app.
-      if (host === '0.0.0.0' && !inProva()) avviaAnnuncio(porta())
+      if (host === '0.0.0.0' && !isTestCopy()) avviaAnnuncio(serverPort())
     })
   }
   if (!server) {

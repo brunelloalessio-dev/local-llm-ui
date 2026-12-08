@@ -4,7 +4,7 @@ import { textToSummarize, turnsFromSummary } from '../../shared/summary'
 import type { Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
 import { getConversation, getSettings, saveConversation } from '../store'
-import { staScrivendo } from './running'
+import { isWriting } from './running'
 
 /** The compaction in progress: Stop aborts it too. */
 export let riassumendo: AbortController | null = null
@@ -64,7 +64,7 @@ export async function compattaConversazione(
   id: string,
   avanzamento: (testo: string) => void = () => {}
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (staScrivendo()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
+  if (isWriting()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
   if (riassumendo) return { ok: false, errore: 'Sto già riassumendo una chat.' }
   const conversation = getConversation(id)
   if (!conversation || conversation.messages.length < 2) {

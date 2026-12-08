@@ -13,11 +13,11 @@ import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/window
 import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { avviaAutomazioni, type Pronta } from './automazioni'
-import { rinnovaAvvio } from './avvio'
-import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
+import { renewLoginItem } from './loginItem'
+import { BUSY, replyInProgress, startChat, stopChat } from './chat'
 import { guardaPercorsi } from './fileDelComputer'
-import { ascolta, pubblica } from './flusso'
-import { preparaPercorsi, pythonDiPartenza } from './percorsi'
+import { subscribe, publish } from './eventStream'
+import { setUpPaths, defaultPython } from './paths'
 import { PREPARAZIONE } from './preparazione'
 import { applicaRete, remoteInfo, startRemote, stopRemote } from './remote'
 import { creaServizio } from './servizio'
@@ -259,7 +259,7 @@ function creaVassoio(): void {
 // * The internal name stays «Lume»: it must not be renamed.
 app.setName('Lume')
 if (process.platform === 'win32') app.setAppUserModelId('app.lume.desktop')
-preparaPercorsi()
+setUpPaths()
 
 // Two copies on the same data folder would overwrite each other's chats.
 const unica = app.requestSingleInstanceLock()
@@ -291,7 +291,7 @@ app.whenReady().then(() => {
   }
   if (!suMac) nativeTheme.themeSource = 'dark'
   loadStore()
-  rinnovaAvvio(getSettings().apriAllAvvio)
+  renewLoginItem(getSettings().apriAllAvvio)
   app.setAboutPanelOptions({ applicationName: 'Fioca' })
   startRemote()
   createWindow()
@@ -333,22 +333,22 @@ ipcMain.handle('file:guarda', (event, testo: string, gia: AlreadyAttached, model
   guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia, modello)
 )
 
-ascolta((payload) => {
+subscribe((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
 })
 
 ipcMain.on('chat:start', (event, request: ChatStart) => {
-  if (rispostaInCorso()) {
+  if (replyInProgress()) {
     event.sender.send('chat:event', {
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: OCCUPATO,
+      message: BUSY,
       occupato: true
     })
     return
   }
-  void startChat(pubblica, request)
+  void startChat(publish, request)
 })
 
 ipcMain.on('chat:stop', () => {
@@ -388,7 +388,7 @@ ipcMain.handle('dialog:python', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender)
   const options = {
     title: 'Scegli il Python del kit',
-    message: `Seleziona il Python della ricerca, di solito ${pythonDiPartenza()}.`,
+    message: `Seleziona il Python della ricerca, di solito ${defaultPython()}.`,
     properties: ['openFile', 'showHiddenFiles'] as ('openFile' | 'showHiddenFiles')[],
     defaultPath: getSettings().pythonPath
   }

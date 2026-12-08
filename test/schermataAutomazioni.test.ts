@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
-import { rispostaInCorso } from '../src/main/chat'
+import { replyInProgress } from '../src/main/chat'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getAutomazioni, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
@@ -75,7 +75,7 @@ test('«Prova ora» scrive in una chat nuova senza contare come appuntamento', a
   const esito = chiedi('provaAutomazione', { id: 'prova' }, telefono)
   assert.equal(esito.ok, true)
   assert.equal(chiedi('provaAutomazione', { id: 'prova' }).ok, false, 'mentre scrive non ne parte un’altra')
-  for (let giro = 0; giro < 200 && rispostaInCorso(); giro += 1) await new Promise((r) => setTimeout(r, 10))
+  for (let giro = 0; giro < 200 && replyInProgress(); giro += 1) await new Promise((r) => setTimeout(r, 10))
   const chat = getConversation(esito.chatId!)!
   assert.match(chat.title, /^Notizie a pranzo · /)
   assert.equal(chat.messages.at(-1)?.content, 'Ecco le notizie.')

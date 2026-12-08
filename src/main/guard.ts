@@ -8,7 +8,7 @@ import { hostname } from 'os'
 
 /** Name endings that only exist inside a private network. */
 
-const DI_CASA = ['.local', '.lan', '.home.arpa', '.ts.net']
+const HOME_SUFFIXES = ['.local', '.lan', '.home.arpa', '.ts.net']
 
 /**
  * Whether the `Host` of a request may be served: an outside site must not be able to point
@@ -16,21 +16,21 @@ const DI_CASA = ['.local', '.lan', '.home.arpa', '.ts.net']
  *
  * @param host - the header value, possibly with a port
  * @returns true for IPs, home names and this computer's name
- * @example hostAmmesso('evil.example.com') // false
+ * @example isAllowedHost('evil.example.com') // false
  */
-export function hostAmmesso(host: string): boolean {
-  let nome = ''
+export function isAllowedHost(host: string): boolean {
+  let name = ''
   try {
-    nome = new URL(`http://${host}`).hostname.toLowerCase()
+    name = new URL(`http://${host}`).hostname.toLowerCase()
   } catch {
     return false
   }
-  nome = nome.replace(/^\[|\]$/g, '').replace(/\.$/, '')
-  if (!nome) return false
-  if (isIP(nome)) return true
+  name = name.replace(/^\[|\]$/g, '').replace(/\.$/, '')
+  if (!name) return false
+  if (isIP(name)) return true
   // A name without dots cannot be registered on the internet: it must be a home one.
-  if (!nome.includes('.')) return true
-  return DI_CASA.some((coda) => nome.endsWith(coda)) || nome === hostname().toLowerCase()
+  if (!name.includes('.')) return true
+  return HOME_SUFFIXES.some((suffix) => name.endsWith(suffix)) || name === hostname().toLowerCase()
 }
 
 /**
@@ -39,11 +39,11 @@ export function hostAmmesso(host: string): boolean {
  *
  * @param origin - the `Origin` header
  * @param host - the `Host` header
- * @param paginaPubblica - address of the public page
+ * @param publicPage - address of the public page
  * @returns true if allowed
  */
-export function origineAmmessa(origin: string, host: string, paginaPubblica: string): boolean {
-  if (origin === paginaPubblica.replace(/\/$/, '')) return true
+export function isAllowedOrigin(origin: string, host: string, publicPage: string): boolean {
+  if (origin === publicPage.replace(/\/$/, '')) return true
   try {
     return Boolean(host) && new URL(origin).host === host
   } catch {

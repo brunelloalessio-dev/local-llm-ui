@@ -39,7 +39,7 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | `npm run dist` | `.dmg` in `release/` |
 | `npm run dist:win` | installer `.exe` in `release/`, da un PC Windows |
 
-Una copia non impacchettata, o avviata con `LUME_DATI`, ha cartella dati, porta e quaderni propri e non si annuncia come `lume.local` (`src/main/percorsi.ts`).
+Una copia non impacchettata, o avviata con `LUME_DATI`, ha cartella dati, porta e quaderni propri e non si annuncia come `lume.local` (`src/main/paths.ts`).
 
 La pagina servita agli altri dispositivi è quella in `out/web`: dopo un cambiamento all'interfaccia serve `npm run build:web`.
 
@@ -53,7 +53,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Una risposta.** `main/chat.ts` (il giro è in `main/reply/`) aggiunge il turno, chiama il modello (`ollama.ts` o `openaiCompat.ts`), esegue gli strumenti (la calcolatrice in `shared/calculator.ts`, sempre; la ricerca con `tools.ts` → `python/strumenti.py` a web acceso) fino a otto giri, salva.
 
-**Eventi.** `main/flusso.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/streamChunks.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
+**Eventi.** `main/eventStream.ts` li numera e li dà a tutti: la finestra subito, gli altri chiedendo «dal numero N in poi». I pezzi di testo dicono dove vanno (`shared/streamChunks.ts`), così riceverli due volte non raddoppia niente. Se un dispositivo ne ha persi troppi, rilegge lo stato. Dopo un'operazione che cambia qualcosa parte `cambiato`, e ogni schermo rilegge restando sulla sua chat.
 
 **Rete.** Le risposte oltre 1 KB e i file di testo escono compressi. In `assets/` i nomi portano l'impronta del contenuto, quindi il browser li tiene senza richiederli.
 
@@ -63,7 +63,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 
 **Sicurezza.**
 
-- `main/guardia.ts`: il server risponde solo se chiamato con un nome o un indirizzo di casa, e accetta modifiche solo dalla pagina pubblica o dalla pagina che serve lui.
+- `main/guard.ts`: il server risponde solo se chiamato con un nome o un indirizzo di casa, e accetta modifiche solo dalla pagina pubblica o dalla pagina che serve lui.
 - `shared/requests.ts`: quello che arriva dalla rete con la forma sbagliata si ignora, non finisce su disco.
 - `renderer/index.html`: la pagina esegue solo i file di Fioca e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
 - `python/strumenti.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
@@ -79,7 +79,7 @@ Il codice è uno solo. Le differenze stanno in pochi punti:
 | --- | --- | --- |
 | Finestra (`index.ts`) | barra nascosta, resta nel Dock | barra del sistema, resta nell'area di notifica |
 | `lume.local` (`annuncio.ts`) | lo annuncia `dns-sd` | risponde Fioca stessa (`shared/mdns.ts`) |
-| Python (`percorsi.ts`) | `~/Documents/llm-locale/.venv` | `%LOCALAPPDATA%\Lume\python` |
+| Python (`paths.ts`) | `~/Documents/llm-locale/.venv` | `%LOCALAPPDATA%\Lume\python` |
 | Aggiornamento (`aggiorna.ts`) | sostituisce l'app dal dmg | avvia l'installer |
 
 Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, ma evita che l'app risulti danneggiata. L'exe non è firmato.

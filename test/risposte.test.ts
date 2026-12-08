@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
-import { rispostaInCorso, startChat, stopChat } from '../src/main/chat'
+import { replyInProgress, startChat, stopChat } from '../src/main/chat'
 import { indirizzoDiCasa } from '../src/main/annuncio'
-import { leggiDa, pubblica, ultimoNumero } from '../src/main/flusso'
+import { readFrom, publish, latestNumber } from '../src/main/eventStream'
 import { createConversation, getConversation, loadStore, renameConversation, updateSettings } from '../src/main/store'
 import { setEntry, appendChunk } from '../src/shared/streamChunks'
 import type { ChatEvent, ChatStart } from '../src/shared/types'
@@ -56,11 +56,11 @@ test('mentre scrive si sa quale risposta è in corso, e alla fine non più', asy
   const chat = createConversation()
   const lavoro = startChat((event) => eventi.push(event), richiesta(chat.id, 1))
   await finche(() => eventi.some((e) => e.type === 'token'))
-  assert.deepEqual(rispostaInCorso(), { conversationId: chat.id, messageId: 'a1' })
+  assert.deepEqual(replyInProgress(), { conversationId: chat.id, messageId: 'a1' })
   assert.equal(eventi.findIndex((e) => e.type === 'inizio') < eventi.findIndex((e) => e.type === 'token'), true)
   finisci()
   await lavoro
-  assert.equal(rispostaInCorso(), null)
+  assert.equal(replyInProgress(), null)
   assert.deepEqual(eventi.filter((e) => e.type === 'done' || e.type === 'coda').map((e) => e.type), ['done', 'coda'])
 })
 
@@ -70,7 +70,7 @@ test('dopo Stop il Mac è subito libero', async () => {
   const lavoro = startChat((event) => eventi.push(event), richiesta(chat.id, 2))
   await finche(() => eventi.some((e) => e.type === 'token'))
   stopChat()
-  assert.equal(rispostaInCorso(), null)
+  assert.equal(replyInProgress(), null)
   await lavoro
   assert.ok(eventi.some((e) => e.type === 'aborted'))
 })
@@ -129,11 +129,11 @@ test('il titolo lo sceglie il modello al primo scambio, quello scritto a mano re
 })
 
 test('chi resta indietro riceve il punto di partenza e capisce di aver perso pezzi', () => {
-  const partenza = ultimoNumero()
-  for (let i = 0; i < 600; i += 1) pubblica({ type: 'activity', conversationId: 'x', text: String(i) })
-  assert.deepEqual(leggiDa(-1).items, [])
-  assert.equal(leggiDa(partenza).items.length, 500)
-  assert.ok(leggiDa(partenza).primo > partenza + 1)
+  const partenza = latestNumber()
+  for (let i = 0; i < 600; i += 1) publish({ type: 'activity', conversationId: 'x', text: String(i) })
+  assert.deepEqual(readFrom(-1).items, [])
+  assert.equal(readFrom(partenza).items.length, 500)
+  assert.ok(readFrom(partenza).primo > partenza + 1)
 })
 
 test('per lume.local si preferisce la Wi-Fi alla VPN', () => {

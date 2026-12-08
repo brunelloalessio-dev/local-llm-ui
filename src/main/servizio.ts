@@ -4,9 +4,9 @@ import type { Body, OperationName } from '../shared/operations'
 import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
 import { provaOra } from './automazioni'
-import { iscriviAllAvvio } from './avvio'
-import { compattaConversazione, OCCUPATO, rispostaInCorso, stopChat } from './chat'
-import { pubblica } from './flusso'
+import { setOpenAtLogin } from './loginItem'
+import { compattaConversazione, BUSY, replyInProgress, stopChat } from './chat'
+import { publish } from './eventStream'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
   allineaQuaderni,
@@ -64,7 +64,7 @@ export function fotografia(chi: Chiamante) {
     conversations: sortedConversations(),
     activeId: state.activeId,
     automazioni: getAutomazioni(),
-    inCorso: rispostaInCorso()
+    inCorso: replyInProgress()
   }
 }
 
@@ -101,7 +101,7 @@ const CAMBIANO: OperationName[] = [
  */
 function avvisando(esegui: Esecuzione): Esecuzione {
   /** Tells every screen to reload. */
-  const avvisa = () => pubblica({ type: 'cambiato' })
+  const avvisa = () => publish({ type: 'cambiato' })
   return (corpo, chi) => {
     const esito = esegui(corpo, chi)
     if (esito instanceof Promise) return esito.finally(avvisa)
@@ -141,7 +141,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
       if (automazioniChiuse(chi)) delete parziale.digestOra
       const prima = getSettings().apriAllAvvio
       updateSettings(parziale)
-      if (getSettings().apriAllAvvio !== prima) iscriviAllAvvio(getSettings().apriAllAvvio)
+      if (getSettings().apriAllAvvio !== prima) setOpenAtLogin(getSettings().apriAllAvvio)
       dopoImpostazioni()
       return fotografia(chi)
     },
@@ -160,7 +160,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
     deleteConversation: (corpo, chi) => {
       const id = boundedText(corpo.id)
       // If it is answering there, stop first: what was written stays, for «Annulla».
-      if (rispostaInCorso()?.conversationId === id) stopChat()
+      if (replyInProgress()?.conversationId === id) stopChat()
       deleteConversation(id)
       return fotografia(chi)
     },
@@ -188,7 +188,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
 
     compattaChat: async (corpo, chi) => {
       const id = boundedText(corpo.id)
-      const result = await compattaConversazione(id, (text) => pubblica({ type: 'activity', conversationId: id, text }))
+      const result = await compattaConversazione(id, (text) => publish({ type: 'activity', conversationId: id, text }))
       return { ...result, state: fotografia(chi) }
     },
 
@@ -229,7 +229,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
       // It replaces everything: with the home network open, only whoever is at the computer may.
       const rifiuto = chi.remoto
         ? 'Una copia si rimette solo dal computer.'
-        : rispostaInCorso()
+        : replyInProgress()
           ? 'Aspetta che finisca la risposta, poi riprova.'
           : ''
       const result = rifiuto ? { ok: false, errore: rifiuto } : importaArchivio(corpo)
@@ -261,7 +261,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<OperationName
     // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (corpo, chi) => {
       const automazione = getAutomazioni().find((item) => item.id === boundedText(corpo.id))
-      const rifiuto = !automazione ? 'Questa automazione non c’è più.' : rispostaInCorso() ? OCCUPATO : ''
+      const rifiuto = !automazione ? 'Questa automazione non c’è più.' : replyInProgress() ? BUSY : ''
       const chatId = automazione && !rifiuto ? provaOra(automazione) : undefined
       return { ok: !rifiuto, errore: rifiuto || undefined, chatId, state: fotografia(chi) }
     }

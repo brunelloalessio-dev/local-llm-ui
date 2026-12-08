@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cartellaQuaderni } from '../src/main/percorsi'
+import { notebooksFolder } from '../src/main/paths'
 import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
 import { OPERATION_NAMES } from '../src/shared/operations'
@@ -67,7 +67,7 @@ test('un elenco di progetti rovinato non cancella i progetti né i loro file', (
     ],
     quadernoId: 'personale'
   })
-  const file = join(cartellaQuaderni(), 'casa.md')
+  const file = join(notebooksFolder(), 'casa.md')
   assert.ok(existsSync(file))
   const prima = structuredClone(getSettings().quaderni)
   for (const quaderni of ['x', null, [], {}, [null], [{ nome: 'senza id' }], [{ id: 'personale' }, { id: 'casa', nota: 5 }]]) {

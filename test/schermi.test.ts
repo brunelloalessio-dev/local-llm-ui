@@ -1,7 +1,7 @@
 // Checks that screens are told about changes, and that each one stays on its own chat.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ascolta } from '../src/main/flusso'
+import { subscribe } from '../src/main/eventStream'
 import { creaServizio } from '../src/main/servizio'
 import { getState, loadStore } from '../src/main/store'
 import { stayOn } from '../src/shared/keepActiveChat'
@@ -12,7 +12,7 @@ loadStore()
 test('chi cambia qualcosa avvisa gli altri schermi, chi guarda soltanto no', async () => {
   const servizio = creaServizio(() => {})
   const eventi: ChatEvent[] = []
-  const smetti = ascolta((event) => eventi.push(event))
+  const smetti = subscribe((event) => eventi.push(event))
   /** How many «something changed» notices arrived. */
   const avvisi = () => eventi.filter((event) => event.type === 'cambiato').length
   servizio.createConversation({}, { remoto: true })

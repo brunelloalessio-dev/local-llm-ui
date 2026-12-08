@@ -3,7 +3,7 @@
 import { app } from 'electron'
 import { existsSync, renameSync } from 'fs'
 import { join } from 'path'
-import { inProva } from './percorsi'
+import { isTestCopy } from './paths'
 import type { PersistedState, Settings } from '../shared/types'
 import { defaultSettings, datiNuovi } from './storage/settings'
 import { data, setData } from './storage/state'
@@ -41,7 +41,7 @@ export function loadStore(): PersistedState {
   const target = filePath()
   if (!existsSync(target)) {
     const precedente = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
-    const daPrima = !inProva() && existsSync(precedente)
+    const daPrima = !isTestCopy() && existsSync(precedente)
     const importato = daPrima ? leggi(precedente) : null
     // With the old app or some backups next to it, Fioca was already here even without dati.json.
     const daZero = !daPrima && copie().length === 0

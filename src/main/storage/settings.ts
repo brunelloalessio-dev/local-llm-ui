@@ -1,6 +1,6 @@
 import { linguaValida } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
-import { pythonDiPartenza } from '../percorsi'
+import { defaultPython } from '../paths'
 import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
@@ -21,7 +21,7 @@ export function pythonAccettato(candidato: string, ripiego: string): string {
   if (isPythonName(precedente) && existsSync(precedente)) return precedente
   if (isPythonName(scelto)) return scelto
   if (isPythonName(precedente)) return precedente
-  return pythonDiPartenza()
+  return defaultPython()
 }
 
 /**
@@ -35,7 +35,7 @@ export function defaultSettings(): Settings {
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,
-    pythonPath: pythonDiPartenza(),
+    pythonPath: defaultPython(),
     maxResults: 5,
     think: false,
     apriAllAvvio: false,

@@ -11,7 +11,7 @@ import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
 import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from '../prompts'
 import { allineaQuaderni, getConversation, getSettings, saveConversation } from '../store'
 import { ToolError, runTool, type ToolPayload } from '../tools'
-import { type Emit, finita, setScrivendo } from './running'
+import { type Emit, finishReply, setWriting } from './running'
 import { titleFrom, base64Foto, documentiRichiesta, versioniRichiesta, assistantMessage } from './request'
 import { traceFrom, contoFatto } from './traces'
 import { proponi } from './suggestions'
@@ -91,7 +91,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   if (foto) turno.images = [foto]
   conversation.transcript.push(turno)
   saveConversation(conversation)
-  setScrivendo({ conversationId: conversation.id, messageId: draft.id, controller })
+  setWriting({ conversationId: conversation.id, messageId: draft.id, controller })
 
   /** Where the current round starts in the text on screen. */
   let inizioGiro = 0
@@ -312,7 +312,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
           ? Math.max(1, result.token - tokensFrom(pieno - charCount(conversation.transcript)))
           : undefined
         saveConversation(conversation)
-        finita(controller)
+        finishReply(controller)
         emit({ type: 'done', conversation })
         await proponi(emit, conversation, draft.id, perIlModello, result.content, controller.signal)
         return
@@ -336,7 +336,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     }
     chiusa()
     saveConversation(conversation)
-    finita(controller)
+    finishReply(controller)
     emit({ type: 'done', conversation })
     await proponi(emit, conversation, draft.id, perIlModello, visible.content, controller.signal)
   } catch (error) {

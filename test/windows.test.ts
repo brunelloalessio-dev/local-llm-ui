@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fileAdatto } from '../src/main/aggiorna'
 import { indirizzoDiCasa } from '../src/main/annuncio'
-import { pythonDiPartenza } from '../src/main/percorsi'
+import { defaultPython } from '../src/main/paths'
 import { asksForAddress, addressReply } from '../src/shared/mdns'
 import { isPythonName } from '../src/shared/python'
 
@@ -26,8 +26,8 @@ test('python si riconosce anche con .exe, e nient’altro passa', () => {
   assert.ok(isPythonName('/Users/a/Documents/llm-locale/.venv/bin/python3.12'))
   assert.ok(!isPythonName('C:\\Windows\\System32\\cmd.exe'))
   assert.ok(!isPythonName('/bin/sh'))
-  assert.match(pythonDiPartenza('win32'), /Scripts.python\.exe$/)
-  assert.match(pythonDiPartenza('darwin'), /\.venv.bin.python$/)
+  assert.match(defaultPython('win32'), /Scripts.python\.exe$/)
+  assert.match(defaultPython('darwin'), /\.venv.bin.python$/)
 })
 
 test('ogni computer scarica il suo file dalla release', () => {

@@ -3,8 +3,8 @@ import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, type Automation } from '.
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
 import type { Conversation } from '../shared/types'
-import { rispostaInCorso, startChat } from './chat'
-import { pubblica } from './flusso'
+import { replyInProgress, startChat } from './chat'
+import { publish } from './eventStream'
 import { ollamaStatus } from './ollama'
 import {
   createConversation,
@@ -49,7 +49,7 @@ function preparaChat(automazione: Automation, adesso: Date): Conversation {
  */
 function scrivi(automazione: Automation, chat: Conversation): Promise<void> {
   return startChat(
-    pubblica,
+    publish,
     {
       conversationId: chat.id,
       userId: crypto.randomUUID(),
@@ -86,12 +86,12 @@ export function provaOra(automazione: Automation, adesso = new Date()): string {
  * @param pronta - called when an answer is ready to be announced
  */
 export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: Pronta) => void = () => {}): Promise<void> {
-  if (lavorando || rispostaInCorso() || !nextDueRun(getAutomazioni(), adesso)) return
+  if (lavorando || replyInProgress() || !nextDueRun(getAutomazioni(), adesso)) return
   lavorando = true
   let sveglio: number | undefined
   try {
     // A model that does not respond does not count as an attempt: retried next round.
-    if (!(await ollamaStatus(getSettings())).online || rispostaInCorso()) return
+    if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.
     const scelta = nextDueRun(getAutomazioni(), adesso)
     if (!scelta) return
@@ -118,10 +118,10 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     } else if (hasAttemptsLeft(tentativo.tentativi)) {
       // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)
-      pubblica({ type: 'risincronizza' })
+      publish({ type: 'risincronizza' })
     }
     // Screens with the automations open read again how it went.
-    pubblica({ type: 'cambiato' })
+    publish({ type: 'cambiato' })
   } catch (error) {
     console.error('Automazione non riuscita:', error instanceof Error ? error.message : error)
   } finally {

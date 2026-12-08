@@ -12,10 +12,10 @@ import { isInstalled, recommendedModel } from '../shared/recommendedModel'
 import { isVersionEnough } from '../shared/python'
 import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
 import type { TrialResult, SetupState, SetupApi, SearchSetup, DownloadProgress } from '../shared/types'
-import { rispostaInCorso } from './chat'
-import { pubblica } from './flusso'
+import { replyInProgress } from './chat'
+import { publish } from './eventStream'
 import { ollamaStatus, streamChat } from './ollama'
-import { pythonDiPartenza } from './percorsi'
+import { defaultPython } from './paths'
 import { dispositivoVisto } from './remote'
 import { getSettings, getState, primaVolta, saveConversation, sceltaFatta, updateSettings } from './store'
 
@@ -138,7 +138,7 @@ async function controllaRicerca(): Promise<SearchSetup> {
   const python = getSettings().pythonPath
   // Besides Python, strumenti.py only needs the library.
   if (python && existsSync(python) && (await esegui(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
-  if (existsSync(pythonDiPartenza()) || (await pythonDiSistema())) return { stato: 'da-preparare' }
+  if (existsSync(defaultPython()) || (await pythonDiSistema())) return { stato: 'da-preparare' }
   return { stato: 'manca-python' }
 }
 
@@ -174,7 +174,7 @@ async function preparaRicerca(): Promise<SearchSetup> {
   if (preparando) return { stato: 'da-preparare', inCorso: true }
   preparando = true
   try {
-    const python = pythonDiPartenza()
+    const python = defaultPython()
     if (!existsSync(python)) {
       const sistema = await pythonDiSistema()
       if (!sistema) return (ricerca = { stato: 'manca-python' })
@@ -184,7 +184,7 @@ async function preparaRicerca(): Promise<SearchSetup> {
     const messa = await esegui(python, ['-m', 'pip', 'install', '-r', requisiti()], 300_000)
     if (!messa.ok) return nonRiuscita('La libreria non si è installata.', messa)
     updateSettings({ pythonPath: python })
-    pubblica({ type: 'risincronizza' })
+    publish({ type: 'risincronizza' })
     return await aggiornaRicerca()
   } finally {
     preparando = false
@@ -211,7 +211,7 @@ async function usa(nome: string): Promise<void> {
     chat.model = nome
     saveConversation(chat)
   }
-  pubblica({ type: 'risincronizza' })
+  publish({ type: 'risincronizza' })
 }
 
 /**
@@ -326,7 +326,7 @@ function ferma(): void {
  * @returns the sentence and the seconds taken, or why it failed
  */
 async function prova(): Promise<TrialResult> {
-  if (rispostaInCorso()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
+  if (replyInProgress()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
   const settings = getSettings()
   const inizio = Date.now()
   /** Seconds since the test started, at least 1. */

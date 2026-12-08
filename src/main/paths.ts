@@ -9,7 +9,7 @@ import { join, resolve } from 'path'
  *
  * @returns true when not packaged or when LUME_DATI is set
  */
-export function inProva(): boolean {
+export function isTestCopy(): boolean {
   return !app.isPackaged || Boolean(process.env.LUME_DATI)
 }
 
@@ -17,13 +17,13 @@ export function inProva(): boolean {
  * Sets the data folder.
  * ! Must be called before anything reads a userData path.
  */
-export function preparaPercorsi(): void {
+export function setUpPaths(): void {
   // * The app is called Fioca, but the chats stay in the same folder as before.
-  const cartella = process.env.LUME_DATI
+  const folder = process.env.LUME_DATI
     ? resolve(process.env.LUME_DATI)
     : join(app.getPath('appData'), app.isPackaged ? 'Lume' : 'Lume Sviluppo')
-  mkdirSync(cartella, { recursive: true })
-  app.setPath('userData', cartella)
+  mkdirSync(folder, { recursive: true })
+  app.setPath('userData', folder)
 }
 
 /**
@@ -31,10 +31,10 @@ export function preparaPercorsi(): void {
  *
  * @returns LUME_PORTA if valid, else 8788 for test copies and 8787 for the installed app
  */
-export function porta(): number {
-  const scelta = Number(process.env.LUME_PORTA)
-  if (Number.isInteger(scelta) && scelta > 0 && scelta < 65536) return scelta
-  return inProva() ? 8788 : 8787
+export function serverPort(): number {
+  const chosen = Number(process.env.LUME_PORTA)
+  if (Number.isInteger(chosen) && chosen > 0 && chosen < 65536) return chosen
+  return isTestCopy() ? 8788 : 8787
 }
 
 /**
@@ -42,7 +42,7 @@ export function porta(): number {
  *
  * @returns its path
  */
-function cartellaDocumenti(): string {
+function documentsFolder(): string {
   return process.platform === 'win32' ? app.getPath('documents') : join(app.getPath('home'), 'Documents')
 }
 
@@ -51,22 +51,22 @@ function cartellaDocumenti(): string {
  *
  * @returns a folder under Documents, or under the data folder for test copies
  */
-export function cartellaQuaderni(): string {
-  if (inProva()) return join(app.getPath('userData'), 'quaderni')
-  return join(cartellaDocumenti(), 'llm-locale', 'quaderni')
+export function notebooksFolder(): string {
+  if (isTestCopy()) return join(app.getPath('userData'), 'quaderni')
+  return join(documentsFolder(), 'llm-locale', 'quaderni')
 }
 
 /**
  * Where the Python used by web search usually is.
  *
- * @param piattaforma - the operating system
+ * @param platform - the operating system
  * @returns the default interpreter path
  */
-export function pythonDiPartenza(piattaforma = process.platform): string {
-  if (piattaforma === 'win32') {
+export function defaultPython(platform = process.platform): string {
+  if (platform === 'win32') {
     // Not in Documents: OneDrive would sync thousands of files.
-    const locale = process.env.LOCALAPPDATA || app.getPath('userData')
-    return join(locale, 'Fioca', 'python', 'Scripts', 'python.exe')
+    const localData = process.env.LOCALAPPDATA || app.getPath('userData')
+    return join(localData, 'Fioca', 'python', 'Scripts', 'python.exe')
   }
   return join(app.getPath('home'), 'Documents', 'llm-locale', '.venv', 'bin', 'python')
 }
