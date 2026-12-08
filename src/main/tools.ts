@@ -69,7 +69,7 @@ export class ToolError extends Error {
 }
 
 // Tool errors are read from the phone too: no paths from the computer.
-const SENZA_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
+const NO_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
 
 /**
  * Runs web search or page reading as a Python process.
@@ -79,7 +79,7 @@ const SENZA_PYTHON = 'Python non trovato. Sul computer, apri Impostazioni › Mo
  * @param args - what the model asked for, not trusted
  * @param maxResults - cap on search results
  * @param signal - Stop kills the process
- * @param maxCaratteri - cap on page text
+ * @param maxChars - cap on page text
  * @returns the tool's result
  * @throws {ToolError} on failure, timeout or abort
  */
@@ -89,7 +89,7 @@ export function runTool(
   args: Record<string, unknown>,
   maxResults: number,
   signal?: AbortSignal,
-  maxCaratteri?: number
+  maxChars?: number
 ): Promise<ToolPayload> {
   if (signal?.aborted) return Promise.reject(new ToolError('Interrotto.', false))
   const script = scriptPath()
@@ -97,7 +97,7 @@ export function runTool(
     return Promise.reject(new ToolError('Manca un file di Fioca per la ricerca web. Reinstallala.', false))
   }
   if (!pythonPath || !existsSync(pythonPath)) {
-    return Promise.reject(new ToolError(SENZA_PYTHON, true))
+    return Promise.reject(new ToolError(NO_PYTHON, true))
   }
 
   const payload: Record<string, unknown> = { cmd }
@@ -117,7 +117,7 @@ export function runTool(
     if (args.notizie === true || args.notizie === 'true') payload.notizie = true
   } else {
     payload.url = String(args.url ?? '')
-    if (maxCaratteri) payload.max_caratteri = maxCaratteri
+    if (maxChars) payload.max_caratteri = maxChars
   }
 
   return new Promise((resolve, reject) => {
@@ -132,19 +132,19 @@ export function runTool(
     })
     let stdout = ''
     let stderr = ''
-    const attesa = cmd === 'fetch_page' ? 20_000 : 60_000
+    const timeoutMs = cmd === 'fetch_page' ? 20_000 : 60_000
     const timer = setTimeout(() => {
       child.kill('SIGKILL')
       reject(new ToolError('Lo strumento ha impiegato troppo tempo ed è stato interrotto.', false))
-    }, attesa)
+    }, timeoutMs)
     // Stop also halts the search in progress, not just what would come after.
-    const ferma = () => {
+    const stop = () => {
       clearTimeout(timer)
       child.kill('SIGKILL')
       reject(new ToolError('Interrotto.', false))
     }
-    signal?.addEventListener('abort', ferma, { once: true })
-    child.on('close', () => signal?.removeEventListener('abort', ferma))
+    signal?.addEventListener('abort', stop, { once: true })
+    child.on('close', () => signal?.removeEventListener('abort', stop))
     // A process already closed rejects the write: without a listener the app would crash.
     child.stdin.on('error', () => undefined)
     child.stdout.setEncoding('utf8')
@@ -158,7 +158,7 @@ export function runTool(
     child.on('error', (error) => {
       clearTimeout(timer)
       console.error(error)
-      reject(new ToolError(SENZA_PYTHON, (error as NodeJS.ErrnoException).code === 'ENOENT'))
+      reject(new ToolError(NO_PYTHON, (error as NodeJS.ErrnoException).code === 'ENOENT'))
     })
     child.on('close', (code) => {
       clearTimeout(timer)

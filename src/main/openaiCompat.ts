@@ -18,11 +18,11 @@ type AccCall = {
  * @returns the base address, or empty
  * @example radice('http://127.0.0.1:1234/') // 'http://127.0.0.1:1234/v1'
  */
-function radice(url: string): string {
-  const pulito = url.trim().replace(/\/+$/, '')
-  if (!pulito) return ''
-  if (/\/v1$/i.test(pulito)) return pulito
-  return `${pulito}/v1`
+function apiRoot(url: string): string {
+  const cleaned = url.trim().replace(/\/+$/, '')
+  if (!cleaned) return ''
+  if (/\/v1$/i.test(cleaned)) return cleaned
+  return `${cleaned}/v1`
 }
 
 /**
@@ -31,10 +31,10 @@ function radice(url: string): string {
  * @param apiKey - may be empty
  * @returns the headers
  */
-function intestazioni(apiKey: string): Record<string, string> {
+function requestHeaders(apiKey: string): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  const chiave = apiKey.trim()
-  if (chiave) headers.Authorization = `Bearer ${chiave}`
+  const key = apiKey.trim()
+  if (key) headers.Authorization = `Bearer ${key}`
   return headers
 }
 
@@ -45,7 +45,7 @@ function intestazioni(apiKey: string): Record<string, string> {
  * @param body - the error text
  * @returns the message to show
  */
-function spiega(status: number, body: string): string {
+function explainError(status: number, body: string): string {
   const text = body.replace(/\s+/g, ' ').trim().slice(0, 400)
   if (status === 401 || status === 403) return 'Il server ha rifiutato la chiave API.'
   if (status === 404) return 'Il server non ha questo percorso. L’URL di solito finisce con /v1.'
@@ -62,7 +62,7 @@ function spiega(status: number, body: string): string {
  * @param raw - the base64 image
  * @returns a PNG, WebP or (by default) JPEG data URL
  */
-function dataUrlImmagine(raw: string): string {
+function imageDataUrl(raw: string): string {
   if (raw.startsWith('iVBOR')) return `data:image/png;base64,${raw}`
   if (raw.startsWith('UklGR')) return `data:image/webp;base64,${raw}`
   return `data:image/jpeg;base64,${raw}`
@@ -74,7 +74,7 @@ function dataUrlImmagine(raw: string): string {
  * @param call - the call being assembled
  * @param name - the new fragment
  */
-function applicaNome(call: AccCall, name: string): void {
+function applyName(call: AccCall, name: string): void {
   if (!name) return
   if (!call.name || name.startsWith(call.name)) {
     call.name = name
@@ -89,7 +89,7 @@ function applicaNome(call: AccCall, name: string): void {
  * @param call - the call being assembled
  * @param incoming - the new data
  */
-function applicaArgomenti(call: AccCall, incoming: unknown): void {
+function applyArgs(call: AccCall, incoming: unknown): void {
   if (incoming == null) return
   if (typeof incoming === 'string') {
     call.raw += incoming
@@ -114,7 +114,7 @@ function applicaArgomenti(call: AccCall, incoming: unknown): void {
  * @param acc - collected calls, modified in place
  * @param incoming - the chunk's `tool_calls`
  */
-function accumula(acc: AccCall[], incoming: unknown): void {
+function accumulate(acc: AccCall[], incoming: unknown): void {
   if (!Array.isArray(incoming)) return
   for (const raw of incoming) {
     if (!raw || typeof raw !== 'object') continue
@@ -127,8 +127,8 @@ function accumula(acc: AccCall[], incoming: unknown): void {
     while (acc.length <= index) acc.push({ name: '', arguments: {}, raw: '' })
     const call = acc[index]
     if (item.id) call.id = item.id
-    applicaNome(call, item.function?.name || '')
-    applicaArgomenti(call, item.function?.arguments)
+    applyName(call, item.function?.name || '')
+    applyArgs(call, item.function?.arguments)
   }
 }
 
@@ -137,10 +137,10 @@ function accumula(acc: AccCall[], incoming: unknown): void {
  * they answer, so the ids still waiting are passed along.
  *
  * @param message - the turn
- * @param attesi - ids of calls not yet answered
+ * @param pendingIds - ids of calls not yet answered
  * @returns the converted message and the ids still waiting
  */
-function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<string, unknown>; attesi: string[] } {
+function toApiTurn(message: OllamaMessage, pendingIds: string[]): { riga: Record<string, unknown>; attesi: string[] } {
   if (message.role === 'assistant' && message.tool_calls?.length) {
     const ids = message.tool_calls.map((call, i) => call.id || `call_${i + 1}`)
     return {
@@ -163,21 +163,21 @@ function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<str
     }
   }
   if (message.role === 'tool') {
-    const id = attesi[0] || 'call_1'
+    const id = pendingIds[0] || 'call_1'
     return {
-      attesi: attesi.slice(1),
+      attesi: pendingIds.slice(1),
       riga: { role: 'tool', tool_call_id: id, content: message.content || '' }
     }
   }
   if (message.role === 'user' && message.images?.length) {
-    const parti: Record<string, unknown>[] = []
-    if (message.content) parti.push({ type: 'text', text: turnText(message) })
+    const parts: Record<string, unknown>[] = []
+    if (message.content) parts.push({ type: 'text', text: turnText(message) })
     for (const raw of message.images) {
-      parti.push({ type: 'image_url', image_url: { url: dataUrlImmagine(raw) } })
+      parts.push({ type: 'image_url', image_url: { url: imageDataUrl(raw) } })
     }
-    return { attesi, riga: { role: 'user', content: parti } }
+    return { attesi: pendingIds, riga: { role: 'user', content: parts } }
   }
-  return { attesi, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: turnText(message) } }
+  return { attesi: pendingIds, riga: { role: message.role === 'assistant' ? 'assistant' : 'user', content: turnText(message) } }
 }
 
 /**
@@ -187,13 +187,13 @@ function messaggio(message: OllamaMessage, attesi: string[]): { riga: Record<str
  * @param messages - the chat context
  * @returns the messages to send
  */
-function messaggi(system: string, messages: OllamaMessage[]): Record<string, unknown>[] {
+function toApiMessages(system: string, messages: OllamaMessage[]): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [{ role: 'system', content: system }]
-  let attesi: string[] = []
+  let pendingIds: string[] = []
   for (const message of messages) {
-    const convertito = messaggio(message, attesi)
-    attesi = convertito.attesi
-    out.push(convertito.riga)
+    const converted = toApiTurn(message, pendingIds)
+    pendingIds = converted.attesi
+    out.push(converted.riga)
   }
   return out
 }
@@ -204,7 +204,7 @@ function messaggi(system: string, messages: OllamaMessage[]): Record<string, unk
  * @param calls - as assembled from the stream
  * @returns only those with a name, each with an id
  */
-function chiamate(calls: AccCall[]): OllamaToolCall[] {
+function toToolCalls(calls: AccCall[]): OllamaToolCall[] {
   return calls
     .filter((call) => call.name)
     .map((call, i) => ({
@@ -220,7 +220,7 @@ function chiamate(calls: AccCall[]): OllamaToolCall[] {
  * @returns the status; memory is never managed from here
  */
 export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
-  const root = radice(settings.openaiBaseUrl)
+  const root = apiRoot(settings.openaiBaseUrl)
   if (!root) {
     return {
       online: false,
@@ -232,19 +232,19 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
   }
   try {
     const response = await fetch(`${root}/models`, {
-      headers: intestazioni(settings.apiKey),
+      headers: requestHeaders(settings.apiKey),
       signal: AbortSignal.timeout(8000)
     })
     if (!response.ok) {
       const text = await response.text().catch(() => '')
-      return { online: false, models: [], loaded: [], gestisceMemoria: false, error: spiega(response.status, text) }
+      return { online: false, models: [], loaded: [], gestisceMemoria: false, error: explainError(response.status, text) }
     }
     const data = (await response.json()) as { data?: { id?: string }[] }
     const models = (data.data || []).map((item) => item.id || '').filter(Boolean)
     return { online: true, models, loaded: [], gestisceMemoria: false }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    return { online: false, models: [], loaded: [], gestisceMemoria: false, error: spiega(0, message) }
+    return { online: false, models: [], loaded: [], gestisceMemoria: false, error: explainError(0, message) }
   }
 }
 
@@ -265,11 +265,11 @@ export async function askOpenAi(
   user: string,
   signal: AbortSignal
 ): Promise<string> {
-  const root = radice(settings.openaiBaseUrl)
+  const root = apiRoot(settings.openaiBaseUrl)
   if (!root) return ''
   const response = await fetch(`${root}/chat/completions`, {
     method: 'POST',
-    headers: intestazioni(settings.apiKey),
+    headers: requestHeaders(settings.apiKey),
     body: JSON.stringify({
       model,
       stream: false,
@@ -306,42 +306,42 @@ export async function streamOpenAi(
   tools: ToolDef[] | null,
   handlers: StreamHandlers
 ): Promise<StreamResult> {
-  const root = radice(settings.openaiBaseUrl)
+  const root = apiRoot(settings.openaiBaseUrl)
   if (!root) {
     throw new Error('Manca l’indirizzo del server. Per LM Studio di solito è http://127.0.0.1:1234/v1.')
   }
   const body: Record<string, unknown> = {
     model,
-    messages: messaggi(system, messages),
+    messages: toApiMessages(system, messages),
     stream: true,
     temperature: settings.temperature
   }
   if (tools?.length) body.tools = tools
 
   /** Sends the request; called again if the tools have to be dropped. */
-  const invia = async (): Promise<Response> => {
+  const send = async (): Promise<Response> => {
     try {
       return await fetch(`${root}/chat/completions`, {
         method: 'POST',
-        headers: intestazioni(settings.apiKey),
+        headers: requestHeaders(settings.apiKey),
         body: JSON.stringify(body),
         signal: handlers.signal
       })
     } catch (error) {
       if (handlers.signal.aborted) throw error
       const message = error instanceof Error ? error.message : String(error)
-      throw new Error(spiega(0, message))
+      throw new Error(explainError(0, message))
     }
   }
 
-  let response = await invia()
-  let rifiuto = response.ok ? '' : await response.text().catch(() => '')
-  if (refusesCalculator(tools, rifiuto)) {
+  let response = await send()
+  let refusal = response.ok ? '' : await response.text().catch(() => '')
+  if (refusesCalculator(tools, refusal)) {
     delete body.tools
-    response = await invia()
-    rifiuto = response.ok ? '' : await response.text().catch(() => '')
+    response = await send()
+    refusal = response.ok ? '' : await response.text().catch(() => '')
   }
-  if (!response.ok || !response.body) throw new Error(spiega(response.status, rifiuto))
+  if (!response.ok || !response.body) throw new Error(explainError(response.status, refusal))
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -349,7 +349,7 @@ export async function streamOpenAi(
   let content = ''
   let thinking = ''
   const calls: AccCall[] = []
-  let finito = false
+  let finished = false
 
   /** Handles one server-sent event line (`data: …`). */
   const consume = (line: string) => {
@@ -357,7 +357,7 @@ export async function streamOpenAi(
     if (!trimmed.startsWith('data:')) return
     const payload = trimmed.slice(5).trim()
     if (!payload || payload === '[DONE]') {
-      if (payload === '[DONE]') finito = true
+      if (payload === '[DONE]') finished = true
       return
     }
     let obj: {
@@ -379,7 +379,7 @@ export async function streamOpenAi(
     }
     if (obj.error) {
       const message = typeof obj.error === 'string' ? obj.error : obj.error.message || ''
-      throw new Error(spiega(500, message))
+      throw new Error(explainError(500, message))
     }
     const delta = obj.choices?.[0]?.delta
     if (!delta) return
@@ -392,10 +392,10 @@ export async function streamOpenAi(
       content += delta.content
       handlers.onContent(delta.content)
     }
-    if (delta.tool_calls) accumula(calls, delta.tool_calls)
+    if (delta.tool_calls) accumulate(calls, delta.tool_calls)
   }
 
-  while (!finito) {
+  while (!finished) {
     const { value, done } = await reader.read()
     if (done) break
     buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
@@ -405,5 +405,5 @@ export async function streamOpenAi(
   }
   if (buffer.trim()) consume(buffer.replace(/\r/g, ''))
 
-  return { content, thinking, toolCalls: chiamate(calls) }
+  return { content, thinking, toolCalls: toToolCalls(calls) }
 }

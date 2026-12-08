@@ -1,6 +1,6 @@
 import { charCount, tokensFrom } from '../../shared/context'
 import { pageChars, documentBudget, tooLong } from '../../shared/documentParts'
-import { leggiAParti } from '../documenti'
+import { readInParts } from '../documentReader'
 import { isCloudModel, externalService } from '../../shared/modelLocation'
 import { siteOf } from '../../shared/workSummary'
 import { compactPages } from '../../shared/retention'
@@ -8,7 +8,7 @@ import { withAttachments } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
-import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from '../prompts'
+import { NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
 import { syncNotebooks, getConversation, getSettings, saveConversation } from '../store'
 import { ToolError, runTool, type ToolPayload } from '../tools'
 import { type Emit, finishReply, setWriting } from './running'
@@ -86,7 +86,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     content: inParts
       ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
       : forModel,
-    ora: oraAdesso()
+    ora: timeNow()
   }
   if (photo) turn.images = [photo]
   conversation.transcript.push(turn)
@@ -184,7 +184,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
 
   try {
     if (inParts) {
-      const notes = await leggiAParti(settings, request.model, shortRequest, documents, budget, controller.signal, (text) =>
+      const notes = await readInParts(settings, request.model, shortRequest, documents, budget, controller.signal, (text) =>
         emit({ type: 'activity', conversationId: conversation.id, text: text })
       )
       if (controller.signal.aborted) return
@@ -321,7 +321,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
       // No text and no tool call left to run: nudge it a couple of times before giving up.
       emptyReplies += 1
       if (emptyReplies > 2 || round === LIMITS.maxRounds) break
-      conversation.transcript.push({ role: 'user', hidden: true, content: web ? NUDGE : NUDGE_SENZA_WEB })
+      conversation.transcript.push({ role: 'user', hidden: true, content: web ? NUDGE : NUDGE_NO_WEB })
       emit({
         type: 'activity',
         conversationId: conversation.id,

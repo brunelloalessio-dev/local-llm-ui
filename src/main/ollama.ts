@@ -38,7 +38,7 @@ type AccCall = {
 }
 
 /** The calculator tool. The model reads these Italian texts. */
-const CALCOLATRICE: ToolDef = {
+const CALCULATOR_TOOL: ToolDef = {
   type: 'function',
   function: {
     name: 'calcola',
@@ -64,10 +64,10 @@ const CALCOLATRICE: ToolDef = {
  * @returns the tool definitions
  */
 export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
-  if (!web) return [CALCOLATRICE]
+  if (!web) return [CALCULATOR_TOOL]
   const n = maxResults
   return [
-    CALCOLATRICE,
+    CALCULATOR_TOOL,
     {
       type: 'function',
       function: {
@@ -256,18 +256,18 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       models?: { name?: string; model?: string; remote_model?: string; remote_host?: string }[]
     }
     /** A model's name: the API uses either field. */
-    const nome = (m: { name?: string; model?: string }) => m.name || m.model || ''
-    const models = (tags.models || []).map(nome).filter(Boolean)
-    const remoti = (tags.models || [])
+    const nameOf = (m: { name?: string; model?: string }) => m.name || m.model || ''
+    const models = (tags.models || []).map(nameOf).filter(Boolean)
+    const remote = (tags.models || [])
       .filter((m) => m.remote_model || m.remote_host)
-      .map(nome)
+      .map(nameOf)
       .filter(Boolean)
     let loaded: string[] = []
     if (psRes.ok) {
       const ps = (await psRes.json()) as { models?: { name?: string; model?: string }[] }
       loaded = (ps.models || []).flatMap((m) => [m.name, m.model].filter((v): v is string => Boolean(v)))
     }
-    return { online: true, models, loaded, remoti, gestisceMemoria: true }
+    return { online: true, models, loaded, remoti: remote, gestisceMemoria: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
@@ -395,7 +395,7 @@ export async function streamChat(
   if (tools?.length) body.tools = tools
 
   /** Sends the request; called again if the tools have to be dropped. */
-  const invia = async (): Promise<Response> => {
+  const send = async (): Promise<Response> => {
     try {
       return await fetch(`${root}/api/chat`, {
         method: 'POST',
@@ -410,14 +410,14 @@ export async function streamChat(
     }
   }
 
-  let response = await invia()
-  let rifiuto = response.ok ? '' : await response.text().catch(() => '')
-  if (refusesCalculator(tools, rifiuto)) {
+  let response = await send()
+  let refusal = response.ok ? '' : await response.text().catch(() => '')
+  if (refusesCalculator(tools, refusal)) {
     delete body.tools
-    response = await invia()
-    rifiuto = response.ok ? '' : await response.text().catch(() => '')
+    response = await send()
+    refusal = response.ok ? '' : await response.text().catch(() => '')
   }
-  if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, rifiuto))
+  if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, refusal))
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
