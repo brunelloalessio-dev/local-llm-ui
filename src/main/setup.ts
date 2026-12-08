@@ -182,10 +182,10 @@ async function prepareSearch(): Promise<SearchSetup> {
       const system = await systemPython()
       if (!system) return (search = { stato: 'manca-python' })
       const created = await run(system[0], [...system[1], '-m', 'venv', dirname(dirname(python))], 180_000)
-      if (!created.ok) return failed('Non riesco a creare la cartella di Python.', created)
+      if (!created.ok) return failed(computerTexts().checklist.cannotCreatePython, created)
     }
     const installation = await run(python, ['-m', 'pip', 'install', '-r', requirementsPath()], 300_000)
-    if (!installation.ok) return failed('La libreria non si è installata.', installation)
+    if (!installation.ok) return failed(computerTexts().checklist.libraryFailed, installation)
     updateSettings({ pythonPath: python })
     publish({ type: 'risincronizza' })
     return await refreshSearch()
@@ -236,7 +236,7 @@ async function spaceForModels(): Promise<number | null> {
 }
 
 /** Message for a download cut short; retrying resumes it. */
-const INTERRUPTED = 'Lo scaricamento si è interrotto. Riprova: riparte da dove era.'
+const interrupted = (): string => computerTexts().checklist.downloadInterrupted
 
 /**
  * Downloads a model through Ollama, updating the progress as it goes and stopping if the
@@ -254,7 +254,7 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
     body: JSON.stringify({ model: progress.nome, stream: true }),
     signal: signal
   })
-  if (!response.ok || !response.body) throw new Error(`Ollama non riesce a scaricarlo (${response.status}).`)
+  if (!response.ok || !response.body) throw new Error(computerTexts().checklist.cannotDownload(response.status))
   const layers: Layers = new Map()
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -268,7 +268,7 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
     rest = lines.pop() || ''
     for (const line of lines) {
       const result = readPullLine(layers, line)
-      if (result.errore) throw new Error(`Scaricamento non riuscito: ${result.errore.slice(0, 200)}`)
+      if (result.errore) throw new Error(computerTexts().checklist.downloadFailed(result.errore.slice(0, 200)))
       if (result.finito) finished = true
     }
     Object.assign(progress, sumLayers(layers))
@@ -285,7 +285,7 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
     }
     if (done) break
   }
-  if (!finished) throw new Error(INTERRUPTED)
+  if (!finished) throw new Error(interrupted())
 }
 
 /**
@@ -309,10 +309,10 @@ function startDownload(name: string): void {
       if (controller.signal.aborted) return
       const message = error instanceof Error ? error.message : String(error)
       progress.errore = /fetch failed|ECONNREFUSED/i.test(message)
-        ? 'Ollama non risponde.'
+        ? computerTexts().checklist.ollamaSilent
         : // This is what Node calls a connection dropped halfway, e.g. if Ollama closes.
           /terminated|ECONNRESET|other side closed/i.test(message)
-          ? INTERRUPTED
+          ? interrupted()
           : message
     })
 }
@@ -329,7 +329,7 @@ function stopDownload(): void {
  * @returns the sentence and the seconds taken, or why it failed
  */
 async function tryModel(): Promise<TrialResult> {
-  if (replyInProgress()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
+  if (replyInProgress()) return { ok: false, secondi: 0, errore: computerTexts().checklist.alreadyWriting }
   const settings = getSettings()
   const start = Date.now()
   /** Seconds since the test started, at least 1. */
@@ -339,20 +339,20 @@ async function tryModel(): Promise<TrialResult> {
     const response = await streamChat(
       { ...settings, think: false },
       settings.defaultModel,
-      'Sei un assistente. Rispondi in italiano con una sola frase breve.',
-      [{ role: 'user', content: 'Presentati.' }],
+      computerTexts().checklist.trialSystem,
+      [{ role: 'user', content: computerTexts().checklist.trialQuestion }],
       null,
       { onContent: () => undefined, onThinking: () => undefined, signal: AbortSignal.timeout(300_000) }
     )
     const decoder = response.content.trim()
-    if (!decoder) return { ok: false, secondi: seconds(), errore: 'Il modello non ha risposto niente.' }
+    if (!decoder) return { ok: false, secondi: seconds(), errore: computerTexts().checklist.saidNothing }
     return { ok: true, secondi: seconds(), testo: decoder.slice(0, 160) }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
       ok: false,
       secondi: seconds(),
-      errore: /abort|timeout/i.test(message) ? 'Dopo cinque minuti non ha ancora risposto.' : message
+      errore: /abort|timeout/i.test(message) ? computerTexts().checklist.fiveMinutes : message
     }
   }
 }

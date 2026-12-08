@@ -2,6 +2,7 @@
 import { activity } from './it/activity'
 import { automations } from './it/automations'
 import { chat } from './it/chat'
+import { checklist } from './it/checklist'
 import { computer } from './it/computer'
 import { errors } from './it/errors'
 import { projects } from './it/projects'
@@ -63,7 +64,8 @@ export const it = {
   projects,
   computer,
   errors,
-  activity
+  activity,
+  checklist
 }
 
 /** Shape of the texts of a language. */
