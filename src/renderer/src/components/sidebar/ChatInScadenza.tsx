@@ -1,54 +1,6 @@
 import { comeTenerle, fraseScadenza, quandoScade, type InScadenza } from '../../../../shared/archivio'
 import { Foglio } from '../common/Foglio'
 
-// «Va bene» vale per questo dispositivo: l'altro avvisa per conto suo.
-const VISTE = 'lume-scadenze-viste'
-
-export function leggiViste(): string[] {
-  try {
-    const lette = JSON.parse(localStorage.getItem(VISTE) || '[]') as unknown
-    return Array.isArray(lette) ? lette.map(String) : []
-  } catch {
-    return []
-  }
-}
-
-export function segnaViste(segni: string[]): void {
-  localStorage.setItem(VISTE, JSON.stringify(segni))
-}
-
-/** Il riquadro sopra la chat, qualche giorno prima di una cancellazione automatica. */
-export function AvvisoScadenza({
-  lista,
-  fissate,
-  onGuarda,
-  onVaBene
-}: {
-  lista: InScadenza[]
-  fissate: number
-  onGuarda: () => void
-  onVaBene: () => void
-}) {
-  return (
-    <section aria-label="Chat che si cancellano" className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
-      <div className="rounded-2xl border border-[#e7a33a]/40 bg-[#e7a33a]/[0.08] px-4 py-3">
-        <p className="text-sm font-medium text-white/90">{fraseScadenza(lista)}</p>
-        <p className="mt-0.5 text-xs leading-5 text-white/65">
-          Succede quando Fioca si riapre sul computer. {comeTenerle(lista.length, fissate)}
-        </p>
-        <div className="mt-2 flex gap-2">
-          <button type="button" onClick={onGuarda} className="tono press rounded-full px-3 py-1.5 text-xs font-medium">
-            Guarda quali
-          </button>
-          <button type="button" onClick={onVaBene} className="press rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10">
-            Va bene
-          </button>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 /** I titoli, per aprirle o fissarle. */
 export function ChatInScadenza({
   lista,
