@@ -18,6 +18,8 @@
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
-    "test/**/*.ts"
+    "test/**/*.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
   ]
 }

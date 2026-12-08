@@ -30,6 +30,31 @@ jobs:
       - run: npm run build:web
       - run: npm run build
 
+  # The real app, opened and used with made-up chats and a fake Ollama. Apart from the checks above,
+  # because it needs the Electron binary and takes longer.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install install-electron
+      # Linux machines have no screen: xvfb pretends there is one.
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-${{ matrix.os }}
+          path: test-results
+          retention-days: 7
+
   # Avvisi sulle librerie, a parte: un avviso uscito oggi non deve far sembrare rotto il programma,
   # e certi non si risolvono finché non si aggiorna chi usa la libreria.
   librerie:

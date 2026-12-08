@@ -12,6 +12,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Guardrail, tipi, lint e test | `npm run controlla` |
 | Solo il lint (`oxlint`, regole in `.oxlintrc.json`) | `npm run lint` |
 | Solo grandezza dei file e componenti | `npm run guardrails` |
+| Prove sull’app vera, con chat e Ollama finti | `npm run e2e` |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
@@ -29,6 +30,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - `scripts/guardrails.mjs` — le regole sulla grandezza dei file; `.claude/hooks/` le fa sentire a Claude mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
 - `python/search_tools.py` — ricerca e lettura delle pagine, chiamato come processo.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
+- `e2e/` — Playwright sull’app costruita: `app.ts` apre una copia con dati finti in una cartella temporanea, `fakeOllama.ts` fa da modello. Su GitHub è un lavoro a parte.
 - `test/` — `node --test` sui sorgenti `.ts` con un Electron finto, più `unittest` per il Python.
 - `README.md` e `docs/` per chi la usa, con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme.
 - `LICENSE`, `NOTICE`, `CONTRIBUTING.md` — licenza AGPL-3.0, condizioni aggiuntive, accordo per chi contribuisce.

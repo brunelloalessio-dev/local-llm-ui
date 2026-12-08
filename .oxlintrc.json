@@ -18,7 +18,9 @@
   },
   "overrides": [
     // Outside the interface a function called `useSomething` is not a hook.
-    { "files": ["src/main/**", "src/shared/**"], "rules": { "react/rules-of-hooks": "off" } }
+    { "files": ["src/main/**", "src/shared/**"], "rules": { "react/rules-of-hooks": "off" } },
+    // Playwright asks for `({}, use)`: neither is a mistake, and `use` is not a React hook.
+    { "files": ["e2e/**"], "rules": { "react/rules-of-hooks": "off", "no-empty-pattern": "off" } }
   ],
   "ignorePatterns": ["out/**", "release/**", "piano/**", "src/renderer/public/**"]
 }

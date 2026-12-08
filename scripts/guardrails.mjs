@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 /** Most lines of code a file can have, comment lines excluded. */
 export const MAX_LINES = 450
 
-const FOLDERS = ['src', 'test', 'scripts', 'python', '.claude/hooks']
+const FOLDERS = ['src', 'test', 'e2e', 'scripts', 'python', '.claude/hooks']
 const CODE = /\.(tsx?|[cm]?js|css|html|py|swift)$/
 const SKIPPED = new Set(['node_modules', '__pycache__'])
 

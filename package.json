@@ -18,7 +18,8 @@
     "guardrails": "node scripts/guardrails.mjs",
     "test": "node --import ./test/resolve.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
     "controlla": "npm run guardrails && npm run typecheck && npm run lint && npm test",
-    "lint": "oxlint --deny-warnings --report-unused-disable-directives"
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives",
+    "e2e": "npm run build:web && npm run build && playwright test"
   },
   "build": {
     "appId": "app.lume.desktop",
@@ -104,6 +105,7 @@
   },
   "devDependencies": {
     "@fontsource/nunito-sans": "^5.3.1",
+    "@playwright/test": "^1.65.2",
     "@radix-ui/react-dropdown-menu": "^2.2.3",
     "@radix-ui/react-tooltip": "^1.4.3",
     "@tailwindcss/typography": "^0.5.20",

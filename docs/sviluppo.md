@@ -35,6 +35,7 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | `npm run prova` | copia con chat finte, porta 8795 |
 | `npm run controlla` | guardrail, tipi, lint e test |
 | `npm run lint` | solo gli errori che il lint sa trovare (`oxlint`, regole in `.oxlintrc.json`) |
+| `npm run e2e` | costruisce l’app, la apre con chat finte e un Ollama finto e manda un messaggio (si vede una finestra per un momento) |
 | `npm run guardrails` | solo 450 righe per file (commenti esclusi) e un componente per file (`scripts/guardrails.mjs`) |
 | `npm run installa` | costruisce e sostituisce l'app in `/Applications` (solo Mac) |
 | `npm run dist` | `.dmg` in `release/` |
