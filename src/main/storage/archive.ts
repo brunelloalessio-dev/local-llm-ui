@@ -9,6 +9,7 @@ import { clampSettings } from './settings'
 import { data } from './state'
 import { copiesFolder, dayStamp, persist } from './disk'
 import { sortedConversations } from './conversations'
+import { computerTexts } from '../language'
 
 /**
  * Tidies the chats in memory: shortens saved web pages, moves orphan chats to the base
@@ -91,13 +92,13 @@ function copyBeforeRestore(): void {
 export function importArchive(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
-  const backup = readBackup(raw)
+  const backup = readBackup(raw, computerTexts().errors)
   if (!backup.ok) return backup
   try {
     copyBeforeRestore()
   } catch (error) {
     console.error('Copia prima di rimettere non riuscita:', error instanceof Error ? error.message : error)
-    return { ok: false, errore: 'Non riesco a salvare le chat di adesso, quindi non le sostituisco.' }
+    return { ok: false, errore: computerTexts().errors.cannotSaveFirst }
   }
   data.settings = clampSettings({
     ...data.settings,

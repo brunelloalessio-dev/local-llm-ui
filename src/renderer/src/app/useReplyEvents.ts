@@ -3,6 +3,7 @@ import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
 import { type SentMessage, type Pending, patchMessage, replaceConversation } from './conversationState'
+import { saysUnreachable } from '../../../shared/connectionWords'
 
 /**
  * The answer being written, as this screen follows it: events from the computer go into the state.
@@ -292,8 +293,7 @@ export function useReplyEvents({
         setDisconnected(true)
         return
       }
-      // ! These words are matched against the Italian error messages: change them together.
-      if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(event.message)) {
+      if (window.lume.kind === 'remote' && saysUnreachable(event.message)) {
         setDisconnected(true)
       }
       if (event.conversation) {

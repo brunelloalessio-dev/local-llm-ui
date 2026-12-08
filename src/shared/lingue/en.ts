@@ -3,6 +3,7 @@ import type { Testi } from './it'
 import { automations } from './en/automations'
 import { chat } from './en/chat'
 import { computer } from './en/computer'
+import { errors } from './en/errors'
 import { projects } from './en/projects'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -59,5 +60,6 @@ export const en: Testi = {
   dettatura,
   automations,
   projects,
-  computer
+  computer,
+  errors
 }

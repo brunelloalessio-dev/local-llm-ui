@@ -5,6 +5,7 @@ import type { Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
 import { getConversation, getSettings, saveConversation } from '../store'
 import { isWriting } from './running'
+import { computerTexts } from '../language'
 
 /** The compaction in progress: Stop aborts it too. */
 export let summarizing: AbortController | null = null
@@ -50,7 +51,7 @@ async function summarize(
       .replace(/\s+\n/g, '\n')
       .trim()
       .slice(0, perPart * 2)
-    if (!cleaned) throw new Error('Il modello non ha scritto il riassunto. Controlla che risponda e riprova.')
+    if (!cleaned) throw new Error(computerTexts().errors.noSummary)
     summaries.push(cleaned)
   }
   return summaries.join('\n\n')
@@ -67,16 +68,16 @@ export async function compactConversation(
   id: string,
   onProgress: (text: string) => void = () => {}
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (isWriting()) return { ok: false, errore: 'Aspetta che finisca la risposta.' }
-  if (summarizing) return { ok: false, errore: 'Sto già riassumendo una chat.' }
+  if (isWriting()) return { ok: false, errore: computerTexts().errors.waitForReply }
+  if (summarizing) return { ok: false, errore: computerTexts().errors.alreadySummarising }
   const conversation = getConversation(id)
   if (!conversation || conversation.messages.length < 2) {
-    return { ok: false, errore: 'Servono almeno un paio di messaggi.' }
+    return { ok: false, errore: computerTexts().errors.needMessages }
   }
   const turns = conversation.transcript
   const count = turns.length
   const text = textToSummarize(turns)
-  if (text.length < 40) return { ok: false, errore: 'C’è poco da riassumere.' }
+  if (text.length < 40) return { ok: false, errore: computerTexts().errors.tooLittle }
   const settings = getSettings()
   const controller = new AbortController()
   summarizing = controller
@@ -91,18 +92,18 @@ export async function compactConversation(
       onProgress
     )
   } catch (error) {
-    if (controller.signal.aborted) return { ok: false, errore: 'Riassunto interrotto.' }
+    if (controller.signal.aborted) return { ok: false, errore: computerTexts().errors.summaryStopped }
     const message = error instanceof Error ? error.message : ''
-    return { ok: false, errore: message || 'Non riesco a riassumere adesso.' }
+    return { ok: false, errore: message || computerTexts().errors.cannotSummarise }
   } finally {
     summarizing = null
     if (keepAwake !== undefined) powerSaveBlocker.stop(keepAwake)
   }
   const fresh = getConversation(id)
-  if (!fresh) return { ok: false, errore: 'Chat non trovata.' }
+  if (!fresh) return { ok: false, errore: computerTexts().errors.chatNotFound }
   // A message that arrived meanwhile from another device must not vanish from the context.
   if (fresh.transcript !== turns || fresh.transcript.length !== count) {
-    return { ok: false, errore: 'Intanto la chat è cambiata. Riprova.' }
+    return { ok: false, errore: computerTexts().errors.chatChanged }
   }
   fresh.transcript = turnsFromSummary(summary)
   fresh.contestoCompatto = true

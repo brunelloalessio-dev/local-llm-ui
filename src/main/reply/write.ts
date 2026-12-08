@@ -16,6 +16,7 @@ import { titleFrom, photoBase64, requestDocuments, requestVersions, assistantMes
 import { traceFrom, runCalculation } from './traces'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
+import { computerTexts } from '../language'
 
 /**
  * Writes one reply: adds the two messages, checks the server, streams the answer, runs the
@@ -33,7 +34,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: 'Conversazione non trovata.'
+      message: computerTexts().errors.conversationNotFound
     })
     return
   }
@@ -48,7 +49,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: 'Scrivi un messaggio, oppure allega una foto o un documento.'
+      message: computerTexts().errors.emptyMessage
     })
     return
   }
@@ -149,14 +150,14 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     !isCloudModel(request.model, status.remoti) &&
     !modelIsLoaded(status, request.model)
   if (!status.online) {
-    fail(status.error || (openai ? 'Il server non risponde.' : 'Ollama non è attivo.'))
+    fail(status.error || (openai ? computerTexts().errors.serverSilent : computerTexts().errors.ollamaOff))
     return
   }
   if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
     fail(
       openai
-        ? `Il modello «${request.model}» non risulta su questo server.`
-        : `Il modello «${request.model}» non risulta installato. Scaricalo con: ollama pull ${request.model}`
+        ? computerTexts().errors.modelNotOnServer(request.model)
+        : computerTexts().errors.modelNotInstalled(request.model)
     )
     return
   }
@@ -276,9 +277,9 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
           })
           let payload: ToolPayload
           try {
-            if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
+            if (!known) throw new ToolError(computerTexts().errors.unknownTool(call.function.name), false)
             // The model can ask for a search even when we did not offer it.
-            if (!web) throw new ToolError('La ricerca web è spenta.', false)
+            if (!web) throw new ToolError(computerTexts().errors.searchOff, false)
             const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')
             payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pageLimit)
           } catch (error) {
@@ -339,7 +340,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
 
     const visible = assistantMessage(conversation, draft.id)
     if (!visible.content.trim()) {
-      fail('Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.')
+      fail(computerTexts().errors.noReply)
       return
     }
     detach()

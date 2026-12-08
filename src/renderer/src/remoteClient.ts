@@ -1,5 +1,9 @@
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../../shared/operations'
 import type { ChatEvent, ChatStart, LumeApi, RemoteInfo } from '../../shared/types'
+import { TESTI } from '../../shared/lingue/index'
+
+/** The errors in the language of the screen: the page writes it on its root element. */
+const pageErrors = () => TESTI[document.documentElement.lang === 'en' ? 'en' : 'it'].errors
 
 /**
  * The bridge used when the interface runs in a browser: the same `LumeApi` as the window,
@@ -385,7 +389,7 @@ export function createRemoteApi(url: string): LumeApi {
         targetAddressSpace: addressSpaceOf(base)
       } as RequestInit)
     } catch {
-      throw new Error('Non raggiungo il computer. Controlla che Fioca sia aperta e che siate sulla stessa rete.')
+      throw new Error(pageErrors().cannotReach)
     } finally {
       window.clearTimeout(timer)
     }
@@ -393,11 +397,11 @@ export function createRemoteApi(url: string): LumeApi {
     if (response.status === 401) {
       localStorage.removeItem(CODE_KEY)
       window.location.reload()
-      throw new Error('Serve il link dalle Impostazioni sul computer.')
+      throw new Error(pageErrors().needLinkFromSettings)
     }
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: string; occupato?: boolean } | null
-      throw Object.assign(new Error(body?.error || 'Il computer ha risposto con un errore.'), {
+      throw Object.assign(new Error(body?.error || pageErrors().computerFailed), {
         occupato: body?.occupato === true
       })
     }
@@ -432,7 +436,7 @@ export function createRemoteApi(url: string): LumeApi {
             type: 'error',
             conversationId: request.conversationId,
             messageId: request.assistantId,
-            message: error instanceof Error ? error.message : 'Non raggiungo il computer.',
+            message: error instanceof Error ? error.message : `${pageErrors().unreachable}.`,
             occupato: busy,
             // `perso`: the message did not get through, so the screen keeps it to send again.
             perso: !busy

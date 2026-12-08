@@ -5,7 +5,7 @@ import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../sha
 import type { Settings } from '../shared/types'
 import { runNow } from './automationRunner'
 import { setOpenAtLogin } from './loginItem'
-import { compactConversation, BUSY, replyInProgress, stopChat } from './chat'
+import { compactConversation, busyMessage, replyInProgress, stopChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus, unloadModel } from './ollama'
 import {
@@ -31,7 +31,7 @@ import {
   sortedConversations,
   updateSettings
 } from './store'
-import { languageMayHaveChanged } from './language'
+import { computerTexts, languageMayHaveChanged } from './language'
 
 /** Who is asking: the window on the computer, or another device. */
 export type Caller = { remoto: boolean }
@@ -71,7 +71,7 @@ export function snapshot(caller: Caller) {
 
 /** A request that runs by itself is decided by whoever is at the computer, or has the code. */
 const automationsLocked = (caller: Caller): boolean => caller.remoto && !getSettings().richiediCodice
-const ONLY_WITH_CODE = 'Dal telefono le automazioni si cambiano solo con il codice d’accesso acceso.'
+const onlyWithCode = (): string => computerTexts().errors.automationsNeedCode
 
 /** One operation: receives the request body and the caller. */
 type Handler = (body: Body, caller: Caller) => unknown
@@ -231,9 +231,9 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     importaArchivio: (body, caller) => {
       // It replaces everything: with the home network open, only whoever is at the computer may.
       const refusal = caller.remoto
-        ? 'Una copia si rimette solo dal computer.'
+        ? computerTexts().errors.restoreOnlyComputer
         : replyInProgress()
-          ? 'Aspetta che finisca la risposta, poi riprova.'
+          ? computerTexts().errors.waitThenRetry
           : ''
       const result = refusal ? { ok: false, errore: refusal } : importArchive(body)
       // A copy brings its own settings, language included.
@@ -243,22 +243,22 @@ export function createService(afterSettings: () => void): Record<OperationName, 
 
     apriQuaderno: async (body) => {
       const path = notebookFile(boundedText(body.id))
-      if (!path) return { ok: false, errore: 'Salva le impostazioni, poi apri il file.' }
+      if (!path) return { ok: false, errore: computerTexts().errors.saveThenOpen }
       const error = await shell.openPath(path)
-      return error ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
+      return error ? { ok: false, errore: computerTexts().errors.fileWontOpen } : { ok: true }
     },
 
     salvaAutomazione: (body, caller) => {
       const refusal = automationsLocked(caller)
-        ? ONLY_WITH_CODE
+        ? onlyWithCode()
         : saveAutomation({ ...body, id: boundedText(body.id, 80) || crypto.randomUUID() })
           ? ''
-          : 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.'
+          : computerTexts().errors.automationInvalid
       return { ok: !refusal, errore: refusal || undefined, state: snapshot(caller) }
     },
 
     eliminaAutomazione: (body, caller) => {
-      if (automationsLocked(caller)) return { ok: false, errore: ONLY_WITH_CODE, state: snapshot(caller) }
+      if (automationsLocked(caller)) return { ok: false, errore: onlyWithCode(), state: snapshot(caller) }
       deleteAutomation(boundedText(body.id))
       return { ok: true, state: snapshot(caller) }
     },
@@ -266,7 +266,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (body, caller) => {
       const automation = getAutomations().find((item) => item.id === boundedText(body.id))
-      const refusal = !automation ? 'Questa automazione non c’è più.' : replyInProgress() ? BUSY : ''
+      const refusal = !automation ? computerTexts().errors.automationGone : replyInProgress() ? busyMessage() : ''
       const chatId = automation && !refusal ? runNow(automation) : undefined
       return { ok: !refusal, errore: refusal || undefined, chatId, state: snapshot(caller) }
     }

@@ -2,6 +2,7 @@ import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
+import { computerTexts } from './language'
 
 /** A tool offered to the model. */
 export type ToolDef = {
@@ -223,15 +224,15 @@ export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
 export function explainOllamaError(status: number, body: string): string {
   const text = body.slice(0, 500)
   if (/not found/i.test(text) && /model/i.test(text)) {
-    return 'Il modello non è installato in Ollama. Controlla il nome nel selettore, oppure scaricalo dal Terminale con ollama pull.'
+    return computerTexts().errors.modelMissing
   }
   if (/memory|out of memory|unable to allocate|Metal/i.test(text)) {
-    return 'Ollama non ha abbastanza memoria per questo modello o per questo contesto. Chiudi le altre app, scegli un modello più piccolo, oppure nelle Impostazioni abbassa «Memoria della chat» (per esempio a 8192).'
+    return computerTexts().errors.notEnoughMemory
   }
   if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
-    return "Ollama non è attivo. Aprilo e controlla l'URL nelle impostazioni."
+    return computerTexts().errors.ollamaCheckUrl
   }
-  return `Ollama ha risposto con un errore (${status}): ${text || 'nessun dettaglio'}`
+  return computerTexts().errors.ollamaAnswered(status, text)
 }
 
 /**
@@ -255,7 +256,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
         models: [],
         loaded: [],
         gestisceMemoria: true,
-        error: `Ollama ha risposto ${tagsRes.status} su /api/tags.`
+        error: computerTexts().errors.ollamaTags(tagsRes.status)
       }
     }
     const tags = (await tagsRes.json()) as {
@@ -282,8 +283,8 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       loaded: [],
       gestisceMemoria: true,
       error: /abort|timeout/i.test(message)
-        ? 'Ollama non risponde in tempo.'
-        : 'Ollama non è attivo su questo indirizzo.'
+        ? computerTexts().errors.ollamaTimeout
+        : computerTexts().errors.ollamaNotAtAddress
     }
   }
 }
@@ -297,7 +298,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
  */
 export async function unloadModel(settings: Settings, model: string): Promise<void> {
   if (settings.provider === 'openai') {
-    throw new Error('Con un server in formato OpenAI la memoria non si libera da qui.')
+    throw new Error(computerTexts().errors.cannotUnload)
   }
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const response = await fetch(`${root}/api/generate`, {

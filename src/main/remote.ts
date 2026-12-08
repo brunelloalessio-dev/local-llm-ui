@@ -8,13 +8,14 @@ import { app, powerMonitor } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName } from '../shared/operations'
 import type { RemoteInfo } from '../shared/types'
 import { startAnnouncing, stopAnnouncing, homeAddress, renewAnnouncement } from './mdnsAnnouncer'
-import { BUSY, replyInProgress, startChat, stopChat } from './chat'
+import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { readFrom, publish, latestNumber } from './eventStream'
 import { isAllowedHost, isAllowedOrigin } from './guard'
 import { chatRequest } from '../shared/requests'
 import { isTestCopy, serverPort } from './paths'
 import { createService } from './service'
 import { getSettings } from './store'
+import { computerTexts } from './language'
 
 /** The public page. Filled in after the deploy. */
 export const WEB_PAGE = 'https://lume-lemon-eight.vercel.app'
@@ -214,7 +215,7 @@ function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
     req.on('data', (chunk: Buffer) => {
       size += chunk.length
       if (size > max) {
-        reject(new Error('Richiesta troppo grande'))
+        reject(new Error(computerTexts().errors.tooLarge))
         req.destroy()
         return
       }
@@ -309,7 +310,7 @@ function compressedFile(file: string): Buffer {
 function serveFile(req: IncomingMessage, res: ServerResponse): void {
   const root = webFolder()
   if (!root) {
-    json(req, res, 404, { error: 'Pagina non presente su questo indirizzo.' })
+    json(req, res, 404, { error: computerTexts().errors.notOnThisAddress })
     return
   }
   const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -323,7 +324,7 @@ function serveFile(req: IncomingMessage, res: ServerResponse): void {
   // A file gone after an update: serving the page in its place would leave the phone black.
   if (!exists && full.startsWith(assets)) {
     res.setHeader('Cache-Control', 'no-store')
-    json(req, res, 404, { error: 'File non trovato.' })
+    json(req, res, 404, { error: computerTexts().errors.fileNotFound })
     return
   }
   const page = join(root, 'index.html')
@@ -382,11 +383,11 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
   if (req.method === 'POST' && pathname === '/api/chat') {
     const request = chatRequest(await bodyJson(req, 4_000_000))
     if (!request) {
-      json(req, res, 400, { error: 'Richiesta non valida.' })
+      json(req, res, 400, { error: computerTexts().errors.badRequest })
       return
     }
     if (replyInProgress()) {
-      json(req, res, 409, { error: BUSY, occupato: true })
+      json(req, res, 409, { error: busyMessage(), occupato: true })
       return
     }
     const after = latestNumber()
@@ -398,7 +399,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     (candidate) => OPERATIONS[candidate].metodo === req.method && OPERATIONS[candidate].percorso === pathname
   )
   if (!name) {
-    json(req, res, 404, { error: 'Percorso sconosciuto.' })
+    json(req, res, 404, { error: computerTexts().errors.unknownPath })
     return
   }
   const content = req.method === 'POST' ? await bodyJson(req, MAX_BODY[name]) : {}
@@ -416,7 +417,7 @@ function onRequest(req: IncomingMessage, res: ServerResponse): void {
   try {
     respond(req, res)
   } catch {
-    if (!res.headersSent) json(req, res, 400, { error: 'Richiesta non valida.' })
+    if (!res.headersSent) json(req, res, 400, { error: computerTexts().errors.badRequest })
     else if (!res.writableEnded) res.end()
   }
 }
@@ -430,14 +431,14 @@ function onRequest(req: IncomingMessage, res: ServerResponse): void {
 function respond(req: IncomingMessage, res: ServerResponse): void {
   const host = String(req.headers.host || '')
   if (!isAllowedHost(host)) {
-    json(req, res, 403, { error: 'Indirizzo non ammesso.' })
+    json(req, res, 403, { error: computerTexts().errors.forbiddenAddress })
     return
   }
   const origin = String(req.headers.origin || '')
   const readOnly = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS'
   // Another site cannot read the reply, but without this check the command would still run.
   if (!readOnly && origin && !isAllowedOrigin(origin, host, WEB_PAGE)) {
-    json(req, res, 403, { error: 'Richiesta da un altro sito.' })
+    json(req, res, 403, { error: computerTexts().errors.otherSite })
     return
   }
   if (req.method === 'OPTIONS') {
@@ -449,7 +450,7 @@ function respond(req: IncomingMessage, res: ServerResponse): void {
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname
   if (pathname.startsWith('/api/')) {
     if (pathname !== '/api/health' && getSettings().richiediCodice && !isAuthorized(req)) {
-      json(req, res, 401, { error: 'Serve il link dal computer.' })
+      json(req, res, 401, { error: computerTexts().errors.needLink })
       return
     }
     if (pathname === '/api/state' && isOtherDevice(req)) seen = true
@@ -464,7 +465,7 @@ function respond(req: IncomingMessage, res: ServerResponse): void {
     serveFile(req, res)
     return
   }
-  json(req, res, 405, { error: 'Metodo non permesso.' })
+  json(req, res, 405, { error: computerTexts().errors.badMethod })
 }
 
 /** Starts the server, or restarts it if the settings change who may connect. */
@@ -483,8 +484,8 @@ export function applyNetwork(): void {
     server.on('error', (error: NodeJS.ErrnoException) => {
       networkError =
         error.code === 'EADDRINUSE'
-          ? `La porta ${serverPort()} è occupata: gli altri dispositivi non si collegano.`
-          : 'La rete non è partita: gli altri dispositivi non si collegano.'
+          ? computerTexts().errors.portBusy(serverPort())
+          : computerTexts().errors.networkFailed
       console.error(networkError, error.message)
       server = null
       listeningOn = null

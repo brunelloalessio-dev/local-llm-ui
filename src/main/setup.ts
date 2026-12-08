@@ -18,6 +18,7 @@ import { ollamaStatus, streamChat } from './ollama'
 import { defaultPython } from './paths'
 import { deviceSeen } from './remote'
 import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
+import { computerTexts } from './language'
 
 /** Outcome of an external command. */
 type RunResult = { ok: boolean; uscita: string; errori: string }
@@ -275,7 +276,7 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
     // gigabytes arrive. What was downloaded last time does not count.
     if (progress.totale > checkedTotal && isLocalOllama(root)) {
       checkedTotal = progress.totale
-      const refusal = missingSpace(await spaceForModels(), progress.totale - progress.fatto)
+      const refusal = missingSpace(await spaceForModels(), progress.totale - progress.fatto, computerTexts().errors)
       if (refusal) {
         // Closing the request stops the download inside Ollama too.
         await reader.cancel().catch(() => undefined)

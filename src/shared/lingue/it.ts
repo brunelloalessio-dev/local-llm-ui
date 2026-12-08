@@ -2,6 +2,7 @@
 import { automations } from './it/automations'
 import { chat } from './it/chat'
 import { computer } from './it/computer'
+import { errors } from './it/errors'
 import { projects } from './it/projects'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
@@ -59,7 +60,8 @@ export const it = {
   dettatura,
   automations,
   projects,
-  computer
+  computer,
+  errors
 }
 
 /** Shape of the texts of a language. */

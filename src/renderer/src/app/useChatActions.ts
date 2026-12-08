@@ -4,6 +4,7 @@ import { baseNotebook } from '../../../shared/notebooks'
 import type { Conversation, Attachment, OllamaStatus, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
+import { saysUnreachable } from '../../../shared/connectionWords'
 
 /**
  * What can be done to chats and projects from the sidebar, the chat and the sheets.
@@ -98,7 +99,7 @@ export function useChatActions({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
       // ! Matched against the Italian error messages: change them together.
-      if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(message)) setDisconnected(true)
+      if (window.lume.kind === 'remote' && saysUnreachable(message)) setDisconnected(true)
       else setCompactError(message)
     } finally {
       setCompacting(false)

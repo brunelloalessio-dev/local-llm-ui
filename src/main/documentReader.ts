@@ -1,6 +1,7 @@
 import { splitIntoParts, partSize } from '../shared/documentParts'
 import type { Attachment, Settings } from '../shared/types'
 import { askOnce } from './ollama'
+import { computerTexts } from './language'
 
 /** Prompt for taking notes on one part of a long document. */
 const NOTES_PROMPT = `Stai leggendo un documento lungo, una parte alla volta.
@@ -58,8 +59,7 @@ export async function readInParts(
         `Richiesta dell'utente: ${requestText.slice(0, 1000)}\n\nParte ${index + 1} di ${parts.length} di «${doc.nome}»:\n${part}`,
         signal
       )
-      if (!note.trim())
-        throw new Error('Non riesco a leggere il documento a parti. Controlla che il modello risponda e riprova.')
+      if (!note.trim()) throw new Error(computerTexts().errors.cannotReadInParts)
       notes.push(`[Parte ${index + 1}]\n${note.trim().slice(0, perPart)}`)
     }
     const cutNotice = doc.tagliato ? '\nIl documento continuava ancora: la fine non è stata letta.' : ''

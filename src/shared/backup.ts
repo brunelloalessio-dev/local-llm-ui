@@ -2,6 +2,7 @@ import { attachmentsOf } from './attachments'
 import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
+import { TESTI, type Testi } from './lingue/index'
 
 /** The modes accepted from a backup. */
 const KNOWN_MODES = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
@@ -143,20 +144,22 @@ function conversationFrom(value: unknown): Conversation | null {
  * Reads a backup file. ! It comes from outside: nothing is used without being checked.
  *
  * @param raw The parsed JSON of the file.
+ * @param texts Words of the language the errors are written in.
  * @returns The cleaned archive with `scartate`, the chats that cannot be read (to be told
- * to whoever restores it), or an error message in Italian.
+ * to whoever restores it), or an error message.
  */
 export function readBackup(
-  raw: unknown
+  raw: unknown,
+  texts: Testi['errors'] = TESTI.it.errors
 ): { ok: true; file: BackupFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
+    return { ok: false, errore: texts.notABackup }
   }
   const body = raw as { lume?: unknown; quaderni?: unknown; quadernoId?: unknown; conversations?: unknown }
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
-    return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
+    return { ok: false, errore: texts.notABackup }
   }
-  if (body.conversations.length > CHATS_MAX) return { ok: false, errore: 'La copia ha troppe chat.' }
+  if (body.conversations.length > CHATS_MAX) return { ok: false, errore: texts.tooManyChats }
   const conversations = body.conversations.map(conversationFrom).filter((item): item is Conversation => item !== null)
   const notebooks = normalizeNotebooks({ quaderni: body.quaderni, quadernoId: body.quadernoId, nota: '' })
   return {

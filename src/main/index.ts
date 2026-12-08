@@ -27,7 +27,7 @@ import { startAutomations, type Finished } from './automationRunner'
 import { setAppMenu, trayMenu } from './appMenu'
 import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
-import { BUSY, replyInProgress, startChat, stopChat } from './chat'
+import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
@@ -261,7 +261,7 @@ app.on('before-quit', () => {
 const service = createService(() => applyNetwork())
 
 ipcMain.handle('operazione', (_event, name: OperationName, body: Body) => {
-  if (!Object.hasOwn(service, name)) throw new Error('Operazione sconosciuta.')
+  if (!Object.hasOwn(service, name)) throw new Error(computerTexts().errors.unknownOperation)
   return service[name](body || {}, { remoto: false })
 })
 
@@ -269,7 +269,7 @@ ipcMain.handle('remote:info', () => remoteInfo())
 
 // Window only: downloading models and installing libraries does not go through the network.
 ipcMain.handle('preparazione', (_event, name: string, value?: unknown) => {
-  if (!Object.hasOwn(SETUP, name)) throw new Error('Operazione sconosciuta.')
+  if (!Object.hasOwn(SETUP, name)) throw new Error(computerTexts().errors.unknownOperation)
   return (SETUP[name as keyof SetupApi] as (value: unknown) => unknown)(value)
 })
 
@@ -288,7 +288,7 @@ ipcMain.on('chat:start', (event, request: ChatStart) => {
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: BUSY,
+      message: busyMessage(),
       occupato: true
     })
     return

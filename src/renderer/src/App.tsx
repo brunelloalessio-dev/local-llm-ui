@@ -253,6 +253,10 @@ export default function App() {
 
   // The language chosen in the settings, once they are known; until then that of this device.
   const language = linguaDa(state?.settings.lingua, navigator.language)
+  // What is not a component, such as the bridge to the computer, reads the language from here.
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   if (disconnected && window.lume.kind === 'remote') {
     return (

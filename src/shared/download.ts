@@ -1,3 +1,4 @@
+import { TESTI, type Testi } from './lingue/index'
 /** The lines Ollama sends while downloading a model (/api/pull): one layer at a time. */
 export type Layers = Map<string, { fatto: number; totale: number }>
 
@@ -41,15 +42,16 @@ const NEGLIGIBLE = 1e8
  *
  * @param free Free bytes, or null when unknown.
  * @param remaining Bytes still to download.
- * @returns The message in Italian; empty if it fits, or nobody knows.
+ * @param texts Words of the language of the message.
+ * @returns The message; empty if it fits, or nobody knows.
  */
-export function missingSpace(free: number | null, remaining: number): string {
+export function missingSpace(free: number | null, remaining: number, texts: Testi['errors'] = TESTI.it.errors): string {
   if (free === null || remaining < NEGLIGIBLE) return ''
   const missing = remaining + DISK_MARGIN - free
   if (missing <= 0) return ''
   // Rounded up: freeing what it says must be enough.
-  const gigabytes = (Math.ceil(missing / 1e8) / 10).toLocaleString('it')
-  return `Sul disco non c’è abbastanza spazio. Libera almeno ${gigabytes} GB e riprova.`
+  const gigabytes = (Math.ceil(missing / 1e8) / 10).toLocaleString(texts === TESTI.it.errors ? 'it' : 'en')
+  return texts.noSpace(gigabytes)
 }
 
 /**

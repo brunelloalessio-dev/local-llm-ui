@@ -1,4 +1,4 @@
-import type { Testi } from './lingue'
+import { LINGUE, TESTI, type Testi } from './lingue/index'
 import type { OllamaStatus } from './types'
 
 /**
@@ -16,8 +16,8 @@ export function offlineNotice(
   // The reason already ends with a period: keeping it would show two.
   const clean = error?.replace(/\.$/, '') ?? ''
   // Some reasons already start like this: repeating it would look like a Fioca bug.
-  // ! The computer writes its reasons in Italian, whatever the language of the screen.
-  if (gestisceMemoria !== false && clean.startsWith('Ollama non è attivo')) {
+  // ! The computer writes in its own language, which may not be the one of this screen.
+  if (gestisceMemoria !== false && LINGUE.some((language) => clean.startsWith(TESTI[language].errors.ollamaDown))) {
     return `${texts.ollamaOffReason(clean)}. ${texts.startAndCheck}`
   }
   const reason = clean ? `: ${clean}` : ''

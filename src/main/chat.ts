@@ -6,6 +6,7 @@ import { getConversation, setActive } from './store'
 import { type Emit, finishReply } from './reply/running'
 import { writeReply } from './reply/write'
 import { summarizing } from './reply/summary'
+import { computerTexts } from './language'
 
 export { replyInProgress, isWriting } from './reply/running'
 export { compactConversation } from './reply/summary'
@@ -14,7 +15,7 @@ export { compactConversation } from './reply/summary'
 let current: AbortController | null = null
 
 /** Shown when a new reply is refused because another one is still being written. */
-export const BUSY = 'Il computer sta già rispondendo. Aspetta che finisca, oppure premi Stop.'
+export const busyMessage = (): string => computerTexts().errors.busy
 
 /** The Stop button: aborts the reply being written and a summary in progress, if any. */
 export function stopChat(): void {

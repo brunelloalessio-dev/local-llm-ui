@@ -3,6 +3,7 @@ import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
+import { computerTexts } from './language'
 
 /** What search_tools.py returns: results, page content or an error. */
 export type ToolPayload = {
@@ -37,7 +38,7 @@ function scriptPath(): string {
  */
 function parseStdout(stdout: string): ToolPayload {
   const trimmed = stdout.trim()
-  if (!trimmed) throw new Error('Lo script Python non ha restituito nulla.')
+  if (!trimmed) throw new Error(computerTexts().errors.pythonSilent)
   try {
     return JSON.parse(trimmed) as ToolPayload
   } catch {
@@ -53,7 +54,7 @@ function parseStdout(stdout: string): ToolPayload {
         /* try the line before */
       }
     }
-    throw new Error('Lo script Python ha risposto in un formato non valido.')
+    throw new Error(computerTexts().errors.pythonBadFormat)
   }
 }
 
@@ -72,8 +73,6 @@ export class ToolError extends Error {
 }
 
 // Tool errors are read from the phone too: no paths from the computer.
-const NO_PYTHON =
-  'Python non trovato. Sul computer, apri Impostazioni › Modello e controlla «Python per la ricerca web».'
 
 /**
  * Runs web search or page reading as a Python process.
@@ -95,13 +94,13 @@ export function runTool(
   signal?: AbortSignal,
   maxChars?: number
 ): Promise<ToolPayload> {
-  if (signal?.aborted) return Promise.reject(new ToolError('Interrotto.', false))
+  if (signal?.aborted) return Promise.reject(new ToolError(computerTexts().errors.stopped, false))
   const script = scriptPath()
   if (!existsSync(script)) {
-    return Promise.reject(new ToolError('Manca un file di Fioca per la ricerca web. Reinstallala.', false))
+    return Promise.reject(new ToolError(computerTexts().errors.noScript, false))
   }
   if (!pythonPath || !existsSync(pythonPath)) {
-    return Promise.reject(new ToolError(NO_PYTHON, true))
+    return Promise.reject(new ToolError(computerTexts().errors.noPython, true))
   }
 
   const payload: Record<string, unknown> = { cmd }
@@ -139,13 +138,13 @@ export function runTool(
     const timeoutMs = cmd === 'fetch_page' ? 20_000 : 60_000
     const timer = setTimeout(() => {
       child.kill('SIGKILL')
-      reject(new ToolError('Lo strumento ha impiegato troppo tempo ed è stato interrotto.', false))
+      reject(new ToolError(computerTexts().errors.toolTimeout, false))
     }, timeoutMs)
     // Stop also halts the search in progress, not just what would come after.
     const stop = () => {
       clearTimeout(timer)
       child.kill('SIGKILL')
-      reject(new ToolError('Interrotto.', false))
+      reject(new ToolError(computerTexts().errors.stopped, false))
     }
     signal?.addEventListener('abort', stop, { once: true })
     child.on('close', () => signal?.removeEventListener('abort', stop))
@@ -162,7 +161,7 @@ export function runTool(
     child.on('error', (error) => {
       clearTimeout(timer)
       console.error(error)
-      reject(new ToolError(NO_PYTHON, (error as NodeJS.ErrnoException).code === 'ENOENT'))
+      reject(new ToolError(computerTexts().errors.noPython, (error as NodeJS.ErrnoException).code === 'ENOENT'))
     })
     child.on('close', (code) => {
       clearTimeout(timer)
@@ -178,10 +177,10 @@ export function runTool(
         if (stderr.trim()) console.error(stderr.trim().slice(0, 400))
         const missing = /No module named ['"]ddgs['"]/.test(stderr)
         const message = missing
-          ? 'Nel Python scelto manca la libreria ddgs. Nella guida di Fioca c’è come installarla.'
+          ? computerTexts().errors.noDdgs
           : error instanceof Error
             ? error.message
-            : `Python uscito con codice ${code}`
+            : computerTexts().errors.pythonExit(code)
         reject(new ToolError(message, false))
       }
     })

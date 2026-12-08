@@ -2,6 +2,7 @@ import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
+import { computerTexts } from './language'
 
 /** A tool call being assembled from the stream; `raw` collects argument fragments. */
 type AccCall = {
@@ -47,15 +48,13 @@ function requestHeaders(apiKey: string): Record<string, string> {
  */
 function explainError(status: number, body: string): string {
   const text = body.replace(/\s+/g, ' ').trim().slice(0, 400)
-  if (status === 401 || status === 403) return 'Il server ha rifiutato la chiave API.'
-  if (status === 404) return 'Il server non ha questo percorso. L’URL di solito finisce con /v1.'
+  if (status === 401 || status === 403) return computerTexts().errors.badKey
+  if (status === 404) return computerTexts().errors.badPath
   if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
-    return 'Nessun server a questo indirizzo. Per LM Studio di solito è http://127.0.0.1:1234/v1.'
+    return computerTexts().errors.noServer
   }
-  if (/abort|timeout/i.test(text)) return 'Il server non risponde in tempo.'
-  return text
-    ? `Il server ha risposto con un errore (${status}): ${text}`
-    : `Il server ha risposto con un errore (${status}).`
+  if (/abort|timeout/i.test(text)) return computerTexts().errors.serverTimeout
+  return computerTexts().errors.serverAnswered(status, text)
 }
 
 /**
@@ -232,7 +231,7 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
       models: [],
       loaded: [],
       gestisceMemoria: false,
-      error: 'Manca l’indirizzo del server. Per LM Studio di solito è http://127.0.0.1:1234/v1.'
+      error: computerTexts().errors.noAddress
     }
   }
   try {
@@ -319,7 +318,7 @@ export async function streamOpenAi(
 ): Promise<StreamResult> {
   const root = apiRoot(settings.openaiBaseUrl)
   if (!root) {
-    throw new Error('Manca l’indirizzo del server. Per LM Studio di solito è http://127.0.0.1:1234/v1.')
+    throw new Error(computerTexts().errors.noAddress)
   }
   const body: Record<string, unknown> = {
     model,

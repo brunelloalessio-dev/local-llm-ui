@@ -3,6 +3,7 @@
  * On ambiguous writing (commas, percentages) it stops with an error: better to have
  * the sum rewritten than to give a wrong result without saying so.
  */
+import { TESTI, type Testi } from './lingue/index'
 
 const LENGTH_MAX = 2000
 const DEPTH_MAX = 100
@@ -25,14 +26,10 @@ const SYMBOLS: Record<string, string> = { '×': '*', '·': '*', '÷': '/', '−'
 function tokenize(expression: string): (number | string)[] {
   const source = expression.replace(/[×·÷−–]/g, (symbol) => SYMBOLS[symbol]).replace(/\*\*/g, '^')
   if (source.includes(',')) {
-    throw new InvalidCalculation(
-      'Usa il punto per i decimali e nessun separatore delle migliaia: 1.847,30 si scrive 1847.30.'
-    )
+    throw new InvalidCalculation('comma')
   }
   if (source.includes('%')) {
-    throw new InvalidCalculation(
-      'Scrivi le percentuali come moltiplicazioni: il 22% di 50 è 50*0.22, uno sconto del 15% è *0.85.'
-    )
+    throw new InvalidCalculation('percent')
   }
   const out: (number | string)[] = []
   const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^()]))/y
@@ -40,7 +37,7 @@ function tokenize(expression: string): (number | string)[] {
   while (end < source.trimEnd().length) {
     pattern.lastIndex = end
     const token = pattern.exec(source)
-    if (!token) throw new InvalidCalculation('Sono ammessi solo numeri, + - * / ^ e parentesi.')
+    if (!token) throw new InvalidCalculation('characters')
     out.push(token[1] === undefined ? token[2] : Number(token[1]))
     end = pattern.lastIndex
   }
@@ -76,14 +73,14 @@ function evaluate(tokens: (number | string)[]): number {
     while (peek() === '*' || peek() === '/') {
       const symbol = tokens[position++]
       const operand = factor()
-      if (symbol === '/' && operand === 0) throw new InvalidCalculation('Divisione per zero.')
+      if (symbol === '/' && operand === 0) throw new InvalidCalculation('divisionByZero')
       total = symbol === '*' ? total * operand : total / operand
     }
     return total
   }
   /** Leading signs and powers. A leading minus binds less than a power: -2^2 is -4, as at school. */
   const factor = (): number => {
-    if (++depth > DEPTH_MAX) throw new InvalidCalculation('Troppe parentesi una dentro l’altra.')
+    if (++depth > DEPTH_MAX) throw new InvalidCalculation('tooDeep')
     let value: number
     if (peek() === '-' || peek() === '+') {
       const symbol = tokens[position++]
@@ -104,15 +101,14 @@ function evaluate(tokens: (number | string)[]): number {
     if (typeof token === 'number') return token
     if (token === '(') {
       const inner = sum()
-      if (tokens[position++] !== ')') throw new InvalidCalculation('Manca una parentesi chiusa.')
+      if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
       return inner
     }
-    throw new InvalidCalculation('L’espressione non è completa.')
+    throw new InvalidCalculation('incomplete')
   }
 
   const result = sum()
-  if (position < tokens.length)
-    throw new InvalidCalculation('Manca un’operazione tra due numeri, o c’è una parentesi in più.')
+  if (position < tokens.length) throw new InvalidCalculation('missingOperator')
   return result
 }
 
@@ -120,24 +116,23 @@ function evaluate(tokens: (number | string)[]): number {
  * Entry point of the calculator.
  *
  * @param expression What the model passed to the tool; may not even be a string.
+ * @param texts Words of the language of errors and notes.
  * @returns The result or the error, never an exception for bad input.
  * @example calculate('50*0.22') // { risultato: '11' }
  */
-export function calculate(expression: unknown): Calculation {
+export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it.errors): Calculation {
   const source = typeof expression === 'string' ? expression.trim() : ''
-  if (!source) return { errore: 'Manca l’espressione da calcolare.' }
-  if (source.length > LENGTH_MAX) return { errore: 'Espressione troppo lunga: dividila in più conti.' }
+  if (!source) return { errore: texts.sum.empty }
+  if (source.length > LENGTH_MAX) return { errore: texts.sum.tooLong }
   try {
     const number = evaluate(tokenize(source))
-    if (!Number.isFinite(number)) return { errore: 'Il risultato non è un numero: troppo grande o non definito.' }
+    if (!Number.isFinite(number)) return { errore: texts.sum.notANumber }
     // Floating point leaves tails (0.1+0.2): 14 digits are kept.
     const rounded = Number.isSafeInteger(number) ? number : Number(number.toPrecision(14))
     const result = String(rounded === 0 ? 0 : rounded)
-    return Math.abs(rounded) >= 1e15
-      ? { risultato: result, nota: 'Numero molto grande: le ultime cifre sono arrotondate.' }
-      : { risultato: result }
+    return Math.abs(rounded) >= 1e15 ? { risultato: result, nota: texts.sum.rounded } : { risultato: result }
   } catch (error) {
-    if (error instanceof InvalidCalculation) return { errore: error.message }
+    if (error instanceof InvalidCalculation) return { errore: texts.sum[error.message as keyof Testi['errors']['sum']] }
     throw error
   }
 }

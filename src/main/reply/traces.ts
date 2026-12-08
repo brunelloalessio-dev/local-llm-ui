@@ -1,6 +1,7 @@
 import { calculate } from '../../shared/calculator'
 import type { ToolTrace } from '../../shared/types'
 import type { ToolPayload } from '../tools'
+import { computerTexts } from '../language'
 
 /**
  * Turns the result of a web tool into the step shown above the answer.
@@ -68,7 +69,7 @@ export function traceFrom(
  */
 export function runCalculation(args: Record<string, unknown>): { risposta: string; trace: ToolTrace } {
   const expression = String(args.espressione ?? '').trim()
-  const calculation = calculate(expression)
+  const calculation = calculate(expression, computerTexts().errors)
   const short = expression.length > 60 ? `${expression.slice(0, 60)}…` : expression
   return {
     risposta: JSON.stringify(calculation),
