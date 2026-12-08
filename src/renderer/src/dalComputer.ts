@@ -1,6 +1,6 @@
-import { MAX_DOCUMENTI } from '../../shared/allegati'
+import { MAX_ATTACHMENTS } from '../../shared/attachments'
 import type { Testi } from '../../shared/lingue/index'
-import type { Documento, FileGuardati } from '../../shared/types'
+import type { Attachment, FileGuardati } from '../../shared/types'
 import { preparaDocumento } from './documento'
 import { preparaFoto } from './foto'
 
@@ -12,14 +12,14 @@ import { preparaFoto } from './foto'
  * @param documenti The documents already attached.
  * @param testi Error messages in the user's language.
  * @returns The photo and the documents to send, old and new together.
- * @throws If there would be a second photo or more than `MAX_DOCUMENTI` documents.
+ * @throws If there would be a second photo or more than `MAX_ATTACHMENTS` documents.
  */
 export async function allegaLetti(
   elementi: Extract<FileGuardati, { esito: 'letti' }>['elementi'],
   foto: string | null,
-  documenti: Documento[],
+  documenti: Attachment[],
   testi: Testi['allegati']
-): Promise<{ foto: string | null; documenti: Documento[] }> {
+): Promise<{ foto: string | null; documenti: Attachment[] }> {
   const tutti = [...documenti]
   let immagine = foto
   for (const elemento of elementi) {
@@ -28,7 +28,7 @@ export async function allegaLetti(
       if (immagine) throw new Error(testi.unaFoto)
       immagine = await preparaFoto(file, testi)
     } else {
-      if (tutti.length >= MAX_DOCUMENTI) throw new Error(testi.soloDue)
+      if (tutti.length >= MAX_ATTACHMENTS) throw new Error(testi.soloDue)
       tutti.push(await preparaDocumento(file, testi))
     }
   }

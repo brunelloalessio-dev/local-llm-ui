@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { documentiDi } from '../../../../shared/allegati'
+import { attachmentsOf } from '../../../../shared/attachments'
 import type { UiMessage } from '../../../../shared/types'
 import { MarkdownView } from './MarkdownView'
 import { inLettura, leggiVoce, suLettura } from '../../voce'
@@ -85,10 +85,10 @@ export function Message({
             <img
               src={message.image}
               alt=""
-              className={`max-h-64 rounded-xl object-cover ${message.content || documentiDi(message).length ? 'mb-2' : ''}`}
+              className={`max-h-64 rounded-xl object-cover ${message.content || attachmentsOf(message).length ? 'mb-2' : ''}`}
             />
           )}
-          {documentiDi(message).map((doc, index) => (
+          {attachmentsOf(message).map((doc, index) => (
             <details key={`${doc.nome}-${index}`} className="mb-2">
               <summary className="cursor-pointer text-sm text-white/70">
                 {doc.nome}

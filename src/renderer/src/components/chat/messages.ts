@@ -1,4 +1,4 @@
-import { documentiDi } from '../../../../shared/allegati'
+import { attachmentsOf } from '../../../../shared/attachments'
 import type { Conversation, UiMessage } from '../../../../shared/types'
 import { sitoDi } from '../../../../shared/siti'
 
@@ -79,7 +79,7 @@ export function testoChat(conversation: Conversation): string {
     const chi = message.role === 'user' ? 'Tu' : 'Fioca'
     const extra = [
       message.image ? 'Foto allegata.' : '',
-      ...documentiDi(message).map((doc) => `Documento: ${doc.nome}`)
+      ...attachmentsOf(message).map((doc) => `Documento: ${doc.nome}`)
     ].filter(Boolean)
     const corpo = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')
     if (!corpo) continue

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { mettiVoce, unisciPezzo } from '../../../shared/pezzi'
 import { restaSu } from '../../../shared/schermo'
-import type { ChatEvent, Documento, PersistedState } from '../../../shared/types'
+import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
 import { type Attesa, type Pending, patchMessage, replaceConversation } from './conversationState'
 
 /**
@@ -33,7 +33,7 @@ export function useReplyEvents({
   setState: Dispatch<SetStateAction<PersistedState | null>>
   setDraft: (value: string) => void
   setFoto: (value: string | null) => void
-  setDocumenti: (value: Documento[]) => void
+  setDocumenti: (value: Attachment[]) => void
   setAttesa: (value: boolean) => void
   setScollegato: (value: boolean) => void
   ultimoInvio: RefObject<Attesa | null>

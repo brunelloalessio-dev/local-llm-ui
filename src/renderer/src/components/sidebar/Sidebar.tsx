@@ -16,8 +16,8 @@ import {
   Trash2,
   X
 } from 'lucide-react'
-import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../../shared/quaderni'
-import type { Conversation, OllamaStatus, Quaderno } from '../../../../shared/types'
+import { MAX_PROJECTS, projectsOf, baseNotebook } from '../../../../shared/notebooks'
+import type { Conversation, OllamaStatus, Notebook } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
 import { useLingua } from '../../lingua'
 import { SidebarFooter } from './SidebarFooter'
@@ -78,7 +78,7 @@ export function Sidebar({
   onProve,
   onClose
 }: {
-  quaderni: Quaderno[]
+  quaderni: Notebook[]
   onNewIn: (progettoId: string) => void
   /** Opens the instructions of a project; without an id it creates one. */
   onProgetto: (id: string) => void
@@ -119,8 +119,8 @@ export function Sidebar({
   })
   const fissate = conversations.filter((conversation) => conversation.fissata).length
 
-  const base = quadernoBase(quaderni)
-  const progetti = progettiDi(quaderni)
+  const base = baseNotebook(quaderni)
+  const progetti = projectsOf(quaderni)
   /** Whether a chat sits in a project folder that still exists. @param conversation chat to check */
   const inCartella = (conversation: Conversation) => progetti.some((progetto) => progetto.id === conversation.quadernoId)
 
@@ -353,9 +353,9 @@ export function Sidebar({
                 type="button"
                 onClick={() => onProgetto('')}
                 // Past the maximum the new one would be lost silently.
-                disabled={progetti.length >= MAX_PROGETTI}
+                disabled={progetti.length >= MAX_PROJECTS}
                 aria-label={testi.nuovoProgetto}
-                title={progetti.length >= MAX_PROGETTI ? testi.troppiProgetti(MAX_PROGETTI) : testi.nuovoProgetto}
+                title={progetti.length >= MAX_PROJECTS ? testi.troppiProgetti(MAX_PROJECTS) : testi.nuovoProgetto}
                 className="grid h-9 w-9 place-items-center rounded-md text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-30 md:h-6 md:w-6"
               >
                 <FolderPlus size={15} strokeWidth={1.75} />

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { linguaDa, linguaValida, LINGUE } from '../src/shared/lingue/index'
-import { impostazioniRicevute } from '../src/shared/richieste'
+import { receivedSettings } from '../src/shared/requests'
 
 test('di partenza si segue la lingua del dispositivo', () => {
   assert.equal(linguaDa('auto', 'it-IT'), 'it')
@@ -19,6 +19,6 @@ test('una lingua scelta vale su ogni dispositivo', () => {
 test('dalla rete passa solo una lingua che esiste', () => {
   for (const lingua of ['auto', ...LINGUE]) assert.equal(linguaValida(lingua), true)
   for (const altro of ['de', '', 'toString', 3, null]) assert.equal(linguaValida(altro), false)
-  assert.deepEqual(impostazioniRicevute({ lingua: 'en' }), { lingua: 'en' })
-  assert.deepEqual(impostazioniRicevute({ lingua: 'klingon' }), {})
+  assert.deepEqual(receivedSettings({ lingua: 'en' }), { lingua: 'en' })
+  assert.deepEqual(receivedSettings({ lingua: 'klingon' }), {})
 })

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { documentiDi } from '../../../../shared/allegati'
-import type { Conversation, Documento, OllamaStatus } from '../../../../shared/types'
+import { attachmentsOf } from '../../../../shared/attachments'
+import type { Conversation, Attachment, OllamaStatus } from '../../../../shared/types'
 import { contestoDi } from '../../../../shared/contesto'
-import { spazioDocumenti } from '../../../../shared/documenti'
+import { documentBudget } from '../../../../shared/documentParts'
 import { Composer } from '../composer/Composer'
 import { LuceNuovaChat } from './LuceNuovaChat'
 import { PrimaDiCambiare, type FotoChat } from './PrimaDiCambiare'
@@ -98,8 +98,8 @@ export function ChatPane({
   onDraft: (value: string) => void
   image: string | null
   onImage: (image: string | null) => void
-  documenti: Documento[]
-  onDocumenti: (documenti: Documento[]) => void
+  documenti: Attachment[]
+  onDocumenti: (documenti: Attachment[]) => void
   cercaIniziale?: string
   quadernoNome?: string
   busy: boolean
@@ -147,7 +147,7 @@ export function ChatPane({
   const indici = !query
     ? []
     : (conversation?.messages ?? []).flatMap((message, index) => {
-        const nomi = documentiDi(message).map((doc) => doc.nome).join('\n')
+        const nomi = attachmentsOf(message).map((doc) => doc.nome).join('\n')
         const vecchie = (message.versioni || []).map((versione) => versione.content).join('\n')
         const testo = `${message.content}\n${nomi}\n${vecchie}`.toLocaleLowerCase('it')
         return testo.includes(query) ? [index] : []
@@ -442,7 +442,7 @@ export function ChatPane({
             think={think}
             onThink={onThink}
             disabled={!online}
-            spazio={spazioDocumenti(numCtx, status?.gestisceMemoria === false)}
+            spazio={documentBudget(numCtx, status?.gestisceMemoria === false)}
           />
           <DoveVa esterno={esterno} percento={percento} web={webSearch} />
         </div>

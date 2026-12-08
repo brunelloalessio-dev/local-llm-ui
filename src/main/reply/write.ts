@@ -1,11 +1,11 @@
 import { caratteri, tokenDa } from '../../shared/contesto'
-import { caratteriPagina, spazioDocumenti, troppoLunghi } from '../../shared/documenti'
+import { pageChars, documentBudget, tooLong } from '../../shared/documentParts'
 import { leggiAParti } from '../documenti'
 import { modelloCloud, servizioEsterno } from '../../shared/modello'
 import { sitoDi } from '../../shared/siti'
-import { compattaPagine } from '../../shared/archivio'
-import { conDocumenti } from '../../shared/allegati'
-import { notaQuaderno, quadernoDi } from '../../shared/quaderni'
+import { compactPages } from '../../shared/retention'
+import { withAttachments } from '../../shared/attachments'
+import { notebookNote, notebookOf } from '../../shared/notebooks'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
 import { NUDGE, NUDGE_SENZA_WEB, oraAdesso, systemPrompt } from '../prompts'
@@ -63,7 +63,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
     role: 'user',
     content: text,
     image: foto ? request.image : undefined,
-    ...conDocumenti(documenti)
+    ...withAttachments(documenti)
   }
   const draft: UiMessage = {
     id: request.assistantId,
@@ -77,8 +77,8 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
-  const spazio = spazioDocumenti(getSettings().numCtx, getSettings().provider === 'openai')
-  const aParti = troppoLunghi(documenti, spazio)
+  const spazio = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
+  const aParti = tooLong(documenti, spazio)
   const richiestaBreve = text || 'Dimmi cosa contiene.'
   // A long document never goes in whole: until it has been read, only its name is there.
   const turno: OllamaMessage = {
@@ -123,7 +123,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   /** Abort listener: keeps the partial answer, saves and reports the interruption. */
   const interrompi = () => {
     tieniParziale()
-    compattaPagine(conversation.transcript)
+    compactPages(conversation.transcript)
     aborted(emit, conversation)
   }
   controller.signal.addEventListener('abort', interrompi, { once: true })
@@ -137,7 +137,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
 
   emit({ type: 'inizio', conversation: structuredClone(conversation), messageId: draft.id })
 
-  compattaPagine(conversation.transcript)
+  compactPages(conversation.transcript)
   allineaQuaderni()
   const settings = getSettings()
   const status = await ollamaStatus(settings)
@@ -171,11 +171,11 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
   let web = request.webSearch
   let pythonBroken = false
   let emptyReplies = 0
-  const quaderno = quadernoDi(settings, conversation.quadernoId)
+  const quaderno = notebookOf(settings, conversation.quadernoId)
   const system = systemPrompt(
     request.mode,
     request.webSearch,
-    quaderno ? quaderno.nota : notaQuaderno(settings, conversation.quadernoId),
+    quaderno ? quaderno.nota : notebookNote(settings, conversation.quadernoId),
     quaderno?.consegna,
     quaderno?.fonti,
     // Depends only on server and model, so the instructions do not change within one chat.
@@ -271,7 +271,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
             if (!known) throw new ToolError(`Strumento sconosciuto: ${call.function.name}`, false)
             // The model can ask for a search even when we did not offer it.
             if (!web) throw new ToolError('La ricerca web è spenta.', false)
-            const pagina = caratteriPagina(settings.numCtx, settings.provider === 'openai')
+            const pagina = pageChars(settings.numCtx, settings.provider === 'openai')
             payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pagina)
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
@@ -306,7 +306,7 @@ export async function scrivi(emit: Emit, request: ChatStart, controller: AbortCo
           thinking: result.thinking || undefined
         })
         const pieno = caratteri(conversation.transcript)
-        compattaPagine(conversation.transcript)
+        compactPages(conversation.transcript)
         // The shortened pages will no longer take up room at the next message.
         conversation.contestoToken = result.token
           ? Math.max(1, result.token - tokenDa(pieno - caratteri(conversation.transcript)))

@@ -2,7 +2,7 @@ import { linguaValida } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
 import { pythonDiPartenza } from '../percorsi'
 import { nomeDiPython } from '../../shared/python'
-import { normalizzaQuaderni } from '../../shared/quaderni'
+import { normalizeNotebooks } from '../../shared/notebooks'
 import { ORA_VALIDA } from '../../shared/digest'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
@@ -101,6 +101,6 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       : base.retentionDays,
     digestOra: ORA_VALIDA.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
-    ...normalizzaQuaderni({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
+    ...normalizeNotebooks({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }

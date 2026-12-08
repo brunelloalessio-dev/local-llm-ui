@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Circle, CircleCheck } from 'lucide-react'
-import { PROVE, proveFatte, type Prova, type ProvaId } from '../../../../shared/prove'
-import type { Conversation, Quaderno, Settings } from '../../../../shared/types'
+import { FIRST_TRIES, completedTries, type FirstTry, type FirstTryId } from '../../../../shared/firstTries'
+import type { Conversation, Notebook, Settings } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 import { Telefono } from '../phone/Telefono'
 
@@ -14,10 +14,10 @@ const GUIDA = 'https://github.com/brunelloalessio-dev/local-llm-ui/blob/main/doc
  *
  * @returns the ids; empty if nothing readable was saved
  */
-function ricordate(): ProvaId[] {
+function ricordate(): FirstTryId[] {
   try {
     const lette = JSON.parse(localStorage.getItem(CHIAVE) || '[]') as unknown
-    return PROVE.map((prova) => prova.id).filter((id) => Array.isArray(lette) && lette.includes(id))
+    return FIRST_TRIES.map((prova) => prova.id).filter((id) => Array.isArray(lette) && lette.includes(id))
   } catch {
     return []
   }
@@ -30,10 +30,10 @@ function ricordate(): ProvaId[] {
  * @param quaderni notebooks, used for the same
  * @returns fatte: the ids done; collegato: call it when a phone connects
  */
-export function useProve(conversations: Conversation[] | undefined, quaderni: Quaderno[] | undefined) {
+export function useProve(conversations: Conversation[] | undefined, quaderni: Notebook[] | undefined) {
   const [tenute, setTenute] = useState(ricordate)
-  const [viste, setViste] = useState<ProvaId[]>([])
-  const dalleChat = useMemo(() => proveFatte(conversations || [], quaderni || []), [conversations, quaderni])
+  const [viste, setViste] = useState<FirstTryId[]>([])
+  const dalleChat = useMemo(() => completedTries(conversations || [], quaderni || []), [conversations, quaderni])
 
   useEffect(() => {
     // On the phone, opened from its icon, the phone step is done.
@@ -53,7 +53,7 @@ export function useProve(conversations: Conversation[] | undefined, quaderni: Qu
     () => setViste((elenco) => (elenco.includes('telefono') ? elenco : [...elenco, 'telefono'])),
     []
   )
-  return { fatte: new Set<ProvaId>([...tenute, ...nuove]), collegato }
+  return { fatte: new Set<FirstTryId>([...tenute, ...nuove]), collegato }
 }
 
 /**
@@ -77,17 +77,17 @@ export function PrimeProve({
   onControlla,
   onClose
 }: {
-  fatte: Set<ProvaId>
+  fatte: Set<FirstTryId>
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
   onCollegato: () => void
-  onProva: (prova: Prova) => void
+  onProva: (prova: FirstTry) => void
   /** Only on the computer: reopens the checklist. */
   onControlla?: () => void
   onClose: () => void
 }) {
   const [telefono, setTelefono] = useState(false)
-  const quante = PROVE.filter((prova) => fatte.has(prova.id)).length
+  const quante = FIRST_TRIES.filter((prova) => fatte.has(prova.id)).length
 
   const telefonoFatto = fatte.has('telefono')
 
@@ -101,12 +101,12 @@ export function PrimeProve({
   }, [telefonoFatto, onCollegato])
 
   return (
-    <Foglio titolo="Prime prove" sotto={`${quante} di ${PROVE.length} fatte`} onClose={onClose}>
+    <Foglio titolo="Prime prove" sotto={`${quante} di ${FIRST_TRIES.length} fatte`} onClose={onClose}>
       <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
-        <div className="h-1 rounded-full bg-[#e7a33a] transition-[width]" style={{ width: `${(quante / PROVE.length) * 100}%` }} />
+        <div className="h-1 rounded-full bg-[#e7a33a] transition-[width]" style={{ width: `${(quante / FIRST_TRIES.length) * 100}%` }} />
       </div>
       <ul className="mt-2">
-        {PROVE.map((prova) => {
+        {FIRST_TRIES.map((prova) => {
           const fatta = fatte.has(prova.id)
           const cellulare = prova.id === 'telefono'
           return (

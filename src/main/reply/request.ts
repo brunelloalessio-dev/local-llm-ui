@@ -1,5 +1,5 @@
-import { DOCUMENTO_MAX } from '../../shared/documenti'
-import type { ChatStart, Conversation, Documento, UiMessage, Versione } from '../../shared/types'
+import { DOCUMENT_MAX } from '../../shared/documentParts'
+import type { ChatStart, Conversation, Attachment, UiMessage, ReplyVersion } from '../../shared/types'
 
 /**
  * The provisional title of a chat, cut from its first message.
@@ -35,12 +35,12 @@ export function base64Foto(dataUrl: string | undefined): string | null {
  * @param input - the document as received
  * @returns the safe copy, marked `tagliato` if truncated, or null if empty
  */
-function documentoPulito(input: Documento | undefined): Documento | null {
+function documentoPulito(input: Attachment | undefined): Attachment | null {
   if (!input) return null
   const nome = input.nome.replace(/[\r\n]/g, ' ').trim().slice(0, 120)
-  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENTO_MAX)
+  const testo = input.testo.replace(/\u0000/g, '').trim().slice(0, DOCUMENT_MAX)
   if (!nome || !testo) return null
-  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENTO_MAX }
+  return { nome, testo, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX }
 }
 
 /**
@@ -49,9 +49,9 @@ function documentoPulito(input: Documento | undefined): Documento | null {
  * @param request - may carry `documenti` or the single `documento`
  * @returns the usable documents, possibly none
  */
-export function documentiRichiesta(request: ChatStart): Documento[] {
+export function documentiRichiesta(request: ChatStart): Attachment[] {
   const grezzi = request.documenti?.length ? request.documenti : request.documento ? [request.documento] : []
-  const out: Documento[] = []
+  const out: Attachment[] = []
   for (const item of grezzi) {
     const pulito = documentoPulito(item)
     if (pulito) out.push(pulito)
@@ -67,9 +67,9 @@ export function documentiRichiesta(request: ChatStart): Documento[] {
  * @param input - the versions as received
  * @returns the safe versions, or undefined if there are none
  */
-export function versioniRichiesta(input: Versione[] | undefined): Versione[] | undefined {
+export function versioniRichiesta(input: ReplyVersion[] | undefined): ReplyVersion[] | undefined {
   if (!Array.isArray(input)) return undefined
-  const out: Versione[] = []
+  const out: ReplyVersion[] = []
   for (const item of input) {
     if (!item || typeof item !== 'object') continue
     const content = String(item.content || '').slice(0, 200_000)

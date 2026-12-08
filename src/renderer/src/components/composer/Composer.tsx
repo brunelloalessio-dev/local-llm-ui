@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { ArrowUp, Brain, FileText, Globe, Image as ImageIcon, Mic, Plus, Square, X } from 'lucide-react'
-import { MAX_DOCUMENTI } from '../../../../shared/allegati'
-import { troppoLunghi } from '../../../../shared/documenti'
-import { MODES, type Documento, type Mode } from '../../../../shared/types'
+import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
+import { tooLong } from '../../../../shared/documentParts'
+import { MODES, type Attachment, type Mode } from '../../../../shared/types'
 import { avviaDettatura } from '../../detta'
 import { preparaDocumento } from '../../documento'
 import { preparaFoto } from '../../foto'
@@ -57,8 +57,8 @@ export function Composer({
   onChange: (value: string) => void
   image: string | null
   onImage: (image: string | null) => void
-  documenti: Documento[]
-  onDocumenti: (documenti: Documento[]) => void
+  documenti: Attachment[]
+  onDocumenti: (documenti: Attachment[]) => void
   onSubmit: () => void
   onStop: () => void
   busy: boolean
@@ -135,7 +135,7 @@ export function Composer({
     const prossimo = [...documenti]
     let errore = ''
     for (const file of files) {
-      if (prossimo.length >= MAX_DOCUMENTI) {
+      if (prossimo.length >= MAX_ATTACHMENTS) {
         errore = tutti.allegati.soloDue
         break
       }
@@ -201,7 +201,7 @@ export function Composer({
           <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
             <FileText size={15} className="shrink-0" />
             <span className="truncate">{doc.nome}</span>
-            {(doc.tagliato || troppoLunghi(documenti, spazio)) && (
+            {(doc.tagliato || tooLong(documenti, spazio)) && (
               <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? testi.accorciato : testi.aParti}</span>
             )}
           </span>

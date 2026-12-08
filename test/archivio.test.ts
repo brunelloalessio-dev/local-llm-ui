@@ -1,19 +1,19 @@
-// Checks which chats expire and how the user is warned (`shared/archivio.ts`), plus a few small
+// Checks which chats expire and how the user is warned (`shared/retention.ts`), plus a few small
 // readers of saved data: the tail of a reply, backup copies and projects.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  comeTenerle,
-  compattaPagine,
-  conservaChat,
-  daAvvisare,
-  fraseScadenza,
-  inScadenza,
-  segnoScadenza
-} from '../src/shared/archivio'
+  howToKeep,
+  compactPages,
+  retainChats,
+  needsWarning,
+  expirySentence,
+  expiringChats,
+  expiryMark
+} from '../src/shared/retention'
 import { leggiCoda } from '../src/shared/coda'
-import { leggiCopia } from '../src/shared/copia'
-import { normalizzaQuaderni } from '../src/shared/quaderni'
+import { readBackup } from '../src/shared/backup'
+import { normalizeNotebooks } from '../src/shared/notebooks'
 import type { Conversation, OllamaMessage } from '../src/shared/types'
 
 const GIORNO = 86_400_000
@@ -44,14 +44,14 @@ test('la scadenza toglie le chat vecchie e vuote, non quelle fissate', () => {
   const fissata = chat('fissata', { updatedAt: Date.now() - 40 * GIORNO, fissata: true })
   const vuota = chat('vuota', { messages: [] })
   const nuova = chat('nuova')
-  const esito = conservaChat([vecchia, fissata, vuota, nuova], 'vecchia', 30)
+  const esito = retainChats([vecchia, fissata, vuota, nuova], 'vecchia', 30)
   assert.deepEqual(esito.conversations.map((c) => c.id), ['fissata', 'nuova'])
   assert.equal(esito.activeId, 'fissata')
 })
 
 test('con zero giorni si tengono tutte', () => {
   const vecchia = chat('vecchia', { updatedAt: 1 })
-  assert.equal(conservaChat([vecchia], 'vecchia', 0).conversations.length, 1)
+  assert.equal(retainChats([vecchia], 'vecchia', 0).conversations.length, 1)
 })
 
 // Noon on a day in June: counting days does not depend on when the tests run.
@@ -61,7 +61,7 @@ const ferma = (id: string, giorni: number, extra: Partial<Conversation> = {}) =>
   chat(id, { updatedAt: ADESSO - giorni * GIORNO, ...extra })
 /** The chats about to expire, as pairs of id and days left. */
 const scadenze = (lista: Conversation[], giorni = 30) =>
-  inScadenza(lista, giorni, ADESSO).map((voce) => [voce.chat.id, voce.giorni])
+  expiringChats(lista, giorni, ADESSO).map((voce) => [voce.chat.id, voce.giorni])
 
 test('si avvisa da tre giorni prima, anche di quelle già oltre ma ancora lì', () => {
   const lista = [
@@ -80,9 +80,9 @@ test('si avvisa da tre giorni prima, anche di quelle già oltre ma ancora lì', 
 
 test('l’avviso dice il vero su cosa toglierà conservaChat', () => {
   const lista = Array.from({ length: 40 }, (_, giorni) => ferma(`g${giorni}`, giorni + 0.25))
-  const avvisate = new Set(inScadenza(lista, 30, ADESSO).map((voce) => voce.chat.id))
+  const avvisate = new Set(expiringChats(lista, 30, ADESSO).map((voce) => voce.chat.id))
   // Ids of the chats still there if the cleanup ran at that moment.
-  const restano = (quando: number) => new Set(conservaChat(lista, null, 30, quando).conversations.map((c) => c.id))
+  const restano = (quando: number) => new Set(retainChats(lista, null, 30, quando).conversations.map((c) => c.id))
   const traQuattro = restano(ADESSO + 4 * GIORNO)
   const traDue = restano(ADESSO + 2 * GIORNO)
   for (const { id } of lista) {
@@ -90,7 +90,7 @@ test('l’avviso dice il vero su cosa toglierà conservaChat', () => {
     if (avvisate.has(id)) assert.equal(traQuattro.has(id), false, id)
     if (!traDue.has(id)) assert.equal(avvisate.has(id), true, id)
   }
-  for (const voce of inScadenza(lista, 30, ADESSO)) {
+  for (const voce of expiringChats(lista, 30, ADESSO)) {
     // Before the announced day it is still there.
     if (voce.giorni) assert.equal(restano(ADESSO + (voce.giorni - 1) * GIORNO).has(voce.chat.id), true, voce.chat.id)
   }
@@ -102,20 +102,20 @@ test('con pochissimi giorni non si avvisa di una chat appena scritta', () => {
 })
 
 test('«Va bene» vale finché non ne entrano altre in scadenza', () => {
-  const prima = inScadenza([ferma('a', 28), ferma('b', 29)], 30, ADESSO)
-  assert.equal(daAvvisare(prima, []), true)
-  const visti = prima.map((voce) => segnoScadenza(voce.chat))
-  assert.equal(daAvvisare(prima, visti), false)
-  assert.equal(daAvvisare(prima.slice(1), visti), false)
-  assert.equal(daAvvisare(inScadenza([ferma('a', 28), ferma('b', 29), ferma('c', 27)], 30, ADESSO), visti), true)
+  const prima = expiringChats([ferma('a', 28), ferma('b', 29)], 30, ADESSO)
+  assert.equal(needsWarning(prima, []), true)
+  const visti = prima.map((voce) => expiryMark(voce.chat))
+  assert.equal(needsWarning(prima, visti), false)
+  assert.equal(needsWarning(prima.slice(1), visti), false)
+  assert.equal(needsWarning(expiringChats([ferma('a', 28), ferma('b', 29), ferma('c', 27)], 30, ADESSO), visti), true)
   // The same chat, used again and then left alone again, is a new deadline.
-  assert.equal(daAvvisare(inScadenza([ferma('a', 27.5)], 30, ADESSO), visti), true)
-  assert.equal(daAvvisare([], []), false)
+  assert.equal(needsWarning(expiringChats([ferma('a', 27.5)], 30, ADESSO), visti), true)
+  assert.equal(needsWarning([], []), false)
 })
 
 test('la frase conta le chat e non promette più tempo di quello che c’è', () => {
   // «frase» builds the warning for chats that have these numbers of days left.
-  const frase = (...giorni: number[]) => fraseScadenza(giorni.map((n, i) => ({ chat: chat(`${i}`), giorni: n })))
+  const frase = (...giorni: number[]) => expirySentence(giorni.map((n, i) => ({ chat: chat(`${i}`), giorni: n })))
   assert.equal(frase(3, 3), '2 chat si cancellano tra 3 giorni.')
   assert.equal(frase(1), '1 chat si cancella da domani.')
   assert.equal(frase(0, 0), '2 chat si cancellano da oggi.')
@@ -124,20 +124,20 @@ test('la frase conta le chat e non promette più tempo di quello che c’è', ()
 })
 
 test('quando fissarle non basta si dice anche l’altra strada', () => {
-  assert.equal(comeTenerle(2, 0), 'Per tenerne una, fissala in cima.')
-  assert.match(comeTenerle(3, 0), /al massimo due.*Impostazioni del computer.*per sempre/)
-  assert.match(comeTenerle(2, 1), /al massimo due.*per sempre/)
-  assert.match(comeTenerle(1, 2), /^Hai già due chat in cima.*per sempre/)
-  assert.doesNotMatch(comeTenerle(1, 2), /fissala/)
+  assert.equal(howToKeep(2, 0), 'Per tenerne una, fissala in cima.')
+  assert.match(howToKeep(3, 0), /al massimo due.*Impostazioni del computer.*per sempre/)
+  assert.match(howToKeep(2, 1), /al massimo due.*per sempre/)
+  assert.match(howToKeep(1, 2), /^Hai già due chat in cima.*per sempre/)
+  assert.doesNotMatch(howToKeep(1, 2), /fissala/)
 })
 
 test('il testo lungo di una pagina letta esce dal contesto', () => {
   const transcript: OllamaMessage[] = [
     { role: 'tool', content: JSON.stringify({ title: 'Titolo', content: 'x'.repeat(2000) }) }
   ]
-  assert.equal(compattaPagine(transcript), true)
+  assert.equal(compactPages(transcript), true)
   assert.match(transcript[0].content, /Pagina già letta: Titolo/)
-  assert.equal(compattaPagine(transcript), false)
+  assert.equal(compactPages(transcript), false)
 })
 
 test('la coda tiene al massimo tre seguiti e due fatti', () => {
@@ -151,12 +151,12 @@ test('la coda tiene al massimo tre seguiti e due fatti', () => {
 })
 
 test('una copia che non è di Lume viene rifiutata', () => {
-  assert.equal(leggiCopia(null).ok, false)
-  assert.equal(leggiCopia({ lume: 2, conversations: [] }).ok, false)
+  assert.equal(readBackup(null).ok, false)
+  assert.equal(readBackup({ lume: 2, conversations: [] }).ok, false)
 })
 
 test('una copia buona scarta i messaggi malformati', () => {
-  const esito = leggiCopia({
+  const esito = readBackup({
     lume: 1,
     conversations: [{ id: 'a', messages: [{ id: '1', role: 'user', content: 'x' }, { role: 'sistema' }], transcript: [] }]
   })
@@ -166,6 +166,6 @@ test('una copia buona scarta i messaggi malformati', () => {
 
 test('restano al massimo venti tra base e progetti, e ne esiste sempre uno', () => {
   const tanti = Array.from({ length: 25 }, (_, n) => ({ id: `q${n}`, nome: `Q${n}`, nota: '' }))
-  assert.equal(normalizzaQuaderni({ quaderni: tanti }).quaderni.length, 20)
-  assert.equal(normalizzaQuaderni({}).quaderni[0].id, 'personale')
+  assert.equal(normalizeNotebooks({ quaderni: tanti }).quaderni.length, 20)
+  assert.equal(normalizeNotebooks({}).quaderni[0].id, 'personale')
 })

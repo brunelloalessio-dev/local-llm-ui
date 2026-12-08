@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
-import type { Prova } from '../../../shared/prove'
-import { quadernoBase } from '../../../shared/quaderni'
-import type { Conversation, Documento, OllamaStatus, PersistedState } from '../../../shared/types'
+import type { FirstTry } from '../../../shared/firstTries'
+import { baseNotebook } from '../../../shared/notebooks'
+import type { Conversation, Attachment, OllamaStatus, PersistedState } from '../../../shared/types'
 import type { DatiProgetto } from '../components/sidebar/ProgettoFoglio'
 import { nuovoId } from '../nuovoId'
 
@@ -57,7 +57,7 @@ export function useChatActions({
   setSuggerimento: (value: string) => void
   setDraft: (value: string) => void
   setFoto: (value: string | null) => void
-  setDocumenti: (value: Documento[]) => void
+  setDocumenti: (value: Attachment[]) => void
   apriImpostazioni: () => void
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
@@ -114,7 +114,7 @@ export function useChatActions({
    */
   async function nuovaChat(progettoId?: string) {
     if (!state) return
-    const dove = progettoId ?? quadernoBase(state.settings.quaderni).id
+    const dove = progettoId ?? baseNotebook(state.settings.quaderni).id
     const corrente = state.conversations.find((item) => item.id === state.activeId) ?? null
     if (!corrente && !progettoId) return
     setCercaPronta('')
@@ -160,7 +160,7 @@ export function useChatActions({
    *
    * @param prova The thing to try.
    */
-  async function faiProva(prova: Prova) {
+  async function faiProva(prova: FirstTry) {
     setFoglio(null)
     setMenu(false)
     if (!prova.richiesta) {
@@ -169,7 +169,7 @@ export function useChatActions({
     }
     let id = active && active.messages.length === 0 ? active.id : null
     if (!id) {
-      const creata = await window.lume.createConversation(state ? quadernoBase(state.settings.quaderni).id : undefined)
+      const creata = await window.lume.createConversation(state ? baseNotebook(state.settings.quaderni).id : undefined)
       mergeSnapshot(creata, creata.activeId)
       id = creata.activeId
     }

@@ -1,4 +1,4 @@
-import { quadernoBase } from '../../shared/quaderni'
+import { baseNotebook } from '../../shared/notebooks'
 import type { EsitoDigest } from '../../shared/digest'
 import {
   automazioneDalDigest,
@@ -20,7 +20,7 @@ import { persist } from './disk'
  * @returns the automation, aware of whether the base project has sources
  */
 function digestNuovo(ora: string, ultimo?: EsitoDigest): Automazione {
-  const conFonti = Boolean(quadernoBase(data.settings.quaderni).fonti?.trim())
+  const conFonti = Boolean(baseNotebook(data.settings.quaderni).fonti?.trim())
   return automazioneDalDigest(ora, ultimo, conFonti)
 }
 

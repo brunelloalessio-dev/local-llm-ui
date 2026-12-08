@@ -1,4 +1,4 @@
-import { comeTenerle, fraseScadenza, type InScadenza } from '../../../../shared/archivio'
+import { howToKeep, expirySentence, type Expiring } from '../../../../shared/retention'
 
 /**
  * The box above the chat, a few days before an automatic deletion.
@@ -15,7 +15,7 @@ export function AvvisoScadenza({
   onGuarda,
   onVaBene
 }: {
-  lista: InScadenza[]
+  lista: Expiring[]
   fissate: number
   onGuarda: () => void
   onVaBene: () => void
@@ -23,9 +23,9 @@ export function AvvisoScadenza({
   return (
     <section aria-label="Chat che si cancellano" className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
       <div className="rounded-2xl border border-[#e7a33a]/40 bg-[#e7a33a]/[0.08] px-4 py-3">
-        <p className="text-sm font-medium text-white/90">{fraseScadenza(lista)}</p>
+        <p className="text-sm font-medium text-white/90">{expirySentence(lista)}</p>
         <p className="mt-0.5 text-xs leading-5 text-white/65">
-          Succede quando Fioca si riapre sul computer. {comeTenerle(lista.length, fissate)}
+          Succede quando Fioca si riapre sul computer. {howToKeep(lista.length, fissate)}
         </p>
         <div className="mt-2 flex gap-2">
           <button type="button" onClick={onGuarda} className="tono press rounded-full px-3 py-1.5 text-xs font-medium">

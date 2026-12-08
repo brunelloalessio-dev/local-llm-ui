@@ -1,5 +1,5 @@
 import { ListChecks, Settings } from 'lucide-react'
-import { PROVE } from '../../../../shared/prove'
+import { FIRST_TRIES } from '../../../../shared/firstTries'
 import type { OllamaStatus } from '../../../../shared/types'
 import { useLingua } from '../../lingua'
 import { Installa } from '../phone/Installa'
@@ -85,9 +85,9 @@ export function SidebarFooter({
       >
         <ListChecks size={15} strokeWidth={1.75} />
         {testi.primeProve}
-        {proveFatte < PROVE.length && (
+        {proveFatte < FIRST_TRIES.length && (
           <span className="ml-auto text-xs text-white/45">
-            {proveFatte}/{PROVE.length}
+            {proveFatte}/{FIRST_TRIES.length}
           </span>
         )}
       </button>

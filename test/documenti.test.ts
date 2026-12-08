@@ -1,11 +1,11 @@
-// Checks reading long documents in parts (`shared/documenti.ts`) and what reaches the model.
+// Checks reading long documents in parts (`shared/documentParts.ts`) and what reaches the model.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { startChat } from '../src/main/chat'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
-import { caratteriPagina, dividi, spazioDocumenti, troppoLunghi } from '../src/shared/documenti'
+import { pageChars, splitIntoParts, documentBudget, tooLong } from '../src/shared/documentParts'
 import type { ChatEvent } from '../src/shared/types'
 
 /** A fake model that takes one note per part, then answers. */
@@ -38,15 +38,15 @@ const paragrafo = 'Il contratto prevede una consegna entro il mese e una penale 
 
 test('le parti stanno nella misura e non perdono testo', () => {
   const testo = paragrafo.repeat(500)
-  const parti = dividi(testo, 10_000)
+  const parti = splitIntoParts(testo, 10_000)
   assert.ok(parti.length > 1 && parti.every((parte) => parte.length <= 10_000))
   assert.equal(parti.join(' ').replace(/\s+/g, ''), testo.replace(/\s+/g, ''))
 })
 
 test('lo spazio segue il contesto impostato', () => {
-  assert.ok(spazioDocumenti(16384) > 30_000)
-  assert.ok(spazioDocumenti(8192) < spazioDocumenti(16384))
-  assert.equal(troppoLunghi([{ nome: 'a', testo: 'x'.repeat(20_000) }], spazioDocumenti(16384)), false)
+  assert.ok(documentBudget(16384) > 30_000)
+  assert.ok(documentBudget(8192) < documentBudget(16384))
+  assert.equal(tooLong([{ nome: 'a', testo: 'x'.repeat(20_000) }], documentBudget(16384)), false)
 })
 
 test('un documento lungo si legge a parti e al modello arrivano gli appunti', async () => {
@@ -63,7 +63,7 @@ test('un documento lungo si legge a parti e al modello arrivano gli appunti', as
     model: 'm',
     webSearch: false
   })
-  const attese = dividi(testo.trim(), 24_000).length
+  const attese = splitIntoParts(testo.trim(), 24_000).length
   const letture = eventi.filter((e) => e.type === 'activity' && e.text.startsWith('Leggo il documento'))
   assert.equal(letture.length, attese)
   const alModello = richieste.find((r) => r.stream)!.messages.at(-1)!.content
@@ -76,8 +76,8 @@ test('un documento lungo si legge a parti e al modello arrivano gli appunti', as
 })
 
 test('le pagine web si accorciano quando il contesto è piccolo', () => {
-  assert.equal(caratteriPagina(16384), 8000)
-  assert.ok(caratteriPagina(8192) * 4 <= spazioDocumenti(8192))
-  assert.equal(caratteriPagina(4096), 2000)
-  assert.equal(caratteriPagina(4096, true), 8000)
+  assert.equal(pageChars(16384), 8000)
+  assert.ok(pageChars(8192) * 4 <= documentBudget(8192))
+  assert.equal(pageChars(4096), 2000)
+  assert.equal(pageChars(4096, true), 8000)
 })

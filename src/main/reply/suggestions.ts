@@ -1,5 +1,5 @@
 import { leggiCoda } from '../../shared/coda'
-import { notaQuaderno } from '../../shared/quaderni'
+import { notebookNote } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { askOnce } from '../ollama'
 import { getConversation, getSettings, saveConversation } from '../store'
@@ -40,7 +40,7 @@ export async function proponi(
   }
   try {
     const settings = getSettings()
-    const nota = notaQuaderno(settings, conversation.quadernoId).trim().slice(0, 3000)
+    const nota = notebookNote(settings, conversation.quadernoId).trim().slice(0, 3000)
     const raw = await askOnce(
       settings,
       conversation.model,

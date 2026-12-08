@@ -1,5 +1,5 @@
-import { dividi, grandezzaParte } from '../shared/documenti'
-import type { Documento, Settings } from '../shared/types'
+import { splitIntoParts, partSize } from '../shared/documentParts'
+import type { Attachment, Settings } from '../shared/types'
 import { askOnce } from './ollama'
 
 /** Prompt for taking notes on one part of a long document. */
@@ -25,16 +25,16 @@ export async function leggiAParti(
   settings: Settings,
   model: string,
   richiesta: string,
-  documenti: Documento[],
+  documenti: Attachment[],
   spazio: number,
   signal: AbortSignal,
   avanzamento: (testo: string) => void
 ): Promise<string> {
   // A short document next to a long one stays whole.
-  const intero = (doc: Documento) => documenti.length > 1 && doc.testo.length <= spazio * 0.3
+  const intero = (doc: Attachment) => documenti.length > 1 && doc.testo.length <= spazio * 0.3
   const lavori = documenti.map((doc) => ({
     doc,
-    parti: intero(doc) ? [] : dividi(doc.testo, grandezzaParte(spazio))
+    parti: intero(doc) ? [] : splitIntoParts(doc.testo, partSize(spazio))
   }))
   const totale = lavori.reduce((n, lavoro) => n + lavoro.parti.length, 0)
   const perParte = Math.max(500, Math.min(3000, Math.floor((spazio * 0.7) / Math.max(1, totale))))

@@ -1,10 +1,10 @@
-// Checks projects (`shared/quaderni.ts`): their instructions, and moving chats in and out.
+// Checks projects (`shared/notebooks.ts`): their instructions, and moving chats in and out.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
 import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, getSettings, loadStore, updateSettings } from '../src/main/store'
-import { progettiDi, quadernoBase, quadernoDi } from '../src/shared/quaderni'
+import { projectsOf, baseNotebook, notebookOf } from '../src/shared/notebooks'
 
 loadStore()
 const servizio = creaServizio(() => {})
@@ -19,15 +19,15 @@ updateSettings({
 })
 
 test('il quaderno di prima resta per le chat sciolte, gli altri sono progetti', () => {
-  assert.equal(quadernoBase(getSettings().quaderni).id, 'personale')
-  assert.deepEqual(progettiDi(getSettings().quaderni).map((p) => p.nome), ['Bagno'])
+  assert.equal(baseNotebook(getSettings().quaderni).id, 'personale')
+  assert.deepEqual(projectsOf(getSettings().quaderni).map((p) => p.nome), ['Bagno'])
 })
 
 test('una chat nata in un progetto ne prende le istruzioni', async () => {
   await servizio.createConversation({ quadernoId: 'bagno' }, qui)
   const chat = createConversation({ quadernoId: 'bagno' })
   assert.equal(chat.quadernoId, 'bagno')
-  const progetto = quadernoDi(getSettings(), chat.quadernoId)!
+  const progetto = notebookOf(getSettings(), chat.quadernoId)!
   assert.match(systemPrompt('chat', false, progetto.nota, progetto.consegna), /prezzi in euro/)
   // A project that does not exist is not made up.
   assert.equal(createConversation({ quadernoId: 'sparito' }).quadernoId, 'personale')

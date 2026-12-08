@@ -1,7 +1,7 @@
-import { confrontaChat } from '../../shared/archivio'
-import { documentiDi } from '../../shared/allegati'
+import { compareChats } from '../../shared/retention'
+import { attachmentsOf } from '../../shared/attachments'
 import { eRiassunto } from '../../shared/riassunto'
-import { quadernoBase } from '../../shared/quaderni'
+import { baseNotebook } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
 import { data } from './state'
 import { persist } from './disk'
@@ -13,7 +13,7 @@ import { updateSettings, allineaQuaderni } from './preferences'
  * @returns a sorted copy of the list
  */
 export function sortedConversations(): Conversation[] {
-  return [...data.conversations].sort(confrontaChat)
+  return [...data.conversations].sort(compareChats)
 }
 
 /**
@@ -88,7 +88,7 @@ export function fissaConversazione(id: string, fissata: boolean): void {
   } else {
     conversation.fissata = false
   }
-  data.conversations.sort(confrontaChat)
+  data.conversations.sort(compareChats)
   persist()
 }
 
@@ -123,11 +123,11 @@ export function ripristinaConversazione(id: string): void {
   eliminate.delete(id)
   // Meanwhile its project may be gone, or the two pinned chats may be others.
   if (!data.settings.quaderni.some((quaderno) => quaderno.id === chat.quadernoId)) {
-    chat.quadernoId = quadernoBase(data.settings.quaderni).id
+    chat.quadernoId = baseNotebook(data.settings.quaderni).id
   }
   if (data.conversations.filter((item) => item.fissata).length >= 2) chat.fissata = false
   data.conversations.push(chat)
-  data.conversations.sort(confrontaChat)
+  data.conversations.sort(compareChats)
   persist()
 }
 
@@ -156,7 +156,7 @@ export function rewindLastTurn(id: string): {
   if (userIndex < 0) return null
   const text = conversation.messages[userIndex].content
   const image = conversation.messages[userIndex].image ?? null
-  const documenti = documentiDi(conversation.messages[userIndex])
+  const documenti = attachmentsOf(conversation.messages[userIndex])
   const documento = documenti[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
   // Find the last turn the user typed, skipping hidden nudges.

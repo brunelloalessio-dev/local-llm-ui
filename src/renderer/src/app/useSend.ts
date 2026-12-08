@@ -1,9 +1,9 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { conDocumenti, documentiDi } from '../../../shared/allegati'
+import { withAttachments, attachmentsOf } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
-import { quadernoBase } from '../../../shared/quaderni'
+import { baseNotebook } from '../../../shared/notebooks'
 import { restaSu } from '../../../shared/schermo'
-import type { Conversation, Documento, Mode, PersistedState, Versione } from '../../../shared/types'
+import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } from '../../../shared/types'
 import { allegaLetti } from '../dalComputer'
 import { nuovoId } from '../nuovoId'
 import type { Attesa } from './conversationState'
@@ -62,8 +62,8 @@ export function useSend({
   setDraft: (value: string) => void
   foto: string | null
   setFoto: (value: string | null) => void
-  documenti: Documento[]
-  setDocumenti: (value: Documento[]) => void
+  documenti: Attachment[]
+  setDocumenti: (value: Attachment[]) => void
   idleMode: Mode
   idleSearch: boolean
   streaming: Streaming
@@ -95,8 +95,8 @@ export function useSend({
     text?: string,
     source?: PersistedState,
     image?: string | null,
-    documentiAllegati?: Documento[] | null,
-    versioni?: Versione[]
+    documentiAllegati?: Attachment[] | null,
+    versioni?: ReplyVersion[]
   ) {
     let allegata = image === undefined ? foto : image
     let docs = documentiAllegati === undefined ? documenti : documentiAllegati || []
@@ -126,7 +126,7 @@ export function useSend({
     }
     let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
     if (!conversation) {
-      const snapshot = await window.lume.createConversation(quadernoBase(base.settings.quaderni).id)
+      const snapshot = await window.lume.createConversation(baseNotebook(base.settings.quaderni).id)
       conversation = snapshot.conversations.find((item) => item.id === snapshot.activeId) ?? null
       if (conversation) setState(snapshot)
     }
@@ -172,7 +172,7 @@ export function useSend({
                     role: 'user' as const,
                     content,
                     image: allegata || undefined,
-                    ...conDocumenti(docs)
+                    ...withAttachments(docs)
                   },
                   {
                     id: assistantId,
@@ -208,7 +208,7 @@ export function useSend({
     mergeSnapshot(result.state, active.id)
     setDraft(result.text || '')
     setFoto(result.image)
-    setDocumenti(documentiDi(result))
+    setDocumenti(attachmentsOf(result))
   }
 
   /** Takes back the last turn and sends the same message, keeping up to two earlier answers. */
@@ -220,11 +220,11 @@ export function useSend({
       ultima && (ultima.content || ultima.error)
         ? { content: ultima.content, thinking: ultima.thinking, traces: ultima.traces, ragionato: ultima.ragionato, error: ultima.error }
         : null
-    ].filter((item): item is Versione => Boolean(item && (item.content || item.error))).slice(-2)
+    ].filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = restaSu(result.state, active.id)
-    const docs = documentiDi(result)
+    const docs = attachmentsOf(result)
     if (!result.text && !result.image && !docs.length) {
       setState(base)
       return

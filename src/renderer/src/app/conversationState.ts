@@ -1,4 +1,4 @@
-import type { Conversation, Documento, PersistedState } from '../../../shared/types'
+import type { Conversation, Attachment, PersistedState } from '../../../shared/types'
 
 /**
  * Text of an answer received but not yet drawn. `da` and `daThinking` are the positions
@@ -13,7 +13,7 @@ export type Pending = {
   daThinking?: number
 }
 /** A message as it was sent, kept so it can go back to the box or be sent again. */
-export type Attesa = { conversationId: string; text: string; image: string | null; documenti: Documento[] }
+export type Attesa = { conversationId: string; text: string; image: string | null; documenti: Attachment[] }
 
 /**
  * Puts a new copy of a chat into the state, adding it if it was not there.

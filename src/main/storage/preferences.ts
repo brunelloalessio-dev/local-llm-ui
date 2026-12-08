@@ -1,5 +1,5 @@
 import { leggiNoteDaFile, mancaQualcheFile, percorsoQuaderno, scriviQuaderni } from '../quaderniFile'
-import { quadernoBase } from '../../shared/quaderni'
+import { baseNotebook } from '../../shared/notebooks'
 import type { Settings } from '../../shared/types'
 import { pythonAccettato, clampSettings } from './settings'
 import { data } from './state'
@@ -32,7 +32,7 @@ export function updateSettings(partial: Partial<Settings>, adesso = new Date()):
   for (const conversation of data.conversations) {
     // Chats of a deleted project stay, outside the folders.
     if (!conversation.quadernoId || !data.settings.quaderni.some((quaderno) => quaderno.id === conversation.quadernoId)) {
-      conversation.quadernoId = quadernoBase(data.settings.quaderni).id
+      conversation.quadernoId = baseNotebook(data.settings.quaderni).id
     }
   }
   try {

@@ -1,4 +1,4 @@
-import { comeTenerle, fraseScadenza, quandoScade, type InScadenza } from '../../../../shared/archivio'
+import { howToKeep, expirySentence, expiryWhen, type Expiring } from '../../../../shared/retention'
 import { Foglio } from '../common/Foglio'
 
 /**
@@ -18,7 +18,7 @@ export function ChatInScadenza({
   onFissa,
   onClose
 }: {
-  lista: InScadenza[]
+  lista: Expiring[]
   fissate: number
   onApri: (id: string) => void
   onFissa: (id: string) => void
@@ -27,7 +27,7 @@ export function ChatInScadenza({
   return (
     <Foglio
       titolo="Chat in scadenza"
-      sotto={lista.length ? fraseScadenza(lista) : 'Nessuna chat sta per essere cancellata.'}
+      sotto={lista.length ? expirySentence(lista) : 'Nessuna chat sta per essere cancellata.'}
       onClose={onClose}
     >
       <ul>
@@ -35,7 +35,7 @@ export function ChatInScadenza({
           <li key={chat.id} className="flex items-center gap-3 border-b border-white/10 py-2 last:border-0">
             <button type="button" onClick={() => onApri(chat.id)} className="min-w-0 flex-1 text-left">
               <span className="block truncate text-sm text-white/90 underline decoration-white/20 underline-offset-2">{chat.title}</span>
-              <span className="block text-xs text-white/50">Si cancella {quandoScade(giorni)}</span>
+              <span className="block text-xs text-white/50">Si cancella {expiryWhen(giorni)}</span>
             </button>
             <button
               type="button"
@@ -51,7 +51,7 @@ export function ChatInScadenza({
       </ul>
       {lista.length > 0 && (
         // Opening it does not change its date: say so, or it looks like it has been saved.
-        <p className="mt-3 text-xs leading-5 text-white/55">Aprirla non basta a tenerla. {comeTenerle(lista.length, fissate)}</p>
+        <p className="mt-3 text-xs leading-5 text-white/55">Aprirla non basta a tenerla. {howToKeep(lista.length, fissate)}</p>
       )}
     </Foglio>
   )

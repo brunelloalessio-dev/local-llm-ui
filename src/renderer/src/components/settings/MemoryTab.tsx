@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Testi } from '../../../../shared/lingue/index'
-import type { Quaderno } from '../../../../shared/types'
+import type { Notebook } from '../../../../shared/types'
 import { Campo } from './Campo'
 import { Gruppo } from './Gruppo'
 import { Pannello } from './Pannello'
@@ -22,8 +22,8 @@ export function MemoryTab({
   t
 }: {
   scheda: Scheda
-  attivo: Quaderno
-  scriviQuaderno: (patch: Partial<Quaderno>) => void
+  attivo: Notebook
+  scriviQuaderno: (patch: Partial<Notebook>) => void
   t: Testi['impostazioni']
 }) {
   const [fileMsg, setFileMsg] = useState('')

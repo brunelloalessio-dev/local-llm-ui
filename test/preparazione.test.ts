@@ -6,7 +6,7 @@ import { after, before, test } from 'node:test'
 import { PREPARAZIONE } from '../src/main/preparazione'
 import { createConversation, getState, loadStore, updateSettings } from '../src/main/store'
 import { installato, modelloConsigliato } from '../src/shared/modelli'
-import { proveFatte } from '../src/shared/prove'
+import { completedTries } from '../src/shared/firstTries'
 import { versioneBasta } from '../src/shared/python'
 import { leggiRiga, somma, type Strati } from '../src/shared/scaricamento'
 
@@ -111,11 +111,11 @@ test('le prime prove si segnano solo quando c’è la risposta', () => {
     { id: '1', role: 'user', content: 'Cosa vedi?', image: 'data:image/png;base64,AA' },
     { id: '2', role: 'assistant', content: '' }
   ]
-  assert.deepEqual(proveFatte([chat], []), [])
+  assert.deepEqual(completedTries([chat], []), [])
   chat.messages[1] = { id: '2', role: 'assistant', content: 'Un gatto.', traces: [{ id: 't', name: 'web_search', label: '', detail: '' }] }
   chat.messages.push(
     { id: '3', role: 'user', content: 'Riassumi', documenti: [{ nome: 'a.pdf', testo: 'ciao' }] },
     { id: '4', role: 'assistant', content: 'Ciao.' }
   )
-  assert.deepEqual(proveFatte([chat], [{ id: 'q', nome: 'Casa', nota: 'Il gatto si chiama Tito.' }]).sort(), ['documento', 'domanda', 'foto', 'quaderno', 'web'])
+  assert.deepEqual(completedTries([chat], [{ id: 'q', nome: 'Casa', nota: 'Il gatto si chiama Tito.' }]).sort(), ['documento', 'domanda', 'foto', 'quaderno', 'web'])
 })

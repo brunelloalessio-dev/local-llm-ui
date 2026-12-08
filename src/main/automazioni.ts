@@ -1,7 +1,7 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { ID_DIGEST, nuovoTentativo, prossimaDaEseguire, titoloChat, type Automazione } from '../shared/automazioni'
 import { giornoLocale, restanoTentativi } from '../shared/digest'
-import { quadernoBase } from '../shared/quaderni'
+import { baseNotebook } from '../shared/notebooks'
 import type { Conversation } from '../shared/types'
 import { rispostaInCorso, startChat } from './chat'
 import { pubblica } from './flusso'
@@ -32,7 +32,7 @@ let lavorando = false
  */
 function preparaChat(automazione: Automazione, adesso: Date): Conversation {
   const { quaderni } = getSettings()
-  const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? quadernoBase(quaderni)
+  const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? baseNotebook(quaderni)
   const chat = createConversation({ attiva: false, quadernoId: progetto.id })
   chat.title = titoloChat(automazione, adesso)
   chat.mode = automazione.mode

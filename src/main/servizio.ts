@@ -1,7 +1,7 @@
 import { shell } from 'electron'
 import { indirizziPerGliAltri } from '../shared/modello'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
-import { impostazioniRicevute, MODELLO_MAX, modo, testo } from '../shared/richieste'
+import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
 import { provaOra } from './automazioni'
 import { iscriviAllAvvio } from './avvio'
@@ -126,7 +126,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     unloadModel: async (corpo) => {
       const settings = getSettings()
       try {
-        await unloadModel(settings, testo(corpo.model, MODELLO_MAX) || settings.defaultModel)
+        await unloadModel(settings, boundedText(corpo.model, MODEL_NAME_MAX) || settings.defaultModel)
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         return { ...(await ollamaStatus(settings)), error: message }
@@ -135,7 +135,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     saveSettings: (corpo, chi) => {
-      const parziale = impostazioniRicevute(corpo)
+      const parziale = receivedSettings(corpo)
       if (chi.remoto) for (const chiave of CAMPI_SOLO_MAC) delete parziale[chiave]
       // The digest time is an automation: the same rule applies.
       if (automazioniChiuse(chi)) delete parziale.digestOra
@@ -147,18 +147,18 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     createConversation: (corpo, chi) => {
-      createConversation({ quadernoId: testo(corpo.quadernoId, 80) })
+      createConversation({ quadernoId: boundedText(corpo.quadernoId, 80) })
       return fotografia(chi)
     },
 
     renameConversation: (corpo, chi) => {
       // Whoever saves the title also shortens it.
-      if (typeof corpo.title === 'string') renameConversation(testo(corpo.id), corpo.title)
+      if (typeof corpo.title === 'string') renameConversation(boundedText(corpo.id), corpo.title)
       return fotografia(chi)
     },
 
     deleteConversation: (corpo, chi) => {
-      const id = testo(corpo.id)
+      const id = boundedText(corpo.id)
       // If it is answering there, stop first: what was written stays, for «Annulla».
       if (rispostaInCorso()?.conversationId === id) stopChat()
       deleteConversation(id)
@@ -166,17 +166,17 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     ripristinaConversazione: (corpo, chi) => {
-      ripristinaConversazione(testo(corpo.id))
+      ripristinaConversazione(boundedText(corpo.id))
       return fotografia(chi)
     },
 
     fissaConversazione: (corpo, chi) => {
-      if (typeof corpo.fissata === 'boolean') fissaConversazione(testo(corpo.id), corpo.fissata)
+      if (typeof corpo.fissata === 'boolean') fissaConversazione(boundedText(corpo.id), corpo.fissata)
       return fotografia(chi)
     },
 
     rewindLastTurn: (corpo, chi) => {
-      const result = rewindLastTurn(testo(corpo.id))
+      const result = rewindLastTurn(boundedText(corpo.id))
       return {
         text: result?.text ?? null,
         image: result?.image ?? null,
@@ -187,19 +187,19 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     compattaChat: async (corpo, chi) => {
-      const id = testo(corpo.id)
+      const id = boundedText(corpo.id)
       const result = await compattaConversazione(id, (text) => pubblica({ type: 'activity', conversationId: id, text }))
       return { ...result, state: fotografia(chi) }
     },
 
     decidiMemoria: (corpo, chi) => {
       // Only a real yes or no: the string "false" must not count as yes.
-      if (typeof corpo.tieni === 'boolean') decidiMemoria(testo(corpo.conversationId), testo(corpo.messageId), corpo.tieni)
+      if (typeof corpo.tieni === 'boolean') decidiMemoria(boundedText(corpo.conversationId), boundedText(corpo.messageId), corpo.tieni)
       return fotografia(chi)
     },
 
     setActive: (corpo, chi) => {
-      const id = testo(corpo.id)
+      const id = boundedText(corpo.id)
       // An id that matches no chat is not saved. Empty means no chat is open.
       if (getConversation(id)) setActive(id)
       else if (corpo.id === '' || corpo.id == null) setActive(null)
@@ -207,10 +207,10 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     patchConversation: (corpo, chi) => {
-      const conversation = getConversation(testo(corpo.id))
+      const conversation = getConversation(boundedText(corpo.id))
       if (!conversation) return fotografia(chi)
-      conversation.mode = modo(corpo.mode) ?? conversation.mode
-      const model = testo(corpo.model, MODELLO_MAX)
+      conversation.mode = knownMode(corpo.mode) ?? conversation.mode
+      const model = boundedText(corpo.model, MODEL_NAME_MAX)
       if (model) {
         conversation.model = model
         updateSettings({ defaultModel: model })
@@ -237,7 +237,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     },
 
     apriQuaderno: async (corpo) => {
-      const percorso = fileQuaderno(testo(corpo.id))
+      const percorso = fileQuaderno(boundedText(corpo.id))
       if (!percorso) return { ok: false, errore: 'Salva le impostazioni, poi apri il file.' }
       const errore = await shell.openPath(percorso)
       return errore ? { ok: false, errore: 'Il file non si apre.' } : { ok: true }
@@ -246,7 +246,7 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
     salvaAutomazione: (corpo, chi) => {
       const rifiuto = automazioniChiuse(chi)
         ? SOLO_CON_CODICE
-        : salvaAutomazione({ ...corpo, id: testo(corpo.id, 80) || crypto.randomUUID() })
+        : salvaAutomazione({ ...corpo, id: boundedText(corpo.id, 80) || crypto.randomUUID() })
           ? ''
           : 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.'
       return { ok: !rifiuto, errore: rifiuto || undefined, state: fotografia(chi) }
@@ -254,13 +254,13 @@ export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazion
 
     eliminaAutomazione: (corpo, chi) => {
       if (automazioniChiuse(chi)) return { ok: false, errore: SOLO_CON_CODICE, state: fotografia(chi) }
-      eliminaAutomazione(testo(corpo.id))
+      eliminaAutomazione(boundedText(corpo.id))
       return { ok: true, state: fotografia(chi) }
     },
 
     // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (corpo, chi) => {
-      const automazione = getAutomazioni().find((item) => item.id === testo(corpo.id))
+      const automazione = getAutomazioni().find((item) => item.id === boundedText(corpo.id))
       const rifiuto = !automazione ? 'Questa automazione non c’è più.' : rispostaInCorso() ? OCCUPATO : ''
       const chatId = automazione && !rifiuto ? provaOra(automazione) : undefined
       return { ok: !rifiuto, errore: rifiuto || undefined, chatId, state: fotografia(chi) }

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { normalizzaQuaderni, progettiDi } from '../../shared/quaderni'
+import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
 import { restaSu } from '../../shared/schermo'
 import { servizioEsterno } from '../../shared/modello'
 import { linguaDa } from '../../shared/lingue/index'
-import { daAvvisare, inScadenza, segnoScadenza } from '../../shared/archivio'
-import type { Documento, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
+import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
+import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
 import type { Attesa } from './app/conversationState'
 import type { Sheet } from './app/sheet'
@@ -40,7 +40,7 @@ export default function App() {
   const primoAvvio = useRef(false)
   const [draft, setDraft] = useState('')
   const [foto, setFoto] = useState<string | null>(null)
-  const [documenti, setDocumenti] = useState<Documento[]>([])
+  const [documenti, setDocumenti] = useState<Attachment[]>([])
   // A message is waiting for the computer to come back.
   const [attesa, setAttesa] = useState(false)
   const [cercaPronta, setCercaPronta] = useState('')
@@ -262,15 +262,15 @@ export default function App() {
     return <div className="grid h-full place-items-center text-sm text-white/50">Apro Fioca…</div>
   }
 
-  const quaderniPronti = normalizzaQuaderni({
+  const quaderniPronti = normalizeNotebooks({
     nota: state.settings.nota,
     quaderni: state.settings.quaderni,
     quadernoId: state.settings.quadernoId
   })
   const impostazioni = { ...state.settings, ...quaderniPronti }
   const model = active?.model || impostazioni.defaultModel
-  const progettoAttivo = progettiDi(quaderniPronti.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
-  const scadenze = inScadenza(state.conversations, impostazioni.retentionDays)
+  const progettoAttivo = projectsOf(quaderniPronti.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
+  const scadenze = expiringChats(state.conversations, impostazioni.retentionDays)
   const fissate = state.conversations.filter((chat) => chat.fissata).length
 
   // On a narrow screen the sidebar is a drawer: `aperto` goes from 0, closed, to 1, open.
@@ -380,13 +380,13 @@ export default function App() {
         numCtx={impostazioni.numCtx}
         esterno={servizioEsterno(impostazioni, model, status?.remoti)}
         scadenza={
-          daAvvisare(scadenze, scadenzeViste) ? (
+          needsWarning(scadenze, scadenzeViste) ? (
             <AvvisoScadenza
               lista={scadenze}
               fissate={fissate}
               onGuarda={() => setFoglio('scadenze')}
               onVaBene={() => {
-                const segni = scadenze.map(({ chat }) => segnoScadenza(chat))
+                const segni = scadenze.map(({ chat }) => expiryMark(chat))
                 segnaViste(segni)
                 setScadenzeViste(segni)
               }}

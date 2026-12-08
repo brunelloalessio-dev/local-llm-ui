@@ -14,7 +14,7 @@ export const MODES: { id: Mode; label: string }[] = [
 ]
 
 /** A project: a folder of chats with its own instructions. The first, base one covers chats outside projects. */
-export type Quaderno = {
+export type Notebook = {
   id: string
   nome: string
   /** Up to 20,000 characters. Facts to remember. Applies to chats born in this project. */
@@ -26,7 +26,7 @@ export type Quaderno = {
 }
 
 /** An attached document, already reduced to text; `tagliato` says it was cut. */
-export type Documento = {
+export type Attachment = {
   nome: string
   testo: string
   tagliato?: boolean
@@ -35,7 +35,7 @@ export type Documento = {
 /** The kind of model server. */
 export type Provider = 'ollama' | 'openai'
 
-/** The settings. ! Field names are stored on disk, and each needs its row in `FORME` (richieste.ts). */
+/** The settings. ! Field names are stored on disk, and each needs its row in `CHECKS` (requests.ts). */
 export type Settings = {
   ollamaUrl: string
   defaultModel: string
@@ -62,7 +62,7 @@ export type Settings = {
   digestOra: string
   /** Note of the active project. Kept in step with that project. */
   nota: string
-  quaderni: Quaderno[]
+  quaderni: Notebook[]
   /** Project of new chats. */
   quadernoId: string
   /** Interface language. `auto` follows the device. */
@@ -79,7 +79,7 @@ export type ToolTrace = {
 }
 
 /** An answer already replaced by redo. Two are kept, plus the one in the chat. */
-export type Versione = {
+export type ReplyVersion = {
   content: string
   thinking?: string
   traces?: ToolTrace[]
@@ -95,9 +95,9 @@ export type UiMessage = {
   /** JPEG or PNG as a data URL, already shrunk. */
   image?: string
   /** Text extracted from a PDF or a text file, on this message only. */
-  documento?: Documento
+  documento?: Attachment
   /** Up to two documents on the same message. The first is also in `documento`. */
-  documenti?: Documento[]
+  documenti?: Attachment[]
   thinking?: string
   traces?: ToolTrace[]
   /** Seconds spent reasoning, for the line above the answer. */
@@ -108,7 +108,7 @@ export type UiMessage = {
   /** Facts proposed for memory, and what was decided about them. */
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
   /** Earlier answers to the same turn, most recent last. */
-  versioni?: Versione[]
+  versioni?: ReplyVersion[]
 }
 
 /** A tool call as the model asks for it, in Ollama's format. */
@@ -196,11 +196,11 @@ export type ChatStart = {
   text: string
   /** Data URL of the photo, if the user attached one. */
   image?: string
-  documento?: Documento
+  documento?: Attachment
   /** Up to two. When present it replaces `documento`. */
-  documenti?: Documento[]
+  documenti?: Attachment[]
   /** Answers already given to this turn, to keep when redoing. */
-  versioni?: Versione[]
+  versioni?: ReplyVersion[]
   mode: Mode
   model: string
   webSearch: boolean
@@ -241,8 +241,8 @@ export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 export type RewindResult = {
   text: string | null
   image: string | null
-  documento: Documento | null
-  documenti: Documento[]
+  documento: Attachment | null
+  documenti: Attachment[]
   state: PersistedState
 }
 
@@ -250,7 +250,7 @@ export type RewindResult = {
 export type ArchivioFile = {
   lume: 1
   esportato: number
-  quaderni: Quaderno[]
+  quaderni: Notebook[]
   quadernoId: string
   conversations: Conversation[]
 }

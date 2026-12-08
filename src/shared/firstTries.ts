@@ -1,12 +1,12 @@
-import { documentiDi } from './allegati'
-import type { Conversation, Quaderno } from './types'
+import { attachmentsOf } from './attachments'
+import type { Conversation, Notebook } from './types'
 
 /** The first things to try, shown to who has just installed. */
-export type ProvaId = 'domanda' | 'web' | 'foto' | 'documento' | 'quaderno' | 'telefono'
+export type FirstTryId = 'domanda' | 'web' | 'foto' | 'documento' | 'quaderno' | 'telefono'
 
 /** One entry of that list. */
-export type Prova = {
-  id: ProvaId
+export type FirstTry = {
+  id: FirstTryId
   titolo: string
   /** The request that ends up in the message box. */
   richiesta?: string
@@ -16,8 +16,8 @@ export type Prova = {
   aiuto?: string
 }
 
-/** The list, in the order shown. ! The ids tie each entry to `proveFatte`. */
-export const PROVE: Prova[] = [
+/** The list, in the order shown. ! The ids tie each entry to `completedTries`. */
+export const FIRST_TRIES: FirstTry[] = [
   { id: 'domanda', titolo: 'Fai una domanda', richiesta: 'Spiegami in tre righe cos’è un modello di intelligenza artificiale.' },
   { id: 'web', titolo: 'Cerca una notizia sul web', richiesta: 'Che notizie ci sono oggi in Italia? Dammi tre punti con le fonti.', web: true },
   { id: 'foto', titolo: 'Allega una foto', richiesta: 'Cosa vedi in questa foto?', aiuto: 'Premi + e scegli Foto, poi invia.' },
@@ -31,21 +31,21 @@ export const PROVE: Prova[] = [
  * The phone one cannot be told from here.
  *
  * @param conversations All the chats.
- * @param quaderni All the projects.
+ * @param notebooks All the projects.
  */
-export function proveFatte(conversations: Conversation[], quaderni: Quaderno[]): ProvaId[] {
-  const fatte = new Set<ProvaId>()
+export function completedTries(conversations: Conversation[], notebooks: Notebook[]): FirstTryId[] {
+  const done = new Set<FirstTryId>()
   for (const chat of conversations) {
-    chat.messages.forEach((message, indice) => {
+    chat.messages.forEach((message, index) => {
       // Only what got an answer counts.
       if (message.role !== 'assistant' || !message.content) return
-      const domanda = chat.messages[indice - 1]
-      fatte.add('domanda')
-      if (message.traces?.some((passo) => passo.name === 'web_search')) fatte.add('web')
-      if (domanda?.image) fatte.add('foto')
-      if (documentiDi(domanda).length) fatte.add('documento')
+      const question = chat.messages[index - 1]
+      done.add('domanda')
+      if (message.traces?.some((trace) => trace.name === 'web_search')) done.add('web')
+      if (question?.image) done.add('foto')
+      if (attachmentsOf(question).length) done.add('documento')
     })
   }
-  if (quaderni.some((quaderno) => quaderno.nota?.trim())) fatte.add('quaderno')
-  return [...fatte]
+  if (notebooks.some((notebook) => notebook.nota?.trim())) done.add('quaderno')
+  return [...done]
 }

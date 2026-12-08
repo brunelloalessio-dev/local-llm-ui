@@ -11,7 +11,7 @@ import { avviaAnnuncio, fermaAnnuncio, indirizzoDiCasa, rinnovaAnnuncio } from '
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
 import { leggiDa, pubblica, ultimoNumero } from './flusso'
 import { hostAmmesso, origineAmmessa } from './guardia'
-import { richiestaChat } from '../shared/richieste'
+import { chatRequest } from '../shared/requests'
 import { inProva, porta } from './percorsi'
 import { creaServizio } from './servizio'
 import { getSettings } from './store'
@@ -380,7 +380,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     return
   }
   if (req.method === 'POST' && pathname === '/api/chat') {
-    const request = richiestaChat(await bodyJson(req, 4_000_000))
+    const request = chatRequest(await bodyJson(req, 4_000_000))
     if (!request) {
       json(req, res, 400, { error: 'Richiesta non valida.' })
       return

@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { inScadenza } from '../../../shared/archivio'
-import type { Prova } from '../../../shared/prove'
-import { quadernoBase } from '../../../shared/quaderni'
+import type { expiringChats } from '../../../shared/retention'
+import type { FirstTry } from '../../../shared/firstTries'
+import { baseNotebook } from '../../../shared/notebooks'
 import type { OllamaStatus, PersistedState, Settings } from '../../../shared/types'
 import { AutomazioniFoglio } from '../components/automations/AutomazioniFoglio'
 import { Preparazione } from '../components/onboarding/Preparazione'
@@ -81,7 +81,7 @@ export function AppSheets({
   annullaElimina: () => Promise<void>
   salvaProgetto: (id: string, dati: DatiProgetto) => Promise<void>
   eliminaProgetto: (id: string) => Promise<void>
-  scadenze: ReturnType<typeof inScadenza>
+  scadenze: ReturnType<typeof expiringChats>
   fissate: number
   streaming: { conversationId: string; messageId: string } | null
   prove: ReturnType<typeof useProve>
@@ -94,7 +94,7 @@ export function AppSheets({
   salvaImpostazioni: (patch: Partial<Settings>) => void
   fineScelte: () => void
   chiudiPreparazione: () => void
-  faiProva: (prova: Prova) => Promise<void>
+  faiProva: (prova: FirstTry) => Promise<void>
 }) {
   return (
     <>
@@ -107,7 +107,7 @@ export function AppSheets({
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
             // ! A phone may have changed the projects while this was open: only the rest is saved from here.
-            const mio = quadernoBase(settings.quaderni || impostazioni.quaderni)
+            const mio = baseNotebook(settings.quaderni || impostazioni.quaderni)
             const quaderni = impostazioni.quaderni.map((quaderno) => (quaderno.id === mio.id ? mio : quaderno))
             void window.lume.saveSettings({ ...settings, quaderni }).then((snapshot) => {
               mergeSnapshot(snapshot)

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { cartellaQuaderni } from './percorsi'
-import type { Quaderno } from '../shared/types'
+import type { Notebook } from '../shared/types'
 
 /** Longest note read from a file. */
 const NOTA_MAX = 20000
@@ -63,7 +63,7 @@ function leggiIndice(): Indice {
  * @param quaderni - the projects
  * @returns id to file name, numbering duplicates
  */
-function nomeFile(quaderni: Quaderno[]): Map<string, string> {
+function nomeFile(quaderni: Notebook[]): Map<string, string> {
   const assegnati = new Map<string, string>()
   const presi = new Set<string>()
   for (const quaderno of quaderni) {
@@ -86,7 +86,7 @@ function nomeFile(quaderni: Quaderno[]): Map<string, string> {
  * @param quaderni - the projects
  * @returns them with the notes read from disk
  */
-export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
+export function leggiNoteDaFile(quaderni: Notebook[]): Notebook[] {
   const dir = cartellaQuaderni()
   if (!existsSync(dir)) return quaderni
   const indice = leggiIndice()
@@ -111,7 +111,7 @@ export function leggiNoteDaFile(quaderni: Quaderno[]): Quaderno[] {
  * @param quaderni - the projects
  * @returns true if one is missing
  */
-export function mancaQualcheFile(quaderni: Quaderno[]): boolean {
+export function mancaQualcheFile(quaderni: Notebook[]): boolean {
   const dir = cartellaQuaderni()
   const indice = leggiIndice()
   return quaderni.some((quaderno) => {
@@ -126,7 +126,7 @@ export function mancaQualcheFile(quaderni: Quaderno[]): boolean {
  * @param quaderni - the current projects
  * @throws if a file cannot be written
  */
-export function scriviQuaderni(quaderni: Quaderno[]): void {
+export function scriviQuaderni(quaderni: Notebook[]): void {
   const dir = cartellaQuaderni()
   mkdirSync(dir, { recursive: true })
   const indice = leggiIndice()

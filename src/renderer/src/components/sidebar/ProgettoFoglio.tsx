@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import type { Quaderno } from '../../../../shared/types'
+import type { Notebook } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 
 /** The fields of a project that this sheet edits. */
-export type DatiProgetto = Pick<Quaderno, 'nome' | 'nota' | 'consegna' | 'fonti'>
+export type DatiProgetto = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti'>
 
 /**
  * The sheet with the instructions of a project.
@@ -20,7 +20,7 @@ export function ProgettoFoglio({
   onDelete,
   onClose
 }: {
-  progetto: Quaderno | null
+  progetto: Notebook | null
   onSave: (dati: DatiProgetto) => void
   onDelete: () => void
   onClose: () => void

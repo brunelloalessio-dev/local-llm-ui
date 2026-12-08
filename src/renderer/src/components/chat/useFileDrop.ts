@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { MAX_DOCUMENTI } from '../../../../shared/allegati'
-import type { Documento } from '../../../../shared/types'
+import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
+import type { Attachment } from '../../../../shared/types'
 import { preparaDocumento } from '../../documento'
 import { preparaFoto } from '../../foto'
 import { useLingua } from '../../lingua'
@@ -18,9 +18,9 @@ export function useFileDrop({
   onImage,
   onDocumenti
 }: {
-  documenti: Documento[]
+  documenti: Attachment[]
   onImage: (image: string | null) => void
-  onDocumenti: (documenti: Documento[]) => void
+  onDocumenti: (documenti: Attachment[]) => void
 }) {
   const { allegati } = useLingua().testi
   const [sopra, setSopra] = useState(false)
@@ -92,7 +92,7 @@ export function useFileDrop({
         }
         continue
       }
-      if (docs.length >= MAX_DOCUMENTI) {
+      if (docs.length >= MAX_ATTACHMENTS) {
         errore = allegati.soloDue
         continue
       }

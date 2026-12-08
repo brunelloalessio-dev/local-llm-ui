@@ -1,9 +1,9 @@
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { compattaPagine, conservaChat, confrontaChat } from '../../shared/archivio'
-import { leggiCopia } from '../../shared/copia'
+import { compactPages, retainChats, compareChats } from '../../shared/retention'
+import { readBackup } from '../../shared/backup'
 import { scriviQuaderni } from '../quaderniFile'
-import { notaQuaderno, quadernoBase } from '../../shared/quaderni'
+import { notebookNote, baseNotebook } from '../../shared/notebooks'
 import type { ArchivioFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
@@ -19,23 +19,23 @@ import { sortedConversations } from './conversations'
 export function sistemaArchivio(): boolean {
   let changed = false
   for (const conversation of data.conversations) {
-    if (compattaPagine(conversation.transcript)) changed = true
+    if (compactPages(conversation.transcript)) changed = true
   }
   for (const conversation of data.conversations) {
     const id = conversation.quadernoId
     if (!id || !data.settings.quaderni.some((quaderno) => quaderno.id === id)) {
-      conversation.quadernoId = quadernoBase(data.settings.quaderni).id
+      conversation.quadernoId = baseNotebook(data.settings.quaderni).id
       changed = true
     }
   }
-  const fissate = data.conversations.filter((conversation) => conversation.fissata).sort(confrontaChat)
+  const fissate = data.conversations.filter((conversation) => conversation.fissata).sort(compareChats)
   for (const extra of fissate.slice(2)) {
     extra.fissata = false
     changed = true
   }
   const prima = data.conversations.length
   const attivo = data.activeId
-  const tenuto = conservaChat(data.conversations, data.activeId, data.settings.retentionDays)
+  const tenuto = retainChats(data.conversations, data.activeId, data.settings.retentionDays)
   data.conversations = tenuto.conversations
   data.activeId = tenuto.activeId
   if (data.conversations.length !== prima || data.activeId !== attivo) changed = true
@@ -89,7 +89,7 @@ function copiaPrimaDiRimettere(): void {
 export function importaArchivio(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
-  const letto = leggiCopia(raw)
+  const letto = readBackup(raw)
   if (!letto.ok) return letto
   try {
     copiaPrimaDiRimettere()
@@ -101,7 +101,7 @@ export function importaArchivio(
     ...data.settings,
     quaderni: letto.file.quaderni,
     quadernoId: letto.file.quadernoId,
-    nota: notaQuaderno(
+    nota: notebookNote(
       { quaderni: letto.file.quaderni, quadernoId: letto.file.quadernoId, nota: '' },
       letto.file.quadernoId
     )

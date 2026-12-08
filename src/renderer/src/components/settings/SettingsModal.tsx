@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { linguaDa, TESTI } from '../../../../shared/lingue/index'
 import { nomeDiPython } from '../../../../shared/python'
-import { quadernoBase } from '../../../../shared/quaderni'
-import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../../shared/types'
+import { baseNotebook } from '../../../../shared/notebooks'
+import type { PersistedState, Notebook, RemoteInfo, Settings } from '../../../../shared/types'
 import { LinguaContext } from '../../lingua'
 import { Crediti } from './Crediti'
 import { DataTab } from './DataTab'
@@ -124,7 +124,7 @@ export function SettingsModal({
     setForm((current) => ({ ...current, [key]: value }))
   }
 
-  const attivo = quadernoBase(form.quaderni)
+  const attivo = baseNotebook(form.quaderni)
   // From the choice in the sheet, not the saved one: the new language shows right away.
   const lingua = linguaDa(form.lingua, navigator.language)
   const testi = TESTI[lingua]
@@ -136,11 +136,11 @@ export function SettingsModal({
    * @param patch notebook fields to replace
    * @example scriviQuaderno({ nota: 'Rispondi breve.' })
    */
-  function scriviQuaderno(patch: Partial<Quaderno>) {
+  function scriviQuaderno(patch: Partial<Notebook>) {
     setForm((current) => {
-      const id = quadernoBase(current.quaderni).id
+      const id = baseNotebook(current.quaderni).id
       const quaderni = current.quaderni.map((quaderno) => (quaderno.id === id ? { ...quaderno, ...patch } : quaderno))
-      return { ...current, quaderni, quadernoId: id, nota: quadernoBase(quaderni).nota }
+      return { ...current, quaderni, quadernoId: id, nota: baseNotebook(quaderni).nota }
     })
   }
 

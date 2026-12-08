@@ -1,5 +1,5 @@
 import { powerSaveBlocker } from 'electron'
-import { dividi, grandezzaParte, spazioDocumenti } from '../../shared/documenti'
+import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
 import { testoPerRiassunto, turniDalRiassunto } from '../../shared/riassunto'
 import type { Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
@@ -32,7 +32,7 @@ async function riassumi(
   signal: AbortSignal,
   avanzamento: (testo: string) => void
 ): Promise<string> {
-  const parti = dividi(testo, grandezzaParte(spazioDocumenti(settings.numCtx, settings.provider === 'openai')))
+  const parti = splitIntoParts(testo, partSize(documentBudget(settings.numCtx, settings.provider === 'openai')))
   const perParte = Math.max(600, Math.min(2000, Math.floor(4000 / parti.length)))
   const riassunti: string[] = []
   for (const [indice, parte] of parti.entries()) {

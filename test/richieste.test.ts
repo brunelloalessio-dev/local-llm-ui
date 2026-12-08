@@ -1,4 +1,4 @@
-// Checks that what arrives from the network is checked before use (`shared/richieste.ts`): wrong
+// Checks that what arrives from the network is checked before use (`shared/requests.ts`): wrong
 // shapes break nothing and change nothing.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { cartellaQuaderni } from '../src/main/percorsi'
 import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
 import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
-import { impostazioniRicevute, richiestaChat } from '../src/shared/richieste'
+import { receivedSettings, chatRequest } from '../src/shared/requests'
 
 // ! Random values can put back the default address, that is the real Ollama: nothing leaves here.
 globalThis.fetch = async () => {
@@ -80,12 +80,12 @@ test('un elenco di progetti rovinato non cancella i progetti né i loro file', (
 test('quello che mandano le pagine, anche le vecchie, passa come prima', () => {
   const tutte = getSettings()
   // The Settings send back every field, with numbers already numbers.
-  assert.deepEqual(impostazioniRicevute({ ...tutte }), tutte)
-  assert.deepEqual(impostazioniRicevute({ quadernoId: 'casa' }), { quadernoId: 'casa' })
-  assert.deepEqual(impostazioniRicevute({ nota: 'solo la nota', digestOra: '' }), { nota: 'solo la nota', digestOra: '' })
+  assert.deepEqual(receivedSettings({ ...tutte }), tutte)
+  assert.deepEqual(receivedSettings({ quadernoId: 'casa' }), { quadernoId: 'casa' })
+  assert.deepEqual(receivedSettings({ nota: 'solo la nota', digestOra: '' }), { nota: 'solo la nota', digestOra: '' })
   // From the window the fields left empty can arrive as undefined.
   const quaderni = [{ id: 'personale', nome: 'Personale', nota: '', consegna: undefined, fonti: undefined }]
-  assert.deepEqual(impostazioniRicevute({ quaderni }), { quaderni })
+  assert.deepEqual(receivedSettings({ quaderni }), { quaderni })
 
   servizio.saveSettings({ ...tutte, temperature: 1.2, numCtx: 999999 }, daFuori)
   assert.equal(getSettings().temperature, 1.2)
@@ -128,11 +128,11 @@ test('una chat cambia solo con valori che esistono', () => {
 
 test('una richiesta di risposta storta non entra, una di Lume sì', () => {
   const buona = { conversationId: 'c', userId: 'u', assistantId: 'a', text: 'Ciao', mode: 'chat', model: 'm', webSearch: false }
-  assert.equal(richiestaChat(buona)?.text, 'Ciao')
+  assert.equal(chatRequest(buona)?.text, 'Ciao')
   for (const storta of [null, 'ciao', { ...buona, model: {} }, { ...buona, mode: 'altro' }, { ...buona, text: 3 }, { ...buona, userId: '' }]) {
-    assert.equal(richiestaChat(storta), null)
+    assert.equal(chatRequest(storta), null)
   }
-  const ripulita = richiestaChat({ ...buona, image: 7, documento: { nome: 1 }, documenti: [{ nome: 'a', testo: 'b' }, null], versioni: [null, { content: 'x' }] })
+  const ripulita = chatRequest({ ...buona, image: 7, documento: { nome: 1 }, documenti: [{ nome: 'a', testo: 'b' }, null], versioni: [null, { content: 'x' }] })
   assert.equal(ripulita?.image, undefined)
   assert.equal(ripulita?.documento, undefined)
   assert.equal(ripulita?.documenti?.length, 1)

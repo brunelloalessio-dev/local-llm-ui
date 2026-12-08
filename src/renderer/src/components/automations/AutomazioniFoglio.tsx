@@ -11,13 +11,13 @@ import {
   type Automazione,
   type GiaPronta
 } from '../../../../shared/automazioni'
-import { progettiDi } from '../../../../shared/quaderni'
+import { projectsOf } from '../../../../shared/notebooks'
 import {
   MODES,
   type AutomazioneRisultato,
   type Mode,
   type PersistedState,
-  type Quaderno
+  type Notebook
 } from '../../../../shared/types'
 import { nuovoId } from '../../nuovoId'
 import { Foglio } from '../common/Foglio'
@@ -86,7 +86,7 @@ export function AutomazioniFoglio({
   onClose
 }: {
   automazioni: Automazione[]
-  quaderni: Quaderno[]
+  quaderni: Notebook[]
   /** From a phone without the code you can look and try, but not change. */
   soloGuardare: boolean
   occupata: boolean
@@ -195,7 +195,7 @@ export function AutomazioniFoglio({
   const salvata = automazioni.find((automazione) => automazione.id === bozza.id)
   const cambiata =
     !salvata || (Object.keys(bozza) as (keyof Bozza)[]).some((campo) => String(bozza[campo]) !== String(salvata[campo]))
-  const progetti = progettiDi(quaderni)
+  const progetti = projectsOf(quaderni)
   /**
    * Changes one field of the draft. The warning was about how it was before, so it goes away.
    *
