@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
-import { Scelta } from '../common/Scelta'
+import { Select } from '../common/Select'
 import { Gruppo } from './Gruppo'
 import { Levetta } from './Levetta'
 import { Pannello } from './Pannello'
@@ -43,11 +43,11 @@ export function GeneralTab({
       <Gruppo>
         {/* First, and named in two languages: someone who does not read Italian has to find it. */}
         <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
-          <Scelta
+          <Select
             label="Lingua · Language"
             value={form.lingua}
             onChange={(id) => set('lingua', id as SceltaLingua)}
-            voci={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
+            options={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
           />
         </Riga>
         {sulMac && (

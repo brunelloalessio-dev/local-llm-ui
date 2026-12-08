@@ -20,8 +20,8 @@ import {
   type Notebook
 } from '../../../../shared/types'
 import { newId } from '../../newId'
-import { Foglio } from '../common/Foglio'
-import { Scelta } from '../common/Scelta'
+import { Sheet } from '../common/Sheet'
+import { Select } from '../common/Select'
 import { Riga } from './Riga'
 
 /** The automation as it is being written in the sheet. */
@@ -143,7 +143,7 @@ export function AutomazioniFoglio({
     // Whoever can only look could not switch them on.
     const pronte = soloGuardare ? [] : readyToShow(automazioni)
     return (
-      <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
+      <Sheet title="Automazioni" subtitle="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
         <div className="space-y-2 text-sm">
           {!automazioni.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
           <ul className="space-y-2">
@@ -188,7 +188,7 @@ export function AutomazioniFoglio({
             </button>
           )}
         </div>
-      </Foglio>
+      </Sheet>
     )
   }
 
@@ -230,7 +230,7 @@ export function AutomazioniFoglio({
   }
 
   return (
-    <Foglio titolo={salvata ? salvata.nome : 'Nuova automazione'} onClose={onClose}>
+    <Sheet title={salvata ? salvata.nome : 'Nuova automazione'} onClose={onClose}>
       <form
         noValidate
         className="space-y-3 text-sm"
@@ -298,23 +298,23 @@ export function AutomazioniFoglio({
           </div>
           <div>
             <span className="mb-1 block text-xs text-white/50">Tipo di risposta</span>
-            <Scelta
-              larga
+            <Select
+              wide
               label="Tipo di risposta"
               value={bozza.mode}
               onChange={(id) => metti('mode', id as Mode)}
-              voci={MODES.map((modo): [string, string] => [modo.id, modo.label])}
+              options={MODES.map((modo): [string, string] => [modo.id, modo.label])}
             />
           </div>
           {progetti.length > 0 && (
             <div>
               <span className="mb-1 block text-xs text-white/50">Progetto</span>
-              <Scelta
-                larga
+              <Select
+                wide
                 label="Progetto"
                 value={progetti.some((progetto) => progetto.id === bozza.quadernoId) ? bozza.quadernoId : ''}
                 onChange={(id) => metti('quadernoId', id)}
-                voci={[['', 'Nessuno'], ...progetti.map((progetto): [string, string] => [progetto.id, progetto.nome])]}
+                options={[['', 'Nessuno'], ...progetti.map((progetto): [string, string] => [progetto.id, progetto.nome])]}
               />
             </div>
           )}
@@ -354,6 +354,6 @@ export function AutomazioniFoglio({
         </div>
         {salvata && <p className="text-xs text-white/45">{lastRunLabel(salvata, new Date())}</p>}
       </form>
-    </Foglio>
+    </Sheet>
   )
 }

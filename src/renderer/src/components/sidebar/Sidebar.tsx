@@ -21,7 +21,7 @@ import type { Conversation, OllamaStatus, Notebook } from '../../../../shared/ty
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
-import { NomeFioca } from '../common/NomeFioca'
+import { FiocaName } from '../common/FiocaName'
 import { estratto, type Gruppo, gruppoDi, CARTELLE, cartelleRicordate } from './chatList'
 
 // Classes shared by the menus: one entry, the box, and the three-dots button (on touch screens always visible).
@@ -303,7 +303,7 @@ export function Sidebar({
       <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
         <div className="flex items-center gap-2">
           <Mark size={22} />
-          <NomeFioca className="text-lg font-semibold tracking-tight" />
+          <FiocaName className="text-lg font-semibold tracking-tight" />
         </div>
         <button type="button" onClick={onClose} aria-label={testi.chiudi} className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
           <X size={20} />
@@ -312,7 +312,7 @@ export function Sidebar({
       <div className="px-3 pb-2">
         <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
           <Mark size={18} />
-          <NomeFioca className="text-[15px] font-semibold tracking-tight" />
+          <FiocaName className="text-[15px] font-semibold tracking-tight" />
         </div>
         <button
           type="button"

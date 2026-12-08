@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Notebook } from '../../../../shared/types'
-import { Foglio } from '../common/Foglio'
+import { Sheet } from '../common/Sheet'
 
 /** The fields of a project that this sheet edits. */
 export type DatiProgetto = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti'>
@@ -38,9 +38,9 @@ export function ProgettoFoglio({
   }
 
   return (
-    <Foglio
-      titolo={progetto ? 'Istruzioni del progetto' : 'Nuovo progetto'}
-      sotto="Valgono per tutte le chat della cartella."
+    <Sheet
+      title={progetto ? 'Istruzioni del progetto' : 'Nuovo progetto'}
+      subtitle="Valgono per tutte le chat della cartella."
       onClose={onClose}
     >
       <form
@@ -123,6 +123,6 @@ export function ProgettoFoglio({
           </button>
         </div>
       </form>
-    </Foglio>
+    </Sheet>
   )
 }

@@ -78,7 +78,7 @@ export function PrimeScelte({
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center px-5 pb-8">
           <div className="si-accende flex flex-col items-center">
-            <Mark size={44} accesa />
+            <Mark size={44} lit />
             {/* The wax under the flame, as in the chosen drawing. The margin removes the gap at the bottom of the drawing. */}
             <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-[#e9e1d2]" />
           </div>

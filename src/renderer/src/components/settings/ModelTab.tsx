@@ -1,6 +1,6 @@
 import type { Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
-import { Scelta } from '../common/Scelta'
+import { Select } from '../common/Select'
 import { Campo } from './Campo'
 import { esceDalComputer } from './leavesComputer'
 import { Gruppo } from './Gruppo'
@@ -45,11 +45,11 @@ export function ModelTab({
       {sulMac ? (
         <Gruppo>
           <Riga nome={t.server.nome} nota={t.server.nota}>
-            <Scelta
+            <Select
               label={t.server.nome}
               value={form.provider || 'ollama'}
               onChange={(id) => set('provider', id === 'openai' ? 'openai' : 'ollama')}
-              voci={[
+              options={[
                 ['ollama', 'Ollama'],
                 ['openai', t.server.formatoOpenAI]
               ]}

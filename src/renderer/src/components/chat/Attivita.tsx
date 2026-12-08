@@ -16,7 +16,7 @@ export function Attivita({ testo, lucida = true, passo, messaggio }: { testo: st
   return (
     <div className="flex items-center gap-2.5 text-sm leading-6 text-white/55" style={passo ? ({ '--passo': passo } as CSSProperties) : undefined}>
       <span className="candela-attesa shrink-0">
-        <Mark size={26} accesa />
+        <Mark size={26} lit />
       </span>
       {/* The key makes the text fade in again every time it changes. */}
       <span key={testo} className="entra min-w-0" role="status">

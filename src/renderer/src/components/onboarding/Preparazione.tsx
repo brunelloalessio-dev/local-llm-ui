@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import type { TrialResult, SetupState as Stato, Settings } from '../../../../shared/types'
-import { Foglio } from '../common/Foglio'
+import { Sheet } from '../common/Sheet'
 import { Telefono } from '../phone/Telefono'
 import { type Segno, Icona } from './Icona'
 
@@ -268,7 +268,7 @@ export function Preparazione({
       : `${aPosto} ${aPosto === 1 ? 'cosa' : 'cose'} a posto, ${mancano} da vedere`
 
   return (
-    <Foglio titolo="Prepariamo Fioca" sotto={sotto} onClose={onClose}>
+    <Sheet title="Prepariamo Fioca" subtitle={sotto} onClose={onClose}>
       <ul>
         {elenco.map((riga) => (
           <li key={riga.id} className="border-b border-white/10 py-3 last:border-0">
@@ -304,6 +304,6 @@ export function Preparazione({
           Comincia a scrivere
         </button>
       </div>
-    </Foglio>
+    </Sheet>
   )
 }

@@ -2,12 +2,12 @@
  * The candle flame, the mark of the app.
  *
  * @param props.size width and height in pixels
- * @param props.accesa whether it is lit: with halo and animated parts (see the candela classes)
+ * @param props.lit whether it is lit: with halo and animated parts (see the candela classes)
  * @returns a decorative SVG
- * @example <Mark size={26} accesa />
+ * @example <Mark size={26} lit />
  */
-export function Mark({ size = 16, accesa = false }: { size?: number; accesa?: boolean }) {
-  if (!accesa) {
+export function Mark({ size = 16, lit = false }: { size?: number; lit?: boolean }) {
+  if (!lit) {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
         <path fill="#f4efe6" d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />

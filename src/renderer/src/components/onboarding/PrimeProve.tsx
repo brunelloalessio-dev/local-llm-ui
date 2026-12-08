@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Circle, CircleCheck } from 'lucide-react'
 import { FIRST_TRIES, completedTries, type FirstTry, type FirstTryId } from '../../../../shared/firstTries'
 import type { Conversation, Notebook, Settings } from '../../../../shared/types'
-import { Foglio } from '../common/Foglio'
+import { Sheet } from '../common/Sheet'
 import { Telefono } from '../phone/Telefono'
 
 // localStorage key of the first steps already done.
@@ -101,7 +101,7 @@ export function PrimeProve({
   }, [telefonoFatto, onCollegato])
 
   return (
-    <Foglio titolo="Prime prove" sotto={`${quante} di ${FIRST_TRIES.length} fatte`} onClose={onClose}>
+    <Sheet title="Prime prove" subtitle={`${quante} di ${FIRST_TRIES.length} fatte`} onClose={onClose}>
       <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
         <div className="h-1 rounded-full bg-[#e7a33a] transition-[width]" style={{ width: `${(quante / FIRST_TRIES.length) * 100}%` }} />
       </div>
@@ -153,6 +153,6 @@ export function PrimeProve({
           Guida completa
         </button>
       </div>
-    </Foglio>
+    </Sheet>
   )
 }

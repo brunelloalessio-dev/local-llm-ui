@@ -1,5 +1,5 @@
 import { howToKeep, expirySentence, expiryWhen, type Expiring } from '../../../../shared/retention'
-import { Foglio } from '../common/Foglio'
+import { Sheet } from '../common/Sheet'
 
 /**
  * The sheet with the titles of the chats about to be deleted, to open or pin them.
@@ -25,9 +25,9 @@ export function ChatInScadenza({
   onClose: () => void
 }) {
   return (
-    <Foglio
-      titolo="Chat in scadenza"
-      sotto={lista.length ? expirySentence(lista) : 'Nessuna chat sta per essere cancellata.'}
+    <Sheet
+      title="Chat in scadenza"
+      subtitle={lista.length ? expirySentence(lista) : 'Nessuna chat sta per essere cancellata.'}
       onClose={onClose}
     >
       <ul>
@@ -53,6 +53,6 @@ export function ChatInScadenza({
         // Opening it does not change its date: say so, or it looks like it has been saved.
         <p className="mt-3 text-xs leading-5 text-white/55">Aprirla non basta a tenerla. {howToKeep(lista.length, fissate)}</p>
       )}
-    </Foglio>
+    </Sheet>
   )
 }

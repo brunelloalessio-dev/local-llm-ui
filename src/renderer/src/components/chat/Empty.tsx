@@ -27,7 +27,7 @@ export function Empty({
       <div data-fiamma className="h-11 w-11">
         <div className="si-accende">
           <div data-inclina className="origin-[50%_80%]">
-            <Mark size={44} accesa />
+            <Mark size={44} lit />
           </div>
         </div>
       </div>
