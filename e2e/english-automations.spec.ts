@@ -22,3 +22,16 @@ test('the sheet of the automations is in English', async ({ fioca }) => {
   await expect(sheet.getByRole('checkbox', { name: 'Search the web' })).toBeChecked()
   await expect(sheet.getByRole('button', { name: 'Save and try' })).toBeVisible()
 })
+
+test('the digest asks in English and names its chat in English', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await expect(window.getByText('Una lente raccoglie la luce')).toBeVisible()
+  const result = await window.evaluate(async () => {
+    const lume = (globalThis as any).lume
+    await lume.saveSettings({ defaultModel: 'finto:1b' })
+    return lume.provaAutomazione('digest')
+  })
+  expect(result.ok).toBe(true)
+  await expect.poll(() => ollama.questions.at(-1)).toContain('Give me the digest of today’s news')
+  await expect(window.getByText(/^Digest of \d\d\/\d\d$/).first()).toBeVisible()
+})

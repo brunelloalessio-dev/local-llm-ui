@@ -1,5 +1,5 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
-import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, type Automation } from '../shared/automations'
+import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
 import type { Conversation } from '../shared/types'
@@ -15,6 +15,7 @@ import {
   saveConversation,
   recordOutcome
 } from './store'
+import { computerTexts } from './language'
 
 /** The automation just prepared, for whoever has to notify. */
 export type Finished = { automazione: Automation; chatId: string }
@@ -34,7 +35,7 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   const { quaderni: notebooks } = getSettings()
   const project = notebooks.find((notebook) => notebook.id === automation.quadernoId) ?? baseNotebook(notebooks)
   const chat = createConversation({ attiva: false, quadernoId: project.id })
-  chat.title = chatTitle(automation, now)
+  chat.title = chatTitle(automation, now, computerTexts().automations)
   chat.mode = automation.mode
   chat.webSearch = automation.webSearch
   return chat
@@ -54,7 +55,7 @@ function writeAnswer(automation: Automation, chat: Conversation): Promise<void> 
       conversationId: chat.id,
       userId: crypto.randomUUID(),
       assistantId: crypto.randomUUID(),
-      text: automation.richiesta,
+      text: shownRequest(automation, computerTexts().automations),
       mode: automation.mode,
       model: chat.model,
       webSearch: automation.webSearch

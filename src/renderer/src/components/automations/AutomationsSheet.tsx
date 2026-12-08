@@ -5,7 +5,9 @@ import {
   WEEK_ORDER,
   lastRunLabel,
   shownName,
+  shownRequest,
   type Automation,
+  type AutomationTexts,
   type ReadyAutomation
 } from '../../../../shared/automations'
 import { projectsOf } from '../../../../shared/notebooks'
@@ -46,19 +48,25 @@ const newDraft = (): Draft => ({
  *
  * The computer keeps dal and esito on its own side.
  *
+ * @param automation the one being opened
+ * @param texts words of the screen
  * @returns the draft
  */
-const draftOf = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode, attiva }: Automation): Draft => ({
-  id,
-  nome,
-  richiesta,
-  ora,
-  giorni,
-  quadernoId,
-  webSearch,
-  mode,
-  attiva
-})
+const draftOf = (automation: Automation, texts: AutomationTexts): Draft => {
+  const { id, ora, giorni, quadernoId, webSearch, mode, attiva } = automation
+  return {
+    id,
+    // The digest nobody has rewritten is shown, and saved, in the language of the screen.
+    nome: shownName(automation, texts),
+    richiesta: shownRequest(automation, texts),
+    ora,
+    giorni,
+    quadernoId,
+    webSearch,
+    mode,
+    attiva
+  }
+}
 
 /**
  * The sheet of the requests that start on their own: one candle each, lit or unlit.
@@ -128,7 +136,7 @@ export function AutomationsSheet() {
                   key={automation.id}
                   automation={automation}
                   onToggle={() => toggleCandle(automation)}
-                  onOpen={() => show(draftOf(automation))}
+                  onOpen={() => show(draftOf(automation, texts))}
                 />
               )),
               ...presets.map((preset) => (

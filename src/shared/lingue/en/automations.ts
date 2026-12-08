@@ -57,6 +57,13 @@ export const automations: Testi['automations'] = {
   readyOn: (repetition: string) => `Ready · ${repetition}`,
   digestName: 'Morning digest',
   digestReady: 'Today’s digest is ready.',
+  digestTitle: (date) => `Digest of ${date}`,
+  digestRequest: (withSources) => {
+    const opening = withSources
+      ? 'Start from the sources of the project, then search the web for the rest'
+      : 'Search the web'
+    return `Give me the digest of today’s news, in Italy and around the world. ${opening}, read the useful pages and cite your sources.`
+  },
   replyReady: (name: string) => `“${name}”: the answer is ready.`,
   presets: {
     'pronta-notizie': {

@@ -1,7 +1,7 @@
 /** Automations: requests that start on their own. Here: when one is due, which one, and how it reads. */
 
 import { automations as ITALIAN } from './lingue/it/automations'
-import type { Testi } from './lingue/it'
+import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
 
@@ -335,9 +335,30 @@ export function readyLine({ giorni: days }: ReadyAutomation, texts: AutomationTe
   return days.length === 7 ? texts.readyHint : texts.readyOn(texts.midSentence(repeatLabel(days, texts)))
 }
 
-/** The digest, as long as it keeps its name, keeps its usual wording. */
+/** The digest, as long as it keeps its name in one of the languages, keeps its usual wording. */
 function isOriginalDigest(automation: ReadyAutomation): boolean {
-  return automation.id === DIGEST_ID && automation.nome === DIGEST_NAME
+  return (
+    automation.id === DIGEST_ID && LINGUE.some((language) => automation.nome === TESTI[language].automations.digestName)
+  )
+}
+
+/**
+ * The request of an automation in a language. Only the digest nobody has rewritten changes:
+ * anything typed by hand stays as it is.
+ *
+ * @param automation The automation.
+ * @param texts Words of the language.
+ * @returns The request to show in the form, or to send.
+ */
+export function shownRequest(automation: ReadyAutomation, texts: AutomationTexts): string {
+  if (automation.id === DIGEST_ID) {
+    for (const withSources of [true, false]) {
+      if (LINGUE.some((language) => automation.richiesta === TESTI[language].automations.digestRequest(withSources))) {
+        return texts.digestRequest(withSources)
+      }
+    }
+  }
+  return automation.richiesta
 }
 
 /**
@@ -345,12 +366,14 @@ function isOriginalDigest(automation: ReadyAutomation): boolean {
  *
  * @param automation The automation that ran.
  * @param when Day of the run.
+ * @param texts Words of the language.
  * @returns The title.
  * @example chatTitle(automation, new Date(2026, 11, 8)) // 'Notizie a pranzo · 08/12'
  */
-export function chatTitle(automation: Automation, when: Date): string {
+export function chatTitle(automation: Automation, when: Date, texts: AutomationTexts = TESTI.it.automations): string {
   const [, month, day] = localDay(when).split('-')
-  return isOriginalDigest(automation) ? `Digest del ${day}/${month}` : `${automation.nome} · ${day}/${month}`
+  const date = `${day}/${month}`
+  return isOriginalDigest(automation) ? texts.digestTitle(date) : `${automation.nome} · ${date}`
 }
 
 /**

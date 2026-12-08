@@ -5,6 +5,7 @@ import { chat } from './it/chat'
 import { checklist } from './it/checklist'
 import { computer } from './it/computer'
 import { errors } from './it/errors'
+import { expiry } from './it/expiry'
 import { projects } from './it/projects'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
@@ -65,7 +66,8 @@ export const it = {
   computer,
   errors,
   activity,
-  checklist
+  checklist,
+  expiry
 }
 
 /** Shape of the texts of a language. */

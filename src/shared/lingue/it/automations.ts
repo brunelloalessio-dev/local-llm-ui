@@ -90,6 +90,13 @@ export const automations = {
   readyOn: (repetition: string) => `Pronta · ${repetition}`,
   digestName: 'Digest del mattino',
   digestReady: 'Il digest di oggi è pronto.',
+  /** @param date Day and month, such as 08/12. */
+  digestTitle: (date: string) => `Digest del ${date}`,
+  /** @param withSources The project has sites to start from. */
+  digestRequest: (withSources: boolean) => {
+    const opening = withSources ? 'Parti dalle fonti del quaderno, poi cerca il resto in rete' : 'Cerca in rete'
+    return `Fammi il digest delle notizie di oggi, in Italia e nel mondo. ${opening}, leggi le pagine utili e cita le fonti.`
+  },
   /**
    * Notification of an automation that has written its chat.
    * @param name Name of the automation.

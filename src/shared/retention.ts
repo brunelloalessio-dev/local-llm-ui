@@ -1,4 +1,8 @@
 import type { Conversation, OllamaMessage } from './types'
+import { TESTI, type Testi } from './lingue/index'
+
+/** The words of the expiry warnings in one language. */
+type ExpiryTexts = Testi['expiry']
 
 /** Page texts up to this many characters are left as they are. */
 const PAGE_TEXT_MAX = 280
@@ -137,26 +141,28 @@ export function needsWarning(list: Expiring[], seen: string[]): boolean {
 }
 
 /**
- * When a chat will be deleted, in Italian words.
+ * When a chat will be deleted, in words.
  *
+ * @param days Days left.
+ * @param texts Words of the language.
  * @example expiryWhen(1) // 'da domani'
  */
-export function expiryWhen(days: number): string {
-  return days <= 0 ? 'da oggi' : days === 1 ? 'da domani' : `tra ${days} giorni`
+export function expiryWhen(days: number, texts: ExpiryTexts = TESTI.it.expiry): string {
+  return texts.when(days)
 }
 
 /**
  * The sentence of the warning.
  *
  * @param list The expiring chats.
+ * @param texts Words of the language.
  * @example expirySentence(list) // '2 chat si cancellano entro 3 giorni.'
  */
-export function expirySentence(list: Expiring[]): string {
+export function expirySentence(list: Expiring[], texts: ExpiryTexts = TESTI.it.expiry): string {
   const last = Math.max(0, ...list.map((entry) => entry.giorni))
   // With different days «tra 3 giorni» would be false for those that go earlier.
   const together = list.every((entry) => entry.giorni === last)
-  const when = together || !last ? expiryWhen(last) : last === 1 ? 'entro domani' : `entro ${last} giorni`
-  return `${list.length} chat ${list.length === 1 ? 'si cancella' : 'si cancellano'} ${when}.`
+  return texts.sentence(list.length, together || !last ? texts.when(last) : texts.within(last))
 }
 
 /**
@@ -165,12 +171,11 @@ export function expirySentence(list: Expiring[]): string {
  *
  * @param count How many chats are expiring.
  * @param pinned How many are already pinned.
- * @returns The advice, in Italian.
+ * @param texts Words of the language.
+ * @returns The advice.
  */
-export function howToKeep(count: number, pinned: number): string {
-  const forever = 'nelle Impostazioni del computer metti 0 giorni (per sempre).'
+export function howToKeep(count: number, pinned: number, texts: ExpiryTexts = TESTI.it.expiry): string {
   const free = MAX_PINNED - pinned
-  if (free <= 0) return `Hai già due chat in cima: per non perderne altre, ${forever}`
-  const pinHint = 'Per tenerne una, fissala in cima.'
-  return count > free ? `${pinHint} Se ne fissano al massimo due: per tenerle tutte, ${forever}` : pinHint
+  if (free <= 0) return texts.full(texts.forever)
+  return count > free ? texts.onlyTwo(texts.pinHint, texts.forever) : texts.pinHint
 }

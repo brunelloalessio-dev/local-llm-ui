@@ -1,4 +1,5 @@
 /** The digest request, and the rules of an appointment: when it is due and how often it is retried. */
+import { TESTI, type Testi } from './lingue/index'
 
 /** The last run of an appointment: its day, the attempts, whether it worked and when. */
 export type RunOutcome = { giorno: string; tentativi: number; fatto: boolean; quando: number }
@@ -16,10 +17,10 @@ export const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
  * The request sent to the model for the digest.
  *
  * @param withSources The project has sites to start from.
+ * @param texts Words of the language to ask in: the model answers in that one.
  */
-export function digestPrompt(withSources: boolean): string {
-  const opening = withSources ? 'Parti dalle fonti del quaderno, poi cerca il resto in rete' : 'Cerca in rete'
-  return `Fammi il digest delle notizie di oggi, in Italia e nel mondo. ${opening}, leggi le pagine utili e cita le fonti.`
+export function digestPrompt(withSources: boolean, texts: Testi['automations'] = TESTI.it.automations): string {
+  return texts.digestRequest(withSources)
 }
 
 /**
