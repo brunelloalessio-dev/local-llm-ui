@@ -134,6 +134,7 @@ function conversationFrom(value: unknown): Conversation | null {
     transcript,
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
     fissata: row.fissata === true ? true : undefined,
+    automatic: row.automatic === true ? true : undefined,
     contestoCompatto: row.contestoCompatto === true ? true : undefined,
     digestDel: typeof row.digestDel === 'string' ? row.digestDel.slice(0, 10) : undefined,
     contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined

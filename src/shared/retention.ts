@@ -57,8 +57,78 @@ export function compareChats(a: Conversation, b: Conversation): number {
 }
 
 /**
+ * How many days of warning a chat is owed. With very few retention days the warning must not
+ * come back as soon as one stops writing.
+ */
+function noticeDays(retentionDays: number): number {
+  return Math.max(0, Math.min(NOTICE_DAYS, retentionDays - 1))
+}
+
+/** Start of the day of a timestamp, so that calendar days are compared. */
+function midnight(when: number): number {
+  return new Date(when).setHours(0, 0, 0, 0)
+}
+
+/**
+ * Tells whether a chat is older than the retention setting, warned about or not.
+ * Pinned chats and a setting of 0 never are.
+ *
+ * @param chat The chat.
+ * @param retentionDays The retention setting.
+ * @param now Current time.
+ */
+export function isPastRetention(chat: Conversation, retentionDays: number, now = Date.now()): boolean {
+  return !chat.fissata && retentionDays > 0 && chat.updatedAt < now - retentionDays * DAY
+}
+
+/**
+ * The moment from which a chat may be deleted: its age, but never sooner than a few days after
+ * the warning started. A chat not warned about yet counts as warned from now.
+ * ! So a computer left off for weeks does not delete chats nobody was told about.
+ */
+function deletionTime(chat: Conversation, retentionDays: number, now: number): number {
+  const due = chat.updatedAt + retentionDays * DAY
+  const notice = noticeDays(retentionDays)
+  if (!notice || !chat.messages.length) return due
+  // A warning given before the chat was used again does not count.
+  const since = chat.expiryNoticed?.updatedAt === chat.updatedAt ? chat.expiryNoticed.since : now
+  return Math.max(due, since + notice * DAY)
+}
+
+/**
+ * Records when the warning of each chat started, and forgets it for the chats no longer close
+ * to expiring (used again, pinned, or more days chosen).
+ *
+ * @param conversations All the chats. ! Changed in place.
+ * @param retentionDays The retention setting.
+ * @param now Current time, passed in by the tests.
+ * @returns True if something changed, so the chats must be saved.
+ */
+export function markExpiring(conversations: Conversation[], retentionDays: number, now = Date.now()): boolean {
+  let changed = false
+  for (const chat of conversations) {
+    const close =
+      retentionDays > 0 &&
+      !chat.fissata &&
+      chat.messages.length > 0 &&
+      // Rounded: when the clocks change a day does not last 24 hours.
+      Math.round((midnight(chat.updatedAt + retentionDays * DAY) - midnight(now)) / DAY) <= noticeDays(retentionDays)
+    if (!close) {
+      if (chat.expiryNoticed) {
+        delete chat.expiryNoticed
+        changed = true
+      }
+    } else if (chat.expiryNoticed?.updatedAt !== chat.updatedAt) {
+      chat.expiryNoticed = { since: now, updatedAt: chat.updatedAt }
+      changed = true
+    }
+  }
+  return changed
+}
+
+/**
  * Applies the retention rules: drops expired and empty chats and sorts the rest.
- * Pinned chats are never dropped.
+ * Pinned chats are never dropped, nor are those whose warning has not lasted long enough.
  *
  * @param conversations All the saved chats.
  * @param activeId The open chat, kept even while empty.
@@ -72,12 +142,11 @@ export function retainChats(
   retentionDays: number,
   now = Date.now()
 ): { conversations: Conversation[]; activeId: string | null } {
-  const cutoff = now - retentionDays * DAY
   const kept = conversations.filter((conversation) => {
     if (conversation.fissata) return true
     const empty = conversation.messages.length === 0
     if (empty && conversation.id !== activeId) return false
-    if (retentionDays > 0 && conversation.updatedAt < cutoff) return false
+    if (retentionDays > 0 && deletionTime(conversation, retentionDays, now) < now) return false
     return true
   })
   const sorted = [...kept].sort(compareChats)
@@ -96,6 +165,7 @@ export type Expiring = {
 /**
  * The chats with messages that `retainChats` will remove within a few days, closest first.
  * It includes the ones already past due: they disappear only when Fioca is opened again.
+ * The days left count the warning each chat is still owed (see `markExpiring`).
  *
  * @param conversations All the chats.
  * @param retentionDays The retention setting; 0 or less means nothing expires.
@@ -104,16 +174,12 @@ export type Expiring = {
  */
 export function expiringChats(conversations: Conversation[], retentionDays: number, now = Date.now()): Expiring[] {
   if (retentionDays <= 0) return []
-  // With very few days the warning must not come back as soon as one stops writing.
-  const notice = Math.min(NOTICE_DAYS, retentionDays - 1)
-  /** Start of the day of a timestamp, so that calendar days are compared. */
-  const midnight = (when: number) => new Date(when).setHours(0, 0, 0, 0)
+  const notice = noticeDays(retentionDays)
   return conversations
     .filter((chat) => !chat.fissata && chat.messages.length > 0)
     .sort((a, b) => a.updatedAt - b.updatedAt)
     .map((chat) => {
-      const expiry = midnight(chat.updatedAt + retentionDays * DAY)
-      // Rounded: when the clocks change a day does not last 24 hours.
+      const expiry = midnight(deletionTime(chat, retentionDays, now))
       return { chat, giorni: Math.max(0, Math.round((expiry - midnight(now)) / DAY)) }
     })
     .filter((entry) => entry.giorni <= notice)
@@ -130,14 +196,22 @@ export function expiryMark(chat: Conversation): string {
 }
 
 /**
+ * A chat written by an automation that nobody has answered: it holds only its request.
+ */
+function untouchedAutomation(chat: Conversation): boolean {
+  return chat.automatic === true && chat.messages.filter((message) => message.role === 'user').length <= 1
+}
+
+/**
  * Tells whether to show the warning. Dismissing it («Va bene») hides it until a chat
- * not seen yet starts expiring.
+ * not seen yet starts expiring. Automation chats never answered do not call for it: a daily
+ * one would bring it back every day. They are still counted and listed.
  *
  * @param list The expiring chats.
  * @param seen Marks from `expiryMark` already dismissed.
  */
 export function needsWarning(list: Expiring[], seen: string[]): boolean {
-  return list.some(({ chat }) => !seen.includes(expiryMark(chat)))
+  return list.some(({ chat }) => !untouchedAutomation(chat) && !seen.includes(expiryMark(chat)))
 }
 
 /**

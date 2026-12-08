@@ -52,6 +52,8 @@ test('a note changed in its own file does not skip the cleanup of old chats', ()
   const old = createConversation()
   old.messages = [{ id: 'm', role: 'user', content: 'Ciao' }]
   old.updatedAt = Date.now() - 40 * 86_400_000
+  // Warned about long enough ago: otherwise it would stay three more days.
+  old.expiryNoticed = { since: Date.now() - 4 * 86_400_000, updatedAt: old.updatedAt }
   // Creating another one saves the old one too as it is now, and it is no longer the open chat.
   createConversation()
   const file = notebookFile(getSettings().quadernoId)!

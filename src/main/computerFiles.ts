@@ -10,7 +10,7 @@ import { homedir } from 'os'
 import { basename, extname, isAbsolute, join, sep } from 'path'
 import { fileURLToPath } from 'url'
 import { pathsInText } from '../shared/typedPaths'
-import { externalService } from '../shared/modelLocation'
+import { externalService, isHomeAddress } from '../shared/modelLocation'
 import type { InspectedFiles, AlreadyAttached } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
@@ -179,7 +179,7 @@ async function externalDestination(model: string): Promise<string | null> {
   const settings = getSettings()
   const chosen = model || settings.defaultModel
   const known = externalService(settings, chosen)
-  if (known || settings.provider === 'openai') return known
+  if ((known && !isHomeAddress(known)) || settings.provider === 'openai') return known
   // A remote model can have any name: in that case only Ollama knows.
   return externalService(settings, chosen, (await ollamaStatus(settings)).remoti)
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
 import { contextOf, turnText } from '../src/shared/context'
-import { externalService } from '../src/shared/modelLocation'
+import { externalService, isHomeAddress } from '../src/shared/modelLocation'
 import type { Conversation } from '../src/shared/types'
 
 /**
@@ -76,4 +76,23 @@ test('an Ollama Cloud model goes online even with Ollama on this computer', () =
   assert.equal(externalService(base, 'mio', ['altro']), null)
   for (const name of ['', 'cloudy:7b', 'nuvola-cloud:latest', 'gemma4:12b'])
     assert.equal(externalService(base, name), null, name)
+})
+
+test('a computer on the home network is told apart from the internet', () => {
+  for (const name of ['192.168.1.20', '10.0.0.5', '172.16.0.1', '172.31.9.9', 'studio.local', '[fd12:3456::1]'])
+    assert.equal(isHomeAddress(name), true, name)
+  for (const name of [
+    'openrouter.ai',
+    'Ollama Cloud',
+    '172.32.0.1',
+    '100.64.0.1',
+    '8.8.8.8',
+    '10.example.com',
+    'local'
+  ])
+    assert.equal(isHomeAddress(name), false, name)
+  const home = { provider: 'ollama' as const, ollamaUrl: 'http://192.168.1.20:11434', openaiBaseUrl: '' }
+  assert.equal(externalService(home, 'gemma4:12b'), '192.168.1.20')
+  // The computer at home passes a cloud model on to the internet.
+  assert.equal(externalService(home, 'glm-5:cloud'), 'Ollama Cloud')
 })

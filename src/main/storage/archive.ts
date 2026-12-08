@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { compactPages, retainChats, compareChats } from '../../shared/retention'
+import { compactPages, retainChats, compareChats, markExpiring, isPastRetention } from '../../shared/retention'
 import { readBackup } from '../../shared/backup'
 import { writeNotebooks } from '../notebookFiles'
 import { notebookNote, baseNotebook } from '../../shared/notebooks'
@@ -36,6 +36,8 @@ export function tidyArchive(): boolean {
   }
   const before = data.conversations.length
   const activeBefore = data.activeId
+  // ! Before dropping the expired ones: a chat never warned about starts its warning now.
+  if (markExpiring(data.conversations, data.settings.retentionDays)) changed = true
   const retained = retainChats(data.conversations, data.activeId, data.settings.retentionDays)
   data.conversations = retained.conversations
   data.activeId = retained.activeId
@@ -114,6 +116,9 @@ export function importArchive(
   // Chats older than the retention period do not come back: the user has to be told.
   const countNonEmpty = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length
   const before = countNonEmpty()
+  // No warning first for these: they are not in Fioca yet, and the screen says how many stay out.
+  data.conversations = data.conversations.filter((chat) => !isPastRetention(chat, data.settings.retentionDays))
+  data.activeId = sortedConversations()[0]?.id ?? null
   tidyArchive()
   const expired = before - countNonEmpty()
   try {

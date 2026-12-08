@@ -1,5 +1,6 @@
 import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
+import { isCloudModel } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { InstallButton } from '../phone/InstallButton'
 import { useChatList, useFooter } from './sidebarState'
@@ -16,7 +17,10 @@ export function SidebarFooter() {
   const labels = useLanguage().testi.barra
   const online = status?.online === true
   // Servers in OpenAI format manage their own memory: nothing to show or free for them.
-  const managesMemory = status?.gestisceMemoria !== false
+  const serverManagesItself = status?.gestisceMemoria === false
+  // An Ollama Cloud model is never loaded here: nothing to say about memory, nothing to free.
+  const cloud = isCloudModel(model, status?.remoti)
+  const managesMemory = !serverManagesItself && !cloud
   const loaded =
     online &&
     (!managesMemory ||
@@ -24,10 +28,10 @@ export function SidebarFooter() {
   const statusText = !status
     ? labels.controllo
     : !online
-      ? managesMemory
-        ? labels.ollamaSpento
-        : labels.serverSpento
-      : !managesMemory
+      ? serverManagesItself
+        ? labels.serverSpento
+        : labels.ollamaSpento
+      : serverManagesItself
         ? labels.serverAcceso
         : loaded
           ? labels.ollamaAcceso
@@ -44,7 +48,9 @@ export function SidebarFooter() {
       {online && managesMemory && !loaded && model && (
         <p className="px-2 text-[11px] leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
       )}
-      {online && !managesMemory && <p className="px-2 text-[11px] leading-4 text-white/45">{labels.memoriaAltrove}</p>}
+      {online && serverManagesItself && (
+        <p className="px-2 text-[11px] leading-4 text-white/45">{labels.memoriaAltrove}</p>
+      )}
       {online && managesMemory && loaded && (
         <button
           type="button"

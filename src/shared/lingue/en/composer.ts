@@ -39,6 +39,8 @@ export const casella: Testi['casella'] = {
    * @param dove Name of the external service.
    */
   vaOnline: (dove: string) => `Goes online: ${dove}`,
+  /** @param where Address of the other computer at home. */
+  staysAtHome: (where: string) => `Stays on your home network: ${where}`,
   ricercheEscono: 'web searches go out',
   /**
    * How full the context is.

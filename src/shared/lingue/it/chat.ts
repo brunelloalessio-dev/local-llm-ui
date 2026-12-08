@@ -15,6 +15,7 @@ export const chat = {
   question: 'Cosa vuoi sapere?',
   /** Says that the questions leave the computer, and for where. */
   questionsGoTo: (service: string) => `Le domande vanno a ${service}.`,
+  modelAtHome: (where: string) => `Il modello gira su un altro computer di casa (${where}).`,
   modelHere: 'Il modello gira sul tuo computer.',
   webHint: 'Attiva la ricerca web quando ti servono fonti aggiornate.',
   idea: 'Spiegami in due frasi cosa sai fare',

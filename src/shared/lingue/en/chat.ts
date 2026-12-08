@@ -15,6 +15,7 @@ export const chat: typeof model = {
   project: (name) => `Project ${name}`,
   question: 'What would you like to know?',
   questionsGoTo: (service) => `Your questions go to ${service}.`,
+  modelAtHome: (where) => `The model runs on another computer at home (${where}).`,
   modelHere: 'The model runs on your computer.',
   webHint: 'Turn on web search when you need up-to-date sources.',
   idea: 'Tell me in two sentences what you can do',

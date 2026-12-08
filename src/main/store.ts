@@ -11,6 +11,7 @@ import { filePath, dailyCopies, copyOfTheDay, lastGoodCopy, persist, readData } 
 import { tidyAutomations } from './storage/automations'
 import { syncNotebooks } from './storage/preferences'
 import { tidyArchive } from './storage/archive'
+import { markExpiring } from '../shared/retention'
 
 export { deleteAutomation, getAutomations, saveAutomation, recordOutcome } from './storage/automations'
 export { exportArchive, importArchive } from './storage/archive'
@@ -76,6 +77,17 @@ export function loadStore(): PersistedState {
     persist()
   }
   return data
+}
+
+/**
+ * Starts the warning of the chats that have come close to expiring while Fioca is open.
+ *
+ * @returns true if something changed, so the screens must read the chats again
+ */
+export function noteExpiringChats(): boolean {
+  const changed = markExpiring(data.conversations, data.settings.retentionDays)
+  if (changed) persist()
+  return changed
 }
 
 /**

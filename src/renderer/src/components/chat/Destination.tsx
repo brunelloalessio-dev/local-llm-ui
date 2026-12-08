@@ -1,10 +1,12 @@
-import { Globe, Laptop } from 'lucide-react'
+import { Globe, House, Laptop } from 'lucide-react'
+import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 
 /**
- * Always visible under the composer, on the phone too: whether the chat stays home or goes online.
+ * Always visible under the composer, on the phone too: whether the chat stays here, stays on the home
+ * network or goes online.
  *
- * @param props.external name of the outside service that receives the chat, null if it stays here
+ * @param props.external name of whoever else receives the chat, null if it stays here
  * @param props.percent how full the context is, null if unknown
  * @param props.web whether web search is on
  * @returns the small line with the icon
@@ -22,17 +24,18 @@ export function Destination({
   const labels = all.casella
   // On the phone "this computer" would sound like the phone itself.
   const staysLabel = window.lume.kind === 'remote' ? labels.restaACasa : labels.restaQui
-  const Icon = external ? Globe : Laptop
+  const home = external !== null && isHomeAddress(external)
+  const online = external !== null && !home
+  const Icon = online ? Globe : home ? House : Laptop
+  const text = !external ? staysLabel : home ? labels.staysAtHome(external) : labels.vaOnline(external)
   return (
     <p
       lang={language}
       className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-[11px] leading-4 text-white/50 sm:pb-0 sm:pt-2"
     >
-      <Icon size={12} className={`shrink-0 ${external ? 'text-[#e7a33a]' : ''}`} aria-hidden="true" />
+      <Icon size={12} className={`shrink-0 ${online ? 'text-[#e7a33a]' : ''}`} aria-hidden="true" />
       <span className="min-w-0">
-        <span className={external ? 'text-[#e7a33a]' : undefined}>
-          {external ? labels.vaOnline(external) : staysLabel}
-        </span>
+        <span className={online ? 'text-[#e7a33a]' : undefined}>{text}</span>
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}
         <span className="hidden sm:inline">

@@ -37,6 +37,8 @@ export const casella = {
    * @param dove Name of the external service.
    */
   vaOnline: (dove: string) => `Va online: ${dove}`,
+  /** @param where Address of the other computer at home. */
+  staysAtHome: (where: string) => `Resta nella rete di casa: ${where}`,
   ricercheEscono: 'le ricerche web escono',
   /**
    * How full the context is.

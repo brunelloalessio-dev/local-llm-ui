@@ -2,6 +2,13 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.23.0 — 2026-12-08
+
+- Con Ollama su **un altro computer di casa**, sotto il riquadro c’è scritto «Resta nella rete di casa» e non più «Va online». Un modello di Ollama Cloud su quel computer continua a risultare online.
+- Con un modello di Ollama Cloud la barra a lato **non parla più di memoria**.
+- **Nessuna chat si cancella senza tre giorni di preavviso**: se Fioca è rimasta chiusa, alla riapertura le chat scadute restano e compare l’avviso.
+- Le chat scritte da un’automazione, a cui non hai risposto, **non fanno ricomparire l’avviso** di scadenza ogni giorno.
+
 ## 1.22.0 — 2026-12-08
 
 - Si leggono anche **Word ed Excel** (`.docx` e `.xlsx`): si allegano dal computer e dal telefono, o scrivendo il percorso nel messaggio.

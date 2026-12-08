@@ -45,11 +45,11 @@ Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the mode
 
 Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
 
-The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed.
+The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed. With an Ollama Cloud model nothing is said about memory, because it is not loaded on the computer.
 
 You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). The model you pick under the message box applies to that chat and becomes the model for new chats, automations included.
 
-The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on your home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model. Web searches leave the computer anyway: on the phone the line says so when **Web** is on.
+The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on your home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model. If the server is another computer at home (an address like `192.168.…` or a name ending in `.local`) it says **Resta nella rete di casa:** (Stays on your home network) and which one. Web searches leave the computer anyway: on the phone the line says so when **Web** is on.
 
 In the settings you can switch **Server del modello** (Model server) to a server in the OpenAI format (`/v1`). For LM Studio it is usually `http://127.0.0.1:1234/v1`, with no key. OpenAI and OpenRouter need a key: it stays on the computer, encrypted by the system, and the phone never sees it. If the address is not your computer, your chats leave it and the line under the message box says so. With an OpenAI-format server the dot only says whether it answers, and you see the reasoning only if the server sends it.
 
@@ -135,7 +135,8 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 - The model suggests the title after the first answer; a title you write yourself stays.
 - **Fissa in cima** (Pin to top): two chats stay above the others and do not expire.
 - With a number of days in the settings (0 keeps them all), at startup Fioca keeps the chats touched in that period. A brand new installation starts at 0, unless you choose 30 the first time; if you already had Fioca, nothing changes. Empty chats are removed, except the open one.
-- During the last three days a box says how many chats are about to be deleted: **Guarda quali** (See which) lists them and lets you pin them, **Va bene** (OK) hides it, on that device, until more chats join them. You only see it if you open Fioca during those days. Opening a chat is not enough to save it: pin it, or write in it again.
+- During the last three days a box says how many chats are about to be deleted: **Guarda quali** (See which) lists them and lets you pin them, **Va bene** (OK) hides it, on that device, until more chats join them. Chats written by an automation that you never answered do not make it appear: they are still in the list.
+- No chat is deleted without three days of warning (a little less if chats are kept for under four days). If Fioca stayed closed, on reopening the expired chats are still there, the box appears, and they go at a start three days later or more. **Rimetti una copia** (Restore a copy) instead does not bring back chats that have already expired, and says so. Opening a chat is not enough to save it: pin it, or write in it again.
 
 A **project** is a folder of chats with its own instructions, for example Home or Work. You can have 19.
 

@@ -13,7 +13,8 @@ import {
   getConversation,
   getSettings,
   saveConversation,
-  recordOutcome
+  recordOutcome,
+  noteExpiringChats
 } from './store'
 import { computerTexts } from './language'
 
@@ -38,6 +39,7 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   chat.title = chatTitle(automation, now, computerTexts().automations)
   chat.mode = automation.mode
   chat.webSearch = automation.webSearch
+  chat.automatic = true
   return chat
 }
 
@@ -141,7 +143,11 @@ export async function checkAutomations(
  */
 export function startAutomations(onFinished?: (finished: Finished) => void): void {
   /** One check, with the current time. */
-  const check = () => void checkAutomations(new Date(), onFinished)
+  const check = () => {
+    // The same clock serves the expiry warnings: Fioca can stay open for weeks.
+    if (noteExpiringChats()) publish({ type: 'risincronizza' })
+    void checkAutomations(new Date(), onFinished)
+  }
   setInterval(check, 60_000)
   setTimeout(check, 15_000)
   // After waking up the network takes a few seconds to come back.

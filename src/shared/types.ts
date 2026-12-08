@@ -156,6 +156,10 @@ export type Conversation = {
   contestoToken?: number
   /** Digest prepared on its own: the day (YYYY-MM-DD) it refers to. */
   digestDel?: string
+  /** Written by an automation. */
+  automatic?: boolean
+  /** When the expiry warning started, for the chat as it was at `updatedAt`. */
+  expiryNoticed?: { since: number; updatedAt: number }
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }

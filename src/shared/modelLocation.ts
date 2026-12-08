@@ -4,6 +4,20 @@ import type { Settings } from './types'
 /** Host names that mean this computer. */
 const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/
 
+/** Addresses and names that only exist inside a home network. */
+const HOME_HOST =
+  /^(10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|169\.254(\.\d+){2}|\[(f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):.*\]|.+\.(local|home\.arpa)\.?)$/i
+
+/**
+ * Tells whether the name `externalService` returned is a computer of the home network.
+ * When in doubt it says no, and the screen keeps saying the chat goes online.
+ *
+ * @example isHomeAddress('192.168.1.20') // true
+ */
+export function isHomeAddress(service: string): boolean {
+  return HOME_HOST.test(service)
+}
+
 /**
  * An Ollama Cloud model answers from Ollama's servers even if Ollama runs on this computer.
  * It is recognised by name, or because Ollama marks it as remote.
@@ -44,7 +58,8 @@ export function addressesForOthers(
 }
 
 /**
- * Where the questions go when they do not stay on the computer acting as server.
+ * Where the questions go when they do not stay on the computer acting as server:
+ * `isHomeAddress` tells a computer at home from the internet.
  * ! Anything telling the user where data goes must use this, with that chat's model.
  *
  * @param settings Which server is configured.
@@ -58,5 +73,9 @@ export function externalService(
   model: string,
   remoteModels?: string[]
 ): string | null {
-  return serverElsewhere(settings) ?? (isCloudModel(model, remoteModels) ? 'Ollama Cloud' : null)
+  const server = serverElsewhere(settings)
+  const cloud = isCloudModel(model, remoteModels) ? 'Ollama Cloud' : null
+  // A computer at home with a cloud model sends the questions online all the same.
+  if (server && !isHomeAddress(server)) return server
+  return cloud ?? server
 }

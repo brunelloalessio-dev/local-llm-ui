@@ -1,3 +1,4 @@
+import { isHomeAddress } from '../../../../shared/modelLocation'
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
 
@@ -34,7 +35,12 @@ export function Empty({
       {projectName && <p className="sorge mt-4 text-xs text-white/50">{labels.project(projectName)}</p>}
       <h1 className="sorge mt-5 text-[1.7rem] font-semibold tracking-tight [--n:1] sm:text-4xl">{labels.question}</h1>
       <p className="sorge mt-3 max-w-md text-sm text-white/45 [--n:2]">
-        {external ? labels.questionsGoTo(external) : labels.modelHere} {labels.webHint}
+        {!external
+          ? labels.modelHere
+          : isHomeAddress(external)
+            ? labels.modelAtHome(external)
+            : labels.questionsGoTo(external)}{' '}
+        {labels.webHint}
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
         {ideas.map((idea, index) => (

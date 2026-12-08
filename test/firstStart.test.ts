@@ -97,7 +97,8 @@ test('who already has Lume without the number of days stays at 30, with no quest
   loadStore()
   assert.equal(getSettings().retentionDays, 30)
   assert.equal(isFirstRun(), false)
-  assert.deepEqual(remaining(), ['recente'])
+  // The expired one was never warned about: it stays three more days.
+  assert.deepEqual(remaining(), ['recente', 'vecchia'])
   assert.equal(onDisk().settings.retentionDays, 30)
 })
 
@@ -131,7 +132,8 @@ test('the import from the old app stays at 30 days, with no questions', () => {
     loadStore()
     assert.equal(getSettings().retentionDays, 30)
     assert.equal(isFirstRun(), false)
-    assert.deepEqual(remaining(), ['recente'])
+    // The expired one was never warned about: it stays three more days.
+    assert.deepEqual(remaining(), ['recente', 'vecchia'])
     // Even if the earlier file cannot be read: Lume was already there.
     writeFileSync(join(oldApp, 'dati.json'), '{ rotto')
     dataFolder()

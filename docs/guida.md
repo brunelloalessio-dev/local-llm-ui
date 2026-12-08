@@ -18,11 +18,11 @@ Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e
 
 Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
-Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato.
+Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama). Il modello scelto sotto il riquadro vale per quella chat e diventa quello delle chat nuove, automazioni comprese.
 
-Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud. Le ricerche web escono comunque: sul telefono la riga lo ricorda quando **Web** è acceso.
+Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud. Se il server è un altro computer di casa (un indirizzo come `192.168.…` o un nome che finisce in `.local`) c’è scritto **Resta nella rete di casa:** e quale. Le ricerche web escono comunque: sul telefono la riga lo ricorda quando **Web** è acceso.
 
 In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul computer, cifrata dal sistema, e il telefono non la vede. Se l'indirizzo non è il computer, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
 
@@ -108,7 +108,8 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
 - Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Fioca resta com'era. Le chat vuote si tolgono, tranne quella aperta.
-- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Si vede solo aprendo Fioca in quei giorni. Aprire una chat non basta a salvarla: va fissata, oppure ci si scrive di nuovo.
+- Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Le chat scritte da un’automazione, a cui non hai risposto, non lo fanno comparire: sono comunque nell’elenco.
+- Nessuna chat si cancella senza tre giorni di preavviso (con meno di quattro giorni di durata, un po’ meno). Se Fioca è rimasta chiusa, alla riapertura le chat scadute restano, compare l’avviso e se ne vanno a un avvio di tre giorni dopo o più. **Rimetti una copia** invece non riporta le chat già scadute, e lo dice. Aprire una chat non basta a salvarla: va fissata, oppure ci si scrive di nuovo.
 
 Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa o Lavoro. Se ne possono tenere 19.
 

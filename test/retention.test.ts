@@ -9,7 +9,8 @@ import {
   needsWarning,
   expirySentence,
   expiringChats,
-  expiryMark
+  expiryMark,
+  markExpiring
 } from '../src/shared/retention'
 import { readReplyTail } from '../src/shared/replyTail'
 import { readBackup } from '../src/shared/backup'
@@ -39,8 +40,14 @@ function chat(id: string, extra: Partial<Conversation> = {}): Conversation {
   }
 }
 
+/** A chat idle for `days` days whose warning started long enough ago. */
+function warned(id: string, days: number): Conversation {
+  const updatedAt = Date.now() - days * DAY
+  return chat(id, { updatedAt, expiryNoticed: { since: Date.now() - 4 * DAY, updatedAt } })
+}
+
 test('expiry removes old and empty chats, not pinned ones', () => {
-  const old = chat('vecchia', { updatedAt: Date.now() - 40 * DAY })
+  const old = warned('vecchia', 40)
   const pinned = chat('fissata', { updatedAt: Date.now() - 40 * DAY, fissata: true })
   const empty = chat('vuota', { messages: [] })
   const fresh = chat('nuova')
@@ -59,9 +66,11 @@ test('with zero days all are kept', () => {
 
 // Noon on a day in June: counting days does not depend on when the tests run.
 const NOW = new Date(2026, 5, 15, 12).getTime()
-/** A chat that has not been touched for `days` days at `NOW`. */
-const idle = (id: string, days: number, extra: Partial<Conversation> = {}) =>
-  chat(id, { updatedAt: NOW - days * DAY, ...extra })
+/** A chat not touched for `days` days at `NOW`, warned about on time. */
+const idle = (id: string, days: number, extra: Partial<Conversation> = {}) => {
+  const updatedAt = NOW - days * DAY
+  return chat(id, { updatedAt, expiryNoticed: { since: updatedAt + 27 * DAY, updatedAt }, ...extra })
+}
 /** The chats about to expire, as pairs of id and days left. */
 const expiries = (list: Conversation[], days = 30) =>
   expiringChats(list, days, NOW).map((entry) => [entry.chat.id, entry.giorni])
@@ -105,7 +114,8 @@ test('the warning tells the truth about what retainChats will remove', () => {
 })
 
 test('with very few days there is no warning about a chat just written', () => {
-  assert.deepEqual(expiries([idle('ora', 0), idle('ieri', 1)], 2), [['ieri', 1]])
+  const unmarked = { expiryNoticed: undefined }
+  assert.deepEqual(expiries([idle('ora', 0, unmarked), idle('ieri', 1, unmarked)], 2), [['ieri', 1]])
   assert.deepEqual(expiries([idle('ora', 0)], 1), [])
 })
 
@@ -178,4 +188,25 @@ test('at most twenty between base and projects remain, and one always exists', (
   const many = Array.from({ length: 25 }, (_, n) => ({ id: `q${n}`, nome: `Q${n}`, nota: '' }))
   assert.equal(normalizeNotebooks({ quaderni: many }).quaderni.length, 20)
   assert.equal(normalizeNotebooks({}).quaderni[0].id, 'personale')
+})
+
+test('a chat never warned about stays for three days after the warning starts', () => {
+  const missed = chat('persa', { updatedAt: NOW - 90 * DAY })
+  assert.equal(retainChats([missed], null, 30, NOW).conversations.length, 1)
+  assert.equal(expiringChats([missed], 30, NOW)[0].giorni, 3)
+  assert.equal(markExpiring([missed], 30, NOW), true)
+  assert.equal(markExpiring([missed], 30, NOW + DAY), false)
+  assert.equal(retainChats([missed], null, 30, NOW + 2 * DAY).conversations.length, 1)
+  assert.equal(retainChats([missed], null, 30, NOW + 3 * DAY + 1).conversations.length, 0)
+  // With more days chosen the warning is forgotten, and starts again later.
+  assert.equal(markExpiring([missed], 0, NOW), true)
+  assert.equal(missed.expiryNoticed, undefined)
+})
+
+test('an automation chat nobody answered does not bring the warning back', () => {
+  const daily = idle('rassegna', 28, { automatic: true })
+  assert.equal(needsWarning(expiringChats([daily], 30, NOW), []), false)
+  assert.equal(expiringChats([daily], 30, NOW).length, 1)
+  daily.messages.push({ id: 'again', role: 'user', content: 'e domani?' })
+  assert.equal(needsWarning(expiringChats([daily], 30, NOW), []), true)
 })
