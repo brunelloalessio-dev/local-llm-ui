@@ -51,7 +51,8 @@ export const en: Testi = {
   qr,
   lingua: {
     automatica: 'Automatic',
-    spiegazione: 'Automatic follows the device. Still in Italian: activity and error messages, and the model’s answers.'
+    spiegazione:
+      'Automatic follows the device; errors and activity lines follow the computer. The model answers in the language of your message.'
   },
   chat,
   access,

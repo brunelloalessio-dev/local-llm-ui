@@ -13,7 +13,7 @@ Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (grat
 
 ## Cosa sa fare
 
-- Risponde, spiega, riscrive, traduce. In italiano.
+- Risponde, spiega, riscrive, traduce. In italiano, o nella lingua in cui gli scrivi.
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
 - Legge una foto e fino a due documenti per messaggio, anche PDF lunghi.
 - Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere.

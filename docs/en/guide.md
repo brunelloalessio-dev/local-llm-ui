@@ -22,11 +22,11 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 ## A word about language
 
-Fioca is being translated. First run, the chat, the sidebar, Settings, the connection screens, automations, projects, notifications, menus and dialogs already appear in English if your device is not set to Italian; activity lines and error messages coming from the computer are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
+Fioca is being translated. First run, the chat, the sidebar, Settings, the connection screens, automations, projects, notifications, menus, dialogs and the messages of the computer already appear in English if your device is not set to Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
 
 It is not only the screens:
 
-- Fioca tells the model to work in Italian, so expect answers in Italian. You can ask for English in your message, or write it in **Come rispondere** (How to answer) in the settings. How reliably models follow this has not been tested.
+- Fioca asks the model to answer in the language of your message. Its instructions are written in Italian, and how reliably models follow this has not been tested: if an answer comes in Italian, ask for your language in the message or in **Come rispondere** (How to answer) in the settings.
 - Web search asks for Italian results first, and tries worldwide if it finds nothing.
 - Reading aloud uses Italian. Dictation listens in the language of the message box, Italian or English.
 - The ready-made digest asks for news from Italy and the world.
@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. For now activity lines and error messages coming from the computer, and what Fioca asks the model, are in Italian only.
+First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. With **Automatic**, what the computer writes (errors, activity lines, the steps above an answer) follows the language of the computer, on the phone too. The model answers in the language of your message, whatever the language of Fioca. For now web search puts Italian results first and **Leggi** (Read aloud) uses an Italian voice.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 

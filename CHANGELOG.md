@@ -4,7 +4,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora pubblicato
 
-- In inglese ci sono anche le **automazioni**, i **progetti**, le notifiche, i menu e le finestre di dialogo del computer. Restano in italiano le righe di attività, gli errori e quello che Fioca chiede al modello.
+- **Il modello risponde nella lingua del tuo messaggio**, qualunque sia la lingua di Fioca.
+- In inglese ci sono anche gli **errori**, le righe di attività, i passi sopra le risposte, la lista di controllo, i titoli delle automazioni e l'avviso delle chat in scadenza. Con «Automatica», quello che scrive il computer segue la lingua del computer.
+- In inglese ci sono anche le **automazioni**, i **progetti**, le notifiche, i menu e le finestre di dialogo del computer.
 - In inglese ci sono anche la **chat**, il **primo avvio** (la lista di controllo e le Prime prove) e le **schermate di collegamento** dal telefono.
 - Sul telefono il tasto delle conversazioni si apre anche toccandolo al centro o a sinistra.
 

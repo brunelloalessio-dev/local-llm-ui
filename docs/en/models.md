@@ -6,7 +6,7 @@ Sizes and abilities come from the [Ollama library](https://ollama.com/library), 
 
 You do not have to work it out yourself: **Prepariamo Fioca** (Let's set up Fioca) looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
 
-Keep in mind that Fioca tells the model to work in Italian: see [A word about language](guide.md#a-word-about-language).
+Fioca asks the model to answer in the language of your message: see [A word about language](guide.md#a-word-about-language).
 
 ## How much memory you have
 
