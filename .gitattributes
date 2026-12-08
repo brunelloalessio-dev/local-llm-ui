@@ -1,0 +1,2 @@
+# LF everywhere, on Windows too: `prettier --check` rejects CRLF.
+* text=auto eol=lf

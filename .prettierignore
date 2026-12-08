@@ -1,0 +1,8 @@
+# Prettier formats code and CSS only. HTML stays out: editing the inline scripts of
+# src/renderer/index.html changes their CSP hash.
+*.md
+*.html
+*.json
+*.webmanifest
+*.yml
+*.yaml
