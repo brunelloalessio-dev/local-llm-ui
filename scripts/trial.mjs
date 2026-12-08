@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-const radice = fileURLToPath(new URL('..', import.meta.url))
+const root = fileURLToPath(new URL('..', import.meta.url))
 const { values } = parseArgs({
   options: {
     porta: { type: 'string', default: '8795' },
@@ -21,30 +21,30 @@ const { values } = parseArgs({
 })
 if (values.porta === '8787') throw new Error('La 8787 è dell’app installata: scegli un’altra porta.')
 
-const dati = values.dati ? resolve(values.dati) : mkdtempSync(join(tmpdir(), 'lume-prova-'))
-mkdirSync(dati, { recursive: true })
-const archivio = join(dati, 'dati.json')
+const dataDir = values.dati ? resolve(values.dati) : mkdtempSync(join(tmpdir(), 'lume-prova-'))
+mkdirSync(dataDir, { recursive: true })
+const dataFile = join(dataDir, 'dati.json')
 // ! An address where nobody answers: with --senza-modello the copy cannot wake the model.
-const SPENTO = 'http://127.0.0.1:9'
+const UNREACHABLE = 'http://127.0.0.1:9'
 
 /**
  * A made-up chat, in the shape the app saves on disk.
  *
  * @param {string} id Id of the chat, also the prefix of its message ids.
  * @param {string} title Title in the sidebar.
- * @param {[string, string][]} turni Pairs of question and answer.
- * @param {number} minutiFa How many minutes ago it was written.
+ * @param {[string, string][]} turns Pairs of question and answer.
+ * @param {number} minutesAgo How many minutes ago it was written.
  * @returns {object} The chat.
  * @example chat('faro', 'Il faro', [['E di giorno?', 'Si riconosce dai colori.']], 5)
  */
-function chat(id, title, turni, minutiFa) {
-  const quando = Date.now() - minutiFa * 60_000
+function chat(id, title, turns, minutesAgo) {
+  const time = Date.now() - minutesAgo * 60_000
   const messages = []
   const transcript = []
-  turni.forEach(([domanda, risposta], i) => {
-    messages.push({ id: `${id}-d${i}`, role: 'user', content: domanda })
-    messages.push({ id: `${id}-r${i}`, role: 'assistant', content: risposta })
-    transcript.push({ role: 'user', content: domanda, ora: '09:00' }, { role: 'assistant', content: risposta })
+  turns.forEach(([question, answer], i) => {
+    messages.push({ id: `${id}-d${i}`, role: 'user', content: question })
+    messages.push({ id: `${id}-r${i}`, role: 'assistant', content: answer })
+    transcript.push({ role: 'user', content: question, ora: '09:00' }, { role: 'assistant', content: answer })
   })
   return {
     id,
@@ -52,15 +52,15 @@ function chat(id, title, turni, minutiFa) {
     mode: 'chat',
     model: 'gemma4:26b-a4b-it-qat',
     webSearch: false,
-    createdAt: quando,
-    updatedAt: quando,
+    createdAt: time,
+    updatedAt: time,
     quadernoId: 'personale',
     messages,
     transcript
   }
 }
 
-if (!existsSync(archivio)) {
+if (!existsSync(dataFile)) {
   const conversations = [
     chat('faro', 'Il faro', [
       ['Raccontami in breve come funziona un faro.', 'Un faro ha una lampada al centro di una lente che ne raccoglie la luce in un fascio.\n\n- La lente di Fresnel concentra la luce.\n- La rotazione dà il ritmo di lampeggi.\n- Ogni faro ha il suo ritmo, così le navi lo riconoscono.'],
@@ -78,12 +78,12 @@ if (!existsSync(archivio)) {
       { id: 'casa', nome: 'Casa', nota: 'Il bagno è di 6 metri quadri.', consegna: 'Rispondi in poche righe, con i prezzi in euro.' }
     ],
     quadernoId: 'personale',
-    ...(values['senza-modello'] ? { ollamaUrl: SPENTO } : {})
+    ...(values['senza-modello'] ? { ollamaUrl: UNREACHABLE } : {})
   }
-  writeFileSync(archivio, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
+  writeFileSync(dataFile, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
 }
 // Data already there is not rewritten: if it talks to a real model, better to stop.
-if (values['senza-modello'] && JSON.parse(readFileSync(archivio, 'utf8')).settings?.ollamaUrl !== SPENTO) {
+if (values['senza-modello'] && JSON.parse(readFileSync(dataFile, 'utf8')).settings?.ollamaUrl !== UNREACHABLE) {
   throw new Error('Quella cartella parla già con un modello: togli --dati o --senza-modello.')
 }
 
@@ -92,26 +92,26 @@ const shell = process.platform === 'win32'
 /**
  * Runs a command from the root of the repository, showing its output. Throws if it fails.
  *
- * @param {string} comando Program to run.
- * @param {string[]} argomenti Its arguments.
+ * @param {string} command Program to run.
+ * @param {string[]} args Its arguments.
  */
-function esegui(comando, argomenti) {
-  execFileSync(comando, argomenti, { cwd: radice, stdio: 'inherit', shell })
+function run(command, args) {
+  execFileSync(command, args, { cwd: root, stdio: 'inherit', shell })
 }
 if (!values['senza-build']) {
-  esegui('npm', ['run', 'build:web'])
-  esegui('npm', ['run', 'build'])
+  run('npm', ['run', 'build:web'])
+  run('npm', ['run', 'build'])
 }
 
-console.log(`\nCopia di prova\n  dati:     ${dati}\n  browser:  http://127.0.0.1:${values.porta}\n`)
-const argomenti = ['--no-install', 'electron', '.']
-if (values.debug) argomenti.push(`--remote-debugging-port=${values.debug}`)
-const app = spawn('npx', argomenti, {
-  cwd: radice,
+console.log(`\nCopia di prova\n  dati:     ${dataDir}\n  browser:  http://127.0.0.1:${values.porta}\n`)
+const args = ['--no-install', 'electron', '.']
+if (values.debug) args.push(`--remote-debugging-port=${values.debug}`)
+const app = spawn('npx', args, {
+  cwd: root,
   stdio: 'inherit',
   shell,
-  env: { ...process.env, LUME_DATI: dati, LUME_PORTA: values.porta }
+  env: { ...process.env, LUME_DATI: dataDir, LUME_PORTA: values.porta }
 })
 // Closing this script closes the copy too.
-for (const segnale of ['SIGINT', 'SIGTERM']) process.on(segnale, () => app.kill(segnale))
-app.on('exit', (codice) => process.exit(codice ?? 0))
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => app.kill(signal))
+app.on('exit', (code) => process.exit(code ?? 0))

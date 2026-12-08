@@ -1,5 +1,5 @@
 // Saves the icon that macOS shows for an app bundle, already shaped as the system draws it, as a
-// 1024 × 1024 PNG with a transparent background. Run by `scripts/icona.mjs`.
+// 1024 × 1024 PNG with a transparent background. Run by `scripts/icon.mjs`.
 //
 // Usage: swift dock.swift <bundle.app> <out.png>
 import AppKit
