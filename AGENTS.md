@@ -31,6 +31,16 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 - `LICENSE`, `NOTICE`, `CONTRIBUTING.md` — licenza AGPL-3.0, condizioni aggiuntive, accordo per chi contribuisce.
 - `.github/` — controlli, installer, Dependabot e moduli per le segnalazioni.
 
+## Il piano
+
+Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`brunelloalessio-dev/fioca-piano`) che questo ignora.
+
+- Per continuare il lavoro: `git -C piano pull`, poi `piano/00-indice.md` e `piano/passaggio.md`.
+- Se `piano/.git` non c'è: `git clone https://github.com/brunelloalessio-dev/fioca-piano.git piano`. Senza accesso, si va avanti senza piano. Prima di quel controllo niente `git -C piano`: agirebbe su questo repository.
+- A fine chat si aggiorna, si committa e si manda anche il piano.
+- Nei worktree la cartella non c'è: sta solo nella copia principale.
+- Dal piano non si copia niente qui, in commit o in pagine pubbliche: questo repository lo vedono tutti.
+
 ## Come si scrive qui
 
 - Nomi, commenti e messaggi di commit in italiano.
@@ -76,6 +86,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 ## Dove leggere
 
+- `piano/00-indice.md` — il prossimo lavoro (vedi «Il piano»).
 - [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa.
 - [docs/installazione.md](docs/installazione.md) e [docs/modelli.md](docs/modelli.md) — per chi la prova per la prima volta.
 - [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.
