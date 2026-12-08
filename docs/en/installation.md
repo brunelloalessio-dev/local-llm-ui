@@ -2,8 +2,9 @@
 
 Four things: **Fioca**, **Ollama**, a **model** and, for web search, **Python**. It takes about 20 minutes, most of it downloading. Once Fioca is installed, it walks you through the rest.
 
-Fioca's screens are in **Italian only**, for now. Buttons are written here with their Italian name in bold, followed by the English meaning. System menus (macOS, Windows) are given with their English names.
+Fioca is being translated into English: the first-run questions, the sidebar and the message box already are, the other screens are still in Italian. Buttons are written here with their Italian name in bold, followed by the English meaning. System menus (macOS, Windows) are given with their English names.
 
+- [The «unsigned app» warning](#the-unsigned-app-warning)
 - [Mac](#mac)
 - [Windows](#windows)
 - [The setup checklist](#the-setup-checklist)
@@ -11,18 +12,31 @@ Fioca's screens are in **Italian only**, for now. Buttons are written here with 
 - [Check that it works](#check-that-it-works)
 - [Updating and removing](#updating-and-removing)
 
+## The «unsigned app» warning
+
+The first time, your Mac or PC stops you, because Fioca does not carry the paid signature from Apple or Microsoft. The warning says the computer does not know who made it, not that it found a virus. Download it only from this project's [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest), where all the code is too.
+
 ## Mac
 
 You need a Mac with Apple Silicon (M1 or later) and macOS 14 or newer. To see what you have: Apple menu › **About This Mac**.
 
 1. Download the `.dmg` file from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
 2. Open it and drag **Fioca** into the **Applications** folder.
-3. Open Fioca. macOS blocks it, because it is not signed with an Apple certificate. Close the warning without moving the app to the Trash.
-4. Open **System Settings › Privacy & Security**, scroll to the line about Fioca and press **Open Anyway**. Confirm.
+3. Open Fioca. A warning says Apple cannot verify it: press **Done**. Do **not** press «Move to Trash».
 
-From then on it opens like any other app.
+   <!-- ![The Mac warning: press Done](../immagini/installazione/mac-1-warning.png) -->
 
-If **Open Anyway** does not appear, or macOS says the app is damaged, paste this into Terminal and open Fioca again:
+4. Open **System Settings › Privacy & Security** and scroll down to **Security**. On the line about Fioca press **Open Anyway**. The button stays for about an hour: if it is not there, try opening Fioca again and come back.
+
+   <!-- ![Privacy & Security: the Open Anyway button](../immagini/installazione/mac-2-privacy-en.png) -->
+
+5. Confirm with **Open Anyway** and, if asked, with your Mac password or Touch ID.
+
+   <!-- ![The confirmation: Open Anyway](../immagini/installazione/mac-3-confirm.png) -->
+
+From then on it opens like any other app, after Fioca's own updates too.
+
+If **Open Anyway** never appears, or macOS says the app is damaged, check that you downloaded it from the page above. Then open **Terminal**, paste this line, press Enter and open Fioca again. It removes the «downloaded from the internet» mark from Fioca only:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Fioca.app"
@@ -32,12 +46,24 @@ The first time, macOS may ask whether Fioca can **accept incoming connections** 
 
 ## Windows
 
-You need Windows 10 (22H2) or 11, 64-bit.
+You need Windows 10 (22H2) or 11, 64-bit. Button names may differ a little between versions.
 
-1. Download the file `Fioca-…-setup.exe` from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
-2. Open it. If **Windows protected your PC** appears, press **More info** and then **Run anyway**. This happens because the app is not signed.
-3. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu.
-4. If Windows asks to allow network access, choose **private networks**. You only need this to use Fioca from your phone.
+1. Download the file `Fioca-…-setup.exe` from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest). If your browser holds it back because it «isn't commonly downloaded»: in Edge press the three dots next to the file, then **Keep**, **Show more** and **Keep anyway**.
+
+   <!-- ![Edge holds the file back: choose to keep it](../immagini/installazione/windows-1-download-en.png) -->
+
+2. Open it. If **Windows protected your PC** appears, press **More info**.
+
+   <!-- ![Windows protected your PC: More info](../immagini/installazione/windows-2-protected.png) -->
+
+3. Press **Run anyway**.
+
+   <!-- ![The Run anyway button](../immagini/installazione/windows-3-run.png) -->
+
+4. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu.
+5. If Windows asks to allow network access, choose **private networks**. You only need this to use Fioca from your phone.
+
+On some Windows 11 PCs it is **Smart App Control** that stops it: there is no button to continue and no exceptions. To install Fioca you would have to turn it off entirely, in **Windows Security › App & browser control**, which leaves the PC less protected against other programs too. It is your call; if in doubt, leave it on.
 
 **Closing the window does not switch Fioca off:** it stays in the notification area, near the clock, so that your phone keeps working. To switch it off: right-click the icon › **Esci** (Quit).
 

@@ -2,6 +2,7 @@
 
 Quattro cose: **Fioca**, **Ollama**, un **modello** e, per la ricerca web, **Python**. Servono circa 20 minuti, quasi tutti di download. Installata Fioca, al resto ti accompagna lei.
 
+- [L'avviso «app non firmata»](#lavviso-app-non-firmata)
 - [Mac](#mac)
 - [Windows](#windows)
 - [Prepariamo Fioca](#prepariamo-fioca)
@@ -9,18 +10,31 @@ Quattro cose: **Fioca**, **Ollama**, un **modello** e, per la ricerca web, **Pyt
 - [Controllare che funzioni](#controllare-che-funzioni)
 - [Aggiornare e togliere](#aggiornare-e-togliere)
 
+## L'avviso «app non firmata»
+
+La prima volta il Mac o il PC ti fermano, perché Fioca non ha la firma a pagamento di Apple e di Microsoft. L'avviso dice che il computer non sa chi l'ha fatta, non che ha trovato un virus. Scaricala solo dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest) di questo progetto, dove c'è anche tutto il codice.
+
 ## Mac
 
 Serve un Mac con Apple Silicon (M1 o successivo) e macOS 14 o più recente. Per sapere cos'hai: menu  › **Informazioni su questo Mac**.
 
 1. Scarica il file `.dmg` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
 2. Aprilo e trascina **Fioca** nella cartella **Applicazioni**.
-3. Apri Fioca. macOS la blocca, perché non è firmata con un certificato Apple. Chiudi l'avviso senza spostarla nel Cestino.
-4. Apri **Impostazioni di Sistema › Privacy e sicurezza**, scorri fino alla riga che parla di Fioca e premi **Apri comunque**. Conferma.
+3. Apri Fioca. Un avviso dice che Apple non può verificarla: premi **Fine**. **Non** premere «Sposta nel Cestino».
 
-Da lì in poi si apre come le altre app.
+   <!-- ![L'avviso del Mac: si preme Fine](immagini/installazione/mac-1-avviso.png) -->
 
-Se non compare **Apri comunque**, o macOS dice che l'app è danneggiata, incolla questo nel Terminale e riapri Fioca:
+4. Apri **Impostazioni di Sistema › Privacy e sicurezza** e scorri in basso, fino a **Sicurezza**. Alla riga che parla di Fioca premi **Apri comunque**. Il tasto resta per circa un'ora: se non c'è, riprova ad aprire Fioca e torna qui.
+
+   <!-- ![Privacy e sicurezza: il tasto Apri comunque](immagini/installazione/mac-2-privacy.png) -->
+
+5. Conferma con **Apri comunque** e, se te lo chiede, con la password del Mac o Touch ID.
+
+   <!-- ![La conferma: Apri comunque](immagini/installazione/mac-3-conferma.png) -->
+
+Da lì in poi si apre come le altre app, anche dopo gli aggiornamenti fatti da Fioca.
+
+Se **Apri comunque** non compare proprio, o macOS dice che l'app è danneggiata, controlla di averla scaricata dalla pagina qui sopra. Poi apri il **Terminale**, incolla questa riga, premi Invio e riapri Fioca. Toglie solo a Fioca il segno «scaricata da internet»:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Fioca.app"
@@ -30,12 +44,24 @@ La prima volta macOS può chiedere se Fioca può **accettare connessioni in entr
 
 ## Windows
 
-Serve Windows 10 (22H2) o 11 a 64 bit.
+Serve Windows 10 (22H2) o 11 a 64 bit. I nomi dei tasti possono cambiare un poco da una versione all'altra.
 
-1. Scarica il file `Fioca-…-setup.exe` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
-2. Aprilo. Se compare **Windows ha protetto il PC**, premi **Ulteriori informazioni** e poi **Esegui comunque**. Succede perché l'app non è firmata.
-3. Fioca si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start.
-4. Se Windows chiede di consentire l'accesso alla rete, scegli le **reti private**. Serve solo per usarla dal telefono.
+1. Scarica il file `Fioca-…-setup.exe` dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest). Se il browser lo trattiene perché «non viene scaricato di frequente»: in Edge premi i tre puntini accanto al file, poi **Mantieni**, **Mostra altro** e **Mantieni comunque**.
+
+   <!-- ![Edge trattiene il file: si sceglie di tenerlo](immagini/installazione/windows-1-download.png) -->
+
+2. Aprilo. Se compare **Windows ha protetto il PC**, premi **Ulteriori informazioni**.
+
+   <!-- ![Windows ha protetto il PC: Ulteriori informazioni](immagini/installazione/windows-2-protetto.png) -->
+
+3. Premi **Esegui comunque**.
+
+   <!-- ![Il tasto Esegui comunque](immagini/installazione/windows-3-esegui.png) -->
+
+4. Fioca si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start.
+5. Se Windows chiede di consentire l'accesso alla rete, scegli le **reti private**. Serve solo per usarla dal telefono.
+
+Su alcuni PC con Windows 11 a fermarla è il **Controllo intelligente delle app**, che non ha un tasto per andare avanti e non fa eccezioni. Per installare Fioca andrebbe spento del tutto, in **Sicurezza di Windows › Controllo delle app e del browser**: così il PC è meno protetto anche dagli altri programmi. Decidi tu; se hai dubbi, lascialo acceso.
 
 **Chiudere la finestra non spegne Fioca:** resta nell'area di notifica, vicino all'orologio, così il telefono continua a funzionare. Per spegnerla: tasto destro sull'icona › **Esci**.
 
