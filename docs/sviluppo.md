@@ -86,7 +86,7 @@ Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, 
 
 ## Test
 
-`node --test` esegue i sorgenti TypeScript senza compilarli; `test/risolvi.mjs` sostituisce Electron con `test/finto-electron.mjs`. Il Python usa `unittest`. Non serve né Ollama né la rete.
+`node --test` esegue i sorgenti TypeScript senza compilarli; `test/resolve.mjs` sostituisce Electron con `test/fake-electron.mjs`. Il Python usa `unittest`. Non serve né Ollama né la rete.
 
 La logica che si può provare sta in `src/shared/`. L'interfaccia non ha test automatici: si guarda con `npm run prova`.
 

@@ -16,7 +16,7 @@
     "prova": "node scripts/trial.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
     "guardrails": "node scripts/guardrails.mjs",
-    "test": "node --import ./test/risolvi.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
+    "test": "node --import ./test/resolve.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
     "controlla": "npm run guardrails && npm run typecheck && npm test"
   },
   "build": {

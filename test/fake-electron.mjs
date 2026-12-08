@@ -1,0 +1,51 @@
+// Not a test file: the part of Electron the sources need, with every path in a temporary folder.
+// ! The tests never see the real data.
+import { mkdirSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+/** The temporary folder that holds everything the fake Electron writes. */
+export const root = mkdtempSync(join(tmpdir(), 'lume-test-'))
+const paths = new Map()
+process.resourcesPath ??= join(root, 'resources')
+
+export const app = {
+  isPackaged: false,
+  /**
+   * Like Electron's `app.getPath`, but each name is a folder inside `root`, created when first asked.
+   *
+   * @param {string} name Name of the path, such as `userData`.
+   * @returns {string}
+   */
+  getPath(name) {
+    if (!paths.has(name)) {
+      const folder = join(root, name)
+      mkdirSync(folder, { recursive: true })
+      paths.set(name, folder)
+    }
+    return paths.get(name)
+  },
+  setPath(name, value) {
+    paths.set(name, value)
+  },
+  getAppPath: () => process.cwd(),
+  getVersion: () => '0.0.0'
+}
+
+export const shell = { openPath: async () => '', openExternal: async () => {} }
+export const net = { fetch: (...args) => fetch(...args) }
+export const dialog = {}
+export const BrowserWindow = {}
+export const powerMonitor = { on: () => {} }
+export const powerSaveBlocker = { start: () => 1, stop: () => {} }
+
+// Fake but reversible encryption, to check that the key is not left in clear text.
+export const safeStorage = {
+  isEncryptionAvailable: () => true,
+  encryptString: (text) => Buffer.from(`cifrato:${Buffer.from(text).toString('base64')}`),
+  decryptString: (data) => {
+    const text = Buffer.from(data).toString()
+    if (!text.startsWith('cifrato:')) throw new Error('Non si decifra')
+    return Buffer.from(text.slice(8), 'base64').toString()
+  }
+}
