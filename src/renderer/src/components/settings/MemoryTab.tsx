@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import type { Testi } from '../../../../shared/lingue/index'
+import type { Quaderno } from '../../../../shared/types'
+import { Campo } from './Campo'
+import { Gruppo } from './Gruppo'
+import { Pannello } from './Pannello'
+import type { Scheda } from './tabs'
+
+export function MemoryTab({
+  scheda,
+  attivo,
+  scriviQuaderno,
+  t
+}: {
+  scheda: Scheda
+  attivo: Quaderno
+  scriviQuaderno: (patch: Partial<Quaderno>) => void
+  t: Testi['impostazioni']
+}) {
+  const [fileMsg, setFileMsg] = useState('')
+
+  return (
+    <Pannello id="memoria" scelta={scheda}>
+      <p className="px-1 text-xs leading-5 text-white/45">
+        {t.memoria.dove}
+      </p>
+      {attivo && (
+        <>
+          <Gruppo>
+            <Campo label={t.memoria.ricorda} conta={`${attivo.nota.length} / 20000`}>
+              <textarea
+                value={attivo.nota}
+                onChange={(event) => scriviQuaderno({ nota: event.target.value })}
+                rows={6}
+                maxLength={20000}
+                placeholder={t.memoria.ricordaEsempio}
+                className="field min-h-28 resize-y"
+              />
+            </Campo>
+            <Campo label={t.memoria.rispondi} conta={`${(attivo.consegna || '').length} / 8000`}>
+              <textarea
+                value={attivo.consegna || ''}
+                onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
+                rows={3}
+                maxLength={8000}
+                placeholder={t.memoria.rispondiEsempio}
+                className="field min-h-20 resize-y"
+              />
+            </Campo>
+            <Campo label={t.memoria.siti} conta={`${(attivo.fonti || '').length} / 2000`}>
+              <textarea
+                value={attivo.fonti || ''}
+                onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
+                rows={3}
+                maxLength={2000}
+                placeholder={t.memoria.sitiEsempio}
+                className="field min-h-20 resize-y"
+              />
+            </Campo>
+          </Gruppo>
+          <div className="px-1">
+            <button
+              type="button"
+              onClick={() => {
+                setFileMsg('')
+                void window.lume.apriQuaderno(attivo.id).then((risultato) => {
+                  if (!risultato.ok) setFileMsg(risultato.errore || t.memoria.nonSiApre)
+                })
+              }}
+              className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+            >
+              {t.memoria.apri}
+            </button>
+            <p className="mt-1 text-xs leading-5 text-white/45">
+              {t.memoria.file}
+            </p>
+            {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
+          </div>
+        </>
+      )}
+    </Pannello>
+  )
+}

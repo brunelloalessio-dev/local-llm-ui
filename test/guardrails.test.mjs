@@ -20,8 +20,7 @@ import {
 // What was already broken when the rules arrived. Lower or delete entries here as files get fixed;
 // never add one or raise a number.
 const CEILING = {
-  'src/renderer/src/App.tsx': { lines: 1087 },
-  'src/renderer/src/components/settings/SettingsModal.tsx': { lines: 740, components: 7 }
+  'src/renderer/src/App.tsx': { lines: 1087 }
 }
 
 const long = (lines) => 'x\n'.repeat(lines)

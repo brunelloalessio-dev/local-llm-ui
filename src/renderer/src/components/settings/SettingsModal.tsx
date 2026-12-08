@@ -1,22 +1,16 @@
-import { Brain, ChevronRight, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { linguaDa, LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../../shared/lingue/index'
+import { useEffect, useRef, useState } from 'react'
+import { linguaDa, TESTI } from '../../../../shared/lingue/index'
 import { nomeDiPython } from '../../../../shared/python'
 import { quadernoBase } from '../../../../shared/quaderni'
 import type { PersistedState, Quaderno, RemoteInfo, Settings } from '../../../../shared/types'
-import { Scelta } from '../common/Scelta'
 import { LinguaContext } from '../../lingua'
-import { QRImpostazioni } from '../phone/QRImpostazioni'
-
-const SCHEDE = [
-  ['generali', SlidersHorizontal],
-  ['modello', Cpu],
-  ['memoria', Brain],
-  ['telefono', Smartphone],
-  ['dati', Database]
-] as const
-
-type Scheda = (typeof SCHEDE)[number][0]
+import { Crediti } from './Crediti'
+import { DataTab } from './DataTab'
+import { GeneralTab } from './GeneralTab'
+import { MemoryTab } from './MemoryTab'
+import { ModelTab } from './ModelTab'
+import { PhoneTab } from './PhoneTab'
+import { SCHEDE, type Scheda } from './tabs'
 
 export function SettingsModal({
   initial,
@@ -36,18 +30,13 @@ export function SettingsModal({
   const [scheda, setScheda] = useState<Scheda>('generali')
   const corpo = useRef<HTMLDivElement>(null)
   const [digestAllApertura] = useState(initial.digestOra)
-  const [archivioErrore, setArchivioErrore] = useState('')
-  const [archivioOk, setArchivioOk] = useState('')
-  const [fileMsg, setFileMsg] = useState('')
   const [pythonMsg, setPythonMsg] = useState('')
   const [link, setLink] = useState('')
   const [rete, setRete] = useState<RemoteInfo | null>(null)
   const [erroreRete, setErroreRete] = useState('')
-  const [copiato, setCopiato] = useState(false)
   const sulMac = window.lume.kind !== 'remote'
   // Il digest è un'automazione: da fuori si cambia solo con il codice.
   const digestChiuso = !sulMac && !initial.richiediCodice
-  const importaFile = useRef<HTMLInputElement>(null)
   const [tirata, setTirata] = useState(0)
   const [trascinando, setTrascinando] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
@@ -127,47 +116,6 @@ export function SettingsModal({
     })
   }
 
-  async function scaricaArchivio() {
-    setArchivioErrore('')
-    setArchivioOk('')
-    try {
-      const file = await window.lume.leggiArchivio()
-      const result = await window.lume.salvaFile('lume-archivio', JSON.stringify(file, null, 2))
-      if (result.canceled) return
-      setArchivioOk(result.path ? t.dati.salvata : t.dati.pronta)
-    } catch (error) {
-      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonCopia)
-    }
-  }
-
-  async function rimettiArchivio(file: File) {
-    setArchivioErrore('')
-    setArchivioOk('')
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(await file.text())
-    } catch {
-      setArchivioErrore(t.dati.illeggibile)
-      return
-    }
-    if (
-      !window.confirm(t.dati.conferma)
-    )
-      return
-    try {
-      const result = await window.lume.importaArchivio(parsed)
-      if (!result.ok) {
-        setArchivioErrore(result.errore || t.dati.nonRimessa)
-        return
-      }
-      const mancano = chatNonTornate(result.scartate || 0, result.scadute || 0, form.retentionDays, t.dati)
-      if (mancano) window.alert(mancano)
-      onImported(result.state)
-    } catch (error) {
-      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonRimessa)
-    }
-  }
-
   return (
     <LinguaContext.Provider value={lingua}>
     <div lang={lingua} className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6" onMouseDown={onClose}>
@@ -238,371 +186,41 @@ export function SettingsModal({
             ))}
           </nav>
           <div ref={corpo} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
-            <Pannello id="generali" scelta={scheda}>
-              <Gruppo>
-                {/* Per prima, e col nome in due lingue: chi non legge l'italiano la deve trovare. */}
-                <Riga nome="Lingua · Language" nota={testi.lingua.spiegazione}>
-                  <Scelta
-                    label="Lingua · Language"
-                    value={form.lingua}
-                    onChange={(id) => set('lingua', id as SceltaLingua)}
-                    voci={[['auto', testi.lingua.automatica], ...LINGUE.map((lingua): [string, string] => [lingua, TESTI[lingua].nome])]}
-                  />
-                </Riga>
-                {sulMac && (
-                  <Levetta
-                    nome={t.avvio.nome}
-                    nota={t.avvio.nota}
-                    checked={Boolean(form.apriAllAvvio)}
-                    onChange={(acceso) => set('apriAllAvvio', acceso)}
-                  />
-                )}
-                <Levetta
-                  nome={t.ragiona.nome}
-                  nota={t.ragiona.nota}
-                  checked={form.think}
-                  onChange={(acceso) => set('think', acceso)}
-                />
-              </Gruppo>
-              <Gruppo>
-                <Levetta
-                  nome={t.digest.nome}
-                  nota={t.digest.nota}
-                  disabled={digestChiuso}
-                  checked={Boolean(form.digestOra)}
-                  onChange={(acceso) => set('digestOra', acceso ? '07:30' : '')}
-                />
-                {form.digestOra && (
-                  <Riga nome={t.digest.aCheOra}>
-                    <input
-                      type="time"
-                      value={form.digestOra}
-                      disabled={digestChiuso}
-                      aria-label={t.digest.ora}
-                      onChange={(event) => event.target.value && set('digestOra', event.target.value)}
-                      className="field w-32"
-                    />
-                  </Riga>
-                )}
-                {digestChiuso && (
-                  <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>
-                )}
-              </Gruppo>
-              {onControlla && (
-                <Gruppo>
-                  <button type="button" onClick={onControlla} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
-                    <span>
-                      {t.controlla.nome}
-                      <span className="block text-xs leading-5 text-white/45">{t.controlla.nota}</span>
-                    </span>
-                    <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
-                  </button>
-                </Gruppo>
-              )}
-            </Pannello>
+            <GeneralTab
+              scheda={scheda}
+              form={form}
+              set={set}
+              testi={testi}
+              sulMac={sulMac}
+              digestChiuso={digestChiuso}
+              onControlla={onControlla}
+            />
 
-            <Pannello id="modello" scelta={scheda}>
-              {sulMac ? (
-                <Gruppo>
-                  <Riga nome={t.server.nome} nota={t.server.nota}>
-                    <Scelta
-                      label={t.server.nome}
-                      value={form.provider || 'ollama'}
-                      onChange={(id) => set('provider', id === 'openai' ? 'openai' : 'ollama')}
-                      voci={[
-                        ['ollama', 'Ollama'],
-                        ['openai', t.server.formatoOpenAI]
-                      ]}
-                    />
-                  </Riga>
-                  {form.provider === 'openai' ? (
-                    <>
-                      <Campo label={t.server.indirizzo} hint={t.server.indirizzoNota}>
-                        <input
-                          value={form.openaiBaseUrl || ''}
-                          onChange={(event) => set('openaiBaseUrl', event.target.value)}
-                          className="field"
-                          spellCheck={false}
-                          placeholder="http://127.0.0.1:1234/v1"
-                        />
-                      </Campo>
-                      <Campo label={t.server.chiave} hint={t.server.chiaveNota}>
-                        <input
-                          type="password"
-                          value={form.apiKey || ''}
-                          onChange={(event) => set('apiKey', event.target.value)}
-                          className="field"
-                          spellCheck={false}
-                          autoComplete="off"
-                          placeholder={t.server.chiaveVuota}
-                        />
-                      </Campo>
-                      {esceDalComputer(form.openaiBaseUrl) && (
-                        <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">
-                          {t.server.esce}
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <Campo label={t.server.ollama} hint={t.server.ollamaNota}>
-                      <input
-                        value={form.ollamaUrl}
-                        onChange={(event) => set('ollamaUrl', event.target.value)}
-                        className="field"
-                        spellCheck={false}
-                      />
-                    </Campo>
-                  )}
-                </Gruppo>
-              ) : (
-                <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
-              )}
-              <Gruppo>
-                <Campo
-                  label={t.modello.nuove}
-                  hint={t.modello.nuoveNota}
-                >
-                  <input value={form.defaultModel} onChange={(event) => set('defaultModel', event.target.value)} className="field" spellCheck={false} />
-                </Campo>
-                <Riga
-                  nome={t.modello.contesto}
-                  nota={form.provider === 'openai' ? t.modello.contestoOpenAI : t.modello.contestoNota}
-                >
-                  <input
-                    type="number"
-                    min={1024}
-                    max={131072}
-                    aria-label={t.modello.contesto}
-                    value={form.numCtx}
-                    onChange={(event) => set('numCtx', Number(event.target.value))}
-                    className="field w-28"
-                  />
-                </Riga>
-                <Riga nome={t.modello.fantasia} nota={t.modello.fantasiaNota}>
-                  <input
-                    type="number"
-                    min={0}
-                    max={2}
-                    step={0.1}
-                    aria-label={t.modello.fantasia}
-                    value={form.temperature}
-                    onChange={(event) => set('temperature', Number(event.target.value))}
-                    className="field w-20"
-                  />
-                </Riga>
-              </Gruppo>
-              <Gruppo>
-                <Riga nome={t.modello.risultati} nota={t.modello.risultatiNota}>
-                  <input
-                    type="number"
-                    min={1}
-                    max={8}
-                    aria-label={t.modello.risultati}
-                    value={form.maxResults}
-                    onChange={(event) => set('maxResults', Number(event.target.value))}
-                    className="field w-20"
-                  />
-                </Riga>
-                {sulMac && (
-                  <div className="px-4 py-3">
-                    <span className="block">{t.modello.python}</span>
-                    <div className="mt-2 flex gap-2">
-                      <input
-                        value={form.pythonPath}
-                        aria-label={t.modello.python}
-                        onChange={(event) => {
-                          setPythonMsg('')
-                          set('pythonPath', event.target.value)
-                        }}
-                        className="field min-w-0"
-                        spellCheck={false}
-                      />
-                      <button
-                        type="button"
-                        className="shrink-0 rounded-xl border border-white/15 px-3 hover:bg-white/10"
-                        onClick={() => {
-                          void window.lume.pickPython().then((path) => {
-                            if (path) {
-                              setPythonMsg('')
-                              set('pythonPath', path)
-                            }
-                          })
-                        }}
-                      >
-                        {t.modello.sfoglia}
-                      </button>
-                    </div>
-                    {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
-                    <p className="mt-1 text-xs leading-5 text-white/45">
-                      {t.modello.pythonNota}
-                    </p>
-                  </div>
-                )}
-              </Gruppo>
-            </Pannello>
+            <ModelTab
+              scheda={scheda}
+              form={form}
+              set={set}
+              t={t}
+              sulMac={sulMac}
+              pythonMsg={pythonMsg}
+              setPythonMsg={setPythonMsg}
+            />
 
-            <Pannello id="memoria" scelta={scheda}>
-              <p className="px-1 text-xs leading-5 text-white/45">
-                {t.memoria.dove}
-              </p>
-              {attivo && (
-                <>
-                  <Gruppo>
-                    <Campo label={t.memoria.ricorda} conta={`${attivo.nota.length} / 20000`}>
-                      <textarea
-                        value={attivo.nota}
-                        onChange={(event) => scriviQuaderno({ nota: event.target.value })}
-                        rows={6}
-                        maxLength={20000}
-                        placeholder={t.memoria.ricordaEsempio}
-                        className="field min-h-28 resize-y"
-                      />
-                    </Campo>
-                    <Campo label={t.memoria.rispondi} conta={`${(attivo.consegna || '').length} / 8000`}>
-                      <textarea
-                        value={attivo.consegna || ''}
-                        onChange={(event) => scriviQuaderno({ consegna: event.target.value })}
-                        rows={3}
-                        maxLength={8000}
-                        placeholder={t.memoria.rispondiEsempio}
-                        className="field min-h-20 resize-y"
-                      />
-                    </Campo>
-                    <Campo label={t.memoria.siti} conta={`${(attivo.fonti || '').length} / 2000`}>
-                      <textarea
-                        value={attivo.fonti || ''}
-                        onChange={(event) => scriviQuaderno({ fonti: event.target.value })}
-                        rows={3}
-                        maxLength={2000}
-                        placeholder={t.memoria.sitiEsempio}
-                        className="field min-h-20 resize-y"
-                      />
-                    </Campo>
-                  </Gruppo>
-                  <div className="px-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFileMsg('')
-                        void window.lume.apriQuaderno(attivo.id).then((risultato) => {
-                          if (!risultato.ok) setFileMsg(risultato.errore || t.memoria.nonSiApre)
-                        })
-                      }}
-                      className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
-                    >
-                      {t.memoria.apri}
-                    </button>
-                    <p className="mt-1 text-xs leading-5 text-white/45">
-                      {t.memoria.file}
-                    </p>
-                    {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
-                  </div>
-                </>
-              )}
-            </Pannello>
+            <MemoryTab scheda={scheda} attivo={attivo} scriviQuaderno={scriviQuaderno} t={t} />
 
-            <Pannello id="telefono" scelta={scheda}>
-              {erroreRete && <p className="px-1 text-xs leading-5 text-red-300">{erroreRete}</p>}
-              <Gruppo>
-                <Levetta nome={t.rete.soloQui} checked={Boolean(form.soloMac)} onChange={(acceso) => set('soloMac', acceso)} />
-                <Levetta
-                  nome={t.rete.codice}
-                  checked={Boolean(form.richiediCodice)}
-                  onChange={(acceso) => set('richiediCodice', acceso)}
-                />
-              </Gruppo>
-              <div className="space-y-2 px-1">
-                {form.soloMac ? (
-                  <p className="text-xs leading-5 text-white/50">{t.rete.chiusa}</p>
-                ) : form.richiediCodice ? (
-                  link ? (
-                    <div className="space-y-1">
-                      <input readOnly value={link} aria-label={t.rete.link} className="field" spellCheck={false} onFocus={(event) => event.target.select()} />
-                      <button
-                        type="button"
-                        className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(link).then(
-                            () => setCopiato(true),
-                            () => setCopiato(false)
-                          )
-                        }}
-                      >
-                        {copiato ? t.rete.copiato : t.rete.copia}
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="text-xs leading-5 text-white/50">
-                      {sulMac
-                        ? initial.richiediCodice
-                          ? t.rete.senzaRete
-                          : t.rete.primaSalva
-                        : t.rete.linkSulComputer}
-                    </p>
-                  )
-                ) : (
-                  <p className="text-xs leading-5 text-white/50">
-                    {t.rete.aperta}
-                  </p>
-                )}
-                {/* Solo per quello che è già salvato: prima di «Salva» il QR porterebbe dove ancora non si entra. */}
-                {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
-                  <QRImpostazioni chi={initial.richiediCodice ? 'codice' : 'aperta'} rete={rete} />
-                )}
-              </div>
-            </Pannello>
+            <PhoneTab
+              scheda={scheda}
+              initial={initial}
+              form={form}
+              set={set}
+              t={t}
+              sulMac={sulMac}
+              link={link}
+              rete={rete}
+              erroreRete={erroreRete}
+            />
 
-            <Pannello id="dati" scelta={scheda}>
-              <Gruppo>
-                <Riga
-                  nome={t.dati.giorni}
-                  nota={sulMac ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
-                >
-                  <input
-                    type="number"
-                    min={0}
-                    max={365}
-                    aria-label={t.dati.giorni}
-                    disabled={!sulMac}
-                    value={form.retentionDays}
-                    onChange={(event) => set('retentionDays', Number(event.target.value))}
-                    className="field w-20"
-                  />
-                </Riga>
-              </Gruppo>
-              <Gruppo>
-                <div className="px-4 py-3">
-                  <span className="block">{t.dati.copia}</span>
-                  <p className="mb-2 text-xs leading-5 text-white/45">
-                    {t.dati.copiaNota}
-                    {sulMac ? '' : ` ${t.dati.rimettiSulComputer}`}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                      {t.dati.scarica}
-                    </button>
-                    {sulMac && (
-                      <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
-                        {t.dati.rimetti}
-                      </button>
-                    )}
-                    <input
-                      ref={importaFile}
-                      type="file"
-                      accept="application/json,.json"
-                      className="hidden"
-                      onChange={(event) => {
-                        const scelto = event.target.files?.[0]
-                        event.target.value = ''
-                        if (scelto) void rimettiArchivio(scelto)
-                      }}
-                    />
-                  </div>
-                  {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
-                  {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
-                </div>
-              </Gruppo>
-            </Pannello>
+            <DataTab scheda={scheda} form={form} set={set} t={t} sulMac={sulMac} onImported={onImported} />
             <Crediti testi={t.crediti} />
           </div>
         </div>
@@ -617,124 +235,5 @@ export function SettingsModal({
       </form>
     </div>
     </LinguaContext.Provider>
-  )
-}
-
-const PROGETTO = 'https://github.com/brunelloalessio-dev/local-llm-ui'
-
-/** Chi l'ha fatta, con licenza e garanzia: NOTICE chiede di tenerlo in vista anche a chi modifica Fioca. */
-function Crediti({ testi }: { testi: Testi['impostazioni']['crediti'] }) {
-  const carte = [
-    [testi.licenza, `${PROGETTO}/blob/main/LICENSE`],
-    [testi.condizioni, `${PROGETTO}/blob/main/NOTICE`],
-    [testi.sorgente, PROGETTO]
-  ]
-  return (
-    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
-      <p className="text-white/60">{testi.creata}</p>
-      <p>{testi.licenzaBreve}</p>
-      <p className="flex flex-wrap justify-center gap-x-3">
-        {carte.map(([nome, url]) => (
-          <button
-            key={nome}
-            type="button"
-            onClick={() => void window.lume.openExternal(url)}
-            className="underline decoration-white/20 underline-offset-2 hover:text-white/80"
-          >
-            {nome}
-          </button>
-        ))}
-      </p>
-    </div>
-  )
-}
-
-/** Cosa dire se una copia non è tornata tutta. Vuoto se c'è tutto. */
-function chatNonTornate(scartate: number, scadute: number, giorni: number, testi: Testi['impostazioni']['dati']): string {
-  const righe: string[] = []
-  if (scadute) righe.push(testi.scadute(giorni, scadute))
-  if (scartate) righe.push(testi.scartate(scartate))
-  return righe.join('\n\n')
-}
-
-function esceDalComputer(url: string): boolean {
-  const pulito = (url || '').trim()
-  if (!pulito) return false
-  try {
-    const host = new URL(pulito).hostname
-    return host !== '127.0.0.1' && host !== 'localhost' && host !== '::1'
-  } catch {
-    return true
-  }
-}
-
-function Pannello({ id, scelta, children }: { id: Scheda; scelta: Scheda; children: ReactNode }) {
-  // Le schede chiuse restano nella pagina: «Salva» controlla anche i loro campi.
-  return (
-    <section data-scheda={id} className={id === scelta ? 'space-y-3' : 'hidden'}>
-      {children}
-    </section>
-  )
-}
-
-function Gruppo({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">{children}</div>
-}
-
-/** Nome a sinistra, un controllo piccolo a destra. */
-function Riga({ nome, nota, children }: { nome: string; nota?: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3">
-      <div className="min-w-0">
-        <span className="block">{nome}</span>
-        {nota && <p className="text-xs leading-5 text-white/45">{nota}</p>}
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  )
-}
-
-function Levetta({
-  nome,
-  nota,
-  checked,
-  disabled,
-  onChange
-}: {
-  nome: string
-  nota?: string
-  checked: boolean
-  disabled?: boolean
-  onChange: (acceso: boolean) => void
-}) {
-  return (
-    <label className="block cursor-pointer">
-      <Riga nome={nome} nota={nota}>
-        <input
-          type="checkbox"
-          role="switch"
-          className="levetta"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-      </Riga>
-    </label>
-  )
-}
-
-/** Per i campi larghi: nome sopra, spiegazione sotto. */
-function Campo({ label, hint, conta, children }: { label: string; hint?: string; conta?: string; children: ReactNode }) {
-  return (
-    <div className="px-4 py-3">
-      <label className="block">
-        <span className="mb-2 flex items-baseline justify-between gap-3">
-          {label}
-          {conta && <span className="text-[11px] text-white/35">{conta}</span>}
-        </span>
-        {children}
-      </label>
-      {hint && <p className="mt-1 text-xs leading-5 text-white/45">{hint}</p>}
-    </div>
   )
 }

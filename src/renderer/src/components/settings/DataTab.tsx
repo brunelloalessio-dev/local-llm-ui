@@ -1,0 +1,123 @@
+import { useRef, useState } from 'react'
+import type { Testi } from '../../../../shared/lingue/index'
+import type { PersistedState, Settings } from '../../../../shared/types'
+import { Gruppo } from './Gruppo'
+import { chatNonTornate } from './missingChats'
+import { Pannello } from './Pannello'
+import { Riga } from './Riga'
+import type { Scheda, SetSetting } from './tabs'
+
+export function DataTab({
+  scheda,
+  form,
+  set,
+  t,
+  sulMac,
+  onImported
+}: {
+  scheda: Scheda
+  form: Settings
+  set: SetSetting
+  t: Testi['impostazioni']
+  sulMac: boolean
+  onImported: (state: PersistedState) => void
+}) {
+  const [archivioErrore, setArchivioErrore] = useState('')
+  const [archivioOk, setArchivioOk] = useState('')
+  const importaFile = useRef<HTMLInputElement>(null)
+
+  async function scaricaArchivio() {
+    setArchivioErrore('')
+    setArchivioOk('')
+    try {
+      const file = await window.lume.leggiArchivio()
+      const result = await window.lume.salvaFile('lume-archivio', JSON.stringify(file, null, 2))
+      if (result.canceled) return
+      setArchivioOk(result.path ? t.dati.salvata : t.dati.pronta)
+    } catch (error) {
+      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonCopia)
+    }
+  }
+
+  async function rimettiArchivio(file: File) {
+    setArchivioErrore('')
+    setArchivioOk('')
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(await file.text())
+    } catch {
+      setArchivioErrore(t.dati.illeggibile)
+      return
+    }
+    if (
+      !window.confirm(t.dati.conferma)
+    )
+      return
+    try {
+      const result = await window.lume.importaArchivio(parsed)
+      if (!result.ok) {
+        setArchivioErrore(result.errore || t.dati.nonRimessa)
+        return
+      }
+      const mancano = chatNonTornate(result.scartate || 0, result.scadute || 0, form.retentionDays, t.dati)
+      if (mancano) window.alert(mancano)
+      onImported(result.state)
+    } catch (error) {
+      setArchivioErrore(error instanceof Error ? error.message : t.dati.nonRimessa)
+    }
+  }
+
+  return (
+    <Pannello id="dati" scelta={scheda}>
+      <Gruppo>
+        <Riga
+          nome={t.dati.giorni}
+          nota={sulMac ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
+        >
+          <input
+            type="number"
+            min={0}
+            max={365}
+            aria-label={t.dati.giorni}
+            disabled={!sulMac}
+            value={form.retentionDays}
+            onChange={(event) => set('retentionDays', Number(event.target.value))}
+            className="field w-20"
+          />
+        </Riga>
+      </Gruppo>
+      <Gruppo>
+        <div className="px-4 py-3">
+          <span className="block">{t.dati.copia}</span>
+          <p className="mb-2 text-xs leading-5 text-white/45">
+            {t.dati.copiaNota}
+            {sulMac ? '' : ` ${t.dati.rimettiSulComputer}`}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void scaricaArchivio()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+              {t.dati.scarica}
+            </button>
+            {sulMac && (
+              <button type="button" onClick={() => importaFile.current?.click()} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10">
+                {t.dati.rimetti}
+              </button>
+            )}
+            <input
+              ref={importaFile}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(event) => {
+                const scelto = event.target.files?.[0]
+                event.target.value = ''
+                if (scelto) void rimettiArchivio(scelto)
+              }}
+            />
+          </div>
+          {archivioOk && <p className="mt-1 text-xs text-white/55">{archivioOk}</p>}
+          {archivioErrore && <p className="mt-1 text-xs text-red-300">{archivioErrore}</p>}
+        </div>
+      </Gruppo>
+    </Pannello>
+  )
+}
