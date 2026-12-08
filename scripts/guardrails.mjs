@@ -131,14 +131,16 @@ export const componentsIn = (source) => [
   ...new Set(DECLARATIONS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])).filter((name) => /[a-z]/.test(name)))
 ]
 
-// A component that unpacks its props where it declares them, also inside `memo` or as an arrow.
+// A component that unpacks its props where it declares them: plain, generic, arrow, typed, or wrapped
+// in `memo` or `forwardRef`.
 const UNPACKED =
-  /^(?:export\s+)?(?:default\s+)?(?:(?:const\s+[A-Z]\w*\s*=\s*(?:(?:memo|forwardRef)\(\s*)?)?(?:async\s+)?(?:function\s+[A-Z]\w*\s*)?)\(\s*\{/gm
+  /^(?:export\s+)?(?:default\s+)?(?:const\s+[A-Z]\w*\s*(?::[^=\n]+)?=\s*)?(?:(?:memo|forwardRef)\(\s*)?(?:async\s+)?(?:function\b\s*(?:[A-Z]\w*)?\s*)?(?:<[^>\n]*>)?\(\s*\{/gm
 
 /**
  * How many props the components of a source receive: the names between the braces of their first argument.
  *
- * ? A component that takes `props` whole is not counted: nobody does here, and a reviewer would see it.
+ * ? Not counted: a component that takes `props` whole, what a nested pattern unpacks, and what ends up
+ * in `...rest` (one prop). Nobody does it to get around the rule: that stays a job for whoever reviews.
  *
  * @param {string} source Text of a `.tsx` file, better without comment lines.
  * @returns {number} The most received by one component; 0 if none.
@@ -156,6 +158,12 @@ export function propsIn(source) {
       if (quote) {
         if (char === '\\') i += 1
         else if (char === quote) quote = ''
+        continue
+      }
+      if (char === '/' && source[i + 1] === '*') {
+        const end = source.indexOf('*/', i + 2)
+        if (end < 0) break
+        i = end + 1
         continue
       }
       if (char === '/' && source[i + 1] === '/') {

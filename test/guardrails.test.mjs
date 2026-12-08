@@ -121,6 +121,10 @@ test('the props of a component are counted, whatever they hold', () => {
   assert.equal(propsIn("function Flag({\n  a = [1, 2],\n  b: { c, d }, // e, f\n  g = 'h, i',\n  ...rest\n}: Props) {}"), 4)
   assert.equal(propsIn('export const Flag = memo(function Flag({ a, b, c, d }: Props) {})'), 4)
   assert.equal(propsIn('const Flag = ({ a, }: Props) => null'), 1)
+  for (const start of ['function List<T>(', 'const Flag: FC<P> = (', 'export default memo(function Flag(', 'export default function (', 'const Flag = function (', 'export const Flag = forwardRef((']) {
+    assert.equal(propsIn(`${start}{ a, b }: P) {}`), 2, start)
+  }
+  assert.equal(propsIn("function Flag({ a /* x, y, it's */, b }: P) {}"), 2)
   assert.equal(propsIn('function useFlag({ a, b, c, d }: Options) {}'), 0)
   assert.deepEqual(measure('src/Flag.tsx', 'export function Flag({ a, b, c }: Props) {}'), {})
   assert.deepEqual(measure('src/Flag.tsx', 'export function Flag({ a, b, c, d }: Props) {}'), { props: 4 })

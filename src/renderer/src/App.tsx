@@ -325,7 +325,7 @@ export default function App() {
     onRetryLast: () => void retryLast(),
     onFollowUp: (text) => void send(text, undefined, null, null),
     onQuote: (text) => void send(text, undefined, null, null),
-    onMemory: (tieni) => void decideMemory(tieni),
+    onMemory: (keep) => void decideMemory(keep),
     onCompact: () => void compact()
   }
   const alerts: ChatAlerts = {

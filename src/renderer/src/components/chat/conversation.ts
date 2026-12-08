@@ -5,7 +5,7 @@ import type { Attachment, Conversation, OllamaStatus } from '../../../../shared/
 
 /** The open chat and what the model is doing in it. */
 export type OpenChat = {
-  /** The open chat, or null for a new one. */
+  /** The open chat; before the first message the app passes an empty one with no id. */
   conversation: Conversation | null
   /** State of the model server, null while unknown. */
   status: OllamaStatus | null
