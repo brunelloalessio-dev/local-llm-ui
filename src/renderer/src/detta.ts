@@ -1,4 +1,5 @@
 /** Dettatura con il riconoscimento del browser. Su Chromium la voce può uscire dal computer. */
+import type { Testi } from '../../shared/lingue/index'
 
 type Frase = { transcript: string }
 type Risultato = ArrayLike<Frase> & { isFinal: boolean }
@@ -29,14 +30,18 @@ export function dettaturaDisponibile(): boolean {
 }
 
 /** Chiama onFrase con tutto quello detto da quando è partita. Ritorna la funzione che la ferma. */
-export function avviaDettatura(onFrase: (testo: string) => void, onFine: (errore?: string) => void): () => void {
+export function avviaDettatura(
+  onFrase: (testo: string) => void,
+  onFine: (errore?: string) => void,
+  testi: Testi['dettatura']
+): () => void {
   const Crea = costruttore()
   if (!Crea) {
-    onFine('La dettatura non è disponibile in questo browser.')
+    onFine(testi.assente)
     return () => undefined
   }
   const voce = new Crea()
-  voce.lang = 'it-IT'
+  voce.lang = testi.codice
   voce.continuous = true
   voce.interimResults = true
   let chiusa = false
@@ -58,25 +63,21 @@ export function avviaDettatura(onFrase: (testo: string) => void, onFine: (errore
       return
     }
     if (event.error === 'not-allowed') {
-      chiudi('Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.')
+      chiudi(testi.bloccato)
       return
     }
     // Nella finestra del Mac manca il servizio di riconoscimento: si ferma sempre qui.
     if (event.error === 'network' && navigator.userAgent.includes('Electron')) {
-      chiudi(
-        /Windows/.test(navigator.userAgent)
-          ? 'Qui il microfono non funziona: usa la dettatura di Windows (tasto Windows + H).'
-          : 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).'
-      )
+      chiudi(/Windows/.test(navigator.userAgent) ? testi.usaWindows : testi.usaMac)
       return
     }
-    chiudi('La dettatura non è partita.')
+    chiudi(testi.nonPartita)
   }
   voce.onend = () => chiudi()
   try {
     voce.start()
   } catch {
-    chiudi('La dettatura non è partita.')
+    chiudi(testi.nonPartita)
     return () => undefined
   }
   return () => {

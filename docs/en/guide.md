@@ -22,20 +22,20 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 ## A word about language
 
-Fioca's screens are in **Italian only**, for now. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning.
+Fioca is being translated. The first-run questions, the sidebar and the message box already appear in English if your device is not set to Italian; the other screens are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
 
 It is not only the screens:
 
 - Fioca tells the model to work in Italian, so expect answers in Italian. You can ask for English in your message, or write it in **Come rispondere** (How to answer) in the settings. How reliably models follow this has not been tested.
 - Web search asks for Italian results first, and tries worldwide if it finds nothing.
-- Reading aloud and dictation use Italian.
+- Reading aloud uses Italian. Dictation listens in the language of the message box, Italian or English.
 - The ready-made digest asks for news from Italy and the world.
 
 ## The first time
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-The two questions appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
+The two questions, the sidebar and the message box appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone; for now the rest of Fioca is in Italian only.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
@@ -45,11 +45,11 @@ Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the mode
 
 Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
 
-The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free the memory) takes the model out of memory when you are done: it stays installed.
+The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed.
 
 You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). The model you pick under the message box applies to that chat and becomes the model for new chats, automations included.
 
-The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on the home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model. Web searches leave the computer anyway: on the phone the line says so when **Web** is on.
+The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on your home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model. Web searches leave the computer anyway: on the phone the line says so when **Web** is on.
 
 In the settings you can switch **Server del modello** (Model server) to a server in the OpenAI format (`/v1`). For LM Studio it is usually `http://127.0.0.1:1234/v1`, with no key. OpenAI and OpenRouter need a key: it stays on the computer, encrypted by the system, and the phone never sees it. If the address is not your computer, your chats leave it and the line under the message box says so. With an OpenAI-format server the dot only says whether it answers, and you see the reasoning only if the server sends it.
 
@@ -58,11 +58,11 @@ In the settings you can switch **Server del modello** (Model server) to a server
 - **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays.
 - In the app window, ⌘F (Ctrl+F on Windows) searches the chat, the **Vista** (View) menu makes the text bigger, and the window reopens where you left it. On Windows press **Alt** to show the menu.
 - The pen at the top right starts a new chat (⌘N on Mac, Ctrl+N on Windows). The previous conversation rises as sparks into the candle, which then follows your mouse or finger and brightens as you type. If your system is set to reduce motion, everything stays still.
-- **Web** is on for new chats. The model searches for facts and news, not to rewrite or explain. While it works, next to the candle you read what it is doing and the sites it reads appear one by one. When the answer is done the steps fold into **Ho letto N pagine** (I read N pages), which you can open again, and the sources are underneath. At most 8 rounds.
+- **Web** is on for new chats. The model searches for facts and news, not to rewrite or explain. While it works, next to the candle you read what it is doing and the sites it reads appear one by one. When the answer is done a single line stays above it, for example **Ragionato 12 s · Ho letto 3 pagine** (Thought for 12 s · I read 3 pages), which you can open; the sources are underneath. At most 8 rounds.
 - **Ragiona** (Think) adds a step of reasoning before the answer. It is slower.
 - For sums the model has a calculator, even with **Web** off. Above the answer appears **Ho fatto i conti** (I did the sums): open it to read the numbers it used, which is the thing to check. This needs a model that can use tools.
 - The kind of answer and the model are chosen in the capsule under the message box. **Chat** is ordinary questions and answers. **Digest** (news round-up), **Recap** (summary of a period) and **Analisi** (comparison of sources) produce a report; they follow the instructions in `Documents/llm-locale/prompt_sistema.md` in your home folder, if that file exists, otherwise the ones inside the app.
-- The microphone, next to **Ragiona**, takes dictation in Italian with the browser's speech recognition: where there is one, your voice may leave the computer. **It does not work in Fioca's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
+- The microphone, next to **Ragiona**, takes dictation with the browser's speech recognition, in the language of the message box (Italian or English): where there is one, your voice may leave the computer. **It does not work in Fioca's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
 
 The model always receives today's date and the time of each message, in the time zone of the computer Fioca is installed on.
 
@@ -72,7 +72,7 @@ The **+** attaches a **Foto** (photo) or a **Documento** (document): one photo a
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
 - A **document** is a PDF or a text file, up to 20 MB: the first 120 pages and 150,000 characters are read. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
-- If it does not fit whole (about 39,000 characters with the default context) the box says **lo leggo a parti** (reading it in parts): the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
+- If it does not fit whole (about 39,000 characters with the default context) the box says **lo leggo a parti** (read in parts): the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
 
 ### Files and folders on the computer
 

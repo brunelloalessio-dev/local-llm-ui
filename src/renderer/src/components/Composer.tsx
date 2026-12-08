@@ -8,6 +8,7 @@ import { MODES, type Documento, type Mode } from '../../../shared/types'
 import { avviaDettatura } from '../detta'
 import { preparaDocumento } from '../documento'
 import { preparaFoto } from '../foto'
+import { useLingua } from '../lingua'
 
 export function Composer({
   value,
@@ -53,6 +54,8 @@ export function Composer({
   /** Caratteri di documenti che entrano interi nel contesto. */
   spazio: number
 }) {
+  const { lingua, testi: tutti } = useLingua()
+  const testi = tutti.casella
   const ref = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const docFile = useRef<HTMLInputElement>(null)
@@ -84,7 +87,8 @@ export function Composer({
         fermaDetta.current = null
         setAscolto(false)
         if (errore) setAllegatoErrore(errore)
-      }
+      },
+      tutti.dettatura
     )
   }
 
@@ -100,13 +104,13 @@ export function Composer({
     let errore = ''
     for (const file of files) {
       if (prossimo.length >= MAX_DOCUMENTI) {
-        errore = 'Puoi allegare due documenti.'
+        errore = tutti.allegati.soloDue
         break
       }
       try {
-        prossimo.push(await preparaDocumento(file))
+        prossimo.push(await preparaDocumento(file, tutti.allegati))
       } catch (error) {
-        errore = error instanceof Error ? error.message : 'Questo documento non si legge.'
+        errore = error instanceof Error ? error.message : tutti.allegati.documentoIlleggibile
       }
     }
     setAllegatoErrore(errore)
@@ -118,13 +122,13 @@ export function Composer({
     const foto = voci.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile()
     if (!foto) return
     event.preventDefault()
-    void preparaFoto(foto)
+    void preparaFoto(foto, tutti.allegati)
       .then((data) => {
         setAllegatoErrore('')
         onImage(data)
       })
       .catch((error: unknown) => {
-        setAllegatoErrore(error instanceof Error ? error.message : 'Questa foto non si legge.')
+        setAllegatoErrore(error instanceof Error ? error.message : tutti.allegati.fotoIlleggibile)
       })
   }
 
@@ -139,14 +143,14 @@ export function Composer({
   const canSend = !disabled && Boolean(value.trim() || image || documenti.length) && Boolean(model)
 
   return (
-    <div className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
+    <div lang={lingua} className="border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
       {image && (
         <div className="flex items-center gap-2 px-3 pt-2">
-          <img src={image} alt="Foto allegata" className="h-14 w-14 rounded-xl object-cover" />
+          <img src={image} alt={testi.fotoAllegata} className="h-14 w-14 rounded-xl object-cover" />
           <button
             type="button"
             onClick={() => onImage(null)}
-            aria-label="Togli la foto"
+            aria-label={testi.togliFoto}
             className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
           >
             <X size={16} />
@@ -159,13 +163,13 @@ export function Composer({
             <FileText size={15} className="shrink-0" />
             <span className="truncate">{doc.nome}</span>
             {(doc.tagliato || troppoLunghi(documenti, spazio)) && (
-              <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? 'accorciato' : 'lo leggo a parti'}</span>
+              <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? testi.accorciato : testi.aParti}</span>
             )}
           </span>
           <button
             type="button"
             onClick={() => onDocumenti(documenti.filter((_, i) => i !== index))}
-            aria-label={`Togli ${doc.nome}`}
+            aria-label={testi.togli(doc.nome)}
             className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
           >
             <X size={16} />
@@ -174,7 +178,7 @@ export function Composer({
       ))}
       {allegatoErrore && <p className="px-3 pt-2 text-xs text-red-300">{allegatoErrore}</p>}
       <label className="sr-only" htmlFor="messaggio">
-        Messaggio
+        {testi.messaggio}
       </label>
       <textarea
         id="messaggio"
@@ -182,7 +186,7 @@ export function Composer({
         rows={1}
         value={value}
         disabled={disabled}
-        placeholder={disabled ? 'Il modello non risponde' : 'Chiedi qualcosa'}
+        placeholder={disabled ? testi.modelloMuto : testi.chiedi}
         onChange={(event) => onChange(event.target.value)}
         onPaste={incolla}
         onKeyDown={(event) => {
@@ -205,13 +209,13 @@ export function Composer({
             const scelto = event.target.files?.[0]
             event.target.value = ''
             if (!scelto) return
-            void preparaFoto(scelto)
+            void preparaFoto(scelto, tutti.allegati)
               .then((data) => {
                 setAllegatoErrore('')
                 onImage(data)
               })
               .catch((error: unknown) => {
-                setAllegatoErrore(error instanceof Error ? error.message : 'Questa foto non si legge.')
+                setAllegatoErrore(error instanceof Error ? error.message : tutti.allegati.fotoIlleggibile)
               })
           }}
         />
@@ -232,7 +236,7 @@ export function Composer({
             <button
               type="button"
               disabled={busy}
-              aria-label="Allega"
+              aria-label={testi.allega}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
             >
               <Plus size={18} strokeWidth={1.75} />
@@ -250,37 +254,37 @@ export function Composer({
                 className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
               >
                 <ImageIcon size={15} />
-                Foto
+                {testi.foto}
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => docFile.current?.click()}
                 className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
               >
                 <FileText size={15} />
-                Documento
+                {testi.documento}
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
         <div className="flex h-9 min-w-0 items-center rounded-full bg-white/[0.05]">
           <MenuScelta
-            label="Modalità"
+            label={testi.modalita}
             value={mode}
-            display={MODI_CORTE[mode]}
+            display={testi.modi[mode].corto}
             disabled={busy}
-            items={MODES.map((item) => ({ id: item.id, label: item.label, hint: MODI_HINT[item.id] }))}
+            items={MODES.map(({ id }) => ({ id, label: testi.modi[id].nome, hint: testi.modi[id].aiuto }))}
             onChange={(next) => onMode(next as Mode)}
           />
           <span className="h-4 w-px shrink-0 bg-white/10" aria-hidden="true" />
           <MenuScelta
-            label="Modello"
+            label={testi.modello}
             value={model}
-            display={options.length === 0 ? 'Nessuno' : etichettaModello(model, options)}
+            display={options.length === 0 ? testi.nessuno : etichettaModello(model, options)}
             disabled={busy || options.length === 0}
             compatto
             items={
               options.length === 0
-                ? [{ id: '', label: 'Nessun modello' }]
+                ? [{ id: '', label: testi.nessunModello }]
                 : options.map((name) => ({ id: name, label: etichettaModello(name, options), hint: name }))
             }
             onChange={onModel}
@@ -289,28 +293,28 @@ export function Composer({
         <Flag
           pressed={webSearch}
           disabled={busy}
-          label="Ricerca web"
-          hint="Cerca sul web e legge le pagine utili"
+          label={testi.web.nome}
+          hint={testi.web.aiuto}
           onClick={() => onWebSearch(!webSearch)}
         >
           <Globe size={16} strokeWidth={1.75} />
-          <span className="hidden md:inline">Web</span>
+          <span className="hidden md:inline">{testi.web.corto}</span>
         </Flag>
         <Flag
           pressed={think}
           disabled={busy}
-          label="Ragionamento"
-          hint="Il modello ragiona prima di rispondere. È più lento"
+          label={testi.ragiona.nome}
+          hint={testi.ragiona.aiuto}
           onClick={() => onThink(!think)}
         >
           <Brain size={16} strokeWidth={1.75} />
-          <span className="hidden md:inline">Ragiona</span>
+          <span className="hidden md:inline">{testi.ragiona.corto}</span>
         </Flag>
         <Flag
           pressed={ascolto}
           disabled={busy}
-          label={ascolto ? 'Ferma dettatura' : 'Detta'}
-          hint={ascolto ? 'Tocca per fermare' : 'Scrive quello che dici, in italiano'}
+          label={(ascolto ? testi.ferma : testi.detta).nome}
+          hint={(ascolto ? testi.ferma : testi.detta).aiuto}
           onClick={detta}
         >
           <Mic size={16} strokeWidth={1.75} />
@@ -320,7 +324,7 @@ export function Composer({
           <button
             type="button"
             onClick={onStop}
-            aria-label="Interrompi"
+            aria-label={testi.interrompi}
             className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
           >
             <Square size={12} fill="currentColor" strokeWidth={0} />
@@ -333,7 +337,7 @@ export function Composer({
               onSubmit()
             }}
             disabled={!canSend}
-            aria-label="Invia"
+            aria-label={testi.invia}
             className="tono press flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition disabled:bg-white/15 disabled:text-white/35"
           >
             <ArrowUp size={18} strokeWidth={2.25} />
@@ -343,20 +347,6 @@ export function Composer({
       </div>
     </div>
   )
-}
-
-const MODI_CORTE: Record<Mode, string> = {
-  chat: 'Chat',
-  digest: 'Digest',
-  recap: 'Recap',
-  analisi: 'Analisi'
-}
-
-const MODI_HINT: Record<Mode, string> = {
-  chat: 'Domande e risposte',
-  digest: 'Rassegna di notizie',
-  recap: 'Riassunto di un periodo',
-  analisi: 'Confronto tra fonti'
 }
 
 function nomeCorto(name: string): string {

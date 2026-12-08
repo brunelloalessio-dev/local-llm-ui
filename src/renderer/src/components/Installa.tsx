@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLingua } from '../lingua'
 
 type PromptInstallazione = Event & { prompt: () => Promise<void> }
 
@@ -12,6 +13,7 @@ export function registraPwa(): void {
 
 export function Installa({ className }: { className?: string }) {
   const [evento, setEvento] = useState<PromptInstallazione | null>(null)
+  const { testi } = useLingua()
 
   useEffect(() => {
     const prendi = (event: Event) => {
@@ -33,7 +35,7 @@ export function Installa({ className }: { className?: string }) {
         setEvento(null)
       }}
     >
-      Installa l’app
+      {testi.barra.installa}
     </button>
   )
 }

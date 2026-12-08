@@ -8,7 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Wi
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
 
-Le due domande compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
+Le due domande, la barra a lato e la casella dove si scrive compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti; per ora il resto di Fioca è solo in italiano.
 
 Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
@@ -31,11 +31,11 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Per LM St
 - **Invio** manda, **Maiusc+Invio** va a capo. **Stop**, o **Esc**, ferma la risposta: quello che è già scritto resta.
 - Nella finestra, ⌘F (Ctrl+F su Windows) cerca nella chat, il menu **Vista** ingrandisce il testo, e la finestra si riapre dove l'avevi lasciata. Su Windows il menu compare premendo **Alt**.
 - La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
-- **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita i passaggi si richiudono in **Ho letto N pagine**, che si può riaprire, e le fonti stanno sotto. Al massimo 8 passaggi.
+- **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita resta una riga sola sopra la risposta, per esempio **Ragionato 12 s · Ho letto 3 pagine**, che si può aprire; le fonti stanno sotto. Al massimo 8 passaggi.
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
 - Per i conti il modello ha una calcolatrice, anche con **Web** spento. Sopra la risposta compare **Ho fatto i conti**: aprendolo si leggono i numeri che ci ha messo dentro, che è la cosa da controllare. Serve un modello che sappia usare gli strumenti.
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
-- Il microfono, accanto a **Ragiona**, detta in italiano con il riconoscimento del browser: dove c'è, la voce può uscire dal computer. **Nella finestra di Fioca non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
+- Il microfono, accanto a **Ragiona**, detta con il riconoscimento del browser, nella lingua della casella (italiano o inglese): dove c'è, la voce può uscire dal computer. **Nella finestra di Fioca non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
 
 Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Fioca.
 

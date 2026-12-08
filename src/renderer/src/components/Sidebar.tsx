@@ -18,11 +18,13 @@ import {
   Trash2,
   X
 } from 'lucide-react'
+import type { Testi } from '../../../shared/lingue/index'
 import { PROVE } from '../../../shared/prove'
 import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../shared/quaderni'
 import { Installa } from './Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../shared/types'
 import { Mark } from './Mark'
+import { useLingua } from '../lingua'
 import { NomeFioca } from './NomeFioca'
 
 function estratto(conversation: Conversation, filtro: string): string {
@@ -40,17 +42,19 @@ function estratto(conversation: Conversation, filtro: string): string {
   return ''
 }
 
-function groupLabel(timestamp: number): string {
+type Gruppo = keyof Testi['barra']['gruppi']
+
+function gruppoDi(timestamp: number): Gruppo {
   const date = new Date(timestamp)
   const now = new Date()
   const start = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
   const day = start(now)
   const then = start(date)
   const diff = Math.round((day - then) / 86400000)
-  if (diff <= 0) return 'Oggi'
-  if (diff === 1) return 'Ieri'
-  if (diff < 7) return 'Ultimi 7 giorni'
-  return 'Precedenti'
+  if (diff <= 0) return 'oggi'
+  if (diff === 1) return 'ieri'
+  if (diff < 7) return 'settimana'
+  return 'prima'
 }
 
 const CARTELLE = 'lume-cartelle'
@@ -114,6 +118,8 @@ export function Sidebar({
   onProve: () => void
   onClose: () => void
 }) {
+  const { lingua, testi: tutti } = useLingua()
+  const testi = tutti.barra
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
@@ -134,16 +140,16 @@ export function Sidebar({
   const inCartella = (conversation: Conversation) => progetti.some((progetto) => progetto.id === conversation.quadernoId)
 
   // Cercando, le cartelle spariscono: i risultati stanno tutti in un elenco solo.
-  const groups: { label: string; items: Conversation[] }[] = []
+  const groups: { id: Gruppo; items: Conversation[] }[] = []
   for (const conversation of visibili) {
     if (!filtro && !conversation.fissata && inCartella(conversation)) continue
-    const label = conversation.fissata ? 'Fissate' : groupLabel(conversation.updatedAt)
-    const current = groups.find((group) => group.label === label)
+    const id = conversation.fissata ? 'fissate' : gruppoDi(conversation.updatedAt)
+    const current = groups.find((group) => group.id === id)
     if (current) current.items.push(conversation)
-    else groups.push({ label, items: [conversation] })
+    else groups.push({ id, items: [conversation] })
   }
-  const inCima = filtro ? [] : groups.filter((group) => group.label === 'Fissate')
-  const sotto = filtro ? groups : groups.filter((group) => group.label !== 'Fissate')
+  const inCima = filtro ? [] : groups.filter((group) => group.id === 'fissate')
+  const sotto = filtro ? groups : groups.filter((group) => group.id !== 'fissate')
 
   const [aperte, setAperte] = useState(cartelleRicordate)
   const attivaIn = conversations.find((conversation) => conversation.id === activeId)?.quadernoId
@@ -179,7 +185,7 @@ export function Sidebar({
                 setEditing(null)
               }}
               className="w-full rounded-lg border border-white/15 bg-black px-2.5 py-2 text-sm outline-none"
-              aria-label="Nuovo titolo"
+              aria-label={testi.nuovoTitolo}
             />
           </form>
         ) : (
@@ -196,7 +202,7 @@ export function Sidebar({
                 setDraft(conversation.title)
               }}
               className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
-              aria-label={conversation.fissata ? `${conversation.title}, fissata` : undefined}
+              aria-label={conversation.fissata ? testi.fissata(conversation.title) : undefined}
             >
               <span className="flex w-full min-w-0 items-center gap-1.5">
                 {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
@@ -205,11 +211,11 @@ export function Sidebar({
               {pezzo && <span className="mt-0.5 w-full truncate text-xs text-white/40">{pezzo}</span>}
             </button>
             {streamingConversationId === conversation.id && (
-              <span className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label="In generazione" />
+              <span className="mr-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label={testi.inGenerazione} />
             )}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <button type="button" aria-label="Azioni conversazione" className={`mr-1 ${PUNTINI}`}>
+                <button type="button" aria-label={testi.azioni} className={`mr-1 ${PUNTINI}`}>
                   <MoreHorizontal size={16} />
                 </button>
               </DropdownMenu.Trigger>
@@ -225,7 +231,7 @@ export function Sidebar({
                     onSelect={() => onFissa(conversation.id, !conversation.fissata)}
                   >
                     <Pin size={14} />
-                    {conversation.fissata ? 'Togli dalla cima' : fissate >= 2 ? 'Già due in cima' : 'Fissa in cima'}
+                    {conversation.fissata ? testi.togli : fissate >= 2 ? testi.giaDue : testi.fissa}
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     className={VOCE}
@@ -235,14 +241,14 @@ export function Sidebar({
                     }}
                   >
                     <Pencil size={14} />
-                    Rinomina
+                    {testi.rinomina}
                   </DropdownMenu.Item>
                   {/* Voci in fila e non un sottomenu: sul telefono un sottomenu si chiude prima di toccarlo. */}
                   {progetti.length > 0 && (
                     <>
                       <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
                       <DropdownMenu.Label className="px-2.5 py-1 text-[11px] uppercase tracking-wide text-white/40">
-                        Sposta in
+                        {testi.sposta}
                       </DropdownMenu.Label>
                       {progetti
                         .filter((progetto) => progetto.id !== dove)
@@ -262,7 +268,7 @@ export function Sidebar({
                       {dove !== base.id && (
                         <DropdownMenu.Item className={VOCE} onSelect={() => onSposta(conversation.id, base.id)}>
                           <FolderInput size={14} />
-                          Fuori dai progetti
+                          {testi.fuori}
                         </DropdownMenu.Item>
                       )}
                       <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
@@ -270,7 +276,7 @@ export function Sidebar({
                   )}
                   <DropdownMenu.Item className={`${VOCE} text-red-300`} onSelect={() => onDelete(conversation.id)}>
                     <Trash2 size={14} />
-                    Elimina
+                    {testi.elimina}
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -281,9 +287,9 @@ export function Sidebar({
     )
   }
 
-  const gruppo = (group: { label: string; items: Conversation[] }) => (
-    <div key={group.label}>
-      <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{group.label}</div>
+  const gruppo = (group: { id: Gruppo; items: Conversation[] }) => (
+    <div key={group.id}>
+      <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{testi.gruppi[group.id]}</div>
       <ul className="space-y-0.5">{group.items.map(riga)}</ul>
     </div>
   )
@@ -293,26 +299,26 @@ export function Sidebar({
   const loaded =
     online && (!memoria || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
   const statusText = !status
-    ? 'Controllo…'
+    ? testi.controllo
     : !online
       ? memoria
-        ? 'Ollama non attivo'
-        : 'Server non attivo'
+        ? testi.ollamaSpento
+        : testi.serverSpento
       : !memoria
-        ? 'Server attivo'
+        ? testi.serverAcceso
         : loaded
-          ? 'Ollama attivo'
-          : 'Modello non caricato'
+          ? testi.ollamaAcceso
+          : testi.nonCaricato
 
   return (
-    <aside className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
+    <aside lang={lingua} className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
       <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
         <div className="flex items-center gap-2">
           <Mark size={22} />
           <NomeFioca className="text-lg font-semibold tracking-tight" />
         </div>
-        <button type="button" onClick={onClose} aria-label="Chiudi" className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
+        <button type="button" onClick={onClose} aria-label={testi.chiudi} className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10">
           <X size={20} />
         </button>
       </div>
@@ -327,7 +333,7 @@ export function Sidebar({
           className="press flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/90 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
         >
           <Plus size={16} strokeWidth={1.75} />
-          Nuova chat
+          {testi.nuovaChat}
         </button>
         {onAutomazioni && (
           <button
@@ -336,7 +342,7 @@ export function Sidebar({
             className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
           >
             <Clock size={16} strokeWidth={1.75} />
-            Automazioni
+            {testi.automazioni}
           </button>
         )}
         <label className="mt-2 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
@@ -344,32 +350,32 @@ export function Sidebar({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cerca"
-            aria-label="Cerca titolo e messaggi"
+            placeholder={testi.cerca}
+            aria-label={testi.cercaDove}
             className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35 md:text-sm"
           />
         </label>
       </div>
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2 pb-3" aria-label="Conversazioni">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2 pb-3" aria-label={testi.elenco}>
         {inCima.map(gruppo)}
         {!filtro && (
           <div>
             <div className="flex items-center justify-between pb-1 pl-2.5 pr-1">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-white/50">Progetti</span>
+              <span className="text-[11px] font-medium uppercase tracking-wide text-white/50">{testi.progetti}</span>
               <button
                 type="button"
                 onClick={() => onProgetto('')}
                 // Oltre il massimo il nuovo si perderebbe in silenzio.
                 disabled={progetti.length >= MAX_PROGETTI}
-                aria-label="Nuovo progetto"
-                title={progetti.length >= MAX_PROGETTI ? `Al massimo ${MAX_PROGETTI} progetti` : 'Nuovo progetto'}
+                aria-label={testi.nuovoProgetto}
+                title={progetti.length >= MAX_PROGETTI ? testi.troppiProgetti(MAX_PROGETTI) : testi.nuovoProgetto}
                 className="grid h-9 w-9 place-items-center rounded-md text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-30 md:h-6 md:w-6"
               >
                 <FolderPlus size={15} strokeWidth={1.75} />
               </button>
             </div>
             {progetti.length === 0 && (
-              <p className="px-2.5 text-xs leading-5 text-white/35">Una cartella di chat con le sue istruzioni.</p>
+              <p className="px-2.5 text-xs leading-5 text-white/35">{testi.cosEUnProgetto}</p>
             )}
             <ul className="space-y-0.5">
               {progetti.map((progetto) => {
@@ -388,11 +394,11 @@ export function Sidebar({
                         {aperta ? <ChevronDown size={14} className="shrink-0 text-white/45" /> : <ChevronRight size={14} className="shrink-0 text-white/45" />}
                         {aperta ? <FolderOpen size={15} strokeWidth={1.75} className="shrink-0" /> : <Folder size={15} strokeWidth={1.75} className="shrink-0" />}
                         <span className="truncate">{progetto.nome}</span>
-                        {!aperta && scrive && <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label="In generazione" />}
+                        {!aperta && scrive && <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" aria-label={testi.inGenerazione} />}
                       </button>
                       <DropdownMenu.Root>
                         <DropdownMenu.Trigger asChild>
-                          <button type="button" aria-label={`Azioni del progetto ${progetto.nome}`} className={PUNTINI}>
+                          <button type="button" aria-label={testi.azioniProgetto(progetto.nome)} className={PUNTINI}>
                             <MoreHorizontal size={16} />
                           </button>
                         </DropdownMenu.Trigger>
@@ -400,7 +406,7 @@ export function Sidebar({
                           <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
                             <DropdownMenu.Item className={VOCE} onSelect={() => onProgetto(progetto.id)}>
                               <Pencil size={14} />
-                              Istruzioni
+                              {testi.istruzioni}
                             </DropdownMenu.Item>
                           </DropdownMenu.Content>
                         </DropdownMenu.Portal>
@@ -411,8 +417,8 @@ export function Sidebar({
                           segna(progetto.id, true)
                           onNewIn(progetto.id)
                         }}
-                        aria-label={`Nuova chat in ${progetto.nome}`}
-                        title="Nuova chat in questo progetto"
+                        aria-label={testi.nuovaChatIn(progetto.nome)}
+                        title={testi.nuovaChatQui}
                         className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-md text-white/70 hover:bg-white/10 hover:text-white md:h-6 md:w-6"
                       >
                         <Plus size={16} strokeWidth={1.75} />
@@ -421,7 +427,7 @@ export function Sidebar({
                     {aperta && (
                       <ul className="space-y-0.5 pl-5">
                         {dentro.map(riga)}
-                        {dentro.length === 0 && <li className="px-2.5 py-1 text-xs text-white/35">Premi + per iniziare.</li>}
+                        {dentro.length === 0 && <li className="px-2.5 py-1 text-xs text-white/35">{testi.premiPiu}</li>}
                       </ul>
                     )}
                   </li>
@@ -431,9 +437,9 @@ export function Sidebar({
           </div>
         )}
         {sotto.map(gruppo)}
-        {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">Le chat restano sul tuo computer.</p>}
+        {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">{testi.vuoto}</p>}
         {conversations.length > 0 && visibili.length === 0 && (
-          <p className="px-2.5 text-sm text-white/35">Nessuna chat con questo nome.</p>
+          <p className="px-2.5 text-sm text-white/35">{testi.nessunRisultato}</p>
         )}
       </nav>
       <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
@@ -442,20 +448,20 @@ export function Sidebar({
           <span className="truncate">{statusText}</span>
         </div>
         {online && memoria && !loaded && model && (
-          <p className="px-2 text-[11px] leading-4 text-amber-100/80">«{model}» non è in memoria. La prima risposta lo carica.</p>
+          <p className="px-2 text-[11px] leading-4 text-amber-100/80">{testi.nonInMemoria(model)}</p>
         )}
         {online && !memoria && (
-          <p className="px-2 text-[11px] leading-4 text-white/45">Con questo server la memoria non si libera da qui.</p>
+          <p className="px-2 text-[11px] leading-4 text-white/45">{testi.memoriaAltrove}</p>
         )}
         {online && memoria && loaded && (
           <button
             type="button"
             onClick={onUnload}
             disabled={unloading || streamingConversationId !== null}
-            title="Toglie il modello dalla memoria. La prossima risposta lo ricarica."
+            title={testi.liberaSpiegazione}
             className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
           >
-            {unloading ? 'Libero la memoria…' : 'Libera la memoria'}
+            {unloading ? testi.libero : testi.libera}
           </button>
         )}
         {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
@@ -465,7 +471,7 @@ export function Sidebar({
           className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
         >
           <ListChecks size={15} strokeWidth={1.75} />
-          Prime prove
+          {testi.primeProve}
           {proveFatte < PROVE.length && (
             <span className="ml-auto text-xs text-white/45">
               {proveFatte}/{PROVE.length}
@@ -478,7 +484,7 @@ export function Sidebar({
           className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
         >
           <Settings size={15} strokeWidth={1.75} />
-          Impostazioni
+          {testi.impostazioni}
         </button>
         <Installa className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
       </div>

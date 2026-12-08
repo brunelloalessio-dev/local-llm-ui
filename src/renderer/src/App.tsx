@@ -5,6 +5,7 @@ import { conDocumenti, documentiDi } from '../../shared/allegati'
 import { mettiVoce, unisciPezzo } from '../../shared/pezzi'
 import { restaSu } from '../../shared/schermo'
 import { servizioEsterno } from '../../shared/modello'
+import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { daAvvisare, inScadenza, segnoScadenza } from '../../shared/archivio'
 import type { Prova } from '../../shared/prove'
 import type { ChatEvent, Conversation, Documento, Mode, OllamaStatus, PersistedState, Settings, Versione } from '../../shared/types'
@@ -22,6 +23,7 @@ import { PrimeProve, useProve } from './components/PrimeProve'
 import { allegaLetti } from './dalComputer'
 import { cercaServer, ricordaServer } from './remoteClient'
 import { chiudiAvvio } from './avvio'
+import { LinguaContext } from './lingua'
 import { SettingsModal } from './components/SettingsModal'
 import { Sidebar } from './components/Sidebar'
 
@@ -509,7 +511,7 @@ export default function App() {
         if (letti.esito === 'annulla') return
         if (letti.esito === 'errore') return setSuggerimento(letti.errore)
         if (letti.esito === 'letti') {
-          const uniti = await allegaLetti(letti.elementi, allegata, docs)
+          const uniti = await allegaLetti(letti.elementi, allegata, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
           allegata = uniti.foto
           docs = uniti.documenti
         }
@@ -809,6 +811,7 @@ export default function App() {
   const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
 
   return (
+    <LinguaContext.Provider value={linguaDa(impostazioni.lingua, navigator.language)}>
     <Tooltip.Provider delayDuration={350}>
     <div ref={shell} className="flex h-full">
       <div className="menu-presa" aria-hidden="true" />
@@ -1049,6 +1052,7 @@ export default function App() {
       )}
     </div>
     </Tooltip.Provider>
+    </LinguaContext.Provider>
   )
 }
 

@@ -5,7 +5,7 @@
 [Italiano](README.md)
 
 > [!NOTE]
-> **Fioca speaks Italian.** The app's screens are in Italian only, for now. Fioca also tells the model to work in Italian, searches the web with Italian results first, and reads aloud and takes dictation in Italian. These English pages give every button its Italian name, with the English meaning next to it.
+> **Fioca speaks Italian, and is learning English.** The first-run questions, the sidebar and the message box are already in English; the other screens are still in Italian. Fioca also tells the model to work in Italian, searches the web with Italian results first, and reads aloud in Italian. These English pages give every button its Italian name, with the English meaning next to it.
 
 <p align="center">
   <img src="docs/immagini/fioca-computer.png" alt="Fioca on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">
