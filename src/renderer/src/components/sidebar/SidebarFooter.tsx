@@ -1,0 +1,92 @@
+import { ListChecks, Settings } from 'lucide-react'
+import { PROVE } from '../../../../shared/prove'
+import type { OllamaStatus } from '../../../../shared/types'
+import { useLingua } from '../../lingua'
+import { Installa } from '../phone/Installa'
+
+/** The bottom of the sidebar: model status, first steps and settings. */
+export function SidebarFooter({
+  status,
+  model,
+  streamingConversationId,
+  onUnload,
+  unloading,
+  onOpenSettings,
+  proveFatte,
+  onProve
+}: {
+  status: OllamaStatus | null
+  model: string
+  streamingConversationId: string | null
+  onUnload: () => void
+  unloading: boolean
+  onOpenSettings: () => void
+  proveFatte: number
+  onProve: () => void
+}) {
+  const testi = useLingua().testi.barra
+  const online = status?.online === true
+  const memoria = status?.gestisceMemoria !== false
+  const loaded =
+    online && (!memoria || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
+  const statusText = !status
+    ? testi.controllo
+    : !online
+      ? memoria
+        ? testi.ollamaSpento
+        : testi.serverSpento
+      : !memoria
+        ? testi.serverAcceso
+        : loaded
+          ? testi.ollamaAcceso
+          : testi.nonCaricato
+
+  return (
+    <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
+      <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
+        <span className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`} />
+        <span className="truncate">{statusText}</span>
+      </div>
+      {online && memoria && !loaded && model && (
+        <p className="px-2 text-[11px] leading-4 text-amber-100/80">{testi.nonInMemoria(model)}</p>
+      )}
+      {online && !memoria && (
+        <p className="px-2 text-[11px] leading-4 text-white/45">{testi.memoriaAltrove}</p>
+      )}
+      {online && memoria && loaded && (
+        <button
+          type="button"
+          onClick={onUnload}
+          disabled={unloading || streamingConversationId !== null}
+          title={testi.liberaSpiegazione}
+          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
+        >
+          {unloading ? testi.libero : testi.libera}
+        </button>
+      )}
+      {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
+      <button
+        type="button"
+        onClick={onProve}
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
+      >
+        <ListChecks size={15} strokeWidth={1.75} />
+        {testi.primeProve}
+        {proveFatte < PROVE.length && (
+          <span className="ml-auto text-xs text-white/45">
+            {proveFatte}/{PROVE.length}
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
+      >
+        <Settings size={15} strokeWidth={1.75} />
+        {testi.impostazioni}
+      </button>
+      <Installa className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
+    </div>
+  )
+}

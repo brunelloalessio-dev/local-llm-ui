@@ -8,69 +8,25 @@ import {
   FolderInput,
   FolderOpen,
   FolderPlus,
-  ListChecks,
   MoreHorizontal,
   Pencil,
   Pin,
   Plus,
   Search,
-  Settings,
   Trash2,
   X
 } from 'lucide-react'
-import type { Testi } from '../../../../shared/lingue/index'
-import { PROVE } from '../../../../shared/prove'
 import { MAX_PROGETTI, progettiDi, quadernoBase } from '../../../../shared/quaderni'
-import { Installa } from '../phone/Installa'
 import type { Conversation, OllamaStatus, Quaderno } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
 import { useLingua } from '../../lingua'
+import { SidebarFooter } from './SidebarFooter'
 import { NomeFioca } from '../common/NomeFioca'
+import { estratto, type Gruppo, gruppoDi, CARTELLE, cartelleRicordate } from './chatList'
 
-function estratto(conversation: Conversation, filtro: string): string {
-  for (const message of conversation.messages) {
-    const pezzi = [message.content, ...(message.versioni || []).map((versione) => versione.content)]
-    for (const pezzo of pezzi) {
-      const basso = pezzo.toLocaleLowerCase('it')
-      const at = basso.indexOf(filtro)
-      if (at < 0) continue
-      const da = Math.max(0, at - 28)
-      const testo = pezzo.slice(da, at + filtro.length + 42).replace(/\s+/g, ' ').trim()
-      return da > 0 ? `…${testo}` : testo
-    }
-  }
-  return ''
-}
-
-type Gruppo = keyof Testi['barra']['gruppi']
-
-function gruppoDi(timestamp: number): Gruppo {
-  const date = new Date(timestamp)
-  const now = new Date()
-  const start = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
-  const day = start(now)
-  const then = start(date)
-  const diff = Math.round((day - then) / 86400000)
-  if (diff <= 0) return 'oggi'
-  if (diff === 1) return 'ieri'
-  if (diff < 7) return 'settimana'
-  return 'prima'
-}
-
-const CARTELLE = 'lume-cartelle'
 const VOCE = 'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 outline-none data-[disabled]:cursor-default data-[disabled]:text-white/30 data-[highlighted]:bg-white/10'
 const MENU = 'z-20 w-48 rounded-xl border border-white/10 bg-[#1a1a1a] p-1 text-sm shadow-xl'
 const PUNTINI = 'rounded-md p-1 text-white/45 opacity-100 hover:bg-white/10 hover:text-white focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 data-[state=open]:opacity-100'
-
-/** Quali cartelle sono aperte, ricordate su questo dispositivo. */
-function cartelleRicordate(): Record<string, boolean> {
-  try {
-    const lette = JSON.parse(localStorage.getItem(CARTELLE) || '{}') as unknown
-    return lette && typeof lette === 'object' ? (lette as Record<string, boolean>) : {}
-  } catch {
-    return {}
-  }
-}
 
 export function Sidebar({
   quaderni,
@@ -294,22 +250,6 @@ export function Sidebar({
     </div>
   )
 
-  const online = status?.online === true
-  const memoria = status?.gestisceMemoria !== false
-  const loaded =
-    online && (!memoria || status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
-  const statusText = !status
-    ? testi.controllo
-    : !online
-      ? memoria
-        ? testi.ollamaSpento
-        : testi.serverSpento
-      : !memoria
-        ? testi.serverAcceso
-        : loaded
-          ? testi.ollamaAcceso
-          : testi.nonCaricato
-
   return (
     <aside lang={lingua} className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]">
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
@@ -442,52 +382,16 @@ export function Sidebar({
           <p className="px-2.5 text-sm text-white/35">{testi.nessunRisultato}</p>
         )}
       </nav>
-      <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
-        <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
-          <span className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`} />
-          <span className="truncate">{statusText}</span>
-        </div>
-        {online && memoria && !loaded && model && (
-          <p className="px-2 text-[11px] leading-4 text-amber-100/80">{testi.nonInMemoria(model)}</p>
-        )}
-        {online && !memoria && (
-          <p className="px-2 text-[11px] leading-4 text-white/45">{testi.memoriaAltrove}</p>
-        )}
-        {online && memoria && loaded && (
-          <button
-            type="button"
-            onClick={onUnload}
-            disabled={unloading || streamingConversationId !== null}
-            title={testi.liberaSpiegazione}
-            className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
-          >
-            {unloading ? testi.libero : testi.libera}
-          </button>
-        )}
-        {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
-        <button
-          type="button"
-          onClick={onProve}
-          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
-        >
-          <ListChecks size={15} strokeWidth={1.75} />
-          {testi.primeProve}
-          {proveFatte < PROVE.length && (
-            <span className="ml-auto text-xs text-white/45">
-              {proveFatte}/{PROVE.length}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
-        >
-          <Settings size={15} strokeWidth={1.75} />
-          {testi.impostazioni}
-        </button>
-        <Installa className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
-      </div>
+      <SidebarFooter
+        status={status}
+        model={model}
+        streamingConversationId={streamingConversationId}
+        onUnload={onUnload}
+        unloading={unloading}
+        onOpenSettings={onOpenSettings}
+        proveFatte={proveFatte}
+        onProve={onProve}
+      />
     </aside>
   )
 }
