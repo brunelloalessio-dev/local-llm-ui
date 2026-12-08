@@ -4,7 +4,7 @@ import { compactPages, retainChats, compareChats } from '../../shared/retention'
 import { readBackup } from '../../shared/backup'
 import { scriviQuaderni } from '../quaderniFile'
 import { notebookNote, baseNotebook } from '../../shared/notebooks'
-import type { ArchivioFile } from '../../shared/types'
+import type { BackupFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
 import { cartellaCopie, giorno, persist } from './disk'
@@ -47,7 +47,7 @@ export function sistemaArchivio(): boolean {
  *
  * @returns the content of «Scarica una copia»
  */
-export function esportaArchivio(): ArchivioFile {
+export function esportaArchivio(): BackupFile {
   return {
     lume: 1,
     esportato: Date.now(),

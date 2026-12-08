@@ -159,7 +159,7 @@ export type Conversation = {
 }
 
 /** The answer the computer is writing, if any. */
-export type InCorso = { conversationId: string; messageId: string }
+export type InProgress = { conversationId: string; messageId: string }
 
 /** The whole state: what is saved on disk and what the screens receive. */
 export type PersistedState = {
@@ -173,7 +173,7 @@ export type PersistedState = {
   /** Data created just now, and the first-start questions are still unanswered. */
   daScegliere?: boolean
   /** Only in the snapshots sent to a screen: it is not on disk. */
-  inCorso?: InCorso | null
+  inCorso?: InProgress | null
 }
 
 /** How the model server is doing. */
@@ -247,7 +247,7 @@ export type RewindResult = {
 }
 
 /** A backup file. ! `lume: 1` marks the format and must stay. */
-export type ArchivioFile = {
+export type BackupFile = {
   lume: 1
   esportato: number
   quaderni: Notebook[]
@@ -256,7 +256,7 @@ export type ArchivioFile = {
 }
 
 /** Result of restoring a backup. */
-export type ImportaRisultato = {
+export type ImportResult = {
   ok: boolean
   errore?: string
   /** Chats of the backup that cannot be read. */
@@ -267,14 +267,14 @@ export type ImportaRisultato = {
 }
 
 /** Result of compacting a chat. */
-export type CompattaRisultato = {
+export type CompactResult = {
   ok: boolean
   errore?: string
   state: PersistedState
 }
 
 /** Result of an operation on an automation. */
-export type AutomazioneRisultato = {
+export type AutomationResult = {
   ok: boolean
   errore?: string
   /** The chat it is writing in, after trying it now. */
@@ -294,7 +294,7 @@ export const LIMITS = {
 }
 
 /** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
-export type Comando = 'new-chat' | 'settings' | `apri:${string}`
+export type Command = 'new-chat' | 'settings' | `apri:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).
@@ -310,10 +310,10 @@ export type LumeApi = {
   deleteConversation: (id: string) => Promise<PersistedState>
   /** Brings back a chat deleted since Fioca was opened. */
   ripristinaConversazione: (id: string) => Promise<PersistedState>
-  fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
+  fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
-  compattaChat: (id: string) => Promise<CompattaRisultato>
-  decidiMemoria: (conversationId: string, messageId: string, tieni: boolean) => Promise<PersistedState>
+  compattaChat: (id: string) => Promise<CompactResult>
+  decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
     id: string,
@@ -322,35 +322,35 @@ export type LumeApi = {
   startChat: (request: ChatStart) => void
   stopChat: () => void
   onChatEvent: (callback: (event: ChatEvent) => void) => () => void
-  onCommand: (callback: (command: Comando) => void) => () => void
+  onCommand: (callback: (command: Command) => void) => () => void
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
-  leggiArchivio: () => Promise<ArchivioFile>
+  leggiArchivio: () => Promise<BackupFile>
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
-  importaArchivio: (file: unknown) => Promise<ImportaRisultato>
+  importaArchivio: (file: unknown) => Promise<ImportResult>
   pickPython: () => Promise<string | null>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
   /** Creates or changes: without an id it is new. From another device only with the code on. */
-  salvaAutomazione: (automazione: Partial<Automation>) => Promise<AutomazioneRisultato>
-  eliminaAutomazione: (id: string) => Promise<AutomazioneRisultato>
+  salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>
+  eliminaAutomazione: (id: string) => Promise<AutomationResult>
   /** Starts right away, in a new chat. */
-  provaAutomazione: (id: string) => Promise<AutomazioneRisultato>
+  provaAutomazione: (id: string) => Promise<AutomationResult>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>
   /** Only in the computer's window: downloads and installs, not to be asked from outside. */
-  preparazione?: PreparazioneApi
+  preparazione?: SetupApi
   /**
    * Only in the computer's window: reads the files written in the message, after permission.
    * `modello` is the chat's model: if it goes online, the permission request says so.
    */
-  guardaPercorsi?: (testo: string, gia: GiaAllegati, modello: string) => Promise<FileGuardati>
+  guardaPercorsi?: (text: string, already: AlreadyAttached, model: string) => Promise<InspectedFiles>
 }
 
 /** What the message already has attached, so it is not added twice. */
-export type GiaAllegati = { documenti: string[]; foto: boolean }
+export type AlreadyAttached = { documenti: string[]; foto: boolean }
 
 /** Outcome of reading the files written in a message. */
-export type FileGuardati =
+export type InspectedFiles =
   | { esito: 'niente' | 'annulla' }
   | { esito: 'errore'; errore: string }
   | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array }[] }
@@ -369,38 +369,38 @@ export type RemoteInfo = {
 }
 
 /** A model suggested for this computer. */
-export type ModelloConsigliato = { nome: string; peso: string; numCtx: number }
+export type RecommendedModel = { nome: string; peso: string; numCtx: number }
 
 /** Progress of a model download, in bytes. */
-export type Scaricamento = { nome: string; fatto: number; totale: number; errore?: string; finito?: boolean }
+export type DownloadProgress = { nome: string; fatto: number; totale: number; errore?: string; finito?: boolean }
 
 /** State of web search: ready, to be set up, or Python is missing. */
-export type Ricerca = { stato: 'pronta' | 'da-preparare' | 'manca-python'; inCorso?: boolean; errore?: string }
+export type SearchSetup = { stato: 'pronta' | 'da-preparare' | 'manca-python'; inCorso?: boolean; errore?: string }
 
 /** What is needed to start, as it stands now. */
-export type Preparazione = {
+export type SetupState = {
   memoriaGb: number
   videoGb: number | null
-  consigliato: ModelloConsigliato
+  consigliato: RecommendedModel
   status: OllamaStatus
   modello: string
-  scaricamento: Scaricamento | null
-  ricerca: Ricerca
+  scaricamento: DownloadProgress | null
+  ricerca: SearchSetup
   dispositivoVisto: boolean
 }
 
 /** Result of the trial question to the model. */
-export type EsitoProva = { ok: boolean; secondi: number; testo?: string; errore?: string }
+export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore?: string }
 
 /** Setup calls, window only. ! Never add them to operations.ts. */
-export type PreparazioneApi = {
+export type SetupApi = {
   /** With `ricontrolla`, Python is checked again too, which takes a few seconds. */
-  stato: (ricontrolla?: boolean) => Promise<Preparazione>
-  scarica: (nome: string) => Promise<void>
+  stato: (recheck?: boolean) => Promise<SetupState>
+  scarica: (name: string) => Promise<void>
   ferma: () => Promise<void>
-  usa: (nome: string) => Promise<void>
-  prova: () => Promise<EsitoProva>
-  preparaRicerca: () => Promise<Ricerca>
+  usa: (name: string) => Promise<void>
+  prova: () => Promise<TrialResult>
+  preparaRicerca: () => Promise<SearchSetup>
   /** True the first time: then the two questions must be asked. */
   primaVolta: () => Promise<boolean>
   sceltaFatta: () => Promise<void>

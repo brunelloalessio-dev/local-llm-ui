@@ -1,6 +1,6 @@
 import { MAX_ATTACHMENTS } from '../../shared/attachments'
 import type { Testi } from '../../shared/lingue/index'
-import type { Attachment, FileGuardati } from '../../shared/types'
+import type { Attachment, InspectedFiles } from '../../shared/types'
 import { preparaDocumento } from './documento'
 import { preparaFoto } from './foto'
 
@@ -15,7 +15,7 @@ import { preparaFoto } from './foto'
  * @throws If there would be a second photo or more than `MAX_ATTACHMENTS` documents.
  */
 export async function allegaLetti(
-  elementi: Extract<FileGuardati, { esito: 'letti' }>['elementi'],
+  elementi: Extract<InspectedFiles, { esito: 'letti' }>['elementi'],
   foto: string | null,
   documenti: Attachment[],
   testi: Testi['allegati']

@@ -11,7 +11,7 @@ import { dirname, join } from 'path'
 import { isInstalled, recommendedModel } from '../shared/recommendedModel'
 import { isVersionEnough } from '../shared/python'
 import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
-import type { EsitoProva, Preparazione, PreparazioneApi, Ricerca, Scaricamento } from '../shared/types'
+import type { TrialResult, SetupState, SetupApi, SearchSetup, DownloadProgress } from '../shared/types'
 import { rispostaInCorso } from './chat'
 import { pubblica } from './flusso'
 import { ollamaStatus, streamChat } from './ollama'
@@ -113,16 +113,16 @@ async function pythonDiSistema(): Promise<[string, string[]] | null> {
 }
 
 /** Last known state of web search, whether it is being set up, and the check in progress. */
-let ricerca: Ricerca | null = null
+let ricerca: SearchSetup | null = null
 let preparando = false
-let inControllo: Promise<Ricerca> | null = null
+let inControllo: Promise<SearchSetup> | null = null
 
 /**
  * Checks web search again. Simultaneous requests wait for the same check.
  *
  * @returns the new state
  */
-function aggiornaRicerca(): Promise<Ricerca> {
+function aggiornaRicerca(): Promise<SearchSetup> {
   inControllo ??= controllaRicerca()
     .then((esito) => (ricerca = esito))
     .finally(() => (inControllo = null))
@@ -134,7 +134,7 @@ function aggiornaRicerca(): Promise<Ricerca> {
  *
  * @returns the state
  */
-async function controllaRicerca(): Promise<Ricerca> {
+async function controllaRicerca(): Promise<SearchSetup> {
   const python = getSettings().pythonPath
   // Besides Python, strumenti.py only needs the library.
   if (python && existsSync(python) && (await esegui(python, ['-c', 'import ddgs'], 60_000)).ok) return { stato: 'pronta' }
@@ -159,7 +159,7 @@ function requisiti(): string {
  * @param esito - the command's outcome
  * @returns the state to show
  */
-function nonRiuscita(frase: string, esito: Esito): Ricerca {
+function nonRiuscita(frase: string, esito: Esito): SearchSetup {
   const ultima = esito.errori.trim().split('\n').filter(Boolean).pop() || ''
   ricerca = { stato: 'da-preparare', errore: `${frase} ${ultima.slice(0, 200)}`.trim() }
   return ricerca
@@ -170,7 +170,7 @@ function nonRiuscita(frase: string, esito: Esito): Ricerca {
  *
  * @returns the resulting state
  */
-async function preparaRicerca(): Promise<Ricerca> {
+async function preparaRicerca(): Promise<SearchSetup> {
   if (preparando) return { stato: 'da-preparare', inCorso: true }
   preparando = true
   try {
@@ -192,7 +192,7 @@ async function preparaRicerca(): Promise<Ricerca> {
 }
 
 /** The model download in progress, and what stops it. */
-let scaricamento: Scaricamento | null = null
+let scaricamento: DownloadProgress | null = null
 let fermo: AbortController | null = null
 
 /**
@@ -243,7 +243,7 @@ const INTERROTTO = 'Lo scaricamento si è interrotto. Riprova: riparte da dove e
  * @param segnale - aborts the download
  * @throws with a readable message on failure
  */
-async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promise<void> {
+async function scaricaDaOllama(stato: DownloadProgress, segnale: AbortSignal): Promise<void> {
   const radice = getSettings().ollamaUrl.replace(/\/+$/, '')
   const risposta = await fetch(`${radice}/api/pull`, {
     method: 'POST',
@@ -293,7 +293,7 @@ async function scaricaDaOllama(stato: Scaricamento, segnale: AbortSignal): Promi
 function scarica(nome: string): void {
   if (scaricamento && !scaricamento.finito && !scaricamento.errore) return
   if (!/^[\w.:/-]{1,120}$/.test(nome)) return
-  const stato: Scaricamento = { nome, fatto: 0, totale: 0 }
+  const stato: DownloadProgress = { nome, fatto: 0, totale: 0 }
   const controllo = new AbortController()
   scaricamento = stato
   fermo = controllo
@@ -325,7 +325,7 @@ function ferma(): void {
  *
  * @returns the sentence and the seconds taken, or why it failed
  */
-async function prova(): Promise<EsitoProva> {
+async function prova(): Promise<TrialResult> {
   if (rispostaInCorso()) return { ok: false, secondi: 0, errore: 'Il computer sta già scrivendo una risposta.' }
   const settings = getSettings()
   const inizio = Date.now()
@@ -360,7 +360,7 @@ async function prova(): Promise<EsitoProva> {
  * @param ricontrolla - check web search again instead of using the last result
  * @returns computer, model, download, search and devices
  */
-async function stato(ricontrolla = false): Promise<Preparazione> {
+async function stato(ricontrolla = false): Promise<SetupState> {
   const settings = getSettings()
   if (!preparando && (ricontrolla || !ricerca)) await aggiornaRicerca()
   const [status, computer] = await Promise.all([ollamaStatus(settings), consigliato()])
@@ -381,7 +381,7 @@ async function stato(ricontrolla = false): Promise<Preparazione> {
 }
 
 /** The operations the window can call over IPC; they are not in `operations.ts` on purpose. */
-export const PREPARAZIONE: PreparazioneApi = {
+export const PREPARAZIONE: SetupApi = {
   stato,
   scarica: async (nome) => scarica(String(nome)),
   ferma: async () => ferma(),

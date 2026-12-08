@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { app } from 'electron'
 import { createConversation, esportaArchivio, getConversation, getState, importaArchivio, loadStore, saveConversation, updateSettings } from '../src/main/store'
-import type { ArchivioFile, Conversation } from '../src/shared/types'
+import type { BackupFile, Conversation } from '../src/shared/types'
 
 loadStore()
 
@@ -15,7 +15,7 @@ const cartella = () => join(app.getPath('userData'), 'backup')
 /** Names of the files saved just before a restore, oldest first. */
 const prime = () => readdirSync(cartella()).filter((nome) => nome.startsWith('prima-di-rimettere-')).sort()
 /** A copy of the current archive with no chats. */
-const vuota = (): ArchivioFile => ({ ...structuredClone(esportaArchivio()), conversations: [] })
+const vuota = (): BackupFile => ({ ...structuredClone(esportaArchivio()), conversations: [] })
 
 /**
  * A saved chat.

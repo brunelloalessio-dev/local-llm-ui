@@ -10,7 +10,7 @@ import { join } from 'path'
 import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
 import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
-import type { ChatStart, Comando, GiaAllegati, PreparazioneApi } from '../shared/types'
+import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { avviaAutomazioni, type Pronta } from './automazioni'
 import { rinnovaAvvio } from './avvio'
@@ -206,7 +206,7 @@ function mostraFinestra(): void {
  *
  * @param nome - for example `new-chat` or `apri:<chat id>`
  */
-function comando(nome: Comando): void {
+function comando(nome: Command): void {
   const eraChiusa = !mainWindow
   mostraFinestra()
   const finestra = mainWindow
@@ -325,11 +325,11 @@ ipcMain.handle('remote:info', () => remoteInfo())
 // Window only: downloading models and installing libraries does not go through the network.
 ipcMain.handle('preparazione', (_event, nome: string, valore?: unknown) => {
   if (!Object.hasOwn(PREPARAZIONE, nome)) throw new Error('Operazione sconosciuta.')
-  return (PREPARAZIONE[nome as keyof PreparazioneApi] as (valore: unknown) => unknown)(valore)
+  return (PREPARAZIONE[nome as keyof SetupApi] as (valore: unknown) => unknown)(valore)
 })
 
 // Window only, as above: nobody on the network must be able to ask for a file.
-ipcMain.handle('file:guarda', (event, testo: string, gia: GiaAllegati, modello: string) =>
+ipcMain.handle('file:guarda', (event, testo: string, gia: AlreadyAttached, modello: string) =>
   guardaPercorsi(BrowserWindow.fromWebContents(event.sender), testo, gia, modello)
 )
 

@@ -8,7 +8,7 @@ import { rispostaInCorso } from '../src/main/chat'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getAutomazioni, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
 import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
-import type { AutomazioneRisultato } from '../src/shared/types'
+import type { AutomationResult } from '../src/shared/types'
 
 // A fake model that always answers with the news.
 const finto = createServer((req, res) => {
@@ -38,7 +38,7 @@ const telefono = { remoto: true }
 const pranzo = { nome: 'Notizie a pranzo', richiesta: 'Le notizie', ora: '12:30', giorni: [1, 2, 3, 4, 5], attiva: true }
 /** Calls an automation operation as the screen would. */
 const chiedi = (nome: 'salvaAutomazione' | 'eliminaAutomazione' | 'provaAutomazione', corpo: object, chi = qui) =>
-  servizio[nome](corpo as Record<string, unknown>, chi) as AutomazioneRisultato
+  servizio[nome](corpo as Record<string, unknown>, chi) as AutomationResult
 
 test('dal computer si crea, si cambia e si elimina, e lo schermo riceve l’elenco', () => {
   const creata = chiedi('salvaAutomazione', pranzo)

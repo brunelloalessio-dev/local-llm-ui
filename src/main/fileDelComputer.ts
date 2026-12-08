@@ -11,7 +11,7 @@ import { basename, extname, isAbsolute, join, sep } from 'path'
 import { fileURLToPath } from 'url'
 import { pathsInText } from '../shared/typedPaths'
 import { externalService } from '../shared/modelLocation'
-import type { FileGuardati, GiaAllegati } from '../shared/types'
+import type { InspectedFiles, AlreadyAttached } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
 
@@ -188,9 +188,9 @@ async function doveEsce(modello: string): Promise<string | null> {
 export async function guardaPercorsi(
   finestra: BrowserWindow | null,
   testo: string,
-  gia: GiaAllegati,
+  gia: AlreadyAttached,
   modello = ''
-): Promise<FileGuardati> {
+): Promise<InspectedFiles> {
   const trovati = trovaNelTesto(String(testo || ''))
     // After «Modifica» the attachments are already there: do not ask again.
     .filter((trovato) => !gia.documenti.includes(nomeAllegato(trovato)))
@@ -221,7 +221,7 @@ export async function guardaPercorsi(
   if (response === 1) return { esito: 'niente' }
   if (response !== 0) return { esito: 'annulla' }
 
-  const elementi: Extract<FileGuardati, { esito: 'letti' }>['elementi'] = []
+  const elementi: Extract<InspectedFiles, { esito: 'letti' }>['elementi'] = []
   for (const trovato of trovati) {
     try {
       elementi.push(leggi(trovato))

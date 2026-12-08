@@ -1,17 +1,17 @@
-import type { ChatEvent, InCorso } from '../../shared/types'
+import type { ChatEvent, InProgress } from '../../shared/types'
 
 /** Sends one event of a reply to the clients. */
 export type Emit = (event: ChatEvent) => void
 
 /** The reply being written. Later, while suggestions are prepared, it is already null. */
-export let scrivendo: (InCorso & { controller: AbortController }) | null = null
+export let scrivendo: (InProgress & { controller: AbortController }) | null = null
 
 /**
  * Which reply is being written right now.
  *
  * @returns its chat and message ids, or null if none or already stopped
  */
-export function rispostaInCorso(): InCorso | null {
+export function rispostaInCorso(): InProgress | null {
   if (!scrivendo || scrivendo.controller.signal.aborted) return null
   return { conversationId: scrivendo.conversationId, messageId: scrivendo.messageId }
 }

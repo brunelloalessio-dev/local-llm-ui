@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { isInstalled } from '../../../../shared/recommendedModel'
-import type { EsitoProva, Preparazione as Stato, Settings } from '../../../../shared/types'
+import type { TrialResult, SetupState as Stato, Settings } from '../../../../shared/types'
 import { Foglio } from '../common/Foglio'
 import { Telefono } from '../phone/Telefono'
 import { type Segno, Icona } from './Icona'
@@ -51,7 +51,7 @@ export function Preparazione({
 }) {
   const api = window.lume.preparazione!
   const [dati, setDati] = useState<Stato | null>(null)
-  const [esito, setEsito] = useState<EsitoProva | null>(null)
+  const [esito, setEsito] = useState<TrialResult | null>(null)
   const [provando, setProvando] = useState(false)
   const [installo, setInstallo] = useState(false)
   const [controllo, setControllo] = useState(false)

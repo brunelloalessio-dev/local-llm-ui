@@ -14,7 +14,7 @@ import {
 import { projectsOf } from '../../../../shared/notebooks'
 import {
   MODES,
-  type AutomazioneRisultato,
+  type AutomationResult,
   type Mode,
   type PersistedState,
   type Notebook
@@ -111,7 +111,7 @@ export function AutomazioniFoglio({
    * @param operazione call to make
    * @returns the result if it went well, otherwise null
    */
-  async function chiedi(operazione: () => Promise<AutomazioneRisultato>): Promise<AutomazioneRisultato | null> {
+  async function chiedi(operazione: () => Promise<AutomationResult>): Promise<AutomationResult | null> {
     setErrore('')
     try {
       const esito = await operazione()

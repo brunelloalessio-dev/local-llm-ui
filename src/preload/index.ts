@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
-import type { ChatEvent, ChatStart, Comando, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
+import type { ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 /**
  * The shared operations (see `shared/operations.ts`) as functions of `window.lume`: each one turns its
@@ -33,9 +33,9 @@ const soloMac: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.on('chat:event', listener)
     return () => ipcRenderer.removeListener('chat:event', listener)
   },
-  onCommand: (callback: (command: Comando) => void): (() => void) => {
+  onCommand: (callback: (command: Command) => void): (() => void) => {
     // Same as above, for the commands of the menu.
-    const listener = (_event: unknown, command: Comando) => callback(command)
+    const listener = (_event: unknown, command: Command) => callback(command)
     ipcRenderer.on('command', listener)
     return () => ipcRenderer.removeListener('command', listener)
   },

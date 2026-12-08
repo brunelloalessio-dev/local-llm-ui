@@ -1,6 +1,6 @@
 import { attachmentsOf } from './attachments'
 import { normalizeNotebooks } from './notebooks'
-import type { ArchivioFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
+import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 
 /** The modes accepted from a backup. */
@@ -138,7 +138,7 @@ function conversationFrom(value: unknown): Conversation | null {
  * @returns The cleaned archive with `scartate`, the chats that cannot be read (to be told
  * to whoever restores it), or an error message in Italian.
  */
-export function readBackup(raw: unknown): { ok: true; file: ArchivioFile; scartate: number } | { ok: false; errore: string } {
+export function readBackup(raw: unknown): { ok: true; file: BackupFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errore: 'Questo file non è una copia di Fioca.' }
   }

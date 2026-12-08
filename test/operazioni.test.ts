@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getSettings, loadStore, updateSettings } from '../src/main/store'
 import { OPERATION_NAMES, OPERATIONS } from '../src/shared/operations'
-import type { ImportaRisultato } from '../src/shared/types'
+import type { ImportResult } from '../src/shared/types'
 
 loadStore()
 
@@ -54,7 +54,7 @@ test('da un altro dispositivo non si accorcia la scadenza e non si rimette una c
   assert.equal(getSettings().apriAllAvvio, false)
   const prima = fotografia({ remoto: false }).conversations.length
   const copia = { conversations: [], quaderni: [] }
-  const esito = (await servizio.importaArchivio(copia, { remoto: true })) as ImportaRisultato
+  const esito = (await servizio.importaArchivio(copia, { remoto: true })) as ImportResult
   assert.deepEqual({ ok: esito.ok, errore: esito.errore }, { ok: false, errore: 'Una copia si rimette solo dal computer.' })
   assert.equal(esito.state.conversations.length, prima)
 })
