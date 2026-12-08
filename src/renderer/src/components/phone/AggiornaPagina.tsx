@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { firmaRemota, rinfrescaCopia } from '../../../../shared/pagina'
+import { remoteSignature, refreshCopy } from '../../../../shared/pageCopy'
 
 /**
  * Fingerprint of the page that is running: the names of its built scripts and styles.
@@ -66,7 +66,7 @@ function inUnRiquadro(): Promise<string> {
  *
  * @returns whether the copy was renewed
  */
-const rinfresca = () => rinfrescaCopia(fetch, navigator.vendor.startsWith('Apple') ? inUnRiquadro : undefined)
+const rinfresca = () => refreshCopy(fetch, navigator.vendor.startsWith('Apple') ? inUnRiquadro : undefined)
 
 /**
  * Renews the stored copy, drops service workers and caches, then reloads the page.
@@ -125,7 +125,7 @@ export function AggiornaPagina({ occupata }: { occupata: boolean }) {
           const registro = await navigator.serviceWorker.getRegistration()
           await registro?.update()
         }
-        const remota = await firmaRemota(fetch)
+        const remota = await remoteSignature(fetch)
         if (fermo || !remota) return
         if (remota === locale) {
           // Same files, but the page may have changed: renew the copy, so it does not expire.

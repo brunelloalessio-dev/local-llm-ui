@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Destinazione } from '../../../../shared/qr'
+import type { QrTarget } from '../../../../shared/qr'
 import { useLingua } from '../../lingua'
 import { CodiceQR } from './CodiceQR'
 
@@ -12,7 +12,7 @@ import { CodiceQR } from './CodiceQR'
  * @param props.destinazione link in the QR, address to show and whether the code is inside
  * @returns the button and, when open, the code
  */
-export function MostraQR({ destinazione }: { destinazione: Destinazione }) {
+export function MostraQR({ destinazione }: { destinazione: QrTarget }) {
   const [aperto, setAperto] = useState(false)
   const quadro = useRef<HTMLDivElement>(null)
   const { link, indirizzo, conCodice } = destinazione

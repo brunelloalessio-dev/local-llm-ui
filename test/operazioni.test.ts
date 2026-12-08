@@ -3,21 +3,21 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getSettings, loadStore, updateSettings } from '../src/main/store'
-import { NOMI_OPERAZIONI, OPERAZIONI } from '../src/shared/operazioni'
+import { OPERATION_NAMES, OPERATIONS } from '../src/shared/operations'
 import type { ImportaRisultato } from '../src/shared/types'
 
 loadStore()
 
 test('ogni operazione ha il suo codice e un indirizzo diverso', () => {
   const servizio = creaServizio(() => {})
-  assert.deepEqual(Object.keys(servizio).sort(), [...NOMI_OPERAZIONI].sort())
-  const indirizzi = NOMI_OPERAZIONI.map((nome) => `${OPERAZIONI[nome].metodo} ${OPERAZIONI[nome].percorso}`)
+  assert.deepEqual(Object.keys(servizio).sort(), [...OPERATION_NAMES].sort())
+  const indirizzi = OPERATION_NAMES.map((nome) => `${OPERATIONS[nome].metodo} ${OPERATIONS[nome].percorso}`)
   assert.equal(new Set(indirizzi).size, indirizzi.length)
 })
 
 test('gli argomenti diventano il corpo della richiesta', () => {
-  assert.deepEqual(OPERAZIONI.renameConversation.corpo('a', 'Titolo'), { id: 'a', title: 'Titolo' })
-  assert.deepEqual(OPERAZIONI.patchConversation.corpo('a', { mode: 'digest' }), { mode: 'digest', id: 'a' })
+  assert.deepEqual(OPERATIONS.renameConversation.corpo('a', 'Titolo'), { id: 'a', title: 'Titolo' })
+  assert.deepEqual(OPERATIONS.patchConversation.corpo('a', { mode: 'digest' }), { mode: 'digest', id: 'a' })
 })
 
 test('da un altro dispositivo la chiave non si vede e i campi del Mac non cambiano', () => {

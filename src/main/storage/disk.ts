@@ -10,7 +10,7 @@ import {
   writeFileSync
 } from 'fs'
 import { join } from 'path'
-import { normalizzaAutomazioni } from '../../shared/automazioni'
+import { normalizeAutomations } from '../../shared/automations'
 import type { PersistedState, Settings } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
@@ -182,7 +182,7 @@ export function leggi(percorso: string): PersistedState | null {
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
       // ! A missing field stays missing: it marks that the move from the digest is still to do.
-      automazioni: parsed.automazioni === undefined ? undefined : normalizzaAutomazioni(parsed.automazioni),
+      automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),
       digest: parsed.digest,
       ...(parsed.daScegliere === true ? { daScegliere: true } : {})
     }

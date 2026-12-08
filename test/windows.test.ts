@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { fileAdatto } from '../src/main/aggiorna'
 import { indirizzoDiCasa } from '../src/main/annuncio'
 import { pythonDiPartenza } from '../src/main/percorsi'
-import { chiedeIndirizzo, rispostaIndirizzo } from '../src/shared/mdns'
+import { asksForAddress, addressReply } from '../src/shared/mdns'
 import { isPythonName } from '../src/shared/python'
 
 /** A fake network card with one IPv4 address. */
@@ -50,22 +50,22 @@ function domanda(nome: string, tipo = 1, risposta = false): Uint8Array {
 }
 
 test('lume.local risponde solo a chi chiede il suo indirizzo', () => {
-  assert.ok(chiedeIndirizzo(domanda('Lume.local'), 'lume.local'))
-  assert.ok(!chiedeIndirizzo(domanda('altro.local'), 'lume.local'))
-  assert.ok(!chiedeIndirizzo(domanda('lume.local', 28), 'lume.local'))
-  assert.ok(!chiedeIndirizzo(domanda('lume.local', 1, true), 'lume.local'))
+  assert.ok(asksForAddress(domanda('Lume.local'), 'lume.local'))
+  assert.ok(!asksForAddress(domanda('altro.local'), 'lume.local'))
+  assert.ok(!asksForAddress(domanda('lume.local', 28), 'lume.local'))
+  assert.ok(!asksForAddress(domanda('lume.local', 1, true), 'lume.local'))
   // Two questions, the second pointing back to the «local» of the first, as phones do.
   const prima = domanda('altro.local')
   const doppia = new Uint8Array([...prima, 4, ...Buffer.from('lume'), 0xc0, 12 + 6, 0, 1, 0, 1])
   doppia[5] = 2
-  assert.ok(chiedeIndirizzo(doppia, 'lume.local'))
+  assert.ok(asksForAddress(doppia, 'lume.local'))
   // A broken packet crashes nothing, not even a pointer to itself.
-  assert.ok(!chiedeIndirizzo(new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0xc0, 12]), 'lume.local'))
-  assert.ok(!chiedeIndirizzo(new Uint8Array([1, 2, 3]), 'lume.local'))
+  assert.ok(!asksForAddress(new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0xc0, 12]), 'lume.local'))
+  assert.ok(!asksForAddress(new Uint8Array([1, 2, 3]), 'lume.local'))
 })
 
 test('la risposta porta il nome e l’indirizzo', () => {
-  const risposta = rispostaIndirizzo('lume.local', '192.168.1.40')
+  const risposta = addressReply('lume.local', '192.168.1.40')
   assert.equal(risposta[2], 0x84)
   assert.equal(risposta[7], 1)
   assert.ok(Buffer.from(risposta).includes(Buffer.from('\x04lume\x05local\x00', 'latin1')))

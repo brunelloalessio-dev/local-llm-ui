@@ -8,7 +8,7 @@ import { after, test } from 'node:test'
 import { app } from 'electron'
 import { PREPARAZIONE } from '../src/main/preparazione'
 import { getSettings, getState, importaArchivio, loadStore, primaVolta, sceltaFatta } from '../src/main/store'
-import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
+import { OPERATION_NAMES } from '../src/shared/operations'
 
 // ! Every system folder points to a temporary one, so no real data is ever read.
 const radice = mkdtempSync(join(tmpdir(), 'lume-avvio-'))
@@ -171,5 +171,5 @@ test('le domande passano solo dalla finestra, non dalla rete', async () => {
   assert.equal(await PREPARAZIONE.primaVolta(), true)
   await PREPARAZIONE.sceltaFatta()
   assert.equal(await PREPARAZIONE.primaVolta(), false)
-  assert.deepEqual(NOMI_OPERAZIONI.filter((nome) => /primaVolta|sceltaFatta/.test(nome)), [])
+  assert.deepEqual(OPERATION_NAMES.filter((nome) => /primaVolta|sceltaFatta/.test(nome)), [])
 })

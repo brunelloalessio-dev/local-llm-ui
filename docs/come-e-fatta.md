@@ -32,7 +32,7 @@ Sul telefono non c'è niente da scaricare da uno store e non serve un account: s
 
 ### Un solo elenco di operazioni
 
-La finestra e gli altri dispositivi chiedono le stesse cose per strade diverse. L'elenco è uno (`src/shared/operazioni.ts`): se a un'operazione manca la firma o il codice, il controllo dei tipi si ferma.
+La finestra e gli altri dispositivi chiedono le stesse cose per strade diverse. L'elenco è uno (`src/shared/operations.ts`): se a un'operazione manca la firma o il codice, il controllo dei tipi si ferma.
 
 Gli indirizzi delle operazioni non si rinominano. La pagina già sul telefono può essere più vecchia del computer che trova.
 

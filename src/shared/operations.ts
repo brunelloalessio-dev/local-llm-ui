@@ -1,0 +1,79 @@
+/**
+ * Fioca's operations, with their shape. The window sends them over IPC and the other
+ * devices over HTTP: preload and client build them from this table.
+ *
+ * A new operation needs three things: its signature in LumeApi (types.ts), a row here
+ * and the code in main/servizio.ts.
+ *
+ * ! The paths stay as they are: the public page and the icons already installed use them.
+ */
+import type { LumeApi } from './types'
+
+/** Body of a request: named values. */
+export type Body = Record<string, unknown>
+
+/** One row of the table. */
+export type Operation = {
+  metodo: 'GET' | 'POST'
+  percorso: string
+  /** From the LumeApi arguments to the request body. */
+  corpo: (...args: unknown[]) => Body
+  /** How long the phone waits for the answer, when longer than usual. */
+  attesa?: number
+}
+
+/** Body for operations without arguments. */
+const nothing = (): Body => ({})
+/** Body for operations whose only argument already is an object. */
+const asBody = (value: unknown): Body => (value && typeof value === 'object' ? (value as Body) : {})
+/**
+ * Body builder that gives each positional argument its name.
+ *
+ * @param nomi Field names, in the order of the arguments.
+ * @example campi('id', 'title')('a1', 'Spesa') // { id: 'a1', title: 'Spesa' }
+ */
+const fields =
+  (...names: string[]) =>
+  (...args: unknown[]): Body =>
+    Object.fromEntries(names.map((name, index) => [name, args[index]]))
+
+/** ! Keys and paths travel over the network: they must not be renamed. */
+export const OPERATIONS = {
+  getState: { metodo: 'GET', percorso: '/api/state', corpo: nothing },
+  ollamaStatus: { metodo: 'GET', percorso: '/api/status', corpo: nothing },
+  unloadModel: { metodo: 'POST', percorso: '/api/unload', corpo: fields('model') },
+  saveSettings: { metodo: 'POST', percorso: '/api/settings', corpo: asBody },
+  createConversation: { metodo: 'POST', percorso: '/api/conversations', corpo: fields('quadernoId') },
+  renameConversation: { metodo: 'POST', percorso: '/api/conversations/rename', corpo: fields('id', 'title') },
+  deleteConversation: { metodo: 'POST', percorso: '/api/conversations/delete', corpo: fields('id') },
+  ripristinaConversazione: { metodo: 'POST', percorso: '/api/conversations/ripristina', corpo: fields('id') },
+  fissaConversazione: { metodo: 'POST', percorso: '/api/conversations/fissa', corpo: fields('id', 'fissata') },
+  rewindLastTurn: { metodo: 'POST', percorso: '/api/conversations/rewind', corpo: fields('id') },
+  compattaChat: { metodo: 'POST', percorso: '/api/conversations/compatta', corpo: fields('id'), attesa: 900_000 },
+  decidiMemoria: {
+    metodo: 'POST',
+    percorso: '/api/conversations/memoria',
+    corpo: fields('conversationId', 'messageId', 'tieni')
+  },
+  setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
+  patchConversation: {
+    metodo: 'POST',
+    percorso: '/api/conversations/patch',
+    corpo: (id: unknown, patch: unknown) => ({ ...asBody(patch), id })
+  },
+  leggiArchivio: { metodo: 'GET', percorso: '/api/archivio', corpo: nothing },
+  importaArchivio: { metodo: 'POST', percorso: '/api/archivio', corpo: asBody },
+  apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: fields('id') },
+  salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
+  eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
+  provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') }
+} satisfies Record<string, Operation>
+
+/** Name of any operation in the table. */
+export type OperationName = keyof typeof OPERATIONS
+
+/** The type check fails here if a row has no signature in LumeApi. */
+export const OPERATIONS_DECLARED: OperationName extends keyof LumeApi ? true : never = true
+
+/** All the names, for those who build one function per operation. */
+export const OPERATION_NAMES = Object.keys(OPERATIONS) as OperationName[]

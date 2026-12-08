@@ -2,7 +2,7 @@ import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'reac
 import { withAttachments, attachmentsOf } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
-import { restaSu } from '../../../shared/schermo'
+import { stayOn } from '../../../shared/keepActiveChat'
 import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } from '../../../shared/types'
 import { allegaLetti } from '../dalComputer'
 import { nuovoId } from '../nuovoId'
@@ -223,7 +223,7 @@ export function useSend({
     ].filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
-    const base = restaSu(result.state, active.id)
+    const base = stayOn(result.state, active.id)
     const docs = attachmentsOf(result)
     if (!result.text && !result.image && !docs.length) {
       setState(base)

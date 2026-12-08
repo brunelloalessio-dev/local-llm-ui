@@ -3,7 +3,7 @@ import { existsSync } from 'fs'
 import { pythonDiPartenza } from '../percorsi'
 import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
-import { ORA_VALIDA } from '../../shared/digest'
+import { VALID_TIME } from '../../shared/digest'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
 /**
@@ -99,7 +99,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
-    digestOra: ORA_VALIDA.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
+    digestOra: VALID_TIME.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
     ...normalizeNotebooks({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }

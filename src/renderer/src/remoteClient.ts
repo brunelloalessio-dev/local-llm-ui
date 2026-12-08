@@ -1,4 +1,4 @@
-import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione, type Operazione } from '../../shared/operazioni'
+import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../../shared/operations'
 import type { ChatEvent, ChatStart, LumeApi, RemoteInfo } from '../../shared/types'
 
 /**
@@ -406,8 +406,8 @@ export function createRemoteApi(url: string): LumeApi {
 
   // Every operation of the shared table becomes a method that makes its request.
   const operazioni = Object.fromEntries(
-    NOMI_OPERAZIONI.map((nome) => {
-      const { metodo, percorso, corpo, attesa } = OPERAZIONI[nome] as Operazione
+    OPERATION_NAMES.map((nome) => {
+      const { metodo, percorso, corpo, attesa } = OPERATIONS[nome] as Operation
       return [
         nome,
         (...argomenti: unknown[]) =>
@@ -421,7 +421,7 @@ export function createRemoteApi(url: string): LumeApi {
   )
 
   /** What the phone does its own way, instead of asking the computer. */
-  const proprie: Omit<LumeApi, NomeOperazione> = {
+  const proprie: Omit<LumeApi, OperationName> = {
     kind: 'remote',
     startChat: (request: ChatStart) => {
       void (async () => {

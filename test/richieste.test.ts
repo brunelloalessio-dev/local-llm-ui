@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { cartellaQuaderni } from '../src/main/percorsi'
 import { creaServizio } from '../src/main/servizio'
 import { createConversation, getConversation, getSettings, getState, loadStore, updateSettings } from '../src/main/store'
-import { NOMI_OPERAZIONI } from '../src/shared/operazioni'
+import { OPERATION_NAMES } from '../src/shared/operations'
 import { receivedSettings, chatRequest } from '../src/shared/requests'
 
 // ! Random values can put back the default address, that is the real Ollama: nothing leaves here.
@@ -28,7 +28,7 @@ test('nessuna operazione cade su valori della forma sbagliata', async () => {
   const impostazioni = Object.keys(getSettings())
   for (const valore of [undefined, null, 7, true, '', 'x'.repeat(5000), [], ['a'], {}, strano]) {
     const corpo = Object.fromEntries([...campi, ...impostazioni].map((campo) => [campo, valore]))
-    for (const nome of NOMI_OPERAZIONI) {
+    for (const nome of OPERATION_NAMES) {
       // The trial would start the model, and the file would really open.
       if (nome === 'provaAutomazione' || nome === 'apriQuaderno') continue
       for (const chi of [daFuori, dalComputer]) await assert.doesNotReject(async () => servizio[nome](corpo, chi), nome)

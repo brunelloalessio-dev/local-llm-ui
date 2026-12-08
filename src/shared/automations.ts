@@ -1,0 +1,347 @@
+/** Automations: requests that start on their own. Here: when one is due, which one, and how it reads. */
+
+import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
+import { MODES, type Mode } from './types'
+
+/** A saved automation. ! The field names are stored on disk and travel over the network. */
+export type Automation = {
+  id: string
+  nome: string
+  richiesta: string
+  /** HH:MM. */
+  ora: string
+  /** Days of the week as in Date.getDay(): 0 is Sunday, 1 Monday. */
+  giorni: number[]
+  /** Project the chat is created in. Empty: outside the projects. */
+  quadernoId: string
+  webSearch: boolean
+  mode: Mode
+  attiva: boolean
+  /** Since when time and days apply: an earlier appointment is not made up for. */
+  dal: number
+  /** `giorno` is the day of the appointment, even if it was made up for after midnight. */
+  esito?: RunOutcome
+}
+
+/** An automation that is due, with the time it was meant to start. */
+export type DueRun = { automazione: Automation; previsto: Date }
+
+/** An automation before it is saved: the computer adds `dal` and `esito`. */
+export type ReadyAutomation = Omit<Automation, 'dal' | 'esito'>
+
+export const MAX_AUTOMATIONS = 20
+/** The automation born from the morning digest: `digestTime` looks at this one. */
+export const DIGEST_ID = 'digest'
+const DIGEST_NAME = 'Digest del mattino'
+const NAME_MAX = 40
+const PROMPT_MAX = 4000
+
+/**
+ * The appointment to run now, if there is one.
+ *
+ * @param automation The automation to check.
+ * @param now Current time.
+ * @returns The scheduled time still to be honoured, or null.
+ */
+export function dueTime(automation: Automation, now: Date): Date | null {
+  const { attiva: active, ora: time, giorni: days, dal: since, esito: outcome } = automation
+  if (!active || !VALID_TIME.test(time)) return null
+  // Yesterday is checked too: the 23:00 one can still run after midnight.
+  for (const back of [0, 1]) {
+    const day = new Date(now)
+    // Go back one calendar day, not 24 hours: with daylight saving they differ.
+    day.setDate(day.getDate() - back)
+    const scheduled = atTime(day, time)
+    // Picking the time of the current minute makes it start; a past time waits for the next round.
+    if (scheduled.getTime() + 60_000 <= since) continue
+    if (days.includes(scheduled.getDay()) && isDue(scheduled, now, outcome)) return scheduled
+  }
+  return null
+}
+
+const DAY_NAMES = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
+/** Order in which the days are shown: the week starts on Monday. */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
+/**
+ * Italian name of a weekday.
+ *
+ * @param giorno As in Date.getDay().
+ */
+export const dayName = (day: number): string => DAY_NAMES[day]
+
+/** The text with its first letter in upper case. */
+const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
+/**
+ * How often an automation repeats, in Italian.
+ *
+ * @param days Weekdays as in Date.getDay().
+ * @example repeatLabel([1, 2, 3, 4, 5]) // 'Dal lunedì al venerdì'
+ */
+export function repeatLabel(days: number[]): string {
+  /** True if the chosen days are exactly the expected ones. */
+  const matches = (...expected: number[]) => days.length === expected.length && expected.every((day) => days.includes(day))
+  if (days.length === 7) return 'Ogni giorno'
+  if (matches(1, 2, 3, 4, 5)) return 'Dal lunedì al venerdì'
+  if (matches(6, 0)) return 'Sabato e domenica'
+  if (days.length === 1) return `Ogni ${DAY_NAMES[days[0]]}`
+  return capitalized(
+    WEEK_ORDER.filter((day) => days.includes(day))
+      .map((day) => DAY_NAMES[day].slice(0, 3))
+      .join(', ')
+  )
+}
+
+/**
+ * When the automation runs next, in words.
+ *
+ * @param automation The automation.
+ * @param now Current time.
+ * @returns 'Spenta', 'Oggi', 'Domani', a weekday name, or '' if no day is found.
+ */
+export function nextRunLabel(automation: Automation, now: Date): string {
+  const { attiva: active, ora: time, giorni: days, esito: outcome } = automation
+  if (!active) return 'Spenta'
+  if (dueTime(automation, now)) return 'Parte appena può'
+  for (let ahead = 0; ahead <= 7; ahead += 1) {
+    const day = new Date(now)
+    day.setDate(day.getDate() + ahead)
+    const scheduled = atTime(day, time)
+    if (scheduled <= now || !days.includes(scheduled.getDay())) continue
+    // Once a day: if today's one is done, moving the time does not start another.
+    if (outcome?.giorno === localDay(scheduled) && (outcome.fatto || !hasAttemptsLeft(outcome.tentativi))) continue
+    return ahead === 0 ? 'Oggi' : ahead === 1 ? 'Domani' : capitalized(DAY_NAMES[scheduled.getDay()])
+  }
+  return ''
+}
+
+/**
+ * The line about the last automatic run: when it happened and whether it worked.
+ *
+ * @param automazione Only its `esito` is read.
+ * @param now Current time, to say «oggi».
+ */
+export function lastRunLabel({ esito: outcome }: Automation, now: Date): string {
+  if (!outcome) return 'Non è ancora partita da sola.'
+  const when = new Date(outcome.quando)
+  /** Two digits, with a leading zero. */
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const day =
+    localDay(when) === localDay(now) ? 'oggi' : `il ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`
+  const moment = `${day} alle ${pad(when.getHours())}:${pad(when.getMinutes())}`
+  return outcome.fatto ? `Ultima volta: ${moment}.` : `Provata ${moment}: non è ancora riuscita.`
+}
+
+/**
+ * Only one runs at a time: the one waiting the longest, which is also the first to expire.
+ *
+ * @param automations All the automations.
+ * @param now Current time.
+ * @returns The one to start now, or null.
+ */
+export function nextDueRun(automations: Automation[], now: Date): DueRun | null {
+  let chosen: DueRun | null = null
+  for (const automation of automations) {
+    const scheduled = dueTime(automation, now)
+    if (scheduled && (!chosen || scheduled < chosen.previsto)) chosen = { automazione: automation, previsto: scheduled }
+  }
+  return chosen
+}
+
+/**
+ * The outcome to write down when a run starts: not done yet.
+ *
+ * @param automation The automation starting.
+ * @param scheduled Its scheduled time.
+ * @param now Current time.
+ * @returns The outcome with the attempt counter raised.
+ */
+export function newAttempt(automation: Automation, scheduled: Date, now: Date): RunOutcome {
+  const day = localDay(scheduled)
+  const previous = automation.esito?.giorno === day ? automation.esito.tentativi : 0
+  return { giorno: day, tentativi: previous + 1, fatto: false, quando: now.getTime() }
+}
+
+/**
+ * To be used when an automation is created or changed.
+ * ! `dal` and `esito` are not taken from the writer: the first restarts if the automation
+ * ! is new, is switched back on, or changes time or days.
+ *
+ * @param next What the user wrote.
+ * @param previous The saved version, if there is one.
+ * @param now Current time.
+ * @returns The automation to store.
+ */
+export function readyToSave(next: Automation, previous: Automation | undefined, now: Date): Automation {
+  const sameSchedule =
+    previous &&
+    (previous.attiva || !next.attiva) &&
+    previous.ora === next.ora &&
+    String(previous.giorni) === String(next.giorni)
+  return { ...next, dal: sameSchedule ? previous.dal : now.getTime(), esito: previous?.esito }
+}
+
+/**
+ * Reads a stored outcome, checking its shape.
+ *
+ * @returns The outcome, or undefined if anything is off.
+ */
+function readOutcome(value: unknown): RunOutcome | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const { giorno: day, tentativi: attempts, fatto: done, quando: when } = value as Partial<RunOutcome>
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined
+  if (!Number.isFinite(attempts) || !Number.isFinite(when)) return undefined
+  return { giorno: day, tentativi: attempts!, fatto: done === true, quando: when! }
+}
+
+/**
+ * Cleans an automation coming from disk or from outside. Without an id, a request,
+ * a valid time and at least one day it is not an automation.
+ *
+ * @param value Anything.
+ * @returns The automation with every field in range, or null.
+ */
+export function normalizeAutomation(value: unknown): Automation | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Partial<Record<keyof Automation, unknown>>
+  /** A trimmed string cut to `max`; '' for anything that is not text. */
+  const text = (field: unknown, max: number) => (typeof field === 'string' ? field.trim().slice(0, max) : '')
+  const id = text(row.id, 80)
+  const prompt = text(row.richiesta, PROMPT_MAX)
+  const time = text(row.ora, 5)
+  const picked = Array.isArray(row.giorni) ? row.giorni : []
+  const days = [0, 1, 2, 3, 4, 5, 6].filter((day) => picked.includes(day))
+  if (!id || !prompt || !VALID_TIME.test(time) || !days.length) return null
+  return {
+    id,
+    nome: text(row.nome, 200).replace(/\s+/g, ' ').slice(0, NAME_MAX) || 'Automazione',
+    richiesta: prompt,
+    ora: time,
+    giorni: days,
+    quadernoId: text(row.quadernoId, 80),
+    webSearch: row.webSearch !== false,
+    mode: MODES.find((entry) => entry.id === row.mode)?.id ?? 'chat',
+    // When in doubt it stays off: nothing must start that nobody switched on.
+    attiva: row.attiva === true,
+    dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
+    esito: readOutcome(row.esito)
+  }
+}
+
+/**
+ * Cleans a list of automations.
+ *
+ * @param value Anything.
+ * @returns The valid ones, without repeated ids, at most `MAX_AUTOMATIONS`.
+ */
+export function normalizeAutomations(value: unknown): Automation[] {
+  const seen = new Set<string>()
+  const automations: Automation[] = []
+  for (const item of Array.isArray(value) ? value : []) {
+    const automation = normalizeAutomation(item)
+    if (!automation || seen.has(automation.id)) continue
+    seen.add(automation.id)
+    automations.push(automation)
+    if (automations.length === MAX_AUTOMATIONS) break
+  }
+  return automations
+}
+
+/**
+ * The morning digest as the first automation, for data saved before automations existed.
+ *
+ * @param digestTime The old setting: a time, or empty if the digest was off.
+ * @param last Outcome of the last digest.
+ * @param withSources The base project has sites to read.
+ */
+export function automationFromDigest(digestTime: string, last: RunOutcome | undefined, withSources: boolean): Automation {
+  const active = VALID_TIME.test(digestTime)
+  return {
+    id: DIGEST_ID,
+    nome: DIGEST_NAME,
+    richiesta: digestPrompt(withSources),
+    // When off no time was saved: use the one offered today when switching it on.
+    ora: active ? digestTime : '07:30',
+    giorni: [0, 1, 2, 3, 4, 5, 6],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'digest',
+    attiva: active,
+    // Zero: today's run, if it has not happened yet, is made up for as before.
+    dal: 0,
+    esito: last
+  }
+}
+
+/**
+ * `digestTime` for the Settings and for older pages: the time if the digest is on, else empty.
+ */
+export function digestTimeOf(automations: Automation[]): string {
+  const digest = automations.find((automation) => automation.id === DIGEST_ID)
+  return digest?.attiva ? digest.ora : ''
+}
+
+/**
+ * The proposals shown switched off in the list. The id is fixed: once saved, a proposal
+ * is not offered again even if renamed, and it comes back when deleted.
+ */
+export const READY_AUTOMATIONS: ReadyAutomation[] = [
+  {
+    id: 'pronta-notizie',
+    nome: 'Notizie a pranzo',
+    richiesta:
+      'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.',
+    ora: '12:30',
+    giorni: [0, 1, 2, 3, 4, 5, 6],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false
+  },
+  {
+    id: 'pronta-settimana',
+    nome: 'La mia settimana',
+    // There is no calendar yet: without the ban the model would fill the week with made-up events.
+    richiesta:
+      'Prepariamo la mia settimana. Parti da quello che ricordi di me e dimmi in poche righe cosa conviene tenere presente; se non ricordi niente di utile, dillo. Non hai il mio calendario: non inventare impegni, date o scadenze. Poi chiedimi quali impegni ho questa settimana.',
+    ora: '07:00',
+    giorni: [1],
+    quadernoId: '',
+    // It is about personal facts, which must not end up in a search.
+    webSearch: false,
+    mode: 'chat',
+    attiva: false
+  }
+]
+
+/** The ready-made proposals that have not been saved yet. */
+export function readyToShow(automations: Automation[]): ReadyAutomation[] {
+  return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id))
+}
+
+/** The small line under a proposal: one that does not run daily says so before being switched on. */
+export function readyLine({ giorni: days }: ReadyAutomation): string {
+  return days.length === 7 ? 'Pronta: tocca la candela' : `Pronta · ${repeatLabel(days).toLocaleLowerCase('it')}`
+}
+
+/** The digest, as long as it keeps its name, keeps its usual wording. */
+function isOriginalDigest(automation: Automation): boolean {
+  return automation.id === DIGEST_ID && automation.nome === DIGEST_NAME
+}
+
+/**
+ * Title of the chat created by a run.
+ *
+ * @param automation The automation that ran.
+ * @param when Day of the run.
+ * @example chatTitle(automazione, new Date(2026, 11, 8)) // 'Notizie a pranzo · 08/12'
+ */
+export function chatTitle(automation: Automation, when: Date): string {
+  const [, month, day] = localDay(when).split('-')
+  return isOriginalDigest(automation) ? `Digest del ${day}/${month}` : `${automation.nome} · ${day}/${month}`
+}
+
+/** Text of the notification saying the answer is ready. */
+export function doneMessage(automation: Automation): string {
+  return isOriginalDigest(automation) ? 'Il digest di oggi è pronto.' : `«${automation.nome}»: la risposta è pronta.`
+}

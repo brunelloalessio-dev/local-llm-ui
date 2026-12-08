@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { destinazioneQR, PAGINA, type ChiEntra, type TipoTelefono } from '../../../../shared/qr'
+import { qrTarget, PAGE_HOST, type WhoCanEnter, type PhoneKind } from '../../../../shared/qr'
 import type { RemoteInfo, Settings } from '../../../../shared/types'
 import { useLingua } from '../../lingua'
 import { MostraQR } from './MostraQR'
 import { SceltaTelefono } from './SceltaTelefono'
 
 /** The choices of who can get in, with their settings. The first question of the first start uses them too. */
-export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
+export const SCELTE: { id: WhoCanEnter; patch: Partial<Settings> }[] = [
   { id: 'aperta', patch: { soloMac: false, richiediCodice: false } },
   { id: 'codice', patch: { soloMac: false, richiediCodice: true } },
   { id: 'nessuno', patch: { soloMac: true } }
@@ -18,7 +18,7 @@ export const SCELTE: { id: ChiEntra; patch: Partial<Settings> }[] = [
  * @param settings current settings
  * @returns 'nessuno', 'codice' or 'aperta'
  */
-export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
+export const chiEntra = ({ soloMac, richiediCodice }: Settings): WhoCanEnter =>
   soloMac ? 'nessuno' : richiediCodice ? 'codice' : 'aperta'
 
 /**
@@ -31,7 +31,7 @@ export const chiEntra = ({ soloMac, richiediCodice }: Settings): ChiEntra =>
 export function Telefono({ settings, onSettings }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
   const sulComputer = window.lume.kind !== 'remote'
   const [info, setInfo] = useState<RemoteInfo | null>(null)
-  const [quale, setQuale] = useState<TipoTelefono>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
+  const [quale, setQuale] = useState<PhoneKind>(() => (/Android/.test(navigator.userAgent) ? 'android' : 'iphone'))
   const [copiato, setCopiato] = useState(false)
   const chi = chiEntra(settings)
   const { testi } = useLingua()
@@ -53,13 +53,13 @@ export function Telefono({ settings, onSettings }: { settings: Settings; onSetti
   const indirizzo = info?.nome || info?.indirizzo || 'http://lume.local:8787'
   const conLink = sulComputer && chi === 'codice'
   // Away from the computer info stays empty, so there is no QR.
-  const destinazione = destinazioneQR(chi, quale, info)
+  const destinazione = qrTarget(chi, quale, info)
   const passi =
     quale === 'iphone'
       ? [t.stessaWifi, conLink ? t.safariLink : t.safari(indirizzo), t.condividi, t.apriIcona]
       : [
           t.stessaWifi,
-          conLink ? t.chromeLink : t.chrome(PAGINA),
+          conLink ? t.chromeLink : t.chrome(PAGE_HOST),
           conLink ? t.dalMenu : t.premiInstalla,
           conLink ? t.apriIcona : t.reteLocale
         ]

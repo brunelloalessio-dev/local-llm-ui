@@ -1,4 +1,4 @@
-import type { GiaPronta } from '../../../../shared/automazioni'
+import type { ReadyAutomation } from '../../../../shared/automations'
 import { Candelina } from './Candelina'
 
 /**
@@ -21,7 +21,7 @@ export function Riga({
   onCandela,
   onApri
 }: {
-  automazione: GiaPronta
+  automazione: ReadyAutomation
   sotto: string
   pronta?: boolean
   soloGuardare: boolean

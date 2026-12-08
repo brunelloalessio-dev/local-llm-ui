@@ -1,7 +1,7 @@
 import { spawn } from 'child_process'
 import { createSocket } from 'dgram'
 import { networkInterfaces, type NetworkInterfaceInfo } from 'os'
-import { chiedeIndirizzo, rispostaIndirizzo } from '../shared/mdns'
+import { asksForAddress, addressReply } from '../shared/mdns'
 
 /**
  * lume.local: the name is registered with the address of the moment, so it must be redone
@@ -77,11 +77,11 @@ export function rispondiComeNome(nome: string, indirizzo: string, caduto: () => 
   }
   /** Sends the name and address to the multicast group. */
   const manda = () => {
-    if (aperta) presa.send(rispostaIndirizzo(nome, indirizzo), PORTA_MDNS, GRUPPO, () => undefined)
+    if (aperta) presa.send(addressReply(nome, indirizzo), PORTA_MDNS, GRUPPO, () => undefined)
   }
   presa.on('error', cade)
   presa.on('message', (pacchetto) => {
-    if (chiedeIndirizzo(pacchetto, nome)) manda()
+    if (asksForAddress(pacchetto, nome)) manda()
   })
   presa.bind(PORTA_MDNS, () => {
     try {

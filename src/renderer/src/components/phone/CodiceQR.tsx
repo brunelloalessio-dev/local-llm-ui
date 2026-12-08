@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { disegnoQR } from '../../../../shared/qr'
+import { qrDrawing } from '../../../../shared/qr'
 
 /**
  * A QR code. Dark on cream although Fioca is dark: readers want a light background.
@@ -9,7 +9,7 @@ import { disegnoQR } from '../../../../shared/qr'
  * @returns the drawing
  */
 export function CodiceQR({ testo, etichetta }: { testo: string; etichetta: string }) {
-  const { lato, tracciato } = useMemo(() => disegnoQR(testo), [testo])
+  const { lato, tracciato } = useMemo(() => qrDrawing(testo), [testo])
   return (
     <svg
       viewBox={`0 0 ${lato} ${lato}`}

@@ -33,7 +33,7 @@ There is nothing to get from an app store on the phone, and no account: you open
 
 ### One list of operations
 
-The window and the other devices ask for the same things by different routes. There is one list (`src/shared/operazioni.ts`): if an operation is missing its declaration or its code, the type check fails.
+The window and the other devices ask for the same things by different routes. There is one list (`src/shared/operations.ts`): if an operation is missing its declaration or its code, the type check fails.
 
 The addresses of the operations are never renamed. The page already on a phone may be older than the computer it finds.
 

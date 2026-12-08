@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { setEntry, appendChunk } from '../../../shared/streamChunks'
-import { restaSu } from '../../../shared/schermo'
+import { stayOn } from '../../../shared/keepActiveChat'
 import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
 import { type Attesa, type Pending, patchMessage, replaceConversation } from './conversationState'
 
@@ -57,7 +57,7 @@ export function useReplyEvents({
    */
   const mergeSnapshot = useCallback((snapshot: PersistedState, apri?: string | null) => {
     setState((current) => {
-      const visto = restaSu(snapshot, apri ?? current?.activeId)
+      const visto = stayOn(snapshot, apri ?? current?.activeId)
       const live = streamingRef.current
       if (!current || !live) return visto
       return {
@@ -146,7 +146,7 @@ export function useReplyEvents({
       .getState()
       .then((snapshot) => {
         pending.current = null
-        setState((current) => restaSu(snapshot, current?.activeId))
+        setState((current) => stayOn(snapshot, current?.activeId))
         adotta(snapshot)
       })
       .catch(() => undefined)

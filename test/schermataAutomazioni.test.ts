@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test'
 import { rispostaInCorso } from '../src/main/chat'
 import { creaServizio, fotografia } from '../src/main/servizio'
 import { getAutomazioni, getConversation, getSettings, getState, loadStore, setActive, updateSettings } from '../src/main/store'
-import { prossimaVolta, quandoRipete, ultimaVolta, type Automazione } from '../src/shared/automazioni'
+import { nextRunLabel, repeatLabel, lastRunLabel, type Automation } from '../src/shared/automations'
 import type { AutomazioneRisultato } from '../src/shared/types'
 
 // A fake model that always answers with the news.
@@ -86,29 +86,29 @@ test('«Prova ora» scrive in una chat nuova senza contare come appuntamento', a
 })
 
 test('i giorni e gli appuntamenti si dicono a parole', () => {
-  assert.equal(quandoRipete([0, 1, 2, 3, 4, 5, 6]), 'Ogni giorno')
-  assert.equal(quandoRipete([1, 2, 3, 4, 5]), 'Dal lunedì al venerdì')
-  assert.equal(quandoRipete([0, 6]), 'Sabato e domenica')
-  assert.equal(quandoRipete([1]), 'Ogni lunedì')
-  assert.equal(quandoRipete([0, 3, 1]), 'Lun, mer, dom')
+  assert.equal(repeatLabel([0, 1, 2, 3, 4, 5, 6]), 'Ogni giorno')
+  assert.equal(repeatLabel([1, 2, 3, 4, 5]), 'Dal lunedì al venerdì')
+  assert.equal(repeatLabel([0, 6]), 'Sabato e domenica')
+  assert.equal(repeatLabel([1]), 'Ogni lunedì')
+  assert.equal(repeatLabel([0, 3, 1]), 'Lun, mer, dom')
 
   // 7 December 2026 is a Monday.
   /** A moment in December 2026. */
   const il = (giorno: number, ora: number) => new Date(2026, 11, giorno, ora, 0)
-  const base: Automazione = { ...pranzo, id: 'x', quadernoId: '', webSearch: true, mode: 'chat', dal: il(7, 9).getTime() }
-  assert.equal(prossimaVolta(base, il(7, 9)), 'Oggi')
-  assert.equal(prossimaVolta(base, il(7, 12)), 'Oggi')
-  assert.equal(prossimaVolta(base, il(7, 13)), 'Parte appena può')
-  assert.equal(prossimaVolta({ ...base, dal: il(7, 13).getTime() }, il(7, 13)), 'Domani')
-  assert.equal(prossimaVolta({ ...base, giorni: [1], dal: il(7, 13).getTime() }, il(7, 13)), 'Lunedì')
-  assert.equal(prossimaVolta({ ...base, attiva: false }, il(7, 9)), 'Spenta')
+  const base: Automation = { ...pranzo, id: 'x', quadernoId: '', webSearch: true, mode: 'chat', dal: il(7, 9).getTime() }
+  assert.equal(nextRunLabel(base, il(7, 9)), 'Oggi')
+  assert.equal(nextRunLabel(base, il(7, 12)), 'Oggi')
+  assert.equal(nextRunLabel(base, il(7, 13)), 'Parte appena può')
+  assert.equal(nextRunLabel({ ...base, dal: il(7, 13).getTime() }, il(7, 13)), 'Domani')
+  assert.equal(nextRunLabel({ ...base, giorni: [1], dal: il(7, 13).getTime() }, il(7, 13)), 'Lunedì')
+  assert.equal(nextRunLabel({ ...base, attiva: false }, il(7, 9)), 'Spenta')
   const fatta = { giorno: '2026-12-07', tentativi: 1, fatto: true, quando: il(7, 8).getTime() }
-  assert.equal(prossimaVolta({ ...base, esito: fatta }, il(7, 9)), 'Domani')
+  assert.equal(nextRunLabel({ ...base, esito: fatta }, il(7, 9)), 'Domani')
 
-  assert.equal(ultimaVolta(base, il(7, 9)), 'Non è ancora partita da sola.')
-  assert.equal(ultimaVolta({ ...base, esito: fatta }, il(7, 9)), 'Ultima volta: oggi alle 08:00.')
+  assert.equal(lastRunLabel(base, il(7, 9)), 'Non è ancora partita da sola.')
+  assert.equal(lastRunLabel({ ...base, esito: fatta }, il(7, 9)), 'Ultima volta: oggi alle 08:00.')
   assert.equal(
-    ultimaVolta({ ...base, esito: { ...fatta, fatto: false } }, il(8, 9)),
+    lastRunLabel({ ...base, esito: { ...fatta, fatto: false } }, il(8, 9)),
     'Provata il 07/12 alle 08:00: non è ancora riuscita.'
   )
 })

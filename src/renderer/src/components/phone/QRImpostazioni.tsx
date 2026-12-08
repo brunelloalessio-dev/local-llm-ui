@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { destinazioneQR, type ChiEntra, type TipoTelefono } from '../../../../shared/qr'
+import { qrTarget, type WhoCanEnter, type PhoneKind } from '../../../../shared/qr'
 import type { RemoteInfo } from '../../../../shared/types'
 import { MostraQR } from './MostraQR'
 import { SceltaTelefono } from './SceltaTelefono'
@@ -12,9 +12,9 @@ import { SceltaTelefono } from './SceltaTelefono'
  * @param props.rete network addresses of this computer, null until known
  * @returns the choice and the QR button, or nothing if there is nowhere to lead
  */
-export function QRImpostazioni({ chi, rete }: { chi: ChiEntra; rete: RemoteInfo | null }) {
-  const [quale, setQuale] = useState<TipoTelefono>('iphone')
-  const destinazione = destinazioneQR(chi, quale, rete)
+export function QRImpostazioni({ chi, rete }: { chi: WhoCanEnter; rete: RemoteInfo | null }) {
+  const [quale, setQuale] = useState<PhoneKind>('iphone')
+  const destinazione = qrTarget(chi, quale, rete)
   if (!destinazione) return null
   return (
     <div className="space-y-2">

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import {
-  nomeGiorno,
-  pronteDaMostrare,
-  prossimaVolta,
-  quandoRipete,
-  rigaPronta,
-  SETTIMANA,
-  ultimaVolta,
-  type Automazione,
-  type GiaPronta
-} from '../../../../shared/automazioni'
+  dayName,
+  readyToShow,
+  nextRunLabel,
+  repeatLabel,
+  readyLine,
+  WEEK_ORDER,
+  lastRunLabel,
+  type Automation,
+  type ReadyAutomation
+} from '../../../../shared/automations'
 import { projectsOf } from '../../../../shared/notebooks'
 import {
   MODES,
@@ -25,7 +25,7 @@ import { Scelta } from '../common/Scelta'
 import { Riga } from './Riga'
 
 /** The automation as it is being written in the sheet. */
-type Bozza = Pick<Automazione, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
+type Bozza = Pick<Automation, 'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'>
 
 /**
  * A blank draft: every day at 12:30, with web search.
@@ -51,7 +51,7 @@ const nuova = (): Bozza => ({
  *
  * @returns the draft
  */
-const bozzaDi = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode, attiva }: Automazione): Bozza => ({
+const bozzaDi = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode, attiva }: Automation): Bozza => ({
   id,
   nome,
   richiesta,
@@ -85,7 +85,7 @@ export function AutomazioniFoglio({
   onApri,
   onClose
 }: {
-  automazioni: Automazione[]
+  automazioni: Automation[]
   quaderni: Notebook[]
   /** From a phone without the code you can look and try, but not change. */
   soloGuardare: boolean
@@ -135,13 +135,13 @@ export function AutomazioniFoglio({
   }
 
   /** Lights or puts out an automation, saving it. @param automazione the one tapped */
-  const cambiaCandela = (automazione: GiaPronta) =>
+  const cambiaCandela = (automazione: ReadyAutomation) =>
     void chiedi(() => window.lume.salvaAutomazione({ ...automazione, attiva: !automazione.attiva }))
 
   if (!bozza) {
     const adesso = new Date()
     // Whoever can only look could not switch them on.
-    const pronte = soloGuardare ? [] : pronteDaMostrare(automazioni)
+    const pronte = soloGuardare ? [] : readyToShow(automazioni)
     return (
       <Foglio titolo="Automazioni" sotto="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
         <div className="space-y-2 text-sm">
@@ -155,7 +155,7 @@ export function AutomazioniFoglio({
                   automazione={automazione}
                   sotto={
                     automazione.attiva
-                      ? `${prossimaVolta(automazione, adesso)} · ${quandoRipete(automazione.giorni).toLocaleLowerCase('it')}`
+                      ? `${nextRunLabel(automazione, adesso)} · ${repeatLabel(automazione.giorni).toLocaleLowerCase('it')}`
                       : 'Spenta'
                   }
                   soloGuardare={soloGuardare}
@@ -168,7 +168,7 @@ export function AutomazioniFoglio({
                   key={pronta.id}
                   pronta
                   automazione={pronta}
-                  sotto={rigaPronta(pronta)}
+                  sotto={readyLine(pronta)}
                   soloGuardare={soloGuardare}
                   onCandela={() => cambiaCandela(pronta)}
                   // Saved from the sheet it starts switched on, like every new automation.
@@ -272,15 +272,15 @@ export function AutomazioniFoglio({
           <div>
             <span className="mb-1 block text-xs text-white/50">In quali giorni</span>
             <div className="flex gap-1.5">
-              {SETTIMANA.map((giorno) => {
+              {WEEK_ORDER.map((giorno) => {
                 const scelto = bozza.giorni.includes(giorno)
                 return (
                   <button
                     key={giorno}
                     type="button"
                     aria-pressed={scelto}
-                    aria-label={nomeGiorno(giorno)}
-                    title={nomeGiorno(giorno)}
+                    aria-label={dayName(giorno)}
+                    title={dayName(giorno)}
                     onClick={() =>
                       metti(
                         'giorni',
@@ -290,7 +290,7 @@ export function AutomazioniFoglio({
                     }
                     className={`h-9 w-9 rounded-full text-xs uppercase ${scelto ? 'tono font-semibold' : 'bg-white/[0.07] text-white/55'}`}
                   >
-                    {nomeGiorno(giorno).charAt(0)}
+                    {dayName(giorno).charAt(0)}
                   </button>
                 )
               })}
@@ -352,7 +352,7 @@ export function AutomazioniFoglio({
             </button>
           )}
         </div>
-        {salvata && <p className="text-xs text-white/45">{ultimaVolta(salvata, new Date())}</p>}
+        {salvata && <p className="text-xs text-white/45">{lastRunLabel(salvata, new Date())}</p>}
       </form>
     </Foglio>
   )

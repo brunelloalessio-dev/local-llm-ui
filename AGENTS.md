@@ -87,9 +87,9 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **Le chat vere non si toccano.** Stanno in `~/Library/Application Support/Lume/` (su Windows `%APPDATA%\Lume`). Per provare si usa `npm run prova` (chat inventate) o `npm run dev`; a mano, `LUME_DATI=<cartella> LUME_PORTA=<porta>`.
 - **Non cambiare `num_ctx` tra una richiesta e l'altra** (risposta, titolo, suggerimenti, compattazione): Ollama ricarica il modello, circa 16 GB.
 - **Niente cose che cambiano nel prompt di sistema** (l'ora, contatori): Ollama rileggerebbe tutta la chat. L'ora va in coda al messaggio.
-- **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operazioni.ts`, il codice in `main/servizio.ts`.
-- **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operazioni.ts`: dalla rete non si deve poter chiedere.
-- **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operazioni.ts`.
+- **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operations.ts`, il codice in `main/servizio.ts`.
+- **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`preparazione.ts`) passa dall'IPC, non da `operations.ts`: dalla rete non si deve poter chiedere.
+- **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`fileDelComputer.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operations.ts`.
 - **Quello che arriva dalla rete si controlla** prima di usarlo (`shared/requests.ts`). Un'impostazione nuova vuole la sua riga in `CHECKS`.
 - **La pagina esegue solo i suoi file** (regole in `src/renderer/index.html`). Chi cambia uno degli script scritti lì aggiorna l'impronta: la dice `test/csp.test.ts`.
 - **«Resta sul computer» deve essere vero.** Chi dice dove vanno i dati usa `externalService` con il modello di quella chat: Ollama Cloud va online anche con Ollama installato qui.

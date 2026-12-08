@@ -1,6 +1,6 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
-import { ID_DIGEST, nuovoTentativo, prossimaDaEseguire, titoloChat, type Automazione } from '../shared/automazioni'
-import { giornoLocale, restanoTentativi } from '../shared/digest'
+import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, type Automation } from '../shared/automations'
+import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
 import type { Conversation } from '../shared/types'
 import { rispostaInCorso, startChat } from './chat'
@@ -17,7 +17,7 @@ import {
 } from './store'
 
 /** The automation just prepared, for whoever has to notify. */
-export type Pronta = { automazione: Automazione; chatId: string }
+export type Pronta = { automazione: Automation; chatId: string }
 
 /** True while one is running, so that two checks do not overlap. */
 let lavorando = false
@@ -30,11 +30,11 @@ let lavorando = false
  * @param adesso - the current moment, for the title
  * @returns the new chat, not yet saved with these fields
  */
-function preparaChat(automazione: Automazione, adesso: Date): Conversation {
+function preparaChat(automazione: Automation, adesso: Date): Conversation {
   const { quaderni } = getSettings()
   const progetto = quaderni.find((quaderno) => quaderno.id === automazione.quadernoId) ?? baseNotebook(quaderni)
   const chat = createConversation({ attiva: false, quadernoId: progetto.id })
-  chat.title = titoloChat(automazione, adesso)
+  chat.title = chatTitle(automazione, adesso)
   chat.mode = automazione.mode
   chat.webSearch = automazione.webSearch
   return chat
@@ -47,7 +47,7 @@ function preparaChat(automazione: Automazione, adesso: Date): Conversation {
  * @param chat - where to write
  * @returns resolves when the reply is over
  */
-function scrivi(automazione: Automazione, chat: Conversation): Promise<void> {
+function scrivi(automazione: Automation, chat: Conversation): Promise<void> {
   return startChat(
     pubblica,
     {
@@ -71,7 +71,7 @@ function scrivi(automazione: Automazione, chat: Conversation): Promise<void> {
  * @param adesso - the current moment
  * @returns the id of the chat being written
  */
-export function provaOra(automazione: Automazione, adesso = new Date()): string {
+export function provaOra(automazione: Automation, adesso = new Date()): string {
   const chat = preparaChat(automazione, adesso)
   saveConversation(chat)
   void scrivi(automazione, chat)
@@ -86,14 +86,14 @@ export function provaOra(automazione: Automazione, adesso = new Date()): string 
  * @param pronta - called when an answer is ready to be announced
  */
 export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: Pronta) => void = () => {}): Promise<void> {
-  if (lavorando || rispostaInCorso() || !prossimaDaEseguire(getAutomazioni(), adesso)) return
+  if (lavorando || rispostaInCorso() || !nextDueRun(getAutomazioni(), adesso)) return
   lavorando = true
   let sveglio: number | undefined
   try {
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || rispostaInCorso()) return
     // Read again: during the wait it may have been turned off or moved.
-    const scelta = prossimaDaEseguire(getAutomazioni(), adesso)
+    const scelta = nextDueRun(getAutomazioni(), adesso)
     if (!scelta) return
     const { automazione, previsto } = scelta
     sveglio = powerSaveBlocker?.start('prevent-app-suspension')
@@ -101,9 +101,9 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
     const chat = preparaChat(automazione, adesso)
     // The day it is written, not the scheduled one: caught up after midnight it carries today's
     // news, and older pages on the phone open that one with their button.
-    if (automazione.id === ID_DIGEST) chat.digestDel = giornoLocale(adesso)
+    if (automazione.id === DIGEST_ID) chat.digestDel = localDay(adesso)
     saveConversation(chat)
-    const tentativo = nuovoTentativo(automazione, previsto, adesso)
+    const tentativo = newAttempt(automazione, previsto, adesso)
     segnaEsito(automazione.id, tentativo)
 
     await scrivi(automazione, chat)
@@ -115,7 +115,7 @@ export async function controllaAutomazioni(adesso = new Date(), pronta: (fatta: 
       segnaEsito(automazione.id, { ...tentativo, fatto: true })
       // Stopped by hand before writing: there is nothing to announce.
       if (risposta?.content.trim()) pronta({ automazione, chatId: chat.id })
-    } else if (restanoTentativi(tentativo.tentativi)) {
+    } else if (hasAttemptsLeft(tentativo.tentativi)) {
       // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)
       pubblica({ type: 'risincronizza' })

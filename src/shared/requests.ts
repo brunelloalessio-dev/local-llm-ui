@@ -5,7 +5,7 @@
  * ! Only the shape is checked here. Limits and corrections of values stay where they are saved.
  */
 import { linguaValida } from './lingue/index'
-import { ORA_VALIDA } from './digest'
+import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 
 /**
@@ -103,7 +103,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   openaiBaseUrl: isString(2000),
   apiKey: isString(10_000),
   retentionDays: isNumber,
-  digestOra: (value) => value === '' || (typeof value === 'string' && ORA_VALIDA.test(value)),
+  digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),
   nota: isString(),
   quaderni: isNotebookList,
   quadernoId: isString(80),

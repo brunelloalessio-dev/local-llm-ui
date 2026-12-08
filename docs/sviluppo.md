@@ -47,7 +47,7 @@ La pagina servita agli altri dispositivi è quella in `out/web`: dopo un cambiam
 
 Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, dati e server HTTP sulla 8787.
 
-**Operazioni.** La finestra le chiama via IPC, gli altri dispositivi via HTTP. L'elenco è uno solo (`shared/operazioni.ts`), il codice è in `main/servizio.ts`, che sa se chi chiede è il computer stesso o un altro dispositivo.
+**Operazioni.** La finestra le chiama via IPC, gli altri dispositivi via HTTP. L'elenco è uno solo (`shared/operations.ts`), il codice è in `main/servizio.ts`, che sa se chi chiede è il computer stesso o un altro dispositivo.
 
 **Preparazione.** La lista del primo avvio (`main/preparazione.ts`) scarica il modello con `/api/pull` e crea il Python della ricerca. Passa solo dall'IPC della finestra, di proposito: un dispositivo sulla rete non può far scaricare o installare niente.
 

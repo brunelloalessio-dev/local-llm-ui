@@ -1,6 +1,6 @@
 import type { SceltaLingua } from './lingue/index'
-import type { Automazione } from './automazioni'
-import type { EsitoDigest } from './digest'
+import type { Automation } from './automations'
+import type { RunOutcome } from './digest'
 
 /** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -167,9 +167,9 @@ export type PersistedState = {
   conversations: Conversation[]
   activeId: string | null
   /** Requests that start on their own. If missing in dati.json, it is born from the morning digest. */
-  automazioni?: Automazione[]
+  automazioni?: Automation[]
   /** Last digest of versions up to 1.11: only needed to move to automations. */
-  digest?: EsitoDigest
+  digest?: RunOutcome
   /** Data created just now, and the first-start questions are still unanswered. */
   daScegliere?: boolean
   /** Only in the snapshots sent to a screen: it is not on disk. */
@@ -298,7 +298,7 @@ export type Comando = 'new-chat' | 'settings' | `apri:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).
- * ! The same names are used over the network: see operazioni.ts.
+ * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = {
   getState: () => Promise<PersistedState>
@@ -330,7 +330,7 @@ export type LumeApi = {
   pickPython: () => Promise<string | null>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
   /** Creates or changes: without an id it is new. From another device only with the code on. */
-  salvaAutomazione: (automazione: Partial<Automazione>) => Promise<AutomazioneRisultato>
+  salvaAutomazione: (automazione: Partial<Automation>) => Promise<AutomazioneRisultato>
   eliminaAutomazione: (id: string) => Promise<AutomazioneRisultato>
   /** Starts right away, in a new chat. */
   provaAutomazione: (id: string) => Promise<AutomazioneRisultato>
@@ -392,7 +392,7 @@ export type Preparazione = {
 /** Result of the trial question to the model. */
 export type EsitoProva = { ok: boolean; secondi: number; testo?: string; errore?: string }
 
-/** Setup calls, window only. ! Never add them to operazioni.ts. */
+/** Setup calls, window only. ! Never add them to operations.ts. */
 export type PreparazioneApi = {
   /** With `ricontrolla`, Python is checked again too, which takes a few seconds. */
   stato: (ricontrolla?: boolean) => Promise<Preparazione>

@@ -5,7 +5,7 @@ import { networkInterfaces } from 'os'
 import { dirname, extname, join, normalize, sep } from 'path'
 import { gzip, gzipSync } from 'zlib'
 import { app, powerMonitor } from 'electron'
-import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione } from '../shared/operazioni'
+import { OPERATION_NAMES, OPERATIONS, type OperationName } from '../shared/operations'
 import type { RemoteInfo } from '../shared/types'
 import { avviaAnnuncio, fermaAnnuncio, indirizzoDiCasa, rinnovaAnnuncio } from './annuncio'
 import { OCCUPATO, rispostaInCorso, startChat, stopChat } from './chat'
@@ -354,7 +354,7 @@ function serviFile(req: IncomingMessage, res: ServerResponse): void {
 const servizio = creaServizio(() => applicaRete())
 
 /** Importing a backup brings photos and documents with it. */
-const CORPO_MASSIMO: Partial<Record<NomeOperazione, number>> = { importaArchivio: 32_000_000 }
+const CORPO_MASSIMO: Partial<Record<OperationName, number>> = { importaArchivio: 32_000_000 }
 
 /**
  * Routes an `/api/…` request. ! These paths must not be renamed: installed pages use them.
@@ -394,8 +394,8 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise
     json(req, res, 200, { ok: true, after })
     return
   }
-  const nome = NOMI_OPERAZIONI.find(
-    (candidato) => OPERAZIONI[candidato].metodo === req.method && OPERAZIONI[candidato].percorso === pathname
+  const nome = OPERATION_NAMES.find(
+    (candidato) => OPERATIONS[candidato].metodo === req.method && OPERATIONS[candidato].percorso === pathname
   )
   if (!nome) {
     json(req, res, 404, { error: 'Percorso sconosciuto.' })

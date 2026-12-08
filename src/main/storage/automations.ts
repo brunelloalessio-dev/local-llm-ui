@@ -1,14 +1,14 @@
 import { baseNotebook } from '../../shared/notebooks'
-import type { EsitoDigest } from '../../shared/digest'
+import type { RunOutcome } from '../../shared/digest'
 import {
-  automazioneDalDigest,
-  daSalvare,
-  ID_DIGEST,
-  MAX_AUTOMAZIONI,
-  normalizzaAutomazione,
-  oraDelDigest,
-  type Automazione
-} from '../../shared/automazioni'
+  automationFromDigest,
+  readyToSave,
+  DIGEST_ID,
+  MAX_AUTOMATIONS,
+  normalizeAutomation,
+  digestTimeOf,
+  type Automation
+} from '../../shared/automations'
 import { data } from './state'
 import { persist } from './disk'
 
@@ -19,20 +19,20 @@ import { persist } from './disk'
  * @param ultimo - result of its last run, if any
  * @returns the automation, aware of whether the base project has sources
  */
-function digestNuovo(ora: string, ultimo?: EsitoDigest): Automazione {
+function digestNuovo(ora: string, ultimo?: RunOutcome): Automation {
   const conFonti = Boolean(baseNotebook(data.settings.quaderni).fonti?.trim())
-  return automazioneDalDigest(ora, ultimo, conFonti)
+  return automationFromDigest(ora, ultimo, conFonti)
 }
 
 /**
- * ! The only place that changes the automations, so `digestOra` always mirrors the digest.
+ * ! The only place that changes the automations, so `digestTime` always mirrors the digest.
  * Does not write to disk.
  *
  * @param automazioni - the new list
  */
-function mettiAutomazioni(automazioni: Automazione[]): void {
+function mettiAutomazioni(automazioni: Automation[]): void {
   data.automazioni = automazioni
-  data.settings = { ...data.settings, digestOra: oraDelDigest(automazioni) }
+  data.settings = { ...data.settings, digestOra: digestTimeOf(automazioni) }
 }
 
 /**
@@ -51,11 +51,11 @@ export function sistemaAutomazioni(): boolean {
 /**
  * Turns the digest on, moves it or turns it off. When off, it keeps its previous time.
  *
- * @param digestOra - new time, or empty to turn it off
+ * @param digestTime - new time, or empty to turn it off
  * @param adesso - the current moment
  */
 export function cambiaDigest(digestOra: string, adesso: Date): void {
-  const prima = getAutomazioni().find((automazione) => automazione.id === ID_DIGEST) ?? digestNuovo('')
+  const prima = getAutomazioni().find((automazione) => automazione.id === DIGEST_ID) ?? digestNuovo('')
   mettiAutomazione({ ...prima, attiva: Boolean(digestOra), ora: digestOra || prima.ora }, adesso)
 }
 
@@ -64,7 +64,7 @@ export function cambiaDigest(digestOra: string, adesso: Date): void {
  *
  * @returns the list, empty if there are none
  */
-export function getAutomazioni(): Automazione[] {
+export function getAutomazioni(): Automation[] {
   return data.automazioni ?? []
 }
 
@@ -73,14 +73,14 @@ export function getAutomazioni(): Automazione[] {
  *
  * @param value - the automation as received
  * @param adesso - the current moment
- * @returns what was stored, or null if invalid or over `MAX_AUTOMAZIONI`
+ * @returns what was stored, or null if invalid or over `MAX_AUTOMATIONS`
  */
-function mettiAutomazione(value: unknown, adesso: Date): Automazione | null {
-  const nuova = normalizzaAutomazione(value)
+function mettiAutomazione(value: unknown, adesso: Date): Automation | null {
+  const nuova = normalizeAutomation(value)
   const elenco = getAutomazioni()
   const prima = elenco.find((automazione) => automazione.id === nuova?.id)
-  const salvata = nuova && (prima || elenco.length < MAX_AUTOMAZIONI) ? daSalvare(nuova, prima, adesso) : null
-  // Even when nothing is saved: `digestOra` goes back to saying how things really are.
+  const salvata = nuova && (prima || elenco.length < MAX_AUTOMATIONS) ? readyToSave(nuova, prima, adesso) : null
+  // Even when nothing is saved: `digestTime` goes back to saying how things really are.
   mettiAutomazioni(
     !salvata ? elenco : prima ? elenco.map((item) => (item === prima ? salvata : item)) : [...elenco, salvata]
   )
@@ -95,7 +95,7 @@ function mettiAutomazione(value: unknown, adesso: Date): Automazione | null {
  * @returns the saved automation; null means something is missing or there are too many,
  *   and the user must be told
  */
-export function salvaAutomazione(value: unknown, adesso = new Date()): Automazione | null {
+export function salvaAutomazione(value: unknown, adesso = new Date()): Automation | null {
   const salvata = mettiAutomazione(value, adesso)
   if (salvata) persist()
   return salvata
@@ -117,7 +117,7 @@ export function eliminaAutomazione(id: string): void {
  * @param id - which automation
  * @param esito - how it went
  */
-export function segnaEsito(id: string, esito: EsitoDigest): void {
+export function segnaEsito(id: string, esito: RunOutcome): void {
   mettiAutomazioni(getAutomazioni().map((item) => (item.id === id ? { ...item, esito } : item)))
   persist()
 }

@@ -22,8 +22,8 @@ import {
   setActive,
   updateSettings
 } from '../src/main/store'
-import { MAX_AUTOMAZIONI, testoPronta, type Automazione } from '../src/shared/automazioni'
-import { richiestaDigest } from '../src/shared/digest'
+import { MAX_AUTOMATIONS, doneMessage, type Automation } from '../src/shared/automations'
+import { digestPrompt } from '../src/shared/digest'
 
 // How the fake model behaves: what it answers and whether it looks switched off.
 let risposta = 'Ecco il digest.'
@@ -107,7 +107,7 @@ async function finche(condizione: () => boolean) {
  *
  * @param altro Fields to change.
  */
-function nuova(altro: Partial<Automazione>) {
+function nuova(altro: Partial<Automation>) {
   return {
     id: 'a',
     nome: 'Notizie a pranzo',
@@ -127,7 +127,7 @@ test('il digest acceso resta acceso alla stessa ora, e nel giorno del passaggio 
   assert.equal(getAutomazioni().length, 1)
   assert.deepEqual(
     { ora: digest().ora, attiva: digest().attiva, esito: digest().esito, richiesta: digest().richiesta },
-    { ora: '06:15', attiva: true, esito: fatto('2026-12-07'), richiesta: richiestaDigest(false) }
+    { ora: '06:15', attiva: true, esito: fatto('2026-12-07'), richiesta: digestPrompt(false) }
   )
   assert.equal(getSettings().digestOra, '06:15')
   assert.equal(suDisco().automazioni.length, 1)
@@ -177,10 +177,10 @@ test('il passaggio si fa una volta sola: un elenco vuoto resta vuoto', async () 
 test('la richiesta del digest resta quella del momento del passaggio', () => {
   const quaderni = [{ id: 'personale', nome: 'Personale', nota: '', fonti: 'https://example.org' }]
   parti({ settings: { quaderni } })
-  assert.equal(digest().richiesta, richiestaDigest(true))
+  assert.equal(digest().richiesta, digestPrompt(true))
   updateSettings({ quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }] })
   loadStore()
-  assert.equal(digest().richiesta, richiestaDigest(true))
+  assert.equal(digest().richiesta, digestPrompt(true))
 })
 
 test('acceso o spostato quando l’ora di oggi è già passata, aspetta domani', async () => {
@@ -227,12 +227,12 @@ test('prepara la chat senza spostare quella aperta', async () => {
   const pronte = await giro(il(7, 7, 31))
   const preparata = chat().find((item) => item.digestDel === '2026-12-07')!
   assert.deepEqual(pronte.map((pronta) => pronta.chatId), [preparata.id])
-  assert.equal(testoPronta(pronte[0].automazione), 'Il digest di oggi è pronto.')
+  assert.equal(doneMessage(pronte[0].automazione), 'Il digest di oggi è pronto.')
   assert.equal(preparata.title, 'Digest del 07/12')
   assert.equal(preparata.quadernoId, 'personale')
   assert.equal(preparata.mode, 'digest')
   assert.equal(preparata.webSearch, true)
-  assert.equal(preparata.messages[0].content, richiestaDigest(false))
+  assert.equal(preparata.messages[0].content, digestPrompt(false))
   assert.equal(preparata.messages.at(-1)?.content, 'Ecco il digest.')
   assert.equal(getState().activeId, aperta.id)
   assert.equal(digest().esito?.fatto, true)
@@ -282,7 +282,7 @@ test('una per volta, prima quella che aspetta da più tempo, ognuna nel suo prog
   const [prima] = await giro(il(7, 9))
   assert.equal(chat().length, 1)
   assert.equal(prima.automazione.id, 'presto')
-  assert.equal(testoPronta(prima.automazione), '«Il meteo»: la risposta è pronta.')
+  assert.equal(doneMessage(prima.automazione), '«Il meteo»: la risposta è pronta.')
   assert.deepEqual(
     { title: chat()[0].title, quadernoId: chat()[0].quadernoId, digestDel: chat()[0].digestDel },
     { title: 'Il meteo · 07/12', quadernoId: 'personale', digestDel: undefined }
@@ -301,10 +301,10 @@ test('quella che non si può salvare non entra', () => {
   parti()
   assert.equal(salvaAutomazione(nuova({ richiesta: '  ' })), null)
   assert.equal(getAutomazioni().length, 1)
-  for (let n = 1; n < MAX_AUTOMAZIONI; n += 1) assert.ok(salvaAutomazione(nuova({ id: String(n) })))
+  for (let n = 1; n < MAX_AUTOMATIONS; n += 1) assert.ok(salvaAutomazione(nuova({ id: String(n) })))
   assert.equal(salvaAutomazione(nuova({ id: 'di-troppo' })), null)
   assert.ok(salvaAutomazione(nuova({ id: '1', nome: 'Cambiata' })))
-  assert.equal(getAutomazioni().length, MAX_AUTOMAZIONI)
+  assert.equal(getAutomazioni().length, MAX_AUTOMATIONS)
 })
 
 test('con una risposta in corso aspetta, e mentre ne scrive una non ne parte un’altra', async () => {

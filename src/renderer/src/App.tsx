@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
-import { restaSu } from '../../shared/schermo'
+import { stayOn } from '../../shared/keepActiveChat'
 import { externalService } from '../../shared/modelLocation'
 import { linguaDa } from '../../shared/lingue/index'
 import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
@@ -246,11 +246,11 @@ export default function App() {
       attesaRef.current = null
       invioPartito.current = true
       setAttesa(false)
-      void send(pending.text, restaSu(snapshot, pending.conversationId), pending.image, pending.documenti)
+      void send(pending.text, stayOn(snapshot, pending.conversationId), pending.image, pending.documenti)
       return
     }
     if (invioPartito.current) return
-    setState((current) => restaSu(snapshot, current?.activeId))
+    setState((current) => stayOn(snapshot, current?.activeId))
     adotta(snapshot)
   }
 

@@ -380,7 +380,7 @@ async function stato(ricontrolla = false): Promise<Preparazione> {
   }
 }
 
-/** The operations the window can call over IPC; they are not in `operazioni.ts` on purpose. */
+/** The operations the window can call over IPC; they are not in `operations.ts` on purpose. */
 export const PREPARAZIONE: PreparazioneApi = {
   stato,
   scarica: async (nome) => scarica(String(nome)),

@@ -1,6 +1,6 @@
 import { shell } from 'electron'
 import { addressesForOthers } from '../shared/modelLocation'
-import type { Corpo, NomeOperazione } from '../shared/operazioni'
+import type { Body, OperationName } from '../shared/operations'
 import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
 import { provaOra } from './automazioni'
@@ -73,10 +73,10 @@ const automazioniChiuse = (chi: Chiamante): boolean => chi.remoto && !getSetting
 const SOLO_CON_CODICE = 'Dal telefono le automazioni si cambiano solo con il codice d’accesso acceso.'
 
 /** One operation: receives the request body and the caller. */
-type Esecuzione = (corpo: Corpo, chi: Chiamante) => unknown
+type Esecuzione = (corpo: Body, chi: Chiamante) => unknown
 
 /** After these the other screens reload. Not setActive: each one looks at the chat it likes. */
-const CAMBIANO: NomeOperazione[] = [
+const CAMBIANO: OperationName[] = [
   'saveSettings',
   'createConversation',
   'renameConversation',
@@ -117,8 +117,8 @@ function avvisando(esegui: Esecuzione): Esecuzione {
  * @param dopoImpostazioni - called after the settings are saved
  * @returns the operations by name
  */
-export function creaServizio(dopoImpostazioni: () => void): Record<NomeOperazione, Esecuzione> {
-  const operazioni: Record<NomeOperazione, Esecuzione> = {
+export function creaServizio(dopoImpostazioni: () => void): Record<OperationName, Esecuzione> {
+  const operazioni: Record<OperationName, Esecuzione> = {
     getState: (_corpo, chi) => fotografia(chi),
 
     ollamaStatus: () => ollamaStatus(getSettings()),

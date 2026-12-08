@@ -1,16 +1,16 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { NOMI_OPERAZIONI, OPERAZIONI, type NomeOperazione, type Operazione } from '../shared/operazioni'
+import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
 import type { ChatEvent, ChatStart, Comando, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 /**
- * The shared operations (see `shared/operazioni.ts`) as functions of `window.lume`: each one turns its
+ * The shared operations (see `shared/operations.ts`) as functions of `window.lume`: each one turns its
  * arguments into the same body the web page would send, and hands it to the main process.
  */
 const operazioni = Object.fromEntries(
-  NOMI_OPERAZIONI.map((nome) => [
+  OPERATION_NAMES.map((nome) => [
     nome,
     (...argomenti: unknown[]) =>
-      ipcRenderer.invoke('operazione', nome, (OPERAZIONI[nome] as Operazione).corpo(...argomenti))
+      ipcRenderer.invoke('operazione', nome, (OPERATIONS[nome] as Operation).corpo(...argomenti))
   ])
 )
 
@@ -20,7 +20,7 @@ const operazioni = Object.fromEntries(
  *
  * ! The `on…` functions return the function that removes the listener: whoever subscribes must call it.
  */
-const soloMac: Omit<LumeApi, NomeOperazione | 'kind'> = {
+const soloMac: Omit<LumeApi, OperationName | 'kind'> = {
   startChat: (request: ChatStart): void => {
     ipcRenderer.send('chat:start', request)
   },

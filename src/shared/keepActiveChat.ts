@@ -8,7 +8,7 @@ import type { PersistedState } from './types'
  * @param id Chat this screen is showing.
  * @returns The state with that chat as active, when it still exists.
  */
-export function restaSu(snapshot: PersistedState, id: string | null | undefined): PersistedState {
+export function stayOn(snapshot: PersistedState, id: string | null | undefined): PersistedState {
   if (!id || snapshot.activeId === id || !snapshot.conversations.some((item) => item.id === id)) return snapshot
   return { ...snapshot, activeId: id }
 }

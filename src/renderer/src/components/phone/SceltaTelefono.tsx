@@ -1,4 +1,4 @@
-import type { TipoTelefono } from '../../../../shared/qr'
+import type { PhoneKind } from '../../../../shared/qr'
 import { useLingua } from '../../lingua'
 
 /**
@@ -8,7 +8,7 @@ import { useLingua } from '../../lingua'
  * @param props.onScelta called with the one pressed
  * @returns iPhone and Android buttons
  */
-export function SceltaTelefono({ quale, onScelta }: { quale: TipoTelefono; onScelta: (tipo: TipoTelefono) => void }) {
+export function SceltaTelefono({ quale, onScelta }: { quale: PhoneKind; onScelta: (tipo: PhoneKind) => void }) {
   const { testi } = useLingua()
   return (
     <div className="flex gap-1.5" role="group" aria-label={testi.telefono.quale}>

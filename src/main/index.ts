@@ -7,9 +7,9 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import { testoPronta } from '../shared/automazioni'
-import type { Corpo, NomeOperazione } from '../shared/operazioni'
-import { FINESTRA_MINIMA, finestraDaRiaprire, type MisureFinestra } from '../shared/finestra'
+import { doneMessage } from '../shared/automations'
+import type { Body, OperationName } from '../shared/operations'
+import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
 import type { ChatStart, Comando, GiaAllegati, PreparazioneApi } from '../shared/types'
 import { controllaAggiornamenti } from './aggiorna'
 import { avviaAutomazioni, type Pronta } from './automazioni'
@@ -36,10 +36,10 @@ const fileFinestra = () => join(app.getPath('userData'), 'finestra.json')
  *
  * @returns it, or null if missing or no longer on any screen
  */
-function misureSalvate(): MisureFinestra | null {
+function misureSalvate(): WindowBounds | null {
   try {
     const salvata = JSON.parse(readFileSync(fileFinestra(), 'utf8')) as unknown
-    return finestraDaRiaprire(salvata, screen.getAllDisplays().map((schermo) => schermo.workArea))
+    return windowToRestore(salvata, screen.getAllDisplays().map((schermo) => schermo.workArea))
   } catch {
     return null
   }
@@ -52,7 +52,7 @@ function misureSalvate(): MisureFinestra | null {
  */
 function salvaMisure(finestra: BrowserWindow): void {
   try {
-    const misure: MisureFinestra = { ...finestra.getNormalBounds(), massimizzata: finestra.isMaximized() }
+    const misure: WindowBounds = { ...finestra.getNormalBounds(), massimizzata: finestra.isMaximized() }
     writeFileSync(fileFinestra(), JSON.stringify(misure), 'utf8')
   } catch {
     /* next time it opens at the default size */
@@ -66,8 +66,8 @@ function createWindow(): void {
     width: 1180,
     height: 820,
     ...(prima ? { x: prima.x, y: prima.y, width: prima.width, height: prima.height } : {}),
-    minWidth: FINESTRA_MINIMA.width,
-    minHeight: FINESTRA_MINIMA.height,
+    minWidth: MIN_WINDOW.width,
+    minHeight: MIN_WINDOW.height,
     show: false,
     title: 'Fioca',
     backgroundColor: '#0a0a0a',
@@ -231,7 +231,7 @@ const avvisi = new Map<string, Notification>()
 function avvisaPronta({ automazione, chatId }: Pronta): void {
   // With the window in front, the new chat is already visible.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  const avviso = new Notification({ title: 'Fioca', body: testoPronta(automazione) })
+  const avviso = new Notification({ title: 'Fioca', body: doneMessage(automazione) })
   // It opens that very chat, even if the click comes the next day.
   avviso.on('click', () => (getConversation(chatId) ? comando(`apri:${chatId}`) : mostraFinestra()))
   avvisi.set(automazione.id, avviso)
@@ -315,7 +315,7 @@ app.on('before-quit', () => {
 // The channels the window's preload talks to follow.
 const servizio = creaServizio(() => applicaRete())
 
-ipcMain.handle('operazione', (_event, nome: NomeOperazione, corpo: Corpo) => {
+ipcMain.handle('operazione', (_event, nome: OperationName, corpo: Body) => {
   if (!Object.hasOwn(servizio, nome)) throw new Error('Operazione sconosciuta.')
   return servizio[nome](corpo || {}, { remoto: false })
 })
