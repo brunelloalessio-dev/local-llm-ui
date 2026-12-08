@@ -106,9 +106,8 @@ body {
 }
 
 .markdown table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
+  width: 100%;
+  margin: 0;
   border-collapse: collapse;
 }
 
@@ -116,6 +115,19 @@ body {
 .markdown td {
   border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 6px 10px;
+}
+
+/* The frame already draws the outer edges. */
+.markdown .table-frame tr > :first-child {
+  border-left: 0;
+}
+
+.markdown .table-frame tr > :last-child {
+  border-right: 0;
+}
+
+.markdown .table-frame tbody:last-child tr:last-child > td {
+  border-bottom: 0;
 }
 
 .markdown pre {

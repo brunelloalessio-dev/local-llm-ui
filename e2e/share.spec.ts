@@ -29,3 +29,28 @@ test('without a share sheet the chat and the answer are copied', async ({ fioca 
   await expect(answer.getByRole('button', { name: 'Copiato' })).toBeVisible()
   expect(await copied()).toBe('Una lente raccoglie la luce della lampada in un fascio.')
 })
+
+test('a table of an answer is copied as cells', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  const box = window.locator('#messaggio')
+  await expect(box).toBeEnabled()
+  ollama.replies.push('| Mese | Spesa |\n| --- | --- |\n| Marzo | 12 |')
+  // ! The copy is caught before it reaches the clipboard of the computer, which stays untouched.
+  await window.evaluate(() => {
+    document.execCommand = () => {
+      const data = new DataTransfer()
+      document.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, cancelable: true }))
+      Object.assign(globalThis, { copiedTable: [data.getData('text/plain'), data.getData('text/html')] })
+      return true
+    }
+  })
+  await box.fill('Fammi una tabella')
+  await box.press('Enter')
+
+  const frame = window.locator('.table-frame')
+  await frame.getByRole('button', { name: 'Copia' }).click()
+  await expect(frame.getByRole('button', { name: 'Copiato' })).toBeVisible()
+  const [text, html] = await window.evaluate(() => (globalThis as unknown as { copiedTable: string[] }).copiedTable)
+  expect(text).toBe('Mese\tSpesa\nMarzo\t12')
+  expect(html).toContain('<td>Marzo</td>')
+})

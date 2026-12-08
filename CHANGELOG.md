@@ -4,6 +4,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- Si leggono anche **Word ed Excel** (`.docx` e `.xlsx`): si allegano dal computer e dal telefono, o scrivendo il percorso nel messaggio.
+- **Le tabelle delle risposte hanno «Copia»**: incollate in Excel, Numbers o un foglio Google finiscono nelle celle.
+- Dal telefono «Copia» sui blocchi di codice ora funziona.
 - Con l’app viaggiano anche i **testi di licenza delle librerie** e del carattere che usa, nel file `LICENZE-LIBRERIE.txt`.
 
 ## 1.21.0 — 2026-12-08

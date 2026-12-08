@@ -52,7 +52,7 @@ export const computer: Testi['computer'] = {
     empty: '(empty)',
     decimal: '.',
     tooBig: (name) => `“${name}” is too large.`,
-    unreadable: (name) => `I cannot read “${name}”: a PDF, a text or a photo is needed.`,
+    unreadable: (name) => `I cannot read “${name}”: a PDF, a .docx or .xlsx file, a text or a photo is needed.`,
     notAllowed: (name) => `The computer does not let me open “${name}”.`,
     macPrivacy: 'Check in System Settings, Privacy & Security, Files and Folders.',
     cannotRead: 'I cannot read that file.'

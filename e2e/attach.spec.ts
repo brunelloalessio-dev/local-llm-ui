@@ -1,5 +1,6 @@
 // Photos and documents attached from the composer.
 import type { Page } from '@playwright/test'
+import { makeDocx, makeXlsx } from '../test/officeFiles'
 import { expect, test } from './app'
 import { FAKE_REPLY } from './fakeOllama'
 
@@ -74,7 +75,7 @@ test('two documents at most are attached, and what is left is sent', async ({ fi
   await expect(box).toBeEnabled()
 
   await attach(window, 'Documento', [{ name: 'foto.bin', mimeType: 'application/zip', buffer: Buffer.from('x') }])
-  await expect(window.getByText('Usa un PDF o un file di testo.')).toBeVisible()
+  await expect(window.getByText('Usa un PDF, un file Word o Excel, o un file di testo.')).toBeVisible()
 
   await attach(window, 'Documento', [
     note('primo.txt', 'Il guardiano sale alle sei.'),
@@ -93,4 +94,27 @@ test('two documents at most are attached, and what is left is sent', async ({ fi
   await expect(window.getByText(FAKE_REPLY)).toBeVisible()
   expect(ollama.questions.at(-1)).toContain('La lampada si cambia a marzo.')
   expect(ollama.questions.at(-1)).not.toContain('Il guardiano sale alle sei.')
+})
+
+test('a Word and an Excel file are read and their text is sent', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  const box = window.locator('#messaggio')
+  await expect(box).toBeEnabled()
+  const mimeType = 'application/octet-stream'
+
+  await attach(window, 'Documento', [{ name: 'rotto.docx', mimeType, buffer: Buffer.from('non sono un documento') }])
+  await expect(window.getByText('Questo file non si legge.', { exact: false })).toBeVisible()
+
+  const docx = makeDocx('<w:p><w:r><w:t>La nebbia arriva a novembre.</w:t></w:r></w:p>')
+  const xlsx = makeXlsx('<row><c t="inlineStr"><is><t>Olio per la lampada</t></is></c><c><v>12</v></c></row>')
+  await attach(window, 'Documento', [
+    { name: 'diario.docx', mimeType, buffer: docx },
+    { name: 'conti.xlsx', mimeType, buffer: xlsx }
+  ])
+  await expect(window.getByText('conti.xlsx')).toBeVisible()
+  await box.fill('Che cosa dicono?')
+  await box.press('Enter')
+  await expect(window.getByText(FAKE_REPLY)).toBeVisible()
+  expect(ollama.questions.at(-1)).toContain('La nebbia arriva a novembre.')
+  expect(ollama.questions.at(-1)).toContain('Olio per la lampada\t12')
 })

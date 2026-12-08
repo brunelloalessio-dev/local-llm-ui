@@ -66,7 +66,8 @@ export const computer = {
     /** @param name Name of the file. */
     tooBig: (name: string) => `«${name}» è troppo pesante.`,
     /** @param name Name of the file. */
-    unreadable: (name: string) => `«${name}» non lo so leggere: servono un PDF, un testo o una foto.`,
+    unreadable: (name: string) =>
+      `«${name}» non lo so leggere: servono un PDF, un file .docx o .xlsx, un testo o una foto.`,
     /** @param name Name of the file. */
     notAllowed: (name: string) => `Il computer non lascia aprire «${name}».`,
     macPrivacy: 'Controlla in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.',

@@ -29,6 +29,12 @@ const PHOTO_TYPES: Record<string, string> = {
   '.gif': 'image/gif'
 }
 
+/** Word and Excel go to the page as they are: it is the page that takes the text out. */
+const OFFICE_TYPES: Record<string, string> = {
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+}
+
 /** A path from the message that exists. */
 type Found = { percorso: string; cartella: boolean }
 
@@ -83,7 +89,10 @@ function findInText(text: string): Found[] {
  */
 function attachmentName({ percorso: path, cartella: isFolder }: Found): string {
   const name = basename(path) || path
-  return (isFolder ? computerTexts().computer.files.listingName(name) : name).slice(0, 120)
+  const full = isFolder ? computerTexts().computer.files.listingName(name) : name
+  // The page tells Word and Excel by the extension: a very long name keeps it.
+  const extension = extname(full).slice(0, 12)
+  return full.length > 120 ? full.slice(0, 120 - extension.length) + extension : full
 }
 
 /**
@@ -125,7 +134,7 @@ function folderListing(path: string): string {
  *
  * @param item - what to read
  * @returns name, MIME type and bytes
- * @throws with a readable message if too big or not PDF, text or photo
+ * @throws with a readable message if too big or not PDF, Word, Excel, text or photo
  */
 function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array } {
   const name = attachmentName(item)
@@ -135,6 +144,7 @@ function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array 
   const extension = extname(item.percorso).toLowerCase()
   if (PHOTO_TYPES[extension]) return { nome: name, mime: PHOTO_TYPES[extension], dati: data }
   if (extension === '.pdf') return { nome: name, mime: 'application/pdf', dati: data }
+  if (OFFICE_TYPES[extension]) return { nome: name, mime: OFFICE_TYPES[extension], dati: data }
   // Code, notes, logs: without zero bytes it is text.
   if (data.subarray(0, 8000).includes(0)) {
     throw new Error(computerTexts().computer.files.unreadable(name))

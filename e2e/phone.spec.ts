@@ -1,6 +1,7 @@
 // The page for the phone, served by the app to a browser with the size and engine of an iPhone.
 // ! WebKit here is not Safari on a real iPhone: the checks on a real phone are still needed.
 import { devices, webkit } from '@playwright/test'
+import { makeXlsx } from '../test/officeFiles'
 import { expect, test } from './app'
 import { FAKE_REPLY } from './fakeOllama'
 
@@ -37,6 +38,30 @@ test('on the phone the list of chats opens over the chat and closes again', asyn
     await expect(drawer).toHaveAttribute('aria-hidden', 'false')
     await drawer.getByRole('button', { name: 'Chiudi', exact: true }).tap()
     await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+  } finally {
+    await browser.close()
+  }
+})
+
+test('from the phone an Excel file is attached and its text is sent', async ({ fioca }) => {
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await phone.goto(fioca.address)
+    const box = phone.locator('#messaggio')
+    await expect(box).toBeEnabled()
+
+    const xlsx = makeXlsx('<row><c t="inlineStr"><is><t>Stoppini nuovi</t></is></c><c><v>4</v></c></row>')
+    await phone.getByRole('button', { name: 'Allega' }).tap()
+    const chooser = phone.waitForEvent('filechooser')
+    await phone.getByRole('menuitem', { name: 'Documento' }).tap()
+    await (await chooser).setFiles([{ name: 'conti.xlsx', mimeType: 'application/octet-stream', buffer: xlsx }])
+    await expect(phone.getByText('conti.xlsx')).toBeVisible()
+
+    await box.fill('Quanti sono?')
+    await phone.getByRole('button', { name: 'Invia' }).tap()
+    await expect(phone.getByText(FAKE_REPLY)).toBeVisible()
+    expect(fioca.ollama.questions.at(-1)).toContain('Stoppini nuovi\t4')
   } finally {
     await browser.close()
   }

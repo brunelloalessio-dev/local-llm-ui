@@ -54,6 +54,7 @@ export const chat = {
   exportMarkdown: 'Esporta .md',
   retry: 'Rifai',
   code: 'codice',
+  table: 'Tabella',
   picture: 'Immagine',
   sources: 'Fonti',
   pagesRead: 'Pagine lette',

@@ -34,7 +34,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
       <input
         ref={documentInput}
         type="file"
-        accept=".pdf,.txt,.md,.markdown,.csv,.json,application/pdf,text/plain"
+        accept=".pdf,.docx,.xlsx,.txt,.md,.markdown,.csv,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
         className="hidden"
         multiple
         onChange={(event) => {

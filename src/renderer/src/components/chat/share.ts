@@ -20,10 +20,11 @@ export async function shareText(text: string): Promise<'ok' | 'annullato' | 'cop
  * Copies a text to the clipboard.
  *
  * @param text what to copy
+ * @param html the same content formatted, for the programs that prefer it, such as spreadsheets
  * @returns false only when the old copy command fails
  */
-export function copyText(text: string): boolean {
-  if (window.isSecureContext && navigator.clipboard?.writeText) {
+export function copyText(text: string, html?: string): boolean {
+  if (!html && window.isSecureContext && navigator.clipboard?.writeText) {
     void navigator.clipboard.writeText(text).catch(() => undefined)
     return true
   }
@@ -39,12 +40,25 @@ export function copyText(text: string): boolean {
   area.focus()
   area.select()
   area.setSelectionRange(0, area.value.length)
+  /**
+   * The copy command raises this event: here both forms are put on the clipboard.
+   *
+   * @param event the copy event
+   */
+  const fill = (event: ClipboardEvent) => {
+    if (!html || !event.clipboardData) return
+    event.preventDefault()
+    event.clipboardData.setData('text/plain', text)
+    event.clipboardData.setData('text/html', html)
+  }
+  document.addEventListener('copy', fill)
   let ok = false
   try {
     ok = document.execCommand('copy')
   } catch {
     ok = false
   }
+  document.removeEventListener('copy', fill)
   area.remove()
   return ok
 }

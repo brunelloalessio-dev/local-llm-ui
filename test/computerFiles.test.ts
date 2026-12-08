@@ -21,6 +21,7 @@ mkdirSync(join(folder, 'La mia cartella'))
 writeFileSync(join(folder, 'La mia cartella', 'nota spese.txt'), 'pane 3 euro')
 writeFileSync(join(folder, 'La mia cartella', '.segreto'), 'x')
 writeFileSync(join(folder, 'programma.bin'), Buffer.from([1, 0, 2]))
+writeFileSync(join(folder, 'conti.xlsx'), Buffer.from([80, 75, 0, 3]))
 const note = join(folder, 'La mia cartella', 'nota spese.txt')
 after(() => rmSync(folder, { recursive: true, force: true }))
 
@@ -72,6 +73,15 @@ test('does not take a site, a sentence or a network folder for a file', async ()
     assert.equal(questions.length, 0, text)
   }
   assert.deepEqual(pathsInText('file e //commento'), [])
+})
+
+test('Word and Excel are handed over as they are, for the page to read', async () => {
+  pressed = 0
+  const outcome = await inspect(join(folder, 'conti.xlsx'))
+  assert.equal(outcome.esito, 'letti')
+  if (outcome.esito !== 'letti') return
+  assert.deepEqual([...outcome.elementi[0].dati], [80, 75, 0, 3])
+  assert.match(outcome.elementi[0].mime, /spreadsheetml/)
 })
 
 test('without permission it reads nothing', async () => {

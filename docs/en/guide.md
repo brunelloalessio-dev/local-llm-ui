@@ -71,14 +71,15 @@ The model always receives today's date and the time of each message, in the time
 The **+** attaches a **Foto** (photo) or a **Documento** (document): one photo and up to two documents per message. On a computer you can paste a photo into the box and drag a file onto the chat; on the phone you take the photo or pick it.
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
-- A **document** is a PDF or a text file, up to 20 MB: the first 120 pages and 150,000 characters are read. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
+- A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
+- Of **Word** it reads text, lists and tables; not headers, footnotes, comments or pictures. Of **Excel** the visible sheets, with the formula results saved in the file (Fioca does not recalculate); dates written as 2026-03-15; no charts or hidden sheets. Old `.doc` and `.xls` files, and files with a password, cannot be read.
 - If it does not fit whole (about 39,000 characters with the default context) the box says **lo leggo a parti** (read in parts): the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
 
 ### Files and folders on the computer
 
 In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Fioca asks permission and shows what it is about to open: **Consenti** (Allow), **Invia senza leggere** (Send without reading) or **Annulla** (Cancel).
 
-- It reads the contents of a file as if you had attached it: PDFs, text (code too) and photos. Not Word or Excel.
+- It reads the contents of a file as if you had attached it: PDFs, Word (`.docx`), Excel (`.xlsx`), text (code too) and photos.
 - Of a folder it only sees the file names. To read one, it needs that file's path.
 - The model cannot open anything on its own, and you cannot ask for this from the phone.
 - If that chat's model is online, the permission box says that the contents will leave the computer.
@@ -87,6 +88,8 @@ In the app window, on the computer, you can also write in your message the path 
 To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Copy as path**. You can also just drag the file onto the chat.
 
 ## Answers
+
+A **table** has its own **Copia** (Copy) button at the top: pasted into Excel, Numbers or Google Sheets it fills the cells. A cell the sheet would calculate as a formula (for example one starting with `=`) arrives with an apostrophe in front, so it stays text.
 
 Every answer has **Copia** (Copy), **Condividi** (Share) and **Esporta .md** (Export as a Markdown file) underneath. The last one also has:
 

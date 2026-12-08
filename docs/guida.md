@@ -44,14 +44,15 @@ Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso 
 Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per messaggio. Sul computer una foto si incolla nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
-- Il **documento** è un PDF o un file di testo, fino a 150.000 caratteri e alle prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
+- Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
+- Di **Word** si leggono testo, elenchi e tabelle; non intestazioni, note a piè di pagina, commenti e immagini. Di **Excel** i fogli visibili, con il risultato delle formule salvato nel file (Fioca non ricalcola); date scritte come 2026-03-15; niente grafici né fogli nascosti. I vecchi `.doc` e `.xls`, e i file con password, non si leggono.
 - Se non entra intero (circa 39.000 caratteri con il contesto predefinito) il riquadro scrive **lo leggo a parti**: il modello prende appunti su ogni parte e risponde da quelli. Ci mette di più, e nei messaggi dopo ricorda gli appunti, non il testo.
 
 ### File e cartelle del computer
 
 Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso di un file o di una cartella (o un indirizzo `file://`). Prima di inviare, Fioca chiede il permesso e mostra che cosa sta per aprire: **Consenti**, **Invia senza leggere** o **Annulla**.
 
-- Di un file legge il contenuto, come se lo avessi allegato: PDF, testi (anche codice) e foto. Word ed Excel no.
+- Di un file legge il contenuto, come se lo avessi allegato: PDF, Word (`.docx`), Excel (`.xlsx`), testi (anche codice) e foto.
 - Di una cartella vede solo i nomi dei file. Per leggerne uno serve il suo percorso.
 - Il modello non apre niente da solo, e dal telefono non si può chiedere.
 - Se il modello di quella chat va online, il riquadro del permesso dice che il contenuto uscirà dal computer.
@@ -60,6 +61,8 @@ Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso d
 Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come percorso** con il tasto destro. Si può anche trascinare il file sulla chat.
 
 ## Le risposte
+
+Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers o un foglio Google finisce nelle celle. Una cella che il foglio calcolerebbe come formula (per esempio se comincia con `=`) arriva con un apostrofo davanti, così resta testo.
 
 Sotto ogni risposta ci sono **Copia**, **Condividi** ed **Esporta .md**. L'ultima ha in più:
 

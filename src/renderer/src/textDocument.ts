@@ -2,6 +2,7 @@ import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DOCUMENT_MAX } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
+import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 
 // Limits on what is read in the page: file size in bytes and pages of a PDF.
@@ -23,7 +24,8 @@ GlobalWorkerOptions.workerSrc = workerUrl
 function trimDocument(name: string, text: string, texts: Testi['allegati']): Attachment {
   const clean = text
     .replace(/\u0000/g, '')
-    .replace(/[ \t]+\n/g, '\n')
+    // The lookbehind keeps a long run of spaces from being scanned once for each of them.
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
   if (clean.length < 1) throw new Error(texts.senzaTesto)
@@ -64,7 +66,7 @@ async function pdfText(file: File): Promise<string> {
 }
 
 /**
- * Turns a file picked by the user into a text attachment. Accepts PDF and plain text formats.
+ * Turns a file picked by the user into a text attachment. Accepts PDF, Word, Excel and plain text formats.
  *
  * @param file The file to read.
  * @param texts Error messages in the user's language.
@@ -85,6 +87,16 @@ export async function prepareDocument(file: File, texts: Testi['allegati']): Pro
       throw new Error(texts.pdfIlleggibile)
     }
   }
+  if (OFFICE_EXTENSIONS.includes(ext)) {
+    let text: string
+    try {
+      text = await officeText(new Uint8Array(await file.arrayBuffer()), ext)
+    } catch {
+      throw new Error(texts.officeUnreadable)
+    }
+    return trimDocument(name, text, texts)
+  }
+  if (ext === 'doc' || ext === 'xls') throw new Error(texts.oldOffice)
   if (!plainText) throw new Error(texts.soloTesto)
   return trimDocument(name, await file.text(), texts)
 }

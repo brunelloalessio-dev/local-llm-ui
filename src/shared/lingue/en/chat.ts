@@ -50,6 +50,7 @@ export const chat: typeof model = {
   exportMarkdown: 'Export .md',
   retry: 'Retry',
   code: 'code',
+  table: 'Table',
   picture: 'Picture',
   sources: 'Sources',
   pagesRead: 'Pages read',

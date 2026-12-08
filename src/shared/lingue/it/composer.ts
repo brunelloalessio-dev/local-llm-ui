@@ -53,7 +53,9 @@ export const allegati = {
   documentoPesante: 'Il documento è troppo pesante.',
   senzaTesto: 'In questo file non c’è testo da leggere.',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
-  soloTesto: 'Usa un PDF o un file di testo.',
+  soloTesto: 'Usa un PDF, un file Word o Excel, o un file di testo.',
+  officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',
+  oldOffice: 'I vecchi .doc e .xls non si leggono: salvalo come .docx o .xlsx.',
   scegliFoto: 'Scegli una foto.',
   fotoPesante: 'La foto è troppo pesante.',
   fotoIlleggibile: 'Questa foto non si legge.'

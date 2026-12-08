@@ -158,7 +158,7 @@
   }
 }
 
-.scrivendo > :not(ul, ol, table, pre):last-child::after,
+.scrivendo > :not(ul, ol, table, pre, .table-frame):last-child::after,
 .scrivendo > :is(ul, ol):last-child > li:last-child::after {
   content: '';
   display: inline-block;
