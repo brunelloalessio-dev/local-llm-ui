@@ -1,0 +1,87 @@
+// What the computer itself shows: menu, notification area, dialogs.
+export const computer = {
+  menu: {
+    updates: 'Cerca aggiornamenti…',
+    quit: 'Esci da Fioca',
+    about: 'Informazioni su Fioca',
+    hide: 'Nascondi Fioca',
+    hideOthers: 'Nascondi le altre',
+    showAll: 'Mostra tutto',
+    edit: 'Modifica',
+    undo: 'Annulla',
+    redo: 'Ripeti',
+    cut: 'Taglia',
+    copy: 'Copia',
+    paste: 'Incolla',
+    selectAll: 'Seleziona tutto',
+    view: 'Vista',
+    zoomIn: 'Testo più grande',
+    zoomOut: 'Testo più piccolo',
+    zoomReset: 'Dimensione normale',
+    chat: 'Conversazione',
+    newChat: 'Nuova chat',
+    settings: 'Impostazioni',
+    window: 'Finestra',
+    minimize: 'Contrai',
+    zoom: 'Zoom',
+    close: 'Chiudi'
+  },
+  tray: { running: 'Fioca è accesa', open: 'Apri Fioca', quit: 'Esci' },
+  save: {
+    reply: 'Esporta la risposta',
+    replyFile: 'risposta',
+    copy: 'Salva la copia',
+    pythonTitle: 'Scegli il Python del kit',
+    /**
+     * Line of the dialog that picks Python.
+     * @param usual Where it usually is.
+     */
+    pythonMessage: (usual: string) => `Seleziona il Python della ricerca, di solito ${usual}.`
+  },
+  files: {
+    several: 'Far guardare a Fioca questi file?',
+    folder: 'Far guardare a Fioca questa cartella?',
+    one: 'Far leggere a Fioca questo file?',
+    onlyNames: 'Di una cartella vede solo i nomi dei file.',
+    /**
+     * Warning that the content leaves the computer.
+     * @param where Name of the external service.
+     */
+    goesOut: (where: string) => `Il modello è su ${where}: il contenuto uscirà da questo computer.`,
+    allow: 'Consenti',
+    sendWithout: 'Invia senza leggere',
+    cancel: 'Annulla'
+  },
+  update: {
+    onlyInstalled: "Il controllo degli aggiornamenti è nell'app installata.",
+    checkFailed: 'Non riesco a cercare aggiornamenti.',
+    /**
+     * @param version Installed version.
+     */
+    upToDate: (version: string) => `Fioca ${version} è aggiornato.`,
+    /**
+     * @param version Version found.
+     */
+    ready: (version: string) => `È pronta la versione ${version}`,
+    readyDetail: "Fioca scarica l'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.",
+    install: 'Installa e riapri',
+    later: 'Più tardi',
+    downloadFailed: 'Download non riuscito.',
+    swapFailed: "Non riesco a sostituire l'app da solo.",
+    /**
+     * @param reason What went wrong.
+     */
+    swapDetail: (reason: string) => `${reason} Apro il disco: trascina Fioca in Applicazioni.`,
+    /**
+     * @param status HTTP status.
+     */
+    githubAnswered: (status: number) => `GitHub ha risposto ${status}`,
+    /**
+     * @param status HTTP status.
+     */
+    downloadStatus: (status: number) => `Download non riuscito (${status})`,
+    wrongFile: 'Il file scaricato non corrisponde alla release.',
+    noDisk: "Non riesco ad aprire il disco dell'aggiornamento.",
+    noVolume: "Il disco dell'aggiornamento non ha un volume."
+  }
+}

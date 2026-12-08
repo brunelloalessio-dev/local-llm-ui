@@ -29,7 +29,10 @@ export const app = {
     paths.set(name, value)
   },
   getAppPath: () => process.cwd(),
-  getVersion: () => '0.0.0'
+  getVersion: () => '0.0.0',
+  // The computer of the tests is Italian, whatever the machine that runs them.
+  getLocale: () => 'it',
+  getPreferredSystemLanguages: () => ['it-IT']
 }
 
 export const shell = { openPath: async () => '', openExternal: async () => {} }

@@ -89,6 +89,12 @@ export const automations = {
    */
   readyOn: (repetition: string) => `Pronta · ${repetition}`,
   digestName: 'Digest del mattino',
+  digestReady: 'Il digest di oggi è pronto.',
+  /**
+   * Notification of an automation that has written its chat.
+   * @param name Name of the automation.
+   */
+  replyReady: (name: string) => `«${name}»: la risposta è pronta.`,
   /** The ready-made automations, by their id. */
   presets: {
     'pronta-notizie': {

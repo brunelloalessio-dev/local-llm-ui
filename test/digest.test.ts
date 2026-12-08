@@ -22,6 +22,7 @@ import {
   setActive,
   updateSettings
 } from '../src/main/store'
+import { automations as words } from '../src/shared/lingue/it/automations'
 import { MAX_AUTOMATIONS, doneMessage, type Automation } from '../src/shared/automations'
 import { digestPrompt } from '../src/shared/digest'
 
@@ -236,7 +237,7 @@ test('it prepares the chat without moving the open one', async () => {
     finished.map((item) => item.chatId),
     [prepared.id]
   )
-  assert.equal(doneMessage(finished[0].automazione), 'Il digest di oggi è pronto.')
+  assert.equal(doneMessage(finished[0].automazione, words), 'Il digest di oggi è pronto.')
   assert.equal(prepared.title, 'Digest del 07/12')
   assert.equal(prepared.quadernoId, 'personale')
   assert.equal(prepared.mode, 'digest')
@@ -294,7 +295,7 @@ test('one at a time, first the one waiting longest, each in its own project', as
   const [earlier] = await check(at(7, 9))
   assert.equal(chat().length, 1)
   assert.equal(earlier.automazione.id, 'presto')
-  assert.equal(doneMessage(earlier.automazione), '«Il meteo»: la risposta è pronta.')
+  assert.equal(doneMessage(earlier.automazione, words), '«Il meteo»: la risposta è pronta.')
   assert.deepEqual(
     { title: chat()[0].title, quadernoId: chat()[0].quadernoId, digestDel: chat()[0].digestDel },
     { title: 'Il meteo · 07/12', quadernoId: 'personale', digestDel: undefined }

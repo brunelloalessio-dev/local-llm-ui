@@ -14,6 +14,7 @@ import { externalService } from '../shared/modelLocation'
 import type { InspectedFiles, AlreadyAttached } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
+import { computerTexts } from './language'
 
 /** Largest file read, and most entries listed for a folder. */
 const FILE_MAX = 20 * 1024 * 1024
@@ -203,20 +204,17 @@ export async function inspectPaths(
 
   const single = found.length === 1
   const external = await externalDestination(model)
+  const texts = computerTexts().computer.files
   const notes = [
-    found.some((item) => item.cartella) ? 'Di una cartella vede solo i nomi dei file.' : '',
-    external ? `Il modello è su ${external}: il contenuto uscirà da questo computer.` : ''
+    found.some((item) => item.cartella) ? texts.onlyNames : '',
+    external ? texts.goesOut(external) : ''
   ].filter(Boolean)
   const { response } = await dialog.showMessageBox(window, {
     title: 'Fioca',
     type: 'question',
-    message: !single
-      ? 'Far guardare a Fioca questi file?'
-      : found[0].cartella
-        ? 'Far guardare a Fioca questa cartella?'
-        : 'Far leggere a Fioca questo file?',
+    message: !single ? texts.several : found[0].cartella ? texts.folder : texts.one,
     detail: [found.map((item) => item.percorso).join('\n'), ...notes].join('\n\n'),
-    buttons: ['Consenti', 'Invia senza leggere', 'Annulla'],
+    buttons: [texts.allow, texts.sendWithout, texts.cancel],
     defaultId: 0,
     cancelId: 2,
     noLink: true

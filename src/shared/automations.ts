@@ -345,9 +345,14 @@ export function chatTitle(automation: Automation, when: Date): string {
   return isOriginalDigest(automation) ? `Digest del ${day}/${month}` : `${automation.nome} · ${day}/${month}`
 }
 
-/** Text of the notification saying the answer is ready. */
-export function doneMessage(automation: Automation): string {
-  return isOriginalDigest(automation) ? 'Il digest di oggi è pronto.' : `«${automation.nome}»: la risposta è pronta.`
+/**
+ * Text of the notification saying the answer is ready.
+ *
+ * @param automation The automation that ran.
+ * @param texts Words of the language.
+ */
+export function doneMessage(automation: Automation, texts: AutomationTexts): string {
+  return isOriginalDigest(automation) ? texts.digestReady : texts.replyReady(automation.nome)
 }
 
 /**

@@ -9,14 +9,12 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
-  Menu,
   nativeImage,
   nativeTheme,
   Notification,
   screen,
   shell,
-  Tray,
-  type MenuItemConstructorOptions
+  Tray
 } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
@@ -26,6 +24,8 @@ import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/window
 import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { startAutomations, type Finished } from './automationRunner'
+import { setAppMenu, trayMenu } from './appMenu'
+import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { BUSY, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
@@ -129,81 +129,16 @@ function createWindow(): void {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate()))
+  drawMenus()
 }
 
-/**
- * The application menu, in Italian.
- *
- * @returns the template, which differs slightly outside the Mac
- */
-function menuTemplate(): MenuItemConstructorOptions[] {
-  const updates: MenuItemConstructorOptions = {
-    label: 'Cerca aggiornamenti…',
-    click: () => void checkForUpdates(mainWindow, true)
-  }
-  const quit: MenuItemConstructorOptions = { role: 'quit', label: 'Esci da Fioca' }
-  const separator: MenuItemConstructorOptions = { type: 'separator' }
-  return [
-    {
-      label: 'Fioca',
-      submenu: onMac
-        ? [
-            { role: 'about', label: 'Informazioni su Fioca' },
-            updates,
-            separator,
-            { role: 'hide', label: 'Nascondi Fioca' },
-            { role: 'hideOthers', label: 'Nascondi le altre' },
-            { role: 'unhide', label: 'Mostra tutto' },
-            separator,
-            quit
-          ]
-        : [updates, separator, quit]
-    },
-    {
-      label: 'Modifica',
-      submenu: [
-        { role: 'undo', label: 'Annulla' },
-        { role: 'redo', label: 'Ripeti' },
-        separator,
-        { role: 'cut', label: 'Taglia' },
-        { role: 'copy', label: 'Copia' },
-        { role: 'paste', label: 'Incolla' },
-        { role: 'selectAll', label: 'Seleziona tutto' }
-      ]
-    },
-    {
-      label: 'Vista',
-      submenu: [
-        { role: 'zoomIn', label: 'Testo più grande' },
-        { role: 'zoomOut', label: 'Testo più piccolo' },
-        { role: 'resetZoom', label: 'Dimensione normale' }
-      ]
-    },
-    {
-      label: 'Conversazione',
-      submenu: [
-        {
-          label: 'Nuova chat',
-          accelerator: 'CmdOrCtrl+N',
-          click: () => sendCommand('new-chat')
-        },
-        {
-          label: 'Impostazioni',
-          accelerator: 'CmdOrCtrl+,',
-          click: () => sendCommand('settings')
-        }
-      ]
-    },
-    {
-      label: 'Finestra',
-      submenu: [
-        { role: 'minimize', label: 'Contrai' },
-        ...(onMac ? [{ role: 'zoom' as const, label: 'Zoom' }] : []),
-        { role: 'close', label: 'Chiudi' }
-      ]
-    }
-  ]
+/** Sets, in the current language, the menu at the top and the one of the notification area. */
+function drawMenus(): void {
+  setAppMenu({ checkUpdates: () => void checkForUpdates(mainWindow, true), send: sendCommand })
+  if (!tray) return
+  const { menu, tooltip } = trayMenu(showWindow, () => app.quit())
+  tray.setToolTip(tooltip)
+  tray.setContextMenu(menu)
 }
 
 /** Brings the window to the front, creating it if closed. */
@@ -247,7 +182,7 @@ const notifications = new Map<string, Notification>()
 function notifyFinished({ automazione: automation, chatId }: Finished): void {
   // With the window in front, the new chat is already visible.
   if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  const notification = new Notification({ title: 'Fioca', body: doneMessage(automation) })
+  const notification = new Notification({ title: 'Fioca', body: doneMessage(automation, computerTexts().automations) })
   // It opens that very chat, even if the click comes the next day.
   notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
   notifications.set(automation.id, notification)
@@ -261,14 +196,7 @@ function createTray(): void {
   const icon = nativeImage.createFromPath(file)
   if (icon.isEmpty()) return
   tray = new Tray(icon.resize({ width: 32, height: 32 }))
-  tray.setToolTip('Fioca è accesa')
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Apri Fioca', click: showWindow },
-      { type: 'separator' },
-      { label: 'Esci', click: () => app.quit() }
-    ])
-  )
+  drawMenus()
   tray.on('click', showWindow)
 }
 
@@ -312,6 +240,7 @@ app.whenReady().then(() => {
   startRemote()
   createWindow()
   createTray()
+  onLanguageChange(drawMenus)
   startAutomations(notifyFinished)
   setTimeout(() => void checkForUpdates(mainWindow, false), 4000)
   app.on('activate', () => {
@@ -374,7 +303,7 @@ ipcMain.on('chat:stop', () => {
 ipcMain.handle('dialog:export', async (event, defaultName: string, content: string) => {
   const win = BrowserWindow.fromWebContents(event.sender)
   const options = {
-    title: 'Esporta la risposta',
+    title: computerTexts().computer.save.reply,
     defaultPath: sanitizeName(defaultName),
     filters: [{ name: 'Markdown', extensions: ['md'] }]
   }
@@ -393,7 +322,7 @@ ipcMain.handle('dialog:salva', async (event, defaultName: string, content: strin
       .trim()
       .slice(0, 80) || 'lume-archivio'
   const options = {
-    title: 'Salva la copia',
+    title: computerTexts().computer.save.copy,
     defaultPath: name.endsWith('.json') ? name : `${name}.json`,
     filters: [{ name: 'JSON', extensions: ['json'] }]
   }
@@ -406,9 +335,10 @@ ipcMain.handle('dialog:salva', async (event, defaultName: string, content: strin
 
 ipcMain.handle('dialog:python', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender)
+  const texts = computerTexts().computer.save
   const options = {
-    title: 'Scegli il Python del kit',
-    message: `Seleziona il Python della ricerca, di solito ${defaultPython()}.`,
+    title: texts.pythonTitle,
+    message: texts.pythonMessage(defaultPython()),
     properties: ['openFile', 'showHiddenFiles'] as ('openFile' | 'showHiddenFiles')[],
     defaultPath: getSettings().pythonPath
   }
@@ -430,9 +360,10 @@ ipcMain.handle('shell:open', async (_event, url: string) => {
  * @returns it cleaned and cut, ending in `.md`
  */
 function sanitizeName(name: string): string {
-  const clean = (name || 'risposta')
+  const fallback = computerTexts().computer.save.replyFile
+  const clean = (name || fallback)
     .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
     .trim()
     .slice(0, 60)
-  return `${clean || 'risposta'}.md`
+  return `${clean || fallback}.md`
 }

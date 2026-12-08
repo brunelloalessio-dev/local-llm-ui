@@ -31,6 +31,7 @@ import {
   sortedConversations,
   updateSettings
 } from './store'
+import { languageMayHaveChanged } from './language'
 
 /** Who is asking: the window on the computer, or another device. */
 export type Caller = { remoto: boolean }
@@ -143,6 +144,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
       updateSettings(partial)
       if (getSettings().apriAllAvvio !== before) setOpenAtLogin(getSettings().apriAllAvvio)
       afterSettings()
+      languageMayHaveChanged()
       return snapshot(caller)
     },
 
@@ -234,6 +236,8 @@ export function createService(afterSettings: () => void): Record<OperationName, 
           ? 'Aspetta che finisca la risposta, poi riprova.'
           : ''
       const result = refusal ? { ok: false, errore: refusal } : importArchive(body)
+      // A copy brings its own settings, language included.
+      languageMayHaveChanged()
       return { ...result, state: snapshot(caller) }
     },
 

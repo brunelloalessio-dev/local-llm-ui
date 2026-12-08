@@ -56,6 +56,8 @@ export const automations: Testi['automations'] = {
   readyHint: 'Ready: tap the candle',
   readyOn: (repetition: string) => `Ready · ${repetition}`,
   digestName: 'Morning digest',
+  digestReady: 'Today’s digest is ready.',
+  replyReady: (name: string) => `“${name}”: the answer is ready.`,
   presets: {
     'pronta-notizie': {
       nome: 'Lunchtime news',

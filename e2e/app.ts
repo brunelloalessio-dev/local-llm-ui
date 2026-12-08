@@ -17,6 +17,8 @@ export type Extra = { chats?: SeededChat[]; retentionDays?: number; firstStart?:
 
 /** What a test receives. */
 type Fioca = {
+  /** The running app, to look at what is outside the page, such as the menu. */
+  app: ElectronApplication
   window: Page
   /** The page the app serves to phones and other computers. */
   address: string
@@ -125,7 +127,7 @@ export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
     seed(folder, ollama.url, extra)
     const app = await launch(folder, port)
     const window = await app.firstWindow()
-    await use({ window, address: `http://127.0.0.1:${port}`, ollama })
+    await use({ app, window, address: `http://127.0.0.1:${port}`, ollama })
     // A picture of the window is what explains a failure on a machine nobody can look at.
     if (testInfo.status !== testInfo.expectedStatus) {
       const path = testInfo.outputPath('window.png')

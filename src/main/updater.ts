@@ -6,6 +6,10 @@ import { tmpdir } from 'os'
 import { basename, dirname, join } from 'path'
 import { Readable } from 'stream'
 import { pipeline } from 'stream/promises'
+import { computerTexts } from './language'
+
+/** The words of the updater, in the computer's language. */
+const words = () => computerTexts().computer.update
 
 /** The GitHub repository whose releases are the updates. */
 const REPO = 'brunelloalessio-dev/local-llm-ui'
@@ -90,7 +94,7 @@ async function newerRelease(): Promise<FoundRelease | null> {
     }
   })
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(`GitHub ha risposto ${response.status}`)
+  if (!response.ok) throw new Error(words().githubAnswered(response.status))
   const release = (await response.json()) as Release
   const version = String(release.tag_name || '').replace(/^v/, '')
   if (!version || !isNewer(version, app.getVersion())) return null
@@ -110,7 +114,7 @@ async function downloadFile(url: string, destination: string): Promise<void> {
   const response = await net.fetch(url, {
     headers: { 'User-Agent': 'Fioca', Accept: 'application/octet-stream' }
   })
-  if (!response.ok || !response.body) throw new Error(`Download non riuscito (${response.status})`)
+  if (!response.ok || !response.body) throw new Error(words().downloadStatus(response.status))
   const stream = Readable.fromWeb(response.body as import('stream/web').ReadableStream)
   await pipeline(stream, createWriteStream(destination))
 }
@@ -128,7 +132,7 @@ export async function verifyDigest(file: string, digest: string | undefined): Pr
   if (!expected) return
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(file)) hash.update(chunk as Buffer)
-  if (hash.digest('hex') !== expected.toLowerCase()) throw new Error('Il file scaricato non corrisponde alla release.')
+  if (hash.digest('hex') !== expected.toLowerCase()) throw new Error(words().wrongFile)
 }
 
 /**
@@ -140,7 +144,7 @@ export async function verifyDigest(file: string, digest: string | undefined): Pr
  */
 function mountDmg(dmg: string): string {
   const result = spawnSync('hdiutil', ['attach', '-nobrowse', '-readonly', dmg], { encoding: 'utf8' })
-  if (result.status !== 0) throw new Error(result.stderr || "Non riesco ad aprire il disco dell'aggiornamento.")
+  if (result.status !== 0) throw new Error(result.stderr || words().noDisk)
   const output = `${result.stdout || ''}\n${result.stderr || ''}`
   for (const line of output.split('\n')) {
     const volume = line
@@ -149,7 +153,7 @@ function mountDmg(dmg: string): string {
       .find((part) => part.startsWith('/Volumes/'))
     if (volume) return volume
   }
-  throw new Error("Il disco dell'aggiornamento non ha un volume.")
+  throw new Error(words().noVolume)
 }
 
 /**
@@ -213,12 +217,13 @@ function swapAndReopen(volume: string, dmg: string, destination: string): void {
  * @param manual - asked from the menu: then «up to date» and errors are shown too
  */
 export async function checkForUpdates(window: BrowserWindow | null, manual: boolean): Promise<void> {
+  const texts = words()
   if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
     if (manual) {
       await dialog.showMessageBox({
         title: 'Fioca',
         type: 'info',
-        message: "Il controllo degli aggiornamenti è nell'app installata.",
+        message: texts.onlyInstalled,
         buttons: ['OK']
       })
     }
@@ -233,7 +238,7 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     await dialog.showMessageBox({
       title: 'Fioca',
       type: 'warning',
-      message: 'Non riesco a cercare aggiornamenti.',
+      message: texts.checkFailed,
       detail: message,
       buttons: ['OK']
     })
@@ -244,7 +249,7 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
       await dialog.showMessageBox({
         title: 'Fioca',
         type: 'info',
-        message: `Fioca ${app.getVersion()} è aggiornato.`,
+        message: texts.upToDate(app.getVersion()),
         buttons: ['OK']
       })
     }
@@ -253,9 +258,9 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
   const notice = {
     title: 'Fioca',
     type: 'info' as const,
-    message: `È pronta la versione ${found.version}`,
-    detail: "Fioca scarica l'aggiornamento, si chiude e si riapre. Le chat restano su questo computer.",
-    buttons: ['Installa e riapri', 'Più tardi'],
+    message: texts.ready(found.version),
+    detail: texts.readyDetail,
+    buttons: [texts.install, texts.later],
     defaultId: 0,
     cancelId: 1
   }
@@ -280,7 +285,7 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     await dialog.showMessageBox({
       title: 'Fioca',
       type: 'warning',
-      message: 'Download non riuscito.',
+      message: texts.downloadFailed,
       detail: message,
       buttons: ['OK']
     })
@@ -304,8 +309,8 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     await dialog.showMessageBox({
       title: 'Fioca',
       type: 'warning',
-      message: "Non riesco a sostituire l'app da solo.",
-      detail: `${message} Apro il disco: trascina Fioca in Applicazioni.`,
+      message: texts.swapFailed,
+      detail: texts.swapDetail(message),
       buttons: ['OK']
     })
     await shell.openPath(downloaded)
