@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { ToolTrace } from '../../../../shared/types'
+import type { UiMessage } from '../../../../shared/types'
 import { pagesRead, workSummary } from '../../../../shared/workSummary'
 import { TESTI } from '../../../../shared/lingue'
 import { ActivityLine } from './ActivityLine'
 import { ThoughtTail } from './ThoughtTail'
 import { Trace } from './Trace'
+import { useOpenChat } from './conversation'
 
 // The chat is still all in Italian: these texts will follow the language with the rest of the screen.
 const WORK_TEXTS = TESTI.it.lavoro
@@ -15,32 +16,17 @@ const WORK_TEXTS = TESTI.it.lavoro
  * afterwards a single line that opens. With no reasoning and no searches it folds away
  * as soon as the text arrives.
  *
- * @param props.traces tool calls made for this answer
+ * @param props.shown the answer, in the version being looked at
  * @param props.running true while the answer is being written
- * @param props.written true once some of the answer text is there
- * @param props.activity what the computer says it is doing, or empty
- * @param props.messageId id of the answer, used to count the seconds
- * @param props.thinking reasoning of the model, or empty
- * @param props.reasonedFor how long it reasoned, if known
  * @returns the block, or null when there is nothing to tell
  */
-export function WorkLog({
-  traces,
-  running,
-  written,
-  activity,
-  messageId,
-  thinking,
-  reasonedFor
-}: {
-  traces: ToolTrace[]
-  running: boolean
-  written: boolean
-  activity: string
-  messageId: string
-  thinking: string
-  reasonedFor?: number
-}) {
+export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean }) {
+  const chat = useOpenChat()
+  // What the computer says it is doing concerns only the answer being written.
+  const activity = shown.id === chat.streamingMessageId ? chat.activity : ''
+  const traces = shown.traces || []
+  const thinking = shown.thinking || ''
+  const written = Boolean(shown.content)
   // Remembers that this block was shown while working, so it can fold with its animation
   // instead of vanishing when the answer ends.
   const [seenRunning] = useState(running)
@@ -60,9 +46,8 @@ export function WorkLog({
             <>
               <ActivityLine
                 text={text}
-                shine={!written || text !== 'Scrivo…'}
-                pace={written ? '1.1s' : isThinking ? '2.6s' : '1.7s'}
-                messageId={messageId}
+                phase={written ? 'writing' : isThinking ? 'thinking' : 'working'}
+                messageId={shown.id}
               />
               {!written && thinking && <ThoughtTail text={thinking} />}
             </>
@@ -71,7 +56,7 @@ export function WorkLog({
               <details className="group entra">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
                   <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
-                  {workSummary(traces, Boolean(thinking), reasonedFor, WORK_TEXTS)}
+                  {workSummary(traces, Boolean(thinking), shown.ragionato, WORK_TEXTS)}
                 </summary>
                 <div className="mt-2 space-y-1.5">
                   {thinking && (

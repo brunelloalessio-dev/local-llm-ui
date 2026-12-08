@@ -8,47 +8,24 @@ import { versionIndex, messageView } from './messages'
 import { shareText, copyText } from './share'
 import { Sources } from './Sources'
 import { WorkLog } from './WorkLog'
+import { useChatCommands, useOpenChat } from './conversation'
+import { useFind } from './useFindInChat'
 
 /**
  * One message of the chat: the bubble of the user, or the answer with its work, sources,
  * versions, follow-up questions, notes to keep and buttons.
  *
  * @param props.message the message
- * @param props.streaming true while this answer is being written
- * @param props.activity what the computer says it is doing, or empty
  * @param props.canEdit whether the user message can be edited
  * @param props.canRetry whether the answer can be redone; it also unlocks versions, follow-ups,
  *   notes and reading aloud
- * @param props.query text searched in the chat, or empty
- * @param props.onEdit edits this message
- * @param props.onRetry asks for the answer again
- * @param props.onFollowUp sends one of the suggested follow-ups
- * @param props.onMemory keeps (true) or discards (false) the proposed notes
  * @returns the user bubble or the answer
  */
-export function Message({
-  message,
-  streaming,
-  activity,
-  canEdit,
-  canRetry,
-  query,
-  onEdit,
-  onRetry,
-  onFollowUp,
-  onMemory
-}: {
-  message: UiMessage
-  streaming: boolean
-  activity: string
-  canEdit: boolean
-  canRetry: boolean
-  query: string
-  onEdit: () => void
-  onRetry: () => void
-  onFollowUp: (text: string) => void
-  onMemory: (keep: boolean) => void
-}) {
+export function Message({ message, canEdit, canRetry }: { message: UiMessage; canEdit: boolean; canRetry: boolean }) {
+  const { streamingMessageId } = useOpenChat()
+  const { onEditLast: onEdit, onRetryLast: onRetry, onFollowUp, onMemory } = useChatCommands()
+  const { query } = useFind()
+  const streaming = message.id === streamingMessageId
   // Older versions of a redone answer; the index equal to their number is the current one.
   const previous = message.versioni?.length || 0
   const [view, setView] = useState(previous)
@@ -111,15 +88,7 @@ export function Message({
 
   return (
     <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
-      <WorkLog
-        traces={shown.traces || []}
-        running={streaming && latest}
-        written={Boolean(shown.content)}
-        activity={activity}
-        messageId={message.id}
-        thinking={shown.thinking || ''}
-        reasonedFor={shown.ragionato}
-      />
+      <WorkLog shown={shown} running={streaming && latest} />
       {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
       {/* Sources show once the answer is over: before that they would move at every line. */}
       {!(streaming && latest) && <Sources message={shown} />}

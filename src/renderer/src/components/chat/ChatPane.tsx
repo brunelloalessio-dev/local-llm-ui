@@ -13,7 +13,7 @@ import { Empty } from './Empty'
 import { messagesWithActions } from './messages'
 import { Message } from './Message'
 import { ActivityLine } from './ActivityLine'
-import { useChatChoices, useChatCommands, useMessageBox, useOpenChat } from './conversation'
+import { useChatChoices, useMessageBox, useOpenChat } from './conversation'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
 import { useContextUse } from './useContextUse'
@@ -40,7 +40,6 @@ export function ChatPane({
   const { conversation, status, busy, activity, streamingMessageId } = useOpenChat()
   const { draft, onDraft, image, onImage, documents, onDocuments, onSend, onStop } = useMessageBox()
   const { onMode, onModel, onWebSearch, think, onThink, numCtx, external } = useChatChoices()
-  const { onEditLast, onRetryLast, onFollowUp, onMemory } = useChatCommands()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
   const { shareChat, shareNote } = useShareChat()
@@ -64,6 +63,7 @@ export function ChatPane({
   }, [busy])
 
   return (
+    <FindContext.Provider value={find}>
     <section
       className="gesture-y relative flex min-w-0 flex-1 flex-col bg-[#0a0a0a]"
       onDragEnter={enterFile}
@@ -76,9 +76,7 @@ export function ChatPane({
           <p className="rounded-2xl border border-white/20 bg-[#141414] px-4 py-3 text-sm text-white">Lascia la foto o il documento</p>
         </div>
       )}
-      <FindContext.Provider value={find}>
-        <ChatToolbar onShare={shareChat} />
-      </FindContext.Provider>
+      <ChatToolbar onShare={shareChat} />
       <HomeScreenHint />
       {expiryNotice}
       <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
@@ -108,18 +106,7 @@ export function ChatPane({
               )}
               {messagesWithActions(conversation.messages, busy).map((item, index) => (
                 <div key={item.message.id} id={`msg-${item.message.id}`} className={index === find.currentMatch ? 'rounded-2xl ring-1 ring-[#f4efe6]/40' : undefined}>
-                <Message
-                  message={item.message}
-                  streaming={item.message.id === streamingMessageId}
-                  activity={item.message.id === streamingMessageId ? activity : ''}
-                  canEdit={item.canEdit}
-                  canRetry={item.canRetry}
-                  query={find.query}
-                  onEdit={onEditLast}
-                  onRetry={onRetryLast}
-                  onFollowUp={onFollowUp}
-                  onMemory={onMemory}
-                />
+                <Message message={item.message} canEdit={item.canEdit} canRetry={item.canRetry} />
                 </div>
               ))}
               {/* During an answer the status line sits inside it: here it stays for the summary. */}
@@ -159,5 +146,6 @@ export function ChatPane({
         </div>
       </div>
     </section>
+    </FindContext.Provider>
   )
 }
