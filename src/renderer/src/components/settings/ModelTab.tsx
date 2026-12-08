@@ -1,12 +1,11 @@
-import type { Testi } from '../../../../shared/lingue/index'
-import type { Settings } from '../../../../shared/types'
 import { Select } from '../common/Select'
 import { Field } from './Field'
 import { leavesComputer } from './leavesComputer'
 import { SettingsGroup } from './SettingsGroup'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
-import type { SettingsTab, SetSetting } from './tabs'
+import { useLanguage } from '../../language'
+import { isOnServer, useSettingsForm } from './settingsState'
 
 /**
  * The "model" tab: which server answers, default model, context, temperature, search and Python.
@@ -14,39 +13,20 @@ import type { SettingsTab, SetSetting } from './tabs'
  * ! Server, address, key and Python path are shown only on the computer that acts as server:
  * ! they must not be readable or changeable from other devices.
  *
- * @param props.tab tab open now
- * @param props.form settings being edited
- * @param props.set changes one setting in the form
- * @param props.t Settings texts
- * @param props.onServer true in the window of the computer that acts as server
  * @param props.pythonMsg error about the Python path, empty if none
  * @param props.setPythonMsg changes that error
  * @returns the panel of the tab
  */
-export function ModelTab({
-  tab,
-  form,
-  set,
-  t,
-  onServer,
-  pythonMsg,
-  setPythonMsg
-}: {
-  tab: SettingsTab
-  form: Settings
-  set: SetSetting
-  t: Testi['impostazioni']
-  onServer: boolean
-  pythonMsg: string
-  setPythonMsg: (message: string) => void
-}) {
+export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPythonMsg: (message: string) => void }) {
+  const { form, set } = useSettingsForm()
+  const t = useLanguage().testi.impostazioni
+  const onServer = isOnServer()
   return (
-    <TabPanel id="modello" selected={tab}>
+    <TabPanel id="modello">
       {onServer ? (
         <SettingsGroup>
           <SettingRow name={t.server.nome} note={t.server.nota}>
             <Select
-              label={t.server.nome}
               value={form.provider || 'ollama'}
               onChange={(id) => set('provider', id === 'openai' ? 'openai' : 'ollama')}
               options={[

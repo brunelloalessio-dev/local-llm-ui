@@ -1,50 +1,34 @@
 import { ChevronRight } from 'lucide-react'
-import { LINGUE, TESTI, type SceltaLingua, type Testi } from '../../../../shared/lingue/index'
-import type { Settings } from '../../../../shared/types'
+import { LINGUE, TESTI, type SceltaLingua } from '../../../../shared/lingue/index'
 import { Select } from '../common/Select'
 import { SettingsGroup } from './SettingsGroup'
 import { Toggle } from './Toggle'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
-import type { SettingsTab, SetSetting } from './tabs'
+import { useLanguage } from '../../language'
+import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
+import { Switch } from './Switch'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest and checklist.
+ * With no props.
  *
- * @param props.tab tab open now
- * @param props.form settings being edited
- * @param props.set changes one setting in the form
- * @param props.all all the texts in the chosen language
- * @param props.onServer true in the window of the computer that acts as server
- * @param props.digestLocked true when the digest cannot be changed from this device
- * @param props.onCheckSetup opens the checklist; absent when there is none
  * @returns the panel of the tab
  */
-export function GeneralTab({
-  tab,
-  form,
-  set,
-  all,
-  onServer,
-  digestLocked,
-  onCheckSetup
-}: {
-  tab: SettingsTab
-  form: Settings
-  set: SetSetting
-  all: Testi
-  onServer: boolean
-  digestLocked: boolean
-  onCheckSetup?: () => void
-}) {
+export function GeneralTab() {
+  const { form, set } = useSettingsForm()
+  const { saved, onCheckSetup } = useSettingsHost()
+  const { testi: all } = useLanguage()
+  const onServer = isOnServer()
+  // The digest is an automation: from another device it changes only when the code is on.
+  const digestLocked = !onServer && !saved.richiediCodice
   const t = all.impostazioni
   return (
-    <TabPanel id="generali" selected={tab}>
+    <TabPanel id="generali">
       <SettingsGroup>
         {/* First, and named in two languages: someone who does not read Italian has to find it. */}
         <SettingRow name="Lingua · Language" note={all.lingua.spiegazione}>
           <Select
-            label="Lingua · Language"
             value={form.lingua}
             onChange={(id) => set('lingua', id as SceltaLingua)}
             options={[
@@ -54,23 +38,22 @@ export function GeneralTab({
           />
         </SettingRow>
         {onServer && (
-          <Toggle
-            name={t.avvio.nome}
-            note={t.avvio.nota}
-            checked={Boolean(form.apriAllAvvio)}
-            onChange={(on) => set('apriAllAvvio', on)}
-          />
+          <Toggle name={t.avvio.nome} note={t.avvio.nota}>
+            <Switch checked={Boolean(form.apriAllAvvio)} onChange={(on) => set('apriAllAvvio', on)} />
+          </Toggle>
         )}
-        <Toggle name={t.ragiona.nome} note={t.ragiona.nota} checked={form.think} onChange={(on) => set('think', on)} />
+        <Toggle name={t.ragiona.nome} note={t.ragiona.nota}>
+          <Switch checked={form.think} onChange={(on) => set('think', on)} />
+        </Toggle>
       </SettingsGroup>
       <SettingsGroup>
-        <Toggle
-          name={t.digest.nome}
-          note={t.digest.nota}
-          disabled={digestLocked}
-          checked={Boolean(form.digestOra)}
-          onChange={(on) => set('digestOra', on ? '07:30' : '')}
-        />
+        <Toggle name={t.digest.nome} note={t.digest.nota}>
+          <Switch
+            disabled={digestLocked}
+            checked={Boolean(form.digestOra)}
+            onChange={(on) => set('digestOra', on ? '07:30' : '')}
+          />
+        </Toggle>
         {form.digestOra && (
           <SettingRow name={t.digest.aCheOra}>
             <input

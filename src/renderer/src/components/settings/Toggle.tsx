@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { SettingRow } from './SettingRow'
 
 /**
@@ -5,35 +6,14 @@ import { SettingRow } from './SettingRow'
  *
  * @param props.name name of the setting
  * @param props.note explanation under the name
- * @param props.checked whether it is on
- * @param props.disabled whether it cannot be changed
- * @param props.onChange called with the new value
+ * @param props.children the `Switch`
  * @returns the row
  */
-export function Toggle({
-  name,
-  note,
-  checked,
-  disabled,
-  onChange
-}: {
-  name: string
-  note?: string
-  checked: boolean
-  disabled?: boolean
-  onChange: (on: boolean) => void
-}) {
+export function Toggle({ name, note, children }: { name: string; note?: string; children: ReactNode }) {
   return (
     <label className="block cursor-pointer">
       <SettingRow name={name} note={note}>
-        <input
-          type="checkbox"
-          role="switch"
-          className="levetta"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
-        />
+        {children}
       </SettingRow>
     </label>
   )

@@ -2,67 +2,41 @@ import { useEffect, useRef, useState } from 'react'
 import { linguaDa, TESTI } from '../../../../shared/lingue/index'
 import { isPythonName } from '../../../../shared/python'
 import { baseNotebook } from '../../../../shared/notebooks'
-import type { PersistedState, Notebook, RemoteInfo, Settings } from '../../../../shared/types'
+import type { Notebook, Settings } from '../../../../shared/types'
 import { LanguageContext } from '../../language'
+import { useCloseSheet } from '../common/closeSheet'
 import { Credits } from './Credits'
 import { DataTab } from './DataTab'
 import { GeneralTab } from './GeneralTab'
 import { MemoryTab } from './MemoryTab'
 import { ModelTab } from './ModelTab'
 import { PhoneTab } from './PhoneTab'
+import { isOnServer, SettingsFormContext, SettingsTabContext, useSettingsHost } from './settingsState'
 import { TABS, type SettingsTab } from './tabs'
 
 /**
  * The Settings sheet. It edits a copy of the settings and hands them over only on save.
  * On a phone it can be dragged down to close it.
  *
- * @param props.initial settings as saved
- * @param props.onClose closes the sheet without saving
- * @param props.onSave receives the settings to save
- * @param props.onImported called with the new state after a copy is restored
- * @param props.onCheckSetup opens the checklist; only on the computer
+ * With no props: what is saved and what to do with it come from `useSettingsHost`.
+ *
  * @returns the sheet over a dark backdrop
  */
-export function SettingsModal({
-  initial,
-  onClose,
-  onSave,
-  onImported,
-  onCheckSetup
-}: {
-  initial: Settings
-  onClose: () => void
-  onSave: (settings: Partial<Settings>) => void
-  onImported: (state: PersistedState) => void
-  /** Only on the computer: opens the checklist. */
-  onCheckSetup?: () => void
-}) {
+export function SettingsModal() {
+  const { saved: initial, onSave } = useSettingsHost()
+  const onClose = useCloseSheet()
   const [form, setForm] = useState(initial)
   const [tab, setTab] = useState<SettingsTab>('generali')
   const body = useRef<HTMLDivElement>(null)
   const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
-  const [link, setLink] = useState('')
-  const [network, setNetwork] = useState<RemoteInfo | null>(null)
-  const [networkError, setNetworkError] = useState('')
-  const onServer = window.lume.kind !== 'remote'
-  // The digest is an automation: from another device it changes only when the code is on.
-  const digestLocked = !onServer && !initial.richiediCodice
+  const onServer = isOnServer()
   const [pull, setPull] = useState(0)
   const [dragging, setDragging] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
   // Kept in a ref so the touch listeners, added once, always call the latest onClose.
   const closeRef = useRef(onClose)
   closeRef.current = onClose
-
-  useEffect(() => {
-    if (!onServer || !window.lume.remoteInfo) return
-    void window.lume.remoteInfo().then((info) => {
-      setNetwork(info)
-      setLink(initial.richiediCodice ? info.lanLink || '' : '')
-      setNetworkError(info.errore || '')
-    })
-  }, [onServer, initial.richiediCodice])
 
   // Native listeners: touchmove must not be passive, to stop the page from scrolling while dragging.
   useEffect(() => {
@@ -223,41 +197,15 @@ export function SettingsModal({
               ))}
             </nav>
             <div ref={body} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
-              <GeneralTab
-                tab={tab}
-                form={form}
-                set={set}
-                all={all}
-                onServer={onServer}
-                digestLocked={digestLocked}
-                onCheckSetup={onCheckSetup}
-              />
-
-              <ModelTab
-                tab={tab}
-                form={form}
-                set={set}
-                t={t}
-                onServer={onServer}
-                pythonMsg={pythonMsg}
-                setPythonMsg={setPythonMsg}
-              />
-
-              <MemoryTab tab={tab} notebook={notebook} editNotebook={editNotebook} t={t} />
-
-              <PhoneTab
-                tab={tab}
-                initial={initial}
-                form={form}
-                set={set}
-                t={t}
-                onServer={onServer}
-                link={link}
-                network={network}
-                networkError={networkError}
-              />
-
-              <DataTab tab={tab} form={form} set={set} t={t} onServer={onServer} onImported={onImported} />
+              <SettingsFormContext.Provider value={{ form, set, editNotebook }}>
+                <SettingsTabContext.Provider value={tab}>
+                  <GeneralTab />
+                  <ModelTab pythonMsg={pythonMsg} setPythonMsg={setPythonMsg} />
+                  <MemoryTab />
+                  <PhoneTab />
+                  <DataTab />
+                </SettingsTabContext.Provider>
+              </SettingsFormContext.Provider>
               <Credits labels={t.crediti} />
             </div>
           </div>

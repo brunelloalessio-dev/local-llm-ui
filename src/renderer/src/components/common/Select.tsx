@@ -1,29 +1,27 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Check, ChevronsUpDown } from 'lucide-react'
+import { useChoiceName } from './choiceName'
 
 /**
  * Replaces the system drop-down: same frame and same list on Mac, Windows and phone.
  *
- * @param props.label what is being chosen, for screen readers
+ * Its name for screen readers, and whether it takes the whole width, come from `useChoiceName`.
+ *
  * @param props.value id of the chosen entry
  * @param props.options entries as [id, name] pairs
  * @param props.onChange called with the id picked
- * @param props.wide takes the whole width
  * @returns the button and its menu
  */
 export function Select({
-  label,
   value,
   options,
-  onChange,
-  wide
+  onChange
 }: {
-  label: string
   value: string
   options: [id: string, name: string][]
   onChange: (id: string) => void
-  wide?: boolean
 }) {
+  const { label, wide } = useChoiceName()
   const name = options.find(([id]) => id === value)?.[1] ?? value
   return (
     <DropdownMenu.Root>

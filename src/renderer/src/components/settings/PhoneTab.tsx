@@ -1,59 +1,48 @@
-import { useState } from 'react'
-import type { Testi } from '../../../../shared/lingue/index'
-import type { RemoteInfo, Settings } from '../../../../shared/types'
+import { useEffect, useState } from 'react'
+import type { RemoteInfo } from '../../../../shared/types'
 import { SettingsQr } from '../phone/SettingsQr'
 import { SettingsGroup } from './SettingsGroup'
 import { Toggle } from './Toggle'
 import { TabPanel } from './TabPanel'
-import type { SettingsTab, SetSetting } from './tabs'
+import { useLanguage } from '../../language'
+import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
+import { Switch } from './Switch'
 
 /**
  * The "phone" tab: who can reach this computer, the link with the code and the QR.
+ * With no props: it asks the computer for its network addresses on its own.
  *
- * @param props.tab tab open now
- * @param props.initial settings as saved
- * @param props.form settings being edited
- * @param props.set changes one setting in the form
- * @param props.t Settings texts
- * @param props.onServer true in the window of the computer that acts as server
- * @param props.link link that includes the code, empty if there is none
- * @param props.network network addresses of this computer, null until known
- * @param props.networkError network error, empty if none
  * @returns the panel of the tab
  */
-export function PhoneTab({
-  tab,
-  initial,
-  form,
-  set,
-  t,
-  onServer,
-  link,
-  network,
-  networkError
-}: {
-  tab: SettingsTab
-  initial: Settings
-  form: Settings
-  set: SetSetting
-  t: Testi['impostazioni']
-  onServer: boolean
-  link: string
-  network: RemoteInfo | null
-  networkError: string
-}) {
+export function PhoneTab() {
+  const { form, set } = useSettingsForm()
+  const initial = useSettingsHost().saved
+  const t = useLanguage().testi.impostazioni
+  const onServer = isOnServer()
+  const [link, setLink] = useState('')
+  const [network, setNetwork] = useState<RemoteInfo | null>(null)
+  const [networkError, setNetworkError] = useState('')
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => {
+    if (!onServer || !window.lume.remoteInfo) return
+    void window.lume.remoteInfo().then((info) => {
+      setNetwork(info)
+      setLink(initial.richiediCodice ? info.lanLink || '' : '')
+      setNetworkError(info.errore || '')
+    })
+  }, [onServer, initial.richiediCodice])
+
   return (
-    <TabPanel id="telefono" selected={tab}>
+    <TabPanel id="telefono">
       {networkError && <p className="px-1 text-xs leading-5 text-red-300">{networkError}</p>}
       <SettingsGroup>
-        <Toggle name={t.rete.soloQui} checked={Boolean(form.soloMac)} onChange={(on) => set('soloMac', on)} />
-        <Toggle
-          name={t.rete.codice}
-          checked={Boolean(form.richiediCodice)}
-          onChange={(on) => set('richiediCodice', on)}
-        />
+        <Toggle name={t.rete.soloQui}>
+          <Switch checked={Boolean(form.soloMac)} onChange={(on) => set('soloMac', on)} />
+        </Toggle>
+        <Toggle name={t.rete.codice}>
+          <Switch checked={Boolean(form.richiediCodice)} onChange={(on) => set('richiediCodice', on)} />
+        </Toggle>
       </SettingsGroup>
       <div className="space-y-2 px-1">
         {form.soloMac ? (

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Circle, CircleCheck } from 'lucide-react'
-import { FIRST_TRIES, completedTries, type FirstTry, type FirstTryId } from '../../../../shared/firstTries'
+import { FIRST_TRIES, completedTries, type FirstTryId } from '../../../../shared/firstTries'
 import type { Conversation, Notebook, Settings } from '../../../../shared/types'
 import { Sheet } from '../common/Sheet'
 import { PhoneSetup } from '../phone/PhoneSetup'
+import { useFirstTriesState } from './firstTriesState'
 
 // localStorage key of the first steps already done.
 const STORAGE_KEY = 'lume-prove'
@@ -56,34 +57,20 @@ export function useFirstTries(conversations: Conversation[] | undefined, noteboo
 
 /**
  * The sheet with the first things to try, and which ones are done.
+ * What is done and what the buttons do come from `useFirstTriesState`.
  *
- * @param props.done ids of the steps done
  * @param props.settings current settings
  * @param props.onSettings saves a change to the settings
- * @param props.onPhoneConnected called when a phone has connected
- * @param props.onTry starts a step by writing its request
- * @param props.onCheckSetup reopens the checklist; only on the computer
- * @param props.onClose closes the sheet
  * @returns the sheet
  */
 export function FirstTries({
-  done,
   settings,
-  onSettings,
-  onPhoneConnected,
-  onTry,
-  onCheckSetup,
-  onClose
+  onSettings
 }: {
-  done: Set<FirstTryId>
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
-  onPhoneConnected: () => void
-  onTry: (entry: FirstTry) => void
-  /** Only on the computer: reopens the checklist. */
-  onCheckSetup?: () => void
-  onClose: () => void
 }) {
+  const { done, onPhoneConnected, onTry, onCheckSetup } = useFirstTriesState()
   const [phoneOpen, setPhoneOpen] = useState(false)
   const count = FIRST_TRIES.filter((entry) => done.has(entry.id)).length
 
@@ -99,7 +86,7 @@ export function FirstTries({
   }, [phoneDone, onPhoneConnected])
 
   return (
-    <Sheet title="Prime prove" subtitle={`${count} di ${FIRST_TRIES.length} fatte`} onClose={onClose}>
+    <Sheet title="Prime prove" subtitle={`${count} di ${FIRST_TRIES.length} fatte`}>
       <div className="h-1 rounded-full bg-white/10" aria-hidden="true">
         <div
           className="h-1 rounded-full bg-[#e7a33a] transition-[width]"

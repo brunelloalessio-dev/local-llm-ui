@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import type { TrialResult, SetupState, Settings } from '../../../../shared/types'
+import { useCloseSheet } from '../common/closeSheet'
 import { Sheet } from '../common/Sheet'
 import { PhoneSetup } from '../phone/PhoneSetup'
 import { type Status, StatusIcon } from './StatusIcon'
@@ -37,18 +38,16 @@ const outlineButton = `${button} border border-white/20 text-white/80 hover:bg-w
  *
  * @param props.settings current settings
  * @param props.onSettings saves a change to the settings
- * @param props.onClose closes the sheet
  * @returns the sheet with the list
  */
 export function SetupSheet({
   settings,
-  onSettings,
-  onClose
+  onSettings
 }: {
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
-  onClose: () => void
 }) {
+  const onClose = useCloseSheet()
   const api = window.lume.preparazione!
   const [data, setData] = useState<SetupState | null>(null)
   const [trial, setTrial] = useState<TrialResult | null>(null)
@@ -320,7 +319,7 @@ export function SetupSheet({
       : `${done} ${done === 1 ? 'cosa' : 'cose'} a posto, ${left} da vedere`
 
   return (
-    <Sheet title="Prepariamo Fioca" subtitle={subtitle} onClose={onClose}>
+    <Sheet title="Prepariamo Fioca" subtitle={subtitle}>
       <ul>
         {list.map((row) => (
           <li key={row.id} className="border-b border-white/10 py-3 last:border-0">

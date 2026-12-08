@@ -86,8 +86,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - Se ne servono di più, prima di aggiungerle si ripensa: un hook che il componente chiama da sé, un contesto per ciò che attraversa più livelli, lo stato diviso a fette per argomento. Oppure il componente fa troppe cose e si divide.
 - Raggruppare tutto in un oggetto solo non vale: l'elenco resta, solo nascosto.
 - Niente librerie di stato nuove se bastano hook e contesti.
-- Lo controlla `scripts/guardrails.mjs`: chi sforava già sta in `EXCEPTIONS`, che può solo diminuire.
-- Vale per i componenti nuovi o cambiati. Quelli di prima che sforano si sistemano in chat a parte: non mentre si fa altro, e senza aggiungerne di proprietà.
+- Lo controlla `scripts/guardrails.mjs`. Nessun componente fa più eccezione: `EXCEPTIONS` è vuoto e resta così.
 
 ## Regole che non si vedono dal codice
 

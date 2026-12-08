@@ -3,20 +3,19 @@ import { ChevronLeft } from 'lucide-react'
 import {
   dayName,
   readyToShow,
-  nextRunLabel,
-  repeatLabel,
-  readyLine,
   WEEK_ORDER,
   lastRunLabel,
   type Automation,
   type ReadyAutomation
 } from '../../../../shared/automations'
 import { projectsOf } from '../../../../shared/notebooks'
-import { MODES, type AutomationResult, type Mode, type PersistedState, type Notebook } from '../../../../shared/types'
+import { MODES, type AutomationResult, type Mode } from '../../../../shared/types'
 import { newId } from '../../newId'
 import { Sheet } from '../common/Sheet'
 import { Select } from '../common/Select'
 import { AutomationRow } from './AutomationRow'
+import { useAutomations } from './automationsState'
+import { ChoiceField } from './ChoiceField'
 
 /** The automation as it is being written in the sheet. */
 type Draft = Pick<
@@ -62,36 +61,12 @@ const draftOf = ({ id, nome, richiesta, ora, giorni, quadernoId, webSearch, mode
 
 /**
  * The sheet of the requests that start on their own: one candle each, lit or unlit.
- * It shows the list or, once one is opened, its form.
+ * It shows the list or, once one is opened, its form. With no props: it reads `useAutomations`.
  *
- * @param props.automations saved automations
- * @param props.notebooks notebooks, to offer the projects
- * @param props.readOnly true when they cannot be changed from this device
- * @param props.busy true while an answer is being written
- * @param props.onState receives the new state after each operation
- * @param props.onOpenChat opens the chat of a test run
- * @param props.onClose closes the sheet
  * @returns the sheet
  */
-export function AutomationsSheet({
-  automations,
-  notebooks,
-  readOnly,
-  busy,
-  onState,
-  onOpenChat,
-  onClose
-}: {
-  automations: Automation[]
-  notebooks: Notebook[]
-  /** From a phone without the code you can look and try, but not change. */
-  readOnly: boolean
-  busy: boolean
-  onState: (state: PersistedState) => void
-  /** Opens the chat where the test run is writing. */
-  onOpenChat: (chatId: string, state: PersistedState) => void
-  onClose: () => void
-}) {
+export function AutomationsSheet() {
+  const { automations, notebooks, readOnly, busy, onState, onOpenChat } = useAutomations()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [errorText, setErrorText] = useState('')
   const [, setMinute] = useState(0)
@@ -136,11 +111,10 @@ export function AutomationsSheet({
     void ask(() => window.lume.salvaAutomazione({ ...automation, attiva: !automation.attiva }))
 
   if (!draft) {
-    const now = new Date()
     // Whoever can only look could not switch them on.
     const presets = readOnly ? [] : readyToShow(automations)
     return (
-      <Sheet title="Automazioni" subtitle="Partono con il computer acceso e Fioca aperta." onClose={onClose}>
+      <Sheet title="Automazioni" subtitle="Partono con il computer acceso e Fioca aperta.">
         <div className="space-y-2 text-sm">
           {!automations.length && <p className="py-3 text-white/55">Nessuna automazione, per ora.</p>}
           <ul className="space-y-2">
@@ -150,12 +124,6 @@ export function AutomationsSheet({
                 <AutomationRow
                   key={automation.id}
                   automation={automation}
-                  caption={
-                    automation.attiva
-                      ? `${nextRunLabel(automation, now)} · ${repeatLabel(automation.giorni).toLocaleLowerCase('it')}`
-                      : 'Spenta'
-                  }
-                  readOnly={readOnly}
                   onToggle={() => toggleCandle(automation)}
                   onOpen={() => show(draftOf(automation))}
                 />
@@ -163,10 +131,7 @@ export function AutomationsSheet({
               ...presets.map((preset) => (
                 <AutomationRow
                   key={preset.id}
-                  ready
                   automation={preset}
-                  caption={readyLine(preset)}
-                  readOnly={readOnly}
                   onToggle={() => toggleCandle(preset)}
                   // Saved from the sheet it starts switched on, like every new automation.
                   onOpen={() => show({ ...preset, attiva: true })}
@@ -231,7 +196,7 @@ export function AutomationsSheet({
   }
 
   return (
-    <Sheet title={saved ? saved.nome : 'Nuova automazione'} onClose={onClose}>
+    <Sheet title={saved ? saved.nome : 'Nuova automazione'}>
       <form
         noValidate
         className="space-y-3 text-sm"
@@ -308,27 +273,21 @@ export function AutomationsSheet({
               })}
             </div>
           </div>
-          <div>
-            <span className="mb-1 block text-xs text-white/50">Tipo di risposta</span>
+          <ChoiceField label="Tipo di risposta">
             <Select
-              wide
-              label="Tipo di risposta"
               value={draft.mode}
               onChange={(id) => update('mode', id as Mode)}
               options={MODES.map((option): [string, string] => [option.id, option.label])}
             />
-          </div>
+          </ChoiceField>
           {projects.length > 0 && (
-            <div>
-              <span className="mb-1 block text-xs text-white/50">Progetto</span>
+            <ChoiceField label="Progetto">
               <Select
-                wide
-                label="Progetto"
                 value={projects.some((project) => project.id === draft.quadernoId) ? draft.quadernoId : ''}
                 onChange={(id) => update('quadernoId', id)}
                 options={[['', 'Nessuno'], ...projects.map((project): [string, string] => [project.id, project.nome])]}
               />
-            </div>
+            </ChoiceField>
           )}
           <label className="flex items-center gap-2 text-white/80">
             <input

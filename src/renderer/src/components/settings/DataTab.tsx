@@ -1,38 +1,22 @@
 import { useRef, useState } from 'react'
-import type { Testi } from '../../../../shared/lingue/index'
-import type { PersistedState, Settings } from '../../../../shared/types'
 import { SettingsGroup } from './SettingsGroup'
 import { missingChatsMessage } from './missingChats'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
-import type { SettingsTab, SetSetting } from './tabs'
+import { useLanguage } from '../../language'
+import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 
 /**
  * The "data" tab: how many days chats are kept, and downloading or restoring a copy.
+ * With no props.
  *
- * @param props.tab tab open now
- * @param props.form settings being edited
- * @param props.set changes one setting in the form
- * @param props.t Settings texts
- * @param props.onServer true in the window of the computer that acts as server
- * @param props.onImported called with the new state after a copy is restored
  * @returns the panel of the tab
  */
-export function DataTab({
-  tab,
-  form,
-  set,
-  t,
-  onServer,
-  onImported
-}: {
-  tab: SettingsTab
-  form: Settings
-  set: SetSetting
-  t: Testi['impostazioni']
-  onServer: boolean
-  onImported: (state: PersistedState) => void
-}) {
+export function DataTab() {
+  const { form, set } = useSettingsForm()
+  const { onImported } = useSettingsHost()
+  const t = useLanguage().testi.impostazioni
+  const onServer = isOnServer()
   const [backupError, setBackupError] = useState('')
   const [backupDone, setBackupDone] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
@@ -84,7 +68,7 @@ export function DataTab({
   }
 
   return (
-    <TabPanel id="dati" selected={tab}>
+    <TabPanel id="dati">
       <SettingsGroup>
         <SettingRow
           name={t.dati.giorni}

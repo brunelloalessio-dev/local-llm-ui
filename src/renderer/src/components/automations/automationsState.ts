@@ -1,0 +1,26 @@
+// What the sheet of the automations and its rows receive from the app.
+import { createContext } from 'react'
+import type { Automation } from '../../../../shared/automations'
+import type { Notebook, PersistedState } from '../../../../shared/types'
+import { useProvided } from '../chat/conversation'
+
+/** The automations and what can be done with them. */
+export type AutomationsState = {
+  /** Saved automations. */
+  automations: Automation[]
+  /** All notebooks, to offer the projects. */
+  notebooks: Notebook[]
+  /** From a phone without the code you can look and try, but not change. */
+  readOnly: boolean
+  /** True while an answer is being written. */
+  busy: boolean
+  /** Receives the new state after each operation. */
+  onState: (state: PersistedState) => void
+  /** Opens the chat where the test run is writing. */
+  onOpenChat: (chatId: string, state: PersistedState) => void
+}
+
+export const AutomationsContext = createContext<AutomationsState | null>(null)
+
+/** @returns the automations and what can be done with them */
+export const useAutomations = () => useProvided(AutomationsContext)

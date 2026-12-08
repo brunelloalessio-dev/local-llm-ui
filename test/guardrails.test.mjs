@@ -19,24 +19,8 @@ import {
   violations
 } from '../scripts/guardrails.mjs'
 
-// What was already broken when each rule arrived. Lower or delete entries here as files get fixed;
-// never add one or raise a number.
-const CEILING = {
-  'src/renderer/src/app/AppSheets.tsx': { props: 24 },
-  'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
-  'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
-  'src/renderer/src/components/common/Select.tsx': { props: 5 },
-  'src/renderer/src/components/common/Sheet.tsx': { props: 4 },
-  'src/renderer/src/components/onboarding/FirstTries.tsx': { props: 7 },
-  'src/renderer/src/components/settings/DataTab.tsx': { props: 6 },
-  'src/renderer/src/components/settings/Field.tsx': { props: 4 },
-  'src/renderer/src/components/settings/GeneralTab.tsx': { props: 7 },
-  'src/renderer/src/components/settings/MemoryTab.tsx': { props: 4 },
-  'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
-  'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
-  'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
-  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 }
-}
+// What was already broken when each rule arrived. Everything has been fixed since: it stays empty.
+const CEILING = {}
 
 /** A source with this many lines of code, plus a comment line. */
 const long = (lines) => '// not counted\n' + 'x\n'.repeat(lines)

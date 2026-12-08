@@ -14,24 +14,9 @@ const FOLDERS = ['src', 'test', 'e2e', 'scripts', 'python', '.claude/hooks']
 const CODE = /\.(tsx?|[cm]?js|css|html|py|swift)$/
 const SKIPPED = new Set(['node_modules', '__pycache__'])
 
-// Files that broke a rule when the rules arrived. This list can only get shorter:
-// test/guardrails.test.mjs refuses new entries and bigger numbers.
-export const EXCEPTIONS = {
-  'src/renderer/src/app/AppSheets.tsx': { props: 24 },
-  'src/renderer/src/components/automations/AutomationRow.tsx': { props: 6 },
-  'src/renderer/src/components/automations/AutomationsSheet.tsx': { props: 7 },
-  'src/renderer/src/components/common/Select.tsx': { props: 5 },
-  'src/renderer/src/components/common/Sheet.tsx': { props: 4 },
-  'src/renderer/src/components/onboarding/FirstTries.tsx': { props: 7 },
-  'src/renderer/src/components/settings/DataTab.tsx': { props: 6 },
-  'src/renderer/src/components/settings/Field.tsx': { props: 4 },
-  'src/renderer/src/components/settings/GeneralTab.tsx': { props: 7 },
-  'src/renderer/src/components/settings/MemoryTab.tsx': { props: 4 },
-  'src/renderer/src/components/settings/ModelTab.tsx': { props: 7 },
-  'src/renderer/src/components/settings/PhoneTab.tsx': { props: 9 },
-  'src/renderer/src/components/settings/SettingsModal.tsx': { props: 5 },
-  'src/renderer/src/components/settings/Toggle.tsx': { props: 5 }
-}
+// Files that broke a rule when the rules arrived: none is left. Do not add entries:
+// test/guardrails.test.mjs refuses them. Split the file or the component instead.
+export const EXCEPTIONS = {}
 
 /**
  * A path with forward slashes, so that Windows paths compare like the others.

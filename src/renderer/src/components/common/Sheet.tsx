@@ -1,28 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useCloseSheet } from './closeSheet'
 
 /**
  * The sheet that opens over the chat: from the bottom on the phone, centred on the computer.
- * It closes with the button, Escape or a click outside.
+ * It closes with the button, Escape or a click outside, in the way `useCloseSheet` says.
  *
  * ! The class sheet-panel tells the chat that a sheet is open, so its find shortcut stays off.
  *
  * @param props.title heading of the sheet
  * @param props.subtitle line under the heading
- * @param props.onClose closes it
  * @param props.children its content
  * @returns the shade and the dialog
  */
-export function Sheet({
-  title,
-  subtitle,
-  onClose,
-  children
-}: {
-  title: string
-  subtitle?: string
-  onClose: () => void
-  children: ReactNode
-}) {
+export function Sheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  const onClose = useCloseSheet()
   // A ref keeps the latest onClose without adding the key listener again at every render.
   const close = useRef(onClose)
   close.current = onClose

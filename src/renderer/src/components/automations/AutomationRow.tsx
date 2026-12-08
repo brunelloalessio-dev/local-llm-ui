@@ -1,4 +1,5 @@
-import type { ReadyAutomation } from '../../../../shared/automations'
+import { nextRunLabel, readyLine, repeatLabel, type ReadyAutomation } from '../../../../shared/automations'
+import { useAutomations } from './automationsState'
 import { Candle } from './Candle'
 
 /**
@@ -6,28 +7,28 @@ import { Candle } from './Candle'
  * Dashed and without background: ready-made, but not saved yet.
  *
  * @param props.automation automation shown
- * @param props.caption line under the name
- * @param props.ready true for a ready-made one
- * @param props.readOnly true when the candle cannot be pressed
  * @param props.onToggle lights or puts out the candle
  * @param props.onOpen opens it
  * @returns the list item
  */
 export function AutomationRow({
-  automation: { nome, ora, attiva },
-  caption,
-  ready,
-  readOnly,
+  automation,
   onToggle,
   onOpen
 }: {
   automation: ReadyAutomation
-  caption: string
-  ready?: boolean
-  readOnly: boolean
   onToggle: () => void
   onOpen: () => void
 }) {
+  const { automations, readOnly } = useAutomations()
+  const { nome, ora, attiva } = automation
+  const saved = automations.find((item) => item.id === automation.id)
+  const ready = !saved
+  const caption = !saved
+    ? readyLine(automation)
+    : saved.attiva
+      ? `${nextRunLabel(saved, new Date())} · ${repeatLabel(saved.giorni).toLocaleLowerCase('it')}`
+      : 'Spenta'
   return (
     <li
       className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}

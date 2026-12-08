@@ -1,40 +1,38 @@
 import { useState } from 'react'
-import type { Testi } from '../../../../shared/lingue/index'
-import type { Notebook } from '../../../../shared/types'
 import { Field } from './Field'
 import { SettingsGroup } from './SettingsGroup'
 import { TabPanel } from './TabPanel'
-import type { SettingsTab } from './tabs'
+import { baseNotebook } from '../../../../shared/notebooks'
+import { useLanguage } from '../../language'
+import { CharacterCount } from './CharacterCount'
+import { useSettingsForm } from './settingsState'
 
 /**
  * The "memory" tab: what the model remembers, how it answers and which sites it prefers.
+ * It edits the base notebook. With no props.
  *
- * @param props.tab tab open now
- * @param props.notebook notebook being edited
- * @param props.editNotebook applies a change to that notebook
- * @param props.t Settings texts
  * @returns the panel of the tab
  */
-export function MemoryTab({
-  tab,
-  notebook,
-  editNotebook,
-  t
-}: {
-  tab: SettingsTab
-  notebook: Notebook
-  editNotebook: (patch: Partial<Notebook>) => void
-  t: Testi['impostazioni']
-}) {
+export function MemoryTab() {
+  const { form, editNotebook } = useSettingsForm()
+  const t = useLanguage().testi.impostazioni
+  const notebook = baseNotebook(form.quaderni)
   const [fileMsg, setFileMsg] = useState('')
 
   return (
-    <TabPanel id="memoria" selected={tab}>
+    <TabPanel id="memoria">
       <p className="px-1 text-xs leading-5 text-white/45">{t.memoria.dove}</p>
       {notebook && (
         <>
           <SettingsGroup>
-            <Field label={t.memoria.ricorda} counter={`${notebook.nota.length} / 20000`}>
+            <Field
+              label={
+                <>
+                  {t.memoria.ricorda}
+                  <CharacterCount text={notebook.nota} max={20000} />
+                </>
+              }
+            >
               <textarea
                 value={notebook.nota}
                 onChange={(event) => editNotebook({ nota: event.target.value })}
@@ -44,7 +42,14 @@ export function MemoryTab({
                 className="field min-h-28 resize-y"
               />
             </Field>
-            <Field label={t.memoria.rispondi} counter={`${(notebook.consegna || '').length} / 8000`}>
+            <Field
+              label={
+                <>
+                  {t.memoria.rispondi}
+                  <CharacterCount text={notebook.consegna || ''} max={8000} />
+                </>
+              }
+            >
               <textarea
                 value={notebook.consegna || ''}
                 onChange={(event) => editNotebook({ consegna: event.target.value })}
@@ -54,7 +59,14 @@ export function MemoryTab({
                 className="field min-h-20 resize-y"
               />
             </Field>
-            <Field label={t.memoria.siti} counter={`${(notebook.fonti || '').length} / 2000`}>
+            <Field
+              label={
+                <>
+                  {t.memoria.siti}
+                  <CharacterCount text={notebook.fonti || ''} max={2000} />
+                </>
+              }
+            >
               <textarea
                 value={notebook.fonti || ''}
                 onChange={(event) => editNotebook({ fonti: event.target.value })}

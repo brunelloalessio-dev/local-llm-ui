@@ -10,17 +10,14 @@ export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti'>
  *
  * @param props.project project being edited; null to create a new one
  * @param props.onDone receives the trimmed fields, or null to delete the project, after confirmation
- * @param props.onClose closes the sheet
  * @returns the sheet with its form
  */
 export function ProjectSheet({
   project,
-  onDone,
-  onClose
+  onDone
 }: {
   project: Notebook | null
   onDone: (data: ProjectData | null) => void
-  onClose: () => void
 }) {
   const [name, setName] = useState(project?.nome || '')
   const [instructions, setInstructions] = useState(project?.consegna || '')
@@ -38,7 +35,6 @@ export function ProjectSheet({
     <Sheet
       title={project ? 'Istruzioni del progetto' : 'Nuovo progetto'}
       subtitle="Valgono per tutte le chat della cartella."
-      onClose={onClose}
     >
       <form
         className="space-y-3 text-sm"

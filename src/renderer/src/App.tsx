@@ -9,9 +9,18 @@ import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '.
 import { AppSheets } from './app/AppSheets'
 import { choiceHandlers, unsavedChat } from './app/chatChoices'
 import type { SentMessage } from './app/conversationState'
-import type { Sheet } from './app/sheet'
+import {
+  ChangesContext,
+  OverlaysContext,
+  SheetActionsContext,
+  SheetDataContext,
+  type Changes,
+  type SheetActions,
+  type SheetData
+} from './app/sheetState'
 import { useChatActions } from './app/useChatActions'
 import { useConnection } from './app/useConnection'
+import { useOverlays } from './app/useOverlays'
 import { useReplyEvents } from './app/useReplyEvents'
 import { sidebarHandlers } from './app/sidebarSlices'
 import { useSend } from './app/useSend'
@@ -56,12 +65,10 @@ import {
 export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [sheet, setSheet] = useState<Sheet>(null)
+  const overlays = useOverlays(state, setStatus)
+  const { setSheet, setSettingsOpen, setProjectId, settingsRef } = overlays
   const [seenExpiries, setSeenExpiries] = useState(readSeenExpiries)
   const [hint, setHint] = useState('')
-  // The first-run check happens only once.
-  const firstRunChecked = useRef(false)
   const [draft, setDraft] = useState('')
   const [photo, setPhoto] = useState<string | null>(null)
   const [documents, setDocuments] = useState<Attachment[]>([])
@@ -72,11 +79,6 @@ export default function App() {
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const [disconnected, setDisconnected] = useState(false)
-  const settingsRef = useRef(settingsOpen)
-  /** The project whose instructions are being looked at; empty string for a new one. */
-  const [projectId, setProjectId] = useState<string | null>(null)
-  // True while anything is open over the chat: then Esc and swipes are not for the chat.
-  settingsRef.current = settingsOpen || sheet !== null || projectId !== null
   // The hooks below are subscribed once or need each other, so they talk through refs:
   // the message just sent, the one waiting to be sent again, and whether that one has left.
   const lastSent = useRef<SentMessage | null>(null)
@@ -145,37 +147,6 @@ export default function App() {
   }, [pageReady, disconnected])
 
   const tries = useFirstTries(state?.conversations, state?.settings.quaderni)
-
-  // The first time starts from the two questions, then the checklist. The computer says whether it is
-  // a first time: the checklist alone also opens as long as nothing has been written.
-  useEffect(() => {
-    if (!state || firstRunChecked.current) return
-    firstRunChecked.current = true
-    const setup = window.lume.preparazione
-    if (!setup) return
-    const needsCheck =
-      !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
-    void setup
-      .primaVolta()
-      .catch(() => false)
-      .then((firstTime) => {
-        if (firstTime) setSheet('scelte')
-        else if (needsCheck) setSheet('preparazione')
-      })
-  }, [state])
-
-  /** Records that the first-run questions were answered and goes on to the checklist. */
-  function finishChoices() {
-    void window.lume.preparazione?.sceltaFatta()
-    setSheet('preparazione')
-  }
-
-  /** Closes the checklist for good and reads the model status again. */
-  function closeSetup() {
-    localStorage.setItem('lume-preparata', '1')
-    setSheet(null)
-    void window.lume.ollamaStatus().then(setStatus)
-  }
 
   /**
    * Saves some settings and shows the result.
@@ -384,6 +355,18 @@ export default function App() {
     hint,
     onFix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
   }
+  // What opens over the chat reads these.
+  const sheetData: SheetData = { state, settings, busy: streaming !== null, tries }
+  const sheetActions: SheetActions = {
+    setStatus,
+    setPendingSearch,
+    setHint,
+    mutate,
+    mergeSnapshot,
+    applySettings,
+    startTry
+  }
+  const changes: Changes = { deleted, setDeleted, undoDelete, saveProject, deleteProject }
 
   return (
     <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
@@ -434,32 +417,15 @@ export default function App() {
               </MessageBoxContext.Provider>
             </OpenChatContext.Provider>
             <PageUpdater busy={streaming != null} />
-            <AppSheets
-              state={state}
-              settings={settings}
-              sheet={sheet}
-              setSheet={setSheet}
-              settingsOpen={settingsOpen}
-              setSettingsOpen={setSettingsOpen}
-              projectId={projectId}
-              setProjectId={setProjectId}
-              deleted={deleted}
-              setDeleted={setDeleted}
-              undoDelete={undoDelete}
-              saveProject={saveProject}
-              deleteProject={deleteProject}
-              streaming={streaming}
-              tries={tries}
-              setStatus={setStatus}
-              setPendingSearch={setPendingSearch}
-              setHint={setHint}
-              mutate={mutate}
-              mergeSnapshot={mergeSnapshot}
-              applySettings={applySettings}
-              finishChoices={finishChoices}
-              closeSetup={closeSetup}
-              startTry={startTry}
-            />
+            <OverlaysContext.Provider value={overlays}>
+              <SheetDataContext.Provider value={sheetData}>
+                <SheetActionsContext.Provider value={sheetActions}>
+                  <ChangesContext.Provider value={changes}>
+                    <AppSheets />
+                  </ChangesContext.Provider>
+                </SheetActionsContext.Provider>
+              </SheetDataContext.Provider>
+            </OverlaysContext.Provider>
           </div>
         </ExpiryContext.Provider>
       </Tooltip.Provider>
