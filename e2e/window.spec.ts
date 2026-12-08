@@ -3,7 +3,7 @@ import { expect, SEEDED_TITLE, test } from './app'
 import { FAKE_REPLY } from './fakeOllama'
 
 test('the app opens, a message is sent and the reply arrives', async ({ fioca }) => {
-  const { window, questions } = fioca
+  const { window, ollama } = fioca
   await expect(window.getByText(SEEDED_TITLE).first()).toBeVisible()
 
   const box = window.locator('#messaggio')
@@ -14,5 +14,5 @@ test('the app opens, a message is sent and the reply arrives', async ({ fioca })
   await expect(window.getByText(FAKE_REPLY)).toBeVisible()
   await expect(box).toHaveValue('')
   // The time goes at the end of the message, so the question is only its start.
-  expect(questions[0]).toContain('E di giorno?')
+  expect(ollama.questions[0]).toContain('E di giorno?')
 })

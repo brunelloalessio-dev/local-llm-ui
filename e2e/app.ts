@@ -15,8 +15,8 @@ type Fioca = {
   window: Page
   /** The page the app serves to phones and other computers. */
   address: string
-  /** The questions that reached the fake Ollama. */
-  questions: string[]
+  /** The fake model: what reached it, and how it answers. */
+  ollama: Awaited<ReturnType<typeof startFakeOllama>>
 }
 
 /**
@@ -90,7 +90,7 @@ export const test = base.extend<{ fioca: Fioca }>({
     seed(folder, ollama.url)
     const app = await launch(folder, port)
     const window = await app.firstWindow()
-    await use({ window, address: `http://127.0.0.1:${port}`, questions: ollama.questions })
+    await use({ window, address: `http://127.0.0.1:${port}`, ollama })
     // A picture of the window is what explains a failure on a machine nobody can look at.
     if (testInfo.status !== testInfo.expectedStatus) {
       const path = testInfo.outputPath('window.png')

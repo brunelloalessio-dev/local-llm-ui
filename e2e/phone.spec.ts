@@ -18,7 +18,7 @@ test('from the phone a message is sent and both screens show the reply', async (
 
     await expect(phone.getByText(FAKE_REPLY)).toBeVisible()
     await expect(fioca.window.getByText(FAKE_REPLY)).toBeVisible()
-    expect(fioca.questions[0]).toContain('E di notte?')
+    expect(fioca.ollama.questions[0]).toContain('E di notte?')
   } finally {
     await browser.close()
   }

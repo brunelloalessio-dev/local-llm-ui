@@ -7,13 +7,20 @@ export const FAKE_MODEL = 'finto:1b'
 /** What the fake answers to every question. */
 export const FAKE_REPLY = 'Questa risposta arriva dal finto Ollama.'
 
+/** A reply that starts and never ends, to try the Stop button. */
+export type Held = {
+  /** True once the app has dropped the connection. */
+  dropped: boolean
+}
+
 /**
  * Starts the fake on a free port of this computer.
  *
- * @returns its address, the questions received so far and how to close it
+ * @returns its address, the questions received so far, how to hold a reply and how to close it
  */
 export async function startFakeOllama() {
   const questions: string[] = []
+  let held: (Held & { start: string }) | null = null
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
       return void res.end(JSON.stringify({ models: [{ name: FAKE_MODEL }] }))
@@ -26,6 +33,13 @@ export async function startFakeOllama() {
       if (request.stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
       if (req.url !== '/api/chat') return void res.end('{}')
       questions.push(String(request.messages?.at(-1)?.content ?? ''))
+      if (held) {
+        const reply = held
+        held = null
+        res.on('close', () => (reply.dropped = true))
+        // No end(): the answer stays half written until the app gives up.
+        return void res.write(JSON.stringify({ message: { content: reply.start }, done: false }) + '\n')
+      }
       res.end(JSON.stringify({ message: { content: FAKE_REPLY }, done: true }) + '\n')
     })
   })
@@ -33,6 +47,13 @@ export async function startFakeOllama() {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     questions,
+    /**
+     * Makes the next reply stop halfway.
+     *
+     * @param start The only piece of text it sends.
+     * @returns the reply, which says when the app drops it
+     */
+    hold: (start: string): Held => (held = { start, dropped: false }),
     close: () => {
       server.closeAllConnections()
       server.close()
