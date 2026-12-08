@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 
 /** The only model the fake offers. */
 export const FAKE_MODEL = 'finto:1b'
-/** What the fake answers to every question. */
+/** What the fake answers, when a test has not asked for something else. */
 export const FAKE_REPLY = 'Questa risposta arriva dal finto Ollama.'
 
 /** A reply that starts and never ends, to try the Stop button. */
@@ -16,10 +16,11 @@ export type Held = {
 /**
  * Starts the fake on a free port of this computer.
  *
- * @returns its address, the questions received so far, how to hold a reply and how to close it
+ * @returns its address, the questions received so far, how to choose or hold a reply and how to close it
  */
 export async function startFakeOllama() {
   const questions: string[] = []
+  const replies: string[] = []
   let held: (Held & { start: string }) | null = null
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
@@ -40,13 +41,15 @@ export async function startFakeOllama() {
         // No end(): the answer stays half written until the app gives up.
         return void res.write(JSON.stringify({ message: { content: reply.start }, done: false }) + '\n')
       }
-      res.end(JSON.stringify({ message: { content: FAKE_REPLY }, done: true }) + '\n')
+      res.end(JSON.stringify({ message: { content: replies.shift() ?? FAKE_REPLY }, done: true }) + '\n')
     })
   })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     questions,
+    /** Texts for the next replies, in order. */
+    replies,
     /**
      * Makes the next reply stop halfway.
      *
