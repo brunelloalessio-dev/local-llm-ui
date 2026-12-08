@@ -79,7 +79,7 @@ export function AppSheets({
   eliminata: { id: string; aperta: boolean } | null
   setEliminata: (value: null) => void
   annullaElimina: () => Promise<void>
-  salvaProgetto: (id: string, dati: DatiProgetto) => Promise<void>
+  salvaProgetto: (id: string, data: DatiProgetto) => Promise<void>
   eliminaProgetto: (id: string) => Promise<void>
   scadenze: ReturnType<typeof expiringChats>
   fissate: number
@@ -107,9 +107,9 @@ export function AppSheets({
           onClose={() => setSettingsOpen(false)}
           onSave={(settings) => {
             // ! A phone may have changed the projects while this was open: only the rest is saved from here.
-            const mio = baseNotebook(settings.quaderni || impostazioni.quaderni)
-            const quaderni = impostazioni.quaderni.map((quaderno) => (quaderno.id === mio.id ? mio : quaderno))
-            void window.lume.saveSettings({ ...settings, quaderni }).then((snapshot) => {
+            const mine = baseNotebook(settings.quaderni || impostazioni.quaderni)
+            const notebooks = impostazioni.quaderni.map((notebook) => (notebook.id === mine.id ? mine : notebook))
+            void window.lume.saveSettings({ ...settings, quaderni: notebooks }).then((snapshot) => {
               mergeSnapshot(snapshot)
               setSettingsOpen(false)
               void window.lume.ollamaStatus().then(setStatus)
@@ -132,8 +132,8 @@ export function AppSheets({
       {progetto !== null && (
         <ProgettoFoglio
           key={progetto}
-          progetto={impostazioni.quaderni.find((quaderno) => quaderno.id === progetto) ?? null}
-          onSave={(dati) => void salvaProgetto(progetto, dati)}
+          progetto={impostazioni.quaderni.find((notebook) => notebook.id === progetto) ?? null}
+          onSave={(data) => void salvaProgetto(progetto, data)}
           onDelete={() => void eliminaProgetto(progetto)}
           onClose={() => setProgetto(null)}
         />

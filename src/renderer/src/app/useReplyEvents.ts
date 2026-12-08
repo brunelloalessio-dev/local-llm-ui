@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetS
 import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
-import { type Attesa, type Pending, patchMessage, replaceConversation } from './conversationState'
+import { type SentMessage, type Pending, patchMessage, replaceConversation } from './conversationState'
 
 /**
  * The answer being written, as this screen follows it: events from the computer go into the state.
@@ -10,37 +10,37 @@ import { type Attesa, type Pending, patchMessage, replaceConversation } from './
  *
  * @param setState Sets the chats and settings shown on screen.
  * @param setDraft Sets the text in the message box.
- * @param setFoto Sets the attached photo.
- * @param setDocumenti Sets the attached documents.
- * @param setAttesa Says that a message is waiting for the computer to come back.
- * @param setScollegato Says that the computer is out of reach.
- * @param ultimoInvio The message just sent, until its answer ends.
- * @param attesaRef The message to send again once reconnected.
- * @param invioPartito True from when a waiting message is sent again until its answer ends.
+ * @param setPhoto Sets the attached photo.
+ * @param setDocuments Sets the attached documents.
+ * @param setWaiting Says that a message is waiting for the computer to come back.
+ * @param setDisconnected Says that the computer is out of reach.
+ * @param lastSent The message just sent, until its answer ends.
+ * @param waitingRef The message to send again once reconnected.
+ * @param resent True from when a waiting message is sent again until its answer ends.
  * @returns The notice, the answer in progress, the activity line and the functions that feed them.
  */
 export function useReplyEvents({
   setState,
   setDraft,
-  setFoto,
-  setDocumenti,
-  setAttesa,
-  setScollegato,
-  ultimoInvio,
-  attesaRef,
-  invioPartito
+  setPhoto,
+  setDocuments,
+  setWaiting,
+  setDisconnected,
+  lastSent,
+  waitingRef,
+  resent
 }: {
   setState: Dispatch<SetStateAction<PersistedState | null>>
   setDraft: (value: string) => void
-  setFoto: (value: string | null) => void
-  setDocumenti: (value: Attachment[]) => void
-  setAttesa: (value: boolean) => void
-  setScollegato: (value: boolean) => void
-  ultimoInvio: RefObject<Attesa | null>
-  attesaRef: RefObject<Attesa | null>
-  invioPartito: RefObject<boolean>
+  setPhoto: (value: string | null) => void
+  setDocuments: (value: Attachment[]) => void
+  setWaiting: (value: boolean) => void
+  setDisconnected: (value: boolean) => void
+  lastSent: RefObject<SentMessage | null>
+  waitingRef: RefObject<SentMessage | null>
+  resent: RefObject<boolean>
 }) {
-  const [avviso, setAvviso] = useState('')
+  const [notice, setNotice] = useState('')
   const [streaming, setStreaming] = useState<{ conversationId: string; messageId: string } | null>(null)
   const [activity, setActivity] = useState('')
   const pending = useRef<Pending | null>(null)
@@ -53,16 +53,16 @@ export function useReplyEvents({
    * which is further ahead.
    *
    * @param snapshot State read from the computer.
-   * @param apri Chat to show. Without it, stay on the one being looked at.
+   * @param openId Chat to show. Without it, stay on the one being looked at.
    */
-  const mergeSnapshot = useCallback((snapshot: PersistedState, apri?: string | null) => {
+  const mergeSnapshot = useCallback((snapshot: PersistedState, openId?: string | null) => {
     setState((current) => {
-      const visto = stayOn(snapshot, apri ?? current?.activeId)
+      const next = stayOn(snapshot, openId ?? current?.activeId)
       const live = streamingRef.current
-      if (!current || !live) return visto
+      if (!current || !live) return next
       return {
-        ...visto,
-        conversations: visto.conversations.map((conversation) => {
+        ...next,
+        conversations: next.conversations.map((conversation) => {
           if (conversation.id !== live.conversationId) return conversation
           return current.conversations.find((item) => item.id === conversation.id) ?? conversation
         })
@@ -108,20 +108,20 @@ export function useReplyEvents({
    * @param messageId Message being written.
    * @param kind `content` for the answer, `thinking` for the reasoning.
    * @param delta The new text.
-   * @param da Position of the new text in the full one, if known.
+   * @param from Position of the new text in the full one, if known.
    */
   const queue = useCallback(
-    (conversationId: string, messageId: string, kind: 'content' | 'thinking', delta: string, da?: number) => {
-      const dove = kind === 'content' ? 'da' : 'daThinking'
+    (conversationId: string, messageId: string, kind: 'content' | 'thinking', delta: string, from?: number) => {
+      const offsetKey = kind === 'content' ? 'da' : 'daThinking'
       const current = pending.current
-      const salta =
-        current && current[kind] && da !== undefined && da !== (current[dove] ?? 0) + current[kind].length
+      const skips =
+        current && current[kind] && from !== undefined && from !== (current[offsetKey] ?? 0) + current[kind].length
       // A piece that does not follow on from the buffered ones cannot be glued to them.
-      if (!current || current.messageId !== messageId || salta) {
+      if (!current || current.messageId !== messageId || skips) {
         if (current) flush()
         pending.current = { conversationId, messageId, content: '', thinking: '' }
       }
-      if (!pending.current![kind]) pending.current![dove] = da
+      if (!pending.current![kind]) pending.current![offsetKey] = from
       pending.current![kind] += delta
       if (!frame.current) frame.current = requestAnimationFrame(flush)
     },
@@ -133,21 +133,21 @@ export function useReplyEvents({
    *
    * @param snapshot State read from the computer.
    */
-  function adotta(snapshot: PersistedState) {
-    const corso = snapshot.inCorso ?? null
-    streamingRef.current = corso
-    setStreaming(corso)
-    setActivity(corso ? 'Scrivo…' : '')
+  function adoptReply(snapshot: PersistedState) {
+    const running = snapshot.inCorso ?? null
+    streamingRef.current = running
+    setStreaming(running)
+    setActivity(running ? 'Scrivo…' : '')
   }
 
   /** Reads everything again, staying on the chat being looked at. */
-  function riallinea() {
+  function resync() {
     void window.lume
       .getState()
       .then((snapshot) => {
         pending.current = null
         setState((current) => stayOn(snapshot, current?.activeId))
-        adotta(snapshot)
+        adoptReply(snapshot)
       })
       .catch(() => undefined)
   }
@@ -158,18 +158,18 @@ export function useReplyEvents({
    * @param conversationId Chat of the event.
    * @returns True if it is.
    */
-  function seguita(conversationId: string): boolean {
+  function isFollowed(conversationId: string): boolean {
     return streamingRef.current?.conversationId === conversationId
   }
 
   /** Clears everything that belongs to the answer in progress. */
-  function chiudiRisposta() {
+  function endReply() {
     pending.current = null
-    invioPartito.current = false
+    resent.current = false
     streamingRef.current = null
     setStreaming(null)
     setActivity('')
-    setAvviso('')
+    setNotice('')
   }
 
   /**
@@ -179,7 +179,7 @@ export function useReplyEvents({
    */
   function applyEvent(event: ChatEvent) {
     if (event.type === 'risincronizza') {
-      riallinea()
+      resync()
       return
     }
     if (event.type === 'cambiato') {
@@ -192,9 +192,9 @@ export function useReplyEvents({
     if (event.type === 'inizio') {
       setState((current) => replaceConversation(current, event.conversation))
       if (!streamingRef.current) {
-        const corso = { conversationId: event.conversation.id, messageId: event.messageId }
-        streamingRef.current = corso
-        setStreaming(corso)
+        const running = { conversationId: event.conversation.id, messageId: event.messageId }
+        streamingRef.current = running
+        setStreaming(running)
         setActivity('Scrivo…')
       }
       return
@@ -238,26 +238,26 @@ export function useReplyEvents({
     }
     if (event.type === 'coda') {
       setState((current) => {
-        const nuovo = patchMessage(current, event.conversationId, event.messageId, (message) => ({
+        const updated = patchMessage(current, event.conversationId, event.messageId, (message) => ({
           ...message,
           seguiti: event.seguiti,
           memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
         }))
-        if (!nuovo || !event.titolo) return nuovo
-        const titolo = event.titolo
+        if (!updated || !event.titolo) return updated
+        const title = event.titolo
         return {
-          ...nuovo,
-          conversations: nuovo.conversations.map((conversation) =>
-            conversation.id === event.conversationId ? { ...conversation, title: titolo } : conversation
+          ...updated,
+          conversations: updated.conversations.map((conversation) =>
+            conversation.id === event.conversationId ? { ...conversation, title: title } : conversation
           )
         }
       })
       return
     }
     if (event.type === 'done' || event.type === 'aborted') {
-      if (seguita(event.conversation.id)) {
-        ultimoInvio.current = null
-        chiudiRisposta()
+      if (isFollowed(event.conversation.id)) {
+        lastSent.current = null
+        endReply()
       }
       setState((current) => replaceConversation(current, event.conversation))
       return
@@ -265,34 +265,34 @@ export function useReplyEvents({
     if (event.type === 'error') {
       if (event.occupato) {
         // The message did not get in: it goes back to the box, and the screen follows the answer in progress.
-        const invio = ultimoInvio.current
-        ultimoInvio.current = null
-        chiudiRisposta()
-        if (invio) {
-          setDraft(invio.text)
-          setFoto(invio.image)
-          setDocumenti(invio.documenti)
+        const sent = lastSent.current
+        lastSent.current = null
+        endReply()
+        if (sent) {
+          setDraft(sent.text)
+          setPhoto(sent.image)
+          setDocuments(sent.documenti)
         }
-        setAvviso(event.message)
-        riallinea()
+        setNotice(event.message)
+        resync()
         return
       }
-      if (seguita(event.conversationId)) chiudiRisposta()
+      if (isFollowed(event.conversationId)) endReply()
       // It never reached the computer: keep it and send it once reconnected.
-      if (event.perso && ultimoInvio.current) {
-        const invio = ultimoInvio.current
-        ultimoInvio.current = null
-        attesaRef.current = invio
-        setAttesa(true)
-        setDraft(invio.text)
-        setFoto(invio.image)
-        setDocumenti(invio.documenti)
-        setScollegato(true)
+      if (event.perso && lastSent.current) {
+        const sent = lastSent.current
+        lastSent.current = null
+        waitingRef.current = sent
+        setWaiting(true)
+        setDraft(sent.text)
+        setPhoto(sent.image)
+        setDocuments(sent.documenti)
+        setDisconnected(true)
         return
       }
       // ! These words are matched against the Italian error messages: change them together.
       if (window.lume.kind === 'remote' && /Non raggiungo|si è interrotta/.test(event.message)) {
-        setScollegato(true)
+        setDisconnected(true)
       }
       if (event.conversation) {
         setState((current) => replaceConversation(current, event.conversation!))
@@ -303,8 +303,8 @@ export function useReplyEvents({
   }
 
   return {
-    avviso,
-    setAvviso,
+    notice,
+    setNotice,
     streaming,
     setStreaming,
     streamingRef,
@@ -312,7 +312,7 @@ export function useReplyEvents({
     setActivity,
     frame,
     mergeSnapshot,
-    adotta,
+    adoptReply,
     applyEvent
   }
 }

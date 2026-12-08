@@ -6,7 +6,7 @@ import { stayOn } from '../../../shared/keepActiveChat'
 import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } from '../../../shared/types'
 import { attachFromComputer } from '../computerAttachments'
 import { newId } from '../newId'
-import type { Attesa } from './conversationState'
+import type { SentMessage } from './conversationState'
 
 /** The answer being written, if any. */
 type Streaming = { conversationId: string; messageId: string } | null
@@ -18,17 +18,17 @@ type Streaming = { conversationId: string; messageId: string } | null
  * @param setState Sets them.
  * @param active The open chat, null before the first message of a new one.
  * @param draft Text in the message box, with `setDraft`.
- * @param foto Attached photo, with `setFoto`.
- * @param documenti Attached documents, with `setDocumenti`.
+ * @param photo Attached photo, with `setPhoto`.
+ * @param documents Attached documents, with `setDocuments`.
  * @param idleMode Mode chosen before the chat exists.
  * @param idleSearch Web search chosen before the chat exists.
  * @param streaming Answer in progress, with `setStreaming` and `streamingRef`.
  * @param setActivity Sets the line that says what the model is doing.
- * @param setAvviso Sets the notice about the answer.
- * @param setAttesa Says that a message is waiting for the computer.
- * @param setSuggerimento Sets the hint or error shown to the user.
- * @param attesaRef The message waiting to be sent again.
- * @param ultimoInvio The message just sent, until its answer ends.
+ * @param setNotice Sets the notice about the answer.
+ * @param setWaiting Says that a message is waiting for the computer.
+ * @param setHint Sets the hint or error shown to the user.
+ * @param waitingRef The message waiting to be sent again.
+ * @param lastSent The message just sent, until its answer ends.
  * @param mergeSnapshot Takes a new state from the computer.
  * @returns `send`, `editLast` and `retryLast`.
  */
@@ -38,21 +38,21 @@ export function useSend({
   active,
   draft,
   setDraft,
-  foto,
-  setFoto,
-  documenti,
-  setDocumenti,
+  photo,
+  setPhoto,
+  documents,
+  setDocuments,
   idleMode,
   idleSearch,
   streaming,
   setStreaming,
   streamingRef,
   setActivity,
-  setAvviso,
-  setAttesa,
-  setSuggerimento,
-  attesaRef,
-  ultimoInvio,
+  setNotice,
+  setWaiting,
+  setHint,
+  waitingRef,
+  lastSent,
   mergeSnapshot
 }: {
   state: PersistedState | null
@@ -60,25 +60,25 @@ export function useSend({
   active: Conversation | null
   draft: string
   setDraft: (value: string) => void
-  foto: string | null
-  setFoto: (value: string | null) => void
-  documenti: Attachment[]
-  setDocumenti: (value: Attachment[]) => void
+  photo: string | null
+  setPhoto: (value: string | null) => void
+  documents: Attachment[]
+  setDocuments: (value: Attachment[]) => void
   idleMode: Mode
   idleSearch: boolean
   streaming: Streaming
   setStreaming: (value: Streaming) => void
   streamingRef: RefObject<Streaming>
   setActivity: (value: string) => void
-  setAvviso: (value: string) => void
-  setAttesa: (value: boolean) => void
-  setSuggerimento: (value: string) => void
-  attesaRef: RefObject<Attesa | null>
-  ultimoInvio: RefObject<Attesa | null>
+  setNotice: (value: string) => void
+  setWaiting: (value: boolean) => void
+  setHint: (value: string) => void
+  waitingRef: RefObject<SentMessage | null>
+  lastSent: RefObject<SentMessage | null>
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
   // True while the files named in a message are being read, so a second Enter does not send twice.
-  const guardandoRef = useRef(false)
+  const readingRef = useRef(false)
 
   /**
    * Sends a message: shows it at once with an empty answer under it, then asks the computer.
@@ -87,41 +87,41 @@ export function useSend({
    * @param text Text to send; when omitted, what is in the message box.
    * @param source State to start from, when the one on screen is out of date.
    * @param image Photo to send; omitted means the attached one, null means none.
-   * @param documentiAllegati Documents to send; omitted means the attached ones, null means none.
-   * @param versioni Earlier answers to keep, when retrying.
+   * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
+   * @param versions Earlier answers to keep, when retrying.
    * @example void send('Hello', undefined, null, null) // text only
    */
   async function send(
     text?: string,
     source?: PersistedState,
     image?: string | null,
-    documentiAllegati?: Attachment[] | null,
-    versioni?: ReplyVersion[]
+    attachedDocs?: Attachment[] | null,
+    versions?: ReplyVersion[]
   ) {
-    let allegata = image === undefined ? foto : image
-    let docs = documentiAllegati === undefined ? documenti : documentiAllegati || []
+    let attached = image === undefined ? photo : image
+    let docs = attachedDocs === undefined ? documents : attachedDocs || []
     const content = (text ?? draft).trim()
     const base = source ?? state
-    if ((!content && !allegata && !docs.length) || streaming || !base) return
+    if ((!content && !attached && !docs.length) || streaming || !base) return
     // ! Only for what is typed in the box: a suggestion from the model must never open files.
     if (text === undefined && content && window.lume.guardaPercorsi) {
-      if (guardandoRef.current) return
-      guardandoRef.current = true
+      if (readingRef.current) return
+      readingRef.current = true
       try {
-        const gia = { documenti: docs.map((doc) => doc.nome), foto: Boolean(allegata) }
-        const modello = base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
-        const letti = await window.lume.guardaPercorsi(content, gia, modello)
-        if (letti.esito === 'annulla') return
-        if (letti.esito === 'errore') return setSuggerimento(letti.errore)
-        if (letti.esito === 'letti') {
-          const uniti = await attachFromComputer(letti.elementi, allegata, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
-          allegata = uniti.foto
-          docs = uniti.documenti
+        const already = { documenti: docs.map((doc) => doc.nome), foto: Boolean(attached) }
+        const modelName = base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
+        const inspected = await window.lume.guardaPercorsi(content, already, modelName)
+        if (inspected.esito === 'annulla') return
+        if (inspected.esito === 'errore') return setHint(inspected.errore)
+        if (inspected.esito === 'letti') {
+          const merged = await attachFromComputer(inspected.elementi, attached, docs, TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati)
+          attached = merged.foto
+          docs = merged.documenti
         }
       } catch (error) {
-        return setSuggerimento(error instanceof Error ? error.message : 'Non riesco a leggere quel file.')
+        return setHint(error instanceof Error ? error.message : 'Non riesco a leggere quel file.')
       } finally {
-        guardandoRef.current = false
+        readingRef.current = false
       }
     }
     let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
@@ -138,13 +138,13 @@ export function useSend({
     const assistantId = newId()
     const conversationId = conversation.id
     setDraft('')
-    setFoto(null)
-    setDocumenti([])
-    setSuggerimento('')
-    setAttesa(false)
-    attesaRef.current = null
-    ultimoInvio.current = { conversationId, text: content, image: allegata, documenti: docs }
-    setAvviso('')
+    setPhoto(null)
+    setDocuments([])
+    setHint('')
+    setWaiting(false)
+    waitingRef.current = null
+    lastSent.current = { conversationId, text: content, image: attached, documenti: docs }
+    setNotice('')
     streamingRef.current = { conversationId, messageId: assistantId }
     setStreaming({ conversationId, messageId: assistantId })
     setActivity('Attendo il modello…')
@@ -171,7 +171,7 @@ export function useSend({
                     id: userId,
                     role: 'user' as const,
                     content,
-                    image: allegata || undefined,
+                    image: attached || undefined,
                     ...withAttachments(docs)
                   },
                   {
@@ -179,7 +179,7 @@ export function useSend({
                     role: 'assistant' as const,
                     content: '',
                     traces: [],
-                    versioni: versioni?.length ? versioni : undefined
+                    versioni: versions?.length ? versions : undefined
                   }
                 ]
               }
@@ -192,9 +192,9 @@ export function useSend({
       userId,
       assistantId,
       text: content,
-      image: allegata || undefined,
+      image: attached || undefined,
       documenti: docs.length ? docs : undefined,
-      versioni: versioni?.length ? versioni : undefined,
+      versioni: versions?.length ? versions : undefined,
       mode,
       model,
       webSearch
@@ -207,18 +207,18 @@ export function useSend({
     const result = await window.lume.rewindLastTurn(active.id)
     mergeSnapshot(result.state, active.id)
     setDraft(result.text || '')
-    setFoto(result.image)
-    setDocumenti(attachmentsOf(result))
+    setPhoto(result.image)
+    setDocuments(attachmentsOf(result))
   }
 
   /** Takes back the last turn and sends the same message, keeping up to two earlier answers. */
   async function retryLast() {
     if (!active || streaming) return
-    const ultima = [...active.messages].reverse().find((message) => message.role === 'assistant')
-    const tenute = [
-      ...(ultima?.versioni || []),
-      ultima && (ultima.content || ultima.error)
-        ? { content: ultima.content, thinking: ultima.thinking, traces: ultima.traces, ragionato: ultima.ragionato, error: ultima.error }
+    const lastReply = [...active.messages].reverse().find((message) => message.role === 'assistant')
+    const kept = [
+      ...(lastReply?.versioni || []),
+      lastReply && (lastReply.content || lastReply.error)
+        ? { content: lastReply.content, thinking: lastReply.thinking, traces: lastReply.traces, ragionato: lastReply.ragionato, error: lastReply.error }
         : null
     ].filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error))).slice(-2)
     const result = await window.lume.rewindLastTurn(active.id)
@@ -229,7 +229,7 @@ export function useSend({
       setState(base)
       return
     }
-    await send(result.text || '', base, result.image, docs, tenute)
+    await send(result.text || '', base, result.image, docs, kept)
   }
 
   return { send, editLast, retryLast }

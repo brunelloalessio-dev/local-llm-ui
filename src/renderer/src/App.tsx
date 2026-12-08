@@ -7,7 +7,7 @@ import { linguaDa } from '../../shared/lingue/index'
 import { needsWarning, expiringChats, expiryMark } from '../../shared/retention'
 import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
-import type { Attesa } from './app/conversationState'
+import type { SentMessage } from './app/conversationState'
 import type { Sheet } from './app/sheet'
 import { useChatActions } from './app/useChatActions'
 import { useConnection } from './app/useConnection'
@@ -33,40 +33,40 @@ export default function App() {
   const [state, setState] = useState<PersistedState | null>(null)
   const [status, setStatus] = useState<OllamaStatus | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [foglio, setFoglio] = useState<Sheet>(null)
-  const [scadenzeViste, setScadenzeViste] = useState(leggiViste)
-  const [suggerimento, setSuggerimento] = useState('')
+  const [sheet, setSheet] = useState<Sheet>(null)
+  const [seenExpiries, setSeenExpiries] = useState(leggiViste)
+  const [hint, setHint] = useState('')
   // The first-run check happens only once.
-  const primoAvvio = useRef(false)
+  const firstRunChecked = useRef(false)
   const [draft, setDraft] = useState('')
-  const [foto, setFoto] = useState<string | null>(null)
-  const [documenti, setDocumenti] = useState<Attachment[]>([])
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [documents, setDocuments] = useState<Attachment[]>([])
   // A message is waiting for the computer to come back.
-  const [attesa, setAttesa] = useState(false)
-  const [cercaPronta, setCercaPronta] = useState('')
+  const [waiting, setWaiting] = useState(false)
+  const [pendingSearch, setPendingSearch] = useState('')
   // Mode and web search chosen before the chat exists.
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
-  const [scollegato, setScollegato] = useState(false)
+  const [disconnected, setDisconnected] = useState(false)
   const settingsRef = useRef(settingsOpen)
   /** The project whose instructions are being looked at; empty string for a new one. */
-  const [progetto, setProgetto] = useState<string | null>(null)
+  const [projectId, setProjectId] = useState<string | null>(null)
   // True while anything is open over the chat: then Esc and swipes are not for the chat.
-  settingsRef.current = settingsOpen || foglio !== null || progetto !== null
+  settingsRef.current = settingsOpen || sheet !== null || projectId !== null
   // The hooks below are subscribed once or need each other, so they talk through refs:
   // the message just sent, the one waiting to be sent again, and whether that one has left.
-  const ultimoInvio = useRef<Attesa | null>(null)
-  const attesaRef = useRef<Attesa | null>(null)
-  const invioPartito = useRef(false)
+  const lastSent = useRef<SentMessage | null>(null)
+  const waitingRef = useRef<SentMessage | null>(null)
+  const resent = useRef(false)
   // These three are filled in further down, when what they need exists.
-  const inviaAttesa = useRef<(snapshot: PersistedState) => void>(() => undefined)
-  const nuovaChatRef = useRef<() => void>(() => undefined)
-  const apriRef = useRef<(id: string) => void>(() => undefined)
-  const compattandoRef = useRef(false)
+  const reconnectedRef = useRef<(snapshot: PersistedState) => void>(() => undefined)
+  const newChatRef = useRef<() => void>(() => undefined)
+  const openChatRef = useRef<(id: string) => void>(() => undefined)
+  const compactingRef = useRef(false)
 
   const {
-    avviso,
-    setAvviso,
+    notice,
+    setNotice,
     streaming,
     setStreaming,
     streamingRef,
@@ -74,80 +74,80 @@ export default function App() {
     setActivity,
     frame,
     mergeSnapshot,
-    adotta,
+    adoptReply,
     applyEvent
   } = useReplyEvents({
     setState,
     setDraft,
-    setFoto,
-    setDocumenti,
-    setAttesa,
-    setScollegato,
-    ultimoInvio,
-    attesaRef,
-    invioPartito
+    setPhoto,
+    setDocuments,
+    setWaiting,
+    setDisconnected,
+    lastSent,
+    waitingRef,
+    resent
   })
 
-  const paginaPronta = state !== null
-  const { menu, setMenu, trascina, shell } = useSwipeMenu(paginaPronta, settingsRef)
-  const { riprovo, riprovaMac } = useConnection({
+  const pageReady = state !== null
+  const { menu, setMenu, drag, shell } = useSwipeMenu(pageReady, settingsRef)
+  const { retrying, retryServer } = useConnection({
     setState,
     setStatus,
     setSettingsOpen,
-    setScollegato,
-    adotta,
+    setDisconnected,
+    adoptReply,
     applyEvent,
     frame,
-    inviaAttesa,
-    nuovaChatRef,
-    apriRef
+    reconnectedRef,
+    newChatRef,
+    openChatRef
   })
 
   // Esc stops the answer. An open sheet, menu or field closes first: Esc is theirs.
   useEffect(() => {
     /** Stops the answer or the summary when Esc belongs to nobody else. */
-    const tasto = (event: KeyboardEvent) => {
+    const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
       if (settingsRef.current || event.target instanceof HTMLInputElement) return
-      if (streamingRef.current || compattandoRef.current) window.lume.stopChat()
+      if (streamingRef.current || compactingRef.current) window.lume.stopChat()
     }
-    window.addEventListener('keydown', tasto)
-    return () => window.removeEventListener('keydown', tasto)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   useEffect(() => {
-    if (paginaPronta || scollegato) closeSplash()
-  }, [paginaPronta, scollegato])
+    if (pageReady || disconnected) closeSplash()
+  }, [pageReady, disconnected])
 
-  const prove = useProve(state?.conversations, state?.settings.quaderni)
+  const tries = useProve(state?.conversations, state?.settings.quaderni)
 
   // The first time starts from the two questions, then the checklist. The computer says whether it is
   // a first time: the checklist alone also opens as long as nothing has been written.
   useEffect(() => {
-    if (!state || primoAvvio.current) return
-    primoAvvio.current = true
-    const preparazione = window.lume.preparazione
-    if (!preparazione) return
-    const daControllare = !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
-    void preparazione
+    if (!state || firstRunChecked.current) return
+    firstRunChecked.current = true
+    const setup = window.lume.preparazione
+    if (!setup) return
+    const needsCheck = !localStorage.getItem('lume-preparata') && state.conversations.every((chat) => chat.messages.length === 0)
+    void setup
       .primaVolta()
       .catch(() => false)
-      .then((prima) => {
-        if (prima) setFoglio('scelte')
-        else if (daControllare) setFoglio('preparazione')
+      .then((firstTime) => {
+        if (firstTime) setSheet('scelte')
+        else if (needsCheck) setSheet('preparazione')
       })
   }, [state])
 
   /** Records that the first-run questions were answered and goes on to the checklist. */
-  function fineScelte() {
+  function finishChoices() {
     void window.lume.preparazione?.sceltaFatta()
-    setFoglio('preparazione')
+    setSheet('preparazione')
   }
 
   /** Closes the checklist for good and reads the model status again. */
-  function chiudiPreparazione() {
+  function closeSetup() {
     localStorage.setItem('lume-preparata', '1')
-    setFoglio(null)
+    setSheet(null)
     void window.lume.ollamaStatus().then(setStatus)
   }
 
@@ -156,14 +156,14 @@ export default function App() {
    *
    * @param patch Only the settings that change.
    */
-  function salvaImpostazioni(patch: Partial<Settings>) {
+  function applySettings(patch: Partial<Settings>) {
     void window.lume.saveSettings(patch).then(mergeSnapshot)
   }
 
   /** Opens the settings with fresh values: another device may have changed them. */
-  function apriImpostazioni() {
+  function openSettings() {
     setMenu(false)
-    setFoglio(null)
+    setSheet(null)
     void window.lume
       .getState()
       .then(mergeSnapshot)
@@ -178,38 +178,38 @@ export default function App() {
     active,
     draft,
     setDraft,
-    foto,
-    setFoto,
-    documenti,
-    setDocumenti,
+    photo,
+    setPhoto,
+    documents,
+    setDocuments,
     idleMode,
     idleSearch,
     streaming,
     setStreaming,
     streamingRef,
     setActivity,
-    setAvviso,
-    setAttesa,
-    setSuggerimento,
-    attesaRef,
-    ultimoInvio,
+    setNotice,
+    setWaiting,
+    setHint,
+    waitingRef,
+    lastSent,
     mergeSnapshot
   })
   const {
     unloading,
     unload,
-    compattando,
-    compattaErrore,
-    compatta,
-    eliminata,
-    setEliminata,
-    elimina,
-    annullaElimina,
-    nuovaChat,
-    salvaProgetto,
-    eliminaProgetto,
-    faiProva,
-    memoria,
+    compacting,
+    compactError,
+    compact,
+    deleted,
+    setDeleted,
+    deleteChat,
+    undoDelete,
+    newChat,
+    saveProject,
+    deleteProject,
+    startTry,
+    decideMemory,
     mutate
   } = useChatActions({
     state,
@@ -217,94 +217,94 @@ export default function App() {
     streaming,
     setStatus,
     setActivity,
-    setScollegato,
+    setDisconnected,
     setMenu,
-    setFoglio,
-    setProgetto,
-    setCercaPronta,
-    setSuggerimento,
+    setSheet,
+    setProjectId,
+    setPendingSearch,
+    setHint,
     setDraft,
-    setFoto,
-    setDocumenti,
-    apriImpostazioni,
+    setPhoto,
+    setDocuments,
+    openSettings,
     mergeSnapshot
   })
-  compattandoRef.current = compattando
-  nuovaChatRef.current = () => {
-    void nuovaChat()
+  compactingRef.current = compacting
+  newChatRef.current = () => {
+    void newChat()
   }
   // From a click on the notification of an automation.
-  apriRef.current = (id) => {
+  openChatRef.current = (id) => {
     setMenu(false)
     void mutate(() => window.lume.setActive(id), true)
   }
 
   // After a reconnection: send the waiting message in its own chat, otherwise just catch up.
-  inviaAttesa.current = (snapshot) => {
-    const pending = attesaRef.current
+  reconnectedRef.current = (snapshot) => {
+    const pending = waitingRef.current
     if (pending && !streamingRef.current) {
-      attesaRef.current = null
-      invioPartito.current = true
-      setAttesa(false)
+      waitingRef.current = null
+      resent.current = true
+      setWaiting(false)
       void send(pending.text, stayOn(snapshot, pending.conversationId), pending.image, pending.documenti)
       return
     }
-    if (invioPartito.current) return
+    if (resent.current) return
     setState((current) => stayOn(snapshot, current?.activeId))
-    adotta(snapshot)
+    adoptReply(snapshot)
   }
 
-  if (scollegato && window.lume.kind === 'remote') {
-    return <MacAssente riprovo={riprovo} attesa={attesa} onRiprova={() => void riprovaMac()} />
+  if (disconnected && window.lume.kind === 'remote') {
+    return <MacAssente riprovo={retrying} attesa={waiting} onRiprova={() => void retryServer()} />
   }
 
   if (!state) {
     return <div className="grid h-full place-items-center text-sm text-white/50">Apro Fioca…</div>
   }
 
-  const quaderniPronti = normalizeNotebooks({
+  const notebooks = normalizeNotebooks({
     nota: state.settings.nota,
     quaderni: state.settings.quaderni,
     quadernoId: state.settings.quadernoId
   })
-  const impostazioni = { ...state.settings, ...quaderniPronti }
-  const model = active?.model || impostazioni.defaultModel
-  const progettoAttivo = projectsOf(quaderniPronti.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
-  const scadenze = expiringChats(state.conversations, impostazioni.retentionDays)
-  const fissate = state.conversations.filter((chat) => chat.fissata).length
+  const settings = { ...state.settings, ...notebooks }
+  const model = active?.model || settings.defaultModel
+  const activeProject = projectsOf(notebooks.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
+  const expiring = expiringChats(state.conversations, settings.retentionDays)
+  const pinnedCount = state.conversations.filter((chat) => chat.fissata).length
 
-  // On a narrow screen the sidebar is a drawer: `aperto` goes from 0, closed, to 1, open.
-  const stretto = window.matchMedia('(max-width: 767px)').matches
-  const aperto = stretto ? (trascina ?? (menu ? 1 : 0)) : 1
+  // On a narrow screen the sidebar is a drawer: `openness` goes from 0, closed, to 1, open.
+  const narrow = window.matchMedia('(max-width: 767px)').matches
+  const openness = narrow ? (drag ?? (menu ? 1 : 0)) : 1
 
   return (
-    <LanguageContext.Provider value={linguaDa(impostazioni.lingua, navigator.language)}>
+    <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
     <Tooltip.Provider delayDuration={350}>
     <div ref={shell} className="flex h-full">
       <div className="menu-presa" aria-hidden="true" />
       <button
         type="button"
-        className={`phone-shade md:hidden ${trascina != null ? 'is-dragging' : ''}`}
-        style={{ opacity: aperto, pointerEvents: aperto > 0 ? 'auto' : 'none' }}
+        className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
+        style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
         aria-label="Chiudi conversazioni"
-        tabIndex={aperto > 0 ? 0 : -1}
+        tabIndex={openness > 0 ? 0 : -1}
         onClick={() => setMenu(false)}
       />
       <div
-        className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${trascina != null ? 'is-dragging' : ''}`}
+        className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
         style={
-          stretto
-            ? { transform: `translateX(${(aperto - 1) * 100}%)`, pointerEvents: aperto > 0 ? 'auto' : 'none' }
+          narrow
+            ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
             : undefined
         }
-        aria-hidden={stretto ? aperto === 0 : undefined}
+        aria-hidden={narrow ? openness === 0 : undefined}
       >
         <Sidebar
-          quaderni={impostazioni.quaderni}
-          onNewIn={(id) => void nuovaChat(id)}
+          quaderni={settings.quaderni}
+          onNewIn={(id) => void newChat(id)}
           onProgetto={(id) => {
             setMenu(false)
-            setProgetto(id)
+            setProjectId(id)
           }}
           onSposta={(id, quadernoId) => void mutate(() => window.lume.patchConversation(id, { quadernoId }))}
           conversations={state.conversations}
@@ -312,33 +312,33 @@ export default function App() {
           status={status}
           model={model}
           streamingConversationId={streaming?.conversationId ?? null}
-          onNew={() => void nuovaChat()}
-          onSelect={(id, cerca) => {
-            setCercaPronta(cerca || '')
-            setSuggerimento('')
+          onNew={() => void newChat()}
+          onSelect={(id, search) => {
+            setPendingSearch(search || '')
+            setHint('')
             setMenu(false)
             void mutate(() => window.lume.setActive(id), true)
           }}
           onRename={(id, title) => void mutate(() => window.lume.renameConversation(id, title))}
-          onDelete={(id) => void elimina(id)}
-          onFissa={(id, fissata) => void mutate(() => window.lume.fissaConversazione(id, fissata))}
+          onDelete={(id) => void deleteChat(id)}
+          onFissa={(id, pinned) => void mutate(() => window.lume.fissaConversazione(id, pinned))}
           // A computer not yet updated does not send the list: then the entry is not there.
           onAutomazioni={
             state.automazioni
               ? () => {
                   setMenu(false)
-                  setFoglio('automazioni')
+                  setSheet('automazioni')
                   void window.lume.getState().then(mergeSnapshot).catch(() => undefined)
                 }
               : undefined
           }
           onUnload={() => void unload()}
           unloading={unloading}
-          onOpenSettings={apriImpostazioni}
-          proveFatte={prove.fatte.size}
+          onOpenSettings={openSettings}
+          proveFatte={tries.fatte.size}
           onProve={() => {
             setMenu(false)
-            setFoglio('prove')
+            setSheet('prove')
           }}
           onClose={() => setMenu(false)}
         />
@@ -353,7 +353,7 @@ export default function App() {
                 id: '',
                 title: 'Nuova chat',
                 mode: idleMode,
-                model: impostazioni.defaultModel,
+                model: settings.defaultModel,
                 webSearch: idleSearch,
                 createdAt: 0,
                 updatedAt: 0,
@@ -364,31 +364,31 @@ export default function App() {
         status={status}
         draft={draft}
         onDraft={setDraft}
-        image={foto}
-        onImage={setFoto}
-        documenti={documenti}
-        onDocumenti={setDocumenti}
-        cercaIniziale={cercaPronta}
-        quadernoNome={progettoAttivo && `Progetto ${progettoAttivo.nome}`}
-        busy={streaming !== null || compattando}
-        activity={compattando || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
-        onCompatta={() => void compatta()}
-        compattaErrore={compattaErrore}
-        avviso={avviso}
-        suggerimento={suggerimento}
-        onSistema={window.lume.preparazione ? () => setFoglio('preparazione') : undefined}
-        numCtx={impostazioni.numCtx}
-        esterno={externalService(impostazioni, model, status?.remoti)}
+        image={photo}
+        onImage={setPhoto}
+        documenti={documents}
+        onDocumenti={setDocuments}
+        cercaIniziale={pendingSearch}
+        quadernoNome={activeProject && `Progetto ${activeProject.nome}`}
+        busy={streaming !== null || compacting}
+        activity={compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : ''}
+        onCompatta={() => void compact()}
+        compattaErrore={compactError}
+        avviso={notice}
+        suggerimento={hint}
+        onSistema={window.lume.preparazione ? () => setSheet('preparazione') : undefined}
+        numCtx={settings.numCtx}
+        esterno={externalService(settings, model, status?.remoti)}
         scadenza={
-          needsWarning(scadenze, scadenzeViste) ? (
+          needsWarning(expiring, seenExpiries) ? (
             <AvvisoScadenza
-              lista={scadenze}
-              fissate={fissate}
-              onGuarda={() => setFoglio('scadenze')}
+              lista={expiring}
+              fissate={pinnedCount}
+              onGuarda={() => setSheet('scadenze')}
               onVaBene={() => {
-                const segni = scadenze.map(({ chat }) => expiryMark(chat))
-                segnaViste(segni)
-                setScadenzeViste(segni)
+                const marks = expiring.map(({ chat }) => expiryMark(chat))
+                segnaViste(marks)
+                setSeenExpiries(marks)
               }}
             />
           ) : undefined
@@ -397,8 +397,8 @@ export default function App() {
         onSend={(text) => void send(text)}
         onSeguito={(text) => void send(text, undefined, null, null)}
         onCitazione={(text) => void send(text, undefined, null, null)}
-        onMemoria={(tieni) => void memoria(tieni)}
-        onNew={() => void nuovaChat()}
+        onMemoria={(tieni) => void decideMemory(tieni)}
+        onNew={() => void newChat()}
         onStop={() => window.lume.stopChat()}
         onMode={(mode) => {
           const webSearch = mode === 'chat' ? (active?.webSearch ?? idleSearch) : true
@@ -423,7 +423,7 @@ export default function App() {
           }
           void mutate(() => window.lume.patchConversation(active.id, { webSearch }))
         }}
-        think={impostazioni.think}
+        think={settings.think}
         onThink={(think) => {
           void window.lume.saveSettings({ think }).then(mergeSnapshot)
         }}
@@ -433,32 +433,32 @@ export default function App() {
       <AggiornaPagina occupata={streaming != null} />
       <AppSheets
         state={state}
-        impostazioni={impostazioni}
-        foglio={foglio}
-        setFoglio={setFoglio}
+        impostazioni={settings}
+        foglio={sheet}
+        setFoglio={setSheet}
         settingsOpen={settingsOpen}
         setSettingsOpen={setSettingsOpen}
-        progetto={progetto}
-        setProgetto={setProgetto}
-        eliminata={eliminata}
-        setEliminata={setEliminata}
-        annullaElimina={annullaElimina}
-        salvaProgetto={salvaProgetto}
-        eliminaProgetto={eliminaProgetto}
-        scadenze={scadenze}
-        fissate={fissate}
+        progetto={projectId}
+        setProgetto={setProjectId}
+        eliminata={deleted}
+        setEliminata={setDeleted}
+        annullaElimina={undoDelete}
+        salvaProgetto={saveProject}
+        eliminaProgetto={deleteProject}
+        scadenze={expiring}
+        fissate={pinnedCount}
         streaming={streaming}
-        prove={prove}
+        prove={tries}
         setStatus={setStatus}
-        setCercaPronta={setCercaPronta}
-        setSuggerimento={setSuggerimento}
+        setCercaPronta={setPendingSearch}
+        setSuggerimento={setHint}
         setMenu={setMenu}
         mutate={mutate}
         mergeSnapshot={mergeSnapshot}
-        salvaImpostazioni={salvaImpostazioni}
-        fineScelte={fineScelte}
-        chiudiPreparazione={chiudiPreparazione}
-        faiProva={faiProva}
+        salvaImpostazioni={applySettings}
+        fineScelte={finishChoices}
+        chiudiPreparazione={closeSetup}
+        faiProva={startTry}
       />
     </div>
     </Tooltip.Provider>

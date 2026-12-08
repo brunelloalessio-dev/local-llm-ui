@@ -13,7 +13,7 @@ export type Pending = {
   daThinking?: number
 }
 /** A message as it was sent, kept so it can go back to the box or be sent again. */
-export type Attesa = { conversationId: string; text: string; image: string | null; documenti: Attachment[] }
+export type SentMessage = { conversationId: string; text: string; image: string | null; documenti: Attachment[] }
 
 /**
  * Puts a new copy of a chat into the state, adding it if it was not there.
