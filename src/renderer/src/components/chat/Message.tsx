@@ -6,8 +6,8 @@ import { MarkdownView } from './MarkdownView'
 import { isReading, readAloud, onReadingChange } from '../../readAloud'
 import { indiceVersione, vistaMessaggio } from './messages'
 import { condividiTesto, copiaTesto } from './share'
-import { Fonti } from './Fonti'
-import { Lavoro } from './Lavoro'
+import { Sources } from './Sources'
+import { WorkLog } from './WorkLog'
 
 /**
  * One message of the chat: the bubble of the user, or the answer with its work, sources,
@@ -110,18 +110,18 @@ export function Message({
 
   return (
     <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
-      <Lavoro
-        passi={mostrato.traces || []}
-        inCorso={streaming && ultima}
-        scritto={Boolean(mostrato.content)}
+      <WorkLog
+        traces={mostrato.traces || []}
+        running={streaming && ultima}
+        written={Boolean(mostrato.content)}
         activity={activity}
-        messaggio={message.id}
-        pensiero={mostrato.thinking || ''}
-        ragionato={mostrato.ragionato}
+        messageId={message.id}
+        thinking={mostrato.thinking || ''}
+        reasonedFor={mostrato.ragionato}
       />
       {mostrato.content && <MarkdownView text={mostrato.content} streaming={streaming && ultima} />}
       {/* Sources show once the answer is over: before that they would move at every line. */}
-      {!(streaming && ultima) && <Fonti message={mostrato} />}
+      {!(streaming && ultima) && <Sources message={mostrato} />}
       {mostrato.error && <p className="mt-2 text-sm text-red-300">{mostrato.error}</p>}
       {canRetry && !streaming && precedenti > 0 && (
         <div className="mt-3 flex items-center gap-1" aria-label="Versioni della risposta">

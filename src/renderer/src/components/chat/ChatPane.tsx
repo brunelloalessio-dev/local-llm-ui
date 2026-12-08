@@ -10,13 +10,13 @@ import { ChatNotices } from './ChatNotices'
 import { ChatToolbar } from './ChatToolbar'
 import { useFileDrop } from './useFileDrop'
 import { stopReading } from '../../readAloud'
-import { DoveVa } from './DoveVa'
+import { Destination } from './Destination'
 import { SuggerimentoHome } from './SuggerimentoHome'
 import { Empty } from './Empty'
 import { messaggiConAzioni, testoChat } from './messages'
 import { condividiTesto } from './share'
 import { Message } from './Message'
-import { Attivita } from './Attivita'
+import { ActivityLine } from './ActivityLine'
 
 /**
  * The chat screen: toolbar, messages or the empty chat, notices, composer and where the data goes.
@@ -395,7 +395,7 @@ export function ChatPane({
                 </div>
               ))}
               {/* During an answer the status line sits inside it: here it stays for the summary. */}
-              {busy && activity && !streamingMessageId && <Attivita testo={activity} />}
+              {busy && activity && !streamingMessageId && <ActivityLine text={activity} />}
             </div>
           )}
         </div>
@@ -444,7 +444,7 @@ export function ChatPane({
             disabled={!online}
             space={documentBudget(numCtx, status?.gestisceMemoria === false)}
           />
-          <DoveVa esterno={esterno} percento={percento} web={webSearch} />
+          <Destination external={esterno} percent={percento} web={webSearch} />
         </div>
       </div>
     </section>

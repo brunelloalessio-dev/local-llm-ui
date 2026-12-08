@@ -2,7 +2,7 @@ import { offlineNotice } from '../../../../shared/offlineNotice'
 import type { contextOf } from '../../../../shared/context'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import type { Conversation, OllamaStatus } from '../../../../shared/types'
-import { Sistema } from './Sistema'
+import { FixLink } from './FixLink'
 
 /**
  * The lines between the messages and the composer: what is wrong, what to do, the selected quote.
@@ -65,7 +65,7 @@ export function ChatNotices({
       {status && !status.online && (
         <p className="mb-2 px-3 text-sm text-red-200/90">
           {offlineNotice(status)}
-          {onSistema && <Sistema onClick={onSistema} />}
+          {onSistema && <FixLink onClick={onSistema} />}
         </p>
       )}
       {status?.online && model && (status.gestisceMemoria !== false || status.models.length > 0) && !isInstalled(status.models, model) && (
@@ -75,7 +75,7 @@ export function ChatNotices({
             : onSistema
               ? `Il modello «${model}» non è installato.`
               : `Il modello «${model}» non è installato sul computer.`}
-          {onSistema && <Sistema onClick={onSistema} />}
+          {onSistema && <FixLink onClick={onSistema} />}
         </p>
       )}
       {contesto?.quasiPieno && !busy && (conversation?.messages.length ?? 0) >= 2 && (

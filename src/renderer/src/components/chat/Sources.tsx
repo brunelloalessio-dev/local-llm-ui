@@ -7,14 +7,14 @@ import { fontiMessaggio } from './messages'
  * @param props.message the answer
  * @returns the list, or null when it has no sources
  */
-export function Fonti({ message }: { message: UiMessage }) {
-  const fonti = fontiMessaggio(message)
-  if (fonti.length === 0) return null
+export function Sources({ message }: { message: UiMessage }) {
+  const sources = fontiMessaggio(message)
+  if (sources.length === 0) return null
   return (
     <div className="msg-in mt-3">
       <p className="mb-1.5 text-xs text-white/55">Fonti</p>
       <ul className="flex flex-col gap-1.5">
-        {fonti.map((source) => (
+        {sources.map((source) => (
           <li key={source.url}>
             <button
               type="button"
