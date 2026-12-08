@@ -30,6 +30,20 @@ test('da un altro dispositivo la chiave non si vede e i campi del Mac non cambia
   assert.equal(getSettings().temperature, 1)
 })
 
+test('agli altri dispositivi non arrivano Python e indirizzo, solo il nome di un server altrove', () => {
+  const prima = getSettings()
+  const visti = () => {
+    const { pythonPath, ollamaUrl, openaiBaseUrl } = fotografia({ remoto: true }).settings
+    return { pythonPath, ollamaUrl, openaiBaseUrl }
+  }
+  updateSettings({ ollamaUrl: 'http://127.0.0.1:11434', openaiBaseUrl: 'http://127.0.0.1:1234/v1' })
+  assert.deepEqual(visti(), { pythonPath: '', ollamaUrl: '', openaiBaseUrl: '' })
+  updateSettings({ provider: 'openai', openaiBaseUrl: 'https://nome:parola@esempio.test:8443/v1' })
+  assert.deepEqual(visti(), { pythonPath: '', ollamaUrl: '', openaiBaseUrl: 'http://esempio.test' })
+  assert.equal(fotografia({ remoto: false }).settings.pythonPath, prima.pythonPath)
+  updateSettings({ provider: prima.provider, ollamaUrl: prima.ollamaUrl, openaiBaseUrl: prima.openaiBaseUrl })
+})
+
 test('da un altro dispositivo non si accorcia la scadenza e non si rimette una copia', async () => {
   const servizio = creaServizio(() => {})
   updateSettings({ retentionDays: 30 })

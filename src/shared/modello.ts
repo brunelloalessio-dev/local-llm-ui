@@ -24,6 +24,21 @@ function serverAltrove(settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'open
 }
 
 /**
+ * Quello che gli altri dispositivi sanno dei server: niente, se il modello sta su questo computer;
+ * se sta altrove il solo nome, perché devono poter dire dove vanno le domande. Restano gli stessi
+ * due campi, così lo dice giusto anche una pagina più vecchia del computer.
+ */
+export function indirizziPerGliAltri(
+  settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'openaiBaseUrl'>
+): Pick<Settings, 'ollamaUrl' | 'openaiBaseUrl'> {
+  const nome = serverAltrove(settings)
+  const indirizzo = nome ? `http://${nome}` : ''
+  return settings.provider === 'openai'
+    ? { ollamaUrl: '', openaiBaseUrl: indirizzo }
+    : { ollamaUrl: indirizzo, openaiBaseUrl: '' }
+}
+
+/**
  * Dove vanno le domande quando non restano sul computer che fa da server, oppure null.
  * `modello` è quello della chat: conta quanto l'indirizzo del server.
  */

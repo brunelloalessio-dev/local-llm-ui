@@ -1,4 +1,5 @@
 import { shell } from 'electron'
+import { indirizziPerGliAltri } from '../shared/modello'
 import type { Corpo, NomeOperazione } from '../shared/operazioni'
 import { impostazioniRicevute, MODELLO_MAX, modo, testo } from '../shared/richieste'
 import type { Settings } from '../shared/types'
@@ -50,9 +51,10 @@ export function fotografia(chi: Chiamante) {
   allineaQuaderni()
   const state = getState()
   const { apiKey, ...senzaChiave } = state.settings
+  // Chiave, percorso di Python e indirizzo del modello non escono verso gli altri dispositivi.
+  const perGliAltri = { ...senzaChiave, pythonPath: '', ...indirizziPerGliAltri(state.settings) }
   return {
-    // La chiave non esce verso gli altri dispositivi.
-    settings: (chi.remoto ? senzaChiave : { ...senzaChiave, apiKey }) as Settings,
+    settings: (chi.remoto ? perGliAltri : state.settings) as Settings,
     conversations: sortedConversations(),
     activeId: state.activeId,
     automazioni: getAutomazioni(),
