@@ -1,0 +1,74 @@
+// Checks the ready-made automations: what they hold, that turning one on does not run it at once,
+// and when they appear in the list of suggestions.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createService } from '../src/main/service'
+import { deleteAutomation, getAutomations, loadStore, saveAutomation } from '../src/main/store'
+import {
+  dueTime,
+  READY_AUTOMATIONS,
+  DIGEST_ID,
+  MAX_AUTOMATIONS,
+  normalizeAutomation,
+  readyToShow,
+  readyLine
+} from '../src/shared/automations'
+
+loadStore()
+
+const [news, week] = READY_AUTOMATIONS
+/** A moment in December 2026, where the 7th is a Monday. */
+const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
+/** Ids of the ready-made automations still offered. */
+const offered = () => readyToShow(getAutomations()).map((ready) => ready.id)
+
+test('the two ready ones are saved as they are, off until someone touches them', () => {
+  assert.deepEqual(
+    READY_AUTOMATIONS.map(({ nome, ora, giorni, webSearch, attiva }) => ({ nome, ora, giorni, webSearch, attiva })),
+    [
+      { nome: 'Notizie a pranzo', ora: '12:30', giorni: [0, 1, 2, 3, 4, 5, 6], webSearch: true, attiva: false },
+      { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false }
+    ]
+  )
+  // Nothing is lost going through the checks: no name too long and no field written wrong.
+  for (const ready of READY_AUTOMATIONS) assert.deepEqual(normalizeAutomation(ready), { ...ready, dal: 0, esito: undefined })
+  assert.equal(new Set([DIGEST_ID, ...READY_AUTOMATIONS.map((ready) => ready.id)]).size, READY_AUTOMATIONS.length + 1)
+  assert.match(week.richiesta, /ricordi di me/)
+  assert.match(week.richiesta, /non inventare impegni/)
+  assert.equal(readyLine(news), 'Pronta: tocca la candela')
+  assert.equal(readyLine(week), 'Pronta · ogni lunedì')
+})
+
+test('turned on after today’s time, a ready one does not run at once', () => {
+  const lunch = saveAutomation({ ...news, attiva: true }, at(7, 14))!
+  assert.equal(lunch.id, news.id)
+  assert.equal(dueTime(lunch, at(7, 14)), null)
+  assert.deepEqual(dueTime(lunch, at(8, 12, 30)), at(8, 12, 30))
+
+  const mondays = saveAutomation({ ...week, attiva: true }, at(7, 9))!
+  assert.equal(dueTime(mondays, at(7, 9)), null)
+  assert.equal(dueTime(mondays, at(8, 7)), null)
+  assert.deepEqual(dueTime(mondays, at(14, 7)), at(14, 7))
+  for (const ready of READY_AUTOMATIONS) deleteAutomation(ready.id)
+})
+
+test('once saved it leaves the ready ones, even with another name, and once deleted it comes back', () => {
+  assert.deepEqual(offered(), [news.id, week.id])
+  const service = createService(() => {})
+  service.salvaAutomazione({ ...news, attiva: true }, { remoto: false })
+  assert.deepEqual(offered(), [week.id])
+  saveAutomation({ ...news, nome: 'Il mio pranzo', ora: '13:00' })
+  assert.deepEqual(offered(), [week.id])
+  assert.equal(getAutomations().filter((a) => a.id === news.id).length, 1)
+  deleteAutomation(news.id)
+  assert.deepEqual(offered(), [news.id, week.id])
+})
+
+test('with twenty automations a ready one is not added', () => {
+  for (let n = getAutomations().length; n < MAX_AUTOMATIONS; n += 1) {
+    assert.ok(saveAutomation({ ...news, id: `altra-${n}`, attiva: false }))
+  }
+  assert.equal(saveAutomation({ ...week, attiva: true }), null)
+  assert.equal(getAutomations().length, MAX_AUTOMATIONS)
+  assert.ok(offered().includes(week.id))
+})

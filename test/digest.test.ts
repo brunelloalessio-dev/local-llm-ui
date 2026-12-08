@@ -26,88 +26,88 @@ import { MAX_AUTOMATIONS, doneMessage, type Automation } from '../src/shared/aut
 import { digestPrompt } from '../src/shared/digest'
 
 // How the fake model behaves: what it answers and whether it looks switched off.
-let risposta = 'Ecco il digest.'
-let spento = false
-/** On: the answer stays pending until `finisci` is called. */
-let trattieni = false
-let finisci: (() => void) | null = null
-const finto = createServer((req, res) => {
+let answer = 'Ecco il digest.'
+let off = false
+/** On: the answer stays pending until `finish` is called. */
+let hold = false
+let finish: (() => void) | null = null
+const fake = createServer((req, res) => {
   if (req.url === '/api/tags') {
-    if (spento) res.statusCode = 503
+    if (off) res.statusCode = 503
     return void res.end(JSON.stringify({ models: [] }))
   }
   if (req.url === '/api/ps') return void res.end(JSON.stringify({ models: [] }))
-  let corpo = ''
-  req.on('data', (pezzo) => (corpo += pezzo))
+  let body = ''
+  req.on('data', (chunk) => (body += chunk))
   req.on('end', () => {
-    if (JSON.parse(corpo).stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
+    if (JSON.parse(body).stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
     // Sends the whole answer and closes.
-    const scrivi = () => res.end(JSON.stringify({ message: { content: risposta }, done: true }) + '\n')
-    if (trattieni) finisci = scrivi
-    else scrivi()
+    const write = () => res.end(JSON.stringify({ message: { content: answer }, done: true }) + '\n')
+    if (hold) finish = write
+    else write()
   })
 })
 /** Address of the fake model. */
-const indirizzo = () => `http://127.0.0.1:${(finto.address() as AddressInfo).port}`
+const address = () => `http://127.0.0.1:${(fake.address() as AddressInfo).port}`
 
-before(() => new Promise<void>((pronto) => finto.listen(0, '127.0.0.1', pronto)))
+before(() => new Promise<void>((listening) => fake.listen(0, '127.0.0.1', listening)))
 after(() => {
-  finto.closeAllConnections()
-  finto.close()
+  fake.closeAllConnections()
+  fake.close()
 })
 
 /** A moment in December 2026, where the 7th is a Monday. */
-const il = (giorno: number, ore: number, minuti = 0) => new Date(2026, 11, giorno, ore, minuti)
+const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 /** The outcome of an automation done at the first attempt on that day. */
-const fatto = (giorno: string) => ({ giorno, tentativi: 1, fatto: true, quando: 1 })
+const doneOn = (day: string) => ({ giorno: day, tentativi: 1, fatto: true, quando: 1 })
 
 /** What an earlier version left in `dati.json`. */
-type Prima = { settings?: Record<string, unknown>; digest?: unknown; automazioni?: unknown }
+type OldData = { settings?: Record<string, unknown>; digest?: unknown; automazioni?: unknown }
 
 /** A separate computer: with the dati.json left from before, or just installed. */
-function parti(prima?: Prima): void {
-  const cartella = mkdtempSync(join(app.getPath('temp'), 'caso-'))
-  app.setPath('userData', cartella)
-  if (prima) {
-    const settings = { ollamaUrl: indirizzo(), ...prima.settings }
-    writeFileSync(join(cartella, 'dati.json'), JSON.stringify({ conversations: [], activeId: null, ...prima, settings }))
+function startWith(earlier?: OldData): void {
+  const folder = mkdtempSync(join(app.getPath('temp'), 'caso-'))
+  app.setPath('userData', folder)
+  if (earlier) {
+    const settings = { ollamaUrl: address(), ...earlier.settings }
+    writeFileSync(join(folder, 'dati.json'), JSON.stringify({ conversations: [], activeId: null, ...earlier, settings }))
   }
   loadStore()
-  if (!prima) updateSettings({ ollamaUrl: indirizzo() })
-  risposta = 'Ecco il digest.'
+  if (!earlier) updateSettings({ ollamaUrl: address() })
+  answer = 'Ecco il digest.'
 }
 
 /** The saved file, as it is now. */
-const suDisco = () => JSON.parse(readFileSync(join(app.getPath('userData'), 'dati.json'), 'utf8'))
+const onDisk = () => JSON.parse(readFileSync(join(app.getPath('userData'), 'dati.json'), 'utf8'))
 /** The digest automation, as it is now. */
-const digest = () => getAutomations().find((automazione) => automazione.id === 'digest')!
+const digest = () => getAutomations().find((automation) => automation.id === 'digest')!
 /** The saved chats, as they are now. */
 const chat = () => getState().conversations
 
 /**
  * One round of the automation check.
  *
- * @param quando The time to pretend it is.
+ * @param when The time to pretend it is.
  * @returns The automations whose reply is ready.
  */
-async function giro(quando: Date): Promise<Finished[]> {
-  const pronte: Finished[] = []
-  await checkAutomations(quando, (pronta) => pronte.push(pronta))
-  return pronte
+async function check(when: Date): Promise<Finished[]> {
+  const finished: Finished[] = []
+  await checkAutomations(when, (item) => finished.push(item))
+  return finished
 }
 
 /** Waits up to 2 seconds for a condition, and fails if it never comes true. */
-async function finche(condizione: () => boolean) {
-  for (let n = 0; n < 200 && !condizione(); n += 1) await new Promise((r) => setTimeout(r, 10))
-  assert.ok(condizione())
+async function until(condition: () => boolean) {
+  for (let n = 0; n < 200 && !condition(); n += 1) await new Promise((r) => setTimeout(r, 10))
+  assert.ok(condition())
 }
 
 /**
  * An automation that is on, every day at 07:00, ready to be saved.
  *
- * @param altro Fields to change.
+ * @param extra Fields to change.
  */
-function nuova(altro: Partial<Automation>) {
+function draft(extra: Partial<Automation>) {
   return {
     id: 'a',
     nome: 'Notizie a pranzo',
@@ -118,204 +118,204 @@ function nuova(altro: Partial<Automation>) {
     webSearch: true,
     mode: 'chat',
     attiva: true,
-    ...altro
+    ...extra
   }
 }
 
-test('il digest acceso resta acceso alla stessa ora, e nel giorno del passaggio non riparte', async () => {
-  parti({ settings: { digestOra: '06:15' }, digest: fatto('2026-12-07') })
+test('the digest that was on stays on at the same time, and on the day of the move it does not run again', async () => {
+  startWith({ settings: { digestOra: '06:15' }, digest: doneOn('2026-12-07') })
   assert.equal(getAutomations().length, 1)
   assert.deepEqual(
     { ora: digest().ora, attiva: digest().attiva, esito: digest().esito, richiesta: digest().richiesta },
-    { ora: '06:15', attiva: true, esito: fatto('2026-12-07'), richiesta: digestPrompt(false) }
+    { ora: '06:15', attiva: true, esito: doneOn('2026-12-07'), richiesta: digestPrompt(false) }
   )
   assert.equal(getSettings().digestOra, '06:15')
-  assert.equal(suDisco().automazioni.length, 1)
-  await giro(il(7, 8))
+  assert.equal(onDisk().automazioni.length, 1)
+  await check(at(7, 8))
   assert.equal(chat().length, 0)
-  await giro(il(8, 6, 15))
+  await check(at(8, 6, 15))
   assert.equal(chat().length, 1)
 })
 
-test('al passaggio quello di oggi non ancora partito si recupera, quello già fallito tre volte no', async () => {
-  parti({ settings: { digestOra: '06:15' }, digest: fatto('2026-12-06') })
-  await giro(il(7, 8))
+test('at the move, today’s not yet run is caught up, one already failed three times is not', async () => {
+  startWith({ settings: { digestOra: '06:15' }, digest: doneOn('2026-12-06') })
+  await check(at(7, 8))
   assert.equal(chat().length, 1)
 
-  parti({ settings: { digestOra: '06:15' }, digest: { giorno: '2026-12-07', tentativi: 3, fatto: false, quando: 1 } })
-  await giro(il(7, 8))
+  startWith({ settings: { digestOra: '06:15' }, digest: { giorno: '2026-12-07', tentativi: 3, fatto: false, quando: 1 } })
+  await check(at(7, 8))
   assert.equal(chat().length, 0)
 })
 
-test('chi l’aveva spento e chi installa adesso lo trovano spento, alle 07:30', async () => {
-  for (const prima of [{ settings: { digestOra: '' }, digest: fatto('2026-12-01') }, undefined]) {
-    parti(prima)
+test('who had it off and who installs now find it off, at 07:30', async () => {
+  for (const earlier of [{ settings: { digestOra: '' }, digest: doneOn('2026-12-01') }, undefined]) {
+    startWith(earlier)
     assert.equal(getAutomations().length, 1)
     assert.deepEqual({ ora: digest().ora, attiva: digest().attiva }, { ora: '07:30', attiva: false })
     assert.equal(getSettings().digestOra, '')
-    assert.equal(suDisco().automazioni.length, 1)
-    await giro(il(7, 7, 31))
+    assert.equal(onDisk().automazioni.length, 1)
+    await check(at(7, 7, 31))
     assert.equal(chat().length, 0)
   }
 })
 
-test('il passaggio si fa una volta sola: un elenco vuoto resta vuoto', async () => {
-  parti({ settings: { digestOra: '07:30' }, automazioni: [] })
+test('the move is done once only: an empty list stays empty', async () => {
+  startWith({ settings: { digestOra: '07:30' }, automazioni: [] })
   loadStore()
   assert.deepEqual(getAutomations(), [])
-  assert.deepEqual(suDisco().automazioni, [])
+  assert.deepEqual(onDisk().automazioni, [])
   // What is read tells the truth: no digest is on.
   assert.equal(getSettings().digestOra, '')
-  await giro(il(7, 7, 31))
+  await check(at(7, 7, 31))
   assert.equal(chat().length, 0)
   // Whoever turns it on again from the Settings finds it.
-  updateSettings({ digestOra: '07:30' }, il(7, 6))
+  updateSettings({ digestOra: '07:30' }, at(7, 6))
   assert.equal(digest().attiva, true)
   assert.equal(getSettings().digestOra, '07:30')
 })
 
-test('la richiesta del digest resta quella del momento del passaggio', () => {
-  const quaderni = [{ id: 'personale', nome: 'Personale', nota: '', fonti: 'https://example.org' }]
-  parti({ settings: { quaderni } })
+test('the request of the digest stays that of the moment of the move', () => {
+  const notebooks = [{ id: 'personale', nome: 'Personale', nota: '', fonti: 'https://example.org' }]
+  startWith({ settings: { quaderni: notebooks } })
   assert.equal(digest().richiesta, digestPrompt(true))
   updateSettings({ quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }] })
   loadStore()
   assert.equal(digest().richiesta, digestPrompt(true))
 })
 
-test('acceso o spostato quando l’ora di oggi è già passata, aspetta domani', async () => {
-  parti()
-  updateSettings({ digestOra: '07:30' }, il(7, 8))
-  await giro(il(7, 8, 1))
+test('turned on or moved when today’s time is already past, it waits for tomorrow', async () => {
+  startWith()
+  updateSettings({ digestOra: '07:30' }, at(7, 8))
+  await check(at(7, 8, 1))
   assert.equal(chat().length, 0)
   // The Settings save everything again, also what was not touched.
-  updateSettings({ ...getSettings() }, il(7, 9))
-  assert.equal(digest().dal, il(7, 8).getTime())
-  await giro(il(8, 7, 30))
+  updateSettings({ ...getSettings() }, at(7, 9))
+  assert.equal(digest().dal, at(7, 8).getTime())
+  await check(at(8, 7, 30))
   assert.equal(chat().length, 1)
 
   // Moved later after it was done: that is enough for today.
-  updateSettings({ digestOra: '09:00' }, il(8, 8))
-  await giro(il(8, 9))
+  updateSettings({ digestOra: '09:00' }, at(8, 8))
+  await check(at(8, 9))
   assert.equal(chat().length, 1)
 
   // Moved earlier, to a time already past.
-  updateSettings({ digestOra: '06:00' }, il(9, 12))
-  await giro(il(9, 12, 1))
+  updateSettings({ digestOra: '06:00' }, at(9, 12))
+  await check(at(9, 12, 1))
   assert.equal(chat().length, 1)
-  await giro(il(10, 6))
+  await check(at(10, 6))
   assert.equal(chat().length, 2)
 
-  updateSettings({ digestOra: '' }, il(10, 10))
+  updateSettings({ digestOra: '' }, at(10, 10))
   assert.deepEqual({ ora: digest().ora, attiva: digest().attiva }, { ora: '06:00', attiva: false })
   assert.equal(getSettings().digestOra, '')
   const dal = digest().dal
-  updateSettings({ ...getSettings() }, il(10, 11))
+  updateSettings({ ...getSettings() }, at(10, 11))
   assert.equal(digest().dal, dal)
-  updateSettings({ digestOra: '06:00' }, il(11, 8))
-  await giro(il(11, 8, 1))
+  updateSettings({ digestOra: '06:00' }, at(11, 8))
+  await check(at(11, 8, 1))
   assert.equal(chat().length, 2)
 })
 
-test('prepara la chat senza spostare quella aperta', async () => {
-  parti()
-  const aperta = createConversation()
-  setActive(aperta.id)
+test('it prepares the chat without moving the open one', async () => {
+  startWith()
+  const open = createConversation()
+  setActive(open.id)
   // Even with a project chosen, the morning digest stays out of the folders.
   updateSettings({ quaderni: [...getSettings().quaderni, { id: 'casa', nome: 'Casa', nota: '' }], quadernoId: 'casa' })
-  updateSettings({ digestOra: '07:30' }, il(7, 7))
-  const pronte = await giro(il(7, 7, 31))
-  const preparata = chat().find((item) => item.digestDel === '2026-12-07')!
-  assert.deepEqual(pronte.map((pronta) => pronta.chatId), [preparata.id])
-  assert.equal(doneMessage(pronte[0].automazione), 'Il digest di oggi è pronto.')
-  assert.equal(preparata.title, 'Digest del 07/12')
-  assert.equal(preparata.quadernoId, 'personale')
-  assert.equal(preparata.mode, 'digest')
-  assert.equal(preparata.webSearch, true)
-  assert.equal(preparata.messages[0].content, digestPrompt(false))
-  assert.equal(preparata.messages.at(-1)?.content, 'Ecco il digest.')
-  assert.equal(getState().activeId, aperta.id)
+  updateSettings({ digestOra: '07:30' }, at(7, 7))
+  const finished = await check(at(7, 7, 31))
+  const prepared = chat().find((item) => item.digestDel === '2026-12-07')!
+  assert.deepEqual(finished.map((item) => item.chatId), [prepared.id])
+  assert.equal(doneMessage(finished[0].automazione), 'Il digest di oggi è pronto.')
+  assert.equal(prepared.title, 'Digest del 07/12')
+  assert.equal(prepared.quadernoId, 'personale')
+  assert.equal(prepared.mode, 'digest')
+  assert.equal(prepared.webSearch, true)
+  assert.equal(prepared.messages[0].content, digestPrompt(false))
+  assert.equal(prepared.messages.at(-1)?.content, 'Ecco il digest.')
+  assert.equal(getState().activeId, open.id)
   assert.equal(digest().esito?.fatto, true)
-  const quante = chat().length
-  assert.deepEqual(await giro(il(7, 7, 45)), [])
-  assert.equal(chat().length, quante)
+  const chatsBefore = chat().length
+  assert.deepEqual(await check(at(7, 7, 45)), [])
+  assert.equal(chat().length, chatsBefore)
 })
 
-test('se va male riprova più tardi, e solo l’ultima volta lascia la chat', async () => {
-  parti()
-  updateSettings({ digestOra: '07:30' }, il(7, 7))
-  risposta = ''
-  assert.deepEqual(await giro(il(7, 7, 31)), [])
+test('if it goes wrong it retries later, and only the last time leaves the chat', async () => {
+  startWith()
+  updateSettings({ digestOra: '07:30' }, at(7, 7))
+  answer = ''
+  assert.deepEqual(await check(at(7, 7, 31)), [])
   assert.equal(chat().length, 0)
   assert.deepEqual({ fatto: digest().esito?.fatto, tentativi: digest().esito?.tentativi }, { fatto: false, tentativi: 1 })
-  await giro(il(7, 7, 40))
+  await check(at(7, 7, 40))
   assert.equal(digest().esito?.tentativi, 1)
-  await giro(il(7, 7, 46))
+  await check(at(7, 7, 46))
   assert.equal(chat().length, 0)
-  await giro(il(7, 8, 1))
+  await check(at(7, 8, 1))
   assert.equal(digest().esito?.tentativi, 3)
   assert.equal(chat().length, 1)
   assert.ok(chat()[0].messages.at(-1)?.error)
-  await giro(il(7, 8, 30))
+  await check(at(7, 8, 30))
   assert.equal(chat().length, 1)
 })
 
-test('se il modello non risponde il tentativo non conta', async () => {
-  parti()
-  updateSettings({ digestOra: '07:30' }, il(7, 7))
-  spento = true
-  await giro(il(7, 7, 31))
-  spento = false
+test('if the model does not answer the attempt does not count', async () => {
+  startWith()
+  updateSettings({ digestOra: '07:30' }, at(7, 7))
+  off = true
+  await check(at(7, 7, 31))
+  off = false
   assert.equal(chat().length, 0)
   assert.equal(digest().esito, undefined)
-  await giro(il(7, 7, 32))
+  await check(at(7, 7, 32))
   assert.equal(digest().esito?.tentativi, 1)
   assert.equal(chat().length, 1)
 })
 
-test('una per volta, prima quella che aspetta da più tempo, ognuna nel suo progetto', async () => {
-  parti()
+test('one at a time, first the one waiting longest, each in its own project', async () => {
+  startWith()
   updateSettings({ quaderni: [...getSettings().quaderni, { id: 'casa', nome: 'Casa', nota: '' }] })
-  saveAutomation(nuova({ id: 'tarda', ora: '08:00', quadernoId: 'casa', mode: 'recap', webSearch: false }), il(7, 6))
-  saveAutomation(nuova({ id: 'presto', nome: 'Il meteo', quadernoId: 'sparito' }), il(7, 6))
+  saveAutomation(draft({ id: 'tarda', ora: '08:00', quadernoId: 'casa', mode: 'recap', webSearch: false }), at(7, 6))
+  saveAutomation(draft({ id: 'presto', nome: 'Il meteo', quadernoId: 'sparito' }), at(7, 6))
 
-  const [prima] = await giro(il(7, 9))
+  const [earlier] = await check(at(7, 9))
   assert.equal(chat().length, 1)
-  assert.equal(prima.automazione.id, 'presto')
-  assert.equal(doneMessage(prima.automazione), '«Il meteo»: la risposta è pronta.')
+  assert.equal(earlier.automazione.id, 'presto')
+  assert.equal(doneMessage(earlier.automazione), '«Il meteo»: la risposta è pronta.')
   assert.deepEqual(
     { title: chat()[0].title, quadernoId: chat()[0].quadernoId, digestDel: chat()[0].digestDel },
     { title: 'Il meteo · 07/12', quadernoId: 'personale', digestDel: undefined }
   )
 
-  const [seconda] = await giro(il(7, 9, 1))
-  const tarda = chat().find((item) => item.id === seconda.chatId)!
+  const [second] = await check(at(7, 9, 1))
+  const late = chat().find((item) => item.id === second.chatId)!
   assert.deepEqual(
-    { title: tarda.title, quadernoId: tarda.quadernoId, mode: tarda.mode, webSearch: tarda.webSearch },
+    { title: late.title, quadernoId: late.quadernoId, mode: late.mode, webSearch: late.webSearch },
     { title: 'Notizie a pranzo · 07/12', quadernoId: 'casa', mode: 'recap', webSearch: false }
   )
-  assert.deepEqual(await giro(il(7, 9, 2)), [])
+  assert.deepEqual(await check(at(7, 9, 2)), [])
 })
 
-test('quella che non si può salvare non entra', () => {
-  parti()
-  assert.equal(saveAutomation(nuova({ richiesta: '  ' })), null)
+test('one that cannot be saved does not get in', () => {
+  startWith()
+  assert.equal(saveAutomation(draft({ richiesta: '  ' })), null)
   assert.equal(getAutomations().length, 1)
-  for (let n = 1; n < MAX_AUTOMATIONS; n += 1) assert.ok(saveAutomation(nuova({ id: String(n) })))
-  assert.equal(saveAutomation(nuova({ id: 'di-troppo' })), null)
-  assert.ok(saveAutomation(nuova({ id: '1', nome: 'Cambiata' })))
+  for (let n = 1; n < MAX_AUTOMATIONS; n += 1) assert.ok(saveAutomation(draft({ id: String(n) })))
+  assert.equal(saveAutomation(draft({ id: 'di-troppo' })), null)
+  assert.ok(saveAutomation(draft({ id: '1', nome: 'Cambiata' })))
   assert.equal(getAutomations().length, MAX_AUTOMATIONS)
 })
 
-test('con una risposta in corso aspetta, e mentre ne scrive una non ne parte un’altra', async () => {
-  parti()
-  saveAutomation(nuova({ id: 'una' }), il(7, 6))
-  saveAutomation(nuova({ id: 'due' }), il(7, 6))
-  trattieni = true
-  finisci = null
-  const aMano = createConversation()
-  const domanda = startChat(() => {}, {
-    conversationId: aMano.id,
+test('with a reply in progress it waits, and while it writes one no other starts', async () => {
+  startWith()
+  saveAutomation(draft({ id: 'una' }), at(7, 6))
+  saveAutomation(draft({ id: 'due' }), at(7, 6))
+  hold = true
+  finish = null
+  const byHand = createConversation()
+  const question = startChat(() => {}, {
+    conversationId: byHand.id,
     userId: 'u',
     assistantId: 'r',
     text: 'ciao',
@@ -323,59 +323,59 @@ test('con una risposta in corso aspetta, e mentre ne scrive una non ne parte un�
     model: 'm',
     webSearch: false
   })
-  await finche(() => finisci !== null)
-  await giro(il(7, 7))
+  await until(() => finish !== null)
+  await check(at(7, 7))
   assert.equal(chat().length, 1)
-  assert.ok(getAutomations().every((automazione) => !automazione.esito))
-  finisci!()
-  await domanda
+  assert.ok(getAutomations().every((automation) => !automation.esito))
+  finish!()
+  await question
 
-  finisci = null
-  const lavoro = giro(il(7, 7, 1))
-  await finche(() => finisci !== null)
-  await giro(il(7, 7, 2))
+  finish = null
+  const work = check(at(7, 7, 1))
+  await until(() => finish !== null)
+  await check(at(7, 7, 2))
   assert.equal(chat().length, 2)
-  trattieni = false
-  finisci!()
-  assert.equal((await lavoro).length, 1)
+  hold = false
+  finish!()
+  assert.equal((await work).length, 1)
 })
 
-test('recuperato dopo mezzanotte è il digest di oggi, e stasera tocca di nuovo', async () => {
-  parti()
-  updateSettings({ digestOra: '23:00' }, il(7, 12))
-  await giro(il(8, 2))
+test('caught up after midnight it is today’s digest, and tonight it is due again', async () => {
+  startWith()
+  updateSettings({ digestOra: '23:00' }, at(7, 12))
+  await check(at(8, 2))
   assert.deepEqual(
     { digestDel: chat()[0].digestDel, title: chat()[0].title, appuntamento: digest().esito?.giorno },
     { digestDel: '2026-12-08', title: 'Digest del 08/12', appuntamento: '2026-12-07' }
   )
-  await giro(il(8, 2, 30))
+  await check(at(8, 2, 30))
   assert.equal(chat().length, 1)
-  await giro(il(8, 23))
+  await check(at(8, 23))
   assert.equal(chat().length, 2)
 })
 
-test('eliminata mentre scrive, non torna un quarto d’ora dopo', async () => {
-  parti()
-  updateSettings({ digestOra: '07:30' }, il(7, 7))
-  trattieni = true
-  finisci = null
-  const lavoro = giro(il(7, 7, 31))
-  await finche(() => finisci !== null)
+test('deleted while it writes, it does not come back a quarter of an hour later', async () => {
+  startWith()
+  updateSettings({ digestOra: '07:30' }, at(7, 7))
+  hold = true
+  finish = null
+  const work = check(at(7, 7, 31))
+  await until(() => finish !== null)
   await createService(() => {}).deleteConversation({ id: chat()[0].id }, { remoto: false })
-  trattieni = false
-  assert.deepEqual(await lavoro, [])
+  hold = false
+  assert.deepEqual(await work, [])
   assert.equal(digest().esito?.fatto, true)
-  await giro(il(7, 7, 50))
+  await check(at(7, 7, 50))
   assert.equal(chat().length, 0)
 })
 
-test('rimettere una copia non tocca le automazioni', () => {
-  parti()
-  updateSettings({ digestOra: '07:30' }, il(7, 7))
-  saveAutomation(nuova({}), il(7, 7))
-  const prima = structuredClone(getAutomations())
+test('restoring a copy does not touch the automations', () => {
+  startWith()
+  updateSettings({ digestOra: '07:30' }, at(7, 7))
+  saveAutomation(draft({}), at(7, 7))
+  const earlier = structuredClone(getAutomations())
   assert.ok(importArchive(structuredClone(exportArchive())).ok)
   loadStore()
-  assert.deepEqual(getAutomations(), prima)
+  assert.deepEqual(getAutomations(), earlier)
   assert.equal(getSettings().digestOra, '07:30')
 })
