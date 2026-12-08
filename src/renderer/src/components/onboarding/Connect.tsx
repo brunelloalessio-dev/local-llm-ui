@@ -4,6 +4,7 @@ import { InstallButton } from '../phone/InstallButton'
 import { Mark } from '../common/Mark'
 import { findServer, needsCode, networkPermission, rememberServer, recheckServer } from '../../remoteClient'
 import { closeSplash } from '../../splash'
+import { useLanguage } from '../../language'
 
 /** Home address of the computer. ! Phone icons already installed rely on it: do not rename. */
 const HOME_ADDRESS = 'http://lume.local:8787'
@@ -31,6 +32,9 @@ export function Connect({ onFound }: { onFound: () => void }) {
   const [phase, setPhase] = useState<'cerco' | 'chiedi' | 'negato' | 'niente' | 'safari' | 'codice'>(() =>
     safariOnPublicPage() ? 'safari' : 'cerco'
   )
+
+  const { lingua: language, testi: all } = useLanguage()
+  const labels = all.access
 
   // There is already something to read here: remove the startup screen.
   useEffect(() => closeSplash(), [])
@@ -116,8 +120,11 @@ export function Connect({ onFound }: { onFound: () => void }) {
   // A page that comes from the computer already knows where it is: no answer means off or closed.
   const fromComputer = location.protocol === 'http:'
 
+  // Finding nothing reads differently on a page served by the computer.
+  const screen = labels[phase === 'niente' ? (fromComputer ? 'off' : 'away') : phase]
+
   return (
-    <div className="grid h-full place-items-center px-6">
+    <div lang={language} className="grid h-full place-items-center px-6">
       <div className="accesso-in w-full max-w-md text-center">
         {unlit ? (
           <div className="mx-auto mb-6 grid place-items-center">
@@ -136,39 +143,11 @@ export function Connect({ onFound }: { onFound: () => void }) {
             </span>
           </div>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {phase === 'cerco'
-            ? 'Cerco Fioca su questa rete…'
-            : phase === 'safari'
-              ? 'Safari non chiede il permesso'
-              : phase === 'chiedi'
-                ? 'Serve un permesso'
-                : phase === 'negato'
-                  ? 'Il browser non vede la rete'
-                  : phase === 'codice'
-                    ? 'Serve il link dal computer'
-                    : fromComputer
-                      ? 'Fioca non si raggiunge'
-                      : 'Fioca non è su questa rete'}
-        </h1>
-        <p className="mt-3 text-sm leading-6 text-white/50">
-          {phase === 'cerco'
-            ? 'Controllo questo computer e gli altri sulla stessa rete.'
-            : phase === 'safari'
-              ? 'Da questa pagina iPhone e Safari non vedono il tuo computer. Sulla stessa Wi-Fi apri l’indirizzo di casa e, da Condividi, scegli «Aggiungi a Home».'
-              : phase === 'chiedi'
-                ? 'Il browser deve poter vedere i computer di casa. Si chiede una volta sola.'
-                : phase === 'negato'
-                  ? 'Nelle impostazioni del sito consenti la rete locale, poi cerca di nuovo.'
-                  : phase === 'codice'
-                    ? 'Sul computer, in Impostazioni, copia il link e aprilo qui. Senza quel link la chat non si apre.'
-                    : fromComputer
-                      ? 'Il computer è spento o Fioca è chiusa. Si ricollega da sola, sulla stessa Wi-Fi.'
-                      : 'Apri Fioca sul computer, resta sulla stessa rete Wi-Fi, poi riprova. Da fuori casa non si collega.'}
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight">{screen.title}</h1>
+        <p className="mt-3 text-sm leading-6 text-white/50">{screen.text}</p>
         {phase === 'safari' && (
           <a href={HOME_ADDRESS} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">
-            Apri Fioca
+            {labels.open}
           </a>
         )}
         {phase !== 'cerco' && phase !== 'safari' && (
@@ -177,7 +156,7 @@ export function Connect({ onFound }: { onFound: () => void }) {
             onClick={() => void search()}
             className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium"
           >
-            {phase === 'chiedi' ? 'Consenti e collega' : unlit && fromComputer ? 'Riprova' : 'Cerca di nuovo'}
+            {phase === 'chiedi' ? labels.allow : unlit && fromComputer ? labels.retry : labels.searchAgain}
           </button>
         )}
         <InstallButton className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />

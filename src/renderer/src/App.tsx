@@ -3,7 +3,7 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
 import { stayOn } from '../../shared/keepActiveChat'
 import { externalService } from '../../shared/modelLocation'
-import { linguaDa } from '../../shared/lingue/index'
+import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { needsWarning, expiringChats } from '../../shared/retention'
 import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
@@ -251,12 +251,19 @@ export default function App() {
     adoptReply(snapshot)
   }
 
+  // The language chosen in the settings, once they are known; until then that of this device.
+  const language = linguaDa(state?.settings.lingua, navigator.language)
+
   if (disconnected && window.lume.kind === 'remote') {
-    return <ServerUnreachable retrying={retrying} waiting={waiting} onRetry={() => void retryServer()} />
+    return (
+      <LanguageContext.Provider value={language}>
+        <ServerUnreachable retrying={retrying} waiting={waiting} onRetry={() => void retryServer()} />
+      </LanguageContext.Provider>
+    )
   }
 
   if (!state) {
-    return <div className="grid h-full place-items-center text-sm text-white/50">Apro Fioca…</div>
+    return <div className="grid h-full place-items-center text-sm text-white/50">{TESTI[language].access.opening}</div>
   }
 
   const notebooks = normalizeNotebooks({
@@ -369,7 +376,7 @@ export default function App() {
   const changes: Changes = { deleted, setDeleted, undoDelete, saveProject, deleteProject }
 
   return (
-    <LanguageContext.Provider value={linguaDa(settings.lingua, navigator.language)}>
+    <LanguageContext.Provider value={language}>
       <Tooltip.Provider delayDuration={350}>
         <ExpiryContext.Provider value={expiry}>
           <div ref={shell} className="flex h-full">
