@@ -10,7 +10,7 @@ import { PrimeScelte } from '../components/onboarding/PrimeScelte'
 import { SettingsModal } from '../components/settings/SettingsModal'
 import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
 import { ExpiringChats } from '../components/sidebar/ExpiringChats'
-import { ProgettoFoglio, type DatiProgetto } from '../components/sidebar/ProgettoFoglio'
+import { ProjectSheet, type ProjectData } from '../components/sidebar/ProjectSheet'
 import type { Sheet } from './sheet'
 
 /**
@@ -79,7 +79,7 @@ export function AppSheets({
   eliminata: { id: string; aperta: boolean } | null
   setEliminata: (value: null) => void
   annullaElimina: () => Promise<void>
-  salvaProgetto: (id: string, data: DatiProgetto) => Promise<void>
+  salvaProgetto: (id: string, data: ProjectData) => Promise<void>
   eliminaProgetto: (id: string) => Promise<void>
   scadenze: ReturnType<typeof expiringChats>
   fissate: number
@@ -130,9 +130,9 @@ export function AppSheets({
         />
       )}
       {progetto !== null && (
-        <ProgettoFoglio
+        <ProjectSheet
           key={progetto}
-          progetto={impostazioni.quaderni.find((notebook) => notebook.id === progetto) ?? null}
+          project={impostazioni.quaderni.find((notebook) => notebook.id === progetto) ?? null}
           onSave={(data) => void salvaProgetto(progetto, data)}
           onDelete={() => void eliminaProgetto(progetto)}
           onClose={() => setProgetto(null)}

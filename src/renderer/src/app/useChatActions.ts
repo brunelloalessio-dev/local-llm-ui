@@ -2,7 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
 import type { Conversation, Attachment, OllamaStatus, PersistedState } from '../../../shared/types'
-import type { DatiProgetto } from '../components/sidebar/ProgettoFoglio'
+import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
 
 /**
@@ -133,7 +133,7 @@ export function useChatActions({
    * @param id Project to change, empty string for a new one.
    * @param data What was written in the project sheet.
    */
-  async function saveProject(id: string, data: DatiProgetto) {
+  async function saveProject(id: string, data: ProjectData) {
     if (!state) return
     const notebooks = state.settings.quaderni
     const next = id
