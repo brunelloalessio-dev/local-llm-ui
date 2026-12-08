@@ -4,7 +4,7 @@ import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
 import type { OllamaStatus, PersistedState, Settings } from '../../../shared/types'
 import { AutomationsSheet } from '../components/automations/AutomationsSheet'
-import { Preparazione } from '../components/onboarding/Preparazione'
+import { SetupSheet } from '../components/onboarding/SetupSheet'
 import { PrimeProve, type useProve } from '../components/onboarding/PrimeProve'
 import { PrimeScelte } from '../components/onboarding/PrimeScelte'
 import { SettingsModal } from '../components/settings/SettingsModal'
@@ -172,7 +172,7 @@ export function AppSheets({
       )}
       {foglio === 'scelte' && <PrimeScelte settings={impostazioni} onSettings={salvaImpostazioni} onFine={fineScelte} />}
       {foglio === 'preparazione' && (
-        <Preparazione settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
+        <SetupSheet settings={impostazioni} onSettings={salvaImpostazioni} onClose={chiudiPreparazione} />
       )}
       {foglio === 'prove' && (
         <PrimeProve
