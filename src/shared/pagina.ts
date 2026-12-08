@@ -1,16 +1,28 @@
 /**
- * Il telefono tiene la pagina, così si apre anche a computer spento.
- * Qui si capisce quando quella che ha è vecchia e quando si può cambiare.
+ * The phone keeps a copy of the page, so it opens even with the computer off.
+ * Here: telling when that copy is old and when it can be replaced.
  */
 
+/** The `fetch` function, passed in so that tests can fake it. */
 export type Chiedi = (url: string, opzioni: RequestInit) => Promise<Response>
 
-/** I nomi dei file in assets/ cambiano a ogni versione: bastano a riconoscerla. */
+/**
+ * Signature of a version of the page. The file names in assets/ change at every version,
+ * so they are enough to recognise it.
+ *
+ * @param html Source of the page.
+ * @returns The asset paths, sorted and joined; '' if there are none.
+ */
 export function firmeDa(html: string): string {
   return [...html.matchAll(/\/assets\/[^"'?\s]+/g)].map((trovata) => trovata[0]).sort().join('|')
 }
 
-/** Un indirizzo ogni volta diverso arriva per forza al computer, mai a una copia tenuta. */
+/**
+ * Signature of the page the computer serves now. An address that is different every time
+ * necessarily reaches the computer, never a kept copy.
+ *
+ * @returns The signature, or null if the answer is not usable.
+ */
 export async function firmaRemota(chiedi: Chiedi): Promise<string | null> {
   const risposta = await chiedi(`/?v=${Date.now()}`, { cache: 'no-store' })
   if (!risposta.ok) return null
@@ -18,11 +30,15 @@ export async function firmaRemota(chiedi: Chiedi): Promise<string | null> {
 }
 
 /**
- * Rimette nella memoria del browser la pagina di adesso, quella che apre l'icona.
- * Falso se il computer non risponde: allora non si deve cancellare né ricaricare niente.
+ * Puts today's page, the one the icon opens, back into the browser's storage.
  *
- * `riquadro` è per Safari: una pagina chiesta con fetch prende il posto della copia, ma l'icona poi
- * non la apre e a computer spento resta nera. Va fatta ricaricare come pagina, e torna il suo testo.
+ * ! `riquadro` is for Safari: a page requested with fetch replaces the kept copy, but the
+ * ! icon then does not open it and with the computer off it stays black. It must be
+ * ! reloaded as a page.
+ *
+ * @param chiedi The fetch function.
+ * @param riquadro Reloads the page in a frame and returns its text.
+ * @returns False if the computer does not answer: then nothing must be deleted or reloaded.
  */
 export async function rinfrescaCopia(chiedi: Chiedi, riquadro?: () => Promise<string>): Promise<boolean> {
   try {
@@ -34,10 +50,10 @@ export async function rinfrescaCopia(chiedi: Chiedi, riquadro?: () => Promise<st
     } else {
       const copia = await chiedi('/', { cache: 'reload' })
       if (!copia.ok) return false
-      // Il corpo va letto tutto: lasciato a metà, il browser può non tenerlo.
+      // The body must be read to the end: left halfway, the browser may not keep it.
       testo = await copia.text()
     }
-    // Il confronto scarta una copia vecchia data da un service worker.
+    // The comparison rejects an old copy served by a service worker.
     return firmeDa(testo) === remota
   } catch {
     return false

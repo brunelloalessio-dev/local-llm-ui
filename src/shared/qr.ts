@@ -1,23 +1,34 @@
 import qrcode from 'qrcode-generator'
 import type { RemoteInfo } from './types'
 
-/** La pagina pubblica, scritta come nei passi. */
+/** The public page, written as in the steps shown to the user. */
 export const PAGINA = 'lume-lemon-eight.vercel.app'
 
+/** Who may get in: anyone at home, only with the code, or nobody else. */
 export type ChiEntra = 'aperta' | 'codice' | 'nessuno'
+/** The kind of phone the steps are for. */
 export type TipoTelefono = 'iphone' | 'android'
 
+/** What the QR carries and what is written under it. */
 export type Destinazione = {
-  /** Quello che il telefono legge. Con il codice è la chiave di casa: non va scritto a schermo. */
+  /** What the phone reads. ! With the code it is the house key: it must not be written on screen. */
   link: string
-  /** Quello che si può scrivere sotto il QR: il codice non c'è mai. */
+  /** What can be written under the QR: the code is never there. */
   indirizzo: string
+  /** The link includes the access code. */
   conCodice: boolean
 }
 
-/** Dove porta il QR: lo stesso posto dei passi scritti. Null se non c'è niente da mostrare. */
+/**
+ * Where the QR leads: the same place as the written steps.
+ *
+ * @param chi Who may get in.
+ * @param telefono iPhone or Android.
+ * @param rete Network information from the computer.
+ * @returns The destination, or null if there is nothing to show.
+ */
 export function destinazioneQR(chi: ChiEntra, telefono: TipoTelefono, rete: RemoteInfo | null): Destinazione | null {
-  // Senza un indirizzo di rete, o con il server fermo, il telefono non arriverebbe da nessuna parte.
+  // Without a network address, or with the server stopped, the phone would get nowhere.
   if (chi === 'nessuno' || !rete?.indirizzo || rete.errore) return null
   if (chi === 'codice') return rete.lanLink ? { link: rete.lanLink, indirizzo: rete.indirizzo, conCodice: true } : null
   if (telefono === 'android') return { link: `https://${PAGINA}`, indirizzo: PAGINA, conCodice: false }
@@ -25,12 +36,17 @@ export function destinazioneQR(chi: ChiEntra, telefono: TipoTelefono, rete: Remo
   return { link: indirizzo, indirizzo, conCodice: false }
 }
 
-/** Il margine chiaro che i lettori vogliono attorno, in quadratini. */
+/** The light margin readers want around the code, in modules. */
 export const MARGINE = 4
 
-/** I quadratini scuri come tracciato SVG, in un quadrato di `lato` unità, margine compreso. */
+/**
+ * The dark modules as an SVG path.
+ *
+ * @param testo What the QR contains.
+ * @returns `lato`, the side of the square margin included, and `tracciato`, the path.
+ */
 export function disegnoQR(testo: string): { lato: number; tracciato: string } {
-  // 0: la misura più piccola che basta. M: regge un po' di riflessi sullo schermo.
+  // 0: the smallest size that fits. M: copes with some glare on the screen.
   const qr = qrcode(0, 'M')
   qr.addData(testo)
   qr.make()

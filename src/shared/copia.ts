@@ -3,22 +3,30 @@ import { normalizzaQuaderni } from './quaderni'
 import type { ArchivioFile, Conversation, Documento, Mode, OllamaMessage, UiMessage, Versione } from './types'
 import { DOCUMENTO_MAX } from './documenti'
 
+/** The modes accepted from a backup. */
 const MODI = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
-// Contro i file assurdi, non contro l'uso vero: una copia fatta da Fioca deve tornare tutta.
+// Against absurd files, not against real use: a backup made by Fioca must come back whole.
 const CHAT_MAX = 5000
 const MESSAGGI_MAX = 10_000
 const TURNI_MAX = 40_000
 
+/** A string cut to `max`; '' for anything that is not text. */
 function testo(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : ''
 }
 
+/** A number, or the current time when it is not one (used for dates). */
 function numero(value: unknown): number {
   const n = Number(value)
   return Number.isFinite(n) ? n : Date.now()
 }
 
+/**
+ * Checks an attached document read from a backup.
+ *
+ * @returns The document, or undefined without a name or a text.
+ */
 function documento(value: unknown): Documento | undefined {
   if (!value || typeof value !== 'object') return undefined
   const row = value as { nome?: unknown; testo?: unknown; tagliato?: unknown }
@@ -28,9 +36,15 @@ function documento(value: unknown): Documento | undefined {
   return { nome, testo: corpo, tagliato: Boolean(row.tagliato) }
 }
 
+/** A positive duration in whole seconds, or undefined. */
 const secondi = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : undefined
 
+/**
+ * Checks the earlier versions of an answer.
+ *
+ * @returns At most two of them, or undefined if none is usable.
+ */
 function versioni(value: unknown): Versione[] | undefined {
   if (!Array.isArray(value)) return undefined
   const out: Versione[] = []
@@ -52,6 +66,11 @@ function versioni(value: unknown): Versione[] | undefined {
   return out.length ? out : undefined
 }
 
+/**
+ * Checks a message of the chat.
+ *
+ * @returns The message with only known fields, or null without an id or a valid role.
+ */
 function messaggio(value: unknown): UiMessage | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<UiMessage>
@@ -78,6 +97,11 @@ function messaggio(value: unknown): UiMessage | null {
   }
 }
 
+/**
+ * Checks a whole chat.
+ *
+ * @returns The chat, or null if it cannot be trusted.
+ */
 function conversazione(value: unknown): Conversation | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<Conversation>
@@ -107,7 +131,13 @@ function conversazione(value: unknown): Conversation | null {
   }
 }
 
-/** `scartate`: le chat della copia che non si leggono, da dire a chi la rimette. */
+/**
+ * Reads a backup file. ! It comes from outside: nothing is used without being checked.
+ *
+ * @param raw The parsed JSON of the file.
+ * @returns The cleaned archive with `scartate`, the chats that cannot be read (to be told
+ * to whoever restores it), or an error message in Italian.
+ */
 export function leggiCopia(raw: unknown): { ok: true; file: ArchivioFile; scartate: number } | { ok: false; errore: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errore: 'Questo file non è una copia di Fioca.' }

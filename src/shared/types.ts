@@ -2,8 +2,10 @@ import type { SceltaLingua } from './lingue/index'
 import type { Automazione } from './automazioni'
 import type { EsitoDigest } from './digest'
 
+/** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
 
+/** The modes with their labels, in menu order. */
 export const MODES: { id: Mode; label: string }[] = [
   { id: 'chat', label: 'Chat' },
   { id: 'digest', label: 'Digest notizie' },
@@ -11,26 +13,29 @@ export const MODES: { id: Mode; label: string }[] = [
   { id: 'analisi', label: 'Analisi' }
 ]
 
-/** Un progetto, cioè una cartella di chat con le sue istruzioni. Il primo, base, vale per le chat fuori dai progetti. */
+/** A project: a folder of chats with its own instructions. The first, base one covers chats outside projects. */
 export type Quaderno = {
   id: string
   nome: string
-  /** Fino a 20.000 caratteri. Fatti da ricordare. Vale per le chat nate con questo quaderno. */
+  /** Up to 20,000 characters. Facts to remember. Applies to chats born in this project. */
   nota: string
-  /** Fino a 8.000 caratteri. Le istruzioni: come rispondere, distinte dalla nota. */
+  /** Up to 8,000 characters. The instructions: how to answer, separate from the note. */
   consegna?: string
-  /** Fino a 2.000 caratteri. Siti o feed, uno per riga: il digest li legge prima. */
+  /** Up to 2,000 characters. Sites or feeds, one per line: the digest reads them first. */
   fonti?: string
 }
 
+/** An attached document, already reduced to text; `tagliato` says it was cut. */
 export type Documento = {
   nome: string
   testo: string
   tagliato?: boolean
 }
 
+/** The kind of model server. */
 export type Provider = 'ollama' | 'openai'
 
+/** The settings. ! Field names are stored on disk, and each needs its row in `FORME` (richieste.ts). */
 export type Settings = {
   ollamaUrl: string
   defaultModel: string
@@ -39,31 +44,32 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
-  /** Fioca si apre da sola quando si accende il computer. */
+  /** Fioca opens by itself when the computer is switched on. */
   apriAllAvvio: boolean
-  /** Spento: la porta 8787 è sulla rete di casa. Acceso: solo questo Mac. */
+  /** Off: port 8787 is on the home network. On: only this computer. */
   soloMac: boolean
-  /** Spento: gli altri dispositivi entrano senza codice. Acceso: serve il link dal Mac. */
+  /** Off: other devices get in without a code. On: the link from the computer is needed. */
   richiediCodice: boolean
-  /** ollama è l'API nativa. openai è un server /v1 (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). */
+  /** ollama is the native API. openai is a /v1 server (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). */
   provider: Provider
-  /** Base del server OpenAI, di solito con /v1. Vuoto finché il provider è Ollama. */
+  /** Base of the OpenAI server, usually with /v1. Empty while the provider is Ollama. */
   openaiBaseUrl: string
-  /** Chiave del server OpenAI. Vuota per LM Studio in locale. Non esce verso il telefono. */
+  /** Key of the OpenAI server. Empty for a local LM Studio. ! It never goes out to the phone. */
   apiKey: string
-  /** 0 tiene tutte le chat. Altrimenti, all'avvio si tolgono quelle più vecchie. */
+  /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
-  /** Ora (HH:MM) dell'automazione del digest, se è accesa. Vuoto: spento. Segue `automazioni`. */
+  /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */
   digestOra: string
-  /** Nota del quaderno attivo. Resta allineata a quel quaderno. */
+  /** Note of the active project. Kept in step with that project. */
   nota: string
   quaderni: Quaderno[]
-  /** Quaderno delle chat nuove. */
+  /** Project of new chats. */
   quadernoId: string
-  /** Lingua dell'interfaccia. `auto` segue il dispositivo. */
+  /** Interface language. `auto` follows the device. */
   lingua: SceltaLingua
 }
 
+/** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
   id: string
   name: 'web_search' | 'fetch_page' | 'calcola'
@@ -72,7 +78,7 @@ export type ToolTrace = {
   sources?: { title: string; url: string }[]
 }
 
-/** Una risposta già sostituita da Rifai. Se ne tengono due, più quella in chat. */
+/** An answer already replaced by redo. Two are kept, plus the one in the chat. */
 export type Versione = {
   content: string
   thinking?: string
@@ -81,28 +87,31 @@ export type Versione = {
   error?: string
 }
 
+/** A message as shown on screen. */
 export type UiMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
-  /** JPEG o PNG in data URL, già ridotto. */
+  /** JPEG or PNG as a data URL, already shrunk. */
   image?: string
-  /** Testo estratto da un PDF o da un file di testo, solo su questo messaggio. */
+  /** Text extracted from a PDF or a text file, on this message only. */
   documento?: Documento
-  /** Fino a due documenti, sullo stesso messaggio. Il primo è anche in documento. */
+  /** Up to two documents on the same message. The first is also in `documento`. */
   documenti?: Documento[]
   thinking?: string
   traces?: ToolTrace[]
-  /** Secondi passati a ragionare, per la riga sopra la risposta. */
+  /** Seconds spent reasoning, for the line above the answer. */
   ragionato?: number
   error?: string
-  /** Tre continuazioni possibili, sull'ultima risposta. */
+  /** Three possible follow-ups, on the last answer. */
   seguiti?: string[]
+  /** Facts proposed for memory, and what was decided about them. */
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
-  /** Risposte precedenti dello stesso turno, le più recenti in fondo. */
+  /** Earlier answers to the same turn, most recent last. */
   versioni?: Versione[]
 }
 
+/** A tool call as the model asks for it, in Ollama's format. */
 export type OllamaToolCall = {
   id?: string
   function: {
@@ -111,20 +120,22 @@ export type OllamaToolCall = {
   }
 }
 
+/** A turn as sent to the model: the `transcript`, as opposed to what is on screen. */
 export type OllamaMessage = {
   role: 'user' | 'assistant' | 'tool'
   content: string
   thinking?: string
   tool_calls?: OllamaToolCall[]
   tool_name?: string
-  /** Base64 senza prefisso, solo sull'ultimo messaggio che ha una foto. */
+  /** Base64 without prefix, only on the last message that has a photo. */
   images?: string[]
-  /** Messaggio interno (sollecito): va al modello, non in chat. */
+  /** Internal message (a nudge): it goes to the model, not into the chat. */
   hidden?: boolean
-  /** Quando è stato scritto (HH:MM). Va al modello in coda al messaggio. */
+  /** When it was written (HH:MM). It goes to the model at the end of the message. */
   ora?: string
 }
 
+/** A saved chat. `messages` is what is shown, `transcript` what the model receives. */
 export type Conversation = {
   id: string
   title: string
@@ -133,73 +144,77 @@ export type Conversation = {
   webSearch: boolean
   createdAt: number
   updatedAt: number
-  /** Quaderno da cui è nata. La sua nota resta su questa chat. */
+  /** Project it was born in. That project's note stays on this chat. */
   quadernoId?: string
-  /** Resta in cima allo storico e non scade con i giorni. Al massimo due. */
+  /** Stays at the top of the history and does not expire. At most two. */
   fissata?: boolean
-  /** Il modello ha solo un riassunto: i messaggi in chat restano visibili. */
+  /** The model only has a summary: the messages stay visible in the chat. */
   contestoCompatto?: boolean
-  /** Token occupati dopo l'ultima risposta, contati da Ollama. */
+  /** Tokens used after the last answer, as counted by Ollama. */
   contestoToken?: number
-  /** Digest preparato da solo: il giorno (AAAA-MM-GG) a cui si riferisce. */
+  /** Digest prepared on its own: the day (YYYY-MM-DD) it refers to. */
   digestDel?: string
   messages: UiMessage[]
   transcript: OllamaMessage[]
 }
 
-/** La risposta che il Mac sta scrivendo, se ce n'è una. */
+/** The answer the computer is writing, if any. */
 export type InCorso = { conversationId: string; messageId: string }
 
+/** The whole state: what is saved on disk and what the screens receive. */
 export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
   activeId: string | null
-  /** Richieste che partono da sole. Se in dati.json il campo manca, nasce dal digest del mattino. */
+  /** Requests that start on their own. If missing in dati.json, it is born from the morning digest. */
   automazioni?: Automazione[]
-  /** L'ultimo digest delle versioni fino alla 1.11: serve solo al passaggio alle automazioni. */
+  /** Last digest of versions up to 1.11: only needed to move to automations. */
   digest?: EsitoDigest
-  /** Dati nati adesso, e alle domande del primo avvio non si è ancora risposto. */
+  /** Data created just now, and the first-start questions are still unanswered. */
   daScegliere?: boolean
-  /** Solo nelle fotografie mandate allo schermo: su disco non c'è. */
+  /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InCorso | null
 }
 
+/** How the model server is doing. */
 export type OllamaStatus = {
   online: boolean
   models: string[]
   loaded: string[]
   error?: string
-  /** false per un server OpenAI: il modello non sta in memoria sul Mac. */
+  /** false for an OpenAI server: the model is not held in memory on the computer. */
   gestisceMemoria?: boolean
-  /** I modelli che Ollama fa girare altrove, anche se è installato qui (Ollama Cloud). */
+  /** Models Ollama runs elsewhere, even if installed here (Ollama Cloud). */
   remoti?: string[]
 }
 
+/** The request that starts an answer. */
 export type ChatStart = {
   conversationId: string
   userId: string
   assistantId: string
   text: string
-  /** Data URL della foto, se l'utente ne ha allegata una. */
+  /** Data URL of the photo, if the user attached one. */
   image?: string
   documento?: Documento
-  /** Fino a due. Se c'è, sostituisce documento. */
+  /** Up to two. When present it replaces `documento`. */
   documenti?: Documento[]
-  /** Risposte già fatte su questo turno, da tenere quando si rifà. */
+  /** Answers already given to this turn, to keep when redoing. */
   versioni?: Versione[]
   mode: Mode
   model: string
   webSearch: boolean
 }
 
+/** What the computer tells the screens while chats change. */
 export type ChatEvent =
-  /** Una risposta è partita, da questo o da un altro dispositivo. */
+  /** An answer has started, from this device or another. */
   | { type: 'inizio'; conversation: Conversation; messageId: string }
-  /** Solo lato schermo: si sono persi degli eventi, va riletto lo stato. */
+  /** Screen side only: events were lost, the state must be read again. */
   | { type: 'risincronizza' }
-  /** Un dispositivo ha cambiato chat o impostazioni: si rilegge, senza toccare la risposta in corso. */
+  /** A device changed chats or settings: reread, without touching the answer in progress. */
   | { type: 'cambiato' }
-  /** `da` e `indice` dicono dove va il pezzo: vedi shared/pezzi.ts. */
+  /** `da` and `indice` say where the piece goes: see shared/pezzi.ts. */
   | { type: 'thinking'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
@@ -212,15 +227,17 @@ export type ChatEvent =
       messageId: string
       message: string
       conversation?: Conversation
-      /** Il messaggio non è partito: si può rimandare quando il Mac risponde. */
+      /** The message did not leave: it can be sent again when the computer answers. */
       perso?: boolean
-      /** Il Mac sta già scrivendo un'altra risposta: il messaggio torna nel riquadro. */
+      /** The computer is already writing another answer: the message goes back to the box. */
       occupato?: boolean
     }
   | { type: 'aborted'; conversation: Conversation }
 
+/** Result of saving a file. */
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 
+/** The last turn taken back, so it can be redone or edited. */
 export type RewindResult = {
   text: string | null
   image: string | null
@@ -229,6 +246,7 @@ export type RewindResult = {
   state: PersistedState
 }
 
+/** A backup file. ! `lume: 1` marks the format and must stay. */
 export type ArchivioFile = {
   lume: 1
   esportato: number
@@ -237,32 +255,37 @@ export type ArchivioFile = {
   conversations: Conversation[]
 }
 
+/** Result of restoring a backup. */
 export type ImportaRisultato = {
   ok: boolean
   errore?: string
-  /** Chat della copia che non si leggono. */
+  /** Chats of the backup that cannot be read. */
   scartate?: number
-  /** Chat più vecchie dei giorni di conservazione, quindi non tornate. */
+  /** Chats older than the retention days, so not brought back. */
   scadute?: number
   state: PersistedState
 }
 
+/** Result of compacting a chat. */
 export type CompattaRisultato = {
   ok: boolean
   errore?: string
   state: PersistedState
 }
 
+/** Result of an operation on an automation. */
 export type AutomazioneRisultato = {
   ok: boolean
   errore?: string
-  /** La chat in cui sta scrivendo, dopo «Prova ora». */
+  /** The chat it is writing in, after trying it now. */
   chatId?: string
   state: PersistedState
 }
 
+/** Model proposed before the user picks one. */
 export const DEFAULT_MODEL = 'gemma4:26b-a4b-it-qat'
 
+/** Bounds for the tool rounds, search results and context size. */
 export const LIMITS = {
   maxRounds: 8,
   maxResultsCap: 8,
@@ -270,9 +293,13 @@ export const LIMITS = {
   numCtxMax: 131072
 }
 
-/** Quello che il menu e le notifiche chiedono alla finestra. `apri:` è seguito dall'id di una chat. */
+/** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
 export type Comando = 'new-chat' | 'settings' | `apri:${string}`
 
+/**
+ * Everything the interface can ask of the computer (`window.lume`).
+ * ! The same names are used over the network: see operazioni.ts.
+ */
 export type LumeApi = {
   getState: () => Promise<PersistedState>
   saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
@@ -281,7 +308,7 @@ export type LumeApi = {
   createConversation: (quadernoId?: string) => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
-  /** Rimette una chat eliminata da quando Fioca è aperto. */
+  /** Brings back a chat deleted since Fioca was opened. */
   ripristinaConversazione: (id: string) => Promise<PersistedState>
   fissaConversazione: (id: string, fissata: boolean) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
@@ -302,49 +329,55 @@ export type LumeApi = {
   importaArchivio: (file: unknown) => Promise<ImportaRisultato>
   pickPython: () => Promise<string | null>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
-  /** Crea o cambia: senza id è nuova. Da un altro dispositivo solo con il codice acceso. */
+  /** Creates or changes: without an id it is new. From another device only with the code on. */
   salvaAutomazione: (automazione: Partial<Automazione>) => Promise<AutomazioneRisultato>
   eliminaAutomazione: (id: string) => Promise<AutomazioneRisultato>
-  /** «Prova ora»: parte subito, in una chat nuova. */
+  /** Starts right away, in a new chat. */
   provaAutomazione: (id: string) => Promise<AutomazioneRisultato>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>
-  /** Solo nella finestra del computer: scarica e installa, non si chiede da fuori. */
+  /** Only in the computer's window: downloads and installs, not to be asked from outside. */
   preparazione?: PreparazioneApi
   /**
-   * Solo nella finestra del computer: legge i file scritti nel messaggio, dopo il permesso.
-   * `modello` è quello della chat: se va online, il permesso lo dice.
+   * Only in the computer's window: reads the files written in the message, after permission.
+   * `modello` is the chat's model: if it goes online, the permission request says so.
    */
   guardaPercorsi?: (testo: string, gia: GiaAllegati, modello: string) => Promise<FileGuardati>
 }
 
+/** What the message already has attached, so it is not added twice. */
 export type GiaAllegati = { documenti: string[]; foto: boolean }
 
+/** Outcome of reading the files written in a message. */
 export type FileGuardati =
   | { esito: 'niente' | 'annulla' }
   | { esito: 'errore'; errore: string }
   | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array }[] }
 
+/** How the other devices reach this computer. */
 export type RemoteInfo = {
   role: 'host' | 'client'
   lanLink: string | null
-  /** Perché il server per gli altri dispositivi non è partito. */
+  /** Why the server for the other devices did not start. */
   errore?: string | null
-  /** Gli indirizzi da aprire sul telefono, senza il codice. */
+  /** Addresses to open on the phone, without the code. */
   indirizzo?: string | null
   nome?: string | null
-  /** Un altro dispositivo si è collegato da quando Fioca è aperta. */
+  /** Another device has connected since Fioca was opened. */
   visto?: boolean
 }
 
+/** A model suggested for this computer. */
 export type ModelloConsigliato = { nome: string; peso: string; numCtx: number }
 
+/** Progress of a model download, in bytes. */
 export type Scaricamento = { nome: string; fatto: number; totale: number; errore?: string; finito?: boolean }
 
+/** State of web search: ready, to be set up, or Python is missing. */
 export type Ricerca = { stato: 'pronta' | 'da-preparare' | 'manca-python'; inCorso?: boolean; errore?: string }
 
-/** Quello che serve per partire, come sta adesso. */
+/** What is needed to start, as it stands now. */
 export type Preparazione = {
   memoriaGb: number
   videoGb: number | null
@@ -356,17 +389,19 @@ export type Preparazione = {
   dispositivoVisto: boolean
 }
 
+/** Result of the trial question to the model. */
 export type EsitoProva = { ok: boolean; secondi: number; testo?: string; errore?: string }
 
+/** Setup calls, window only. ! Never add them to operazioni.ts. */
 export type PreparazioneApi = {
-  /** Con ricontrolla si riguarda anche Python, che costa qualche secondo. */
+  /** With `ricontrolla`, Python is checked again too, which takes a few seconds. */
   stato: (ricontrolla?: boolean) => Promise<Preparazione>
   scarica: (nome: string) => Promise<void>
   ferma: () => Promise<void>
   usa: (nome: string) => Promise<void>
   prova: () => Promise<EsitoProva>
   preparaRicerca: () => Promise<Ricerca>
-  /** Vero se è la prima volta: allora vanno fatte le due domande. */
+  /** True the first time: then the two questions must be asked. */
   primaVolta: () => Promise<boolean>
   sceltaFatta: () => Promise<void>
 }

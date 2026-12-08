@@ -1,13 +1,20 @@
 import type { Conversation, OllamaMessage } from './types'
 
+/** Page texts up to this many characters are left as they are. */
 const TESTO_PAGINA = 280
 const GIORNO = 86_400_000
-/** Quanti giorni prima si avvisa che una chat sta per essere cancellata. */
+/** How many days ahead to warn that a chat is about to be deleted. */
 const PREAVVISO = 3
-/** Le chat che si possono fissare in cima. */
+/** How many chats can be pinned to the top. */
 const IN_CIMA = 2
 
-/** Accorcia il testo delle pagine già lette. La ricerca e le fonti in chat restano. */
+/**
+ * Shortens the text of web pages already read, to free context.
+ * The search and the sources shown in the chat stay.
+ *
+ * @param transcript What goes to the model. ! Changed in place.
+ * @returns True if something was shortened, so the chat must be saved.
+ */
 export function compattaPagine(transcript: OllamaMessage[]): boolean {
   let changed = false
   for (const message of transcript) {
@@ -33,6 +40,11 @@ export function compattaPagine(transcript: OllamaMessage[]): boolean {
   return changed
 }
 
+/**
+ * Sort order of the chat list: pinned first, then the most recently updated.
+ *
+ * @returns Negative if `a` goes first, as `Array.sort` expects.
+ */
 export function confrontaChat(a: Conversation, b: Conversation): number {
   const fa = a.fissata ? 1 : 0
   const fb = b.fissata ? 1 : 0
@@ -40,6 +52,16 @@ export function confrontaChat(a: Conversation, b: Conversation): number {
   return b.updatedAt - a.updatedAt
 }
 
+/**
+ * Applies the retention rules: drops expired and empty chats and sorts the rest.
+ * Pinned chats are never dropped.
+ *
+ * @param conversations All the saved chats.
+ * @param activeId The open chat, kept even while empty.
+ * @param retentionDays Days since the last update; 0 keeps chats forever.
+ * @param now Current time, passed in by the tests.
+ * @returns The chats to keep and which one to show.
+ */
 export function conservaChat(
   conversations: Conversation[],
   activeId: string | null,
@@ -61,54 +83,90 @@ export function conservaChat(
 }
 
 export type InScadenza = {
+  /** The expiring chat. */
   chat: Conversation
-  /** Giorni di calendario che mancano. 0: da oggi, alla prima apertura di Fioca. */
+  /** Calendar days left. 0: from today, at the next start of Fioca. */
   giorni: number
 }
 
 /**
- * Le chat con dei messaggi che `conservaChat` toglierà entro pochi giorni, dalla più vicina.
- * Comprende quelle già oltre: spariscono solo quando Fioca si riapre.
+ * The chats with messages that `conservaChat` will remove within a few days, closest first.
+ * It includes the ones already past due: they disappear only when Fioca is opened again.
+ *
+ * @param conversations All the chats.
+ * @param retentionDays The retention setting; 0 or less means nothing expires.
+ * @param now Current time, passed in by the tests.
+ * @returns Each expiring chat with the days it has left.
  */
 export function inScadenza(conversations: Conversation[], retentionDays: number, now = Date.now()): InScadenza[] {
   if (retentionDays <= 0) return []
-  // Con pochissimi giorni l'avviso non deve ricomparire appena si finisce di scrivere.
+  // With very few days the warning must not come back as soon as one stops writing.
   const preavviso = Math.min(PREAVVISO, retentionDays - 1)
+  /** Start of the day of a timestamp, so that calendar days are compared. */
   const mezzanotte = (quando: number) => new Date(quando).setHours(0, 0, 0, 0)
   return conversations
     .filter((chat) => !chat.fissata && chat.messages.length > 0)
     .sort((a, b) => a.updatedAt - b.updatedAt)
     .map((chat) => {
       const scade = mezzanotte(chat.updatedAt + retentionDays * GIORNO)
-      // Arrotondato: con il cambio dell'ora un giorno non dura 24 ore.
+      // Rounded: when the clocks change a day does not last 24 hours.
       return { chat, giorni: Math.max(0, Math.round((scade - mezzanotte(now)) / GIORNO)) }
     })
     .filter((voce) => voce.giorni <= preavviso)
 }
 
-/** Cambia se nella chat succede qualcosa: quando tornerà in scadenza, si avvisa di nuovo. */
+/**
+ * Marks a chat as already warned about. It changes if something happens in the chat:
+ * when it expires again, the warning comes back.
+ *
+ * @example segnoScadenza(chat) // 'a1b2:1765000000000'
+ */
 export function segnoScadenza(chat: Conversation): string {
   return `${chat.id}:${chat.updatedAt}`
 }
 
-/** «Va bene» toglie l'avviso finché non entra in scadenza una chat non ancora vista. */
+/**
+ * Tells whether to show the warning. Dismissing it («Va bene») hides it until a chat
+ * not seen yet starts expiring.
+ *
+ * @param lista The expiring chats.
+ * @param visti Marks from `segnoScadenza` already dismissed.
+ */
 export function daAvvisare(lista: InScadenza[], visti: string[]): boolean {
   return lista.some(({ chat }) => !visti.includes(segnoScadenza(chat)))
 }
 
+/**
+ * When a chat will be deleted, in Italian words.
+ *
+ * @example quandoScade(1) // 'da domani'
+ */
 export function quandoScade(giorni: number): string {
   return giorni <= 0 ? 'da oggi' : giorni === 1 ? 'da domani' : `tra ${giorni} giorni`
 }
 
+/**
+ * The sentence of the warning.
+ *
+ * @param lista The expiring chats.
+ * @example fraseScadenza(lista) // '2 chat si cancellano entro 3 giorni.'
+ */
 export function fraseScadenza(lista: InScadenza[]): string {
   const ultima = Math.max(0, ...lista.map((voce) => voce.giorni))
-  // Con giorni diversi «tra 3 giorni» sarebbe falso per quelle che spariscono prima.
+  // With different days «tra 3 giorni» would be false for those that go earlier.
   const insieme = lista.every((voce) => voce.giorni === ultima)
   const quando = insieme || !ultima ? quandoScade(ultima) : ultima === 1 ? 'entro domani' : `entro ${ultima} giorni`
   return `${lista.length} chat ${lista.length === 1 ? 'si cancella' : 'si cancellano'} ${quando}.`
 }
 
-/** Cosa fare per tenerle. In cima ce ne stanno due: oltre, resta solo il «per sempre». */
+/**
+ * What to do to keep the expiring chats. Only two fit at the top: beyond that,
+ * keeping chats forever is the only way left.
+ *
+ * @param quante How many chats are expiring.
+ * @param fissate How many are already pinned.
+ * @returns The advice, in Italian.
+ */
 export function comeTenerle(quante: number, fissate: number): string {
   const perSempre = 'nelle Impostazioni del computer metti 0 giorni (per sempre).'
   const liberi = IN_CIMA - fissate

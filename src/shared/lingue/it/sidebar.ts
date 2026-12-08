@@ -7,6 +7,10 @@ export const barra = {
   elenco: 'Conversazioni',
   gruppi: { fissate: 'Fissate', oggi: 'Oggi', ieri: 'Ieri', settimana: 'Ultimi 7 giorni', prima: 'Precedenti' },
   nuovoTitolo: 'Nuovo titolo',
+  /**
+   * Accessible name of a pinned chat.
+   * @param titolo Chat title.
+   */
   fissata: (titolo: string) => `${titolo}, fissata`,
   inGenerazione: 'In generazione',
   azioni: 'Azioni conversazione',
@@ -19,10 +23,22 @@ export const barra = {
   elimina: 'Elimina',
   progetti: 'Progetti',
   nuovoProgetto: 'Nuovo progetto',
+  /**
+   * Shown when no more projects fit.
+   * @param massimo The limit.
+   */
   troppiProgetti: (massimo: number) => `Al massimo ${massimo} progetti`,
   cosEUnProgetto: 'Una cartella di chat con le sue istruzioni.',
+  /**
+   * Accessible name of a project menu.
+   * @param nome Project name.
+   */
   azioniProgetto: (nome: string) => `Azioni del progetto ${nome}`,
   istruzioni: 'Istruzioni',
+  /**
+   * Button starting a chat in a project.
+   * @param nome Project name.
+   */
   nuovaChatIn: (nome: string) => `Nuova chat in ${nome}`,
   nuovaChatQui: 'Nuova chat in questo progetto',
   premiPiu: 'Premi + per iniziare.',
@@ -34,6 +50,10 @@ export const barra = {
   serverAcceso: 'Server attivo',
   ollamaAcceso: 'Ollama attivo',
   nonCaricato: 'Modello non caricato',
+  /**
+   * Says the model is not loaded yet.
+   * @param modello Model name.
+   */
   nonInMemoria: (modello: string) => `«${modello}» non è in memoria. La prima risposta lo carica.`,
   memoriaAltrove: 'Con questo server la memoria non si libera da qui.',
   liberaSpiegazione: 'Toglie il modello dalla memoria. La prossima risposta lo ricarica.',

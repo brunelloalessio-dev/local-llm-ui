@@ -1,10 +1,16 @@
+/** Where a path may begin: file://, home, an absolute path or a Windows drive. */
 const INIZIO = /(^|[\s"'“«(])(file:\/\/|~[\\/]|\/(?=[^\s/])|[a-z]:[\\/])/gi
+/** Closing mark for each opening quote. */
 const CHIUDE: Record<string, string> = { '"': '"', "'": "'", '“': '”', '«': '»' }
+/** Paths looked at in a single message. */
 const PERCORSI_MAX = 8
 
 /**
- * I file e le cartelle del computer scritti in un messaggio. Per ognuno più candidati,
- * dal più lungo: un nome può avere spazi, e solo il disco sa dove finisce.
+ * The files and folders of the computer written in a message. Each one gets several
+ * candidates, longest first: a name may contain spaces, and only the disk knows where it ends.
+ *
+ * @param testo The message.
+ * @returns A list of candidate lists, at most `PERCORSI_MAX`.
  */
 export function percorsiNelTesto(testo: string): string[][] {
   const trovati: string[][] = []
@@ -14,7 +20,7 @@ export function percorsiNelTesto(testo: string): string[][] {
       const resto = riga.slice(inizio, inizio + 600)
       const chiusura = CHIUDE[match[1]]
       const fine = chiusura ? resto.indexOf(chiusura) : -1
-      // Tra virgolette il percorso è quello; se non esiste si prova comunque ad accorciare.
+      // In quotes that is the path; if it does not exist, shorter ones are still tried.
       trovati.push(fine > 0 ? [resto.slice(0, fine), ...accorciati(resto)] : accorciati(resto))
       if (trovati.length >= PERCORSI_MAX) return trovati
     }
@@ -22,8 +28,13 @@ export function percorsiNelTesto(testo: string): string[][] {
   return trovati
 }
 
+/**
+ * Candidates obtained by dropping words and final punctuation from the end.
+ *
+ * @param resto The line from where the path starts.
+ */
 function accorciati(resto: string): string[] {
-  // Trascinato nel terminale, uno spazio arriva come «\ ».
+  // Dragged into a terminal, a space arrives as «\ ».
   const pulito = /^~?\//.test(resto) ? resto.replace(/\\(?=[^\\/])/g, '') : resto
   const parole = pulito.split(/(?=\s)/).slice(0, 24)
   const candidati = new Set<string>()

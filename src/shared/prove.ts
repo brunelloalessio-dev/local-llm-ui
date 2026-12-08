@@ -1,17 +1,22 @@
 import { documentiDi } from './allegati'
 import type { Conversation, Quaderno } from './types'
 
+/** The first things to try, shown to who has just installed. */
 export type ProvaId = 'domanda' | 'web' | 'foto' | 'documento' | 'quaderno' | 'telefono'
 
+/** One entry of that list. */
 export type Prova = {
   id: ProvaId
   titolo: string
-  /** La richiesta che finisce nel riquadro. */
+  /** The request that ends up in the message box. */
   richiesta?: string
+  /** Switches web search on. */
   web?: boolean
+  /** What to do by hand. */
   aiuto?: string
 }
 
+/** The list, in the order shown. ! The ids tie each entry to `proveFatte`. */
 export const PROVE: Prova[] = [
   { id: 'domanda', titolo: 'Fai una domanda', richiesta: 'Spiegami in tre righe cos’è un modello di intelligenza artificiale.' },
   { id: 'web', titolo: 'Cerca una notizia sul web', richiesta: 'Che notizie ci sono oggi in Italia? Dammi tre punti con le fonti.', web: true },
@@ -21,12 +26,18 @@ export const PROVE: Prova[] = [
   { id: 'telefono', titolo: 'Metti Fioca sul telefono' }
 ]
 
-/** Quali prove risultano già fatte guardando le chat e i quaderni. */
+/**
+ * Which tries turn out to be done already, looking at chats and projects.
+ * The phone one cannot be told from here.
+ *
+ * @param conversations All the chats.
+ * @param quaderni All the projects.
+ */
 export function proveFatte(conversations: Conversation[], quaderni: Quaderno[]): ProvaId[] {
   const fatte = new Set<ProvaId>()
   for (const chat of conversations) {
     chat.messages.forEach((message, indice) => {
-      // Conta solo ciò che ha avuto risposta.
+      // Only what got an answer counts.
       if (message.role !== 'assistant' || !message.content) return
       const domanda = chat.messages[indice - 1]
       fatte.add('domanda')

@@ -1,17 +1,21 @@
 import { installato } from './modelli'
 import type { Settings } from './types'
 
+/** Host names that mean this computer. */
 const QUI = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/
 
 /**
- * Un modello di Ollama Cloud risponde dai server di Ollama anche se Ollama è su questo computer.
- * Si riconosce dal nome, oppure perché Ollama lo segna come remoto (`remoti`, da `OllamaStatus`).
+ * An Ollama Cloud model answers from Ollama's servers even if Ollama runs on this computer.
+ * It is recognised by name, or because Ollama marks it as remote.
+ *
+ * @param modello Model name.
+ * @param remoti Remote models, from `OllamaStatus`.
  */
 export function modelloCloud(modello: string, remoti: string[] = []): boolean {
   return /[-:]cloud$/i.test(modello.trim()) || installato(remoti, modello)
 }
 
-/** Il nome del server, se l'indirizzo non è questo computer. */
+/** The server's host name, if the address is not this computer; otherwise null. */
 function serverAltrove(settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'openaiBaseUrl'>): string | null {
   const indirizzo = settings.provider === 'openai' ? settings.openaiBaseUrl : settings.ollamaUrl
   if (!indirizzo?.trim()) return null
@@ -24,9 +28,10 @@ function serverAltrove(settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'open
 }
 
 /**
- * Quello che gli altri dispositivi sanno dei server: niente, se il modello sta su questo computer;
- * se sta altrove il solo nome, perché devono poter dire dove vanno le domande. Restano gli stessi
- * due campi, così lo dice giusto anche una pagina più vecchia del computer.
+ * What the other devices know about the servers: nothing if the model is on this computer;
+ * if it is elsewhere only the host name, because they must be able to say where the
+ * questions go. The two fields stay the same, so a page older than the computer says it right too.
+ * ! The full address must not leave the computer.
  */
 export function indirizziPerGliAltri(
   settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'openaiBaseUrl'>
@@ -39,8 +44,14 @@ export function indirizziPerGliAltri(
 }
 
 /**
- * Dove vanno le domande quando non restano sul computer che fa da server, oppure null.
- * `modello` è quello della chat: conta quanto l'indirizzo del server.
+ * Where the questions go when they do not stay on the computer acting as server.
+ * ! Anything telling the user where data goes must use this, with that chat's model.
+ *
+ * @param settings Which server is configured.
+ * @param modello The chat's model: it counts as much as the server address.
+ * @param remoti Remote models, from `OllamaStatus`.
+ * @returns The name of the external service, or null.
+ * @example servizioEsterno(settings, 'glm-5:cloud') // 'Ollama Cloud' with Ollama on this computer
  */
 export function servizioEsterno(
   settings: Pick<Settings, 'provider' | 'ollamaUrl' | 'openaiBaseUrl'>,

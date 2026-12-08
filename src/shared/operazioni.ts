@@ -1,32 +1,43 @@
 /**
- * Le operazioni di Fioca, con la loro forma. La finestra le manda via IPC e gli
- * altri dispositivi via HTTP: preload e client le costruiscono da questa tabella.
+ * Fioca's operations, with their shape. The window sends them over IPC and the other
+ * devices over HTTP: preload and client build them from this table.
  *
- * Un'operazione nuova vuole tre cose: la firma in LumeApi (types.ts), una riga
- * qui e il codice in main/servizio.ts.
+ * A new operation needs three things: its signature in LumeApi (types.ts), a row here
+ * and the code in main/servizio.ts.
  *
- * I percorsi restano questi: la pagina pubblica e le icone già installate li usano.
+ * ! The paths stay as they are: the public page and the icons already installed use them.
  */
 import type { LumeApi } from './types'
 
+/** Body of a request: named values. */
 export type Corpo = Record<string, unknown>
 
+/** One row of the table. */
 export type Operazione = {
   metodo: 'GET' | 'POST'
   percorso: string
-  /** Dagli argomenti di LumeApi al corpo della richiesta. */
+  /** From the LumeApi arguments to the request body. */
   corpo: (...argomenti: unknown[]) => Corpo
-  /** Quanto il telefono aspetta la risposta, se più del solito. */
+  /** How long the phone waits for the answer, when longer than usual. */
   attesa?: number
 }
 
+/** Body for operations without arguments. */
 const niente = (): Corpo => ({})
+/** Body for operations whose only argument already is an object. */
 const oggetto = (valore: unknown): Corpo => (valore && typeof valore === 'object' ? (valore as Corpo) : {})
+/**
+ * Body builder that gives each positional argument its name.
+ *
+ * @param nomi Field names, in the order of the arguments.
+ * @example campi('id', 'title')('a1', 'Spesa') // { id: 'a1', title: 'Spesa' }
+ */
 const campi =
   (...nomi: string[]) =>
   (...argomenti: unknown[]): Corpo =>
     Object.fromEntries(nomi.map((nome, indice) => [nome, argomenti[indice]]))
 
+/** ! Keys and paths travel over the network: they must not be renamed. */
 export const OPERAZIONI = {
   getState: { metodo: 'GET', percorso: '/api/state', corpo: niente },
   ollamaStatus: { metodo: 'GET', percorso: '/api/status', corpo: niente },
@@ -58,9 +69,11 @@ export const OPERAZIONI = {
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: campi('id') }
 } satisfies Record<string, Operazione>
 
+/** Name of any operation in the table. */
 export type NomeOperazione = keyof typeof OPERAZIONI
 
-/** Si ferma qui il controllo dei tipi se una riga non ha la sua firma in LumeApi. */
+/** The type check fails here if a row has no signature in LumeApi. */
 export const OPERAZIONI_DICHIARATE: NomeOperazione extends keyof LumeApi ? true : never = true
 
+/** All the names, for those who build one function per operation. */
 export const NOMI_OPERAZIONI = Object.keys(OPERAZIONI) as NomeOperazione[]

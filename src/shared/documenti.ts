@@ -1,31 +1,55 @@
 import type { Documento } from './types'
 
-/** Oltre questi caratteri un documento si taglia. */
+/** Beyond this many characters a document is cut. */
 export const DOCUMENTO_MAX = 150_000
+/** Largest part a long document is read in. */
 const PARTE_MAX = 24_000
-/** Con un servizio esterno il contesto non si sa: si presume ampio. */
+/** With an external service the context size is unknown: it is assumed large. */
 const SPAZIO_ESTERNO = 100_000
 
-/** Quanti caratteri di documenti entrano interi nel contesto, lasciando posto alla risposta. */
+/**
+ * How many characters of documents fit whole in the context, leaving room for the answer.
+ *
+ * @param numCtx Context size of the local model, in tokens.
+ * @param esterno The model is on an external service.
+ */
 export function spazioDocumenti(numCtx: number, esterno = false): number {
   if (esterno) return SPAZIO_ESTERNO
   return Math.min(120_000, Math.max(4000, Math.round((numCtx - 4500) * 3.3)))
 }
 
-/** Quanto di una pagina web si legge: con poco contesto quattro pagine intere non ci starebbero. */
+/**
+ * How much of a web page is read: with little context four whole pages would not fit.
+ *
+ * @param numCtx Context size of the local model, in tokens.
+ * @param esterno The model is on an external service.
+ */
 export function caratteriPagina(numCtx: number, esterno = false): number {
   return Math.min(8000, Math.max(2000, Math.floor(spazioDocumenti(numCtx, esterno) / 4)))
 }
 
+/**
+ * True if the documents together exceed the space, so they must be read in parts.
+ *
+ * @param documenti Attached documents.
+ * @param spazio From `spazioDocumenti`.
+ */
 export function troppoLunghi(documenti: Documento[], spazio: number): boolean {
   return documenti.reduce((totale, doc) => totale + doc.testo.length, 0) > spazio
 }
 
+/** Characters of each part, given the space available. */
 export function grandezzaParte(spazio: number): number {
   return Math.min(PARTE_MAX, spazio)
 }
 
-/** Taglia il testo in parti, preferendo la fine di un paragrafo o di una frase. */
+/**
+ * Cuts a text into parts, preferably at the end of a paragraph or sentence.
+ *
+ * @param testo The whole text.
+ * @param grandezza Maximum characters per part.
+ * @returns The parts, trimmed and in order.
+ */
 export function dividi(testo: string, grandezza: number): string[] {
   const parti: string[] = []
   let resto = testo

@@ -1,27 +1,41 @@
 import type { Conversation, OllamaMessage } from './types'
 
+/** Rough ratio used to estimate tokens without a tokenizer. */
 const CARATTERI_PER_TOKEN = 3.5
-/** Istruzioni di sistema e strumenti di ricerca, quando il modello non ha ancora contato. */
+/** System instructions and search tools, while the model has not counted yet. */
 const DI_BASE = 900
-/** Oltre questa quota conviene compattare. */
+/** Above this share it is worth compacting. */
 export const QUASI_PIENO = 0.7
-/** Con un servizio esterno il limite non si sa: si avvisa solo per chat enormi. */
+/** With an external service the limit is unknown: warn only for huge chats. */
 const ENORME_ESTERNA = 100_000
 
-/** L'ora sta in coda al singolo messaggio: nelle istruzioni costringerebbe a rileggere tutto. */
+/**
+ * The text of a turn as sent to the model.
+ * ! The time goes at the end of the single message: in the system instructions it would
+ * ! force the model to reread everything.
+ */
 export function testoDelTurno(message: OllamaMessage): string {
   return message.ora ? `${message.content}\n\n[ora: ${message.ora}]` : (message.content ?? '')
 }
 
+/** Total characters of the contents in a transcript. */
 export function caratteri(transcript: OllamaMessage[]): number {
   return transcript.reduce((totale, message) => totale + (message.content?.length ?? 0), 0)
 }
 
+/** Estimated tokens for a number of characters. */
 export function tokenDa(numeroCaratteri: number): number {
   return Math.round(numeroCaratteri / CARATTERI_PER_TOKEN)
 }
 
-/** Quanto contesto occupa la chat. `quota` è null se il limite non si conosce. */
+/**
+ * How much context the chat takes.
+ *
+ * @param conversation The chat; the count from the model is used when there is one.
+ * @param numCtx Context size of the local model.
+ * @param esterno The model is on an external service.
+ * @returns `quota` from 0 to 1, or null if the limit is unknown, and whether it is nearly full.
+ */
 export function contestoDi(
   conversation: Conversation,
   numCtx: number,

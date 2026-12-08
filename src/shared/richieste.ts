@@ -1,33 +1,44 @@
 /**
- * Quello che arriva a un'operazione può venire dalla rete. Un valore della forma sbagliata si
- * ignora: non deve finire su disco, né essere scambiato per «rimetti come all'inizio».
+ * What reaches an operation may come from the network. A value of the wrong shape is
+ * ignored: it must not end up on disk, nor be mistaken for «reset to the start».
  *
- * Qui si guarda solo la forma. Limiti e correzioni dei valori restano dove si salvano.
+ * ! Only the shape is checked here. Limits and corrections of values stay where they are saved.
  */
 import { linguaValida } from './lingue/index'
 import { ORA_VALIDA } from './digest'
 import { MODES, type ChatStart, type Documento, type Mode, type Settings, type Versione } from './types'
 
-/** Il testo ricevuto, o vuoto se non è un testo o è troppo lungo per essere di Fioca. */
+/**
+ * The received text, or empty if it is not text or too long to be Fioca's.
+ *
+ * @param valore Anything.
+ * @param max Longest accepted; longer is refused, not cut.
+ */
 export function testo(valore: unknown, max = 200): string {
   return typeof valore === 'string' && valore.length <= max ? valore : ''
 }
 
+/** The mode, if it is one of ours. */
 export function modo(valore: unknown): Mode | undefined {
   return MODES.find((voce) => voce.id === valore)?.id
 }
 
-/** Il nome di un modello: con certi server è il percorso intero di un file. */
+/** A model name: with some servers it is the whole path of a file. */
 export const MODELLO_MAX = 1000
 
+/** True for anything whose fields can be read. */
 const oggetto = (valore: unknown): valore is Record<string, unknown> => Boolean(valore) && typeof valore === 'object'
 
+/** True if it has the two texts a document needs. */
 const documento = (valore: unknown): valore is Documento =>
   oggetto(valore) && typeof valore.nome === 'string' && typeof valore.testo === 'string'
 
 /**
- * La richiesta di una risposta arrivata dalla rete. Null: non è di Fioca e non va salvata, perché
- * un modello che non è un testo farebbe cadere l'interfaccia ovunque si apra quella chat.
+ * The request for an answer that came from the network.
+ *
+ * @param valore The received body.
+ * @returns The request, or null: it is not from Fioca and must not be saved, because a
+ * model that is not text would crash the interface wherever that chat is opened.
  */
 export function richiestaChat(valore: unknown): ChatStart | null {
   if (!oggetto(valore)) return null
@@ -49,21 +60,25 @@ export function richiestaChat(valore: unknown): ChatStart | null {
     image: typeof image === 'string' ? image : undefined,
     documento: documento(valore.documento) ? valore.documento : undefined,
     documenti: Array.isArray(documenti) ? documenti.filter(documento) : undefined,
-    // Il resto di ogni versione lo ripulisce chi risponde.
+    // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(versioni) ? (versioni.filter(oggetto) as Versione[]) : undefined
   }
 }
 
+/** A check on the shape of one value. */
 type Forma = (valore: unknown) => boolean
 
+/** Check for a string no longer than `max`. */
 const scritta =
   (max = Infinity): Forma =>
   (valore) =>
     typeof valore === 'string' && valore.length <= max
+/** Check for a finite number. */
 const numero: Forma = (valore) => Number.isFinite(valore)
+/** Check for a boolean. */
 const siNo: Forma = (valore) => typeof valore === 'boolean'
 
-/** Un quaderno che non si legge conterebbe come eliminato, file compreso: vanno bene tutti, o nessuno. */
+/** An unreadable project would count as deleted, file included: all of them are fine, or none. */
 const quaderni: Forma = (valore) =>
   Array.isArray(valore) &&
   valore.length > 0 &&
@@ -72,7 +87,7 @@ const quaderni: Forma = (valore) =>
     return ['nome', 'nota', 'consegna', 'fonti'].every((campo) => riga[campo] == null || typeof riga[campo] === 'string')
   })
 
-/** Ogni impostazione ha la sua riga: se ne nasce una nuova, il controllo dei tipi la chiede. */
+/** Every setting has its row: if a new one appears, the type check asks for it. */
 const FORME: Record<keyof Settings, Forma> = {
   ollamaUrl: scritta(2000),
   defaultModel: scritta(MODELLO_MAX),
@@ -95,14 +110,19 @@ const FORME: Record<keyof Settings, Forma> = {
   lingua: linguaValida
 }
 
-/** Solo le impostazioni che esistono e hanno la forma giusta. Le altre restano come sono. */
+/**
+ * Only the settings that exist and have the right shape. The others stay as they are.
+ *
+ * @param corpo The received body.
+ * @returns The settings that can be saved.
+ */
 export function impostazioniRicevute(corpo: Record<string, unknown>): Partial<Settings> {
   const buone = Object.fromEntries(
     Object.entries(FORME)
       .filter(([campo, vaBene]) => Object.hasOwn(corpo, campo) && vaBene(corpo[campo]))
       .map(([campo]) => [campo, corpo[campo]])
   ) as Partial<Settings>
-  // La nota accompagna i quaderni: rimasta sola, finirebbe in quello attivo.
+  // The note goes with the projects: left alone, it would end up in the active one.
   if (corpo.quaderni !== undefined && !buone.quaderni) delete buone.nota
   return buone
 }

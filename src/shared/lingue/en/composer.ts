@@ -6,6 +6,10 @@ export const casella: Testi['casella'] = {
   modelloMuto: 'The model is not answering',
   fotoAllegata: 'Attached photo',
   togliFoto: 'Remove the photo',
+  /**
+   * Label of the button removing an attachment.
+   * @param nome File name.
+   */
   togli: (nome: string) => `Remove ${nome}`,
   accorciato: 'shortened',
   aParti: 'read in parts',
@@ -30,8 +34,16 @@ export const casella: Testi['casella'] = {
   invia: 'Send',
   restaQui: 'Stays on this computer',
   restaACasa: 'Stays on your home computer',
+  /**
+   * Says the questions leave the computer.
+   * @param dove Name of the external service.
+   */
   vaOnline: (dove: string) => `Goes online: ${dove}`,
   ricercheEscono: 'web searches go out',
+  /**
+   * How full the context is.
+   * @param percento From 0 to 100.
+   */
   contesto: (percento: number) => `context ${percento}%`,
   comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line'
 }

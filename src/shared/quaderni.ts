@@ -1,17 +1,26 @@
 import type { Quaderno } from './types'
 
+// Longest note, instructions, sources and name of a project, in characters.
 const NOTA_MAX = 20000
 const CONSEGNA_MAX = 8000
 const FONTI_MAX = 2000
 const NOME_MAX = 40
+/** How many projects can be created. */
 export const MAX_PROGETTI = 19
-/** Quello base più i progetti. */
+/** The base project plus the others. */
 const MAX = MAX_PROGETTI + 1
 
+/** A trimmed string cut to `max`; '' for anything that is not text. */
 function campo(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
+/**
+ * Cleans the list of projects coming from disk, a backup or the network.
+ *
+ * @param input The list, the active id and the old single note.
+ * @returns At least one project, a valid active id and that project's note.
+ */
 export function normalizzaQuaderni(input: {
   quaderni?: unknown
   quadernoId?: unknown
@@ -40,6 +49,7 @@ export function normalizzaQuaderni(input: {
     })
     if (quaderni.length === MAX) break
   }
+  // With no project at all, the base one is created and takes over the note saved before projects existed.
   if (quaderni.length === 0) quaderni.push({ id: 'personale', nome: 'Personale', nota: notaIniziale })
   const chiesto = String(input.quadernoId || '')
   const quadernoId = quaderni.some((quaderno) => quaderno.id === chiesto) ? chiesto : quaderni[0].id
@@ -47,21 +57,35 @@ export function normalizzaQuaderni(input: {
   return { quaderni, quadernoId, nota }
 }
 
-/** Il quaderno delle chat fuori dai progetti. Tutti gli altri sono progetti, mostrati come cartelle. */
+/** The project of chats outside projects. All the others are projects, shown as folders. */
 export function quadernoBase(quaderni: Quaderno[]): Quaderno {
   return quaderni.find((quaderno) => quaderno.id === 'personale') ?? quaderni[0]
 }
 
+/** The projects shown as folders: all but the base one. */
 export function progettiDi(quaderni: Quaderno[]): Quaderno[] {
   const base = quadernoBase(quaderni)
   return quaderni.filter((quaderno) => quaderno !== base)
 }
 
+/**
+ * The note to use for a chat.
+ *
+ * @param settings Projects, active id and the active note.
+ * @param id The chat's project; the active one if missing.
+ */
 export function notaQuaderno(settings: { quaderni: Quaderno[]; quadernoId: string; nota: string }, id?: string): string {
   const scelto = id || settings.quadernoId
   return settings.quaderni.find((quaderno) => quaderno.id === scelto)?.nota ?? settings.nota
 }
 
+/**
+ * Finds a project.
+ *
+ * @param settings Projects and active id.
+ * @param id The wanted project; the active one if missing.
+ * @returns The project, or undefined if the id no longer exists.
+ */
 export function quadernoDi(
   settings: { quaderni: Quaderno[]; quadernoId: string },
   id?: string

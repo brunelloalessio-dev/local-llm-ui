@@ -1,11 +1,18 @@
+/** A rectangle on screen. */
 export type Riquadro = { x: number; y: number; width: number; height: number }
+/** Saved position and size of the window. */
 export type MisureFinestra = Riquadro & { massimizzata?: boolean }
 
+/** The window cannot be made smaller than this. */
 export const FINESTRA_MINIMA = { width: 920, height: 640 }
 
 /**
- * La posizione di prima vale solo se la finestra si può ancora afferrare:
- * uno schermo può essere stato staccato nel frattempo.
+ * The previous position counts only if the window can still be grabbed:
+ * a screen may have been unplugged in the meantime.
+ *
+ * @param salvata What was read from disk.
+ * @param schermi The areas of the screens connected now.
+ * @returns The size to reopen with, or null to let the system place the window.
  */
 export function finestraDaRiaprire(salvata: unknown, schermi: Riquadro[]): MisureFinestra | null {
   if (!salvata || typeof salvata !== 'object') return null

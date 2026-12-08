@@ -1,3 +1,4 @@
+// The English texts. The type makes sure no entry of the Italian model is missing.
 import type { Testi } from './it'
 import { impostazioni } from './en/settings'
 import { chiEntra, telefono, qr } from './en/phone'
@@ -8,6 +9,11 @@ export const en: Testi = {
   nome: 'English',
   chiEntra,
   primeScelte: {
+    /**
+     * Step counter of the first-start questions.
+     * @param numero Current step.
+     * @param totale How many steps.
+     */
     passo: (numero: number, totale: number) => `${numero} of ${totale}`,
     chiPuoEntrare: 'Who can get in?',
     entraConLink: 'Only people who open the link you give them get in.',
@@ -23,6 +29,10 @@ export const en: Testi = {
   lavoro: {
     pensa: 'Thinking…',
     ragionamento: 'Reasoning',
+    /**
+     * Line above an answer.
+     * @param secondi Time spent reasoning.
+     */
     ragionato: (secondi: number) => `Thought for ${secondi} s`
   },
   impostazioni,

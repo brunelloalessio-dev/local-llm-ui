@@ -1,3 +1,10 @@
+/**
+ * Reads the JSON the model writes after an answer: facts to remember, follow-up
+ * questions and the chat title.
+ *
+ * @param raw Model output, which may have text around the JSON.
+ * @returns Trimmed and capped lists; empty ones if nothing can be read.
+ */
 export function leggiCoda(raw: string): { memoria: string[]; seguiti: string[]; titolo?: string } {
   const start = raw.indexOf('{')
   const end = raw.lastIndexOf('}')
@@ -15,7 +22,7 @@ export function leggiCoda(raw: string): { memoria: string[]; seguiti: string[]; 
   }
 }
 
-/** Senza le virgolette e il punto che i modelli aggiungono volentieri. */
+/** The title without the quotes and the final period models like to add. */
 function titoloPulito(value: unknown): string {
   if (typeof value !== 'string') return ''
   return value
@@ -27,6 +34,13 @@ function titoloPulito(value: unknown): string {
     .trim()
 }
 
+/**
+ * Cleans a list written by the model.
+ *
+ * @param value Anything.
+ * @param max How many items to keep.
+ * @param lettere Maximum length of each one.
+ */
 function voci(value: unknown, max: number, lettere: number): string[] {
   if (!Array.isArray(value)) return []
   return value

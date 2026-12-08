@@ -1,6 +1,13 @@
-/** Le righe che Ollama manda mentre scarica un modello (/api/pull): un pezzo alla volta. */
+/** The lines Ollama sends while downloading a model (/api/pull): one layer at a time. */
 export type Strati = Map<string, { fatto: number; totale: number }>
 
+/**
+ * Reads one line of the download.
+ *
+ * @param strati Progress by layer. ! Updated in place.
+ * @param riga A line of JSON.
+ * @returns Whether it finished or failed; empty for progress or unreadable lines.
+ */
 export function leggiRiga(strati: Strati, riga: string): { finito?: boolean; errore?: string } {
   let dati: { status?: string; digest?: string; total?: number; completed?: number; error?: string }
   try {
@@ -13,6 +20,7 @@ export function leggiRiga(strati: Strati, riga: string): { finito?: boolean; err
   return dati.status === 'success' ? { finito: true } : {}
 }
 
+/** Total progress across layers, in bytes. */
 export function somma(strati: Strati): { fatto: number; totale: number } {
   let fatto = 0
   let totale = 0
@@ -23,22 +31,32 @@ export function somma(strati: Strati): { fatto: number; totale: number } {
   return { fatto, totale }
 }
 
-/** Quanto deve restare libero dopo: un disco pieno fino all'orlo blocca il resto del computer. */
+/** How much must stay free afterwards: a disk filled to the brim blocks the rest of the computer. */
 const MARGINE = 1e9
-/** Dopo il modello arrivano pezzi piccoli: non devono fermarlo quando è quasi finito. */
+/** After the model come small pieces: they must not stop it when it is nearly done. */
 const TRASCURABILE = 1e8
 
-/** Cosa dire se quello che resta da scaricare non sta sul disco. Vuoto: ci sta, o non si sa. */
+/**
+ * What to say if the rest of the download does not fit on the disk.
+ *
+ * @param libero Free bytes, or null when unknown.
+ * @param resta Bytes still to download.
+ * @returns The message in Italian; empty if it fits, or nobody knows.
+ */
 export function mancaSpazio(libero: number | null, resta: number): string {
   if (libero === null || resta < TRASCURABILE) return ''
   const manca = resta + MARGINE - libero
   if (manca <= 0) return ''
-  // Per eccesso: liberando quello che dice, deve bastare.
+  // Rounded up: freeing what it says must be enough.
   const giga = (Math.ceil(manca / 1e8) / 10).toLocaleString('it')
   return `Sul disco non c’è abbastanza spazio. Libera almeno ${giga} GB e riprova.`
 }
 
-/** Solo con Ollama su questo computer il disco da guardare è questo. */
+/**
+ * Only with Ollama on this computer is this the disk to look at.
+ *
+ * @param indirizzo Ollama's URL.
+ */
 export function ollamaQui(indirizzo: string): boolean {
   try {
     return /^(localhost|127(\.\d+){3}|0\.0\.0\.0|\[::1\])$/.test(new URL(indirizzo).hostname)

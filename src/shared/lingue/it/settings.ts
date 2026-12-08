@@ -82,8 +82,17 @@ export const impostazioni = {
     illeggibile: 'Questo file non si legge.',
     conferma: 'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.',
     nonRimessa: 'Non riesco a rimettere la copia.',
+    /**
+     * After restoring a backup: chats too old to come back.
+     * @param giorni Retention setting.
+     * @param quante How many.
+     */
     scadute: (giorni: number, quante: number) =>
       `Chat più vecchie di ${giorni} giorni, non tornate: ${quante}. Per tenerle, metti 0 in «Per quanti giorni tenere le chat», salva e rimetti la copia.`,
+    /**
+     * After restoring a backup: chats that could not be read.
+     * @param quante How many.
+     */
     scartate: (quante: number) => `Chat che non si leggono, non tornate: ${quante}.`
   },
   crediti: {

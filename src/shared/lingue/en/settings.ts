@@ -84,8 +84,17 @@ export const impostazioni: Testi['impostazioni'] = {
     illeggibile: 'This file can’t be read.',
     conferma: 'This copy replaces the chats and notebooks you have now. Model settings stay.\n\nFirst Fioca saves the current ones in the copies folder.',
     nonRimessa: 'Could not restore the copy.',
+    /**
+     * After restoring a backup: chats too old to come back.
+     * @param giorni Retention setting.
+     * @param quante How many.
+     */
     scadute: (giorni: number, quante: number) =>
       `Chats older than ${giorni} days, not restored: ${quante}. To keep them, set “How many days to keep chats” to 0, save and restore the copy again.`,
+    /**
+     * After restoring a backup: chats that could not be read.
+     * @param quante How many.
+     */
     scartate: (quante: number) => `Unreadable chats, not restored: ${quante}.`
   },
   crediti: {

@@ -1,10 +1,16 @@
 import type { OllamaStatus } from './types'
 
-/** La riga sopra il campo di scrittura quando il server del modello non risponde. */
+/**
+ * The line above the message box when the model server does not answer.
+ *
+ * @param status The reason given, and whether the server is Ollama (`gestisceMemoria`
+ * is false for an OpenAI-style server).
+ * @returns The warning in Italian, with what to do.
+ */
 export function avvisoSpento({ error, gestisceMemoria }: Pick<OllamaStatus, 'error' | 'gestisceMemoria'>): string {
-  // Il motivo arriva già con il suo punto: lasciandolo se ne vedrebbero due.
+  // The reason already ends with a period: keeping it would show two.
   const pulito = error?.replace(/\.$/, '') ?? ''
-  // Certi motivi cominciano già così: ripeterlo sembrerebbe un errore di Fioca.
+  // Some reasons already start like this: repeating it would look like a Fioca bug.
   if (gestisceMemoria !== false && pulito.startsWith('Ollama non è attivo')) {
     return `${pulito}. Avvialo e controlla l'URL nelle impostazioni.`
   }

@@ -4,6 +4,10 @@ export const casella = {
   modelloMuto: 'Il modello non risponde',
   fotoAllegata: 'Foto allegata',
   togliFoto: 'Togli la foto',
+  /**
+   * Label of the button removing an attachment.
+   * @param nome File name.
+   */
   togli: (nome: string) => `Togli ${nome}`,
   accorciato: 'accorciato',
   aParti: 'lo leggo a parti',
@@ -28,8 +32,16 @@ export const casella = {
   invia: 'Invia',
   restaQui: 'Resta su questo computer',
   restaACasa: 'Resta sul computer di casa',
+  /**
+   * Says the questions leave the computer.
+   * @param dove Name of the external service.
+   */
   vaOnline: (dove: string) => `Va online: ${dove}`,
   ricercheEscono: 'le ricerche web escono',
+  /**
+   * How full the context is.
+   * @param percento From 0 to 100.
+   */
   contesto: (percento: number) => `contesto ${percento}%`,
   comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo'
 }
@@ -48,7 +60,7 @@ export const allegati = {
 }
 
 export const dettatura = {
-  /** Il codice con cui il browser ascolta. */
+  /** Language code the browser listens in. */
   codice: 'it-IT',
   assente: 'La dettatura non è disponibile in questo browser.',
   bloccato: 'Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.',

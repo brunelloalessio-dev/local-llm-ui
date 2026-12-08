@@ -1,4 +1,4 @@
-// I testi in italiano. Sono il modello: ogni altra lingua deve avere le stesse voci.
+// The Italian texts. They are the model: every other language must have the same entries.
 import { impostazioni } from './it/settings'
 import { chiEntra, telefono, qr } from './it/phone'
 import { barra } from './it/sidebar'
@@ -8,6 +8,11 @@ export const it = {
   nome: 'Italiano',
   chiEntra,
   primeScelte: {
+    /**
+     * Step counter of the first-start questions.
+     * @param numero Current step.
+     * @param totale How many steps.
+     */
     passo: (numero: number, totale: number) => `${numero} di ${totale}`,
     chiPuoEntrare: 'Chi può entrare?',
     entraConLink: 'Entra solo chi apre il link che dai tu.',
@@ -23,6 +28,10 @@ export const it = {
   lavoro: {
     pensa: 'Ci penso…',
     ragionamento: 'Ragionamento',
+    /**
+     * Line above an answer.
+     * @param secondi Time spent reasoning.
+     */
     ragionato: (secondi: number) => `Ragionato ${secondi} s`
   },
   impostazioni,
@@ -38,4 +47,5 @@ export const it = {
   dettatura
 }
 
+/** Shape of the texts of a language. */
 export type Testi = typeof it
