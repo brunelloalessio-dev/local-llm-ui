@@ -5,7 +5,7 @@
 [Italiano](README.md)
 
 > [!NOTE]
-> **Fioca speaks Italian, and is learning English.** First run, the chat, the sidebar, Settings and the connection screens are already in English; automations, projects, notifications and the messages from the computer are still in Italian. Fioca also tells the model to work in Italian, searches the web with Italian results first, and reads aloud in Italian. These English pages give every button its Italian name, with the English meaning next to it.
+> **Fioca speaks Italian, and is learning English.** The screens, notifications, menus and dialogs are already in English; activity lines and error messages from the computer are still in Italian. Fioca also tells the model to work in Italian, searches the web with Italian results first, and reads aloud in Italian. These English pages give every button its Italian name, with the English meaning next to it.
 
 <p align="center">
   <img src="docs/immagini/fioca-computer.png" alt="Fioca on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">

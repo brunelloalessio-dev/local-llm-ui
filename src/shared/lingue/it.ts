@@ -47,7 +47,7 @@ export const it = {
   lingua: {
     automatica: 'Automatica',
     spiegazione:
-      'Automatica segue il dispositivo. Ancora in italiano: automazioni, progetti, notifiche e i messaggi del computer.'
+      'Automatica segue il dispositivo. Ancora in italiano: i messaggi di attività e di errore, e le risposte del modello.'
   },
   chat,
   access,

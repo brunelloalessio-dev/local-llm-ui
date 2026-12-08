@@ -22,7 +22,7 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 
 ## A word about language
 
-Fioca is being translated. First run, the chat, the sidebar, Settings and the connection screens already appear in English if your device is not set to Italian; automations, projects, notifications and the messages coming from the computer are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
+Fioca is being translated. First run, the chat, the sidebar, Settings, the connection screens, automations, projects, notifications, menus and dialogs already appear in English if your device is not set to Italian; activity lines and error messages coming from the computer are still in Italian. In this guide, buttons and menus are written with their Italian name in bold, followed by the English meaning (which, for the parts already translated, is what you see on screen).
 
 It is not only the screens:
 
@@ -35,7 +35,7 @@ It is not only the screens:
 
 On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
 
-First run, the chat, the sidebar, Settings and the connection screens appear in Italian or English, following the device language. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. For now automations, projects, notifications and the messages coming from the computer are in Italian only.
+First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. For now activity lines and error messages coming from the computer, and what Fioca asks the model, are in Italian only.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
@@ -118,7 +118,7 @@ The morning digest uses the sources listed in the settings, those for chats outs
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.
 
-- Two come **ready-made**, with a dashed outline: **Notizie a pranzo** (News at lunchtime: every day at 12:30, searches the web) and **La mia settimana** (My week: Mondays at 7:00, no web: it starts from what Fioca remembers and asks you about your appointments, because it cannot see your calendar). Their requests are written in Italian. Tap the candle to switch one on as it is, or the rest of the line to change it first. If you delete it, it comes back among the ready-made ones.
+- Two come **ready-made**, with a dashed outline: **Notizie a pranzo** (News at lunchtime: every day at 12:30, searches the web) and **La mia settimana** (My week: Mondays at 7:00, no web: it starts from what Fioca remembers and asks you about your appointments, because it cannot see your calendar). With Fioca in English they are called **Lunchtime news** and **My week**, and their requests are in English; one you have already saved keeps the language it was saved in. Tap the candle to switch one on as it is, or the rest of the line to change it first. If you delete it, it comes back among the ready-made ones.
 - **Accendine una nuova** (Light a new one) asks for a name, the request, a time, the days, the kind of answer, a project (if you have any) and whether to search the web. At most 20.
 - Tap the candle to switch it on or off; tap the rest to change it, delete it or try it straight away with **Prova ora** (Try now).
 - The morning digest is one of them, already in the list.

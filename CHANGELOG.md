@@ -4,7 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora pubblicato
 
-- In inglese ci sono anche la **chat**, il **primo avvio** (la lista di controllo e le Prime prove) e le **schermate di collegamento** dal telefono. Restano in italiano automazioni, progetti, notifiche e i messaggi del computer.
+- In inglese ci sono anche le **automazioni**, i **progetti**, le notifiche, i menu e le finestre di dialogo del computer. Restano in italiano le righe di attività, gli errori e quello che Fioca chiede al modello.
+- In inglese ci sono anche la **chat**, il **primo avvio** (la lista di controllo e le Prime prove) e le **schermate di collegamento** dal telefono.
 - Sul telefono il tasto delle conversazioni si apre anche toccandolo al centro o a sinistra.
 
 ## 1.20.0 — 2026-12-08
