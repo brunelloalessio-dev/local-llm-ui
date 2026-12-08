@@ -123,7 +123,7 @@ export function AppSheets({
         <ProjectSheet
           key={projectId}
           project={settings.quaderni.find((notebook) => notebook.id === projectId) ?? null}
-          onSave={(data) => void (data ? saveProject(projectId, data) : deleteProject(projectId))}
+          onDone={(data) => void (data ? saveProject(projectId, data) : deleteProject(projectId))}
           onClose={() => setProjectId(null)}
         />
       )}

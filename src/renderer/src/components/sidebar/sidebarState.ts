@@ -33,7 +33,7 @@ export type SidebarCommands = {
   /** Starts a chat. */
   onNew: () => void
   /** Starts a chat inside a project. */
-  onNewIn: (progettoId: string) => void
+  onNewIn: (projectId: string) => void
   /** Opens the instructions of a project; an empty id creates one. */
   onProject: (id: string) => void
   /** Opens the automations; absent to hide the entry. */

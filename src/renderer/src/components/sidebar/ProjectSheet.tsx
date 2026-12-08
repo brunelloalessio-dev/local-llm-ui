@@ -9,17 +9,17 @@ export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti'>
  * The sheet with the instructions of a project.
  *
  * @param props.project project being edited; null to create a new one
- * @param props.onSave receives the trimmed fields, or null to delete the project, after confirmation
+ * @param props.onDone receives the trimmed fields, or null to delete the project, after confirmation
  * @param props.onClose closes the sheet
  * @returns the sheet with its form
  */
 export function ProjectSheet({
   project,
-  onSave,
+  onDone,
   onClose
 }: {
   project: Notebook | null
-  onSave: (data: ProjectData | null) => void
+  onDone: (data: ProjectData | null) => void
   onClose: () => void
 }) {
   const [name, setName] = useState(project?.nome || '')
@@ -31,7 +31,7 @@ export function ProjectSheet({
   /** Asks for confirmation, saying what is lost, then deletes the project. */
   function confirmDelete() {
     const question = `Eliminare il progetto «${project?.nome}»? Le chat restano, fuori dalla cartella. Istruzioni e cose da ricordare si perdono.`
-    if (window.confirm(question)) onSave(null)
+    if (window.confirm(question)) onDone(null)
   }
 
   return (
@@ -45,7 +45,7 @@ export function ProjectSheet({
         onSubmit={(event) => {
           event.preventDefault()
           if (name.trim())
-            onSave({ nome: name.trim(), consegna: instructions.trim(), nota: notes.trim(), fonti: sources.trim() })
+            onDone({ nome: name.trim(), consegna: instructions.trim(), nota: notes.trim(), fonti: sources.trim() })
         }}
       >
         <label className="block">
