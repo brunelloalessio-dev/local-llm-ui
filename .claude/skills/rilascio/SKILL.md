@@ -12,7 +12,7 @@ Quando si fa lo dice «Release» in `AGENTS.md`: a fine chat, se c'è qualcosa c
 ## 1. Partire puliti
 
 - Ramo `main`, `git status` pulito, `git pull --ff-only`.
-- `gh run list --limit 1`: l'ultimo giro di controlli deve essere verde.
+- `gh run list --workflow controlli.yml --limit 3`: nessun giro finito deve essere rosso. Uno ancora in coda non ferma, se `npm run controlla` passa qui.
 - `gh release list --limit 3`: qual è l'ultima versione pubblicata.
 
 ## 2. Numero di versione
@@ -78,6 +78,12 @@ gh release view vX.Y.Z --json isDraft,assets --jq '.isDraft, .assets[].name'
 Le macchine macOS di GitHub a volte restano in coda a lungo: non si aspetta, si scrive nel passaggio di controllare. «Latest» va solo alla versione più alta.
 
 Se resta in bozza, guarda il registro di «Pubblica la release».
+
+Se la release non c'è proprio, guarda il giro «Installer». Quando GitHub non trova una macchina («The job was not acquired by Runner»), il codice non c'entra: si rilancia solo la parte mancante, e la release esce da sé.
+
+```bash
+gh run rerun <numero> --failed
+```
 
 L'aggiornamento automatico vuole: release non in bozza né «pre-release», tag `vX.Y.Z`, un file che finisce in `.dmg` e contiene `arm64`, e uno che finisce in `.exe`. Verifica:
 
