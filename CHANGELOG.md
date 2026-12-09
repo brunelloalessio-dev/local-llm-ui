@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.43.0 — 2026-12-09
+
+- **Tasti sotto la risposta riordinati:** in rilievo **Copia** e **Rifai**; tutto il resto (Condividi, Leggi, Esporta .md, Dirama) è nel menu **Altro**.
+- **Più corta, Più semplice, Traduci:** tre tasti nuovi sull'ultima risposta. Riscrivono la risposta senza che tu scriva niente; la versione di prima resta tra quelle che si possono rivedere. Traduci offre italiano, inglese, spagnolo, francese e tedesco.
+
 ## 1.42.0 — 2026-12-09
 
 - **Copia automatica delle chat:** in Impostazioni › Dati, «Copia ogni settimana». Scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e quaderni una volta a settimana; restano le ultime 4. Si sceglie solo dal computer. Se la cartella non c'è (disco scollegato) non ne crea un'altra e lo dice. La copia si rimette con «Rimetti una copia».

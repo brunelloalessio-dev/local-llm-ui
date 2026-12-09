@@ -2,8 +2,8 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Fioca può salvare da sola una copia delle chat ogni settimana, in una cartella che scegli.',
-    'Restano le ultime 4. Si accende in Impostazioni › Dati, solo dal computer.'
+    'Sotto la risposta restano in evidenza Copia e Rifai; il resto è nel menu Altro.',
+    'Nuovi: Più corta, Più semplice e Traduci riscrivono l’ultima risposta.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',
