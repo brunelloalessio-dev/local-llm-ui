@@ -1,0 +1,50 @@
+import * as Tooltip from '@radix-ui/react-tooltip'
+import { promptsHandlers } from './promptsHandlers'
+import { PromptsContext } from '../components/prompts/promptsState'
+import { ExpiryContext, type Expiry } from '../components/sidebar/sidebarState'
+import { LanguageContext } from '../language'
+import { AppChat } from './AppChat'
+import { AppMenu } from './AppMenu'
+import { AppOverlay } from './AppOverlay'
+import { useReadyFrame } from './appFrame'
+import { bind, ContextStack } from './ContextStack'
+
+/**
+ * The sidebar, the chat and the sheets, once the state has arrived.
+ *
+ * @returns the screen
+ */
+export function AppShell() {
+  const frame = useReadyFrame()
+  const expiry: Expiry = {
+    ...frame.sidebar.expiry,
+    list: frame.expiring,
+    pinnedCount: frame.state.conversations.filter((chat) => chat.fissata).length
+  }
+  return (
+    <ContextStack
+      bindings={[
+        bind(LanguageContext, frame.language),
+        bind(ExpiryContext, expiry),
+        bind(
+          PromptsContext,
+          promptsHandlers(frame.state.prompts ?? [], {
+            setDraft: frame.setDraft,
+            setSheet: frame.setSheet,
+            setMenu: frame.setMenu,
+            mergeSnapshot: frame.mergeSnapshot
+          })
+        )
+      ]}
+    >
+      <Tooltip.Provider delayDuration={350}>
+        <div ref={frame.shell} className="flex h-full">
+          <div className="menu-presa" aria-hidden="true" />
+          <AppMenu />
+          <AppChat />
+          <AppOverlay />
+        </div>
+      </Tooltip.Provider>
+    </ContextStack>
+  )
+}
