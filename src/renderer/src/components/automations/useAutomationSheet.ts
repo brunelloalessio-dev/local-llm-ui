@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import { type ReadyAutomation } from '../../../../shared/automations'
+import { type AutomationResult } from '../../../../shared/types'
+import { useLanguage } from '../../language'
+import { useAutomations } from './automationsState'
+import { draftChanged, newDraft, type Draft } from './automationDraft'
+
+/**
+ * The sheet's state: the list, or the draft open in the form, and the calls to the computer.
+ *
+ * @returns what the list and the form read
+ */
+export function useAutomationSheet() {
+  const host = useAutomations()
+  const { testi } = useLanguage()
+  const texts = testi.automations
+  // A proposal from the chat opens straight in the form, as a new automation switched on.
+  const [draft, setDraft] = useState<Draft | null>(() =>
+    host.seed ? { ...newDraft(), ...host.seed, nome: host.seed.nome, attiva: true } : null
+  )
+  const [errorText, setErrorText] = useState('')
+  const [, setMinute] = useState(0)
+
+  // Today and tomorrow change with the time, also while the sheet is open.
+  useEffect(() => {
+    const timer = window.setInterval(() => setMinute((n) => n + 1), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const ask = (operation: () => Promise<AutomationResult>) => runAsk(operation, host.onState, setErrorText, texts)
+  const show = (next: Draft | null) => {
+    setErrorText('')
+    setDraft(next)
+  }
+  const saved = draft ? host.automations.find((automation) => automation.id === draft.id) : undefined
+  const changed = draft ? draftChanged(draft, saved, texts) : false
+  const save = () => (draft ? saveDraft(draft, texts, setErrorText, ask) : Promise.resolve(false))
+  return {
+    ...host,
+    texts,
+    modi: testi.casella.modi,
+    errorText,
+    draft,
+    ask,
+    show,
+    saved,
+    changed,
+    toggleCandle: (automation: ReadyAutomation) =>
+      void ask(() => window.lume.salvaAutomazione({ ...automation, attiva: !automation.attiva })),
+    update: <C extends keyof Draft>(field: C, value: Draft[C]) => {
+      if (!draft) return
+      setErrorText('')
+      setDraft({ ...draft, [field]: value })
+    },
+    save,
+    tryNow: () => tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat })
+  }
+}
+
+/**
+ * Runs an operation, keeps the new state and shows what went wrong.
+ *
+ * @param operation - call to make
+ * @param onState - receives the state the computer sent back
+ * @param setErrorText - where the error is written
+ * @param texts - words of the screen
+ * @returns the result if it went well, otherwise null
+ */
+async function runAsk(
+  operation: () => Promise<AutomationResult>,
+  onState: (state: AutomationResult['state']) => void,
+  setErrorText: (text: string) => void,
+  texts: { failed: string; unreachable: string }
+): Promise<AutomationResult | null> {
+  setErrorText('')
+  try {
+    const result = await operation()
+    onState(result.state)
+    if (result.ok) return result
+    setErrorText(result.errore || texts.failed)
+  } catch (error) {
+    setErrorText(error instanceof Error ? error.message : texts.unreachable)
+  }
+  return null
+}
+
+/**
+ * Saves the draft, unless something required is missing.
+ *
+ * @param draft - what is written
+ * @param texts - words of the screen
+ * @param setErrorText - where the error is written
+ * @param ask - the call to the computer
+ * @returns whether it was saved
+ */
+async function saveDraft(
+  draft: Draft,
+  texts: { missing: string },
+  setErrorText: (text: string) => void,
+  ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
+): Promise<boolean> {
+  if (!draft.nome.trim() || !draft.richiesta.trim() || !draft.ora || !draft.giorni.length) {
+    setErrorText(texts.missing)
+    return false
+  }
+  return Boolean(await ask(() => window.lume.salvaAutomazione(draft)))
+}
+
+/**
+ * Runs the automation now and opens its chat. Saves first when the form has changed.
+ *
+ * @param input.readOnly whether the sheet can only be looked at
+ * @param input.changed whether the draft differs from what is saved
+ * @param input.save saves the draft
+ * @param input.draft the draft, or null on the list
+ * @param input.ask the call to the computer
+ * @param input.onOpenChat opens the chat of the trial
+ * @returns nothing
+ */
+async function tryDraft(input: {
+  readOnly: boolean
+  changed: boolean
+  save: () => Promise<boolean>
+  draft: Draft | null
+  ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
+  onOpenChat: (chatId: string, state: AutomationResult['state']) => void
+}): Promise<void> {
+  if (!input.draft) return
+  // Try what is on screen: save first, if something changed.
+  if (!input.readOnly && input.changed && !(await input.save())) return
+  const result = await input.ask(() => window.lume.provaAutomazione(input.draft!.id))
+  if (result?.chatId) input.onOpenChat(result.chatId, result.state)
+}
