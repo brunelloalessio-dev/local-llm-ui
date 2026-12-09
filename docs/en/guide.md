@@ -140,7 +140,7 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 
 ## The Calendar
 
-Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?»): a card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
+Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?», «what do I have next week?»): this week and the next one run from Monday to Sunday. A card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. If that period has more than 60, the card keeps the nearest ones. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
 
 **Adding an appointment:** under Calendar, **Proponi eventi** (Propose events) starts off. Once on, if you write “remind me of the dentist Thursday at 9:30” the model does not write to the Calendar: it shows a card with the day, time and title, and the event goes in only when you press **Add** (**Not now** closes it). It goes into the Mac’s default calendar and never changes or deletes existing events. Proposing reads nothing, so it also works with Web on or an online model.
 
@@ -155,6 +155,8 @@ Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Setti
 - If you write about the calendar, agenda or appointments with **Web** on, a yellow note appears above the message box with **Turn Web off**.
 - The switch can only be changed from the computer; once on, the model can read the Calendar in a chat written from a phone at home too.
 - The permission follows the app's signature. With `npm run certificato` (once) and `npm run installa` it stays across versions; whoever installs the downloaded `.dmg` gives it again after every update.
+
+On Windows, in the same place, there is **Calendar address**: the private one from Google or Outlook. It stays on this computer, encrypted, and does not go out to the phone. The model reads the appointments from there, with the same rules (no online model, no web search). **Propose events** shows the same card: **Open the file** opens a file to add to the calendar, and Fioca does not write by itself. Reminders stay on the Mac.
 
 ## History and projects
 

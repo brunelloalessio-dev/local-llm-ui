@@ -1,14 +1,39 @@
 // The Calendar tool: what the model may ask, what the helper returns, and when it is offered.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { calendarRange, mentionsCalendar, parseCalendarReading, withoutCalendar } from '../src/shared/calendar'
+import {
+  calendarModelNote,
+  calendarRange,
+  mentionsCalendar,
+  parseCalendarReading,
+  withoutCalendar
+} from '../src/shared/calendar'
 import { CALENDAR_MAX_DAYS } from '../src/shared/limits'
 import { stepsSummary } from '../src/shared/workSummary'
 import { it } from '../src/shared/lingue/it'
 import { en } from '../src/shared/lingue/en'
 import { toolsFor } from '../src/main/ollama'
-import { calendarBlock } from '../src/main/reply/calendarCall'
+import { calendarBlock, calendarBlockFor, calendarReadError } from '../src/main/reply/calendarCall'
 import { defaultSettings } from '../src/main/storage/settings'
+
+test('a missing end stays one day, and a cut reading names the next day to ask for', () => {
+  assert.deepEqual(calendarRange({ da_giorno: 5 }), { first: 5, last: 5 })
+  const today = new Date(2026, 11, 9)
+  const event = {
+    title: 'Dentista',
+    start: '2026-12-11 09:30',
+    end: '2026-12-11 10:00',
+    allDay: false,
+    calendar: 'Personale'
+  }
+  const cut = (total: number, shown: number, lastDay: string, nextDay: number) =>
+    `${shown}/${total} after ${lastDay} from ${nextDay}`
+  assert.equal(
+    calendarModelNote({ events: [event], total: 80, cut: true }, 'DATI', cut, today),
+    'DATI 1/80 after 2026-12-11 from 3'
+  )
+  assert.equal(calendarModelNote({ events: [event], total: 1, cut: false }, 'DATI', cut, today), 'DATI')
+})
 
 test('the days default to today, and a wide range is cut', () => {
   assert.deepEqual(calendarRange({}), { first: 0, last: 0 })
@@ -41,7 +66,7 @@ test('the helper output becomes events, an error, or "internal" when it is not u
 test('the Calendar is offered only with the switch on, on a Mac, with a model that stays here and no web', () => {
   const settings = { ...defaultSettings(), calendarOn: true }
   const onMac = process.platform === 'darwin'
-  assert.equal(calendarBlock(settings, 'llama3', undefined, false), onMac ? null : 'notHere')
+  assert.equal(calendarBlock(settings, 'llama3', undefined, false), onMac ? null : 'noUrl')
   if (!onMac) return
   assert.equal(calendarBlock({ ...settings, calendarOn: false }, 'llama3', undefined, false), 'off')
   assert.equal(calendarBlock(settings, 'glm-5:cloud', undefined, false), 'online')
@@ -89,11 +114,39 @@ test('the tool is in the list only when asked for', () => {
   assert.deepEqual(names(true), ['calcola', 'leggi_calendario'])
 })
 
+test('the tool shows a Monday to Sunday counted from a Wednesday, and the one-day default', () => {
+  const tool = toolsFor(5, false, false, true).find((item) => item.function.name === 'leggi_calendario')
+  assert.ok(tool)
+  const text = `${tool.function.description} ${JSON.stringify(tool.function.parameters)}`
+  assert.match(text, /un giorno solo/)
+  assert.match(text, /mercoledì/)
+  assert.match(text, /da_giorno -2/)
+  assert.match(text, /a_giorno 11/)
+  assert.match(text, /più vicini/)
+})
+
 test('a reply that only read the Calendar is summed up by the Calendar label, in both languages', () => {
   const step = { id: '1', name: 'leggi_calendario' as const, label: it.calendar.label(3), detail: '' }
   assert.equal(stepsSummary([step], it.chat), 'Letto dal Calendario · 3 eventi')
   assert.equal(en.calendar.label(1), 'Read from the Calendar · 1 event')
   assert.equal(it.calendar.label(1), 'Letto dal Calendario · 1 evento')
+})
+
+test('a private address that does not answer in time is not the Mac permission', () => {
+  assert.equal(calendarReadError('timeout', it.calendar.errors, 'win32'), it.calendar.errors.feedTimeout)
+  assert.equal(calendarReadError('timeout', it.calendar.errors, 'darwin'), it.calendar.errors.timeout)
+  assert.equal(calendarReadError('denied', en.calendar.errors, 'win32'), en.calendar.errors.denied)
+  assert.notEqual(it.calendar.errors.feedTimeout, it.calendar.errors.timeout)
+})
+
+test('on a computer that is not a Mac, a private address is read with the same blocks', () => {
+  const address = { ...defaultSettings(), calendarUrl: 'https://calendar.example/basic.ics' }
+  assert.equal(calendarBlockFor('win32', address, 'llama3', undefined, false), null)
+  assert.equal(calendarBlockFor('win32', defaultSettings(), 'llama3', undefined, false), 'noUrl')
+  assert.equal(calendarBlockFor('win32', { ...address, calendarUrl: 'http://x' }, 'llama3', undefined, false), 'noUrl')
+  assert.equal(calendarBlockFor('win32', address, 'glm-5:cloud', undefined, false), 'online')
+  assert.equal(calendarBlockFor('win32', address, 'llama3', undefined, true), 'web')
+  assert.equal(it.calendar.errors.noUrl.length > 0, true)
 })
 
 test('the Calendar switch is off to begin with', () => {

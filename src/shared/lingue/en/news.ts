@@ -4,10 +4,9 @@ import type { Testi } from '../it'
 export const news: Testi['news'] = {
   title: 'What’s new',
   lines: [
-    'On the Mac, in Settings › General, the Calendar: if you turn it on, the model reads your appointments when you ask. It writes nothing.',
-    'More photos in a message: up to four, and the model sees them all.',
-    'Settings › Data has an error log you can copy or save, with no personal data in it.',
-    'Ask in the chat “every morning at 8 give me the news”: a card appears, and the automation is made only if you press “Crea”.'
+    'On Windows, in Settings › General, there is the calendar address: the private one from Google or Outlook. The model reads your appointments from there.',
+    '“Open the file” adds an appointment to the calendar you use. Reminders stay on the Mac.',
+    '“This week” and “next week” run from Monday to Sunday. If there are more than 60 appointments, you see the nearest ones.'
   ],
   ok: 'OK',
   rowName: 'What’s new',

@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
+import { CALENDAR_MAX_EVENTS } from '../shared/limits'
 import type { Mode } from '../shared/types'
 
 // * The instructions are written in Italian, but the answer follows the person writing, whatever
@@ -151,13 +152,17 @@ const CALCULATOR_HINT =
 
 /**
  * Tells the model it can read the Calendar and what to say when the tool is missing.
- * ! Fixed text: the same in every request, so Ollama keeps its cache. The tool itself is offered
- * only by `calendarBlock` (Mac, switch on, local model, no web in the same reply).
+ * ! Fixed text: the same in every request, so Ollama keeps its cache. The Wednesday in the example
+ * does not follow the real day. The tool itself is offered only by `calendarBlock`.
  */
 const CALENDAR_HINT =
-  "Sul Mac puoi leggere il Calendario dell'utente con lo strumento leggi_calendario. " +
+  "Puoi leggere il calendario dell'utente con lo strumento leggi_calendario: sul Mac è il Calendario del Mac, su un altro computer è l'indirizzo privato messo nelle Impostazioni. " +
+  'Per un periodo passa sempre da_giorno e a_giorno, entrambi compresi e contati da oggi (0 oggi, 1 domani, -1 ieri): se manca a_giorno si legge un giorno solo. ' +
+  '«Questa settimana» e «la prossima settimana» vanno da lunedì a domenica. Se oggi è mercoledì, questa è da_giorno -2 e a_giorno 4; la prossima è da_giorno 5 e a_giorno 11. ' +
+  'Due settimane, da questo lunedì alla domenica dopo, sono -2 e 11. «I prossimi 7 giorni» sono da 0 a 6. ' +
+  `Se tornano al massimo ${CALENDAR_MAX_EVENTS} eventi e il totale è maggiore, sono i più vicini: richiama lo strumento per i giorni dopo l’ultimo. ` +
   "Se l'utente ti chiede dei suoi appuntamenti, della sua agenda o di cosa ha in programma e questo strumento non c'è tra i tuoi, non inventare e non dire che non puoi mai: " +
-  'può essere che la lettura sia spenta nelle Impostazioni, che il modello sia online, o che la ricerca web sia accesa. ' +
+  'può essere che la lettura sia spenta nelle Impostazioni (sul Mac l’interruttore, altrove l’indirizzo), che il modello sia online, o che la ricerca web sia accesa. ' +
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
 
 /**
@@ -173,13 +178,13 @@ const REMINDERS_READ_HINT =
  * offered only when the Calendar's write switch is on.
  */
 const EVENT_HINT =
-  "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento: non scrive niente, l'utente vede una scheda e conferma lui. " +
+  "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento: non scrive niente, l'utente vede una scheda e conferma lui. Sul Mac la conferma lo mette nel Calendario; su un altro computer apre un file da aggiungere al suo calendario. " +
   "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già nel Calendario. " +
-  "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che è spento e dove si accende: dal computer che fa da server, in Impostazioni › Generali › Calendario › «Proponi eventi e promemoria» (serve prima «Calendario» acceso). Se scrive dal telefono, dì che si accende dal computer."
+  "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che è spento e dove si accende: dal computer che fa da server, in Impostazioni › Generali, «Proponi eventi e promemoria» (sul Mac serve prima «Calendario» acceso). Se scrive dal telefono, dì che si accende dal computer."
 
 /** Tells the model when to propose a reminder instead of an event. Fixed text, like the others. */
 const REMINDER_HINT =
-  "Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. Se lo strumento non c'è tra i tuoi, dì che è spento e dove si accende, come per gli eventi. " +
+  "I promemoria dell'app Promemoria esistono solo sul Mac. Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. Se lo strumento non c'è tra i tuoi, su un computer che non è un Mac di' che i Promemoria ci sono solo sul Mac; altrimenti dì che è spento e dove si accende, come per gli eventi. " +
   "Per un appuntamento con un'ora di inizio e di fine usa proponi_evento. Se manca il giorno, chiedilo."
 
 /** Tells the model how to propose an automation. */

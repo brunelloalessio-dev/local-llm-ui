@@ -63,7 +63,7 @@ export async function runToolCall(
   }
   if (call.function.name === CALENDAR_TOOL) {
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().calendar.reading })
-    const read = await runCalendarCall(args, calendar, signal)
+    const read = await runCalendarCall(args, calendar, signal, settings.calendarUrl)
     if (!read) return { aborted: true, pythonBroken: false }
     addTrace(read.trace, read.answer)
     return { aborted: false, pythonBroken: false }
@@ -92,11 +92,22 @@ export async function runToolCall(
     const parsed = reminder ? reminderFromArgs(args) : eventFromArgs(args)
     // One card per answer: a second call is refused, so the user never has two to confirm.
     const second = draft.calendarEvent !== undefined
-    if ('proposal' in parsed && !second) draft.calendarEvent = { proposal: parsed.proposal, state: 'proposed' }
+    const opensFile = process.platform !== 'darwin' && !reminder
+    if ('proposal' in parsed && !second) {
+      draft.calendarEvent = {
+        proposal: opensFile ? { ...parsed.proposal, opensFile: true } : parsed.proposal,
+        state: 'proposed'
+      }
+    }
+    const waiting = reminder
+      ? 'Il promemoria non è ancora in Promemoria.'
+      : opensFile
+        ? 'Il file non è ancora stato aperto.'
+        : 'L’evento non è ancora nel Calendario.'
     const answer = second
       ? 'C’è già una scheda in questa risposta: ne propone una alla volta. Dillo all’utente.'
       : 'proposal' in parsed
-        ? `Scheda mostrata all’utente: aspetta la sua conferma. ${reminder ? 'Il promemoria non è ancora in Promemoria.' : 'L’evento non è ancora nel Calendario.'}`
+        ? `Scheda mostrata all’utente: aspetta la sua conferma. ${waiting}`
         : `Non riuscito: ${parsed.errore}`
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
     return { aborted: false, pythonBroken: false }

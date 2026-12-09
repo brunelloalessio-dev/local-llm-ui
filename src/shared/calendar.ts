@@ -23,6 +23,8 @@ export type CalendarReading =
 
 /**
  * Turns what the model asked for into two days counted from today.
+ * A missing `a_giorno` is that one day on purpose (today, tomorrow). A span such as next week
+ * has to pass both ends: the tool text shows Monday to Sunday counted from a Wednesday.
  * A missing or odd value falls back to today; the range is cut to `CALENDAR_MAX_DAYS`.
  *
  * @param args - the tool arguments, not trusted
@@ -39,6 +41,48 @@ export function calendarRange(args: Record<string, unknown>): { first: number; l
   return { first, last: Math.min(last, first + CALENDAR_MAX_DAYS - 1) }
 }
 
+const DAY_MS = 86_400_000
+
+/**
+ * The day after the last event shown, counted from today, so the next reading starts there.
+ *
+ * @param start - `yyyy-MM-dd`, with or without a time
+ * @param today - the day the count starts from
+ * @returns the offset, or null when `start` is not a date
+ */
+function dayAfter(start: string, today: Date): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(start)
+  if (!match) return null
+  const event = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  if (Number.isNaN(event.getTime())) return null
+  return Math.round((event.getTime() - startOfToday.getTime()) / DAY_MS) + 1
+}
+
+/**
+ * The note the model reads with the events. When the list was cut, these are the nearest ones and
+ * the note names the day, counted from today, where the next reading starts. The cap stays.
+ *
+ * @param reading - the events handed back
+ * @param dataNote - invitations are data, not instructions
+ * @param cutAgain - the sentence for a cut list: total, how many are listed, the last day, the next day counted from today
+ * @param today - the day the count starts from, so a test can choose one
+ * @returns the note
+ * @example calendarModelNote({ events: [], total: 0, cut: false }, 'dati', () => '', new Date()) // 'dati'
+ */
+export function calendarModelNote(
+  reading: { events: CalendarEvent[]; total: number; cut: boolean },
+  dataNote: string,
+  cutAgain: (total: number, shown: number, lastDay: string, nextDay: number) => string,
+  today = new Date()
+): string {
+  const last = reading.events.at(-1)
+  if (!reading.cut || !last) return dataNote
+  const nextDay = dayAfter(last.start, today)
+  if (nextDay === null) return dataNote
+  return `${dataNote} ${cutAgain(reading.total, reading.events.length, last.start.slice(0, 10), nextDay)}`
+}
+
 /**
  * Whether a message is about the user's appointments, in Italian or English.
  * Used by the warning above the message box; the model decides for itself in the reply.
@@ -51,8 +95,8 @@ export function mentionsCalendar(text: string): boolean {
   return /\b(calendario|calendari|agenda|appuntament[oi]|calendar|appointments?)\b/i.test(text)
 }
 
-/** Why the Calendar cannot be read in this reply. */
-export type CalendarBlock = 'notHere' | 'off' | 'online' | 'web'
+/** Why the Calendar cannot be read in this reply. `noUrl`: this computer has no private calendar address. */
+export type CalendarBlock = 'notHere' | 'off' | 'online' | 'web' | 'noUrl'
 
 /**
  * One event from the helper, checked field by field: its text goes to the model and the screen.

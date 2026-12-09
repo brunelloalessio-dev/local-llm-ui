@@ -66,8 +66,10 @@ test('the event tool is offered only when asked for, and the switch needs the re
   assert.equal(names(false).includes(EVENT_TOOL), false)
   assert.equal(names(true).includes(EVENT_TOOL), true)
   assert.equal(defaultSettings().calendarWriteOn, false)
-  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarWriteOn: true }), false)
-  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarOn: true }), false)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarWriteOn: true }, 'darwin'), false)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarOn: true }, 'darwin'), false)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarOn: true, calendarWriteOn: true }, 'darwin'), true)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarWriteOn: true }, 'win32'), true)
 })
 
 test('«Non ora» drops the card, and «Aggiungi» with the switch off writes nothing', async () => {

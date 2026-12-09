@@ -34,10 +34,11 @@ export function EventCard({ message }: { message: UiMessage }) {
   if (!card) return null
 
   const reminder = card.proposal.reminder === true
+  const file = card.proposal.opensFile === true && !reminder
   if (card.state !== 'proposed') {
     return (
       <p className="mt-3 text-xs text-white/50">
-        {card.state === 'added' ? (reminder ? words.reminder.added : words.added) : words.dropped}
+        {card.state === 'added' ? (reminder ? words.reminder.added : file ? words.opened : words.added) : words.dropped}
       </p>
     )
   }
@@ -79,7 +80,7 @@ export function EventCard({ message }: { message: UiMessage }) {
             {proposal.location ? ` · ${proposal.location}` : ''}
           </span>
           <span className="block text-xs text-white/40">
-            {reminder ? words.reminder.defaultList : words.defaultCalendar}
+            {reminder ? words.reminder.defaultList : file ? words.fileNote : words.defaultCalendar}
           </span>
         </div>
       </div>
@@ -94,7 +95,7 @@ export function EventCard({ message }: { message: UiMessage }) {
           onClick={() => void choose('aggiungi')}
           className="tono rounded-full px-3 py-1 text-xs font-medium disabled:opacity-50"
         >
-          {words.add}
+          {file ? words.openFile : words.add}
         </button>
         <button
           type="button"

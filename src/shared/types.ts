@@ -67,6 +67,11 @@ export type Settings = {
   openaiBaseUrl: string
   /** Key of the OpenAI server. Empty for a local LM Studio. ! It never goes out to the phone. */
   apiKey: string
+  /**
+   * Private calendar address (https, or webcal which is stored as https). Empty: not set.
+   * ! It never goes out to the phone. On a Mac the Calendar app is used instead.
+   */
+  calendarUrl: string
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
   /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */

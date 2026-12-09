@@ -39,12 +39,17 @@ test('if dati.json breaks, it starts again from the last copy', () => {
 })
 
 test('the server key does not stay in clear text on disk and is read back', () => {
-  updateSettings({ apiKey: 'chiave-di-prova' })
-  assert.ok(!readFileSync(dataFile(), 'utf8').includes('chiave-di-prova'))
+  updateSettings({ apiKey: 'chiave-di-prova', calendarUrl: 'https://calendar.example/segreto.ics' })
+  const disk = readFileSync(dataFile(), 'utf8')
+  assert.ok(!disk.includes('chiave-di-prova'))
+  assert.ok(!disk.includes('segreto.ics'))
   loadStore()
   assert.equal(getSettings().apiKey, 'chiave-di-prova')
-  updateSettings({ apiKey: '' })
-  assert.ok(!readFileSync(dataFile(), 'utf8').includes('apiKeyCifrata'))
+  assert.equal(getSettings().calendarUrl, 'https://calendar.example/segreto.ics')
+  updateSettings({ apiKey: '', calendarUrl: '' })
+  const cleared = readFileSync(dataFile(), 'utf8')
+  assert.ok(!cleared.includes('apiKeyCifrata'))
+  assert.ok(!cleared.includes('calendarUrlCifrata'))
 })
 
 test('a note changed in its own file does not skip the cleanup of old chats', () => {

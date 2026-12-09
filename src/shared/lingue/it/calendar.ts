@@ -9,7 +9,13 @@ export const calendar = {
   notSent: '[Appuntamenti o promemoria letti dal Mac: non inviati, il modello è online.]',
   noEvents: 'Nessun evento in quel periodo.',
   /** @param total How many there are in all, @param shown How many are listed. */
-  cut: (total: number, shown: number) => `Ci sono ${total} eventi: qui ne sono elencati ${shown}.`,
+  cut: (total: number, shown: number) => `Ci sono ${total} eventi: qui ci sono i ${shown} più vicini.`,
+  /**
+   * What the model reads when the nearest events filled the cap, so it asks again for the days after.
+   * @param total How many there are, @param shown How many are listed, @param lastDay The last day listed, @param nextDay The day to start the next reading from, counted from today.
+   */
+  cutAgain: (total: number, shown: number, lastDay: string, nextDay: number) =>
+    `Questi sono i ${shown} più vicini, su ${total}. Per i giorni dopo il ${lastDay} richiama leggi_calendario con da_giorno ${nextDay}.`,
   allDay: 'tutto il giorno',
   /** The note the model reads with the events: invitations are written by other people. */
   dataNote:
@@ -23,8 +29,10 @@ export const calendar = {
       'Fioca non ha il permesso di leggere il Calendario. Si dà in Impostazioni di Sistema › Privacy e sicurezza › Calendari.',
     restricted: 'Questo Mac non permette a Fioca di leggere il Calendario.',
     timeout: 'Il permesso del Calendario non è stato dato in tempo.',
+    feedTimeout: 'L’indirizzo del calendario non ha risposto in tempo.',
     noHelper: 'Manca il programma che legge il Calendario: aggiorna Fioca.',
-    failed: 'Il Calendario non si è letto.'
+    failed: 'Il Calendario non si è letto.',
+    noUrl: 'Manca l’indirizzo del calendario. Si mette dal computer, in Impostazioni › Generali.'
   },
   /** The card under an answer that proposes an event, and what the computer says when it cannot add it. */
   event: {
@@ -33,10 +41,14 @@ export const calendar = {
     noHelper: 'Manca il programma che scrive nel Calendario: aggiorna Fioca.',
     cardTitle: 'Aggiungere al Calendario?',
     add: 'Aggiungi',
+    openFile: 'Apri il file',
     no: 'Non ora',
     added: 'Aggiunto al Calendario.',
+    opened: 'File aperto.',
+    fileFailed: 'Il file non si è aperto.',
     dropped: 'Non aggiunto.',
     defaultCalendar: 'Calendario predefinito',
+    fileNote: 'Si apre un file da aggiungere al calendario',
     allDay: 'tutto il giorno',
     /** Short names, month 0 is January, weekday 0 is Sunday. */
     months: ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'],
@@ -67,6 +79,13 @@ export const calendar = {
     adHoc:
       'Hai installato Fioca dal sito: dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso del Calendario. Se la lettura fallisce, si ridà in Impostazioni di Sistema › Privacy e sicurezza › Calendari.',
     openSystem: 'Apri Impostazioni di Sistema',
-    noWeb: 'Non si usa insieme alla ricerca web.'
+    noWeb: 'Non si usa insieme alla ricerca web.',
+    feedTitle: 'Indirizzo del calendario',
+    feedNote:
+      'Quello privato di Google o Outlook. Resta su questo computer, cifrato. Il modello legge gli appuntamenti solo quando glielo chiedi.',
+    feedPlaceholder: 'https://',
+    writeFileTitle: 'Proponi eventi',
+    writeFileText:
+      'Il modello può proporre un appuntamento: compare una scheda e, con «Apri il file», si apre un file da aggiungere al calendario. Non cambia né cancella quelli che ci sono.'
   }
 }

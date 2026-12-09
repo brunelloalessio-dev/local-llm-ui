@@ -100,42 +100,56 @@ export function lastGoodCopy(): PersistedState | null {
   return null
 }
 
-/** A saved key this installation cannot decrypt: it is kept as it is. */
-let unreadableKey = ''
+/** The secrets kept out of clear text, and the name of each encrypted copy on disk. */
+const SECRETS = [
+  ['apiKey', 'apiKeyCifrata'],
+  ['calendarUrl', 'calendarUrlCifrata']
+] as const
+
+/** A saved secret this installation cannot decrypt, kept as it is so a later save does not wipe it. */
+const unreadable: Record<string, string> = {}
 
 /**
- * Decrypts the stored API key.
+ * Decrypts one stored secret.
  *
- * @param encrypted - base64 of the encrypted key
- * @returns the key, or empty if missing or unreadable
+ * @param encrypted - base64 of the encrypted value
+ * @param cipher - the name it is stored under, used to keep it if it cannot be read
+ * @returns the value, or empty if missing or unreadable
  */
-function decrypt(encrypted: unknown): string {
+function decrypt(encrypted: unknown, cipher: string): string {
   if (typeof encrypted !== 'string' || !encrypted) return ''
   try {
     return safeStorage.decryptString(Buffer.from(encrypted, 'base64'))
   } catch {
-    unreadableKey = encrypted
+    unreadable[cipher] = encrypted
     return ''
   }
 }
 
 /**
  * The state as written to disk.
- * ! The server key is not left in clear text in dati.json: the system keychain encrypts it,
- * ! whenever encryption is available.
+ * ! The API key and the private calendar address are not left in clear text in dati.json:
+ * ! the system keychain encrypts them, whenever encryption is available.
  *
  * @returns the object to serialise
  */
 function forDisk(): unknown {
-  const { apiKey } = data.settings
-  if (apiKey) {
-    unreadableKey = ''
-    if (!safeStorage.isEncryptionAvailable()) return data
-    const apiKeyCifrata = safeStorage.encryptString(apiKey).toString('base64')
-    return { ...data, settings: { ...data.settings, apiKey: '', apiKeyCifrata } }
+  const settings: Record<string, unknown> = { ...data.settings }
+  let sealed = false
+  for (const [field, cipher] of SECRETS) {
+    const value = String(settings[field] || '')
+    if (value) {
+      delete unreadable[cipher]
+      if (!safeStorage.isEncryptionAvailable()) continue
+      settings[field] = ''
+      settings[cipher] = safeStorage.encryptString(value).toString('base64')
+      sealed = true
+    } else if (unreadable[cipher]) {
+      settings[cipher] = unreadable[cipher]
+      sealed = true
+    }
   }
-  if (!unreadableKey) return data
-  return { ...data, settings: { ...data.settings, apiKeyCifrata: unreadableKey } }
+  return sealed ? { ...data, settings } : data
 }
 
 /** Writes the state to disk through a temporary file, so a crash cannot leave it half written. */
@@ -179,9 +193,13 @@ function replaceFile(from: string, to: string): void {
 export function readData(path: string): PersistedState | null {
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<PersistedState>
-    const stored = parsed.settings as (Settings & { apiKeyCifrata?: string }) | undefined
+    const stored = parsed.settings as (Settings & { apiKeyCifrata?: string; calendarUrlCifrata?: string }) | undefined
     return {
-      settings: clampSettings({ ...stored, apiKey: stored?.apiKey || decrypt(stored?.apiKeyCifrata) }),
+      settings: clampSettings({
+        ...stored,
+        apiKey: stored?.apiKey || decrypt(stored?.apiKeyCifrata, 'apiKeyCifrata'),
+        calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata')
+      }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
       // ! A missing field stays missing: it marks that the move from the digest is still to do.

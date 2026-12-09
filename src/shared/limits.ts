@@ -48,6 +48,12 @@ export const BACKUP_TURNS_MAX = 40_000
 export const CALENDAR_MAX_DAYS = 60
 /** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */
 export const CALENDAR_MAX_EVENTS = 60
+/** Longest private calendar address. */
+export const CALENDAR_URL_MAX = 2000
+/** Most bytes read from a private calendar address. */
+export const CALENDAR_FEED_MAX_BYTES = 2_000_000
+/** How long a reading of a private calendar address may take, in milliseconds. */
+export const CALENDAR_FEED_TIMEOUT_MS = 20_000
 /** Most reminders one reading of the Reminders app hands to the model (the helper stops at the same number). */
 export const REMINDERS_MAX_ITEMS = 60
 /** Longest title, place and notes of an event the model proposes for the Calendar (the helper clips at the same numbers). */

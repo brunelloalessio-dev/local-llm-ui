@@ -22,6 +22,11 @@ export type EventProposal = {
   notes?: string
   /** A reminder for the Reminders app, not an event: `start` is its due day (and time), `end` equals `start`. */
   reminder?: boolean
+  /**
+   * The confirmation opens an `.ics` file instead of writing to the Mac's Calendar.
+   * Set by the computer that is not a Mac, and only used to choose the words on the card.
+   */
+  opensFile?: boolean
 }
 
 /** The proposal and what was decided about it. */

@@ -3,6 +3,7 @@ import { execFile } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
+import { openEventFile } from './calendarFile'
 import { parseRemindersReading, type RemindersFilter, type RemindersReading } from '../shared/reminders'
 import { parseCreation, type CreationResult, type EventProposal } from '../shared/calendarEvent'
 
@@ -74,7 +75,8 @@ export function readReminders(filter: RemindersFilter, signal: AbortSignal): Pro
 }
 
 /**
- * Adds one event to the Mac's Calendar, through the helper.
+ * Adds one event the user confirmed. On a Mac it goes into the Calendar, or into Reminders when
+ * `event.reminder` is set, through the helper. Elsewhere it opens a file, and a reminder is refused.
  * ! Called only from the click on a card (`decideEvent`): the model never reaches it.
  *
  * @param event - the proposal the user confirmed
@@ -82,6 +84,8 @@ export function readReminders(filter: RemindersFilter, signal: AbortSignal): Pro
  * @returns the calendar it went into, or the reason it was not added
  */
 export function createCalendarEvent(event: EventProposal, signal: AbortSignal): Promise<CreationResult | 'no-helper'> {
+  // A computer without the Apple Calendar opens a file. Reminders stay on the Mac.
+  if (process.platform !== 'darwin') return event.reminder ? Promise.resolve('no-helper') : openEventFile(event)
   const helper = calendarHelperPath()
   if (!helper) return Promise.resolve('no-helper')
   // A reminder goes to the Reminders app: its own command, its own permission.

@@ -7,7 +7,7 @@
 import { linguaValida } from './lingue/index'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
-import { MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
+import { CALENDAR_URL_MAX, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
 import { boundedText, isObject } from './validate'
 
 /** The mode, if it is one of ours. */
@@ -94,6 +94,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   provider: (value) => value === 'ollama' || value === 'openai',
   openaiBaseUrl: isString(2000),
   apiKey: isString(10_000),
+  calendarUrl: isString(CALENDAR_URL_MAX),
   retentionDays: isNumber,
   digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),
   nota: isString(),

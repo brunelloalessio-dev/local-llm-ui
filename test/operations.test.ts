@@ -22,12 +22,22 @@ test('the arguments become the body of the request', () => {
 
 test('from another device the key is not seen and the computer’s fields do not change', () => {
   const service = createService(() => {})
-  updateSettings({ apiKey: 'segreta', ollamaUrl: 'http://127.0.0.1:11434' })
+  updateSettings({
+    apiKey: 'segreta',
+    calendarUrl: 'https://calendar.example/a.ics',
+    ollamaUrl: 'http://127.0.0.1:11434'
+  })
   assert.equal('apiKey' in snapshot({ remoto: true }).settings, false)
+  assert.equal('calendarUrl' in snapshot({ remoto: true }).settings, false)
   assert.equal(snapshot({ remoto: false }).settings.apiKey, 'segreta')
-  service.saveSettings({ ollamaUrl: 'http://altrove:1', apiKey: 'altra', temperature: 1 }, { remoto: true })
+  assert.equal(snapshot({ remoto: false }).settings.calendarUrl, 'https://calendar.example/a.ics')
+  service.saveSettings(
+    { ollamaUrl: 'http://altrove:1', apiKey: 'altra', calendarUrl: 'https://altro.example/a.ics', temperature: 1 },
+    { remoto: true }
+  )
   assert.equal(getSettings().ollamaUrl, 'http://127.0.0.1:11434')
   assert.equal(getSettings().apiKey, 'segreta')
+  assert.equal(getSettings().calendarUrl, 'https://calendar.example/a.ics')
   assert.equal(getSettings().temperature, 1)
 })
 

@@ -2,10 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Sul Mac, in Impostazioni › Generali, il Calendario: se lo accendi, il modello legge i tuoi appuntamenti quando glielo chiedi. Non scrive niente.',
-    'Più foto in un messaggio: fino a quattro, il modello le vede tutte.',
-    'In Impostazioni › Dati c’è il registro degli errori, da copiare o salvare senza dati personali.',
-    'Chiedi in chat «ogni mattina alle 8 dammi le notizie»: compare una scheda, e l’automazione nasce solo se premi «Crea».'
+    'Su Windows, in Impostazioni › Generali, c’è l’indirizzo del calendario: quello privato di Google o Outlook. Il modello legge gli appuntamenti da lì.',
+    '«Apri il file» aggiunge un appuntamento al calendario che usi. I promemoria restano sul Mac.',
+    '«Questa settimana» e «la prossima» sono da lunedì a domenica. Se gli appuntamenti sono più di 60, si vedono i più vicini.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

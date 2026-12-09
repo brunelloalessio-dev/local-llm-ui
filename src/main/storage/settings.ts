@@ -1,3 +1,4 @@
+import { feedUrl, savedCalendarUrl } from '../../shared/ics'
 import { linguaValida } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
 import { defaultPython } from '../paths'
@@ -47,6 +48,7 @@ export function defaultSettings(): Settings {
     provider: 'ollama',
     openaiBaseUrl: '',
     apiKey: '',
+    calendarUrl: '',
     retentionDays: 30,
     digestOra: '',
     nota: '',
@@ -81,6 +83,9 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
   const temperature = Number(src.temperature ?? base.temperature)
   const maxResults = Number(src.maxResults ?? base.maxResults)
   const retentionDays = Number(src.retentionDays ?? base.retentionDays)
+  const calendarUrl = savedCalendarUrl(src.calendarUrl)
+  // On a Mac the switch is the person's. Elsewhere the address is the switch.
+  const calendarOn = process.platform === 'darwin' ? Boolean(src.calendarOn) : feedUrl(calendarUrl) !== null
   return {
     ollamaUrl: String(src.ollamaUrl || base.ollamaUrl).replace(/\/+$/, ''),
     defaultModel: String(src.defaultModel || base.defaultModel),
@@ -94,7 +99,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       : base.maxResults,
     think: Boolean(src.think),
     apriAllAvvio: Boolean(src.apriAllAvvio),
-    calendarOn: Boolean(src.calendarOn),
+    calendarOn,
     calendarWriteOn: Boolean(src.calendarWriteOn),
     remindersOn: Boolean(src.remindersOn),
     soloMac: Boolean(src.soloMac),
@@ -102,6 +107,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     provider: src.provider === 'openai' ? 'openai' : 'ollama',
     openaiBaseUrl: String(src.openaiBaseUrl || '').replace(/\/+$/, ''),
     apiKey: String(src.apiKey || '').trim(),
+    calendarUrl,
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,

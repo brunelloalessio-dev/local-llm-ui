@@ -19,6 +19,7 @@ export let data: PersistedState = {
     provider: 'ollama',
     openaiBaseUrl: '',
     apiKey: '',
+    calendarUrl: '',
     retentionDays: 30,
     digestOra: '',
     nota: '',

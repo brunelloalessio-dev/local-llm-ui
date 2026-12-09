@@ -11,6 +11,11 @@ test('the chat prompt names the Calendar tool and the three reasons it may be mi
     assert.match(prompt, /modello sia online/)
     assert.match(prompt, /ricerca web sia accesa/)
     assert.match(prompt, /spegnere Web/)
+    assert.match(prompt, /un giorno solo/)
+    assert.match(prompt, /la prossima settimana/)
+    assert.match(prompt, /da_giorno -2 e a_giorno 4/)
+    assert.match(prompt, /da_giorno 5 e a_giorno 11/)
+    assert.match(prompt, /più vicini/)
   }
 })
 

@@ -69,7 +69,8 @@ export async function runRemindersCall(
   signal: AbortSignal
 ): Promise<{ trace: ToolTrace; answer: string } | null> {
   const words = computerTexts().reminders
-  if (block) return failure(words.errors[block])
+  // `noUrl` belongs to the private calendar address, never to the Reminders app.
+  if (block) return failure(words.errors[block === 'noUrl' ? 'notHere' : block])
   const reading = await readReminders(remindersFilter(args), signal)
   if (signal.aborted) return null
   if (reading === 'no-helper') return failure(words.errors.noHelper)

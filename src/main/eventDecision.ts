@@ -45,6 +45,7 @@ export async function decideEvent(
       if (result === 'no-helper')
         return { ok: false, errore: reminder ? asked.event.reminder.noHelper : words.noHelper }
       if ('error' in result) {
+        if (!reminder && process.platform !== 'darwin') return { ok: false, errore: words.fileFailed }
         const key = eventError(result.error)
         return { ok: false, errore: reminder ? asked.event.reminder[key] : asked.errors[key] }
       }

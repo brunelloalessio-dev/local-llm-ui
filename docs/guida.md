@@ -113,7 +113,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 
 ## Il Calendario
 
-Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?»): sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
+Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?», «cosa ho la prossima settimana?»): questa settimana e la prossima sono da lunedì a domenica. Sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. Se in quel periodo ce ne sono più di 60, la scheda tiene i più vicini. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
 
 - **Aggiungere un appuntamento:** sotto il Calendario compare «Proponi eventi» (spento di partenza). Acceso, se scrivi «ricordami il dentista giovedì alle 9:30» il modello non scrive nel Calendario: mostra una scheda con il giorno, l'ora e il titolo, e l'evento entra solo quando premi **Aggiungi** (**Non ora** la chiude). Va nel calendario predefinito del Mac. Non cambia e non cancella gli eventi che ci sono. Proporre non legge niente, quindi si può anche con Web acceso o con un modello online.
 - **Promemoria:** lo stesso interruttore (ora «Proponi eventi e promemoria») vale per «ricordami di chiamare Marco domani alle 15». La scheda ha un cerchio da spuntare al posto del giorno; con **Aggiungi** il promemoria va nell'app Promemoria del Mac, nella lista predefinita, con un avviso all'ora indicata (compare anche sull'iPhone se usi iCloud). Il Mac chiede un secondo permesso, quello dei Promemoria. Fioca non cambia e non cancella quelli che ci sono.
@@ -125,6 +125,8 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 - Se scrivi di calendario, agenda o appuntamenti con **Web** acceso, sopra il campo compare un avviso giallo con **Spegni Web**.
 - L'interruttore si cambia solo dal computer; una volta acceso, il modello può leggere il Calendario anche in una chat scritta dal telefono di casa.
 - Il permesso segue la firma dell'app. Con `npm run certificato` (una volta) e `npm run installa` resta tra una versione e l'altra; chi installa il `.dmg` scaricato lo ridà a ogni aggiornamento.
+
+Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online, niente ricerca web). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
 
 ## Storico e progetti
 

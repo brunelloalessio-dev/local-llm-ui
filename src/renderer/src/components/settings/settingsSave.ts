@@ -51,6 +51,7 @@ export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFr
     ollamaUrl: (form.ollamaUrl || '').trim(),
     openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
     apiKey: (form.apiKey || '').trim(),
+    calendarUrl: (form.calendarUrl || '').trim(),
     defaultModel: form.defaultModel.trim(),
     pythonPath,
     numCtx: Number(form.numCtx),

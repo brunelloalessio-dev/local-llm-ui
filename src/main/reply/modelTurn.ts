@@ -274,7 +274,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       live.canPropose,
       live.calendar === null,
       live.events,
-      live.reminders === null
+      live.reminders === null,
+      process.platform === 'darwin' && live.events
     ),
     {
       signal: live.controller.signal,
