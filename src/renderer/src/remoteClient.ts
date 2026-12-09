@@ -261,6 +261,320 @@ const listeners = new Set<(event: ChatEvent) => void>()
 // The client in use, so that a new one can stop the old one.
 let current: { base: string; ferma: () => void } | null = null
 
+// One open client: where it polls, and whether a piece of the stream was missed.
+type Session = {
+  base: string
+  stopped: boolean
+  cursor: number | null
+  gap: boolean
+  pollTimer: number | null
+  polling: boolean
+}
+
+/** Hands an event to everyone who is listening. */
+function emit(event: ChatEvent): void {
+  listeners.forEach((fn) => fn(event))
+}
+
+/**
+ * Plans the next poll in place of the one already planned. None if nobody listens.
+ *
+ * @param session - the client being followed
+ * @param delay - delay in milliseconds
+ * @returns nothing
+ */
+function schedulePoll(session: Session, delay: number): void {
+  if (session.pollTimer !== null) window.clearTimeout(session.pollTimer)
+  session.pollTimer = listeners.size && !session.stopped ? window.setTimeout(() => void poll(session), delay) : null
+}
+
+/**
+ * Follows the computer's answers, also those started from another device.
+ * Asks for the events after the last one received, often while an answer is being written.
+ *
+ * @param session - the client being followed
+ * @returns nothing
+ */
+async function poll(session: Session): Promise<void> {
+  if (session.polling || session.stopped) return
+  session.polling = true
+  let delay = 2000
+  try {
+    const reply = await call<{
+      items?: { n: number; event: ChatEvent }[]
+      ultimo: number
+      primo: number
+      inCorso?: unknown
+    }>(session, `/api/chat/poll?after=${session.cursor ?? -1}`)
+    if (session.stopped) return
+    applyPoll(session, reply)
+    session.gap = false
+    if (reply.inCorso) delay = 400
+  } catch {
+    session.gap = true
+  } finally {
+    session.polling = false
+    schedulePoll(session, delay)
+  }
+}
+
+/**
+ * Applies one poll: a gap reads the whole state again, otherwise the new events are handed out.
+ *
+ * @param session - the client being followed
+ * @param reply - what the computer sent
+ * @returns nothing
+ */
+function applyPoll(
+  session: Session,
+  reply: { items?: { n: number; event: ChatEvent }[]; ultimo: number; primo: number; inCorso?: unknown }
+): void {
+  // After an interruption, or if the computer has already dropped some pieces, read the whole state again.
+  if (session.cursor !== null && (session.gap || reply.ultimo < session.cursor || reply.primo > session.cursor + 1)) {
+    session.cursor = reply.ultimo
+    emit({ type: 'risincronizza' })
+    return
+  }
+  if (session.cursor === null) {
+    session.cursor = reply.ultimo
+    if (reply.inCorso) emit({ type: 'risincronizza' })
+    return
+  }
+  for (const item of reply.items || []) {
+    session.cursor = item.n
+    emit(item.event)
+  }
+}
+
+/**
+ * Adds the access code to a request, if there is one.
+ *
+ * @param init - options for `fetch`
+ * @returns the same options with the `Authorization` header
+ */
+function withCode(init?: RequestInit): RequestInit {
+  const code = savedCode()
+  if (!code) return init || {}
+  const headers = new Headers(init?.headers)
+  headers.set('Authorization', `Bearer ${code}`)
+  return { ...init, headers }
+}
+
+/**
+ * One request to the computer.
+ *
+ * @param session - which computer
+ * @param path - path starting with `/api/`
+ * @param init - options for `fetch`
+ * @param timeout - milliseconds before giving up
+ * @returns the JSON of the answer
+ * @throws If the computer is unreachable or answers with an error. The error carries
+ *   `occupato` true when another answer is already being written.
+ */
+async function call<T>(session: Session, path: string, init?: RequestInit, timeout = 12_000): Promise<T> {
+  let response: Response
+  const abort = new AbortController()
+  const timer = window.setTimeout(() => abort.abort(), timeout)
+  const options = withCode(init)
+  try {
+    response = await fetch(`${session.base}${path}`, {
+      ...options,
+      signal: abort.signal,
+      targetAddressSpace: addressSpaceOf(session.base)
+    } as RequestInit)
+  } catch {
+    throw new Error(pageErrors().cannotReach)
+  } finally {
+    window.clearTimeout(timer)
+  }
+  return readAnswer<T>(response)
+}
+
+/**
+ * Reads the JSON of an answer, or throws. A rejected code drops it and reloads the page.
+ *
+ * @param response - the answer
+ * @returns the JSON
+ */
+async function readAnswer<T>(response: Response): Promise<T> {
+  // The code is no longer valid: drop it and start again from the access screen.
+  if (response.status === 401) {
+    localStorage.removeItem(CODE_KEY)
+    window.location.reload()
+    throw new Error(pageErrors().needLinkFromSettings)
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: string; occupato?: boolean } | null
+    throw Object.assign(new Error(body?.error || pageErrors().computerFailed), {
+      occupato: body?.occupato === true
+    })
+  }
+  return response.json() as Promise<T>
+}
+
+/**
+ * Every operation of the shared table becomes a method that makes its request.
+ *
+ * @param session - which computer
+ * @returns the methods, one per operation name
+ */
+function operationMethods(session: Session): Record<string, (...args: unknown[]) => Promise<unknown>> {
+  return Object.fromEntries(
+    OPERATION_NAMES.map((name) => {
+      const { metodo: method, percorso: path, corpo: body, attesa: timeout } = OPERATIONS[name] as Operation
+      return [
+        name,
+        (...args: unknown[]) =>
+          call(
+            session,
+            path,
+            method === 'POST' ? { method: 'POST', body: JSON.stringify(body(...args)) } : undefined,
+            timeout
+          )
+      ]
+    })
+  )
+}
+
+/**
+ * Sends a message. A failure is an event, so the screen can keep the text and try again.
+ *
+ * @param session - which computer
+ * @param request - the message
+ * @returns nothing
+ */
+function startChat(session: Session, request: ChatStart): void {
+  void (async () => {
+    try {
+      const started = await call<{ after?: number }>(session, '/api/chat', {
+        method: 'POST',
+        body: JSON.stringify(request)
+      })
+      // If nothing was being followed yet, start from where this answer begins.
+      session.cursor ??= started.after ?? null
+      schedulePoll(session, 200)
+    } catch (error) {
+      const busy = (error as { occupato?: boolean }).occupato === true
+      emit({
+        type: 'error',
+        conversationId: request.conversationId,
+        messageId: request.assistantId,
+        message: error instanceof Error ? error.message : `${pageErrors().unreachable}.`,
+        occupato: busy,
+        // `perso`: the message did not get through, so the screen keeps it to send again.
+        perso: !busy
+      })
+    }
+  })()
+}
+
+/**
+ * Asks the computer to stop the answer being written.
+ *
+ * @param session - which computer
+ * @returns nothing
+ */
+function stopChat(session: Session): void {
+  const options = withCode({ method: 'POST' })
+  void fetch(`${session.base}/api/chat/stop`, {
+    ...options,
+    targetAddressSpace: addressSpaceOf(session.base)
+  } as RequestInit)
+    .then(() => schedulePoll(session, 100))
+    .catch(() => undefined)
+}
+
+/**
+ * Subscribes to the events. The first listener starts the poll.
+ *
+ * @param session - which computer
+ * @param callback - receives each event
+ * @returns how to unsubscribe
+ */
+function onChatEvent(session: Session, callback: (event: ChatEvent) => void): () => void {
+  listeners.add(callback)
+  schedulePoll(session, 0)
+  return () => {
+    listeners.delete(callback)
+    if (!listeners.size && session.pollTimer !== null) window.clearTimeout(session.pollTimer)
+  }
+}
+
+/**
+ * Offers the phone's share sheet, or downloads the archive.
+ *
+ * @param defaultName - name without the extension
+ * @param content - the JSON
+ * @returns `{ ok: true }` once the file has been handed over
+ */
+async function saveArchive(defaultName: string, content: string): Promise<{ ok: true }> {
+  const name = `${
+    (defaultName || 'lume-archivio')
+      .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+      .trim()
+      .slice(0, 60) || 'lume-archivio'
+  }.json`.replace(/\.json\.json$/, '.json')
+  const file = new File([content.endsWith('\n') ? content : `${content}\n`], name, { type: 'application/json' })
+  const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
+  if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+    await nav.share({ files: [file], title: pageTexts().computer.save.shareTitle })
+    return { ok: true }
+  }
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+  return { ok: true }
+}
+
+/**
+ * Downloads one answer as Markdown.
+ *
+ * @param defaultName - name without the extension
+ * @param content - the Markdown
+ * @returns `{ ok: true }` once the download has started
+ */
+async function saveMarkdown(defaultName: string, content: string): Promise<{ ok: true }> {
+  const blob = new Blob([content.endsWith('\n') ? content : `${content}\n`], { type: 'text/markdown' })
+  const file = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = file
+  link.download = `${
+    (defaultName || 'risposta')
+      .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
+      .trim()
+      .slice(0, 60) || 'risposta'
+  }.md`
+  link.click()
+  URL.revokeObjectURL(file)
+  return { ok: true }
+}
+
+/**
+ * What the phone does its own way, instead of asking the computer.
+ *
+ * @param session - which computer
+ * @returns the methods that are not in the shared table
+ */
+function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
+  return {
+    kind: 'remote',
+    startChat: (request) => startChat(session, request),
+    stopChat: () => stopChat(session),
+    onChatEvent: (callback) => onChatEvent(session, callback),
+    onCommand: () => () => undefined,
+    salvaFile: saveArchive,
+    exportMarkdown: saveMarkdown,
+    pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
+    openExternal: async (url) => {
+      if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
+    },
+    remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null })
+  }
+}
+
 /**
  * Builds the `LumeApi` that talks to a computer over HTTP, and stops the previous one.
  *
@@ -271,237 +585,24 @@ let current: { base: string; ferma: () => void } | null = null
 function createRemoteApi(url: string): LumeApi {
   const base = url.replace(/\/$/, '')
   current?.ferma()
-  let stopped = false
-  // `cursor` is the number of the last event received, `gap` says some may have been missed,
-  // `pollTimer` is the timer of the next poll and `polling` is true while one is running.
-  let cursor: number | null = null
-  let gap = false
-  let pollTimer: number | null = null
-  let polling = false
-
-  /** Hands an event to everyone who is listening. */
-  const emit = (event: ChatEvent) => listeners.forEach((fn) => fn(event))
-
-  /**
-   * Plans the next poll in place of the one already planned. None if nobody listens.
-   *
-   * @param delay Delay in milliseconds.
-   */
-  function schedulePoll(delay: number): void {
-    if (pollTimer !== null) window.clearTimeout(pollTimer)
-    pollTimer = listeners.size && !stopped ? window.setTimeout(() => void poll(), delay) : null
-  }
-
+  const session: Session = { base, stopped: false, cursor: null, gap: false, pollTimer: null, polling: false }
   current = {
     base,
     /** Ends the polling of this client for good. */
     ferma: () => {
-      stopped = true
-      if (pollTimer !== null) window.clearTimeout(pollTimer)
-      pollTimer = null
+      session.stopped = true
+      if (session.pollTimer !== null) window.clearTimeout(session.pollTimer)
+      session.pollTimer = null
     }
   }
-
-  /**
-   * Follows the computer's answers, also those started from another device.
-   * Asks for the events after the last one received, often while an answer is being written.
-   */
-  async function poll(): Promise<void> {
-    if (polling || stopped) return
-    polling = true
-    let delay = 2000
-    try {
-      const reply = await call<{
-        items?: { n: number; event: ChatEvent }[]
-        ultimo: number
-        primo: number
-        inCorso?: unknown
-      }>(`/api/chat/poll?after=${cursor ?? -1}`)
-      if (stopped) return
-      // After an interruption, or if the computer has already dropped some pieces, read the whole state again.
-      if (cursor !== null && (gap || reply.ultimo < cursor || reply.primo > cursor + 1)) {
-        cursor = reply.ultimo
-        emit({ type: 'risincronizza' })
-      } else if (cursor === null) {
-        cursor = reply.ultimo
-        if (reply.inCorso) emit({ type: 'risincronizza' })
-      } else {
-        for (const item of reply.items || []) {
-          cursor = item.n
-          emit(item.event)
-        }
-      }
-      gap = false
-      if (reply.inCorso) delay = 400
-    } catch {
-      gap = true
-    } finally {
-      polling = false
-      schedulePoll(delay)
-    }
-  }
-
-  // A phone picked up again has missed some pieces.
+  // A phone picked up again has missed some pieces. One listener per client, as before.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !listeners.size) return
-    gap = true
-    schedulePoll(0)
+    session.gap = true
+    schedulePoll(session, 0)
   })
-
-  /**
-   * Adds the access code to a request, if there is one.
-   *
-   * @param init Options for `fetch`.
-   * @returns The same options with the `Authorization` header.
-   */
-  function withCode(init?: RequestInit): RequestInit {
-    const code = savedCode()
-    if (!code) return init || {}
-    const headers = new Headers(init?.headers)
-    headers.set('Authorization', `Bearer ${code}`)
-    return { ...init, headers }
-  }
-
-  /**
-   * One request to the computer.
-   *
-   * @param path Path starting with `/api/`.
-   * @param init Options for `fetch`.
-   * @param timeout Milliseconds before giving up.
-   * @returns The JSON of the answer.
-   * @throws If the computer is unreachable or answers with an error. The error carries
-   *   `occupato` true when another answer is already being written.
-   */
-  async function call<T>(path: string, init?: RequestInit, timeout = 12_000): Promise<T> {
-    let response: Response
-    const abort = new AbortController()
-    const timer = window.setTimeout(() => abort.abort(), timeout)
-    const options = withCode(init)
-    try {
-      response = await fetch(`${base}${path}`, {
-        ...options,
-        signal: abort.signal,
-        targetAddressSpace: addressSpaceOf(base)
-      } as RequestInit)
-    } catch {
-      throw new Error(pageErrors().cannotReach)
-    } finally {
-      window.clearTimeout(timer)
-    }
-    // The code is no longer valid: drop it and start again from the access screen.
-    if (response.status === 401) {
-      localStorage.removeItem(CODE_KEY)
-      window.location.reload()
-      throw new Error(pageErrors().needLinkFromSettings)
-    }
-    if (!response.ok) {
-      const body = (await response.json().catch(() => null)) as { error?: string; occupato?: boolean } | null
-      throw Object.assign(new Error(body?.error || pageErrors().computerFailed), {
-        occupato: body?.occupato === true
-      })
-    }
-    return response.json() as Promise<T>
-  }
-
-  // Every operation of the shared table becomes a method that makes its request.
-  const operations = Object.fromEntries(
-    OPERATION_NAMES.map((name) => {
-      const { metodo: method, percorso: path, corpo: body, attesa: timeout } = OPERATIONS[name] as Operation
-      return [
-        name,
-        (...args: unknown[]) =>
-          call(path, method === 'POST' ? { method: 'POST', body: JSON.stringify(body(...args)) } : undefined, timeout)
-      ]
-    })
-  )
-
-  /** What the phone does its own way, instead of asking the computer. */
-  const own: Omit<LumeApi, OperationName> = {
-    kind: 'remote',
-    startChat: (request: ChatStart) => {
-      void (async () => {
-        try {
-          const started = await call<{ after?: number }>('/api/chat', { method: 'POST', body: JSON.stringify(request) })
-          // If nothing was being followed yet, start from where this answer begins.
-          cursor ??= started.after ?? null
-          schedulePoll(200)
-        } catch (error) {
-          const busy = (error as { occupato?: boolean }).occupato === true
-          emit({
-            type: 'error',
-            conversationId: request.conversationId,
-            messageId: request.assistantId,
-            message: error instanceof Error ? error.message : `${pageErrors().unreachable}.`,
-            occupato: busy,
-            // `perso`: the message did not get through, so the screen keeps it to send again.
-            perso: !busy
-          })
-        }
-      })()
-    },
-    stopChat: () => {
-      const options = withCode({ method: 'POST' })
-      void fetch(`${base}/api/chat/stop`, {
-        ...options,
-        targetAddressSpace: addressSpaceOf(base)
-      } as RequestInit)
-        .then(() => schedulePoll(100))
-        .catch(() => undefined)
-    },
-    onChatEvent: (callback) => {
-      listeners.add(callback)
-      schedulePoll(0)
-      return () => {
-        listeners.delete(callback)
-        if (!listeners.size && pollTimer !== null) window.clearTimeout(pollTimer)
-      }
-    },
-    onCommand: () => () => undefined,
-    // The phone offers its share sheet; elsewhere the file is downloaded.
-    salvaFile: async (defaultName, content) => {
-      const name = `${
-        (defaultName || 'lume-archivio')
-          .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
-          .trim()
-          .slice(0, 60) || 'lume-archivio'
-      }.json`.replace(/\.json\.json$/, '.json')
-      const file = new File([content.endsWith('\n') ? content : `${content}\n`], name, { type: 'application/json' })
-      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
-      if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: pageTexts().computer.save.shareTitle })
-        return { ok: true }
-      }
-      const url = URL.createObjectURL(file)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = name
-      link.click()
-      URL.revokeObjectURL(url)
-      return { ok: true }
-    },
-    exportMarkdown: async (defaultName, content) => {
-      const blob = new Blob([content.endsWith('\n') ? content : `${content}\n`], { type: 'text/markdown' })
-      const file = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = file
-      link.download = `${
-        (defaultName || 'risposta')
-          .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
-          .trim()
-          .slice(0, 60) || 'risposta'
-      }.md`
-      link.click()
-      URL.revokeObjectURL(file)
-      return { ok: true }
-    },
-    pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
-    openExternal: async (url) => {
-      if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')
-    },
-    remoteInfo: async (): Promise<RemoteInfo> => ({ role: 'client', lanLink: null })
-  }
-  schedulePoll(0)
-  return { ...operations, ...own } as unknown as LumeApi
+  schedulePoll(session, 0)
+  return { ...operationMethods(session), ...phoneMethods(session) } as unknown as LumeApi
 }
 
 /**
