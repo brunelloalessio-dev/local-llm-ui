@@ -1,11 +1,14 @@
+import { isObject } from './validate'
+
 /**
  * Reads the JSON the model writes after an answer: facts to remember, follow-up
  * questions and the chat title.
  *
  * @param raw Model output, which may have text around the JSON.
+ * @param message What the user wrote: a memory line is kept only if its quote is in here.
  * @returns Trimmed and capped lists; empty ones if nothing can be read.
  */
-export function readReplyTail(raw: string): { memoria: string[]; seguiti: string[]; titolo?: string } {
+export function readReplyTail(raw: string, message: string): { memoria: string[]; seguiti: string[]; titolo?: string } {
   const start = raw.indexOf('{')
   const end = raw.lastIndexOf('}')
   if (start < 0 || end <= start) return { memoria: [], seguiti: [] }
@@ -13,7 +16,7 @@ export function readReplyTail(raw: string): { memoria: string[]; seguiti: string
     const data = JSON.parse(raw.slice(start, end + 1)) as { memoria?: unknown; seguiti?: unknown; titolo?: unknown }
     const title = cleanTitle(data.titolo)
     return {
-      memoria: entries(data.memoria, 2, 160),
+      memoria: quotedFacts(data.memoria, message),
       seguiti: entries(data.seguiti, 3, 120),
       ...(title ? { titolo: title } : {})
     }
@@ -52,4 +55,34 @@ function entries(value: unknown, max: number, letters: number): string[] {
     .filter(Boolean)
     .slice(0, max)
     .map((item) => item.slice(0, letters))
+}
+
+/** Shortest quote that counts as proof: below this, any common word would match. */
+const MIN_QUOTE = 8
+
+/** Lower case, single spaces: so the quote matches even if the model changed spacing. */
+const flat = (text: string): string => text.replace(/\s+/g, ' ').trim().toLowerCase()
+
+/**
+ * Keeps the memory lines the user really said. Each item must be `{frase, fonte}` where
+ * `fonte` is a quote that appears in the user's own message; anything else (plain strings,
+ * facts taken from the answer, invented quotes) is dropped.
+ *
+ * @param value Anything.
+ * @param message What the user wrote.
+ * @returns At most two lines of 160 letters.
+ */
+function quotedFacts(value: unknown, message: string): string[] {
+  if (!Array.isArray(value)) return []
+  const said = flat(message)
+  const kept = value.filter((item): item is Record<string, unknown> => {
+    if (!isObject(item)) return false
+    const quote = flat(String(item.fonte ?? ''))
+    return quote.length >= MIN_QUOTE && said.includes(quote)
+  })
+  return entries(
+    kept.map((item) => item.frase),
+    2,
+    160
+  )
 }

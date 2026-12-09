@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.36.1 — 2026-12-09
+
+- **«Tieni in nota» propone meno cose inventate:** una frase da ricordare compare solo se l'hai scritta tu, parlando di te, nel messaggio. Non nasce più da notizie, risposte o domande su un argomento.
+
 ## 1.36.0 — 2026-12-09
 
 - **Aggiungere un appuntamento al Calendario:** in Impostazioni › Generali, sotto «Calendario», «Proponi eventi» (spento di partenza). Chiedi «ricordami il dentista giovedì alle 9:30» e compare una scheda con il giorno, l'ora e il titolo: l'evento entra nel Calendario solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono. Solo sul Mac.

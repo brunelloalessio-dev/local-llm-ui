@@ -9,8 +9,8 @@ import { titleFrom } from './request'
 
 /** Prompt for the extra request after an answer: new memory lines, follow-ups and a title, as JSON. */
 const TAIL_PROMPT = `Rispondi soltanto con un oggetto JSON, senza testo intorno.
-Forma: {"memoria":[],"seguiti":[],"titolo":""}
-memoria: zero, una o due frasi nuove e stabili sull'utente (dove vive, gusti, lavoro, progetti), nella lingua del messaggio. Niente notizie, niente fatti del giorno, niente cose già scritte nella nota. Ogni frase sta in 140 caratteri. Se non c'è niente, array vuoto.
+Forma: {"memoria":[],"seguiti":[],"titolo":""}; ogni voce di memoria è {"frase":"","fonte":""}.
+memoria: quasi sempre vuota. Solo se nel Messaggio l'utente dice di sé, in prima persona, qualcosa di stabile (dove vive, gusti, lavoro, progetti): al massimo due voci {"frase":"...","fonte":"..."}. "fonte" copia le parole esatte scritte dall'utente nel Messaggio. Mai fatti presi dalla Risposta, da notizie o da pagine web; niente cose già scritte nella nota; niente se il Messaggio è solo una domanda su un argomento. "frase" sta in 140 caratteri, nella lingua del messaggio. Se non c'è niente, array vuoto.
 seguiti: tre messaggi brevi che l'utente potrebbe scrivere adesso per continuare, concreti, nella lingua del messaggio, massimo 90 caratteri. Non scrivere "dimmi di più".
 titolo: di che cosa parla questo scambio, da 2 a 6 parole nella lingua del messaggio, senza virgolette e senza punto.`
 
@@ -58,7 +58,7 @@ export async function suggest(
       emit(empty)
       return
     }
-    const tail = readReplyTail(raw)
+    const tail = readReplyTail(raw, question)
     message.seguiti = tail.seguiti
     if (tail.memoria.length) message.memoria = { righe: tail.memoria, stato: 'proposta' }
     // The title is chosen on the first exchange and only over the provisional one: a typed one stays.

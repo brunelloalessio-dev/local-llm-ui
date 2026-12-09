@@ -160,13 +160,29 @@ test('the long text of a page read leaves the context', () => {
 })
 
 test('the tail keeps at most three follow-ups and two facts', () => {
-  const tail = readReplyTail('prima {"memoria":["a","b","c"],"seguiti":["1","2","3","4"]} dopo')
+  const tail = readReplyTail(
+    'prima {"memoria":[{"frase":"a","fonte":"abito a Torino"},{"frase":"b","fonte":"Abito  a   Torino"},{"frase":"c","fonte":"abito a Torino"}],"seguiti":["1","2","3","4"]} dopo',
+    'Ciao, abito a Torino da anni'
+  )
   assert.equal(tail.memoria.length, 2)
   assert.equal(tail.seguiti.length, 3)
-  assert.deepEqual(readReplyTail('niente'), { memoria: [], seguiti: [] })
-  assert.equal(readReplyTail('{"titolo":"«Pane in casa»."}').titolo, 'Pane in casa')
-  assert.equal(readReplyTail('{"titolo":"Il film «Dune»"}').titolo, 'Il film «Dune»')
-  assert.equal(readReplyTail('{"titolo":"  "}').titolo, undefined)
+  assert.deepEqual(readReplyTail('niente', 'ciao'), { memoria: [], seguiti: [] })
+  assert.equal(readReplyTail('{"titolo":"«Pane in casa»."}', '').titolo, 'Pane in casa')
+  assert.equal(readReplyTail('{"titolo":"Il film «Dune»"}', '').titolo, 'Il film «Dune»')
+  assert.equal(readReplyTail('{"titolo":"  "}', '').titolo, undefined)
+})
+
+test('a memory line needs a quote that the user really wrote', () => {
+  const message = 'Che tempo fa a Roma? Io lavoro come infermiera.'
+  const memory = (raw: string): string[] => readReplyTail(raw, message).memoria
+  assert.deepEqual(memory('{"memoria":[{"frase":"Lavora come infermiera","fonte":"lavoro come infermiera"}]}'), [
+    'Lavora come infermiera'
+  ])
+  // Plain strings, invented quotes and quotes that are too short are dropped.
+  assert.deepEqual(memory('{"memoria":["Vive a Roma"]}'), [])
+  assert.deepEqual(memory('{"memoria":[{"frase":"Ama il caffè","fonte":"amo il caffè"}]}'), [])
+  assert.deepEqual(memory('{"memoria":[{"frase":"x","fonte":"Roma"}]}'), [])
+  assert.deepEqual(memory('{"memoria":[null,{"frase":"x"}]}'), [])
 })
 
 test('a copy that is not Lume’s is refused', () => {
