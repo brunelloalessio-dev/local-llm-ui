@@ -13,6 +13,7 @@ import { news } from './it/news'
 import { impostazioni } from './it/settings'
 import { chiEntra, telefono, qr } from './it/phone'
 import { barra } from './it/sidebar'
+import { palette } from './it/palette'
 import { casella, allegati, dettatura } from './it/composer'
 
 export const it = {
@@ -60,6 +61,7 @@ export const it = {
   setup,
   tries,
   barra,
+  palette,
   casella,
   allegati,
   dettatura,

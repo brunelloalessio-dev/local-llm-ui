@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react'
+import { Search } from 'lucide-react'
+import { useLanguage } from '../../language'
+import type { PaletteItem } from './paletteItems'
+
+/**
+ * The open palette: a field and one list of chats and commands, to move with the arrows.
+ *
+ * ! The class palette-panel tells the chat a dialog is open, so its find shortcut stays off.
+ *
+ * @param props.items builds the lines for what was typed
+ * @param props.onClose closes the palette, after a line was chosen or not
+ * @returns the shade and the dialog
+ */
+export function PaletteDialog({ items, onClose }: { items: (query: string) => PaletteItem[]; onClose: () => void }) {
+  const labels = useLanguage().testi.palette
+  const [query, setQuery] = useState('')
+  const [current, setCurrent] = useState(0)
+  const list = useRef<HTMLDivElement>(null)
+  const lines = items(query)
+  const at = Math.min(current, Math.max(lines.length - 1, 0))
+
+  // Keep the chosen line in view while moving with the arrows.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [at, query])
+
+  /**
+   * Arrows move, Enter runs the chosen line, Escape closes.
+   *
+   * @param event the key pressed in the field
+   */
+  function onKey(event: React.KeyboardEvent) {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!lines.length) return
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      setCurrent((at + step + lines.length) % lines.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      const line = lines[at]
+      if (!line) return
+      onClose()
+      line.run()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+    }
+  }
+
+  const chats = lines.filter((line) => line.kind === 'chat')
+  const commands = lines.filter((line) => line.kind === 'command')
+  /** One heading and its lines. */
+  const section = (title: string, group: PaletteItem[]) =>
+    group.length > 0 && (
+      <div role="group" aria-label={title} className="mb-1">
+        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-white/35">{title}</p>
+        {group.map((line) => {
+          const selected = lines[at]?.id === line.id
+          const Icon = line.icon
+          return (
+            <button
+              key={line.id}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onMouseMove={() => setCurrent(lines.indexOf(line))}
+              onClick={() => {
+                onClose()
+                line.run()
+              }}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${selected ? 'bg-white/10 text-white' : 'text-white/80'}`}
+            >
+              {Icon && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white/55" />}
+              <span className="truncate">{line.label}</span>
+              {line.hint && <span className="min-w-0 flex-1 truncate text-xs text-white/40">{line.hint}</span>}
+            </button>
+          )
+        })}
+      </div>
+    )
+
+  return (
+    <div
+      className="sheet-shade fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-3 pt-[12vh] sm:p-6 sm:pt-[14vh]"
+      onMouseDown={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={labels.titolo}
+        className="palette-panel app-no-drag flex max-h-[min(520px,76dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141414] shadow-2xl"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <label className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
+          <Search size={16} className="shrink-0 text-white/40" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setCurrent(0)
+            }}
+            onKeyDown={onKey}
+            placeholder={labels.cerca}
+            aria-label={labels.cerca}
+            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35"
+          />
+        </label>
+        <div ref={list} role="listbox" aria-label={labels.titolo} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+          {section(labels.chat, chats)}
+          {section(labels.comandi, commands)}
+          {lines.length === 0 && (
+            <p className="px-3 py-6 text-center text-sm text-white/40">{labels.nessunRisultato}</p>
+          )}
+        </div>
+        <p className="hidden border-t border-white/[0.07] px-4 py-2 text-xs text-white/35 md:block">{labels.tasti}</p>
+      </div>
+    </div>
+  )
+}

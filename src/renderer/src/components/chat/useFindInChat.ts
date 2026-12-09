@@ -48,7 +48,7 @@ export function useFindInChat(initialSearch: string | undefined) {
     const onKey = (event: KeyboardEvent) => {
       const command = mac ? event.metaKey : event.ctrlKey
       if (!command || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
-      if (document.querySelector('.sheet-panel')) return
+      if (document.querySelector('.sheet-panel, .palette-panel')) return
       event.preventDefault()
       setOpen(true)
       requestAnimationFrame(() => {

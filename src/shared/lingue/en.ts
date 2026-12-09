@@ -14,6 +14,7 @@ import { news } from './en/news'
 import { impostazioni } from './en/settings'
 import { chiEntra, telefono, qr } from './en/phone'
 import { barra } from './en/sidebar'
+import { palette } from './en/palette'
 import { casella, allegati, dettatura } from './en/composer'
 
 export const en: Testi = {
@@ -61,6 +62,7 @@ export const en: Testi = {
   setup,
   tries,
   barra,
+  palette,
   casella,
   allegati,
   dettatura,

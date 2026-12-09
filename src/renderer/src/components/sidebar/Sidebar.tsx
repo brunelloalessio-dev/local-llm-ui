@@ -1,5 +1,6 @@
 import { Clock, Plus, Search, X } from 'lucide-react'
 import { projectsOf } from '../../../../shared/notebooks'
+import { CommandPalette } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
@@ -94,6 +95,7 @@ export function Sidebar() {
           )}
         </nav>
         <SidebarFooter />
+        <CommandPalette />
       </aside>
     </ListViewContext.Provider>
   )

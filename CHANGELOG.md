@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.27.0 — 2026-12-09
+
+- **⌘K (Ctrl+K su Windows e dal browser) apre un riquadro per saltare a una chat o a un comando.** Si scrive una parte del titolo o una parola dentro la chat, si sceglie con le frecce e Invio apre; ci sono anche Nuova chat, Impostazioni, Automazioni e Prime prove.
+
 ## 1.26.0 — 2026-12-09
 
 - In Impostazioni → Modello c’è **l’elenco dei modelli sul computer, con quanto spazio occupano**. Si può scegliere quello delle chat nuove o eliminarne uno, dopo una conferma.

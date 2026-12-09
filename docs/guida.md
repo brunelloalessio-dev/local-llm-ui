@@ -31,6 +31,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Stu
 ## Scrivere
 
 - **Invio** manda, **Maiusc+Invio** va a capo. **Stop**, o **Esc**, ferma la risposta: quello che è già scritto resta.
+- ⌘K (Ctrl+K su Windows e nel browser) apre un riquadro per saltare a una chat, anche da una parola scritta dentro, o a un comando: Nuova chat, Impostazioni, Automazioni, Prime prove. Frecce per scegliere, Invio per aprire, Esc per chiudere.
 - Nella finestra, ⌘F (Ctrl+F su Windows) cerca nella chat, il menu **Vista** ingrandisce il testo, e la finestra si riapre dove l'avevi lasciata. Su Windows il menu compare premendo **Alt**.
 - La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
 - **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita resta una riga sola sopra la risposta, per esempio **Ragionato 12 s · Ho letto 3 pagine**, che si può aprire; le fonti stanno sotto. Al massimo 8 passaggi.

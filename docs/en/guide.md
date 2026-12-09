@@ -58,6 +58,7 @@ In the settings you can switch **Server del modello** (Model server) to a server
 ## Writing
 
 - **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays.
+- ⌘K (Ctrl+K on Windows and in the browser) opens a box to jump to a chat, even by a word written inside it, or to a command: New chat, Settings, Automations, First tries. Arrows to choose, Enter to open, Esc to close.
 - In the app window, ⌘F (Ctrl+F on Windows) searches the chat, the **Vista** (View) menu makes the text bigger, and the window reopens where you left it. On Windows press **Alt** to show the menu.
 - The pen at the top right starts a new chat (⌘N on Mac, Ctrl+N on Windows). The previous conversation rises as sparks into the candle, which then follows your mouse or finger and brightens as you type. If your system is set to reduce motion, everything stays still.
 - **Web** is on for new chats. The model searches for facts and news, not to rewrite or explain. While it works, next to the candle you read what it is doing and the sites it reads appear one by one. When the answer is done a single line stays above it, for example **Ragionato 12 s · Ho letto 3 pagine** (Thought for 12 s · I read 3 pages), which you can open; the sources are underneath. At most 8 rounds.
