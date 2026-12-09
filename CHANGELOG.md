@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.41.0 — 2026-12-09
+
+- **Quattro documenti per messaggio:** dal «+», incollati o trascinati, si allegano fino a quattro documenti insieme.
+- **Domande su una cartella:** scrivendo il percorso nella finestra, dopo il permesso, Fioca legge i file di quel livello (testo, PDF, Word ed Excel), fino a 20 file e 150.000 caratteri. Le sottocartelle restano solo nomi. Se il testo non entra nel contesto, lo legge a parti.
+
 ## 1.40.0 — 2026-12-09
 
 - **Calendario su Windows:** in Impostazioni › Generali, «Indirizzo del calendario», quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì. «Proponi eventi» mostra la scheda: «Apri il file» apre un file da aggiungere al calendario. I promemoria restano sul Mac.

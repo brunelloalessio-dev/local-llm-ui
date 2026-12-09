@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Su Windows, in Impostazioni › Generali, c’è l’indirizzo del calendario: quello privato di Google o Outlook. Il modello legge gli appuntamenti da lì.',
-    '«Apri il file» aggiunge un appuntamento al calendario che usi. I promemoria restano sul Mac.',
-    '«Questa settimana» e «la prossima» sono da lunedì a domenica. Se gli appuntamenti sono più di 60, si vedono i più vicini.'
+    'Si allegano fino a quattro documenti per messaggio.',
+    'Scrivendo il percorso di una cartella, Fioca legge i file di quel livello: testo, PDF, Word ed Excel.',
+    'Le sottocartelle restano solo nomi. Se il testo è lungo, lo legge a parti.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',
