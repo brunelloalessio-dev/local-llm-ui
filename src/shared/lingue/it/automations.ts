@@ -116,11 +116,11 @@ export const automations = {
       richiesta:
         'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.'
     },
-    // There is no calendar yet: without the ban the model would fill the week with made-up events.
+    // ! The request must keep the ban on invented events: the readings can be switched off or blocked, and then the model would fill the week with made-up ones.
     'pronta-settimana': {
       nome: 'La mia settimana',
       richiesta:
-        'Prepariamo la mia settimana. Parti da quello che ricordi di me e dimmi in poche righe cosa conviene tenere presente; se non ricordi niente di utile, dillo. Non hai il mio calendario: non inventare impegni, date o scadenze. Poi chiedimi quali impegni ho questa settimana.'
+        'Prepariamo la mia settimana. Leggi il mio Calendario dei prossimi 7 giorni e i miei promemoria in ritardo o di questa settimana, e riassumili in poche righe: un giorno per volta, poi cosa è in ritardo. Aggiungi quello che ricordi di me solo se serve. Se non riesci a leggere il Calendario o i promemoria, dillo in una riga e chiedimi quali impegni ho: non inventare mai impegni, date o scadenze.'
     }
   }
 }

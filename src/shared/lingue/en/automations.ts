@@ -81,7 +81,7 @@ export const automations: Testi['automations'] = {
     'pronta-settimana': {
       nome: 'My week',
       richiesta:
-        'Let’s get my week ready. Start from what you remember about me and tell me in a few lines what is worth keeping in mind; if you remember nothing useful, say so. You do not have my calendar: do not make up appointments, dates or deadlines. Then ask me what I have on this week.'
+        'Let’s get my week ready. Read my Calendar for the next 7 days and my reminders that are late or due this week, and sum them up in a few lines: one day at a time, then what is late. Add what you remember about me only if it helps. If you cannot read the Calendar or the reminders, say so in one line and ask me what I have on: never make up appointments, dates or deadlines.'
     }
   }
 }

@@ -102,7 +102,7 @@ Testi che usi spesso, da salvare una volta. Si aprono da **I miei prompt**, nell
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
-- Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: parte da quello che Fioca ricorda e ti chiede gli impegni, perché non vede il tuo calendario). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
+- Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
 - Puoi anche chiederla scrivendo in chat, per esempio «ogni mattina alle 8 dammi le notizie»: sotto la risposta compare una scheda con ora, giorni e richiesta. **Crea** la accende, **Cambia** la apre in Automazioni per ritoccarla, **No** la scarta. Senza il tuo sì non si crea niente. Nelle chat preparate da un'automazione non si propone.

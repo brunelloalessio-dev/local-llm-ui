@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.39.0 — 2026-12-09
+
+- **«La mia settimana» legge il Calendario e i promemoria:** il lunedì alle 7:00 l'automazione pronta riassume i prossimi 7 giorni del Calendario e i promemoria in ritardo o della settimana. Se la lettura è spenta o non disponibile, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene il testo di prima: per avere il nuovo, eliminala e riaccendila tra le pronte.
+
 ## 1.38.0 — 2026-12-09
 
 - **Leggere i promemoria:** con il nuovo interruttore «Leggi i promemoria» (Impostazioni › Generali, spento di partenza) puoi chiedere «ho promemoria da fare oggi?», «cosa è in ritardo?» o «cosa ho questa settimana?». Fioca li legge dall'app Promemoria e li mostra sopra la risposta. Non li cambia e non ne spunta nessuno. Come per il Calendario, non si usa con un modello online né con la ricerca web accesa.
