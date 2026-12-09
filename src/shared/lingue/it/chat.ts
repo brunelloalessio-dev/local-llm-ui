@@ -53,6 +53,8 @@ export const chat = {
   /** File name of an exported answer with no first line. */
   answerName: 'risposta',
   exportMarkdown: 'Esporta .md',
+  exportChat: 'Esporta la chat (.md)',
+  chatName: 'chat',
   more: 'Altro',
   shorter: 'Più corta',
   simpler: 'Più semplice',

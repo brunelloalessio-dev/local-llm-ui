@@ -94,7 +94,7 @@ To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Cop
 
 A **table** has its own **Copia** (Copy) button at the top: pasted into Excel, Numbers or Google Sheets it fills the cells. A cell the sheet would calculate as a formula (for example one starting with `=`) arrives with an apostrophe in front, so it stays text.
 
-Under every answer there are two prominent buttons, **Copia** (Copy) and (on the last one) **Rifai** (Redo), and an **Altro** (More) menu with **Condividi** (Share), **Esporta .md** (Export as Markdown) and **Dirama** (Branch). The last answer also has:
+Under every answer there are two prominent buttons, **Copia** (Copy) and (on the last one) **Rifai** (Redo), and an **Altro** (More) menu with **Condividi** (Share), **Esporta .md** (Export the answer as Markdown), **Esporta la chat (.md)** (Export the whole chat as Markdown) and **Dirama** (Branch). The last answer also has:
 
 - **Rifai**, which writes another one and keeps the two before it: the arrows move between them, with the name of the model that wrote each. The arrow next to Rifai redoes it with another model (the chat then keeps it). The model remembers the latest one.
 - **Più corta** (Shorter), **Più semplice** (Simpler) and **Traduci** (Translate: Italian, English, Spanish, French, German): they rewrite the last answer without you having to ask. The chat shows no request of yours; the earlier answer stays among the versions, so you can go back.

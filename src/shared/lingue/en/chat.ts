@@ -49,6 +49,8 @@ export const chat: typeof model = {
   read: 'Read aloud',
   answerName: 'answer',
   exportMarkdown: 'Export .md',
+  exportChat: 'Export the chat (.md)',
+  chatName: 'chat',
   more: 'More',
   shorter: 'Shorter',
   simpler: 'Simpler',

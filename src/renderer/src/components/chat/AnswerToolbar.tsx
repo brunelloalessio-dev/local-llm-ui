@@ -1,5 +1,6 @@
 import { branchBlocked } from '../../../../shared/summary'
 import { TRANSLATE_TARGETS } from '../../../../shared/rewrite'
+import { chatText } from './messages'
 import { copyText, shareText } from './share'
 import { readAloud } from '../../readAloud'
 import { RetryMenu } from './RetryMenu'
@@ -43,6 +44,14 @@ export function AnswerToolbar() {
       onPick: () => {
         const name = shown.content.split('\n').find((line) => line.trim()) || labels.answerName
         void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
+      }
+    },
+    {
+      label: labels.exportChat,
+      onPick: () => {
+        const conversation = view.conversation
+        if (!conversation || conversation.messages.length === 0) return
+        void window.lume.exportMarkdown(conversation.title || labels.chatName, chatText(conversation, labels))
       }
     },
     {

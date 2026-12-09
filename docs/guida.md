@@ -67,7 +67,7 @@ Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come per
 
 Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers o un foglio Google finisce nelle celle. Una cella che il foglio calcolerebbe come formula (per esempio se comincia con `=`) arriva con un apostrofo davanti, così resta testo.
 
-Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** e **Dirama**. L'ultima risposta ha in più:
+Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** (la risposta), **Esporta la chat (.md)** (tutta la conversazione) e **Dirama**. L'ultima risposta ha in più:
 
 - **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra, con il nome del modello che l'ha scritta. Con la freccia accanto a Rifai la rifai con un altro modello (la chat poi lo tiene). Il modello ricorda l'ultima.
 - **Più corta**, **Più semplice** e **Traduci** (italiano, inglese, spagnolo, francese, tedesco): riscrivono l'ultima risposta senza che tu debba chiedere. La chat non mostra nessuna richiesta tua; la risposta di prima resta tra le versioni, così si può tornare indietro.
