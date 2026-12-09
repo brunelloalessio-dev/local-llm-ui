@@ -8,6 +8,9 @@ import { isObject, oneLine, trimmedText } from './validate'
 /** The name of the tool the model calls. */
 export const EVENT_TOOL = 'proponi_evento'
 
+/** The tool that proposes a reminder for the Reminders app: same card, same click. */
+export const REMINDER_TOOL = 'proponi_promemoria'
+
 /** The event as it is saved on the message and shown on the card. Local time, no zone. */
 export type EventProposal = {
   title: string
@@ -17,6 +20,8 @@ export type EventProposal = {
   allDay: boolean
   location?: string
   notes?: string
+  /** A reminder for the Reminders app, not an event: `start` is its due day (and time), `end` equals `start`. */
+  reminder?: boolean
 }
 
 /** The proposal and what was decided about it. */
@@ -120,6 +125,24 @@ function build(
   notes: string
 ): EventProposal {
   return { title, start, end, allDay, ...(location ? { location } : {}), ...(notes ? { notes } : {}) }
+}
+
+/**
+ * Reads what the model passed to the reminder tool.
+ *
+ * @param args - the arguments of the call, not trusted
+ * @returns the proposal (a reminder: `start` and `end` are the due day or moment), or the reason it cannot be used
+ * @example reminderFromArgs({ titolo: 'Chiamare Marco', quando: '2026-12-10 15:00' }) // due 15:00, with an alert
+ */
+export function reminderFromArgs(args: Record<string, unknown>): { proposal: EventProposal } | { errore: string } {
+  const title = oneLine(args.titolo, EVENT_TITLE_MAX)
+  if (!title) return { errore: 'Manca il titolo (campo titolo).' }
+  const due = wallClock(args.quando)
+  if (!due)
+    return { errore: 'Il quando deve essere nel formato aaaa-mm-gg oppure aaaa-mm-gg HH:MM, con una data che esiste.' }
+  const text = wallText(due.minutes, !due.timed)
+  const notes = trimmedText(args.note, EVENT_NOTES_MAX)
+  return { proposal: { ...build(title, text, text, !due.timed, '', notes), reminder: true } }
 }
 
 /**

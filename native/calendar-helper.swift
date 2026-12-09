@@ -1,8 +1,9 @@
 // Reads events from the Mac's Calendar, or adds one, through EventKit. It never changes or deletes an existing event.
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
+//        calendar-helper remind <title> <due> <dateOnly 0|1> <notes>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
 //        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
 // Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
-// ! `create` is started only after the user pressed «Add» on a card: the model never writes by itself.
+// ! `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
 import EventKit
 import Foundation
@@ -54,6 +55,51 @@ func requireAccess() {
         finish(["error": "denied"])
     }
 }
+
+/// Asks for the Reminders permission, with the same answers as `requireAccess`. It is a separate permission in macOS.
+func requireReminderAccess() {
+    switch EKEventStore.authorizationStatus(for: .reminder) {
+    case .fullAccess:
+        break
+    case .notDetermined:
+        var answered = false
+        var granted = false
+        store.requestFullAccessToReminders { ok, _ in granted = ok; answered = true }
+        wait(seconds: 90) { answered }
+        if !answered { finish(["error": "timeout"]) }
+        if !granted { finish(["error": "denied"]) }
+    case .restricted:
+        finish(["error": "restricted"])
+    default:
+        finish(["error": "denied"])
+    }
+}
+
+/// Adds one reminder to the default list of the Reminders app and stops.
+/// A reminder with a time also gets an alert at that time; one with only a day is due that day.
+func createReminder() -> Never {
+    let dateOnly = args[4] == "1"
+    let parser = DateFormatter()
+    parser.locale = Locale(identifier: "en_US_POSIX")
+    parser.dateFormat = dateOnly ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"
+    guard let due = parser.date(from: args[3]), !clip(args[2], 160).isEmpty else { finish(["error": "bad-args"]) }
+    requireReminderAccess()
+    guard let list = store.defaultCalendarForNewReminders(), list.allowsContentModifications else {
+        finish(["error": "no-calendar"])
+    }
+    let reminder = EKReminder(eventStore: store)
+    reminder.calendar = list
+    reminder.title = clip(args[2], 160)
+    let parts: Set<Calendar.Component> = dateOnly ? [.year, .month, .day] : [.year, .month, .day, .hour, .minute]
+    reminder.dueDateComponents = Calendar.current.dateComponents(parts, from: due)
+    if !dateOnly { reminder.addAlarm(EKAlarm(absoluteDate: due)) }
+    let notes = String(args[5].prefix(1000))
+    if !notes.isEmpty { reminder.notes = notes }
+    do { try store.save(reminder, commit: true) } catch { finish(["error": "internal"]) }
+    finish(["ok": true, "calendar": clip(list.title)])
+}
+
+if args.count == 6, args[1] == "remind" { createReminder() }
 
 /// Adds one event to the default calendar of the Mac and stops.
 func createEvent() -> Never {

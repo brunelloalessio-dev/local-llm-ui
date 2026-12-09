@@ -6,7 +6,7 @@ import { ToolError, runTool, type ToolPayload } from '../tools'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
-import { EVENT_TOOL, eventFromArgs } from '../../shared/calendarEvent'
+import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
 import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
 import type { Emit } from './running'
@@ -75,18 +75,19 @@ export async function runToolCall(
     conversation.transcript.push({ role: 'tool', tool_name: PROPOSAL_TOOL, content: answer })
     return { aborted: false, pythonBroken: false }
   }
-  if (call.function.name === EVENT_TOOL && events) {
+  if ((call.function.name === EVENT_TOOL || call.function.name === REMINDER_TOOL) && events) {
     // Only a card under the answer: the user decides, nothing is written here.
-    const parsed = eventFromArgs(args)
+    const reminder = call.function.name === REMINDER_TOOL
+    const parsed = reminder ? reminderFromArgs(args) : eventFromArgs(args)
     // One card per answer: a second call is refused, so the user never has two to confirm.
     const second = draft.calendarEvent !== undefined
     if ('proposal' in parsed && !second) draft.calendarEvent = { proposal: parsed.proposal, state: 'proposed' }
     const answer = second
       ? 'C’è già una scheda in questa risposta: ne propone una alla volta. Dillo all’utente.'
       : 'proposal' in parsed
-        ? 'Scheda mostrata all’utente: aspetta la sua conferma. L’evento non è ancora nel Calendario.'
+        ? `Scheda mostrata all’utente: aspetta la sua conferma. ${reminder ? 'Il promemoria non è ancora in Promemoria.' : 'L’evento non è ancora nel Calendario.'}`
         : `Non riuscito: ${parsed.errore}`
-    conversation.transcript.push({ role: 'tool', tool_name: EVENT_TOOL, content: answer })
+    conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
     return { aborted: false, pythonBroken: false }
   }
   const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'

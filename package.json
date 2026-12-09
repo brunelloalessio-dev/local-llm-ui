@@ -82,6 +82,7 @@
       "gatekeeperAssess": false,
       "hardenedRuntime": false,
       "extendInfo": {
+        "NSRemindersFullAccessUsageDescription": "Fioca aggiunge un promemoria solo quando premi «Aggiungi» su una scheda; non legge, non cambia e non cancella quelli che ci sono. · Fioca adds a reminder only when you press “Add” on a card; it does not read, change or delete the ones already there.",
         "NSCalendarsFullAccessUsageDescription": "Fioca legge gli appuntamenti del Calendario solo quando glielo chiedi, per risponderti. Aggiunge un evento solo quando premi «Aggiungi» su una scheda; non cambia né cancella quelli che ci sono. · Fioca reads your Calendar appointments only when you ask, to answer you. It adds an event only when you press “Add” on a card; it does not change or delete the ones already there."
       },
       "extraResources": [

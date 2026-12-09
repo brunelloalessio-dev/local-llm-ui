@@ -169,6 +169,11 @@ const EVENT_HINT =
   "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già nel Calendario. " +
   "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che aggiungere eventi è spento nelle Impostazioni."
 
+/** Tells the model when to propose a reminder instead of an event. Fixed text, like the others. */
+const REMINDER_HINT =
+  "Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. " +
+  "Per un appuntamento con un'ora di inizio e di fine usa proponi_evento. Se manca il giorno, chiedilo."
+
 /** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
@@ -245,6 +250,7 @@ export function systemPrompt(
       CALCULATOR_HINT,
       CALENDAR_HINT,
       EVENT_HINT,
+      REMINDER_HINT,
       canPropose ? AUTOMATION_HINT : '',
       tone,
       date,

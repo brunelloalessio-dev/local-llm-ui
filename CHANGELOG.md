@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.37.0 — 2026-12-09
+
+- **Promemoria:** con «Proponi eventi e promemoria» acceso, «ricordami di chiamare Marco domani alle 15» mostra una scheda con un cerchio da spuntare, il giorno e l'ora. Con **Aggiungi** il promemoria entra nell'app Promemoria del Mac (e quindi sull'iPhone), con un avviso all'ora indicata. Il Mac chiede un permesso in più, una volta. Non legge né cambia i promemoria che ci sono.
+
 ## 1.36.1 — 2026-12-09
 
 - **«Tieni in nota» propone meno cose inventate:** una frase da ricordare compare solo se l'hai scritta tu, parlando di te, nel messaggio. Non nasce più da notizie, risposte o domande su un argomento.

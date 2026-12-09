@@ -1,5 +1,5 @@
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
-import { EVENT_TOOL } from '../shared/calendarEvent'
+import { EVENT_TOOL, REMINDER_TOOL } from '../shared/calendarEvent'
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
 import { externalService } from '../shared/modelLocation'
 import { CALENDAR_MAX_DAYS } from '../shared/limits'
@@ -109,7 +109,7 @@ const EVENT_TOOL_DEF: ToolDef = {
   function: {
     name: EVENT_TOOL,
     description:
-      "Propone all'utente un appuntamento da aggiungere al Calendario del Mac (per esempio «ricordami il dentista giovedì alle 9:30»). " +
+      "Propone all'utente un appuntamento da aggiungere al Calendario del Mac (per esempio «aggiungi il dentista giovedì alle 9:30»). " +
       "Non scrive niente e non legge il Calendario: l'utente vede una scheda e conferma lui. Usalo solo se chiede di aggiungere un appuntamento; una scheda per risposta. " +
       'Le date sono quelle del suo giorno e della sua ora, calcolate da quella di oggi che trovi in fondo al messaggio.',
     parameters: {
@@ -127,6 +127,30 @@ const EVENT_TOOL_DEF: ToolDef = {
         note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' }
       },
       required: ['titolo', 'inizio']
+    }
+  }
+}
+
+/** The tool that proposes a reminder for the Reminders app. It only draws a card: the user adds it. */
+const REMINDER_TOOL_DEF: ToolDef = {
+  type: 'function',
+  function: {
+    name: REMINDER_TOOL,
+    description:
+      "Propone all'utente un promemoria per l'app Promemoria del Mac (per esempio «ricordami di chiamare Marco domani alle 15»). " +
+      "Non scrive niente: l'utente vede una scheda e conferma lui. Usalo per un «ricordami di…» senza durata né luogo; per un appuntamento da calendario usa proponi_evento. Una scheda per risposta. " +
+      'Le date sono quelle del suo giorno e della sua ora, calcolate da quella di oggi che trovi in fondo al messaggio.',
+    parameters: {
+      type: 'object',
+      properties: {
+        titolo: { type: 'string', description: 'Cosa ricordare, breve.' },
+        quando: {
+          type: 'string',
+          description: 'Scadenza: aaaa-mm-gg HH:MM, per esempio 2026-12-10 15:00. Se non c’è un’ora solo aaaa-mm-gg.'
+        },
+        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' }
+      },
+      required: ['titolo', 'quando']
     }
   }
 }
@@ -151,7 +175,7 @@ export function toolsFor(
 ): ToolDef[] {
   const base = canPropose ? [CALCULATOR_TOOL, PROPOSAL_TOOL_DEF] : [CALCULATOR_TOOL]
   if (calendar) base.push(CALENDAR_TOOL_DEF)
-  if (events) base.push(EVENT_TOOL_DEF)
+  if (events) base.push(EVENT_TOOL_DEF, REMINDER_TOOL_DEF)
   if (!web) return base
   const n = maxResults
   return [

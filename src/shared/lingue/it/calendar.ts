@@ -40,12 +40,24 @@ export const calendar = {
     allDay: 'tutto il giorno',
     /** Short names, month 0 is January, weekday 0 is Sunday. */
     months: ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'],
-    weekdays: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
+    weekdays: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'],
+    /** The same card when the model proposes a reminder for the Reminders app. */
+    reminder: {
+      cardTitle: 'Aggiungere ai Promemoria?',
+      added: 'Aggiunto ai Promemoria.',
+      defaultList: 'Lista predefinita di Promemoria',
+      noHelper: 'Manca il programma che scrive nei Promemoria: aggiorna Fioca.',
+      denied:
+        'Fioca non ha il permesso di scrivere nei Promemoria. Si dà in Impostazioni di Sistema › Privacy e sicurezza › Promemoria.',
+      restricted: 'Questo Mac non permette a Fioca di scrivere nei Promemoria.',
+      timeout: 'Il permesso dei Promemoria non è stato dato in tempo.',
+      failed: 'Il promemoria non è stato aggiunto.'
+    }
   },
   settings: {
-    writeTitle: 'Proponi eventi',
+    writeTitle: 'Proponi eventi e promemoria',
     writeText:
-      'Il modello può proporre un appuntamento: compare una scheda e l’evento entra nel Calendario solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono.',
+      'Il modello può proporre un appuntamento o un promemoria: compare una scheda e va nel Calendario o in Promemoria solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono. Per i promemoria il Mac chiede un secondo permesso.',
     title: 'Calendario',
     text: 'Il modello può leggere gli appuntamenti del Calendario di questo Mac, solo quando glielo chiedi.',
     firstUse: 'Il Mac chiede il permesso la prima volta che serve.',

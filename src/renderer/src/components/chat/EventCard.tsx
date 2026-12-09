@@ -33,8 +33,13 @@ export function EventCard({ message }: { message: UiMessage }) {
   const card = message.calendarEvent
   if (!card) return null
 
+  const reminder = card.proposal.reminder === true
   if (card.state !== 'proposed') {
-    return <p className="mt-3 text-xs text-white/50">{card.state === 'added' ? words.added : words.dropped}</p>
+    return (
+      <p className="mt-3 text-xs text-white/50">
+        {card.state === 'added' ? (reminder ? words.reminder.added : words.added) : words.dropped}
+      </p>
+    )
   }
 
   /**
@@ -53,20 +58,29 @@ export function EventCard({ message }: { message: UiMessage }) {
   const weekday = words.weekdays[new Date(year, month - 1, day).getDay()]
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/45">{words.cardTitle}</p>
+      <p className="text-xs text-white/45">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
       <div className="mt-2 flex items-center gap-3">
-        <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
-          <span className="block text-[10px] leading-3 tracking-wider text-white/55">{words.months[month - 1]}</span>
-          <span className="block text-2xl leading-7 tabular-nums">{day}</span>
-          <span className="block text-[10px] leading-3 text-white/55">{weekday}</span>
-        </div>
+        {reminder ? (
+          // An empty circle, like the one that is ticked in the Reminders app.
+          <span className="ml-3 mr-2 size-6 shrink-0 rounded-full border-2 border-white/40" aria-hidden="true" />
+        ) : (
+          <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
+            <span className="block text-[10px] leading-3 tracking-wider text-white/55">{words.months[month - 1]}</span>
+            <span className="block text-2xl leading-7 tabular-nums">{day}</span>
+            <span className="block text-[10px] leading-3 text-white/55">{weekday}</span>
+          </div>
+        )}
         <div className="min-w-0">
           <span className="block break-words text-sm font-medium">{proposal.title}</span>
           <span className="block text-xs text-white/60">
-            {timeLine(proposal, words.allDay)}
+            {reminder
+              ? `${weekday} ${day} ${words.months[month - 1].toLowerCase()}${proposal.allDay ? '' : ` · ${proposal.start.slice(11)}`}`
+              : timeLine(proposal, words.allDay)}
             {proposal.location ? ` · ${proposal.location}` : ''}
           </span>
-          <span className="block text-xs text-white/40">{words.defaultCalendar}</span>
+          <span className="block text-xs text-white/40">
+            {reminder ? words.reminder.defaultList : words.defaultCalendar}
+          </span>
         </div>
       </div>
       {proposal.notes && (

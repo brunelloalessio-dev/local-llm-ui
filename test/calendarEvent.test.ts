@@ -2,7 +2,7 @@
 // and that nothing is written until the user presses «Add» (these tests never reach the real Calendar).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { eventFromArgs, parseCreation, EVENT_TOOL } from '../src/shared/calendarEvent'
+import { eventFromArgs, parseCreation, reminderFromArgs, EVENT_TOOL, REMINDER_TOOL } from '../src/shared/calendarEvent'
 import { EVENT_TITLE_MAX } from '../src/shared/limits'
 import { toolsFor } from '../src/main/ollama'
 import { createService } from '../src/main/service'
@@ -88,4 +88,35 @@ test('«Non ora» drops the card, and «Aggiungi» with the switch off writes no
   assert.equal((await answer('e2', 'no')).ok, true)
   assert.equal(getConversation(chat.id)?.messages[1].calendarEvent?.state, 'dropped')
   assert.equal((await answer('nope', 'no')).ok, false)
+})
+
+test('a reminder is due at a moment or on a day, and bad input comes back as a reason', () => {
+  assert.deepEqual(reminderFromArgs({ titolo: ' Chiamare Marco ', quando: '2026-12-10 15:00' }), {
+    proposal: {
+      title: 'Chiamare Marco',
+      start: '2026-12-10 15:00',
+      end: '2026-12-10 15:00',
+      allDay: false,
+      reminder: true
+    }
+  })
+  assert.deepEqual(reminderFromArgs({ titolo: 'Bolletta', quando: '2026-12-31', note: 'IBAN nel cassetto' }), {
+    proposal: {
+      title: 'Bolletta',
+      start: '2026-12-31',
+      end: '2026-12-31',
+      allDay: true,
+      notes: 'IBAN nel cassetto',
+      reminder: true
+    }
+  })
+  assert.ok('errore' in reminderFromArgs({ quando: '2026-12-10' }))
+  assert.ok('errore' in reminderFromArgs({ titolo: 'A' }))
+  assert.ok('errore' in reminderFromArgs({ titolo: 'A', quando: '2026-02-30' }))
+})
+
+test('the reminder tool is offered together with the event tool, never alone', () => {
+  const names = (events: boolean) => toolsFor(5, false, true, false, events).map((tool) => tool.function.name)
+  assert.equal(names(false).includes(REMINDER_TOOL), false)
+  assert.equal(names(true).includes(REMINDER_TOOL), true)
 })

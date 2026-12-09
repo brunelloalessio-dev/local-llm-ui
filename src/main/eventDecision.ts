@@ -40,8 +40,14 @@ export async function decideEvent(
     writing.add(messageId)
     try {
       const result = await createCalendarEvent(card.proposal, new AbortController().signal)
-      if (result === 'no-helper') return { ok: false, errore: words.noHelper }
-      if ('error' in result) return { ok: false, errore: computerTexts().calendar.errors[eventError(result.error)] }
+      const reminder = card.proposal.reminder === true
+      const asked = computerTexts().calendar
+      if (result === 'no-helper')
+        return { ok: false, errore: reminder ? asked.event.reminder.noHelper : words.noHelper }
+      if ('error' in result) {
+        const key = eventError(result.error)
+        return { ok: false, errore: reminder ? asked.event.reminder[key] : asked.errors[key] }
+      }
     } finally {
       writing.delete(messageId)
     }

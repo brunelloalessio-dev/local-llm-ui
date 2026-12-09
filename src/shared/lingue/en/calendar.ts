@@ -34,12 +34,24 @@ export const calendar: Testi['calendar'] = {
     defaultCalendar: 'Default calendar',
     allDay: 'all day',
     months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
-    weekdays: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+    weekdays: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+    /** The same card when the model proposes a reminder for the Reminders app. */
+    reminder: {
+      cardTitle: 'Add to Reminders?',
+      added: 'Added to Reminders.',
+      defaultList: 'Default Reminders list',
+      noHelper: 'The program that writes to Reminders is missing: update Fioca.',
+      denied:
+        'Fioca is not allowed to write to Reminders. Allow it in System Settings › Privacy & Security › Reminders.',
+      restricted: 'This Mac does not let Fioca write to Reminders.',
+      timeout: 'The Reminders permission was not given in time.',
+      failed: 'The reminder could not be added.'
+    }
   },
   settings: {
-    writeTitle: 'Propose events',
+    writeTitle: 'Propose events and reminders',
     writeText:
-      'The model can propose an appointment: a card appears and the event goes into the Calendar only when you press “Add”. It does not change or delete the ones already there.',
+      'The model can propose an appointment or a reminder: a card appears and it goes into the Calendar or Reminders only when you press “Add”. It does not change or delete the ones already there. For reminders the Mac asks for a second permission.',
     title: 'Calendar',
     text: 'The model can read the appointments in this Mac’s Calendar, only when you ask.',
     firstUse: 'The Mac asks for permission the first time it is needed.',

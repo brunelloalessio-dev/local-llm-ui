@@ -61,20 +61,13 @@ export function readCalendar(first: number, last: number, signal: AbortSignal): 
 export function createCalendarEvent(event: EventProposal, signal: AbortSignal): Promise<CreationResult | 'no-helper'> {
   const helper = calendarHelperPath()
   if (!helper) return Promise.resolve('no-helper')
+  // A reminder goes to the Reminders app: its own command, its own permission.
+  const args = event.reminder
+    ? ['remind', event.title, event.start, event.allDay ? '1' : '0', event.notes ?? '']
+    : ['create', event.title, event.start, event.end, event.allDay ? '1' : '0', event.location ?? '', event.notes ?? '']
   return new Promise((resolve) => {
-    const child = execFile(
-      helper,
-      [
-        'create',
-        event.title,
-        event.start,
-        event.end,
-        event.allDay ? '1' : '0',
-        event.location ?? '',
-        event.notes ?? ''
-      ],
-      { timeout: HELPER_TIMEOUT_MS, maxBuffer: 100_000, signal },
-      (error, stdout) => resolve(error && !stdout ? { error: 'internal' } : parseCreation(stdout))
+    const child = execFile(helper, args, { timeout: HELPER_TIMEOUT_MS, maxBuffer: 100_000, signal }, (error, stdout) =>
+      resolve(error && !stdout ? { error: 'internal' } : parseCreation(stdout))
     )
     child.stdin?.end()
   })
