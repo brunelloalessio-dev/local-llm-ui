@@ -35,6 +35,9 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 - Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere.
 - Per i conti usa una calcolatrice invece di andare a memoria.
 - Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.
+- Sul Mac legge il **Calendario** e i **Promemoria** (se li accendi tu) e propone eventi e promemoria: entrano solo con un tuo click.
+- Un'automazione si crea scrivendolo in chat; i prompt che usi spesso si richiamano con «/», e ⌘K salta a chat e comandi.
+- Puoi rifare una risposta con un altro modello, e «Dirama» copia la chat in una nuova per provare un'altra strada.
 - Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
 - Legge le risposte ad alta voce.
 
@@ -72,7 +75,7 @@ Con una scheda video, o per provare altri modelli: [quale modello scegliere](doc
 
 ## Cosa resta tuo e cosa esce
 
-**Resta sul computer:** il modello, le chat, gli allegati, i progetti.
+**Resta sul computer:** il modello, le chat, gli allegati, i progetti. Anche il Calendario e i Promemoria: si leggono solo con un modello che resta qui e senza la ricerca web per quella domanda.
 
 **Esce su internet:**
 

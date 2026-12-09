@@ -38,6 +38,9 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 - Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on.
 - Use a calculator for sums instead of guessing.
 - Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep.
+- On the Mac, read your **Calendar** and **Reminders** (only if you switch it on) and propose events and reminders: they go in only when you click.
+- Create an automation by writing it in the chat; recall the prompts you use often with “/”, and jump to chats and commands with ⌘K.
+- Redo an answer with another model, and «Dirama» (Branch) copies the chat into a new one to try another path.
 - Keep your chats in order, with search, daily copies and export.
 - Read answers aloud.
 
@@ -75,7 +78,7 @@ If you have a graphics card, or want to try other models: [which model to choose
 
 ## What stays with you, and what leaves
 
-**Stays on your computer:** the model, the chats, the attachments, the projects.
+**Stays on your computer:** the model, the chats, the attachments, the projects. So do the Calendar and Reminders: they are read only with a model that stays here and without web search for that question.
 
 **Goes out to the internet:**
 
