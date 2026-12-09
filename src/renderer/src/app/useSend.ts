@@ -1,5 +1,5 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { withAttachments, attachmentsOf, withPhotos, MAX_PHOTOS } from '../../../shared/attachments'
+import { withAttachments, attachmentsOf, withPhotos, photosOf, MAX_PHOTOS } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
@@ -226,7 +226,7 @@ export function useSend({
     const result = await window.lume.rewindLastTurn(active.id)
     mergeSnapshot(result.state, active.id)
     setDraft(result.text || '')
-    setPhoto(result.images)
+    setPhoto(photosOf(result))
     setDocuments(attachmentsOf(result))
   }
 
@@ -259,11 +259,11 @@ export function useSend({
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = stayOn(result.state, active.id)
     const docs = attachmentsOf(result)
-    if (!result.text && !result.images.length && !docs.length) {
+    if (!result.text && !photosOf(result).length && !docs.length) {
       setState(base)
       return
     }
-    await send(result.text || '', base, result.images, docs, kept)
+    await send(result.text || '', base, photosOf(result), docs, kept)
   }
 
   return { send, editLast, retryLast }
