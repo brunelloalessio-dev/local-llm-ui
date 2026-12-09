@@ -21,9 +21,32 @@ function componentName(fiber) {
 }
 
 /**
- * Walks the tree that just committed and counts components that rendered.
- * A fiber rendered when React set the PerformedWork flag, or when the profiler
- * timer started on it: a bailed-out fiber has neither.
+ * The last profiler timestamp seen on a fiber.
+ * A fiber that bails out keeps the timestamp of the last time it was visited: counting it again
+ * would say it rendered when its function did not run. A visit this commit writes a new timestamp.
+ *
+ * @type {WeakMap<object, number>}
+ */
+const seenStart = new WeakMap()
+
+/**
+ * Says whether this fiber's function ran in the commit just finished.
+ * The profiler timer is restarted when the fiber is visited, and the PerformedWork flag is set
+ * only when the function runs: a memo bailout is visited but not counted.
+ *
+ * @param {object} fiber a component fiber
+ * @returns {boolean} true when its function ran now
+ */
+function ranNow(fiber) {
+  const started = fiber.actualStartTime
+  const previous = seenStart.get(fiber)
+  if (typeof started === 'number' && started >= 0) seenStart.set(fiber, started)
+  const visited = typeof started === 'number' && started >= 0 && started !== previous
+  return visited && (fiber.flags & 1) !== 0
+}
+
+/**
+ * Walks the tree that just committed and counts components whose function ran.
  *
  * @param {object | null} fiber root of the committed tree
  * @param {Record<string, number>} counts name to how many of that component rendered
@@ -33,8 +56,7 @@ function countRendered(fiber, counts) {
   while (fiber) {
     const tag = fiber.tag
     const isComponent = tag === 0 || tag === 1 || tag === 11 || tag === 14 || tag === 15
-    const rendered = (fiber.flags & 1) !== 0 || fiber.actualStartTime >= 0
-    if (isComponent && rendered) {
+    if (isComponent && ranNow(fiber)) {
       const name = componentName(fiber) || '(anonymous)'
       counts[name] = (counts[name] || 0) + 1
     }

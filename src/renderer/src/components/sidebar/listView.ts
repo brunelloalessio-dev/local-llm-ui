@@ -1,6 +1,6 @@
 // How the list is being looked at right now: searched words, the title being changed, open folders.
 // It belongs to the sidebar, not to a row, so a title being written survives a chat that changes place.
-import { createContext, useState } from 'react'
+import { createContext, useCallback, useMemo, useState } from 'react'
 import { useProvided } from '../chat/conversation'
 import { FOLDERS_KEY, rememberedFolders } from './chatList'
 import { useChatList } from './sidebarState'
@@ -35,18 +35,21 @@ export function useListViewState(): ListView {
   const [openFolders, setOpenFolders] = useState(rememberedFolders)
   const activeFolder = conversations.find((conversation) => conversation.id === activeId)?.quadernoId
   // Never touched: open if you are inside it, or if it is empty and you need to see how to start.
-  const isOpen = (id: string) =>
-    openFolders[id] ?? (id === activeFolder || !conversations.some((conversation) => conversation.quadernoId === id))
-  /**
-   * Opens or closes a project folder and remembers it on this device.
-   *
-   * @param id project id
-   * @param open whether it is open
-   */
-  function setFolderOpen(id: string, open: boolean) {
-    const next = { ...openFolders, [id]: open }
-    setOpenFolders(next)
-    localStorage.setItem(FOLDERS_KEY, JSON.stringify(next))
-  }
-  return { query, setQuery, renaming, setRenaming, isOpen, setFolderOpen }
+  // Kept stable: a new function on every token would redraw every chat in the list.
+  const isOpen = useCallback(
+    (id: string) =>
+      openFolders[id] ?? (id === activeFolder || !conversations.some((conversation) => conversation.quadernoId === id)),
+    [openFolders, activeFolder, conversations]
+  )
+  const setFolderOpen = useCallback((id: string, open: boolean) => {
+    setOpenFolders((current) => {
+      const next = { ...current, [id]: open }
+      localStorage.setItem(FOLDERS_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+  return useMemo(
+    () => ({ query, setQuery, renaming, setRenaming, isOpen, setFolderOpen }),
+    [query, setQuery, renaming, setRenaming, isOpen, setFolderOpen]
+  )
 }

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Pin } from 'lucide-react'
 import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
@@ -13,7 +14,9 @@ import { useChatList, useRowCommands } from './sidebarState'
  * @param props.conversation chat to show
  * @returns the list item
  */
-export function ChatRow({ conversation }: { conversation: Conversation }) {
+// The row does not show the text being written. With a stable chat and stable commands it skips
+// the token, instead of rebuilding its menu on every one.
+export const ChatRow = memo(function ChatRow({ conversation }: { conversation: Conversation }) {
   const all = useLanguage().testi
   const labels = all.barra
   const { activeId, answeringId } = useChatList()
@@ -78,4 +81,4 @@ export function ChatRow({ conversation }: { conversation: Conversation }) {
       )}
     </li>
   )
-}
+})

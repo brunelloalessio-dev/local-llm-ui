@@ -1,4 +1,5 @@
 // What the sidebar and the expiry notices ask for, put in terms of what the app can do.
+import { useMemo, useRef } from 'react'
 import { expiryMark, type Expiring } from '../../../shared/retention'
 import type { PersistedState } from '../../../shared/types'
 import { saveSeenExpiries } from '../components/sidebar/seenExpiries'
@@ -83,4 +84,38 @@ export function sidebarHandlers(
       onClose: () => app.setSheet(null)
     }
   }
+}
+
+/**
+ * The sidebar handlers, kept while the expiring chats stay the same.
+ * The app's functions are read at the moment of the click, so a new function each render
+ * does not rebuild the list of chats.
+ *
+ * @param app the setters and actions of the app
+ * @param hasAutomations false with a computer not yet updated
+ * @param expiring chats about to be deleted
+ * @returns what can be done to a chat, to the sidebar and to the expiring chats
+ */
+export function useSidebarHandlers(app: App, hasAutomations: boolean, expiring: Expiring[]) {
+  const appRef = useRef(app)
+  appRef.current = app
+  const stable = useMemo<App>(
+    () => ({
+      setMenu: (open) => appRef.current.setMenu(open),
+      setSheet: (sheet) => appRef.current.setSheet(sheet),
+      setProjectId: (id) => appRef.current.setProjectId(id),
+      setPendingSearch: (value) => appRef.current.setPendingSearch(value),
+      setHint: (value) => appRef.current.setHint(value),
+      setSeenExpiries: (marks) => appRef.current.setSeenExpiries(marks),
+      newChat: (projectId) => appRef.current.newChat(projectId),
+      deleteChat: (id) => appRef.current.deleteChat(id),
+      mutate: (run, follow) => appRef.current.mutate(run, follow),
+      mergeSnapshot: (snapshot) => appRef.current.mergeSnapshot(snapshot)
+    }),
+    []
+  )
+  const expiryKey = expiring.map(({ chat }) => `${chat.id}:${chat.updatedAt}`).join('|')
+  // expiryKey stands in for the list: the same chats at the same moments keep the same handlers.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- expiryKey is the list's signature
+  return useMemo(() => sidebarHandlers(stable, hasAutomations, expiring), [stable, hasAutomations, expiryKey])
 }

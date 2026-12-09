@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
 import type { Attachment, Conversation, OllamaStatus, PersistedState, Settings } from '../../../shared/types'
@@ -193,4 +194,192 @@ export function alertsSlice(app: {
   fix: (() => void) | undefined
 }): ChatAlerts {
   return { compactError: app.compactError, warning: app.notice, hint: app.hint, onFix: app.fix }
+}
+
+/** What the slices need besides the screen. One object, so the hook stays within the parameter limit. */
+export type SliceInput = {
+  screen: Screen
+  compacting: boolean
+  activity: string
+  model: string
+  unloading: boolean
+  triesDone: number
+  /** Ids of the first tries already done, joined, so a new Set with the same ids does not count. */
+  triesKey: string
+  unload: () => void
+  openSettings: () => void
+  openTries: () => void
+  actions: Actions
+  compactError: string
+  notice: string
+  hint: string
+  fix: (() => void) | undefined
+}
+
+/** The slices the screen provides, each kept while what it shows stays the same. */
+export type ScreenSlices = {
+  list: ChatList
+  footer: FooterState
+  openChat: OpenChat
+  messageBox: MessageBox
+  choices: ChatChoices
+  commands: ChatCommands
+  alerts: ChatAlerts
+}
+
+/**
+ * Returns the previous value while `signature` is unchanged.
+ * A fresh object on every token would re-render every consumer, including each chat in the list.
+ *
+ * @param signature what the value shows; the text of a reply is left out on purpose
+ * @param create builds the value from the screen of this render
+ * @returns the value, the same one as last time when the signature matches
+ */
+function useKept<T>(signature: string, create: () => T): T {
+  // The signature is the whole dependency: `create` closes over this render, and running it
+  // again for an equal signature would only produce a new object.
+  // oxlint-disable-next-line react/use-memo, react-hooks/exhaustive-deps -- signature lists what create reads
+  return useMemo(create, [signature])
+}
+
+/**
+ * What the sidebar list actually shows. The text of a message is not part of it: a token must not
+ * rebuild the list.
+ *
+ * @param screen the screen
+ * @returns a stable key
+ */
+function chatListKey({ state, settings, streaming }: Screen): string {
+  const answering = streaming?.conversationId ?? ''
+  let key = `${state.activeId ?? ''}\0${answering}\0${JSON.stringify(settings.quaderni)}\0`
+  for (const chat of state.conversations) {
+    key += `${chat.id}\t${chat.title}\t${chat.updatedAt}\t${chat.fissata ? 1 : 0}\t${chat.quadernoId ?? ''}\n`
+  }
+  return key
+}
+
+/**
+ * What the footer shows, plus whether a reply is in progress: unloading is refused while one is.
+ *
+ * @param input the slices' input
+ * @returns a stable key
+ */
+function footerKey(input: SliceInput): string {
+  const { status, streaming } = input.screen
+  return [
+    status?.online ? 1 : 0,
+    status?.error ?? '',
+    status?.loaded.join(',') ?? '',
+    status?.remoti?.join(',') ?? '',
+    input.model,
+    input.unloading ? 1 : 0,
+    input.triesKey,
+    streaming ? 1 : 0
+  ].join('\0')
+}
+
+/**
+ * The message box. Photos are counted by length so a picture is not copied into the key.
+ *
+ * @param input the slices' input
+ * @returns a stable key
+ */
+function boxKey(input: SliceInput): string {
+  const { draft, photo, documents } = input.screen.composer
+  const pictures = photo.map((item) => item.length).join(',')
+  const names = documents.map((document) => document.nome).join('\0')
+  return `${input.screen.streaming ? 1 : 0}\0${draft}\0${pictures}\0${names}`
+}
+
+/**
+ * The choices. They follow the mode and the model, not the text being written.
+ *
+ * @param input the slices' input
+ * @returns a stable key
+ */
+function choicesKey(input: SliceInput): string {
+  const { active, settings, status, composer, streaming } = input.screen
+  return [
+    active?.id ?? '',
+    active?.mode ?? composer.idleMode,
+    active?.model ?? '',
+    active?.webSearch ? 1 : 0,
+    composer.idleMode,
+    composer.idleSearch ? 1 : 0,
+    settings.think ? 1 : 0,
+    settings.numCtx,
+    settings.provider,
+    settings.ollamaUrl,
+    settings.openaiBaseUrl,
+    input.model,
+    status?.remoti?.join(',') ?? '',
+    streaming ? 1 : 0
+  ].join('\0')
+}
+
+/**
+ * The commands. A token does not change which message can be branched or which proposal is waiting.
+ *
+ * @param input the slices' input
+ * @returns a stable key
+ */
+function commandsKey(input: SliceInput): string {
+  const { active, streaming } = input.screen
+  let key = `${active?.id ?? ''}\0${streaming ? 1 : 0}\0`
+  for (const message of active?.messages ?? []) {
+    const proposal = message.automazione
+    key += `${message.id}\t${proposal?.stato ?? ''}\t${message.memoria?.stato ?? ''}\t${message.seguiti?.length ?? 0}\n`
+  }
+  return key
+}
+
+/**
+ * The warnings above the box.
+ *
+ * @param input the slices' input
+ * @returns a stable key
+ */
+function alertsKey(input: SliceInput): string {
+  return `${input.compactError}\0${input.notice}\0${input.hint}\0${input.fix ? 1 : 0}`
+}
+
+/**
+ * The slices of the screen. Each one keeps its identity while a reply's text grows, so the chats
+ * in the sidebar are not drawn again on every token. The open chat is the exception: its text changes.
+ *
+ * @param input the screen and the actions, or null while the chats are still loading
+ * @returns the slices, or null while loading
+ */
+export function useScreenSlices(input: SliceInput | null): ScreenSlices | null {
+  const list = useKept(input ? chatListKey(input.screen) : '', () => (input ? chatListSlice(input.screen) : null))
+  const footer = useKept(input ? footerKey(input) : '', () =>
+    input
+      ? footerSlice(input.screen, {
+          model: input.model,
+          unloading: input.unloading,
+          triesDone: input.triesDone,
+          unload: input.unload,
+          openSettings: input.openSettings,
+          openTries: input.openTries
+        })
+      : null
+  )
+  const messageBox = useKept(input ? boxKey(input) : '', () =>
+    input ? messageBoxSlice(input.screen.composer, input.actions.send) : null
+  )
+  const choices = useKept(input ? choicesKey(input) : '', () =>
+    input ? choicesSlice(input.screen, input.actions, input.model) : null
+  )
+  const commands = useKept(input ? commandsKey(input) : '', () =>
+    input ? commandsSlice(input.screen, input.actions) : null
+  )
+  const alerts = useKept(input ? alertsKey(input) : '', () =>
+    input
+      ? alertsSlice({ compactError: input.compactError, notice: input.notice, hint: input.hint, fix: input.fix })
+      : null
+  )
+  // The open chat shows the text as it arrives: a new slice on every token is what the bubble needs.
+  const openChat = input ? openChatSlice(input.screen, input.compacting, input.activity) : null
+  if (!list || !footer || !messageBox || !choices || !commands || !alerts || !openChat) return null
+  return { list, footer, openChat, messageBox, choices, commands, alerts }
 }

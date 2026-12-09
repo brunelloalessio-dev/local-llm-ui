@@ -5,15 +5,7 @@ import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { needsWarning, expiringChats } from '../../shared/retention'
 import type { OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
-import {
-  alertsSlice,
-  chatListSlice,
-  choicesSlice,
-  commandsSlice,
-  footerSlice,
-  messageBoxSlice,
-  openChatSlice
-} from './app/chatSlices'
+import { useScreenSlices } from './app/chatSlices'
 import { bind, ContextStack } from './app/ContextStack'
 import type { SentMessage } from './app/conversationState'
 import {
@@ -33,7 +25,7 @@ import { useDocumentLanguage, useEscapeToStop } from './app/windowEffects'
 import { useConnection, type ConnectionHandlers } from './app/useConnection'
 import { useOverlays } from './app/useOverlays'
 import { useReplyEvents } from './app/useReplyEvents'
-import { sidebarHandlers } from './app/sidebarSlices'
+import { useSidebarHandlers } from './app/sidebarSlices'
 import { useSend } from './app/useSend'
 import { useSwipeMenu } from './app/useSwipeMenu'
 import { PageUpdater } from './components/phone/PageUpdater'
@@ -199,45 +191,55 @@ export default function App() {
   const language = linguaDa(state?.settings.lingua, navigator.language)
   useDocumentLanguage(language, state !== null)
 
-  if (disconnected && window.lume.kind === 'remote') {
-    return (
-      <LanguageContext.Provider value={language}>
-        <ServerUnreachable retrying={retrying} waiting={waiting} onRetry={() => void retryServer()} />
-      </LanguageContext.Provider>
-    )
-  }
-
-  if (!state) {
-    return <div className="grid h-full place-items-center text-sm text-white/50">{TESTI[language].access.opening}</div>
-  }
-
-  const notebooks = normalizeNotebooks({
-    nota: state.settings.nota,
-    quaderni: state.settings.quaderni,
-    quadernoId: state.settings.quadernoId
-  })
-  const settings = { ...state.settings, ...notebooks }
-  const model = active?.model || settings.defaultModel
-  const activeProject = projectsOf(notebooks.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
-  const expiring = expiringChats(state.conversations, settings.retentionDays)
-
-  // What the sidebar and the chat screen read, one slice per topic.
-  const screen = { state, settings, active, status, streaming, composer }
-  const actions = {
-    mutate,
-    mergeSnapshot,
-    newChat: () => newChat(),
-    setMenu,
-    setSheet,
-    setAutomationSeed: overlays.setAutomationSeed,
-    send,
-    editLast,
-    retryLast,
-    decideMemory,
-    decideAutomation,
-    compact
-  }
-  const sidebar = sidebarHandlers(
+  const notebooks = state
+    ? normalizeNotebooks({
+        nota: state.settings.nota,
+        quaderni: state.settings.quaderni,
+        quadernoId: state.settings.quadernoId
+      })
+    : null
+  const settings = state && notebooks ? { ...state.settings, ...notebooks } : null
+  const model = active?.model || settings?.defaultModel || ''
+  const expiring = expiringChats(state?.conversations ?? [], settings?.retentionDays ?? 0)
+  const screen = state && settings ? { state, settings, active, status, streaming, composer } : null
+  const slices = useScreenSlices(
+    screen
+      ? {
+          screen,
+          compacting,
+          activity,
+          model,
+          unloading,
+          triesDone: tries.done.size,
+          triesKey: [...tries.done].sort().join(','),
+          unload: () => void unload(),
+          openSettings,
+          openTries: () => {
+            setMenu(false)
+            setSheet('prove')
+          },
+          actions: {
+            mutate,
+            mergeSnapshot,
+            newChat: () => newChat(),
+            setMenu,
+            setSheet,
+            setAutomationSeed: overlays.setAutomationSeed,
+            send,
+            editLast,
+            retryLast,
+            decideMemory,
+            decideAutomation,
+            compact
+          },
+          compactError,
+          notice,
+          hint,
+          fix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
+        }
+      : null
+  )
+  const sidebar = useSidebarHandlers(
     {
       setMenu,
       setSheet,
@@ -250,31 +252,28 @@ export default function App() {
       mutate,
       mergeSnapshot
     },
-    Boolean(state.automazioni),
+    Boolean(state?.automazioni),
     expiring
   )
-  const footer = footerSlice(screen, {
-    model,
-    unloading,
-    triesDone: tries.done.size,
-    unload: () => void unload(),
-    openSettings,
-    openTries: () => {
-      setMenu(false)
-      setSheet('prove')
-    }
-  })
+
+  if (disconnected && window.lume.kind === 'remote') {
+    return (
+      <LanguageContext.Provider value={language}>
+        <ServerUnreachable retrying={retrying} waiting={waiting} onRetry={() => void retryServer()} />
+      </LanguageContext.Provider>
+    )
+  }
+
+  if (!state || !settings || !notebooks || !slices) {
+    return <div className="grid h-full place-items-center text-sm text-white/50">{TESTI[language].access.opening}</div>
+  }
+
+  const activeProject = projectsOf(notebooks.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
   const expiry: Expiry = {
     ...sidebar.expiry,
     list: expiring,
     pinnedCount: state.conversations.filter((chat) => chat.fissata).length
   }
-  const alerts = alertsSlice({
-    compactError,
-    notice,
-    hint,
-    fix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
-  })
 
   return (
     <ContextStack
@@ -290,10 +289,10 @@ export default function App() {
           <MenuDrawer position={{ menu, drag }} onClose={() => setMenu(false)}>
             <ContextStack
               bindings={[
-                bind(ChatListContext, chatListSlice(screen)),
+                bind(ChatListContext, slices.list),
                 bind(RowCommandsContext, sidebar.rows),
                 bind(SidebarCommandsContext, sidebar.commands),
-                bind(FooterContext, footer)
+                bind(FooterContext, slices.footer)
               ]}
             >
               <Sidebar />
@@ -301,11 +300,11 @@ export default function App() {
           </MenuDrawer>
           <ContextStack
             bindings={[
-              bind(OpenChatContext, openChatSlice(screen, compacting, activity)),
-              bind(MessageBoxContext, messageBoxSlice(composer, send)),
-              bind(ChatChoicesContext, choicesSlice(screen, actions, model)),
-              bind(ChatCommandsContext, commandsSlice(screen, actions)),
-              bind(ChatAlertsContext, alerts)
+              bind(OpenChatContext, slices.openChat),
+              bind(MessageBoxContext, slices.messageBox),
+              bind(ChatChoicesContext, slices.choices),
+              bind(ChatCommandsContext, slices.commands),
+              bind(ChatAlertsContext, slices.alerts)
             ]}
           >
             <ChatPane
