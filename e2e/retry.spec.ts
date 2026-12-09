@@ -38,7 +38,8 @@ test('redoing with another model asks that model, and the answers show who wrote
 
 test('branching copies the chat up to that answer into a new chat', async ({ fioca }) => {
   const { window } = fioca
-  await window.getByRole('button', { name: 'Dirama' }).first().click()
+  await window.getByRole('button', { name: 'Altro' }).first().click()
+  await window.getByRole('menuitem', { name: 'Dirama' }).click()
   await expect(window.getByText(FIRST)).toBeVisible()
   // The original and the copy are both kept.
   const count = await window.evaluate(async () => {
@@ -46,4 +47,33 @@ test('branching copies the chat up to that answer into a new chat', async ({ fio
     return (await api.getState()).conversations.length
   })
   expect(count).toBe(2)
+})
+
+test('«Più corta» redoes the answer with the old one and the instruction, and shows only the question', async ({
+  fioca
+}) => {
+  const { window, ollama } = fioca
+  ollama.replies.push('Un fascio di luce.')
+
+  await window.getByRole('button', { name: 'Più corta' }).click()
+
+  await expect(window.getByText('Un fascio di luce.')).toBeVisible()
+  expect(ollama.questions).toHaveLength(1)
+  expect(ollama.questions[0]).toContain('Come funziona un faro?')
+  expect(ollama.questions[0]).toContain(FIRST)
+  expect(ollama.questions[0]).toContain('più breve')
+  // The chat shows the user's own words, not the hidden instruction.
+  await expect(window.getByText('Riscrivi quella risposta')).toBeHidden()
+  await expect(window.getByText('2 di 2')).toBeVisible()
+})
+
+test('«Traduci» offers the languages and asks for the one picked', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  ollama.replies.push('A lens gathers the light.')
+
+  await window.getByRole('button', { name: 'Traduci', exact: true }).click()
+  await window.getByRole('menuitem', { name: 'English' }).click()
+
+  await expect(window.getByText('A lens gathers the light.')).toBeVisible()
+  expect(ollama.questions[0]).toContain('traducendola in English')
 })

@@ -25,7 +25,8 @@ test('without a share sheet the chat and the answer are copied', async ({ fioca 
   await expect(window.getByText('Chat copiata.')).toBeHidden()
 
   const answer = window.locator('#msg-faro-1')
-  await answer.getByRole('button', { name: 'Condividi' }).click()
+  await answer.getByRole('button', { name: 'Altro' }).click()
+  await answer.getByRole('menuitem', { name: 'Condividi' }).click()
   await expect(answer.getByRole('button', { name: 'Copiato' })).toBeVisible()
   expect(await copied()).toBe('Una lente raccoglie la luce della lampada in un fascio.')
 })

@@ -30,13 +30,13 @@ export function RetryMenu() {
       document.removeEventListener('keydown', away)
     }
   }, [open])
-  const button = 'px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white'
+  const button = 'border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/90 hover:bg-white/15'
   return (
     <div ref={box} className="relative flex">
       <button
         type="button"
         onClick={() => onRetryLast()}
-        className={`${button} ${others.length ? 'rounded-l-lg' : 'rounded-lg'}`}
+        className={`${button} ${others.length ? 'rounded-l-full border-r-0' : 'rounded-full'}`}
       >
         {labels.retry}
       </button>
@@ -46,7 +46,7 @@ export function RetryMenu() {
           aria-label={labels.retryWith}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className={`${button} rounded-r-lg px-1`}
+          className={`${button} rounded-r-full px-2`}
         >
           <ChevronDown size={14} />
         </button>

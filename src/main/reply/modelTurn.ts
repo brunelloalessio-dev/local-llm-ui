@@ -99,7 +99,8 @@ function startLive(
     openRound: null,
     thinkingSince: 0,
     thoughtMs: 0,
-    web: request.webSearch,
+    // ! A rewrite works on the answer it is given: no search tool, so that answer cannot end up in a query.
+    web: request.webSearch && !request.rewrite,
     // A chat written by an automation must not create more of them.
     canPropose: request.mode === 'chat' && !conversation.automatic,
     calendar: 'off',

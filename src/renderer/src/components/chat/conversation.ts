@@ -1,7 +1,7 @@
 // What the chat screen receives from the app, sliced by topic so that no component has to pass it down.
 // The app provides each slice; a component takes only the ones it needs.
 import { createContext, useContext, type Context } from 'react'
-import type { Attachment, Conversation, OllamaStatus } from '../../../../shared/types'
+import type { Attachment, Conversation, OllamaStatus, Rewrite } from '../../../../shared/types'
 
 /** The open chat and what the model is doing in it. */
 export type OpenChat = {
@@ -60,6 +60,8 @@ export type ChatCommands = {
   onEditLast: () => void
   /** Redoes the last answer. */
   onRetryLast: (model?: string) => void
+  /** Redoes the last answer shorter, simpler or in another language. */
+  onRewriteLast: (kind: Rewrite['kind'], language?: string) => void
   /** Copies the chat up to the given answer into a new chat. */
   onBranch: (messageId: string) => void
   /** Sends a suggested follow-up. */

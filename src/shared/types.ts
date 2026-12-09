@@ -239,9 +239,20 @@ export type ChatStart = {
   documenti?: Attachment[]
   /** Answers already given to this turn, to keep when redoing. */
   versioni?: ReplyVersion[]
+  /** Asks to redo the answer shorter, simpler or in another language. */
+  rewrite?: Rewrite
   mode: Mode
   model: string
   webSearch: boolean
+}
+
+/** A request to rewrite the last answer. The model gets `previous` along with the instruction. */
+export type Rewrite = {
+  kind: 'shorter' | 'simpler' | 'translate'
+  /** One of `TRANSLATE_TARGETS`, only for `translate`. */
+  language?: string
+  /** The answer being rewritten. */
+  previous: string
 }
 
 /** What the computer tells the screens while chats change. */

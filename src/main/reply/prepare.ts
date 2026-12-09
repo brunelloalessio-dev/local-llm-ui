@@ -2,6 +2,7 @@ import { documentBudget, tooLong } from '../../shared/documentParts'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { isCloudModel } from '../../shared/modelLocation'
 import type { ChatStart, Conversation, OllamaMessage, UiMessage } from '../../shared/types'
+import { rewriteNote } from '../../shared/rewrite'
 import { computerTexts } from '../language'
 import { modelIsLoaded, ollamaStatus } from '../ollama'
 import { timeNow } from '../prompts'
@@ -41,8 +42,12 @@ export function prepareTurn(request: ChatStart, conversation: Conversation): Pre
   const sentPhotos = photosOf(request).filter((url) => photoBase64(url))
   const photos = sentPhotos.map((url) => photoBase64(url) as string)
   const documents = requestDocuments(request)
+  // The instruction to rewrite goes to the model only: the chat keeps the user's own words.
+  const note = request.rewrite ? rewriteNote(request.rewrite) : ''
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
-  const forModel = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
+  const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
+  // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.
+  const forModel = bare
   if (!forModel) return { error: computerTexts().errors.emptyMessage }
 
   conversation.mode = request.mode
@@ -73,13 +78,13 @@ export function prepareTurn(request: ChatStart, conversation: Conversation): Pre
   }
   const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
   const inParts = tooLong(documents, budget)
-  const shortRequest = text || computerTexts().computer.onYourBehalf.document
+  const shortRequest = (text || computerTexts().computer.onYourBehalf.document) + note
   // A long document never goes in whole: until it has been read, only its name is there.
   const turn: OllamaMessage = {
     role: 'user',
     content: inParts
       ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
-      : forModel,
+      : forModel + note,
     ora: timeNow()
   }
   if (photos.length) turn.images = photos

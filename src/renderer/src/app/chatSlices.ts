@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
-import type { Attachment, Conversation, OllamaStatus, PersistedState, Settings } from '../../../shared/types'
+import type { Attachment, Conversation, OllamaStatus, PersistedState, Rewrite, Settings } from '../../../shared/types'
 import type { ChatAlerts, ChatChoices, ChatCommands, MessageBox, OpenChat } from '../components/chat/conversation'
 import type { ChatList, FooterState } from '../components/sidebar/sidebarState'
 import { choiceHandlers, unsavedChat } from './chatChoices'
@@ -120,7 +120,7 @@ type Actions = {
   setAutomationSeed: (proposal: AutomationProposal) => void
   send: (text?: string, source?: PersistedState, images?: string[], attachedDocs?: Attachment[] | null) => Promise<void>
   editLast: () => Promise<void>
-  retryLast: (model?: string) => Promise<void>
+  retryLast: (model?: string, rewrite?: Pick<Rewrite, 'kind' | 'language'>) => Promise<void>
   decideMemory: (keep: boolean) => Promise<void>
   decideAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   decideEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
@@ -165,6 +165,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onOpenMenu: () => app.setMenu(true),
     onEditLast: () => void app.editLast(),
     onRetryLast: (model) => void app.retryLast(model),
+    onRewriteLast: (kind, language) => void app.retryLast(undefined, { kind, language }),
     onBranch: (messageId) => {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
@@ -263,7 +264,7 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     setAutomationSeed: (proposal) => live.current?.actions.setAutomationSeed(proposal),
     send: (text, source, images, docs) => live.current?.actions.send(text, source, images, docs) ?? Promise.resolve(),
     editLast: () => live.current?.actions.editLast() ?? Promise.resolve(),
-    retryLast: (model) => live.current?.actions.retryLast(model) ?? Promise.resolve(),
+    retryLast: (model, rewrite) => live.current?.actions.retryLast(model, rewrite) ?? Promise.resolve(),
     decideMemory: (keep) => live.current?.actions.decideMemory(keep) ?? Promise.resolve(),
     decideAutomation: (messageId, choice) =>
       live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),

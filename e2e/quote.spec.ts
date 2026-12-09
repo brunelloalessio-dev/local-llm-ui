@@ -6,7 +6,7 @@ test('a selected passage can be explained or translated', async ({ fioca }) => {
   const { window, ollama } = fioca
   const answer = window.locator('#msg-faro-1 .markdown p')
   const explain = window.getByRole('button', { name: 'Chiedi su questo' })
-  const translate = window.getByRole('button', { name: 'Traduci' })
+  const translate = window.locator('button:not([aria-haspopup])', { hasText: 'Traduci' })
 
   // A selection in the question is not a quote.
   await window.locator('#msg-faro-0 [data-bolla]').selectText()

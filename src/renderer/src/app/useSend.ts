@@ -2,7 +2,7 @@ import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'reac
 import { attachmentsOf, photosOf } from '../../../shared/attachments'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
-import type { Conversation, Attachment, PersistedState, ReplyVersion } from '../../../shared/types'
+import type { Conversation, Attachment, PersistedState, ReplyVersion, Rewrite } from '../../../shared/types'
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
 import { absorbNamedFiles, keptReplies, withOutgoing } from './outgoing'
@@ -30,6 +30,7 @@ type SendEnv = {
  * @param images Photos to send; omitted means the attached ones.
  * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
  * @param versions Earlier answers to keep, when retrying.
+ * @param rewrite Asks for the answer to be redone shorter, simpler or translated.
  * @returns Resolves when the message is handed to the computer, or right away if nothing was sent.
  * @example void deliver(env, 'Hello', undefined, [], null) // text only
  */
@@ -39,7 +40,8 @@ async function deliver(
   source?: PersistedState,
   images?: string[],
   attachedDocs?: Attachment[] | null,
-  versions?: ReplyVersion[]
+  versions?: ReplyVersion[],
+  rewrite?: Rewrite
 ) {
   const { state, setState, composer, reply, reading, waitingRef, lastSent } = env
   const { streaming, setStreaming, streamingRef, setActivity, setNotice } = reply
@@ -104,6 +106,7 @@ async function deliver(
     images: attached.length ? attached : undefined,
     documenti: docs.length ? docs : undefined,
     versioni: versions?.length ? versions : undefined,
+    rewrite,
     mode,
     model,
     webSearch
@@ -151,6 +154,7 @@ export function useSend({
    * @param images Photos to send; omitted means the attached ones.
    * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
    * @param versions Earlier answers to keep, when retrying.
+   * @param rewrite Asks for the answer to be redone shorter, simpler or translated.
    * @returns The same promise as `deliver`.
    */
   function send(
@@ -158,7 +162,8 @@ export function useSend({
     source?: PersistedState,
     images?: string[],
     attachedDocs?: Attachment[] | null,
-    versions?: ReplyVersion[]
+    versions?: ReplyVersion[],
+    rewrite?: Rewrite
   ) {
     return deliver(
       { state, setState, composer, reply, reading: readingRef, waitingRef, lastSent },
@@ -166,7 +171,8 @@ export function useSend({
       source,
       images,
       attachedDocs,
-      versions
+      versions,
+      rewrite
     )
   }
 
@@ -182,9 +188,13 @@ export function useSend({
    * Takes back the last turn and sends the same message, keeping up to two earlier answers.
    *
    * @param model Model to redo it with; omitted means the chat's own.
+   * @param rewrite Redoes it shorter, simpler or translated instead of from scratch.
    */
-  async function retryLast(model?: string) {
+  async function retryLast(model?: string, rewrite?: Pick<Rewrite, 'kind' | 'language'>) {
     if (!active || streaming) return
+    // ! The answer to rewrite is read before the turn is taken back: after that it is gone.
+    const previous = [...active.messages].reverse().find((message) => message.role === 'assistant')?.content ?? ''
+    if (rewrite && !previous.trim()) return
     const kept = keptReplies(active.messages)
     // A model picked for the retry becomes the chat's one, so the next answers use it too.
     if (model && model !== active.model) await window.lume.patchConversation(active.id, { model })
@@ -196,7 +206,7 @@ export function useSend({
       setState(base)
       return
     }
-    await send(result.text || '', base, photosOf(result), docs, kept)
+    await send(result.text || '', base, photosOf(result), docs, kept, rewrite && { ...rewrite, previous })
   }
 
   return { send, editLast, retryLast }

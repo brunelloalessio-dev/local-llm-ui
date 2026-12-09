@@ -60,6 +60,9 @@ export const BACKUP_MESSAGES_MAX = 10_000
 /** Most model turns per chat read from a backup. */
 export const BACKUP_TURNS_MAX = 40_000
 
+/** Most characters of the previous answer taken along when it is rewritten (shorter, simpler, translated). */
+export const REWRITE_PREVIOUS_MAX = 60_000
+
 /** Days between two automatic copies of the chats. */
 export const AUTO_COPY_DAYS = 7
 /** How many automatic copies stay in the chosen folder; the older ones are removed. */
