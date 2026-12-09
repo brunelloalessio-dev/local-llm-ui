@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.40.0 — 2026-12-09
+
+- **Calendario su Windows:** in Impostazioni › Generali, «Indirizzo del calendario», quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì. «Proponi eventi» mostra la scheda: «Apri il file» apre un file da aggiungere al calendario. I promemoria restano sul Mac.
+- **La prossima settimana:** «cosa ho la prossima settimana?» legge da lunedì a domenica, non un giorno solo. Se in quel periodo ci sono più di 60 appuntamenti, restano i più vicini.
+
 ## 1.39.1 — 2026-12-09
 
 - **Avviso anche per i promemoria:** con «Leggi i promemoria» acceso e la ricerca web accesa, se scrivi qualcosa sui promemoria compare sopra il campo l'avviso giallo (come per il Calendario): con Web acceso i promemoria non si leggono, e il tasto «Spegni Web» lo toglie in un click.
