@@ -1,25 +1,15 @@
-import { charCount, tokensFrom } from '../../shared/context'
-import { readInParts } from '../documentReader'
-import { externalService } from '../../shared/modelLocation'
-import { compactPages } from '../../shared/retention'
-import { notebookNote, notebookOf } from '../../shared/notebooks'
-import { LIMITS, type ChatStart } from '../../shared/types'
-import { streamChat, toolsFor } from '../ollama'
-import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
-import { syncNotebooks, getConversation, saveConversation } from '../store'
-import { type Emit, finishReply, setWriting } from './running'
-import { assistantMessage } from './request'
-import { checkServer, prepareTurn } from './prepare'
-import { runToolCall } from './toolCall'
-import { suggest } from './suggestions'
-import { finishError, aborted } from './outcome'
+import { type ChatStart } from '../../shared/types'
+import { getConversation } from '../store'
+import { type Emit, setWriting } from './running'
+import { prepareTurn } from './prepare'
+import { runModelTurn } from './modelTurn'
 import { computerTexts } from '../language'
-import { recordError } from '../errorLog'
 
 /**
  * Writes one reply: adds the two messages, checks the server, streams the answer, runs the
  * tools the model asks for (up to `LIMITS.maxRounds` rounds) and saves the chat as it goes.
  * On Stop the abort listener closes the reply at once and this function just returns.
+ * The model turn itself is `runModelTurn`.
  *
  * @param emit - sends the events to the clients
  * @param request - the message to answer
@@ -36,7 +26,6 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     })
     return
   }
-
   const prepared = prepareTurn(request, conversation)
   if ('error' in prepared) {
     emit({
@@ -47,226 +36,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     })
     return
   }
-  const { documents, forModel, draft, turn, inParts, budget, shortRequest } = prepared
-  setWriting({ conversationId: conversation.id, messageId: draft.id, controller })
-
-  /** Where the current round starts in the text on screen. */
-  let roundStart = 0
-  /** Where an unfinished search round starts in the model's context. */
-  let openRound: number | null = null
-  // Only the time the reasoning is arriving counts, not model loading or searches.
-  let thinkingSince = 0
-  let thoughtMs = 0
-  /** Stops the reasoning timer and adds the elapsed time to the draft. */
-  const endThinking = () => {
-    if (!thinkingSince) return
-    thoughtMs += Date.now() - thinkingSince
-    thinkingSince = 0
-    draft.ragionato = Math.max(1, Math.round(thoughtMs / 1000))
-  }
-  // ! What is on screen stays in the model's context too, or «continue» has nothing to start from.
-  // ! A half-done search round is removed: every tool call needs its result.
-  /** Moves the partial answer of the current round into the model's context. */
-  const keepPartial = () => {
-    endThinking()
-    if (openRound !== null) conversation.transcript.length = openRound
-    openRound = null
-    const partial = draft.content.slice(roundStart)
-    if (partial.trim()) conversation.transcript.push({ role: 'assistant', content: partial })
-    roundStart = draft.content.length
-  }
-  // Stop closes the reply in the same instant, before another message can arrive:
-  // whatever finishes afterwards no longer touches the chat.
-  /** Abort listener: keeps the partial answer, saves and reports the interruption. */
-  const interrupt = () => {
-    keepPartial()
-    compactPages(conversation.transcript)
-    aborted(emit, conversation)
-  }
-  controller.signal.addEventListener('abort', interrupt, { once: true })
-  /** Removes the abort listener: from here on, Stop no longer rewrites this reply. */
-  const detach = () => controller.signal.removeEventListener('abort', interrupt)
-  /** Closes the reply with an error. @param message - what the user reads */
-  const fail = (message: string) => {
-    detach()
-    recordError('modello', message)
-    finishError(emit, conversation, draft.id, message)
-  }
-
-  emit({ type: 'inizio', conversation: structuredClone(conversation), messageId: draft.id })
-
-  compactPages(conversation.transcript)
-  syncNotebooks()
-  const checked = await checkServer(request)
-  if (controller.signal.aborted) return
-  const { settings, status, coldStart } = checked
-  if (checked.error) {
-    fail(checked.error)
-    return
-  }
-  if (coldStart) {
-    emit({
-      type: 'activity',
-      conversationId: conversation.id,
-      text: computerTexts().activity.loading(request.model)
-    })
-  } else {
-    emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
-  }
-
-  let web = request.webSearch
-  // A chat written by an automation must not create more of them.
-  const canPropose = request.mode === 'chat' && !conversation.automatic
-  let pythonBroken = false
-  let emptyReplies = 0
-  const notebook = notebookOf(settings, conversation.quadernoId)
-  const system = systemPrompt(
-    request.mode,
-    request.webSearch,
-    notebook ? notebook.nota : notebookNote(settings, conversation.quadernoId),
-    notebook?.consegna,
-    notebook?.fonti,
-    // Depends only on server and model, so the instructions do not change within one chat.
-    externalService(settings, request.model, status.remoti) !== null,
-    canPropose
-  )
-
-  try {
-    if (inParts) {
-      const notes = await readInParts(
-        settings,
-        request.model,
-        shortRequest,
-        documents,
-        budget,
-        controller.signal,
-        (text) => emit({ type: 'activity', conversationId: conversation.id, text: text })
-      )
-      if (controller.signal.aborted) return
-      turn.content = notes
-      saveConversation(conversation)
-    }
-    for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
-      if (controller.signal.aborted) return
-      roundStart = draft.content.length
-      if (!(coldStart && round === 1)) {
-        emit({
-          type: 'activity',
-          conversationId: conversation.id,
-          text: web && round > 1 ? computerTexts().activity.round(round, LIMITS.maxRounds) : 'Scrivo…'
-        })
-      }
-
-      const result = await streamChat(
-        settings,
-        request.model,
-        system,
-        conversation.transcript,
-        toolsFor(settings.maxResults, web, canPropose),
-        {
-          signal: controller.signal,
-          onContent: (delta) => {
-            if (controller.signal.aborted) return
-            endThinking()
-            if (!draft.content) {
-              emit({ type: 'activity', conversationId: conversation.id, text: 'Scrivo…' })
-            }
-            const from = draft.content.length
-            draft.content += delta
-            emit({ type: 'token', conversationId: conversation.id, messageId: draft.id, delta, da: from })
-          },
-          onThinking: (delta) => {
-            if (controller.signal.aborted) return
-            thinkingSince ||= Date.now()
-            const from = draft.thinking?.length ?? 0
-            draft.thinking = `${draft.thinking || ''}${delta}`
-            emit({ type: 'thinking', conversationId: conversation.id, messageId: draft.id, delta, da: from })
-          }
-        }
-      )
-      if (controller.signal.aborted) return
-      endThinking()
-
-      if (result.toolCalls.length && round < LIMITS.maxRounds) {
-        openRound = conversation.transcript.length
-        conversation.transcript.push({
-          role: 'assistant',
-          content: result.content,
-          thinking: result.thinking || undefined,
-          tool_calls: result.toolCalls
-        })
-        for (const call of result.toolCalls) {
-          const done = await runToolCall(call, {
-            emit,
-            conversation,
-            draft,
-            settings,
-            signal: controller.signal,
-            web,
-            canPropose
-          })
-          if (done.aborted) return
-          if (done.pythonBroken) pythonBroken = true
-        }
-        openRound = null
-        roundStart = draft.content.length
-        saveConversation(conversation)
-        // Only once: without the search tools the model carries on with the calculator.
-        if (pythonBroken && web) {
-          web = false
-          conversation.transcript.push({
-            role: 'user',
-            hidden: true,
-            content: NO_SEARCH_NOTICE
-          })
-        }
-        continue
-      }
-
-      if (result.content.trim()) {
-        detach()
-        conversation.transcript.push({
-          role: 'assistant',
-          content: result.content,
-          thinking: result.thinking || undefined
-        })
-        const fullChars = charCount(conversation.transcript)
-        compactPages(conversation.transcript)
-        // The shortened pages will no longer take up room at the next message.
-        conversation.contestoToken = result.token
-          ? Math.max(1, result.token - tokensFrom(fullChars - charCount(conversation.transcript)))
-          : undefined
-        saveConversation(conversation)
-        finishReply(controller)
-        emit({ type: 'done', conversation })
-        await suggest(emit, conversation, draft.id, forModel, result.content, controller.signal)
-        return
-      }
-
-      // No text and no tool call left to run: nudge it a couple of times before giving up.
-      emptyReplies += 1
-      if (emptyReplies > 2 || round === LIMITS.maxRounds) break
-      conversation.transcript.push({ role: 'user', hidden: true, content: web ? NUDGE : NUDGE_NO_WEB })
-      emit({
-        type: 'activity',
-        conversationId: conversation.id,
-        text: computerTexts().activity.askingAgain
-      })
-    }
-
-    const visible = assistantMessage(conversation, draft.id)
-    if (!visible.content.trim()) {
-      fail(computerTexts().errors.noReply)
-      return
-    }
-    detach()
-    saveConversation(conversation)
-    finishReply(controller)
-    emit({ type: 'done', conversation })
-    await suggest(emit, conversation, draft.id, forModel, visible.content, controller.signal)
-  } catch (error) {
-    if (controller.signal.aborted) return
-    keepPartial()
-    fail(error instanceof Error ? error.message : String(error))
-  }
+  // Before any event of this reply: Stop and the screen both look at what is being written.
+  setWriting({ conversationId: conversation.id, messageId: prepared.draft.id, controller })
+  await runModelTurn(emit, request, controller, conversation, prepared)
 }
