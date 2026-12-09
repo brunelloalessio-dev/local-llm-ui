@@ -11,12 +11,15 @@ import {
   componentsIn,
   codeLines,
   EXCEPTIONS,
+  hookParamsIn,
   isGuarded,
+  longFunctions,
   MAX_LINES,
   measure,
   propsIn,
   staleExceptions,
-  violations
+  violations,
+  warnings
 } from '../scripts/guardrails.mjs'
 
 // What was already broken when each rule arrived. Everything has been fixed since: it stays empty.
@@ -179,4 +182,27 @@ test('a file with more than eight useState calls is flagged', () => {
   const many = (count) => Array.from({ length: count }, (_, i) => `const [a${i}, setA${i}] = useState(0)`).join('\n')
   assert.equal(measure('src/renderer/src/Many.ts', many(8)).states, undefined)
   assert.equal(measure('src/renderer/src/Many.ts', many(9)).states, 9)
+})
+
+test('the parameters of a hook are counted, an unpacked object by its names', () => {
+  assert.equal(hookParamsIn('function useFlag() {}'), 0)
+  assert.equal(hookParamsIn('export function useFlag(a, b, c) {}'), 3)
+  assert.equal(hookParamsIn('export function useFlag({ a, b, c, d }: Options) {}'), 4)
+  assert.equal(hookParamsIn('export const useFlag = (a: A, b: B = [1, 2]) => 0'), 2)
+  assert.equal(hookParamsIn('function Flag(a, b, c) {}'), 0)
+  const many = (count) => `function useMany(${Array.from({ length: count }, (_, i) => `p${i}`).join(', ')}) {}`
+  assert.equal(measure('src/renderer/src/useMany.ts', many(8)).hookParams, undefined)
+  assert.equal(measure('src/renderer/src/useMany.ts', many(9)).hookParams, 9)
+})
+
+test('a function over eighty code lines is a warning, not an error', () => {
+  const body = (count) => Array.from({ length: count }, (_, i) => `  run(${i})`).join('\n')
+  const source = (count) => `function long() {\n${body(count)}\n}\n`
+  assert.deepEqual(longFunctions(source(80)), [])
+  assert.equal(longFunctions(source(81)).length, 1)
+  assert.deepEqual(measure('src/main/long.ts', source(200)), {})
+  assert.equal(warnings('src/main/long.ts', source(200)).length, 1)
+  assert.deepEqual(warnings('test/long.test.ts', source(200)), [])
+  // A brace inside a string does not close the function early.
+  assert.equal(longFunctions(`function f() {\n  const s = '}'\n${body(85)}\n}\n`).length, 1)
 })

@@ -26,10 +26,11 @@ import {
   type SheetData
 } from './app/sheetState'
 import { useChatActions } from './app/useChatActions'
+import { useModelActions } from './app/useModelActions'
 import { useComposer } from './app/useComposer'
 import { useReconnected } from './app/useReconnected'
 import { useDocumentLanguage, useEscapeToStop } from './app/windowEffects'
-import { useConnection } from './app/useConnection'
+import { useConnection, type ConnectionHandlers } from './app/useConnection'
 import { useOverlays } from './app/useOverlays'
 import { useReplyEvents } from './app/useReplyEvents'
 import { sidebarHandlers } from './app/sidebarSlices'
@@ -83,24 +84,14 @@ export default function App() {
   const waitingRef = useRef<SentMessage | null>(null)
   const resent = useRef(false)
   // These three are filled in further down, when what they need exists.
-  const reconnectedRef = useRef<(snapshot: PersistedState) => void>(() => undefined)
-  const newChatRef = useRef<() => void>(() => undefined)
-  const openChatRef = useRef<(id: string) => void>(() => undefined)
+  const handlers = useRef<ConnectionHandlers>({
+    reconnected: () => undefined,
+    newChat: () => undefined,
+    openChat: () => undefined
+  })
   const compactingRef = useRef(false)
 
-  const {
-    notice,
-    setNotice,
-    streaming,
-    setStreaming,
-    streamingRef,
-    activity,
-    setActivity,
-    frame,
-    mergeSnapshot,
-    adoptReply,
-    applyEvent
-  } = useReplyEvents({
+  const reply = useReplyEvents({
     setState,
     composer,
     setDisconnected,
@@ -109,6 +100,7 @@ export default function App() {
     resent
   })
 
+  const { notice, streaming, streamingRef, activity, setActivity, frame, mergeSnapshot, adoptReply, applyEvent } = reply
   const pageReady = state !== null
   const { menu, setMenu, drag, shell } = useSwipeMenu(pageReady, settingsRef)
   const { retrying, retryServer } = useConnection({
@@ -119,9 +111,7 @@ export default function App() {
     adoptReply,
     applyEvent,
     frame,
-    reconnectedRef,
-    newChatRef,
-    openChatRef
+    handlers
   })
 
   useEscapeToStop(settingsRef, streamingRef, compactingRef)
@@ -158,21 +148,20 @@ export default function App() {
     setState,
     active,
     composer,
-    streaming,
-    setStreaming,
-    streamingRef,
-    setActivity,
-    setNotice,
+    reply,
     waitingRef,
-    lastSent,
+    lastSent
+  })
+  const { unloading, unload, compacting, compactError, compact } = useModelActions({
+    state,
+    active,
+    streaming,
+    setStatus,
+    setActivity,
+    setDisconnected,
     mergeSnapshot
   })
   const {
-    unloading,
-    unload,
-    compacting,
-    compactError,
-    compact,
     deleted,
     setDeleted,
     deleteChat,
@@ -188,27 +177,23 @@ export default function App() {
     state,
     active,
     streaming,
-    setStatus,
-    setActivity,
-    setDisconnected,
     setMenu,
-    setSheet,
-    setProjectId,
+    overlays,
     composer,
     openSettings,
     mergeSnapshot
   })
   compactingRef.current = compacting
-  newChatRef.current = () => {
+  handlers.current.newChat = () => {
     void newChat()
   }
   // From a click on the notification of an automation.
-  openChatRef.current = (id) => {
+  handlers.current.openChat = (id) => {
     setMenu(false)
     void mutate(() => window.lume.setActive(id), true)
   }
 
-  useReconnected(reconnectedRef, { waitingRef, resent, streamingRef, setState, setWaiting, send, adoptReply })
+  useReconnected(handlers, { waitingRef, resent, streamingRef, setState, setWaiting, send, adoptReply })
 
   // The language chosen in the settings, once they are known; until then that of this device.
   const language = linguaDa(state?.settings.lingua, navigator.language)

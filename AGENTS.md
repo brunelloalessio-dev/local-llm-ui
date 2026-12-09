@@ -112,11 +112,11 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 ## Stato, limiti e controlli sui dati
 
 - **Al massimo 8 `useState` per file** (lo controlla `guardrails.mjs`). Oltre, lo stato va in un hook con `useReducer` o a fette per argomento, come `app/useComposer.ts` per il messaggio che si sta scrivendo. Prima di aggiungere un `useState` in `App.tsx` ci si chiede di quale fetta è.
-- **Un hook non riceve più di 8 parametri**: si passa la fetta intera (per esempio `composer`), non i suoi setter uno a uno. Un hook sottoscritto una volta sola usa solo funzioni stabili della fetta, mai i suoi valori.
+- **Un hook non riceve più di 8 parametri** (lo controlla `guardrails.mjs`; un oggetto spacchettato conta per i suoi nomi): si passa la fetta intera (per esempio `composer` o `reply`), non i suoi setter uno a uno. Un hook sottoscritto una volta sola usa solo funzioni stabili della fetta, mai i suoi valori.
 - **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`**: un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
 - **I controlli su quello che arriva da fuori** (rete, archivio, disco, modello) usano `src/shared/validate.ts` (`boundedText`, `cutText`, `trimmedText`, `oneLine`, `isObject`): niente `typeof x === 'string'` scritto a mano. Un controllo nuovo e utile a più file si aggiunge lì.
 - **Nomi nuovi che viaggiano in rete o si salvano: in inglese.** I vecchi (`quadernoId`, `documenti`, `fissata`…) non si toccano, rompono telefoni e copie già in giro. Le operazioni nuove di `LumeApi` restano però in italiano come le altre, per non avere due vocabolari.
-- **Una funzione sopra le 80 righe di codice si divide** (per ora a occhio: `writeReply` e `createService` sono i due da finire).
+- **Una funzione sopra le 80 righe di codice si divide**: `guardrails.mjs` la segnala come avviso (non blocca) in `src/`; gli avvisi in elenco sono il lavoro da fare con calma, `writeReply` in testa.
 - Dopo un refactor grosso una passata di `npx knip` a mano; il codice morto si toglie nello stesso commit.
 
 ## Regole che non si vedono dal codice

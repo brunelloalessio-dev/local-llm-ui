@@ -1,11 +1,10 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useState } from 'react'
 import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
-import type { Conversation, OllamaStatus, PersistedState } from '../../../shared/types'
+import type { Conversation, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
-import { saysUnreachable } from '../../../shared/connectionWords'
 
 /**
  * What can be done to chats and projects from the sidebar, the chat and the sheets.
@@ -13,27 +12,19 @@ import { saysUnreachable } from '../../../shared/connectionWords'
  * @param state Chats and settings on screen, null while loading.
  * @param active The open chat, if any.
  * @param streaming Answer in progress, if any.
- * @param setStatus Sets the status of the model.
- * @param setActivity Sets the line that says what the model is doing.
- * @param setDisconnected Says that the computer is out of reach.
  * @param setMenu Opens or closes the phone menu.
- * @param setSheet Closes the sheet over the chat.
- * @param setProjectId Opens or closes the sheet of a project.
+ * @param overlays `setSheet` closes the sheet over the chat, `setProjectId` opens or closes the sheet of a project.
  * @param composer The message box and what goes with it.
  * @param openSettings Opens the settings.
  * @param mergeSnapshot Takes a new state from the computer.
- * @returns The actions, with the state of the slow ones and of the last deletion.
+ * @returns The actions, with the last deletion while it can be undone.
  */
 export function useChatActions({
   state,
   active,
   streaming,
-  setStatus,
-  setActivity,
-  setDisconnected,
   setMenu,
-  setSheet,
-  setProjectId,
+  overlays,
   composer,
   openSettings,
   mergeSnapshot
@@ -41,59 +32,14 @@ export function useChatActions({
   state: PersistedState | null
   active: Conversation | null
   streaming: { conversationId: string; messageId: string } | null
-  setStatus: Dispatch<SetStateAction<OllamaStatus | null>>
-  setActivity: (value: string) => void
-  setDisconnected: (value: boolean) => void
   setMenu: (open: boolean) => void
-  setSheet: (sheet: null) => void
-  setProjectId: (id: string | null) => void
+  overlays: { setSheet: (sheet: null) => void; setProjectId: (id: string | null) => void }
   composer: Composer
   openSettings: () => void
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
-  const [unloading, setUnloading] = useState(false)
-  const [compacting, setCompacting] = useState(false)
-  const [compactError, setCompactError] = useState('')
   /** The last deleted chat, while it can still be undone. `aperta`: it was the one on screen. */
   const [deleted, setDeleted] = useState<{ id: string; aperta: boolean } | null>(null)
-
-  /** Frees the memory taken by the model. An error ends up in the model status. */
-  async function unload() {
-    if (!state || streaming || unloading) return
-    const model = active?.model || state.settings.defaultModel
-    if (!model) return
-    setUnloading(true)
-    try {
-      setStatus(await window.lume.unloadModel(model))
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      setStatus((current) =>
-        current ? { ...current, error: message } : { online: false, models: [], loaded: [], error: message }
-      )
-    } finally {
-      setUnloading(false)
-    }
-  }
-
-  /** Summarises the open chat, so the model has less to read. */
-  async function compact() {
-    if (!active || streaming || compacting) return
-    setCompactError('')
-    setCompacting(true)
-    setActivity('Riassumo la chat…')
-    try {
-      const result = await window.lume.compattaChat(active.id)
-      mergeSnapshot(result.state)
-      if (!result.ok) setCompactError(result.errore || 'Non riesco a riassumere.')
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
-      if (window.lume.kind === 'remote' && saysUnreachable(message)) setDisconnected(true)
-      else setCompactError(message)
-    } finally {
-      setCompacting(false)
-      setActivity('')
-    }
-  }
 
   /**
    * Starts a new chat. Without a project it goes outside the folders.
@@ -129,7 +75,7 @@ export function useChatActions({
     const next = id
       ? notebooks.map((notebook) => (notebook.id === id ? { ...notebook, ...data } : notebook))
       : [...notebooks, { id: newId(), ...data }]
-    setProjectId(null)
+    overlays.setProjectId(null)
     mergeSnapshot(await window.lume.saveSettings({ quaderni: next }))
   }
 
@@ -140,7 +86,7 @@ export function useChatActions({
    */
   async function deleteProject(id: string) {
     if (!state) return
-    setProjectId(null)
+    overlays.setProjectId(null)
     mergeSnapshot(
       await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((notebook) => notebook.id !== id) })
     )
@@ -153,7 +99,7 @@ export function useChatActions({
    * @param firstTry The thing to try.
    */
   async function startTry(firstTry: FirstTry) {
-    setSheet(null)
+    overlays.setSheet(null)
     setMenu(false)
     if (!firstTry.richiesta) {
       openSettings()
@@ -236,11 +182,6 @@ export function useChatActions({
   }
 
   return {
-    unloading,
-    unload,
-    compacting,
-    compactError,
-    compact,
     deleted,
     setDeleted,
     deleteChat,

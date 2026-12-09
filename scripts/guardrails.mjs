@@ -11,6 +11,10 @@ export const MAX_LINES = 450
 export const MAX_PROPS = 3
 /** Most `useState` calls a file may have. */
 const MAX_STATES = 8
+/** Most parameters a hook may receive. */
+const MAX_HOOK_PARAMS = 8
+/** Code lines above which a function should be split: a warning, not an error. */
+export const MAX_FUNCTION_LINES = 80
 
 const FOLDERS = ['src', 'test', 'e2e', 'scripts', 'python', '.claude/hooks']
 const CODE = /\.(tsx?|[cm]?js|css|html|py|swift)$/
@@ -134,41 +138,132 @@ const UNPACKED =
  */
 export function propsIn(source) {
   let most = 0
-  for (const match of source.matchAll(UNPACKED)) {
+  for (const match of source.matchAll(UNPACKED))
+    most = Math.max(most, countEntries(source, match.index + match[0].length - 1))
+  return most
+}
+
+/**
+ * How many entries sit at the top level of the bracket that opens at `from`, whatever each one holds.
+ *
+ * @param {string} source Text, better without comment lines.
+ * @param {number} from Index of the opening `{`, `[` or `(`.
+ * @returns {number} The entries between it and its closing bracket.
+ */
+function countEntries(source, from) {
+  let depth = 0
+  let quote = ''
+  let count = 0
+  let pending = false // a name seen since the last comma
+  for (let i = from; i < source.length; i += 1) {
+    const char = source[i]
+    if (quote) {
+      if (char === '\\') i += 1
+      else if (char === quote) quote = ''
+      continue
+    }
+    if (char === '/' && source[i + 1] === '*') {
+      const end = source.indexOf('*/', i + 2)
+      if (end < 0) break
+      i = end + 1
+      continue
+    }
+    if (char === '/' && source[i + 1] === '/') {
+      i = source.indexOf('\n', i)
+      if (i < 0) break
+      continue
+    }
+    if (`'"\``.includes(char)) quote = char
+    else if ('{[('.includes(char)) depth += 1
+    else if ('}])'.includes(char)) depth -= 1
+    if (depth === 0) break
+    if (depth === 1 && char === ',') {
+      if (pending) count += 1
+      pending = false
+    } else if (i > from && /\S/.test(char)) pending = true
+  }
+  return count + (pending ? 1 : 0)
+}
+
+// A hook declared at the start of a line, as a function or as an arrow; the match ends on its `(`.
+const HOOK =
+  /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\s+|const\s+)use[A-Z]\w*\s*(?:<[^>\n]*>)?(?:=\s*(?:async\s*)?)?\(/gm
+
+/**
+ * How many parameters the hooks of a source receive. A hook that unpacks one object counts the
+ * names in it, as for the props of a component.
+ *
+ * @param {string} source Text of the file, better without comment lines.
+ * @returns {number} The most received by one hook; 0 if none.
+ * @example hookParamsIn('function useFlag(a, b, c) {}') // 3
+ */
+export function hookParamsIn(source) {
+  let most = 0
+  for (const match of source.matchAll(HOOK)) {
+    const open = match.index + match[0].length - 1
+    const braced = /^\(\s*\{/.test(source.slice(open, open + 40))
+    most = Math.max(most, countEntries(source, braced ? source.indexOf('{', open) : open))
+  }
+  return most
+}
+
+// A function body opens at the `{` after `function name(...)` or after `=>`.
+const BODY = /\bfunction\b[^({]*\([^)]*\)[^{;=]*\{|=>\s*\{/g
+
+/**
+ * The functions longer than `MAX_FUNCTION_LINES` code lines. Nested ones are measured on their own,
+ * so an outer function counts the lines of the inner ones too.
+ *
+ * ? Strings are skipped but a regular expression holding a quote or a brace can fool it: it is
+ * only a warning.
+ *
+ * @param {string} source Text of the file, better without comment lines.
+ * @returns {{line: number, lines: number}[]} Where each one starts, and how long it is.
+ */
+export function longFunctions(source) {
+  const found = []
+  for (const match of source.matchAll(BODY)) {
+    const open = match.index + match[0].length - 1
     let depth = 0
     let quote = ''
-    let count = 0
-    let pending = false // a name seen since the last comma
-    for (let i = match.index + match[0].length - 1; i < source.length; i += 1) {
+    let end = -1
+    for (let i = open; i < source.length; i += 1) {
       const char = source[i]
       if (quote) {
         if (char === '\\') i += 1
         else if (char === quote) quote = ''
         continue
       }
-      if (char === '/' && source[i + 1] === '*') {
-        const end = source.indexOf('*/', i + 2)
-        if (end < 0) break
-        i = end + 1
-        continue
-      }
-      if (char === '/' && source[i + 1] === '/') {
-        i = source.indexOf('\n', i)
-        if (i < 0) break
-        continue
-      }
       if (`'"\``.includes(char)) quote = char
-      else if ('{[('.includes(char)) depth += 1
-      else if ('}])'.includes(char)) depth -= 1
-      if (depth === 0) break
-      if (depth === 1 && char === ',') {
-        if (pending) count += 1
-        pending = false
-      } else if (i > match.index + match[0].length - 1 && /\S/.test(char)) pending = true
+      else if (char === '{') depth += 1
+      else if (char === '}' && --depth === 0) {
+        end = i
+        break
+      }
     }
-    most = Math.max(most, count + (pending ? 1 : 0))
+    if (end < 0) continue
+    const lines = source
+      .slice(open + 1, end)
+      .split('\n')
+      .filter((line) => line.trim()).length
+    if (lines > MAX_FUNCTION_LINES) found.push({ line: source.slice(0, open).split('\n').length, lines })
   }
-  return most
+  return found
+}
+
+/**
+ * Warnings that do not fail the check: the long functions of one file.
+ *
+ * @param {string} file Path from the root of the repository, with forward slashes.
+ * @param {string} source Text of the file.
+ * @returns {string[]} One sentence in Italian for each function to split.
+ */
+export function warnings(file, source) {
+  if (!file.startsWith('src/') || !/\.(tsx?|mjs)$/.test(file)) return []
+  return longFunctions(codeLines(source, file).join('\n')).map(
+    (item) =>
+      `${file}: una funzione di ${item.lines} righe (circa riga ${item.line}), sopra le ${MAX_FUNCTION_LINES}: va divisa`
+  )
 }
 
 /**
@@ -176,7 +271,7 @@ export function propsIn(source) {
  *
  * @param {string} file Path from the root of the repository, with forward slashes.
  * @param {string} source Text of the file.
- * @returns {{lines?: number, components?: number, name?: string, props?: number, states?: number}} Only the broken rules; `{}` if none.
+ * @returns {{lines?: number, components?: number, name?: string, props?: number, states?: number, hookParams?: number}} Only the broken rules; `{}` if none.
  */
 export function measure(file, source) {
   const broken = {}
@@ -186,6 +281,10 @@ export function measure(file, source) {
   // Many useState in one file: the state belongs in a hook with a reducer, or in slices by topic.
   const states = code.filter((line) => /\buseState\b[<(]/.test(line)).length
   if (file.startsWith('src/') && states > MAX_STATES) broken.states = states
+  if (file.startsWith('src/') && /\.tsx?$/.test(file)) {
+    const params = hookParamsIn(code.join('\n'))
+    if (params > MAX_HOOK_PARAMS) broken.hookParams = params
+  }
   if (file.endsWith('.tsx')) {
     // Comments are left out: an example in one is not a component.
     const found = componentsIn(code.join('\n'))
@@ -198,6 +297,8 @@ export function measure(file, source) {
 }
 
 const EXPLAIN = {
+  hookParams: (value) =>
+    `un hook riceve ${value} parametri, il massimo è ${MAX_HOOK_PARAMS}: si passa la fetta intera o si divide`,
   states: (value) =>
     `${value} useState nello stesso file, il massimo è ${MAX_STATES}: un hook con reducer o stato a fette`,
   lines: (value) => `${value} righe senza i commenti, il massimo è ${MAX_LINES}: va diviso`,
@@ -298,6 +399,9 @@ function main() {
     )
     process.exit(1)
   }
+  const sources = sourcesOf(fileURLToPath(new URL('..', import.meta.url)))
+  const advice = Object.entries(sources).flatMap(([file, source]) => warnings(file, source))
+  if (advice.length) console.warn(`Avvisi (non bloccano):\n- ${advice.join('\n- ')}`)
   const open = Object.keys(EXCEPTIONS).length
   console.log(open ? `Guardrail a posto, con ${open} file ancora in eccezione.` : 'Guardrail a posto.')
 }

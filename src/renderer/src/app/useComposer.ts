@@ -2,7 +2,7 @@ import { useMemo, useReducer, useState } from 'react'
 import type { Attachment, Mode } from '../../../shared/types'
 
 /** Everything about the message being written, before it is sent. */
-type ComposerState = {
+export type ComposerState = {
   draft: string
   photo: string[]
   documents: Attachment[]
@@ -13,7 +13,7 @@ type ComposerState = {
   pendingSearch: string
 }
 
-type ComposerAction =
+export type ComposerAction =
   | { type: 'draft'; value: string }
   | { type: 'photo'; value: string[] }
   | { type: 'documents'; value: Attachment[] }
@@ -22,10 +22,10 @@ type ComposerAction =
   | { type: 'search'; value: string }
   | { type: 'fill'; draft: string; photo: string[]; documents: Attachment[] }
 
-const EMPTY: ComposerState = { draft: '', photo: [], documents: [], hint: '', waiting: false, pendingSearch: '' }
+export const EMPTY: ComposerState = { draft: '', photo: [], documents: [], hint: '', waiting: false, pendingSearch: '' }
 
 /** Applies one change to the message being written. */
-function reduce(state: ComposerState, action: ComposerAction): ComposerState {
+export function composerReducer(state: ComposerState, action: ComposerAction): ComposerState {
   switch (action.type) {
     case 'draft':
       return { ...state, draft: action.value }
@@ -52,7 +52,7 @@ function reduce(state: ComposerState, action: ComposerAction): ComposerState {
  * and the mode and web search chosen before the chat exists.
  */
 export function useComposer() {
-  const [state, dispatch] = useReducer(reduce, EMPTY)
+  const [state, dispatch] = useReducer(composerReducer, EMPTY)
   const [idleMode, setIdleMode] = useState<Mode>('chat')
   const [idleSearch, setIdleSearch] = useState(true)
   const actions = useMemo(

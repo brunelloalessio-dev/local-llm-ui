@@ -311,3 +311,6 @@ export function useReplyEvents({
     applyEvent
   }
 }
+
+/** What `useReplyEvents` returns. */
+export type ReplyState = ReturnType<typeof useReplyEvents>

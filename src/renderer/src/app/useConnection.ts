@@ -2,6 +2,13 @@ import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetSta
 import type { ChatEvent, OllamaStatus, PersistedState } from '../../../shared/types'
 import { findServer, rememberServer } from '../remoteClient'
 
+/** What the screen does when the connection tells it something; a ref, because the listeners are attached once. */
+export type ConnectionHandlers = {
+  reconnected: (snapshot: PersistedState) => void
+  newChat: () => void
+  openChat: (id: string) => void
+}
+
 /**
  * First read of the data, model status every few seconds, and finding the computer again.
  *
@@ -12,9 +19,8 @@ import { findServer, rememberServer } from '../remoteClient'
  * @param adoptReply Starts following an answer that is already being written.
  * @param applyEvent Handles an event of an answer.
  * @param frame Pending animation frame of the answer, cancelled on unmount.
- * @param reconnectedRef Brings the screen up to date after a reconnection and sends the waiting message.
- * @param newChatRef Starts a new chat.
- * @param openChatRef Opens a chat by id.
+ * @param handlers Filled in by the screen once it can: `reconnected` brings it up to date after a
+ *   reconnection and sends the waiting message, `newChat` starts a new chat, `openChat` opens one by id.
  * @returns `retrying`, true while searching, and `retryServer` to search for the computer again.
  */
 export function useConnection({
@@ -25,9 +31,7 @@ export function useConnection({
   adoptReply,
   applyEvent,
   frame,
-  reconnectedRef,
-  newChatRef,
-  openChatRef
+  handlers
 }: {
   setState: Dispatch<SetStateAction<PersistedState | null>>
   setStatus: Dispatch<SetStateAction<OllamaStatus | null>>
@@ -36,9 +40,7 @@ export function useConnection({
   adoptReply: (snapshot: PersistedState) => void
   applyEvent: (event: ChatEvent) => void
   frame: RefObject<number>
-  reconnectedRef: RefObject<(snapshot: PersistedState) => void>
-  newChatRef: RefObject<() => void>
-  openChatRef: RefObject<(id: string) => void>
+  handlers: RefObject<ConnectionHandlers>
 }) {
   const [retrying, setRetrying] = useState(false)
   const missed = useRef(0)
@@ -72,7 +74,7 @@ export function useConnection({
                 .getState()
                 .then((snapshot) => {
                   if (!alive) return
-                  reconnectedRef.current(snapshot)
+                  handlers.current.reconnected(snapshot)
                 })
                 .catch(() => {
                   if (alive) setDisconnected(true)
@@ -92,8 +94,8 @@ export function useConnection({
     const timer = window.setInterval(pullStatus, 5000)
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
-      if (command === 'new-chat') newChatRef.current()
-      if (command.startsWith('apri:')) openChatRef.current(command.slice('apri:'.length))
+      if (command === 'new-chat') handlers.current.newChat()
+      if (command.startsWith('apri:')) handlers.current.openChat(command.slice('apri:'.length))
     })
     const offChat = window.lume.onChatEvent((event) => applyEvent(event))
     return () => {
@@ -122,7 +124,7 @@ export function useConnection({
       const snapshot = await window.lume.getState()
       missed.current = 0
       setDisconnected(false)
-      reconnectedRef.current(snapshot)
+      handlers.current.reconnected(snapshot)
       setStatus(await window.lume.ollamaStatus())
     } catch {
       setDisconnected(true)

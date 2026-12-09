@@ -8,10 +8,8 @@ import { attachFromComputer } from '../computerAttachments'
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
 import type { Composer } from './useComposer'
+import type { ReplyState } from './useReplyEvents'
 import { MAX_PHOTOS } from '../../../shared/limits'
-
-/** The answer being written, if any. */
-type Streaming = { conversationId: string; messageId: string } | null
 
 /**
  * Sending a message, and taking the last turn back to edit or retry it.
@@ -20,12 +18,9 @@ type Streaming = { conversationId: string; messageId: string } | null
  * @param setState Sets them.
  * @param active The open chat, null before the first message of a new one.
  * @param composer The message box and what goes with it.
- * @param streaming Answer in progress, with `setStreaming` and `streamingRef`.
- * @param setActivity Sets the line that says what the model is doing.
- * @param setNotice Sets the notice about the answer.
+ * @param reply The answer in progress and how to change what is shown about it (`useReplyEvents`).
  * @param waitingRef The message waiting to be sent again.
  * @param lastSent The message just sent, until its answer ends.
- * @param mergeSnapshot Takes a new state from the computer.
  * @returns `send`, `editLast` and `retryLast`.
  */
 export function useSend({
@@ -33,28 +28,19 @@ export function useSend({
   setState,
   active,
   composer,
-  streaming,
-  setStreaming,
-  streamingRef,
-  setActivity,
-  setNotice,
+  reply,
   waitingRef,
-  lastSent,
-  mergeSnapshot
+  lastSent
 }: {
   state: PersistedState | null
   setState: Dispatch<SetStateAction<PersistedState | null>>
   active: Conversation | null
   composer: Composer
-  streaming: Streaming
-  setStreaming: (value: Streaming) => void
-  streamingRef: RefObject<Streaming>
-  setActivity: (value: string) => void
-  setNotice: (value: string) => void
+  reply: ReplyState
   waitingRef: RefObject<SentMessage | null>
   lastSent: RefObject<SentMessage | null>
-  mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
+  const { streaming, setStreaming, streamingRef, setActivity, setNotice, mergeSnapshot } = reply
   // True while the files named in a message are being read, so a second Enter does not send twice.
   const readingRef = useRef(false)
   const { draft, photo, documents, idleMode, idleSearch, setHint, setWaiting } = composer
