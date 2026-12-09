@@ -213,7 +213,7 @@ function applyArgs(call: AccCall, incoming: unknown): void {
  * @param acc - collected calls, modified in place
  * @param incoming - the chunk's `tool_calls`
  */
-export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
+function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
   if (!Array.isArray(incoming)) return
   for (const raw of incoming) {
     if (!raw || typeof raw !== 'object') continue
@@ -251,7 +251,7 @@ export function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
  * @param body - the error text
  * @returns the message to show
  */
-export function explainOllamaError(status: number, body: string): string {
+function explainOllamaError(status: number, body: string): string {
   const text = body.slice(0, 500)
   if (/not found/i.test(text) && /model/i.test(text)) {
     return computerTexts().errors.modelMissing

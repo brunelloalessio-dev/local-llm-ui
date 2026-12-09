@@ -5,7 +5,7 @@ const CHARS_PER_TOKEN = 3.5
 /** System instructions and search tools, while the model has not counted yet. */
 const BASE_TOKENS = 900
 /** Above this share it is worth compacting. */
-export const ALMOST_FULL = 0.7
+const ALMOST_FULL = 0.7
 /** With an external service the limit is unknown: warn only for huge chats. */
 const HUGE_EXTERNAL_CHARS = 100_000
 

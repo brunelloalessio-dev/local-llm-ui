@@ -62,7 +62,7 @@ export function homeAddress(networks: Networks = networkInterfaces()): string | 
  * @param onFailure - called if the socket fails
  * @returns `chiudi` stops answering
  */
-export function answerAsName(name: string, address: string, onFailure: () => void = () => undefined): Announcement {
+function answerAsName(name: string, address: string, onFailure: () => void = () => undefined): Announcement {
   const socket = createSocket({ type: 'udp4', reuseAddr: true })
   let isOpen = true
   /** Closes the socket, once. */

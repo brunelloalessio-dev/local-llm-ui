@@ -40,7 +40,7 @@ function decodeAccess(payload: string): { url?: string; token?: string } | null 
  * Takes address and code from a link opened with `#accesso=…`, stores them
  * and removes them from the address bar, so the code is not left in sight.
  */
-export function readAccessHash(): void {
+function readAccessHash(): void {
   const match = location.hash.match(/(?:^#|[?&])accesso=([^&]+)/)
   if (!match) return
   const data = decodeAccess(decodeURIComponent(match[1]))
@@ -54,7 +54,7 @@ export function readAccessHash(): void {
  *
  * @returns The code, or an empty string.
  */
-export function savedCode(): string {
+function savedCode(): string {
   return localStorage.getItem(CODE_KEY) || ''
 }
 
@@ -240,13 +240,6 @@ async function search(): Promise<string | null> {
   return firstAlive([...network])
 }
 
-/** In a browser, forgets the stored address and reloads the page to search again. */
-export function forgetServer(): void {
-  if (window.lume?.kind !== 'remote') return
-  localStorage.removeItem(SERVER_KEY)
-  window.location.reload()
-}
-
 /**
  * Reads the browser permission to reach the local network.
  *
@@ -275,7 +268,7 @@ let current: { base: string; ferma: () => void } | null = null
  * @returns The api to put in `window.lume`.
  * @example window.lume = createRemoteApi('http://lume.local:8787')
  */
-export function createRemoteApi(url: string): LumeApi {
+function createRemoteApi(url: string): LumeApi {
   const base = url.replace(/\/$/, '')
   current?.ferma()
   let stopped = false
@@ -509,18 +502,6 @@ export function createRemoteApi(url: string): LumeApi {
   }
   schedulePoll(0)
   return { ...operations, ...own } as unknown as LumeApi
-}
-
-/**
- * Says whether the stored computer still answers.
- *
- * @returns Always true in the desktop window.
- */
-export async function serverReachable(): Promise<boolean> {
-  if (window.lume?.kind !== 'remote') return true
-  const base = localStorage.getItem(SERVER_KEY)
-  if (!base) return false
-  return isAlive(base)
 }
 
 /**

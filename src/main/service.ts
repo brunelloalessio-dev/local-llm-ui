@@ -6,7 +6,7 @@ import { chatOps } from './service/chatOps'
 import { type Handler } from './service/common'
 import { settingsOps } from './service/settingsOps'
 
-export { snapshot, SERVER_ONLY_FIELDS, type Caller } from './service/common'
+export { snapshot } from './service/common'
 
 /** After these the other screens reload. Not setActive: each one looks at the chat it likes. */
 const MUTATING: OperationName[] = [

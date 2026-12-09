@@ -68,7 +68,7 @@ function loadAccess(): void {
  * @param api - the computer's address
  * @returns the link
  */
-export function accessLink(page: string, api: string): string {
+function accessLink(page: string, api: string): string {
   const payload = Buffer.from(JSON.stringify({ url: api, token: access.token }), 'utf8').toString('base64url')
   return `${page.replace(/\/$/, '')}/#accesso=${payload}`
 }

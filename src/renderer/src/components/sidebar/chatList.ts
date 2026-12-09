@@ -28,7 +28,7 @@ export function excerpt(conversation: Conversation, search: string): string {
 }
 
 /** Key of a heading in the chat list, which is also the key of its translated name. */
-export type DateGroup = keyof Testi['barra']['gruppi']
+type DateGroup = keyof Testi['barra']['gruppi']
 
 /**
  * Which date heading a chat goes under, counting calendar days and not hours.
@@ -36,7 +36,7 @@ export type DateGroup = keyof Testi['barra']['gruppi']
  * @param timestamp last change, in milliseconds
  * @returns 'oggi', 'ieri', 'settimana' (less than 7 days) or 'prima'
  */
-export function dateGroupOf(timestamp: number): DateGroup {
+function dateGroupOf(timestamp: number): DateGroup {
   const date = new Date(timestamp)
   const now = new Date()
   /** Midnight of that day, to compare dates without the time. @param value any moment of the day */

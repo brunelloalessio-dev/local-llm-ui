@@ -41,7 +41,7 @@ function candidates(): string[] {
  *
  * @returns the first non-empty file, or the built-in text
  */
-export function loadBasePrompt(): string {
+function loadBasePrompt(): string {
   for (const file of candidates()) {
     if (existsSync(file)) {
       const text = readFileSync(file, 'utf8').trim()

@@ -12,7 +12,7 @@ import { FAKE_MODEL, startFakeOllama } from './fakeOllama'
 export const SEEDED_TITLE = 'Il faro'
 
 /** A second made-up chat, for the tests that need more than one. */
-export type SeededChat = { id: string; title: string; question: string; daysAgo: number }
+type SeededChat = { id: string; title: string; question: string; daysAgo: number }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
 export type Extra = {
   chats?: SeededChat[]

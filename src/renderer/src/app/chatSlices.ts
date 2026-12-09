@@ -9,7 +9,7 @@ import type { Composer } from './useComposer'
 import type { Sheet } from './sheet'
 
 /** The reply being written, if any. */
-export type Streaming = { conversationId: string; messageId: string } | null
+type Streaming = { conversationId: string; messageId: string } | null
 
 /** What the slices read from the screen. */
 type Screen = {

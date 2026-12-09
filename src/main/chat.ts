@@ -8,7 +8,7 @@ import { writeReply } from './reply/write'
 import { summarizing } from './reply/summary'
 import { computerTexts } from './language'
 
-export { replyInProgress, isWriting } from './reply/running'
+export { replyInProgress } from './reply/running'
 export { compactConversation } from './reply/summary'
 
 /** The reply in progress, so that Stop and a new message can abort it. */

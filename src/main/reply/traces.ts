@@ -91,7 +91,7 @@ export function runCalculation(args: Record<string, unknown>): { risposta: strin
  * @param results - titles and addresses as the tool returned them
  * @returns each address once, with a title (the address if there is none)
  */
-export function sourcesFrom(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
+function sourcesFrom(results: { title?: string; url?: string }[]): { title: string; url: string }[] {
   const seen = new Set<string>()
   const out: { title: string; url: string }[] = []
   for (const result of results) {

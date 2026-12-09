@@ -37,7 +37,7 @@ export type Attachment = {
 }
 
 /** The kind of model server. */
-export type Provider = 'ollama' | 'openai'
+type Provider = 'ollama' | 'openai'
 
 /** The settings. ! Field names are stored on disk, and each needs its row in `CHECKS` (requests.ts). */
 export type Settings = {
@@ -260,7 +260,7 @@ export type ChatEvent =
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 
 /** The last turn taken back, so it can be redone or edited. */
-export type RewindResult = {
+type RewindResult = {
   text: string | null
   image: string | null
   images: string[]
@@ -290,7 +290,7 @@ export type ImportResult = {
 }
 
 /** Result of compacting a chat. */
-export type CompactResult = {
+type CompactResult = {
   ok: boolean
   errore?: string
   state: PersistedState
@@ -433,7 +433,7 @@ export type SetupState = {
 }
 
 /** A model Ollama holds on this computer. `nuvola` ones run online and take no space. */
-export type InstalledModel = { nome: string; byte: number; nuvola: boolean; inUso: boolean }
+type InstalledModel = { nome: string; byte: number; nuvola: boolean; inUso: boolean }
 
 /** What the settings show to manage models. `locale` is false when they are not on this disk. */
 export type ModelList = { locale: boolean; modelli: InstalledModel[]; liberoByte: number | null }

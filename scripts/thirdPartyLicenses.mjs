@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const LICENSES_FILE = 'third-party-licenses.txt'
+const LICENSES_FILE = 'third-party-licenses.txt'
 
 // * Their code or CSS reaches the output without being imported, so the module graph does not show them.
 const ADDED_BY_THE_BUILD = ['tailwindcss', '@tailwindcss/typography', 'vite', 'rolldown']

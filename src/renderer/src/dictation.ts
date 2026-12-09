@@ -32,15 +32,6 @@ function recognitionClass(): (new () => Recognition) | null {
 }
 
 /**
- * Says whether this browser can take dictation at all.
- *
- * @returns True if speech recognition exists. It may still fail once started.
- */
-export function dictationAvailable(): boolean {
-  return recognitionClass() !== null
-}
-
-/**
  * Starts listening and reports the words as they come.
  *
  * @param onText Called with everything said since the start, not only the last words.

@@ -13,7 +13,7 @@ export type Fetcher = (url: string, options: RequestInit) => Promise<Response>
  * @param html Source of the page.
  * @returns The asset paths, sorted and joined; '' if there are none.
  */
-export function signaturesIn(html: string): string {
+function signaturesIn(html: string): string {
   return [...html.matchAll(/\/assets\/[^"'?\s]+/g)]
     .map((match) => match[0])
     .sort()

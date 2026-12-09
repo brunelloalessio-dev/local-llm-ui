@@ -82,7 +82,7 @@ export function stopReading(): void {
  * @returns Plain text on a single line.
  * @example cleanForSpeech('**Hi** [there](https://x.y)') // 'Hi there'
  */
-export function cleanForSpeech(text: string): string {
+function cleanForSpeech(text: string): string {
   return text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
@@ -101,7 +101,7 @@ export function cleanForSpeech(text: string): string {
  * @param text Plain text, already cleaned up.
  * @returns At most 80 pieces: the rest of a very long answer is not read.
  */
-export function splitForSpeech(text: string): string[] {
+function splitForSpeech(text: string): string[] {
   const parts = text.match(/[^.!?;:]+[.!?;:]?/g) || []
   const out: string[] = []
   let buf = ''
