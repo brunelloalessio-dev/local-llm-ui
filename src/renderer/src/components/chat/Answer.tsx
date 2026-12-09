@@ -1,0 +1,43 @@
+import type { UiMessage } from '../../../../shared/types'
+import { AnswerToolbar } from './AnswerToolbar'
+import { AnswerVersions } from './AnswerVersions'
+import { AnswerViewContext } from './answerView'
+import { AutomationCard } from './AutomationCard'
+import { BranchNote } from './BranchNote'
+import { FollowUps } from './FollowUps'
+import { MarkdownView } from './MarkdownView'
+import { MemoryProposal } from './MemoryProposal'
+import { RetryEmpty } from './RetryEmpty'
+import { Sources } from './Sources'
+import { useAnswerView } from './useAnswerView'
+import { WorkLog } from './WorkLog'
+
+/**
+ * One answer: its work, the text, the sources, the versions and the buttons.
+ *
+ * @param props.message the answer
+ * @param props.canRetry whether it can be redone
+ * @returns the answer
+ */
+export function Answer({ message, canRetry }: { message: UiMessage; canRetry: boolean }) {
+  const view = useAnswerView(message, canRetry)
+  const { shown, streaming, latest } = view
+  return (
+    <AnswerViewContext.Provider value={view}>
+      <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
+        <WorkLog shown={shown} running={streaming && latest} />
+        {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
+        {/* Sources show once the answer is over: before that they would move at every line. */}
+        {!(streaming && latest) && <Sources message={shown} />}
+        {shown.error && <p className="mt-2 text-sm text-red-300">{shown.error}</p>}
+        <AnswerVersions />
+        <FollowUps />
+        <MemoryProposal />
+        {!streaming && message.automazione && <AutomationCard message={message} />}
+        <AnswerToolbar />
+        <BranchNote />
+        <RetryEmpty />
+      </article>
+    </AnswerViewContext.Provider>
+  )
+}
