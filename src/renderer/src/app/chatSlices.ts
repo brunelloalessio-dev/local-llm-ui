@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
 import type { Attachment, Conversation, OllamaStatus, PersistedState, Settings } from '../../../shared/types'
@@ -236,10 +236,35 @@ export type ScreenSlices = {
  * @returns the value, the same one as last time when the signature matches
  */
 function useKept<T>(signature: string, create: () => T): T {
-  // The signature is the whole dependency: `create` closes over this render, and running it
-  // again for an equal signature would only produce a new object.
+  // The signature is what the slice shows. The actions it calls are not in it: they go through
+  // `liveActions`, so a click always uses the latest chat even while the slice stays put.
   // oxlint-disable-next-line react/use-memo, react-hooks/exhaustive-deps -- signature lists what create reads
   return useMemo(create, [signature])
+}
+
+/**
+ * The actions of this render, behind functions that never change.
+ * A slice kept from an earlier render still calls these, so Send does not stay on the previous chat.
+ *
+ * @param live - the latest input, written on every render
+ * @returns the actions
+ */
+function liveActions(live: { current: SliceInput | null }): Actions {
+  return {
+    mutate: (run, follow) => live.current?.actions.mutate(run, follow) ?? Promise.resolve(),
+    mergeSnapshot: (snapshot) => live.current?.actions.mergeSnapshot(snapshot),
+    newChat: () => live.current?.actions.newChat() ?? Promise.resolve(),
+    setMenu: (open) => live.current?.actions.setMenu(open),
+    setSheet: (sheet) => live.current?.actions.setSheet(sheet),
+    setAutomationSeed: (proposal) => live.current?.actions.setAutomationSeed(proposal),
+    send: (text, source, images, docs) => live.current?.actions.send(text, source, images, docs) ?? Promise.resolve(),
+    editLast: () => live.current?.actions.editLast() ?? Promise.resolve(),
+    retryLast: (model) => live.current?.actions.retryLast(model) ?? Promise.resolve(),
+    decideMemory: (keep) => live.current?.actions.decideMemory(keep) ?? Promise.resolve(),
+    decideAutomation: (messageId, choice) =>
+      live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),
+    compact: () => live.current?.actions.compact() ?? Promise.resolve()
+  }
 }
 
 /**
@@ -351,6 +376,13 @@ function alertsKey(input: SliceInput): string {
  * @returns the slices, or null while loading
  */
 export function useScreenSlices(input: SliceInput | null): ScreenSlices | null {
+  const live = useRef(input)
+  live.current = input
+  // One object for the whole life of the screen: the slices keep it, and it reads `live`.
+  const app = useMemo(() => liveActions(live), [])
+  const unload = useCallback(() => live.current?.unload(), [])
+  const openSettings = useCallback(() => live.current?.openSettings(), [])
+  const openTries = useCallback(() => live.current?.openTries(), [])
   const list = useKept(input ? chatListKey(input.screen) : '', () => (input ? chatListSlice(input.screen) : null))
   const footer = useKept(input ? footerKey(input) : '', () =>
     input
@@ -358,21 +390,19 @@ export function useScreenSlices(input: SliceInput | null): ScreenSlices | null {
           model: input.model,
           unloading: input.unloading,
           triesDone: input.triesDone,
-          unload: input.unload,
-          openSettings: input.openSettings,
-          openTries: input.openTries
+          unload,
+          openSettings,
+          openTries
         })
       : null
   )
   const messageBox = useKept(input ? boxKey(input) : '', () =>
-    input ? messageBoxSlice(input.screen.composer, input.actions.send) : null
+    input ? messageBoxSlice(input.screen.composer, app.send) : null
   )
   const choices = useKept(input ? choicesKey(input) : '', () =>
-    input ? choicesSlice(input.screen, input.actions, input.model) : null
+    input ? choicesSlice(input.screen, app, input.model) : null
   )
-  const commands = useKept(input ? commandsKey(input) : '', () =>
-    input ? commandsSlice(input.screen, input.actions) : null
-  )
+  const commands = useKept(input ? commandsKey(input) : '', () => (input ? commandsSlice(input.screen, app) : null))
   const alerts = useKept(input ? alertsKey(input) : '', () =>
     input
       ? alertsSlice({ compactError: input.compactError, notice: input.notice, hint: input.hint, fix: input.fix })

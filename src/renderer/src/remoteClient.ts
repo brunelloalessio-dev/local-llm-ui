@@ -7,10 +7,8 @@ const pageTexts = () => TESTI[document.documentElement.lang === 'en' ? 'en' : 'i
 /** The error messages among them. */
 const pageErrors = () => pageTexts().errors
 
-/**
- * The bridge used when the interface runs in a browser: the same `LumeApi` as the window,
- * made of requests to the computer where Fioca runs.
- */
+// The bridge used when the interface runs in a browser: the same `LumeApi` as the window,
+// made of requests to the computer where Fioca runs.
 // ! The `lume-…` keys are already stored on people's phones: do not rename them.
 const PORT = 8787
 const SERVER_KEY = 'lume-server'
