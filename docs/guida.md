@@ -44,7 +44,7 @@ Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso 
 
 ## Allegati
 
-Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a due documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
+Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a quattro documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
@@ -56,7 +56,7 @@ Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a due docum
 Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso di un file o di una cartella (o un indirizzo `file://`). Prima di inviare, Fioca chiede il permesso e mostra che cosa sta per aprire: **Consenti**, **Invia senza leggere** o **Annulla**.
 
 - Di un file legge il contenuto, come se lo avessi allegato: PDF, Word (`.docx`), Excel (`.xlsx`), testi (anche codice) e foto.
-- Di una cartella vede solo i nomi dei file. Per leggerne uno serve il suo percorso.
+- Di una cartella legge i file di quel livello: testo, PDF, Word (`.docx`) ed Excel (`.xlsx`), fino a 20 file e 150.000 caratteri. Le sottocartelle e gli altri file restano solo nomi. Se il testo non entra nel contesto, lo legge a parti, come un documento lungo.
 - Il modello non apre niente da solo, e dal telefono non si può chiedere.
 - Se il modello di quella chat va online, il riquadro del permesso dice che il contenuto uscirà dal computer.
 - Quello che legge resta salvato nella chat, come un allegato.

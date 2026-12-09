@@ -48,7 +48,8 @@ export const computer = {
     several: 'Far guardare a Fioca questi file?',
     folder: 'Far guardare a Fioca questa cartella?',
     one: 'Far leggere a Fioca questo file?',
-    onlyNames: 'Di una cartella vede solo i nomi dei file.',
+    folderScope:
+      'Di una cartella legge i file di questo livello (testo, PDF, Word, Excel). Le sottocartelle restano nomi.',
     /**
      * Warning that the content leaves the computer.
      * @param where Name of the external service.
@@ -62,7 +63,14 @@ export const computer = {
     listingName: (name: string) => `Elenco di ${name}.txt`,
     /** @param path Path of the folder. */
     listingOf: (path: string) => `Cartella: ${path}`,
-    listingNote: 'Qui ci sono solo i nomi: per leggere un file serve il suo percorso completo.',
+    listingNote:
+      'I file di testo, PDF, Word ed Excel di questo livello sono riportati sotto. Le sottocartelle sono solo nomi.',
+    /** @param count Files whose text was left out. */
+    filesLeft: (count: number) => `Altri ${count} file non sono stati letti.`,
+    /** @param name Name of the file. */
+    fileCut: (name: string) => `«${name}» è stato accorciato.`,
+    /** @param name Name of the file. */
+    fileUnread: (name: string) => `«${name}» non si legge.`,
     /** @param count Entries left out. */
     more: (count: number) => `…e altri ${count} elementi.`,
     empty: '(vuota)',

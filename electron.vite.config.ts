@@ -17,7 +17,8 @@ function outDir(folder: string): string | undefined {
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin()],
+    // pdfjs is bundled: the packaged app ships `out/` only, and a folder's PDF is read here.
+    plugins: [externalizeDepsPlugin({ exclude: ['pdfjs-dist'] })],
     ...(outDir('main') ? { build: { outDir: outDir('main') } } : {})
   },
   preload: {

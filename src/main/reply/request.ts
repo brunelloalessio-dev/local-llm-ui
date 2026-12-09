@@ -1,4 +1,5 @@
 import { DOCUMENT_MAX } from '../../shared/documentParts'
+import { MAX_ATTACHMENTS } from '../../shared/limits'
 import type { ChatStart, Conversation, Attachment, UiMessage, ReplyVersion } from '../../shared/types'
 
 /**
@@ -50,7 +51,7 @@ function cleanDocument(input: Attachment | undefined): Attachment | null {
 }
 
 /**
- * The documents of a request, cleaned. At most two are kept.
+ * The documents of a request, cleaned. At most `MAX_ATTACHMENTS` are kept.
  *
  * @param request - may carry `documenti` or the single `documento`
  * @returns the usable documents, possibly none
@@ -61,7 +62,7 @@ export function requestDocuments(request: ChatStart): Attachment[] {
   for (const item of rawItems) {
     const cleaned = cleanDocument(item)
     if (cleaned) out.push(cleaned)
-    if (out.length === 2) break
+    if (out.length === MAX_ATTACHMENTS) break
   }
   return out
 }

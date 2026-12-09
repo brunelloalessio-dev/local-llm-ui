@@ -4,9 +4,14 @@
  */
 
 /** How many documents a single message can carry. */
-export const MAX_ATTACHMENTS = 2
+export const MAX_ATTACHMENTS = 4
 /** How many photos a single message can carry. */
 export const MAX_PHOTOS = 4
+/**
+ * Paths written in one message that are opened after permission.
+ * Room for the documents and for one photo.
+ */
+export const PATHS_AT_ONCE = MAX_ATTACHMENTS + 1
 /** How many projects can be created. */
 export const MAX_PROJECTS = 19
 /** How many automations can exist. */
@@ -18,6 +23,17 @@ export const ERROR_LOG_MAX = 50
 
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
+/** Names shown for one folder. Hidden files are not listed. */
+export const FOLDER_NAMES_MAX = 300
+/** Files of one folder whose text is read. Folders inside stay names. */
+export const FOLDER_FILES_MAX = 20
+/**
+ * Characters of file text taken from one folder.
+ * Beyond this the other files stay names. What was included is read in parts when it does not fit the context.
+ */
+export const FOLDER_CHARS_MAX = 150_000
+/** Pages read from one PDF. The rest is left out, with a line that says so. */
+export const PDF_PAGES_MAX = 120
 
 /** A model name: with some servers it is the whole path of a file. */
 export const MODEL_NAME_MAX = 1000

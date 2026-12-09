@@ -5,22 +5,19 @@
  * ! cannot make it take anything.
  */
 import { dialog, type BrowserWindow } from 'electron'
-import { readdirSync, readFileSync, realpathSync, statSync } from 'fs'
+import { readFileSync, realpathSync, statSync } from 'fs'
 import { homedir } from 'os'
-import { basename, extname, isAbsolute, join, sep } from 'path'
+import { basename, extname, isAbsolute } from 'path'
 import { fileURLToPath } from 'url'
 import { pathsInText } from '../shared/typedPaths'
 import { externalService, isHomeAddress } from '../shared/modelLocation'
 import type { InspectedFiles, AlreadyAttached } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
+import { FILE_MAX, PATHS_AT_ONCE } from '../shared/limits'
 import { computerTexts } from './language'
-import { FILE_MAX } from '../shared/limits'
+import { folderReport } from './folderRead'
 
-/** Largest file read, and most entries listed for a folder. */
-const ENTRIES_MAX = 300
-/** Two documents and a photo: a message carries no more than that. */
-const AT_ONCE_MAX = 3
 const PHOTO_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -96,49 +93,15 @@ function attachmentName({ percorso: path, cartella: isFolder }: Found): string {
 }
 
 /**
- * A file's size for the folder listing.
- *
- * @param file - its path
- * @returns for example ` (12 KB)`, or empty if unknown
- */
-function sizeLabel(file: string): string {
-  try {
-    const bytes = statSync(file).size
-    if (bytes < 1024 * 1024) return ` (${Math.max(1, Math.round(bytes / 1024))} KB)`
-    return ` (${(bytes / 1024 / 1024).toFixed(1).replace('.', computerTexts().computer.files.decimal)} MB)`
-  } catch {
-    return ''
-  }
-}
-
-/**
- * Lists a folder: names only, not contents. Hidden files stay out.
- *
- * @param path - the folder
- * @returns the listing as text
- */
-function folderListing(path: string): string {
-  const entries = readdirSync(path, { withFileTypes: true })
-    .filter((entry) => !entry.name.startsWith('.'))
-    .sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name, 'it'))
-  const lines = entries
-    .slice(0, ENTRIES_MAX)
-    .map((entry) => (entry.isDirectory() ? `${entry.name}${sep}` : `${entry.name}${sizeLabel(join(path, entry.name))}`))
-  const texts = computerTexts().computer.files
-  if (entries.length > ENTRIES_MAX) lines.push(texts.more(entries.length - ENTRIES_MAX))
-  return [texts.listingOf(path), texts.listingNote, '', ...(lines.length ? lines : [texts.empty])].join('\n')
-}
-
-/**
  * Reads an allowed file or folder.
  *
  * @param item - what to read
- * @returns name, MIME type and bytes
+ * @returns a promise of the name, the MIME type and the bytes
  * @throws with a readable message if too big or not PDF, Word, Excel, text or photo
  */
-function readFound(item: Found): { nome: string; mime: string; dati: Uint8Array } {
+async function readFound(item: Found): Promise<{ nome: string; mime: string; dati: Uint8Array }> {
   const name = attachmentName(item)
-  if (item.cartella) return { nome: name, mime: 'text/plain', dati: Buffer.from(folderListing(item.percorso)) }
+  if (item.cartella) return { nome: name, mime: 'text/plain', dati: Buffer.from(await folderReport(item.percorso)) }
   if (statSync(item.percorso).size > FILE_MAX) throw new Error(computerTexts().computer.files.tooBig(name))
   const data = readFileSync(item.percorso)
   const extension = extname(item.percorso).toLowerCase()
@@ -203,14 +166,14 @@ export async function inspectPaths(
     // After «Modifica» the attachments are already there: do not ask again.
     .filter((item) => !already.documenti.includes(attachmentName(item)))
     .filter((item) => !(already.foto && PHOTO_TYPES[extname(item.percorso).toLowerCase()]))
-    .slice(0, AT_ONCE_MAX)
+    .slice(0, PATHS_AT_ONCE)
   if (!window || !found.length) return { esito: 'niente' }
 
   const single = found.length === 1
   const external = await externalDestination(model)
   const texts = computerTexts().computer.files
   const notes = [
-    found.some((item) => item.cartella) ? texts.onlyNames : '',
+    found.some((item) => item.cartella) ? texts.folderScope : '',
     external ? texts.goesOut(external) : ''
   ].filter(Boolean)
   const { response } = await dialog.showMessageBox(window, {
@@ -229,7 +192,7 @@ export async function inspectPaths(
   const items: Extract<InspectedFiles, { esito: 'letti' }>['elementi'] = []
   for (const item of found) {
     try {
-      items.push(readFound(item))
+      items.push(await readFound(item))
     } catch (error) {
       return { esito: 'errore', errore: explainError(error, item.percorso) }
     }

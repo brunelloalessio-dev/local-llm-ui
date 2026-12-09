@@ -118,7 +118,7 @@ export type UiMessage = {
   images?: string[]
   /** Text extracted from a PDF or a text file, on this message only. */
   documento?: Attachment
-  /** Up to two documents on the same message. The first is also in `documento`. */
+  /** Up to four documents on the same message. The first is also in `documento`. */
   documenti?: Attachment[]
   thinking?: string
   traces?: ToolTrace[]
@@ -233,7 +233,7 @@ export type ChatStart = {
   /** Up to four photos. When present it replaces `image`. */
   images?: string[]
   documento?: Attachment
-  /** Up to two. When present it replaces `documento`. */
+  /** Up to four. When present it replaces `documento`. */
   documenti?: Attachment[]
   /** Answers already given to this turn, to keep when redoing. */
   versioni?: ReplyVersion[]

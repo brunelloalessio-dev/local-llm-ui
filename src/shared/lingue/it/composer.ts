@@ -63,7 +63,7 @@ export const casella = {
 }
 
 export const allegati = {
-  soloDue: 'Puoi allegare due documenti.',
+  soloQuattro: 'Puoi allegare quattro documenti.',
   unaFoto: 'Puoi allegare al massimo 4 foto.',
   documentoIlleggibile: 'Questo documento non si legge.',
   documentoPesante: 'Il documento è troppo pesante.',

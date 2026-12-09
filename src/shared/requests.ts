@@ -7,7 +7,7 @@
 import { linguaValida } from './lingue/index'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
-import { CALENDAR_URL_MAX, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
+import { CALENDAR_URL_MAX, MAX_ATTACHMENTS, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
 import { boundedText, isObject } from './validate'
 
 /** The mode, if it is one of ours. */
@@ -48,7 +48,7 @@ export function chatRequest(value: unknown): ChatStart | null {
       ? value.images.filter((item) => typeof item === 'string').slice(0, MAX_PHOTOS)
       : undefined,
     documento: isAttachment(value.documento) ? value.documento : undefined,
-    documenti: Array.isArray(attachments) ? attachments.filter(isAttachment) : undefined,
+    documenti: Array.isArray(attachments) ? attachments.filter(isAttachment).slice(0, MAX_ATTACHMENTS) : undefined,
     // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined
   }

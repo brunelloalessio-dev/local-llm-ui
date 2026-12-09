@@ -98,7 +98,7 @@ export function useFileDrop({
         continue
       }
       if (docs.length >= MAX_ATTACHMENTS) {
-        problem = labels.soloDue
+        problem = labels.soloQuattro
         continue
       }
       try {

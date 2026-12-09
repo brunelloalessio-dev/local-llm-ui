@@ -4,10 +4,7 @@ import { DOCUMENT_MAX } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
-import { FILE_MAX } from '../../shared/limits'
-
-// Limits on what is read in the page: file size in bytes and pages of a PDF.
-const PAGES_MAX = 120
+import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
 
 // pdf.js parses in a worker, which has to be one of the page's own files.
 GlobalWorkerOptions.workerSrc = workerUrl
@@ -34,7 +31,7 @@ function trimDocument(name: string, text: string, texts: Testi['allegati']): Att
 }
 
 /**
- * Extracts the text of a PDF, one paragraph per page, up to `PAGES_MAX` pages.
+ * Extracts the text of a PDF, one paragraph per page, up to `PDF_PAGES_MAX` pages.
  * If there are more, a closing line says that they were not read.
  *
  * @param file The PDF.
@@ -45,7 +42,7 @@ async function pdfText(file: File): Promise<string> {
   const loading = getDocument({ data })
   const pdf = await loading.promise
   try {
-    const pages = Math.min(pdf.numPages, PAGES_MAX)
+    const pages = Math.min(pdf.numPages, PDF_PAGES_MAX)
     const blocks: string[] = []
     for (let index = 1; index <= pages; index += 1) {
       const page = await pdf.getPage(index)
@@ -57,8 +54,8 @@ async function pdfText(file: File): Promise<string> {
         .trim()
       if (line) blocks.push(line)
     }
-    if (pdf.numPages > PAGES_MAX)
-      blocks.push(`Il documento continua oltre le prime ${PAGES_MAX} pagine, che non sono state lette.`)
+    if (pdf.numPages > PDF_PAGES_MAX)
+      blocks.push(`Il documento continua oltre le prime ${PDF_PAGES_MAX} pagine, che non sono state lette.`)
     return blocks.join('\n\n')
   } finally {
     await loading.destroy()

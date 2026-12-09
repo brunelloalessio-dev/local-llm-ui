@@ -71,7 +71,7 @@ The model always receives today's date and the time of each message, in the time
 
 ## Attachments
 
-The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to two documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
+The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to four documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
 - A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
@@ -83,7 +83,7 @@ The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four 
 In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Fioca asks permission and shows what it is about to open: **Consenti** (Allow), **Invia senza leggere** (Send without reading) or **Annulla** (Cancel).
 
 - It reads the contents of a file as if you had attached it: PDFs, Word (`.docx`), Excel (`.xlsx`), text (code too) and photos.
-- Of a folder it only sees the file names. To read one, it needs that file's path.
+- Of a folder it reads the files in that folder: text, PDF, Word (`.docx`) and Excel (`.xlsx`), up to 20 files and 150,000 characters. Folders inside, and files of other kinds, stay names. If the text does not fit the context, it is read in parts, like a long document.
 - The model cannot open anything on its own, and you cannot ask for this from the phone.
 - If that chat's model is online, the permission box says that the contents will leave the computer.
 - What it reads is saved in the chat, like an attachment.

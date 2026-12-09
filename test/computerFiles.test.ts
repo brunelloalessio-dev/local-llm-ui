@@ -10,6 +10,7 @@ import { dialog, type BrowserWindow } from 'electron'
 import { inspectPaths } from '../src/main/computerFiles'
 import { loadStore, updateSettings } from '../src/main/store'
 import { pathsInText } from '../src/shared/typedPaths'
+import { makeDocx } from './officeFiles'
 
 loadStore()
 // ! Before the permission Ollama is asked whether the model is remote: here nobody must answer.
@@ -96,12 +97,96 @@ test('without permission it reads nothing', async () => {
   assert.equal(questions.length, 0)
 })
 
-test('of a folder it shows the names, not the hidden files', async () => {
+/**
+ * A one-page PDF whose only text is this word. Parentheses would break the content stream.
+ *
+ * @param word The word, without spaces or parentheses.
+ * @returns The file.
+ */
+function miniPdf(word: string): Buffer {
+  const stream = `BT /F1 18 Tf 40 100 Td (${word}) Tj ET`
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>`,
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+  ]
+  let body = '%PDF-1.4\n'
+  const offsets = [0]
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(body))
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`
+  })
+  const start = Buffer.byteLength(body)
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (let index = 1; index <= objects.length; index += 1) {
+    body += `${String(offsets[index]).padStart(10, '0')} 00000 n \n`
+  }
+  body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`
+  return Buffer.from(body)
+}
+
+test('of a folder it reads this level, and leaves hidden files and subfolders as names', async () => {
   pressed = 0
-  const [[name, text]] = await readFiles(`cosa c’è in ${join(folder, 'La mia cartella')} ?`)
+  const inside = join(folder, 'La mia cartella')
+  mkdirSync(join(inside, 'sotto'))
+  writeFileSync(join(inside, 'sotto', 'annidata.txt'), 'non uscire')
+  writeFileSync(join(inside, 'dati.bin'), Buffer.from([1, 0, 2]))
+  writeFileSync(join(inside, 'pagina.pdf'), miniPdf('Cartellapdf'))
+  writeFileSync(join(inside, 'nota.docx'), makeDocx('<w:p><w:r><w:t>Olio nella cartella.</w:t></w:r></w:p>'))
+  const [[name, text]] = await readFiles(`cosa c’è in ${inside} ?`)
   assert.equal(name, 'Elenco di La mia cartella.txt')
   assert.match(text, /nota spese\.txt \(1 KB\)/)
-  assert.doesNotMatch(text, /segreto|pane 3 euro/)
+  assert.match(text, /pane 3 euro/)
+  assert.match(text, /Olio nella cartella/)
+  assert.match(text, /Cartellapdf/)
+  assert.match(text, /sotto[/\\]/)
+  assert.match(text, /dati\.bin/)
+  assert.match(text, /Le sottocartelle sono solo nomi/)
+  assert.doesNotMatch(text, /segreto|non uscire/)
+  assert.match(questions[0]?.detail ?? '', /legge i file di questo livello/)
+})
+
+test('a folder stops at the file count and at the character count', async () => {
+  pressed = 0
+  const many = join(folder, 'tanti')
+  mkdirSync(many)
+  for (let index = 1; index <= 21; index += 1) {
+    writeFileSync(join(many, `n${String(index).padStart(2, '0')}.txt`), `voce ${index}`)
+  }
+  const [[, listed]] = await readFiles(many)
+  assert.match(listed, /voce 20/)
+  assert.doesNotMatch(listed, /voce 21/)
+  assert.match(listed, /Altri 1 file non sono stati letti/)
+
+  const longFolder = join(folder, 'lunga')
+  mkdirSync(longFolder)
+  writeFileSync(join(longFolder, 'a-prima.txt'), 'primavoce')
+  writeFileSync(join(longFolder, 'm-lungo.txt'), 'a'.repeat(200_000))
+  writeFileSync(join(longFolder, 'z-dopo.txt'), 'nondeve')
+  const [[, cut]] = await readFiles(longFolder)
+  assert.match(cut, /primavoce/)
+  assert.match(cut, /«m-lungo.txt» è stato accorciato/)
+  assert.doesNotMatch(cut, /nondeve/)
+  assert.ok(cut.length < 200_000)
+})
+
+test('a message opens its documents and one photo, and no more paths', async () => {
+  pressed = 0
+  const paths = []
+  for (let index = 1; index <= 6; index += 1) {
+    const path = join(folder, `insieme-${index}.txt`)
+    writeFileSync(path, `insieme ${index}`)
+    paths.push(path)
+  }
+  const outcome = await inspect(paths.join('\n'))
+  assert.equal(outcome.esito, 'letti')
+  if (outcome.esito !== 'letti') return
+  assert.deepEqual(
+    outcome.elementi.map((item) => item.nome),
+    ['insieme-1.txt', 'insieme-2.txt', 'insieme-3.txt', 'insieme-4.txt', 'insieme-5.txt']
+  )
 })
 
 test('a file it cannot read says so', async () => {

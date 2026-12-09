@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, test } from 'node:test'
 import { startChat } from '../src/main/chat'
+import { requestDocuments } from '../src/main/reply/request'
 import { createConversation, getConversation, loadStore, updateSettings } from '../src/main/store'
 import { pageChars, splitIntoParts, documentBudget, tooLong } from '../src/shared/documentParts'
 import type { ChatEvent } from '../src/shared/types'
@@ -73,6 +74,23 @@ test('a long document is read in parts and the model gets the notes', async () =
   // In the chat the document stays whole, to read it again or redo the answer.
   assert.equal(getConversation(chat.id)?.messages[0].documento?.testo.length, text.trim().length)
   assert.equal(getConversation(chat.id)?.messages.at(-1)?.content, 'Ecco.')
+})
+
+test('four documents reach the model, and a fifth does not', () => {
+  const kept = requestDocuments({
+    conversationId: 'c',
+    userId: 'u',
+    assistantId: 'a',
+    text: '',
+    mode: 'chat',
+    model: 'm',
+    webSearch: false,
+    documenti: [1, 2, 3, 4, 5].map((n) => ({ nome: `n${n}.txt`, testo: `testo ${n}` }))
+  })
+  assert.deepEqual(
+    kept.map((doc) => doc.nome),
+    ['n1.txt', 'n2.txt', 'n3.txt', 'n4.txt']
+  )
 })
 
 test('web pages get shorter when the context is small', () => {

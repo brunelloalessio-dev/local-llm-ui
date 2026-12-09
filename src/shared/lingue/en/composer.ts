@@ -65,7 +65,7 @@ export const casella: Testi['casella'] = {
 }
 
 export const allegati: Testi['allegati'] = {
-  soloDue: 'You can attach two documents.',
+  soloQuattro: 'You can attach four documents.',
   unaFoto: 'You can attach up to 4 photos.',
   documentoIlleggibile: 'This document can’t be read.',
   documentoPesante: 'The document is too large.',

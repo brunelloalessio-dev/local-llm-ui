@@ -47,7 +47,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
     let problem = ''
     for (const picked of files) {
       if (next.length >= MAX_ATTACHMENTS) {
-        problem = labels.soloDue
+        problem = labels.soloQuattro
         break
       }
       try {

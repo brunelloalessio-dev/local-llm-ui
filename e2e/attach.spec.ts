@@ -69,7 +69,7 @@ test('a pasted picture is attached', async ({ fioca }) => {
   await expect(window.getByAltText('Foto allegata')).toBeVisible()
 })
 
-test('two documents at most are attached, and what is left is sent', async ({ fioca }) => {
+test('four documents at most are attached, and what is left is sent', async ({ fioca }) => {
   const { window, ollama } = fioca
   const box = window.locator('#messaggio')
   await expect(box).toBeEnabled()
@@ -80,11 +80,13 @@ test('two documents at most are attached, and what is left is sent', async ({ fi
   await attach(window, 'Documento', [
     note('primo.txt', 'Il guardiano sale alle sei.'),
     note('secondo.txt', 'La lampada si cambia a marzo.'),
-    note('terzo.txt', 'Non deve entrare.')
+    note('terzo.txt', 'Il vetro si pulisce a giugno.'),
+    note('quarto.txt', 'La porta si chiude alle dieci.'),
+    note('quinto.txt', 'Non deve entrare.')
   ])
-  await expect(window.getByText('Puoi allegare due documenti.')).toBeVisible()
-  await expect(window.getByText('secondo.txt')).toBeVisible()
-  await expect(window.getByText('terzo.txt')).toBeHidden()
+  await expect(window.getByText('Puoi allegare quattro documenti.')).toBeVisible()
+  await expect(window.getByText('quarto.txt')).toBeVisible()
+  await expect(window.getByText('quinto.txt')).toBeHidden()
 
   await window.getByRole('button', { name: 'Togli primo.txt' }).click()
   await expect(window.getByText('primo.txt')).toBeHidden()
@@ -93,7 +95,10 @@ test('two documents at most are attached, and what is left is sent', async ({ fi
   await box.press('Enter')
   await expect(window.getByText(FAKE_REPLY)).toBeVisible()
   expect(ollama.questions.at(-1)).toContain('La lampada si cambia a marzo.')
+  expect(ollama.questions.at(-1)).toContain('Il vetro si pulisce a giugno.')
+  expect(ollama.questions.at(-1)).toContain('La porta si chiude alle dieci.')
   expect(ollama.questions.at(-1)).not.toContain('Il guardiano sale alle sei.')
+  expect(ollama.questions.at(-1)).not.toContain('Non deve entrare.')
 })
 
 test('a Word and an Excel file are read and their text is sent', async ({ fioca }) => {

@@ -28,7 +28,7 @@ export async function attachFromComputer(
       if (pictures.length >= MAX_PHOTOS) throw new Error(texts.unaFoto)
       pictures.push(await preparePhoto(file, texts))
     } else {
-      if (all.length >= MAX_ATTACHMENTS) throw new Error(texts.soloDue)
+      if (all.length >= MAX_ATTACHMENTS) throw new Error(texts.soloQuattro)
       all.push(await prepareDocument(file, texts))
     }
   }
