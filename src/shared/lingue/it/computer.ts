@@ -37,6 +37,7 @@ export const computer = {
     reply: 'Esporta la risposta',
     replyFile: 'risposta',
     copy: 'Salva la copia',
+    copyFolderTitle: 'Scegli la cartella per le copie',
     pythonTitle: 'Scegli il Python del kit',
     /**
      * Line of the dialog that picks Python.

@@ -7,7 +7,7 @@
 import { linguaValida } from './lingue/index'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
-import { CALENDAR_URL_MAX, MAX_ATTACHMENTS, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
+import { AUTO_COPY_FOLDER_MAX, CALENDAR_URL_MAX, MAX_ATTACHMENTS, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
 import { boundedText, isObject } from './validate'
 
 /** The mode, if it is one of ours. */
@@ -96,6 +96,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   apiKey: isString(10_000),
   calendarUrl: isString(CALENDAR_URL_MAX),
   retentionDays: isNumber,
+  autoCopyFolder: isString(AUTO_COPY_FOLDER_MAX),
   digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),
   nota: isString(),
   quaderni: isNotebookList,

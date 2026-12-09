@@ -37,6 +37,7 @@ export const computer: Testi['computer'] = {
     reply: 'Export the answer',
     replyFile: 'answer',
     copy: 'Save the copy',
+    copyFolderTitle: 'Choose the folder for the copies',
     pythonTitle: 'Choose the kit’s Python',
     pythonMessage: (usual: string) => `Select the Python used for search, usually ${usual}.`
   },

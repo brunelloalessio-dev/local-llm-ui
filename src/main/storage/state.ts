@@ -21,6 +21,7 @@ export let data: PersistedState = {
     apiKey: '',
     calendarUrl: '',
     retentionDays: 30,
+    autoCopyFolder: '',
     digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],

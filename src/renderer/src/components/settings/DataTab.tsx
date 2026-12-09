@@ -1,4 +1,5 @@
 import { useLanguage } from '../../language'
+import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
 import { ErrorLog } from './ErrorLog'
 import { SettingRow } from './SettingRow'
@@ -37,6 +38,7 @@ export function DataTab() {
         </SettingRow>
       </SettingsGroup>
       <BackupCopy />
+      <AutoCopy />
       <SettingsGroup>
         <ErrorLog />
       </SettingsGroup>

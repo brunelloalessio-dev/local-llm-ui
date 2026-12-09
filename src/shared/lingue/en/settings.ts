@@ -118,6 +118,18 @@ export const impostazioni: Testi['impostazioni'] = {
     illeggibile: 'This file can’t be read.',
     conferma:
       'This copy replaces the chats and notebooks you have now. Model settings stay.\n\nFirst Fioca saves the current ones in the copies folder.',
+    automatica: 'Copy every week',
+    automaticaNota:
+      'Fioca saves chats and notebooks by itself to a folder you choose, once a week. The last 4 stay. Pick a folder outside Fioca, for example on an external drive.',
+    automaticaScegli: 'Choose the folder',
+    automaticaCambia: 'Change folder',
+    automaticaTogli: 'Turn off',
+    automaticaSulComputer: 'It is chosen on the computer.',
+    automaticaIn: (dove: string) => `Folder: ${dove}`,
+    automaticaNessuna: 'No copy in this folder yet.',
+    automaticaUltima: (quando: string) => `Last copy: ${quando}.`,
+    automaticaMancaCartella: 'I cannot find the folder. If it is on an external drive, plug it in.',
+    automaticaNonScrive: 'I cannot write to the folder.',
     nonRimessa: 'Could not restore the copy.',
     /**
      * After restoring a backup: chats too old to come back.

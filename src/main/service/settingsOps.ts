@@ -5,6 +5,7 @@ import { boundedText } from '../../shared/validate'
 import { setOpenAtLogin } from '../loginItem'
 import { languageMayHaveChanged } from '../language'
 import { ollamaStatus, unloadModel } from '../ollama'
+import { checkAutoCopy } from '../autoCopy'
 import { getSettings, updateSettings } from '../store'
 import { automationsLocked, SERVER_ONLY_FIELDS, snapshot, type Handler } from './common'
 
@@ -39,6 +40,8 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
       const before = getSettings().apriAllAvvio
       updateSettings(partial)
       if (getSettings().apriAllAvvio !== before) setOpenAtLogin(getSettings().apriAllAvvio)
+      // A folder just chosen gets its first copy now, not in an hour.
+      if (partial.autoCopyFolder !== undefined) checkAutoCopy()
       afterSettings()
       languageMayHaveChanged()
       return snapshot(caller)

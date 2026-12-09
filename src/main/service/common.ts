@@ -24,7 +24,8 @@ export const SERVER_ONLY_FIELDS = [
   'calendarOn',
   'calendarWriteOn',
   'remindersOn',
-  'retentionDays'
+  'retentionDays',
+  'autoCopyFolder'
 ] as const
 
 /**
@@ -38,7 +39,7 @@ export function snapshot(caller: Caller) {
   const state = getState()
   const { apiKey, calendarUrl, ...withoutSecrets } = state.settings
   // ! API key, the calendar address, Python path and model address never go out to the other devices.
-  const forOthers = { ...withoutSecrets, pythonPath: '', ...addressesForOthers(state.settings) }
+  const forOthers = { ...withoutSecrets, pythonPath: '', autoCopyFolder: '', ...addressesForOthers(state.settings) }
   return {
     settings: (caller.remoto ? forOthers : state.settings) as Settings,
     conversations: sortedConversations(),

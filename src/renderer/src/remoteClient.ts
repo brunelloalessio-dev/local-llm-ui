@@ -565,6 +565,8 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     onCommand: () => () => undefined,
     salvaFile: saveArchive,
     exportMarkdown: saveMarkdown,
+    pickCopyFolder: async () => null,
+    autoCopyStatus: async () => ({ last: null, error: '' }),
     pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')

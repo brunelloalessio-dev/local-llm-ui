@@ -23,6 +23,7 @@ import type { Body, OperationName } from '../shared/operations'
 import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
 import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
+import { autoCopyStatus, startAutoCopy } from './autoCopy'
 import { startAutomations, type Finished } from './automationRunner'
 import { setAppMenu, trayMenu } from './appMenu'
 import { computerTexts, onLanguageChange } from './language'
@@ -243,6 +244,7 @@ app.whenReady().then(() => {
   createTray()
   onLanguageChange(drawMenus)
   startAutomations(notifyFinished)
+  startAutoCopy()
   setTimeout(() => void checkForUpdates(mainWindow, false), 4000)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -347,6 +349,19 @@ ipcMain.handle('dialog:python', async (event) => {
   if (result.canceled || !result.filePaths[0]) return null
   return result.filePaths[0]
 })
+
+ipcMain.handle('dialog:copyFolder', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const options = {
+    title: computerTexts().computer.save.copyFolderTitle,
+    properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[],
+    defaultPath: getSettings().autoCopyFolder || app.getPath('documents')
+  }
+  const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths[0]) return null
+  return result.filePaths[0]
+})
+ipcMain.handle('copy:status', () => autoCopyStatus())
 
 ipcMain.handle('calendario:firma', () => hasAdHocSignature())
 // A fixed address: the page cannot choose what opens.

@@ -74,6 +74,8 @@ export type Settings = {
   calendarUrl: string
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
+  /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
+  autoCopyFolder: string
   /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */
   digestOra: string
   /** Note of the active project. Kept in step with that project. */
@@ -283,6 +285,14 @@ type RewindResult = {
   state: PersistedState
 }
 
+/** How the weekly copy of the chats is doing. */
+export type AutoCopyStatus = {
+  /** Time of the newest copy in the folder, or null if there is none (or no folder). */
+  last: number | null
+  /** Why the last attempt failed: the folder is gone, or it cannot be written. */
+  error: '' | 'missing' | 'write'
+}
+
 /** A backup file. ! `lume: 1` marks the format and must stay. */
 export type BackupFile = {
   lume: 1
@@ -384,6 +394,10 @@ export type LumeApi = {
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
   importaArchivio: (file: unknown) => Promise<ImportResult>
   pickPython: () => Promise<string | null>
+  /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */
+  pickCopyFolder: () => Promise<string | null>
+  /** When the last weekly copy was made and, if it failed, why. Only the window. */
+  autoCopyStatus: () => Promise<AutoCopyStatus>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
   /** Creates or changes: without an id it is new. From another device only with the code on. */
   salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>

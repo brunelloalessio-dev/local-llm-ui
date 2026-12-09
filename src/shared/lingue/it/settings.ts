@@ -117,6 +117,20 @@ export const impostazioni = {
     illeggibile: 'Questo file non si legge.',
     conferma:
       'Questa copia sostituisce le chat e i quaderni che hai adesso. Le impostazioni del modello restano.\n\nPrima Fioca salva quelli di adesso nella cartella delle copie.',
+    automatica: 'Copia ogni settimana',
+    automaticaNota:
+      'Fioca salva da sola le chat e i quaderni in una cartella che scegli, una volta a settimana. Restano le ultime 4. Scegli una cartella fuori da Fioca, per esempio su un disco esterno.',
+    automaticaScegli: 'Scegli la cartella',
+    automaticaCambia: 'Cambia cartella',
+    automaticaTogli: 'Spegni',
+    automaticaSulComputer: 'Si sceglie sul computer.',
+    /** @param dove The folder chosen. */
+    automaticaIn: (dove: string) => `Cartella: ${dove}`,
+    automaticaNessuna: 'Ancora nessuna copia in questa cartella.',
+    /** @param quando The day of the newest copy. */
+    automaticaUltima: (quando: string) => `Ultima copia: ${quando}.`,
+    automaticaMancaCartella: 'Non trovo la cartella. Se è su un disco esterno, collegalo.',
+    automaticaNonScrive: 'Non riesco a scrivere nella cartella.',
     nonRimessa: 'Non riesco a rimettere la copia.',
     /**
      * After restoring a backup: chats too old to come back.

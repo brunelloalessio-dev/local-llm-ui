@@ -60,6 +60,13 @@ export const BACKUP_MESSAGES_MAX = 10_000
 /** Most model turns per chat read from a backup. */
 export const BACKUP_TURNS_MAX = 40_000
 
+/** Days between two automatic copies of the chats. */
+export const AUTO_COPY_DAYS = 7
+/** How many automatic copies stay in the chosen folder; the older ones are removed. */
+export const AUTO_COPY_KEPT = 4
+/** Longest folder path accepted for the automatic copy. */
+export const AUTO_COPY_FOLDER_MAX = 4096
+
 /** Most days apart the model can ask the Calendar for in one reading. */
 export const CALENDAR_MAX_DAYS = 60
 /** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */

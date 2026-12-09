@@ -5,6 +5,7 @@ import { defaultPython } from '../paths'
 import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
+import { AUTO_COPY_FOLDER_MAX } from '../../shared/limits'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
 /**
@@ -50,6 +51,7 @@ export function defaultSettings(): Settings {
     apiKey: '',
     calendarUrl: '',
     retentionDays: 30,
+    autoCopyFolder: '',
     digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
@@ -111,6 +113,9 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
+    autoCopyFolder: String(src.autoCopyFolder || '')
+      .trim()
+      .slice(0, AUTO_COPY_FOLDER_MAX),
     digestOra: VALID_TIME.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
     ...normalizeNotebooks({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })

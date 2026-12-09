@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
-import type { ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
+import type { AutoCopyStatus, ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 /**
  * The shared operations (see `shared/operations.ts`) as functions of `window.lume`: each one turns its
@@ -42,6 +42,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:export', defaultName, content),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
+  pickCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:copyFolder'),
+  autoCopyStatus: (): Promise<AutoCopyStatus> => ipcRenderer.invoke('copy:status'),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),

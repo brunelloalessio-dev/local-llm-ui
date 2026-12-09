@@ -189,6 +189,7 @@ If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a not
 
 - Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Fioca.
 - One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
+- In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
 
 ## From other devices
