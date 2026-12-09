@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { SetupState, TrialResult } from '../../../../shared/types'
+import type { RemoteInfo, SetupState, TrialResult } from '../../../../shared/types'
 
 /**
  * The checklist's state: what the computer reported, the test answer, and the buttons in progress.
@@ -9,6 +9,7 @@ import type { SetupState, TrialResult } from '../../../../shared/types'
 export function useSetupChecklist() {
   const api = window.lume.preparazione!
   const [data, setData] = useState<SetupState | null>(null)
+  const [network, setNetwork] = useState<RemoteInfo | null>(null)
   const [trial, setTrial] = useState<TrialResult | null>(null)
   const [trying, setTrying] = useState(false)
   const [installing, setInstalling] = useState(false)
@@ -25,7 +26,11 @@ export function useSetupChecklist() {
     (recheck = false) =>
       api
         .stato(recheck)
-        .then(setData)
+        .then((state) => {
+          setData(state)
+          // The port and the home address. A failure here still leaves the rest of the list.
+          return window.lume.remoteInfo?.().then(setNetwork)
+        })
         .catch(() => undefined),
     [api]
   )
@@ -48,6 +53,7 @@ export function useSetupChecklist() {
 
   return {
     data,
+    network,
     download,
     downloading,
     trial,

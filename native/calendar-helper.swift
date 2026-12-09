@@ -2,6 +2,7 @@
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
 //        calendar-helper reminders <today|late|week>   (reminders not done yet: today = due today or late, late = due before today, week = due in the next 7 days or late)
 //        calendar-helper remind <title> <due> <dateOnly 0|1> <notes>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
+//        calendar-helper status   (prints the Calendar and Reminders permission, and does not ask for it)
 //        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
 // Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"items":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
 // ! `reminders` only reads: it never ticks off or changes a reminder. `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
@@ -164,6 +165,22 @@ func createEvent() -> Never {
     if !notes.isEmpty { event.notes = notes }
     do { try store.save(event, span: .thisEvent, commit: true) } catch { finish(["error": "internal"]) }
     finish(["ok": true, "calendar": clip(target.title)])
+}
+
+/// The permission as Fioca shows it. Asking is a different command: this one only looks.
+func accessLevel(_ status: EKAuthorizationStatus) -> String {
+    switch status {
+    case .fullAccess: return "ok"
+    case .notDetermined: return "unknown"
+    default: return "denied"
+    }
+}
+
+if args.count == 2, args[1] == "status" {
+    finish([
+        "calendar": accessLevel(EKEventStore.authorizationStatus(for: .event)),
+        "reminders": accessLevel(EKEventStore.authorizationStatus(for: .reminder))
+    ])
 }
 
 if args.count == 8, args[1] == "create" { createEvent() }

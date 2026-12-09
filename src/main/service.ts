@@ -12,6 +12,7 @@ export { snapshot } from './service/common'
 const MUTATING: OperationName[] = [
   'saveSettings',
   'createConversation',
+  'chiedi',
   'renameConversation',
   'deleteConversation',
   'ripristinaConversazione',

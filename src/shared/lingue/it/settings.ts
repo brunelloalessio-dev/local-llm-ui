@@ -19,7 +19,10 @@ export const impostazioni = {
     ora: 'Ora del digest',
     chiuso: 'Si cambia dal computer, o da qui con il codice d’accesso acceso.'
   },
-  controlla: { nome: 'Controlla che sia tutto a posto', nota: 'Ollama, modello, ricerca web e telefono, uno per uno.' },
+  controlla: {
+    nome: 'Controlla che sia tutto a posto',
+    nota: 'Ollama, modello, ricerca web e telefono. Se qualcosa non va, la prima riga dice perché.'
+  },
   server: {
     nome: 'Server del modello',
     nota: 'Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, Jan, llama.cpp, vLLM.',

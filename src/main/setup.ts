@@ -17,6 +17,7 @@ import { replyInProgress } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus, streamChat } from './ollama'
 import { defaultPython } from './paths'
+import { calendarAccess } from './calendar'
 import { deviceSeen } from './remote'
 import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
 import { computerTexts } from './language'
@@ -349,7 +350,7 @@ async function tryModel(): Promise<TrialResult> {
 async function setupState(recheck = false): Promise<SetupState> {
   const settings = getSettings()
   if (!preparing && (recheck || !search)) await refreshSearch()
-  const [status, computer] = await Promise.all([ollamaStatus(settings), recommended()])
+  const [status, computer, access] = await Promise.all([ollamaStatus(settings), recommended(), calendarAccess(recheck)])
   const current = search ?? { stato: 'da-preparare' as const }
   return {
     memoriaGb: computer.memoriaGb,
@@ -362,7 +363,9 @@ async function setupState(recheck = false): Promise<SetupState> {
     modello: settings.defaultModel,
     scaricamento: download && { ...download },
     ricerca: preparing ? { ...current, inCorso: true, errore: undefined } : current,
-    dispositivoVisto: deviceSeen()
+    dispositivoVisto: deviceSeen(),
+    mac: process.platform === 'darwin',
+    access
   }
 }
 

@@ -40,6 +40,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
+  exportPdf: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:copyFolder'),

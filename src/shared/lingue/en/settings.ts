@@ -21,7 +21,10 @@ export const impostazioni: Testi['impostazioni'] = {
     ora: 'Digest time',
     chiuso: 'Change it on the computer, or from here with the access code on.'
   },
-  controlla: { nome: 'Check that everything works', nota: 'Ollama, model, web search and phone, one by one.' },
+  controlla: {
+    nome: 'Check that everything works',
+    nota: 'Ollama, model, web search and phone. If something is wrong, the first row says why.'
+  },
   server: {
     nome: 'Model server',
     nota: 'If you don’t know what to pick, keep Ollama. OpenAI format: LM Studio, Jan, llama.cpp, vLLM.',

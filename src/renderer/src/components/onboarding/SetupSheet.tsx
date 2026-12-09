@@ -7,7 +7,7 @@ import { useSetupChecklist } from './useSetupChecklist'
 
 /**
  * The checklist: what is there, what is missing, and the button to fix it.
- * Rows: model server, model, a test answer, web search and phone.
+ * Rows: what is in the way, then model server, model, a test answer, web search and phone.
  *
  * ! Only in the window: downloading and installing must not be reachable from the network.
  *
@@ -28,6 +28,7 @@ export function SetupSheet({
   const list = setup.data
     ? checklistRows({
         state: setup.data,
+        network: setup.network,
         settings,
         onSettings,
         labels,

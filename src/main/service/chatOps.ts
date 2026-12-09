@@ -1,5 +1,6 @@
 import type { OperationName } from '../../shared/operations'
-import { knownMode } from '../../shared/requests'
+import { knownMode, receivedAsk } from '../../shared/requests'
+import { askFioca } from '../ask'
 import { MODEL_NAME_MAX } from '../../shared/limits'
 import { boundedText } from '../../shared/validate'
 import { compactConversation, replyInProgress, stopChat } from '../chat'
@@ -34,6 +35,9 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       createConversation({ quadernoId: boundedText(body.quadernoId, 80) })
       return snapshot(caller)
     },
+
+    // One question from the shortcut. A bad text never reaches the model.
+    chiedi: (body) => askFioca(receivedAsk(body)),
 
     renameConversation: (body, caller) => {
       // Whoever saves the title also shortens it.

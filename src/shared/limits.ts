@@ -51,6 +51,11 @@ export const AUTOMATION_PROMPT_MAX = 4000
 export const PROMPT_NAME_MAX = 80
 /** Longest text of a saved prompt. */
 export const PROMPT_TEXT_MAX = 8000
+/**
+ * Characters a shortcut may send in one question.
+ * Longer is refused, so the command can say so instead of asking about a cut passage.
+ */
+export const ASK_TEXT_MAX = 20_000
 
 // Against absurd backup files, not against real use: a backup made by Fioca must come back whole.
 /** Most chats read from a backup. */
@@ -95,3 +100,9 @@ export const EVENT_TITLE_MAX = 160
 export const EVENT_NOTES_MAX = 1000
 /** Longest event the model can propose, in minutes: a day. */
 export const EVENT_MAX_MINUTES = 1440
+/**
+ * Characters of a chat printed to PDF.
+ * Past this the file stops, with a line that says so: printing an endless chat would freeze the window.
+ * The Markdown export stays whole.
+ */
+export const EXPORT_PDF_MAX = 500_000

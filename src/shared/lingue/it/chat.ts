@@ -54,6 +54,7 @@ export const chat = {
   answerName: 'risposta',
   exportMarkdown: 'Esporta .md',
   exportChat: 'Esporta la chat (.md)',
+  exportChatPdf: 'Esporta la chat (.pdf)',
   chatName: 'chat',
   more: 'Altro',
   shorter: 'Più corta',

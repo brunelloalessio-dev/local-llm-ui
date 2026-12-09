@@ -61,7 +61,20 @@ export const setup: typeof setupModel = {
   phoneSeenText: 'You can use Fioca from there too.',
   phoneText: 'Optional: use Fioca from your phone, on the same Wi-Fi.',
   closeSteps: 'Hide the steps',
-  connect: 'Connect'
+  connect: 'Connect',
+  whyTitle: 'Why doesn’t it work?',
+  whySome: (count) => (count === 1 ? 'One thing to fix.' : `${count} things to fix.`),
+  whyServer: 'Open Ollama and leave that window open.',
+  whyServerOther: 'The model server does not answer. Check the address and the key in Settings.',
+  whyNetworkClosed: 'The phone cannot get in: in Settings, turn off “This computer only”.',
+  whyNetworkMissing: 'I cannot find an address on the home network. Check the Wi-Fi.',
+  whyPython: 'Python is missing, and without it there is no web search. Download it, then press Set up search here.',
+  whyCalendar:
+    'The Mac does not let Fioca read the Calendar. In System Settings, Privacy & Security, Calendars, turn Fioca on.',
+  whyReminders:
+    'The Mac does not let Fioca read Reminders. In System Settings, Privacy & Security, Reminders, turn Fioca on.',
+  whyCalendarAddress: 'The calendar address is missing. In Settings › General, paste it.',
+  whyOpen: 'Open Settings'
 }
 
 export const tries: typeof triesModel = {

@@ -11,7 +11,7 @@ test('the chat speaks English: toolbar, answer, find and the empty chat', async 
     await expect(window.getByRole('button', { name, exact: true })).toBeVisible()
   }
   await window.getByRole('button', { name: 'More', exact: true }).click()
-  for (const name of ['Share', 'Read aloud', 'Export .md']) {
+  for (const name of ['Share', 'Read aloud', 'Export .md', 'Export the chat (.md)', 'Export the chat (.pdf)']) {
     await expect(window.getByRole('menuitem', { name, exact: true })).toBeVisible()
   }
   await window.keyboard.press('Escape')

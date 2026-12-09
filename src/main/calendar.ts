@@ -3,6 +3,7 @@ import { execFile } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
+import { accessReport, type AccessReport } from '../shared/whyNot'
 import { openEventFile } from './calendarFile'
 import { parseRemindersReading, type RemindersFilter, type RemindersReading } from '../shared/reminders'
 import { parseCreation, type CreationResult, type EventProposal } from '../shared/calendarEvent'
@@ -97,5 +98,41 @@ export function createCalendarEvent(event: EventProposal, signal: AbortSignal): 
       resolve(error && !stdout ? { error: 'internal' } : parseCreation(stdout))
     )
     child.stdin?.end()
+  })
+}
+
+/** The last look at the permission. A full check starts a new one. */
+let cachedAccess: Promise<AccessReport | null> | null = null
+
+/**
+ * The Calendar and Reminders permission, without asking for it.
+ * Kept until a full check: the checklist looks often, and starting the helper each time is wasted.
+ *
+ * @param recheck - look again instead of using the last answer
+ * @returns the two permissions, or null when this is not a Mac or the helper cannot say
+ */
+export function calendarAccess(recheck = false): Promise<AccessReport | null> {
+  if (process.platform !== 'darwin') return Promise.resolve(null)
+  if (recheck) cachedAccess = null
+  cachedAccess ??= queryAccess()
+  return cachedAccess
+}
+
+/**
+ * Runs `status` on the helper. A missing or old helper comes back as null, not as a failure.
+ *
+ * @returns the report, or null
+ */
+function queryAccess(): Promise<AccessReport | null> {
+  const helper = calendarHelperPath()
+  if (!helper) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    execFile(helper, ['status'], { timeout: 5_000, maxBuffer: 10_000 }, (_error, stdout) => {
+      try {
+        resolve(accessReport(JSON.parse(String(stdout || ''))))
+      } catch {
+        resolve(null)
+      }
+    })
   })
 }

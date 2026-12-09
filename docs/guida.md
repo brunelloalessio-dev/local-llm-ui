@@ -10,7 +10,7 @@ Chi installa da zero trova prima due domande, una per schermata: **Chi può entr
 
 Il primo avvio, la chat, la barra a lato, le Impostazioni, le schermate di collegamento, le automazioni, i progetti, le notifiche, i menu e le finestre di dialogo compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti. Con **Automatica**, quello che scrive il computer (errori, righe di attività, passi sopra le risposte) segue la lingua del computer, anche sul telefono. Il modello risponde nella lingua del tuo messaggio, qualunque sia quella di Fioca. La ricerca web e **Leggi** seguono la lingua di Fioca: in italiano mettono prima i risultati italiani e usano la voce italiana, in inglese cercano in tutto il mondo e leggono in inglese.
 
-Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
+Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Se qualcosa non va, in cima compare **Perché non funziona?**, con solo quello: il modello, la porta, la rete di casa, il Calendario, i Promemoria o Python. Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Fioca sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
@@ -67,7 +67,7 @@ Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come per
 
 Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers o un foglio Google finisce nelle celle. Una cella che il foglio calcolerebbe come formula (per esempio se comincia con `=`) arriva con un apostrofo davanti, così resta testo.
 
-Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** (la risposta), **Esporta la chat (.md)** (tutta la conversazione) e **Dirama**. L'ultima risposta ha in più:
+Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** (la risposta), **Esporta la chat (.md)** (tutta la conversazione), **Esporta la chat (.pdf)** (la stessa, solo dal computer) e **Dirama**. L'ultima risposta ha in più:
 
 - **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra, con il nome del modello che l'ha scritta. Con la freccia accanto a Rifai la rifai con un altro modello (la chat poi lo tiene). Il modello ricorda l'ultima.
 - **Più corta**, **Più semplice** e **Traduci** (italiano, inglese, spagnolo, francese, tedesco): riscrivono l'ultima risposta senza che tu debba chiedere. La chat non mostra nessuna richiesta tua; la risposta di prima resta tra le versioni, così si può tornare indietro.
@@ -177,6 +177,20 @@ Fioca deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La p
 3. Apri Fioca dall'icona.
 
 Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Safari, l'icona ha un bordo bianco o doppio, o il titolo in alto è sfumato, toglila e rifai i passi.
+
+**Chiedi a Fioca, da un iPhone.** Un comando manda il testo che hai selezionato e mostra la risposta. Fioca è aperta sul computer, l’iPhone è sulla stessa Wi-Fi, e **Solo questo computer** è spento. La chat resta nell’elenco, senza prendere il posto di quella che stavi guardando. Il testo può arrivare a 20.000 caratteri.
+
+1. In **Comandi Rapidi** crea un comando e chiamalo **Chiedi a Fioca**.
+2. Aggiungi **Ottieni contenuto dell’URL**.
+3. Indirizzo `http://lume.local:8787/api/chiedi`, metodo **POST**.
+4. Corpo **JSON**: un campo `text` con **Input delle scorciatoie**.
+5. Intestazione `Content-Type` con valore `application/json`.
+6. Aggiungi **Ottieni valore del dizionario**, chiave `answer`, poi **Mostra risultato**.
+7. Nei dettagli del comando attiva **Mostra nel foglio di condivisione** e accetta il testo. Da una pagina: seleziona, **Condividi**, **Chiedi a Fioca**.
+
+Se `answer` è vuoto, la chiave `errore` dice perché. Se il comando smette di aspettare, apri Fioca: la chat c’è lo stesso.
+
+Con il **codice** acceso: in Impostazioni › Telefono copia il link. Nel comando aggiungi l’intestazione `Authorization` con valore `Bearer ` seguito dal pezzo del link dopo `accesso=`.
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 

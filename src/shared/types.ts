@@ -293,6 +293,9 @@ export type ChatEvent =
 /** Result of saving a file. */
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 
+/** Result of one question from a shortcut: the answer, or why there is none. */
+export type AskResult = { ok: true; answer: string; chatId: string } | { ok: false; errore: string; chatId?: string }
+
 /** The last turn taken back, so it can be redone or edited. */
 type RewindResult = {
   text: string | null
@@ -401,11 +404,18 @@ export type LumeApi = {
     id: string,
     patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string }
   ) => Promise<PersistedState>
+  /**
+   * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.
+   * The chat is saved and does not become the open one.
+   */
+  chiedi: (text: string) => Promise<AskResult>
   startChat: (request: ChatStart) => void
   stopChat: () => void
   onChatEvent: (callback: (event: ChatEvent) => void) => () => void
   onCommand: (callback: (command: Command) => void) => () => void
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
+  /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
+  exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>
@@ -480,6 +490,10 @@ export type SetupState = {
   scaricamento: DownloadProgress | null
   ricerca: SearchSetup
   dispositivoVisto: boolean
+  /** This computer is a Mac. */
+  mac: boolean
+  /** Calendar and Reminders permission. Null when this computer cannot say. */
+  access: { calendar: 'ok' | 'denied' | 'unknown'; reminders: 'ok' | 'denied' | 'unknown' } | null
 }
 
 /** A model Ollama holds on this computer. `nuvola` ones run online and take no space. */

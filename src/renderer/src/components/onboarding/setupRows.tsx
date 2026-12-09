@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { TESTI } from '../../../../shared/lingue/index'
 import { isInstalled } from '../../../../shared/recommendedModel'
-import type { Settings, SetupState, TrialResult } from '../../../../shared/types'
+import type { RemoteInfo, Settings, SetupState, TrialResult } from '../../../../shared/types'
+import { whyNot, type WhyId, type WhyInput } from '../../../../shared/whyNot'
 import { PhoneSetup } from '../phone/PhoneSetup'
 import type { Status } from './StatusIcon'
 
@@ -21,6 +22,8 @@ export type CheckRow = {
 /** What the rows read besides the state reported by the computer. */
 type Input = {
   state: SetupState
+  /** How the home network is doing, or null until the window has asked. */
+  network: RemoteInfo | null
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
   labels: Labels
@@ -53,10 +56,11 @@ const gigabytes = (bytes: number, language: string): string =>
  * Builds the rows of the checklist. Each row waits for the ones it depends on.
  *
  * @param input - the state and the actions
- * @returns server, model, test, web search and phone rows, in this order
+ * @returns the problems, when there are any, then server, model, test, web search and phone
  */
 export function checklistRows(input: Input): CheckRow[] {
-  return [serverRow(input), modelRow(input), replyRow(input), webRow(input), phoneRow(input)]
+  const why = whyRow(input)
+  return [...(why ? [why] : []), serverRow(input), modelRow(input), replyRow(input), webRow(input), phoneRow(input)]
 }
 
 /**
@@ -298,5 +302,84 @@ function phoneRow(input: Input): CheckRow {
     text: state.dispositivoVisto ? labels.phoneSeenText : labels.phoneText,
     action: { label: phoneOpen ? labels.closeSteps : labels.connect, run: togglePhone },
     extra: phoneOpen ? <PhoneSetup settings={settings} onSettings={onSettings} /> : undefined
+  }
+}
+
+/**
+ * The facts the diagnosis reads. Until the window has asked, the network is left out.
+ *
+ * @param input - the checklist
+ * @returns the facts
+ */
+function whyFacts(input: Input): WhyInput {
+  const { state, settings, network } = input
+  return {
+    serverOnline: state.status.online,
+    openai: settings.provider === 'openai',
+    portError: network?.errore ?? '',
+    networkKnown: network?.role === 'host',
+    homeOpen: !settings.soloMac,
+    homeAddress: network?.indirizzo ?? null,
+    pythonMissing: state.ricerca.stato === 'manca-python',
+    calendarOn: settings.calendarOn,
+    remindersOn: settings.remindersOn,
+    calendarUrl: settings.calendarUrl,
+    mac: state.mac,
+    access: state.access
+  }
+}
+
+/**
+ * What to do about one problem.
+ *
+ * @param id - which problem
+ * @param input - the checklist, for the port's own sentence and which server it is
+ * @returns the sentence
+ */
+function whySentence(id: WhyId, input: Input): string {
+  const labels = input.labels
+  if (id === 'port') return input.network?.errore || ''
+  if (id === 'server') return input.settings.provider === 'openai' ? labels.whyServerOther : labels.whyServer
+  if (id === 'network') return input.settings.soloMac ? labels.whyNetworkClosed : labels.whyNetworkMissing
+  if (id === 'python') return labels.whyPython
+  if (id === 'calendar') return labels.whyCalendar
+  if (id === 'reminders') return labels.whyReminders
+  return labels.whyCalendarAddress
+}
+
+/**
+ * The row that lists only what is in the way. Nothing, when everything it watches is fine,
+ * so the sheet stays as it was.
+ *
+ * @param input - the checklist
+ * @returns the row, or null
+ */
+function whyRow(input: Input): CheckRow | null {
+  const problems = whyNot(whyFacts(input))
+  if (problems.length === 0) return null
+  const { labels } = input
+  return {
+    id: 'why',
+    status: 'manca',
+    title: labels.whyTitle,
+    text: labels.whySome(problems.length),
+    extra: (
+      <ul className="space-y-2">
+        {problems.map((id) => (
+          <li key={id} className="text-xs leading-5 text-white/70">
+            {whySentence(id, input)}
+            {id === 'calendar' && (
+              <button
+                type="button"
+                className="ml-2 underline"
+                onClick={() => void window.lume.calendarPermission?.openSettings()}
+              >
+                {labels.whyOpen}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
   }
 }

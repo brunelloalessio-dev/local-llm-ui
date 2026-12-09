@@ -7,10 +7,17 @@
 import { linguaValida } from './lingue/index'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
-import { AUTO_COPY_FOLDER_MAX, CALENDAR_URL_MAX, MAX_ATTACHMENTS, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
+import {
+  ASK_TEXT_MAX,
+  AUTO_COPY_FOLDER_MAX,
+  CALENDAR_URL_MAX,
+  MAX_ATTACHMENTS,
+  MAX_PHOTOS,
+  MODEL_NAME_MAX
+} from './limits'
 import { receivedRewrite } from './rewrite'
 import { isModelStay } from './modelStay'
-import { boundedText, isObject } from './validate'
+import { boundedText, isObject, trimmedText } from './validate'
 
 /** The mode, if it is one of ours. */
 export function knownMode(value: unknown): Mode | undefined {
@@ -55,6 +62,24 @@ export function chatRequest(value: unknown): ChatStart | null {
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined,
     rewrite: receivedRewrite(value.rewrite)
   }
+}
+
+/** What a shortcut sent: the question, or why it cannot be asked. */
+export type AskInput = { text: string } | { errore: 'vuoto' | 'lungo' }
+
+/**
+ * The question from a shortcut. Empty, missing or too long does not reach the model.
+ *
+ * @param value the received body
+ * @returns the text, or `vuoto` / `lungo`
+ */
+export function receivedAsk(value: unknown): AskInput {
+  if (!isObject(value)) return { errore: 'vuoto' }
+  // One past the limit: that extra character is how a cut text is told from one that fit.
+  const text = trimmedText(value.text, ASK_TEXT_MAX + 1)
+  if (!text) return { errore: 'vuoto' }
+  if (text.length > ASK_TEXT_MAX) return { errore: 'lungo' }
+  return { text }
 }
 
 /** A check on the shape of one value. */

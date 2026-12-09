@@ -11,6 +11,7 @@ import { startAnnouncing, stopAnnouncing, homeAddress, renewAnnouncement } from 
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { readFrom, publish, latestNumber } from './eventStream'
 import { isAllowedHost, isAllowedOrigin } from './guard'
+import { tokenFromAccess } from '../shared/accessCode'
 import { chatRequest } from '../shared/requests'
 import { isTestCopy, serverPort } from './paths'
 import { createService } from './service'
@@ -110,7 +111,22 @@ function isOtherDevice(req: IncomingMessage): boolean {
 }
 
 /**
+ * Compares two secrets in constant time.
+ *
+ * @param got what was sent
+ * @param token the code kept on this computer
+ * @returns true when they are the same
+ */
+function sameSecret(got: string, token: string): boolean {
+  const a = Buffer.from(got)
+  const b = Buffer.from(token)
+  if (a.length === 0 || a.length !== b.length) return false
+  return timingSafeEqual(a, b)
+}
+
+/**
  * Checks the bearer token in constant time.
+ * The value may be the code itself, or the `accesso=` text from the link a shortcut pastes.
  *
  * @param req - the request
  * @returns true if it matches
@@ -118,10 +134,9 @@ function isOtherDevice(req: IncomingMessage): boolean {
 function isAuthorized(req: IncomingMessage): boolean {
   const header = String(req.headers.authorization || '')
   const got = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
-  const a = Buffer.from(got)
-  const b = Buffer.from(access.token)
-  if (a.length === 0 || a.length !== b.length) return false
-  return timingSafeEqual(a, b)
+  if (sameSecret(got, access.token)) return true
+  const wrapped = tokenFromAccess(got)
+  return wrapped ? sameSecret(wrapped, access.token) : false
 }
 
 /**

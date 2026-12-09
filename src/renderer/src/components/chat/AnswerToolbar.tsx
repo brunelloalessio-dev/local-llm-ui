@@ -12,6 +12,33 @@ import { useAnswer } from './answerView'
 const STRONG = 'bg-white/10 text-white/90'
 
 /**
+ * The lines that save the whole chat. The PDF is printed by this window:
+ * a phone keeps the Markdown line and has no PDF.
+ *
+ * @param view the answer on screen
+ * @returns the menu lines
+ */
+function chatExportItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
+  const { labels } = view
+  /**
+   * Writes the chat, as Markdown or as PDF.
+   *
+   * @param asPdf true for the PDF
+   */
+  const save = (asPdf: boolean) => {
+    const conversation = view.conversation
+    if (!conversation || conversation.messages.length === 0) return
+    const name = conversation.title || labels.chatName
+    const text = chatText(conversation, labels)
+    void (asPdf ? window.lume.exportPdf(name, text) : window.lume.exportMarkdown(name, text))
+  }
+  return [
+    { label: labels.exportChat, onPick: () => save(false) },
+    ...(window.lume.kind === 'remote' ? [] : [{ label: labels.exportChatPdf, onPick: () => save(true) }])
+  ]
+}
+
+/**
  * Under a finished answer: Copy and Retry stand out, then the three ways to redo the last one
  * (shorter, simpler, translated) and a menu with what is used less (share, read, export, branch).
  *
@@ -46,14 +73,7 @@ export function AnswerToolbar() {
         void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
       }
     },
-    {
-      label: labels.exportChat,
-      onPick: () => {
-        const conversation = view.conversation
-        if (!conversation || conversation.messages.length === 0) return
-        void window.lume.exportMarkdown(conversation.title || labels.chatName, chatText(conversation, labels))
-      }
-    },
+    ...chatExportItems(view),
     {
       label: labels.branchShort,
       onPick: () => {

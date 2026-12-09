@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.46.0 — 2026-12-09
+
+- **Esporta la chat in PDF:** nel menu **Altro**, «Esporta la chat (.pdf)» salva la conversazione in un PDF. Solo dal computer: dal telefono resta il Markdown.
+- **Chiedi a Fioca dall’iPhone:** un comando di Comandi Rapidi manda il testo selezionato e mostra la risposta. La chat resta in Fioca. I passi sono nella guida.
+- **Perché non funziona?:** in Prepariamo Fioca, se qualcosa non va, una riga elenca solo quello: il modello, la porta, la rete di casa, il Calendario, i Promemoria o Python.
+
 ## 1.45.0 — 2026-12-09
 
 - **Esporta la chat:** nel menu **Altro** sotto la risposta, «Esporta la chat (.md)» salva tutta la conversazione in un file Markdown (dal telefono lo scarica).

@@ -50,6 +50,7 @@ export const chat: typeof model = {
   answerName: 'answer',
   exportMarkdown: 'Export .md',
   exportChat: 'Export the chat (.md)',
+  exportChatPdf: 'Export the chat (.pdf)',
   chatName: 'chat',
   more: 'More',
   shorter: 'Shorter',

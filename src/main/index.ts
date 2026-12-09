@@ -30,6 +30,7 @@ import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
+import { exportChatPdf } from './exportPdf'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
 import { SETUP } from './setup'
@@ -302,6 +303,10 @@ ipcMain.on('chat:start', (event, request: ChatStart) => {
 ipcMain.on('chat:stop', () => {
   stopChat()
 })
+
+ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown) =>
+  exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content)
+)
 
 ipcMain.handle('dialog:export', async (event, defaultName: string, content: string) => {
   const win = BrowserWindow.fromWebContents(event.sender)

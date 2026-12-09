@@ -44,6 +44,7 @@ export const OPERATIONS = {
   unloadModel: { metodo: 'POST', percorso: '/api/unload', corpo: fields('model') },
   saveSettings: { metodo: 'POST', percorso: '/api/settings', corpo: asBody },
   createConversation: { metodo: 'POST', percorso: '/api/conversations', corpo: fields('quadernoId') },
+  chiedi: { metodo: 'POST', percorso: '/api/chiedi', corpo: fields('text'), attesa: 900_000 },
   renameConversation: { metodo: 'POST', percorso: '/api/conversations/rename', corpo: fields('id', 'title') },
   deleteConversation: { metodo: 'POST', percorso: '/api/conversations/delete', corpo: fields('id') },
   ripristinaConversazione: { metodo: 'POST', percorso: '/api/conversations/ripristina', corpo: fields('id') },

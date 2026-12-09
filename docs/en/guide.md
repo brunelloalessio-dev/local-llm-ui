@@ -37,7 +37,7 @@ On a brand new installation you first see two questions, one per screen: **Chi p
 
 First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. With **Automatic**, what the computer writes (errors, activity lines, the steps above an answer) follows the language of the computer, on the phone too. The model answers in the language of your message, whatever the language of Fioca. Web search and **Leggi** (Read aloud) follow the language of Fioca: in English they search worldwide and read in English.
 
-Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
+Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). If something is wrong, **Perché non funziona?** (Why doesn’t it work?) appears at the top, listing only that: the model, the port, the home network, the Calendar, Reminders or Python. Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
 **Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Fioca on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
 
@@ -94,7 +94,7 @@ To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Cop
 
 A **table** has its own **Copia** (Copy) button at the top: pasted into Excel, Numbers or Google Sheets it fills the cells. A cell the sheet would calculate as a formula (for example one starting with `=`) arrives with an apostrophe in front, so it stays text.
 
-Under every answer there are two prominent buttons, **Copia** (Copy) and (on the last one) **Rifai** (Redo), and an **Altro** (More) menu with **Condividi** (Share), **Esporta .md** (Export the answer as Markdown), **Esporta la chat (.md)** (Export the whole chat as Markdown) and **Dirama** (Branch). The last answer also has:
+Under every answer there are two prominent buttons, **Copia** (Copy) and (on the last one) **Rifai** (Redo), and an **Altro** (More) menu with **Condividi** (Share), **Esporta .md** (Export the answer as Markdown), **Esporta la chat (.md)** (Export the whole chat as Markdown), **Esporta la chat (.pdf)** (the same, only from the computer) and **Dirama** (Branch). The last answer also has:
 
 - **Rifai**, which writes another one and keeps the two before it: the arrows move between them, with the name of the model that wrote each. The arrow next to Rifai redoes it with another model (the chat then keeps it). The model remembers the latest one.
 - **Più corta** (Shorter), **Più semplice** (Simpler) and **Traduci** (Translate: Italian, English, Spanish, French, German): they rewrite the last answer without you having to ask. The chat shows no request of yours; the earlier answer stays among the versions, so you can go back.
@@ -207,6 +207,20 @@ Fioca must be open on the computer, and the device on the same Wi-Fi. The first 
 3. Open Fioca from the icon.
 
 Opened from the icon, only the clock and the battery remain around the app. If you still see Safari's buttons, the icon has a white or double border, or the title at the top is faded, remove it and repeat the steps.
+
+**Ask Fioca, from an iPhone.** A shortcut sends the text you selected and shows the answer. Fioca is open on the computer, the iPhone is on the same Wi-Fi, and **Solo questo computer** (This computer only) is off. The chat stays in the list, and does not take the place of the one you were reading. The text can be up to 20,000 characters.
+
+1. In **Shortcuts** create a shortcut and name it **Ask Fioca**.
+2. Add **Get Contents of URL**.
+3. Address `http://lume.local:8787/api/chiedi`, method **POST**.
+4. Body **JSON**: a field `text` set to **Shortcut Input**.
+5. Header `Content-Type` with value `application/json`.
+6. Add **Get Dictionary Value**, key `answer`, then **Show Result**.
+7. In the shortcut’s details turn on **Show in Share Sheet** and accept text. From a page: select, **Share**, **Ask Fioca**.
+
+If `answer` is empty, the key `errore` says why. If the shortcut stops waiting, open Fioca: the chat is there anyway.
+
+With the **code** on: in Settings › Phone, copy the link. In the shortcut add a header `Authorization` with value `Bearer ` followed by the part of the link after `accesso=`.
 
 **Android.** In **Chrome** open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app), or use the menu's «Add to Home screen», and allow access to the local network.
 
