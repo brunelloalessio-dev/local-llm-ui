@@ -1,6 +1,6 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
-import { changeNote, previousRun } from '../shared/automationChange'
+import { changeNote, runHistory } from '../shared/automationChange'
 import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
@@ -66,7 +66,7 @@ function writeAnswer(automation: Automation, chat: Conversation): Promise<void> 
       model: chat.model,
       webSearch: automation.webSearch
     },
-    { automatico: true, confronto: changeNote(previousRun(sortedConversations(), automation.id, chat.id)) }
+    { automatico: true, confronto: changeNote(runHistory(sortedConversations(), automation.id, chat.id)) }
   )
 }
 

@@ -30,7 +30,7 @@ export function stopChat(): void {
  * @param emit - sends each event of the reply to every connected client
  * @param request - the message to answer, with the ids chosen by whoever sent it
  * @param options.automatico - nobody typed this chat, so it does not become the open one
- * @param options.confronto - text for the model only, after the request (the previous run)
+ * @param options.confronto - text for the model only, after the request (the earlier runs of the automation)
  */
 export async function startChat(
   emit: Emit,
