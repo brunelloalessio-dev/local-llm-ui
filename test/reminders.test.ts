@@ -1,7 +1,7 @@
 // The Reminders reading: the filter the model asks for, what the helper returns, and when the tool is offered.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { REMINDERS_TOOL, parseRemindersReading, remindersFilter } from '../src/shared/reminders'
+import { REMINDERS_TOOL, mentionsReminders, parseRemindersReading, remindersFilter } from '../src/shared/reminders'
 import { withoutCalendar } from '../src/shared/calendar'
 import { stepsSummary } from '../src/shared/workSummary'
 import { it } from '../src/shared/lingue/it'
@@ -73,4 +73,10 @@ test('the prompt tells the model about the tool, the same in every request', () 
   assert.match(line(systemPrompt('chat', true)), /Leggi i promemoria/)
   assert.equal(line(systemPrompt('chat', true)), line(systemPrompt('chat', false)))
   assert.doesNotMatch(systemPrompt('digest', true), /leggi_promemoria/)
+})
+
+test('a message about reminders is recognised in Italian and English, and only whole words', () => {
+  for (const text of ['Quali promemoria ho oggi?', 'my reminders', 'la mia lista to-do', 'cose da fare'])
+    assert.equal(mentionsReminders(text), true, text)
+  for (const text of ['Scrivimi una poesia', 'remindersx']) assert.equal(mentionsReminders(text), false, text)
 })

@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.39.1 — 2026-12-09
+
+- **Avviso anche per i promemoria:** con «Leggi i promemoria» acceso e la ricerca web accesa, se scrivi qualcosa sui promemoria compare sopra il campo l'avviso giallo (come per il Calendario): con Web acceso i promemoria non si leggono, e il tasto «Spegni Web» lo toglie in un click.
+
 ## 1.39.0 — 2026-12-09
 
 - **«La mia settimana» legge il Calendario e i promemoria:** il lunedì alle 7:00 l'automazione pronta riassume i prossimi 7 giorni del Calendario e i promemoria in ritardo o della settimana. Se la lettura è spenta o non disponibile, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene il testo di prima: per avere il nuovo, eliminala e riaccendila tra le pronte.

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { mentionsCalendar } from '../../../../shared/calendar'
+import { mentionsReminders } from '../../../../shared/reminders'
 import { useLanguage } from '../../language'
 import { useChatChoices, useMessageBox, useOpenChat } from '../chat/conversation'
 
 /**
- * A warning above the message box: shown while Web is on, the Calendar could be read (switch on,
- * model that stays on this computer) and the message being written is about appointments. The
- * Calendar is never read together with web search, so it offers to turn Web off, or to go on.
+ * A warning above the message box: shown while Web is on, the Calendar or the reminders could be read
+ * (switch on, model that stays on this computer) and the message being written is about them. They
+ * are never read together with web search, so it offers to turn Web off, or to go on.
  * No props: it reads the open chat, the draft and the chat choices.
  *
  * @returns the warning, or nothing
@@ -16,7 +17,7 @@ export function CalendarWebNotice() {
   const labels = useLanguage().testi.casella
   const { conversation } = useOpenChat()
   const { draft } = useMessageBox()
-  const { calendarOn, external, onWebSearch } = useChatChoices()
+  const { calendarOn, remindersOn, external, onWebSearch } = useChatChoices()
   // Chats where the person chose to go on with Web: asked again only after a restart.
   const [skipped, setSkipped] = useState<string[]>([])
   const key = conversation?.id ?? ''
@@ -25,8 +26,15 @@ export function CalendarWebNotice() {
   useEffect(() => {
     if (noText) setSkipped((list) => (list.includes('') ? list.filter((id) => id !== '') : list))
   }, [noText])
-  if (!conversation?.webSearch || !calendarOn || external !== null) return null
-  if (!mentionsCalendar(draft) || skipped.includes(key)) return null
+  if (!conversation?.webSearch || external !== null || skipped.includes(key)) return null
+  // The Calendar wins when a message names both: one warning, one question.
+  const about =
+    calendarOn && mentionsCalendar(draft)
+      ? labels.calendarioConWeb
+      : remindersOn && mentionsReminders(draft)
+        ? labels.promemoriaConWeb
+        : null
+  if (!about) return null
 
   return (
     <div
@@ -34,7 +42,7 @@ export function CalendarWebNotice() {
       className="mx-1 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
     >
       <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{labels.calendarioConWeb}</span>
+      <span className="min-w-0 flex-1">{about}</span>
       <button
         type="button"
         className="rounded-full bg-white/10 px-2.5 py-1 text-white/90"

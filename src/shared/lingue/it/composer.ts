@@ -21,6 +21,7 @@ export const casella = {
    */
   chiediRilettura: (nome: string) => `Rileggi prima di rispondere: ${nome}.`,
   calendarioConWeb: 'Con Web acceso non leggo il Calendario. Spegnilo per questa domanda.',
+  promemoriaConWeb: 'Con Web acceso non leggo i promemoria. Spegnilo per questa domanda.',
   spegniWeb: 'Spegni Web',
   accorciato: 'accorciato',
   aParti: 'lo leggo a parti',

@@ -44,6 +44,8 @@ export type ChatChoices = {
   numCtx: number
   /** The Calendar switch in Settings: on means the model may read it when Web is off. */
   calendarOn: boolean
+  /** The Reminders switch in Settings: same rule as `calendarOn`. */
+  remindersOn: boolean
   /** Where the questions go if they leave the computer: depends on the server and the chat's model. */
   external: string | null
 }

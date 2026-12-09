@@ -24,6 +24,8 @@ export type Extra = {
   droppedPage?: string
   /** The Calendar switch is on, and the open chat has Web on. */
   calendar?: boolean
+  /** The Reminders switch is on, and the open chat has Web on. */
+  reminders?: boolean
 }
 
 /** What a test receives. */
@@ -104,6 +106,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       soloMac: true,
       lingua: extra.language ?? 'it',
       ...(extra.calendar && { calendarOn: true }),
+      ...(extra.reminders && { remindersOn: true }),
       ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
     },
     conversations: [
@@ -112,7 +115,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
         title: SEEDED_TITLE,
         mode: 'chat',
         model: FAKE_MODEL,
-        webSearch: Boolean(extra.droppedPage) || Boolean(extra.calendar),
+        webSearch: Boolean(extra.droppedPage) || Boolean(extra.calendar) || Boolean(extra.reminders),
         createdAt: time,
         updatedAt: time,
         quadernoId: 'personale',

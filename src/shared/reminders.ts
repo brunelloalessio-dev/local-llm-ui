@@ -74,3 +74,15 @@ export function parseRemindersReading(text: string): RemindersReading {
   }
   return { error: 'internal' }
 }
+
+/**
+ * Whether a message is about the user's reminders or to-dos, in Italian or English.
+ * Used by the warning above the message box; the model decides for itself in the reply.
+ *
+ * @param text - the draft
+ * @returns true if it names reminders, to-dos or things to do
+ * @example mentionsReminders('Quali promemoria ho oggi?') // true
+ */
+export function mentionsReminders(text: string): boolean {
+  return /\b(promemoria|reminders?|to-?dos?|cose da fare)\b/i.test(text)
+}
