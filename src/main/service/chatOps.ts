@@ -1,0 +1,127 @@
+import { knownMode } from '../../shared/requests'
+import { MODEL_NAME_MAX } from '../../shared/limits'
+import { boundedText } from '../../shared/validate'
+import { compactConversation, replyInProgress, stopChat } from '../chat'
+import { publish } from '../eventStream'
+import { decideProposal } from '../proposalDecision'
+import {
+  createConversation,
+  decideMemory,
+  deleteConversation,
+  forkConversation,
+  getConversation,
+  getSettings,
+  pinConversation,
+  renameConversation,
+  restoreConversation,
+  rewindLastTurn,
+  saveConversation,
+  setActive,
+  updateSettings
+} from '../store'
+import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
+
+/**
+ * The operations on one chat: create, rename, delete, pin, fork, rewind, compact and decisions.
+ *
+ * @returns the handlers by operation name
+ */
+export function chatOps(): Record<string, Handler> {
+  return {
+    createConversation: (body, caller) => {
+      createConversation({ quadernoId: boundedText(body.quadernoId, 80) })
+      return snapshot(caller)
+    },
+
+    renameConversation: (body, caller) => {
+      // Whoever saves the title also shortens it.
+      if (typeof body.title === 'string') renameConversation(boundedText(body.id), body.title)
+      return snapshot(caller)
+    },
+
+    deleteConversation: (body, caller) => {
+      const id = boundedText(body.id)
+      // If it is answering there, stop first: what was written stays, for «Annulla».
+      if (replyInProgress()?.conversationId === id) stopChat()
+      deleteConversation(id)
+      return snapshot(caller)
+    },
+
+    ripristinaConversazione: (body, caller) => {
+      restoreConversation(boundedText(body.id))
+      return snapshot(caller)
+    },
+
+    fissaConversazione: (body, caller) => {
+      if (typeof body.fissata === 'boolean') pinConversation(boundedText(body.id), body.fissata)
+      return snapshot(caller)
+    },
+
+    diramaChat: (body, caller) => {
+      forkConversation(boundedText(body.id), boundedText(body.messageId, 80))
+      return snapshot(caller)
+    },
+
+    rewindLastTurn: (body, caller) => {
+      const result = rewindLastTurn(boundedText(body.id))
+      return {
+        text: result?.text ?? null,
+        image: result?.image ?? null,
+        images: result?.images ?? [],
+        documento: result?.documento ?? null,
+        documenti: result?.documenti ?? [],
+        state: snapshot(caller)
+      }
+    },
+
+    compattaChat: async (body, caller) => {
+      const id = boundedText(body.id)
+      const result = await compactConversation(id, (text) => publish({ type: 'activity', conversationId: id, text }))
+      return { ...result, state: snapshot(caller) }
+    },
+
+    decidiMemoria: (body, caller) => {
+      // Only a real yes or no: the string "false" must not count as yes.
+      if (typeof body.tieni === 'boolean')
+        decideMemory(boundedText(body.conversationId), boundedText(body.messageId), body.tieni)
+      return snapshot(caller)
+    },
+
+    decidiAutomazione: (body, caller) => {
+      const choice = body.scelta === 'crea' || body.scelta === 'no' || body.scelta === 'cambia' ? body.scelta : 'no'
+      const result = decideProposal(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        choice,
+        automationsLocked(caller),
+        onlyWithCode()
+      )
+      return { ...result, state: snapshot(caller) }
+    },
+
+    setActive: (body, caller) => {
+      const id = boundedText(body.id)
+      // An id that matches no chat is not saved. Empty means no chat is open.
+      if (getConversation(id)) setActive(id)
+      else if (body.id === '' || body.id == null) setActive(null)
+      return snapshot(caller)
+    },
+
+    patchConversation: (body, caller) => {
+      const conversation = getConversation(boundedText(body.id))
+      if (!conversation) return snapshot(caller)
+      conversation.mode = knownMode(body.mode) ?? conversation.mode
+      const model = boundedText(body.model, MODEL_NAME_MAX)
+      if (model) {
+        conversation.model = model
+        updateSettings({ defaultModel: model })
+      }
+      if (typeof body.webSearch === 'boolean') conversation.webSearch = body.webSearch
+      if (getSettings().quaderni.some((notebook) => notebook.id === body.quadernoId)) {
+        conversation.quadernoId = String(body.quadernoId)
+      }
+      saveConversation(conversation)
+      return snapshot(caller)
+    }
+  }
+}

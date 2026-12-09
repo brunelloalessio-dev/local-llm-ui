@@ -1,0 +1,46 @@
+import { receivedSettings } from '../../shared/requests'
+import { MODEL_NAME_MAX } from '../../shared/limits'
+import { boundedText } from '../../shared/validate'
+import { setOpenAtLogin } from '../loginItem'
+import { languageMayHaveChanged } from '../language'
+import { ollamaStatus, unloadModel } from '../ollama'
+import { getSettings, updateSettings } from '../store'
+import { automationsLocked, SERVER_ONLY_FIELDS, snapshot, type Handler } from './common'
+
+/**
+ * The operations on the state, the model server and the settings.
+ *
+ * @param afterSettings - called after the settings are saved
+ * @returns the handlers by operation name
+ */
+export function settingsOps(afterSettings: () => void): Record<string, Handler> {
+  return {
+    getState: (_body, caller) => snapshot(caller),
+
+    ollamaStatus: () => ollamaStatus(getSettings()),
+
+    unloadModel: async (body) => {
+      const settings = getSettings()
+      try {
+        await unloadModel(settings, boundedText(body.model, MODEL_NAME_MAX) || settings.defaultModel)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        return { ...(await ollamaStatus(settings)), error: message }
+      }
+      return ollamaStatus(settings)
+    },
+
+    saveSettings: (body, caller) => {
+      const partial = receivedSettings(body)
+      if (caller.remoto) for (const field of SERVER_ONLY_FIELDS) delete partial[field]
+      // The digest time is an automation: the same rule applies.
+      if (automationsLocked(caller)) delete partial.digestOra
+      const before = getSettings().apriAllAvvio
+      updateSettings(partial)
+      if (getSettings().apriAllAvvio !== before) setOpenAtLogin(getSettings().apriAllAvvio)
+      afterSettings()
+      languageMayHaveChanged()
+      return snapshot(caller)
+    }
+  }
+}

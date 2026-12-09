@@ -1,16 +1,15 @@
 import { charCount, tokensFrom } from '../../shared/context'
-import { documentBudget, tooLong } from '../../shared/documentParts'
 import { readInParts } from '../documentReader'
-import { isCloudModel, externalService } from '../../shared/modelLocation'
+import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
-import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
-import { LIMITS, type ChatStart, type OllamaMessage, type UiMessage } from '../../shared/types'
-import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
-import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
-import { syncNotebooks, getConversation, getSettings, saveConversation } from '../store'
+import { LIMITS, type ChatStart } from '../../shared/types'
+import { streamChat, toolsFor } from '../ollama'
+import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
+import { syncNotebooks, getConversation, saveConversation } from '../store'
 import { type Emit, finishReply, setWriting } from './running'
-import { titleFrom, photoBase64, requestDocuments, requestVersions, assistantMessage } from './request'
+import { assistantMessage } from './request'
+import { checkServer, prepareTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
@@ -38,64 +37,17 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     return
   }
 
-  const text = request.text.trim()
-  // Each photo must be a valid data URL; an invalid one is dropped, not the whole message.
-  const sentPhotos = photosOf(request).filter((url) => photoBase64(url))
-  const photos = sentPhotos.map((url) => photoBase64(url) as string)
-  const photo = photos[0] ?? null
-  const documents = requestDocuments(request)
-  const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
-  const forModel = body || (photo ? computerTexts().computer.onYourBehalf.photo : '')
-  if (!forModel) {
+  const prepared = prepareTurn(request, conversation)
+  if ('error' in prepared) {
     emit({
       type: 'error',
       conversationId: request.conversationId,
       messageId: request.assistantId,
-      message: computerTexts().errors.emptyMessage
+      message: prepared.error
     })
     return
   }
-
-  conversation.mode = request.mode
-  conversation.model = request.model
-  conversation.webSearch = request.webSearch
-  if (conversation.title === 'Nuova chat')
-    conversation.title = titleFrom(text || documents[0]?.nome || computerTexts().computer.photoTitle)
-
-  const userMessage: UiMessage = {
-    id: request.userId,
-    role: 'user',
-    content: text,
-    ...withPhotos(sentPhotos),
-    ...withAttachments(documents)
-  }
-  const draft: UiMessage = {
-    id: request.assistantId,
-    role: 'assistant',
-    content: '',
-    traces: [],
-    modello: request.model,
-    versioni: requestVersions(request.versioni)
-  }
-  conversation.messages.push(userMessage, draft)
-  // Only the latest photos go to the model: older ones are dropped from its context.
-  for (const message of conversation.transcript) {
-    if (message.images) delete message.images
-  }
-  const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
-  const inParts = tooLong(documents, budget)
-  const shortRequest = text || computerTexts().computer.onYourBehalf.document
-  // A long document never goes in whole: until it has been read, only its name is there.
-  const turn: OllamaMessage = {
-    role: 'user',
-    content: inParts
-      ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
-      : forModel,
-    ora: timeNow()
-  }
-  if (photos.length) turn.images = photos
-  conversation.transcript.push(turn)
-  saveConversation(conversation)
+  const { documents, forModel, draft, turn, inParts, budget, shortRequest } = prepared
   setWriting({ conversationId: conversation.id, messageId: draft.id, controller })
 
   /** Where the current round starts in the text on screen. */
@@ -145,25 +97,11 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
 
   compactPages(conversation.transcript)
   syncNotebooks()
-  const settings = getSettings()
-  const status = await ollamaStatus(settings)
+  const checked = await checkServer(request)
   if (controller.signal.aborted) return
-  const openai = settings.provider === 'openai'
-  // An Ollama Cloud model is not loaded here: no warning about waiting for this computer.
-  const coldStart =
-    status.gestisceMemoria !== false &&
-    !isCloudModel(request.model, status.remoti) &&
-    !modelIsLoaded(status, request.model)
-  if (!status.online) {
-    fail(status.error || (openai ? computerTexts().errors.serverSilent : computerTexts().errors.ollamaOff))
-    return
-  }
-  if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
-    fail(
-      openai
-        ? computerTexts().errors.modelNotOnServer(request.model)
-        : computerTexts().errors.modelNotInstalled(request.model)
-    )
+  const { settings, status, coldStart } = checked
+  if (checked.error) {
+    fail(checked.error)
     return
   }
   if (coldStart) {

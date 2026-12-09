@@ -1,0 +1,116 @@
+import { documentBudget, tooLong } from '../../shared/documentParts'
+import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
+import { isCloudModel } from '../../shared/modelLocation'
+import type { ChatStart, Conversation, OllamaMessage, UiMessage } from '../../shared/types'
+import { computerTexts } from '../language'
+import { modelIsLoaded, ollamaStatus } from '../ollama'
+import { timeNow } from '../prompts'
+import { getSettings, saveConversation } from '../store'
+import { photoBase64, requestDocuments, requestVersions, titleFrom } from './request'
+
+/** Everything the reply needs once the user message and the empty answer are in the chat. */
+export type PreparedTurn = {
+  /** The user's own text, trimmed. */
+  text: string
+  /** The attached documents, already checked. */
+  documents: ReturnType<typeof requestDocuments>
+  /** What the model reads as the user's message (text and documents together). */
+  forModel: string
+  /** The empty assistant message the answer is written into. */
+  draft: UiMessage
+  /** The message in the model's context; a long document is filled in later. */
+  turn: OllamaMessage
+  /** True when the documents are too long to go in whole and are read in parts. */
+  inParts: boolean
+  /** How many characters of documents fit. */
+  budget: number
+  /** The short version of the request, used while a document is read in parts. */
+  shortRequest: string
+}
+
+/**
+ * Checks the message, adds the user message and the empty answer to the chat and saves it.
+ *
+ * @param request - the message to answer
+ * @param conversation - the chat it belongs to; it is changed in place
+ * @returns the prepared turn, or the text of the error when the message is empty
+ */
+export function prepareTurn(request: ChatStart, conversation: Conversation): PreparedTurn | { error: string } {
+  const text = request.text.trim()
+  // Each photo must be a valid data URL; an invalid one is dropped, not the whole message.
+  const sentPhotos = photosOf(request).filter((url) => photoBase64(url))
+  const photos = sentPhotos.map((url) => photoBase64(url) as string)
+  const documents = requestDocuments(request)
+  const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
+  const forModel = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
+  if (!forModel) return { error: computerTexts().errors.emptyMessage }
+
+  conversation.mode = request.mode
+  conversation.model = request.model
+  conversation.webSearch = request.webSearch
+  if (conversation.title === 'Nuova chat')
+    conversation.title = titleFrom(text || documents[0]?.nome || computerTexts().computer.photoTitle)
+
+  const userMessage: UiMessage = {
+    id: request.userId,
+    role: 'user',
+    content: text,
+    ...withPhotos(sentPhotos),
+    ...withAttachments(documents)
+  }
+  const draft: UiMessage = {
+    id: request.assistantId,
+    role: 'assistant',
+    content: '',
+    traces: [],
+    modello: request.model,
+    versioni: requestVersions(request.versioni)
+  }
+  conversation.messages.push(userMessage, draft)
+  // Only the latest photos go to the model: older ones are dropped from its context.
+  for (const message of conversation.transcript) {
+    if (message.images) delete message.images
+  }
+  const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
+  const inParts = tooLong(documents, budget)
+  const shortRequest = text || computerTexts().computer.onYourBehalf.document
+  // A long document never goes in whole: until it has been read, only its name is there.
+  const turn: OllamaMessage = {
+    role: 'user',
+    content: inParts
+      ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
+      : forModel,
+    ora: timeNow()
+  }
+  if (photos.length) turn.images = photos
+  conversation.transcript.push(turn)
+  saveConversation(conversation)
+  return { text, documents, forModel, draft, turn, inParts, budget, shortRequest }
+}
+
+/**
+ * Asks the model server how it is doing before the answer starts.
+ *
+ * @param request - the message to answer (its model is the one checked)
+ * @returns the status, whether the model has to be loaded first, and an error text if the
+ *   server is off or does not have the model (empty when all is well)
+ */
+export async function checkServer(request: ChatStart) {
+  const settings = getSettings()
+  const status = await ollamaStatus(settings)
+  const openai = settings.provider === 'openai'
+  // An Ollama Cloud model is not loaded here: no warning about waiting for this computer.
+  const coldStart =
+    status.gestisceMemoria !== false &&
+    !isCloudModel(request.model, status.remoti) &&
+    !modelIsLoaded(status, request.model)
+  let error = ''
+  if (!status.online) {
+    error = status.error || (openai ? computerTexts().errors.serverSilent : computerTexts().errors.ollamaOff)
+  } else if (request.model && status.models.length > 0 && !status.models.includes(request.model)) {
+    error = openai
+      ? computerTexts().errors.modelNotOnServer(request.model)
+      : computerTexts().errors.modelNotInstalled(request.model)
+  }
+  return { settings, status, coldStart, error }
+}

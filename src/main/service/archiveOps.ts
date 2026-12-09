@@ -1,0 +1,39 @@
+import { shell } from 'electron'
+import { boundedText } from '../../shared/validate'
+import { replyInProgress } from '../chat'
+import { computerTexts, languageMayHaveChanged } from '../language'
+import { recentErrors } from '../errorLog'
+import { exportArchive, importArchive, notebookFile } from '../store'
+import { snapshot, type Handler } from './common'
+
+/**
+ * The operations on the backup copy, the error log and the notebook files.
+ *
+ * @returns the handlers by operation name
+ */
+export function archiveOps(): Record<string, Handler> {
+  return {
+    leggiArchivio: () => exportArchive(),
+    leggiRegistroErrori: () => recentErrors(),
+
+    importaArchivio: (body, caller) => {
+      // It replaces everything: with the home network open, only whoever is at the computer may.
+      const refusal = caller.remoto
+        ? computerTexts().errors.restoreOnlyComputer
+        : replyInProgress()
+          ? computerTexts().errors.waitThenRetry
+          : ''
+      const result = refusal ? { ok: false, errore: refusal } : importArchive(body)
+      // A copy brings its own settings, language included.
+      languageMayHaveChanged()
+      return { ...result, state: snapshot(caller) }
+    },
+
+    apriQuaderno: async (body) => {
+      const path = notebookFile(boundedText(body.id))
+      if (!path) return { ok: false, errore: computerTexts().errors.saveThenOpen }
+      const error = await shell.openPath(path)
+      return error ? { ok: false, errore: computerTexts().errors.fileWontOpen } : { ok: true }
+    }
+  }
+}
