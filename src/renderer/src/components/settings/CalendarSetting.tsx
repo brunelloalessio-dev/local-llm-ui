@@ -7,7 +7,9 @@ import { Toggle } from './Toggle'
 import { useSettingsForm } from './settingsState'
 
 /**
- * The switch that lets the model read the Mac's Calendar. Off to begin with.
+ * The switches for the Mac's Calendar and Reminders: reading the Calendar (off to begin with),
+ * proposing events and reminders (always shown, greyed out until reading the Calendar is on), and
+ * reading the reminders still to do (its own switch, off to begin with).
  * It adds yellow notes: with a model that goes online the appointments are not read; with the
  * ad-hoc signature of the public `.dmg` the permission may be asked again after each update (button
  * to the macOS page).
@@ -17,7 +19,9 @@ import { useSettingsForm } from './settingsState'
  */
 export function CalendarSetting() {
   const { form, set } = useSettingsForm()
-  const t = useLanguage().testi.calendar.settings
+  const texts = useLanguage().testi
+  const t = texts.calendar.settings
+  const r = texts.reminders.settings
   const [adHoc, setAdHoc] = useState(false)
   useEffect(() => {
     void window.lume.calendarPermission?.adHoc().then(setAdHoc)
@@ -30,11 +34,20 @@ export function CalendarSetting() {
         <Switch checked={form.calendarOn} onChange={(on) => set('calendarOn', on)} />
       </Toggle>
       <p className="px-4 pb-3 text-xs leading-5 text-white/45">{`${t.noWeb} ${t.computerOnly}`}</p>
-      {form.calendarOn && (
-        <Toggle name={t.writeTitle} note={t.writeText}>
-          <Switch checked={form.calendarWriteOn} onChange={(on) => set('calendarWriteOn', on)} />
+      {/* Always visible, so a person looking for reminders finds it; greyed out until the Calendar is on. */}
+      <div className={form.calendarOn ? '' : 'opacity-50'}>
+        <Toggle name={t.writeTitle} note={form.calendarOn ? t.writeText : `${t.writeNeedsCalendar} ${t.writeText}`}>
+          <Switch
+            checked={form.calendarWriteOn}
+            disabled={!form.calendarOn}
+            onChange={(on) => set('calendarWriteOn', on)}
+          />
         </Toggle>
-      )}
+      </div>
+      <Toggle name={r.title} note={r.text}>
+        <Switch checked={form.remindersOn} onChange={(on) => set('remindersOn', on)} />
+      </Toggle>
+      <p className="px-4 pb-3 text-xs leading-5 text-white/45">{r.noWeb}</p>
       {form.calendarOn && online && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.online}</p>}
       {form.calendarOn && adHoc && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-xs leading-5 text-amber-100/80">

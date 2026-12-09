@@ -55,6 +55,8 @@ export type Settings = {
   calendarOn: boolean
   /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
   calendarWriteOn: boolean
+  /** The model may read the reminders still to do in the Reminders app. Off to begin with, only on this computer, never with an online model. */
+  remindersOn: boolean
   /** Off: port 8787 is on the home network. On: only this computer. */
   soloMac: boolean
   /** Off: other devices get in without a code. On: the link from the computer is needed. */
@@ -81,7 +83,7 @@ export type Settings = {
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
   id: string
-  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario'
+  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria'
   label: string
   detail: string
   sources?: { title: string; url: string }[]

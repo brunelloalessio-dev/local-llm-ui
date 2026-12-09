@@ -22,6 +22,7 @@ export const SERVER_ONLY_FIELDS = [
   'apriAllAvvio',
   'calendarOn',
   'calendarWriteOn',
+  'remindersOn',
   'retentionDays'
 ] as const
 

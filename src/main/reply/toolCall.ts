@@ -6,9 +6,11 @@ import { ToolError, runTool, type ToolPayload } from '../tools'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
+import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
 import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
+import { runRemindersCall } from './remindersCall'
 import type { Emit } from './running'
 
 /** What a tool call needs from the reply that asked for it. */
@@ -25,6 +27,8 @@ export type ToolCallContext = {
   canPropose: boolean
   /** Why the Calendar is closed for this reply, or null when the model may read it. */
   calendar: CalendarBlock | null
+  /** Why Reminders are closed for this reply, or null when the model may read them. */
+  reminders: CalendarBlock | null
   /** The model may propose an event for the Calendar in this reply. */
   events: boolean
 }
@@ -42,7 +46,7 @@ export async function runToolCall(
   call: OllamaToolCall,
   context: ToolCallContext
 ): Promise<{ aborted: boolean; pythonBroken: boolean }> {
-  const { emit, conversation, draft, settings, signal, web, canPropose, calendar, events } = context
+  const { emit, conversation, draft, settings, signal, web, canPropose, calendar, reminders, events } = context
   const args = call.function.arguments || {}
   /** Records a step on screen and its result in the model's context. */
   const addTrace = (trace: ToolTrace, answer: string) => {
@@ -60,6 +64,13 @@ export async function runToolCall(
   if (call.function.name === CALENDAR_TOOL) {
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().calendar.reading })
     const read = await runCalendarCall(args, calendar, signal)
+    if (!read) return { aborted: true, pythonBroken: false }
+    addTrace(read.trace, read.answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  if (call.function.name === REMINDERS_TOOL) {
+    emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().reminders.reading })
+    const read = await runRemindersCall(args, reminders, signal)
     if (!read) return { aborted: true, pythonBroken: false }
     addTrace(read.trace, read.answer)
     return { aborted: false, pythonBroken: false }

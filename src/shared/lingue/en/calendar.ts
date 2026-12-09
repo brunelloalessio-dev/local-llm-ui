@@ -5,7 +5,7 @@ export const calendar: Testi['calendar'] = {
   reading: 'Reading the Calendar…',
   label: (count) => `Read from the Calendar · ${count} ${count === 1 ? 'event' : 'events'}`,
   failedLabel: 'Calendar not read',
-  notSent: '[Appointments read from the Calendar: not sent, the model is online.]',
+  notSent: '[Appointments or reminders read from the Mac: not sent, the model is online.]',
   noEvents: 'No events in that period.',
   cut: (total, shown) => `There are ${total} events: ${shown} are listed here.`,
   allDay: 'all day',
@@ -49,6 +49,7 @@ export const calendar: Testi['calendar'] = {
     }
   },
   settings: {
+    writeNeedsCalendar: 'First turn on “Calendar” above.',
     writeTitle: 'Propose events and reminders',
     writeText:
       'The model can propose an appointment or a reminder: a card appears and it goes into the Calendar or Reminders only when you press “Add”. It does not change or delete the ones already there. For reminders the Mac asks for a second permission.',

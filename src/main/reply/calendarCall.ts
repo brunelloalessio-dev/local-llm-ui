@@ -22,8 +22,28 @@ export function calendarBlock(
   remoteModels: string[] | undefined,
   web: boolean
 ): CalendarBlock | null {
+  return readBlock(settings.calendarOn, settings, model, remoteModels, web)
+}
+
+/**
+ * The rules of `calendarBlock`, for any reading from the Mac's own apps (Calendar, Reminders).
+ *
+ * @param on - the switch of that reading
+ * @param settings - the settings
+ * @param model - the chat's model
+ * @param remoteModels - remote models, from `OllamaStatus`
+ * @param web - web search is on for this reply
+ * @returns the reason, or null when the tool can be offered
+ */
+export function readBlock(
+  on: boolean,
+  settings: Settings,
+  model: string,
+  remoteModels: string[] | undefined,
+  web: boolean
+): CalendarBlock | null {
   if (process.platform !== 'darwin') return 'notHere'
-  if (!settings.calendarOn) return 'off'
+  if (!on) return 'off'
   if (externalService(settings, model, remoteModels) !== null) return 'online'
   return web ? 'web' : null
 }

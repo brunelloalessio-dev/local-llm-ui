@@ -50,7 +50,7 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
   const service = createService(() => {})
   updateSettings({ retentionDays: 30 })
   service.saveSettings(
-    { retentionDays: 1, apriAllAvvio: true, calendarOn: true, calendarWriteOn: true },
+    { retentionDays: 1, apriAllAvvio: true, calendarOn: true, calendarWriteOn: true, remindersOn: true },
     { remoto: true }
   )
   assert.equal(getSettings().retentionDays, 30)
@@ -58,6 +58,7 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
   // The Calendar is the computer's own: a phone cannot switch it on.
   assert.equal(getSettings().calendarOn, false)
   assert.equal(getSettings().calendarWriteOn, false)
+  assert.equal(getSettings().remindersOn, false)
   const earlier = snapshot({ remoto: false }).conversations.length
   const copy = { conversations: [], quaderni: [] }
   const outcome = (await service.importaArchivio(copy, { remoto: true })) as ImportResult

@@ -1,4 +1,5 @@
 import { CALENDAR_MAX_DAYS, CALENDAR_MAX_EVENTS } from './limits'
+import { REMINDERS_TOOL } from './reminders'
 import { isObject, oneLine } from './validate'
 
 /** The name of the tool, as the model calls it. */
@@ -102,8 +103,8 @@ export function parseCalendarReading(text: string): CalendarReading {
 }
 
 /**
- * The chat as the model should see it: with an online model the readings of the Calendar are
- * replaced by a note, so appointments read earlier never leave the computer.
+ * The chat as the model should see it: with an online model the readings of the Calendar and of
+ * the Reminders app are replaced by a note, so what was read earlier never leaves the computer.
  *
  * @param messages - the chat context
  * @param online - the model is not on this computer (`externalService` is not null)
@@ -116,5 +117,9 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
   note: string
 ): T[] {
   if (!online) return messages
-  return messages.map((message) => (message.tool_name === CALENDAR_TOOL ? { ...message, content: note } : message))
+  return messages.map((message) =>
+    message.tool_name === CALENDAR_TOOL || message.tool_name === REMINDERS_TOOL
+      ? { ...message, content: note }
+      : message
+  )
 }

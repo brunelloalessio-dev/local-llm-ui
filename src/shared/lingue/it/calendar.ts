@@ -6,7 +6,7 @@ export const calendar = {
   label: (count: number) => `Letto dal Calendario · ${count} ${count === 1 ? 'evento' : 'eventi'}`,
   failedLabel: 'Calendario non letto',
   /** Takes the place of a reading when the chat goes to an online model. */
-  notSent: '[Appuntamenti letti dal Calendario: non inviati, il modello è online.]',
+  notSent: '[Appuntamenti o promemoria letti dal Mac: non inviati, il modello è online.]',
   noEvents: 'Nessun evento in quel periodo.',
   /** @param total How many there are in all, @param shown How many are listed. */
   cut: (total: number, shown: number) => `Ci sono ${total} eventi: qui ne sono elencati ${shown}.`,
@@ -55,6 +55,7 @@ export const calendar = {
     }
   },
   settings: {
+    writeNeedsCalendar: 'Prima accendi «Calendario» qui sopra.',
     writeTitle: 'Proponi eventi e promemoria',
     writeText:
       'Il modello può proporre un appuntamento o un promemoria: compare una scheda e va nel Calendario o in Promemoria solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono. Per i promemoria il Mac chiede un secondo permesso.',

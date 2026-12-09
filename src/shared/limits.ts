@@ -48,6 +48,8 @@ export const BACKUP_TURNS_MAX = 40_000
 export const CALENDAR_MAX_DAYS = 60
 /** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */
 export const CALENDAR_MAX_EVENTS = 60
+/** Most reminders one reading of the Reminders app hands to the model (the helper stops at the same number). */
+export const REMINDERS_MAX_ITEMS = 60
 /** Longest title, place and notes of an event the model proposes for the Calendar (the helper clips at the same numbers). */
 export const EVENT_TITLE_MAX = 160
 export const EVENT_NOTES_MAX = 1000

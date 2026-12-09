@@ -3,6 +3,7 @@ import { execFile } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
+import { parseRemindersReading, type RemindersFilter, type RemindersReading } from '../shared/reminders'
 import { parseCreation, type CreationResult, type EventProposal } from '../shared/calendarEvent'
 
 /** The helper may wait for the user to answer the permission dialog. */
@@ -45,6 +46,28 @@ export function readCalendar(first: number, last: number, signal: AbortSignal): 
         }
         resolve(parseCalendarReading(stdout))
       }
+    )
+    child.stdin?.end()
+  })
+}
+
+/**
+ * Reads the reminders still to do in the Reminders app, through the helper. Reads only.
+ * ! The Reminders permission belongs to Fioca.app: the first call shows the macOS dialog.
+ *
+ * @param filter - today (or late), only the late ones, or the next 7 days
+ * @param signal - Stop ends the helper
+ * @returns the reminders, or the reason they could not be read
+ */
+export function readReminders(filter: RemindersFilter, signal: AbortSignal): Promise<RemindersReading | 'no-helper'> {
+  const helper = calendarHelperPath()
+  if (!helper) return Promise.resolve('no-helper')
+  return new Promise((resolve) => {
+    const child = execFile(
+      helper,
+      ['reminders', filter],
+      { timeout: HELPER_TIMEOUT_MS, maxBuffer: 2_000_000, signal },
+      (error, stdout) => resolve(error && !stdout ? { error: 'internal' } : parseRemindersReading(stdout))
     )
     child.stdin?.end()
   })

@@ -161,17 +161,25 @@ const CALENDAR_HINT =
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
 
 /**
+ * Tells the model it can read the reminders still to do and what to say when the tool is missing.
+ * ! Fixed text, like the others: the tool itself is offered only by `remindersBlock`.
+ */
+const REMINDERS_READ_HINT =
+  "Se l'utente ti chiede quali promemoria ha, cosa ha da fare o cosa è in ritardo usa lo strumento leggi_promemoria: legge soltanto, non spunta e non cambia niente. " +
+  "Se lo strumento non c'è tra i tuoi, non inventare i promemoria: di' che la lettura può essere spenta (si accende dal computer, in Impostazioni › Generali › «Leggi i promemoria»), che il modello può essere online o che la ricerca web è accesa, e in quel caso consiglia di spegnere Web."
+
+/**
  * Tells the model how to add an appointment. Fixed text, like the others: the tool itself is
  * offered only when the Calendar's write switch is on.
  */
 const EVENT_HINT =
   "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento: non scrive niente, l'utente vede una scheda e conferma lui. " +
   "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già nel Calendario. " +
-  "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che aggiungere eventi è spento nelle Impostazioni."
+  "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che è spento e dove si accende: dal computer che fa da server, in Impostazioni › Generali › Calendario › «Proponi eventi e promemoria» (serve prima «Calendario» acceso). Se scrive dal telefono, dì che si accende dal computer."
 
 /** Tells the model when to propose a reminder instead of an event. Fixed text, like the others. */
 const REMINDER_HINT =
-  "Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. " +
+  "Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. Se lo strumento non c'è tra i tuoi, dì che è spento e dove si accende, come per gli eventi. " +
   "Per un appuntamento con un'ora di inizio e di fine usa proponi_evento. Se manca il giorno, chiedilo."
 
 /** Tells the model how to propose an automation. */
@@ -249,6 +257,7 @@ export function systemPrompt(
       webSearch ? UNTRUSTED_WARNING : '',
       CALCULATOR_HINT,
       CALENDAR_HINT,
+      REMINDERS_READ_HINT,
       EVENT_HINT,
       REMINDER_HINT,
       canPropose ? AUTOMATION_HINT : '',

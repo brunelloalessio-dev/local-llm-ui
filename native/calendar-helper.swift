@@ -1,9 +1,10 @@
-// Reads events from the Mac's Calendar, or adds one, through EventKit. It never changes or deletes an existing event.
+// Reads events from the Mac's Calendar, reads the reminders still to do, or adds an event or a reminder, through EventKit. It never changes or deletes anything that exists.
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
+//        calendar-helper reminders <today|late|week>   (reminders not done yet: today = due today or late, late = due before today, week = due in the next 7 days or late)
 //        calendar-helper remind <title> <due> <dateOnly 0|1> <notes>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
 //        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
-// Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
-// ! `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
+// Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"items":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
+// ! `reminders` only reads: it never ticks off or changes a reminder. `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
 import EventKit
 import Foundation
@@ -100,6 +101,44 @@ func createReminder() -> Never {
 }
 
 if args.count == 6, args[1] == "remind" { createReminder() }
+
+/// Prints the reminders not done yet, oldest first, and stops. Reads only.
+/// ! Keep maxEvents equal to REMINDERS_MAX_ITEMS in src/shared/limits.ts.
+func readReminders(_ filter: String) -> Never {
+    requireReminderAccess()
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    let days = filter == "late" ? 0 : filter == "week" ? 7 : 1
+    guard let end = calendar.date(byAdding: .day, value: days, to: today) else { finish(["error": "bad-args"]) }
+    let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: end, calendars: nil)
+    var found: [EKReminder]? = nil
+    store.fetchReminders(matching: predicate) { found = $0 ?? [] }
+    wait(seconds: 30) { found != nil }
+    guard let all = found else { finish(["error": "timeout"]) }
+    func dueDate(_ reminder: EKReminder) -> Date? {
+        guard let parts = reminder.dueDateComponents else { return nil }
+        return calendar.date(from: parts)
+    }
+    let sorted = all.sorted { (dueDate($0) ?? today) < (dueDate($1) ?? today) }
+    let dayFormat = DateFormatter()
+    dayFormat.dateFormat = "yyyy-MM-dd"
+    let timeFormat = DateFormatter()
+    timeFormat.dateFormat = "yyyy-MM-dd HH:mm"
+    let items: [[String: Any]] = sorted.prefix(maxEvents).map { reminder in
+        // No due date: an empty `due`, and never late.
+        let due = dueDate(reminder)
+        let hasTime = reminder.dueDateComponents?.hour != nil
+        return [
+            "title": clip(reminder.title),
+            "due": due.map { hasTime ? timeFormat.string(from: $0) : dayFormat.string(from: $0) } ?? "",
+            "list": clip(reminder.calendar?.title),
+            "late": (due ?? today) < today
+        ]
+    }
+    finish(["items": items, "total": sorted.count, "cut": sorted.count > maxEvents])
+}
+
+if args.count == 3, args[1] == "reminders", ["today", "late", "week"].contains(args[2]) { readReminders(args[2]) }
 
 /// Adds one event to the default calendar of the Mac and stops.
 func createEvent() -> Never {

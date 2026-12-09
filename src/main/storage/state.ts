@@ -13,6 +13,7 @@ export let data: PersistedState = {
     apriAllAvvio: false,
     calendarOn: false,
     calendarWriteOn: false,
+    remindersOn: false,
     soloMac: false,
     richiediCodice: false,
     provider: 'ollama',

@@ -88,6 +88,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   apriAllAvvio: isBoolean,
   calendarOn: isBoolean,
   calendarWriteOn: isBoolean,
+  remindersOn: isBoolean,
   soloMac: isBoolean,
   richiediCodice: isBoolean,
   provider: (value) => value === 'ollama' || value === 'openai',

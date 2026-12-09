@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.38.0 — 2026-12-09
+
+- **Leggere i promemoria:** con il nuovo interruttore «Leggi i promemoria» (Impostazioni › Generali, spento di partenza) puoi chiedere «ho promemoria da fare oggi?», «cosa è in ritardo?» o «cosa ho questa settimana?». Fioca li legge dall'app Promemoria e li mostra sopra la risposta. Non li cambia e non ne spunta nessuno. Come per il Calendario, non si usa con un modello online né con la ricerca web accesa.
+- **«Proponi eventi e promemoria» si trova meglio:** l'interruttore si vede sempre, in grigio finché «Calendario» è spento. Se è spento, il modello dice dove si accende.
+
 ## 1.37.0 — 2026-12-09
 
 - **Promemoria:** con «Proponi eventi e promemoria» acceso, «ricordami di chiamare Marco domani alle 15» mostra una scheda con un cerchio da spuntare, il giorno e l'ora. Con **Aggiungi** il promemoria entra nell'app Promemoria del Mac (e quindi sull'iPhone), con un avviso all'ora indicata. Il Mac chiede un permesso in più, una volta. Non legge né cambia i promemoria che ci sono.

@@ -153,7 +153,8 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
         (tool) =>
           tool.function.name === 'calcola' ||
           tool.function.name === 'proponi_automazione' ||
-          tool.function.name === 'leggi_calendario'
+          tool.function.name === 'leggi_calendario' ||
+          tool.function.name === 'leggi_promemoria'
       )
     ) && /tool/i.test(refusal)
   )
