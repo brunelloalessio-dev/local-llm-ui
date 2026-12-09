@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { Attachment } from '../../../../shared/types'
-import { prepareDocument } from '../../textDocument'
+import { prepareDocument, ScannedPdfError } from '../../textDocument'
+import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
 import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
@@ -105,7 +106,14 @@ export function useFileDrop({
         docs = [...docs, await prepareDocument(file, labels)]
         added += 1
       } catch (error) {
-        problem = error instanceof Error ? error.message : labels.documentoIlleggibile
+        try {
+          if (!(error instanceof ScannedPdfError)) throw error
+          // A scan has no text: its pages go in as photos.
+          photos = [...photos, ...(await scannedPdfPhotos(file, photos.length, labels))]
+          problem = labels.pdfScansione
+        } catch (inner) {
+          problem = inner instanceof Error ? inner.message : labels.documentoIlleggibile
+        }
       }
     }
     if (photos.length !== images.length) onImages(photos)

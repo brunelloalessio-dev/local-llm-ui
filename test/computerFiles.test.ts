@@ -194,3 +194,19 @@ test('a file it cannot read says so', async () => {
   const outcome = await inspect(join(folder, 'programma.bin'))
   assert.equal(outcome.esito, 'errore')
 })
+
+test('an automation reads only the files of the folder that are newer than the last run', async () => {
+  const { utimesSync } = await import('node:fs')
+  const { newFilesReport } = await import('../src/main/folderRead')
+  const watched = realpathSync(mkdtempSync(join(tmpdir(), 'lume-watch-')))
+  writeFileSync(join(watched, 'vecchio.txt'), 'file vecchio')
+  utimesSync(join(watched, 'vecchio.txt'), new Date(2020, 0, 1), new Date(2020, 0, 1))
+  assert.equal(await newFilesReport(watched, Date.now() - 60_000), null)
+  writeFileSync(join(watched, 'nuovo.txt'), 'file nuovo di oggi')
+  mkdirSync(join(watched, 'sotto'))
+  const report = (await newFilesReport(watched, Date.now() - 60_000))?.text ?? ''
+  assert.match(report, /file nuovo di oggi/)
+  assert.doesNotMatch(report, /file vecchio|\bsotto\//)
+  await assert.rejects(newFilesReport(join(watched, 'non-esiste'), 0))
+  rmSync(watched, { recursive: true, force: true })
+})

@@ -42,6 +42,7 @@ export const computer = {
     pdfCut: 'La chat è più lunga: il PDF si ferma qui.',
     copy: 'Salva la copia',
     copyFolderTitle: 'Scegli la cartella per le copie',
+    watchedFolderTitle: 'Scegli la cartella che l’automazione può leggere',
     pythonTitle: 'Scegli il Python del kit',
     /**
      * Line of the dialog that picks Python.
@@ -68,6 +69,8 @@ export const computer = {
     listingName: (name: string) => `Elenco di ${name}.txt`,
     /** @param path Path of the folder. */
     listingOf: (path: string) => `Cartella: ${path}`,
+    newFilesOf: (path: string) => `File nuovi nella cartella: ${path}`,
+    noNewFiles: (path: string) => `Nessun file nuovo nella cartella: ${path}`,
     listingNote:
       'I file di testo, PDF, Word ed Excel di questo livello sono riportati sotto. Le sottocartelle sono solo nomi.',
     /** @param count Files whose text was left out. */

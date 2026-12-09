@@ -3,7 +3,7 @@
  * files Fioca already knows how to read.
  * ! Called only after permission, and only from the window. The model has no tool that reaches here.
  */
-import { readdirSync, readFileSync, statSync } from 'fs'
+import { lstatSync, readdirSync, readFileSync, statSync } from 'fs'
 import { extname, join, sep } from 'path'
 import { FILE_MAX, FOLDER_CHARS_MAX, FOLDER_FILES_MAX, FOLDER_NAMES_MAX } from '../shared/limits'
 import { officeText } from '../shared/office/officeText'
@@ -14,7 +14,7 @@ const PHOTO = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
 const OFFICE = new Set(['.docx', '.xlsx'])
 
 /** One entry of the folder, after links have been followed. */
-type Entry = { name: string; path: string; directory: boolean; size: number }
+type Entry = { name: string; path: string; directory: boolean; size: number; modified: number }
 
 /**
  * The entries of a folder, hidden ones left out, directories first.
@@ -31,7 +31,7 @@ function listedEntries(folderPath: string): Entry[] {
       const info = statSync(path)
       // A link is whatever it points to. A folder is not opened: only its name is kept.
       if (!info.isDirectory() && !info.isFile()) continue
-      entries.push({ name: entry.name, path, directory: info.isDirectory(), size: info.size })
+      entries.push({ name: entry.name, path, directory: info.isDirectory(), size: info.size, modified: info.mtimeMs })
     } catch {
       continue
     }
@@ -135,4 +135,31 @@ export async function folderReport(folderPath: string): Promise<string> {
   const head = [texts.listingOf(folderPath), texts.listingNote]
   if (left) head.push(texts.filesLeft(left))
   return [...head, '', ...(names.length ? names : [texts.empty]), ...bodies].join('\n')
+}
+
+/**
+ * The text of the files of a folder that are newer than a moment, for an automation that watches it.
+ * Only this level and only files, oldest first; links are skipped, so nothing outside the folder is read.
+ *
+ * @param folderPath The folder.
+ * @param since Moment in milliseconds: only files changed after it count.
+ * @returns The text and the moment up to which files were read (`null`: all of them), or null when nothing is new.
+ * @throws When the folder cannot be opened.
+ */
+export async function newFilesReport(
+  folderPath: string,
+  since: number
+): Promise<{ text: string; readUntil: number | null } | null> {
+  const fresh = listedEntries(folderPath)
+    .filter((entry) => !entry.directory && entry.modified > since && !lstatSync(entry.path).isSymbolicLink())
+    .sort((a, b) => a.modified - b.modified)
+  if (!fresh.length) return null
+  const texts = computerTexts().computer.files
+  const names = fresh.slice(0, FOLDER_NAMES_MAX).map((entry) => `${entry.name}${sizeLabel(entry.path)}`)
+  const { bodies, left } = await fileBodies(fresh)
+  const head = [texts.newFilesOf(folderPath), texts.listingNote]
+  if (left) head.push(texts.filesLeft(left))
+  // What was left unread is new again at the next run: the mark stops at the last file that was read.
+  const readUntil = left ? (fresh[fresh.length - left - 1]?.modified ?? since) : null
+  return { text: [...head, '', ...names, ...bodies].join('\n'), readUntil }
 }

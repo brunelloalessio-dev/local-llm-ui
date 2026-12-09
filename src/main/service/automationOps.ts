@@ -1,10 +1,27 @@
-import type { OperationName } from '../../shared/operations'
+import type { Body, OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
 import { computerTexts } from '../language'
 import { deleteAutomation, deletePrompt, getAutomations, savePrompt, saveAutomation } from '../store'
-import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
+import { automationsLocked, onlyWithCode, snapshot, type Caller, type Handler } from './common'
+
+/**
+ * The body of a save, with the watched folder as the computer has it when another device asks.
+ * ! The permission to read a folder is given from the window only: a phone with the code can
+ * ! change what an automation asks, never which folder it reads.
+ *
+ * @param body - what was received
+ * @param caller - who is asking
+ * @returns the automation to save, with its id
+ */
+function withOwnFolder(body: Body, caller: Caller) {
+  const id = boundedText(body.id, 80) || crypto.randomUUID()
+  if (!caller.remoto) return { ...body, id }
+  const { folder: _asked, folderSeen: _seen, ...rest } = body
+  const kept = getAutomations().find((item) => item.id === id)?.folder
+  return { ...rest, id, ...(kept ? { folder: kept } : {}) }
+}
 
 /**
  * The operations on automations and saved prompts.
@@ -16,7 +33,7 @@ export function automationOps(): Partial<Record<OperationName, Handler>> {
     salvaAutomazione: (body, caller) => {
       const refusal = automationsLocked(caller)
         ? onlyWithCode()
-        : saveAutomation({ ...body, id: boundedText(body.id, 80) || crypto.randomUUID() })
+        : saveAutomation(withOwnFolder(body, caller))
           ? ''
           : computerTexts().errors.automationInvalid
       return { ok: !refusal, errore: refusal || undefined, state: snapshot(caller) }

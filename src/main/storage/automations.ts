@@ -110,6 +110,17 @@ export function deleteAutomation(id: string): void {
 }
 
 /**
+ * Writes down how far the files of the watched folder were read.
+ *
+ * @param id - which automation
+ * @param seen - the moment of the run, in milliseconds
+ */
+export function recordFolderSeen(id: string, seen: number): void {
+  setAutomations(getAutomations().map((item) => (item.id === id ? { ...item, folderSeen: seen } : item)))
+  persist()
+}
+
+/**
  * Records the result of a run.
  *
  * @param id - which automation

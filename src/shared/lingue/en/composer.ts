@@ -70,6 +70,7 @@ export const allegati: Testi['allegati'] = {
   documentoIlleggibile: 'This document can’t be read.',
   documentoPesante: 'The document is too large.',
   senzaTesto: 'There is no text to read in this file.',
+  pdfScansione: 'This PDF is a scan: I attached it as photos of the pages (up to 4).',
   pdfIlleggibile: 'This PDF can’t be read. If it is a scan, attach a photo of the page.',
   soloTesto: 'Use a PDF, a Word or Excel file, or a text file.',
   officeUnreadable: 'This file can’t be read. It may have a password or be damaged.',

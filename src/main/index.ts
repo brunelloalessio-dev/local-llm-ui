@@ -366,6 +366,17 @@ ipcMain.handle('dialog:copyFolder', async (event) => {
   if (result.canceled || !result.filePaths[0]) return null
   return result.filePaths[0]
 })
+ipcMain.handle('dialog:watchedFolder', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const options = {
+    title: computerTexts().computer.save.watchedFolderTitle,
+    properties: ['openDirectory'] as 'openDirectory'[],
+    defaultPath: app.getPath('documents')
+  }
+  const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths[0]) return null
+  return result.filePaths[0]
+})
 ipcMain.handle('copy:status', () => autoCopyStatus())
 
 ipcMain.handle('calendario:firma', () => hasAdHocSignature())

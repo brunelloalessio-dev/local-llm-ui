@@ -1,4 +1,5 @@
-import { prepareDocument } from '../../textDocument'
+import { prepareDocument, ScannedPdfError } from '../../textDocument'
+import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
@@ -44,6 +45,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
    */
   async function addDocuments(files: File[]) {
     const next = [...documents]
+    let photos = [...images]
     let problem = ''
     for (const picked of files) {
       if (next.length >= MAX_ATTACHMENTS) {
@@ -53,10 +55,18 @@ export function useAttachments(onProblem: (problem: string) => void) {
       try {
         next.push(await prepareDocument(picked, labels))
       } catch (error) {
-        problem = error instanceof Error ? error.message : labels.documentoIlleggibile
+        try {
+          if (!(error instanceof ScannedPdfError)) throw error
+          // A scan has no text: its pages go in as photos.
+          photos = [...photos, ...(await scannedPdfPhotos(picked, photos.length, labels))]
+          problem = labels.pdfScansione
+        } catch (inner) {
+          problem = inner instanceof Error ? inner.message : labels.documentoIlleggibile
+        }
       }
     }
     onProblem(problem)
+    if (photos.length !== images.length) onImages(photos)
     if (next.length !== documents.length) onDocuments(next)
   }
 

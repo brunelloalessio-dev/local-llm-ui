@@ -138,7 +138,7 @@ function explainError(error: unknown, path: string): string {
  * @param model - the chat's model, or empty for the default
  * @returns the external service's name, or null if it stays here
  */
-async function externalDestination(model: string): Promise<string | null> {
+export async function externalDestination(model: string): Promise<string | null> {
   const settings = getSettings()
   const chosen = model || settings.defaultModel
   const known = externalService(settings, chosen)

@@ -428,6 +428,8 @@ export type LumeApi = {
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
   importaArchivio: (file: unknown) => Promise<ImportResult>
   pickPython: () => Promise<string | null>
+  /** Only the window: asks for a folder an automation may read at every run. null if cancelled. */
+  pickWatchedFolder?: () => Promise<string | null>
   /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */
   pickCopyFolder: () => Promise<string | null>
   /** When the last weekly copy was made and, if it failed, why. Only the window. */

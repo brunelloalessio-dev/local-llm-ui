@@ -4,7 +4,11 @@ import { changeNote, runHistory } from '../shared/automationChange'
 import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
-import type { Conversation } from '../shared/types'
+import type { Attachment, Conversation } from '../shared/types'
+import { DOCUMENT_MAX } from '../shared/documentParts'
+import { externalDestination } from './computerFiles'
+import { newFilesReport } from './folderRead'
+import { basename } from 'path'
 import { replyInProgress, startChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus } from './ollama'
@@ -17,6 +21,7 @@ import {
   sortedConversations,
   saveConversation,
   recordOutcome,
+  recordFolderSeen,
   noteExpiringChats
 } from './store'
 import { computerTexts } from './language'
@@ -41,7 +46,8 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   const chat = createConversation({ attiva: false, quadernoId: project.id })
   chat.title = chatTitle(automation, now, computerTexts().automations)
   chat.mode = automation.mode
-  chat.webSearch = automation.webSearch
+  // The files must not leave in a search: with a folder the web stays off.
+  chat.webSearch = automation.webSearch && !automation.folder
   chat.automatic = true
   chat.automationId = automation.id
   return chat
@@ -52,9 +58,10 @@ function prepareChat(automation: Automation, now: Date): Conversation {
  *
  * @param automation - its request, mode and web setting
  * @param chat - where to write
+ * @param folderText - the new files of the watched folder, sent along as a document
  * @returns resolves when the reply is over
  */
-function writeAnswer(automation: Automation, chat: Conversation): Promise<void> {
+function writeAnswer(automation: Automation, chat: Conversation, folderText?: string): Promise<void> {
   return startChat(
     publish,
     {
@@ -62,12 +69,47 @@ function writeAnswer(automation: Automation, chat: Conversation): Promise<void> 
       userId: crypto.randomUUID(),
       assistantId: crypto.randomUUID(),
       text: shownRequest(automation, computerTexts().automations),
+      ...(folderText && automation.folder ? { documento: folderDocument(automation.folder, folderText) } : {}),
       mode: automation.mode,
       model: chat.model,
-      webSearch: automation.webSearch
+      webSearch: automation.webSearch && !automation.folder
     },
     { automatico: true, confronto: changeNote(runHistory(sortedConversations(), automation.id, chat.id)) }
   )
+}
+
+/**
+ * The new files of the folder an automation watches, as one document.
+ * ! The only reader of a watched folder. It reads nothing when the model is not kept on this
+ * ! computer, and nothing outside the folder chosen from the window.
+ *
+ * @param automation - what is about to run
+ * @param since - files changed after this moment count as new
+ * @returns the text and how far it was read, or null when the automation watches nothing or nothing is new
+ * @throws when the folder would be read for a model that does not stay here
+ */
+async function newFolderText(
+  automation: Automation,
+  since: number
+): Promise<{ text: string; readUntil: number | null } | null> {
+  if (!automation.folder) return null
+  if (await externalDestination('')) throw new Error(computerTexts().errors.folderNotHere)
+  return newFilesReport(automation.folder, since)
+}
+
+/**
+ * The folder text as an attachment.
+ *
+ * @param folder - the watched folder
+ * @param text - its new files
+ * @returns the document sent with the request
+ */
+function folderDocument(folder: string, text: string): Attachment {
+  return {
+    nome: basename(folder).slice(0, 120) || 'Folder',
+    testo: text.slice(0, DOCUMENT_MAX),
+    tagliato: text.length > DOCUMENT_MAX
+  }
 }
 
 /**
@@ -81,7 +123,24 @@ function writeAnswer(automation: Automation, chat: Conversation): Promise<void> 
 export function runNow(automation: Automation, now = new Date()): string {
   const chat = prepareChat(automation, now)
   saveConversation(chat)
-  void writeAnswer(automation, chat)
+  // Without a folder the reply starts at once, so `replyInProgress` is true as soon as this returns.
+  if (!automation.folder) void writeAnswer(automation, chat)
+  else
+    void (async () => {
+      let folderText: string | undefined
+      try {
+        const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal)
+        // A test with nothing new still says so, instead of answering about nothing.
+        folderText = fresh?.text ?? computerTexts().computer.files.noNewFiles(automation.folder!)
+      } catch (error) {
+        // Answering without the files would invent an answer: the chat goes away instead.
+        recordError('automazione', error instanceof Error ? error.message : String(error))
+        deleteConversation(chat.id)
+        publish({ type: 'risincronizza' })
+        return
+      }
+      await writeAnswer(automation, chat, folderText)
+    })()
   return chat.id
 }
 
@@ -108,6 +167,17 @@ export async function checkAutomations(
     const { automazione: automation, previsto: planned } = due
     keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
 
+    const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal).catch((error) => {
+      // Counted as an attempt, or the same error would come back every minute.
+      recordOutcome(automation.id, newAttempt(automation, planned, now))
+      throw error
+    })
+    if (automation.folder && !fresh) {
+      // Nothing new: the day counts as done and no empty chat is made.
+      recordOutcome(automation.id, { ...newAttempt(automation, planned, now), fatto: true })
+      publish({ type: 'cambiato' })
+      return
+    }
     const chat = prepareChat(automation, now)
     // The day it is written, not the scheduled one: caught up after midnight it carries today's
     // news, and older pages on the phone open that one with their button.
@@ -116,13 +186,14 @@ export async function checkAutomations(
     const attempt = newAttempt(automation, planned, now)
     recordOutcome(automation.id, attempt)
 
-    await writeAnswer(automation, chat)
+    await writeAnswer(automation, chat, fresh?.text)
 
     const written = getConversation(chat.id)
     const answer = written?.messages.at(-1)
     // Deleted while writing: whoever removed it does not want it again in a quarter of an hour.
     if (!written || (answer && !answer.error)) {
       recordOutcome(automation.id, { ...attempt, fatto: true })
+      if (fresh) recordFolderSeen(automation.id, fresh.readUntil ?? now.getTime())
       // Stopped by hand before writing: there is nothing to announce.
       if (answer?.content.trim()) onFinished({ automazione: automation, chatId: chat.id })
     } else if (hasAttemptsLeft(attempt.tentativi)) {

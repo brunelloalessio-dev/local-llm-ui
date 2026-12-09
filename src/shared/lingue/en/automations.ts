@@ -25,6 +25,11 @@ export const automations: Testi['automations'] = {
   request: 'What it should ask',
   requestPlaceholder: 'For example: tell me today’s news in a few lines.',
   time: 'At what time',
+  folder: 'Folder to watch',
+  folderHelp:
+    'At every run it reads the new files of this folder. It stays on this computer: it does not run with an online model.',
+  folderPick: 'Choose folder',
+  folderRemove: 'Remove',
   onDays: 'On which days',
   answerKind: 'Kind of answer',
   project: 'Project',

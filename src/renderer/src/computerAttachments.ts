@@ -1,6 +1,7 @@
 import type { Testi } from '../../shared/lingue/index'
 import type { Attachment, InspectedFiles } from '../../shared/types'
-import { prepareDocument } from './textDocument'
+import { prepareDocument, ScannedPdfError } from './textDocument'
+import { scannedPdfPhotos } from './scannedPdf'
 import { preparePhoto } from './photo'
 import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../shared/limits'
 
@@ -29,7 +30,13 @@ export async function attachFromComputer(
       pictures.push(await preparePhoto(file, texts))
     } else {
       if (all.length >= MAX_ATTACHMENTS) throw new Error(texts.soloQuattro)
-      all.push(await prepareDocument(file, texts))
+      try {
+        all.push(await prepareDocument(file, texts))
+      } catch (error) {
+        if (!(error instanceof ScannedPdfError)) throw error
+        // A scan has no text: its pages go in as photos.
+        pictures.push(...(await scannedPdfPhotos(file, pictures.length, texts)))
+      }
     }
   }
   return { foto: pictures, documenti: all }

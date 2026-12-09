@@ -68,6 +68,7 @@ export const allegati = {
   documentoIlleggibile: 'Questo documento non si legge.',
   documentoPesante: 'Il documento è troppo pesante.',
   senzaTesto: 'In questo file non c’è testo da leggere.',
+  pdfScansione: 'Questo PDF è una scansione: l’ho allegato come foto delle pagine (al massimo 4).',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
   soloTesto: 'Usa un PDF, un file Word o Excel, o un file di testo.',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',

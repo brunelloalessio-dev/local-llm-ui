@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.48.0 — 2026-12-09
+
+- **PDF scansionati:** un PDF fatto solo di immagini si allega come foto delle sue pagine (fino a 4), invece di dare errore.
+- **Cartella da guardare:** un'automazione può leggere i file nuovi di una cartella a ogni giro, per esempio «ogni lunedì riassumi i file nuovi». La cartella si sceglie solo dalla finestra del computer e si toglie quando vuoi; con un modello online non parte.
+
 ## 1.47.0 — 2026-12-09
 
 - **Riordina le note:** in Impostazioni › Memoria, il modello propone di unire le righe doppie e togliere quelle superate. Accetti o rifiuti ogni proposta; non parte con un modello online.

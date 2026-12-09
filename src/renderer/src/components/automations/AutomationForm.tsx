@@ -5,6 +5,7 @@ import { AutomationActions } from './AutomationActions'
 import { AutomationChoices } from './AutomationChoices'
 import { AutomationDays } from './AutomationDays'
 import { AutomationFields } from './AutomationFields'
+import { AutomationFolder } from './AutomationFolder'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
@@ -35,6 +36,7 @@ export function AutomationForm() {
         </button>
         <fieldset disabled={readOnly} className="space-y-3 disabled:opacity-60">
           <AutomationFields />
+          <AutomationFolder />
           <AutomationDays />
           <AutomationChoices />
         </fieldset>

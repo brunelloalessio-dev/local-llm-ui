@@ -4,7 +4,7 @@ import { automations as ITALIAN } from './lingue/it/automations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
-import { AUTOMATION_PROMPT_MAX, MAX_AUTOMATIONS, NAME_MAX } from './limits'
+import { AUTOMATION_PROMPT_MAX, FOLDER_PATH_MAX, MAX_AUTOMATIONS, NAME_MAX } from './limits'
 import { oneLine, trimmedText } from './validate'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
@@ -25,6 +25,13 @@ export type Automation = {
   dal: number
   /** `giorno` is the day of the appointment, even if it was made up for after midnight. */
   esito?: RunOutcome
+  /**
+   * A folder of this computer whose new files are read at every run. The permission: chosen
+   * only from the window, never from another device, and gone when the field is emptied.
+   */
+  folder?: string
+  /** Until when the files of `folder` were already read, in milliseconds. Kept by the computer. */
+  folderSeen?: number
 }
 
 /** An automation that is due, with the time it was meant to start. */
@@ -177,7 +184,19 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     (previous.attiva || !next.attiva) &&
     previous.ora === next.ora &&
     String(previous.giorni) === String(next.giorni)
-  return { ...next, dal: sameSchedule ? previous.dal : now.getTime(), esito: previous?.esito }
+  const sameFolder = previous?.folder === next.folder
+  const { folderSeen: _writer, ...rest } = next
+  return {
+    ...rest,
+    dal: sameSchedule ? previous.dal : now.getTime(),
+    esito: previous?.esito,
+    // The reading mark is the computer's: a new folder starts again from the day it was chosen.
+    ...(sameFolder && previous?.folderSeen
+      ? { folderSeen: previous.folderSeen }
+      : next.folder
+        ? { folderSeen: now.getTime() }
+        : {})
+  }
 }
 
 /**
@@ -221,7 +240,11 @@ export function normalizeAutomation(value: unknown): Automation | null {
     // When in doubt it stays off: nothing must start that nobody switched on.
     attiva: row.attiva === true,
     dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
-    esito: readOutcome(row.esito)
+    esito: readOutcome(row.esito),
+    ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
+    ...(Number.isFinite(row.folderSeen) && (row.folderSeen as number) > 0
+      ? { folderSeen: row.folderSeen as number }
+      : {})
   }
 }
 

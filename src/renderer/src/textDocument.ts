@@ -10,6 +10,9 @@ import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 // pdf.js parses in a worker, which has to be one of the page's own files.
 GlobalWorkerOptions.workerSrc = workerUrl
 
+/** A PDF whose pages hold only pictures: the caller may attach the pages as photos instead. */
+export class ScannedPdfError extends Error {}
+
 /**
  * Cleans up the text of a document and cuts it to the length the app accepts.
  *
@@ -75,7 +78,7 @@ export async function prepareDocument(file: File, texts: Testi['allegati']): Pro
       return trimDocument(name, await pdfText(file), texts)
     } catch (error) {
       // ! `senzaTesto` is thrown by `trimDocument` and must get through: anything else means a broken PDF.
-      if (error instanceof Error && error.message === texts.senzaTesto) throw error
+      if (error instanceof Error && error.message === texts.senzaTesto) throw new ScannedPdfError(texts.senzaTesto)
       throw new Error(texts.pdfIlleggibile)
     }
   }

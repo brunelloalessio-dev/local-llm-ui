@@ -13,7 +13,13 @@ import { syncNotebooks } from './storage/preferences'
 import { tidyArchive } from './storage/archive'
 import { markExpiring } from '../shared/retention'
 
-export { deleteAutomation, getAutomations, saveAutomation, recordOutcome } from './storage/automations'
+export {
+  deleteAutomation,
+  getAutomations,
+  saveAutomation,
+  recordOutcome,
+  recordFolderSeen
+} from './storage/automations'
 export { deletePrompt, getPrompts, savePrompt } from './storage/prompts'
 export { exportArchive, importArchive } from './storage/archive'
 export {

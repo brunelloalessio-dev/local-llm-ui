@@ -124,3 +124,21 @@ test('days and appointments are said in words', () => {
     'Provata il 07/12 alle 08:00: non è ancora riuscita.'
   )
 })
+
+test('the watched folder is chosen from the computer: a phone with the code cannot set or change it', () => {
+  updateSettings({ richiediCodice: true })
+  const made = ask('salvaAutomazione', { ...lunch, folder: '/Users/io/Fatture' })
+  const saved = made.state.automazioni!.find((a) => a.folder === '/Users/io/Fatture')!
+  assert.ok(saved)
+  // The phone can change the request, but the folder stays the one chosen on the computer.
+  ask('salvaAutomazione', { ...saved, richiesta: 'Riassumi', folder: '/Users/io/.ssh' }, phone)
+  const after = getAutomations().find((a) => a.id === saved.id)!
+  assert.equal(after.richiesta, 'Riassumi')
+  assert.equal(after.folder, '/Users/io/Fatture')
+  // It cannot give itself one either.
+  const fromPhone = ask('salvaAutomazione', { ...lunch, nome: 'Dal telefono', folder: '/Users/io' }, phone)
+  assert.equal(fromPhone.state.automazioni!.find((a) => a.nome === 'Dal telefono')?.folder, undefined)
+  // From the computer, emptying the field takes the permission away.
+  ask('salvaAutomazione', { ...after, folder: '' })
+  assert.equal(getAutomations().find((a) => a.id === saved.id)?.folder, undefined)
+})

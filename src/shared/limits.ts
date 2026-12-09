@@ -23,6 +23,8 @@ export const ERROR_LOG_MAX = 50
 
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
+/** Longest path of a folder an automation watches. */
+export const FOLDER_PATH_MAX = 1000
 /** Names shown for one folder. Hidden files are not listed. */
 export const FOLDER_NAMES_MAX = 300
 /** Files of one folder whose text is read. Folders inside stay names. */

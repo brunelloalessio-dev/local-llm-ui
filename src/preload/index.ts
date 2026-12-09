@@ -44,6 +44,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
+  pickWatchedFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:watchedFolder'),
   pickCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:copyFolder'),
   autoCopyStatus: (): Promise<AutoCopyStatus> => ipcRenderer.invoke('copy:status'),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),

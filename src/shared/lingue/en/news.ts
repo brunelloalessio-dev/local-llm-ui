@@ -4,9 +4,9 @@ import type { Testi } from '../it'
 export const news: Testi['news'] = {
   title: 'What’s new',
   lines: [
-    'In the More menu, “Export the chat (.pdf)” saves the conversation. Only from the computer.',
-    'From an iPhone, a Shortcuts command sends a text and shows the answer.',
-    'In Let’s set up Fioca, “Why doesn’t it work?” lists only what is wrong.'
+    'A scanned PDF is attached as photos of its pages.',
+    'An automation can read the new files of a folder: you choose it, from the computer’s window.',
+    'In Settings › Memory, “Tidy the notes” suggests merging repeated lines.'
   ],
   ok: 'OK',
   rowName: 'What’s new',

@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Nel menu Altro, «Esporta la chat (.pdf)» salva la conversazione. Solo dal computer.',
-    'Dall’iPhone, un comando di Comandi Rapidi manda un testo e mostra la risposta.',
-    'In Prepariamo Fioca, «Perché non funziona?» elenca solo quello che non va.'
+    'Un PDF scansionato si allega come foto delle sue pagine.',
+    'Un’automazione può leggere i file nuovi di una cartella: la scegli tu, dalla finestra del computer.',
+    'In Impostazioni › Memoria, «Riordina le note» propone di unire le righe doppie.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

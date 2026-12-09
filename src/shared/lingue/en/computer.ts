@@ -42,6 +42,7 @@ export const computer: Testi['computer'] = {
     pdfCut: 'The chat is longer: the PDF stops here.',
     copy: 'Save the copy',
     copyFolderTitle: 'Choose the folder for the copies',
+    watchedFolderTitle: 'Choose the folder the automation may read',
     pythonTitle: 'Choose the kit’s Python',
     pythonMessage: (usual: string) => `Select the Python used for search, usually ${usual}.`
   },
@@ -56,6 +57,8 @@ export const computer: Testi['computer'] = {
     cancel: 'Cancel',
     listingName: (name) => `List of ${name}.txt`,
     listingOf: (path) => `Folder: ${path}`,
+    newFilesOf: (path) => `New files in the folder: ${path}`,
+    noNewFiles: (path) => `No new files in the folder: ${path}`,
     listingNote: 'The text, PDF, Word and Excel files in this folder are below. Folders inside are names only.',
     filesLeft: (count) => `${count} more files were not read.`,
     fileCut: (name) => `“${name}” was shortened.`,
