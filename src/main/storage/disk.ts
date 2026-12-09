@@ -11,6 +11,7 @@ import {
 } from 'fs'
 import { join } from 'path'
 import { normalizeAutomations } from '../../shared/automations'
+import { normalizePrompts } from '../../shared/prompts'
 import type { PersistedState, Settings } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
@@ -186,6 +187,7 @@ export function readData(path: string): PersistedState | null {
       // ! A missing field stays missing: it marks that the move from the digest is still to do.
       automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),
       digest: parsed.digest,
+      ...(parsed.prompts === undefined ? {} : { prompts: normalizePrompts(parsed.prompts) }),
       ...(parsed.daScegliere === true ? { daScegliere: true } : {})
     }
   } catch {

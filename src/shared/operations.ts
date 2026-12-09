@@ -56,6 +56,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/memoria',
     corpo: fields('conversationId', 'messageId', 'tieni')
   },
+  decidiAutomazione: {
+    metodo: 'POST',
+    percorso: '/api/conversations/automazione',
+    corpo: fields('conversationId', 'messageId', 'scelta')
+  },
   setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
   patchConversation: {
     metodo: 'POST',
@@ -67,7 +72,9 @@ export const OPERATIONS = {
   apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: fields('id') },
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
-  provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') }
+  provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },
+  salvaPrompt: { metodo: 'POST', percorso: '/api/prompt', corpo: asBody },
+  eliminaPrompt: { metodo: 'POST', percorso: '/api/prompt/elimina', corpo: fields('id') }
 } satisfies Record<string, Operation>
 
 /** Name of any operation in the table. */

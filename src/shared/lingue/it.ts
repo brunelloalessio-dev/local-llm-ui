@@ -14,6 +14,7 @@ import { impostazioni } from './it/settings'
 import { chiEntra, telefono, qr } from './it/phone'
 import { barra } from './it/sidebar'
 import { palette } from './it/palette'
+import { prompts } from './it/prompts'
 import { casella, allegati, dettatura } from './it/composer'
 
 export const it = {
@@ -62,6 +63,7 @@ export const it = {
   tries,
   barra,
   palette,
+  prompts,
   casella,
   allegati,
   dettatura,

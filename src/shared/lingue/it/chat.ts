@@ -56,6 +56,7 @@ export const chat = {
   retry: 'Rifai',
   retryWith: 'Rifai con…',
   branch: 'Continua in una nuova chat da qui',
+  branchBlocked: 'Dirama non c’è da qui: la chat è stata compattata, si può solo dall’ultima risposta.',
   branchShort: 'Dirama',
   code: 'codice',
   table: 'Tabella',

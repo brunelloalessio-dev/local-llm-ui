@@ -139,7 +139,7 @@ export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it
 
 /**
  * A model (or server) without tools rejects the whole request. If the calculator was
- * the only tool, the request is sent again without it, so that with the web off there
+ * (with the proposal of an automation, which does not need the web either) the only tool, the request is sent again without it, so that with the web off there
  * is still an answer.
  *
  * @param tools Tools sent with the request.
@@ -147,5 +147,8 @@ export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it
  * @returns True if it is worth retrying without tools.
  */
 export function refusesCalculator(tools: { function: { name: string } }[] | null, refusal: string): boolean {
-  return Boolean(tools?.every((tool) => tool.function.name === 'calcola')) && /tool/i.test(refusal)
+  return (
+    Boolean(tools?.every((tool) => tool.function.name === 'calcola' || tool.function.name === 'proponi_automazione')) &&
+    /tool/i.test(refusal)
+  )
 }

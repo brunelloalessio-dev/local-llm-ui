@@ -5,6 +5,7 @@ import { WhatsNew } from '../components/onboarding/WhatsNew'
 import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
 import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { AutomationsOverlay } from './AutomationsOverlay'
+import { PromptsSheet } from '../components/prompts/PromptsSheet'
 import { ProjectOverlay } from './ProjectOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
@@ -28,6 +29,11 @@ export function AppSheets() {
       <ProjectOverlay />
       {sheet === 'scadenze' && <ExpiringChats />}
       {sheet === 'automazioni' && <AutomationsOverlay />}
+      {sheet === 'prompt' && (
+        <CloseSheetContext.Provider value={() => setSheet(null)}>
+          <PromptsSheet />
+        </CloseSheetContext.Provider>
+      )}
       {sheet === 'scelte' && <FirstChoices settings={settings} onSettings={applySettings} onDone={finishChoices} />}
       {sheet === 'preparazione' && (
         <CloseSheetContext.Provider value={closeSetup}>

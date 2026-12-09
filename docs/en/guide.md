@@ -121,12 +121,17 @@ In the settings or under **Automazioni** (Automations), **Digest del mattino** (
 
 The morning digest uses the sources listed in the settings, those for chats outside projects. For news it looks at newspaper articles, which carry a date.
 
+## My prompts
+
+Texts you use often, saved once. Open them from **I miei prompt** (My prompts) in the left bar: **Nuovo prompt** asks for a name and the text, **Usa** (Use) puts it in the message, **Modifica** (Edit) changes or deletes it. Typing **/** at the start of the message shows the list above the box: filter by typing, arrows and Enter choose, Esc closes. In ⌘K, typing a word of the name shows them as “Prompt: name”. You can save and use them from the phone too. At most 100. The downloaded copy does not include them.
+
 ## Automations
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.
 
 - Two come **ready-made**, with a dashed outline: **Notizie a pranzo** (News at lunchtime: every day at 12:30, searches the web) and **La mia settimana** (My week: Mondays at 7:00, no web: it starts from what Fioca remembers and asks you about your appointments, because it cannot see your calendar). With Fioca in English they are called **Lunchtime news** and **My week**, and their requests are in English; one you have already saved keeps the language it was saved in. Tap the candle to switch one on as it is, or the rest of the line to change it first. If you delete it, it comes back among the ready-made ones.
 - **Accendine una nuova** (Light a new one) asks for a name, the request, a time, the days, the kind of answer, a project (if you have any) and whether to search the web. At most 20.
+- You can also ask for one by writing in the chat, for example “every morning at 8 give me the news”: a card appears under the answer with time, days and request. **Crea** (Create) switches it on, **Cambia** (Change) opens it in Automations to adjust, **No** drops it. Nothing is created without your yes. Chats written by an automation never propose one.
 - Tap the candle to switch it on or off; tap the rest to change it, delete it or try it straight away with **Prova ora** (Try now).
 - The morning digest is one of them, already in the list.
 - They run only with the computer on and Fioca open, with the same rules as the digest: if the computer was asleep, within eight hours. One switched on after today's time has passed waits for the next time.

@@ -52,6 +52,7 @@ export const chat: typeof model = {
   retry: 'Retry',
   retryWith: 'Retry with…',
   branch: 'Continue in a new chat from here',
+  branchBlocked: 'Branching is not possible from here: the chat was compacted, so it only works from the last answer.',
   branchShort: 'Branch',
   code: 'code',
   table: 'Table',

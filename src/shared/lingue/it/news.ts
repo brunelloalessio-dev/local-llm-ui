@@ -2,10 +2,10 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    '⌘K (Ctrl+K su Windows) apre un riquadro per saltare a una chat o a un comando.',
-    'Puoi rifare una risposta con un altro modello: la freccia accanto a «Rifai».',
-    '«Dirama» copia la chat fino a una risposta in una chat nuova.',
-    'In Impostazioni vedi i modelli sul computer e quanto spazio occupano.'
+    'I miei prompt: salva i testi che usi spesso e ritrovali scrivendo «/» nel messaggio.',
+    'Chiedi in chat «ogni mattina alle 8 dammi le notizie»: compare una scheda, e l’automazione nasce solo se premi «Crea».',
+    '«Dirama» ora dice perché non c’è, dopo una compattazione.',
+    '⌘K (Ctrl+K su Windows) salta a una chat o a un comando; sul telefono si apre dal campo in cima.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.31.0 — 2026-12-09
+
+- **I tuoi prompt:** salva i testi che usi spesso (barra a sinistra, «I miei prompt») e ritrovali scrivendo «/» nel messaggio, o dal ⌘K. Funziona anche dal telefono.
+- **Un'automazione si crea scrivendo in chat:** «ogni mattina alle 8 dammi le notizie». Sotto la risposta compare una scheda con ora e giorni: non si crea niente finché non premi «Crea» (o «Cambia» per ritoccarla prima).
+- **«Dirama» dice perché non c'è:** dopo una compattazione si può solo dall'ultima risposta, e ora lo scrive.
+- **L'avviso sulle pagine non più in memoria** compare solo se il messaggio parla di una pagina.
+- **Sul telefono** il campo in cima alla lista chat apre il salto rapido, che trova chat e comandi.
+
 ## 1.30.0 — 2026-12-09
 
 - **Un avviso quando una pagina letta non è più in memoria:** se scrivi una domanda in una chat dove il testo di una pagina web è uscito dal contesto, sopra il campo compare un avviso, con «Rileggila» (se la ricerca web è accesa) e «Va bene così». Così il modello non inventa.

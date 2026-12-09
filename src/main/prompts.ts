@@ -149,6 +149,12 @@ const CALCULATOR_HINT =
   'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
   'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
+/** Tells the model how to propose an automation. */
+const AUTOMATION_HINT =
+  "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
+  "Non crea niente: l'utente vede una scheda e conferma lui. Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già attiva. " +
+  "Per una domanda singola, o se manca l'ora, non usarlo: chiedi l'ora."
+
 /**
  * The project's preferred sources, only for a digest with web search on.
  *
@@ -183,6 +189,7 @@ function sourcesBlock(mode: Mode, webSearch: boolean, sources: string | undefine
  * @param instructions - project instructions
  * @param sources - project sources
  * @param external - true if the model is not on this computer, so the prompt must not say so
+ * @param canPropose - true where the model may propose an automation (not inside an automation's own chat)
  * @returns the prompt
  */
 export function systemPrompt(
@@ -191,7 +198,8 @@ export function systemPrompt(
   note?: string,
   instructions?: string,
   sources?: string,
-  external?: boolean
+  external?: boolean,
+  canPropose?: boolean
 ): string {
   const date = dateBlock()
   const tone = instructionsBlock(instructions)
@@ -215,6 +223,7 @@ export function systemPrompt(
       search,
       webSearch ? UNTRUSTED_WARNING : '',
       CALCULATOR_HINT,
+      canPropose ? AUTOMATION_HINT : '',
       tone,
       date,
       aboutUser

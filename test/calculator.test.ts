@@ -113,12 +113,12 @@ async function ask(n: number) {
   return { events, saved, reply: saved.messages.at(-1)! }
 }
 
-test('with web off the model has only the calculator, and the sum shows among the steps', async () => {
+test('with web off the model has only the calculator and the proposal of an automation, and the sum shows among the steps', async () => {
   mode = 'conto'
   const { saved, reply } = await ask(1)
   assert.deepEqual(
     requests[0].tools?.map((s) => s.function.name),
-    ['calcola']
+    ['calcola', 'proponi_automazione']
   )
   const result = requests[1].messages.at(-1)!
   assert.equal(result.role, 'tool')

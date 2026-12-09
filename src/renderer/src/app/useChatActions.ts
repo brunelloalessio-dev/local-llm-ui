@@ -199,6 +199,24 @@ export function useChatActions({
   }
 
   /**
+   * Answers the card of an automation the last answer proposed.
+   *
+   * @param messageId The answer carrying the card.
+   * @param choice Create it, drop it, or open it in the automations to change it.
+   * @returns What went wrong, empty if it went well.
+   */
+  async function decideAutomation(messageId: string, choice: 'crea' | 'no' | 'cambia'): Promise<string> {
+    if (!active) return ''
+    try {
+      const result = await window.lume.decidiAutomazione(active.id, messageId, choice)
+      mergeSnapshot(result.state)
+      return result.ok ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
    * Runs an operation that returns the new state, and shows it.
    *
    * @param run The operation.
@@ -245,6 +263,7 @@ export function useChatActions({
     deleteProject,
     startTry,
     decideMemory,
+    decideAutomation,
     mutate
   }
 }

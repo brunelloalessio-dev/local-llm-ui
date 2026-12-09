@@ -94,6 +94,10 @@ In Impostazioni o in **Automazioni**, **Digest del mattino** lo fa preparare da 
 
 Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori dai progetti. Per le notizie guarda gli articoli di giornale, che hanno la data.
 
+## I miei prompt
+
+Testi che usi spesso, da salvare una volta. Si aprono da **I miei prompt**, nella barra a sinistra: **Nuovo prompt** chiede un nome e il testo, **Usa** lo mette nel messaggio, **Modifica** lo cambia o lo elimina. Scrivendo **/** all'inizio del messaggio compare l'elenco sopra il campo: si filtra scrivendo, frecce e Invio scelgono (Esc chiude). Con il ⌘K, scrivendo una parola del nome, compaiono come «Prompt: nome». Si salvano e si usano anche dal telefono. Al massimo 100. La copia scaricata non li comprende.
+
 ## Automazioni
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
@@ -101,6 +105,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: parte da quello che Fioca ricorda e ti chiede gli impegni, perché non vede il tuo calendario). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
+- Puoi anche chiederla scrivendo in chat, per esempio «ogni mattina alle 8 dammi le notizie»: sotto la risposta compare una scheda con ora, giorni e richiesta. **Crea** la accende, **Cambia** la apre in Automazioni per ritoccarla, **No** la scarta. Senza il tuo sì non si crea niente. Nelle chat preparate da un'automazione non si propone.
 - Il digest del mattino è la prima della lista.
 - Partono solo con il computer acceso e Fioca aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
 - Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso; senza, le pronte non si vedono.

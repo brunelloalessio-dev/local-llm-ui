@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { AutomationsSheet } from '../components/automations/AutomationsSheet'
 import { AutomationsContext, type AutomationsState } from '../components/automations/automationsState'
 import { CloseSheetContext } from '../components/common/closeSheet'
@@ -9,10 +10,13 @@ import { useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
  * @returns the sheet
  */
 export function AutomationsOverlay() {
-  const { setSheet } = useOpenOverlays()
+  const { setSheet, automationSeed, setAutomationSeed } = useOpenOverlays()
   const { state, settings, busy } = useSheetData()
   const { mergeSnapshot, mutate, setPendingSearch, setHint } = useSheetActions()
+  // The proposal is for this opening only: the next one starts from the list.
+  useEffect(() => () => setAutomationSeed(null), [setAutomationSeed])
   const value: AutomationsState = {
+    seed: automationSeed,
     automations: state.automazioni ?? [],
     notebooks: settings.quaderni,
     readOnly: window.lume.kind === 'remote' && !settings.richiediCodice,

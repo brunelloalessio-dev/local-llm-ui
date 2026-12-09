@@ -69,6 +69,30 @@ export function droppedPages(transcript: OllamaMessage[]): string[] {
   return names
 }
 
+/** Words that point at a page, in the languages of the interface. */
+const PAGE_WORDS = /\b(pagin[ae]|sit[oi]|articol[oi]|link|font[ei]|url|https?|pages?|sites?|articles?|sources?)\b/i
+
+/**
+ * Whether what is being written is about a page read earlier: it says «la pagina», «il sito»,
+ * a link, or uses a long word of the page's title or address. The warning that the page is no longer
+ * in memory matters only then.
+ *
+ * @param text The message being written.
+ * @param pages Names of the pages the model no longer has, from `droppedPages`.
+ * @returns True if the message seems to be about one of them.
+ * @example namesPage('cosa dice la pagina?', ['Bonus mobili']) // true
+ */
+export function namesPage(text: string, pages: string[]): boolean {
+  if (PAGE_WORDS.test(text)) return true
+  const lower = text.toLocaleLowerCase()
+  return pages.some((page) =>
+    page
+      .toLocaleLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .some((word) => word.length >= 6 && lower.includes(word))
+  )
+}
+
 /**
  * Sort order of the chat list: pinned first, then the most recently updated.
  *

@@ -4,6 +4,7 @@ import type { Body, OperationName } from '../shared/operations'
 import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
 import type { Settings } from '../shared/types'
 import { runNow } from './automationRunner'
+import { decideProposal } from './proposalDecision'
 import { setOpenAtLogin } from './loginItem'
 import { compactConversation, busyMessage, replyInProgress, stopChat } from './chat'
 import { publish } from './eventStream'
@@ -18,6 +19,9 @@ import {
   notebookFile,
   pinConversation,
   getAutomations,
+  getPrompts,
+  savePrompt,
+  deletePrompt,
   getConversation,
   getSettings,
   getState,
@@ -66,6 +70,7 @@ export function snapshot(caller: Caller) {
     conversations: sortedConversations(),
     activeId: state.activeId,
     automazioni: getAutomations(),
+    prompts: getPrompts(),
     inCorso: replyInProgress()
   }
 }
@@ -90,11 +95,14 @@ const MUTATING: OperationName[] = [
   'rewindLastTurn',
   'compattaChat',
   'decidiMemoria',
+  'decidiAutomazione',
   'patchConversation',
   'importaArchivio',
   'salvaAutomazione',
   'eliminaAutomazione',
-  'provaAutomazione'
+  'provaAutomazione',
+  'salvaPrompt',
+  'eliminaPrompt'
 ]
 
 /**
@@ -209,6 +217,18 @@ export function createService(afterSettings: () => void): Record<OperationName, 
       return snapshot(caller)
     },
 
+    decidiAutomazione: (body, caller) => {
+      const choice = body.scelta === 'crea' || body.scelta === 'no' || body.scelta === 'cambia' ? body.scelta : 'no'
+      const result = decideProposal(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        choice,
+        automationsLocked(caller),
+        onlyWithCode()
+      )
+      return { ...result, state: snapshot(caller) }
+    },
+
     setActive: (body, caller) => {
       const id = boundedText(body.id)
       // An id that matches no chat is not saved. Empty means no chat is open.
@@ -277,6 +297,21 @@ export function createService(afterSettings: () => void): Record<OperationName, 
       const refusal = !automation ? computerTexts().errors.automationGone : replyInProgress() ? busyMessage() : ''
       const chatId = automation && !refusal ? runNow(automation) : undefined
       return { ok: !refusal, errore: refusal || undefined, chatId, state: snapshot(caller) }
+    },
+
+    // Prompts are only text the user will send: like writing in the chat, allowed from every device.
+    salvaPrompt: (body, caller) => {
+      const saved = savePrompt({ ...body, id: boundedText(body.id, 80) || crypto.randomUUID() })
+      return {
+        ok: Boolean(saved),
+        errore: saved ? undefined : computerTexts().errors.promptInvalid,
+        state: snapshot(caller)
+      }
+    },
+
+    eliminaPrompt: (body, caller) => {
+      deletePrompt(boundedText(body.id, 80))
+      return { ok: true, state: snapshot(caller) }
     }
   }
   for (const name of MUTATING) operations[name] = notifying(operations[name])

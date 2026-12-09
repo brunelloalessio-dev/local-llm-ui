@@ -1,6 +1,7 @@
-import { Clock, Plus, Search, X } from 'lucide-react'
+import { BookMarked, Clock, Plus, Search, X } from 'lucide-react'
 import { projectsOf } from '../../../../shared/notebooks'
-import { CommandPalette } from '../palette/CommandPalette'
+import { usePrompts } from '../prompts/promptsState'
+import { CommandPalette, OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
@@ -22,6 +23,7 @@ export function Sidebar() {
   const labels = all.barra
   const { conversations, notebooks } = useChatList()
   const { onNew, onAutomations, onClose } = useSidebarCommands()
+  const { onManage: onPrompts } = usePrompts()
   const view = useListViewState()
   const needle = view.query.trim().toLocaleLowerCase('it')
   const { visible, top, below } = listParts(conversations, projectsOf(notebooks), needle)
@@ -70,7 +72,24 @@ export function Sidebar() {
               {labels.automazioni}
             </button>
           )}
-          <label className="mt-2 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
+          <button
+            type="button"
+            onClick={onPrompts}
+            className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+          >
+            <BookMarked size={16} strokeWidth={1.75} />
+            {all.prompts.title}
+          </button>
+          {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+            className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/35 md:hidden"
+          >
+            <Search size={14} className="shrink-0" aria-hidden="true" />
+            {labels.cercaOComando}
+          </button>
+          <label className="mt-2 hidden items-center gap-2 md:flex rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
             <Search size={14} className="shrink-0 text-white/35" />
             <input
               value={view.query}

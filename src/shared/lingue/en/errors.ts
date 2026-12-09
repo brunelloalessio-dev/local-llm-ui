@@ -55,6 +55,7 @@ export const errors: Testi['errors'] = {
   waitThenRetry: 'Wait for the answer to finish, then try again.',
   saveThenOpen: 'Save the settings, then open the file.',
   fileWontOpen: 'The file does not open.',
+  promptInvalid: 'The text is needed (8000 characters at most). If there are 100 prompts already, remove one first.',
   automationInvalid: 'A request, a time and at least one day are needed. If there are 20 already, remove one first.',
   automationGone: 'This automation is not there any more.',
   modelBusy: 'A reply is being written: wait for it to finish.',

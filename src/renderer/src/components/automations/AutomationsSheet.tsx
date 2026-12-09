@@ -75,10 +75,13 @@ const draftOf = (automation: Automation, texts: AutomationTexts): Draft => {
  * @returns the sheet
  */
 export function AutomationsSheet() {
-  const { automations, notebooks, readOnly, busy, onState, onOpenChat } = useAutomations()
+  const { automations, notebooks, readOnly, busy, seed, onState, onOpenChat } = useAutomations()
   const { testi: all } = useLanguage()
   const texts = all.automations
-  const [draft, setDraft] = useState<Draft | null>(null)
+  // A proposal from the chat opens straight in the form, as a new automation switched on.
+  const [draft, setDraft] = useState<Draft | null>(() =>
+    seed ? { ...newDraft(), ...seed, nome: seed.nome, attiva: true } : null
+  )
   const [errorText, setErrorText] = useState('')
   const [, setMinute] = useState(0)
 

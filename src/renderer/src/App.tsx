@@ -45,6 +45,8 @@ import {
 import { useFirstTries } from './components/onboarding/FirstTries'
 import { closeSplash } from './splash'
 import { LanguageContext } from './language'
+import { PromptsContext } from './components/prompts/promptsState'
+import { promptsHandlers } from './app/promptsHandlers'
 import { Sidebar } from './components/sidebar/Sidebar'
 import {
   ChatListContext,
@@ -207,6 +209,7 @@ export default function App() {
     deleteProject,
     startTry,
     decideMemory,
+    decideAutomation,
     mutate
   } = useChatActions({
     state,
@@ -346,6 +349,7 @@ export default function App() {
     onSend: (text) => void send(text),
     onStop: () => window.lume.stopChat()
   }
+  const promptsState = promptsHandlers(state.prompts ?? [], { setDraft, setSheet, setMenu, mergeSnapshot })
   const choices: ChatChoices = {
     ...choiceHandlers({ active, idleSearch, setIdleMode, setIdleSearch, mutate, mergeSnapshot }),
     think: settings.think,
@@ -363,6 +367,15 @@ export default function App() {
     onFollowUp: (text) => void send(text, undefined, null, null),
     onQuote: (text) => void send(text, undefined, null, null),
     onMemory: (keep) => void decideMemory(keep),
+    onAutomation: async (messageId, choice) => {
+      const proposal = active?.messages.find((message) => message.id === messageId)?.automazione?.proposta
+      const problem = await decideAutomation(messageId, choice)
+      if (!problem && choice === 'cambia' && proposal) {
+        overlays.setAutomationSeed(proposal)
+        setSheet('automazioni')
+      }
+      return problem
+    },
     onCompact: () => void compact()
   }
   const alerts: ChatAlerts = {
@@ -388,61 +401,66 @@ export default function App() {
     <LanguageContext.Provider value={language}>
       <Tooltip.Provider delayDuration={350}>
         <ExpiryContext.Provider value={expiry}>
-          <div ref={shell} className="flex h-full">
-            <div className="menu-presa" aria-hidden="true" />
-            <button
-              type="button"
-              className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
-              style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
-              aria-label={TESTI[language].chat.closeChats}
-              tabIndex={openness > 0 ? 0 : -1}
-              onClick={() => setMenu(false)}
-            />
-            <div
-              className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
-              style={
-                narrow
-                  ? { transform: `translateX(${(openness - 1) * 100}%)`, pointerEvents: openness > 0 ? 'auto' : 'none' }
-                  : undefined
-              }
-              aria-hidden={narrow ? openness === 0 : undefined}
-            >
-              <ChatListContext.Provider value={chatList}>
-                <RowCommandsContext.Provider value={sidebar.rows}>
-                  <SidebarCommandsContext.Provider value={sidebar.commands}>
-                    <FooterContext.Provider value={footer}>
-                      <Sidebar />
-                    </FooterContext.Provider>
-                  </SidebarCommandsContext.Provider>
-                </RowCommandsContext.Provider>
-              </ChatListContext.Provider>
+          <PromptsContext.Provider value={promptsState}>
+            <div ref={shell} className="flex h-full">
+              <div className="menu-presa" aria-hidden="true" />
+              <button
+                type="button"
+                className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
+                style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
+                aria-label={TESTI[language].chat.closeChats}
+                tabIndex={openness > 0 ? 0 : -1}
+                onClick={() => setMenu(false)}
+              />
+              <div
+                className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
+                style={
+                  narrow
+                    ? {
+                        transform: `translateX(${(openness - 1) * 100}%)`,
+                        pointerEvents: openness > 0 ? 'auto' : 'none'
+                      }
+                    : undefined
+                }
+                aria-hidden={narrow ? openness === 0 : undefined}
+              >
+                <ChatListContext.Provider value={chatList}>
+                  <RowCommandsContext.Provider value={sidebar.rows}>
+                    <SidebarCommandsContext.Provider value={sidebar.commands}>
+                      <FooterContext.Provider value={footer}>
+                        <Sidebar />
+                      </FooterContext.Provider>
+                    </SidebarCommandsContext.Provider>
+                  </RowCommandsContext.Provider>
+                </ChatListContext.Provider>
+              </div>
+              <OpenChatContext.Provider value={openChat}>
+                <MessageBoxContext.Provider value={messageBox}>
+                  <ChatChoicesContext.Provider value={choices}>
+                    <ChatCommandsContext.Provider value={commands}>
+                      <ChatAlertsContext.Provider value={alerts}>
+                        <ChatPane
+                          initialSearch={pendingSearch}
+                          projectName={activeProject?.nome}
+                          expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
+                        />
+                      </ChatAlertsContext.Provider>
+                    </ChatCommandsContext.Provider>
+                  </ChatChoicesContext.Provider>
+                </MessageBoxContext.Provider>
+              </OpenChatContext.Provider>
+              <PageUpdater busy={streaming != null} />
+              <OverlaysContext.Provider value={overlays}>
+                <SheetDataContext.Provider value={sheetData}>
+                  <SheetActionsContext.Provider value={sheetActions}>
+                    <ChangesContext.Provider value={changes}>
+                      <AppSheets />
+                    </ChangesContext.Provider>
+                  </SheetActionsContext.Provider>
+                </SheetDataContext.Provider>
+              </OverlaysContext.Provider>
             </div>
-            <OpenChatContext.Provider value={openChat}>
-              <MessageBoxContext.Provider value={messageBox}>
-                <ChatChoicesContext.Provider value={choices}>
-                  <ChatCommandsContext.Provider value={commands}>
-                    <ChatAlertsContext.Provider value={alerts}>
-                      <ChatPane
-                        initialSearch={pendingSearch}
-                        projectName={activeProject?.nome}
-                        expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
-                      />
-                    </ChatAlertsContext.Provider>
-                  </ChatCommandsContext.Provider>
-                </ChatChoicesContext.Provider>
-              </MessageBoxContext.Provider>
-            </OpenChatContext.Provider>
-            <PageUpdater busy={streaming != null} />
-            <OverlaysContext.Provider value={overlays}>
-              <SheetDataContext.Provider value={sheetData}>
-                <SheetActionsContext.Provider value={sheetActions}>
-                  <ChangesContext.Provider value={changes}>
-                    <AppSheets />
-                  </ChangesContext.Provider>
-                </SheetActionsContext.Provider>
-              </SheetDataContext.Provider>
-            </OverlaysContext.Provider>
-          </div>
+          </PromptsContext.Provider>
         </ExpiryContext.Provider>
       </Tooltip.Provider>
     </LanguageContext.Provider>

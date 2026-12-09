@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { droppedPages } from '../../../../shared/retention'
+import { droppedPages, namesPage } from '../../../../shared/retention'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 
@@ -22,8 +22,8 @@ function savedSkipped(): string[] {
 }
 
 /**
- * A warning above the message box: shown only while something is being written and the model no
- * longer has the text of a page it read before, so it could make the answer up. It offers to
+ * A warning above the message box: shown only while the message being written is about a page (it
+ * says so, or names it) and the model no longer has the text of a page it read before, so it could make the answer up. It offers to
  * read the page again (only with web search on) or to go on anyway. No props: it reads the open
  * chat and the draft.
  *
@@ -36,7 +36,14 @@ export function MemoryNotice() {
   // Remembers, per chat, the ones where the person already answered: asked to read again or chose to go on.
   const [skipped, setSkipped] = useState<string[]>(savedSkipped)
   const pages = conversation ? droppedPages(conversation.transcript) : []
-  if (!conversation || !draft.trim() || pages.length === 0 || skipped.includes(conversation.id)) return null
+  if (
+    !conversation ||
+    !draft.trim() ||
+    pages.length === 0 ||
+    !namesPage(draft, pages) ||
+    skipped.includes(conversation.id)
+  )
+    return null
 
   /** Hides the warning for this chat, for good. */
   const answered = () => {

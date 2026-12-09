@@ -47,3 +47,21 @@ export function textToSummarize(transcript: OllamaMessage[]): string {
   }
   return blocks.join('\n\n')
 }
+
+/**
+ * Whether «Dirama» is impossible from an answer: once a chat was compacted, the summary may already
+ * contain the turns after it, so a branch can only start from the last answer.
+ *
+ * @param transcript What goes to the model.
+ * @param messages The messages on screen.
+ * @param messageId The answer the branch would start from.
+ * @returns True if the branch cannot be made from it.
+ */
+export function branchBlocked(
+  transcript: OllamaMessage[],
+  messages: { id: string; role: string }[],
+  messageId: string
+): boolean {
+  if (!transcript.some(isSummary)) return false
+  return [...messages].reverse().find((message) => message.role === 'assistant')?.id !== messageId
+}

@@ -64,6 +64,8 @@ export type ChatCommands = {
   onQuote: (text: string) => void
   /** Keeps (true) or discards the proposed notes. */
   onMemory: (keep: boolean) => void
+  /** Answers the card of a proposed automation. Gives back what went wrong, empty if nothing. */
+  onAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   /** Shortens the context. */
   onCompact: () => void
 }

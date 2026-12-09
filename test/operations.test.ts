@@ -61,3 +61,28 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
   )
   assert.equal(outcome.state.conversations.length, earlier)
 })
+
+test('a prompt can be saved, changed and deleted from any device, and the state carries it', async () => {
+  const service = createService(() => {})
+  const saved = (await service.salvaPrompt({ nome: 'Riassunto', testo: 'Riassumi' }, { remoto: true })) as {
+    ok: boolean
+    state: { prompts?: { id: string; nome: string }[] }
+  }
+  assert.equal(saved.ok, true)
+  const [prompt] = saved.state.prompts ?? []
+  assert.equal(prompt.nome, 'Riassunto')
+  const changed = (await service.salvaPrompt(
+    { id: prompt.id, nome: 'Breve', testo: 'Riassumi' },
+    { remoto: true }
+  )) as {
+    state: { prompts?: { id: string; nome: string }[] }
+  }
+  assert.deepEqual(
+    changed.state.prompts?.map((item) => item.nome),
+    ['Breve']
+  )
+  const empty = (await service.salvaPrompt({ testo: '  ' }, { remoto: true })) as { ok: boolean; errore?: string }
+  assert.equal(empty.ok, false)
+  const gone = (await service.eliminaPrompt({ id: prompt.id }, { remoto: true })) as { state: { prompts?: unknown[] } }
+  assert.deepEqual(gone.state.prompts, [])
+})

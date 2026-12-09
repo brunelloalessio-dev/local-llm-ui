@@ -220,6 +220,8 @@ export function forkConversation(id: string, messageId: string): Conversation | 
   const last = copy.messages[copy.messages.length - 1]
   delete last.seguiti
   if (last.memoria?.stato === 'proposta') last.memoria = { ...last.memoria, stato: 'scartata' }
+  // Same for an automation proposal: the card must not be confirmable twice, once per chat.
+  if (last.automazione?.stato === 'proposta') last.automazione = { ...last.automazione, stato: 'scartata' }
   delete copy.contestoToken
   copy.contestoCompatto = copy.transcript.some(isSummary)
   data.conversations.unshift(copy)

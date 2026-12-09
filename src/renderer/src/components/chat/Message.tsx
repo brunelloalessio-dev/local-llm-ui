@@ -1,3 +1,5 @@
+import { branchBlocked } from '../../../../shared/summary'
+import { AutomationCard } from './AutomationCard'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { attachmentsOf } from '../../../../shared/attachments'
@@ -24,7 +26,8 @@ import { useLanguage } from '../../language'
  * @returns the user bubble or the answer
  */
 export function Message({ message, canEdit, canRetry }: { message: UiMessage; canEdit: boolean; canRetry: boolean }) {
-  const { streamingMessageId } = useOpenChat()
+  const { streamingMessageId, conversation } = useOpenChat()
+  const [branchNote, setBranchNote] = useState(false)
   const { onEditLast: onEdit, onRetryLast: onRetry, onBranch, onFollowUp, onMemory } = useChatCommands()
   const { query } = useFind()
   const { lingua: language, testi: all } = useLanguage()
@@ -172,6 +175,7 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           </div>
         </div>
       )}
+      {!streaming && message.automazione && <AutomationCard message={message} />}
       {!streaming && shown.content && (
         <div className="mt-2 flex flex-wrap gap-1">
           <button
@@ -218,13 +222,23 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           <button
             type="button"
             title={labels.branch}
-            onClick={() => onBranch(message.id)}
+            onClick={() => {
+              // Said on screen, not silently refused by the computer.
+              if (conversation && branchBlocked(conversation.transcript, conversation.messages, message.id))
+                return setBranchNote(true)
+              onBranch(message.id)
+            }}
             className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
           >
             {labels.branchShort}
           </button>
           {canRetry && <RetryMenu />}
         </div>
+      )}
+      {branchNote && (
+        <p role="status" className="mt-1 px-2 text-xs text-white/50">
+          {labels.branchBlocked}
+        </p>
       )}
       {!streaming && !message.content && canRetry && (
         <button

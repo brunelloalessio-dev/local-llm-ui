@@ -1,3 +1,4 @@
+import { PROPOSAL_TOOL } from '../shared/automationProposal'
 import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
@@ -57,18 +58,47 @@ const CALCULATOR_TOOL: ToolDef = {
   }
 }
 
+/** The tool that proposes a request that starts on its own. It only proposes: the user confirms. */
+const PROPOSAL_TOOL_DEF: ToolDef = {
+  type: 'function',
+  function: {
+    name: PROPOSAL_TOOL,
+    description:
+      "Propone all'utente una richiesta che parte da sola a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»). " +
+      "Non crea niente: l'utente vede una scheda e conferma lui. Usalo solo se chiede di ripetere qualcosa nel tempo, mai per una domanda singola.",
+    parameters: {
+      type: 'object',
+      properties: {
+        richiesta: { type: 'string', description: 'Il testo che Fioca scriverà al modello a ogni appuntamento.' },
+        ora: { type: 'string', description: 'Ora di partenza, HH:MM, per esempio 08:30.' },
+        giorni: {
+          type: 'array',
+          items: { type: 'integer' },
+          description: 'Giorni della settimana, 0 domenica, 1 lunedì … 6 sabato. Vuoto: ogni giorno.'
+        },
+        nome: { type: 'string', description: 'Nome breve, al massimo 40 caratteri.' },
+        cerca_in_rete: { type: 'boolean', description: 'true se la richiesta ha bisogno di notizie o dati di oggi.' }
+      },
+      required: ['richiesta', 'ora']
+    }
+  }
+}
+
 /**
- * The tools to offer. The calculator is always there; search and page reading only with web on.
+ * The tools to offer. The calculator is always there; search and page reading only with web on;
+ * the proposal of an automation only where one can be proposed.
  *
  * @param maxResults - cap on search results
  * @param web - whether web search is on
+ * @param canPropose - false inside a chat written by an automation
  * @returns the tool definitions
  */
-export function toolsFor(maxResults: number, web: boolean): ToolDef[] {
-  if (!web) return [CALCULATOR_TOOL]
+export function toolsFor(maxResults: number, web: boolean, canPropose = false): ToolDef[] {
+  const base = canPropose ? [CALCULATOR_TOOL, PROPOSAL_TOOL_DEF] : [CALCULATOR_TOOL]
+  if (!web) return base
   const n = maxResults
   return [
-    CALCULATOR_TOOL,
+    ...base,
     {
       type: 'function',
       function: {

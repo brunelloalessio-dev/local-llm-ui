@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Clock, Plus, Settings, Sparkles } from 'lucide-react'
+import { BookMarked, Clock, Plus, Settings, Sparkles } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { usePrompts } from '../prompts/promptsState'
 import { useChatList, useFooter, useRowCommands, useSidebarCommands } from '../sidebar/sidebarState'
 import { PaletteDialog } from './PaletteDialog'
 import { paletteItems, type PaletteItem } from './paletteItems'
+
+/** Sent on `window` to open the quick jump without the keyboard shortcut. */
+export const OPEN_PALETTE_EVENT = 'fioca-open-palette'
 
 /**
  * The quick jump: ⌘K on the Mac, Ctrl+K elsewhere opens a field to reach a chat or a command.
@@ -20,6 +24,7 @@ export function CommandPalette() {
   const { onSelect } = useRowCommands()
   const { onNew, onAutomations } = useSidebarCommands()
   const { onOpenSettings, onFirstTries } = useFooter()
+  const { prompts, onUse, onManage } = usePrompts()
   const [open, setOpen] = useState(false)
 
   // ⌘K on the Mac, Ctrl+K elsewhere; the same key closes it. Over another sheet it stays off.
@@ -37,8 +42,14 @@ export function CommandPalette() {
       event.preventDefault()
       setOpen((now) => !now)
     }
+    // The phone has no keyboard shortcut: the field at the top of the list asks for it this way.
+    const onAsk = () => setOpen(true)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener(OPEN_PALETTE_EVENT, onAsk)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener(OPEN_PALETTE_EVENT, onAsk)
+    }
   }, [])
 
   if (!open) return null
@@ -48,12 +59,29 @@ export function CommandPalette() {
     ...(onAutomations
       ? [{ id: 'automations', kind: 'command' as const, label: labels.automazioni, icon: Clock, run: onAutomations }]
       : []),
+    { id: 'prompts', kind: 'command', label: testi.prompts.title, icon: BookMarked, run: onManage },
     { id: 'settings', kind: 'command', label: labels.impostazioni, icon: Settings, run: onOpenSettings },
     { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries }
   ]
+  // Each prompt is a line too, but only once something is typed: a long library would bury the commands.
+  const promptCommands = prompts.map<PaletteItem>((prompt) => ({
+    id: `prompt-${prompt.id}`,
+    kind: 'command',
+    label: `${testi.prompts.paletteWord}: ${prompt.nome}`,
+    icon: BookMarked,
+    run: () => onUse(prompt.testo)
+  }))
   return createPortal(
     <PaletteDialog
-      items={(query) => paletteItems(conversations, commands, query, onSelect, testi.palette.senzaTitolo)}
+      items={(query) =>
+        paletteItems(
+          conversations,
+          query.trim() ? [...commands, ...promptCommands] : commands,
+          query,
+          onSelect,
+          testi.palette.senzaTitolo
+        )
+      }
       onClose={() => setOpen(false)}
     />,
     document.body

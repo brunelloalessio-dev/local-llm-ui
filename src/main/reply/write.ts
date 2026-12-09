@@ -6,6 +6,7 @@ import { siteOf } from '../../shared/workSummary'
 import { compactPages } from '../../shared/retention'
 import { withAttachments } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
+import { PROPOSAL_TOOL, proposalFromArgs } from '../../shared/automationProposal'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
@@ -174,6 +175,8 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   }
 
   let web = request.webSearch
+  // A chat written by an automation must not create more of them.
+  const canPropose = request.mode === 'chat' && !conversation.automatic
   let pythonBroken = false
   let emptyReplies = 0
   const notebook = notebookOf(settings, conversation.quadernoId)
@@ -184,7 +187,8 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     notebook?.consegna,
     notebook?.fonti,
     // Depends only on server and model, so the instructions do not change within one chat.
-    externalService(settings, request.model, status.remoti) !== null
+    externalService(settings, request.model, status.remoti) !== null,
+    canPropose
   )
 
   try {
@@ -218,7 +222,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
         request.model,
         system,
         conversation.transcript,
-        toolsFor(settings.maxResults, web),
+        toolsFor(settings.maxResults, web, canPropose),
         {
           signal: controller.signal,
           onContent: (delta) => {
@@ -264,6 +268,17 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
             emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
             const { trace, risposta: answer } = runCalculation(args)
             addTrace(trace, answer)
+            continue
+          }
+          if (call.function.name === PROPOSAL_TOOL && canPropose) {
+            // Only a card under the answer: the user decides, nothing is created here.
+            const parsed = proposalFromArgs(args)
+            if ('proposta' in parsed) draft.automazione = { proposta: parsed.proposta, stato: 'proposta' }
+            const answer =
+              'proposta' in parsed
+                ? 'Proposta mostrata all’utente: aspetta la sua conferma. Non è ancora attiva.'
+                : `Non riuscito: ${parsed.errore}`
+            conversation.transcript.push({ role: 'tool', tool_name: PROPOSAL_TOOL, content: answer })
             continue
           }
           const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'

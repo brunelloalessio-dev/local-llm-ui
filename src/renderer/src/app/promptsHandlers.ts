@@ -1,0 +1,37 @@
+import type { SavedPrompt } from '../../../shared/prompts'
+import type { PersistedState } from '../../../shared/types'
+import type { PromptsState } from '../components/prompts/promptsState'
+import type { Sheet } from './sheet'
+
+/**
+ * What the library of prompts can do in the app: put a text in the message box and open the sheet.
+ *
+ * @param prompts the saved prompts
+ * @param app the setters it needs
+ * @returns the value of the prompts context
+ */
+export function promptsHandlers(
+  prompts: SavedPrompt[],
+  app: {
+    setDraft: (text: string) => void
+    setSheet: (sheet: Sheet) => void
+    setMenu: (open: boolean) => void
+    mergeSnapshot: (state: PersistedState) => void
+  }
+): PromptsState {
+  return {
+    prompts,
+    onUse: (text) => {
+      app.setDraft(text)
+      app.setSheet(null)
+      app.setMenu(false)
+      // After the sheet is gone, so that the box can take the focus.
+      window.setTimeout(() => document.getElementById('messaggio')?.focus(), 0)
+    },
+    onManage: () => {
+      app.setMenu(false)
+      app.setSheet('prompt')
+    },
+    onState: app.mergeSnapshot
+  }
+}

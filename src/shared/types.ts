@@ -1,5 +1,7 @@
 import type { SceltaLingua } from './lingue/index'
 import type { Automation } from './automations'
+import type { SavedPrompt } from './prompts'
+import type { ProposalOnMessage } from './automationProposal'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 
@@ -112,6 +114,8 @@ export type UiMessage = {
   seguiti?: string[]
   /** Facts proposed for memory, and what was decided about them. */
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
+  /** An automation the model proposed in this answer, and what was decided. */
+  automazione?: ProposalOnMessage
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
@@ -179,6 +183,8 @@ export type PersistedState = {
   activeId: string | null
   /** Requests that start on their own. If missing in dati.json, it is born from the morning digest. */
   automazioni?: Automation[]
+  /** The user's library of prompts. Missing: none saved. */
+  prompts?: SavedPrompt[]
   /** Last digest of versions up to 1.11: only needed to move to automations. */
   digest?: RunOutcome
   /** Data created just now, and the first-start questions are still unanswered. */
@@ -284,6 +290,13 @@ export type CompactResult = {
   state: PersistedState
 }
 
+/** Result of an operation on the library of prompts. */
+export type PromptResult = {
+  ok: boolean
+  errore?: string
+  state: PersistedState
+}
+
 /** Result of an operation on an automation. */
 export type AutomationResult = {
   ok: boolean
@@ -326,6 +339,12 @@ export type LumeApi = {
   diramaChat: (id: string, messageId: string) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
   compattaChat: (id: string) => Promise<CompactResult>
+  /** Answers the card of a proposed automation: create it, drop it or open it in the automations. */
+  decidiAutomazione: (
+    conversationId: string,
+    messageId: string,
+    scelta: 'crea' | 'no' | 'cambia'
+  ) => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
@@ -347,6 +366,9 @@ export type LumeApi = {
   eliminaAutomazione: (id: string) => Promise<AutomationResult>
   /** Starts right away, in a new chat. */
   provaAutomazione: (id: string) => Promise<AutomationResult>
+  /** Creates or changes a prompt: without an id it is new. Allowed from every device. */
+  salvaPrompt: (prompt: Partial<SavedPrompt>) => Promise<PromptResult>
+  eliminaPrompt: (id: string) => Promise<PromptResult>
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>

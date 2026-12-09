@@ -2,6 +2,13 @@
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export const automations = {
+  cardTitle: 'Ti propongo questa automazione',
+  cardCreate: 'Crea',
+  cardChange: 'Cambia',
+  cardNo: 'No',
+  cardCreated: 'Automazione creata e accesa. La trovi in Automazioni.',
+  cardDropped: 'Proposta scartata.',
+  cardOpened: 'Aperta in Automazioni per cambiarla.',
   title: 'Automazioni',
   subtitle: 'Partono con il computer acceso e Fioca aperta.',
   none: 'Nessuna automazione, per ora.',

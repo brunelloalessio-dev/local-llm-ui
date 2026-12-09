@@ -6,6 +6,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export const automations: Testi['automations'] = {
+  cardTitle: 'I suggest this automation',
+  cardCreate: 'Create',
+  cardChange: 'Change',
+  cardNo: 'No',
+  cardCreated: 'Automation created and on. You will find it in Automations.',
+  cardDropped: 'Suggestion dropped.',
+  cardOpened: 'Opened in Automations to change it.',
   title: 'Automations',
   subtitle: 'They run while the computer is on and Fioca is open.',
   none: 'No automations yet.',

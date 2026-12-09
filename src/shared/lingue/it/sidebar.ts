@@ -3,6 +3,7 @@ export const barra = {
   nuovaChat: 'Nuova chat',
   automazioni: 'Automazioni',
   cerca: 'Cerca',
+  cercaOComando: 'Cerca o digita un comando',
   cercaDove: 'Cerca titolo e messaggi',
   elenco: 'Conversazioni',
   gruppi: { fissate: 'Fissate', oggi: 'Oggi', ieri: 'Ieri', settimana: 'Ultimi 7 giorni', prima: 'Precedenti' },

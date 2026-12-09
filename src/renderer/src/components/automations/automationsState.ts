@@ -1,6 +1,7 @@
 // What the sheet of the automations and its rows receive from the app.
 import { createContext } from 'react'
 import type { Automation } from '../../../../shared/automations'
+import type { AutomationProposal } from '../../../../shared/automationProposal'
 import type { Notebook, PersistedState } from '../../../../shared/types'
 import { useProvided } from '../chat/conversation'
 
@@ -14,6 +15,8 @@ export type AutomationsState = {
   readOnly: boolean
   /** True while an answer is being written. */
   busy: boolean
+  /** A proposal from the chat to open in the form, if any. */
+  seed: AutomationProposal | null
   /** Receives the new state after each operation. */
   onState: (state: PersistedState) => void
   /** Opens the chat where the test run is writing. */

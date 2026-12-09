@@ -4,10 +4,10 @@ import type { Testi } from '../it'
 export const news: Testi['news'] = {
   title: 'What’s new',
   lines: [
-    '⌘K (Ctrl+K on Windows) opens a box to jump to a chat or a command.',
-    'You can redo an answer with another model: the arrow next to “Rifai”.',
-    '“Dirama” copies the chat up to an answer into a new chat.',
-    'In Settings you see the models on the computer and how much space they take.'
+    'My prompts: save the texts you use often and find them by typing “/” in the message.',
+    'Ask in the chat “every morning at 8 give me the news”: a card appears, and the automation is made only if you press “Crea”.',
+    '“Dirama” now says why it is missing, after a compaction.',
+    '⌘K (Ctrl+K on Windows) jumps to a chat or a command; on the phone it opens from the field at the top.'
   ],
   ok: 'OK',
   rowName: 'What’s new',

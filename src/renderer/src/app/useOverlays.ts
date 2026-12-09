@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { OllamaStatus, PersistedState } from '../../../shared/types'
 import { NEWS_EDITION, NEWS_KEY, showsNews } from '../../../shared/whatsNew'
+import type { AutomationProposal } from '../../../shared/automationProposal'
 import type { Sheet } from './sheet'
 
 /**
@@ -16,6 +17,8 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
   const [sheet, setSheet] = useState<Sheet>(null)
   /** The project whose instructions are being looked at; empty string for a new one. */
   const [projectId, setProjectId] = useState<string | null>(null)
+  /** An automation proposed in the chat, opened in the automations to be changed there. */
+  const [automationSeed, setAutomationSeed] = useState<AutomationProposal | null>(null)
   const settingsRef = useRef(settingsOpen)
   // True while anything is open over the chat: then Esc and swipes are not for the chat.
   settingsRef.current = settingsOpen || sheet !== null || projectId !== null
@@ -63,6 +66,8 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
     setSettingsOpen,
     projectId,
     setProjectId,
+    automationSeed,
+    setAutomationSeed,
     settingsRef,
     finishChoices,
     closeSetup
