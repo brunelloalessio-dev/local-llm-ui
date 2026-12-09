@@ -105,7 +105,8 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       model: FAKE_MODEL,
       soloMac: true,
       lingua: extra.language ?? 'it',
-      ...(extra.calendar && { calendarOn: true }),
+      // A Mac reads calendarOn. Other computers treat a saved address as the switch.
+      ...(extra.calendar && { calendarOn: true, calendarUrl: 'https://calendar.example/a.ics' }),
       ...(extra.reminders && { remindersOn: true }),
       ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
     },

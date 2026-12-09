@@ -58,17 +58,33 @@ test('Python and address do not reach the other devices, only the name of a serv
 
 test('from another device the expiry cannot be shortened and a copy cannot be restored', async () => {
   const service = createService(() => {})
-  updateSettings({ retentionDays: 30 })
+  // A private address left by another test would count as the Calendar being on outside a Mac.
+  updateSettings({
+    retentionDays: 30,
+    calendarUrl: '',
+    calendarOn: false,
+    calendarWriteOn: false,
+    remindersOn: false,
+    apriAllAvvio: false
+  })
   service.saveSettings(
-    { retentionDays: 1, apriAllAvvio: true, calendarOn: true, calendarWriteOn: true, remindersOn: true },
+    {
+      retentionDays: 1,
+      apriAllAvvio: true,
+      calendarOn: true,
+      calendarWriteOn: true,
+      remindersOn: true,
+      calendarUrl: 'https://altro.example/a.ics'
+    },
     { remoto: true }
   )
   assert.equal(getSettings().retentionDays, 30)
   assert.equal(getSettings().apriAllAvvio, false)
-  // The Calendar is the computer's own: a phone cannot switch it on.
+  // The Calendar is the computer's own: a phone cannot switch it on, nor save an address.
   assert.equal(getSettings().calendarOn, false)
   assert.equal(getSettings().calendarWriteOn, false)
   assert.equal(getSettings().remindersOn, false)
+  assert.equal(getSettings().calendarUrl, '')
   const earlier = snapshot({ remoto: false }).conversations.length
   const copy = { conversations: [], quaderni: [] }
   const outcome = (await service.importaArchivio(copy, { remoto: true })) as ImportResult
