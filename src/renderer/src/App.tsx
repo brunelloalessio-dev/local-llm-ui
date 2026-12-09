@@ -5,7 +5,7 @@ import { stayOn } from '../../shared/keepActiveChat'
 import { externalService } from '../../shared/modelLocation'
 import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { needsWarning, expiringChats } from '../../shared/retention'
-import type { Attachment, Mode, OllamaStatus, PersistedState, Settings } from '../../shared/types'
+import type { OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
 import { choiceHandlers, unsavedChat } from './app/chatChoices'
 import type { SentMessage } from './app/conversationState'
@@ -19,6 +19,7 @@ import {
   type SheetData
 } from './app/sheetState'
 import { useChatActions } from './app/useChatActions'
+import { useComposer } from './app/useComposer'
 import { useConnection } from './app/useConnection'
 import { useOverlays } from './app/useOverlays'
 import { useReplyEvents } from './app/useReplyEvents'
@@ -70,16 +71,10 @@ export default function App() {
   const overlays = useOverlays(state, setStatus)
   const { setSheet, setSettingsOpen, setProjectId, settingsRef } = overlays
   const [seenExpiries, setSeenExpiries] = useState(readSeenExpiries)
-  const [hint, setHint] = useState('')
-  const [draft, setDraft] = useState('')
-  const [photo, setPhoto] = useState<string[]>([])
-  const [documents, setDocuments] = useState<Attachment[]>([])
-  // A message is waiting for the computer to come back.
-  const [waiting, setWaiting] = useState(false)
-  const [pendingSearch, setPendingSearch] = useState('')
-  // Mode and web search chosen before the chat exists.
-  const [idleMode, setIdleMode] = useState<Mode>('chat')
-  const [idleSearch, setIdleSearch] = useState(true)
+  const composer = useComposer()
+  const { draft, photo, documents, hint, waiting, idleMode, idleSearch, setDraft, setIdleMode, setIdleSearch } =
+    composer
+  const { setHint, setWaiting, setPendingSearch, pendingSearch } = composer
   const [disconnected, setDisconnected] = useState(false)
   // The hooks below are subscribed once or need each other, so they talk through refs:
   // the message just sent, the one waiting to be sent again, and whether that one has left.
@@ -106,10 +101,7 @@ export default function App() {
     applyEvent
   } = useReplyEvents({
     setState,
-    setDraft,
-    setPhoto,
-    setDocuments,
-    setWaiting,
+    composer,
     setDisconnected,
     lastSent,
     waitingRef,
@@ -175,21 +167,12 @@ export default function App() {
     state,
     setState,
     active,
-    draft,
-    setDraft,
-    photo,
-    setPhoto,
-    documents,
-    setDocuments,
-    idleMode,
-    idleSearch,
+    composer,
     streaming,
     setStreaming,
     streamingRef,
     setActivity,
     setNotice,
-    setWaiting,
-    setHint,
     waitingRef,
     lastSent,
     mergeSnapshot
@@ -221,11 +204,7 @@ export default function App() {
     setMenu,
     setSheet,
     setProjectId,
-    setPendingSearch,
-    setHint,
-    setDraft,
-    setPhoto,
-    setDocuments,
+    composer,
     openSettings,
     mergeSnapshot
   })
@@ -343,9 +322,9 @@ export default function App() {
     draft,
     onDraft: setDraft,
     images: photo,
-    onImages: setPhoto,
+    onImages: composer.setPhoto,
     documents,
-    onDocuments: setDocuments,
+    onDocuments: composer.setDocuments,
     onSend: (text) => void send(text),
     onStop: () => window.lume.stopChat()
   }

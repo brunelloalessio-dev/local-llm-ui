@@ -1,7 +1,8 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
+import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
-import type { Conversation, Attachment, OllamaStatus, PersistedState } from '../../../shared/types'
+import type { Conversation, OllamaStatus, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
 import { saysUnreachable } from '../../../shared/connectionWords'
@@ -18,11 +19,7 @@ import { saysUnreachable } from '../../../shared/connectionWords'
  * @param setMenu Opens or closes the phone menu.
  * @param setSheet Closes the sheet over the chat.
  * @param setProjectId Opens or closes the sheet of a project.
- * @param setPendingSearch Sets the words to search for when a chat opens.
- * @param setHint Sets the hint shown to the user.
- * @param setDraft Sets the text in the message box.
- * @param setPhoto Sets the attached photo.
- * @param setDocuments Sets the attached documents.
+ * @param composer The message box and what goes with it.
  * @param openSettings Opens the settings.
  * @param mergeSnapshot Takes a new state from the computer.
  * @returns The actions, with the state of the slow ones and of the last deletion.
@@ -37,11 +34,7 @@ export function useChatActions({
   setMenu,
   setSheet,
   setProjectId,
-  setPendingSearch,
-  setHint,
-  setDraft,
-  setPhoto,
-  setDocuments,
+  composer,
   openSettings,
   mergeSnapshot
 }: {
@@ -54,11 +47,7 @@ export function useChatActions({
   setMenu: (open: boolean) => void
   setSheet: (sheet: null) => void
   setProjectId: (id: string | null) => void
-  setPendingSearch: (value: string) => void
-  setHint: (value: string) => void
-  setDraft: (value: string) => void
-  setPhoto: (value: string[]) => void
-  setDocuments: (value: Attachment[]) => void
+  composer: Composer
   openSettings: () => void
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
@@ -117,8 +106,8 @@ export function useChatActions({
     const target = projectId ?? baseNotebook(state.settings.quaderni).id
     const current = state.conversations.find((item) => item.id === state.activeId) ?? null
     if (!current && !projectId) return
-    setPendingSearch('')
-    setHint('')
+    composer.setPendingSearch('')
+    composer.setHint('')
     setMenu(false)
     if (current && current.messages.length === 0) {
       if (current.quadernoId !== target)
@@ -178,10 +167,8 @@ export function useChatActions({
     }
     if (!id) return
     await mutate(() => window.lume.patchConversation(id, { mode: 'chat', webSearch: Boolean(firstTry.web) }))
-    setDraft(firstTry.richiesta)
-    setPhoto([])
-    setDocuments([])
-    setHint(firstTry.aiuto || 'La richiesta è già scritta: premi invio.')
+    composer.fill(firstTry.richiesta, [], [])
+    composer.setHint(firstTry.aiuto || 'La richiesta è già scritta: premi invio.')
   }
 
   /**

@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { stayOn } from '../../../shared/keepActiveChat'
-import type { ChatEvent, Attachment, PersistedState } from '../../../shared/types'
+import type { Composer } from './useComposer'
+import type { ChatEvent, PersistedState } from '../../../shared/types'
 import { type SentMessage, type Pending, patchMessage, replaceConversation } from './conversationState'
 import { saysUnreachable } from '../../../shared/connectionWords'
 
@@ -10,10 +11,7 @@ import { saysUnreachable } from '../../../shared/connectionWords'
  * ! `applyEvent` is subscribed once, so it may only use setters, refs and stable callbacks.
  *
  * @param setState Sets the chats and settings shown on screen.
- * @param setDraft Sets the text in the message box.
- * @param setPhoto Sets the attached photo.
- * @param setDocuments Sets the attached documents.
- * @param setWaiting Says that a message is waiting for the computer to come back.
+ * @param composer The message box; only its functions are used, because they never change.
  * @param setDisconnected Says that the computer is out of reach.
  * @param lastSent The message just sent, until its answer ends.
  * @param waitingRef The message to send again once reconnected.
@@ -22,20 +20,14 @@ import { saysUnreachable } from '../../../shared/connectionWords'
  */
 export function useReplyEvents({
   setState,
-  setDraft,
-  setPhoto,
-  setDocuments,
-  setWaiting,
+  composer,
   setDisconnected,
   lastSent,
   waitingRef,
   resent
 }: {
   setState: Dispatch<SetStateAction<PersistedState | null>>
-  setDraft: (value: string) => void
-  setPhoto: (value: string[]) => void
-  setDocuments: (value: Attachment[]) => void
-  setWaiting: (value: boolean) => void
+  composer: Composer
   setDisconnected: (value: boolean) => void
   lastSent: RefObject<SentMessage | null>
   waitingRef: RefObject<SentMessage | null>
@@ -272,9 +264,7 @@ export function useReplyEvents({
         lastSent.current = null
         endReply()
         if (sent) {
-          setDraft(sent.text)
-          setPhoto(sent.images)
-          setDocuments(sent.documenti)
+          composer.fill(sent.text, sent.images, sent.documenti)
         }
         setNotice(event.message)
         resync()
@@ -286,10 +276,8 @@ export function useReplyEvents({
         const sent = lastSent.current
         lastSent.current = null
         waitingRef.current = sent
-        setWaiting(true)
-        setDraft(sent.text)
-        setPhoto(sent.images)
-        setDocuments(sent.documenti)
+        composer.setWaiting(true)
+        composer.fill(sent.text, sent.images, sent.documenti)
         setDisconnected(true)
         return
       }

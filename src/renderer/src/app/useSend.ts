@@ -3,10 +3,11 @@ import { withAttachments, attachmentsOf, withPhotos, photosOf } from '../../../s
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
-import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } from '../../../shared/types'
+import type { Conversation, Attachment, PersistedState, ReplyVersion } from '../../../shared/types'
 import { attachFromComputer } from '../computerAttachments'
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
+import type { Composer } from './useComposer'
 import { MAX_PHOTOS } from '../../../shared/limits'
 
 /** The answer being written, if any. */
@@ -18,16 +19,10 @@ type Streaming = { conversationId: string; messageId: string } | null
  * @param state Chats and settings on screen, null while loading.
  * @param setState Sets them.
  * @param active The open chat, null before the first message of a new one.
- * @param draft Text in the message box, with `setDraft`.
- * @param photo Attached photo, with `setPhoto`.
- * @param documents Attached documents, with `setDocuments`.
- * @param idleMode Mode chosen before the chat exists.
- * @param idleSearch Web search chosen before the chat exists.
+ * @param composer The message box and what goes with it.
  * @param streaming Answer in progress, with `setStreaming` and `streamingRef`.
  * @param setActivity Sets the line that says what the model is doing.
  * @param setNotice Sets the notice about the answer.
- * @param setWaiting Says that a message is waiting for the computer.
- * @param setHint Sets the hint or error shown to the user.
  * @param waitingRef The message waiting to be sent again.
  * @param lastSent The message just sent, until its answer ends.
  * @param mergeSnapshot Takes a new state from the computer.
@@ -37,21 +32,12 @@ export function useSend({
   state,
   setState,
   active,
-  draft,
-  setDraft,
-  photo,
-  setPhoto,
-  documents,
-  setDocuments,
-  idleMode,
-  idleSearch,
+  composer,
   streaming,
   setStreaming,
   streamingRef,
   setActivity,
   setNotice,
-  setWaiting,
-  setHint,
   waitingRef,
   lastSent,
   mergeSnapshot
@@ -59,27 +45,19 @@ export function useSend({
   state: PersistedState | null
   setState: Dispatch<SetStateAction<PersistedState | null>>
   active: Conversation | null
-  draft: string
-  setDraft: (value: string) => void
-  photo: string[]
-  setPhoto: (value: string[]) => void
-  documents: Attachment[]
-  setDocuments: (value: Attachment[]) => void
-  idleMode: Mode
-  idleSearch: boolean
+  composer: Composer
   streaming: Streaming
   setStreaming: (value: Streaming) => void
   streamingRef: RefObject<Streaming>
   setActivity: (value: string) => void
   setNotice: (value: string) => void
-  setWaiting: (value: boolean) => void
-  setHint: (value: string) => void
   waitingRef: RefObject<SentMessage | null>
   lastSent: RefObject<SentMessage | null>
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
 }) {
   // True while the files named in a message are being read, so a second Enter does not send twice.
   const readingRef = useRef(false)
+  const { draft, photo, documents, idleMode, idleSearch, setHint, setWaiting } = composer
 
   /**
    * Sends a message: shows it at once with an empty answer under it, then asks the computer.
@@ -144,9 +122,7 @@ export function useSend({
     const userId = newId()
     const assistantId = newId()
     const conversationId = conversation.id
-    setDraft('')
-    setPhoto([])
-    setDocuments([])
+    composer.clear()
     setHint('')
     setWaiting(false)
     waitingRef.current = null
@@ -226,9 +202,7 @@ export function useSend({
     if (!active || streaming) return
     const result = await window.lume.rewindLastTurn(active.id)
     mergeSnapshot(result.state, active.id)
-    setDraft(result.text || '')
-    setPhoto(photosOf(result))
-    setDocuments(attachmentsOf(result))
+    composer.fill(result.text || '', photosOf(result), attachmentsOf(result))
   }
 
   /**
