@@ -1,9 +1,8 @@
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
-import { refusesCalculator } from '../shared/calculator'
-import { turnText } from '../shared/context'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
-import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 import { computerTexts } from './language'
+import { explainOllamaError, streamOllama } from './ollamaStream'
+import { askOpenAi, openAiStatus, streamOpenAi } from './openaiCompat'
 
 /** A tool offered to the model. */
 export type ToolDef = {
@@ -29,14 +28,6 @@ export type StreamResult = {
   toolCalls: OllamaToolCall[]
   /** Tokens of question and answer, if the server counts them. */
   token?: number
-}
-
-/** A tool call being assembled from the stream; `raw` collects argument fragments. */
-type AccCall = {
-  id?: string
-  name: string
-  arguments: Record<string, unknown>
-  raw: string
 }
 
 /** The calculator tool. The model reads these Italian texts. */
@@ -146,123 +137,6 @@ export function toolsFor(maxResults: number, web: boolean, canPropose = false): 
       }
     }
   ]
-}
-
-/**
- * Converts a stored turn to Ollama's message format.
- *
- * @param message - the turn
- * @returns the message to send, with only the fields present
- */
-function toApiMessage(message: OllamaMessage): Record<string, unknown> {
-  const out: Record<string, unknown> = {
-    role: message.role,
-    content: turnText(message)
-  }
-  if (message.thinking) out.thinking = message.thinking
-  if (message.tool_calls?.length) out.tool_calls = message.tool_calls
-  if (message.tool_name) out.tool_name = message.tool_name
-  if (message.images?.length) out.images = message.images
-  return out
-}
-
-/**
- * Adds a tool name fragment. Some servers repeat the whole name, others send it in pieces.
- *
- * @param call - the call being assembled
- * @param name - the new fragment
- */
-function applyName(call: AccCall, name: string): void {
-  if (!name) return
-  if (!call.name || name.startsWith(call.name)) {
-    call.name = name
-    return
-  }
-  if (!call.name.startsWith(name) && !call.name.includes(name)) call.name += name
-}
-
-/**
- * Adds argument data: JSON text arriving in pieces, or ready objects.
- *
- * @param call - the call being assembled
- * @param incoming - the new data
- */
-function applyArgs(call: AccCall, incoming: unknown): void {
-  if (incoming == null) return
-  if (typeof incoming === 'string') {
-    call.raw += incoming
-    try {
-      const parsed = JSON.parse(call.raw) as unknown
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        call.arguments = parsed as Record<string, unknown>
-      }
-    } catch {
-      /* JSON still incomplete */
-    }
-    return
-  }
-  if (typeof incoming === 'object' && !Array.isArray(incoming)) {
-    call.arguments = { ...call.arguments, ...(incoming as Record<string, unknown>) }
-  }
-}
-
-/**
- * Merges the tool calls of one stream chunk into those collected so far. Without an index,
- * a chunk continues the last call if the names are compatible.
- *
- * @param acc - collected calls, modified in place
- * @param incoming - the chunk's `tool_calls`
- */
-function mergeToolCalls(acc: AccCall[], incoming: unknown): void {
-  if (!Array.isArray(incoming)) return
-  for (const raw of incoming) {
-    if (!raw || typeof raw !== 'object') continue
-    const item = raw as {
-      index?: number
-      id?: string
-      function?: { index?: number; name?: string; arguments?: unknown }
-    }
-    const explicit = typeof item.index === 'number' ? item.index : item.function?.index
-    const index = typeof explicit === 'number' ? explicit : acc.length === 0 ? 0 : -1
-    let call: AccCall
-    if (index >= 0) {
-      while (acc.length <= index) acc.push({ name: '', arguments: {}, raw: '' })
-      call = acc[index]
-    } else {
-      const name = item.function?.name || ''
-      const last = acc[acc.length - 1]
-      if (last && (!last.name || last.name === name || name.startsWith(last.name) || last.name.startsWith(name))) {
-        call = last
-      } else {
-        call = { name: '', arguments: {}, raw: '' }
-        acc.push(call)
-      }
-    }
-    if (item.id) call.id = item.id
-    applyName(call, item.function?.name || '')
-    applyArgs(call, item.function?.arguments)
-  }
-}
-
-/**
- * Turns an Ollama error into advice the user can act on.
- *
- * @param status - HTTP status, 0 if unreachable
- * @param body - the error text
- * @returns the message to show
- */
-function explainOllamaError(status: number, body: string): string {
-  const text = body.slice(0, 500)
-  if (/not found/i.test(text) && /model/i.test(text)) {
-    return computerTexts().errors.modelMissing
-  }
-  if (/memory|out of memory|unable to allocate|Metal/i.test(text)) {
-    return computerTexts().errors.notEnoughMemory
-  }
-  if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
-    return computerTexts().errors.ollamaCheckUrl
-  }
-  return computerTexts().errors.ollamaAnswered(status, text)
 }
 
 /**
@@ -417,107 +291,5 @@ export async function streamChat(
   if (settings.provider === 'openai') {
     return streamOpenAi(settings, model, system, messages, tools, handlers)
   }
-  const root = settings.ollamaUrl.replace(/\/+$/, '')
-  const body: Record<string, unknown> = {
-    model,
-    messages: [{ role: 'system', content: system }, ...messages.map(toApiMessage)],
-    stream: true,
-    think: settings.think,
-    options: {
-      num_ctx: settings.numCtx,
-      temperature: settings.temperature
-    },
-    keep_alive: '30m'
-  }
-  if (tools?.length) body.tools = tools
-
-  /** Sends the request; called again if the tools have to be dropped. */
-  const send = async (): Promise<Response> => {
-    try {
-      return await fetch(`${root}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: handlers.signal
-      })
-    } catch (error) {
-      if (handlers.signal.aborted) throw error
-      const message = error instanceof Error ? error.message : String(error)
-      throw new Error(explainOllamaError(0, message))
-    }
-  }
-
-  let response = await send()
-  let refusal = response.ok ? '' : await response.text().catch(() => '')
-  if (refusesCalculator(tools, refusal)) {
-    delete body.tools
-    response = await send()
-    refusal = response.ok ? '' : await response.text().catch(() => '')
-  }
-  if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, refusal))
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let content = ''
-  let thinking = ''
-  const calls: AccCall[] = []
-  let token: number | undefined
-
-  /** Handles one line of the stream, which is a JSON object. */
-  const consume = (line: string) => {
-    const trimmed = line.trim()
-    if (!trimmed) return
-    let obj: {
-      error?: string
-      message?: { content?: string; thinking?: string; tool_calls?: unknown }
-      done?: boolean
-      prompt_eval_count?: number
-      eval_count?: number
-    }
-    try {
-      obj = JSON.parse(trimmed) as typeof obj
-    } catch {
-      return
-    }
-    if (obj.error) throw new Error(explainOllamaError(500, obj.error))
-    const delta = obj.message?.content || ''
-    const thought = obj.message?.thinking || ''
-    if (thought) {
-      thinking += thought
-      handlers.onThinking(thought)
-    }
-    if (delta) {
-      content += delta
-      handlers.onContent(delta)
-    }
-    if (obj.message?.tool_calls) mergeToolCalls(calls, obj.message.tool_calls)
-    if (obj.done && obj.prompt_eval_count) token = obj.prompt_eval_count + (obj.eval_count || 0)
-  }
-
-  while (true) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true })
-    const lines = buffer.split('\n')
-    buffer = lines.pop() || ''
-    for (const line of lines) consume(line)
-  }
-  buffer += decoder.decode()
-  if (buffer.trim()) consume(buffer)
-
-  return {
-    content,
-    thinking,
-    token,
-    toolCalls: calls
-      .filter((call) => call.name)
-      .map((call) => ({
-        ...(call.id ? { id: call.id } : {}),
-        function: {
-          name: call.name,
-          arguments: call.arguments
-        }
-      }))
-  }
+  return streamOllama(settings, model, system, messages, tools, handlers)
 }
