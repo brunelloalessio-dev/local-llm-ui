@@ -11,6 +11,16 @@ export const casella: Testi['casella'] = {
    * @param nome File name.
    */
   togli: (nome: string) => `Remove ${nome}`,
+  paginaPersa: 'I no longer remember the text of the page read earlier.',
+  paginePerse: 'I no longer remember the text of some pages read earlier.',
+  rileggi: 'Read it again',
+  rileggiTutte: 'Read them again',
+  vaBene: 'Keep going',
+  /**
+   * Request put before the draft to read a page again.
+   * @param nome Titles or addresses of the pages, separated by semicolons.
+   */
+  chiediRilettura: (nome: string) => `Read again before answering: ${nome}.`,
   accorciato: 'shortened',
   aParti: 'read in parts',
   allega: 'Attach',

@@ -6,6 +6,8 @@ type ExpiryTexts = Testi['expiry']
 
 /** Page texts up to this many characters are left as they are. */
 const PAGE_TEXT_MAX = 280
+/** Start of the text that replaces a page once it is out of the context. */
+const PAGE_GONE = 'Testo non più nel contesto. Pagina già letta: '
 const DAY = 86_400_000
 /** How many days ahead to warn that a chat is about to be deleted. */
 const NOTICE_DAYS = 3
@@ -36,12 +38,35 @@ export function compactPages(transcript: OllamaMessage[]): boolean {
         : typeof payload.url === 'string' && payload.url
           ? payload.url
           : 'pagina'
-    payload.content = `Testo non più nel contesto. Pagina già letta: ${name}.`
+    payload.content = `${PAGE_GONE}${name}.`
     payload.truncated = true
     message.content = JSON.stringify(payload)
     changed = true
   }
   return changed
+}
+
+/**
+ * The pages whose text the model no longer has, as `compactPages` left them.
+ *
+ * @param transcript What goes to the model.
+ * @returns Titles (or addresses) of those pages, once each, in reading order.
+ * @example droppedPages(chat.transcript) // ['Bonus mobili 2026 - Agenzia delle Entrate']
+ */
+export function droppedPages(transcript: OllamaMessage[]): string[] {
+  const names: string[] = []
+  for (const message of transcript) {
+    if (message.role !== 'tool' || !message.content.includes(PAGE_GONE)) continue
+    try {
+      const { content } = JSON.parse(message.content) as { content?: unknown }
+      if (typeof content !== 'string' || !content.startsWith(PAGE_GONE)) continue
+      const name = content.slice(PAGE_GONE.length).replace(/\.$/, '')
+      if (name && !names.includes(name)) names.push(name)
+    } catch {
+      continue
+    }
+  }
+  return names
 }
 
 /**

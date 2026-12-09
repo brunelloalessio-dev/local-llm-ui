@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.30.0 — 2026-12-09
+
+- **Un avviso quando una pagina letta non è più in memoria:** se scrivi una domanda in una chat dove il testo di una pagina web è uscito dal contesto, sopra il campo compare un avviso, con «Rileggila» (se la ricerca web è accesa) e «Va bene così». Così il modello non inventa.
+
 ## 1.29.0 — 2026-12-09
 
 - **La schermata «Cosa c'è di nuovo» è più veloce:** una piccola candela si accende, un alone caldo si apre dietro il testo e le righe compaiono in meno di un secondo.

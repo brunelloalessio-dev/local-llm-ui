@@ -9,6 +9,16 @@ export const casella = {
    * @param nome File name.
    */
   togli: (nome: string) => `Togli ${nome}`,
+  paginaPersa: 'Non ricordo più il testo della pagina letta prima.',
+  paginePerse: 'Non ricordo più il testo di alcune pagine lette prima.',
+  rileggi: 'Rileggila',
+  rileggiTutte: 'Rileggile',
+  vaBene: 'Va bene così',
+  /**
+   * Request put before the draft to read a page again.
+   * @param nome Titles or addresses of the pages, separated by semicolons.
+   */
+  chiediRilettura: (nome: string) => `Rileggi prima di rispondere: ${nome}.`,
   accorciato: 'accorciato',
   aParti: 'lo leggo a parti',
   allega: 'Allega',

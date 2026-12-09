@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import {
   howToKeep,
   compactPages,
+  droppedPages,
   retainChats,
   needsWarning,
   expirySentence,
@@ -209,4 +210,19 @@ test('an automation chat nobody answered does not bring the warning back', () =>
   assert.equal(expiringChats([daily], 30, NOW).length, 1)
   daily.messages.push({ id: 'again', role: 'user', content: 'e domani?' })
   assert.equal(needsWarning(expiringChats([daily], 30, NOW), []), true)
+})
+
+test('droppedPages names the pages compactPages emptied, once each', () => {
+  const page = (title: string) => ({
+    role: 'tool' as const,
+    content: JSON.stringify({ title, content: 'x'.repeat(400) })
+  })
+  const transcript = [page('Bonus'), page('Bonus'), page('Altra')]
+  assert.deepEqual(droppedPages(transcript), [])
+  compactPages(transcript)
+  assert.deepEqual(droppedPages(transcript), ['Bonus', 'Altra'])
+  assert.deepEqual(
+    droppedPages([{ role: 'tool', content: 'non json Testo non più nel contesto. Pagina già letta: Z.' }]),
+    []
+  )
 })
