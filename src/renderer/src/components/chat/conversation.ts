@@ -55,7 +55,9 @@ export type ChatCommands = {
   /** Edits the last user message. */
   onEditLast: () => void
   /** Redoes the last answer. */
-  onRetryLast: () => void
+  onRetryLast: (model?: string) => void
+  /** Copies the chat up to the given answer into a new chat. */
+  onBranch: (messageId: string) => void
   /** Sends a suggested follow-up. */
   onFollowUp: (text: string) => void
   /** Sends a question about a selected passage. */

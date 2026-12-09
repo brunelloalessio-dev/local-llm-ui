@@ -88,6 +88,8 @@ export type ReplyVersion = {
   traces?: ToolTrace[]
   ragionato?: number
   error?: string
+  /** Model that wrote it. */
+  modello?: string
 }
 
 /** A message as shown on screen. */
@@ -112,6 +114,8 @@ export type UiMessage = {
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
+  /** Model that wrote the answer. */
+  modello?: string
 }
 
 /** A tool call as the model asks for it, in Ollama's format. */
@@ -318,6 +322,8 @@ export type LumeApi = {
   /** Brings back a chat deleted since Fioca was opened. */
   ripristinaConversazione: (id: string) => Promise<PersistedState>
   fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
+  /** Copies the chat up to one answer into a new open chat. */
+  diramaChat: (id: string, messageId: string) => Promise<PersistedState>
   rewindLastTurn: (id: string) => Promise<RewindResult>
   compattaChat: (id: string) => Promise<CompactResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>

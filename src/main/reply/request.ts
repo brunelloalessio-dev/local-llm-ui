@@ -86,7 +86,8 @@ export function requestVersions(input: ReplyVersion[] | undefined): ReplyVersion
       thinking: typeof item.thinking === 'string' ? item.thinking.slice(0, 100_000) : undefined,
       traces: Array.isArray(item.traces) ? item.traces.slice(0, 20) : undefined,
       ragionato: typeof item.ragionato === 'number' && item.ragionato > 0 ? Math.round(item.ragionato) : undefined,
-      error
+      error,
+      modello: typeof item.modello === 'string' ? item.modello.slice(0, 120) : undefined
     })
     if (out.length === 2) break
   }

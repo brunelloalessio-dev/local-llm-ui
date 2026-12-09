@@ -70,7 +70,8 @@ Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers 
 Sotto ogni risposta ci sono **Copia**, **Condividi** ed **Esporta .md**. L'ultima ha in più:
 
 - **Leggi** (diventa **Stop**).
-- **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra. Il modello ricorda l'ultima.
+- **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra, con il nome del modello che l'ha scritta. Con la freccia accanto a Rifai la rifai con un altro modello (la chat poi lo tiene). Il modello ricorda l'ultima.
+- **Dirama**, sotto ogni risposta: copia la chat fino a lì in una chat nuova, e l'originale resta com'è.
 - Fino a tre continuazioni da toccare, che arrivano un attimo dopo il testo.
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.

@@ -64,7 +64,8 @@ function replyVersions(value: unknown): ReplyVersion[] | undefined {
       thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
       traces: Array.isArray(row.traces) ? row.traces.slice(0, 20) : undefined,
       ragionato: seconds(row.ragionato),
-      error
+      error,
+      modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined
     })
     if (out.length === 2) break
   }
@@ -102,7 +103,8 @@ function uiMessage(value: unknown): UiMessage | null {
       ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3)
       : undefined,
     memoria: row.memoria,
-    versioni: replyVersions(row.versioni)
+    versioni: replyVersions(row.versioni),
+    modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined
   }
 }
 

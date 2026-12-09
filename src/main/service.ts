@@ -23,6 +23,7 @@ import {
   getState,
   importArchive,
   renameConversation,
+  forkConversation,
   rewindLastTurn,
   restoreConversation,
   saveAutomation,
@@ -85,6 +86,7 @@ const MUTATING: OperationName[] = [
   'deleteConversation',
   'ripristinaConversazione',
   'fissaConversazione',
+  'diramaChat',
   'rewindLastTurn',
   'compattaChat',
   'decidiMemoria',
@@ -175,6 +177,11 @@ export function createService(afterSettings: () => void): Record<OperationName, 
 
     fissaConversazione: (body, caller) => {
       if (typeof body.fissata === 'boolean') pinConversation(boundedText(body.id), body.fissata)
+      return snapshot(caller)
+    },
+
+    diramaChat: (body, caller) => {
+      forkConversation(boundedText(body.id), boundedText(body.messageId, 80))
       return snapshot(caller)
     },
 

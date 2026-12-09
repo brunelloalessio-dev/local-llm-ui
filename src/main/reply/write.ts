@@ -72,6 +72,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     role: 'assistant',
     content: '',
     traces: [],
+    modello: request.model,
     versioni: requestVersions(request.versioni)
   }
   conversation.messages.push(userMessage, draft)

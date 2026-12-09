@@ -97,7 +97,8 @@ A **table** has its own **Copia** (Copy) button at the top: pasted into Excel, N
 Every answer has **Copia** (Copy), **Condividi** (Share) and **Esporta .md** (Export as a Markdown file) underneath. The last one also has:
 
 - **Leggi** (Read aloud), which turns into **Stop**.
-- **Rifai** (Redo), which writes another one and keeps the two before it: the arrows move between them. The model remembers the latest one.
+- **Rifai** (Redo), which writes another one and keeps the two before it: the arrows move between them, with the name of the model that wrote each. The arrow next to Rifai redoes it with another model (the chat then keeps it). The model remembers the latest one.
+- **Dirama** (Branch), under every answer: copies the chat up to that answer into a new chat, and the original stays as it is.
 - Up to three follow-up messages you can tap, which arrive a moment after the text.
 
 Your last message has **Modifica** (Edit): it goes back into the box and, when you send it again, the answer is replaced.

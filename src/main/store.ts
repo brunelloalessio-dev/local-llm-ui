@@ -19,6 +19,7 @@ export {
   createConversation,
   decideMemory,
   deleteConversation,
+  forkConversation,
   pinConversation,
   getConversation,
   renameConversation,

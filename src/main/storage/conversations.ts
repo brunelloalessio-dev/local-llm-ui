@@ -180,6 +180,55 @@ export function rewindLastTurn(id: string): {
 }
 
 /**
+ * Copies a chat up to and including one answer into a new chat, which becomes the open one.
+ * The original is not touched.
+ *
+ * @param id - the chat to branch from
+ * @param messageId - the answer where the new chat ends; the rest is left out
+ * @returns the new chat, or null if the answer is not there or its context can no longer be cut
+ */
+export function forkConversation(id: string, messageId: string): Conversation | null {
+  const source = getConversation(id)
+  const index = source?.messages.findIndex((message) => message.id === messageId && message.role === 'assistant')
+  if (!source || index === undefined || index < 0) return null
+  const dropped = source.messages.slice(index + 1).filter((message) => message.role === 'user').length
+  // ! A summary may already contain the turns after the chosen answer: only the last answer is safe then.
+  if (dropped > 0 && source.transcript.some(isSummary)) return null
+  let cut = source.transcript.length
+  let seen = 0
+  // The model's context is cut before the first user turn that comes after the chosen answer.
+  // ! After a compaction those turns may be gone: then there is no safe place to cut.
+  for (let i = source.transcript.length - 1; i >= 0 && seen < dropped; i -= 1) {
+    const turn = source.transcript[i]
+    if (turn.role !== 'user' || turn.hidden || isSummary(turn, i)) continue
+    seen += 1
+    cut = i
+  }
+  if (seen < dropped) return null
+  const now = Date.now()
+  const copy: Conversation = {
+    ...structuredClone({ ...source, messages: [], transcript: [] }),
+    id: crypto.randomUUID(),
+    title: source.title,
+    fissata: undefined,
+    createdAt: now,
+    updatedAt: now,
+    messages: structuredClone(source.messages.slice(0, index + 1)),
+    transcript: structuredClone(source.transcript.slice(0, cut))
+  }
+  // The last answer of the copy keeps no follow-ups and no open note proposal from the old chat.
+  const last = copy.messages[copy.messages.length - 1]
+  delete last.seguiti
+  if (last.memoria?.stato === 'proposta') last.memoria = { ...last.memoria, stato: 'scartata' }
+  delete copy.contestoToken
+  copy.contestoCompatto = copy.transcript.some(isSummary)
+  data.conversations.unshift(copy)
+  data.activeId = copy.id
+  persist()
+  return copy
+}
+
+/**
  * Answers a proposed memory: keeps its new lines in the project note, or discards them.
  *
  * @param conversationId - the chat

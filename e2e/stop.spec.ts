@@ -14,7 +14,7 @@ test('stopping keeps the half answer and frees the box', async ({ fioca }) => {
   await window.getByRole('button', { name: 'Interrompi' }).click()
 
   await expect(window.getByRole('button', { name: 'Invia' })).toBeVisible()
-  await expect(window.getByRole('button', { name: 'Rifai' })).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Rifai', exact: true })).toBeVisible()
   // The model must really stop working, not only the screen.
   await expect.poll(() => held.dropped).toBe(true)
 

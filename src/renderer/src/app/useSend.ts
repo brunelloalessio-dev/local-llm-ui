@@ -195,6 +195,7 @@ export function useSend({
                     role: 'assistant' as const,
                     content: '',
                     traces: [],
+                    modello: model,
                     versioni: versions?.length ? versions : undefined
                   }
                 ]
@@ -227,8 +228,12 @@ export function useSend({
     setDocuments(attachmentsOf(result))
   }
 
-  /** Takes back the last turn and sends the same message, keeping up to two earlier answers. */
-  async function retryLast() {
+  /**
+   * Takes back the last turn and sends the same message, keeping up to two earlier answers.
+   *
+   * @param model Model to redo it with; omitted means the chat's own.
+   */
+  async function retryLast(model?: string) {
     if (!active || streaming) return
     const lastReply = [...active.messages].reverse().find((message) => message.role === 'assistant')
     const kept = [
@@ -239,12 +244,15 @@ export function useSend({
             thinking: lastReply.thinking,
             traces: lastReply.traces,
             ragionato: lastReply.ragionato,
-            error: lastReply.error
+            error: lastReply.error,
+            modello: lastReply.modello
           }
         : null
     ]
       .filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error)))
       .slice(-2)
+    // A model picked for the retry becomes the chat's one, so the next answers use it too.
+    if (model && model !== active.model) await window.lume.patchConversation(active.id, { model })
     const result = await window.lume.rewindLastTurn(active.id)
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = stayOn(result.state, active.id)

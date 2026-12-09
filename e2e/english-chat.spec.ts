@@ -16,7 +16,7 @@ test('the chat speaks English: toolbar, answer, find and the empty chat', async 
   await window.getByRole('button', { name: 'Close find' }).filter({ visible: true }).click()
 
   ollama.replies.push('Uno specchio gira intorno alla lampada.')
-  await window.getByRole('button', { name: 'Retry' }).click()
+  await window.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect(window.getByText('2 of 2')).toBeVisible()
 
   // The line that waits for the first word is written by the app in Italian: here it is translated.

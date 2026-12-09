@@ -8,6 +8,7 @@ import { versionIndex, messageView } from './messages'
 import { shareText, copyText } from './share'
 import { Sources } from './Sources'
 import { WorkLog } from './WorkLog'
+import { RetryMenu } from './RetryMenu'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
 import { useLanguage } from '../../language'
@@ -24,7 +25,7 @@ import { useLanguage } from '../../language'
  */
 export function Message({ message, canEdit, canRetry }: { message: UiMessage; canEdit: boolean; canRetry: boolean }) {
   const { streamingMessageId } = useOpenChat()
-  const { onEditLast: onEdit, onRetryLast: onRetry, onFollowUp, onMemory } = useChatCommands()
+  const { onEditLast: onEdit, onRetryLast: onRetry, onBranch, onFollowUp, onMemory } = useChatCommands()
   const { query } = useFind()
   const { lingua: language, testi: all } = useLanguage()
   const labels = all.chat
@@ -116,7 +117,10 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="text-xs text-white/45">{labels.versionOf(view + 1, previous + 1)}</span>
+          <span className="text-xs text-white/45">
+            {labels.versionOf(view + 1, previous + 1)}
+            {shown.modello ? ` · ${shown.modello}` : ''}
+          </span>
           <button
             type="button"
             aria-label={labels.nextAnswer}
@@ -211,21 +215,21 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           >
             {labels.exportMarkdown}
           </button>
-          {canRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
-            >
-              {labels.retry}
-            </button>
-          )}
+          <button
+            type="button"
+            title={labels.branch}
+            onClick={() => onBranch(message.id)}
+            className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+          >
+            {labels.branchShort}
+          </button>
+          {canRetry && <RetryMenu />}
         </div>
       )}
       {!streaming && !message.content && canRetry && (
         <button
           type="button"
-          onClick={onRetry}
+          onClick={() => onRetry()}
           className="mt-2 rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
         >
           {labels.retry}

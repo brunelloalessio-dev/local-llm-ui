@@ -356,7 +356,10 @@ export default function App() {
     onNew: () => void newChat(),
     onOpenMenu: () => setMenu(true),
     onEditLast: () => void editLast(),
-    onRetryLast: () => void retryLast(),
+    onRetryLast: (model) => void retryLast(model),
+    onBranch: (messageId) => {
+      if (active) void mutate(() => window.lume.diramaChat(active.id, messageId), true)
+    },
     onFollowUp: (text) => void send(text, undefined, null, null),
     onQuote: (text) => void send(text, undefined, null, null),
     onMemory: (keep) => void decideMemory(keep),
