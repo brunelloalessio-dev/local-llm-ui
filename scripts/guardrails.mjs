@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 export const MAX_LINES = 450
 /** Most props a component can receive. */
 export const MAX_PROPS = 3
+/** Most `useState` calls a file may have. */
+const MAX_STATES = 8
 
 const FOLDERS = ['src', 'test', 'e2e', 'scripts', 'python', '.claude/hooks']
 const CODE = /\.(tsx?|[cm]?js|css|html|py|swift)$/
@@ -174,13 +176,16 @@ export function propsIn(source) {
  *
  * @param {string} file Path from the root of the repository, with forward slashes.
  * @param {string} source Text of the file.
- * @returns {{lines?: number, components?: number, name?: string, props?: number}} Only the broken rules; `{}` if none.
+ * @returns {{lines?: number, components?: number, name?: string, props?: number, states?: number}} Only the broken rules; `{}` if none.
  */
 export function measure(file, source) {
   const broken = {}
   const code = codeLines(source, file)
   const lines = code.length
   if (lines > MAX_LINES) broken.lines = lines
+  // Many useState in one file: the state belongs in a hook with a reducer, or in slices by topic.
+  const states = code.filter((line) => /\buseState\b[<(]/.test(line)).length
+  if (file.startsWith('src/') && states > MAX_STATES) broken.states = states
   if (file.endsWith('.tsx')) {
     // Comments are left out: an example in one is not a component.
     const found = componentsIn(code.join('\n'))
@@ -193,6 +198,8 @@ export function measure(file, source) {
 }
 
 const EXPLAIN = {
+  states: (value) =>
+    `${value} useState nello stesso file, il massimo è ${MAX_STATES}: un hook con reducer o stato a fette`,
   lines: (value) => `${value} righe senza i commenti, il massimo è ${MAX_LINES}: va diviso`,
   components: (value) => `${value} componenti nello stesso file: uno solo per file`,
   name: (value) => `il componente è ${value}: il file deve chiamarsi ${value}.tsx`,

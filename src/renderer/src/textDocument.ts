@@ -4,9 +4,9 @@ import { DOCUMENT_MAX } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
+import { FILE_MAX } from '../../shared/limits'
 
 // Limits on what is read in the page: file size in bytes and pages of a PDF.
-const FILE_MAX = 20 * 1024 * 1024
 const PAGES_MAX = 120
 
 // pdf.js parses in a worker, which has to be one of the page's own files.

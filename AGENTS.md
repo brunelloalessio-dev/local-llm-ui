@@ -45,7 +45,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 ## Mappa
 
 - `src/main/` — il computer che fa da server. `chat.ts` il giro di una risposta, `store.ts` chat e impostazioni su disco, `remote.ts` e `guard.ts` il server per gli altri dispositivi, `service.ts` le operazioni, `eventStream.ts` gli eventi verso tutti, `ollama.ts` e `openaiCompat.ts` i due tipi di server, `tools.ts` la ricerca web, `automationRunner.ts` le richieste che partono da sole, a cominciare dal digest, `documentReader.ts` la lettura a parti, `computerFiles.ts` i file scritti nel messaggio, `setup.ts` la lista di controllo del primo avvio, `paths.ts` cartelle e porta. `chat.ts` e `store.ts` sono la porta d'ingresso: il resto sta in `reply/` e `storage/`.
-- `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. È la prima casa di ciò che si può provare con un test: per esempio `requests.ts` controlla quello che arriva dalla rete, `modelLocation.ts` dice se una chat va online, `retention.ts` quali chat scadono, `office/` legge Word ed Excel, `qr.ts` dove porta il QR.
+- `src/shared/` — logica senza Electron né DOM, usata da entrambe le parti. `limits.ts` tiene tutti i limiti numerici, `validate.ts` i controlli sui testi che arrivano da fuori. È la prima casa di ciò che si può provare con un test: per esempio `requests.ts` controlla quello che arriva dalla rete, `modelLocation.ts` dice se una chat va online, `retention.ts` quali chat scadono, `office/` legge Word ed Excel, `qr.ts` dove porta il QR.
 - `src/renderer/src/` — l'interfaccia. La stessa per la finestra e per la pagina web; `remoteClient.ts` è il ponte quando gira nel browser. `App.tsx` mette insieme i pezzi: gli hook e i fogli che lo riguardano sono in `app/`, gli stili in `styles/` (`index.css` li richiama in ordine). I componenti stanno in `components/`, una cartella per zona: `chat`, `composer`, `sidebar`, `settings`, `phone`, `onboarding`, `automations`, `common`. Per esempio `onboarding/FirstChoices.tsx` sono le due domande di chi installa da zero e `sidebar/ExpiryNotice.tsx` l'avviso prima che delle chat si cancellino.
 - `src/preload/` — il ponte della finestra.
 - `scripts/guardrails.mjs` — le regole sulla grandezza dei file e sulle proprietà; `.claude/hooks/` le fa sentire all'agente mentre scrive, `.claude/agents/critic.md` rilegge le modifiche prima del push.
@@ -108,6 +108,16 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - Raggruppare tutto in un oggetto solo non vale: l'elenco resta, solo nascosto.
 - Niente librerie di stato nuove se bastano hook e contesti.
 - Lo controlla `scripts/guardrails.mjs`. Nessun componente fa più eccezione: `EXCEPTIONS` è vuoto e resta così.
+
+## Stato, limiti e controlli sui dati
+
+- **Al massimo 8 `useState` per file** (lo controlla `guardrails.mjs`). Oltre, lo stato va in un hook con `useReducer` o a fette per argomento, come `app/useComposer.ts` per il messaggio che si sta scrivendo. Prima di aggiungere un `useState` in `App.tsx` ci si chiede di quale fetta è.
+- **Un hook non riceve più di 8 parametri**: si passa la fetta intera (per esempio `composer`), non i suoi setter uno a uno. Un hook sottoscritto una volta sola usa solo funzioni stabili della fetta, mai i suoi valori.
+- **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`**: un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
+- **I controlli su quello che arriva da fuori** (rete, archivio, disco, modello) usano `src/shared/validate.ts` (`boundedText`, `cutText`, `trimmedText`, `oneLine`, `isObject`): niente `typeof x === 'string'` scritto a mano. Un controllo nuovo e utile a più file si aggiunge lì.
+- **Nomi nuovi che viaggiano in rete o si salvano: in inglese.** I vecchi (`quadernoId`, `documenti`, `fissata`…) non si toccano, rompono telefoni e copie già in giro. Le operazioni nuove di `LumeApi` restano però in italiano come le altre, per non avere due vocabolari.
+- **Una funzione sopra le 80 righe di codice si divide** (per ora a occhio: `writeReply` e `createService` sono i due da finire).
+- Dopo un refactor grosso una passata di `npx knip` a mano; il codice morto si toglie nello stesso commit.
 
 ## Regole che non si vedono dal codice
 

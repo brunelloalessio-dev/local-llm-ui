@@ -16,6 +16,9 @@ export const MAX_PROMPTS = 100
 /** How many errors the log keeps. */
 export const ERROR_LOG_MAX = 50
 
+/** Biggest file read from the computer or from a drop, in bytes. */
+export const FILE_MAX = 20 * 1024 * 1024
+
 /** A model name: with some servers it is the whole path of a file. */
 export const MODEL_NAME_MAX = 1000
 /** Longest name of a project or an automation. */

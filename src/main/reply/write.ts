@@ -1,20 +1,17 @@
 import { charCount, tokensFrom } from '../../shared/context'
-import { pageChars, documentBudget, tooLong } from '../../shared/documentParts'
+import { documentBudget, tooLong } from '../../shared/documentParts'
 import { readInParts } from '../documentReader'
 import { isCloudModel, externalService } from '../../shared/modelLocation'
-import { siteOf } from '../../shared/workSummary'
 import { compactPages } from '../../shared/retention'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
-import { PROPOSAL_TOOL, proposalFromArgs } from '../../shared/automationProposal'
-import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
+import { LIMITS, type ChatStart, type OllamaMessage, type UiMessage } from '../../shared/types'
 import { modelIsLoaded, ollamaStatus, streamChat, toolsFor } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, timeNow, systemPrompt } from '../prompts'
 import { syncNotebooks, getConversation, getSettings, saveConversation } from '../store'
-import { ToolError, runTool, type ToolPayload } from '../tools'
 import { type Emit, finishReply, setWriting } from './running'
 import { titleFrom, photoBase64, requestDocuments, requestVersions, assistantMessage } from './request'
-import { traceFrom, runCalculation } from './traces'
+import { runToolCall } from './toolCall'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
 import { computerTexts } from '../language'
@@ -261,57 +258,17 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
           tool_calls: result.toolCalls
         })
         for (const call of result.toolCalls) {
-          const args = call.function.arguments || {}
-          /** Records a step on screen and its result in the model's context. */
-          const addTrace = (trace: ToolTrace, answer: string) => {
-            const index = draft.traces?.length ?? 0
-            draft.traces = [...(draft.traces || []), trace]
-            emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
-            conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: answer })
-          }
-          if (call.function.name === 'calcola') {
-            emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
-            const { trace, risposta: answer } = runCalculation(args)
-            addTrace(trace, answer)
-            continue
-          }
-          if (call.function.name === PROPOSAL_TOOL && canPropose) {
-            // Only a card under the answer: the user decides, nothing is created here.
-            const parsed = proposalFromArgs(args)
-            if ('proposta' in parsed) draft.automazione = { proposta: parsed.proposta, stato: 'proposta' }
-            const answer =
-              'proposta' in parsed
-                ? 'Proposta mostrata all’utente: aspetta la sua conferma. Non è ancora attiva.'
-                : `Non riuscito: ${parsed.errore}`
-            conversation.transcript.push({ role: 'tool', tool_name: PROPOSAL_TOOL, content: answer })
-            continue
-          }
-          const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
-          const name = call.function.name === 'fetch_page' ? 'fetch_page' : 'web_search'
-          emit({
-            type: 'activity',
-            conversationId: conversation.id,
-            text: !known
-              ? computerTexts().activity.unknownTool
-              : name === 'web_search'
-                ? computerTexts().activity.searching(String(args.query || ''))
-                : computerTexts().activity.reading(siteOf(String(args.url || computerTexts().activity.thePage)))
+          const done = await runToolCall(call, {
+            emit,
+            conversation,
+            draft,
+            settings,
+            signal: controller.signal,
+            web,
+            canPropose
           })
-          let payload: ToolPayload
-          try {
-            if (!known) throw new ToolError(computerTexts().errors.unknownTool(call.function.name), false)
-            // The model can ask for a search even when we did not offer it.
-            if (!web) throw new ToolError(computerTexts().errors.searchOff, false)
-            const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')
-            payload = await runTool(settings.pythonPath, name, args, settings.maxResults, controller.signal, pageLimit)
-          } catch (error) {
-            const message = error instanceof Error ? error.message : String(error)
-            payload = { error: message }
-            if (name === 'web_search' || name === 'fetch_page') recordError('ricerca', message)
-            if (error instanceof ToolError && error.missingPython) pythonBroken = true
-          }
-          if (controller.signal.aborted) return
-          addTrace(traceFrom(name, args, payload), JSON.stringify(payload))
+          if (done.aborted) return
+          if (done.pythonBroken) pythonBroken = true
         }
         openRound = null
         roundStart = draft.content.length

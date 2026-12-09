@@ -203,7 +203,6 @@ function readOutcome(value: unknown): RunOutcome | undefined {
 export function normalizeAutomation(value: unknown): Automation | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<Record<keyof Automation, unknown>>
-  /** A trimmed string cut to `max`; '' for anything that is not text. */
   const id = trimmedText(row.id, 80)
   const prompt = trimmedText(row.richiesta, AUTOMATION_PROMPT_MAX)
   const time = trimmedText(row.ora, 5)

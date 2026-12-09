@@ -15,9 +15,9 @@ import type { InspectedFiles, AlreadyAttached } from '../shared/types'
 import { ollamaStatus } from './ollama'
 import { getSettings } from './store'
 import { computerTexts } from './language'
+import { FILE_MAX } from '../shared/limits'
 
 /** Largest file read, and most entries listed for a folder. */
-const FILE_MAX = 20 * 1024 * 1024
 const ENTRIES_MAX = 300
 /** Two documents and a photo: a message carries no more than that. */
 const AT_ONCE_MAX = 3

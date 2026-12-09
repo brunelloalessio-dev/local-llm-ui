@@ -1,0 +1,92 @@
+import { pageChars } from '../../shared/documentParts'
+import { PROPOSAL_TOOL, proposalFromArgs } from '../../shared/automationProposal'
+import { siteOf } from '../../shared/workSummary'
+import type { Conversation, OllamaToolCall, Settings, ToolTrace, UiMessage } from '../../shared/types'
+import { ToolError, runTool, type ToolPayload } from '../tools'
+import { computerTexts } from '../language'
+import { recordError } from '../errorLog'
+import { traceFrom, runCalculation } from './traces'
+import type { Emit } from './running'
+
+/** What a tool call needs from the reply that asked for it. */
+export type ToolCallContext = {
+  emit: Emit
+  conversation: Conversation
+  /** The answer being written: its traces and proposal are filled in here. */
+  draft: UiMessage
+  settings: Settings
+  signal: AbortSignal
+  /** Web search is on for this reply. */
+  web: boolean
+  /** The model may propose an automation in this chat. */
+  canPropose: boolean
+}
+
+/**
+ * Runs one tool the model asked for (calculator, automation proposal, search or page reading),
+ * shows the step on screen and puts its result in the model's context.
+ *
+ * @param call The call, as the model wrote it.
+ * @param context The reply it belongs to.
+ * @returns `aborted` when Stop arrived meanwhile (nothing was recorded), `pythonBroken` when the
+ * search tools cannot run because Python is missing.
+ */
+export async function runToolCall(
+  call: OllamaToolCall,
+  context: ToolCallContext
+): Promise<{ aborted: boolean; pythonBroken: boolean }> {
+  const { emit, conversation, draft, settings, signal, web, canPropose } = context
+  const args = call.function.arguments || {}
+  /** Records a step on screen and its result in the model's context. */
+  const addTrace = (trace: ToolTrace, answer: string) => {
+    const index = draft.traces?.length ?? 0
+    draft.traces = [...(draft.traces || []), trace]
+    emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
+    conversation.transcript.push({ role: 'tool', tool_name: trace.name, content: answer })
+  }
+  if (call.function.name === 'calcola') {
+    emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
+    const { trace, risposta: answer } = runCalculation(args)
+    addTrace(trace, answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  if (call.function.name === PROPOSAL_TOOL && canPropose) {
+    // Only a card under the answer: the user decides, nothing is created here.
+    const parsed = proposalFromArgs(args)
+    if ('proposta' in parsed) draft.automazione = { proposta: parsed.proposta, stato: 'proposta' }
+    const answer =
+      'proposta' in parsed
+        ? 'Proposta mostrata all’utente: aspetta la sua conferma. Non è ancora attiva.'
+        : `Non riuscito: ${parsed.errore}`
+    conversation.transcript.push({ role: 'tool', tool_name: PROPOSAL_TOOL, content: answer })
+    return { aborted: false, pythonBroken: false }
+  }
+  const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
+  const name = call.function.name === 'fetch_page' ? 'fetch_page' : 'web_search'
+  emit({
+    type: 'activity',
+    conversationId: conversation.id,
+    text: !known
+      ? computerTexts().activity.unknownTool
+      : name === 'web_search'
+        ? computerTexts().activity.searching(String(args.query || ''))
+        : computerTexts().activity.reading(siteOf(String(args.url || computerTexts().activity.thePage)))
+  })
+  let payload: ToolPayload
+  let pythonBroken = false
+  try {
+    if (!known) throw new ToolError(computerTexts().errors.unknownTool(call.function.name), false)
+    // The model can ask for a search even when we did not offer it.
+    if (!web) throw new ToolError(computerTexts().errors.searchOff, false)
+    const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')
+    payload = await runTool(settings.pythonPath, name, args, settings.maxResults, signal, pageLimit)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    payload = { error: message }
+    if (name === 'web_search' || name === 'fetch_page') recordError('ricerca', message)
+    if (error instanceof ToolError && error.missingPython) pythonBroken = true
+  }
+  if (signal.aborted) return { aborted: true, pythonBroken }
+  addTrace(traceFrom(name, args, payload), JSON.stringify(payload))
+  return { aborted: false, pythonBroken }
+}

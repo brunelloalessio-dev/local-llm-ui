@@ -174,3 +174,9 @@ test('the hook never stops the work because of its own input', () => {
     assert.equal(hook(input).status, 0, input)
   }
 })
+
+test('a file with more than eight useState calls is flagged', () => {
+  const many = (count) => Array.from({ length: count }, (_, i) => `const [a${i}, setA${i}] = useState(0)`).join('\n')
+  assert.equal(measure('src/renderer/src/Many.ts', many(8)).states, undefined)
+  assert.equal(measure('src/renderer/src/Many.ts', many(9)).states, 9)
+})
