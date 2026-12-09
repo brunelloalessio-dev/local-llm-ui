@@ -32,6 +32,9 @@ export const calendar = {
     firstUse: 'Il Mac chiede il permesso la prima volta che serve.',
     online: 'Con il modello online di questa chat gli appuntamenti non vengono letti: uscirebbero dal computer.',
     computerOnly: 'Si accende solo da questo computer; poi anche dal telefono di casa il modello può leggerlo.',
+    adHoc:
+      'Hai installato Fioca dal sito: dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso del Calendario. Se la lettura fallisce, si ridà in Impostazioni di Sistema › Privacy e sicurezza › Calendari.',
+    openSystem: 'Apri Impostazioni di Sistema',
     noWeb: 'Non si usa insieme alla ricerca web.'
   }
 }

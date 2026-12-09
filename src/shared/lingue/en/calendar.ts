@@ -29,6 +29,9 @@ export const calendar: Testi['calendar'] = {
     online: 'With the online model of this chat the appointments are not read: they would leave the computer.',
     computerOnly:
       'It can only be switched on from this computer; after that the model can read it from a phone at home too.',
+    adHoc:
+      'You installed Fioca from the website: after each update the Mac may ask for the Calendar permission again. If reading fails, give it again in System Settings › Privacy & Security › Calendars.',
+    openSystem: 'Open System Settings',
     noWeb: 'It is not used together with web search.'
   }
 }

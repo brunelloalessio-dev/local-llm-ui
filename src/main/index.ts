@@ -32,6 +32,7 @@ import { inspectPaths } from './computerFiles'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
 import { SETUP } from './setup'
+import { hasAdHocSignature } from './signature'
 import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
 import { createService } from './service'
 import { getConversation, getSettings, loadStore } from './store'
@@ -346,6 +347,12 @@ ipcMain.handle('dialog:python', async (event) => {
   if (result.canceled || !result.filePaths[0]) return null
   return result.filePaths[0]
 })
+
+ipcMain.handle('calendario:firma', () => hasAdHocSignature())
+// A fixed address: the page cannot choose what opens.
+ipcMain.handle('calendario:privacy', () =>
+  shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars')
+)
 
 ipcMain.handle('shell:open', async (_event, url: string) => {
   if (typeof url !== 'string') return

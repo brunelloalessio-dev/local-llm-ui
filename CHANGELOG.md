@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.35.0 — 2026-12-09
+
+- **Permesso del Calendario dopo un aggiornamento:** se hai installato Fioca dal sito, in Impostazioni › Generali, con il Calendario acceso, compare un avviso giallo: dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso. Il tasto «Apri Impostazioni di Sistema» porta alla pagina dei Calendari.
+
 ## 1.34.0 — 2026-12-09
 
 - **Il modello sa del Calendario:** se chiedi dei tuoi appuntamenti e non può leggerli, ora te ne dice il motivo (lettura spenta, modello online o Web acceso). Con Web acceso, scrivendo di calendario, agenda o appuntamenti compare un avviso giallo sopra il campo con «Spegni Web».

@@ -118,6 +118,7 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 - Con un modello online (per esempio Ollama Cloud) il Calendario non viene letto, perché gli appuntamenti uscirebbero dal computer: in Impostazioni compare un avviso giallo.
 - Non va insieme alla ricerca web: con **Web** acceso per quella domanda il Calendario non si legge, perché una pagina con ordini nascosti potrebbe far uscire gli appuntamenti in una ricerca. Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
 - Gli inviti li scrivono anche altri: il modello li legge come dati, non come ordini.
+- Se hai installato Fioca dal sito (non con un'installazione di sviluppo), dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso: in Impostazioni compare un avviso giallo con il tasto **Apri Impostazioni di Sistema**.
 - Se scrivi di calendario, agenda o appuntamenti con **Web** acceso, sopra il campo compare un avviso giallo con **Spegni Web**.
 - L'interruttore si cambia solo dal computer; una volta acceso, il modello può leggere il Calendario anche in una chat scritta dal telefono di casa.
 - Il permesso segue la firma dell'app. Con `npm run certificato` (una volta) e `npm run installa` resta tra una versione e l'altra; chi installa il `.dmg` scaricato lo ridà a ogni aggiornamento.

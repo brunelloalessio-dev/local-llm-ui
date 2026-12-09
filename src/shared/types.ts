@@ -382,6 +382,8 @@ export type LumeApi = {
   openExternal: (url: string) => Promise<void>
   kind?: 'remote'
   remoteInfo?: () => Promise<RemoteInfo>
+  /** Only in the computer's window: the Calendar permission of a Fioca with the ad-hoc signature. */
+  calendarPermission?: { adHoc: () => Promise<boolean>; openSettings: () => Promise<void> }
   /** Only in the computer's window: downloads and installs, not to be asked from outside. */
   preparazione?: SetupApi
   /**

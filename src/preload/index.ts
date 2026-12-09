@@ -45,6 +45,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
+  calendarPermission: {
+    adHoc: () => ipcRenderer.invoke('calendario:firma'),
+    openSettings: () => ipcRenderer.invoke('calendario:privacy')
+  },
   guardaPercorsi: (text, already, model) => ipcRenderer.invoke('file:guarda', text, already, model),
   preparazione: {
     stato: (recheck) => ipcRenderer.invoke('preparazione', 'stato', recheck),
