@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora pubblicato
+## 1.45.0 — 2026-12-09
 
 - **Esporta la chat:** nel menu **Altro** sotto la risposta, «Esporta la chat (.md)» salva tutta la conversazione in un file Markdown (dal telefono lo scarica).
 - **Automazioni:** dalla terza volta il confronto parte dalla prima risposta intera più i cambiamenti, non solo dall'ultima.
