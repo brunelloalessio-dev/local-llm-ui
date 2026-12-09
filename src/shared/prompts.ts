@@ -1,3 +1,4 @@
+import { MAX_PROMPTS, PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from './limits'
 /**
  * The library of prompts: texts the user wrote once and wants to use again.
  * Logic only, with no Electron and no DOM: the computer saves them, the screens filter them.
@@ -11,13 +12,6 @@ export type SavedPrompt = {
   /** The text that goes into the message box. */
   testo: string
 }
-
-/** How many prompts are kept at most. */
-export const MAX_PROMPTS = 100
-/** Longest name. */
-export const PROMPT_NAME_MAX = 80
-/** Longest text. */
-export const PROMPT_TEXT_MAX = 8000
 
 /** True for anything whose fields can be read. */
 const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object'

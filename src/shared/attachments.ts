@@ -1,10 +1,5 @@
 import type { Attachment } from './types'
-
-/** How many documents a single message can carry. */
-export const MAX_ATTACHMENTS = 2
-
-/** How many photos a single message can carry. */
-export const MAX_PHOTOS = 4
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from './limits'
 
 /**
  * The photos of a message, from either the old single field or the list.

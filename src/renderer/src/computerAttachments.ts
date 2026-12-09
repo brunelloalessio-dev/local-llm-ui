@@ -1,8 +1,8 @@
-import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../shared/attachments'
 import type { Testi } from '../../shared/lingue/index'
 import type { Attachment, InspectedFiles } from '../../shared/types'
 import { prepareDocument } from './textDocument'
 import { preparePhoto } from './photo'
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../shared/limits'
 
 /**
  * Files read from the computer become the same attachments as the ones added with «+».

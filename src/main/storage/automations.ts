@@ -4,13 +4,13 @@ import {
   automationFromDigest,
   readyToSave,
   DIGEST_ID,
-  MAX_AUTOMATIONS,
   normalizeAutomation,
   digestTimeOf,
   type Automation
 } from '../../shared/automations'
 import { data } from './state'
 import { persist } from './disk'
+import { MAX_AUTOMATIONS } from '../../shared/limits'
 
 /**
  * The morning digest expressed as an automation.

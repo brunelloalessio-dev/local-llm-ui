@@ -1,9 +1,9 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/attachments'
 import type { Attachment } from '../../../../shared/types'
 import { prepareDocument } from '../../textDocument'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
 
 /**
  * A photo or documents dropped on the chat go into the message being written.

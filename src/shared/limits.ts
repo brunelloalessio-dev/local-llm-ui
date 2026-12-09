@@ -1,0 +1,42 @@
+/**
+ * Every numeric limit of Fioca in one place: how many things, how long a text may be.
+ * A limit lives only here; a file that needs one imports it instead of defining its own.
+ */
+
+/** How many documents a single message can carry. */
+export const MAX_ATTACHMENTS = 2
+/** How many photos a single message can carry. */
+export const MAX_PHOTOS = 4
+/** How many projects can be created. */
+export const MAX_PROJECTS = 19
+/** How many automations can exist. */
+export const MAX_AUTOMATIONS = 20
+/** How many saved prompts are kept at most. */
+export const MAX_PROMPTS = 100
+/** How many errors the log keeps. */
+export const ERROR_LOG_MAX = 50
+
+/** A model name: with some servers it is the whole path of a file. */
+export const MODEL_NAME_MAX = 1000
+/** Longest name of a project or an automation. */
+export const NAME_MAX = 40
+/** Longest note of a project. */
+export const NOTE_MAX = 20000
+/** Longest instructions of a project. */
+export const INSTRUCTIONS_MAX = 8000
+/** Longest list of sources of a project. */
+export const SOURCES_MAX = 2000
+/** Longest request of an automation. */
+export const AUTOMATION_PROMPT_MAX = 4000
+/** Longest name of a saved prompt. */
+export const PROMPT_NAME_MAX = 80
+/** Longest text of a saved prompt. */
+export const PROMPT_TEXT_MAX = 8000
+
+// Against absurd backup files, not against real use: a backup made by Fioca must come back whole.
+/** Most chats read from a backup. */
+export const BACKUP_CHATS_MAX = 5000
+/** Most messages per chat read from a backup. */
+export const BACKUP_MESSAGES_MAX = 10_000
+/** Most model turns per chat read from a backup. */
+export const BACKUP_TURNS_MAX = 40_000

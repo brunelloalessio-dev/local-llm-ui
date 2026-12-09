@@ -4,6 +4,8 @@ import { automations as ITALIAN } from './lingue/it/automations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
+import { AUTOMATION_PROMPT_MAX, MAX_AUTOMATIONS, NAME_MAX } from './limits'
+import { oneLine, trimmedText } from './validate'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
 export type Automation = {
@@ -34,12 +36,9 @@ export type ReadyAutomation = Omit<Automation, 'dal' | 'esito'>
 /** The words of the automations in one language. */
 export type AutomationTexts = Testi['automations']
 
-export const MAX_AUTOMATIONS = 20
 /** The automation born from the morning digest: `digestTime` looks at this one. */
 export const DIGEST_ID = 'digest'
 const DIGEST_NAME = 'Digest del mattino'
-const NAME_MAX = 40
-const PROMPT_MAX = 4000
 
 /**
  * The appointment to run now, if there is one.
@@ -205,20 +204,19 @@ export function normalizeAutomation(value: unknown): Automation | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<Record<keyof Automation, unknown>>
   /** A trimmed string cut to `max`; '' for anything that is not text. */
-  const text = (field: unknown, max: number) => (typeof field === 'string' ? field.trim().slice(0, max) : '')
-  const id = text(row.id, 80)
-  const prompt = text(row.richiesta, PROMPT_MAX)
-  const time = text(row.ora, 5)
+  const id = trimmedText(row.id, 80)
+  const prompt = trimmedText(row.richiesta, AUTOMATION_PROMPT_MAX)
+  const time = trimmedText(row.ora, 5)
   const picked = Array.isArray(row.giorni) ? row.giorni : []
   const days = [0, 1, 2, 3, 4, 5, 6].filter((day) => picked.includes(day))
   if (!id || !prompt || !VALID_TIME.test(time) || !days.length) return null
   return {
     id,
-    nome: text(row.nome, 200).replace(/\s+/g, ' ').slice(0, NAME_MAX) || 'Automazione',
+    nome: oneLine(trimmedText(row.nome, 200), NAME_MAX) || 'Automazione',
     richiesta: prompt,
     ora: time,
     giorni: days,
-    quadernoId: text(row.quadernoId, 80),
+    quadernoId: trimmedText(row.quadernoId, 80),
     webSearch: row.webSearch !== false,
     mode: MODES.find((entry) => entry.id === row.mode)?.id ?? 'chat',
     // When in doubt it stays off: nothing must start that nobody switched on.

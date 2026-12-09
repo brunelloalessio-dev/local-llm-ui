@@ -1,3 +1,4 @@
+import { MAX_AUTOMATIONS } from '../src/shared/limits'
 // Checks when an automation runs, retries and catches up, and how saved ones are cleaned
 // (`shared/automations.ts`).
 import assert from 'node:assert/strict'
@@ -6,7 +7,6 @@ import {
   dueTime,
   automationFromDigest,
   readyToSave,
-  MAX_AUTOMATIONS,
   normalizeAutomation,
   normalizeAutomations,
   newAttempt,

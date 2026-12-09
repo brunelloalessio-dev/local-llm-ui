@@ -1,7 +1,7 @@
-import { MAX_PHOTOS } from '../../../../shared/attachments'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { RemoveButton } from './RemoveButton'
+import { MAX_PHOTOS } from '../../../../shared/limits'
 
 /**
  * The small previews of the attached photos, each with the cross that removes it, and a

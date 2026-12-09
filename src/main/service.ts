@@ -1,7 +1,7 @@
 import { shell } from 'electron'
 import { addressesForOthers } from '../shared/modelLocation'
 import type { Body, OperationName } from '../shared/operations'
-import { receivedSettings, MODEL_NAME_MAX, knownMode, boundedText } from '../shared/requests'
+import { receivedSettings, knownMode } from '../shared/requests'
 import type { Settings } from '../shared/types'
 import { runNow } from './automationRunner'
 import { decideProposal } from './proposalDecision'
@@ -38,6 +38,8 @@ import {
 } from './store'
 import { computerTexts, languageMayHaveChanged } from './language'
 import { recentErrors } from './errorLog'
+import { MODEL_NAME_MAX } from '../shared/limits'
+import { boundedText } from '../shared/validate'
 
 /** Who is asking: the window on the computer, or another device. */
 export type Caller = { remoto: boolean }

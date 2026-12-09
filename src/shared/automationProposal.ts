@@ -3,6 +3,8 @@
  * created until the user confirms it on the card under the answer.
  */
 import { VALID_TIME } from './digest'
+import { AUTOMATION_PROMPT_MAX, NAME_MAX } from './limits'
+import { oneLine, trimmedText } from './validate'
 
 /** The proposal as it is saved on the message and shown on the card. */
 export type AutomationProposal = {
@@ -25,8 +27,6 @@ export type ProposalOnMessage = {
 /** The name of the tool the model calls. */
 export const PROPOSAL_TOOL = 'proponi_automazione'
 
-const NAME_MAX = 40
-const REQUEST_MAX = 4000
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 /** First three letters of an Italian weekday, with its number. */
 const DAY_WORDS: Record<string, number> = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, ven: 5, sab: 6 }
@@ -52,7 +52,7 @@ function dayOf(value: unknown): number | null {
  * @example proposalFromArgs({ richiesta: 'Dimmi le notizie', ora: '8:30' }) // every day at 08:30
  */
 export function proposalFromArgs(args: Record<string, unknown>): { proposta: AutomationProposal } | { errore: string } {
-  const request = typeof args.richiesta === 'string' ? args.richiesta.trim().slice(0, REQUEST_MAX) : ''
+  const request = trimmedText(args.richiesta, AUTOMATION_PROMPT_MAX)
   if (!request) return { errore: 'Manca la richiesta da eseguire (campo richiesta).' }
   const match = /^(\d{1,2}):(\d{2})$/.exec(typeof args.ora === 'string' ? args.ora.trim() : '')
   const time = match ? `${match[1].padStart(2, '0')}:${match[2]}` : ''
@@ -60,7 +60,7 @@ export function proposalFromArgs(args: Record<string, unknown>): { proposta: Aut
   const asked = Array.isArray(args.giorni) ? args.giorni : []
   const days = ALL_DAYS.filter((day) => asked.some((item) => dayOf(item) === day))
   // No days named means every day, as in the sheet of the automations.
-  const named = typeof args.nome === 'string' ? args.nome.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) : ''
+  const named = oneLine(args.nome, NAME_MAX)
   return {
     proposta: {
       nome: named || request.replace(/\s+/g, ' ').slice(0, NAME_MAX),

@@ -1,5 +1,5 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { withAttachments, attachmentsOf, withPhotos, photosOf, MAX_PHOTOS } from '../../../shared/attachments'
+import { withAttachments, attachmentsOf, withPhotos, photosOf } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
@@ -7,6 +7,7 @@ import type { Conversation, Attachment, Mode, PersistedState, ReplyVersion } fro
 import { attachFromComputer } from '../computerAttachments'
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
+import { MAX_PHOTOS } from '../../../shared/limits'
 
 /** The answer being written, if any. */
 type Streaming = { conversationId: string; messageId: string } | null

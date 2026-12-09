@@ -1,19 +1,10 @@
 import type { Notebook } from './types'
+import { INSTRUCTIONS_MAX, MAX_PROJECTS, NAME_MAX, NOTE_MAX, SOURCES_MAX } from './limits'
+import { trimmedText } from './validate'
 
 // Longest note, instructions, sources and name of a project, in characters.
-const NOTE_MAX = 20000
-const INSTRUCTIONS_MAX = 8000
-const SOURCES_MAX = 2000
-const NAME_MAX = 40
-/** How many projects can be created. */
-export const MAX_PROJECTS = 19
 /** The base project plus the others. */
 const MAX = MAX_PROJECTS + 1
-
-/** A trimmed string cut to `max`; '' for anything that is not text. */
-function field(value: unknown, max: number): string {
-  return typeof value === 'string' ? value.trim().slice(0, max) : ''
-}
 
 /**
  * Cleans the list of projects coming from disk, a backup or the network.
@@ -46,8 +37,8 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
     const note = String(row.nota || '')
       .trim()
       .slice(0, NOTE_MAX)
-    const instructions = field(row.consegna, INSTRUCTIONS_MAX)
-    const sources = field(row.fonti, SOURCES_MAX)
+    const instructions = trimmedText(row.consegna, INSTRUCTIONS_MAX)
+    const sources = trimmedText(row.fonti, SOURCES_MAX)
     notebooks.push({
       id,
       nome: name,

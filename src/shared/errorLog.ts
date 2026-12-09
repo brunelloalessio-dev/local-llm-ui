@@ -10,9 +10,6 @@ export type ErrorEntry = {
   testo: string
 }
 
-/** How many errors are kept. */
-export const ERROR_LOG_MAX = 50
-
 /**
  * Removes what could identify the user or their network from an error text, so the log
  * can be copied or sent without a second look.

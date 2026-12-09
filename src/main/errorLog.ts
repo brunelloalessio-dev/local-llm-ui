@@ -1,4 +1,5 @@
-import { ERROR_LOG_MAX, cleanErrorText, type ErrorEntry, type ErrorSource } from '../shared/errorLog'
+import { cleanErrorText, type ErrorEntry, type ErrorSource } from '../shared/errorLog'
+import { ERROR_LOG_MAX } from '../shared/limits'
 
 /** The latest errors, newest first. Kept in memory: it starts empty at each launch. */
 const entries: ErrorEntry[] = []

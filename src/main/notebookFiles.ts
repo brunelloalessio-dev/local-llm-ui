@@ -2,9 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileS
 import { join } from 'path'
 import { notebooksFolder } from './paths'
 import type { Notebook } from '../shared/types'
-
-/** Longest note read from a file. */
-const NOTE_MAX = 20000
+import { NOTE_MAX } from '../shared/limits'
 
 /** Project id to file name. */
 type FileIndex = Record<string, string>

@@ -5,30 +5,15 @@
  * ! Only the shape is checked here. Limits and corrections of values stay where they are saved.
  */
 import { linguaValida } from './lingue/index'
-import { MAX_PHOTOS } from './attachments'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
-
-/**
- * The received text, or empty if it is not text or too long to be Fioca's.
- *
- * @param value Anything.
- * @param max Longest accepted; longer is refused, not cut.
- */
-export function boundedText(value: unknown, max = 200): string {
-  return typeof value === 'string' && value.length <= max ? value : ''
-}
+import { MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
+import { boundedText, isObject } from './validate'
 
 /** The mode, if it is one of ours. */
 export function knownMode(value: unknown): Mode | undefined {
   return MODES.find((entry) => entry.id === value)?.id
 }
-
-/** A model name: with some servers it is the whole path of a file. */
-export const MODEL_NAME_MAX = 1000
-
-/** True for anything whose fields can be read. */
-const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object'
 
 /** True if it has the two texts a document needs. */
 const isAttachment = (value: unknown): value is Attachment =>

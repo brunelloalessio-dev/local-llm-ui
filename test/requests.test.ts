@@ -197,7 +197,8 @@ test('a crooked reply request does not get in, one of Lume’s does', () => {
 })
 
 test('photos: the list is cleaned and capped, the single field stays readable', async () => {
-  const { photosOf, withPhotos, MAX_PHOTOS } = await import('../src/shared/attachments')
+  const { photosOf, withPhotos } = await import('../src/shared/attachments')
+  const { MAX_PHOTOS } = await import('../src/shared/limits')
   assert.deepEqual(photosOf({ image: 'a' }), ['a'])
   assert.deepEqual(photosOf({ image: 'a', images: ['b', 'c'] }), ['b', 'c'])
   assert.equal(photosOf({ images: ['1', '2', '3', '4', '5', '6'] }).length, MAX_PHOTOS)

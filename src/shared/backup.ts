@@ -1,21 +1,15 @@
-import { attachmentsOf, MAX_PHOTOS } from './attachments'
+import { attachmentsOf } from './attachments'
 import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 import { TESTI, type Testi } from './lingue/index'
+import { BACKUP_CHATS_MAX, BACKUP_MESSAGES_MAX, BACKUP_TURNS_MAX, MAX_PHOTOS } from './limits'
+import { cutText } from './validate'
 
 /** The modes accepted from a backup. */
 const KNOWN_MODES = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
 
 // Against absurd files, not against real use: a backup made by Fioca must come back whole.
-const CHATS_MAX = 5000
-const MESSAGES_MAX = 10_000
-const TURNS_MAX = 40_000
-
-/** A string cut to `max`; '' for anything that is not text. */
-function textField(value: unknown, max: number): string {
-  return typeof value === 'string' ? value.slice(0, max) : ''
-}
 
 /** A number, or the current time when it is not one (used for dates). */
 function timestamp(value: unknown): number {
@@ -31,10 +25,10 @@ function timestamp(value: unknown): number {
 function attachment(value: unknown): Attachment | undefined {
   if (!value || typeof value !== 'object') return undefined
   const row = value as { nome?: unknown; testo?: unknown; tagliato?: unknown }
-  const name = textField(row.nome, 120)
+  const name = cutText(row.nome, 120)
     .replace(/[\r\n]/g, ' ')
     .trim()
-  const content = textField(row.testo, DOCUMENT_MAX)
+  const content = cutText(row.testo, DOCUMENT_MAX)
     .replace(/\u0000/g, '')
     .trim()
   if (!name || !content) return undefined
@@ -56,7 +50,7 @@ function replyVersions(value: unknown): ReplyVersion[] | undefined {
   for (const item of value) {
     if (!item || typeof item !== 'object') continue
     const row = item as ReplyVersion
-    const content = textField(row.content, 200_000)
+    const content = cutText(row.content, 200_000)
     const error = typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined
     if (!content && !error) continue
     out.push({
@@ -91,7 +85,7 @@ function uiMessage(value: unknown): UiMessage | null {
   return {
     id: row.id.slice(0, 80),
     role: row.role,
-    content: textField(row.content, 200_000),
+    content: cutText(row.content, 200_000),
     image,
     images: Array.isArray(row.images)
       ? row.images
@@ -123,7 +117,7 @@ function conversationFrom(value: unknown): Conversation | null {
   const row = value as Partial<Conversation>
   if (typeof row.id !== 'string' || !row.id) return null
   if (!Array.isArray(row.messages) || !Array.isArray(row.transcript)) return null
-  if (row.messages.length > MESSAGES_MAX || row.transcript.length > TURNS_MAX) return null
+  if (row.messages.length > BACKUP_MESSAGES_MAX || row.transcript.length > BACKUP_TURNS_MAX) return null
   const messages = row.messages.map(uiMessage).filter((item): item is UiMessage => item !== null)
   const transcript = row.transcript.filter((item): item is OllamaMessage => {
     return Boolean(item && typeof item === 'object' && typeof (item as OllamaMessage).role === 'string')
@@ -131,9 +125,9 @@ function conversationFrom(value: unknown): Conversation | null {
   const mode = KNOWN_MODES.has(row.mode as Mode) ? (row.mode as Mode) : 'chat'
   return {
     id: row.id.slice(0, 80),
-    title: textField(row.title, 80).trim() || 'Chat',
+    title: cutText(row.title, 80).trim() || 'Chat',
     mode,
-    model: textField(row.model, 120),
+    model: cutText(row.model, 120),
     webSearch: row.webSearch !== false,
     createdAt: timestamp(row.createdAt),
     updatedAt: timestamp(row.updatedAt),
@@ -167,7 +161,7 @@ export function readBackup(
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
     return { ok: false, errore: texts.notABackup }
   }
-  if (body.conversations.length > CHATS_MAX) return { ok: false, errore: texts.tooManyChats }
+  if (body.conversations.length > BACKUP_CHATS_MAX) return { ok: false, errore: texts.tooManyChats }
   const conversations = body.conversations.map(conversationFrom).filter((item): item is Conversation => item !== null)
   const notebooks = normalizeNotebooks({ quaderni: body.quaderni, quadernoId: body.quadernoId, nota: '' })
   return {

@@ -1,3 +1,4 @@
+import { MAX_AUTOMATIONS } from '../src/shared/limits'
 // Checks the ready-made automations: what they hold, that turning one on does not run it at once,
 // and when they appear in the list of suggestions.
 import assert from 'node:assert/strict'
@@ -9,7 +10,6 @@ import {
   dueTime,
   READY_AUTOMATIONS,
   DIGEST_ID,
-  MAX_AUTOMATIONS,
   normalizeAutomation,
   readyToShow,
   readyLine

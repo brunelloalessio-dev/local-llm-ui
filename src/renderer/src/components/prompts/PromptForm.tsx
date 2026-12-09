@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import { PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from '../../../../shared/prompts'
 import type { PromptResult } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { usePrompts } from './promptsState'
+import { PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from '../../../../shared/limits'
 
 /**
  * The form of one prompt: name and text, with «Save» and, for a saved one, «Delete».

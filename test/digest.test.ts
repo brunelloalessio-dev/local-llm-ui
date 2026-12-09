@@ -23,7 +23,8 @@ import {
   updateSettings
 } from '../src/main/store'
 import { automations as words } from '../src/shared/lingue/it/automations'
-import { MAX_AUTOMATIONS, doneMessage, type Automation } from '../src/shared/automations'
+import { MAX_AUTOMATIONS } from '../src/shared/limits'
+import { doneMessage, type Automation } from '../src/shared/automations'
 import { digestPrompt } from '../src/shared/digest'
 
 // How the fake model behaves: what it answers and whether it looks switched off.

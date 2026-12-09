@@ -1,8 +1,8 @@
-import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/attachments'
 import { prepareDocument } from '../../textDocument'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
 
 /**
  * How files picked or pasted in the composer end up in the message being written.

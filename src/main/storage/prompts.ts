@@ -1,6 +1,7 @@
-import { MAX_PROMPTS, normalizePrompt, type SavedPrompt } from '../../shared/prompts'
+import { normalizePrompt, type SavedPrompt } from '../../shared/prompts'
 import { data } from './state'
 import { persist } from './disk'
+import { MAX_PROMPTS } from '../../shared/limits'
 
 /**
  * The saved prompts.

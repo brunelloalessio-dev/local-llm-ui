@@ -1,9 +1,10 @@
 import { FolderPlus } from 'lucide-react'
-import { MAX_PROJECTS, projectsOf } from '../../../../shared/notebooks'
+import { projectsOf } from '../../../../shared/notebooks'
 import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { ProjectFolder } from './ProjectFolder'
 import { useChatList, useSidebarCommands } from './sidebarState'
+import { MAX_PROJECTS } from '../../../../shared/limits'
 
 /**
  * The «Projects» heading with the button for a new one, and the folders.
