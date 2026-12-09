@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.29.0 — 2026-12-09
+
+- **La schermata «Cosa c'è di nuovo» è più veloce:** una piccola candela si accende, un alone caldo si apre dietro il testo e le righe compaiono in meno di un secondo.
+
 ## 1.28.0 — 2026-12-09
 
 - **Rifare una risposta con un altro modello:** la freccia accanto a «Rifai» elenca i modelli sul computer; la chat poi continua con quello. Tra le versioni di una risposta si vede quale modello l'ha scritta.

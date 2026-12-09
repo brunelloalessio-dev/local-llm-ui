@@ -110,3 +110,45 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* The news sheet: --accensione is when the candle lights; the lines follow every 60 ms. */
+.novita-fiamma {
+  animation: novita-fiamma 300ms ease-out var(--accensione, 200ms) both;
+}
+
+.novita-alone {
+  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(231, 163, 58, 0.22), transparent 70%);
+  animation: novita-alone 500ms ease-out var(--accensione, 200ms) both;
+}
+
+.novita {
+  animation: novita 150ms ease-out calc(var(--accensione, 200ms) + 120ms + var(--n, 0) * 60ms) both;
+}
+
+@keyframes novita-fiamma {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes novita-alone {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes novita {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ! After the rules above: same specificity, the last one wins. */
+@media (prefers-reduced-motion: reduce) {
+  .novita,
+  .novita-fiamma,
+  .novita-alone {
+    animation: none;
+  }
+}
