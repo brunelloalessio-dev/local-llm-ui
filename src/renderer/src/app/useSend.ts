@@ -1,15 +1,114 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { withAttachments, attachmentsOf, withPhotos, photosOf } from '../../../shared/attachments'
-import { linguaDa, TESTI } from '../../../shared/lingue/index'
+import { attachmentsOf, photosOf } from '../../../shared/attachments'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { Conversation, Attachment, PersistedState, ReplyVersion } from '../../../shared/types'
-import { attachFromComputer } from '../computerAttachments'
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
+import { absorbNamedFiles, keptReplies, withOutgoing } from './outgoing'
 import type { Composer } from './useComposer'
 import type { ReplyState } from './useReplyEvents'
-import { MAX_PHOTOS } from '../../../shared/limits'
+
+/** What `deliver` needs from the screen. The hook keeps the ref; the rest is already in its arguments. */
+type SendEnv = {
+  state: PersistedState | null
+  setState: Dispatch<SetStateAction<PersistedState | null>>
+  composer: Composer
+  reply: ReplyState
+  reading: { current: boolean }
+  waitingRef: RefObject<SentMessage | null>
+  lastSent: RefObject<SentMessage | null>
+}
+
+/**
+ * Sends a message: shows it at once with an empty answer under it, then asks the computer.
+ * Does nothing while another answer is being written.
+ *
+ * @param env The screen: chats, the message box and the answer in progress.
+ * @param text Text to send; when omitted, what is in the message box.
+ * @param source State to start from, when the one on screen is out of date.
+ * @param images Photos to send; omitted means the attached ones.
+ * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
+ * @param versions Earlier answers to keep, when retrying.
+ * @returns Resolves when the message is handed to the computer, or right away if nothing was sent.
+ * @example void deliver(env, 'Hello', undefined, [], null) // text only
+ */
+async function deliver(
+  env: SendEnv,
+  text?: string,
+  source?: PersistedState,
+  images?: string[],
+  attachedDocs?: Attachment[] | null,
+  versions?: ReplyVersion[]
+) {
+  const { state, setState, composer, reply, reading, waitingRef, lastSent } = env
+  const { streaming, setStreaming, streamingRef, setActivity, setNotice } = reply
+  const { draft, photo, documents, idleMode, idleSearch, setHint, setWaiting } = composer
+  let attached = images === undefined ? photo : images
+  let docs = attachedDocs === undefined ? documents : attachedDocs || []
+  const content = (text ?? draft).trim()
+  const base = source ?? state
+  if ((!content && !attached.length && !docs.length) || streaming || !base) return
+  // ! Only for what is typed in the box: a suggestion from the model must never open files.
+  if (text === undefined && content) {
+    const taken = await absorbNamedFiles(reading, content, attached, docs, base, setHint)
+    if (!taken) return
+    attached = taken.attached
+    docs = taken.docs
+  }
+  let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
+  if (!conversation) {
+    const snapshot = await window.lume.createConversation(baseNotebook(base.settings.quaderni).id)
+    conversation = snapshot.conversations.find((item) => item.id === snapshot.activeId) ?? null
+    if (conversation) setState(snapshot)
+  }
+  if (!conversation) return
+  const mode = conversation?.mode ?? idleMode
+  const webSearch = conversation?.webSearch ?? idleSearch
+  const model = conversation?.model || base.settings.defaultModel
+  const userId = newId()
+  const assistantId = newId()
+  const conversationId = conversation.id
+  composer.clear()
+  setHint('')
+  setWaiting(false)
+  waitingRef.current = null
+  lastSent.current = { conversationId, text: content, images: attached, documenti: docs }
+  setNotice('')
+  streamingRef.current = { conversationId, messageId: assistantId }
+  setStreaming({ conversationId, messageId: assistantId })
+  setActivity('Attendo il modello…')
+  setState((current) =>
+    withOutgoing(current, {
+      source,
+      conversation,
+      conversationId,
+      mode,
+      model,
+      webSearch,
+      content,
+      docs,
+      userId,
+      assistantId,
+      attached,
+      versions
+    })
+  )
+  window.lume.startChat({
+    conversationId,
+    userId,
+    assistantId,
+    text: content,
+    // `image` too: a computer not yet updated reads only that one.
+    image: attached[0],
+    images: attached.length ? attached : undefined,
+    documenti: docs.length ? docs : undefined,
+    versioni: versions?.length ? versions : undefined,
+    mode,
+    model,
+    webSearch
+  })
+}
 
 /**
  * Sending a message, and taking the last turn back to edit or retry it.
@@ -40,147 +139,35 @@ export function useSend({
   waitingRef: RefObject<SentMessage | null>
   lastSent: RefObject<SentMessage | null>
 }) {
-  const { streaming, setStreaming, streamingRef, setActivity, setNotice, mergeSnapshot } = reply
+  const { streaming, mergeSnapshot } = reply
   // True while the files named in a message are being read, so a second Enter does not send twice.
   const readingRef = useRef(false)
-  const { draft, photo, documents, idleMode, idleSearch, setHint, setWaiting } = composer
 
   /**
-   * Sends a message: shows it at once with an empty answer under it, then asks the computer.
-   * Does nothing while another answer is being written.
+   * Sends what is in the box, or the text given to it.
    *
    * @param text Text to send; when omitted, what is in the message box.
    * @param source State to start from, when the one on screen is out of date.
    * @param images Photos to send; omitted means the attached ones.
    * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
    * @param versions Earlier answers to keep, when retrying.
-   * @example void send('Hello', undefined, [], null) // text only
+   * @returns The same promise as `deliver`.
    */
-  async function send(
+  function send(
     text?: string,
     source?: PersistedState,
     images?: string[],
     attachedDocs?: Attachment[] | null,
     versions?: ReplyVersion[]
   ) {
-    let attached = images === undefined ? photo : images
-    let docs = attachedDocs === undefined ? documents : attachedDocs || []
-    const content = (text ?? draft).trim()
-    const base = source ?? state
-    if ((!content && !attached.length && !docs.length) || streaming || !base) return
-    // ! Only for what is typed in the box: a suggestion from the model must never open files.
-    if (text === undefined && content && window.lume.guardaPercorsi) {
-      if (readingRef.current) return
-      readingRef.current = true
-      try {
-        const already = { documenti: docs.map((doc) => doc.nome), foto: attached.length >= MAX_PHOTOS }
-        const modelName =
-          base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
-        const inspected = await window.lume.guardaPercorsi(content, already, modelName)
-        if (inspected.esito === 'annulla') return
-        if (inspected.esito === 'errore') return setHint(inspected.errore)
-        if (inspected.esito === 'letti') {
-          const merged = await attachFromComputer(
-            inspected.elementi,
-            attached,
-            docs,
-            TESTI[linguaDa(base.settings.lingua, navigator.language)].allegati
-          )
-          attached = merged.foto
-          docs = merged.documenti
-        }
-      } catch (error) {
-        return setHint(error instanceof Error ? error.message : 'Non riesco a leggere quel file.')
-      } finally {
-        readingRef.current = false
-      }
-    }
-    let conversation = base.conversations.find((item) => item.id === base.activeId) ?? null
-    if (!conversation) {
-      const snapshot = await window.lume.createConversation(baseNotebook(base.settings.quaderni).id)
-      conversation = snapshot.conversations.find((item) => item.id === snapshot.activeId) ?? null
-      if (conversation) setState(snapshot)
-    }
-    if (!conversation) return
-    const mode = conversation?.mode ?? idleMode
-    const webSearch = conversation?.webSearch ?? idleSearch
-    const model = conversation?.model || base.settings.defaultModel
-    const userId = newId()
-    const assistantId = newId()
-    const conversationId = conversation.id
-    composer.clear()
-    setHint('')
-    setWaiting(false)
-    waitingRef.current = null
-    lastSent.current = { conversationId, text: content, images: attached, documenti: docs }
-    setNotice('')
-    streamingRef.current = { conversationId, messageId: assistantId }
-    setStreaming({ conversationId, messageId: assistantId })
-    setActivity('Attendo il modello…')
-    setState((current) => {
-      const origin = source ?? current
-      if (!origin) return current
-      const exists = origin.conversations.some((item) => item.id === conversationId)
-      const list = exists ? origin.conversations : [conversation, ...origin.conversations]
-      return {
-        ...(current ?? origin),
-        settings: origin.settings,
-        activeId: conversationId,
-        conversations: list.map((item) =>
-          item.id === conversationId
-            ? {
-                ...item,
-                mode,
-                model,
-                webSearch,
-                title:
-                  item.title === 'Nuova chat'
-                    ? (
-                        content ||
-                        docs[0]?.nome ||
-                        TESTI[linguaDa(origin.settings.lingua, navigator.language)].computer.photoTitle
-                      )
-                        .replace(/\s+/g, ' ')
-                        .trim()
-                        .slice(0, 48)
-                    : item.title,
-                messages: [
-                  ...item.messages,
-                  {
-                    id: userId,
-                    role: 'user' as const,
-                    content,
-                    ...withPhotos(attached),
-                    ...withAttachments(docs)
-                  },
-                  {
-                    id: assistantId,
-                    role: 'assistant' as const,
-                    content: '',
-                    traces: [],
-                    modello: model,
-                    versioni: versions?.length ? versions : undefined
-                  }
-                ]
-              }
-            : item
-        )
-      }
-    })
-    window.lume.startChat({
-      conversationId,
-      userId,
-      assistantId,
-      text: content,
-      // `image` too: a computer not yet updated reads only that one.
-      image: attached[0],
-      images: attached.length ? attached : undefined,
-      documenti: docs.length ? docs : undefined,
-      versioni: versions?.length ? versions : undefined,
-      mode,
-      model,
-      webSearch
-    })
+    return deliver(
+      { state, setState, composer, reply, reading: readingRef, waitingRef, lastSent },
+      text,
+      source,
+      images,
+      attachedDocs,
+      versions
+    )
   }
 
   /** Takes back the last turn and puts the message in the box again, to change it. */
@@ -198,22 +185,7 @@ export function useSend({
    */
   async function retryLast(model?: string) {
     if (!active || streaming) return
-    const lastReply = [...active.messages].reverse().find((message) => message.role === 'assistant')
-    const kept = [
-      ...(lastReply?.versioni || []),
-      lastReply && (lastReply.content || lastReply.error)
-        ? {
-            content: lastReply.content,
-            thinking: lastReply.thinking,
-            traces: lastReply.traces,
-            ragionato: lastReply.ragionato,
-            error: lastReply.error,
-            modello: lastReply.modello
-          }
-        : null
-    ]
-      .filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error)))
-      .slice(-2)
+    const kept = keptReplies(active.messages)
     // A model picked for the retry becomes the chat's one, so the next answers use it too.
     if (model && model !== active.model) await window.lume.patchConversation(active.id, { model })
     const result = await window.lume.rewindLastTurn(active.id)

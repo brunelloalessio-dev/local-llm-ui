@@ -168,6 +168,95 @@ export function useReplyEvents({
   }
 
   /**
+   * Puts a tool trace on its message.
+   *
+   * @param event The trace and where it goes.
+   */
+  function applyTrace(event: Extract<ChatEvent, { type: 'trace' }>) {
+    setState((current) => {
+      if (!current) return current
+      return {
+        ...current,
+        conversations: current.conversations.map((conversation) => {
+          if (conversation.id !== event.conversationId) return conversation
+          return {
+            ...conversation,
+            messages: conversation.messages.map((message) =>
+              message.id === event.messageId
+                ? { ...message, traces: setEntry(message.traces || [], event.trace, event.indice) }
+                : message
+            )
+          }
+        })
+      }
+    })
+  }
+
+  /**
+   * Puts the follow-ups and the proposed facts on the answer, and the title on the chat.
+   *
+   * @param event The tail of a reply.
+   */
+  function applyTail(event: Extract<ChatEvent, { type: 'coda' }>) {
+    setState((current) => {
+      const updated = patchMessage(current, event.conversationId, event.messageId, (message) => ({
+        ...message,
+        seguiti: event.seguiti,
+        memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
+      }))
+      if (!updated || !event.titolo) return updated
+      const title = event.titolo
+      return {
+        ...updated,
+        conversations: updated.conversations.map((conversation) =>
+          conversation.id === event.conversationId ? { ...conversation, title: title } : conversation
+        )
+      }
+    })
+  }
+
+  /**
+   * An answer that failed. A busy computer puts the message back in the box; a lost one waits
+   * to be sent again.
+   *
+   * @param event The error.
+   */
+  function applyFailure(event: Extract<ChatEvent, { type: 'error' }>) {
+    if (event.occupato) {
+      // The message did not get in: it goes back to the box, and the screen follows the answer in progress.
+      const sent = lastSent.current
+      lastSent.current = null
+      endReply()
+      if (sent) composer.fill(sent.text, sent.images, sent.documenti)
+      setNotice(event.message)
+      resync()
+      return
+    }
+    if (isFollowed(event.conversationId)) endReply()
+    // It never reached the computer: keep it and send it once reconnected.
+    if (event.perso && lastSent.current) {
+      const sent = lastSent.current
+      lastSent.current = null
+      waitingRef.current = sent
+      composer.setWaiting(true)
+      composer.fill(sent.text, sent.images, sent.documenti)
+      setDisconnected(true)
+      return
+    }
+    if (window.lume.kind === 'remote' && saysUnreachable(event.message)) setDisconnected(true)
+    if (event.conversation) {
+      setState((current) => replaceConversation(current, event.conversation!))
+      return
+    }
+    setState((current) =>
+      patchMessage(current, event.conversationId, event.messageId, (message) => ({
+        ...message,
+        error: event.message
+      }))
+    )
+  }
+
+  /**
    * Applies one event of the computer to the screen.
    *
    * @param event Start, piece of text, activity, end, error or a request to read again.
@@ -212,41 +301,11 @@ export function useReplyEvents({
       flush()
     }
     if (event.type === 'trace') {
-      setState((current) => {
-        if (!current) return current
-        return {
-          ...current,
-          conversations: current.conversations.map((conversation) => {
-            if (conversation.id !== event.conversationId) return conversation
-            return {
-              ...conversation,
-              messages: conversation.messages.map((message) =>
-                message.id === event.messageId
-                  ? { ...message, traces: setEntry(message.traces || [], event.trace, event.indice) }
-                  : message
-              )
-            }
-          })
-        }
-      })
+      applyTrace(event)
       return
     }
     if (event.type === 'coda') {
-      setState((current) => {
-        const updated = patchMessage(current, event.conversationId, event.messageId, (message) => ({
-          ...message,
-          seguiti: event.seguiti,
-          memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
-        }))
-        if (!updated || !event.titolo) return updated
-        const title = event.titolo
-        return {
-          ...updated,
-          conversations: updated.conversations.map((conversation) =>
-            conversation.id === event.conversationId ? { ...conversation, title: title } : conversation
-          )
-        }
-      })
+      applyTail(event)
       return
     }
     if (event.type === 'done' || event.type === 'aborted') {
@@ -257,44 +316,7 @@ export function useReplyEvents({
       setState((current) => replaceConversation(current, event.conversation))
       return
     }
-    if (event.type === 'error') {
-      if (event.occupato) {
-        // The message did not get in: it goes back to the box, and the screen follows the answer in progress.
-        const sent = lastSent.current
-        lastSent.current = null
-        endReply()
-        if (sent) {
-          composer.fill(sent.text, sent.images, sent.documenti)
-        }
-        setNotice(event.message)
-        resync()
-        return
-      }
-      if (isFollowed(event.conversationId)) endReply()
-      // It never reached the computer: keep it and send it once reconnected.
-      if (event.perso && lastSent.current) {
-        const sent = lastSent.current
-        lastSent.current = null
-        waitingRef.current = sent
-        composer.setWaiting(true)
-        composer.fill(sent.text, sent.images, sent.documenti)
-        setDisconnected(true)
-        return
-      }
-      if (window.lume.kind === 'remote' && saysUnreachable(event.message)) {
-        setDisconnected(true)
-      }
-      if (event.conversation) {
-        setState((current) => replaceConversation(current, event.conversation!))
-        return
-      }
-      setState((current) =>
-        patchMessage(current, event.conversationId, event.messageId, (message) => ({
-          ...message,
-          error: event.message
-        }))
-      )
-    }
+    if (event.type === 'error') applyFailure(event)
   }
 
   return {

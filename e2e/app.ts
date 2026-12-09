@@ -20,6 +20,8 @@ export type Extra = {
   firstStart?: boolean
   language?: 'it' | 'en'
   news?: boolean
+  /** Title of a page already read, long enough that its text leaves the context at startup. */
+  droppedPage?: string
 }
 
 /** What a test receives. */
@@ -59,6 +61,20 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
     { role: 'user', content: 'Come funziona un faro?' },
     { role: 'assistant', content: 'Una lente raccoglie la luce della lampada in un fascio.' }
   ]
+  // Long enough for compactPages to replace it at startup, which is what the memory warning looks at.
+  const readPage = extra.droppedPage
+    ? [
+        {
+          role: 'tool',
+          tool_name: 'fetch_page',
+          content: JSON.stringify({
+            title: extra.droppedPage,
+            url: 'https://esempio.test/pagina',
+            content: 'x'.repeat(400)
+          })
+        }
+      ]
+    : []
   const others = (extra.chats ?? []).map((chat) => {
     const when = time - chat.daysAgo * 86_400_000
     const messages = [
@@ -93,12 +109,12 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
         title: SEEDED_TITLE,
         mode: 'chat',
         model: FAKE_MODEL,
-        webSearch: false,
+        webSearch: Boolean(extra.droppedPage),
         createdAt: time,
         updatedAt: time,
         quadernoId: 'personale',
         messages: turn.map((message, i) => ({ id: `faro-${i}`, ...message })),
-        transcript: turn
+        transcript: [...turn, ...readPage]
       },
       ...others
     ],
