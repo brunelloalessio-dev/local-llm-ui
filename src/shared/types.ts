@@ -1,6 +1,7 @@
 import type { SceltaLingua } from './lingue/index'
 import type { Automation } from './automations'
 import type { RunOutcome } from './digest'
+import type { FoundServer } from './localServers'
 
 /** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -410,4 +411,6 @@ export type SetupApi = {
   /** True the first time: then the two questions must be asked. */
   primaVolta: () => Promise<boolean>
   sceltaFatta: () => Promise<void>
+  /** LM Studio or Jan already running on this computer. */
+  trovaServer: () => Promise<FoundServer[]>
 }

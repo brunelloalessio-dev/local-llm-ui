@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.25.0 — 2026-12-09
+
+- Se **LM Studio o Jan** sono già aperti sul computer, Fioca li trova da sola: in Impostazioni → Modello compare «Usa LM Studio» (o Jan) e un tocco imposta indirizzo e modello.
+
 ## 1.24.0 — 2026-12-08
 
 - Dopo un aggiornamento, **una schermata dice cosa c’è di nuovo**, una volta sola, sul computer e sul telefono. Si riapre da Impostazioni → Novità.

@@ -8,6 +8,7 @@ import { existsSync, readdirSync } from 'fs'
 import { statfs } from 'fs/promises'
 import { totalmem } from 'os'
 import { dirname, join } from 'path'
+import { findLocalServers } from './localServers'
 import { isInstalled, recommendedModel } from '../shared/recommendedModel'
 import { isVersionEnough } from '../shared/python'
 import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
@@ -392,5 +393,6 @@ export const SETUP: SetupApi = {
   prova: tryModel,
   preparaRicerca: prepareSearch,
   primaVolta: async () => isFirstRun(),
-  sceltaFatta: async () => markChosen()
+  sceltaFatta: async () => markChosen(),
+  trovaServer: findLocalServers
 }

@@ -97,7 +97,7 @@ The first time you open Fioca you choose how long chats are kept: **forever** (a
 
 Something wrong, or an idea? [Write it here](https://github.com/brunelloalessio-dev/local-llm-ui/issues/new/choose) (the forms are in Italian; English is fine too). Do not paste chats or personal data: the page is public.
 
-Instead of Ollama you can also use a server that speaks the OpenAI format (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter).
+Instead of Ollama you can also use a server that speaks the OpenAI format (LM Studio, Jan, llama.cpp, vLLM, OpenAI, OpenRouter).
 
 ## License
 

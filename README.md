@@ -94,7 +94,7 @@ Alla prima apertura scegli quanto restano le chat: **per sempre** (già segnato)
 
 Qualcosa non va, o hai un'idea? [Scrivilo qui](https://github.com/brunelloalessio-dev/local-llm-ui/issues/new/choose). Non incollare chat o dati personali: la pagina è pubblica.
 
-Si può usare anche un server in formato OpenAI (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter) al posto di Ollama.
+Si può usare anche un server in formato OpenAI (LM Studio, Jan, llama.cpp, vLLM, OpenAI, OpenRouter) al posto di Ollama.
 
 ## Licenza
 

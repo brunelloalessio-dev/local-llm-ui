@@ -1,4 +1,5 @@
 import { Select } from '../common/Select'
+import { FoundServers } from './FoundServers'
 import { Field } from './Field'
 import { leavesComputer } from './leavesComputer'
 import { SettingsGroup } from './SettingsGroup'
@@ -37,6 +38,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
           </SettingRow>
           {form.provider === 'openai' ? (
             <>
+              {window.lume.preparazione && <FoundServers />}
               <Field label={t.server.indirizzo} hint={t.server.indirizzoNota}>
                 <input
                   value={form.openaiBaseUrl || ''}

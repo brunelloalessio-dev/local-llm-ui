@@ -22,7 +22,9 @@ export const impostazioni = {
   controlla: { nome: 'Controlla che sia tutto a posto', nota: 'Ollama, modello, ricerca web e telefono, uno per uno.' },
   server: {
     nome: 'Server del modello',
-    nota: 'Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, llama.cpp, vLLM.',
+    nota: 'Se non sai cosa scegliere, lascia Ollama. Formato OpenAI: LM Studio, Jan, llama.cpp, vLLM.',
+    trovati: 'Trovati su questo computer',
+    usa: (nome: string, modelli: number) => `Usa ${nome} (${modelli === 1 ? '1 modello' : `${modelli} modelli`})`,
     formatoOpenAI: 'Formato OpenAI',
     indirizzo: 'Indirizzo del server',
     indirizzoNota: 'Per LM Studio di solito è http://127.0.0.1:1234/v1.',

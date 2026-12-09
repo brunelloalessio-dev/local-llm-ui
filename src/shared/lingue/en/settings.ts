@@ -24,7 +24,9 @@ export const impostazioni: Testi['impostazioni'] = {
   controlla: { nome: 'Check that everything works', nota: 'Ollama, model, web search and phone, one by one.' },
   server: {
     nome: 'Model server',
-    nota: 'If you don’t know what to pick, keep Ollama. OpenAI format: LM Studio, llama.cpp, vLLM.',
+    nota: 'If you don’t know what to pick, keep Ollama. OpenAI format: LM Studio, Jan, llama.cpp, vLLM.',
+    trovati: 'Found on this computer',
+    usa: (nome: string, modelli: number) => `Use ${nome} (${modelli === 1 ? '1 model' : `${modelli} models`})`,
     formatoOpenAI: 'OpenAI format',
     indirizzo: 'Server address',
     indirizzoNota: 'For LM Studio it is usually http://127.0.0.1:1234/v1.',

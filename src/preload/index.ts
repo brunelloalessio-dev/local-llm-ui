@@ -54,7 +54,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     prova: () => ipcRenderer.invoke('preparazione', 'prova'),
     preparaRicerca: () => ipcRenderer.invoke('preparazione', 'preparaRicerca'),
     primaVolta: () => ipcRenderer.invoke('preparazione', 'primaVolta'),
-    sceltaFatta: () => ipcRenderer.invoke('preparazione', 'sceltaFatta')
+    sceltaFatta: () => ipcRenderer.invoke('preparazione', 'sceltaFatta'),
+    trovaServer: () => ipcRenderer.invoke('preparazione', 'trovaServer')
   }
 }
 
