@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.36.0 — 2026-12-09
+
+- **Aggiungere un appuntamento al Calendario:** in Impostazioni › Generali, sotto «Calendario», «Proponi eventi» (spento di partenza). Chiedi «ricordami il dentista giovedì alle 9:30» e compare una scheda con il giorno, l'ora e il titolo: l'evento entra nel Calendario solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono. Solo sul Mac.
+
 ## 1.35.0 — 2026-12-09
 
 - **Permesso del Calendario dopo un aggiornamento:** se hai installato Fioca dal sito, in Impostazioni › Generali, con il Calendario acceso, compare un avviso giallo: dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso. Il tasto «Apri Impostazioni di Sistema» porta alla pagina dei Calendari.

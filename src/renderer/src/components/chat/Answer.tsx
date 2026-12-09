@@ -3,6 +3,7 @@ import { AnswerToolbar } from './AnswerToolbar'
 import { AnswerVersions } from './AnswerVersions'
 import { AnswerViewContext } from './answerView'
 import { AutomationCard } from './AutomationCard'
+import { EventCard } from './EventCard'
 import { BranchNote } from './BranchNote'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
@@ -34,6 +35,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <FollowUps />
         <MemoryProposal />
         {!streaming && message.automazione && <AutomationCard message={message} />}
+        {!streaming && message.calendarEvent && <EventCard message={message} />}
         <AnswerToolbar />
         <BranchNote />
         <RetryEmpty />

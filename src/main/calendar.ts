@@ -3,6 +3,7 @@ import { execFile } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
+import { parseCreation, type CreationResult, type EventProposal } from '../shared/calendarEvent'
 
 /** The helper may wait for the user to answer the permission dialog. */
 const HELPER_TIMEOUT_MS = 100_000
@@ -44,6 +45,36 @@ export function readCalendar(first: number, last: number, signal: AbortSignal): 
         }
         resolve(parseCalendarReading(stdout))
       }
+    )
+    child.stdin?.end()
+  })
+}
+
+/**
+ * Adds one event to the Mac's Calendar, through the helper.
+ * ! Called only from the click on a card (`decideEvent`): the model never reaches it.
+ *
+ * @param event - the proposal the user confirmed
+ * @param signal - Stop ends the helper
+ * @returns the calendar it went into, or the reason it was not added
+ */
+export function createCalendarEvent(event: EventProposal, signal: AbortSignal): Promise<CreationResult | 'no-helper'> {
+  const helper = calendarHelperPath()
+  if (!helper) return Promise.resolve('no-helper')
+  return new Promise((resolve) => {
+    const child = execFile(
+      helper,
+      [
+        'create',
+        event.title,
+        event.start,
+        event.end,
+        event.allDay ? '1' : '0',
+        event.location ?? '',
+        event.notes ?? ''
+      ],
+      { timeout: HELPER_TIMEOUT_MS, maxBuffer: 100_000, signal },
+      (error, stdout) => resolve(error && !stdout ? { error: 'internal' } : parseCreation(stdout))
     )
     child.stdin?.end()
   })

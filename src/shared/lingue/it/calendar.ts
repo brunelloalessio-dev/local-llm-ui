@@ -26,9 +26,28 @@ export const calendar = {
     noHelper: 'Manca il programma che legge il Calendario: aggiorna Fioca.',
     failed: 'Il Calendario non si è letto.'
   },
+  /** The card under an answer that proposes an event, and what the computer says when it cannot add it. */
+  event: {
+    gone: 'Questa scheda non c’è più.',
+    off: 'Aggiungere eventi al Calendario è spento nelle Impostazioni.',
+    noHelper: 'Manca il programma che scrive nel Calendario: aggiorna Fioca.',
+    cardTitle: 'Aggiungere al Calendario?',
+    add: 'Aggiungi',
+    no: 'Non ora',
+    added: 'Aggiunto al Calendario.',
+    dropped: 'Non aggiunto.',
+    defaultCalendar: 'Calendario predefinito',
+    allDay: 'tutto il giorno',
+    /** Short names, month 0 is January, weekday 0 is Sunday. */
+    months: ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'],
+    weekdays: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
+  },
   settings: {
+    writeTitle: 'Proponi eventi',
+    writeText:
+      'Il modello può proporre un appuntamento: compare una scheda e l’evento entra nel Calendario solo quando premi «Aggiungi». Non cambia né cancella quelli che ci sono.',
     title: 'Calendario',
-    text: 'Il modello può leggere gli appuntamenti del Calendario di questo Mac, solo quando glielo chiedi. Non scrive niente.',
+    text: 'Il modello può leggere gli appuntamenti del Calendario di questo Mac, solo quando glielo chiedi.',
     firstUse: 'Il Mac chiede il permesso la prima volta che serve.',
     online: 'Con il modello online di questa chat gli appuntamenti non vengono letti: uscirebbero dal computer.',
     computerOnly: 'Si accende solo da questo computer; poi anche dal telefono di casa il modello può leggerlo.',

@@ -160,6 +160,15 @@ const CALENDAR_HINT =
   'può essere che la lettura sia spenta nelle Impostazioni, che il modello sia online, o che la ricerca web sia accesa. ' +
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
 
+/**
+ * Tells the model how to add an appointment. Fixed text, like the others: the tool itself is
+ * offered only when the Calendar's write switch is on.
+ */
+const EVENT_HINT =
+  "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento: non scrive niente, l'utente vede una scheda e conferma lui. " +
+  "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già nel Calendario. " +
+  "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che aggiungere eventi è spento nelle Impostazioni."
+
 /** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
@@ -235,6 +244,7 @@ export function systemPrompt(
       webSearch ? UNTRUSTED_WARNING : '',
       CALCULATOR_HINT,
       CALENDAR_HINT,
+      EVENT_HINT,
       canPropose ? AUTOMATION_HINT : '',
       tone,
       date,

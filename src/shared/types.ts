@@ -2,6 +2,7 @@ import type { SceltaLingua } from './lingue/index'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
+import type { EventOnMessage } from './calendarEvent'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
@@ -52,6 +53,8 @@ export type Settings = {
   apriAllAvvio: boolean
   /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
   calendarOn: boolean
+  /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
+  calendarWriteOn: boolean
   /** Off: port 8787 is on the home network. On: only this computer. */
   soloMac: boolean
   /** Off: other devices get in without a code. On: the link from the computer is needed. */
@@ -121,6 +124,8 @@ export type UiMessage = {
   memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
   /** An automation the model proposed in this answer, and what was decided. */
   automazione?: ProposalOnMessage
+  /** An event the model proposed for the Calendar in this answer, and what was decided. */
+  calendarEvent?: EventOnMessage
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
@@ -353,6 +358,8 @@ export type LumeApi = {
     messageId: string,
     scelta: 'crea' | 'no' | 'cambia'
   ) => Promise<AutomationResult>
+  /** Answers the card of a proposed Calendar event: add it or drop it. */
+  decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (

@@ -1,0 +1,91 @@
+// The event the model proposes for the Calendar: how its call is read, when the tool is offered,
+// and that nothing is written until the user presses «Add» (these tests never reach the real Calendar).
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { eventFromArgs, parseCreation, EVENT_TOOL } from '../src/shared/calendarEvent'
+import { EVENT_TITLE_MAX } from '../src/shared/limits'
+import { toolsFor } from '../src/main/ollama'
+import { createService } from '../src/main/service'
+import { calendarWriteOn } from '../src/main/reply/calendarCall'
+import { defaultSettings } from '../src/main/storage/settings'
+import { createConversation, getConversation, loadStore, saveConversation } from '../src/main/store'
+
+loadStore()
+
+test('a timed event gets the asked duration, or an hour', () => {
+  assert.deepEqual(eventFromArgs({ titolo: ' Dentista ', inizio: '2026-12-10 09:30', durata_minuti: 45 }), {
+    proposal: { title: 'Dentista', start: '2026-12-10 09:30', end: '2026-12-10 10:15', allDay: false }
+  })
+  const hour = eventFromArgs({ titolo: 'A', inizio: '2026-12-10 23:30', luogo: 'Via Roma', note: 'Porta la tessera' })
+  assert.deepEqual(hour, {
+    proposal: {
+      title: 'A',
+      start: '2026-12-10 23:30',
+      end: '2026-12-11 00:30',
+      allDay: false,
+      location: 'Via Roma',
+      notes: 'Porta la tessera'
+    }
+  })
+})
+
+test('a day without a time, or tutto_il_giorno, is an all-day event', () => {
+  assert.deepEqual(eventFromArgs({ titolo: 'Ferie', inizio: '2026-12-24', fine: '2026-12-26' }), {
+    proposal: { title: 'Ferie', start: '2026-12-24', end: '2026-12-26', allDay: true }
+  })
+  assert.deepEqual(eventFromArgs({ titolo: 'Festa', inizio: '2026-12-25 10:00', tutto_il_giorno: true }), {
+    proposal: { title: 'Festa', start: '2026-12-25', end: '2026-12-25', allDay: true }
+  })
+})
+
+test('what cannot be an event comes back as a reason for the model', () => {
+  const reason = (args: Record<string, unknown>) => 'errore' in eventFromArgs(args)
+  assert.equal(reason({ inizio: '2026-12-10 09:00' }), true)
+  assert.equal(reason({ titolo: 'A' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: '2026-02-30 09:00' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: '2026-12-10 25:00' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: 'domani alle 9' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: '2026-12-10 09:00', fine: '2026-12-10 08:00' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: '2026-12-10 09:00', fine: '2026-12-12 09:00' }), true)
+  assert.equal(reason({ titolo: 'A', inizio: '2026-12-10', fine: '2026-12-09' }), true)
+})
+
+test('a long title is cut', () => {
+  const result = eventFromArgs({ titolo: 'x'.repeat(500), inizio: '2026-12-10 09:00' })
+  assert.ok('proposal' in result && result.proposal.title.length === EVENT_TITLE_MAX)
+})
+
+test('the helper answer becomes a calendar name, an error, or "internal"', () => {
+  assert.deepEqual(parseCreation('{"ok":true,"calendar":"Personale"}\n'), { ok: true, calendar: 'Personale' })
+  assert.deepEqual(parseCreation('{"error":"no-calendar"}'), { error: 'no-calendar' })
+  assert.deepEqual(parseCreation('rumore'), { error: 'internal' })
+})
+
+test('the event tool is offered only when asked for, and the switch needs the reading switch', () => {
+  const names = (events: boolean) => toolsFor(5, true, true, false, events).map((tool) => tool.function.name)
+  assert.equal(names(false).includes(EVENT_TOOL), false)
+  assert.equal(names(true).includes(EVENT_TOOL), true)
+  assert.equal(defaultSettings().calendarWriteOn, false)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarWriteOn: true }), false)
+  assert.equal(calendarWriteOn({ ...defaultSettings(), calendarOn: true }), false)
+})
+
+test('«Non ora» drops the card, and «Aggiungi» with the switch off writes nothing', async () => {
+  const service = createService(() => {})
+  const chat = createConversation({})
+  const proposal = { title: 'Dentista', start: '2026-12-10 09:30', end: '2026-12-10 10:30', allDay: false }
+  chat.messages.push(
+    { id: 'e1', role: 'assistant', content: 'Ecco', calendarEvent: { state: 'proposed', proposal } },
+    { id: 'e2', role: 'assistant', content: 'Ecco', calendarEvent: { state: 'proposed', proposal } }
+  )
+  saveConversation(chat)
+  const answer = (id: string, scelta: string) =>
+    service.decidiEvento({ conversationId: chat.id, messageId: id, scelta }, { remoto: false }) as Promise<{
+      ok: boolean
+    }>
+  assert.equal((await answer('e1', 'aggiungi')).ok, false)
+  assert.equal(getConversation(chat.id)?.messages[0].calendarEvent?.state, 'proposed')
+  assert.equal((await answer('e2', 'no')).ok, true)
+  assert.equal(getConversation(chat.id)?.messages[1].calendarEvent?.state, 'dropped')
+  assert.equal((await answer('nope', 'no')).ok, false)
+})

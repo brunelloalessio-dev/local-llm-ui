@@ -1,4 +1,5 @@
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
+import { EVENT_TOOL } from '../shared/calendarEvent'
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
 import { externalService } from '../shared/modelLocation'
 import { CALENDAR_MAX_DAYS } from '../shared/limits'
@@ -102,6 +103,34 @@ const CALENDAR_TOOL_DEF: ToolDef = {
   }
 }
 
+/** The tool that proposes an event for the Calendar. It only draws a card: the user adds it. */
+const EVENT_TOOL_DEF: ToolDef = {
+  type: 'function',
+  function: {
+    name: EVENT_TOOL,
+    description:
+      "Propone all'utente un appuntamento da aggiungere al Calendario del Mac (per esempio «ricordami il dentista giovedì alle 9:30»). " +
+      "Non scrive niente e non legge il Calendario: l'utente vede una scheda e conferma lui. Usalo solo se chiede di aggiungere un appuntamento; una scheda per risposta. " +
+      'Le date sono quelle del suo giorno e della sua ora, calcolate da quella di oggi che trovi in fondo al messaggio.',
+    parameters: {
+      type: 'object',
+      properties: {
+        titolo: { type: 'string', description: 'Titolo breve dell’appuntamento.' },
+        inizio: {
+          type: 'string',
+          description: 'Inizio: aaaa-mm-gg HH:MM, per esempio 2026-12-10 09:30. Per un giorno intero solo aaaa-mm-gg.'
+        },
+        fine: { type: 'string', description: 'Fine, nello stesso formato. Se manca si usa la durata.' },
+        durata_minuti: { type: 'integer', description: 'Durata in minuti se non c’è la fine. Predefinita: 60.' },
+        tutto_il_giorno: { type: 'boolean', description: 'true per un evento che dura tutto il giorno.' },
+        luogo: { type: 'string', description: 'Dove, se l’utente lo ha detto.' },
+        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' }
+      },
+      required: ['titolo', 'inizio']
+    }
+  }
+}
+
 /**
  * The tools to offer. The calculator is always there; search and page reading only with web on;
  * the proposal of an automation only where one can be proposed; the Calendar only when asked for.
@@ -110,11 +139,19 @@ const CALENDAR_TOOL_DEF: ToolDef = {
  * @param web - whether web search is on
  * @param canPropose - false inside a chat written by an automation
  * @param calendar - the model may read the Mac's Calendar in this reply
+ * @param events - the model may propose an event for the Calendar
  * @returns the tool definitions
  */
-export function toolsFor(maxResults: number, web: boolean, canPropose = false, calendar = false): ToolDef[] {
+export function toolsFor(
+  maxResults: number,
+  web: boolean,
+  canPropose = false,
+  calendar = false,
+  events = false
+): ToolDef[] {
   const base = canPropose ? [CALCULATOR_TOOL, PROPOSAL_TOOL_DEF] : [CALCULATOR_TOOL]
   if (calendar) base.push(CALENDAR_TOOL_DEF)
+  if (events) base.push(EVENT_TOOL_DEF)
   if (!web) return base
   const n = maxResults
   return [

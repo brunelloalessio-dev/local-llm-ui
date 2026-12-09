@@ -21,6 +21,7 @@ export const SERVER_ONLY_FIELDS = [
   'apiKey',
   'apriAllAvvio',
   'calendarOn',
+  'calendarWriteOn',
   'retentionDays'
 ] as const
 

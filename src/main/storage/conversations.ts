@@ -223,6 +223,9 @@ export function forkConversation(id: string, messageId: string): Conversation | 
   if (last.memoria?.stato === 'proposta') last.memoria = { ...last.memoria, stato: 'scartata' }
   // Same for an automation proposal: the card must not be confirmable twice, once per chat.
   if (last.automazione?.stato === 'proposta') last.automazione = { ...last.automazione, stato: 'scartata' }
+  // Every card of the copy, not only the last: an older one still open could add the event twice.
+  for (const item of copy.messages)
+    if (item.calendarEvent?.state === 'proposed') item.calendarEvent = { ...item.calendarEvent, state: 'dropped' }
   delete copy.contestoToken
   copy.contestoCompatto = copy.transcript.some(isSummary)
   data.conversations.unshift(copy)

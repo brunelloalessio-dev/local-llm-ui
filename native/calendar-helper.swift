@@ -1,12 +1,14 @@
-// Reads events from the Mac's Calendar through EventKit. Read only: it never creates or changes anything.
+// Reads events from the Mac's Calendar, or adds one, through EventKit. It never changes or deletes an existing event.
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
-// Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool} or {"error":"denied"|"restricted"|"timeout"|"bad-args"}.
+//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
+// Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
+// ! `create` is started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
 import EventKit
 import Foundation
 
 /// The most events handed back, and the longest title or place: the model reads all of it.
-// ! Keep equal to CALENDAR_MAX_EVENTS in src/shared/limits.ts.
+// ! Keep equal to CALENDAR_MAX_EVENTS in src/shared/limits.ts. A proposed event may have 160 (EVENT_TITLE_MAX) and 1000 (EVENT_NOTES_MAX).
 let maxEvents = 60
 let maxText = 120
 
@@ -24,34 +26,68 @@ func wait(seconds: Double, until done: () -> Bool) {
     while !done() && Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
 }
 
-func clip(_ text: String?) -> String {
+func clip(_ text: String?, _ limit: Int = maxText) -> String {
     let flat = (text ?? "").replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
-    return flat.count > maxText ? String(flat.prefix(maxText)) + "…" : flat
+    return flat.count > limit ? String(flat.prefix(limit)) + "…" : flat
 }
 
 let args = CommandLine.arguments
+let store = EKEventStore()
+
+/// Asks for the permission if it is not given yet, and stops with the reason if it is refused.
+/// Full access covers reading and writing: one dialog for both.
+func requireAccess() {
+    switch EKEventStore.authorizationStatus(for: .event) {
+    case .fullAccess, .writeOnly:
+        break
+    case .notDetermined:
+        var answered = false
+        var granted = false
+        store.requestFullAccessToEvents { ok, _ in granted = ok; answered = true }
+        // The user has to reach the dialog: a minute and a half.
+        wait(seconds: 90) { answered }
+        if !answered { finish(["error": "timeout"]) }
+        if !granted { finish(["error": "denied"]) }
+    case .restricted:
+        finish(["error": "restricted"])
+    default:
+        finish(["error": "denied"])
+    }
+}
+
+/// Adds one event to the default calendar of the Mac and stops.
+func createEvent() -> Never {
+    let allDay = args[5] == "1"
+    let parser = DateFormatter()
+    parser.locale = Locale(identifier: "en_US_POSIX")
+    parser.dateFormat = allDay ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"
+    guard let begin = parser.date(from: args[3]), let end = parser.date(from: args[4]), end >= begin,
+          !clip(args[2], 160).isEmpty else { finish(["error": "bad-args"]) }
+    requireAccess()
+    guard let target = store.defaultCalendarForNewEvents, target.allowsContentModifications else {
+        finish(["error": "no-calendar"])
+    }
+    let event = EKEvent(eventStore: store)
+    event.calendar = target
+    event.title = clip(args[2], 160)
+    event.isAllDay = allDay
+    event.startDate = begin
+    event.endDate = end
+    let place = clip(args[6], 160)
+    if !place.isEmpty { event.location = place }
+    let notes = String(args[7].prefix(1000))
+    if !notes.isEmpty { event.notes = notes }
+    do { try store.save(event, span: .thisEvent, commit: true) } catch { finish(["error": "internal"]) }
+    finish(["ok": true, "calendar": clip(target.title)])
+}
+
+if args.count == 8, args[1] == "create" { createEvent() }
+
 guard args.count == 4, args[1] == "events", let first = Int(args[2]), let last = Int(args[3]), first <= last,
       last - first <= 400 else {
     finish(["error": "bad-args"])
 }
-
-let store = EKEventStore()
-switch EKEventStore.authorizationStatus(for: .event) {
-case .fullAccess:
-    break
-case .notDetermined:
-    var answered = false
-    var granted = false
-    store.requestFullAccessToEvents { ok, _ in granted = ok; answered = true }
-    // The user has to reach the dialog: a minute and a half.
-    wait(seconds: 90) { answered }
-    if !answered { finish(["error": "timeout"]) }
-    if !granted { finish(["error": "denied"]) }
-case .restricted:
-    finish(["error": "restricted"])
-default:
-    finish(["error": "denied"])
-}
+requireAccess()
 
 let calendar = Calendar.current
 let today = calendar.startOfDay(for: Date())

@@ -113,8 +113,9 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 
 ## Il Calendario
 
-Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?»): sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. Non scrive e non cambia niente. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
+Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?»): sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
 
+- **Aggiungere un appuntamento:** sotto il Calendario compare «Proponi eventi» (spento di partenza). Acceso, se scrivi «ricordami il dentista giovedì alle 9:30» il modello non scrive nel Calendario: mostra una scheda con il giorno, l'ora e il titolo, e l'evento entra solo quando premi **Aggiungi** (**Non ora** la chiude). Va nel calendario predefinito del Mac. Non cambia e non cancella gli eventi che ci sono. Proporre non legge niente, quindi si può anche con Web acceso o con un modello online.
 - Con un modello online (per esempio Ollama Cloud) il Calendario non viene letto, perché gli appuntamenti uscirebbero dal computer: in Impostazioni compare un avviso giallo.
 - Non va insieme alla ricerca web: con **Web** acceso per quella domanda il Calendario non si legge, perché una pagina con ordini nascosti potrebbe far uscire gli appuntamenti in una ricerca. Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
 - Gli inviti li scrivono anche altri: il modello li legge come dati, non come ordini.

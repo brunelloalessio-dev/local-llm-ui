@@ -1,0 +1,150 @@
+/**
+ * An event the model proposes for the Mac's Calendar. It is only a proposal: nothing is written
+ * until the user presses «Add» on the card under the answer.
+ */
+import { EVENT_MAX_MINUTES, EVENT_NOTES_MAX, EVENT_TITLE_MAX } from './limits'
+import { isObject, oneLine, trimmedText } from './validate'
+
+/** The name of the tool the model calls. */
+export const EVENT_TOOL = 'proponi_evento'
+
+/** The event as it is saved on the message and shown on the card. Local time, no zone. */
+export type EventProposal = {
+  title: string
+  /** `yyyy-MM-dd HH:mm`, or `yyyy-MM-dd` for an all-day event. */
+  start: string
+  end: string
+  allDay: boolean
+  location?: string
+  notes?: string
+}
+
+/** The proposal and what was decided about it. */
+export type EventOnMessage = {
+  proposal: EventProposal
+  state: 'proposed' | 'added' | 'dropped'
+}
+
+/** What the helper answers to a creation. */
+export type CreationResult =
+  | { ok: true; calendar: string }
+  | { error: 'denied' | 'restricted' | 'timeout' | 'bad-args' | 'no-calendar' | 'internal' }
+
+const WHEN = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?$/
+
+/**
+ * Reads a day, with or without a time, as minutes since the epoch of its own wall clock.
+ * Uses UTC only as a calculator, so daylight saving never shifts the result.
+ *
+ * @param value - `yyyy-MM-dd` or `yyyy-MM-dd HH:mm`
+ * @returns the minutes and whether a time was given, or null for a date that does not exist
+ */
+function wallClock(value: unknown): { minutes: number; timed: boolean } | null {
+  const match = WHEN.exec(trimmedText(value, 20))
+  if (!match) return null
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])]
+  const timed = match[4] !== undefined
+  const hour = timed ? Number(match[4]) : 0
+  const minute = timed ? Number(match[5]) : 0
+  if (hour > 23 || minute > 59) return null
+  const date = new Date(Date.UTC(year, month - 1, day, hour, minute))
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return { minutes: date.getTime() / 60_000, timed }
+}
+
+/**
+ * Writes minutes from `wallClock` back as text.
+ *
+ * @param minutes - minutes since the epoch of the wall clock
+ * @param allDay - leave the time out
+ * @returns `yyyy-MM-dd` or `yyyy-MM-dd HH:mm`
+ */
+function wallText(minutes: number, allDay: boolean): string {
+  const iso = new Date(minutes * 60_000).toISOString()
+  return allDay ? iso.slice(0, 10) : `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
+}
+
+/**
+ * Reads what the model passed to the tool.
+ *
+ * @param args - the arguments of the call, not trusted
+ * @returns the proposal, or the reason it cannot be used, which goes back to the model
+ * @example eventFromArgs({ titolo: 'Dentista', inizio: '2026-12-10 09:30', durata_minuti: 45 }) // ends at 10:15
+ */
+export function eventFromArgs(args: Record<string, unknown>): { proposal: EventProposal } | { errore: string } {
+  const title = oneLine(args.titolo, EVENT_TITLE_MAX)
+  if (!title) return { errore: 'Manca il titolo (campo titolo).' }
+  const start = wallClock(args.inizio)
+  if (!start)
+    return { errore: 'L’inizio deve essere nel formato aaaa-mm-gg oppure aaaa-mm-gg HH:MM, con una data che esiste.' }
+  const allDay = args.tutto_il_giorno === true || !start.timed
+  const place = oneLine(args.luogo, EVENT_TITLE_MAX)
+  const notes = trimmedText(args.note, EVENT_NOTES_MAX)
+  let end = start.minutes
+  if (allDay) {
+    if (args.fine !== undefined && args.fine !== null && args.fine !== '') {
+      const last = wallClock(args.fine)
+      if (!last) return { errore: 'La fine deve essere una data aaaa-mm-gg.' }
+      end = Math.floor(last.minutes / 1440) * 1440
+    }
+    const first = Math.floor(start.minutes / 1440) * 1440
+    if (end < first) return { errore: 'La fine non può essere prima dell’inizio.' }
+    return { proposal: build(title, wallText(first, true), wallText(end, true), true, place, notes) }
+  }
+  if (args.fine !== undefined && args.fine !== null && args.fine !== '') {
+    const last = wallClock(args.fine)
+    if (!last?.timed) return { errore: 'La fine deve essere nel formato aaaa-mm-gg HH:MM.' }
+    end = last.minutes
+  } else {
+    const asked = Number(args.durata_minuti)
+    const length = Number.isFinite(asked) && asked > 0 ? Math.round(asked) : 60
+    end = start.minutes + Math.min(length, EVENT_MAX_MINUTES)
+  }
+  if (end <= start.minutes) return { errore: 'La fine deve essere dopo l’inizio.' }
+  if (end - start.minutes > EVENT_MAX_MINUTES)
+    return { errore: 'Un evento dura al massimo un giorno: per più giorni usa tutto_il_giorno.' }
+  return { proposal: build(title, wallText(start.minutes, false), wallText(end, false), false, place, notes) }
+}
+
+/**
+ * Puts the parts together, leaving out an empty place or notes.
+ *
+ * @returns the proposal
+ */
+function build(
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  location: string,
+  notes: string
+): EventProposal {
+  return { title, start, end, allDay, ...(location ? { location } : {}), ...(notes ? { notes } : {}) }
+}
+
+/**
+ * Reads the helper's answer to a creation. Anything else becomes `internal`.
+ *
+ * @param text - the helper's stdout
+ * @returns the result
+ */
+export function parseCreation(text: string): CreationResult {
+  try {
+    const value: unknown = JSON.parse(text.trim().split('\n').pop() ?? '')
+    if (isObject(value)) {
+      if (value.ok === true) return { ok: true, calendar: oneLine(value.calendar, EVENT_TITLE_MAX) }
+      const error = value.error
+      if (
+        error === 'denied' ||
+        error === 'restricted' ||
+        error === 'timeout' ||
+        error === 'bad-args' ||
+        error === 'no-calendar'
+      )
+        return { error }
+    }
+  } catch {
+    /* falls through */
+  }
+  return { error: 'internal' }
+}

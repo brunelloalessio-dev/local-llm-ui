@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import type { EventProposal } from '../../../../shared/calendarEvent'
+import type { UiMessage } from '../../../../shared/types'
+import { useLanguage } from '../../language'
+import { useChatCommands } from './conversation'
+
+/**
+ * The time of an event as one line: `09:30–10:30`, or «all day» (with the last day if it lasts more).
+ *
+ * @param event the proposal
+ * @param allDay the words for an all-day event
+ * @returns the line
+ */
+function timeLine(event: EventProposal, allDay: string): string {
+  if (!event.allDay)
+    return `${event.start.slice(11)}–${event.end.slice(event.end.startsWith(event.start.slice(0, 10)) ? 11 : 0)}`
+  return event.end === event.start ? allDay : `${allDay} · ${event.start} – ${event.end}`
+}
+
+/**
+ * The card under an answer in which the model proposed an event for the Calendar: the day big on
+ * the left, title, time and place on the right. Nothing is written until «Add» is pressed;
+ * once answered it becomes one line saying what happened.
+ *
+ * @param props.message the answer carrying the proposal
+ * @returns the card, or nothing if the message has no proposal
+ */
+export function EventCard({ message }: { message: UiMessage }) {
+  const words = useLanguage().testi.calendar.event
+  const { onEvent } = useChatCommands()
+  const [problem, setProblem] = useState('')
+  const [waiting, setWaiting] = useState(false)
+  const card = message.calendarEvent
+  if (!card) return null
+
+  if (card.state !== 'proposed') {
+    return <p className="mt-3 text-xs text-white/50">{card.state === 'added' ? words.added : words.dropped}</p>
+  }
+
+  /**
+   * Sends the choice and shows why it did not work.
+   *
+   * @param choice what the user pressed
+   */
+  async function choose(choice: 'aggiungi' | 'no') {
+    setWaiting(true)
+    setProblem(await onEvent(message.id, choice))
+    setWaiting(false)
+  }
+
+  const { proposal } = card
+  const [year, month, day] = proposal.start.slice(0, 10).split('-').map(Number)
+  const weekday = words.weekdays[new Date(year, month - 1, day).getDay()]
+  return (
+    <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
+      <p className="text-xs text-white/45">{words.cardTitle}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
+          <span className="block text-[10px] leading-3 tracking-wider text-white/55">{words.months[month - 1]}</span>
+          <span className="block text-2xl leading-7 tabular-nums">{day}</span>
+          <span className="block text-[10px] leading-3 text-white/55">{weekday}</span>
+        </div>
+        <div className="min-w-0">
+          <span className="block break-words text-sm font-medium">{proposal.title}</span>
+          <span className="block text-xs text-white/60">
+            {timeLine(proposal, words.allDay)}
+            {proposal.location ? ` · ${proposal.location}` : ''}
+          </span>
+          <span className="block text-xs text-white/40">{words.defaultCalendar}</span>
+        </div>
+      </div>
+      {proposal.notes && (
+        <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/60">{proposal.notes}</p>
+      )}
+      {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          disabled={waiting}
+          onClick={() => void choose('aggiungi')}
+          className="tono rounded-full px-3 py-1 text-xs font-medium disabled:opacity-50"
+        >
+          {words.add}
+        </button>
+        <button
+          type="button"
+          disabled={waiting}
+          onClick={() => void choose('no')}
+          className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10 disabled:opacity-50"
+        >
+          {words.no}
+        </button>
+      </div>
+    </div>
+  )
+}

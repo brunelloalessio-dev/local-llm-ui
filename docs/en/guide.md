@@ -140,7 +140,9 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 
 ## The Calendar
 
-Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?»): a card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. It writes and changes nothing. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
+Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?»): a card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
+
+**Adding an appointment:** under Calendar, **Proponi eventi** (Propose events) starts off. Once on, if you write “remind me of the dentist Thursday at 9:30” the model does not write to the Calendar: it shows a card with the day, time and title, and the event goes in only when you press **Add** (**Not now** closes it). It goes into the Mac’s default calendar and never changes or deletes existing events. Proposing reads nothing, so it also works with Web on or an online model.
 
 - With an online model (for example Ollama Cloud) the Calendar is not read, because the appointments would leave the computer: Settings shows a yellow note.
 - It does not go with web search: with **Web** on for a question the Calendar is not read, because a page with hidden orders could make the appointments leave in a search. If you switch a chat to an online model, the readings already made are not sent to it.

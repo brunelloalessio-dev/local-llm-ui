@@ -30,6 +30,11 @@ export function CalendarSetting() {
         <Switch checked={form.calendarOn} onChange={(on) => set('calendarOn', on)} />
       </Toggle>
       <p className="px-4 pb-3 text-xs leading-5 text-white/45">{`${t.noWeb} ${t.computerOnly}`}</p>
+      {form.calendarOn && (
+        <Toggle name={t.writeTitle} note={t.writeText}>
+          <Switch checked={form.calendarWriteOn} onChange={(on) => set('calendarWriteOn', on)} />
+        </Toggle>
+      )}
       {form.calendarOn && online && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.online}</p>}
       {form.calendarOn && adHoc && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-xs leading-5 text-amber-100/80">

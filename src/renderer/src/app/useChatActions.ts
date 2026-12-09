@@ -150,6 +150,24 @@ export function useChatActions({
   }
 
   /**
+   * Answers the card of a Calendar event the last answer proposed.
+   *
+   * @param messageId The answer carrying the card.
+   * @param choice Add it to the Calendar, or drop it.
+   * @returns What went wrong, empty if it went well.
+   */
+  async function decideEvent(messageId: string, choice: 'aggiungi' | 'no'): Promise<string> {
+    if (!active) return ''
+    try {
+      const result = await window.lume.decidiEvento(active.id, messageId, choice)
+      mergeSnapshot(result.state)
+      return result.ok ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
    * Runs an operation that returns the new state, and shows it.
    *
    * @param run The operation.
@@ -192,6 +210,7 @@ export function useChatActions({
     startTry,
     decideMemory,
     decideAutomation,
+    decideEvent,
     mutate
   }
 }

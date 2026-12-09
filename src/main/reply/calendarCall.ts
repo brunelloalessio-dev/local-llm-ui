@@ -29,6 +29,18 @@ export function calendarBlock(
 }
 
 /**
+ * Whether the model may propose events for the Calendar: a Mac and both switches on.
+ * Unlike reading it is allowed with Web on or an online model, because proposing reads nothing
+ * and writes nothing: the user confirms on the card, and no appointment goes to the model.
+ *
+ * @param settings - the settings
+ * @returns true when the tool can be offered
+ */
+export function calendarWriteOn(settings: Settings): boolean {
+  return process.platform === 'darwin' && settings.calendarOn && settings.calendarWriteOn
+}
+
+/**
  * One event as a line of the step shown above the answer.
  *
  * @param event - the event

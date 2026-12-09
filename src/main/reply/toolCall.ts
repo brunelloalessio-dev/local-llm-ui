@@ -6,6 +6,7 @@ import { ToolError, runTool, type ToolPayload } from '../tools'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
+import { EVENT_TOOL, eventFromArgs } from '../../shared/calendarEvent'
 import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
 import type { Emit } from './running'
@@ -24,6 +25,8 @@ export type ToolCallContext = {
   canPropose: boolean
   /** Why the Calendar is closed for this reply, or null when the model may read it. */
   calendar: CalendarBlock | null
+  /** The model may propose an event for the Calendar in this reply. */
+  events: boolean
 }
 
 /**
@@ -39,7 +42,7 @@ export async function runToolCall(
   call: OllamaToolCall,
   context: ToolCallContext
 ): Promise<{ aborted: boolean; pythonBroken: boolean }> {
-  const { emit, conversation, draft, settings, signal, web, canPropose, calendar } = context
+  const { emit, conversation, draft, settings, signal, web, canPropose, calendar, events } = context
   const args = call.function.arguments || {}
   /** Records a step on screen and its result in the model's context. */
   const addTrace = (trace: ToolTrace, answer: string) => {
@@ -70,6 +73,20 @@ export async function runToolCall(
         ? 'Proposta mostrata all’utente: aspetta la sua conferma. Non è ancora attiva.'
         : `Non riuscito: ${parsed.errore}`
     conversation.transcript.push({ role: 'tool', tool_name: PROPOSAL_TOOL, content: answer })
+    return { aborted: false, pythonBroken: false }
+  }
+  if (call.function.name === EVENT_TOOL && events) {
+    // Only a card under the answer: the user decides, nothing is written here.
+    const parsed = eventFromArgs(args)
+    // One card per answer: a second call is refused, so the user never has two to confirm.
+    const second = draft.calendarEvent !== undefined
+    if ('proposal' in parsed && !second) draft.calendarEvent = { proposal: parsed.proposal, state: 'proposed' }
+    const answer = second
+      ? 'C’è già una scheda in questa risposta: ne propone una alla volta. Dillo all’utente.'
+      : 'proposal' in parsed
+        ? 'Scheda mostrata all’utente: aspetta la sua conferma. L’evento non è ancora nel Calendario.'
+        : `Non riuscito: ${parsed.errore}`
+    conversation.transcript.push({ role: 'tool', tool_name: EVENT_TOOL, content: answer })
     return { aborted: false, pythonBroken: false }
   }
   const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'

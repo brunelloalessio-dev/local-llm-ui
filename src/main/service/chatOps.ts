@@ -5,6 +5,7 @@ import { boundedText } from '../../shared/validate'
 import { compactConversation, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
 import { decideProposal } from '../proposalDecision'
+import { decideEvent } from '../eventDecision'
 import {
   createConversation,
   decideMemory,
@@ -103,6 +104,17 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
         boundedText(body.conversationId, 80),
         boundedText(body.messageId, 80),
         choice,
+        automationsLocked(caller),
+        onlyWithCode()
+      )
+      return { ...result, state: snapshot(caller) }
+    },
+
+    decidiEvento: async (body, caller) => {
+      const result = await decideEvent(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
         automationsLocked(caller),
         onlyWithCode()
       )

@@ -22,9 +22,26 @@ export const calendar: Testi['calendar'] = {
     noHelper: 'The program that reads the Calendar is missing: update Fioca.',
     failed: 'The Calendar could not be read.'
   },
+  event: {
+    gone: 'This card is gone.',
+    off: 'Adding events to the Calendar is off in Settings.',
+    noHelper: 'The program that writes to the Calendar is missing: update Fioca.',
+    cardTitle: 'Add to the Calendar?',
+    add: 'Add',
+    no: 'Not now',
+    added: 'Added to the Calendar.',
+    dropped: 'Not added.',
+    defaultCalendar: 'Default calendar',
+    allDay: 'all day',
+    months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+    weekdays: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+  },
   settings: {
+    writeTitle: 'Propose events',
+    writeText:
+      'The model can propose an appointment: a card appears and the event goes into the Calendar only when you press “Add”. It does not change or delete the ones already there.',
     title: 'Calendar',
-    text: 'The model can read the appointments in this Mac’s Calendar, only when you ask. It writes nothing.',
+    text: 'The model can read the appointments in this Mac’s Calendar, only when you ask.',
     firstUse: 'The Mac asks for permission the first time it is needed.',
     online: 'With the online model of this chat the appointments are not read: they would leave the computer.',
     computerOnly:
