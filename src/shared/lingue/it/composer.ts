@@ -20,6 +20,8 @@ export const casella = {
    * @param nome Titles or addresses of the pages, separated by semicolons.
    */
   chiediRilettura: (nome: string) => `Rileggi prima di rispondere: ${nome}.`,
+  calendarioConWeb: 'Con Web acceso non leggo il Calendario. Spegnilo per questa domanda.',
+  spegniWeb: 'Spegni Web',
   accorciato: 'accorciato',
   aParti: 'lo leggo a parti',
   allega: 'Allega',

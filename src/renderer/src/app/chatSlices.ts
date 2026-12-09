@@ -145,6 +145,7 @@ export function choicesSlice({ active, settings, status, composer }: Screen, app
     }),
     think: settings.think,
     numCtx: settings.numCtx,
+    calendarOn: settings.calendarOn,
     external: externalService(settings, model, status?.remoti)
   }
 }
@@ -333,6 +334,7 @@ function choicesKey(input: SliceInput): string {
     composer.idleSearch ? 1 : 0,
     settings.think ? 1 : 0,
     settings.numCtx,
+    settings.calendarOn ? 1 : 0,
     settings.provider,
     settings.ollamaUrl,
     settings.openaiBaseUrl,

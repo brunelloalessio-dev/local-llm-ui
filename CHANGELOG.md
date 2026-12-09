@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.34.0 — 2026-12-09
+
+- **Il modello sa del Calendario:** se chiedi dei tuoi appuntamenti e non può leggerli, ora te ne dice il motivo (lettura spenta, modello online o Web acceso). Con Web acceso, scrivendo di calendario, agenda o appuntamenti compare un avviso giallo sopra il campo con «Spegni Web».
+
 ## 1.33.0 — 2026-12-09
 
 - **Il Calendario del Mac:** in Impostazioni › Generali, «Calendario» (spento di partenza) lascia che il modello legga i tuoi appuntamenti quando glielo chiedi. Sopra la risposta compare la scheda «Letto dal Calendario · N eventi». Non scrive niente, e con un modello online non viene letto. Solo sul Mac, macOS 14 o più nuovo.

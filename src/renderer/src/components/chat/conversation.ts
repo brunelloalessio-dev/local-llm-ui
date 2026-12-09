@@ -42,6 +42,8 @@ export type ChatChoices = {
   onThink: (value: boolean) => void
   /** Context size set for the model. */
   numCtx: number
+  /** The Calendar switch in Settings: on means the model may read it when Web is off. */
+  calendarOn: boolean
   /** Where the questions go if they leave the computer: depends on the server and the chat's model. */
   external: string | null
 }

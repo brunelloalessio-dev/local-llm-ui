@@ -38,6 +38,18 @@ export function calendarRange(args: Record<string, unknown>): { first: number; l
   return { first, last: Math.min(last, first + CALENDAR_MAX_DAYS - 1) }
 }
 
+/**
+ * Whether a message is about the user's appointments, in Italian or English.
+ * Used by the warning above the message box; the model decides for itself in the reply.
+ *
+ * @param text - the draft
+ * @returns true if it names the calendar, the agenda or appointments
+ * @example mentionsCalendar('Cosa ho in agenda domani?') // true
+ */
+export function mentionsCalendar(text: string): boolean {
+  return /\b(calendario|calendari|agenda|appuntament[oi]|calendar|appointments?)\b/i.test(text)
+}
+
 /** Why the Calendar cannot be read in this reply. */
 export type CalendarBlock = 'notHere' | 'off' | 'online' | 'web'
 

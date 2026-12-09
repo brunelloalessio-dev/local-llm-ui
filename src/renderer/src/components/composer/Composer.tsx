@@ -6,6 +6,7 @@ import { AttachedDocuments } from './AttachedDocuments'
 import { AttachedPhoto } from './AttachedPhoto'
 import { AttachMenu } from './AttachMenu'
 import { DictationButton } from './DictationButton'
+import { CalendarWebNotice } from './CalendarWebNotice'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
 import { ModelMenu } from './ModelMenu'
@@ -41,6 +42,7 @@ export function Composer() {
       <AttachedPhoto />
       <AttachedDocuments />
       {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
+      <CalendarWebNotice />
       <MemoryNotice />
       <MessageInput onSubmit={submit} onProblem={setProblem} />
       <div className="flex items-center gap-1 px-1">

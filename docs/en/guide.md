@@ -145,6 +145,7 @@ Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Setti
 - With an online model (for example Ollama Cloud) the Calendar is not read, because the appointments would leave the computer: Settings shows a yellow note.
 - It does not go with web search: with **Web** on for a question the Calendar is not read, because a page with hidden orders could make the appointments leave in a search. If you switch a chat to an online model, the readings already made are not sent to it.
 - Invitations are written by others too: the model reads them as data, not orders.
+- If you write about the calendar, agenda or appointments with **Web** on, a yellow note appears above the message box with **Turn Web off**.
 - The switch can only be changed from the computer; once on, the model can read the Calendar in a chat written from a phone at home too.
 - The permission follows the app's signature. With `npm run certificato` (once) and `npm run installa` it stays across versions; whoever installs the downloaded `.dmg` gives it again after every update.
 

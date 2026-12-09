@@ -22,6 +22,8 @@ export type Extra = {
   news?: boolean
   /** Title of a page already read, long enough that its text leaves the context at startup. */
   droppedPage?: string
+  /** The Calendar switch is on, and the open chat has Web on. */
+  calendar?: boolean
 }
 
 /** What a test receives. */
@@ -101,6 +103,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       model: FAKE_MODEL,
       soloMac: true,
       lingua: extra.language ?? 'it',
+      ...(extra.calendar && { calendarOn: true }),
       ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
     },
     conversations: [
@@ -109,7 +112,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
         title: SEEDED_TITLE,
         mode: 'chat',
         model: FAKE_MODEL,
-        webSearch: Boolean(extra.droppedPage),
+        webSearch: Boolean(extra.droppedPage) || Boolean(extra.calendar),
         createdAt: time,
         updatedAt: time,
         quadernoId: 'personale',

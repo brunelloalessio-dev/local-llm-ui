@@ -149,6 +149,17 @@ const CALCULATOR_HINT =
   'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
   'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
+/**
+ * Tells the model it can read the Calendar and what to say when the tool is missing.
+ * ! Fixed text: the same in every request, so Ollama keeps its cache. The tool itself is offered
+ * only by `calendarBlock` (Mac, switch on, local model, no web in the same reply).
+ */
+const CALENDAR_HINT =
+  "Sul Mac puoi leggere il Calendario dell'utente con lo strumento leggi_calendario. " +
+  "Se l'utente ti chiede dei suoi appuntamenti, della sua agenda o di cosa ha in programma e questo strumento non c'è tra i tuoi, non inventare e non dire che non puoi mai: " +
+  'può essere che la lettura sia spenta nelle Impostazioni, che il modello sia online, o che la ricerca web sia accesa. ' +
+  'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
+
 /** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
@@ -223,6 +234,7 @@ export function systemPrompt(
       search,
       webSearch ? UNTRUSTED_WARNING : '',
       CALCULATOR_HINT,
+      CALENDAR_HINT,
       canPropose ? AUTOMATION_HINT : '',
       tone,
       date,

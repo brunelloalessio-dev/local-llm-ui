@@ -1,7 +1,7 @@
 // The Calendar tool: what the model may ask, what the helper returns, and when it is offered.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { calendarRange, parseCalendarReading, withoutCalendar } from '../src/shared/calendar'
+import { calendarRange, mentionsCalendar, parseCalendarReading, withoutCalendar } from '../src/shared/calendar'
 import { CALENDAR_MAX_DAYS } from '../src/shared/limits'
 import { stepsSummary } from '../src/shared/workSummary'
 import { it } from '../src/shared/lingue/it'
@@ -98,4 +98,17 @@ test('a reply that only read the Calendar is summed up by the Calendar label, in
 
 test('the Calendar switch is off to begin with', () => {
   assert.equal(defaultSettings().calendarOn, false)
+})
+
+test('a message about appointments is recognised in Italian and English, and only whole words', () => {
+  for (const text of [
+    'Cosa ho in agenda domani?',
+    'il mio calendario',
+    'ho appuntamenti?',
+    'What is on my calendar',
+    'any appointments today'
+  ])
+    assert.equal(mentionsCalendar(text), true, text)
+  for (const text of ['Scrivimi una poesia', 'calendarizza il progetto', 'ordine del giorno'])
+    assert.equal(mentionsCalendar(text), false, text)
 })
