@@ -2,9 +2,8 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Si allegano fino a quattro documenti per messaggio.',
-    'Scrivendo il percorso di una cartella, Fioca legge i file di quel livello: testo, PDF, Word ed Excel.',
-    'Le sottocartelle restano solo nomi. Se il testo è lungo, lo legge a parti.'
+    'Fioca può salvare da sola una copia delle chat ogni settimana, in una cartella che scegli.',
+    'Restano le ultime 4. Si accende in Impostazioni › Dati, solo dal computer.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',
