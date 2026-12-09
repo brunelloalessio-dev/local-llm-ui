@@ -210,55 +210,61 @@ function swapAndReopen(volume: string, dmg: string, destination: string): void {
   app.quit()
 }
 
+/** The sentences of the updater, in the computer's language. */
+type UpdateTexts = ReturnType<typeof words>
+
 /**
- * Looks for an update and, if the user agrees, installs it.
+ * An update message with one OK button. These are not attached to the window: it may already be gone.
  *
- * @param window - parent of the dialogs, if open
- * @param manual - asked from the menu: then «up to date» and errors are shown too
+ * @param message - the sentence
+ * @param detail - a second line, when there is one
+ * @param type - info or a warning
  */
-export async function checkForUpdates(window: BrowserWindow | null, manual: boolean): Promise<void> {
-  const texts = words()
-  if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
-    if (manual) {
-      await dialog.showMessageBox({
-        title: 'Fioca',
-        type: 'info',
-        message: texts.onlyInstalled,
-        buttons: ['OK']
-      })
-    }
-    return
-  }
-  let found: FoundRelease | null = null
+async function tell(message: string, detail: string | undefined, type: 'info' | 'warning'): Promise<void> {
+  await dialog.showMessageBox({
+    title: 'Fioca',
+    type,
+    message,
+    ...(detail === undefined ? {} : { detail }),
+    buttons: ['OK']
+  })
+}
+
+/**
+ * The newer release, after telling the user when a manual check finds nothing or fails.
+ * A check that started on its own stays quiet.
+ *
+ * @param manual - asked from the menu
+ * @param texts - the sentences
+ * @returns the release, or null when there is nothing to install
+ */
+async function offeredRelease(manual: boolean, texts: UpdateTexts): Promise<FoundRelease | null> {
   try {
-    found = await newerRelease()
+    const found = await newerRelease()
+    if (found) return found
+    if (manual) await tell(texts.upToDate(app.getVersion()), undefined, 'info')
+    return null
   } catch (error) {
-    if (!manual) return
+    if (!manual) return null
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({
-      title: 'Fioca',
-      type: 'warning',
-      message: texts.checkFailed,
-      detail: message,
-      buttons: ['OK']
-    })
-    return
+    await tell(texts.checkFailed, message, 'warning')
+    return null
   }
-  if (!found) {
-    if (manual) {
-      await dialog.showMessageBox({
-        title: 'Fioca',
-        type: 'info',
-        message: texts.upToDate(app.getVersion()),
-        buttons: ['OK']
-      })
-    }
-    return
-  }
+}
+
+/**
+ * Asks whether to install the release that was found.
+ *
+ * @param window - parent of the dialog, if it is still open
+ * @param texts - the sentences
+ * @param version - the version found
+ * @returns true when the user chooses to install
+ */
+async function confirmInstall(window: BrowserWindow | null, texts: UpdateTexts, version: string): Promise<boolean> {
   const notice = {
     title: 'Fioca',
     type: 'info' as const,
-    message: texts.ready(found.version),
+    message: texts.ready(version),
     detail: texts.readyDetail,
     buttons: [texts.install, texts.later],
     defaultId: 0,
@@ -266,8 +272,22 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
   }
   const choice =
     window && !window.isDestroyed() ? await dialog.showMessageBox(window, notice) : await dialog.showMessageBox(notice)
-  if (choice.response !== 0) return
-  const bundle = currentBundle()
+  return choice.response === 0
+}
+
+/**
+ * Downloads the release and checks its sha256. The progress bar is removed either way.
+ *
+ * @param window - where the bar is shown; it may close during the download
+ * @param found - the release
+ * @param texts - the sentences
+ * @returns the file, or null when the download failed and the user was told
+ */
+async function downloadRelease(
+  window: BrowserWindow | null,
+  found: FoundRelease,
+  texts: UpdateTexts
+): Promise<string | null> {
   const downloaded = join(app.getPath('temp'), found.name)
   // The window may be closed halfway through the download: Fioca stays on anyway.
   /** Shows download progress; 2 means «unknown», -1 removes the bar. */
@@ -279,18 +299,24 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     await downloadFile(found.url, downloaded)
     await verifyDigest(downloaded, found.digest)
     setProgress(-1)
+    return downloaded
   } catch (error) {
     setProgress(-1)
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({
-      title: 'Fioca',
-      type: 'warning',
-      message: texts.downloadFailed,
-      detail: message,
-      buttons: ['OK']
-    })
-    return
+    await tell(texts.downloadFailed, message, 'warning')
+    return null
   }
+}
+
+/**
+ * Installs a downloaded release: the Windows installer, or on Mac the swap when Fioca
+ * lives in Applications. Otherwise the disk image is opened so it can be dragged across.
+ *
+ * @param downloaded - the file
+ * @param bundle - this app's `.app` folder, read before the download
+ * @param texts - the sentences
+ */
+async function installRelease(downloaded: string, bundle: string | null, texts: UpdateTexts): Promise<void> {
   if (process.platform === 'win32') {
     // The Windows installer closes Fioca, updates it and opens it again.
     spawn(downloaded, [], { detached: true, stdio: 'ignore' }).unref()
@@ -306,13 +332,29 @@ export async function checkForUpdates(window: BrowserWindow | null, manual: bool
     swapAndReopen(volume, downloaded, bundle)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    await dialog.showMessageBox({
-      title: 'Fioca',
-      type: 'warning',
-      message: texts.swapFailed,
-      detail: texts.swapDetail(message),
-      buttons: ['OK']
-    })
+    await tell(texts.swapFailed, texts.swapDetail(message), 'warning')
     await shell.openPath(downloaded)
   }
+}
+
+/**
+ * Looks for an update and, if the user agrees, installs it.
+ *
+ * @param window - parent of the dialogs, if open
+ * @param manual - asked from the menu: then «up to date» and errors are shown too
+ */
+export async function checkForUpdates(window: BrowserWindow | null, manual: boolean): Promise<void> {
+  const texts = words()
+  if (!app.isPackaged || (process.platform !== 'darwin' && process.platform !== 'win32')) {
+    if (manual) await tell(texts.onlyInstalled, undefined, 'info')
+    return
+  }
+  const found = await offeredRelease(manual, texts)
+  if (!found) return
+  if (!(await confirmInstall(window, texts, found.version))) return
+  // Read before the download, as the check always did: the path does not move, the moment stays.
+  const bundle = currentBundle()
+  const downloaded = await downloadRelease(window, found, texts)
+  if (!downloaded) return
+  await installRelease(downloaded, bundle, texts)
 }

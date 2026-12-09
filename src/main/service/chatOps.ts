@@ -23,11 +23,11 @@ import {
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
- * The operations on one chat: create, rename, delete, pin, fork, rewind, compact and decisions.
+ * Creating, renaming, deleting, restoring, pinning, forking and rewinding a chat.
  *
- * @returns the handlers by operation name
+ * @returns those handlers
  */
-export function chatOps(): Partial<Record<OperationName, Handler>> {
+function chatStoreOps(): Partial<Record<OperationName, Handler>> {
   return {
     createConversation: (body, caller) => {
       createConversation({ quadernoId: boundedText(body.quadernoId, 80) })
@@ -73,8 +73,17 @@ export function chatOps(): Partial<Record<OperationName, Handler>> {
         documenti: result?.documenti ?? [],
         state: snapshot(caller)
       }
-    },
+    }
+  }
+}
 
+/**
+ * Shortening a chat, deciding a proposal, and changing which chat is open or how it is answered.
+ *
+ * @returns those handlers
+ */
+function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
+  return {
     compattaChat: async (body, caller) => {
       const id = boundedText(body.id)
       const result = await compactConversation(id, (text) => publish({ type: 'activity', conversationId: id, text }))
@@ -125,4 +134,13 @@ export function chatOps(): Partial<Record<OperationName, Handler>> {
       return snapshot(caller)
     }
   }
+}
+
+/**
+ * The operations on one chat: create, rename, delete, pin, fork, rewind, compact and decisions.
+ *
+ * @returns the handlers by operation name
+ */
+export function chatOps(): Partial<Record<OperationName, Handler>> {
+  return { ...chatStoreOps(), ...chatAnswerOps() }
 }

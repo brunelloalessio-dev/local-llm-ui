@@ -150,6 +150,105 @@ function voiceFor(language: Lingua): SpeechSynthesisVoice | undefined {
   return local || voices[0]
 }
 
+/** One reading: its pieces, and which of them comes next. `mine` is the turn that owns it. */
+type Reading = {
+  mine: number
+  pieces: string[]
+  language: Lingua
+  synth: SpeechSynthesis
+  step: number
+}
+
+/**
+ * Speaks the next piece of a reading, and itself again when that one is over.
+ *
+ * @param reading the reading, advanced in place
+ */
+function speakNext(reading: Reading): void {
+  if (turn !== reading.mine) return
+  if (reading.step >= reading.pieces.length) {
+    activeId = null
+    notify()
+    return
+  }
+  const index = reading.step
+  const utterance = new SpeechSynthesisUtterance(reading.pieces[index])
+  utterance.lang = SPEECH_CODES[reading.language]
+  utterance.rate = 1
+  utterance.pitch = 1
+  utterance.volume = 1
+  const voice = voiceFor(reading.language)
+  if (voice) utterance.voice = voice
+  keepAlive(utterance)
+  reading.step += 1
+  followUtterance(utterance, reading, index)
+}
+
+/**
+ * Speaks one piece and, when it ends or the engine goes silent, the next.
+ * ! Browsers do not always fire the speech events: the timer watches the engine, wakes it if it
+ * paused (iOS also needs a nudge every 10 seconds) and moves on when it has gone silent.
+ *
+ * @param utterance the piece, already configured
+ * @param reading the reading it belongs to
+ * @param index which piece this is, so the first one can give up if it never starts
+ */
+function followUtterance(utterance: SpeechSynthesisUtterance, reading: Reading, index: number): void {
+  const { synth, mine } = reading
+  let done = false
+  let timer = 0
+  /** Goes on to the next piece, only once even if both the event and the timer ask. */
+  const advance = () => {
+    if (done || turn !== mine) return
+    done = true
+    window.clearInterval(timer)
+    speakNext(reading)
+  }
+  utterance.onend = advance
+  utterance.onerror = (event) => {
+    const code = (event as SpeechSynthesisErrorEvent).error
+    // These two arrive when we stop the voice ourselves: not a failure.
+    if (code === 'canceled' || code === 'interrupted') return
+    if (turn !== mine) return
+    done = true
+    window.clearInterval(timer)
+    activeId = null
+    notify()
+  }
+  const born = Date.now()
+  let lastNudge = born
+  let heard = false
+  utterance.onstart = () => {
+    heard = true
+  }
+  timer = window.setInterval(() => {
+    if (turn !== mine || done) {
+      window.clearInterval(timer)
+      return
+    }
+    if (synth.speaking || synth.pending) heard = true
+    if (synth.paused) synth.resume()
+    else if (isIos() && synth.speaking && Date.now() - lastNudge > 10000) {
+      lastNudge = Date.now()
+      synth.pause()
+      synth.resume()
+    }
+    const silent = !synth.speaking && !synth.pending && Date.now() - born > 1200
+    if (!silent) return
+    // The first piece never started: speech is blocked, so give up instead of running through all of them.
+    if (!heard && index === 0) {
+      done = true
+      window.clearInterval(timer)
+      activeId = null
+      notify()
+      return
+    }
+    advance()
+  }, 400)
+  synth.speak(utterance)
+  synth.resume()
+}
+
 /**
  * Reads a message aloud, one piece after another. Called on the message already being read, it stops.
  *
@@ -168,84 +267,9 @@ export function readAloud(id: string, text: string, language: Lingua): void {
   if (pieces.length === 0) return
   const wasReading = activeId !== null
   turn += 1
-  const mine = turn
+  const reading: Reading = { mine: turn, pieces, language, synth, step: 0 }
   activeId = id
   notify()
-  let step = 0
-
-  /** Speaks the next piece, and itself again when that one is over. */
-  const speakNext = () => {
-    if (turn !== mine) return
-    if (step >= pieces.length) {
-      activeId = null
-      notify()
-      return
-    }
-    const index = step
-    const utterance = new SpeechSynthesisUtterance(pieces[index])
-    utterance.lang = SPEECH_CODES[language]
-    utterance.rate = 1
-    utterance.pitch = 1
-    utterance.volume = 1
-    const voice = voiceFor(language)
-    if (voice) utterance.voice = voice
-    keepAlive(utterance)
-    step += 1
-    let done = false
-    let timer = 0
-    /** Goes on to the next piece, only once even if both the event and the timer ask. */
-    const advance = () => {
-      if (done || turn !== mine) return
-      done = true
-      window.clearInterval(timer)
-      speakNext()
-    }
-    utterance.onend = advance
-    utterance.onerror = (event) => {
-      const code = (event as SpeechSynthesisErrorEvent).error
-      // These two arrive when we stop the voice ourselves: not a failure.
-      if (code === 'canceled' || code === 'interrupted') return
-      if (turn !== mine) return
-      done = true
-      window.clearInterval(timer)
-      activeId = null
-      notify()
-    }
-    // ! Browsers do not always fire the events: this timer watches the engine, wakes it if it paused
-    // (iOS also needs a nudge every 10 seconds) and moves on when it has gone silent.
-    const born = Date.now()
-    let lastNudge = born
-    let heard = false
-    utterance.onstart = () => {
-      heard = true
-    }
-    timer = window.setInterval(() => {
-      if (turn !== mine || done) {
-        window.clearInterval(timer)
-        return
-      }
-      if (synth.speaking || synth.pending) heard = true
-      if (synth.paused) synth.resume()
-      else if (isIos() && synth.speaking && Date.now() - lastNudge > 10000) {
-        lastNudge = Date.now()
-        synth.pause()
-        synth.resume()
-      }
-      const silent = !synth.speaking && !synth.pending && Date.now() - born > 1200
-      if (!silent) return
-      // The first piece never started: speech is blocked, so give up instead of running through all of them.
-      if (!heard && index === 0) {
-        done = true
-        window.clearInterval(timer)
-        activeId = null
-        notify()
-        return
-      }
-      advance()
-    }, 400)
-    synth.speak(utterance)
-    synth.resume()
-  }
 
   // Cancel only when something is playing (see the top of the file), then give the browser a moment.
   if (wasReading) {
@@ -254,8 +278,8 @@ export function readAloud(id: string, text: string, language: Lingua): void {
     } catch {
       /* nothing queued */
     }
-    window.setTimeout(speakNext, 80)
+    window.setTimeout(() => speakNext(reading), 80)
     return
   }
-  speakNext()
+  speakNext(reading)
 }

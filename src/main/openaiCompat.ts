@@ -297,6 +297,133 @@ export async function askOpenAi(
 }
 
 /**
+ * Posts one completion, and again without tools when the server refuses the calculator.
+ * `body` is the request: dropping the tools deletes `body.tools` before the second try.
+ *
+ * @param root - the `/v1` address
+ * @param apiKey - may be empty
+ * @param body - the request, changed in place if the tools are dropped
+ * @param tools - tools offered, or null
+ * @param handlers - the abort signal lives here
+ * @returns the response body
+ * @throws a readable error, or the abort
+ */
+async function postCompletion(
+  root: string,
+  apiKey: string,
+  body: Record<string, unknown>,
+  tools: ToolDef[] | null,
+  handlers: StreamHandlers
+): Promise<ReadableStream<Uint8Array>> {
+  /** Sends the request; called again if the tools have to be dropped. */
+  const send = async (): Promise<Response> => {
+    try {
+      return await fetch(`${root}/chat/completions`, {
+        method: 'POST',
+        headers: requestHeaders(apiKey),
+        body: JSON.stringify(body),
+        signal: handlers.signal
+      })
+    } catch (error) {
+      if (handlers.signal.aborted) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(explainError(0, message))
+    }
+  }
+
+  let response = await send()
+  let refusal = response.ok ? '' : await response.text().catch(() => '')
+  if (refusesCalculator(tools, refusal)) {
+    delete body.tools
+    response = await send()
+    refusal = response.ok ? '' : await response.text().catch(() => '')
+  }
+  if (!response.ok || !response.body) throw new Error(explainError(response.status, refusal))
+  return response.body
+}
+
+/** Text and tool calls gathered while a completion is read. */
+type StreamGather = { content: string; thinking: string; calls: AccCall[]; finished: boolean }
+
+/**
+ * Handles one server-sent event line (`data: …`).
+ *
+ * @param line - one line of the stream
+ * @param gathered - text and calls so far, modified in place
+ * @param handlers - receive the text as it arrives
+ * @throws a readable error when the event itself is an error
+ */
+function consumeEvent(line: string, gathered: StreamGather, handlers: StreamHandlers): void {
+  const trimmed = line.trim()
+  if (!trimmed.startsWith('data:')) return
+  const payload = trimmed.slice(5).trim()
+  if (!payload || payload === '[DONE]') {
+    if (payload === '[DONE]') gathered.finished = true
+    return
+  }
+  let obj: {
+    error?: { message?: string } | string
+    choices?: {
+      delta?: {
+        content?: string | null
+        reasoning?: string | null
+        reasoning_content?: string | null
+        thinking?: string | null
+        tool_calls?: unknown
+      }
+    }[]
+  }
+  try {
+    obj = JSON.parse(payload) as typeof obj
+  } catch {
+    return
+  }
+  if (obj.error) {
+    const message = typeof obj.error === 'string' ? obj.error : obj.error.message || ''
+    throw new Error(explainError(500, message))
+  }
+  const delta = obj.choices?.[0]?.delta
+  if (!delta) return
+  const thought = delta.reasoning_content || delta.reasoning || delta.thinking || ''
+  if (thought) {
+    gathered.thinking += thought
+    handlers.onThinking(thought)
+  }
+  if (delta.content) {
+    gathered.content += delta.content
+    handlers.onContent(delta.content)
+  }
+  if (delta.tool_calls) accumulate(gathered.calls, delta.tool_calls)
+}
+
+/**
+ * Reads a completion stream until it ends.
+ *
+ * @param body - the response body
+ * @param handlers - receive the text as it arrives
+ * @returns the whole answer with any tool calls
+ * @throws a readable error from an event
+ */
+async function readEvents(body: ReadableStream<Uint8Array>, handlers: StreamHandlers): Promise<StreamResult> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  const gathered: StreamGather = { content: '', thinking: '', calls: [], finished: false }
+
+  while (!gathered.finished) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
+    const lines = buffer.split('\n')
+    buffer = lines.pop() || ''
+    for (const line of lines) consumeEvent(line, gathered, handlers)
+  }
+  if (buffer.trim()) consumeEvent(buffer.replace(/\r/g, ''), gathered, handlers)
+
+  return { content: gathered.content, thinking: gathered.thinking, toolCalls: toToolCalls(gathered.calls) }
+}
+
+/**
  * Streams an answer from an OpenAI-style server. See `streamChat`.
  *
  * @param settings - address, key and temperature
@@ -327,93 +454,6 @@ export async function streamOpenAi(
     temperature: settings.temperature
   }
   if (tools?.length) body.tools = tools
-
-  /** Sends the request; called again if the tools have to be dropped. */
-  const send = async (): Promise<Response> => {
-    try {
-      return await fetch(`${root}/chat/completions`, {
-        method: 'POST',
-        headers: requestHeaders(settings.apiKey),
-        body: JSON.stringify(body),
-        signal: handlers.signal
-      })
-    } catch (error) {
-      if (handlers.signal.aborted) throw error
-      const message = error instanceof Error ? error.message : String(error)
-      throw new Error(explainError(0, message))
-    }
-  }
-
-  let response = await send()
-  let refusal = response.ok ? '' : await response.text().catch(() => '')
-  if (refusesCalculator(tools, refusal)) {
-    delete body.tools
-    response = await send()
-    refusal = response.ok ? '' : await response.text().catch(() => '')
-  }
-  if (!response.ok || !response.body) throw new Error(explainError(response.status, refusal))
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let content = ''
-  let thinking = ''
-  const calls: AccCall[] = []
-  let finished = false
-
-  /** Handles one server-sent event line (`data: …`). */
-  const consume = (line: string) => {
-    const trimmed = line.trim()
-    if (!trimmed.startsWith('data:')) return
-    const payload = trimmed.slice(5).trim()
-    if (!payload || payload === '[DONE]') {
-      if (payload === '[DONE]') finished = true
-      return
-    }
-    let obj: {
-      error?: { message?: string } | string
-      choices?: {
-        delta?: {
-          content?: string | null
-          reasoning?: string | null
-          reasoning_content?: string | null
-          thinking?: string | null
-          tool_calls?: unknown
-        }
-      }[]
-    }
-    try {
-      obj = JSON.parse(payload) as typeof obj
-    } catch {
-      return
-    }
-    if (obj.error) {
-      const message = typeof obj.error === 'string' ? obj.error : obj.error.message || ''
-      throw new Error(explainError(500, message))
-    }
-    const delta = obj.choices?.[0]?.delta
-    if (!delta) return
-    const thought = delta.reasoning_content || delta.reasoning || delta.thinking || ''
-    if (thought) {
-      thinking += thought
-      handlers.onThinking(thought)
-    }
-    if (delta.content) {
-      content += delta.content
-      handlers.onContent(delta.content)
-    }
-    if (delta.tool_calls) accumulate(calls, delta.tool_calls)
-  }
-
-  while (!finished) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
-    const lines = buffer.split('\n')
-    buffer = lines.pop() || ''
-    for (const line of lines) consume(line)
-  }
-  if (buffer.trim()) consume(buffer.replace(/\r/g, ''))
-
-  return { content, thinking, toolCalls: toToolCalls(calls) }
+  const stream = await postCompletion(root, settings.apiKey, body, tools, handlers)
+  return readEvents(stream, handlers)
 }
