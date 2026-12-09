@@ -106,6 +106,19 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
             className="field w-28"
           />
         </SettingRow>
+        {form.provider !== 'openai' && (
+          <SettingRow name={t.modello.acceso} note={t.modello.accesoNota}>
+            <Select
+              value={form.modelStay}
+              onChange={(id) => set('modelStay', id === '5m' || id === 'forever' ? id : '30m')}
+              options={[
+                ['5m', t.modello.acceso5],
+                ['30m', t.modello.acceso30],
+                ['forever', t.modello.accesoSempre]
+              ]}
+            />
+          </SettingRow>
+        )}
         <SettingRow name={t.modello.fantasia} note={t.modello.fantasiaNota}>
           <input
             type="number"

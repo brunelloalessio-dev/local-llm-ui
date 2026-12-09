@@ -90,9 +90,12 @@ export function calendarModelNote(
  * @param text - the draft
  * @returns true if it names the calendar, the agenda or appointments
  * @example mentionsCalendar('Cosa ho in agenda domani?') // true
+ * @example mentionsCalendar('Quando sono libero domani?') // true
  */
 export function mentionsCalendar(text: string): boolean {
-  return /\b(calendario|calendari|agenda|appuntament[oi]|calendar|appointments?)\b/i.test(text)
+  return /\b(calendario|calendari|agenda|appuntament[oi]|calendar|appointments?|quando sono liber[oa]|quando ho tempo|spazi liber[oi]|when am i free|when i['’]m free)\b/i.test(
+    text
+  )
 }
 
 /** Why the Calendar cannot be read in this reply. `noUrl`: this computer has no private calendar address. */

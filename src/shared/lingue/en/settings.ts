@@ -59,6 +59,12 @@ export const impostazioni: Testi['impostazioni'] = {
     contestoNota:
       'How much text the model keeps in mind. 8192 with 8 GB of memory, 16384 from 16 GB up. If it doesn’t load, lower it.',
     contestoOpenAI: 'With an OpenAI-format server the server sets the limit: this value is not sent.',
+    acceso: 'How long it stays loaded',
+    accesoNota:
+      'After the last answer Ollama unloads the model and the computer cools down. The next answer loads it again. Not used with an OpenAI server.',
+    acceso5: '5 minutes',
+    acceso30: '30 minutes',
+    accesoSempre: 'Until you free the memory',
     fantasia: 'Creativity',
     fantasiaNota: 'From 0 (precise and repeatable) to 2 (very free). 0.4 is almost always fine.',
     risultati: 'Results per web search',

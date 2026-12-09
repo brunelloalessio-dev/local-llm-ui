@@ -2,6 +2,7 @@
 // uses the same wording, so it lives here rather than beside the request.
 import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
+import { ollamaKeepAlive } from '../shared/modelStay'
 import type { OllamaMessage, Settings } from '../shared/types'
 import { computerTexts } from './language'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
@@ -171,11 +172,12 @@ function chatBody(
     stream: true,
     think: settings.think,
     // ! Same num_ctx as titles and summaries: a different one makes Ollama reload the model.
+    // keep_alive only says when to unload; it must not be paired with a different num_ctx.
     options: {
       num_ctx: settings.numCtx,
       temperature: settings.temperature
     },
-    keep_alive: '30m'
+    keep_alive: ollamaKeepAlive(settings.modelStay)
   }
   if (tools?.length) body.tools = tools
   return body

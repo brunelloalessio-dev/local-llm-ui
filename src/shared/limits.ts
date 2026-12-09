@@ -62,6 +62,8 @@ export const BACKUP_TURNS_MAX = 40_000
 
 /** Most characters of the previous answer taken along when it is rewritten (shorter, simpler, translated). */
 export const REWRITE_PREVIOUS_MAX = 60_000
+/** Most characters of the previous automation answer shown to the model for the comparison. */
+export const PREVIOUS_RUN_MAX = 20_000
 
 /** Days between two automatic copies of the chats. */
 export const AUTO_COPY_DAYS = 7
@@ -74,6 +76,12 @@ export const AUTO_COPY_FOLDER_MAX = 4096
 export const CALENDAR_MAX_DAYS = 60
 /** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */
 export const CALENDAR_MAX_EVENTS = 60
+/** First hour of a day counted when looking for free time. Earlier stays out. */
+export const CALENDAR_FREE_FROM = 8
+/** Free time stops at this hour: 20 means until 20:00. */
+export const CALENDAR_FREE_UNTIL = 20
+/** A gap shorter than this, in minutes, is not reported as free time. */
+export const CALENDAR_FREE_MIN_MINUTES = 30
 /** Longest private calendar address. */
 export const CALENDAR_URL_MAX = 2000
 /** Most bytes read from a private calendar address. */

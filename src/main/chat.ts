@@ -30,8 +30,13 @@ export function stopChat(): void {
  * @param emit - sends each event of the reply to every connected client
  * @param request - the message to answer, with the ids chosen by whoever sent it
  * @param options.automatico - nobody typed this chat, so it does not become the open one
+ * @param options.confronto - text for the model only, after the request (the previous run)
  */
-export async function startChat(emit: Emit, request: ChatStart, { automatico: automatic = false } = {}): Promise<void> {
+export async function startChat(
+  emit: Emit,
+  request: ChatStart,
+  { automatico: automatic = false, confronto: aside = '' } = {}
+): Promise<void> {
   current?.abort()
   const controller = new AbortController()
   current = controller
@@ -39,7 +44,7 @@ export async function startChat(emit: Emit, request: ChatStart, { automatico: au
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   try {
     if (!automatic && getConversation(request.conversationId)) setActive(request.conversationId)
-    await writeReply(emit, request, controller)
+    await writeReply(emit, request, controller, aside)
   } catch (error) {
     emit({
       type: 'error',

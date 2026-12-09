@@ -6,6 +6,7 @@ import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
 import { AUTO_COPY_FOLDER_MAX } from '../../shared/limits'
+import { isModelStay } from '../../shared/modelStay'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
 /**
@@ -37,6 +38,7 @@ export function defaultSettings(): Settings {
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,
+    modelStay: '30m',
     pythonPath: defaultPython(),
     maxResults: 5,
     think: false,
@@ -95,6 +97,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.numCtxMax, Math.max(LIMITS.numCtxMin, Math.round(numCtx)))
       : base.numCtx,
     temperature: Number.isFinite(temperature) ? Math.min(2, Math.max(0, temperature)) : base.temperature,
+    modelStay: isModelStay(src.modelStay) ? src.modelStay : base.modelStay,
     pythonPath: acceptedPython(String(src.pythonPath || base.pythonPath), base.pythonPath),
     maxResults: Number.isFinite(maxResults)
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))

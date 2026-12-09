@@ -4,6 +4,7 @@
  * pdf.js is loaded on the first PDF, so opening the app does not pull it in.
  */
 import { PDF_PAGES_MAX } from '../shared/limits'
+import { joinPdfPages, type PdfPage } from '../shared/pdfPages'
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
 
@@ -37,22 +38,15 @@ export async function pdfPlainText(bytes: Uint8Array): Promise<string> {
   try {
     const pdf = await loading.promise
     const pages = Math.min(pdf.numPages, PDF_PAGES_MAX)
-    const blocks: string[] = []
+    const found: PdfPage[] = []
     for (let index = 1; index <= pages; index += 1) {
       const page = await pdf.getPage(index)
       const content = await page.getTextContent()
-      const line = content.items
-        .map((item) => ('str' in item ? item.str : ''))
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (line) blocks.push(line)
+      const line = content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+      found.push({ number: index, text: line })
     }
     // Same sentence the page adds, so the model hears it either way.
-    if (pdf.numPages > PDF_PAGES_MAX) {
-      blocks.push(`Il documento continua oltre le prime ${PDF_PAGES_MAX} pagine, che non sono state lette.`)
-    }
-    return blocks.join('\n\n')
+    return joinPdfPages(found, pdf.numPages > PDF_PAGES_MAX ? PDF_PAGES_MAX : null)
   } finally {
     await loading.destroy()
   }

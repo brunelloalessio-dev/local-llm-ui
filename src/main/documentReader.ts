@@ -6,7 +6,8 @@ import { computerTexts } from './language'
 /** Prompt for taking notes on one part of a long document. */
 const NOTES_PROMPT = `Stai leggendo un documento lungo, una parte alla volta.
 Scrivi, nella lingua della richiesta dell'utente, appunti fedeli su questa parte: fatti, nomi, numeri, date e decisioni, prima di tutto quelli utili alla richiesta dell'utente.
-Niente preamboli e niente commenti. Non aggiungere cose che nel testo non ci sono. Se la parte non dice niente di utile, scrivi solo «niente».`
+Niente preamboli e niente commenti. Non aggiungere cose che nel testo non ci sono. Se la parte non dice niente di utile, scrivi solo «niente».
+Se nel testo c'è [pagina N], negli appunti scrivi quel numero accanto al fatto. Non scrivere un numero di pagina che nel testo non c'è.`
 
 /**
  * Reads a document that does not fit the context in parts: for each one the model takes

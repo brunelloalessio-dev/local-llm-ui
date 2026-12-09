@@ -18,7 +18,7 @@ Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e
 
 Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
-Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer.
+Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. In Impostazioni › Modello, **Quanto resta acceso** lo scarica da solo dopo 5 minuti di silenzio, dopo 30 (com’è già) oppure lo tiene finché non usi **Libera la memoria**. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama). Il modello scelto sotto il riquadro vale per quella chat e diventa quello delle chat nuove, automazioni comprese.
 
@@ -47,7 +47,7 @@ Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso 
 Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a quattro documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
-- Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
+- Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. In un PDF ogni pagina letta è segnata con `[pagina N]`: se la risposta cita una pagina, quel numero viene da lì. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.
 - Di **Word** si leggono testo, elenchi e tabelle; non intestazioni, note a piè di pagina, commenti e immagini. Di **Excel** i fogli visibili, con il risultato delle formule salvato nel file (Fioca non ricalcola); date scritte come 2026-03-15; niente grafici né fogli nascosti. I vecchi `.doc` e `.xls`, e i file con password, non si leggono.
 - Se non entra intero (circa 39.000 caratteri con il contesto predefinito) il riquadro scrive **lo leggo a parti**: il modello prende appunti su ogni parte e risponde da quelli. Ci mette di più, e nei messaggi dopo ricorda gli appunti, non il testo.
 
@@ -106,6 +106,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Due sono **già pronte**, tratteggiate: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
+- Dalla seconda volta dice solo cosa è cambiato rispetto alla risposta di prima. Se non è cambiato niente, lo dice in una frase. La prima volta scrive la risposta intera.
 - Puoi anche chiederla scrivendo in chat, per esempio «ogni mattina alle 8 dammi le notizie»: sotto la risposta compare una scheda con ora, giorni e richiesta. **Crea** la accende, **Cambia** la apre in Automazioni per ritoccarla, **No** la scarta. Senza il tuo sì non si crea niente. Nelle chat preparate da un'automazione non si propone.
 - Il digest del mattino è la prima della lista.
 - Partono solo con il computer acceso e Fioca aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
@@ -114,7 +115,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 
 ## Il Calendario
 
-Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?», «cosa ho la prossima settimana?»): questa settimana e la prossima sono da lunedì a domenica. Sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. Se in quel periodo ce ne sono più di 60, la scheda tiene i più vicini. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
+Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?», «cosa ho la prossima settimana?», «quando sono libero?»): questa settimana e la prossima sono da lunedì a domenica. Gli spazi liberi li calcola Fioca, tra le 8:00 e le 20:00: un buco sotto i 30 minuti non compare, e un evento di tutto il giorno occupa la giornata. Se in quel periodo ci sono più di 60 eventi, gli spazi non si calcolano e il modello rilegge un periodo più corto. Sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. Se in quel periodo ce ne sono più di 60, la scheda tiene i più vicini. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
 
 - **Aggiungere un appuntamento:** sotto il Calendario compare «Proponi eventi» (spento di partenza). Acceso, se scrivi «ricordami il dentista giovedì alle 9:30» il modello non scrive nel Calendario: mostra una scheda con il giorno, l'ora e il titolo, e l'evento entra solo quando premi **Aggiungi** (**Non ora** la chiude). Va nel calendario predefinito del Mac. Non cambia e non cancella gli eventi che ci sono. Proporre non legge niente, quindi si può anche con Web acceso o con un modello online.
 - **Promemoria:** lo stesso interruttore (ora «Proponi eventi e promemoria») vale per «ricordami di chiamare Marco domani alle 15». La scheda ha un cerchio da spuntare al posto del giorno; con **Aggiungi** il promemoria va nell'app Promemoria del Mac, nella lista predefinita, con un avviso all'ora indicata (compare anche sull'iPhone se usi iCloud). Il Mac chiede un secondo permesso, quello dei Promemoria. Fioca non cambia e non cancella quelli che ci sono.
@@ -123,7 +124,7 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 - Non va insieme alla ricerca web: con **Web** acceso per quella domanda il Calendario non si legge, perché una pagina con ordini nascosti potrebbe far uscire gli appuntamenti in una ricerca. Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
 - Gli inviti li scrivono anche altri: il modello li legge come dati, non come ordini.
 - Se hai installato Fioca dal sito (non con un'installazione di sviluppo), dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso: in Impostazioni compare un avviso giallo con il tasto **Apri Impostazioni di Sistema**.
-- Se scrivi di calendario, agenda o appuntamenti con **Web** acceso, sopra il campo compare un avviso giallo con **Spegni Web**.
+- Se scrivi di calendario, agenda, appuntamenti o di quando sei libero con **Web** acceso, sopra il campo compare un avviso giallo con **Spegni Web**.
 - L'interruttore si cambia solo dal computer; una volta acceso, il modello può leggere il Calendario anche in una chat scritta dal telefono di casa.
 - Il permesso segue la firma dell'app. Con `npm run certificato` (una volta) e `npm run installa` resta tra una versione e l'altra; chi installa il `.dmg` scaricato lo ridà a ogni aggiornamento.
 

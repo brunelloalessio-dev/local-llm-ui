@@ -123,6 +123,9 @@ test('the tool shows a Monday to Sunday counted from a Wednesday, and the one-da
   assert.match(text, /da_giorno -2/)
   assert.match(text, /a_giorno 11/)
   assert.match(text, /più vicini/)
+  assert.match(text, /«libero»/)
+  assert.match(text, /Non calcolarli tu/)
+  assert.match(text, /tra le 8 e le 20/)
 })
 
 test('a reply that only read the Calendar is summed up by the Calendar label, in both languages', () => {
@@ -159,9 +162,17 @@ test('a message about appointments is recognised in Italian and English, and onl
     'il mio calendario',
     'ho appuntamenti?',
     'What is on my calendar',
-    'any appointments today'
+    'any appointments today',
+    'Quando sono libera domani?',
+    'when am I free on Thursday',
+    "when I'm free"
   ])
     assert.equal(mentionsCalendar(text), true, text)
-  for (const text of ['Scrivimi una poesia', 'calendarizza il progetto', 'ordine del giorno'])
+  for (const text of [
+    'Scrivimi una poesia',
+    'calendarizza il progetto',
+    'ordine del giorno',
+    'sono libero di scegliere'
+  ])
     assert.equal(mentionsCalendar(text), false, text)
 })

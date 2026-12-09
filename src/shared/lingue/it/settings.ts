@@ -57,6 +57,12 @@ export const impostazioni = {
     contestoNota:
       'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.',
     contestoOpenAI: 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.',
+    acceso: 'Quanto resta acceso',
+    accesoNota:
+      'Dopo l’ultima risposta Ollama scarica il modello e il computer si raffredda. La prossima risposta lo ricarica. Con un server OpenAI non si usa.',
+    acceso5: '5 minuti',
+    acceso30: '30 minuti',
+    accesoSempre: 'Finché non liberi la memoria',
     fantasia: 'Fantasia',
     fantasiaNota: 'Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.',
     risultati: 'Risultati per ricerca web',

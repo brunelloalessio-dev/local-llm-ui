@@ -59,8 +59,14 @@ export function splitIntoParts(text: string, size: number): string[] {
       .map((mark) => head.lastIndexOf(mark))
       .find((position) => position > size * 0.6)
     const end = cut === undefined ? size : cut + 1
-    parts.push(rest.slice(0, end).trim())
-    rest = rest.slice(end)
+    const part = rest.slice(0, end).trim()
+    parts.push(part)
+    rest = rest.slice(end).trimStart()
+    // A part that starts in the middle of a PDF page keeps that page's number, which the code wrote.
+    const marks = part.match(/\[pagina \d+\]/g)
+    const page = marks?.at(-1)
+    // The marker has to be shorter than the cut, or a tiny part would grow forever.
+    if (page && rest && !rest.startsWith('[pagina ') && size > page.length + 32) rest = `${page}\n${rest}`
   }
   if (rest.trim()) parts.push(rest.trim())
   return parts

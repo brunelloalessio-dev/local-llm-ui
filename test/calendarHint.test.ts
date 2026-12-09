@@ -16,6 +16,8 @@ test('the chat prompt names the Calendar tool and the three reasons it may be mi
     assert.match(prompt, /da_giorno -2 e a_giorno 4/)
     assert.match(prompt, /da_giorno 5 e a_giorno 11/)
     assert.match(prompt, /più vicini/)
+    assert.match(prompt, /quando è libero/)
+    assert.match(prompt, /campo «libero»/)
   }
 })
 

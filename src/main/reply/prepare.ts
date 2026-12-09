@@ -34,9 +34,14 @@ export type PreparedTurn = {
  *
  * @param request - the message to answer
  * @param conversation - the chat it belongs to; it is changed in place
+ * @param aside - text for the model only, after the user's words (a comparison with the previous run)
  * @returns the prepared turn, or the text of the error when the message is empty
  */
-export function prepareTurn(request: ChatStart, conversation: Conversation): PreparedTurn | { error: string } {
+export function prepareTurn(
+  request: ChatStart,
+  conversation: Conversation,
+  aside = ''
+): PreparedTurn | { error: string } {
   const text = request.text.trim()
   // Each photo must be a valid data URL; an invalid one is dropped, not the whole message.
   const sentPhotos = photosOf(request).filter((url) => photoBase64(url))
@@ -79,12 +84,14 @@ export function prepareTurn(request: ChatStart, conversation: Conversation): Pre
   const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
   const inParts = tooLong(documents, budget)
   const shortRequest = (text || computerTexts().computer.onYourBehalf.document) + note
+  const extra = aside.trim()
   // A long document never goes in whole: until it has been read, only its name is there.
   const turn: OllamaMessage = {
     role: 'user',
-    content: inParts
-      ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
-      : forModel + note,
+    content:
+      (inParts
+        ? [shortRequest, ...documents.map((doc) => `Documento «${doc.nome}»: non ancora letto.`)].join('\n\n')
+        : forModel + note) + (extra ? `\n\n${extra}` : ''),
     ora: timeNow()
   }
   if (photos.length) turn.images = photos

@@ -1,5 +1,6 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
+import { changeNote, previousRun } from '../shared/automationChange'
 import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
@@ -13,6 +14,7 @@ import {
   getAutomations,
   getConversation,
   getSettings,
+  sortedConversations,
   saveConversation,
   recordOutcome,
   noteExpiringChats
@@ -41,6 +43,7 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   chat.mode = automation.mode
   chat.webSearch = automation.webSearch
   chat.automatic = true
+  chat.automationId = automation.id
   return chat
 }
 
@@ -63,7 +66,7 @@ function writeAnswer(automation: Automation, chat: Conversation): Promise<void> 
       model: chat.model,
       webSearch: automation.webSearch
     },
-    { automatico: true }
+    { automatico: true, confronto: changeNote(previousRun(sortedConversations(), automation.id, chat.id)) }
   )
 }
 

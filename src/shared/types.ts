@@ -46,6 +46,11 @@ export type Settings = {
   defaultModel: string
   numCtx: number
   temperature: number
+  /**
+   * How long Ollama keeps the model loaded after a request: `5m`, `30m` or `forever`.
+   * `30m` is what the requests already used. It does not change `numCtx`.
+   */
+  modelStay: '5m' | '30m' | 'forever'
   pythonPath: string
   maxResults: number
   think: boolean
@@ -186,6 +191,8 @@ export type Conversation = {
   digestDel?: string
   /** Written by an automation. */
   automatic?: boolean
+  /** Which automation wrote it, so the next run can compare with this answer. */
+  automationId?: string
   /** When the expiry warning started, for the chat as it was at `updatedAt`. */
   expiryNoticed?: { since: number; updatedAt: number }
   messages: UiMessage[]

@@ -5,6 +5,7 @@ import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
+import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 
 // pdf.js parses in a worker, which has to be one of the page's own files.
 GlobalWorkerOptions.workerSrc = workerUrl
@@ -43,20 +44,14 @@ async function pdfText(file: File): Promise<string> {
   const pdf = await loading.promise
   try {
     const pages = Math.min(pdf.numPages, PDF_PAGES_MAX)
-    const blocks: string[] = []
+    const found: PdfPage[] = []
     for (let index = 1; index <= pages; index += 1) {
       const page = await pdf.getPage(index)
       const content = await page.getTextContent()
-      const line = content.items
-        .map((item) => ('str' in item ? item.str : ''))
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (line) blocks.push(line)
+      const line = content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+      found.push({ number: index, text: line })
     }
-    if (pdf.numPages > PDF_PAGES_MAX)
-      blocks.push(`Il documento continua oltre le prime ${PDF_PAGES_MAX} pagine, che non sono state lette.`)
-    return blocks.join('\n\n')
+    return joinPdfPages(found, pdf.numPages > PDF_PAGES_MAX ? PDF_PAGES_MAX : null)
   } finally {
     await loading.destroy()
   }

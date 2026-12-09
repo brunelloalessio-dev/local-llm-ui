@@ -9,6 +9,7 @@ import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import { AUTO_COPY_FOLDER_MAX, CALENDAR_URL_MAX, MAX_ATTACHMENTS, MAX_PHOTOS, MODEL_NAME_MAX } from './limits'
 import { receivedRewrite } from './rewrite'
+import { isModelStay } from './modelStay'
 import { boundedText, isObject } from './validate'
 
 /** The mode, if it is one of ours. */
@@ -84,6 +85,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   defaultModel: isString(MODEL_NAME_MAX),
   numCtx: isNumber,
   temperature: isNumber,
+  modelStay: isModelStay,
   pythonPath: isString(4096),
   maxResults: isNumber,
   think: isBoolean,

@@ -45,7 +45,7 @@ Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the mode
 
 Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
 
-The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed. With an Ollama Cloud model nothing is said about memory, because it is not loaded on the computer.
+The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed. In Settings › Model, **Quanto resta acceso** (How long it stays loaded) unloads it after 5 minutes of silence, after 30 (as it already did) or keeps it until you use **Libera la memoria** (Free memory). With an Ollama Cloud model nothing is said about memory, because it is not loaded on the computer.
 
 You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). The model you pick under the message box applies to that chat and becomes the model for new chats, automations included.
 
@@ -74,7 +74,7 @@ The model always receives today's date and the time of each message, in the time
 The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to four documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
-- A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
+- A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. In a PDF each page that was read is marked `[pagina N]`: if an answer cites a page, that number comes from there. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.
 - Of **Word** it reads text, lists and tables; not headers, footnotes, comments or pictures. Of **Excel** the visible sheets, with the formula results saved in the file (Fioca does not recalculate); dates written as 2026-03-15; no charts or hidden sheets. Old `.doc` and `.xls` files, and files with a password, cannot be read.
 - If it does not fit whole (about 39,000 characters with the default context) the box says **lo leggo a parti** (read in parts): the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
 
@@ -134,6 +134,7 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 - **Accendine una nuova** (Light a new one) asks for a name, the request, a time, the days, the kind of answer, a project (if you have any) and whether to search the web. At most 20.
 - You can also ask for one by writing in the chat, for example “every morning at 8 give me the news”: a card appears under the answer with time, days and request. **Crea** (Create) switches it on, **Cambia** (Change) opens it in Automations to adjust, **No** drops it. Nothing is created without your yes. Chats written by an automation never propose one.
 - Tap the candle to switch it on or off; tap the rest to change it, delete it or try it straight away with **Prova ora** (Try now).
+- From the second time it says only what changed since the previous answer. If nothing changed, it says so in one sentence. The first time it writes the whole answer.
 - The morning digest is one of them, already in the list.
 - They run only with the computer on and Fioca open, with the same rules as the digest: if the computer was asleep, within eight hours. One switched on after today's time has passed waits for the next time.
 - From the phone you can look at them and try them. To create or change them from there, the **access code** must be on; without it, the ready-made ones are not shown.
@@ -141,7 +142,7 @@ These are requests that start by themselves: the news at lunchtime, the week on 
 
 ## The Calendar
 
-Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?», «what do I have next week?»): this week and the next one run from Monday to Sunday. A card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. If that period has more than 60, the card keeps the nearest ones. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
+Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Settings) › **Generali** (General), **Calendario** (Calendar) starts off. Once on, the model can read your appointments when you ask («what do I have tomorrow?», «what do I have next week?», «when am I free?»): this week and the next one run from Monday to Sunday. Fioca calculates the free gaps, between 8:00 and 20:00: a gap under 30 minutes is left out, and an all-day event takes the whole day. If that period has more than 60 events, the gaps are not calculated and the model reads a shorter period again. A card, **Read from the Calendar · N events**, appears above the answer and opens to show the list. If that period has more than 60, the card keeps the nearest ones. The Mac asks for permission the first time; you can take it back in System Settings › Privacy & Security › Calendars.
 
 **Adding an appointment:** under Calendar, **Proponi eventi** (Propose events) starts off. Once on, if you write “remind me of the dentist Thursday at 9:30” the model does not write to the Calendar: it shows a card with the day, time and title, and the event goes in only when you press **Add** (**Not now** closes it). It goes into the Mac’s default calendar and never changes or deletes existing events. Proposing reads nothing, so it also works with Web on or an online model.
 
@@ -153,7 +154,7 @@ Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Setti
 - It does not go with web search: with **Web** on for a question the Calendar is not read, because a page with hidden orders could make the appointments leave in a search. If you switch a chat to an online model, the readings already made are not sent to it.
 - Invitations are written by others too: the model reads them as data, not orders.
 - If you installed Fioca from the website, the Mac may ask for the permission again after each update: Settings shows a yellow note with an **Open System Settings** button.
-- If you write about the calendar, agenda or appointments with **Web** on, a yellow note appears above the message box with **Turn Web off**.
+- If you write about the calendar, agenda, appointments or when you are free with **Web** on, a yellow note appears above the message box with **Turn Web off**.
 - The switch can only be changed from the computer; once on, the model can read the Calendar in a chat written from a phone at home too.
 - The permission follows the app's signature. With `npm run certificato` (once) and `npm run installa` it stays across versions; whoever installs the downloaded `.dmg` gives it again after every update.
 

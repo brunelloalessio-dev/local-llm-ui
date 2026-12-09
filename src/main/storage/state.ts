@@ -7,6 +7,7 @@ export let data: PersistedState = {
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,
+    modelStay: '30m',
     pythonPath: '',
     maxResults: 5,
     think: false,

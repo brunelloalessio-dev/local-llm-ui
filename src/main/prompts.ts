@@ -161,6 +161,7 @@ const CALENDAR_HINT =
   '«Questa settimana» e «la prossima settimana» vanno da lunedì a domenica. Se oggi è mercoledì, questa è da_giorno -2 e a_giorno 4; la prossima è da_giorno 5 e a_giorno 11. ' +
   'Due settimane, da questo lunedì alla domenica dopo, sono -2 e 11. «I prossimi 7 giorni» sono da 0 a 6. ' +
   `Se tornano al massimo ${CALENDAR_MAX_EVENTS} eventi e il totale è maggiore, sono i più vicini: richiama lo strumento per i giorni dopo l’ultimo. ` +
+  'Se chiede quando è libero, leggi gli stessi giorni e riporta il campo «libero»: gli orari li calcola il programma, non tu. ' +
   "Se l'utente ti chiede dei suoi appuntamenti, della sua agenda o di cosa ha in programma e questo strumento non c'è tra i tuoi, non inventare e non dire che non puoi mai: " +
   'può essere che la lettura sia spenta nelle Impostazioni (sul Mac l’interruttore, altrove l’indirizzo), che il modello sia online, o che la ricerca web sia accesa. ' +
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
@@ -256,7 +257,8 @@ export function systemPrompt(
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
       'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
       "Se nel messaggio c'è una foto, guardala e rispondi su quello che si vede.",
-      'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono.',
+      'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono. ' +
+        'In un PDF «[pagina N]» è il numero di pagina messo dal programma: citalo solo così, e non inventarne altri.',
       "I file del computer li vedi solo se il loro contenuto è nel messaggio. Se l'utente nomina un file o una cartella e il contenuto non c'è, di' che non l'hai letto e non inventarlo: si allega con il tasto + oppure, dalla finestra sul computer, scrivendone il percorso completo.",
       search,
       webSearch ? UNTRUSTED_WARNING : '',

@@ -2,6 +2,13 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.44.0 — 2026-12-09
+
+- **Quando sei libero:** chiedilo con il Calendario acceso. Fioca calcola gli spazi tra le 8:00 e le 20:00: un buco sotto i 30 minuti non compare, e un evento di tutto il giorno occupa la giornata. Se gli eventi sono più di 60, gli spazi non si calcolano.
+- **Quanto resta acceso:** in Impostazioni › Modello, Ollama scarica il modello dopo 5 minuti di silenzio, dopo 30 (come prima) o lo tiene finché non usi «Libera la memoria».
+- **Automazioni:** dalla seconda volta la risposta dice solo cosa è cambiato rispetto alla volta prima. La prima volta resta intera.
+- **Pagine dei PDF:** ogni pagina letta è segnata, e la risposta può citare quel numero. Non ne inventa altri.
+
 ## 1.43.0 — 2026-12-09
 
 - **Tasti sotto la risposta riordinati:** in rilievo **Copia** e **Rifai**; tutto il resto (Condividi, Leggi, Esporta .md, Dirama) è nel menu **Altro**.

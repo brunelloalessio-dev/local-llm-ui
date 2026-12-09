@@ -14,8 +14,14 @@ import { computerTexts } from '../language'
  * @param emit - sends the events to the clients
  * @param request - the message to answer
  * @param controller - aborting it stops the reply
+ * @param aside - text for the model only, after the user's words
  */
-export async function writeReply(emit: Emit, request: ChatStart, controller: AbortController): Promise<void> {
+export async function writeReply(
+  emit: Emit,
+  request: ChatStart,
+  controller: AbortController,
+  aside = ''
+): Promise<void> {
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
     emit({
@@ -26,7 +32,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     })
     return
   }
-  const prepared = prepareTurn(request, conversation)
+  const prepared = prepareTurn(request, conversation, aside)
   if ('error' in prepared) {
     emit({
       type: 'error',

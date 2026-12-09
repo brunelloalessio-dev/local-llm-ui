@@ -5,7 +5,9 @@ import {
   type CalendarBlock,
   type CalendarEvent
 } from '../../shared/calendar'
+import { freeFields, freeTime } from '../../shared/freeTime'
 import { feedUrl } from '../../shared/ics'
+import { CALENDAR_FREE_FROM, CALENDAR_FREE_MIN_MINUTES, CALENDAR_FREE_UNTIL } from '../../shared/limits'
 import { externalService } from '../../shared/modelLocation'
 import type { Settings, ToolTrace } from '../../shared/types'
 import { computerTexts } from '../language'
@@ -177,8 +179,17 @@ export async function runCalendarCall(
     const reason = reading.error
     return failure(calendarReadError(reason, words.errors, process.platform))
   }
+  const found = freeTime(reading.events, first, last, reading.cut)
   const lines = reading.events.map(eventLine)
+  if (!found.skipped) {
+    for (const day of found.days) {
+      if (day.full) lines.push(words.fullDay(day.day, day.allDay.join(', ')))
+      else for (const span of day.spans) lines.push(words.freeSlot(day.day, span.from, span.to))
+    }
+  }
   if (reading.cut) lines.push(words.cut(reading.total, reading.events.length))
+  const hours = words.freeNote(`${CALENDAR_FREE_FROM}:00`, `${CALENDAR_FREE_UNTIL}:00`, CALENDAR_FREE_MIN_MINUTES)
+  const note = `${calendarModelNote(reading, words.dataNote, words.cutAgain)} ${found.skipped ? words.freeSkipped : hours}`
   return {
     trace: {
       id: crypto.randomUUID(),
@@ -189,7 +200,8 @@ export async function runCalendarCall(
     answer: JSON.stringify({
       eventi: reading.events,
       totale: reading.total,
-      nota: calendarModelNote(reading, words.dataNote, words.cutAgain)
+      nota: note,
+      ...(found.skipped ? {} : { libero: freeFields(found.days) })
     })
   }
 }
