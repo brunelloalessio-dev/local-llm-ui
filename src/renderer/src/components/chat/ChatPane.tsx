@@ -39,14 +39,15 @@ export function ChatPane({
   expiryNotice?: ReactNode
 }) {
   const { conversation, busy, activity, streamingMessageId } = useOpenChat()
-  const { draft, onDraft, onImage, documents, onDocuments, onSend } = useMessageBox()
+  const { draft, onDraft, images, onImages, documents, onDocuments, onSend } = useMessageBox()
   const { external } = useChatChoices()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
   const { shareChat, shareNote } = useShareChat()
   const { dragOver, fileError, enterFile, moveFile, leaveFile, dropFile } = useFileDrop({
     documents,
-    onImage,
+    images,
+    onImages,
     onDocuments
   })
   const chatId = conversation?.id || ''

@@ -21,9 +21,9 @@ export type OpenChat = {
 export type MessageBox = {
   draft: string
   onDraft: (value: string) => void
-  /** Attached photo as a data URL. */
-  image: string | null
-  onImage: (image: string | null) => void
+  /** Attached photos as data URLs, at most `MAX_PHOTOS`. */
+  images: string[]
+  onImages: (images: string[]) => void
   documents: Attachment[]
   onDocuments: (documents: Attachment[]) => void
   /** Sends the given text, or the draft. */

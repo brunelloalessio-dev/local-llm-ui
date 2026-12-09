@@ -4,7 +4,7 @@ import { readInParts } from '../documentReader'
 import { isCloudModel, externalService } from '../../shared/modelLocation'
 import { siteOf } from '../../shared/workSummary'
 import { compactPages } from '../../shared/retention'
-import { withAttachments } from '../../shared/attachments'
+import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
 import { PROPOSAL_TOOL, proposalFromArgs } from '../../shared/automationProposal'
 import { LIMITS, type ChatStart, type OllamaMessage, type ToolTrace, type UiMessage } from '../../shared/types'
@@ -18,6 +18,7 @@ import { traceFrom, runCalculation } from './traces'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
 import { computerTexts } from '../language'
+import { recordError } from '../errorLog'
 
 /**
  * Writes one reply: adds the two messages, checks the server, streams the answer, runs the
@@ -41,7 +42,10 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   }
 
   const text = request.text.trim()
-  const photo = photoBase64(request.image)
+  // Each photo must be a valid data URL; an invalid one is dropped, not the whole message.
+  const sentPhotos = photosOf(request).filter((url) => photoBase64(url))
+  const photos = sentPhotos.map((url) => photoBase64(url) as string)
+  const photo = photos[0] ?? null
   const documents = requestDocuments(request)
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const forModel = body || (photo ? computerTexts().computer.onYourBehalf.photo : '')
@@ -65,7 +69,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     id: request.userId,
     role: 'user',
     content: text,
-    image: photo ? request.image : undefined,
+    ...withPhotos(sentPhotos),
     ...withAttachments(documents)
   }
   const draft: UiMessage = {
@@ -77,7 +81,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
     versioni: requestVersions(request.versioni)
   }
   conversation.messages.push(userMessage, draft)
-  // Only the latest photo goes to the model: older ones are dropped from its context.
+  // Only the latest photos go to the model: older ones are dropped from its context.
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
@@ -92,7 +96,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
       : forModel,
     ora: timeNow()
   }
-  if (photo) turn.images = [photo]
+  if (photos.length) turn.images = photos
   conversation.transcript.push(turn)
   saveConversation(conversation)
   setWriting({ conversationId: conversation.id, messageId: draft.id, controller })
@@ -136,6 +140,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
   /** Closes the reply with an error. @param message - what the user reads */
   const fail = (message: string) => {
     detach()
+    recordError('modello', message)
     finishError(emit, conversation, draft.id, message)
   }
 
@@ -302,6 +307,7 @@ export async function writeReply(emit: Emit, request: ChatStart, controller: Abo
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
             payload = { error: message }
+            if (name === 'web_search' || name === 'fetch_page') recordError('ricerca', message)
             if (error instanceof ToolError && error.missingPython) pythonBroken = true
           }
           if (controller.signal.aborted) return

@@ -2,7 +2,7 @@ import { branchBlocked } from '../../../../shared/summary'
 import { AutomationCard } from './AutomationCard'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { attachmentsOf } from '../../../../shared/attachments'
+import { attachmentsOf, photosOf } from '../../../../shared/attachments'
 import type { UiMessage } from '../../../../shared/types'
 import { MarkdownView } from './MarkdownView'
 import { isReading, readAloud, onReadingChange } from '../../readAloud'
@@ -69,12 +69,17 @@ export function Message({ message, canEdit, canRetry }: { message: UiMessage; ca
           data-bolla
           className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]"
         >
-          {message.image && (
-            <img
-              src={message.image}
-              alt=""
-              className={`max-h-64 rounded-xl object-cover ${message.content || attachmentsOf(message).length ? 'mb-2' : ''}`}
-            />
+          {photosOf(message).length > 0 && (
+            <div className={`flex flex-wrap gap-2 ${message.content || attachmentsOf(message).length ? 'mb-2' : ''}`}>
+              {photosOf(message).map((src, index) => (
+                <img
+                  key={`${index}-${src.length}`}
+                  src={src}
+                  alt=""
+                  className={`rounded-xl object-cover ${photosOf(message).length > 1 ? 'h-32 w-32' : 'max-h-64'}`}
+                />
+              ))}
+            </div>
           )}
           {attachmentsOf(message).map((doc, index) => (
             <details key={`${doc.nome}-${index}`} className="mb-2">

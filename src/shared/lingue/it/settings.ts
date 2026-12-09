@@ -92,6 +92,16 @@ export const impostazioni = {
       'Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono: lume.local:8787. Su una rete non tua, accendi una delle due.'
   },
   dati: {
+    errori: 'Registro degli errori',
+    erroriNota:
+      'Gli ultimi errori del modello, della ricerca e delle automazioni. Niente indirizzi, percorsi o chiavi.',
+    erroriMostra: 'Mostra',
+    erroriVuoto: 'Nessun errore da quando Fioca è aperta.',
+    erroriCopia: 'Copia',
+    erroriSalva: 'Salva',
+    erroriCopiato: 'Copiato.',
+    erroriSalvato: 'Salvato.',
+    erroriFonti: { modello: 'Modello', ricerca: 'Ricerca', automazione: 'Automazione' },
     giorni: 'Per quanti giorni tenere le chat',
     giorniNota:
       'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',

@@ -1,5 +1,5 @@
 import { compareChats } from '../../shared/retention'
-import { attachmentsOf } from '../../shared/attachments'
+import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
@@ -143,6 +143,7 @@ export function restoreConversation(id: string): void {
 export function rewindLastTurn(id: string): {
   text: string
   image: string | null
+  images: string[]
   documento: Conversation['messages'][number]['documento'] | null
   documenti: NonNullable<Conversation['messages'][number]['documenti']>
 } | null {
@@ -157,7 +158,7 @@ export function rewindLastTurn(id: string): {
   }
   if (userIndex < 0) return null
   const text = conversation.messages[userIndex].content
-  const image = conversation.messages[userIndex].image ?? null
+  const images = photosOf(conversation.messages[userIndex])
   const attachments = attachmentsOf(conversation.messages[userIndex])
   const firstAttachment = attachments[0] ?? null
   conversation.messages = conversation.messages.slice(0, userIndex)
@@ -176,7 +177,7 @@ export function rewindLastTurn(id: string): {
   conversation.contestoCompatto = conversation.transcript.some(isSummary)
   delete conversation.contestoToken
   saveConversation(conversation)
-  return { text, image, documento: firstAttachment, documenti: attachments }
+  return { text, image: images[0] ?? null, images, documento: firstAttachment, documenti: attachments }
 }
 
 /**

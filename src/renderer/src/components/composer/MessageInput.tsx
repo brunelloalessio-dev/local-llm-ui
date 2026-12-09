@@ -17,7 +17,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
   const { casella: labels } = useLanguage().testi
   const { draft, onDraft } = useMessageBox()
   const { status, busy } = useOpenChat()
-  const { addPhoto } = useAttachments(onProblem)
+  const { addPhotos } = useAttachments(onProblem)
   const canSend = useCanSend()
   const slash = useSlashMenu(draft)
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -30,10 +30,13 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
    */
   function pasteImage(event: ClipboardEvent<HTMLTextAreaElement>) {
     const items = [...(event.clipboardData?.items || [])]
-    const picture = items.find((item) => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile()
-    if (!picture) return
+    const pictures = items
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => Boolean(file))
+    if (!pictures.length) return
     event.preventDefault()
-    addPhoto(picture)
+    void addPhotos(pictures)
   }
 
   // The box grows with the text up to a limit; resetting first lets it shrink too.

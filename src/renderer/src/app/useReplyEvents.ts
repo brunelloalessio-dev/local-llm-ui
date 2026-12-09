@@ -33,7 +33,7 @@ export function useReplyEvents({
 }: {
   setState: Dispatch<SetStateAction<PersistedState | null>>
   setDraft: (value: string) => void
-  setPhoto: (value: string | null) => void
+  setPhoto: (value: string[]) => void
   setDocuments: (value: Attachment[]) => void
   setWaiting: (value: boolean) => void
   setDisconnected: (value: boolean) => void
@@ -273,7 +273,7 @@ export function useReplyEvents({
         endReply()
         if (sent) {
           setDraft(sent.text)
-          setPhoto(sent.image)
+          setPhoto(sent.images)
           setDocuments(sent.documenti)
         }
         setNotice(event.message)
@@ -288,7 +288,7 @@ export function useReplyEvents({
         waitingRef.current = sent
         setWaiting(true)
         setDraft(sent.text)
-        setPhoto(sent.image)
+        setPhoto(sent.images)
         setDocuments(sent.documenti)
         setDisconnected(true)
         return

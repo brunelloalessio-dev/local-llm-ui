@@ -31,7 +31,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 
 - Risponde, spiega, riscrive, traduce. In italiano, o nella lingua in cui gli scrivi.
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
-- Legge una foto e fino a due documenti per messaggio, anche PDF lunghi, Word ed Excel.
+- Legge fino a quattro foto e fino a due documenti per messaggio, anche PDF lunghi, Word ed Excel.
 - Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere.
 - Per i conti usa una calcolatrice invece di andare a memoria.
 - Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.

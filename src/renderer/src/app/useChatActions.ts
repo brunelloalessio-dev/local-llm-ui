@@ -57,7 +57,7 @@ export function useChatActions({
   setPendingSearch: (value: string) => void
   setHint: (value: string) => void
   setDraft: (value: string) => void
-  setPhoto: (value: string | null) => void
+  setPhoto: (value: string[]) => void
   setDocuments: (value: Attachment[]) => void
   openSettings: () => void
   mergeSnapshot: (snapshot: PersistedState, apri?: string | null) => void
@@ -179,7 +179,7 @@ export function useChatActions({
     if (!id) return
     await mutate(() => window.lume.patchConversation(id, { mode: 'chat', webSearch: Boolean(firstTry.web) }))
     setDraft(firstTry.richiesta)
-    setPhoto(null)
+    setPhoto([])
     setDocuments([])
     setHint(firstTry.aiuto || 'La richiesta è già scritta: premi invio.')
   }

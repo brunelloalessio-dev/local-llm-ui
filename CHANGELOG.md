@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.32.0 — 2026-12-09
+
+- **Più foto in un messaggio:** si possono allegare fino a quattro foto insieme (dal «+», incollate o trascinate) e il modello le vede tutte.
+- **Registro degli errori:** in Impostazioni › Dati, «Mostra» elenca gli ultimi errori del modello, della ricerca e delle automazioni, senza indirizzi, percorsi o chiavi, con «Copia» e «Salva».
+
 ## 1.31.0 — 2026-12-09
 
 - **I tuoi prompt:** salva i testi che usi spesso (barra a sinistra, «I miei prompt») e ritrovali scrivendo «/» nel messaggio, o dal ⌘K. Funziona anche dal telefono.

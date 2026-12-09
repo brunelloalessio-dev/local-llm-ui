@@ -195,3 +195,34 @@ test('a crooked reply request does not get in, one of Lume’s does', () => {
   assert.equal(cleaned?.documenti?.length, 1)
   assert.equal(cleaned?.versioni?.length, 1)
 })
+
+test('photos: the list is cleaned and capped, the single field stays readable', async () => {
+  const { photosOf, withPhotos, MAX_PHOTOS } = await import('../src/shared/attachments')
+  assert.deepEqual(photosOf({ image: 'a' }), ['a'])
+  assert.deepEqual(photosOf({ image: 'a', images: ['b', 'c'] }), ['b', 'c'])
+  assert.equal(photosOf({ images: ['1', '2', '3', '4', '5', '6'] }).length, MAX_PHOTOS)
+  assert.deepEqual(withPhotos([]), {})
+  assert.deepEqual(withPhotos(['a', 'b']), { image: 'a', images: ['a', 'b'] })
+})
+
+test('error log: nothing personal is kept', async () => {
+  const { cleanErrorText } = await import('../src/shared/errorLog')
+  const cleaned = cleanErrorText(
+    'fetch http://192.168.1.4:11434/api failed for mario@example.com in /Users/mario/Documents/x sk-abcdef123456'
+  )
+  assert.ok(!/192|mario|Users|abcdef/.test(cleaned), cleaned)
+  for (const leak of [
+    'getaddrinfo ENOTFOUND mio-nas.local',
+    'ECONNREFUSED miomac.lan:11434',
+    'open /Volumes/Disco/Documenti/a.pdf',
+    'open D:\\Documenti\\a.pdf',
+    'open \\\\server\\cartella',
+    'open ~/Documents/x',
+    'at ::1 and fe80::1',
+    'mac 3c:22:fb:12:34:56'
+  ]) {
+    const out = cleanErrorText(leak)
+    assert.ok(!/nas|miomac|Volumes|Documenti|server|~|::1|fe80|3c:22/.test(out), `${leak} -> ${out}`)
+  }
+  assert.ok(cleanErrorText('x'.repeat(500)).length <= 300)
+})

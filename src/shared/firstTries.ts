@@ -1,4 +1,4 @@
-import { attachmentsOf } from './attachments'
+import { attachmentsOf, photosOf } from './attachments'
 import type { Conversation, Notebook } from './types'
 
 /** The first things to try, shown to who has just installed. */
@@ -42,7 +42,7 @@ export function completedTries(conversations: Conversation[], notebooks: Noteboo
       const question = chat.messages[index - 1]
       done.add('domanda')
       if (message.traces?.some((trace) => trace.name === 'web_search')) done.add('web')
-      if (question?.image) done.add('foto')
+      if (photosOf(question).length) done.add('foto')
       if (attachmentsOf(question).length) done.add('documento')
     })
   }

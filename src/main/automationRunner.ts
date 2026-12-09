@@ -1,4 +1,5 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
+import { recordError } from './errorLog'
 import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
@@ -130,6 +131,7 @@ export async function checkAutomations(
     publish({ type: 'cambiato' })
   } catch (error) {
     console.error('Automazione non riuscita:', error instanceof Error ? error.message : error)
+    recordError('automazione', error instanceof Error ? error.message : String(error))
   } finally {
     if (keepAwake !== undefined) powerSaveBlocker.stop(keepAwake)
     working = false

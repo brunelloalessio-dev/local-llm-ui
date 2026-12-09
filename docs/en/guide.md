@@ -71,7 +71,7 @@ The model always receives today's date and the time of each message, in the time
 
 ## Attachments
 
-The **+** attaches a **Foto** (photo) or a **Documento** (document): one photo and up to two documents per message. On a computer you can paste a photo into the box and drag a file onto the chat; on the phone you take the photo or pick it.
+The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to two documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
 - A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. Its text stays in the chat's context, so you can ask more questions. A scanned PDF has no text to read: attach a photo of the page instead.

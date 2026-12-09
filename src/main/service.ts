@@ -37,6 +37,7 @@ import {
   updateSettings
 } from './store'
 import { computerTexts, languageMayHaveChanged } from './language'
+import { recentErrors } from './errorLog'
 
 /** Who is asking: the window on the computer, or another device. */
 export type Caller = { remoto: boolean }
@@ -198,6 +199,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
       return {
         text: result?.text ?? null,
         image: result?.image ?? null,
+        images: result?.images ?? [],
         documento: result?.documento ?? null,
         documenti: result?.documenti ?? [],
         state: snapshot(caller)
@@ -255,6 +257,7 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     },
 
     leggiArchivio: () => exportArchive(),
+    leggiRegistroErrori: () => recentErrors(),
 
     importaArchivio: (body, caller) => {
       // It replaces everything: with the home network open, only whoever is at the computer may.

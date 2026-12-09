@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { SettingsGroup } from './SettingsGroup'
 import { missingChatsMessage } from './missingChats'
+import { ErrorLog } from './ErrorLog'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
 import { useLanguage } from '../../language'
@@ -126,6 +127,9 @@ export function DataTab() {
           {backupDone && <p className="mt-1 text-xs text-white/55">{backupDone}</p>}
           {backupError && <p className="mt-1 text-xs text-red-300">{backupError}</p>}
         </div>
+      </SettingsGroup>
+      <SettingsGroup>
+        <ErrorLog />
       </SettingsGroup>
     </TabPanel>
   )

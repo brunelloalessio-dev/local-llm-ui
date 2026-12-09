@@ -4,6 +4,7 @@ import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
+import type { ErrorEntry } from './errorLog'
 
 /** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -99,8 +100,10 @@ export type UiMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
-  /** JPEG or PNG as a data URL, already shrunk. */
+  /** JPEG or PNG as a data URL, already shrunk. The first of `images`, kept for chats saved earlier. */
   image?: string
+  /** Up to four photos on the same message. */
+  images?: string[]
   /** Text extracted from a PDF or a text file, on this message only. */
   documento?: Attachment
   /** Up to two documents on the same message. The first is also in `documento`. */
@@ -211,8 +214,10 @@ export type ChatStart = {
   userId: string
   assistantId: string
   text: string
-  /** Data URL of the photo, if the user attached one. */
+  /** Data URL of the photo, if the user attached one. Older pages send only this. */
   image?: string
+  /** Up to four photos. When present it replaces `image`. */
+  images?: string[]
   documento?: Attachment
   /** Up to two. When present it replaces `documento`. */
   documenti?: Attachment[]
@@ -258,6 +263,7 @@ export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
 export type RewindResult = {
   text: string | null
   image: string | null
+  images: string[]
   documento: Attachment | null
   documenti: Attachment[]
   state: PersistedState
@@ -357,6 +363,8 @@ export type LumeApi = {
   onCommand: (callback: (command: Command) => void) => () => void
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
   leggiArchivio: () => Promise<BackupFile>
+  /** The latest errors of the model, the search and the automations, without personal data. */
+  leggiRegistroErrori: () => Promise<ErrorEntry[]>
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
   importaArchivio: (file: unknown) => Promise<ImportResult>
   pickPython: () => Promise<string | null>

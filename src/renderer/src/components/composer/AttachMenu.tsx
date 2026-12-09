@@ -14,7 +14,7 @@ import { useAttachments } from './useAttachments'
 export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void }) {
   const { casella: labels } = useLanguage().testi
   const { busy } = useOpenChat()
-  const { addPhoto, addDocuments } = useAttachments(onProblem)
+  const { addPhotos, addDocuments } = useAttachments(onProblem)
   const photoInput = useRef<HTMLInputElement>(null)
   const documentInput = useRef<HTMLInputElement>(null)
   return (
@@ -24,11 +24,12 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
         type="file"
         accept="image/*"
         className="hidden"
+        multiple
         onChange={(event) => {
-          const chosen = event.target.files?.[0]
+          const chosen = [...(event.target.files ?? [])]
           // Cleared so that choosing the same file again fires the change.
           event.target.value = ''
-          if (chosen) addPhoto(chosen)
+          if (chosen.length) void addPhotos(chosen)
         }}
       />
       <input

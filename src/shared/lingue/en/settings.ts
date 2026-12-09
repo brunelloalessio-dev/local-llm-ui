@@ -94,6 +94,15 @@ export const impostazioni: Testi['impostazioni'] = {
       'With both off, anyone on your Wi-Fi can open Fioca and read your chats. From your phone: lume.local:8787. On a network that isn’t yours, turn one of them on.'
   },
   dati: {
+    errori: 'Error log',
+    erroriNota: 'The latest errors from the model, the search and the automations. No addresses, paths or keys.',
+    erroriMostra: 'Show',
+    erroriVuoto: 'No errors since Fioca was opened.',
+    erroriCopia: 'Copy',
+    erroriSalva: 'Save',
+    erroriCopiato: 'Copied.',
+    erroriSalvato: 'Saved.',
+    erroriFonti: { modello: 'Model', ricerca: 'Search', automazione: 'Automation' },
     giorni: 'How many days to keep chats',
     giorniNota:
       'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',

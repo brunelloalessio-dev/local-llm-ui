@@ -72,7 +72,7 @@ export default function App() {
   const [seenExpiries, setSeenExpiries] = useState(readSeenExpiries)
   const [hint, setHint] = useState('')
   const [draft, setDraft] = useState('')
-  const [photo, setPhoto] = useState<string | null>(null)
+  const [photo, setPhoto] = useState<string[]>([])
   const [documents, setDocuments] = useState<Attachment[]>([])
   // A message is waiting for the computer to come back.
   const [waiting, setWaiting] = useState(false)
@@ -246,7 +246,7 @@ export default function App() {
       waitingRef.current = null
       resent.current = true
       setWaiting(false)
-      void send(pending.text, stayOn(snapshot, pending.conversationId), pending.image, pending.documenti)
+      void send(pending.text, stayOn(snapshot, pending.conversationId), pending.images, pending.documenti)
       return
     }
     if (resent.current) return
@@ -342,8 +342,8 @@ export default function App() {
   const messageBox: MessageBox = {
     draft,
     onDraft: setDraft,
-    image: photo,
-    onImage: setPhoto,
+    images: photo,
+    onImages: setPhoto,
     documents,
     onDocuments: setDocuments,
     onSend: (text) => void send(text),
@@ -364,8 +364,8 @@ export default function App() {
     onBranch: (messageId) => {
       if (active) void mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
-    onFollowUp: (text) => void send(text, undefined, null, null),
-    onQuote: (text) => void send(text, undefined, null, null),
+    onFollowUp: (text) => void send(text, undefined, [], null),
+    onQuote: (text) => void send(text, undefined, [], null),
     onMemory: (keep) => void decideMemory(keep),
     onAutomation: async (messageId, choice) => {
       const proposal = active?.messages.find((message) => message.id === messageId)?.automazione?.proposta

@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/attachments'
 import type { Attachment } from '../../../../shared/types'
 import { prepareDocument } from '../../textDocument'
 import { preparePhoto } from '../../photo'
@@ -9,17 +9,20 @@ import { useLanguage } from '../../language'
  * A photo or documents dropped on the chat go into the message being written.
  *
  * @param documents documents already attached
- * @param onImage attaches the photo
+ * @param images photos already attached
+ * @param onImages replaces the attached photos
  * @param onDocuments replaces the attached documents
  * @returns whether files are hovering (dragOver), the last error and the four drag handlers
  */
 export function useFileDrop({
   documents,
-  onImage,
+  images,
+  onImages,
   onDocuments
 }: {
   documents: Attachment[]
-  onImage: (image: string | null) => void
+  images: string[]
+  onImages: (images: string[]) => void
   onDocuments: (documents: Attachment[]) => void
 }) {
   const { allegati: labels } = useLanguage().testi
@@ -67,7 +70,7 @@ export function useFileDrop({
   }
 
   /**
-   * Attaches what was dropped: the first photo and the documents that still fit.
+   * Attaches what was dropped: the photos and the documents that still fit.
    *
    * @param event the drop event
    */
@@ -76,17 +79,19 @@ export function useFileDrop({
     depth.current = 0
     setDragOver(false)
     const files = [...event.dataTransfer.files]
-    let photoAdded = false
+    let photos = [...images]
     let docs = [...documents]
     let added = 0
     let problem = ''
     for (const file of files) {
       const isPhoto = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)
       if (isPhoto) {
-        if (photoAdded) continue
+        if (photos.length >= MAX_PHOTOS) {
+          problem = labels.unaFoto
+          continue
+        }
         try {
-          onImage(await preparePhoto(file, labels))
-          photoAdded = true
+          photos = [...photos, await preparePhoto(file, labels)]
         } catch (error) {
           problem = error instanceof Error ? error.message : labels.fotoIlleggibile
         }
@@ -103,6 +108,7 @@ export function useFileDrop({
         problem = error instanceof Error ? error.message : labels.documentoIlleggibile
       }
     }
+    if (photos.length !== images.length) onImages(photos)
     if (added) onDocuments(docs)
     setFileError(problem)
   }

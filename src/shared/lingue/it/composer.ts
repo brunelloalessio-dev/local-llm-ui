@@ -4,6 +4,7 @@ export const casella = {
   modelloMuto: 'Il modello non risponde',
   fotoAllegata: 'Foto allegata',
   togliFoto: 'Togli la foto',
+  contaFoto: (current: number, max: number) => `${current} di ${max} foto`,
   /**
    * Label of the button removing an attachment.
    * @param nome File name.
@@ -60,7 +61,7 @@ export const casella = {
 
 export const allegati = {
   soloDue: 'Puoi allegare due documenti.',
-  unaFoto: 'Puoi allegare una foto per volta.',
+  unaFoto: 'Puoi allegare al massimo 4 foto.',
   documentoIlleggibile: 'Questo documento non si legge.',
   documentoPesante: 'Il documento è troppo pesante.',
   senzaTesto: 'In questo file non c’è testo da leggere.',

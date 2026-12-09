@@ -3,6 +3,34 @@ import type { Attachment } from './types'
 /** How many documents a single message can carry. */
 export const MAX_ATTACHMENTS = 2
 
+/** How many photos a single message can carry. */
+export const MAX_PHOTOS = 4
+
+/**
+ * The photos of a message, from either the old single field or the list.
+ *
+ * @param input A message, or what is about to become one.
+ * @returns At most `MAX_PHOTOS` data URLs.
+ */
+export function photosOf(input: { image?: string | null; images?: string[] | null } | null | undefined): string[] {
+  if (!input) return []
+  const list = input.images?.length ? input.images : input.image ? [input.image] : []
+  return list.filter((item) => typeof item === 'string' && item).slice(0, MAX_PHOTOS)
+}
+
+/**
+ * The two fields to store on a message for these photos.
+ * * The first one also stays in the single field, for pages and chats from before.
+ *
+ * @param list The photos to attach; the extra ones are dropped.
+ * @returns `image` and `images`, or an empty object when there are none.
+ */
+export function withPhotos(list: string[]): { image?: string; images?: string[] } {
+  const photos = list.slice(0, MAX_PHOTOS)
+  if (!photos.length) return {}
+  return { image: photos[0], images: photos }
+}
+
 /**
  * The documents attached to a message, from either the old single field or the list.
  *

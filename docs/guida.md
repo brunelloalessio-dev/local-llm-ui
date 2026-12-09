@@ -44,7 +44,7 @@ Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso 
 
 ## Allegati
 
-Il **+** allega **Foto** o **Documento**: una foto e fino a due documenti per messaggio. Sul computer una foto si incolla nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
+Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a due documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande.

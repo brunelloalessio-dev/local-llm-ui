@@ -1,4 +1,4 @@
-import { attachmentsOf } from '../../../../shared/attachments'
+import { attachmentsOf, photosOf } from '../../../../shared/attachments'
 import type { Testi } from '../../../../shared/lingue'
 import type { Conversation, UiMessage } from '../../../../shared/types'
 import { siteOf } from '../../../../shared/workSummary'
@@ -81,7 +81,7 @@ export function chatText(conversation: Conversation, texts: Testi['chat']): stri
   for (const message of conversation.messages) {
     const who = message.role === 'user' ? texts.you : 'Fioca'
     const extra = [
-      message.image ? texts.photoAttached : '',
+      photosOf(message).length ? texts.photoAttached : '',
       ...attachmentsOf(message).map((doc) => texts.document(doc.nome))
     ].filter(Boolean)
     const body = [message.content.trim(), ...extra].filter(Boolean).join('\n\n')

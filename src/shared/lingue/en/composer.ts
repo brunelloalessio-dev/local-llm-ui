@@ -6,6 +6,7 @@ export const casella: Testi['casella'] = {
   modelloMuto: 'The model is not answering',
   fotoAllegata: 'Attached photo',
   togliFoto: 'Remove the photo',
+  contaFoto: (current: number, max: number) => `${current} of ${max} photos`,
   /**
    * Label of the button removing an attachment.
    * @param nome File name.
@@ -62,7 +63,7 @@ export const casella: Testi['casella'] = {
 
 export const allegati: Testi['allegati'] = {
   soloDue: 'You can attach two documents.',
-  unaFoto: 'You can attach one photo at a time.',
+  unaFoto: 'You can attach up to 4 photos.',
   documentoIlleggibile: 'This document can’t be read.',
   documentoPesante: 'The document is too large.',
   senzaTesto: 'There is no text to read in this file.',

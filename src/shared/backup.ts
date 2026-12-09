@@ -1,4 +1,4 @@
-import { attachmentsOf } from './attachments'
+import { attachmentsOf, MAX_PHOTOS } from './attachments'
 import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
@@ -93,6 +93,11 @@ function uiMessage(value: unknown): UiMessage | null {
     role: row.role,
     content: textField(row.content, 200_000),
     image,
+    images: Array.isArray(row.images)
+      ? row.images
+          .filter((item): item is string => typeof item === 'string' && item.length <= 2_000_000)
+          .slice(0, MAX_PHOTOS)
+      : undefined,
     documento: attachments[0],
     documenti: attachments.length ? attachments : undefined,
     thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,

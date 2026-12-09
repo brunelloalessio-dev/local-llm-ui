@@ -1,5 +1,5 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { withAttachments, attachmentsOf } from '../../../shared/attachments'
+import { withAttachments, attachmentsOf, withPhotos, MAX_PHOTOS } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
@@ -60,8 +60,8 @@ export function useSend({
   active: Conversation | null
   draft: string
   setDraft: (value: string) => void
-  photo: string | null
-  setPhoto: (value: string | null) => void
+  photo: string[]
+  setPhoto: (value: string[]) => void
   documents: Attachment[]
   setDocuments: (value: Attachment[]) => void
   idleMode: Mode
@@ -86,29 +86,29 @@ export function useSend({
    *
    * @param text Text to send; when omitted, what is in the message box.
    * @param source State to start from, when the one on screen is out of date.
-   * @param image Photo to send; omitted means the attached one, null means none.
+   * @param images Photos to send; omitted means the attached ones.
    * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
    * @param versions Earlier answers to keep, when retrying.
-   * @example void send('Hello', undefined, null, null) // text only
+   * @example void send('Hello', undefined, [], null) // text only
    */
   async function send(
     text?: string,
     source?: PersistedState,
-    image?: string | null,
+    images?: string[],
     attachedDocs?: Attachment[] | null,
     versions?: ReplyVersion[]
   ) {
-    let attached = image === undefined ? photo : image
+    let attached = images === undefined ? photo : images
     let docs = attachedDocs === undefined ? documents : attachedDocs || []
     const content = (text ?? draft).trim()
     const base = source ?? state
-    if ((!content && !attached && !docs.length) || streaming || !base) return
+    if ((!content && !attached.length && !docs.length) || streaming || !base) return
     // ! Only for what is typed in the box: a suggestion from the model must never open files.
     if (text === undefined && content && window.lume.guardaPercorsi) {
       if (readingRef.current) return
       readingRef.current = true
       try {
-        const already = { documenti: docs.map((doc) => doc.nome), foto: Boolean(attached) }
+        const already = { documenti: docs.map((doc) => doc.nome), foto: attached.length >= MAX_PHOTOS }
         const modelName =
           base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
         const inspected = await window.lume.guardaPercorsi(content, already, modelName)
@@ -144,12 +144,12 @@ export function useSend({
     const assistantId = newId()
     const conversationId = conversation.id
     setDraft('')
-    setPhoto(null)
+    setPhoto([])
     setDocuments([])
     setHint('')
     setWaiting(false)
     waitingRef.current = null
-    lastSent.current = { conversationId, text: content, image: attached, documenti: docs }
+    lastSent.current = { conversationId, text: content, images: attached, documenti: docs }
     setNotice('')
     streamingRef.current = { conversationId, messageId: assistantId }
     setStreaming({ conversationId, messageId: assistantId })
@@ -187,7 +187,7 @@ export function useSend({
                     id: userId,
                     role: 'user' as const,
                     content,
-                    image: attached || undefined,
+                    ...withPhotos(attached),
                     ...withAttachments(docs)
                   },
                   {
@@ -209,7 +209,9 @@ export function useSend({
       userId,
       assistantId,
       text: content,
-      image: attached || undefined,
+      // `image` too: a computer not yet updated reads only that one.
+      image: attached[0],
+      images: attached.length ? attached : undefined,
       documenti: docs.length ? docs : undefined,
       versioni: versions?.length ? versions : undefined,
       mode,
@@ -224,7 +226,7 @@ export function useSend({
     const result = await window.lume.rewindLastTurn(active.id)
     mergeSnapshot(result.state, active.id)
     setDraft(result.text || '')
-    setPhoto(result.image)
+    setPhoto(result.images)
     setDocuments(attachmentsOf(result))
   }
 
@@ -257,11 +259,11 @@ export function useSend({
     // The answer is redone in this chat, even if another device is looking at a different one meanwhile.
     const base = stayOn(result.state, active.id)
     const docs = attachmentsOf(result)
-    if (!result.text && !result.image && !docs.length) {
+    if (!result.text && !result.images.length && !docs.length) {
       setState(base)
       return
     }
-    await send(result.text || '', base, result.image, docs, kept)
+    await send(result.text || '', base, result.images, docs, kept)
   }
 
   return { send, editLast, retryLast }

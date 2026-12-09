@@ -34,7 +34,7 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 
 - Answer, explain, rewrite and translate.
 - Search the web when needed: you see what it is doing and which sites it reads, with the sources underneath.
-- Read a photo and up to two documents per message, long PDFs, Word and Excel included.
+- Read up to four photos and up to two documents per message, long PDFs, Word and Excel included.
 - Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on.
 - Use a calculator for sums instead of guessing.
 - Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep.

@@ -5,6 +5,7 @@
  * ! Only the shape is checked here. Limits and corrections of values stay where they are saved.
  */
 import { linguaValida } from './lingue/index'
+import { MAX_PHOTOS } from './attachments'
 import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 
@@ -58,6 +59,9 @@ export function chatRequest(value: unknown): ChatStart | null {
     model,
     webSearch: value.webSearch === true,
     image: typeof image === 'string' ? image : undefined,
+    images: Array.isArray(value.images)
+      ? value.images.filter((item) => typeof item === 'string').slice(0, MAX_PHOTOS)
+      : undefined,
     documento: isAttachment(value.documento) ? value.documento : undefined,
     documenti: Array.isArray(attachments) ? attachments.filter(isAttachment) : undefined,
     // The rest of each version is cleaned by whoever answers.

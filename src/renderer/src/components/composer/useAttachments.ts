@@ -1,4 +1,4 @@
-import { MAX_ATTACHMENTS } from '../../../../shared/attachments'
+import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/attachments'
 import { prepareDocument } from '../../textDocument'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
@@ -8,26 +8,33 @@ import { useMessageBox } from '../chat/conversation'
  * How files picked or pasted in the composer end up in the message being written.
  *
  * @param onProblem shows why a file was refused; called with an empty string when all went well
- * @returns addPhoto, which attaches a picture, and addDocuments, which attaches those that still fit
+ * @returns addPhotos, which attaches pictures up to the limit, and addDocuments, which attaches those that still fit
  */
 export function useAttachments(onProblem: (problem: string) => void) {
   const { allegati: labels } = useLanguage().testi
-  const { onImage, documents, onDocuments } = useMessageBox()
+  const { images, onImages, documents, onDocuments } = useMessageBox()
 
   /**
-   * Shrinks and attaches a picture, replacing the one there.
+   * Shrinks and attaches pictures after the ones already there, up to `MAX_PHOTOS`.
    *
-   * @param file the picture
+   * @param files the pictures
    */
-  function addPhoto(file: File) {
-    void preparePhoto(file, labels)
-      .then((data) => {
-        onProblem('')
-        onImage(data)
-      })
-      .catch((error: unknown) => {
-        onProblem(error instanceof Error ? error.message : labels.fotoIlleggibile)
-      })
+  async function addPhotos(files: File[]) {
+    const next = [...images]
+    let problem = ''
+    for (const file of files) {
+      if (next.length >= MAX_PHOTOS) {
+        problem = labels.unaFoto
+        break
+      }
+      try {
+        next.push(await preparePhoto(file, labels))
+      } catch (error) {
+        problem = error instanceof Error ? error.message : labels.fotoIlleggibile
+      }
+    }
+    onProblem(problem)
+    if (next.length !== images.length) onImages(next)
   }
 
   /**
@@ -53,5 +60,5 @@ export function useAttachments(onProblem: (problem: string) => void) {
     if (next.length !== documents.length) onDocuments(next)
   }
 
-  return { addPhoto, addDocuments }
+  return { addPhotos, addDocuments }
 }
