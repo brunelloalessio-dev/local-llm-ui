@@ -20,6 +20,7 @@ export const SERVER_ONLY_FIELDS = [
   'openaiBaseUrl',
   'apiKey',
   'apriAllAvvio',
+  'calendarOn',
   'retentionDays'
 ] as const
 

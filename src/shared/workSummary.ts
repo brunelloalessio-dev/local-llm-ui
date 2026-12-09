@@ -71,7 +71,11 @@ export function workSummary(
 export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
   const read = pagesRead(steps).length
   if (read) return texts.readPages(read)
-  const searches = steps.filter((step) => step.name !== 'calcola')
-  if (!searches.length) return texts.calculated
+  const searches = steps.filter((step) => step.name === 'web_search' || step.name === 'fetch_page')
+  if (!searches.length) {
+    // Only the Calendar: its own label already says what was read («Letto dal Calendario · 3 eventi»).
+    const agenda = steps.find((step) => step.name === 'leggi_calendario')
+    return agenda ? agenda.label : texts.calculated
+  }
   return searches.every(failed) ? texts.searchFailed : texts.searched
 }

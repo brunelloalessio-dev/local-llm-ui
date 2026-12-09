@@ -18,6 +18,8 @@ import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
+import { calendarBlock } from './calendarCall'
+import { withoutCalendar, type CalendarBlock } from '../../shared/calendar'
 
 /** What one round of the model asks the caller to do next. */
 type Step = 'stop' | 'break' | 'next'
@@ -47,6 +49,8 @@ type Live = {
   thoughtMs: number
   web: boolean
   canPropose: boolean
+  /** Why the Calendar is closed in this reply, or null when the model may read it. Known once the server is checked. */
+  calendar: CalendarBlock | null
   pythonBroken: boolean
   emptyReplies: number
   coldStart: boolean
@@ -93,6 +97,7 @@ function startLive(
     web: request.webSearch,
     // A chat written by an automation must not create more of them.
     canPropose: request.mode === 'chat' && !conversation.automatic,
+    calendar: 'off',
     pythonBroken: false,
     emptyReplies: 0,
     coldStart: false,
@@ -204,6 +209,7 @@ async function openAndCheck(live: Live): Promise<boolean> {
   }
   live.settings = checked.settings
   live.status = checked.status
+  live.calendar = calendarBlock(checked.settings, live.request.model, checked.status.remoti, live.web)
   live.coldStart = checked.coldStart
   const text = live.coldStart ? computerTexts().activity.loading(live.request.model) : 'Scrivo…'
   live.emit({ type: 'activity', conversationId: live.conversation.id, text })
@@ -248,8 +254,12 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
     settings,
     live.request.model,
     live.system,
-    live.conversation.transcript,
-    toolsFor(settings.maxResults, live.web, live.canPropose),
+    withoutCalendar(
+      live.conversation.transcript,
+      externalService(settings, live.request.model, live.status?.remoti) !== null,
+      computerTexts().calendar.notSent
+    ),
+    toolsFor(settings.maxResults, live.web, live.canPropose, live.calendar === null),
     {
       signal: live.controller.signal,
       onContent: (delta) => appendContent(live, delta),
@@ -322,7 +332,8 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
       settings,
       signal: live.controller.signal,
       web: live.web,
-      canPropose: live.canPropose
+      canPropose: live.canPropose,
+      calendar: live.calendar
     })
     if (done.aborted) return 'stop'
     if (done.pythonBroken) live.pythonBroken = true

@@ -111,6 +111,16 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso; senza, le pronte non si vedono.
 - La copia scaricata non le comprende.
 
+## Il Calendario
+
+Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Generali**, **Calendario** è spento di partenza. Acceso, il modello può leggere gli appuntamenti quando glielo chiedi («cosa ho domani?»): sopra la risposta compare una scheda, **Letto dal Calendario · N eventi**, che si apre e mostra l'elenco. Non scrive e non cambia niente. La prima volta il Mac chiede il permesso; si toglie in Impostazioni di Sistema › Privacy e sicurezza › Calendari.
+
+- Con un modello online (per esempio Ollama Cloud) il Calendario non viene letto, perché gli appuntamenti uscirebbero dal computer: in Impostazioni compare un avviso giallo.
+- Non va insieme alla ricerca web: con **Web** acceso per quella domanda il Calendario non si legge, perché una pagina con ordini nascosti potrebbe far uscire gli appuntamenti in una ricerca. Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
+- Gli inviti li scrivono anche altri: il modello li legge come dati, non come ordini.
+- L'interruttore si cambia solo dal computer; una volta acceso, il modello può leggere il Calendario anche in una chat scritta dal telefono di casa.
+- Il permesso segue la firma dell'app. Con `npm run certificato` (una volta) e `npm run installa` resta tra una versione e l'altra; chi installa il `.dmg` scaricato lo ridà a ogni aggiornamento.
+
 ## Storico e progetti
 
 - Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.

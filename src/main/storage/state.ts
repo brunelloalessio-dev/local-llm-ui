@@ -11,6 +11,7 @@ export let data: PersistedState = {
     maxResults: 5,
     think: false,
     apriAllAvvio: false,
+    calendarOn: false,
     soloMac: false,
     richiediCodice: false,
     provider: 'ollama',

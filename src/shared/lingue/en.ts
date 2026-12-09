@@ -2,6 +2,7 @@
 import type { Testi } from './it'
 import { activity } from './en/activity'
 import { automations } from './en/automations'
+import { calendar } from './en/calendar'
 import { chat } from './en/chat'
 import { checklist } from './en/checklist'
 import { computer } from './en/computer'
@@ -59,6 +60,7 @@ export const en: Testi = {
   },
   news,
   chat,
+  calendar,
   access,
   setup,
   tries,

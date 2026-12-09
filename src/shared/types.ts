@@ -50,6 +50,8 @@ export type Settings = {
   think: boolean
   /** Fioca opens by itself when the computer is switched on. */
   apriAllAvvio: boolean
+  /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
+  calendarOn: boolean
   /** Off: port 8787 is on the home network. On: only this computer. */
   soloMac: boolean
   /** Off: other devices get in without a code. On: the link from the computer is needed. */
@@ -76,7 +78,7 @@ export type Settings = {
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
   id: string
-  name: 'web_search' | 'fetch_page' | 'calcola'
+  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario'
   label: string
   detail: string
   sources?: { title: string; url: string }[]

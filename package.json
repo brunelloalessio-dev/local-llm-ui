@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.32.0",
+  "version": "1.33.0",
   "description": "Chat in italiano per un modello che gira sul tuo computer (Ollama o server in formato OpenAI), con ricerca web.",
   "author": "Alessio Brunello",
   "license": "AGPL-3.0-only",
@@ -10,9 +10,11 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "build:web": "vite build --config vite.web.config.ts",
-    "dist": "npm run build:web && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never",
+    "build:calendar": "node scripts/buildCalendarHelper.mjs",
+    "dist": "npm run build:web && npm run build:calendar && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never",
     "dist:win": "npm run build:web && electron-vite build && electron-builder --win nsis --x64 --publish never",
     "installa": "node scripts/install.mjs",
+    "certificato": "node scripts/localCertificate.mjs",
     "prova": "node scripts/trial.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
     "guardrails": "node scripts/guardrails.mjs",
@@ -78,7 +80,16 @@
       ],
       "identity": "-",
       "gatekeeperAssess": false,
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCalendarsFullAccessUsageDescription": "Fioca legge gli appuntamenti del Calendario solo quando glielo chiedi, per risponderti. Non scrive niente. · Fioca reads your Calendar appointments only when you ask, to answer you. It writes nothing."
+      },
+      "extraResources": [
+        {
+          "from": "build/native/calendar-helper",
+          "to": "calendar-helper"
+        }
+      ]
     },
     "dmg": {
       "title": "Fioca"

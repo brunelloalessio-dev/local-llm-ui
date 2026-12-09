@@ -49,9 +49,11 @@ test('Python and address do not reach the other devices, only the name of a serv
 test('from another device the expiry cannot be shortened and a copy cannot be restored', async () => {
   const service = createService(() => {})
   updateSettings({ retentionDays: 30 })
-  service.saveSettings({ retentionDays: 1, apriAllAvvio: true }, { remoto: true })
+  service.saveSettings({ retentionDays: 1, apriAllAvvio: true, calendarOn: true }, { remoto: true })
   assert.equal(getSettings().retentionDays, 30)
   assert.equal(getSettings().apriAllAvvio, false)
+  // The Calendar is the computer's own: a phone cannot switch it on.
+  assert.equal(getSettings().calendarOn, false)
   const earlier = snapshot({ remoto: false }).conversations.length
   const copy = { conversations: [], quaderni: [] }
   const outcome = (await service.importaArchivio(copy, { remoto: true })) as ImportResult

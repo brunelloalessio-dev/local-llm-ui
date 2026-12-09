@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import { LINGUE, TESTI, type SceltaLingua } from '../../../../shared/lingue/index'
 import { Select } from '../common/Select'
 import { SettingsGroup } from './SettingsGroup'
@@ -8,6 +7,8 @@ import { SettingRow } from './SettingRow'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
+import { CalendarSetting } from './CalendarSetting'
+import { LinkRow } from './LinkRow'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
@@ -68,33 +69,14 @@ export function GeneralTab() {
         )}
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
       </SettingsGroup>
+      {onServer && /Mac/.test(navigator.platform) && <CalendarSetting />}
       {onCheckSetup && (
         <SettingsGroup>
-          <button
-            type="button"
-            onClick={onCheckSetup}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5"
-          >
-            <span>
-              {t.controlla.nome}
-              <span className="block text-xs leading-5 text-white/45">{t.controlla.nota}</span>
-            </span>
-            <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
-          </button>
+          <LinkRow name={t.controlla.nome} note={t.controlla.nota} onClick={onCheckSetup} />
         </SettingsGroup>
       )}
       <SettingsGroup>
-        <button
-          type="button"
-          onClick={onNews}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5"
-        >
-          <span>
-            {all.news.rowName}
-            <span className="block text-xs leading-5 text-white/45">{all.news.rowNote}</span>
-          </span>
-          <ChevronRight size={16} className="shrink-0 text-white/45" aria-hidden="true" />
-        </button>
+        <LinkRow name={all.news.rowName} note={all.news.rowNote} onClick={onNews} />
       </SettingsGroup>
     </TabPanel>
   )

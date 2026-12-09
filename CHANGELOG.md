@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.33.0 — 2026-12-09
+
+- **Il Calendario del Mac:** in Impostazioni › Generali, «Calendario» (spento di partenza) lascia che il modello legga i tuoi appuntamenti quando glielo chiedi. Sopra la risposta compare la scheda «Letto dal Calendario · N eventi». Non scrive niente, e con un modello online non viene letto. Solo sul Mac, macOS 14 o più nuovo.
+
 ## 1.32.0 — 2026-12-09
 
 - **Più foto in un messaggio:** si possono allegare fino a quattro foto insieme (dal «+», incollate o trascinate) e il modello le vede tutte.

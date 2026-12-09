@@ -5,7 +5,9 @@ import type { Conversation, OllamaToolCall, Settings, ToolTrace, UiMessage } fro
 import { ToolError, runTool, type ToolPayload } from '../tools'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
+import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { traceFrom, runCalculation } from './traces'
+import { runCalendarCall } from './calendarCall'
 import type { Emit } from './running'
 
 /** What a tool call needs from the reply that asked for it. */
@@ -20,6 +22,8 @@ export type ToolCallContext = {
   web: boolean
   /** The model may propose an automation in this chat. */
   canPropose: boolean
+  /** Why the Calendar is closed for this reply, or null when the model may read it. */
+  calendar: CalendarBlock | null
 }
 
 /**
@@ -35,7 +39,7 @@ export async function runToolCall(
   call: OllamaToolCall,
   context: ToolCallContext
 ): Promise<{ aborted: boolean; pythonBroken: boolean }> {
-  const { emit, conversation, draft, settings, signal, web, canPropose } = context
+  const { emit, conversation, draft, settings, signal, web, canPropose, calendar } = context
   const args = call.function.arguments || {}
   /** Records a step on screen and its result in the model's context. */
   const addTrace = (trace: ToolTrace, answer: string) => {
@@ -48,6 +52,13 @@ export async function runToolCall(
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
     const { trace, risposta: answer } = runCalculation(args)
     addTrace(trace, answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  if (call.function.name === CALENDAR_TOOL) {
+    emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().calendar.reading })
+    const read = await runCalendarCall(args, calendar, signal)
+    if (!read) return { aborted: true, pythonBroken: false }
+    addTrace(read.trace, read.answer)
     return { aborted: false, pythonBroken: false }
   }
   if (call.function.name === PROPOSAL_TOOL && canPropose) {

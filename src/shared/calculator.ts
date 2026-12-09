@@ -148,7 +148,13 @@ export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it
  */
 export function refusesCalculator(tools: { function: { name: string } }[] | null, refusal: string): boolean {
   return (
-    Boolean(tools?.every((tool) => tool.function.name === 'calcola' || tool.function.name === 'proponi_automazione')) &&
-    /tool/i.test(refusal)
+    Boolean(
+      tools?.every(
+        (tool) =>
+          tool.function.name === 'calcola' ||
+          tool.function.name === 'proponi_automazione' ||
+          tool.function.name === 'leggi_calendario'
+      )
+    ) && /tool/i.test(refusal)
   )
 }

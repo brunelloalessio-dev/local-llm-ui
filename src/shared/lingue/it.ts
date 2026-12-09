@@ -1,6 +1,7 @@
 // The Italian texts. They are the model: every other language must have the same entries.
 import { activity } from './it/activity'
 import { automations } from './it/automations'
+import { calendar } from './it/calendar'
 import { chat } from './it/chat'
 import { checklist } from './it/checklist'
 import { computer } from './it/computer'
@@ -58,6 +59,7 @@ export const it = {
   },
   news,
   chat,
+  calendar,
   access,
   setup,
   tries,

@@ -43,3 +43,8 @@ export const BACKUP_CHATS_MAX = 5000
 export const BACKUP_MESSAGES_MAX = 10_000
 /** Most model turns per chat read from a backup. */
 export const BACKUP_TURNS_MAX = 40_000
+
+/** Most days apart the model can ask the Calendar for in one reading. */
+export const CALENDAR_MAX_DAYS = 60
+/** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */
+export const CALENDAR_MAX_EVENTS = 60

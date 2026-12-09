@@ -1,0 +1,108 @@
+import { CALENDAR_MAX_DAYS, CALENDAR_MAX_EVENTS } from './limits'
+import { isObject, oneLine } from './validate'
+
+/** The name of the tool, as the model calls it. */
+export const CALENDAR_TOOL = 'leggi_calendario'
+
+/** One appointment, as the Mac's Calendar gives it to the model. */
+export type CalendarEvent = {
+  title: string
+  /** `yyyy-MM-dd HH:mm`, or `yyyy-MM-dd` for an all-day event. */
+  start: string
+  end: string
+  allDay: boolean
+  calendar: string
+  location?: string
+}
+
+/** What a reading of the Calendar returns: the events, or the reason it could not. */
+export type CalendarReading =
+  | { events: CalendarEvent[]; total: number; cut: boolean }
+  | { error: 'denied' | 'restricted' | 'timeout' | 'bad-args' | 'internal' }
+
+/**
+ * Turns what the model asked for into two days counted from today.
+ * A missing or odd value falls back to today; the range is cut to `CALENDAR_MAX_DAYS`.
+ *
+ * @param args - the tool arguments, not trusted
+ * @returns the first and the last day, first <= last
+ * @example calendarRange({ da_giorno: 1 }) // { first: 1, last: 1 }
+ */
+export function calendarRange(args: Record<string, unknown>): { first: number; last: number } {
+  const day = (value: unknown, fallback: number): number => {
+    const number = Number(value)
+    return Number.isFinite(number) ? Math.max(-366, Math.min(366, Math.round(number))) : fallback
+  }
+  const first = day(args.da_giorno, 0)
+  const last = Math.max(first, day(args.a_giorno, first))
+  return { first, last: Math.min(last, first + CALENDAR_MAX_DAYS - 1) }
+}
+
+/** Why the Calendar cannot be read in this reply. */
+export type CalendarBlock = 'notHere' | 'off' | 'online' | 'web'
+
+/**
+ * One event from the helper, checked field by field: its text goes to the model and the screen.
+ *
+ * @param value - one element of `events`
+ * @returns the event, or null when it is not one
+ */
+function validEvent(value: unknown): CalendarEvent | null {
+  if (!isObject(value)) return null
+  const start = oneLine(value.start, 16)
+  const end = oneLine(value.end, 16)
+  if (!start || !end) return null
+  const place = oneLine(value.location, 160)
+  return {
+    title: oneLine(value.title, 160),
+    start,
+    end,
+    allDay: value.allDay === true,
+    calendar: oneLine(value.calendar, 160),
+    ...(place ? { location: place } : {})
+  }
+}
+
+/**
+ * Reads the helper's output. Anything that is not the expected shape becomes `internal`.
+ *
+ * @param text - the helper's stdout
+ * @returns the reading
+ */
+export function parseCalendarReading(text: string): CalendarReading {
+  try {
+    const value: unknown = JSON.parse(text.trim().split('\n').pop() ?? '')
+    if (isObject(value)) {
+      if (Array.isArray(value.events)) {
+        const events = value.events
+          .slice(0, CALENDAR_MAX_EVENTS)
+          .map(validEvent)
+          .filter((event): event is CalendarEvent => event !== null)
+        return { events, total: Math.max(events.length, Math.round(Number(value.total)) || 0), cut: value.cut === true }
+      }
+      const error = value.error
+      if (error === 'denied' || error === 'restricted' || error === 'timeout' || error === 'bad-args') return { error }
+    }
+  } catch {
+    /* falls through */
+  }
+  return { error: 'internal' }
+}
+
+/**
+ * The chat as the model should see it: with an online model the readings of the Calendar are
+ * replaced by a note, so appointments read earlier never leave the computer.
+ *
+ * @param messages - the chat context
+ * @param online - the model is not on this computer (`externalService` is not null)
+ * @param note - what takes the place of a reading
+ * @returns the same messages, or a copy with the readings replaced
+ */
+export function withoutCalendar<T extends { tool_name?: string; content: string }>(
+  messages: T[],
+  online: boolean,
+  note: string
+): T[] {
+  if (!online) return messages
+  return messages.map((message) => (message.tool_name === CALENDAR_TOOL ? { ...message, content: note } : message))
+}

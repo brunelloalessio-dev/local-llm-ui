@@ -3,6 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { CERTIFICATE_NAME, findCertificate } from './localCertificate.mjs'
 
 if (process.platform !== 'darwin') {
   console.error('Questo comando è per il Mac. Su Windows: npm run dist:win, poi apri l’installer in release/.')
@@ -51,8 +52,9 @@ function wait(ms) {
 }
 
 run('npm', ['run', 'build:web'])
+run('node', ['scripts/buildCalendarHelper.mjs'])
 run('npx', ['--no-install', 'electron-vite', 'build'])
-// Not signed: it is a copy for this computer only, and no certificate is looked for.
+// Built with the «-» signature; the local certificate replaces it below (electron-builder does not trust a self-made one).
 run(
   'npx',
   [
@@ -68,6 +70,18 @@ run(
   { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
 )
 if (!existsSync(built)) throw new Error(`Manca ${built}`)
+
+// ! The Calendar permission follows the signature of the app. With the same certificate on every
+// version it stays; with «-» macOS asks again after each update.
+const certificate = findCertificate()
+if (certificate) {
+  run('codesign', ['--force', '--deep', '--sign', certificate, built])
+  console.log(`Firmata con «${CERTIFICATE_NAME}»: il permesso del Calendario resta tra una versione e l'altra.`)
+} else {
+  console.log(
+    `Senza certificato «${CERTIFICATE_NAME}»: il permesso del Calendario si ridà a ogni versione. Lo crea: npm run certificato`
+  )
+}
 
 rmSync(incoming, { recursive: true, force: true })
 run('ditto', [built, incoming])
