@@ -80,6 +80,16 @@ export const impostazioni: Testi['impostazioni'] = {
   memoria: {
     dove: 'For chats outside projects. Projects, with their own instructions, are created from the sidebar.',
     ricorda: 'Things to remember',
+    pulisci: 'Tidy the notes',
+    pulisciNota:
+      'The model suggests merging repeated lines and dropping outdated ones. You decide, one by one, then save as usual.',
+    pulisciAttesa: 'Reading the notes…',
+    pulisciNiente: 'Nothing to tidy.',
+    unisci: 'Merge into:',
+    togli: 'Remove:',
+    accetta: 'Accept',
+    rifiuta: 'No',
+    nonPiuQui: 'This line has changed, the suggestion no longer applies.',
     ricordaEsempio: 'For example: I live in Turin, I have two children, I work in a kitchen.',
     rispondi: 'How to answer',
     rispondiEsempio: 'For example: short, in English, no preamble.',

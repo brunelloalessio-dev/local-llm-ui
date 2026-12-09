@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TabPanel } from './TabPanel'
 import { baseNotebook } from '../../../../shared/notebooks'
 import { useLanguage } from '../../language'
+import { MemoryCleanup } from './MemoryCleanup'
 import { MemoryNotes } from './MemoryNotes'
 import { useSettingsForm } from './settingsState'
 
@@ -21,6 +22,7 @@ export function MemoryTab() {
     <TabPanel id="memoria">
       <p className="px-1 text-xs leading-5 text-white/45">{t.memoria.dove}</p>
       <MemoryNotes />
+      <MemoryCleanup />
       {notebook && (
         <div className="px-1">
           <button

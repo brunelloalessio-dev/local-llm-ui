@@ -6,6 +6,7 @@ import type { EventOnMessage } from './calendarEvent'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
+import type { NoteChange } from './noteCleanup'
 
 /** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -335,6 +336,9 @@ export type ImportResult = {
 }
 
 /** Result of compacting a chat. */
+/** The changes the model suggests to the note, or why there are none. */
+export type NoteCleanupResult = { ok: true; changes: NoteChange[] } | { ok: false; errore: string }
+
 type CompactResult = {
   ok: boolean
   errore?: string
@@ -399,6 +403,8 @@ export type LumeApi = {
   /** Answers the card of a proposed Calendar event: add it or drop it. */
   decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
+  /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
+  propostePulizia: () => Promise<NoteCleanupResult>
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
     id: string,

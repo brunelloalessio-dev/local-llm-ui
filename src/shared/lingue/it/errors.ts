@@ -68,6 +68,11 @@ export const errors = {
   summaryStopped: 'Riassunto interrotto.',
   cannotSummarise: 'Non riesco a riassumere adesso.',
   chatNotFound: 'Chat non trovata.',
+  noteTooShort: 'Le note sono troppo corte per essere riordinate: servono almeno tre righe.',
+  /** @param service Name of the online service. */
+  noteOnline: (service: string) =>
+    `Il modello di questa chat va online (${service}): le note restano sul computer, quindi non le riordino con quello.`,
+  noteFailed: 'Il modello non ha risposto. Controlla che sia acceso e riprova.',
   chatChanged: 'Intanto la chat è cambiata. Riprova.',
   // Settings, copies and automations
   automationsNeedCode: 'Dal telefono le automazioni si cambiano solo con il codice d’accesso acceso.',

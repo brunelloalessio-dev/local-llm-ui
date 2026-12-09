@@ -57,6 +57,7 @@ export const OPERATIONS = {
     percorso: '/api/conversations/memoria',
     corpo: fields('conversationId', 'messageId', 'tieni')
   },
+  propostePulizia: { metodo: 'POST', percorso: '/api/memoria/pulizia', corpo: nothing, attesa: 300_000 },
   decidiAutomazione: {
     metodo: 'POST',
     percorso: '/api/conversations/automazione',

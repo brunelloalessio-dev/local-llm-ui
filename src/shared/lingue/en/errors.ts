@@ -50,6 +50,11 @@ export const errors: Testi['errors'] = {
   summaryStopped: 'Summary stopped.',
   cannotSummarise: 'I cannot summarise right now.',
   chatNotFound: 'Chat not found.',
+  noteTooShort: 'The notes are too short to tidy: they need at least three lines.',
+  /** @param service Name of the online service. */
+  noteOnline: (service: string) =>
+    `The model of this chat goes online (${service}): the notes stay on the computer, so I do not tidy them with it.`,
+  noteFailed: 'The model did not answer. Check that it is on and try again.',
   chatChanged: 'The chat changed in the meantime. Try again.',
   automationsNeedCode: 'From the phone, automations can be changed only with the access code on.',
   restoreOnlyComputer: 'A copy can be restored only from the computer.',

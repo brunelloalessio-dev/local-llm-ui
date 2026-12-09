@@ -6,6 +6,7 @@ import { setOpenAtLogin } from '../loginItem'
 import { languageMayHaveChanged } from '../language'
 import { ollamaStatus, unloadModel } from '../ollama'
 import { checkAutoCopy } from '../autoCopy'
+import { proposeNoteCleanup } from '../noteCleanup'
 import { getSettings, updateSettings } from '../store'
 import { automationsLocked, SERVER_ONLY_FIELDS, snapshot, type Handler } from './common'
 
@@ -31,6 +32,8 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
       }
       return ollamaStatus(settings)
     },
+
+    propostePulizia: () => proposeNoteCleanup(),
 
     saveSettings: (body, caller) => {
       const partial = receivedSettings(body)

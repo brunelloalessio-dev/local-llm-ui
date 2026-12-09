@@ -187,6 +187,8 @@ For chats outside projects, the same three things are in the settings, under **M
 
 If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a note of this?) appears: **Tieni** (Keep) adds it to those things to remember (the project's, if the chat is in a project), **No** discards it. Nothing is written without your say.
 
+When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Memory) asks the model to suggest merging repeated lines and dropping outdated ones. Each suggestion is accepted or refused; then you save as usual. It does not run with an online model.
+
 ## Where your data is
 
 - Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Fioca.

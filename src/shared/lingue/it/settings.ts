@@ -78,6 +78,16 @@ export const impostazioni = {
   memoria: {
     dove: 'Per le chat fuori dai progetti. I progetti, con le loro istruzioni, si creano dalla barra a sinistra.',
     ricorda: 'Cose da ricordare',
+    pulisci: 'Riordina le note',
+    pulisciNota:
+      'Il modello propone di unire le righe doppie e togliere quelle superate. Decidi tu, voce per voce, poi salvi come sempre.',
+    pulisciAttesa: 'Leggo le note…',
+    pulisciNiente: 'Niente da riordinare.',
+    unisci: 'Unisci in:',
+    togli: 'Togli:',
+    accetta: 'Accetta',
+    rifiuta: 'No',
+    nonPiuQui: 'Questa riga è cambiata, la proposta non vale più.',
     ricordaEsempio: 'Per esempio: abito a Torino, ho due figli, lavoro in cucina.',
     rispondi: 'Come rispondere',
     rispondiEsempio: 'Per esempio: breve, in italiano, senza preamboli.',

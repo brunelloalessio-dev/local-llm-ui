@@ -157,6 +157,8 @@ Per le chat fuori dai progetti le stesse tre cose stanno in **Impostazioni › M
 
 Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge a quelle cose da ricordare (del progetto, se la chat è in un progetto), **No** lo scarta. Niente viene scritto da solo.
 
+Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa proporre al modello di unire le righe doppie e togliere quelle superate. Ogni proposta si accetta o si rifiuta; poi si salva come sempre. Non parte con un modello online.
+
 ## Dove stanno i dati
 
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.

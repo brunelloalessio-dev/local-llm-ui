@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.47.0 — 2026-12-09
+
+- **Riordina le note:** in Impostazioni › Memoria, il modello propone di unire le righe doppie e togliere quelle superate. Accetti o rifiuti ogni proposta; non parte con un modello online.
+
 ## 1.46.0 — 2026-12-09
 
 - **Esporta la chat in PDF:** nel menu **Altro**, «Esporta la chat (.pdf)» salva la conversazione in un PDF. Solo dal computer: dal telefono resta il Markdown.
