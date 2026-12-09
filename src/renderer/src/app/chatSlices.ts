@@ -27,7 +27,7 @@ type Screen = {
  * @param screen - the screen state
  * @returns chats, projects, the open chat and the one answering
  */
-export function chatListSlice({ state, settings, streaming }: Screen): ChatList {
+function chatListSlice({ state, settings, streaming }: Screen): ChatList {
   return {
     conversations: state.conversations,
     notebooks: settings.quaderni,
@@ -43,7 +43,7 @@ export function chatListSlice({ state, settings, streaming }: Screen): ChatList 
  * @param app - the model in use, what unloads it, and how to open the settings and the tries
  * @returns the footer state
  */
-export function footerSlice(
+function footerSlice(
   { status }: Screen,
   app: {
     model: string
@@ -73,7 +73,7 @@ export function footerSlice(
  * @param activity - the line telling what the computer is doing
  * @returns the open chat slice
  */
-export function openChatSlice(
+function openChatSlice(
   { state, settings, active, status, streaming, composer }: Screen,
   compacting: boolean,
   activity: string
@@ -97,7 +97,7 @@ export function openChatSlice(
  * @param send - sends a message
  * @returns the message box slice
  */
-export function messageBoxSlice(composer: Composer, send: Actions['send']): MessageBox {
+function messageBoxSlice(composer: Composer, send: Actions['send']): MessageBox {
   return {
     draft: composer.draft,
     onDraft: composer.setDraft,
@@ -134,7 +134,7 @@ type Actions = {
  * @param app - the actions it needs
  * @returns the choices slice
  */
-export function choicesSlice({ active, settings, status, composer }: Screen, app: Actions, model: string): ChatChoices {
+function choicesSlice({ active, settings, status, composer }: Screen, app: Actions, model: string): ChatChoices {
   return {
     ...choiceHandlers({
       active,
@@ -159,7 +159,7 @@ export function choicesSlice({ active, settings, status, composer }: Screen, app
  * @param app - the actions it needs
  * @returns the commands slice
  */
-export function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
+function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
   return {
     onNew: () => void app.newChat(),
     onOpenMenu: () => app.setMenu(true),
@@ -191,7 +191,7 @@ export function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
  * @param app - the compaction error, the notice, the hint and how to open the preparation
  * @returns the alerts slice
  */
-export function alertsSlice(app: {
+function alertsSlice(app: {
   compactError: string
   notice: string
   hint: string

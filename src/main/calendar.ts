@@ -15,7 +15,7 @@ const HELPER_TIMEOUT_MS = 100_000
  *
  * @returns its path, or null when it is not there (Windows, or not built)
  */
-export function calendarHelperPath(): string | null {
+function calendarHelperPath(): string | null {
   if (process.platform !== 'darwin') return null
   const path = app.isPackaged
     ? join(process.resourcesPath, 'calendar-helper')

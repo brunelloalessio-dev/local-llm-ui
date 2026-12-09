@@ -28,7 +28,7 @@ type App = {
  * @param expiring chats about to be deleted
  * @returns what can be done to a chat, to the sidebar and to the expiring chats
  */
-export function sidebarHandlers(
+function sidebarHandlers(
   app: App,
   hasAutomations: boolean,
   expiring: Expiring[]
