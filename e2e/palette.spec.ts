@@ -10,7 +10,7 @@ test.use({
 test('the shortcut opens the palette, filters, opens a chat on its words and closes with Escape', async ({ fioca }) => {
   const { window } = fioca
   const dialog = window.getByRole('dialog', { name: 'Salta a una chat o a un comando' })
-  const field = dialog.getByRole('textbox', { name: 'Cerca una chat o un comando' })
+  const field = dialog.getByRole('combobox', { name: 'Cerca una chat o un comando' })
 
   // The window needs the focus before it hears a key.
   await window.getByText('Come funziona un faro?').click()

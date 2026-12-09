@@ -62,7 +62,9 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
           return (
             <button
               key={line.id}
+              id={`palette-${line.id}`}
               type="button"
+              tabIndex={-1}
               role="option"
               aria-selected={selected}
               onMouseMove={() => setCurrent(lines.indexOf(line))}
@@ -105,10 +107,21 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
             onKeyDown={onKey}
             placeholder={labels.cerca}
             aria-label={labels.cerca}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-autocomplete="list"
+            aria-activedescendant={lines[at] ? `palette-${lines[at].id}` : undefined}
             className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35"
           />
         </label>
-        <div ref={list} role="listbox" aria-label={labels.titolo} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        <div
+          ref={list}
+          id="palette-list"
+          role="listbox"
+          aria-label={labels.titolo}
+          className="min-h-0 flex-1 overflow-y-auto p-1.5"
+        >
           {section(labels.chat, chats)}
           {section(labels.comandi, commands)}
           {lines.length === 0 && (
