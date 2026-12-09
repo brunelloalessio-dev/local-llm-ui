@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { normalizeNotebooks, projectsOf } from '../../shared/notebooks'
-import { stayOn } from '../../shared/keepActiveChat'
-import { externalService } from '../../shared/modelLocation'
 import { linguaDa, TESTI } from '../../shared/lingue/index'
 import { needsWarning, expiringChats } from '../../shared/retention'
 import type { OllamaStatus, PersistedState, Settings } from '../../shared/types'
 import { AppSheets } from './app/AppSheets'
-import { choiceHandlers, unsavedChat } from './app/chatChoices'
+import {
+  alertsSlice,
+  chatListSlice,
+  choicesSlice,
+  commandsSlice,
+  footerSlice,
+  messageBoxSlice,
+  openChatSlice
+} from './app/chatSlices'
+import { bind, ContextStack } from './app/ContextStack'
 import type { SentMessage } from './app/conversationState'
 import {
   ChangesContext,
@@ -20,6 +27,8 @@ import {
 } from './app/sheetState'
 import { useChatActions } from './app/useChatActions'
 import { useComposer } from './app/useComposer'
+import { useReconnected } from './app/useReconnected'
+import { useDocumentLanguage, useEscapeToStop } from './app/windowEffects'
 import { useConnection } from './app/useConnection'
 import { useOverlays } from './app/useOverlays'
 import { useReplyEvents } from './app/useReplyEvents'
@@ -36,18 +45,14 @@ import {
   ChatChoicesContext,
   ChatCommandsContext,
   MessageBoxContext,
-  OpenChatContext,
-  type ChatAlerts,
-  type ChatChoices,
-  type ChatCommands,
-  type MessageBox,
-  type OpenChat
+  OpenChatContext
 } from './components/chat/conversation'
 import { useFirstTries } from './components/onboarding/FirstTries'
 import { closeSplash } from './splash'
 import { LanguageContext } from './language'
 import { PromptsContext } from './components/prompts/promptsState'
 import { promptsHandlers } from './app/promptsHandlers'
+import { MenuDrawer } from './components/sidebar/MenuDrawer'
 import { Sidebar } from './components/sidebar/Sidebar'
 import {
   ChatListContext,
@@ -55,9 +60,7 @@ import {
   FooterContext,
   RowCommandsContext,
   SidebarCommandsContext,
-  type ChatList,
-  type Expiry,
-  type FooterState
+  type Expiry
 } from './components/sidebar/sidebarState'
 
 /**
@@ -72,9 +75,7 @@ export default function App() {
   const { setSheet, setSettingsOpen, setProjectId, settingsRef } = overlays
   const [seenExpiries, setSeenExpiries] = useState(readSeenExpiries)
   const composer = useComposer()
-  const { draft, photo, documents, hint, waiting, idleMode, idleSearch, setDraft, setIdleMode, setIdleSearch } =
-    composer
-  const { setHint, setWaiting, setPendingSearch, pendingSearch } = composer
+  const { hint, waiting, setDraft, setHint, setWaiting, setPendingSearch, pendingSearch } = composer
   const [disconnected, setDisconnected] = useState(false)
   // The hooks below are subscribed once or need each other, so they talk through refs:
   // the message just sent, the one waiting to be sent again, and whether that one has left.
@@ -123,18 +124,7 @@ export default function App() {
     openChatRef
   })
 
-  // Esc stops the answer. An open sheet, menu or field closes first: Esc is theirs.
-  useEffect(() => {
-    /** Stops the answer or the summary when Esc belongs to nobody else. */
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
-      if (settingsRef.current || event.target instanceof HTMLInputElement) return
-      if (streamingRef.current || compactingRef.current) window.lume.stopChat()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a ref or setter handed in from outside never changes
-  }, [])
+  useEscapeToStop(settingsRef, streamingRef, compactingRef)
 
   useEffect(() => {
     if (pageReady || disconnected) closeSplash()
@@ -218,29 +208,11 @@ export default function App() {
     void mutate(() => window.lume.setActive(id), true)
   }
 
-  // After a reconnection: send the waiting message in its own chat, otherwise just catch up.
-  reconnectedRef.current = (snapshot) => {
-    const pending = waitingRef.current
-    if (pending && !streamingRef.current) {
-      waitingRef.current = null
-      resent.current = true
-      setWaiting(false)
-      void send(pending.text, stayOn(snapshot, pending.conversationId), pending.images, pending.documenti)
-      return
-    }
-    if (resent.current) return
-    setState((current) => stayOn(snapshot, current?.activeId))
-    adoptReply(snapshot)
-  }
+  useReconnected(reconnectedRef, { waitingRef, resent, streamingRef, setState, setWaiting, send, adoptReply })
 
   // The language chosen in the settings, once they are known; until then that of this device.
   const language = linguaDa(state?.settings.lingua, navigator.language)
-  // What is not a component, such as the bridge to the computer, reads the language from here.
-  useEffect(() => {
-    document.documentElement.lang = language
-    // The splash screen of the next opening is drawn before the settings arrive.
-    if (state) localStorage.setItem('lume-lingua', language)
-  }, [language, state])
+  useDocumentLanguage(language, state !== null)
 
   if (disconnected && window.lume.kind === 'remote') {
     return (
@@ -264,11 +236,22 @@ export default function App() {
   const activeProject = projectsOf(notebooks.quaderni).find((quaderno) => quaderno.id === active?.quadernoId)
   const expiring = expiringChats(state.conversations, settings.retentionDays)
 
-  // On a narrow screen the sidebar is a drawer: `openness` goes from 0, closed, to 1, open.
-  const narrow = window.matchMedia('(max-width: 767px)').matches
-  const openness = narrow ? (drag ?? (menu ? 1 : 0)) : 1
-
   // What the sidebar and the chat screen read, one slice per topic.
+  const screen = { state, settings, active, status, streaming, composer }
+  const actions = {
+    mutate,
+    mergeSnapshot,
+    newChat: () => newChat(),
+    setMenu,
+    setSheet,
+    setAutomationSeed: overlays.setAutomationSeed,
+    send,
+    editLast,
+    retryLast,
+    decideMemory,
+    decideAutomation,
+    compact
+  }
   const sidebar = sidebarHandlers(
     {
       setMenu,
@@ -285,163 +268,88 @@ export default function App() {
     Boolean(state.automazioni),
     expiring
   )
-  const chatList: ChatList = {
-    conversations: state.conversations,
-    notebooks: settings.quaderni,
-    activeId: state.activeId,
-    answeringId: streaming?.conversationId ?? null
-  }
-  const footer: FooterState = {
-    status,
+  const footer = footerSlice(screen, {
     model,
     unloading,
-    onUnload: () => void unload(),
-    onOpenSettings: openSettings,
     triesDone: tries.done.size,
-    onFirstTries: () => {
+    unload: () => void unload(),
+    openSettings,
+    openTries: () => {
       setMenu(false)
       setSheet('prove')
     }
-  }
+  })
   const expiry: Expiry = {
     ...sidebar.expiry,
     list: expiring,
     pinnedCount: state.conversations.filter((chat) => chat.fissata).length
   }
-  const openChat: OpenChat = {
-    // Before the first message there is no chat yet: show an empty one with the choices made so far.
-    conversation: active
-      ? { ...active, model: active.model || state.settings.defaultModel }
-      : unsavedChat(idleMode, settings.defaultModel, idleSearch),
-    status,
-    busy: streaming !== null || compacting,
-    activity: compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : '',
-    streamingMessageId: streaming && streaming.conversationId === active?.id ? streaming.messageId : null
-  }
-  const messageBox: MessageBox = {
-    draft,
-    onDraft: setDraft,
-    images: photo,
-    onImages: composer.setPhoto,
-    documents,
-    onDocuments: composer.setDocuments,
-    onSend: (text) => void send(text),
-    onStop: () => window.lume.stopChat()
-  }
-  const promptsState = promptsHandlers(state.prompts ?? [], { setDraft, setSheet, setMenu, mergeSnapshot })
-  const choices: ChatChoices = {
-    ...choiceHandlers({ active, idleSearch, setIdleMode, setIdleSearch, mutate, mergeSnapshot }),
-    think: settings.think,
-    numCtx: settings.numCtx,
-    external: externalService(settings, model, status?.remoti)
-  }
-  const commands: ChatCommands = {
-    onNew: () => void newChat(),
-    onOpenMenu: () => setMenu(true),
-    onEditLast: () => void editLast(),
-    onRetryLast: (model) => void retryLast(model),
-    onBranch: (messageId) => {
-      if (active) void mutate(() => window.lume.diramaChat(active.id, messageId), true)
-    },
-    onFollowUp: (text) => void send(text, undefined, [], null),
-    onQuote: (text) => void send(text, undefined, [], null),
-    onMemory: (keep) => void decideMemory(keep),
-    onAutomation: async (messageId, choice) => {
-      const proposal = active?.messages.find((message) => message.id === messageId)?.automazione?.proposta
-      const problem = await decideAutomation(messageId, choice)
-      if (!problem && choice === 'cambia' && proposal) {
-        overlays.setAutomationSeed(proposal)
-        setSheet('automazioni')
-      }
-      return problem
-    },
-    onCompact: () => void compact()
-  }
-  const alerts: ChatAlerts = {
+  const alerts = alertsSlice({
     compactError,
-    warning: notice,
+    notice,
     hint,
-    onFix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
-  }
-  // What opens over the chat reads these.
-  const sheetData: SheetData = { state, settings, busy: streaming !== null, tries }
-  const sheetActions: SheetActions = {
-    setStatus,
-    setPendingSearch,
-    setHint,
-    mutate,
-    mergeSnapshot,
-    applySettings,
-    startTry
-  }
-  const changes: Changes = { deleted, setDeleted, undoDelete, saveProject, deleteProject }
+    fix: window.lume.preparazione ? () => setSheet('preparazione') : undefined
+  })
 
   return (
-    <LanguageContext.Provider value={language}>
+    <ContextStack
+      bindings={[
+        bind(LanguageContext, language),
+        bind(ExpiryContext, expiry),
+        bind(PromptsContext, promptsHandlers(state.prompts ?? [], { setDraft, setSheet, setMenu, mergeSnapshot }))
+      ]}
+    >
       <Tooltip.Provider delayDuration={350}>
-        <ExpiryContext.Provider value={expiry}>
-          <PromptsContext.Provider value={promptsState}>
-            <div ref={shell} className="flex h-full">
-              <div className="menu-presa" aria-hidden="true" />
-              <button
-                type="button"
-                className={`phone-shade md:hidden ${drag != null ? 'is-dragging' : ''}`}
-                style={{ opacity: openness, pointerEvents: openness > 0 ? 'auto' : 'none' }}
-                aria-label={TESTI[language].chat.closeChats}
-                tabIndex={openness > 0 ? 0 : -1}
-                onClick={() => setMenu(false)}
-              />
-              <div
-                className={`phone-drawer md:static md:inset-auto md:z-auto md:flex ${drag != null ? 'is-dragging' : ''}`}
-                style={
-                  narrow
-                    ? {
-                        transform: `translateX(${(openness - 1) * 100}%)`,
-                        pointerEvents: openness > 0 ? 'auto' : 'none'
-                      }
-                    : undefined
-                }
-                aria-hidden={narrow ? openness === 0 : undefined}
-              >
-                <ChatListContext.Provider value={chatList}>
-                  <RowCommandsContext.Provider value={sidebar.rows}>
-                    <SidebarCommandsContext.Provider value={sidebar.commands}>
-                      <FooterContext.Provider value={footer}>
-                        <Sidebar />
-                      </FooterContext.Provider>
-                    </SidebarCommandsContext.Provider>
-                  </RowCommandsContext.Provider>
-                </ChatListContext.Provider>
-              </div>
-              <OpenChatContext.Provider value={openChat}>
-                <MessageBoxContext.Provider value={messageBox}>
-                  <ChatChoicesContext.Provider value={choices}>
-                    <ChatCommandsContext.Provider value={commands}>
-                      <ChatAlertsContext.Provider value={alerts}>
-                        <ChatPane
-                          initialSearch={pendingSearch}
-                          projectName={activeProject?.nome}
-                          expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
-                        />
-                      </ChatAlertsContext.Provider>
-                    </ChatCommandsContext.Provider>
-                  </ChatChoicesContext.Provider>
-                </MessageBoxContext.Provider>
-              </OpenChatContext.Provider>
-              <PageUpdater busy={streaming != null} />
-              <OverlaysContext.Provider value={overlays}>
-                <SheetDataContext.Provider value={sheetData}>
-                  <SheetActionsContext.Provider value={sheetActions}>
-                    <ChangesContext.Provider value={changes}>
-                      <AppSheets />
-                    </ChangesContext.Provider>
-                  </SheetActionsContext.Provider>
-                </SheetDataContext.Provider>
-              </OverlaysContext.Provider>
-            </div>
-          </PromptsContext.Provider>
-        </ExpiryContext.Provider>
+        <div ref={shell} className="flex h-full">
+          <div className="menu-presa" aria-hidden="true" />
+          <MenuDrawer position={{ menu, drag }} onClose={() => setMenu(false)}>
+            <ContextStack
+              bindings={[
+                bind(ChatListContext, chatListSlice(screen)),
+                bind(RowCommandsContext, sidebar.rows),
+                bind(SidebarCommandsContext, sidebar.commands),
+                bind(FooterContext, footer)
+              ]}
+            >
+              <Sidebar />
+            </ContextStack>
+          </MenuDrawer>
+          <ContextStack
+            bindings={[
+              bind(OpenChatContext, openChatSlice(screen, compacting, activity)),
+              bind(MessageBoxContext, messageBoxSlice(composer, send)),
+              bind(ChatChoicesContext, choicesSlice(screen, actions, model)),
+              bind(ChatCommandsContext, commandsSlice(screen, actions)),
+              bind(ChatAlertsContext, alerts)
+            ]}
+          >
+            <ChatPane
+              initialSearch={pendingSearch}
+              projectName={activeProject?.nome}
+              expiryNotice={needsWarning(expiring, seenExpiries) ? <ExpiryNotice /> : undefined}
+            />
+          </ContextStack>
+          <PageUpdater busy={streaming != null} />
+          <ContextStack
+            bindings={[
+              bind(OverlaysContext, overlays),
+              bind(SheetDataContext, { state, settings, busy: streaming !== null, tries } satisfies SheetData),
+              bind(SheetActionsContext, {
+                setStatus,
+                setPendingSearch,
+                setHint,
+                mutate,
+                mergeSnapshot,
+                applySettings,
+                startTry
+              } satisfies SheetActions),
+              bind(ChangesContext, { deleted, setDeleted, undoDelete, saveProject, deleteProject } satisfies Changes)
+            ]}
+          >
+            <AppSheets />
+          </ContextStack>
+        </div>
       </Tooltip.Provider>
-    </LanguageContext.Provider>
+    </ContextStack>
   )
 }

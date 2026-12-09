@@ -1,0 +1,38 @@
+import type { Dispatch, RefObject, SetStateAction } from 'react'
+import { stayOn } from '../../../shared/keepActiveChat'
+import type { Attachment, PersistedState } from '../../../shared/types'
+import type { SentMessage } from './conversationState'
+
+/** What the reconnection needs from the screen. */
+type Screen = {
+  waitingRef: RefObject<SentMessage | null>
+  resent: RefObject<boolean>
+  streamingRef: RefObject<unknown>
+  setState: Dispatch<SetStateAction<PersistedState | null>>
+  setWaiting: (waiting: boolean) => void
+  send: (text?: string, source?: PersistedState, images?: string[], attachedDocs?: Attachment[] | null) => Promise<void>
+  adoptReply: (snapshot: PersistedState) => void
+}
+
+/**
+ * After a reconnection: sends the waiting message in its own chat, otherwise just catches up.
+ * It fills the ref that `useConnection` calls, which is subscribed once.
+ *
+ * @param reconnectedRef - the ref to fill with the handler
+ * @param screen - the refs and setters it works on
+ */
+export function useReconnected(reconnectedRef: RefObject<(snapshot: PersistedState) => void>, screen: Screen) {
+  reconnectedRef.current = (snapshot) => {
+    const pending = screen.waitingRef.current
+    if (pending && !screen.streamingRef.current) {
+      screen.waitingRef.current = null
+      screen.resent.current = true
+      screen.setWaiting(false)
+      void screen.send(pending.text, stayOn(snapshot, pending.conversationId), pending.images, pending.documenti)
+      return
+    }
+    if (screen.resent.current) return
+    screen.setState((current) => stayOn(snapshot, current?.activeId))
+    screen.adoptReply(snapshot)
+  }
+}
