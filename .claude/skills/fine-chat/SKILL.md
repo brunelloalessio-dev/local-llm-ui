@@ -33,12 +33,20 @@ Solo se c'è `piano/.git` (altrimenti si salta e lo si dice).
 
 ## 5. Il prompt per la chat dopo
 
-Corto e valido per Claude Code e Grok Build: le regole fisse non si ripetono. Contiene:
+Il prompt è sempre lo stesso, una riga, valido per Claude Code e Grok Build; non si riscrive:
 
-- cosa leggere (`AGENTS.md`, `git -C piano pull`, `piano/00-indice.md`, `piano/passaggio.md`);
-- cosa controllare all'inizio;
-- i pezzi da fare e cosa serve (telefono, grafica, modello vero);
-- il paragrafo «Release», sempre, anche se è già in `AGENTS.md`: l'ha chiesto chi usa Fioca.
+```text
+Continua Fioca: segui «Inizio chat» in AGENTS.md.
+```
+
+Quello che cambia sta in `piano/passaggio.md`, che si riscrive con queste sezioni, brevi:
+
+- **Dove siamo** (ultima versione, cosa è uscito);
+- **Da controllare all'inizio** (installer, stato dei rami);
+- **Il prossimo pezzo** e cosa serve (grafica, telefono, modello vero);
+- **In sospeso**: prove non fatte e decisioni aperte, una riga l'una, con cosa vuol dire «riuscita». Le propone `Inizio chat`; non si cancellano finché non sono fatte o scartate.
+
+La domanda su quanto lavoro fare (piccolo, medio, lungo) la fa la chat nuova, non il prompt.
 
 ## 6. Il resoconto
 

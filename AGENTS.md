@@ -24,6 +24,18 @@ Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve pa
 
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
+## Inizio chat
+
+Il prompt che Alessio manda è sempre lo stesso e cortissimo: «Continua Fioca: segui “Inizio chat” in AGENTS.md». Tutto il resto sta qui e in `piano/passaggio.md`, che a fine chat si riscrive.
+
+1. `git status` e `git log -5`; `git -C piano pull`; poi `piano/00-indice.md` e `piano/passaggio.md`.
+2. Le voci di «Da controllare all'inizio» del passaggio, una volta sola (un installer in coda si annota, non si rilancia).
+3. **Una sola domanda** con `AskUserQuestion`, risposta al volo, subito dopo i controlli:
+   - **Quanto lavoro?** Piccolo (un pezzo), medio (2 o 3), lungo (quanti ne entrano, anche una release dopo l'altra). Alessio sceglie in base a tempo e limiti che ha. Se non risponde: medio.
+   - **Cosa riprendere?** Le voci di «In sospeso» del passaggio (prove che servono lui o il modello vero, decisioni aperte) come scelta multipla, con «nessuna». Una voce in sospeso non resta bloccata per sempre: a ogni inizio chat la si ripropone, e si fa se lui dice sì.
+   Il pezzo da fare è il primo della scaletta, salvo diversa richiesta. Con «lungo», finito un pezzo si passa al successivo senza richiedere, fermandosi solo per grafica da approvare o decisioni sue.
+4. Si lavora. Alla fine, `.claude/skills/fine-chat`.
+
 ## Come lavoriamo
 
 Valgono in ogni chat, anche se il prompt non le ripete.
