@@ -32,6 +32,8 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - **Grafica e animazioni:** prima 2 o 3 proposte in chat, poi si aspetta il sì. I difetti grafici si correggono e basta.
 - **Risparmiare:** 2 o 3 pezzi a chat, nessun subagente tranne il `critic`. Se lo strumento lo permette, si misura il limite all'inizio e alla fine e lo si dice.
 - **Niente attività a parte:** non si propongono nuove chat o schede. Il seguito va nel piano e nel prompt per la chat dopo.
+- **Prove pesanti solo alla consegna:** `e2e`, `controlla` completo e il `critic` si fanno una volta prima di consegnare, non a ogni passo: bloccano il computer di chi lavora. Durante il lavoro bastano `npm run guardrails` e le prove singole che servono.
+- **Programmi per le prove:** se serve installare qualcosa (LM Studio, Jan, un emulatore) lo si fa da soli, senza chiedere, e a fine prova lo si toglie, dicendo cosa si è messo e cosa si è tolto.
 - **Il modello locale resta spento:** scalda il Mac. Se una prova vera serve, si chiede: una domanda sola di pochi secondi. Anche build e copie di prova si fanno una alla volta.
 - **Prima di dire che una cosa manca o è da fare** si guarda il codice: il piano può essere indietro.
 - **I controlli su GitHub non si aspettano:** si controlla in locale, si manda, e si guardano al giro dopo.
