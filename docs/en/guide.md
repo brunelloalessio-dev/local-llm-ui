@@ -51,6 +51,8 @@ You can choose the other models installed in Ollama, including Ollama Cloud mode
 
 The line under the message box always says where the chat goes: **Resta su questo computer** (Stays on this computer; on the phone **Resta sul computer di casa**, Stays on your home computer) or **Va online:** (Goes online) and where, for example with an Ollama Cloud model. If the server is another computer at home (an address like `192.168.…` or a name ending in `.local`) it says **Resta nella rete di casa:** (Stays on your home network) and which one. Web searches leave the computer anyway: on the phone the line says so when **Web** is on.
 
+In Settings → Model there is the list of Ollama's models on this computer, with the space they take and what is left on the disk: **Use** picks one for new chats, **Delete** removes it after a confirmation (not the one in use, and only from the computer). A chat made with a deleted model has to be continued with another one.
+
 In the settings you can switch **Server del modello** (Model server) to a server in the OpenAI format (`/v1`). If LM Studio or Jan are already open on the computer, Fioca finds them by itself and one tap on “Use…” is enough (with Jan, turn its local server on first and leave it without a key). For LM Studio it is usually `http://127.0.0.1:1234/v1`, with no key. OpenAI and OpenRouter need a key: it stays on the computer, encrypted by the system, and the phone never sees it. If the address is not your computer, your chats leave it and the line under the message box says so. With an OpenAI-format server the dot only says whether it answers, and you see the reasoning only if the server sends it.
 
 ## Writing

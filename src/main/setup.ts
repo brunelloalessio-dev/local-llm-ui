@@ -5,10 +5,10 @@
 import { app } from 'electron'
 import { execFile } from 'child_process'
 import { existsSync, readdirSync } from 'fs'
-import { statfs } from 'fs/promises'
 import { totalmem } from 'os'
 import { dirname, join } from 'path'
 import { findLocalServers } from './localServers'
+import { deleteModel, listModels, spaceForModels } from './modelList'
 import { isInstalled, recommendedModel } from '../shared/recommendedModel'
 import { isVersionEnough } from '../shared/python'
 import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
@@ -218,24 +218,6 @@ async function useModel(name: string): Promise<void> {
   publish({ type: 'risincronizza' })
 }
 
-/**
- * Free space on the disk holding Ollama's models.
- *
- * @returns bytes, or `null` if it cannot be known
- */
-async function spaceForModels(): Promise<number | null> {
-  // Same place on Mac and Windows, unless OLLAMA_MODELS says otherwise.
-  let folder = process.env.OLLAMA_MODELS || join(app.getPath('home'), '.ollama', 'models')
-  // At the first model the folder may not exist yet: the disk of the one above counts.
-  while (!existsSync(folder) && dirname(folder) !== folder) folder = dirname(folder)
-  try {
-    const disk = await statfs(folder)
-    return disk.bavail * disk.bsize
-  } catch {
-    return null
-  }
-}
-
 /** Message for a download cut short; retrying resumes it. */
 const interrupted = (): string => computerTexts().checklist.downloadInterrupted
 
@@ -394,5 +376,7 @@ export const SETUP: SetupApi = {
   preparaRicerca: prepareSearch,
   primaVolta: async () => isFirstRun(),
   sceltaFatta: async () => markChosen(),
-  trovaServer: findLocalServers
+  trovaServer: findLocalServers,
+  modelli: listModels,
+  eliminaModello: deleteModel
 }

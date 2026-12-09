@@ -36,6 +36,19 @@ export const impostazioni = {
     ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',
     soloComputer: 'Indirizzo del modello, chiave e Python si cambiano solo sul computer.'
   },
+  modelli: {
+    titolo: 'Modelli su questo computer',
+    spazio: (totale: string, libero: string | null) =>
+      `Occupano ${totale}.${libero ? ` Liberi sul disco: ${libero}.` : ''}`,
+    nuvola: 'online',
+    nonEliminato: 'Non è stato possibile eliminarlo.',
+    inUso: 'in uso',
+    usa: 'Usa',
+    elimina: 'Elimina',
+    eliminare: 'Eliminare?',
+    si: 'Sì',
+    no: 'No'
+  },
   modello: {
     nuove: 'Modello delle chat nuove',
     nuoveNota:

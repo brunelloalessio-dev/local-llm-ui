@@ -1,4 +1,5 @@
 import { Select } from '../common/Select'
+import { InstalledModels } from './InstalledModels'
 import { FoundServers } from './FoundServers'
 import { Field } from './Field'
 import { leavesComputer } from './leavesComputer'
@@ -76,6 +77,11 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
         </SettingsGroup>
       ) : (
         <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
+      )}
+      {onServer && window.lume.preparazione && (
+        <SettingsGroup>
+          <InstalledModels />
+        </SettingsGroup>
       )}
       <SettingsGroup>
         <Field label={t.modello.nuove} hint={t.modello.nuoveNota}>

@@ -17,3 +17,12 @@ test('modelAfterSwitch keeps a model the server has, else takes the first', () =
   assert.equal(modelAfterSwitch('gemma4:12b', ['qwen3', 'x']), 'qwen3')
   assert.equal(modelAfterSwitch('gemma4:12b', []), 'gemma4:12b')
 })
+
+import { formatSize } from '../src/shared/modelSize'
+
+test('formatSize writes GB with the decimal of the language and MB below one GB', () => {
+  assert.equal(formatSize(8_100_000_000, ','), '8,1 GB')
+  assert.equal(formatSize(2_940_000_000, '.'), '2.9 GB')
+  assert.equal(formatSize(640_000_000, ','), '640 MB')
+  assert.equal(formatSize(10, ','), '1 MB')
+})

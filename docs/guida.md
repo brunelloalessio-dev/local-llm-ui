@@ -24,6 +24,8 @@ Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di 
 
 Sotto il riquadro c'è sempre scritto dove va la chat: **Resta su questo computer** (dal telefono: **Resta sul computer di casa**) oppure **Va online:** e dove, per esempio con un modello di Ollama Cloud. Se il server è un altro computer di casa (un indirizzo come `192.168.…` o un nome che finisce in `.local`) c’è scritto **Resta nella rete di casa:** e quale. Le ricerche web escono comunque: sul telefono la riga lo ricorda quando **Web** è acceso.
 
+In Impostazioni → Modello c’è l’elenco dei modelli di Ollama su questo computer, con quanto spazio occupano e quanto ne resta sul disco: **Usa** li sceglie per le chat nuove, **Elimina** li toglie dopo una conferma (quello in uso no, e solo dal computer). Una chat fatta con un modello eliminato va rifatta con un altro.
+
 In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Studio o Jan sono già aperti sul computer, Fioca li trova da sola e basta un tocco su «Usa…» (con Jan, accendi prima il suo server locale e lascialo senza chiave). Per LM Studio di solito è `http://127.0.0.1:1234/v1`, senza chiave. OpenAI e OpenRouter vogliono la chiave: resta sul computer, cifrata dal sistema, e il telefono non la vede. Se l'indirizzo non è il computer, le chat escono dal computer e la scritta sotto il riquadro lo dice. Con un server OpenAI il pallino dice solo se risponde, e il ragionamento si vede solo se il server lo manda.
 
 ## Scrivere

@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.26.0 — 2026-12-09
+
+- In Impostazioni → Modello c’è **l’elenco dei modelli sul computer, con quanto spazio occupano**. Si può scegliere quello delle chat nuove o eliminarne uno, dopo una conferma.
+
 ## 1.25.0 — 2026-12-09
 
 - Se **LM Studio o Jan** sono già aperti sul computer, Fioca li trova da sola: in Impostazioni → Modello compare «Usa LM Studio» (o Jan) e un tocco imposta indirizzo e modello.

@@ -396,6 +396,12 @@ export type SetupState = {
   dispositivoVisto: boolean
 }
 
+/** A model Ollama holds on this computer. `nuvola` ones run online and take no space. */
+export type InstalledModel = { nome: string; byte: number; nuvola: boolean; inUso: boolean }
+
+/** What the settings show to manage models. `locale` is false when they are not on this disk. */
+export type ModelList = { locale: boolean; modelli: InstalledModel[]; liberoByte: number | null }
+
 /** Result of the trial question to the model. */
 export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore?: string }
 
@@ -413,4 +419,8 @@ export type SetupApi = {
   sceltaFatta: () => Promise<void>
   /** LM Studio or Jan already running on this computer. */
   trovaServer: () => Promise<FoundServer[]>
+  /** Models on this disk, for the settings. */
+  modelli: () => Promise<ModelList>
+  /** Deletes one; refuses the model in use. */
+  eliminaModello: (name: string) => Promise<void>
 }

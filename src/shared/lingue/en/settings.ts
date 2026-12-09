@@ -38,6 +38,19 @@ export const impostazioni: Testi['impostazioni'] = {
     ollamaNota: 'Leave it as it is if Ollama is on this computer.',
     soloComputer: 'Model address, key and Python can only be changed on the computer.'
   },
+  modelli: {
+    titolo: 'Models on this computer',
+    spazio: (totale: string, libero: string | null) =>
+      `They take ${totale}.${libero ? ` Free on the disk: ${libero}.` : ''}`,
+    nuvola: 'online',
+    nonEliminato: 'It could not be deleted.',
+    inUso: 'in use',
+    usa: 'Use',
+    elimina: 'Delete',
+    eliminare: 'Delete?',
+    si: 'Yes',
+    no: 'No'
+  },
   modello: {
     nuove: 'Model for new chats',
     nuoveNota:

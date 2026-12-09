@@ -27,15 +27,24 @@ export async function startFakeOllama() {
   const systems: string[] = []
   const asked: { model: string; think: boolean; images: number }[] = []
   let held: (Held & { start: string }) | null = null
+  // Installed models with a size, so the settings can list them; /api/delete takes one away.
+  const installed = [
+    { name: FAKE_MODEL, size: 8_100_000_000 },
+    { name: OTHER_MODEL, size: 2_900_000_000 }
+  ]
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
-      return void res.end(JSON.stringify({ models: [{ name: FAKE_MODEL }, { name: OTHER_MODEL }] }))
+      return void res.end(JSON.stringify({ models: installed }))
     }
     let body = ''
     req.on('data', (chunk) => (body += chunk))
     req.on('end', () => {
       const request = body ? JSON.parse(body) : {}
       // Titles and follow-up suggestions are asked in one piece: an empty object skips them.
+      if (req.url === '/api/delete') {
+        installed.splice(0, installed.length, ...installed.filter((m) => m.name !== request.model))
+        return void res.end('{}')
+      }
       if (request.stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
       if (req.url !== '/api/chat') return void res.end('{}')
       systems.push(String(request.messages?.[0]?.content ?? ''))
