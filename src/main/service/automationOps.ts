@@ -1,3 +1,4 @@
+import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
@@ -10,7 +11,7 @@ import { automationsLocked, onlyWithCode, snapshot, type Handler } from './commo
  *
  * @returns the handlers by operation name
  */
-export function automationOps(): Record<string, Handler> {
+export function automationOps(): Partial<Record<OperationName, Handler>> {
   return {
     salvaAutomazione: (body, caller) => {
       const refusal = automationsLocked(caller)

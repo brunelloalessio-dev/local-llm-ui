@@ -1,3 +1,4 @@
+import type { OperationName } from '../../shared/operations'
 import { receivedSettings } from '../../shared/requests'
 import { MODEL_NAME_MAX } from '../../shared/limits'
 import { boundedText } from '../../shared/validate'
@@ -13,7 +14,7 @@ import { automationsLocked, SERVER_ONLY_FIELDS, snapshot, type Handler } from '.
  * @param afterSettings - called after the settings are saved
  * @returns the handlers by operation name
  */
-export function settingsOps(afterSettings: () => void): Record<string, Handler> {
+export function settingsOps(afterSettings: () => void): Partial<Record<OperationName, Handler>> {
   return {
     getState: (_body, caller) => snapshot(caller),
 

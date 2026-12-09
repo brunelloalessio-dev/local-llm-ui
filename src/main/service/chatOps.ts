@@ -1,3 +1,4 @@
+import type { OperationName } from '../../shared/operations'
 import { knownMode } from '../../shared/requests'
 import { MODEL_NAME_MAX } from '../../shared/limits'
 import { boundedText } from '../../shared/validate'
@@ -26,7 +27,7 @@ import { automationsLocked, onlyWithCode, snapshot, type Handler } from './commo
  *
  * @returns the handlers by operation name
  */
-export function chatOps(): Record<string, Handler> {
+export function chatOps(): Partial<Record<OperationName, Handler>> {
   return {
     createConversation: (body, caller) => {
       createConversation({ quadernoId: boundedText(body.quadernoId, 80) })

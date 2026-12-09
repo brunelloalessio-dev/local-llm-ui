@@ -1,3 +1,4 @@
+import type { OperationName } from '../../shared/operations'
 import { shell } from 'electron'
 import { boundedText } from '../../shared/validate'
 import { replyInProgress } from '../chat'
@@ -11,7 +12,7 @@ import { snapshot, type Handler } from './common'
  *
  * @returns the handlers by operation name
  */
-export function archiveOps(): Record<string, Handler> {
+export function archiveOps(): Partial<Record<OperationName, Handler>> {
   return {
     leggiArchivio: () => exportArchive(),
     leggiRegistroErrori: () => recentErrors(),

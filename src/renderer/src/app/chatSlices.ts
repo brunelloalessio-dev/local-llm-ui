@@ -1,7 +1,6 @@
 import type { AutomationProposal } from '../../../shared/automationProposal'
-import type { Attachment } from '../../../shared/types'
 import { externalService } from '../../../shared/modelLocation'
-import type { Conversation, OllamaStatus, PersistedState, Settings } from '../../../shared/types'
+import type { Attachment, Conversation, OllamaStatus, PersistedState, Settings } from '../../../shared/types'
 import type { ChatAlerts, ChatChoices, ChatCommands, MessageBox, OpenChat } from '../components/chat/conversation'
 import type { ChatList, FooterState } from '../components/sidebar/sidebarState'
 import { choiceHandlers, unsavedChat } from './chatChoices'
