@@ -1,0 +1,54 @@
+import { linguaDa } from '../../../../shared/lingue/index'
+import { LanguageContext } from '../../language'
+import { useCloseSheet } from '../common/closeSheet'
+import { openInvalidTab, saveSettings } from './settingsSave'
+import { useSettingsForm } from './settingsState'
+import { useSettingsFrame } from './settingsFrame'
+import { SettingsFooter } from './SettingsFooter'
+import { SettingsHeader } from './SettingsHeader'
+import { SettingsNav } from './SettingsNav'
+import { SettingsPages } from './SettingsPages'
+import { useSheetDrag } from './useSheetDrag'
+
+/**
+ * The Settings sheet itself: backdrop, form, tabs and buttons.
+ * The copy being edited comes from the contexts around it.
+ *
+ * @returns the sheet over a dark backdrop
+ */
+export function SettingsPanel() {
+  const onClose = useCloseSheet()
+  const drag = useSheetDrag(onClose)
+  const frame = useSettingsFrame()
+  const { form } = useSettingsForm()
+  // From the choice in the sheet, not the saved one: the new language shows right away.
+  const language = linguaDa(form.lingua, navigator.language)
+  return (
+    <LanguageContext.Provider value={language}>
+      <div
+        lang={language}
+        className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6"
+        onMouseDown={onClose}
+      >
+        <form
+          ref={drag.panel}
+          className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
+          style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
+          onMouseDown={(event) => event.stopPropagation()}
+          onInvalidCapture={(event) => openInvalidTab(event, frame.tab, frame.setTab)}
+          onSubmit={(event) => saveSettings(event, form, frame)}
+        >
+          <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
+            <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
+          </div>
+          <SettingsHeader />
+          <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
+            <SettingsNav />
+            <SettingsPages />
+          </div>
+          <SettingsFooter />
+        </form>
+      </div>
+    </LanguageContext.Provider>
+  )
+}

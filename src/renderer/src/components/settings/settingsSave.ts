@@ -1,0 +1,64 @@
+import type { FormEvent } from 'react'
+import { linguaDa, TESTI } from '../../../../shared/lingue/index'
+import { baseNotebook } from '../../../../shared/notebooks'
+import { isPythonName } from '../../../../shared/python'
+import type { Settings } from '../../../../shared/types'
+import { isOnServer } from './settingsState'
+import type { SettingsFrame } from './settingsFrame'
+import type { SettingsTab } from './tabs'
+
+/**
+ * Opens the tab that holds a field the browser refused, so the error is visible.
+ *
+ * @param event - the invalid event
+ * @param tab - the tab open now
+ * @param setTab - opens another tab
+ * @returns nothing
+ */
+export function openInvalidTab(event: FormEvent, tab: SettingsTab, setTab: (tab: SettingsTab) => void): void {
+  // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
+  const input = event.target as HTMLInputElement
+  const owner = input.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
+  if (!owner || owner === tab) return
+  setTab(owner)
+  requestAnimationFrame(() => input.reportValidity())
+}
+
+/**
+ * Checks the form and hands the settings over. The digest time is sent only if it changed.
+ *
+ * @param event - the submit event
+ * @param form - the copy being edited
+ * @param frame - the tab, the Python warning and the save
+ * @returns nothing
+ */
+export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFrame): void {
+  event.preventDefault()
+  const pythonPath = (form.pythonPath || '').trim()
+  if (isOnServer() && pythonPath && !isPythonName(pythonPath)) {
+    const language = linguaDa(form.lingua, navigator.language)
+    frame.setPythonMsg(TESTI[language].impostazioni.modello.pythonNome)
+    frame.setTab('modello')
+    return
+  }
+  frame.setPythonMsg('')
+  const notebook = baseNotebook(form.quaderni)
+  // The digest is sent only if touched: another device may have changed it meanwhile.
+  const { digestOra, ...rest } = form
+  frame.onSave({
+    ...rest,
+    ...(digestOra === frame.digestAtOpen ? {} : { digestOra }),
+    ollamaUrl: (form.ollamaUrl || '').trim(),
+    openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
+    apiKey: (form.apiKey || '').trim(),
+    defaultModel: form.defaultModel.trim(),
+    pythonPath,
+    numCtx: Number(form.numCtx),
+    temperature: Number(form.temperature),
+    maxResults: Number(form.maxResults),
+    retentionDays: Number(form.retentionDays),
+    quaderni: form.quaderni,
+    quadernoId: notebook.id,
+    nota: (notebook?.nota || '').trim()
+  })
+}
