@@ -96,3 +96,9 @@ test('a computer on the home network is told apart from the internet', () => {
   // The computer at home passes a cloud model on to the internet.
   assert.equal(externalService(home, 'glm-5:cloud'), 'Ollama Cloud')
 })
+
+test('with external programs the model is not told that files can only be attached', () => {
+  const attach = /solo se il loro contenuto è nel messaggio/
+  assert.match(systemPrompt('chat', false), attach)
+  assert.doesNotMatch(systemPrompt('chat', false, '', '', '', false, false, true), attach)
+})

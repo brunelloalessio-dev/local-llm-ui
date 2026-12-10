@@ -6,7 +6,7 @@ export const calendar = {
   label: (count: number) => `Letto dal Calendario · ${count} ${count === 1 ? 'evento' : 'eventi'}`,
   failedLabel: 'Calendario non letto',
   /** Takes the place of a reading when the chat goes to an online model. */
-  notSent: '[Appuntamenti o promemoria letti dal Mac: non inviati, il modello è online.]',
+  notSent: '[Dati letti dal computer (calendario, promemoria o strumenti): non inviati, il modello è online.]',
   noEvents: 'Nessun evento in quel periodo.',
   /** @param total How many there are in all, @param shown How many are listed. */
   cut: (total: number, shown: number) => `Ci sono ${total} eventi: qui ci sono i ${shown} più vicini.`,

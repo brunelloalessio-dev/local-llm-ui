@@ -165,7 +165,7 @@ On Windows, in the same place, there is **Calendar address**: the private one fr
 
 In **Settings › Tools** (computer window only) you add programs that speak [MCP](https://modelcontextprotocol.io): a name and the command that starts them, for example `npx -y …`. Of what they offer, you switch on only the functions you want, at most 12 together (and 5 programs).
 
-- A program you add runs on the computer, with your permissions: only add ones you trust.
+- A program you add runs on the computer, with your permissions: only add ones you trust. If it goes online by itself, what you pass to it may leave: Fioca does not control that.
 - When the model wants to use a function, the answer stops and shows what it passes: **Allow**, **Always allow in this chat** (for that function) or **No**. After 10 minutes with no choice it counts as No. The same answer then goes on.
 - They apply only to messages written in the window: not from the phone, not in automations.
 - They are not used with web search on, or with an online model. If you switch the chat to an online model, what the programs returned is not sent to it.

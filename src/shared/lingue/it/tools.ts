@@ -2,7 +2,7 @@
 export const tools = {
   title: 'Strumenti esterni',
   intro:
-    'Programmi di questo computer che parlano MCP: Fioca può usarli nelle risposte. Chiede sempre il permesso prima di usarli. Un programma aggiunto qui viene eseguito sul computer: aggiungi solo quelli di cui ti fidi.',
+    'Programmi di questo computer che parlano MCP: Fioca può usarli nelle risposte. Chiede sempre il permesso prima di usarli. Un programma aggiunto qui viene eseguito sul computer: aggiungi solo quelli di cui ti fidi. Se uno va in rete, quello che gli passi può uscire.',
   rules: 'Non si usano con la ricerca web accesa, né con un modello online, né dal telefono.',
   name: 'Nome',
   namePlaceholder: 'Note',

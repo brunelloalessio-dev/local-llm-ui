@@ -193,8 +193,8 @@ function fail(live: Live, message: string): void {
 }
 
 /**
- * The instructions for this reply. They depend only on server and model, so they do not change
- * within one chat.
+ * The instructions for this reply. They depend on server, model, Web and the external programs
+ * offered, never on the time or on counters: Ollama would reread the whole chat at every message.
  *
  * @param live - the reply, with settings already known
  * @param settings - the settings just read
@@ -210,7 +210,8 @@ function systemOf(live: Live, settings: Settings, status: OllamaStatus): string 
     notebook?.consegna,
     notebook?.fonti,
     externalService(settings, live.request.model, status.remoti) !== null,
-    live.canPropose
+    live.canPropose,
+    live.external.length > 0
   )
 }
 

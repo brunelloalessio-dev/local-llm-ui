@@ -32,16 +32,18 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 
 ## What it can do
 
-- Answer, explain, rewrite and translate.
+- Answer, explain, rewrite and translate. On the last answer, the «Più corta», «Più semplice» and «Traduci» buttons shorten, simplify and translate it.
 - Search the web when needed: you see what it is doing and which sites it reads, with the sources underneath.
-- Read up to four photos and up to four documents per message, long PDFs, Word and Excel included. On the computer, a folder’s files at that level are read too.
-- Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on.
+- Read up to four photos and up to four documents per message, long or scanned PDFs, Word and Excel included. On the computer, a folder’s files at that level are read too.
+- Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on, and one can read the new files of a folder.
 - Use a calculator for sums instead of guessing.
-- Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep.
+- Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep; once a month it offers to tidy them.
 - On the Mac, read your **Calendar** (and say when you are free) and **Reminders** (only if you switch it on) and propose events and reminders: they go in only when you click. On Windows it reads a private address (Google, Outlook) and, with the same click, opens a file to add to the calendar.
 - Create an automation by writing it in the chat; recall the prompts you use often with “/”, and jump to chats and commands with ⌘K.
 - Redo an answer with another model, and «Dirama» (Branch) copies the chat into a new one to try another path.
-- Keep your chats in order, with search, daily copies and export.
+- Keep your chats in order, with search, daily copies (and a weekly one in a folder you choose) and export to Markdown or PDF.
+- On the computer, use **external tools** ([MCP](https://modelcontextprotocol.io) programs, for example to read a folder of files): it asks before using them. [How](docs/en/guide.md#external-tools).
+- From the iPhone, a Shortcut sends the selected text to Fioca.
 - Read answers aloud.
 
 ## What computer you need
@@ -84,6 +86,7 @@ If you have a graphics card, or want to try other models: [which model to choose
 
 - web searches: the words searched for go to public search engines, and Fioca opens the pages it reads. You can switch off **Web** under the message box;
 - the check for updates, on GitHub;
+- what Fioca passes to an external tool (parts of the chat, of the attachments or of the calendar too), if that program goes online by itself: Fioca does not control it. The card shows what it receives, until you choose «Always allow in this chat»;
 - dictation with the browser's microphone, where the browser sends your voice out;
 - the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter): the line under the message box says «Va online» (Goes online) and where.
 

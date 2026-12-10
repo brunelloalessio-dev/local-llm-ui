@@ -5,7 +5,7 @@ export const calendar: Testi['calendar'] = {
   reading: 'Reading the Calendar…',
   label: (count) => `Read from the Calendar · ${count} ${count === 1 ? 'event' : 'events'}`,
   failedLabel: 'Calendar not read',
-  notSent: '[Appointments or reminders read from the Mac: not sent, the model is online.]',
+  notSent: '[Data read on the computer (calendar, reminders or tools): not sent, the model is online.]',
   noEvents: 'No events in that period.',
   cut: (total, shown) => `There are ${total} events: the nearest ${shown} are listed here.`,
   /** What the model reads when the nearest events filled the cap. */

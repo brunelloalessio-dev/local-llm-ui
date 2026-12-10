@@ -29,16 +29,18 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 
 ## Cosa sa fare
 
-- Risponde, spiega, riscrive, traduce. In italiano, o nella lingua in cui gli scrivi.
+- Risponde, spiega, riscrive, traduce. In italiano, o nella lingua in cui gli scrivi. Sull'ultima risposta bastano i tasti «Più corta», «Più semplice» e «Traduci».
 - Cerca sul web quando serve: vedi cosa sta facendo, quali siti legge, e sotto trovi le fonti.
-- Legge fino a quattro foto e fino a quattro documenti per messaggio, anche PDF lunghi, Word ed Excel. Sul computer, di una cartella legge i file di quel livello.
-- Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere.
+- Legge fino a quattro foto e fino a quattro documenti per messaggio, anche PDF lunghi o scansionati, Word ed Excel. Sul computer, di una cartella legge i file di quel livello.
+- Ti prepara il **digest** delle notizie, e fa partire da sola le richieste che scegli tu, all'ora che vuoi. Due sono già pronte da accendere, e una può leggere i file nuovi di una cartella.
 - Per i conti usa una calcolatrice invece di andare a memoria.
-- Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere.
+- Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere; una volta al mese propone di riordinarle.
 - Sul Mac legge il **Calendario** (e dice quando sei libero) e i **Promemoria** (se li accendi tu) e propone eventi e promemoria: entrano solo con un tuo click. Su Windows legge un indirizzo privato (Google, Outlook) e, con lo stesso click, apre un file da aggiungere al calendario.
 - Un'automazione si crea scrivendolo in chat; i prompt che usi spesso si richiamano con «/», e ⌘K salta a chat e comandi.
 - Puoi rifare una risposta con un altro modello, e «Dirama» copia la chat in una nuova per provare un'altra strada.
-- Tiene le chat in ordine, con ricerca, copie giornaliere ed esportazione.
+- Tiene le chat in ordine, con ricerca, copie giornaliere (anche ogni settimana in una cartella che scegli) ed esportazione in Markdown o PDF.
+- Sul computer può usare **strumenti esterni** (programmi [MCP](https://modelcontextprotocol.io), per esempio per leggere una cartella di file): prima di usarli chiede il permesso. [Come si fa](docs/guida.md#strumenti-esterni).
+- Dall'iPhone, un Comando Rapido manda a Fioca il testo selezionato.
 - Legge le risposte ad alta voce.
 
 ## Che computer serve
@@ -81,6 +83,7 @@ Con una scheda video, o per provare altri modelli: [quale modello scegliere](doc
 
 - le ricerche web: le parole cercate vanno a motori di ricerca pubblici, e Fioca apre le pagine che legge. Puoi spegnere **Web** sotto il riquadro;
 - il controllo degli aggiornamenti, su GitHub;
+- quello che Fioca passa a uno strumento esterno (anche parti della chat, degli allegati o del calendario), se quel programma va in rete per conto suo: Fioca non lo controlla. La scheda mostra cosa riceve, finché non scegli «Consenti sempre in questa chat»;
 - la dettatura dal microfono del browser, dove il browser la manda fuori;
 - tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto.
 

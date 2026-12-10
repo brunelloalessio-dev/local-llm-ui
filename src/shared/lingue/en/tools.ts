@@ -4,7 +4,7 @@ import type { Testi } from '../it'
 export const tools: Testi['tools'] = {
   title: 'External tools',
   intro:
-    'Programs on this computer that speak MCP: Fioca can use them in its answers. It always asks before using them. A program added here runs on the computer: only add ones you trust.',
+    'Programs on this computer that speak MCP: Fioca can use them in its answers. It always asks before using them. A program added here runs on the computer: only add ones you trust. If one goes online, what you pass to it may leave.',
   rules: 'They are not used with web search on, with an online model, or from the phone.',
   name: 'Name',
   namePlaceholder: 'Notes',
