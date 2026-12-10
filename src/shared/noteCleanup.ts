@@ -11,7 +11,7 @@ export type NoteChange = {
 /** Most changes asked of the model in one go. */
 export const NOTE_CHANGES_MAX = 8
 /** Longest line the model may write in place of others. */
-export const NOTE_LINE_MAX = 300
+const NOTE_LINE_MAX = 300
 
 /**
  * The lines of a note that count: trimmed, without the empty ones.

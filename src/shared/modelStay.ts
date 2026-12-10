@@ -1,5 +1,5 @@
 /** How long Ollama keeps the model loaded after the last request. Saved with the settings. */
-export const MODEL_STAYS = ['5m', '30m', 'forever'] as const
+const MODEL_STAYS = ['5m', '30m', 'forever'] as const
 
 /** One of `MODEL_STAYS`. `forever` stays loaded until Fioca asks Ollama to unload it. */
 export type ModelStay = (typeof MODEL_STAYS)[number]

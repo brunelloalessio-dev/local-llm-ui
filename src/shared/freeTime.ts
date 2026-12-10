@@ -5,7 +5,7 @@ const DAY_MINUTES = 24 * 60
 const DAY_MS = 86_400_000
 
 /** One gap inside the day window, `HH:mm` to `HH:mm`. */
-export type FreeSpan = { from: string; to: string }
+type FreeSpan = { from: string; to: string }
 
 /** One day the program looked at. */
 export type DayFree = {

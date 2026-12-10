@@ -3,7 +3,7 @@ import type { Rewrite } from './types'
 import { cutText, isObject } from './validate'
 
 /** The kinds of rewriting offered under an answer. */
-export const REWRITE_KINDS = ['shorter', 'simpler', 'translate'] as const
+const REWRITE_KINDS = ['shorter', 'simpler', 'translate'] as const
 
 /** The languages the answer can be translated into, written the way their speakers write them. */
 export const TRANSLATE_TARGETS = ['Italiano', 'English', 'Español', 'Français', 'Deutsch'] as const
