@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { AnswerFlags } from './AnswerFlags'
+import { AnswerFlagsMenu } from './AnswerFlagsMenu'
 import { AttachedDocuments } from './AttachedDocuments'
 import { AttachedPhoto } from './AttachedPhoto'
 import { AttachMenu } from './AttachMenu'
@@ -53,6 +54,7 @@ export function Composer() {
           <ModelMenu />
         </div>
         <AnswerFlags />
+        <AnswerFlagsMenu />
         <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
         <div className="ml-auto">
           <SendButton onSubmit={submit} />

@@ -38,6 +38,7 @@ export const casella = {
   modello: 'Modello',
   nessuno: 'Nessuno',
   nessunModello: 'Nessun modello',
+  howToAnswer: 'Come rispondere',
   web: { nome: 'Ricerca web', corto: 'Web', aiuto: 'Cerca sul web e legge le pagine utili' },
   ragiona: { nome: 'Ragionamento', corto: 'Ragiona', aiuto: 'Il modello ragiona prima di rispondere. È più lento' },
   piano: { nome: 'Piano prima', corto: 'Piano', aiuto: 'Il modello scrive i passi e parte solo dopo il tuo sì' },

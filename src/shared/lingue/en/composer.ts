@@ -40,6 +40,7 @@ export const casella: Testi['casella'] = {
   modello: 'Model',
   nessuno: 'None',
   nessunModello: 'No model',
+  howToAnswer: 'How to answer',
   web: { nome: 'Web search', corto: 'Web', aiuto: 'Searches the web and reads the useful pages' },
   ragiona: { nome: 'Reasoning', corto: 'Think', aiuto: 'The model thinks before answering. It is slower' },
   piano: { nome: 'Plan first', corto: 'Plan', aiuto: 'The model writes the steps and starts only after your yes' },

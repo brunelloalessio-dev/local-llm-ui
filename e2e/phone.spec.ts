@@ -69,3 +69,22 @@ test('from the phone an Excel file is attached and its text is sent', async ({ f
     await browser.close()
   }
 })
+
+test('on the phone the three switches are behind one button that shows what is on', async ({ fioca }) => {
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    await phone.goto(fioca.address)
+    await expect(phone.locator('#messaggio')).toBeEnabled()
+    await expect(phone.getByRole('button', { name: 'Ricerca web' })).toBeHidden()
+
+    await phone.getByRole('button', { name: 'Come rispondere' }).tap()
+    await phone.getByRole('menuitem', { name: 'Ricerca web' }).tap()
+    const options = phone.getByRole('button', { name: 'Come rispondere: Ricerca web' })
+    await expect(options).toBeVisible()
+    await phone.screenshot({ path: process.env.FIOCA_SHOT ?? 'test-results/phone-flags.png' })
+  } finally {
+    await browser.close()
+  }
+})
