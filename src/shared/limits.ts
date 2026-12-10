@@ -102,6 +102,10 @@ export const EVENT_TITLE_MAX = 160
 export const EVENT_NOTES_MAX = 1000
 /** Longest event the model can propose, in minutes: a day. */
 export const EVENT_MAX_MINUTES = 1440
+/** Lines a note needs before Fioca offers to tidy it. The message in the languages says this number. */
+export const NOTE_TIDY_MIN_LINES = 3
+/** Days between two offers to tidy the base note. */
+export const NOTE_TIDY_DAYS = 30
 /**
  * Characters of a chat printed to PDF.
  * Past this the file stops, with a line that says so: printing an endless chat would freeze the window.

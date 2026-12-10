@@ -1,10 +1,29 @@
 import { readNotesFromFiles, someFileMissing, notebookPath, writeNotebooks } from '../notebookFiles'
 import { baseNotebook } from '../../shared/notebooks'
+import { noteTidyStarted } from '../../shared/noteTidy'
 import type { Settings } from '../../shared/types'
 import { acceptedPython, clampSettings } from './settings'
 import { data } from './state'
 import { persist } from './disk'
 import { changeDigest } from './automations'
+
+/**
+ * Starts the monthly tidy clock when the base note first becomes long enough.
+ *
+ * @param previous - the settings before this change
+ * @param next - the settings about to be saved; `noteTidyAt` may be written
+ * @returns nothing
+ */
+function rememberTidyStart(previous: Settings, next: Settings): void {
+  // A notebook from the network may omit `nota`: that is an empty note, not a failed save.
+  const started = noteTidyStarted(
+    baseNotebook(previous.quaderni)?.nota ?? '',
+    baseNotebook(next.quaderni)?.nota ?? '',
+    next.noteTidyAt,
+    Date.now()
+  )
+  if (started !== undefined) next.noteTidyAt = started
+}
 
 /**
  * Applies a settings change: validates it, keeps projects, chats, digest and note files in
@@ -27,6 +46,7 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
       notebook.id === id ? { ...notebook, nota: partial.nota as string } : notebook
     )
   }
+  rememberTidyStart(data.settings, next)
   const digestBefore = data.settings.digestOra
   data.settings = clampSettings(next)
   // Settings sends every field back: only a different value touches the automation.
@@ -60,7 +80,9 @@ export function syncNotebooks(): boolean {
     const before = JSON.stringify(data.settings.quaderni)
     const differ = JSON.stringify(fromFiles) !== before
     if (differ) {
-      data.settings = clampSettings({ ...data.settings, quaderni: fromFiles })
+      const next = { ...data.settings, quaderni: fromFiles }
+      rememberTidyStart(data.settings, next)
+      data.settings = clampSettings(next)
       writeNotebooks(data.settings.quaderni)
       persist()
       return true

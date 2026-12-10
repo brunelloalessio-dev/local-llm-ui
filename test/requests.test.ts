@@ -111,6 +111,13 @@ test('a broken list of projects does not delete the projects or their files', ()
   }
 })
 
+test('a project sent without a note still saves', () => {
+  const before = getSettings().quaderni
+  service.saveSettings({ quaderni: [{ id: 'personale', nome: 'Personale' }], quadernoId: 'personale' }, fromOutside)
+  assert.equal(getSettings().quaderni[0]?.nota, '')
+  service.saveSettings({ quaderni: before, quadernoId: getSettings().quadernoId }, fromComputer)
+})
+
 test('what the pages send, old ones too, gets through as before', () => {
   const all = getSettings()
   // The Settings send back every field, with numbers already numbers.

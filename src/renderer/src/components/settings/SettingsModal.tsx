@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { baseNotebook } from '../../../../shared/notebooks'
 import type { Notebook, Settings } from '../../../../shared/types'
+import { useReadyFrame } from '../../app/appFrame'
 import { SettingsFormContext, useSettingsHost } from './settingsState'
 import { SettingsFrameContext } from './settingsFrame'
 import { SettingsPanel } from './SettingsPanel'
@@ -48,8 +49,9 @@ function editBaseNotebook(setForm: Dispatch<SetStateAction<Settings>>, patch: Pa
  */
 export function SettingsModal() {
   const { saved: initial, onSave } = useSettingsHost()
+  const tidyOnOpen = useReadyFrame().overlays.tidyOnOpen
   const [form, setForm] = useState(initial)
-  const [tab, setTab] = useState<SettingsTab>('generali')
+  const [tab, setTab] = useState<SettingsTab>(tidyOnOpen ? 'memoria' : 'generali')
   const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)

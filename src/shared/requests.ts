@@ -130,7 +130,8 @@ const CHECKS: Record<keyof Settings, Check> = {
   nota: isString(),
   quaderni: isNotebookList,
   quadernoId: isString(80),
-  lingua: linguaValida
+  lingua: linguaValida,
+  noteTidyAt: (value) => isNumber(value) && (value as number) > 0
 }
 
 /**

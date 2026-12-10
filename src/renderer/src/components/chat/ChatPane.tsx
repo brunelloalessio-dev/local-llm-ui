@@ -5,6 +5,7 @@ import { ChatToolbar } from './ChatToolbar'
 import { useFileDrop } from './useFileDrop'
 import { stopReading } from '../../readAloud'
 import { HomeScreenHint } from './HomeScreenHint'
+import { NoteTidyNotice } from './NoteTidyNotice'
 import { useMessageBox, useOpenChat } from './conversation'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
@@ -77,6 +78,7 @@ export function ChatPane({
         <ChatToolbar onShare={shareChat} />
         <HomeScreenHint />
         {expiryNotice}
+        <NoteTidyNotice />
         <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
         <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
           <div ref={scroller} className="phone-scroll flex-1 overflow-y-auto" onScroll={onScroll}>

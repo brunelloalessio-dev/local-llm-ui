@@ -8,6 +8,7 @@ import { checklist } from './it/checklist'
 import { computer } from './it/computer'
 import { errors } from './it/errors'
 import { expiry } from './it/expiry'
+import { noteTidy } from './it/noteTidy'
 import { projects } from './it/projects'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
@@ -77,7 +78,8 @@ export const it = {
   errors,
   activity,
   checklist,
-  expiry
+  expiry,
+  noteTidy
 }
 
 /** Shape of the texts of a language. */

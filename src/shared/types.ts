@@ -91,6 +91,11 @@ export type Settings = {
   quadernoId: string
   /** Interface language. `auto` follows the device. */
   lingua: SceltaLingua
+  /**
+   * When the monthly tidy of the base note was last offered, in milliseconds.
+   * Missing: never offered. A note that has just grown long enough is stamped, so it waits a month.
+   */
+  noteTidyAt?: number
 }
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
@@ -335,10 +340,10 @@ export type ImportResult = {
   state: PersistedState
 }
 
-/** Result of compacting a chat. */
 /** The changes the model suggests to the note, or why there are none. */
 export type NoteCleanupResult = { ok: true; changes: NoteChange[] } | { ok: false; errore: string }
 
+/** Result of compacting a chat. */
 type CompactResult = {
   ok: boolean
   errore?: string

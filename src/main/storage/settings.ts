@@ -74,6 +74,23 @@ export function freshData(): PersistedState {
   return { settings: { ...defaultSettings(), retentionDays: 0 }, conversations: [], activeId: null, daScegliere: true }
 }
 
+/** One day, in milliseconds. A tidy date further ahead than this is pulled back. */
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Keeps the moment the tidy was last offered.
+ * ! A date far ahead would silence the monthly notice for good, so it is pulled back to tomorrow.
+ *
+ * @param value - what was stored or sent
+ * @param now - the current moment, in milliseconds
+ * @returns the field to copy, or nothing when there is no usable moment
+ */
+function keptTidyAt(value: unknown, now = Date.now()): { noteTidyAt?: number } {
+  const tidyAt = Number(value)
+  if (!Number.isFinite(tidyAt) || tidyAt <= 0) return {}
+  return { noteTidyAt: Math.min(tidyAt, now + DAY_MS) }
+}
+
 /**
  * Forces any input into valid settings: types, ranges, defaults.
  *
@@ -121,6 +138,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       .slice(0, AUTO_COPY_FOLDER_MAX),
     digestOra: VALID_TIME.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
+    ...keptTidyAt(src.noteTidyAt),
     ...normalizeNotebooks({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }

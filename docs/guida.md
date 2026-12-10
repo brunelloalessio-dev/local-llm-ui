@@ -158,7 +158,7 @@ Per le chat fuori dai progetti le stesse tre cose stanno in **Impostazioni › M
 
 Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge a quelle cose da ricordare (del progetto, se la chat è in un progetto), **No** lo scarta. Niente viene scritto da solo.
 
-Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa proporre al modello di unire le righe doppie e togliere quelle superate. Ogni proposta si accetta o si rifiuta; poi si salva come sempre. Non parte con un modello online.
+Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa proporre al modello di unire le righe doppie e togliere quelle superate. Ogni proposta si accetta o si rifiuta; poi si salva come sempre. Non parte con un modello online. Se le note sono abbastanza lunghe, una volta al mese Fioca lo ricorda sopra la chat: «Non ora» aspetta un altro mese.
 
 ## Dove stanno i dati
 

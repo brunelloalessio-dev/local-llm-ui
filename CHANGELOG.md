@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.49.0 — 2026-12-10
+
+- **Riordina le note:** una volta al mese, sopra la chat, Fioca propone di riordinarle. «Non ora» aspetta un altro mese. Non compare con un modello online.
+
 ## 1.48.0 — 2026-12-09
 
 - **PDF scansionati:** un PDF fatto solo di immagini si allega come foto delle sue pagine (fino a 4), invece di dare errore.

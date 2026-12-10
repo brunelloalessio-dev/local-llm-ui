@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Un PDF scansionato si allega come foto delle sue pagine.',
-    'Un’automazione può leggere i file nuovi di una cartella: la scegli tu, dalla finestra del computer.',
-    'In Impostazioni › Memoria, «Riordina le note» propone di unire le righe doppie.'
+    'Una volta al mese, sopra la chat, Fioca propone di riordinare le note.',
+    '«Non ora» aspetta un altro mese. Con un modello online non compare.',
+    'Le proposte restano in Impostazioni › Memoria: le accetti una per una, poi salvi.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

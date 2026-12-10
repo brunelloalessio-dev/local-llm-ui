@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { OllamaStatus, PersistedState } from '../../../shared/types'
 import { NEWS_EDITION, NEWS_KEY, showsNews } from '../../../shared/whatsNew'
 import type { AutomationProposal } from '../../../shared/automationProposal'
@@ -19,11 +19,41 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
   const [projectId, setProjectId] = useState<string | null>(null)
   /** An automation proposed in the chat, opened in the automations to be changed there. */
   const [automationSeed, setAutomationSeed] = useState<AutomationProposal | null>(null)
+  /** Settings should open on the notes, and the tidy should start by itself. */
+  const [tidyOnOpen, setTidyOnOpen] = useState(false)
+  const tidyOnOpenRef = useRef(false)
+  const tidyStarted = useRef(false)
   const settingsRef = useRef(settingsOpen)
   // True while anything is open over the chat: then Esc and swipes are not for the chat.
   settingsRef.current = settingsOpen || sheet !== null || projectId !== null
   // The first-run check happens only once.
   const firstRunChecked = useRef(false)
+
+  // Closing Settings forgets the tidy request, so the next opening starts on the first tab.
+  // While Settings are closed the ref may already be set for the opening that is about to happen.
+  useEffect(() => {
+    if (settingsOpen || !tidyOnOpenRef.current) return
+    tidyOnOpenRef.current = false
+    setTidyOnOpen(false)
+  }, [settingsOpen])
+
+  /** The next opening of Settings starts the tidy. One request, even if the sheet is drawn twice. */
+  const prepareTidy = useCallback(() => {
+    tidyStarted.current = false
+    tidyOnOpenRef.current = true
+    setTidyOnOpen(true)
+  }, [])
+
+  /**
+   * True the first time the notes tab is shown for this opening.
+   *
+   * @returns whether this opening should ask the model
+   */
+  const claimTidy = useCallback(() => {
+    if (!tidyOnOpenRef.current || tidyStarted.current) return false
+    tidyStarted.current = true
+    return true
+  }, [])
 
   // The first time starts from the two questions, then the checklist. The computer says whether it is
   // a first time: the checklist alone also opens as long as nothing has been written.
@@ -68,6 +98,9 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
     setProjectId,
     automationSeed,
     setAutomationSeed,
+    tidyOnOpen,
+    prepareTidy,
+    claimTidy,
     settingsRef,
     finishChoices,
     closeSetup

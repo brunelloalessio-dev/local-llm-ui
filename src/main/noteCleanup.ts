@@ -1,10 +1,11 @@
 import type { NoteCleanupResult } from '../shared/types'
 import { externalService } from '../shared/modelLocation'
 import { baseNotebook } from '../shared/notebooks'
+import { NOTE_TIDY_MIN_LINES } from '../shared/limits'
 import { noteLines, parseNoteChanges, NOTE_CHANGES_MAX } from '../shared/noteCleanup'
 import { computerTexts } from './language'
 import { askOnce } from './ollama'
-import { getSettings } from './store'
+import { getSettings, updateSettings } from './store'
 
 /** Asks for the changes as a JSON list that the program can check line by line. */
 const CLEANUP_PROMPT = `Ti do le righe di una nota con cose da ricordare su una persona, numerate.
@@ -23,9 +24,11 @@ Per togliere e basta, lascia "scrivi" vuoto. Ogni numero compare in una sola voc
 export async function proposeNoteCleanup(): Promise<NoteCleanupResult> {
   const settings = getSettings()
   const lines = noteLines(baseNotebook(settings.quaderni)?.nota ?? '')
-  if (lines.length < 3) return { ok: false, errore: computerTexts().errors.noteTooShort }
+  if (lines.length < NOTE_TIDY_MIN_LINES) return { ok: false, errore: computerTexts().errors.noteTooShort }
   const online = externalService(settings, settings.defaultModel)
   if (online) return { ok: false, errore: computerTexts().errors.noteOnline(online) }
+  // A failed answer still counts: the offer was made, so the notice stays quiet for a month.
+  updateSettings({ noteTidyAt: Date.now() })
   try {
     const raw = await askOnce(
       settings,

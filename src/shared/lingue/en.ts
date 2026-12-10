@@ -9,6 +9,7 @@ import { checklist } from './en/checklist'
 import { computer } from './en/computer'
 import { errors } from './en/errors'
 import { expiry } from './en/expiry'
+import { noteTidy } from './en/noteTidy'
 import { projects } from './en/projects'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -78,5 +79,6 @@ export const en: Testi = {
   errors,
   activity,
   checklist,
-  expiry
+  expiry,
+  noteTidy
 }
