@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLanguage } from '../../language'
 
 /**
@@ -7,17 +7,16 @@ import { useLanguage } from '../../language'
  * @returns the line, or null elsewhere and when already opened from the icon
  */
 export function HomeScreenHint() {
-  const [show, setShow] = useState(false)
   const labels = useLanguage().testi.chat
-
-  useEffect(() => {
+  // Read once: neither the device nor how the page was opened changes while it is on screen.
+  const [show] = useState(() => {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
     const installed =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true
     // In the browser window.lume exists too: it is the bridge to the computer.
-    setShow(ios && !installed && window.lume?.kind === 'remote')
-  }, [])
+    return ios && !installed && window.lume?.kind === 'remote'
+  })
 
   if (!show) return null
   return (

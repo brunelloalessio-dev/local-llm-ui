@@ -93,6 +93,7 @@ export function Connect({ onFound }: { onFound: () => void }) {
     if (phase === 'safari') return
     // A page served by the computer talks to itself: no permission needed.
     if (location.protocol === 'http:') {
+      // oxlint-disable-next-line react/set-state-in-effect -- the search starts a request: its state follows it
       void search()
       return
     }

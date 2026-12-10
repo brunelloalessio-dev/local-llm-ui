@@ -5,6 +5,7 @@ import { isReading, onReadingChange } from '../../readAloud'
 import { useChatCommands, useOpenChat } from './conversation'
 import { messageView, versionIndex } from './messages'
 import { useFind } from './useFindInChat'
+import { useOnChange } from '../common/useOnChange'
 
 /**
  * The state of one answer: which version is on screen, and the buttons that change for a moment.
@@ -27,16 +28,13 @@ export function useAnswerView(message: UiMessage, canRetry: boolean) {
   const [reading, setReading] = useState(() => isReading(message.id))
   useEffect(() => onReadingChange(() => setReading(isReading(message.id))), [message.id])
   // A new answer or a new version brings the view back to the latest.
-  useEffect(() => {
-    setView(message.versioni?.length || 0)
-  }, [message.id, message.versioni?.length])
+  useOnChange(JSON.stringify([message.id, previous]), () => setView(previous))
   // While searching, shows the version that contains the searched text.
-  useEffect(() => {
+  useOnChange(JSON.stringify([message.id, message.content, previous, query]), () => {
     if (!query) return
     const found = versionIndex(message, query)
     if (found != null) setView(found)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the fields read are listed one by one
-  }, [message.id, message.content, message.versioni, query])
+  })
   // "Copied" goes back to the normal label after a moment.
   useEffect(() => {
     if (!copied && !shared) return

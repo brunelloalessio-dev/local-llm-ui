@@ -1,4 +1,5 @@
 import { lastRunLabel, shownName } from '../../../../shared/automations'
+import { useNow } from '../common/useNow'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
@@ -8,6 +9,7 @@ import { useAutomationSheetState } from './automationSheet'
  */
 export function AutomationActions() {
   const { readOnly, busy, texts, changed, saved, show, tryNow, ask } = useAutomationSheetState()
+  const now = new Date(useNow(60_000))
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -38,7 +40,7 @@ export function AutomationActions() {
           </button>
         )}
       </div>
-      {saved && <p className="text-xs text-white/45">{lastRunLabel(saved, new Date(), texts)}</p>}
+      {saved && <p className="text-xs text-white/45">{lastRunLabel(saved, now, texts)}</p>}
     </>
   )
 }

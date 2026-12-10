@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
+import { useOnChange } from '../common/useOnChange'
 
 /**
  * The passage selected in an answer, and the two questions that can be asked about it.
@@ -14,9 +15,7 @@ export function useQuote() {
   const labels = useLanguage().testi.chat
   const chatId = conversation?.id || ''
 
-  useEffect(() => {
-    setQuote('')
-  }, [chatId])
+  useOnChange(chatId, () => setQuote(''))
 
   // A selection inside the text of an answer becomes a quote to ask about.
   useEffect(() => {

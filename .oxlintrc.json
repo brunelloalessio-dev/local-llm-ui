@@ -10,10 +10,10 @@
     "no-unused-vars": ["error", { "ignoreRestSiblings": true }],
     // NUL characters are stripped from documents on purpose.
     "no-control-regex": "off",
-    // TODO: React Compiler rules, to turn on one at a time while the crowded components are split.
-    "react/set-state-in-effect": "off",
+    "react/set-state-in-effect": "error",
+    "react/purity": "error",
+    // TODO: the two React Compiler rules left, both about the refs and handlers of the reply and the session.
     "react/refs": "off",
-    "react/purity": "off",
     "react/immutability": "off"
   },
   "overrides": [

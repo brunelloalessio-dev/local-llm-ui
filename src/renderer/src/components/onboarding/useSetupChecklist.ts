@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { RemoteInfo, SetupState, TrialResult } from '../../../../shared/types'
+import { useOnChange } from '../common/useOnChange'
 
 /**
  * The checklist's state: what the computer reported, the test answer, and the buttons in progress.
@@ -49,7 +50,7 @@ export function useSetupChecklist() {
   }, [read, downloading])
 
   // With another model the earlier test says nothing any more.
-  useEffect(() => setTrial(null), [data?.modello])
+  useOnChange(data?.modello ?? '', () => setTrial(null))
 
   return {
     data,

@@ -1,5 +1,6 @@
 import { nextRunLabel, readyLine, repeatLabel, shownName, type ReadyAutomation } from '../../../../shared/automations'
 import { useLanguage } from '../../language'
+import { useNow } from '../common/useNow'
 import { useAutomations } from './automationsState'
 import { Candle } from './Candle'
 
@@ -24,13 +25,14 @@ export function AutomationRow({
   const { automations, readOnly } = useAutomations()
   const texts = useLanguage().testi.automations
   const { ora, attiva } = automation
+  const now = new Date(useNow(5_000))
   const name = shownName(automation, texts)
   const saved = automations.find((item) => item.id === automation.id)
   const ready = !saved
   const caption = !saved
     ? readyLine(automation, texts)
     : saved.attiva
-      ? `${nextRunLabel(saved, new Date(), texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts))}`
+      ? `${nextRunLabel(saved, now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts))}`
       : texts.off
   return (
     <li

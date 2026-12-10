@@ -3,6 +3,7 @@ import { externalService } from '../../../../shared/modelLocation'
 import { noteTidyDue } from '../../../../shared/noteTidy'
 import { useReadyFrame } from '../../app/appFrame'
 import { useLanguage } from '../../language'
+import { useNow } from '../common/useNow'
 
 /**
  * Once a month, above the chat: the notes are long enough to tidy, and the model stays on this
@@ -14,9 +15,10 @@ import { useLanguage } from '../../language'
 export function NoteTidyNotice() {
   const texts = useLanguage().testi.noteTidy
   const frame = useReadyFrame()
+  const now = useNow(60_000)
   const { settings } = frame
   const note = settings.quaderni.length > 0 ? baseNotebook(settings.quaderni).nota : ''
-  if (externalService(settings, settings.defaultModel) || !noteTidyDue(note, settings.noteTidyAt, Date.now())) {
+  if (externalService(settings, settings.defaultModel) || !noteTidyDue(note, settings.noteTidyAt, now)) {
     return null
   }
 

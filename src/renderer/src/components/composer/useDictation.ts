@@ -53,6 +53,7 @@ export function useDictation(onProblem: (problem: string) => void) {
   // Once a message is on its way the microphone goes off.
   useEffect(() => {
     if (!busy) return
+    // oxlint-disable-next-line react/set-state-in-effect -- switches the microphone off, then says so
     stop()
   }, [busy])
 

@@ -34,23 +34,16 @@ function rememberedTries(): FirstTryId[] {
  */
 export function useFirstTries(conversations: Conversation[] | undefined, notebooks: Notebook[] | undefined) {
   const [kept, setKept] = useState(rememberedTries)
-  const [seen, setSeen] = useState<FirstTryId[]>([])
+  // On the phone, opened from its icon, the phone step is done.
+  const [seen, setSeen] = useState<FirstTryId[]>(() =>
+    window.lume?.kind === 'remote' && document.documentElement.classList.contains('pwa') ? ['telefono'] : []
+  )
   const fromChats = useMemo(() => completedTries(conversations || [], notebooks || []), [conversations, notebooks])
 
-  useEffect(() => {
-    // On the phone, opened from its icon, the phone step is done.
-    if (window.lume?.kind === 'remote' && document.documentElement.classList.contains('pwa')) setSeen(['telefono'])
-  }, [])
-
   const fresh = [...fromChats, ...seen].filter((id) => !kept.includes(id))
-  // No dependency list: it runs after each render and stops once nothing is new.
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- no list on purpose, see above
-  useEffect(() => {
-    if (!fresh.length) return
-    const all = [...kept, ...new Set(fresh)]
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all))
-    setKept(all)
-  })
+  // During the render: it stops once nothing is new.
+  if (fresh.length) setKept([...kept, ...new Set(fresh)])
+  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(kept)), [kept])
 
   const markPhone = useCallback(() => setSeen((list) => (list.includes('telefono') ? list : [...list, 'telefono'])), [])
   return { done: new Set<FirstTryId>([...kept, ...fresh]), markPhone }

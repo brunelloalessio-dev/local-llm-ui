@@ -3,6 +3,7 @@ import { useOpenChat } from './conversation'
 import { chatText } from './messages'
 import { shareText } from './share'
 import { useLanguage } from '../../language'
+import { useOnChange } from '../common/useOnChange'
 
 /**
  * Sharing the whole chat.
@@ -15,9 +16,7 @@ export function useShareChat() {
   const labels = useLanguage().testi.chat
   const chatId = conversation?.id || ''
 
-  useEffect(() => {
-    setShareNote('')
-  }, [chatId])
+  useOnChange(chatId, () => setShareNote(''))
 
   useEffect(() => {
     if (!shareNote) return

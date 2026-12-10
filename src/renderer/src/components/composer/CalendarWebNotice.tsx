@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { mentionsCalendar } from '../../../../shared/calendar'
 import { mentionsReminders } from '../../../../shared/reminders'
@@ -23,9 +23,7 @@ export function CalendarWebNotice() {
   const key = conversation?.id ?? ''
   const noText = !draft.trim()
   // A chat not saved yet has no id: its answer lasts only while the draft does, so the next new chat is asked again.
-  useEffect(() => {
-    if (noText) setSkipped((list) => (list.includes('') ? list.filter((id) => id !== '') : list))
-  }, [noText])
+  if (noText && skipped.includes('')) setSkipped(skipped.filter((id) => id !== ''))
   if (!conversation?.webSearch || external !== null || skipped.includes(key)) return null
   // The Calendar wins when a message names both: one warning, one question.
   const about =

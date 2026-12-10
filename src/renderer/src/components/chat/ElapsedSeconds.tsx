@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useNow } from '../common/useNow'
 
 // Outside the components: switching chat and coming back does not restart the count.
 const startTimes = new Map<string, number>()
@@ -10,12 +10,8 @@ const startTimes = new Map<string, number>()
  * @returns the counter, or null during the first second
  */
 export function ElapsedSeconds({ messageId }: { messageId: string }) {
-  const [now, setNow] = useState(Date.now)
-  if (!startTimes.has(messageId)) startTimes.set(messageId, Date.now())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
+  const now = useNow(1000)
+  if (!startTimes.has(messageId)) startTimes.set(messageId, now)
   const seconds = Math.floor((now - startTimes.get(messageId)!) / 1000)
   if (seconds < 1) return null
   return (

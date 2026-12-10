@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState } from 'react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import { useOpenChat, useProvided } from './conversation'
+import { useOnChange } from '../common/useOnChange'
 
 /**
  * Find in the open chat: the field, the matching messages and the current one, which it brings into view.
@@ -30,11 +31,11 @@ export function useFindInChat(initialSearch: string | undefined) {
       })
   const currentMatch = matches.length ? matches[Math.min(cursor, matches.length - 1)] : -1
 
-  useEffect(() => {
+  useOnChange(JSON.stringify([chatId, initialSearch]), () => {
     setText(initialSearch || '')
     setOpen(Boolean(initialSearch))
     setCursor(0)
-  }, [chatId, initialSearch])
+  })
 
   // ⌘F on the Mac, Ctrl+F elsewhere. On the Mac Ctrl+F stays with the cursor.
   useEffect(() => {
@@ -62,9 +63,7 @@ export function useFindInChat(initialSearch: string | undefined) {
     return () => window.removeEventListener('keydown', onKey)
   }, [empty])
 
-  useEffect(() => {
-    setCursor(0)
-  }, [query])
+  useOnChange(query, () => setCursor(0))
 
   useEffect(() => {
     if (currentMatch < 0) return
