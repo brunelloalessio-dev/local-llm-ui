@@ -15,7 +15,7 @@ import {
   type Settings
 } from '../../shared/types'
 import { streamChat, toolsFor, type StreamResult } from '../ollama'
-import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, PLAN_FIRST_NOTE, PLAN_RUN_NOTE, systemPrompt } from '../prompts'
+import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
 import { type Emit, finishReply } from './running'
 import { assistantMessage } from './request'
@@ -23,10 +23,10 @@ import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
-import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, planStage, runPlanCall } from './planCall'
+import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
-import { finishError, aborted } from './outcome'
+import { finishError, aborted, markStopped } from './outcome'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import { calendarBlock, calendarWriteOn } from './calendarCall'
@@ -168,16 +168,6 @@ function keepPartial(live: Live): void {
 }
 
 /**
- * Notes that Stop cut an answer that had already done something, so it can be carried on. An answer
- * still empty is simply redone.
- *
- * @param draft - the answer
- */
-function markStopped(draft: Live['draft']): void {
-  if (draft.content.trim() || draft.traces?.length || draft.plan?.done) draft.paused = 'stopped'
-}
-
-/**
  * Listens for Stop. The listener closes the reply at once; later work must not touch the chat.
  *
  * @param live - the reply
@@ -310,23 +300,6 @@ async function readParts(live: Live): Promise<boolean> {
   live.userTurn.content = notes
   saveConversation(live.conversation)
   return true
-}
-
-/**
- * Tells the model whether to write the plan and wait, or to carry out the accepted one.
- *
- * @param live - the reply, with settings known and long documents already read
- * @returns nothing
- */
-function preparePlan(live: Live): void {
-  if (!live.canPropose || live.request.rewrite) return
-  const { conversation, draft } = live
-  const planFirst = Boolean(live.settings?.planFirst) && !live.request.unattended
-  const stage = planStage(conversation, draft, planFirst, live.request.text)
-  if (!stage) return
-  live.planOnly = stage === 'ask'
-  live.userTurn.content += `\n\n${live.planOnly ? PLAN_FIRST_NOTE : PLAN_RUN_NOTE}`
-  if (draft.plan) live.emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan: draft.plan })
 }
 
 /**
@@ -564,7 +537,8 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   endThinking(live)
   if (result.toolCalls.length && round < LIMITS.maxRounds) return applyTools(live, result)
   // The model wanted more tools than the rounds allow: the person can ask to go on.
-  if (result.toolCalls.length) live.draft.paused = 'limit'
+  // An automation has nobody to press it: it fails as before, and is tried again.
+  if (result.toolCalls.length && !live.conversation.automatic) live.draft.paused = 'limit'
   if (result.content.trim()) {
     await acceptAnswer(live, result)
     return 'stop'

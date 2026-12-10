@@ -204,6 +204,23 @@ export function useReplyEvents({
   }
 
   /**
+   * Turns the Web button off while the answer that switched it off goes on.
+   *
+   * @param event The chat.
+   */
+  function applyWebOff(event: Extract<ChatEvent, { type: 'webOff' }>) {
+    setState(
+      (current) =>
+        current && {
+          ...current,
+          conversations: current.conversations.map((conversation) =>
+            conversation.id === event.conversationId ? { ...conversation, webSearch: false } : conversation
+          )
+        }
+    )
+  }
+
+  /**
    * Puts the follow-ups and the proposed facts on the answer, and the title on the chat.
    *
    * @param event The tail of a reply.
@@ -319,6 +336,10 @@ export function useReplyEvents({
       setState((current) =>
         patchMessage(current, event.conversationId, event.messageId, (message) => ({ ...message, plan: event.plan }))
       )
+      return
+    }
+    if (event.type === 'webOff') {
+      applyWebOff(event)
       return
     }
     if (event.type === 'ask') {

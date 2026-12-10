@@ -35,4 +35,5 @@ test('at the limit of rounds the plan stays unfinished and is taken up again', a
   await window.getByRole('button', { name: 'Continua', exact: true }).click()
   await expect(window.getByText('Finito.', { exact: true })).toBeVisible()
   await expect(window.getByRole('region', { name: 'Il piano' }).last().getByText(', fatto')).toHaveCount(2)
+  expect(ollama.contexts.at(-1)).toContain('Passi: 1. Uno (fatto); 2. Due')
 })

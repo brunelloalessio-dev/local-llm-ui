@@ -59,6 +59,14 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # Senza un dmg di qui resta quello della bozza: deve venire dallo stesso commit.
+            if ! ls file/*.dmg >/dev/null 2>&1; then
+              origine=$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)
+              if [ "$origine" != "$GITHUB_SHA" ]; then
+                echo "Il dmg della bozza è di un altro commit: $origine" >&2
+                exit 1
+              fi
+            fi
             # Il dmg di qui, se c'è, prende il posto di quello caricato dal Mac di casa.
             gh release upload "$TAG" file/* --clobber
           else

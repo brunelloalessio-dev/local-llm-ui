@@ -300,6 +300,8 @@ export type ChatEvent =
   | { type: 'plan'; conversationId: string; messageId: string; plan: ReplyPlan }
   /** A call waits for a yes; without `ask`, it no longer does. */
   | { type: 'ask'; conversationId: string; messageId: string; ask?: McpAsk }
+  /** Web was switched off for the chat while its answer goes on. */
+  | { type: 'webOff'; conversationId: string }
   | { type: 'done'; conversation: Conversation }
   | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[]; titolo?: string }
   | {

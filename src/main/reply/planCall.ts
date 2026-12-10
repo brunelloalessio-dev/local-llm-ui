@@ -1,8 +1,9 @@
 // The two tools of the plan: the model writes the steps, then ticks them one at a time.
 // They only draw a list above the answer: nothing is run and nothing is asked.
 import { LINGUE, TESTI } from '../../shared/lingue/index'
+import { PLAN_FIRST_NOTE, PLAN_RUN_NOTE, planResumeNote } from '../prompts'
 import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
-import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
+import type { ChatStart, Conversation, OllamaMessage, OllamaToolCall, Settings, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
 import type { Emit } from './running'
 
@@ -79,19 +80,20 @@ export function runPlanCall(
 
 /**
  * What a reply does about the plan: write it and wait (`ask`), carry out the one just accepted
- * (`run`), or nothing in particular. «Continua» takes up the unfinished plan of an answer cut short.
+ * (`run`), take up the unfinished plan of an answer cut short (`resume`, after «Continua»), or
+ * nothing in particular.
  *
  * @param conversation - the chat, already holding the new answer
  * @param draft - that answer
  * @param planFirst - the switch is on and this reply may use it
  * @param text - the new message: only «Vai», in any language, starts an accepted plan
  */
-export function planStage(
+function planStage(
   conversation: Conversation,
   draft: UiMessage,
   planFirst: boolean,
   text: string
-): 'ask' | 'run' | null {
+): 'ask' | 'run' | 'resume' | null {
   const before = conversation.messages.slice(
     0,
     conversation.messages.findIndex((item) => item.id === draft.id)
@@ -106,9 +108,44 @@ export function planStage(
   const unfinished = previous?.plan
   if (carryOn && previous?.paused && unfinished && (!unfinished.state || unfinished.state === 'accepted')) {
     draft.plan = { steps: unfinished.steps, done: unfinished.done }
-    return 'run'
+    return 'resume'
   }
   return planFirst ? 'ask' : null
+}
+
+/** The parts of the reply being written that the plan reads and changes. */
+type PlanReply = {
+  emit: Emit
+  request: ChatStart
+  conversation: Conversation
+  draft: UiMessage
+  settings: Settings | null
+  userTurn: OllamaMessage
+  canPropose: boolean
+  planOnly: boolean
+}
+
+/**
+ * Tells the model whether to write the plan and wait, carry out the accepted one, or take up an
+ * unfinished one.
+ *
+ * @param live - the reply, with settings known and long documents already read
+ */
+export function preparePlan(live: PlanReply): void {
+  if (!live.canPropose || live.request.rewrite) return
+  const { conversation, draft } = live
+  const planFirst = Boolean(live.settings?.planFirst) && !live.request.unattended
+  const stage = planStage(conversation, draft, planFirst, live.request.text)
+  if (!stage) return
+  live.planOnly = stage === 'ask'
+  const note =
+    stage === 'resume' && draft.plan
+      ? planResumeNote(draft.plan.steps, draft.plan.done)
+      : live.planOnly
+        ? PLAN_FIRST_NOTE
+        : PLAN_RUN_NOTE
+  live.userTurn.content += `\n\n${note}`
+  if (draft.plan) live.emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan: draft.plan })
 }
 
 /**

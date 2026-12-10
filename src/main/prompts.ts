@@ -327,6 +327,18 @@ export const PLAN_RUN_NOTE =
   '[Ho detto sì al piano: eseguilo ora con gli strumenti, chiamando passo_fatto dopo ogni passo, poi rispondi. ' +
   "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
 
+/**
+ * Tells the model where an unfinished plan had got to. The steps are written out: after a Stop its
+ * own call that wrote them may no longer be in the chat it reads.
+ *
+ * @param steps - the steps of the plan
+ * @param done - how many are finished
+ */
+export const planResumeNote = (steps: string[], done: number) =>
+  `[Riprendi il piano interrotto. Passi: ${steps.map((step, i) => `${i + 1}. ${step}${i < done ? ' (fatto)' : ''}`).join('; ')}. ` +
+  'Esegui quelli che mancano, chiamando passo_fatto dopo ognuno, poi rispondi. ' +
+  "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
+
 /** Hidden follow-up when the search tools turn out not to work on this computer. */
 export const NO_SEARCH_NOTICE =
   'Gli strumenti di ricerca non sono disponibili su questo computer. ' +

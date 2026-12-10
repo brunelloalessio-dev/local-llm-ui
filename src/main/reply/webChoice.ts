@@ -19,13 +19,15 @@ type WebReply = {
 
 /**
  * Switches Web off for the rest of this reply and for the chat, so that what is read next stays here.
+ * The screens are told at once, so the button does not look on while the answer goes on.
  *
  * @param live - the reply
  */
-export function goOffline(live: Pick<WebReply, 'web' | 'conversation'>): void {
+export function goOffline(live: Pick<WebReply, 'web' | 'conversation' | 'emit'>): void {
   live.web = false
   live.conversation.webSearch = false
   saveConversation(live.conversation)
+  live.emit({ type: 'webOff', conversationId: live.conversation.id })
 }
 
 /**

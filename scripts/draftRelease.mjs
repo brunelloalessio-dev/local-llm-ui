@@ -37,9 +37,24 @@ if (read('git', ['ls-remote', '--tags', 'origin', tag])) stop(`${tag} is already
 
 execFileSync('npm', ['run', 'dist'], { stdio: 'inherit' })
 if (!existsSync(dmg)) stop(`${dmg} was not built.`)
-execFileSync(
-  'gh',
-  ['release', 'create', tag, dmg, '--draft', '--target', commit, '--title', `Fioca ${version}`, '--notes', 'Draft'],
-  { stdio: 'inherit' }
-)
+
+/** The release already prepared for this tag, or null. */
+function existing() {
+  try {
+    return JSON.parse(read('gh', ['release', 'view', tag, '--json', 'isDraft']))
+  } catch {
+    return null
+  }
+}
+
+const found = existing()
+if (found && !found.isDraft) stop(`${tag} is already published.`)
+const gh = (...args) => execFileSync('gh', args, { stdio: 'inherit' })
+if (found) {
+  // A draft of an earlier commit: its dmg is replaced, or two drafts would share the tag.
+  gh('release', 'upload', tag, dmg, '--clobber')
+  gh('release', 'edit', tag, '--target', commit)
+} else {
+  gh('release', 'create', tag, dmg, '--draft', '--target', commit, '--title', `Fioca ${version}`, '--notes', 'Draft')
+}
 console.log(`Draft ${tag} ready. Now: git tag ${tag} && git push origin ${tag}`)

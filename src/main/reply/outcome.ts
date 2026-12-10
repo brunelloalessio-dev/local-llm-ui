@@ -1,4 +1,4 @@
-import type { Conversation } from '../../shared/types'
+import type { Conversation, UiMessage } from '../../shared/types'
 import { saveConversation } from '../store'
 import type { Emit } from './running'
 import { assistantMessage } from './request'
@@ -39,4 +39,14 @@ export function aborted(emit: Emit, conversation: Conversation): void {
   }
   // A snapshot of this moment: whoever reads it later must not see the next message in it.
   emit({ type: 'aborted', conversation: structuredClone(conversation) })
+}
+
+/**
+ * Notes that Stop cut an answer that had already done something, so it can be carried on. An answer
+ * still empty is simply redone.
+ *
+ * @param draft - the answer
+ */
+export function markStopped(draft: UiMessage): void {
+  if (draft.content.trim() || draft.traces?.length || draft.plan?.done) draft.paused = 'stopped'
 }
