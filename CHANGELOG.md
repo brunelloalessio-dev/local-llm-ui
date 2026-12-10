@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.50.1 — 2026-12-10
+
+- **Strumenti esterni e file:** con un programma che legge i file, il modello ora lo usa invece di chiedere di allegare il file.
+
 ## 1.50.0 — 2026-12-10
 
 - **Strumenti esterni:** in Impostazioni › Strumenti si aggiungono programmi del computer che parlano MCP. Quando il modello vuole usarne uno, la risposta si ferma e chiede: «Consenti», «Consenti sempre in questa chat» o «No». Non si usano con la ricerca web accesa, con un modello online o dal telefono.
