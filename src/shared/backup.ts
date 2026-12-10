@@ -101,6 +101,7 @@ function uiMessage(value: unknown): UiMessage | null {
     plan: cleanPlan(row.plan),
     ragionato: seconds(row.ragionato),
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
+    paused: row.paused === 'stopped' || row.paused === 'limit' ? row.paused : undefined,
     seguiti: Array.isArray(row.seguiti)
       ? row.seguiti.filter((item) => typeof item === 'string').slice(0, 3)
       : undefined,

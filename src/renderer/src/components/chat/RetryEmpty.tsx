@@ -8,7 +8,7 @@ import { useAnswer } from './answerView'
 export function RetryEmpty() {
   const { streaming, message, canRetry, commands, labels } = useAnswer()
   // A plan waiting for a yes has no text, and is not an empty answer.
-  if (streaming || message.content || message.plan?.state || !canRetry) return null
+  if (streaming || message.content || message.plan?.state || message.paused || !canRetry) return null
   return (
     <button
       type="button"

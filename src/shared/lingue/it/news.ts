@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Per le richieste a più passi Fioca scrive un piano e lo spunta mentre lavora.',
-    'Con il tasto «Piano» parte solo dopo il tuo «Vai».',
-    'Con Web acceso, prima di usare strumenti, Calendario o promemoria ti chiede se staccarlo.'
+    'Una risposta fermata, o arrivata al limite dei passi, si riprende con «Continua».',
+    'Sul telefono Web, Ragionamento e Piano stanno dietro un tasto solo.',
+    'Per le richieste a più passi Fioca scrive un piano e lo spunta mentre lavora.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

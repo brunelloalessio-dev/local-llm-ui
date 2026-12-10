@@ -5,6 +5,7 @@ import { AnswerViewContext } from './answerView'
 import { AutomationCard } from './AutomationCard'
 import { EventCard } from './EventCard'
 import { BranchNote } from './BranchNote'
+import { ContinueReply } from './ContinueReply'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
 import { MemoryProposal } from './MemoryProposal'
@@ -47,6 +48,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <AnswerToolbar />
         <BranchNote />
         <RetryEmpty />
+        <ContinueReply />
       </article>
     </AnswerViewContext.Provider>
   )

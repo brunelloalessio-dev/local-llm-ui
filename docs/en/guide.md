@@ -57,12 +57,14 @@ In the settings you can switch **Server del modello** (Model server) to a server
 
 ## Writing
 
-- **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays.
+- **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays, and **Continua** (Continue) under the answer takes it up from there.
 - ⌘K (Ctrl+K on Windows and in the browser) opens a box to jump to a chat, even by a word written inside it, or to a command: New chat, Settings, Automations, First tries. Arrows to choose, Enter to open, Esc to close.
 - In the app window, ⌘F (Ctrl+F on Windows) searches the chat, the **Vista** (View) menu makes the text bigger, and the window reopens where you left it. On Windows press **Alt** to show the menu.
 - The pen at the top right starts a new chat (⌘N on Mac, Ctrl+N on Windows). The previous conversation rises as sparks into the candle, which then follows your mouse or finger and brightens as you type. If your system is set to reduce motion, everything stays still.
 - **Web** is on for new chats. The model searches for facts and news, not to rewrite or explain. While it works, next to the candle you read what it is doing and the sites it reads appear one by one. When the answer is done a single line stays above it, for example **Ragionato 12 s · Ho letto 3 pagine** (Thought for 12 s · I read 3 pages), which you can open; the sources are underneath. At most 8 rounds.
 - **Ragiona** (Think) adds a step of reasoning before the answer. It is slower.
+- An answer makes at most 8 rounds with its tools: if that is not enough, **Continua** goes on.
+- On the phone Web, Reasoning and Plan are behind a single button next to the model: it shows the icons of those switched on.
 - For sums the model has a calculator, even with **Web** off. Above the answer appears **Ho fatto i conti** (I did the sums): open it to read the numbers it used, which is the thing to check. This needs a model that can use tools.
 - The kind of answer and the model are chosen in the capsule under the message box. **Chat** is ordinary questions and answers. **Digest** (news round-up), **Recap** (summary of a period) and **Analisi** (comparison of sources) produce a report; they follow the instructions in `Documents/llm-locale/prompt_sistema.md` in your home folder, if that file exists, otherwise the ones inside the app.
 - The microphone, next to **Ragiona**, takes dictation with the browser's speech recognition, in the language of the message box (Italian or English): where there is one, your voice may leave the computer. **It does not work in Fioca's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.

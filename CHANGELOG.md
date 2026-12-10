@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.52.0 — 2026-12-10
+
+- **Continua:** se fermi una risposta, o se arriva al limite dei passi, sotto compare il tasto «Continua»: riprende da dove era, con il suo piano.
+- **Telefono:** Web, Ragionamento e Piano stanno dietro un solo tasto, che mostra le icone di quelli accesi. La riga sotto il campo non è più stretta.
+
 ## 1.51.0 — 2026-12-10
 
 - **Piano prima:** con il nuovo tasto «Piano», accanto a Web, il modello scrive i passi e parte solo dopo «Vai». «Cambia» lo fa riscrivere, «No» lo lascia stare.

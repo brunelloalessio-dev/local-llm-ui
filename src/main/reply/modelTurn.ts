@@ -168,6 +168,16 @@ function keepPartial(live: Live): void {
 }
 
 /**
+ * Notes that Stop cut an answer that had already done something, so it can be carried on. An answer
+ * still empty is simply redone.
+ *
+ * @param draft - the answer
+ */
+function markStopped(draft: Live['draft']): void {
+  if (draft.content.trim() || draft.traces?.length || draft.plan?.done) draft.paused = 'stopped'
+}
+
+/**
  * Listens for Stop. The listener closes the reply at once; later work must not touch the chat.
  *
  * @param live - the reply
@@ -177,6 +187,7 @@ function attachAbort(live: Live): () => void {
   /** Keeps the partial answer, saves and reports the interruption. */
   const interrupt = () => {
     keepPartial(live)
+    markStopped(live.draft)
     compactPages(live.conversation.transcript)
     aborted(live.emit, live.conversation)
   }
@@ -490,7 +501,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
  */
 async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
-  finishPlan(live.draft)
+  if (!live.draft.paused) finishPlan(live.draft)
   live.conversation.transcript.push({
     role: 'assistant',
     content: result.content,
@@ -552,6 +563,8 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   if (live.controller.signal.aborted) return 'stop'
   endThinking(live)
   if (result.toolCalls.length && round < LIMITS.maxRounds) return applyTools(live, result)
+  // The model wanted more tools than the rounds allow: the person can ask to go on.
+  if (result.toolCalls.length) live.draft.paused = 'limit'
   if (result.content.trim()) {
     await acceptAnswer(live, result)
     return 'stop'
@@ -567,12 +580,12 @@ async function oneRound(live: Live, round: number): Promise<Step> {
  */
 async function closeFromScreen(live: Live): Promise<void> {
   const visible = assistantMessage(live.conversation, live.draft.id)
-  if (!visible.content.trim()) {
+  if (!visible.content.trim() && !visible.paused) {
     fail(live, computerTexts().errors.noReply)
     return
   }
   live.detach()
-  finishPlan(visible)
+  if (!visible.paused) finishPlan(visible)
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })

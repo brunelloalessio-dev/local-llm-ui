@@ -79,7 +79,7 @@ export function runPlanCall(
 
 /**
  * What a reply does about the plan: write it and wait (`ask`), carry out the one just accepted
- * (`run`), or nothing in particular.
+ * (`run`), or nothing in particular. «Continua» takes up the unfinished plan of an answer cut short.
  *
  * @param conversation - the chat, already holding the new answer
  * @param draft - that answer
@@ -100,6 +100,12 @@ export function planStage(
   const go = LINGUE.some((language) => text.trim() === TESTI[language].chat.planGo)
   if (go && previous?.plan?.state === 'accepted') {
     draft.plan = { steps: previous.plan.steps, done: 0 }
+    return 'run'
+  }
+  const carryOn = LINGUE.some((language) => text.trim() === TESTI[language].chat.carryOn)
+  const unfinished = previous?.plan
+  if (carryOn && previous?.paused && unfinished && (!unfinished.state || unfinished.state === 'accepted')) {
+    draft.plan = { steps: unfinished.steps, done: unfinished.done }
     return 'run'
   }
   return planFirst ? 'ask' : null

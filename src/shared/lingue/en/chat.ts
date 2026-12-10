@@ -85,6 +85,9 @@ export const chat: typeof model = {
   planGo: 'Go',
   planChange: 'Change',
   planNo: 'No',
+  pausedStopped: 'Stopped.',
+  pausedLimit: 'Reached the step limit.',
+  carryOn: 'Continue',
   // The computer words it in Italian: in other languages it is replaced.
   ollamaOffReason: () => 'Ollama is not running',
   ollamaOff: (reason) => `Ollama is not running${reason}. Start it and check the URL in Settings.`,

@@ -146,6 +146,8 @@ export type UiMessage = {
   /** Seconds spent reasoning, for the line above the answer. */
   ragionato?: number
   error?: string
+  /** The answer was cut short and can be carried on: by Stop, or by the limit of rounds. */
+  paused?: 'stopped' | 'limit'
   /** Three possible follow-ups, on the last answer. */
   seguiti?: string[]
   /** Facts proposed for memory, and what was decided about them. */

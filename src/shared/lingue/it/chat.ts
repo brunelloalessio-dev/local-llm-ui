@@ -88,6 +88,10 @@ export const chat = {
   planGo: 'Vai',
   planChange: 'Cambia',
   planNo: 'No',
+  pausedStopped: 'Fermata.',
+  pausedLimit: 'Arrivata al limite dei passi.',
+  /** The button, and the message it sends. */
+  carryOn: 'Continua',
   searchFailed: 'La ricerca non è riuscita',
   searched: 'Ho cercato in rete',
   /** A reason that already says Ollama is off, as the computer words it. */
