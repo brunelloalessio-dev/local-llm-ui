@@ -131,6 +131,16 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 
 Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online, niente ricerca web). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
 
+## Strumenti esterni
+
+In **Impostazioni › Strumenti** (solo dalla finestra del computer) si aggiungono programmi che parlano [MCP](https://modelcontextprotocol.io): un nome e il comando che li avvia, per esempio `npx -y …`. Di quello che offrono si accendono solo le funzioni che vuoi, al massimo 12 insieme (e 5 programmi).
+
+- Un programma aggiunto viene eseguito sul computer, con i tuoi permessi: aggiungi solo quelli di cui ti fidi.
+- Quando il modello vuole usare una funzione, la risposta si ferma e mostra cosa le passa: **Consenti**, **Consenti sempre in questa chat** (vale per quella funzione) o **No**. Dopo 10 minuti senza risposta vale come No. La stessa risposta poi va avanti.
+- Valgono solo per i messaggi scritti dalla finestra: non dal telefono, non nelle automazioni.
+- Non si usano con la ricerca web accesa, né con un modello online. Se cambi la chat a un modello online, quello che i programmi avevano restituito non gli viene mandato.
+- Serve un modello che sappia usare gli strumenti. Quello che un programma restituisce è un dato, non un ordine.
+
 ## Storico e progetti
 
 - Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.

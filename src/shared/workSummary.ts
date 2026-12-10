@@ -73,9 +73,9 @@ export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
   if (read) return texts.readPages(read)
   const searches = steps.filter((step) => step.name === 'web_search' || step.name === 'fetch_page')
   if (!searches.length) {
-    // Only the Calendar or Reminders: its own label already says what was read («Letto dal Calendario · 3 eventi»).
-    const agenda = steps.find((step) => step.name === 'leggi_calendario' || step.name === 'leggi_promemoria')
-    return agenda ? agenda.label : texts.calculated
+    // The Calendar, Reminders and external programs: their own label already says what happened.
+    const own = steps.find((step) => ['leggi_calendario', 'leggi_promemoria', 'mcp'].includes(step.name))
+    return own ? own.label : texts.calculated
   }
   return searches.every(failed) ? texts.searchFailed : texts.searched
 }

@@ -1,5 +1,6 @@
 import { CALENDAR_MAX_DAYS, CALENDAR_MAX_EVENTS } from './limits'
 import { REMINDERS_TOOL } from './reminders'
+import { isMcpName } from './mcp'
 import { isObject, oneLine } from './validate'
 
 /** The name of the tool, as the model calls it. */
@@ -165,7 +166,7 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
 ): T[] {
   if (!online) return messages
   return messages.map((message) =>
-    message.tool_name === CALENDAR_TOOL || message.tool_name === REMINDERS_TOOL
+    message.tool_name === CALENDAR_TOOL || message.tool_name === REMINDERS_TOOL || isMcpName(message.tool_name)
       ? { ...message, content: note }
       : message
   )

@@ -55,6 +55,13 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     openSettings: () => ipcRenderer.invoke('calendario:privacy')
   },
   guardaPercorsi: (text, already, model) => ipcRenderer.invoke('file:guarda', text, already, model),
+  mcp: {
+    list: () => ipcRenderer.invoke('mcp', 'list'),
+    add: (name, commandLine) => ipcRenderer.invoke('mcp', 'add', name, commandLine),
+    remove: (id) => ipcRenderer.invoke('mcp', 'remove', id),
+    setTool: (id, tool, on) => ipcRenderer.invoke('mcp', 'setTool', id, tool, on),
+    decide: (askId, choice) => ipcRenderer.invoke('mcp', 'decide', askId, choice)
+  },
   preparazione: {
     stato: (recheck) => ipcRenderer.invoke('preparazione', 'stato', recheck),
     scarica: (name) => ipcRenderer.invoke('preparazione', 'scarica', name),

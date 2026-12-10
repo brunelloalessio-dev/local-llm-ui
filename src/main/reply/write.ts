@@ -15,12 +15,14 @@ import { computerTexts } from '../language'
  * @param request - the message to answer
  * @param controller - aborting it stops the reply
  * @param aside - text for the model only, after the user's words
+ * @param tools - external programs may be used
  */
 export async function writeReply(
   emit: Emit,
   request: ChatStart,
   controller: AbortController,
-  aside = ''
+  aside = '',
+  tools = false
 ): Promise<void> {
   const conversation = getConversation(request.conversationId)
   if (!conversation) {
@@ -44,5 +46,5 @@ export async function writeReply(
   }
   // Before any event of this reply: Stop and the screen both look at what is being written.
   setWriting({ conversationId: conversation.id, messageId: prepared.draft.id, controller })
-  await runModelTurn(emit, request, controller, conversation, prepared)
+  await runModelTurn(emit, request, controller, conversation, { ...prepared, tools })
 }

@@ -31,11 +31,12 @@ export function stopChat(): void {
  * @param request - the message to answer, with the ids chosen by whoever sent it
  * @param options.automatico - nobody typed this chat, so it does not become the open one
  * @param options.confronto - text for the model only, after the request (the earlier runs of the automation)
+ * @param options.tools - sent from the window: external programs may be used, with a yes
  */
 export async function startChat(
   emit: Emit,
   request: ChatStart,
-  { automatico: automatic = false, confronto: aside = '' } = {}
+  { automatico: automatic = false, confronto: aside = '', tools = false } = {}
 ): Promise<void> {
   current?.abort()
   const controller = new AbortController()
@@ -44,7 +45,7 @@ export async function startChat(
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   try {
     if (!automatic && getConversation(request.conversationId)) setActive(request.conversationId)
-    await writeReply(emit, request, controller, aside)
+    await writeReply(emit, request, controller, aside, tools)
   } catch (error) {
     emit({
       type: 'error',

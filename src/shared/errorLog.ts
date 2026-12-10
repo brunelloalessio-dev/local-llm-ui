@@ -1,5 +1,5 @@
 /** Where an error came from. */
-export type ErrorSource = 'modello' | 'ricerca' | 'automazione'
+export type ErrorSource = 'modello' | 'ricerca' | 'automazione' | 'strumento'
 
 /** One line of the error log. */
 export type ErrorEntry = {

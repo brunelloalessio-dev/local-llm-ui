@@ -6,6 +6,7 @@ import { GeneralTab } from './GeneralTab'
 import { MemoryTab } from './MemoryTab'
 import { ModelTab } from './ModelTab'
 import { PhoneTab } from './PhoneTab'
+import { ToolsTab } from './ToolsTab'
 import { useSettingsFrame } from './settingsFrame'
 import { SettingsTabContext } from './settingsState'
 
@@ -29,6 +30,7 @@ export function SettingsPages() {
         <GeneralTab />
         <ModelTab pythonMsg={pythonMsg} setPythonMsg={setPythonMsg} />
         <MemoryTab />
+        <ToolsTab />
         <PhoneTab />
         <DataTab />
       </SettingsTabContext.Provider>

@@ -3,6 +3,7 @@ import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
 import type { EventOnMessage } from './calendarEvent'
+import type { McpApi, McpAsk } from './mcp'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
@@ -101,7 +102,8 @@ export type Settings = {
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
   id: string
-  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria'
+  /** `mcp` is a function of an external program. */
+  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp'
   label: string
   detail: string
   sources?: { title: string; url: string }[]
@@ -146,6 +148,8 @@ export type UiMessage = {
   automazione?: ProposalOnMessage
   /** An event the model proposed for the Calendar in this answer, and what was decided. */
   calendarEvent?: EventOnMessage
+  /** A call to an external program waiting for a yes, while the answer is being written. */
+  toolAsk?: McpAsk
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
@@ -199,6 +203,8 @@ export type Conversation = {
   automatic?: boolean
   /** Which automation wrote it, so the next run can compare with this answer. */
   automationId?: string
+  /** External functions this chat may use without asking, as `programId:function`. */
+  allowedTools?: string[]
   /** When the expiry warning started, for the chat as it was at `updatedAt`. */
   expiryNoticed?: { since: number; updatedAt: number }
   messages: UiMessage[]
@@ -281,6 +287,8 @@ export type ChatEvent =
   | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
   | { type: 'activity'; conversationId: string; text: string }
+  /** A call waits for a yes; without `ask`, it no longer does. */
+  | { type: 'ask'; conversationId: string; messageId: string; ask?: McpAsk }
   | { type: 'done'; conversation: Conversation }
   | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[]; titolo?: string }
   | {
@@ -455,6 +463,8 @@ export type LumeApi = {
   calendarPermission?: { adHoc: () => Promise<boolean>; openSettings: () => Promise<void> }
   /** Only in the computer's window: downloads and installs, not to be asked from outside. */
   preparazione?: SetupApi
+  /** Only in the computer's window: external programs and the yes to their calls. */
+  mcp?: McpApi
   /**
    * Only in the computer's window: reads the files written in the message, after permission.
    * `model` is the chat's model: if it goes online, the permission request says so.

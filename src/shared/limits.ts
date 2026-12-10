@@ -112,3 +112,23 @@ export const NOTE_TIDY_DAYS = 30
  * The Markdown export stays whole.
  */
 export const EXPORT_PDF_MAX = 500_000
+
+/** Most external programs (MCP) that can be added. */
+export const MCP_SERVERS_MAX = 5
+/** Most functions of external programs switched on together: local models get confused with many. */
+export const MCP_TOOLS_MAX = 12
+/** Longest name of a program and longest command line. */
+export const MCP_NAME_MAX = 40
+export const MCP_COMMAND_MAX = 2000
+/** Longest description of a function handed to the model, and longest parameter schema (as JSON). */
+export const MCP_DESCRIPTION_MAX = 500
+export const MCP_SCHEMA_MAX = 4000
+/** Longest preview of the arguments on the confirmation card. */
+export const MCP_DETAIL_MAX = 600
+/** Minutes a call waits for the user's yes before it counts as no. */
+export const MCP_ASK_MINUTES = 10
+/** Seconds a program has to start (`npx` may download it first) and to answer one call. */
+export const MCP_START_SECONDS = 60
+export const MCP_CALL_SECONDS = 120
+/** Seconds a reply waits for a program still starting before going on without it. */
+export const MCP_OFFER_SECONDS = 8

@@ -3,7 +3,14 @@ export const impostazioni = {
   chiudi: 'Chiudi',
   annulla: 'Annulla',
   salva: 'Salva',
-  schede: { generali: 'Generali', modello: 'Modello', memoria: 'Memoria', telefono: 'Telefono', dati: 'Dati' },
+  schede: {
+    generali: 'Generali',
+    modello: 'Modello',
+    memoria: 'Memoria',
+    telefono: 'Telefono',
+    dati: 'Dati',
+    strumenti: 'Strumenti'
+  },
   avvio: {
     nome: 'Apri Fioca all’accensione',
     nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.'
@@ -120,7 +127,7 @@ export const impostazioni = {
     erroriSalva: 'Salva',
     erroriCopiato: 'Copiato.',
     erroriSalvato: 'Salvato.',
-    erroriFonti: { modello: 'Modello', ricerca: 'Ricerca', automazione: 'Automazione' },
+    erroriFonti: { modello: 'Modello', ricerca: 'Ricerca', automazione: 'Automazione', strumento: 'Strumento' },
     giorni: 'Per quanti giorni tenere le chat',
     giorniNota:
       'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',

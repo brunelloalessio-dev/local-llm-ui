@@ -193,6 +193,17 @@ export function useReplyEvents({
   }
 
   /**
+   * Shows or removes the card of a call waiting for a yes.
+   *
+   * @param event The call, or its end.
+   */
+  function applyAsk(event: Extract<ChatEvent, { type: 'ask' }>) {
+    setState((current) =>
+      patchMessage(current, event.conversationId, event.messageId, (message) => ({ ...message, toolAsk: event.ask }))
+    )
+  }
+
+  /**
    * Puts the follow-ups and the proposed facts on the answer, and the title on the chat.
    *
    * @param event The tail of a reply.
@@ -302,6 +313,10 @@ export function useReplyEvents({
     }
     if (event.type === 'trace') {
       applyTrace(event)
+      return
+    }
+    if (event.type === 'ask') {
+      applyAsk(event)
       return
     }
     if (event.type === 'coda') {

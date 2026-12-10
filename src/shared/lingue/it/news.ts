@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Una volta al mese, sopra la chat, Fioca propone di riordinare le note.',
-    '«Non ora» aspetta un altro mese. Con un modello online non compare.',
-    'Le proposte restano in Impostazioni › Memoria: le accetti una per una, poi salvi.'
+    'In Impostazioni › Strumenti puoi collegare programmi del computer che parlano MCP.',
+    'Quando Fioca vuole usarne uno, la risposta si ferma e ti chiede il permesso.',
+    'Non si usano con la ricerca web accesa, con un modello online o dal telefono.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

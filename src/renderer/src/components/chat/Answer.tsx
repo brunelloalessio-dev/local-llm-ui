@@ -10,6 +10,7 @@ import { MarkdownView } from './MarkdownView'
 import { MemoryProposal } from './MemoryProposal'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
+import { ToolAskCard } from './ToolAskCard'
 import { useAnswerView } from './useAnswerView'
 import { WorkLog } from './WorkLog'
 
@@ -34,6 +35,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <AnswerVersions />
         <FollowUps />
         <MemoryProposal />
+        {streaming && latest && <ToolAskCard message={message} />}
         {!streaming && message.automazione && <AutomationCard message={message} />}
         {!streaming && message.calendarEvent && <EventCard message={message} />}
         <AnswerToolbar />

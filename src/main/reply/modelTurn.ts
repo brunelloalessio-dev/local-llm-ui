@@ -6,7 +6,14 @@ import { readInParts } from '../documentReader'
 import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
-import { LIMITS, type ChatStart, type Conversation, type OllamaStatus, type Settings } from '../../shared/types'
+import {
+  LIMITS,
+  type ChatStart,
+  type Conversation,
+  type OllamaStatus,
+  type OllamaToolCall,
+  type Settings
+} from '../../shared/types'
 import { streamChat, toolsFor, type StreamResult } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
@@ -14,6 +21,8 @@ import { type Emit, finishReply } from './running'
 import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
+import { runMcpCall } from './mcpCall'
+import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
 import { computerTexts } from '../language'
@@ -57,6 +66,10 @@ type Live = {
   /** The model may propose an event for the Calendar in this reply. */
   events: boolean
   pythonBroken: boolean
+  /** The window sent this message: external programs may be used. */
+  toolsAllowed: boolean
+  /** The external functions offered in this reply. */
+  external: OfferedTool[]
   emptyReplies: number
   coldStart: boolean
   settings: Settings | null
@@ -81,7 +94,7 @@ function startLive(
   request: ChatStart,
   controller: AbortController,
   conversation: Conversation,
-  prepared: PreparedTurn
+  prepared: PreparedTurn & { tools?: boolean }
 ): Live {
   return {
     emit,
@@ -107,6 +120,8 @@ function startLive(
     reminders: 'off',
     events: false,
     pythonBroken: false,
+    toolsAllowed: Boolean(prepared.tools),
+    external: [],
     emptyReplies: 0,
     coldStart: false,
     settings: null,
@@ -139,6 +154,7 @@ function endThinking(live: Live): void {
  */
 function keepPartial(live: Live): void {
   endThinking(live)
+  delete live.draft.toolAsk
   if (live.openRound !== null) live.conversation.transcript.length = live.openRound
   live.openRound = null
   const partial = live.draft.content.slice(live.roundStart)
@@ -199,6 +215,22 @@ function systemOf(live: Live, settings: Settings, status: OllamaStatus): string 
 }
 
 /**
+ * The external functions for this reply. None with web search (what a page says must not reach a
+ * program), with a model that is not kept here, in automations or from another device.
+ *
+ * @param live - the reply
+ * @param settings - the settings just read
+ * @param status - how the server is doing
+ * @returns the functions switched on
+ */
+async function externalTools(live: Live, settings: Settings, status: OllamaStatus): Promise<OfferedTool[]> {
+  const { request, conversation } = live
+  const here = externalService(settings, request.model, status.remoti) === null
+  const plain = request.mode === 'chat' && !request.rewrite && !conversation.automatic
+  return live.toolsAllowed && plain && here && !live.web ? offeredTools(live.controller.signal) : []
+}
+
+/**
  * Tells the screen that the answer has started, then asks the server how it is.
  * On Stop during the check, returns without closing again: the listener already did.
  *
@@ -223,6 +255,8 @@ async function openAndCheck(live: Live): Promise<boolean> {
   live.coldStart = checked.coldStart
   const text = live.coldStart ? computerTexts().activity.loading(live.request.model) : 'Scrivo…'
   live.emit({ type: 'activity', conversationId: live.conversation.id, text })
+  live.external = await externalTools(live, checked.settings, checked.status)
+  if (live.controller.signal.aborted) return false
   // After the activity line: building the prompt sends nothing, and a throw here is not a model error.
   live.system = systemOf(live, checked.settings, checked.status)
   return true
@@ -269,15 +303,18 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       externalService(settings, live.request.model, live.status?.remoti) !== null,
       computerTexts().calendar.notSent
     ),
-    toolsFor(
-      settings.maxResults,
-      live.web,
-      live.canPropose,
-      live.calendar === null,
-      live.events,
-      live.reminders === null,
-      process.platform === 'darwin' && live.events
-    ),
+    [
+      ...toolsFor(
+        settings.maxResults,
+        live.web,
+        live.canPropose,
+        live.calendar === null,
+        live.events,
+        live.reminders === null,
+        process.platform === 'darwin' && live.events
+      ),
+      ...live.external.map((offered) => offered.def)
+    ],
     {
       signal: live.controller.signal,
       onContent: (delta) => appendContent(live, delta),
@@ -326,6 +363,31 @@ function appendThinking(live: Live, delta: string): void {
 }
 
 /**
+ * Runs one tool the model asked for: an external program, or one of Fioca's own.
+ *
+ * @param live - the reply
+ * @param settings - the settings of this reply
+ * @param call - the call
+ * @returns false when Stop arrived
+ */
+async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Promise<boolean> {
+  const { emit, conversation, draft } = live
+  const context = { emit, conversation, draft, settings, signal: live.controller.signal }
+  const offered = live.external.find((item) => item.name === call.function.name)
+  if (offered) return !(await runMcpCall(call, offered, context)).aborted
+  const done = await runToolCall(call, {
+    ...context,
+    web: live.web,
+    canPropose: live.canPropose,
+    calendar: live.calendar,
+    reminders: live.reminders,
+    events: live.events
+  })
+  if (done.pythonBroken) live.pythonBroken = true
+  return !done.aborted
+}
+
+/**
  * Runs the tools of one round, then saves. Stop in the middle leaves the round unfinished.
  *
  * @param live - the reply
@@ -343,20 +405,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
     tool_calls: result.toolCalls
   })
   for (const call of result.toolCalls) {
-    const done = await runToolCall(call, {
-      emit: live.emit,
-      conversation: live.conversation,
-      draft: live.draft,
-      settings,
-      signal: live.controller.signal,
-      web: live.web,
-      canPropose: live.canPropose,
-      calendar: live.calendar,
-      reminders: live.reminders,
-      events: live.events
-    })
-    if (done.aborted) return 'stop'
-    if (done.pythonBroken) live.pythonBroken = true
+    if (!(await runOne(live, settings, call))) return 'stop'
   }
   live.openRound = null
   live.roundStart = live.draft.content.length
@@ -496,7 +545,7 @@ export async function runModelTurn(
   request: ChatStart,
   controller: AbortController,
   conversation: Conversation,
-  prepared: PreparedTurn
+  prepared: PreparedTurn & { tools?: boolean }
 ): Promise<void> {
   const live = startLive(emit, request, controller, conversation, prepared)
   live.detach = attachAbort(live)

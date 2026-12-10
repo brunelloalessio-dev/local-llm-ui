@@ -30,6 +30,8 @@ import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
+import { choose } from './mcp/pending'
+import { addServer, listServers, removeServer, setTool, stopServers } from './mcp/servers'
 import { exportChatPdf } from './exportPdf'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
@@ -259,6 +261,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   stopRemote()
+  stopServers()
 })
 
 // The channels the window's preload talks to follow.
@@ -282,6 +285,13 @@ ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, mo
   inspectPaths(BrowserWindow.fromWebContents(event.sender), text, already, model)
 )
 
+// Window only: adding a program is choosing a command this computer runs.
+const mcpHandlers = { list: listServers, add: addServer, remove: removeServer, setTool, decide: choose }
+ipcMain.handle('mcp', (_event, name: string, ...values: unknown[]) => {
+  if (!Object.hasOwn(mcpHandlers, name)) throw new Error(computerTexts().errors.unknownOperation)
+  return (mcpHandlers[name as keyof typeof mcpHandlers] as (...args: unknown[]) => unknown)(...values)
+})
+
 subscribe((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
 })
@@ -297,7 +307,8 @@ ipcMain.on('chat:start', (event, request: ChatStart) => {
     })
     return
   }
-  void startChat(publish, request)
+  // Only a message sent from this window gets the external tools: the yes is given here.
+  void startChat(publish, request, { tools: true })
 })
 
 ipcMain.on('chat:stop', () => {

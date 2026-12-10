@@ -5,7 +5,14 @@ export const impostazioni: Testi['impostazioni'] = {
   chiudi: 'Close',
   annulla: 'Cancel',
   salva: 'Save',
-  schede: { generali: 'General', modello: 'Model', memoria: 'Memory', telefono: 'Phone', dati: 'Data' },
+  schede: {
+    generali: 'General',
+    modello: 'Model',
+    memoria: 'Memory',
+    telefono: 'Phone',
+    dati: 'Data',
+    strumenti: 'Tools'
+  },
   avvio: {
     nome: 'Open Fioca at startup',
     nota: 'After a restart your phone finds it and the digest starts without opening it by hand.'
@@ -121,7 +128,7 @@ export const impostazioni: Testi['impostazioni'] = {
     erroriSalva: 'Save',
     erroriCopiato: 'Copied.',
     erroriSalvato: 'Saved.',
-    erroriFonti: { modello: 'Model', ricerca: 'Search', automazione: 'Automation' },
+    erroriFonti: { modello: 'Model', ricerca: 'Search', automazione: 'Automation', strumento: 'Tool' },
     giorni: 'How many days to keep chats',
     giorniNota:
       'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',

@@ -1,5 +1,6 @@
 // The Italian texts. They are the model: every other language must have the same entries.
 import { activity } from './it/activity'
+import { tools } from './it/tools'
 import { automations } from './it/automations'
 import { reminders } from './it/reminders'
 import { calendar } from './it/calendar'
@@ -77,6 +78,7 @@ export const it = {
   computer,
   errors,
   activity,
+  tools,
   checklist,
   expiry,
   noteTidy

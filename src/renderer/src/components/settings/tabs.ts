@@ -1,4 +1,4 @@
-import { Brain, Cpu, Database, SlidersHorizontal, Smartphone } from 'lucide-react'
+import { Brain, Cpu, Database, SlidersHorizontal, Smartphone, Wrench } from 'lucide-react'
 import type { Settings } from '../../../../shared/types'
 
 /** The tabs of Settings, in the order shown: [id, icon]. */
@@ -6,6 +6,8 @@ export const TABS = [
   ['generali', SlidersHorizontal],
   ['modello', Cpu],
   ['memoria', Brain],
+  // Only in the computer's window: see `SettingsNav`.
+  ['strumenti', Wrench],
   ['telefono', Smartphone],
   ['dati', Database]
 ] as const

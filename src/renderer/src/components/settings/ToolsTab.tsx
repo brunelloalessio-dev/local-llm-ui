@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { McpServerView } from '../../../../shared/mcp'
+import { useLanguage } from '../../language'
+import { McpAddForm } from './McpAddForm'
+import { McpListContext } from './mcpList'
+import { McpServerBox } from './McpServerBox'
+import { SettingsGroup } from './SettingsGroup'
+import { useSettingsTab } from './settingsState'
+import { TabPanel } from './TabPanel'
+
+/**
+ * The Tools tab: the external programs, what each offers with a switch, and how to add one.
+ * Changes apply at once, without Save.
+ * ! Only in the computer's window. The programs are started when the tab is first opened.
+ *
+ * @returns the tab, empty on other devices
+ */
+export function ToolsTab() {
+  const words = useLanguage().testi.tools
+  const open = useSettingsTab() === 'strumenti'
+  const [servers, setServers] = useState<McpServerView[] | null>(null)
+  const [error, setError] = useState('')
+
+  const change = useCallback(async (run: () => Promise<McpServerView[]>) => {
+    setError('')
+    try {
+      setServers(await run())
+      return true
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message.replace(/^.*Error: /, '') : String(reason))
+      return false
+    }
+  }, [])
+
+  useEffect(() => {
+    const api = window.lume.mcp
+    if (open && api) void api.list().then(setServers)
+  }, [open])
+
+  if (!window.lume.mcp) return null
+  return (
+    <TabPanel id="strumenti">
+      <McpListContext.Provider value={{ servers, change }}>
+        <SettingsGroup>
+          <div className="px-4 py-3">
+            <span className="block">{words.title}</span>
+            <p className="text-xs leading-5 text-white/45">{`${words.intro} ${words.rules}`}</p>
+          </div>
+          {servers === null && <p className="px-4 py-3 text-xs text-white/45">{words.loading}</p>}
+          {servers?.map((server) => (
+            <McpServerBox key={server.id} server={server} />
+          ))}
+          <McpAddForm />
+        </SettingsGroup>
+        {error && <p className="px-1 text-xs text-red-300">{error}</p>}
+      </McpListContext.Provider>
+    </TabPanel>
+  )
+}

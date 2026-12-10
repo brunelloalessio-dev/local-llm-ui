@@ -12,7 +12,7 @@ export function SettingsNav() {
   const { tab, setTab } = useSettingsFrame()
   return (
     <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 p-2 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r sm:p-3">
-      {TABS.map(([id, Icon]) => (
+      {TABS.filter(([id]) => id !== 'strumenti' || window.lume.mcp).map(([id, Icon]) => (
         <button
           key={id}
           type="button"
