@@ -48,6 +48,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - **Prove pesanti solo alla consegna:** `e2e`, `controlla` completo e il `critic` si fanno una volta prima di consegnare, non a ogni passo: bloccano il computer di chi lavora. Durante il lavoro bastano `npm run guardrails` e le prove singole che servono.
 - **Programmi per le prove:** se serve installare qualcosa (LM Studio, Jan, un emulatore) lo si fa da soli, senza chiedere, e a fine prova lo si toglie, dicendo cosa si è messo e cosa si è tolto.
 - **Il modello locale resta spento:** scalda il Mac. Se una prova vera serve, si chiede: una domanda sola di pochi secondi. Anche build e copie di prova si fanno una alla volta.
+- **Modelli per le prove:** oltre a quello di tutti i giorni (`gemma4:26b-a4b-it-qat`), sul Mac si usano `qwen3.5:9b` per le prove leggere e `qwen2.5-coder:14b` per quelle sul codice. Vale la regola sopra: prima si chiede. Se un modello manca (`ollama list`), non si scarica senza chiedere.
 - **Prima di dire che una cosa manca o è da fare** si guarda il codice: il piano può essere indietro.
 - **I controlli su GitHub non si aspettano:** si controlla in locale, si manda, e si guardano al giro dopo.
 - **Rami e worktree finiti** si tolgono al push, dopo aver visto con `git cherry main <ramo>` che è tutto in `main`. Per le proposte di Dependabot si chiede. Su `main` scrive solo il proprietario: l'avviso «Cannot update this protected ref» compare, ma il push passa.
