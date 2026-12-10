@@ -21,8 +21,7 @@ export function PlanChoice({ messageId }: { messageId: string }) {
    */
   async function choose(choice: 'vai' | 'no') {
     setWaiting(true)
-    await onPlan(messageId, choice)
-    if (choice === 'vai') onFollowUp(labels.planGo)
+    if ((await onPlan(messageId, choice)) && choice === 'vai') onFollowUp(labels.planGo)
     setWaiting(false)
   }
 

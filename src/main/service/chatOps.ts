@@ -116,12 +116,12 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
     },
 
     decidiPiano: (body, caller) => {
-      decidePlan(
+      const ok = decidePlan(
         boundedText(body.conversationId, 80),
         boundedText(body.messageId, 80),
         body.scelta === 'vai' ? 'vai' : 'no'
       )
-      return { ok: true, state: snapshot(caller) }
+      return { ok, state: snapshot(caller) }
     },
 
     decidiEvento: async (body, caller) => {

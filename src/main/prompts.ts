@@ -188,10 +188,11 @@ const REMINDER_HINT =
   "I promemoria dell'app Promemoria esistono solo sul Mac. Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. Se lo strumento non c'è tra i tuoi, su un computer che non è un Mac di' che i Promemoria ci sono solo sul Mac; altrimenti dì che è spento e dove si accende, come per gli eventi. " +
   "Per un appuntamento con un'ora di inizio e di fine usa proponi_evento. Se manca il giorno, chiedilo."
 
-/** Tells the model how to propose an automation. */
+/** Tells the model when to write the steps first. Fixed text, like the others. */
 const PLAN_HINT =
   'Quando la richiesta vuole più passi con gli strumenti (per esempio cercare, leggere e poi calcolare), la tua prima chiamata è scrivi_piano, nella stessa risposta in cui chiami lo strumento del primo passo; quando un passo è finito chiama passo_fatto. Per una domanda semplice o un passo solo non scrivere il piano.'
 
+/** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
   "Non crea niente: l'utente vede una scheda e conferma lui. Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già attiva. " +

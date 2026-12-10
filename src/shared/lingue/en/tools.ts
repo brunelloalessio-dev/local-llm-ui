@@ -26,7 +26,6 @@ export const tools: Testi['tools'] = {
   online: 'Use it with Web on',
   askCalendar: 'Fioca wants to read the Calendar',
   askReminders: 'Fioca wants to read your reminders',
-  declined: 'The user did not allow it.',
   waiting: 'Waiting for your yes…',
   using: (tool, server) => `Using “${tool}” (${server})…`,
   used: (tool, server) => `Used: ${tool} (${server})`,

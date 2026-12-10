@@ -2,7 +2,6 @@
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
-import { computerTexts } from '../language'
 import { saveConversation } from '../store'
 import { askOnAnswer } from './askCard'
 import type { Emit } from './running'
@@ -47,6 +46,6 @@ export async function askBeforeReading(live: WebReply, call: OllamaToolCall): Pr
   if (choice === null) return 'stop'
   if (choice === 'offline') goOffline(live)
   if (choice !== 'no') return 'run'
-  conversation.transcript.push({ role: 'tool', tool_name: name, content: computerTexts().tools.declined })
+  conversation.transcript.push({ role: 'tool', tool_name: name, content: 'L’utente non l’ha consentito.' })
   return 'refused'
 }

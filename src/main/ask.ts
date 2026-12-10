@@ -37,7 +37,8 @@ export async function askFioca(input: AskInput): Promise<AskResult> {
       text: input.text,
       mode: chat.mode,
       model: chat.model,
-      webSearch: chat.webSearch
+      webSearch: chat.webSearch,
+      unattended: true
     },
     { automatico: true }
   )

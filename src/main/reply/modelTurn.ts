@@ -310,7 +310,8 @@ async function readParts(live: Live): Promise<boolean> {
 function preparePlan(live: Live): void {
   if (!live.canPropose || live.request.rewrite) return
   const { conversation, draft } = live
-  const stage = planStage(conversation, draft, Boolean(live.settings?.planFirst))
+  const planFirst = Boolean(live.settings?.planFirst) && !live.request.unattended
+  const stage = planStage(conversation, draft, planFirst, live.request.text)
   if (!stage) return
   live.planOnly = stage === 'ask'
   live.userTurn.content += `\n\n${live.planOnly ? PLAN_FIRST_NOTE : PLAN_RUN_NOTE}`

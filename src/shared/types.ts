@@ -266,6 +266,8 @@ export type ChatStart = {
   versioni?: ReplyVersion[]
   /** Asks to redo the answer shorter, simpler or in another language. */
   rewrite?: Rewrite
+  /** Nobody is in front of the answer to say yes: the plan switch does not apply. */
+  unattended?: boolean
   mode: Mode
   model: string
   webSearch: boolean

@@ -124,7 +124,7 @@ type Actions = {
   decideMemory: (keep: boolean) => Promise<void>
   decideAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   decideEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
-  decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<void>
+  decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   compact: () => Promise<void>
 }
 
@@ -272,7 +272,7 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     decideAutomation: (messageId, choice) =>
       live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),
     decideEvent: (messageId, choice) => live.current?.actions.decideEvent(messageId, choice) ?? Promise.resolve(''),
-    decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(),
+    decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(false),
     compact: () => live.current?.actions.compact() ?? Promise.resolve()
   }
 }

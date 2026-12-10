@@ -172,10 +172,13 @@ export function useChatActions({
    *
    * @param messageId The answer carrying it.
    * @param choice Start it, or drop it.
+   * @returns Whether the computer took the choice.
    */
-  async function decidePlan(messageId: string, choice: 'vai' | 'no'): Promise<void> {
-    if (!active) return
-    mergeSnapshot((await window.lume.decidiPiano(active.id, messageId, choice)).state)
+  async function decidePlan(messageId: string, choice: 'vai' | 'no'): Promise<boolean> {
+    if (!active) return false
+    const result = await window.lume.decidiPiano(active.id, messageId, choice)
+    mergeSnapshot(result.state)
+    return result.ok
   }
 
   /**

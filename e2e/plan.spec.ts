@@ -35,3 +35,18 @@ test('with «Piano» on, nothing runs until «Vai»', async ({ fioca }) => {
   await expect(window.getByRole('button', { name: 'Vai', exact: true })).toBeHidden()
   await expect(window.getByRole('region', { name: 'Il piano' }).last().getByText(', fatto')).toHaveCount(2)
 })
+
+test('after «Vai», editing the message does not run the plan', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await window.getByRole('button', { name: 'Piano prima' }).click()
+  ollama.replies.push({ tool: 'scrivi_piano', args: { passi: ['Uno', 'Due'] } })
+  const box = window.getByRole('textbox', { name: 'Messaggio' })
+  await box.fill('Fai due cose')
+  await box.press('Enter')
+  await expect(window.getByText('Faccio così:')).toBeVisible()
+  ollama.replies.push({ tool: 'scrivi_piano', args: { passi: ['Altro', 'Ancora'] } })
+  await box.fill('Anzi, fanne altre due')
+  await box.press('Enter')
+  await expect(window.getByText('Altro', { exact: true })).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Vai', exact: true })).toHaveCount(1)
+})

@@ -1,5 +1,6 @@
 // The two tools of the plan: the model writes the steps, then ticks them one at a time.
 // They only draw a list above the answer: nothing is run and nothing is asked.
+import { LINGUE, TESTI } from '../../shared/lingue/index'
 import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
@@ -83,14 +84,21 @@ export function runPlanCall(
  * @param conversation - the chat, already holding the new answer
  * @param draft - that answer
  * @param planFirst - the switch is on and this reply may use it
+ * @param text - the new message: only «Vai», in any language, starts an accepted plan
  */
-export function planStage(conversation: Conversation, draft: UiMessage, planFirst: boolean): 'ask' | 'run' | null {
+export function planStage(
+  conversation: Conversation,
+  draft: UiMessage,
+  planFirst: boolean,
+  text: string
+): 'ask' | 'run' | null {
   const before = conversation.messages.slice(
     0,
     conversation.messages.findIndex((item) => item.id === draft.id)
   )
   const previous = before.reverse().find((item) => item.role === 'assistant')
-  if (previous?.plan?.state === 'accepted') {
+  const go = LINGUE.some((language) => text.trim() === TESTI[language].chat.planGo)
+  if (go && previous?.plan?.state === 'accepted') {
     draft.plan = { steps: previous.plan.steps, done: 0 }
     return 'run'
   }

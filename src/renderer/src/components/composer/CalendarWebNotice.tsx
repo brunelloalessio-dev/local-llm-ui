@@ -6,8 +6,8 @@ import { useLanguage } from '../../language'
 import { useChatChoices, useMessageBox, useOpenChat } from '../chat/conversation'
 
 /**
- * A warning above the message box, only on the other devices: there the card that asks before reading
- * cannot be answered. Shown while Web is on, the Calendar or the reminders could be read
+ * A warning above the message box, only where the card that asks before reading does not appear: other
+ * devices, report and digest, chats written by an automation. Shown while Web is on, the Calendar or the reminders could be read
  * (switch on, model that stays on this computer) and the message being written is about them. They
  * are never read together with web search, so it offers to turn Web off, or to go on.
  * No props: it reads the open chat, the draft and the chat choices.
@@ -25,8 +25,9 @@ export function CalendarWebNotice() {
   const noText = !draft.trim()
   // A chat not saved yet has no id: its answer lasts only while the draft does, so the next new chat is asked again.
   if (noText && skipped.includes('')) setSkipped(skipped.filter((id) => id !== ''))
-  // In the computer's window the answer stops and asks instead.
-  if (window.lume.mcp || !conversation?.webSearch || external !== null || skipped.includes(key)) return null
+  // In a chat written in the computer's window the answer stops and asks instead.
+  const asks = Boolean(window.lume.mcp) && conversation?.mode === 'chat' && !conversation.automatic
+  if (asks || !conversation?.webSearch || external !== null || skipped.includes(key)) return null
   // The Calendar wins when a message names both: one warning, one question.
   const about =
     calendarOn && mentionsCalendar(draft)

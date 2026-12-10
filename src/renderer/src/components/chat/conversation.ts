@@ -78,7 +78,7 @@ export type ChatCommands = {
   /** Answers the card of a proposed Calendar event. Gives back what went wrong, empty if nothing. */
   onEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
   /** Answers a plan that waits for a yes. */
-  onPlan: (messageId: string, choice: 'vai' | 'no') => Promise<void>
+  onPlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   /** Shortens the context. */
   onCompact: () => void
 }

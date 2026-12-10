@@ -30,7 +30,6 @@ export const tools = {
   online: 'Usa col Web',
   askCalendar: 'Fioca vuole leggere il Calendario',
   askReminders: 'Fioca vuole leggere i promemoria',
-  declined: 'L’utente non l’ha consentito.',
   waiting: 'Aspetto il tuo sì…',
   /**
    * @param tool Function.

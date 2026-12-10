@@ -16,14 +16,15 @@ import { readCalendarFeed } from '../calendarFeed'
 
 /**
  * Why the model may not read the Calendar in this reply, or null when it may: a Mac, the switch
- * on, a model that stays on this computer, and no web tools in the same reply.
+ * on, a model that stays on this computer, and no web search that nobody could be asked about.
  * ! An online model would carry the appointments out; so would a search or a page address
- * written by a model that read a page with hidden orders.
+ * written by a model that read a page with hidden orders. Where a card can ask first, see `canAsk`
+ * in `modelTurn.ts`, the caller passes `web` false and the question is asked before the reading.
  *
  * @param settings - the settings
  * @param model - the chat's model
  * @param remoteModels - remote models, from `OllamaStatus`
- * @param web - web search is on for this reply
+ * @param web - web search is on and the reply cannot stop to ask
  * @returns the reason, or null when the tool can be offered
  */
 export function calendarBlock(
