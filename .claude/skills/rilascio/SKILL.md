@@ -55,7 +55,13 @@ Messaggio: «Bumps Fioca to version X.Y.Z.» Poi `git push`.
 
 ## 6. Installer e release
 
-**Mandare il tag vuol dire pubblicare.** GitHub costruisce il dmg e l'exe, li mette in una bozza e, se è andato tutto bene e ci sono tutti e due, la pubblica da sé (`.github/workflows/pubblica.yml`) con la sezione del CHANGELOG come note. Nessuno deve restare ad aspettare.
+Prima del tag si prepara la bozza con il dmg costruito qui, dal commit già mandato:
+
+```bash
+npm run draft
+```
+
+**Mandare il tag vuol dire pubblicare.** GitHub costruisce il dmg e l'exe, li aggiunge alla bozza e, quando ci sono tutti e due, la pubblica da sé (`.github/workflows/pubblica.yml`) con la sezione del CHANGELOG come note. Nessuno deve restare ad aspettare.
 
 Scrivi numero e note prima del tag, e nel resoconto di' che l'exe non è stato provato: dal Mac non si può e non c'è un secondo momento.
 
@@ -81,7 +87,7 @@ Le macchine macOS di GitHub a volte restano in coda a lungo: non si aspetta, si 
 
 Se resta in bozza, guarda il registro di «Pubblica la release».
 
-Se la release non c'è proprio, guarda il giro «Installer». Quando GitHub non trova una macchina («The job was not acquired by Runner»), il codice non c'entra: si rilancia solo la parte mancante, e la release esce da sé.
+Se GitHub non trova un Mac («The job was not acquired by Runner»), non c'è niente da fare: esce con il dmg della bozza e l'exe di GitHub. Se invece manca l'exe, la release resta in bozza e si rilancia solo la parte mancante:
 
 ```bash
 gh run rerun <numero> --failed

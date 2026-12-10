@@ -95,7 +95,7 @@ Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, 
 
 La logica che si può provare sta in `src/shared/`. L'interfaccia si prova con `npm run e2e` (`e2e/`, l'app costruita con chat e Ollama finti) e si guarda con `npm run prova`.
 
-GitHub esegue controlli e build a ogni push su `main`, su Linux, Windows e macOS (`.github/workflows/controlli.yml`); un passo a parte segnala gli avvisi sulle librerie. Una volta al mese Dependabot propone gli aggiornamenti (`.github/dependabot.yml`). Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza.
+GitHub esegue controlli e build a ogni push su `main`, su Linux, Windows e macOS (`.github/workflows/controlli.yml`); un passo a parte segnala gli avvisi sulle librerie. Una volta al mese Dependabot propone gli aggiornamenti (`.github/dependabot.yml`). Gli installer li costruisce `.github/workflows/installer.yml`: a mano, oppure con un tag `v…`, che prepara anche una release in bozza. Prima del tag, `npm run draft` costruisce il dmg sul Mac e lo mette nella bozza: se GitHub non trova un Mac libero, si pubblica quello.
 
 ## Pubblicare
 

@@ -18,6 +18,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
 | Installer `.dmg` in `release/` | `npm run dist` |
+| Bozza di release con il dmg di qui, prima del tag | `npm run draft` |
 | Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
 Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.

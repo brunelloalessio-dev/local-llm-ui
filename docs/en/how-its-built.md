@@ -127,7 +127,7 @@ The development copy and the trial copy have their own data folder and port. `np
 
 ### GitHub runs them again
 
-At every change to the main branch, and at every proposed change, GitHub runs the checks and the build again on [Linux, Windows and macOS](../../.github/workflows/controlli.yml). The [installers](../../.github/workflows/installer.yml) are built by GitHub too: with a version tag they go into a draft, which nobody sees until it is published by hand.
+At every change to the main branch, and at every proposed change, GitHub runs the checks and the build again on [Linux, Windows and macOS](../../.github/workflows/controlli.yml). The [installers](../../.github/workflows/installer.yml) are built by GitHub too: with a version tag they go into a draft, published by itself once it holds both. The Mac one is also built beforehand on the developer’s Mac, for when GitHub has no free Mac runner.
 
 ### Leaving a trail
 

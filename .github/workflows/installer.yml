@@ -1,6 +1,8 @@
 name: Installer
 # A mano: costruisce dmg ed exe e li lascia tra i file del giro, senza pubblicare niente.
 # Con un tag v…: li mette in una release in bozza, che poi «Pubblica la release» pubblica da sé.
+# La bozza di solito c'è già, con il dmg costruito sul Mac di casa (`npm run draft`): se qui il
+# lavoro per Mac non parte, resta quello e si aggiunge solo l'exe.
 on:
   workflow_dispatch:
   push:
@@ -39,7 +41,8 @@ jobs:
           if-no-files-found: error
 
   bozza:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Anche se un lavoro è fallito: GitHub spesso non trova un Mac libero.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     needs: costruisci
     runs-on: ubuntu-latest
     permissions:
@@ -54,4 +57,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" file/* --draft --verify-tag --title "Fioca ${TAG#v}" --notes "Le novità sono nel CHANGELOG."
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Il dmg di qui, se c'è, prende il posto di quello caricato dal Mac di casa.
+            gh release upload "$TAG" file/* --clobber
+          else
+            gh release create "$TAG" file/* --draft --verify-tag --title "Fioca ${TAG#v}" --notes "Le novità sono nel CHANGELOG."
+          fi

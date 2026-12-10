@@ -14,6 +14,7 @@
     "dist": "npm run build:web && npm run build:calendar && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg --arm64 --publish never",
     "dist:win": "npm run build:web && electron-vite build && electron-builder --win nsis --x64 --publish never",
     "installa": "node scripts/install.mjs",
+    "draft": "node scripts/draftRelease.mjs",
     "certificato": "node scripts/localCertificate.mjs",
     "prova": "node scripts/trial.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",

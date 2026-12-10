@@ -1,5 +1,6 @@
 name: Pubblica la release
-# Quando «Installer» finisce bene per un tag v…, toglie la bozza: nessuno deve restare ad aspettare.
+# Quando «Installer» finisce per un tag v… e la bozza ha il dmg e l'exe, toglie la bozza: nessuno
+# deve restare ad aspettare. Il giro può risultare fallito solo perché mancava un Mac libero.
 # Per questo mandare il tag vuol dire pubblicare.
 on:
   workflow_run:
@@ -13,7 +14,7 @@ jobs:
   pubblica:
     # Solo i tag mandati in questo repository: un giro nato altrove non deve pubblicare niente.
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.conclusion != 'cancelled' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'v')
