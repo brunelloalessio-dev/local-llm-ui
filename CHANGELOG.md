@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Strumenti esterni e Web:** con la ricerca web accesa, mentre scrivi un avviso dice che gli strumenti esterni non si usano e offre di spegnerla.
+
 ## 1.50.1 — 2026-12-10
 
 - **Strumenti esterni e file:** con un programma che legge i file, il modello ora lo usa invece di chiedere di allegare il file.

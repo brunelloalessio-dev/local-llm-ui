@@ -24,6 +24,7 @@ export const casella: Testi['casella'] = {
   chiediRilettura: (nome: string) => `Read again before answering: ${nome}.`,
   calendarioConWeb: 'With Web on I cannot read the Calendar. Turn it off for this question.',
   promemoriaConWeb: 'With Web on I cannot read the reminders. Turn it off for this question.',
+  strumentiConWeb: 'With Web on I cannot use external tools. Turn it off to use them.',
   spegniWeb: 'Turn Web off',
   accorciato: 'shortened',
   aParti: 'read in parts',

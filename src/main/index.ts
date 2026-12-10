@@ -31,7 +31,7 @@ import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
 import { choose } from './mcp/pending'
-import { addServer, listServers, removeServer, setTool, stopServers } from './mcp/servers'
+import { addServer, anyToolOn, listServers, removeServer, setTool, stopServers } from './mcp/servers'
 import { exportChatPdf } from './exportPdf'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
@@ -286,7 +286,14 @@ ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, mo
 )
 
 // Window only: adding a program is choosing a command this computer runs.
-const mcpHandlers = { list: listServers, add: addServer, remove: removeServer, setTool, decide: choose }
+const mcpHandlers = {
+  list: listServers,
+  anyOn: anyToolOn,
+  add: addServer,
+  remove: removeServer,
+  setTool,
+  decide: choose
+}
 ipcMain.handle('mcp', (_event, name: string, ...values: unknown[]) => {
   if (!Object.hasOwn(mcpHandlers, name)) throw new Error(computerTexts().errors.unknownOperation)
   return (mcpHandlers[name as keyof typeof mcpHandlers] as (...args: unknown[]) => unknown)(...values)

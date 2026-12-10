@@ -57,6 +57,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   guardaPercorsi: (text, already, model) => ipcRenderer.invoke('file:guarda', text, already, model),
   mcp: {
     list: () => ipcRenderer.invoke('mcp', 'list'),
+    anyOn: () => ipcRenderer.invoke('mcp', 'anyOn'),
     add: (name, commandLine) => ipcRenderer.invoke('mcp', 'add', name, commandLine),
     remove: (id) => ipcRenderer.invoke('mcp', 'remove', id),
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp', 'setTool', id, tool, on),

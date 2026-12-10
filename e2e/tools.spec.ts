@@ -22,4 +22,13 @@ test('a program is added and its call runs only after a yes', async ({ fioca }) 
   await expect(window.getByText('A ottobre.', { exact: true })).toBeVisible()
   await expect(window.getByText('Ho usato: cerca_note (Note)').first()).toBeVisible()
   expect(ollama.contexts.at(-1)).toContain('la caldaia si controlla a ottobre')
+
+  // With Web on the tools are left out, and the screen says so while writing.
+  const warning = window.getByText('Con Web acceso non uso gli strumenti esterni. Spegnilo per usarli.')
+  await window.getByRole('button', { name: 'Ricerca web' }).click()
+  await expect(warning).toBeHidden()
+  await box.fill('E la prossima revisione?')
+  await expect(warning).toBeVisible()
+  await window.getByRole('button', { name: 'Spegni Web' }).click()
+  await expect(warning).toBeHidden()
 })

@@ -42,6 +42,8 @@ export type McpChoice = 'once' | 'always' | 'no'
 /** What the Settings screen and the card can ask. ! Window only: a program added is a command run. */
 export type McpApi = {
   list: () => Promise<McpServerView[]>
+  /** Whether any function is switched on. Starts no program. */
+  anyOn: () => Promise<boolean>
   add: (name: string, commandLine: string) => Promise<McpServerView[]>
   remove: (id: string) => Promise<McpServerView[]>
   setTool: (id: string, tool: string, on: boolean) => Promise<McpServerView[]>

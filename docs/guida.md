@@ -138,7 +138,7 @@ In **Impostazioni › Strumenti** (solo dalla finestra del computer) si aggiungo
 - Un programma aggiunto viene eseguito sul computer, con i tuoi permessi: aggiungi solo quelli di cui ti fidi. Se va in rete per conto suo, quello che gli passi può uscire: Fioca non lo controlla.
 - Quando il modello vuole usare una funzione, la risposta si ferma e mostra cosa le passa: **Consenti**, **Consenti sempre in questa chat** (vale per quella funzione) o **No**. Dopo 10 minuti senza risposta vale come No. La stessa risposta poi va avanti.
 - Valgono solo per i messaggi scritti dalla finestra: non dal telefono, non nelle automazioni.
-- Non si usano con la ricerca web accesa, né con un modello online. Se cambi la chat a un modello online, quello che i programmi avevano restituito non gli viene mandato.
+- Non si usano con la ricerca web accesa (un avviso sopra il campo lo dice e offre di spegnerla), né con un modello online. Se cambi la chat a un modello online, quello che i programmi avevano restituito non gli viene mandato.
 - Serve un modello che sappia usare gli strumenti. Quello che un programma restituisce è un dato, non un ordine.
 
 ## Storico e progetti
