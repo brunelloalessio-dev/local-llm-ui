@@ -11,6 +11,7 @@ export let data: PersistedState = {
     pythonPath: '',
     maxResults: 5,
     think: false,
+    planFirst: false,
     apriAllAvvio: false,
     calendarOn: false,
     calendarWriteOn: false,

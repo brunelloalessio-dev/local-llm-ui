@@ -6,7 +6,12 @@ import { PLAN_STEPS_MAX, PLAN_STEP_MAX } from './limits'
 import { isObject, oneLine } from './validate'
 
 /** The steps of one answer; the first `done` of them are finished. */
-export type ReplyPlan = { steps: string[]; done: number }
+export type ReplyPlan = {
+  steps: string[]
+  done: number
+  /** Only for a plan written before starting: waiting for a yes, given it, or not wanted. */
+  state?: 'proposed' | 'accepted' | 'dropped'
+}
 
 /**
  * The steps as short lines, empty ones left out.
@@ -43,5 +48,8 @@ export function doneCount(value: unknown, total: number): number {
 export function cleanPlan(value: unknown): ReplyPlan | undefined {
   if (!isObject(value)) return undefined
   const steps = planSteps(value.steps)
-  return steps ? { steps, done: doneCount(value.done, steps.length) } : undefined
+  if (!steps) return undefined
+  const plan = { steps, done: doneCount(value.done, steps.length) }
+  // A plan coming from outside can no longer be started.
+  return value.state ? { ...plan, state: 'dropped' } : plan
 }

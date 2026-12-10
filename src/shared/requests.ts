@@ -114,6 +114,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   pythonPath: isString(4096),
   maxResults: isNumber,
   think: isBoolean,
+  planFirst: isBoolean,
   apriAllAvvio: isBoolean,
   calendarOn: isBoolean,
   calendarWriteOn: isBoolean,

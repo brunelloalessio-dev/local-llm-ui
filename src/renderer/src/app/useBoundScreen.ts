@@ -159,6 +159,7 @@ function sliceInput(
       decideMemory: session.chats.decideMemory,
       decideAutomation: session.chats.decideAutomation,
       decideEvent: session.chats.decideEvent,
+      decidePlan: session.chats.decidePlan,
       compact: session.model.compact
     },
     compactError: session.model.compactError,

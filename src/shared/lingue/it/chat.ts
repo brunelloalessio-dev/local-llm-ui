@@ -84,6 +84,10 @@ export const chat = {
   calculated: 'Ho fatto i conti',
   plan: 'Il piano',
   stepDone: 'fatto',
+  planProposed: 'Faccio così:',
+  planGo: 'Vai',
+  planChange: 'Cambia',
+  planNo: 'No',
   searchFailed: 'La ricerca non è riuscita',
   searched: 'Ho cercato in rete',
   /** A reason that already says Ollama is off, as the computer words it. */

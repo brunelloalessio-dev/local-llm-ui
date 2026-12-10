@@ -135,6 +135,8 @@ Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello priv
 
 Quando una richiesta vuole più passi con gli strumenti (per esempio cercare, leggere e poi calcolare), il modello li scrive in un elenco sopra la risposta e li spunta mentre lavora. Non chiede permessi in più. Quanto lo usa dipende dal modello.
 
+Con il tasto **Piano** (accanto a Web e Ragiona, solo in Chat) il modello scrive prima i passi e si ferma: **Vai** lo fa partire, **Cambia** ti riporta al campo per dire cosa cambiare, **No** lascia stare. Il tasto resta acceso finché non lo spegni.
+
 ## Strumenti esterni
 
 In **Impostazioni › Strumenti** (solo dalla finestra del computer) si aggiungono programmi che parlano [MCP](https://modelcontextprotocol.io): un nome e il comando che li avvia, per esempio `npx -y …`. Di quello che offrono si accendono solo le funzioni che vuoi, al massimo 12 insieme (e 5 programmi).

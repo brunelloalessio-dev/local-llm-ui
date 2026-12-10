@@ -45,7 +45,7 @@ export function Composer() {
       <WebNotice />
       <MemoryNotice />
       <MessageInput onSubmit={submit} onProblem={setProblem} />
-      <div className="flex items-center gap-1 px-1">
+      <div className="flex items-center gap-0.5 md:gap-1 md:px-1">
         <AttachMenu onProblem={setProblem} />
         <div className="flex h-9 min-w-0 items-center rounded-full bg-white/[0.05]">
           <ModeMenu />

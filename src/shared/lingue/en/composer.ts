@@ -43,6 +43,7 @@ export const casella: Testi['casella'] = {
   nessunModello: 'No model',
   web: { nome: 'Web search', corto: 'Web', aiuto: 'Searches the web and reads the useful pages' },
   ragiona: { nome: 'Reasoning', corto: 'Think', aiuto: 'The model thinks before answering. It is slower' },
+  piano: { nome: 'Plan first', corto: 'Plan', aiuto: 'The model writes the steps and starts only after your yes' },
   detta: { nome: 'Dictate', aiuto: 'Types what you say, in English' },
   ferma: { nome: 'Stop dictation', aiuto: 'Tap to stop' },
   interrompi: 'Stop',

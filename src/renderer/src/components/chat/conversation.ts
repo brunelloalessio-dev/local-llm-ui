@@ -40,6 +40,9 @@ export type ChatChoices = {
   /** Whether the model reasons before answering. */
   think: boolean
   onThink: (value: boolean) => void
+  /** Whether the model writes a plan and waits for a yes. */
+  planFirst: boolean
+  onPlanFirst: (value: boolean) => void
   /** Context size set for the model. */
   numCtx: number
   /** The Calendar switch in Settings: on means the model may read it when Web is off. */
@@ -74,6 +77,8 @@ export type ChatCommands = {
   onAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   /** Answers the card of a proposed Calendar event. Gives back what went wrong, empty if nothing. */
   onEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
+  /** Answers a plan that waits for a yes. */
+  onPlan: (messageId: string, choice: 'vai' | 'no') => Promise<void>
   /** Shortens the context. */
   onCompact: () => void
 }

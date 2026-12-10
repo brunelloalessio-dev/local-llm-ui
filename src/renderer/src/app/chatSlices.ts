@@ -124,6 +124,7 @@ type Actions = {
   decideMemory: (keep: boolean) => Promise<void>
   decideAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   decideEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
+  decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<void>
   compact: () => Promise<void>
 }
 
@@ -145,6 +146,7 @@ function choicesSlice({ active, settings, status, composer }: Screen, app: Actio
       mergeSnapshot: app.mergeSnapshot
     }),
     think: settings.think,
+    planFirst: settings.planFirst,
     numCtx: settings.numCtx,
     calendarOn: settings.calendarOn,
     remindersOn: settings.remindersOn,
@@ -182,6 +184,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
       return problem
     },
     onEvent: (messageId, choice) => app.decideEvent(messageId, choice),
+    onPlan: (messageId, choice) => app.decidePlan(messageId, choice),
     onCompact: () => void app.compact()
   }
 }
@@ -269,6 +272,7 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     decideAutomation: (messageId, choice) =>
       live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),
     decideEvent: (messageId, choice) => live.current?.actions.decideEvent(messageId, choice) ?? Promise.resolve(''),
+    decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(),
     compact: () => live.current?.actions.compact() ?? Promise.resolve()
   }
 }
@@ -338,6 +342,7 @@ function choicesKey(input: SliceInput): string {
     composer.idleMode,
     composer.idleSearch ? 1 : 0,
     settings.think ? 1 : 0,
+    settings.planFirst ? 1 : 0,
     settings.numCtx,
     settings.calendarOn ? 1 : 0,
     settings.remindersOn ? 1 : 0,

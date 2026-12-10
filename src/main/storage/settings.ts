@@ -42,6 +42,7 @@ export function defaultSettings(): Settings {
     pythonPath: defaultPython(),
     maxResults: 5,
     think: false,
+    planFirst: false,
     apriAllAvvio: false,
     calendarOn: false,
     calendarWriteOn: false,
@@ -120,6 +121,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
     think: Boolean(src.think),
+    planFirst: Boolean(src.planFirst),
     apriAllAvvio: Boolean(src.apriAllAvvio),
     calendarOn,
     calendarWriteOn: Boolean(src.calendarWriteOn),

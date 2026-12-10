@@ -8,6 +8,7 @@ import { BranchNote } from './BranchNote'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
 import { MemoryProposal } from './MemoryProposal'
+import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
@@ -34,6 +35,9 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {/* Sources show once the answer is over: before that they would move at every line. */}
         {!(streaming && latest) && <Sources message={shown} />}
         {shown.error && <p className="mt-2 text-sm text-red-300">{shown.error}</p>}
+        {!streaming && canRetry && latest && message.plan?.state === 'proposed' && (
+          <PlanChoice messageId={message.id} />
+        )}
         <AnswerVersions />
         <FollowUps />
         <MemoryProposal />

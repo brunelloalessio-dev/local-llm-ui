@@ -168,6 +168,17 @@ export function useChatActions({
   }
 
   /**
+   * Answers a plan that waits for a yes.
+   *
+   * @param messageId The answer carrying it.
+   * @param choice Start it, or drop it.
+   */
+  async function decidePlan(messageId: string, choice: 'vai' | 'no'): Promise<void> {
+    if (!active) return
+    mergeSnapshot((await window.lume.decidiPiano(active.id, messageId, choice)).state)
+  }
+
+  /**
    * Runs an operation that returns the new state, and shows it.
    *
    * @param run The operation.
@@ -211,6 +222,7 @@ export function useChatActions({
     decideMemory,
     decideAutomation,
     decideEvent,
+    decidePlan,
     mutate
   }
 }

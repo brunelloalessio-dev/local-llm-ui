@@ -76,6 +76,39 @@ export function runPlanCall(
   conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
 }
 
+/**
+ * What a reply does about the plan: write it and wait (`ask`), carry out the one just accepted
+ * (`run`), or nothing in particular.
+ *
+ * @param conversation - the chat, already holding the new answer
+ * @param draft - that answer
+ * @param planFirst - the switch is on and this reply may use it
+ */
+export function planStage(conversation: Conversation, draft: UiMessage, planFirst: boolean): 'ask' | 'run' | null {
+  const before = conversation.messages.slice(
+    0,
+    conversation.messages.findIndex((item) => item.id === draft.id)
+  )
+  const previous = before.reverse().find((item) => item.role === 'assistant')
+  if (previous?.plan?.state === 'accepted') {
+    draft.plan = { steps: previous.plan.steps, done: 0 }
+    return 'run'
+  }
+  return planFirst ? 'ask' : null
+}
+
+/**
+ * Turns the plan just written into one waiting for a yes, and closes the model's turn on it.
+ *
+ * @param conversation - the chat
+ * @param draft - the answer holding the plan
+ */
+export function holdPlan(conversation: Conversation, draft: UiMessage): void {
+  if (!draft.plan) return
+  draft.plan = { steps: draft.plan.steps, done: 0, state: 'proposed' }
+  conversation.transcript.push({ role: 'assistant', content: 'Piano scritto: aspetto il tuo sì.' })
+}
+
 /** The answer is complete: every step of its plan counts as done. */
 export function finishPlan(draft: UiMessage): void {
   if (draft.plan) draft.plan = { ...draft.plan, done: draft.plan.steps.length }

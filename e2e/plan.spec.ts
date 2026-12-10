@@ -16,3 +16,22 @@ test('the steps the model writes show above the answer, ticked at the end', asyn
   await expect(plan.getByRole('listitem')).toHaveCount(2)
   await expect(plan.getByText(', fatto')).toHaveCount(2)
 })
+
+test('with «Piano» on, nothing runs until «Vai»', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await window.getByRole('button', { name: 'Piano prima' }).click()
+  await expect(window.getByRole('button', { name: 'Piano prima' })).toHaveAttribute('aria-pressed', 'true')
+
+  ollama.replies.push({ tool: 'scrivi_piano', args: { passi: ['Faccio il totale', 'Calcolo l’IVA'] } })
+  const box = window.getByRole('textbox', { name: 'Messaggio' })
+  await box.fill('Somma le due spese e calcola l’IVA')
+  await box.press('Enter')
+  await expect(window.getByText('Faccio così:')).toBeVisible()
+  expect(ollama.replies).toHaveLength(0)
+
+  ollama.replies.push({ tool: 'passo_fatto', args: { numero: 1 } }, 'Totale fatto.')
+  await window.getByRole('button', { name: 'Vai', exact: true }).click()
+  await expect(window.getByText('Totale fatto.', { exact: true })).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Vai', exact: true })).toBeHidden()
+  await expect(window.getByRole('region', { name: 'Il piano' }).last().getByText(', fatto')).toHaveCount(2)
+})

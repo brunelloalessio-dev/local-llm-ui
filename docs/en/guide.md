@@ -165,6 +165,8 @@ On Windows, in the same place, there is **Calendar address**: the private one fr
 
 When a request takes more than one step with the tools (for example search, read and then calculate), the model writes the steps in a list above the answer and ticks them as it works. It asks for no extra permission. How often it does depends on the model.
 
+With the **Plan** button (next to Web and Reasoning, in Chat only) the model writes the steps first and stops: **Go** starts it, **Change** takes you back to the box to say what to change, **No** drops it. The button stays on until you turn it off.
+
 ## External tools
 
 In **Settings › Tools** (computer window only) you add programs that speak [MCP](https://modelcontextprotocol.io): a name and the command that starts them, for example `npx -y …`. Of what they offer, you switch on only the functions you want, at most 12 together (and 5 programs).

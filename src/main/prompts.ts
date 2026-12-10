@@ -316,6 +316,16 @@ export function systemPrompt(
 // ! These go in as if the user had written them: they must not change the language of the answer.
 const SAME_LANGUAGE = "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso."
 
+/** Added to the message when the plan comes first: the model reads it, the screen does not. */
+export const PLAN_FIRST_NOTE =
+  '[Scrivi solo il piano, con scrivi_piano, anche se i passi sono pochi. Non fare ancora niente: la persona deve dire sì. ' +
+  "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
+
+/** Added to the message that follows the yes. */
+export const PLAN_RUN_NOTE =
+  '[Ho detto sì al piano: eseguilo ora con gli strumenti, chiamando passo_fatto dopo ogni passo, poi rispondi. ' +
+  "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
+
 /** Hidden follow-up when the search tools turn out not to work on this computer. */
 export const NO_SEARCH_NOTICE =
   'Gli strumenti di ricerca non sono disponibili su questo computer. ' +

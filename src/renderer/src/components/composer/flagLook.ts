@@ -10,6 +10,6 @@ export function flagLook(pressed: boolean) {
   return {
     type: 'button' as const,
     'aria-pressed': pressed,
-    className: `flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs disabled:opacity-50 md:h-auto md:w-auto md:px-2.5 md:py-1.5 ${colours}`
+    className: `flex h-9 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs disabled:opacity-50 md:h-auto md:w-auto md:px-2.5 md:py-1.5 ${colours}`
   }
 }

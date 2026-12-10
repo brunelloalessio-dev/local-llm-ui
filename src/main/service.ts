@@ -23,6 +23,7 @@ const MUTATING: OperationName[] = [
   'decidiMemoria',
   'decidiAutomazione',
   'decidiEvento',
+  'decidiPiano',
   'patchConversation',
   'importaArchivio',
   'salvaAutomazione',

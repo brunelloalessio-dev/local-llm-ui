@@ -1,18 +1,18 @@
-import { Brain, Globe } from 'lucide-react'
+import { Brain, Globe, ListChecks } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useChatChoices, useOpenChat } from '../chat/conversation'
 import { flagLook } from './flagLook'
 import { Hint } from './Hint'
 
 /**
- * The two switches on how to answer: web search and reasoning. No props.
+ * The switches on how to answer: web search, reasoning and, in a chat, the plan first. No props.
  *
- * @returns the two buttons with their tooltips
+ * @returns the buttons with their tooltips
  */
 export function AnswerFlags() {
   const { casella: labels } = useLanguage().testi
   const { conversation, busy } = useOpenChat()
-  const { onWebSearch, think, onThink } = useChatChoices()
+  const { onWebSearch, think, onThink, planFirst, onPlanFirst } = useChatChoices()
   const webSearch = conversation?.webSearch ?? false
   return (
     <>
@@ -33,6 +33,19 @@ export function AnswerFlags() {
           <span className="hidden md:inline">{labels.ragiona.corto}</span>
         </button>
       </Hint>
+      {(conversation?.mode ?? 'chat') === 'chat' && (
+        <Hint text={labels.piano.aiuto}>
+          <button
+            {...flagLook(planFirst)}
+            aria-label={labels.piano.nome}
+            disabled={busy}
+            onClick={() => onPlanFirst(!planFirst)}
+          >
+            <ListChecks size={16} strokeWidth={1.75} />
+            <span className="hidden md:inline">{labels.piano.corto}</span>
+          </button>
+        </Hint>
+      )}
     </>
   )
 }

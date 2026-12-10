@@ -1,4 +1,5 @@
 import type { OperationName } from '../../shared/operations'
+import { decidePlan } from '../planDecision'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { MODEL_NAME_MAX } from '../../shared/limits'
@@ -112,6 +113,15 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
         onlyWithCode()
       )
       return { ...result, state: snapshot(caller) }
+    },
+
+    decidiPiano: (body, caller) => {
+      decidePlan(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.scelta === 'vai' ? 'vai' : 'no'
+      )
+      return { ok: true, state: snapshot(caller) }
     },
 
     decidiEvento: async (body, caller) => {

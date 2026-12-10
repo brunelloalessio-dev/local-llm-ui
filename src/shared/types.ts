@@ -57,6 +57,8 @@ export type Settings = {
   pythonPath: string
   maxResults: number
   think: boolean
+  /** The model writes the plan first, and starts only after a yes. */
+  planFirst: boolean
   /** Fioca opens by itself when the computer is switched on. */
   apriAllAvvio: boolean
   /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
@@ -420,6 +422,7 @@ export type LumeApi = {
   ) => Promise<AutomationResult>
   /** Answers the card of a proposed Calendar event: add it or drop it. */
   decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
+  decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
   propostePulizia: () => Promise<NoteCleanupResult>

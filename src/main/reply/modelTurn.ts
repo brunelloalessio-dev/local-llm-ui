@@ -15,14 +15,14 @@ import {
   type Settings
 } from '../../shared/types'
 import { streamChat, toolsFor, type StreamResult } from '../ollama'
-import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
+import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, PLAN_FIRST_NOTE, PLAN_RUN_NOTE, systemPrompt } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
 import { type Emit, finishReply } from './running'
 import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
-import { PLAN_TOOLS, finishPlan, isPlanCall, runPlanCall } from './planCall'
+import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, planStage, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
@@ -66,6 +66,8 @@ type Live = {
   reminders: CalendarBlock | null
   /** The model may propose an event for the Calendar in this reply. */
   events: boolean
+  /** The plan comes first: nothing else runs until the person says yes. */
+  planOnly: boolean
   pythonBroken: boolean
   /** The window sent this message: external programs may be used. */
   toolsAllowed: boolean
@@ -120,6 +122,7 @@ function startLive(
     calendar: 'off',
     reminders: 'off',
     events: false,
+    planOnly: false,
     pythonBroken: false,
     toolsAllowed: Boolean(prepared.tools),
     external: [],
@@ -288,6 +291,38 @@ async function readParts(live: Live): Promise<boolean> {
 }
 
 /**
+ * Tells the model whether to write the plan and wait, or to carry out the accepted one.
+ *
+ * @param live - the reply, with settings known and long documents already read
+ * @returns nothing
+ */
+function preparePlan(live: Live): void {
+  if (!live.canPropose || live.request.rewrite) return
+  const { conversation, draft } = live
+  const stage = planStage(conversation, draft, Boolean(live.settings?.planFirst))
+  if (!stage) return
+  live.planOnly = stage === 'ask'
+  live.userTurn.content += `\n\n${live.planOnly ? PLAN_FIRST_NOTE : PLAN_RUN_NOTE}`
+  if (draft.plan) live.emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan: draft.plan })
+}
+
+/**
+ * Closes the reply on a plan that waits for a yes.
+ *
+ * @param live - the reply
+ * @returns `stop`
+ */
+function proposePlan(live: Live): Step {
+  live.detach()
+  holdPlan(live.conversation, live.draft)
+  compactPages(live.conversation.transcript)
+  saveConversation(live.conversation)
+  finishReply(live.controller)
+  live.emit({ type: 'done', conversation: live.conversation })
+  return 'stop'
+}
+
+/**
  * Streams one round into the draft and emits each piece as it arrives.
  *
  * @param live - the reply
@@ -380,6 +415,11 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
     runPlanCall(call, context)
     return true
   }
+  if (live.planOnly) {
+    const content = 'Non eseguito: scrivi prima il piano e aspetta il sì.'
+    conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content })
+    return true
+  }
   const offered = live.external.find((item) => item.name === call.function.name)
   if (offered) return !(await runMcpCall(call, offered, context)).aborted
   const done = await runToolCall(call, {
@@ -416,6 +456,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
   }
   live.openRound = null
   live.roundStart = live.draft.content.length
+  if (live.planOnly && live.draft.plan) return proposePlan(live)
   saveConversation(live.conversation)
   // Only once: without the search tools the model carries on with the calculator.
   if (live.pythonBroken && live.web) {
@@ -563,6 +604,7 @@ export async function runModelTurn(
   try {
     const read = await readParts(live)
     if (!read) return
+    preparePlan(live)
     await answerInRounds(live)
   } catch (error) {
     if (live.controller.signal.aborted) return
