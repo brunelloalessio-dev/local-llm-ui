@@ -22,6 +22,7 @@ import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
+import { PLAN_TOOLS, finishPlan, isPlanCall, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { finishError, aborted } from './outcome'
@@ -314,7 +315,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
         live.reminders === null,
         process.platform === 'darwin' && live.events
       ),
-      ...live.external.map((offered) => offered.def)
+      ...live.external.map((offered) => offered.def),
+      ...(live.canPropose ? PLAN_TOOLS : [])
     ],
     {
       signal: live.controller.signal,
@@ -374,6 +376,10 @@ function appendThinking(live: Live, delta: string): void {
 async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Promise<boolean> {
   const { emit, conversation, draft } = live
   const context = { emit, conversation, draft, settings, signal: live.controller.signal }
+  if (live.canPropose && isPlanCall(call)) {
+    runPlanCall(call, context)
+    return true
+  }
   const offered = live.external.find((item) => item.name === call.function.name)
   if (offered) return !(await runMcpCall(call, offered, context)).aborted
   const done = await runToolCall(call, {
@@ -428,6 +434,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
  */
 async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
+  finishPlan(live.draft)
   live.conversation.transcript.push({
     role: 'assistant',
     content: result.content,
@@ -509,6 +516,7 @@ async function closeFromScreen(live: Live): Promise<void> {
     return
   }
   live.detach()
+  finishPlan(visible)
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })

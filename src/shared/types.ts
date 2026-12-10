@@ -4,6 +4,7 @@ import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
 import type { EventOnMessage } from './calendarEvent'
 import type { McpApi, McpAsk } from './mcp'
+import type { ReplyPlan } from './plan'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
@@ -116,6 +117,7 @@ export type ReplyVersion = {
   content: string
   thinking?: string
   traces?: ToolTrace[]
+  plan?: ReplyPlan
   ragionato?: number
   error?: string
   /** Model that wrote it. */
@@ -137,6 +139,8 @@ export type UiMessage = {
   documenti?: Attachment[]
   thinking?: string
   traces?: ToolTrace[]
+  /** Steps the model wrote for this answer, ticked while it worked. */
+  plan?: ReplyPlan
   /** Seconds spent reasoning, for the line above the answer. */
   ragionato?: number
   error?: string
@@ -287,6 +291,7 @@ export type ChatEvent =
   | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
   | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
   | { type: 'activity'; conversationId: string; text: string }
+  | { type: 'plan'; conversationId: string; messageId: string; plan: ReplyPlan }
   /** A call waits for a yes; without `ask`, it no longer does. */
   | { type: 'ask'; conversationId: string; messageId: string; ask?: McpAsk }
   | { type: 'done'; conversation: Conversation }

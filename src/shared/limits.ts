@@ -132,3 +132,7 @@ export const MCP_START_SECONDS = 60
 export const MCP_CALL_SECONDS = 120
 /** Seconds a reply waits for a program still starting before going on without it. */
 export const MCP_OFFER_SECONDS = 8
+
+/** Steps of the plan above an answer, and how long each one can be. */
+export const PLAN_STEPS_MAX = 8
+export const PLAN_STEP_MAX = 120

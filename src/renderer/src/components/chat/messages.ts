@@ -61,6 +61,7 @@ export function messageView(message: UiMessage, view: number): UiMessage {
     content: picked.content,
     thinking: picked.thinking,
     traces: picked.traces,
+    plan: picked.plan,
     ragionato: picked.ragionato,
     error: picked.error,
     modello: picked.modello,

@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Da pubblicare
 
+- **Il piano:** quando una richiesta vuole più passi, il modello li scrive in un elenco sopra la risposta e li spunta mentre lavora. Quanto lo fa dipende dal modello.
 - **Strumenti esterni e Web:** con la ricerca web accesa, mentre scrivi un avviso dice che gli strumenti esterni non si usano e offre di spegnerla.
 
 ## 1.50.1 — 2026-12-10

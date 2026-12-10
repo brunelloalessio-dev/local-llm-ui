@@ -315,6 +315,12 @@ export function useReplyEvents({
       applyTrace(event)
       return
     }
+    if (event.type === 'plan') {
+      setState((current) =>
+        patchMessage(current, event.conversationId, event.messageId, (message) => ({ ...message, plan: event.plan }))
+      )
+      return
+    }
     if (event.type === 'ask') {
       applyAsk(event)
       return

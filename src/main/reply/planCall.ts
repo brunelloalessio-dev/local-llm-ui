@@ -1,0 +1,82 @@
+// The two tools of the plan: the model writes the steps, then ticks them one at a time.
+// They only draw a list above the answer: nothing is run and nothing is asked.
+import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
+import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
+import type { ToolDef } from '../ollama'
+import type { Emit } from './running'
+
+const PLAN_TOOL = 'scrivi_piano'
+const STEP_TOOL = 'passo_fatto'
+
+/** The functions offered together with the other tools of a chat. */
+export const PLAN_TOOLS: ToolDef[] = [
+  {
+    type: 'function',
+    function: {
+      name: PLAN_TOOL,
+      description:
+        'Per una richiesta in più passi: scrive l’elenco dei passi, che la persona vede spuntare. Chiamalo per primo, insieme allo strumento del primo passo.',
+      parameters: {
+        type: 'object',
+        properties: {
+          passi: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'I passi, brevi, nella lingua della richiesta.'
+          }
+        },
+        required: ['passi']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: STEP_TOOL,
+      description: 'Spunta un passo del piano appena finito. Chiamalo insieme allo strumento del passo dopo.',
+      parameters: {
+        type: 'object',
+        properties: { numero: { type: 'integer', description: 'Il numero del passo finito, da 1.' } },
+        required: ['numero']
+      }
+    }
+  }
+]
+
+/** Whether a call is one of the two plan tools. */
+export const isPlanCall = (call: OllamaToolCall): boolean =>
+  call.function.name === PLAN_TOOL || call.function.name === STEP_TOOL
+
+/**
+ * Writes or ticks the plan of the answer being written, and tells the screen.
+ *
+ * @param call - one of the two plan tools
+ * @param context - the reply: where to send events, the chat and its answer
+ */
+export function runPlanCall(
+  call: OllamaToolCall,
+  context: { emit: Emit; conversation: Conversation; draft: UiMessage }
+): void {
+  const { emit, conversation, draft } = context
+  const args = call.function.arguments || {}
+  let plan: ReplyPlan | undefined = draft.plan
+  let answer = 'Non c’è ancora un piano.'
+  if (call.function.name === PLAN_TOOL) {
+    const steps = planSteps(args.passi)
+    if (steps) plan = { steps, done: doneCount(draft.plan?.done, steps.length) }
+    answer = steps ? 'Piano mostrato. Vai avanti con il primo passo.' : 'Un piano serve solo con almeno due passi.'
+  } else if (plan) {
+    plan = { steps: plan.steps, done: Math.max(plan.done, doneCount(args.numero, plan.steps.length)) }
+    answer = 'Passo spuntato. Vai avanti.'
+  }
+  if (plan && plan !== draft.plan) {
+    draft.plan = plan
+    emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan })
+  }
+  conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
+}
+
+/** The answer is complete: every step of its plan counts as done. */
+export function finishPlan(draft: UiMessage): void {
+  if (draft.plan) draft.plan = { ...draft.plan, done: draft.plan.steps.length }
+}

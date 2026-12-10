@@ -1,4 +1,5 @@
 import { attachmentsOf } from './attachments'
+import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
@@ -57,6 +58,7 @@ function replyVersions(value: unknown): ReplyVersion[] | undefined {
       content,
       thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
       traces: Array.isArray(row.traces) ? row.traces.slice(0, 20) : undefined,
+      plan: cleanPlan(row.plan),
       ragionato: seconds(row.ragionato),
       error,
       modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined
@@ -96,6 +98,7 @@ function uiMessage(value: unknown): UiMessage | null {
     documenti: attachments.length ? attachments : undefined,
     thinking: typeof row.thinking === 'string' ? row.thinking.slice(0, 100_000) : undefined,
     traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
+    plan: cleanPlan(row.plan),
     ragionato: seconds(row.ragionato),
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
     seguiti: Array.isArray(row.seguiti)

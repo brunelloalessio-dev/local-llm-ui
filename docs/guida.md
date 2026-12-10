@@ -131,6 +131,10 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 
 Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online, niente ricerca web). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
 
+## Il piano
+
+Quando una richiesta vuole più passi con gli strumenti (per esempio cercare, leggere e poi calcolare), il modello li scrive in un elenco sopra la risposta e li spunta mentre lavora. Non chiede permessi in più. Quanto lo usa dipende dal modello.
+
 ## Strumenti esterni
 
 In **Impostazioni › Strumenti** (solo dalla finestra del computer) si aggiungono programmi che parlano [MCP](https://modelcontextprotocol.io): un nome e il comando che li avvia, per esempio `npx -y …`. Di quello che offrono si accendono solo le funzioni che vuoi, al massimo 12 insieme (e 5 programmi).

@@ -8,6 +8,7 @@ import { BranchNote } from './BranchNote'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
 import { MemoryProposal } from './MemoryProposal'
+import { PlanList } from './PlanList'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
@@ -27,6 +28,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
   return (
     <AnswerViewContext.Provider value={view}>
       <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
+        {shown.plan && <PlanList plan={shown.plan} running={streaming && latest} />}
         <WorkLog shown={shown} running={streaming && latest} />
         {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
         {/* Sources show once the answer is over: before that they would move at every line. */}

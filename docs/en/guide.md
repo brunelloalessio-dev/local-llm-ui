@@ -161,6 +161,10 @@ Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Setti
 
 On Windows, in the same place, there is **Calendar address**: the private one from Google or Outlook. It stays on this computer, encrypted, and does not go out to the phone. The model reads the appointments from there, with the same rules (no online model, no web search). **Propose events** shows the same card: **Open the file** opens a file to add to the calendar, and Fioca does not write by itself. Reminders stay on the Mac.
 
+## The plan
+
+When a request takes more than one step with the tools (for example search, read and then calculate), the model writes the steps in a list above the answer and ticks them as it works. It asks for no extra permission. How often it does depends on the model.
+
 ## External tools
 
 In **Settings › Tools** (computer window only) you add programs that speak [MCP](https://modelcontextprotocol.io): a name and the command that starts them, for example `npx -y …`. Of what they offer, you switch on only the functions you want, at most 12 together (and 5 programs).

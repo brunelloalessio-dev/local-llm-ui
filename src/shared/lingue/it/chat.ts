@@ -82,6 +82,8 @@ export const chat = {
   cannotReadFile: 'Non riesco a leggere quel file.',
   readPages: (count: number) => (count === 1 ? 'Ho letto 1 pagina' : `Ho letto ${count} pagine`),
   calculated: 'Ho fatto i conti',
+  plan: 'Il piano',
+  stepDone: 'fatto',
   searchFailed: 'La ricerca non è riuscita',
   searched: 'Ho cercato in rete',
   /** A reason that already says Ollama is off, as the computer words it. */
