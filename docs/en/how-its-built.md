@@ -137,7 +137,7 @@ One agent at a time on a branch. To work in parallel, each has its own copy of t
 
 ### What the checks cannot see
 
-- The interface has no automatic tests: someone has to look at it.
+- The automatic tests of the interface (`e2e/`) cover the main paths, not all of it: someone still has to look.
 - Phone, microphone, home network and Home Screen need a real device. What has not been tried has to be declared.
 - The tests do not judge how good the model's answers are.
 - The Windows installer cannot be tried from a Mac.

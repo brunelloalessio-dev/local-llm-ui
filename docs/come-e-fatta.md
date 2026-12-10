@@ -134,7 +134,7 @@ Un agente alla volta su un ramo. Per lavorare in parallelo, ognuno ha la sua cop
 
 ### Cosa i controlli non vedono
 
-- L'interfaccia non ha test automatici: va guardata.
+- Le prove automatiche dell'interfaccia (`e2e/`) coprono le strade principali, non tutto: va comunque guardata.
 - Telefono, microfono, rete di casa e schermata Home chiedono un apparecchio vero. Quello che non è stato provato va dichiarato.
 - I test non giudicano la bontà delle risposte del modello.
 - L'installer di Windows non si può provare da un Mac.
