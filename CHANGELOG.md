@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Attesa del modello:** il messaggio non dice più «su questo computer», che era sbagliato con il modello su un altro computer di casa o dal telefono.
+
 ## 1.49.0 — 2026-12-10
 
 - **Riordina le note:** una volta al mese, sopra la chat, Fioca propone di riordinarle. «Non ora» aspetta un altro mese. Non compare con un modello online.

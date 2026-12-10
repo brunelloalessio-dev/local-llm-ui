@@ -2,8 +2,7 @@
 // ! «Scrivo…» is not here: screens recognise it and say it in their own language.
 export const activity = {
   /** @param model Name of the model. */
-  loading: (model: string) =>
-    `Il modello «${model}» non è in memoria. Lo carico adesso: su questo computer può volerci un minuto.`,
+  loading: (model: string) => `Il modello «${model}» non è in memoria. Lo carico adesso: può volerci un minuto.`,
   /**
    * @param round Current round of tools.
    * @param total Most rounds allowed.

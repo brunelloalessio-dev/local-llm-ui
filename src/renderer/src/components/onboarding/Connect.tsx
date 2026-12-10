@@ -113,7 +113,7 @@ export function Connect({ onFound }: { onFound: () => void }) {
     return () => {
       alive = false
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- to review: reads search and phase
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, at mount: phase has its starting value; search, and onFound through it, only reach stable setters
   }, [])
 
   const searching = phase === 'cerco'

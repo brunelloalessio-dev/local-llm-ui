@@ -2,7 +2,7 @@
 import type { Testi } from '../it'
 
 export const activity: Testi['activity'] = {
-  loading: (model) => `The model “${model}” is not in memory. Loading it now: on this computer it can take a minute.`,
+  loading: (model) => `The model “${model}” is not in memory. Loading it now: it can take a minute.`,
   round: (round, total) => `Step ${round} of ${total}…`,
   maths: 'Doing the sums…',
   unknownTool: 'Unknown tool…',
