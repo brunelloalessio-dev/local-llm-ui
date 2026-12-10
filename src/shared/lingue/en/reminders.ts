@@ -25,6 +25,6 @@ export const reminders: Testi['reminders'] = {
   settings: {
     title: 'Read reminders',
     text: 'The model can read the reminders still to do in this Mac’s Reminders app, only when you ask. It changes nothing and ticks nothing off. The Mac asks for permission the first time.',
-    noWeb: 'Not used together with web search, or with an online model.'
+    noWeb: 'Not used with an online model. With web search on, it asks first.'
   }
 }

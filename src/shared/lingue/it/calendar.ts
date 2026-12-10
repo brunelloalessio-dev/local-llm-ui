@@ -98,7 +98,7 @@ export const calendar = {
     adHoc:
       'Hai installato Fioca dal sito: dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso del Calendario. Se la lettura fallisce, si ridà in Impostazioni di Sistema › Privacy e sicurezza › Calendari.',
     openSystem: 'Apri Impostazioni di Sistema',
-    noWeb: 'Non si usa insieme alla ricerca web.',
+    noWeb: 'Con la ricerca web accesa, prima chiede.',
     feedTitle: 'Indirizzo del calendario',
     feedNote:
       'Quello privato di Google o Outlook. Resta su questo computer, cifrato. Il modello legge gli appuntamenti solo quando glielo chiedi.',

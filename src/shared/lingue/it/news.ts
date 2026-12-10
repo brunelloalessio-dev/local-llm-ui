@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'In Impostazioni › Strumenti puoi collegare programmi del computer che parlano MCP.',
-    'Quando Fioca vuole usarne uno, la risposta si ferma e ti chiede il permesso.',
-    'Non si usano con la ricerca web accesa, con un modello online o dal telefono.'
+    'Per le richieste a più passi Fioca scrive un piano e lo spunta mentre lavora.',
+    'Con il tasto «Piano» parte solo dopo il tuo «Vai».',
+    'Con Web acceso, prima di usare strumenti, Calendario o promemoria ti chiede se staccarlo.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

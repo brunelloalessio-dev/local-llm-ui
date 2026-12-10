@@ -30,9 +30,6 @@ export function savedServers(): McpServer[] {
   }
 }
 
-/** Whether any function of any program is switched on. Starts nothing. */
-export const anyToolOn = (): boolean => savedServers().some((server) => server.tools.length > 0)
-
 /** Writes the list, all or nothing. */
 function save(servers: McpServer[]): void {
   writeFileSync(`${file()}.tmp`, JSON.stringify(servers, null, 2), { encoding: 'utf8', mode: 0o600 })

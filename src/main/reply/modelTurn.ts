@@ -22,6 +22,7 @@ import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
+import { askBeforeReading, goOffline } from './webChoice'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, planStage, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
@@ -220,8 +221,19 @@ function systemOf(live: Live, settings: Settings, status: OllamaStatus): string 
 }
 
 /**
- * The external functions for this reply. None with web search (what a page says must not reach a
- * program), with a model that is not kept here, in automations or from another device.
+ * Whether this reply can stop on a card: a chat message written in the computer's window, the only
+ * place where the buttons work. Without it, what needs a question stays closed with Web on.
+ *
+ * @param live - the reply
+ */
+function canAsk(live: Live): boolean {
+  const { request, conversation } = live
+  return live.toolsAllowed && request.mode === 'chat' && !request.rewrite && !conversation.automatic
+}
+
+/**
+ * The external functions for this reply. None with a model that is not kept here, in automations
+ * or from another device. With web search each call asks first: see `runMcpCall`.
  *
  * @param live - the reply
  * @param settings - the settings just read
@@ -229,10 +241,8 @@ function systemOf(live: Live, settings: Settings, status: OllamaStatus): string 
  * @returns the functions switched on
  */
 async function externalTools(live: Live, settings: Settings, status: OllamaStatus): Promise<OfferedTool[]> {
-  const { request, conversation } = live
-  const here = externalService(settings, request.model, status.remoti) === null
-  const plain = request.mode === 'chat' && !request.rewrite && !conversation.automatic
-  return live.toolsAllowed && plain && here && !live.web ? offeredTools(live.controller.signal) : []
+  const here = externalService(settings, live.request.model, status.remoti) === null
+  return canAsk(live) && here ? offeredTools(live.controller.signal) : []
 }
 
 /**
@@ -254,8 +264,9 @@ async function openAndCheck(live: Live): Promise<boolean> {
   }
   live.settings = checked.settings
   live.status = checked.status
-  live.calendar = calendarBlock(checked.settings, live.request.model, checked.status.remoti, live.web)
-  live.reminders = remindersBlock(checked.settings, live.request.model, checked.status.remoti, live.web)
+  const closedByWeb = live.web && !canAsk(live)
+  live.calendar = calendarBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
+  live.reminders = remindersBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
   live.events = live.canPropose && calendarWriteOn(checked.settings)
   live.coldStart = checked.coldStart
   const text = live.coldStart ? computerTexts().activity.loading(live.request.model) : 'Scrivo…'
@@ -421,7 +432,10 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
     return true
   }
   const offered = live.external.find((item) => item.name === call.function.name)
-  if (offered) return !(await runMcpCall(call, offered, context)).aborted
+  const asking = { ...context, web: live.web, goOffline: () => goOffline(live) }
+  if (offered) return !(await runMcpCall(call, offered, asking)).aborted
+  const asked = await askBeforeReading(live, call)
+  if (asked !== 'run') return asked === 'refused'
   const done = await runToolCall(call, {
     ...context,
     web: live.web,

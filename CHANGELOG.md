@@ -2,11 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 1.51.0 — 2026-12-10
 
 - **Piano prima:** con il nuovo tasto «Piano», accanto a Web, il modello scrive i passi e parte solo dopo «Vai». «Cambia» lo fa riscrivere, «No» lo lascia stare.
 - **Il piano:** quando una richiesta vuole più passi, il modello li scrive in un elenco sopra la risposta e li spunta mentre lavora. Quanto lo fa dipende dal modello.
-- **Strumenti esterni e Web:** con la ricerca web accesa, mentre scrivi un avviso dice che gli strumenti esterni non si usano e offre di spegnerla.
+- **Web, Calendario e strumenti insieme:** con la ricerca web accesa, prima di usare un programma esterno o leggere Calendario e promemoria la risposta si ferma e chiede: «Stacca il Web e usa», «Usa col Web» o «No». Prima non si usavano.
+- **Telefono:** i tasti sotto il campo occupano meno spazio.
 
 ## 1.50.1 — 2026-12-10
 

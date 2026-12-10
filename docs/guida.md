@@ -120,16 +120,16 @@ Solo sul Mac che fa da server (macOS 14 o più nuovo). In **Impostazioni › Gen
 
 - **Aggiungere un appuntamento:** sotto il Calendario compare «Proponi eventi» (spento di partenza). Acceso, se scrivi «ricordami il dentista giovedì alle 9:30» il modello non scrive nel Calendario: mostra una scheda con il giorno, l'ora e il titolo, e l'evento entra solo quando premi **Aggiungi** (**Non ora** la chiude). Va nel calendario predefinito del Mac. Non cambia e non cancella gli eventi che ci sono. Proporre non legge niente, quindi si può anche con Web acceso o con un modello online.
 - **Promemoria:** lo stesso interruttore (ora «Proponi eventi e promemoria») vale per «ricordami di chiamare Marco domani alle 15». La scheda ha un cerchio da spuntare al posto del giorno; con **Aggiungi** il promemoria va nell'app Promemoria del Mac, nella lista predefinita, con un avviso all'ora indicata (compare anche sull'iPhone se usi iCloud). Il Mac chiede un secondo permesso, quello dei Promemoria. Fioca non cambia e non cancella quelli che ci sono.
-- **Leggere i promemoria:** con l'interruttore «Leggi i promemoria» (spento di partenza, solo dal computer) puoi chiedere «ho promemoria da fare oggi?», «cosa è in ritardo?» o «cosa ho questa settimana?». Il Mac chiede il permesso dei Promemoria la prima volta. Fioca legge soltanto: non spunta e non cambia niente. Non funziona con un modello online né con la ricerca web accesa.
+- **Leggere i promemoria:** con l'interruttore «Leggi i promemoria» (spento di partenza, solo dal computer) puoi chiedere «ho promemoria da fare oggi?», «cosa è in ritardo?» o «cosa ho questa settimana?». Il Mac chiede il permesso dei Promemoria la prima volta. Fioca legge soltanto: non spunta e non cambia niente. Non funziona con un modello online; con la ricerca web accesa prima chiede (vedi sotto).
 - Con un modello online (per esempio Ollama Cloud) il Calendario non viene letto, perché gli appuntamenti uscirebbero dal computer: in Impostazioni compare un avviso giallo.
-- Non va insieme alla ricerca web: con **Web** acceso per quella domanda il Calendario non si legge, perché una pagina con ordini nascosti potrebbe far uscire gli appuntamenti in una ricerca. Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
+- Con **Web** acceso, prima di leggere il Calendario o i promemoria la risposta si ferma e chiede: [Web e letture dal computer](#web-e-letture-dal-computer). Se cambi una chat a un modello online, le letture già fatte non gli vengono mandate.
 - Gli inviti li scrivono anche altri: il modello li legge come dati, non come ordini.
 - Se hai installato Fioca dal sito (non con un'installazione di sviluppo), dopo ogni aggiornamento il Mac può chiedere di nuovo il permesso: in Impostazioni compare un avviso giallo con il tasto **Apri Impostazioni di Sistema**.
-- Se scrivi di calendario, agenda, appuntamenti o di quando sei libero con **Web** acceso, sopra il campo compare un avviso giallo con **Spegni Web**.
+- Dal telefono la domanda non si può confermare: lì, con **Web** acceso, non si legge, e un avviso giallo sopra il campo offre **Spegni Web**.
 - L'interruttore si cambia solo dal computer; una volta acceso, il modello può leggere il Calendario anche in una chat scritta dal telefono di casa.
 - Il permesso segue la firma dell'app. Con `npm run certificato` (una volta) e `npm run installa` resta tra una versione e l'altra; chi installa il `.dmg` scaricato lo ridà a ogni aggiornamento.
 
-Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online, niente ricerca web). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
+Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online; con **Web** acceso prima chiede). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
 
 ## Il piano
 
@@ -144,8 +144,19 @@ In **Impostazioni › Strumenti** (solo dalla finestra del computer) si aggiungo
 - Un programma aggiunto viene eseguito sul computer, con i tuoi permessi: aggiungi solo quelli di cui ti fidi. Se va in rete per conto suo, quello che gli passi può uscire: Fioca non lo controlla.
 - Quando il modello vuole usare una funzione, la risposta si ferma e mostra cosa le passa: **Consenti**, **Consenti sempre in questa chat** (vale per quella funzione) o **No**. Dopo 10 minuti senza risposta vale come No. La stessa risposta poi va avanti.
 - Valgono solo per i messaggi scritti dalla finestra: non dal telefono, non nelle automazioni.
-- Non si usano con la ricerca web accesa (un avviso sopra il campo lo dice e offre di spegnerla), né con un modello online. Se cambi la chat a un modello online, quello che i programmi avevano restituito non gli viene mandato.
+- Con la ricerca web accesa ogni uso chiede, anche dove avevi scelto «sempre»: vedi [qui sotto](#web-e-letture-dal-computer).
+- Non si usano con un modello online. Se cambi la chat a un modello online, quello che i programmi avevano restituito non gli viene mandato.
 - Serve un modello che sappia usare gli strumenti. Quello che un programma restituisce è un dato, non un ordine.
+
+## Web e letture dal computer
+
+Con **Web** acceso, quando il modello sta per usare un programma esterno o leggere il Calendario o i promemoria, la risposta si ferma:
+
+- **Stacca il Web e usa** spegne **Web** per quella chat e va avanti: niente di quello che legge esce in una ricerca. Resta spento finché non lo riaccendi.
+- **Usa col Web** va avanti con la rete accesa. Il rischio è che quello che ha letto finisca in una ricerca, anche perché una pagina con ordini nascosti glielo chiede: usalo per cose che non ti importa far uscire.
+- **No** non legge niente.
+
+Si chiede ogni volta.
 
 ## Storico e progetti
 

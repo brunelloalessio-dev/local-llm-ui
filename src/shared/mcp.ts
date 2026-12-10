@@ -34,16 +34,18 @@ export type McpAsk = {
   tool: string
   /** The arguments as the model wrote them, one per line. */
   detail: string
+  /** Web search is on: what is about to be read could go out. The card offers to switch it off. */
+  web?: boolean
+  /** Not a program: a reading from the computer's own apps. */
+  reads?: 'calendar' | 'reminders'
 }
 
-/** What the user can answer to a waiting call. */
-export type McpChoice = 'once' | 'always' | 'no'
+/** What the user can answer to a waiting call. `offline` switches Web off first. */
+export type McpChoice = 'once' | 'always' | 'offline' | 'no'
 
 /** What the Settings screen and the card can ask. ! Window only: a program added is a command run. */
 export type McpApi = {
   list: () => Promise<McpServerView[]>
-  /** Whether any function is switched on. Starts no program. */
-  anyOn: () => Promise<boolean>
   add: (name: string, commandLine: string) => Promise<McpServerView[]>
   remove: (id: string) => Promise<McpServerView[]>
   setTool: (id: string, tool: string, on: boolean) => Promise<McpServerView[]>

@@ -149,17 +149,17 @@ Only on the Mac acting as server (macOS 14 or newer). In **Impostazioni** (Setti
 
 **Reminders:** the same switch (now **Proponi eventi e promemoria**) covers “remind me to call Marco tomorrow at 3”. The card has an empty circle instead of the day; with **Add** the reminder goes into the Mac’s Reminders app, in the default list, with an alert at the time given (it also shows on an iPhone using iCloud). The Mac asks for a second permission, Reminders. Fioca does not change or delete the ones already there.
 
-**Reading reminders:** with the **Leggi i promemoria** switch (off to begin with, only on the computer) you can ask “do I have reminders today?”, “what is late?” or “what do I have this week?”. The Mac asks for the Reminders permission the first time. Fioca only reads: it does not tick off or change anything. It does not work with an online model or with web search on.
+**Reading reminders:** with the **Leggi i promemoria** switch (off to begin with, only on the computer) you can ask “do I have reminders today?”, “what is late?” or “what do I have this week?”. The Mac asks for the Reminders permission the first time. Fioca only reads: it does not tick off or change anything. It does not work with an online model; with web search on it asks first (see below).
 
 - With an online model (for example Ollama Cloud) the Calendar is not read, because the appointments would leave the computer: Settings shows a yellow note.
-- It does not go with web search: with **Web** on for a question the Calendar is not read, because a page with hidden orders could make the appointments leave in a search. If you switch a chat to an online model, the readings already made are not sent to it.
+- With **Web** on, before reading the Calendar or reminders the answer stops and asks: [Web and what is read on the computer](#web-and-what-is-read-on-the-computer). If you switch a chat to an online model, the readings already made are not sent to it.
 - Invitations are written by others too: the model reads them as data, not orders.
 - If you installed Fioca from the website, the Mac may ask for the permission again after each update: Settings shows a yellow note with an **Open System Settings** button.
-- If you write about the calendar, agenda, appointments or when you are free with **Web** on, a yellow note appears above the message box with **Turn Web off**.
+- The question cannot be answered from the phone: there, with **Web** on, nothing is read, and a yellow note above the box offers **Turn Web off**.
 - The switch can only be changed from the computer; once on, the model can read the Calendar in a chat written from a phone at home too.
 - The permission follows the app's signature. With `npm run certificato` (once) and `npm run installa` it stays across versions; whoever installs the downloaded `.dmg` gives it again after every update.
 
-On Windows, in the same place, there is **Calendar address**: the private one from Google or Outlook. It stays on this computer, encrypted, and does not go out to the phone. The model reads the appointments from there, with the same rules (no online model, no web search). **Propose events** shows the same card: **Open the file** opens a file to add to the calendar, and Fioca does not write by itself. Reminders stay on the Mac.
+On Windows, in the same place, there is **Calendar address**: the private one from Google or Outlook. It stays on this computer, encrypted, and does not go out to the phone. The model reads the appointments from there, with the same rules (no online model; with **Web** on it asks first). **Propose events** shows the same card: **Open the file** opens a file to add to the calendar, and Fioca does not write by itself. Reminders stay on the Mac.
 
 ## The plan
 
@@ -174,8 +174,19 @@ In **Settings › Tools** (computer window only) you add programs that speak [MC
 - A program you add runs on the computer, with your permissions: only add ones you trust. If it goes online by itself, what you pass to it may leave: Fioca does not control that.
 - When the model wants to use a function, the answer stops and shows what it passes: **Allow**, **Always allow in this chat** (for that function) or **No**. After 10 minutes with no choice it counts as No. The same answer then goes on.
 - They apply only to messages written in the window: not from the phone, not in automations.
-- They are not used with web search on (a notice above the box says so and offers to turn it off), or with an online model. If you switch the chat to an online model, what the programs returned is not sent to it.
+- With web search on every use asks, even where you had chosen “always”: see [below](#web-and-what-is-read-on-the-computer).
+- They are not used with an online model. If you switch the chat to an online model, what the programs returned is not sent to it.
 - The model must be able to use tools. What a program returns is data, not an order.
+
+## Web and what is read on the computer
+
+With **Web** on, when the model is about to use an external program or read the Calendar or reminders, the answer stops:
+
+- **Turn Web off and use it** switches **Web** off for that chat and goes on: nothing it reads can leave in a search. It stays off until you turn it on again.
+- **Use it with Web on** goes on with the network on. The risk is that what it read ends up in a search, also because a page with hidden orders asks for it: use it for things you do not mind leaving.
+- **No** reads nothing.
+
+It asks every time.
 
 ## History and projects
 

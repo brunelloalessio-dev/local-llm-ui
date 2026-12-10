@@ -34,5 +34,5 @@ export function waitForChoice(askId: string, signal: AbortSignal): Promise<McpCh
  * @param choice what the user pressed; anything unknown counts as «no»
  */
 export function choose(askId: unknown, choice: unknown): void {
-  waiting.get(String(askId))?.(choice === 'once' || choice === 'always' ? choice : 'no')
+  waiting.get(String(askId))?.(choice === 'once' || choice === 'always' || choice === 'offline' ? choice : 'no')
 }

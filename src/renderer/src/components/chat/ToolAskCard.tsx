@@ -4,7 +4,7 @@ import { useLanguage } from '../../language'
 
 /**
  * The card of an answer that has stopped to ask: which function of which program, with what, and
- * three answers. The buttons are only in the computer's window; other screens just read it.
+ * three answers (with Web on: switch it off, keep it, or no). The buttons are only in the computer's window; other screens just read it.
  *
  * @param props.message the answer being written
  * @returns the card, or nothing if no call is waiting
@@ -24,27 +24,34 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
 
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-sm font-medium">{words.ask(ask.tool, ask.server)}</p>
+      <p className="text-sm font-medium">
+        {ask.reads === 'calendar'
+          ? words.askCalendar
+          : ask.reads === 'reminders'
+            ? words.askReminders
+            : words.ask(ask.tool, ask.server)}
+      </p>
       {ask.detail && (
         <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-xs text-white/60">
           {ask.detail}
         </p>
       )}
+      {ask.web && <p className="mt-1 text-xs text-amber-200">{words.webWarning}</p>}
       {api && (
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => choose('once')}
+            onClick={() => choose(ask.web ? 'offline' : 'once')}
             className="tono rounded-full px-3 py-1 text-xs font-medium"
           >
-            {words.allow}
+            {ask.web ? words.offline : words.allow}
           </button>
           <button
             type="button"
-            onClick={() => choose('always')}
+            onClick={() => choose(ask.web ? 'once' : 'always')}
             className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/90"
           >
-            {words.always}
+            {ask.web ? words.online : words.always}
           </button>
           <button
             type="button"

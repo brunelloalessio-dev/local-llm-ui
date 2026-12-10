@@ -40,6 +40,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 - Puoi rifare una risposta con un altro modello, e «Dirama» copia la chat in una nuova per provare un'altra strada.
 - Tiene le chat in ordine, con ricerca, copie giornaliere (anche ogni settimana in una cartella che scegli) ed esportazione in Markdown o PDF.
 - Sul computer può usare **strumenti esterni** (programmi [MCP](https://modelcontextprotocol.io), per esempio per leggere una cartella di file): prima di usarli chiede il permesso. [Come si fa](docs/guida.md#strumenti-esterni).
+- Per le richieste a più passi scrive un **piano** e lo spunta mentre lavora; con il tasto **Piano** parte solo dopo il tuo «Vai». [Come funziona](docs/guida.md#il-piano).
 - Dall'iPhone, un Comando Rapido manda a Fioca il testo selezionato.
 - Legge le risposte ad alta voce.
 
@@ -77,7 +78,7 @@ Con una scheda video, o per provare altri modelli: [quale modello scegliere](doc
 
 ## Cosa resta tuo e cosa esce
 
-**Resta sul computer:** il modello, le chat, gli allegati, i progetti. Anche il Calendario e i Promemoria: si leggono solo con un modello che resta qui e senza la ricerca web per quella domanda.
+**Resta sul computer:** il modello, le chat, gli allegati, i progetti. Anche il Calendario e i Promemoria: si leggono solo con un modello che resta qui. Se la ricerca web è accesa, Fioca prima chiede: staccarla, usarla comunque o niente.
 
 **Esce su internet:**
 

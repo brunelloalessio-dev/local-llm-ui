@@ -28,6 +28,6 @@ export const reminders = {
   settings: {
     title: 'Leggi i promemoria',
     text: 'Il modello può leggere i promemoria ancora da fare nell’app Promemoria di questo Mac, solo quando glielo chiedi. Non li cambia e non ne spunta nessuno. Il Mac chiede il permesso la prima volta.',
-    noWeb: 'Non si usa insieme alla ricerca web, né con un modello online.'
+    noWeb: 'Non si usa con un modello online. Con la ricerca web accesa, prima chiede.'
   }
 }

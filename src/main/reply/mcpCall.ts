@@ -5,9 +5,9 @@ import type { Conversation, OllamaToolCall, Settings, ToolTrace, UiMessage } fro
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import type { OfferedTool } from '../mcp/offer'
-import { waitForChoice } from '../mcp/pending'
 import { callServer } from '../mcp/servers'
 import { saveConversation } from '../store'
+import { askOnAnswer } from './askCard'
 import type { Emit } from './running'
 
 type Context = {
@@ -16,6 +16,10 @@ type Context = {
   draft: UiMessage
   settings: Settings
   signal: AbortSignal
+  /** Web search is on at this moment: every call asks, and can switch it off. */
+  web: boolean
+  /** Switches Web off for this reply and for the chat. */
+  goOffline: () => void
 }
 
 /**
@@ -35,6 +39,7 @@ function argumentLines(args: Record<string, unknown>): string {
  * in the model's context.
  *
  * ! Nothing is called without a yes: from the card now, or «always in this chat» earlier.
+ * ! With Web on that earlier yes is not enough: it was given for a reply that could not go out.
  *
  * @param call the call, as the model wrote it
  * @param offered the function it names
@@ -46,7 +51,7 @@ export async function runMcpCall(
   offered: OfferedTool,
   context: Context
 ): Promise<{ aborted: boolean }> {
-  const { emit, conversation, draft, settings, signal } = context
+  const { emit, conversation, draft, settings, signal, web } = context
   const { server, tool } = offered
   const words = computerTexts().tools
   const args = call.function.arguments || {}
@@ -55,16 +60,11 @@ export async function runMcpCall(
   const detail = full.length > MCP_DETAIL_MAX ? `${full.slice(0, MCP_DETAIL_MAX)}…` : full
   const key = `${server.id}:${tool}`
 
-  if (!conversation.allowedTools?.includes(key)) {
-    const ask = { id: crypto.randomUUID(), server: server.name, tool, detail: full }
-    draft.toolAsk = ask
-    emit({ type: 'ask', conversationId: conversation.id, messageId: draft.id, ask })
-    emit({ type: 'activity', conversationId: conversation.id, text: words.waiting })
-    const choice = await waitForChoice(ask.id, signal)
-    if (choice === null || signal.aborted) return { aborted: true }
-    delete draft.toolAsk
-    emit({ type: 'ask', conversationId: conversation.id, messageId: draft.id })
-    if (choice === 'always') {
+  if (web || !conversation.allowedTools?.includes(key)) {
+    const choice = await askOnAnswer(context, { server: server.name, tool, detail: full, web })
+    if (choice === null) return { aborted: true }
+    if (choice === 'offline') context.goOffline()
+    if (choice === 'always' && !web) {
       conversation.allowedTools = [...(conversation.allowedTools ?? []), key]
       saveConversation(conversation)
     }

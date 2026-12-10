@@ -43,6 +43,7 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 - Redo an answer with another model, and «Dirama» (Branch) copies the chat into a new one to try another path.
 - Keep your chats in order, with search, daily copies (and a weekly one in a folder you choose) and export to Markdown or PDF.
 - On the computer, use **external tools** ([MCP](https://modelcontextprotocol.io) programs, for example to read a folder of files): it asks before using them. [How](docs/en/guide.md#external-tools).
+- For requests with several steps it writes a **plan** and ticks it as it works; with the **Plan** button it starts only after your «Go». [How it works](docs/en/guide.md#the-plan).
 - From the iPhone, a Shortcut sends the selected text to Fioca.
 - Read answers aloud.
 
@@ -80,7 +81,7 @@ If you have a graphics card, or want to try other models: [which model to choose
 
 ## What stays with you, and what leaves
 
-**Stays on your computer:** the model, the chats, the attachments, the projects. So do the Calendar and Reminders: they are read only with a model that stays here and without web search for that question.
+**Stays on your computer:** the model, the chats, the attachments, the projects. So do the Calendar and Reminders: they are read only with a model that stays here. If web search is on, Fioca asks first: turn it off, use it anyway, or nothing.
 
 **Goes out to the internet:**
 
