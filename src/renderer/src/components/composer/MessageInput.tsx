@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ClipboardEvent } from 'react'
+import type { SavedPrompt } from '../../../../shared/prompts'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
@@ -15,13 +16,25 @@ import { useSlashMenu } from './useSlashMenu'
  */
 export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; onProblem: (problem: string) => void }) {
   const { casella: labels } = useLanguage().testi
-  const { draft, onDraft } = useMessageBox()
+  const { draft, onDraft, onProcedure } = useMessageBox()
   const { status, busy } = useOpenChat()
   const { addPhotos } = useAttachments(onProblem)
   const canSend = useCanSend()
   const slash = useSlashMenu(draft)
   const ref = useRef<HTMLTextAreaElement>(null)
   const disabled = status?.online === false
+
+  /**
+   * Uses a prompt from the «/» menu: its text goes in the box; a procedure is chosen and the slash is cleared.
+   *
+   * @param prompt the one picked
+   */
+  function pick(prompt: SavedPrompt) {
+    if (prompt.procedure) {
+      onProcedure({ id: prompt.id, nome: prompt.nome })
+      onDraft('')
+    } else onDraft(prompt.testo)
+  }
 
   /**
    * Attaches a pasted picture; pasted text is left to the textarea.
@@ -49,7 +62,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
 
   return (
     <>
-      {slash.open && <SlashMenu items={slash.items} index={slash.index} onPick={(prompt) => onDraft(prompt.testo)} />}
+      {slash.open && <SlashMenu items={slash.items} index={slash.index} onPick={pick} />}
       <label className="sr-only" htmlFor="messaggio">
         {labels.messaggio}
       </label>
@@ -79,7 +92,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
             }
             if (items.length && (event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
               event.preventDefault()
-              onDraft(items[index].testo)
+              pick(items[index])
               return
             }
           }

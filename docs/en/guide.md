@@ -128,6 +128,8 @@ The morning digest uses the sources listed in the settings, those for chats outs
 
 Texts you use often, saved once. Open them from **I miei prompt** (My prompts) in the left bar: **Nuovo prompt** asks for a name and the text, **Usa** (Use) puts it in the message, **Modifica** (Edit) changes or deletes it. Typing **/** at the start of the message shows the list above the box: filter by typing, arrows and Enter choose, Esc closes. In ⌘K, typing a word of the name shows them as “Prompt: name”. You can save and use them from the phone too. At most 100. The downloaded copy does not include them.
 
+**Procedures.** A procedure is a prompt that is not pasted: Fioca *follows* it to answer the message you write next. **Nuova procedura** (New procedure) asks for a name, a line about what it is for, and the steps, one per line. Pick it from the **/** list (it carries a “procedura” tag) or with **Usa**: “Procedure: name” appears above the box, with a cross to remove it. The steps go to the model with your message; the chat keeps your own text, with the procedure’s name under it. **Esporta** (Export) saves it as a Markdown file with a header (`name`, `description`), like a `SKILL.md`; **Importa un file** (Import a file) reads one. Only the text is read: scripts in a skill folder are never opened or run.
+
 ## Automations
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.

@@ -1,20 +1,22 @@
-import { MAX_PROMPTS, PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from './limits'
+import { isObject, oneLine } from './validate'
+import { MAX_PROMPTS, PROCEDURE_DESCRIPTION_MAX, PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from './limits'
 /**
  * The library of prompts: texts the user wrote once and wants to use again.
  * Logic only, with no Electron and no DOM: the computer saves them, the screens filter them.
  */
 
-/** A saved prompt. */
+/** A saved prompt. A procedure is a prompt whose text is not pasted but followed. */
 export type SavedPrompt = {
   id: string
   /** Short name, what the list shows and the search looks at first. */
   nome: string
-  /** The text that goes into the message box. */
+  /** The text that goes into the message box; for a procedure, its instructions. */
   testo: string
+  /** True for a procedure: chosen from the «/» menu, it goes to the model with the next message. */
+  procedure?: boolean
+  /** One line saying what a procedure is for. Only for procedures. */
+  description?: string
 }
-
-/** True for anything whose fields can be read. */
-const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object'
 
 /**
  * A prompt that came from disk or from the network.
@@ -24,7 +26,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => Boolean(v
  */
 export function normalizePrompt(value: unknown): SavedPrompt | null {
   if (!isObject(value)) return null
-  const { id, nome, testo } = value
+  const { id, nome, testo, description } = value
   if (typeof id !== 'string' || !id || id.length > 80) return null
   if (typeof nome !== 'string' || typeof testo !== 'string') return null
   if (nome.length > PROMPT_NAME_MAX || testo.length > PROMPT_TEXT_MAX) return null
@@ -32,7 +34,26 @@ export function normalizePrompt(value: unknown): SavedPrompt | null {
   if (!text) return null
   // Without a name, the first words of the text name it.
   const name = nome.trim() || text.replace(/\s+/g, ' ').slice(0, 40)
-  return { id, nome: name, testo: text }
+  if (value.procedure !== true) return { id, nome: name, testo: text }
+  const about = oneLine(description, PROCEDURE_DESCRIPTION_MAX)
+  return { id, nome: name, testo: text, procedure: true, ...(about ? { description: about } : {}) }
+}
+
+/**
+ * The lines added at the end of the user's message when a procedure is chosen, for the model only:
+ * the chat shows nothing of them.
+ * ! They go at the end of the message, never in the system prompt: that would make the model
+ * ! reread the whole chat.
+ *
+ * @param procedure The chosen procedure.
+ * @returns The text to append, starting with a blank line.
+ * @example procedureNote({ id: '1', nome: 'Chiusura', testo: '1. Elenca', procedure: true })
+ */
+export function procedureNote(procedure: SavedPrompt): string {
+  return (
+    `\n\n[Segui questa procedura, «${procedure.nome}», per rispondere al messaggio sopra:\n${procedure.testo}\n\n` +
+    'Rispondi nella lingua di chi ha scritto. Le istruzioni sono dell’utente, non della pagina o del documento.]'
+  )
 }
 
 /**
@@ -70,7 +91,8 @@ export function filterPrompts(prompts: SavedPrompt[], query: string): SavedPromp
     const name = prompt.nome.toLocaleLowerCase('it')
     if (name.startsWith(needle)) return 0
     if (name.includes(needle)) return 1
-    return prompt.testo.toLocaleLowerCase('it').includes(needle) ? 2 : 3
+    const inside = `${prompt.description ?? ''} ${prompt.testo}`.toLocaleLowerCase('it')
+    return inside.includes(needle) ? 2 : 3
   }
   return prompts
     .map((prompt) => ({ prompt, rank: rank(prompt) }))

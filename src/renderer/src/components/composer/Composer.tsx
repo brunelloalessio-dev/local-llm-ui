@@ -10,6 +10,7 @@ import { CalendarWebNotice } from './CalendarWebNotice'
 import { DictationButton } from './DictationButton'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
+import { ProcedureChip } from './ProcedureChip'
 import { ModelMenu } from './ModelMenu'
 import { ModeMenu } from './ModeMenu'
 import { SendButton } from './SendButton'
@@ -42,6 +43,7 @@ export function Composer() {
     >
       <AttachedPhoto />
       <AttachedDocuments />
+      <ProcedureChip />
       {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
       <CalendarWebNotice />
       <MemoryNotice />

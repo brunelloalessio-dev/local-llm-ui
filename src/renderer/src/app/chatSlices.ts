@@ -105,6 +105,8 @@ function messageBoxSlice(composer: Composer, send: Actions['send']): MessageBox 
     onImages: composer.setPhoto,
     documents: composer.documents,
     onDocuments: composer.setDocuments,
+    procedure: composer.procedure,
+    onProcedure: composer.setProcedure,
     onSend: (text) => void send(text),
     onStop: () => window.lume.stopChat()
   }
@@ -323,7 +325,8 @@ function boxKey(input: SliceInput): string {
   const { draft, photo, documents } = input.screen.composer
   const pictures = photo.map((item) => item.length).join(',')
   const names = documents.map((document) => document.nome).join('\0')
-  return `${input.screen.streaming ? 1 : 0}\0${draft}\0${pictures}\0${names}`
+  const procedure = input.screen.composer.procedure?.id ?? ''
+  return `${input.screen.streaming ? 1 : 0}\0${draft}\0${pictures}\0${names}\0${procedure}`
 }
 
 /**

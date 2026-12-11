@@ -53,6 +53,8 @@ export const AUTOMATION_PROMPT_MAX = 4000
 export const PROMPT_NAME_MAX = 80
 /** Longest text of a saved prompt. */
 export const PROMPT_TEXT_MAX = 8000
+/** Longest one-line description of a procedure, as the «/» menu shows it. */
+export const PROCEDURE_DESCRIPTION_MAX = 160
 /**
  * Characters a shortcut may send in one question.
  * Longer is refused, so the command can say so instead of asking about a cut passage.

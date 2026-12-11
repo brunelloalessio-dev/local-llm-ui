@@ -100,6 +100,8 @@ Quello del mattino usa le fonti che stanno in Impostazioni, per le chat fuori da
 
 Testi che usi spesso, da salvare una volta. Si aprono da **I miei prompt**, nella barra a sinistra: **Nuovo prompt** chiede un nome e il testo, **Usa** lo mette nel messaggio, **Modifica** lo cambia o lo elimina. Scrivendo **/** all'inizio del messaggio compare l'elenco sopra il campo: si filtra scrivendo, frecce e Invio scelgono (Esc chiude). Con il ⌘K, scrivendo una parola del nome, compaiono come «Prompt: nome». Si salvano e si usano anche dal telefono. Al massimo 100. La copia scaricata non li comprende.
 
+**Procedure.** Una procedura è un prompt che non si incolla: Fioca la *segue* per rispondere al messaggio che scrivi dopo. **Nuova procedura** chiede un nome, una riga su a cosa serve e i passi, uno per riga. Si sceglie dall'elenco di **/** (porta l'etichetta «procedura») o da **Usa**: sopra il campo compare «Procedura: nome», con la croce per toglierla. I passi vanno al modello insieme al messaggio; nella chat resta il tuo testo, con il nome della procedura sotto. **Esporta** salva la procedura in un file Markdown con intestazione (`name`, `description`), come un `SKILL.md`; **Importa un file** ne legge uno. Si legge solo il testo: gli script di una cartella di skill non si aprono e non si eseguono.
+
 ## Automazioni
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.

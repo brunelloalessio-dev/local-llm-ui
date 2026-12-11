@@ -60,7 +60,8 @@ export function chatRequest(value: unknown): ChatStart | null {
     documenti: Array.isArray(attachments) ? attachments.filter(isAttachment).slice(0, MAX_ATTACHMENTS) : undefined,
     // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined,
-    rewrite: receivedRewrite(value.rewrite)
+    rewrite: receivedRewrite(value.rewrite),
+    procedureId: boundedText(value.procedureId, 80) || undefined
   }
 }
 

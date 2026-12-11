@@ -146,6 +146,7 @@ export function rewindLastTurn(id: string): {
   images: string[]
   documento: Conversation['messages'][number]['documento'] | null
   documenti: NonNullable<Conversation['messages'][number]['documenti']>
+  procedure?: { id: string; nome: string }
 } | null {
   const conversation = getConversation(id)
   if (!conversation) return null
@@ -161,6 +162,7 @@ export function rewindLastTurn(id: string): {
   const images = photosOf(conversation.messages[userIndex])
   const attachments = attachmentsOf(conversation.messages[userIndex])
   const firstAttachment = attachments[0] ?? null
+  const procedure = conversation.messages[userIndex].procedure
   conversation.messages = conversation.messages.slice(0, userIndex)
   // Find the last turn the user typed, skipping hidden nudges.
   // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.
@@ -177,7 +179,14 @@ export function rewindLastTurn(id: string): {
   conversation.contestoCompatto = conversation.transcript.some(isSummary)
   delete conversation.contestoToken
   saveConversation(conversation)
-  return { text, image: images[0] ?? null, images, documento: firstAttachment, documenti: attachments }
+  return {
+    text,
+    image: images[0] ?? null,
+    images,
+    documento: firstAttachment,
+    documenti: attachments,
+    ...(procedure ? { procedure } : {})
+  }
 }
 
 /**

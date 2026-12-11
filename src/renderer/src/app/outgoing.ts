@@ -68,6 +68,8 @@ export type OutgoingTurn = {
   assistantId: string
   attached: string[]
   versions?: ReplyVersion[]
+  /** The procedure the message follows, shown under it. */
+  procedure?: UiMessage['procedure']
 }
 
 /**
@@ -109,7 +111,8 @@ export function withOutgoing(current: PersistedState | null, turn: OutgoingTurn)
                 role: 'user' as const,
                 content: turn.content,
                 ...withPhotos(turn.attached),
-                ...withAttachments(turn.docs)
+                ...withAttachments(turn.docs),
+                ...(turn.procedure ? { procedure: turn.procedure } : {})
               },
               {
                 id: turn.assistantId,

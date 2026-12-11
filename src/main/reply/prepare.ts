@@ -2,11 +2,12 @@ import { documentBudget, tooLong } from '../../shared/documentParts'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { isCloudModel } from '../../shared/modelLocation'
 import type { ChatStart, Conversation, OllamaMessage, UiMessage } from '../../shared/types'
+import { procedureNote } from '../../shared/prompts'
 import { rewriteNote } from '../../shared/rewrite'
 import { computerTexts } from '../language'
 import { modelIsLoaded, ollamaStatus } from '../ollama'
 import { timeNow } from '../prompts'
-import { getSettings, saveConversation } from '../store'
+import { getPrompts, getSettings, saveConversation } from '../store'
 import { photoBase64, requestDocuments, requestVersions, titleFrom } from './request'
 
 /** Everything the reply needs once the user message and the empty answer are in the chat. */
@@ -48,7 +49,9 @@ export function prepareTurn(
   const photos = sentPhotos.map((url) => photoBase64(url) as string)
   const documents = requestDocuments(request)
   // The instruction to rewrite goes to the model only: the chat keeps the user's own words.
-  const note = request.rewrite ? rewriteNote(request.rewrite) : ''
+  // A procedure goes the same way. Only one the computer has saved: the request carries just its id.
+  const procedure = getPrompts().find((item) => item.procedure && item.id === request.procedureId)
+  const note = (request.rewrite ? rewriteNote(request.rewrite) : '') + (procedure ? procedureNote(procedure) : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
   // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.
@@ -66,7 +69,8 @@ export function prepareTurn(
     role: 'user',
     content: text,
     ...withPhotos(sentPhotos),
-    ...withAttachments(documents)
+    ...withAttachments(documents),
+    ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {})
   }
   const draft: UiMessage = {
     id: request.assistantId,

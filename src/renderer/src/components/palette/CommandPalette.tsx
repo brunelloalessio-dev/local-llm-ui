@@ -67,9 +67,9 @@ export function CommandPalette() {
   const promptCommands = prompts.map<PaletteItem>((prompt) => ({
     id: `prompt-${prompt.id}`,
     kind: 'command',
-    label: `${testi.prompts.paletteWord}: ${prompt.nome}`,
+    label: `${prompt.procedure ? testi.prompts.procedureWord : testi.prompts.paletteWord}: ${prompt.nome}`,
     icon: BookMarked,
-    run: () => onUse(prompt.testo)
+    run: () => onUse(prompt)
   }))
   return createPortal(
     <PaletteDialog

@@ -1,5 +1,8 @@
 import { useMemo, useReducer, useState } from 'react'
-import type { Attachment, Mode } from '../../../shared/types'
+import type { Attachment, Mode, UiMessage } from '../../../shared/types'
+
+/** The procedure chosen for the next message, if any. */
+export type ChosenProcedure = NonNullable<UiMessage['procedure']>
 
 /** Everything about the message being written, before it is sent. */
 export type ComposerState = {
@@ -11,6 +14,8 @@ export type ComposerState = {
   waiting: boolean
   /** Words to search for when a chat opens. */
   pendingSearch: string
+  /** The procedure the next message will follow, from the «/» menu. */
+  procedure: ChosenProcedure | null
 }
 
 export type ComposerAction =
@@ -20,9 +25,18 @@ export type ComposerAction =
   | { type: 'hint'; value: string }
   | { type: 'waiting'; value: boolean }
   | { type: 'search'; value: string }
-  | { type: 'fill'; draft: string; photo: string[]; documents: Attachment[] }
+  | { type: 'procedure'; value: ChosenProcedure | null }
+  | { type: 'fill'; draft: string; photo: string[]; documents: Attachment[]; procedure?: ChosenProcedure | null }
 
-export const EMPTY: ComposerState = { draft: '', photo: [], documents: [], hint: '', waiting: false, pendingSearch: '' }
+export const EMPTY: ComposerState = {
+  draft: '',
+  photo: [],
+  documents: [],
+  hint: '',
+  waiting: false,
+  pendingSearch: '',
+  procedure: null
+}
 
 /** Applies one change to the message being written. */
 export function composerReducer(state: ComposerState, action: ComposerAction): ComposerState {
@@ -39,8 +53,16 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       return { ...state, waiting: action.value }
     case 'search':
       return { ...state, pendingSearch: action.value }
+    case 'procedure':
+      return { ...state, procedure: action.value }
     case 'fill':
-      return { ...state, draft: action.draft, photo: action.photo, documents: action.documents }
+      return {
+        ...state,
+        draft: action.draft,
+        photo: action.photo,
+        documents: action.documents,
+        procedure: action.procedure ?? null
+      }
   }
 }
 
@@ -63,9 +85,10 @@ export function useComposer() {
       setHint: (value: string) => dispatch({ type: 'hint', value }),
       setWaiting: (value: boolean) => dispatch({ type: 'waiting', value }),
       setPendingSearch: (value: string) => dispatch({ type: 'search', value }),
-      fill: (draft: string, photo: string[], documents: Attachment[]) =>
-        dispatch({ type: 'fill', draft, photo, documents }),
-      clear: () => dispatch({ type: 'fill', draft: '', photo: [], documents: [] })
+      setProcedure: (value: ChosenProcedure | null) => dispatch({ type: 'procedure', value }),
+      fill: (draft: string, photo: string[], documents: Attachment[], procedure: ChosenProcedure | null = null) =>
+        dispatch({ type: 'fill', draft, photo, documents, procedure }),
+      clear: () => dispatch({ type: 'fill', draft: '', photo: [], documents: [], procedure: null })
     }),
     []
   )

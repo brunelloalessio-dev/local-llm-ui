@@ -46,6 +46,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - **Risparmiare:** 2 o 3 pezzi a chat, nessun subagente tranne il `critic`. Se lo strumento lo permette, si misura il limite all'inizio e alla fine e lo si dice.
 - **Niente attività a parte:** non si propongono nuove chat o schede. Il seguito va nel piano e nel prompt per la chat dopo.
 - **Prove pesanti solo alla consegna:** `e2e`, `controlla` completo e il `critic` si fanno una volta prima di consegnare, non a ogni passo: bloccano il computer di chi lavora. Durante il lavoro bastano `npm run guardrails` e le prove singole che servono.
+- **Prove sul secondo schermo:** `npm run e2e` sposta la finestra di prova sul secondo schermo, se c'è, così non copre il lavoro di chi usa il computer (`E2E_SCREEN=main` per tenerla sul principale). Per le prove a mano con `computer-use` vale lo stesso: si guarda lo schermo non usato.
 - **Programmi per le prove:** se serve installare qualcosa (LM Studio, Jan, un emulatore) lo si fa da soli, senza chiedere, e a fine prova lo si toglie, dicendo cosa si è messo e cosa si è tolto.
 - **Il modello locale resta spento:** scalda il Mac. Se una prova vera serve, si chiede: una domanda sola di pochi secondi. Anche build e copie di prova si fanno una alla volta.
 - **Modelli per le prove:** oltre a quello di tutti i giorni (`gemma4:26b-a4b-it-qat`), sul Mac si usano `qwen3.5:9b` per le prove leggere e `qwen2.5-coder:14b` per quelle sul codice. Vale la regola sopra: prima si chiede. Se un modello manca (`ollama list`), non si scarica senza chiedere.

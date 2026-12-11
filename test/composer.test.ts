@@ -33,3 +33,13 @@ test('the previous state is never changed in place', () => {
   composerReducer(EMPTY, { type: 'draft', value: 'x' })
   assert.deepEqual(EMPTY, before)
 })
+
+test('a procedure is chosen alone, put back by fill, and cleared by an empty fill', () => {
+  const chosen = { id: 'p1', nome: 'Chiusura' }
+  const picked = composerReducer(EMPTY, { type: 'procedure', value: chosen })
+  assert.deepEqual(picked.procedure, chosen)
+  assert.deepEqual({ ...picked, procedure: null }, EMPTY)
+  const refilled = composerReducer(EMPTY, { type: 'fill', draft: 'x', photo: [], documents: [], procedure: chosen })
+  assert.deepEqual(refilled.procedure, chosen)
+  assert.equal(composerReducer(picked, { type: 'fill', draft: '', photo: [], documents: [] }).procedure, null)
+})

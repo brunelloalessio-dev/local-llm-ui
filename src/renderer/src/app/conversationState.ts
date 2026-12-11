@@ -1,3 +1,4 @@
+import type { ChosenProcedure } from './useComposer'
 import type { Conversation, Attachment, PersistedState } from '../../../shared/types'
 
 /**
@@ -13,7 +14,14 @@ export type Pending = {
   daThinking?: number
 }
 /** A message as it was sent, kept so it can go back to the box or be sent again. */
-export type SentMessage = { conversationId: string; text: string; images: string[]; documenti: Attachment[] }
+export type SentMessage = {
+  conversationId: string
+  text: string
+  images: string[]
+  documenti: Attachment[]
+  /** The procedure it followed, to choose it again if the message goes back to the box. */
+  procedure?: ChosenProcedure
+}
 
 /**
  * Puts a new copy of a chat into the state, adding it if it was not there.

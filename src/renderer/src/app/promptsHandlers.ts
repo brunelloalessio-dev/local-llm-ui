@@ -14,6 +14,7 @@ export function promptsHandlers(
   prompts: SavedPrompt[],
   app: {
     setDraft: (text: string) => void
+    setProcedure: (procedure: { id: string; nome: string } | null) => void
     setSheet: (sheet: Sheet) => void
     setMenu: (open: boolean) => void
     mergeSnapshot: (state: PersistedState) => void
@@ -21,8 +22,9 @@ export function promptsHandlers(
 ): PromptsState {
   return {
     prompts,
-    onUse: (text) => {
-      app.setDraft(text)
+    onUse: (prompt) => {
+      if (prompt.procedure) app.setProcedure({ id: prompt.id, nome: prompt.nome })
+      else app.setDraft(prompt.testo)
       app.setSheet(null)
       app.setMenu(false)
       // After the sheet is gone, so that the box can take the focus.

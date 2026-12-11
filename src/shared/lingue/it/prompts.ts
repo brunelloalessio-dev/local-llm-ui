@@ -1,6 +1,6 @@
 export const prompts = {
   title: 'I miei prompt',
-  subtitle: 'Testi che usi spesso. Scrivi «/» nel messaggio per ritrovarli.',
+  subtitle: 'Testi e procedure che usi spesso. Scrivi «/» nel messaggio per ritrovarli.',
   none: 'Nessun prompt, per ora. Salva il primo.',
   newPrompt: 'Nuovo prompt',
   newTitle: 'Nuovo prompt',
@@ -27,5 +27,28 @@ export const prompts = {
   slashNone: 'Nessun prompt con queste parole.',
   slashEmpty: 'Nessun prompt salvato.',
   slashManage: 'Gestisci i prompt…',
-  slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere'
+  slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere',
+  /** Word before the name of a procedure in the quick jump. */
+  procedureWord: 'Procedura',
+  /** Small tag next to a procedure in the lists. */
+  procedureBadge: 'procedura',
+  newProcedure: 'Nuova procedura',
+  newProcedureTitle: 'Nuova procedura',
+  asProcedure: 'È una procedura',
+  procedureHint: 'Non si incolla nel messaggio: Fioca la segue per rispondere. Scrivi un passo per riga.',
+  description: 'A cosa serve',
+  descriptionPlaceholder: 'Per esempio: Prepara la chiusura del mese dai documenti allegati',
+  procedureTextPlaceholder:
+    'Per esempio:\n1. Leggi i documenti allegati.\n2. Elenca le scadenze.\n3. Scrivi un riassunto di cinque righe.',
+  /**
+   * The chosen procedure, above the message box and under a sent message.
+   * @param name Name of the procedure.
+   */
+  chosen: (name: string) => `Procedura: ${name}`,
+  removeProcedure: 'Togli la procedura',
+  importFile: 'Importa un file',
+  importEmpty: 'Il file è vuoto.',
+  importLong: 'Il file è troppo lungo.',
+  importDone: 'Procedura importata.',
+  exportFile: 'Esporta'
 }

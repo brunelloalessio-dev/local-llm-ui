@@ -2,7 +2,7 @@ import type { Testi } from '../it'
 
 export const prompts: Testi['prompts'] = {
   title: 'My prompts',
-  subtitle: 'Texts you use often. Type “/” in the message to find them.',
+  subtitle: 'Texts and procedures you use often. Type “/” in the message to find them.',
   none: 'No prompts yet. Save the first one.',
   newPrompt: 'New prompt',
   newTitle: 'New prompt',
@@ -24,5 +24,22 @@ export const prompts: Testi['prompts'] = {
   slashNone: 'No prompts with these words.',
   slashEmpty: 'No prompts saved.',
   slashManage: 'Manage prompts…',
-  slashKeys: '↑↓ to choose · Enter to use · Esc to close'
+  slashKeys: '↑↓ to choose · Enter to use · Esc to close',
+  procedureWord: 'Procedure',
+  procedureBadge: 'procedure',
+  newProcedure: 'New procedure',
+  newProcedureTitle: 'New procedure',
+  asProcedure: 'This is a procedure',
+  procedureHint: 'It is not pasted into the message: Fioca follows it to answer. Write one step per line.',
+  description: 'What it is for',
+  descriptionPlaceholder: 'For example: Prepares the month-end close from the attached documents',
+  procedureTextPlaceholder:
+    'For example:\n1. Read the attached documents.\n2. List the deadlines.\n3. Write a five-line summary.',
+  chosen: (name) => `Procedure: ${name}`,
+  removeProcedure: 'Remove the procedure',
+  importFile: 'Import a file',
+  importEmpty: 'The file is empty.',
+  importLong: 'The file is too long.',
+  importDone: 'Procedure imported.',
+  exportFile: 'Export'
 }

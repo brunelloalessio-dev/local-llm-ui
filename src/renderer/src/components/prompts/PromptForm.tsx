@@ -3,21 +3,25 @@ import { ChevronLeft } from 'lucide-react'
 import type { PromptResult } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { usePrompts } from './promptsState'
-import { PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from '../../../../shared/limits'
+import { PROCEDURE_DESCRIPTION_MAX, PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from '../../../../shared/limits'
 
 /**
- * The form of one prompt: name and text, with «Save» and, for a saved one, «Delete».
+ * The form of one prompt or procedure: name, text and, for a procedure, what it is for; with «Save» and,
+ * for a saved one, «Delete».
  *
  * @param props.id id of the prompt; a new one if none is saved with it
+ * @param props.asProcedure whether a new one starts as a procedure; a saved one keeps its kind
  * @param props.onDone goes back to the list
  * @returns the form
  */
-export function PromptForm({ id, onDone }: { id: string; onDone: () => void }) {
+export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedure: boolean; onDone: () => void }) {
   const { prompts, onState } = usePrompts()
   const texts = useLanguage().testi.prompts
   const saved = prompts.find((item) => item.id === id)
   const [name, setName] = useState(saved?.nome ?? '')
   const [text, setText] = useState(saved?.testo ?? '')
+  const [procedure, setProcedure] = useState(saved ? saved.procedure === true : asProcedure)
+  const [about, setAbout] = useState(saved?.description ?? '')
   const [errorText, setErrorText] = useState('')
 
   /**
@@ -42,7 +46,17 @@ export function PromptForm({ id, onDone }: { id: string; onDone: () => void }) {
   /** Saves, unless the text is empty. */
   async function save() {
     if (!text.trim()) return setErrorText(texts.missing)
-    if (await ask(() => window.lume.salvaPrompt({ id, nome: name, testo: text }))) onDone()
+    if (
+      await ask(() =>
+        window.lume.salvaPrompt({
+          id,
+          nome: name,
+          testo: text,
+          ...(procedure ? { procedure, description: about } : {})
+        })
+      )
+    )
+      onDone()
   }
 
   /** Deletes after asking. */
@@ -74,13 +88,32 @@ export function PromptForm({ id, onDone }: { id: string; onDone: () => void }) {
           className="field"
         />
       </label>
+      <label className="flex items-center gap-2 text-white/80">
+        <input type="checkbox" checked={procedure} onChange={(event) => setProcedure(event.target.checked)} />
+        {texts.asProcedure}
+      </label>
+      {procedure && (
+        <>
+          <p className="text-xs leading-5 text-white/50">{texts.procedureHint}</p>
+          <label className="block">
+            <span className="mb-1 block text-xs text-white/50">{texts.description}</span>
+            <input
+              value={about}
+              maxLength={PROCEDURE_DESCRIPTION_MAX}
+              placeholder={texts.descriptionPlaceholder}
+              onChange={(event) => setAbout(event.target.value)}
+              className="field"
+            />
+          </label>
+        </>
+      )}
       <label className="block">
         <span className="mb-1 block text-xs text-white/50">{texts.text}</span>
         <textarea
           value={text}
           maxLength={PROMPT_TEXT_MAX}
-          rows={6}
-          placeholder={texts.textPlaceholder}
+          rows={procedure ? 9 : 6}
+          placeholder={procedure ? texts.procedureTextPlaceholder : texts.textPlaceholder}
           onChange={(event) => {
             setErrorText('')
             setText(event.target.value)

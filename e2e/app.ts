@@ -149,6 +149,31 @@ function launch(folder: string, port: number): Promise<ElectronApplication> {
 }
 
 /**
+ * Moves the test window to a second screen, if there is one, so a run does not cover what the person
+ * at the computer is doing. With one screen, or with `E2E_SCREEN=main`, nothing changes.
+ *
+ * @param app The running app.
+ */
+async function moveToSecondScreen(app: ElectronApplication): Promise<void> {
+  if (process.env.E2E_SCREEN === 'main') return
+  await app
+    .evaluate(({ BrowserWindow, screen }) => {
+      const other = screen.getAllDisplays().find((display) => display.id !== screen.getPrimaryDisplay().id)
+      const win = BrowserWindow.getAllWindows()[0]
+      if (!other || !win) return
+      const { x, y, width, height } = other.workArea
+      const size = win.getBounds()
+      win.setBounds({
+        x: x + Math.max(0, Math.round((width - size.width) / 2)),
+        y: y + Math.max(0, Math.round((height - size.height) / 2)),
+        width: Math.min(size.width, width),
+        height: Math.min(size.height, height)
+      })
+    })
+    .catch(() => {})
+}
+
+/**
  * Marks the news as already seen, so that sheet does not cover what a test looks at.
  *
  * @param page Window or phone page, before or after it has loaded.
@@ -166,6 +191,7 @@ export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
     seed(folder, ollama.url, extra)
     const app = await launch(folder, port)
     const window = await app.firstWindow()
+    await moveToSecondScreen(app)
     if (!extra.news && !extra.firstStart) {
       await skipNews(window)
       await window.reload()

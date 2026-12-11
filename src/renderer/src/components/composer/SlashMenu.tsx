@@ -37,8 +37,17 @@ export function SlashMenu({
               }}
               className={`cursor-pointer rounded-xl px-3 py-2 ${at === index ? 'bg-white/10' : 'hover:bg-white/[0.06]'}`}
             >
-              <span className="block truncate text-sm">{prompt.nome}</span>
-              <span className="block truncate text-xs text-white/50">{prompt.testo}</span>
+              <span className="flex items-center gap-2 text-sm">
+                <span className="truncate">{prompt.nome}</span>
+                {prompt.procedure && (
+                  <span className="shrink-0 rounded-full bg-white/10 px-2 text-[11px] text-white/60">
+                    {texts.procedureBadge}
+                  </span>
+                )}
+              </span>
+              <span className="block truncate text-xs text-white/50">
+                {prompt.procedure ? prompt.description || prompt.testo : prompt.testo}
+              </span>
             </li>
           ))}
         </ul>

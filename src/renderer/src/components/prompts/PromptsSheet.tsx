@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Sheet } from '../common/Sheet'
 import { useLanguage } from '../../language'
 import { newId } from '../../newId'
+import { ImportProcedure } from './ImportProcedure'
 import { PromptForm } from './PromptForm'
+import { PromptRow } from './PromptRow'
 import { usePrompts } from './promptsState'
 
 /**
@@ -12,15 +14,23 @@ import { usePrompts } from './promptsState'
  * @returns the sheet
  */
 export function PromptsSheet() {
-  const { prompts, onUse } = usePrompts()
+  const { prompts } = usePrompts()
   const texts = useLanguage().testi.prompts
-  // The id of the prompt being edited; a new id for a new one; null for the list.
-  const [editing, setEditing] = useState<string | null>(null)
+  // The prompt being edited, or a new one (a new id); null for the list.
+  const [editing, setEditing] = useState<{ id: string; procedure: boolean } | null>(null)
 
   if (editing) {
     return (
-      <Sheet title={prompts.some((item) => item.id === editing) ? texts.edit : texts.newTitle}>
-        <PromptForm id={editing} onDone={() => setEditing(null)} />
+      <Sheet
+        title={
+          prompts.some((item) => item.id === editing.id)
+            ? texts.edit
+            : editing.procedure
+              ? texts.newProcedureTitle
+              : texts.newTitle
+        }
+      >
+        <PromptForm id={editing.id} asProcedure={editing.procedure} onDone={() => setEditing(null)} />
       </Sheet>
     )
   }
@@ -30,35 +40,30 @@ export function PromptsSheet() {
         {!prompts.length && <p className="py-3 text-white/55">{texts.none}</p>}
         <ul className="space-y-2">
           {prompts.map((prompt) => (
-            <li key={prompt.id} className="rounded-2xl bg-white/[0.05] p-3">
-              <span className="block truncate font-medium">{prompt.nome}</span>
-              <span className="mt-0.5 line-clamp-2 text-xs text-white/50">{prompt.testo}</span>
-              <span className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onUse(prompt.testo)}
-                  className="tono press rounded-full px-4 py-1.5 font-medium"
-                >
-                  {texts.use}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(prompt.id)}
-                  className="press rounded-full border border-white/20 px-4 py-1.5 hover:bg-white/10"
-                >
-                  {texts.edit}
-                </button>
-              </span>
-            </li>
+            <PromptRow
+              key={prompt.id}
+              prompt={prompt}
+              onEdit={() => setEditing({ id: prompt.id, procedure: prompt.procedure === true })}
+            />
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={() => setEditing(newId())}
-          className="press w-full rounded-full border border-dashed border-white/25 py-2.5 hover:bg-white/10"
-        >
-          + {texts.newPrompt}
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setEditing({ id: newId(), procedure: false })}
+            className="press flex-1 rounded-full border border-dashed border-white/25 py-2.5 hover:bg-white/10"
+          >
+            + {texts.newPrompt}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing({ id: newId(), procedure: true })}
+            className="press flex-1 rounded-full border border-dashed border-white/25 py-2.5 hover:bg-white/10"
+          >
+            + {texts.newProcedure}
+          </button>
+        </div>
+        <ImportProcedure />
       </div>
     </Sheet>
   )

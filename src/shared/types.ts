@@ -162,6 +162,8 @@ export type UiMessage = {
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
   modello?: string
+  /** The procedure the user chose with this message (user messages only). */
+  procedure?: { id: string; nome: string }
 }
 
 /** A tool call as the model asks for it, in Ollama's format. */
@@ -268,6 +270,8 @@ export type ChatStart = {
   versioni?: ReplyVersion[]
   /** Asks to redo the answer shorter, simpler or in another language. */
   rewrite?: Rewrite
+  /** Id of a saved procedure to follow in this answer; the computer reads its instructions. */
+  procedureId?: string
   /** Nobody is in front of the answer to say yes: the plan switch does not apply. */
   unattended?: boolean
   mode: Mode
@@ -330,6 +334,8 @@ type RewindResult = {
   images: string[]
   documento: Attachment | null
   documenti: Attachment[]
+  /** The procedure the message had, to put it back when the message is changed or retried. */
+  procedure?: { id: string; nome: string }
   state: PersistedState
 }
 

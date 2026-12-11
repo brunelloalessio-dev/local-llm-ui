@@ -30,6 +30,7 @@ export function AppShell() {
           PromptsContext,
           promptsHandlers(frame.state.prompts ?? [], {
             setDraft: frame.setDraft,
+            setProcedure: frame.setProcedure,
             setSheet: frame.setSheet,
             setMenu: frame.setMenu,
             mergeSnapshot: frame.mergeSnapshot

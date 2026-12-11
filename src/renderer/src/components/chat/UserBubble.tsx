@@ -45,6 +45,9 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
             </p>
           </details>
         ))}
+        {message.procedure && (
+          <p className="mb-1 text-xs text-white/50">{testi.prompts.chosen(message.procedure.nome)}</p>
+        )}
         {message.content}
       </div>
       {canEdit && (

@@ -255,7 +255,7 @@ export function useReplyEvents({
       const sent = lastSent.current
       lastSent.current = null
       endReply()
-      if (sent) composer.fill(sent.text, sent.images, sent.documenti)
+      if (sent) composer.fill(sent.text, sent.images, sent.documenti, sent.procedure ?? null)
       setNotice(event.message)
       resync()
       return
@@ -267,7 +267,7 @@ export function useReplyEvents({
       lastSent.current = null
       waitingRef.current = sent
       composer.setWaiting(true)
-      composer.fill(sent.text, sent.images, sent.documenti)
+      composer.fill(sent.text, sent.images, sent.documenti, sent.procedure ?? null)
       setDisconnected(true)
       return
     }

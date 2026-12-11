@@ -90,6 +90,7 @@ export function useBoundScreen(core: Core, session: Session, extras: Extras) {
     drag: core.swipe.drag,
     setMenu: core.swipe.setMenu,
     setDraft: core.composer.setDraft,
+    setProcedure: core.composer.setProcedure,
     setSheet: core.overlays.setSheet,
     mergeSnapshot: core.reply.mergeSnapshot,
     setStatus: core.setStatus,

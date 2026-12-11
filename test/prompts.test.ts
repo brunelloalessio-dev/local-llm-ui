@@ -2,7 +2,8 @@ import { MAX_PROMPTS, PROMPT_TEXT_MAX } from '../src/shared/limits'
 // Checks the library of prompts: what is accepted, how it is filtered and when the «/» menu opens.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { filterPrompts, normalizePrompt, normalizePrompts, slashQuery } from '../src/shared/prompts'
+import { filterPrompts, normalizePrompt, normalizePrompts, procedureNote, slashQuery } from '../src/shared/prompts'
+import { readProcedureFile, writeProcedureFile } from '../src/shared/procedureFile'
 
 test('a prompt needs an id and a text; without a name the first words name it', () => {
   assert.equal(normalizePrompt({ id: 'a', nome: 'x' }), null)
@@ -78,4 +79,91 @@ test('the warning about a page left out of memory is only for a message that is 
   assert.equal(namesPage('Riassumi il sito', pages), true)
   assert.equal(namesPage('e per le agenzie delle entrate?', pages), true)
   assert.equal(namesPage('Scrivimi una poesia sul mare', pages), false)
+})
+
+test('a procedure keeps its flag and a one-line description; a plain prompt keeps neither', () => {
+  const procedure = normalizePrompt({
+    id: 'p',
+    nome: 'Chiusura',
+    testo: '1. Leggi\n2. Somma',
+    procedure: true,
+    description: '  Chiude   il\nmese '
+  })
+  assert.deepEqual(procedure, {
+    id: 'p',
+    nome: 'Chiusura',
+    testo: '1. Leggi\n2. Somma',
+    procedure: true,
+    description: 'Chiude il mese'
+  })
+  assert.deepEqual(normalizePrompt({ id: 'a', nome: 'x', testo: 'y', description: 'z', procedure: 'yes' }), {
+    id: 'a',
+    nome: 'x',
+    testo: 'y'
+  })
+  assert.equal(normalizePrompt({ id: 'a', nome: 'x', testo: 'y', procedure: true })?.description, undefined)
+})
+
+test('the filter also looks at the description of a procedure', () => {
+  const library = [
+    { id: '1', nome: 'Chiusura', testo: '1. Leggi', procedure: true, description: 'Prepara il bilancio' },
+    { id: '2', nome: 'Altro', testo: 'Altro' }
+  ]
+  assert.deepEqual(
+    filterPrompts(library, 'bilancio').map((item) => item.id),
+    ['1']
+  )
+})
+
+test('the note for the model carries the name and the steps, and says whose they are', () => {
+  const note = procedureNote({ id: '1', nome: 'Chiusura', testo: '1. Leggi', procedure: true })
+  assert.ok(note.startsWith('\n\n['))
+  assert.ok(note.includes('«Chiusura»') && note.includes('1. Leggi'))
+  assert.ok(note.includes('lingua di chi ha scritto'))
+})
+
+test('a file with a header gives name, description and steps', () => {
+  const read = readProcedureFile(
+    '---\nname: chiusura-del-mese\ndescription: "Chiude: il mese"\n---\n\n1. Leggi\n2. Somma\n'
+  )
+  assert.deepEqual(read, {
+    ok: true,
+    nome: 'Chiusura del mese',
+    description: 'Chiude: il mese',
+    testo: '1. Leggi\n2. Somma'
+  })
+})
+
+test('a file without a header is named by its first line; an empty or too long one is refused', () => {
+  const read = readProcedureFile('Riassumi in tre punti\nPoi elenca le scadenze')
+  assert.equal(read.ok && read.nome, 'Riassumi in tre punti')
+  assert.deepEqual(readProcedureFile('---\nname: x\n---\n  \n'), { ok: false, why: 'empty' })
+  assert.deepEqual(readProcedureFile('y'.repeat(PROMPT_TEXT_MAX + 1)), { ok: false, why: 'long' })
+})
+
+test('a procedure written to a file reads back the same', () => {
+  const original = {
+    id: '1',
+    nome: 'Chiusura del mese',
+    testo: '1. Leggi',
+    procedure: true,
+    description: 'Chiude: il mese'
+  }
+  const file = writeProcedureFile(original)
+  assert.equal(file.name, 'chiusura-del-mese')
+  const read = readProcedureFile(file.content)
+  assert.deepEqual(read, { ok: true, nome: 'Chiusura del mese', description: 'Chiude: il mese', testo: '1. Leggi' })
+})
+
+test('a header with a folded description, or an empty header, is read', () => {
+  const folded = readProcedureFile(
+    '---\nname: a\ndescription: >\n  Prepara il\n  riepilogo\nlicense: MIT\n---\n1. Leggi'
+  )
+  assert.deepEqual(folded, { ok: true, nome: 'A', description: 'Prepara il riepilogo', testo: '1. Leggi' })
+  assert.deepEqual(readProcedureFile('---\n---\nSomma i conti'), {
+    ok: true,
+    nome: 'Somma i conti',
+    description: '',
+    testo: 'Somma i conti'
+  })
 })

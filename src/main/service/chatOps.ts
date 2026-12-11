@@ -77,6 +77,7 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
         images: result?.images ?? [],
         documento: result?.documento ?? null,
         documenti: result?.documenti ?? [],
+        procedure: result?.procedure,
         state: snapshot(caller)
       }
     }

@@ -4,8 +4,8 @@ import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 import { TESTI, type Testi } from './lingue/index'
-import { BACKUP_CHATS_MAX, BACKUP_MESSAGES_MAX, BACKUP_TURNS_MAX, MAX_PHOTOS } from './limits'
-import { cutText } from './validate'
+import { BACKUP_CHATS_MAX, BACKUP_MESSAGES_MAX, BACKUP_TURNS_MAX, MAX_PHOTOS, PROMPT_NAME_MAX } from './limits'
+import { boundedText, cutText, isObject } from './validate'
 
 /** The modes accepted from a backup. */
 const KNOWN_MODES = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
@@ -107,8 +107,17 @@ function uiMessage(value: unknown): UiMessage | null {
       : undefined,
     memoria: row.memoria,
     versioni: replyVersions(row.versioni),
-    modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined
+    modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
+    procedure: procedureOn(row.procedure)
   }
+}
+
+/** The procedure a user message carries, if its two texts are there. */
+function procedureOn(value: unknown): UiMessage['procedure'] {
+  if (!isObject(value)) return undefined
+  const id = boundedText(value.id, 80)
+  const nome = boundedText(value.nome, PROMPT_NAME_MAX)
+  return id && nome ? { id, nome } : undefined
 }
 
 /**

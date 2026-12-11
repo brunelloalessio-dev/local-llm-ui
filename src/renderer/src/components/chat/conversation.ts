@@ -1,7 +1,7 @@
 // What the chat screen receives from the app, sliced by topic so that no component has to pass it down.
 // The app provides each slice; a component takes only the ones it needs.
 import { createContext, useContext, type Context } from 'react'
-import type { Attachment, Conversation, OllamaStatus, Rewrite } from '../../../../shared/types'
+import type { Attachment, Conversation, OllamaStatus, Rewrite, UiMessage } from '../../../../shared/types'
 
 /** The open chat and what the model is doing in it. */
 export type OpenChat = {
@@ -26,6 +26,9 @@ export type MessageBox = {
   onImages: (images: string[]) => void
   documents: Attachment[]
   onDocuments: (documents: Attachment[]) => void
+  /** The procedure the next message follows, chosen from the «/» menu; null for none. */
+  procedure: NonNullable<UiMessage['procedure']> | null
+  onProcedure: (procedure: NonNullable<UiMessage['procedure']> | null) => void
   /** Sends the given text, or the draft. */
   onSend: (text?: string) => void
   /** Stops the answer. */

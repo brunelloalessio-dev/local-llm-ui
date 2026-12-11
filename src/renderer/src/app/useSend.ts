@@ -6,7 +6,7 @@ import type { Conversation, Attachment, PersistedState, ReplyVersion, Rewrite } 
 import { newId } from '../newId'
 import type { SentMessage } from './conversationState'
 import { absorbNamedFiles, keptReplies, withOutgoing } from './outgoing'
-import type { Composer } from './useComposer'
+import type { ChosenProcedure, Composer } from './useComposer'
 import type { ReplyState } from './useReplyEvents'
 
 /** What `deliver` needs from the screen. The hook keeps the ref; the rest is already in its arguments. */
@@ -31,6 +31,7 @@ type SendEnv = {
  * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
  * @param versions Earlier answers to keep, when retrying.
  * @param rewrite Asks for the answer to be redone shorter, simpler or translated.
+ * @param chosen The procedure to follow when `text` is given; with no text, the one chosen in the box is used.
  * @returns Resolves when the message is handed to the computer, or right away if nothing was sent.
  * @example void deliver(env, 'Hello', undefined, [], null) // text only
  */
@@ -41,7 +42,8 @@ async function deliver(
   images?: string[],
   attachedDocs?: Attachment[] | null,
   versions?: ReplyVersion[],
-  rewrite?: Rewrite
+  rewrite?: Rewrite,
+  chosen?: ChosenProcedure
 ) {
   const { state, setState, composer, reply, reading, waitingRef, lastSent } = env
   const { streaming, setStreaming, streamingRef, setActivity, setNotice } = reply
@@ -49,6 +51,8 @@ async function deliver(
   let attached = images === undefined ? photo : images
   let docs = attachedDocs === undefined ? documents : attachedDocs || []
   const content = (text ?? draft).trim()
+  // ! Only the box and a redo carry a procedure: a suggestion from the model never does.
+  const procedure = text === undefined ? (composer.procedure ?? undefined) : chosen
   const base = source ?? state
   if ((!content && !attached.length && !docs.length) || streaming || !base) return
   // ! Only for what is typed in the box: a suggestion from the model must never open files.
@@ -72,10 +76,12 @@ async function deliver(
   const assistantId = newId()
   const conversationId = conversation.id
   composer.clear()
+  // A suggestion from the model is not the message the procedure was chosen for: it stays chosen.
+  if (text !== undefined && composer.procedure) composer.setProcedure(composer.procedure)
   setHint('')
   setWaiting(false)
   waitingRef.current = null
-  lastSent.current = { conversationId, text: content, images: attached, documenti: docs }
+  lastSent.current = { conversationId, text: content, images: attached, documenti: docs, procedure }
   setNotice('')
   streamingRef.current = { conversationId, messageId: assistantId }
   setStreaming({ conversationId, messageId: assistantId })
@@ -93,7 +99,8 @@ async function deliver(
       userId,
       assistantId,
       attached,
-      versions
+      versions,
+      procedure
     })
   )
   window.lume.startChat({
@@ -107,6 +114,7 @@ async function deliver(
     documenti: docs.length ? docs : undefined,
     versioni: versions?.length ? versions : undefined,
     rewrite,
+    procedureId: procedure?.id,
     mode,
     model,
     webSearch
@@ -155,6 +163,7 @@ export function useSend({
    * @param attachedDocs Documents to send; omitted means the attached ones, null means none.
    * @param versions Earlier answers to keep, when retrying.
    * @param rewrite Asks for the answer to be redone shorter, simpler or translated.
+   * @param chosen The procedure to follow, for a redo or a message sent again.
    * @returns The same promise as `deliver`.
    */
   function send(
@@ -163,7 +172,8 @@ export function useSend({
     images?: string[],
     attachedDocs?: Attachment[] | null,
     versions?: ReplyVersion[],
-    rewrite?: Rewrite
+    rewrite?: Rewrite,
+    chosen?: ChosenProcedure
   ) {
     return deliver(
       { state, setState, composer, reply, reading: readingRef, waitingRef, lastSent },
@@ -172,7 +182,8 @@ export function useSend({
       images,
       attachedDocs,
       versions,
-      rewrite
+      rewrite,
+      chosen
     )
   }
 
@@ -181,7 +192,7 @@ export function useSend({
     if (!active || streaming) return
     const result = await window.lume.rewindLastTurn(active.id)
     mergeSnapshot(result.state, active.id)
-    composer.fill(result.text || '', photosOf(result), attachmentsOf(result))
+    composer.fill(result.text || '', photosOf(result), attachmentsOf(result), result.procedure ?? null)
   }
 
   /**
@@ -206,7 +217,15 @@ export function useSend({
       setState(base)
       return
     }
-    await send(result.text || '', base, photosOf(result), docs, kept, rewrite && { ...rewrite, previous })
+    await send(
+      result.text || '',
+      base,
+      photosOf(result),
+      docs,
+      kept,
+      rewrite && { ...rewrite, previous },
+      result.procedure
+    )
   }
 
   return { send, editLast, retryLast }

@@ -8,8 +8,11 @@ import { useProvided } from '../chat/conversation'
 export type PromptsState = {
   /** Saved prompts, in the order they were created. */
   prompts: SavedPrompt[]
-  /** Puts the text in the message box, closes what is open and focuses the box. */
-  onUse: (text: string) => void
+  /**
+   * Uses a prompt, closes what is open and focuses the box: a prompt puts its text in the box;
+   * a procedure is chosen for the next message and the box is left as it is.
+   */
+  onUse: (prompt: SavedPrompt) => void
   /** Opens the sheet where they are written and changed. */
   onManage: () => void
   /** Receives the new state after each operation. */
