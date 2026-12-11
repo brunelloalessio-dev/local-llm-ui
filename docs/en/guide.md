@@ -234,7 +234,11 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 
 The address `fioca://ask?text=…` opens Fioca with the question already written in an empty chat: **it does not send by itself**, you press Enter, so a link cannot make the model work for you. For example `fioca://ask?text=Summarise%20my%20notes`. Use it from Shortcuts (the **Open URL** action), a note or another app. It works on the installed app, on Mac and Windows.
 
-**The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. If another app already uses the same shortcut, Fioca leaves it to that app.
+**Timers.** Write “remind me in 30 minutes” (from 1 minute to 24 hours): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it. Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise day or hour use a reminder or an event.
+
+**Sharing a chat from the Mac.** In the menu under an answer, **Send with AirDrop…** opens the Mac's share menu with the chat as a PDF.
+
+**The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. You can change the keys in Settings › General (**Quick window shortcut**, or “None”). If another app already uses the same keys, Fioca leaves them to that app: pick others.
 
 When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).
 
@@ -265,6 +269,17 @@ Opened from the icon, only the clock and the battery remain around the app. If y
 If `answer` is empty, the key `errore` says why. If the shortcut stops waiting, open Fioca: the chat is there anyway.
 
 With the **code** on: in Settings › Phone, copy the link. In the shortcut add a header `Authorization` with value `Bearer ` followed by the part of the link after `accesso=`.
+
+**Four ready-made shortcuts.** They all have the same shape as **Ask Fioca** (steps 2–6): only the text you send changes. Instead of **Shortcut Input**, put the text below by hand in the `text` field; for the first one add **Dictate Text** first and use its result.
+
+| Shortcut name | Text of the `text` field | Where to use it |
+| --- | --- | --- |
+| **Ask Fioca by voice** | the result of **Dictate Text** | Siri (“Hey Siri, ask Fioca by voice”), Action button, Apple Watch |
+| **What do I have today?** | `What do I have in my calendar today?` | Siri, Home Screen, Watch |
+| **Summarise my notes** | `Summarise in five lines the notes I give you.` + **Clipboard** | Share Sheet, Mac |
+| **Quick digest** | `Give me a digest of today’s news on my topics.` | Siri, Home Screen |
+
+“What do I have today?” reads the Calendar only if it is on in Settings and the chat is not using the Web. On an iPhone the shortcut stops waiting after a while: for the digest, open Fioca, the chat is there anyway. On the Mac you can also use the **Open URL** action with `fioca://ask?text=…`, which writes the question without sending it.
 
 **Android.** In **Chrome** open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), press **Installa l'app** (Install the app), or use the menu's «Add to Home screen», and allow access to the local network.
 

@@ -8,6 +8,7 @@ import { compactConversation, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
 import { decideProposal } from '../proposalDecision'
 import { decideEvent } from '../eventDecision'
+import { cancelTimer } from '../timers'
 import {
   createConversation,
   decideMemory,
@@ -122,6 +123,11 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
         boundedText(body.messageId, 80),
         body.scelta === 'vai' ? 'vai' : 'no'
       )
+      return { ok, state: snapshot(caller) }
+    },
+
+    annullaTimer: (body, caller) => {
+      const ok = cancelTimer(boundedText(body.conversationId, 80), boundedText(body.messageId, 80))
       return { ok, state: snapshot(caller) }
     },
 

@@ -235,6 +235,9 @@ export function forkConversation(id: string, messageId: string): Conversation | 
   // Every card of the copy, not only the last: an older one still open could add the event twice.
   for (const item of copy.messages)
     if (item.calendarEvent?.state === 'proposed') item.calendarEvent = { ...item.calendarEvent, state: 'dropped' }
+  // A timer belongs to the chat that set it: the copy must not ring a second time.
+  for (const item of copy.messages)
+    if (item.timer?.state === 'running') item.timer = { ...item.timer, state: 'cancelled' }
   delete copy.contestoToken
   copy.contestoCompatto = copy.transcript.some(isSummary)
   data.conversations.unshift(copy)

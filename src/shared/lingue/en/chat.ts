@@ -50,6 +50,15 @@ export const chat: typeof model = {
   answerName: 'answer',
   exportMarkdown: 'Export .md',
   exportChat: 'Export the chat (.md)',
+  shareChat: 'Send with AirDrop…',
+  timer: {
+    title: 'Timer',
+    left: (minutes: number) => (minutes === 1 ? '1 minute left' : `${minutes} minutes left`),
+    at: (time: string) => `Rings at ${time}`,
+    cancel: 'Cancel',
+    done: 'The timer is up.',
+    cancelled: 'Timer cancelled.'
+  },
   exportChatPdf: 'Export the chat (.pdf)',
   chatName: 'chat',
   more: 'More',

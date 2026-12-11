@@ -21,6 +21,7 @@ export const SERVER_ONLY_FIELDS = [
   'apiKey',
   'calendarUrl',
   'apriAllAvvio',
+  'quickShortcut',
   'calendarOn',
   'calendarWriteOn',
   'remindersOn',

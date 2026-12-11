@@ -48,6 +48,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:export', defaultName, content),
   exportPdf: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
+  shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('share:chat', defaultName, content),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickWatchedFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:watchedFolder'),

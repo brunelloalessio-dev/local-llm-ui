@@ -1,4 +1,6 @@
 import type { SceltaLingua } from './lingue/index'
+import type { QuickShortcut } from './quickShortcut'
+import type { TimerOnMessage } from './timer'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
@@ -63,6 +65,8 @@ export type Settings = {
   planFirst: boolean
   /** Fioca opens by itself when the computer is switched on. */
   apriAllAvvio: boolean
+  /** The keys that open the small window: one of a few fixed choices, or off. Only on this computer. */
+  quickShortcut: QuickShortcut
   /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
   calendarOn: boolean
   /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
@@ -158,6 +162,8 @@ export type UiMessage = {
   automazione?: ProposalOnMessage
   /** An event the model proposed for the Calendar in this answer, and what was decided. */
   calendarEvent?: EventOnMessage
+  /** A timer the model set in this answer. */
+  timer?: TimerOnMessage
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
   /** Earlier answers to the same turn, most recent last. */
@@ -435,6 +441,8 @@ export type LumeApi = {
     scelta: 'crea' | 'no' | 'cambia'
   ) => Promise<AutomationResult>
   /** Answers the card of a proposed Calendar event: add it or drop it. */
+  /** Cancels a timer still running; the answer is the state, as for the other cards. */
+  annullaTimer: (conversationId: string, messageId: string) => Promise<AutomationResult>
   decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
@@ -468,6 +476,8 @@ export type LumeApi = {
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
   /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
   exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
+  /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
+  shareChat: (defaultName: string, content: string) => Promise<ExportResult>
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>

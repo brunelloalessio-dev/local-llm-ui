@@ -5,6 +5,7 @@ export const computer: Testi['computer'] = {
   // Title of a chat that starts with a photo and no words.
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'Your answer is ready.',
+  timerRang: (text: string) => (text ? `⏰ Timer is up: ${text}` : '⏰ The timer is up.'),
   photoTitle: 'Photo',
   menu: {
     updates: 'Check for updates…',

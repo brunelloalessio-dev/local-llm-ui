@@ -6,6 +6,7 @@
  */
 import { linguaValida } from './lingue/index'
 import { VALID_TIME } from './digest'
+import { isQuickShortcut } from './quickShortcut'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import {
   ASK_TEXT_MAX,
@@ -120,6 +121,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   think: isBoolean,
   planFirst: isBoolean,
   apriAllAvvio: isBoolean,
+  quickShortcut: isQuickShortcut,
   calendarOn: isBoolean,
   calendarWriteOn: isBoolean,
   remindersOn: isBoolean,

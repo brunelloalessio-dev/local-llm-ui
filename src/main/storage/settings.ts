@@ -5,6 +5,7 @@ import { defaultPython } from '../paths'
 import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
+import { isQuickShortcut } from '../../shared/quickShortcut'
 import { AUTO_COPY_FOLDER_MAX } from '../../shared/limits'
 import { isModelStay } from '../../shared/modelStay'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
@@ -44,6 +45,7 @@ export function defaultSettings(): Settings {
     think: false,
     planFirst: false,
     apriAllAvvio: false,
+    quickShortcut: 'default',
     calendarOn: false,
     calendarWriteOn: false,
     remindersOn: false,
@@ -123,6 +125,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     think: Boolean(src.think),
     planFirst: Boolean(src.planFirst),
     apriAllAvvio: Boolean(src.apriAllAvvio),
+    quickShortcut: isQuickShortcut(src.quickShortcut) ? src.quickShortcut : base.quickShortcut,
     calendarOn,
     calendarWriteOn: Boolean(src.calendarWriteOn),
     remindersOn: Boolean(src.remindersOn),

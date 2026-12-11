@@ -1,6 +1,7 @@
 // The small window that opens with a shortcut, over any app: one line to ask, the answer below.
-import { BrowserWindow, app, globalShortcut, screen } from 'electron'
+import { BrowserWindow, globalShortcut, screen } from 'electron'
 import { join } from 'node:path'
+import { quickAccelerator, type QuickShortcut } from '../shared/quickShortcut'
 
 /** Width of the window and the height of the line alone, in pixels. */
 const WIDTH = 680
@@ -8,8 +9,9 @@ const LINE_HEIGHT = 88
 /** The tallest it grows to hold an answer. */
 const MAX_HEIGHT = 480
 
-/** The shortcut: ⌥Space on the Mac, Ctrl+Alt+Space elsewhere (Alt+Space is the window menu there). */
-const SHORTCUT = process.platform === 'darwin' ? 'Alt+Space' : 'CommandOrControl+Alt+Space'
+const onMac = process.platform === 'darwin'
+/** The accelerator now registered, null when the shortcut is off or another app owns it. */
+let registered: string | null = null
 
 let quick: BrowserWindow | null = null
 
@@ -97,8 +99,26 @@ export function forwardToQuick(payload: unknown): void {
   if (quick && !quick.isDestroyed() && quick.isVisible()) quick.webContents.send('chat:event', payload)
 }
 
-/** Registers the global shortcut. It is left alone if another app already owns it. */
-export function registerQuickShortcut(): void {
-  globalShortcut.register(SHORTCUT, toggleQuick)
-  app.on('will-quit', () => globalShortcut.unregisterAll())
+/**
+ * Registers the global shortcut chosen in the settings, dropping the one registered before.
+ * It is left alone if another app already owns it.
+ *
+ * @param choice - the saved choice
+ * @returns false when the keys are taken by another app
+ */
+export function registerQuickShortcut(choice: QuickShortcut): boolean {
+  const accelerator = quickAccelerator(choice, onMac)
+  const old = registered
+  if (accelerator && accelerator !== old && !globalShortcut.register(accelerator, toggleQuick)) {
+    // The new keys are taken by another app: the old ones stay as they were.
+    return false
+  }
+  if (old && old !== accelerator) globalShortcut.unregister(old)
+  registered = accelerator
+  return true
+}
+
+/** The shortcut to unregister when the app quits. */
+export function unregisterQuickShortcut(): void {
+  globalShortcut.unregisterAll()
 }

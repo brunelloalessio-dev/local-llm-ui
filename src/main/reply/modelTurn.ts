@@ -23,6 +23,7 @@ import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
+import { TIMER_TOOLS, isTimerCall, runTimerCall } from './timerCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
@@ -347,7 +348,7 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
         process.platform === 'darwin' && live.events
       ),
       ...live.external.map((offered) => offered.def),
-      ...(live.canPropose ? PLAN_TOOLS : [])
+      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS] : [])
     ],
     {
       signal: live.controller.signal,
@@ -414,6 +415,10 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   if (live.planOnly) {
     const content = 'Non eseguito: scrivi prima il piano e aspetta il sì.'
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content })
+    return true
+  }
+  if (live.canPropose && isTimerCall(call)) {
+    runTimerCall(call, context)
     return true
   }
   const offered = live.external.find((item) => item.name === call.function.name)

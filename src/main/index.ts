@@ -5,7 +5,15 @@
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
 import { boundedText } from '../shared/validate'
-import { forwardToQuick, hideQuick, registerQuickShortcut, resizeQuick, toggleQuick } from './quickWindow'
+import {
+  forwardToQuick,
+  hideQuick,
+  registerQuickShortcut,
+  resizeQuick,
+  toggleQuick,
+  unregisterQuickShortcut
+} from './quickWindow'
+import { quickAccelerator, type QuickShortcut } from '../shared/quickShortcut'
 import { longReplyChat, noteWindowReply } from './longReply'
 import { startAddresses } from './openAddress'
 import {
@@ -38,6 +46,8 @@ import { inspectPaths } from './computerFiles'
 import { choose } from './mcp/pending'
 import { addServer, listServers, removeServer, setTool, stopServers } from './mcp/servers'
 import { exportChatPdf } from './exportPdf'
+import { shareChat } from './shareChat'
+import { startTimers, type Rang } from './timers'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
 import { SETUP } from './setup'
@@ -149,10 +159,28 @@ function drawMenus(): void {
   const { menu, tooltip } = trayMenu(
     showWindow,
     () => app.quit(),
-    onMac ? { ask: toggleQuick, newChat: () => sendCommand('new-chat') } : null
+    onMac
+      ? {
+          ask: toggleQuick,
+          newChat: () => sendCommand('new-chat'),
+          keys: quickAccelerator(getSettings().quickShortcut, true)
+        }
+      : null
   )
   tray.setToolTip(tooltip)
   tray.setContextMenu(menu)
+}
+
+// Set when the store is loaded, in `registerQuickShortcut` below: the settings are not read yet here.
+let quickChoice: QuickShortcut | null = null
+
+/** Moves the global shortcut when the choice in the settings changed, and redraws the menu that shows its keys. */
+function applyQuickShortcut(): void {
+  const choice = getSettings().quickShortcut
+  if (choice === quickChoice) return
+  quickChoice = choice
+  registerQuickShortcut(choice)
+  drawMenus()
 }
 
 /** Brings the window to the front, creating it if closed. */
@@ -200,6 +228,19 @@ function notifyFinished({ automazione: automation, chatId }: Finished): void {
   // It opens that very chat, even if the click comes the next day.
   notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
   notifications.set(automation.id, notification)
+  notification.show()
+}
+
+/**
+ * Notifies that a timer set in a chat ran out, if the window is behind.
+ *
+ * @param rang - the chat and what it was for
+ */
+function notifyTimer({ chatId, text }: Rang): void {
+  if (!Notification.isSupported() || mainWindow?.isFocused()) return
+  const notification = new Notification({ title: 'Fioca', body: computerTexts().computer.timerRang(text) })
+  notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
+  notifications.set(`timer:${chatId}:${Date.now()}`, notification)
   notification.show()
 }
 
@@ -280,8 +321,11 @@ app.whenReady().then(() => {
   onLanguageChange(drawMenus)
   startAutomations(notifyFinished)
   startAutoCopy()
+  startTimers(notifyTimer)
   subscribe(notifyLongReply)
-  registerQuickShortcut()
+  quickChoice = getSettings().quickShortcut
+  registerQuickShortcut(quickChoice)
+  app.on('will-quit', unregisterQuickShortcut)
   startAddresses((text) => sendCommand(`ask:${text}`), toggleQuick)
   setTimeout(() => void checkForUpdates(mainWindow, false), 4000)
   app.on('activate', () => {
@@ -301,7 +345,10 @@ app.on('before-quit', () => {
 })
 
 // The channels the window's preload talks to follow.
-const service = createService(() => applyNetwork())
+const service = createService(() => {
+  applyNetwork()
+  applyQuickShortcut()
+})
 
 ipcMain.handle('operazione', (_event, name: OperationName, body: Body) => {
   if (!Object.hasOwn(service, name)) throw new Error(computerTexts().errors.unknownOperation)
@@ -382,6 +429,10 @@ ipcMain.on('chat:stop', () => {
 
 ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown) =>
   exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content)
+)
+
+ipcMain.handle('share:chat', (event, defaultName: unknown, content: unknown) =>
+  shareChat(BrowserWindow.fromWebContents(event.sender), defaultName, content)
 )
 
 ipcMain.handle('dialog:export', async (event, defaultName: string, content: string) => {

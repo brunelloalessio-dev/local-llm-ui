@@ -203,7 +203,11 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 
 L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in una chat vuota: **non parte da sola**, la mandi tu con Invio, così un link non fa lavorare il modello al posto tuo. Per esempio `fioca://chiedi?testo=Riassumi%20gli%20appunti`. Lo puoi usare da Comandi Rapidi (azione **Apri URL**), da una nota o da un'altra app. Funziona sull'app installata, su Mac e su Windows.
 
-**La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Se un'altra app usa già la stessa scorciatoia, Fioca la lascia a lei.
+**Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 24 ore): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre. I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un giorno o un'ora precisa usa un promemoria o un evento.
+
+**Condividere una chat dal Mac.** Nel menu sotto una risposta, **Manda con AirDrop…** apre la condivisione del Mac con la chat in PDF.
+
+**La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Puoi cambiare i tasti in Impostazioni › Generali (**Scorciatoia della finestra rapida**, anche «Nessuna»). Se un'altra app usa già gli stessi tasti, Fioca li lascia a lei: scegline altri.
 
 Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la finestra non è in primo piano, arriva una notifica: toccandola si apre la chat. Dal telefono e dalle automazioni non arriva (le automazioni hanno già la loro).
 
@@ -234,6 +238,17 @@ Aperta dall'icona restano solo l'ora e la batteria. Se vedi ancora i tasti di Sa
 Se `answer` è vuoto, la chiave `errore` dice perché. Se il comando smette di aspettare, apri Fioca: la chat c’è lo stesso.
 
 Con il **codice** acceso: in Impostazioni › Telefono copia il link. Nel comando aggiungi l’intestazione `Authorization` con valore `Bearer ` seguito dal pezzo del link dopo `accesso=`.
+
+**Quattro comandi pronti.** Hanno tutti la stessa forma di **Chiedi a Fioca** (passi 2–6): cambia solo il testo che mandi. Al posto di **Input delle scorciatoie** metti il testo qui sotto, scritto a mano nel campo `text`; per il primo aggiungi prima **Detta testo** e usa il suo risultato.
+
+| Nome del comando | Testo del campo `text` | Dove si usa |
+| --- | --- | --- |
+| **Chiedi a Fioca a voce** | il risultato di **Detta testo** | Siri («Ehi Siri, chiedi a Fioca a voce»), tasto Azione, Apple Watch |
+| **Cosa ho oggi?** | `Cosa ho oggi in agenda?` | Siri, Home, Watch |
+| **Riassumi gli appunti** | `Riassumi in cinque righe gli appunti che ti do.` + **Appunti** (la clipboard) | Foglio di condivisione, Mac |
+| **Digest al volo** | `Fammi un digest delle notizie di oggi sui miei argomenti.` | Siri, Home |
+
+«Cosa ho oggi?» legge il Calendario solo se è acceso in Impostazioni e la chat non usa il Web. Su un iPhone il comando smette di aspettare dopo un po': per il digest apri Fioca, la chat c’è lo stesso. Dal Mac puoi anche usare l’azione **Apri URL** con `fioca://chiedi?testo=…`, che scrive la domanda senza mandarla.
 
 **Android.** In **Chrome** apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** (o dal menu «Aggiungi a schermata Home») e consenti la rete locale.
 

@@ -139,7 +139,7 @@ export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it
 
 /**
  * A model (or server) without tools rejects the whole request. If the calculator was
- * (with the proposal of an automation and the plan, which do not need the web either) the only tool, the request is sent again without it, so that with the web off there
+ * (with the proposal of an automation, the plan and the timer, which do not need the web either) the only tool, the request is sent again without it, so that with the web off there
  * is still an answer.
  *
  * @param tools Tools sent with the request.
@@ -155,6 +155,7 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
           tool.function.name === 'proponi_automazione' ||
           tool.function.name === 'scrivi_piano' ||
           tool.function.name === 'passo_fatto' ||
+          tool.function.name === 'imposta_timer' ||
           tool.function.name === 'leggi_calendario' ||
           tool.function.name === 'leggi_promemoria'
       )

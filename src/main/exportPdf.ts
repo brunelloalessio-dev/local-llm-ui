@@ -76,6 +76,36 @@ async function pdfFailed(parent: BrowserWindow | null, message: string): Promise
 }
 
 /**
+ * Prints the chat to PDF bytes with a hidden page. Nothing is asked over the network.
+ *
+ * @param content the chat as Markdown
+ * @returns the PDF
+ * @throws when the page cannot be printed, or prints nothing
+ */
+export async function chatPdfBytes(content: unknown): Promise<Buffer> {
+  const texts = computerTexts().computer.save
+  const dir = mkdtempSync(join(app.getPath('temp'), 'fioca-pdf-'))
+  let page: BrowserWindow | null = null
+  try {
+    page = hiddenPage()
+    const html = chatPdfHtml(chatPdfSource(content, EXPORT_PDF_MAX, texts.pdfCut))
+    writeFileSync(join(dir, 'chat.html'), html, 'utf8')
+    await page.loadFile(join(dir, 'chat.html'))
+    const pdf = await page.webContents.printToPDF(PDF_OPTIONS)
+    if (!pdf.length) throw new Error('empty')
+    return pdf
+  } finally {
+    if (page && !page.isDestroyed()) page.destroy()
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+/** The file name for a PDF made to be shared. @param name the chat's title @returns the name, ending in `.pdf` */
+export function sharedPdfName(name: unknown): string {
+  return pdfName(name, computerTexts().computer.save.chatFile)
+}
+
+/**
  * Saves the chat as a PDF, from the window only. A hidden page is printed; nothing is asked over the network.
  *
  * @param parent the window the dialogs belong to
@@ -91,22 +121,11 @@ export async function exportChatPdf(
   const texts = computerTexts().computer.save
   const file = await pickPdfFile(parent, pdfName(defaultName, texts.chatFile), texts.chat)
   if (!file) return { ok: false, canceled: true }
-  const dir = mkdtempSync(join(app.getPath('temp'), 'fioca-pdf-'))
-  let page: BrowserWindow | null = null
   try {
-    page = hiddenPage()
-    const html = chatPdfHtml(chatPdfSource(content, EXPORT_PDF_MAX, texts.pdfCut))
-    writeFileSync(join(dir, 'chat.html'), html, 'utf8')
-    await page.loadFile(join(dir, 'chat.html'))
-    const pdf = await page.webContents.printToPDF(PDF_OPTIONS)
-    if (!pdf.length) throw new Error('empty')
-    writeFileSync(file, pdf)
+    writeFileSync(file, await chatPdfBytes(content))
     return { ok: true, path: file }
   } catch {
     await pdfFailed(parent, texts.pdfFailed)
     return { ok: false }
-  } finally {
-    if (page && !page.isDestroyed()) page.destroy()
-    rmSync(dir, { recursive: true, force: true })
   }
 }

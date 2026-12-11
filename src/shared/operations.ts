@@ -68,6 +68,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/piano',
     corpo: fields('conversationId', 'messageId', 'scelta')
   },
+  annullaTimer: {
+    metodo: 'POST',
+    percorso: '/api/conversations/timer',
+    corpo: fields('conversationId', 'messageId')
+  },
   decidiEvento: {
     metodo: 'POST',
     percorso: '/api/conversations/evento',

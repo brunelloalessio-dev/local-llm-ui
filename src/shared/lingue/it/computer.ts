@@ -6,6 +6,7 @@ export const computer = {
   photoTitle: 'Foto',
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'La risposta è pronta.',
+  timerRang: (text: string) => (text ? `⏰ Timer scaduto: ${text}` : '⏰ Il timer è scaduto.'),
   menu: {
     updates: 'Cerca aggiornamenti…',
     quit: 'Esci da Fioca',

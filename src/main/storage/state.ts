@@ -13,6 +13,7 @@ export let data: PersistedState = {
     think: false,
     planFirst: false,
     apriAllAvvio: false,
+    quickShortcut: 'default',
     calendarOn: false,
     calendarWriteOn: false,
     remindersOn: false,

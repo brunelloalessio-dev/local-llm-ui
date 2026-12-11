@@ -102,6 +102,11 @@ export const REMINDERS_MAX_ITEMS = 60
 /** Longest title, place and notes of an event the model proposes for the Calendar (the helper clips at the same numbers). */
 export const EVENT_TITLE_MAX = 160
 export const EVENT_NOTES_MAX = 1000
+/** Timers in a chat: the shortest and longest wait in minutes, the length of the text, and how many may run at once. */
+export const TIMER_MIN_MINUTES = 1
+export const TIMER_MAX_MINUTES = 1440
+export const TIMER_TEXT_MAX = 200
+export const TIMER_MAX_RUNNING = 10
 /** Longest event the model can propose, in minutes: a day. */
 export const EVENT_MAX_MINUTES = 1440
 /** Lines a note needs before Fioca offers to tidy it. The message in the languages says this number. */

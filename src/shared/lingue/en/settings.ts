@@ -17,6 +17,11 @@ export const impostazioni: Testi['impostazioni'] = {
     nome: 'Open Fioca at startup',
     nota: 'After a restart your phone finds it and the digest starts without opening it by hand.'
   },
+  scorciatoia: {
+    nome: 'Quick window shortcut',
+    nota: 'The keys that open the bar to ask from any app. If nothing happens, another app already owns them: pick others.',
+    nessuna: 'None'
+  },
   ragiona: {
     nome: 'Think before answering',
     nota: 'More careful but slower answers. It is the same “Think” button under the message.'

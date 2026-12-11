@@ -55,6 +55,15 @@ export const chat = {
   exportMarkdown: 'Esporta .md',
   exportChat: 'Esporta la chat (.md)',
   exportChatPdf: 'Esporta la chat (.pdf)',
+  shareChat: 'Manda con AirDrop…',
+  timer: {
+    title: 'Timer',
+    left: (minutes: number) => (minutes === 1 ? 'Manca 1 minuto' : `Mancano ${minutes} minuti`),
+    at: (time: string) => `Suona alle ${time}`,
+    cancel: 'Annulla',
+    done: 'Il timer è scaduto.',
+    cancelled: 'Timer annullato.'
+  },
   chatName: 'chat',
   more: 'Altro',
   shorter: 'Più corta',

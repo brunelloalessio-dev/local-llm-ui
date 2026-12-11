@@ -26,6 +26,7 @@ export type ComposerAction =
   | { type: 'waiting'; value: boolean }
   | { type: 'search'; value: string }
   | { type: 'procedure'; value: ChosenProcedure | null }
+  | { type: 'append'; text: string }
   | { type: 'fill'; draft: string; photo: string[]; documents: Attachment[]; procedure?: ChosenProcedure | null }
 
 export const EMPTY: ComposerState = {
@@ -36,6 +37,19 @@ export const EMPTY: ComposerState = {
   waiting: false,
   pendingSearch: '',
   procedure: null
+}
+
+/**
+ * Adds a line under what is already written, keeping it.
+ *
+ * @param draft What is in the message box.
+ * @param text The line to add.
+ * @returns The two joined by a line break, or just `text` if the box was empty.
+ * @example appendLine('Ciao', 'Come stai?') // 'Ciao\nCome stai?'
+ */
+export function appendLine(draft: string, text: string): string {
+  const kept = draft.trimEnd()
+  return kept ? `${kept}\n${text}` : text
 }
 
 /** Applies one change to the message being written. */
@@ -55,6 +69,8 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       return { ...state, pendingSearch: action.value }
     case 'procedure':
       return { ...state, procedure: action.value }
+    case 'append':
+      return { ...state, draft: appendLine(state.draft, action.text) }
     case 'fill':
       return {
         ...state,
@@ -88,6 +104,7 @@ export function useComposer() {
       setProcedure: (value: ChosenProcedure | null) => dispatch({ type: 'procedure', value }),
       fill: (draft: string, photo: string[], documents: Attachment[], procedure: ChosenProcedure | null = null) =>
         dispatch({ type: 'fill', draft, photo, documents, procedure }),
+      append: (text: string) => dispatch({ type: 'append', text }),
       clear: () => dispatch({ type: 'fill', draft: '', photo: [], documents: [], procedure: null })
     }),
     []

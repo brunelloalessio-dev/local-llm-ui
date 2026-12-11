@@ -122,6 +122,7 @@ export function useChatActions({
 
   /**
    * A question that came from outside (the address `fioca://chiedi`): written in an empty chat, never sent.
+   * What was already written stays, the question goes under it.
    * ! The person presses enter: a link must not start the model on its own.
    *
    * @param text The question.
@@ -130,7 +131,7 @@ export function useChatActions({
     overlays.setSheet(null)
     setMenu(false)
     if (!(await emptyChatId())) return
-    composer.fill(text, [], [])
+    composer.append(text)
   }
 
   /**

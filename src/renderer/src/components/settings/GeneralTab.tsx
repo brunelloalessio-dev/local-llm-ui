@@ -10,6 +10,7 @@ import { Switch } from './Switch'
 import { CalendarSetting } from './CalendarSetting'
 import { CalendarFeedSetting } from './CalendarFeedSetting'
 import { LinkRow } from './LinkRow'
+import { QuickShortcutRow } from './QuickShortcutRow'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
@@ -44,6 +45,7 @@ export function GeneralTab() {
             <Switch checked={Boolean(form.apriAllAvvio)} onChange={(on) => set('apriAllAvvio', on)} />
           </Toggle>
         )}
+        {onServer && <QuickShortcutRow />}
         <Toggle name={t.ragiona.nome} note={t.ragiona.nota}>
           <Switch checked={form.think} onChange={(on) => set('think', on)} />
         </Toggle>

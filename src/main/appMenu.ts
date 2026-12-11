@@ -85,13 +85,13 @@ export function setAppMenu({ checkUpdates, send }: MenuActions): void {
 export function trayMenu(
   open: () => void,
   quit: () => void,
-  extra: { ask: () => void; newChat: () => void } | null = null
+  extra: { ask: () => void; newChat: () => void; keys: string | null } | null = null
 ): { menu: Menu; tooltip: string } {
   const texts = computerTexts().computer.tray
   const menu = Menu.buildFromTemplate([
     ...(extra
       ? ([
-          { label: texts.ask, accelerator: 'Alt+Space', registerAccelerator: false, click: extra.ask },
+          { label: texts.ask, accelerator: extra.keys ?? undefined, registerAccelerator: false, click: extra.ask },
           { label: texts.newChat, click: extra.newChat }
         ] as MenuItemConstructorOptions[])
       : []),

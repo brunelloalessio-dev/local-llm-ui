@@ -15,6 +15,11 @@ export const impostazioni = {
     nome: 'Apri Fioca all’accensione',
     nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.'
   },
+  scorciatoia: {
+    nome: 'Scorciatoia della finestra rapida',
+    nota: 'I tasti che aprono la barra per chiedere da qualsiasi app. Se non succede niente, li tiene già un’altra app: scegline altri.',
+    nessuna: 'Nessuna'
+  },
   ragiona: {
     nome: 'Ragiona prima di rispondere',
     nota: 'Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.'

@@ -43,3 +43,9 @@ test('a procedure is chosen alone, put back by fill, and cleared by an empty fil
   assert.deepEqual(refilled.procedure, chosen)
   assert.equal(composerReducer(picked, { type: 'fill', draft: '', photo: [], documents: [] }).procedure, null)
 })
+
+test('append keeps what was written and puts the new line under it', () => {
+  const written = composerReducer(EMPTY, { type: 'draft', value: 'Ciao  \n' })
+  assert.equal(composerReducer(written, { type: 'append', text: 'Come stai?' }).draft, 'Ciao\nCome stai?')
+  assert.equal(composerReducer(EMPTY, { type: 'append', text: 'Come stai?' }).draft, 'Come stai?')
+})

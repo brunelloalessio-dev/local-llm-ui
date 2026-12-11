@@ -24,17 +24,22 @@ function chatExportItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
    * Writes the chat, as Markdown or as PDF.
    *
    * @param asPdf true for the PDF
+   * @param share true to hand the PDF to the Mac share menu (AirDrop…) instead of a file
    */
-  const save = (asPdf: boolean) => {
+  const save = (asPdf: boolean, share = false) => {
     const conversation = view.conversation
     if (!conversation || conversation.messages.length === 0) return
     const name = conversation.title || labels.chatName
     const text = chatText(conversation, labels)
-    void (asPdf ? window.lume.exportPdf(name, text) : window.lume.exportMarkdown(name, text))
+    if (share) void window.lume.shareChat(name, text)
+    else void (asPdf ? window.lume.exportPdf(name, text) : window.lume.exportMarkdown(name, text))
   }
   return [
     { label: labels.exportChat, onPick: () => save(false) },
-    ...(window.lume.kind === 'remote' ? [] : [{ label: labels.exportChatPdf, onPick: () => save(true) }])
+    ...(window.lume.kind === 'remote' ? [] : [{ label: labels.exportChatPdf, onPick: () => save(true) }]),
+    ...(window.lume.kind !== 'remote' && /Mac/.test(navigator.platform)
+      ? [{ label: labels.shareChat, onPick: () => save(true, true) }]
+      : [])
   ]
 }
 
