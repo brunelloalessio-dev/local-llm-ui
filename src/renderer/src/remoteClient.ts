@@ -213,8 +213,10 @@ export function findServer(): Promise<string | null> {
  * @returns The address that answers, or null.
  */
 export async function recheckServer(): Promise<string | null> {
-  // A page served by Fioca talks to its own address, even on another port.
-  if (location.protocol === 'http:' && (await isAlive(location.origin))) return location.origin
+  // A page served by Fioca talks to its own address, even on another port. Over https only through
+  // Tailscale (`.ts.net`): the public page on https must keep looking for the computer.
+  const servedByFioca = location.protocol === 'http:' || location.hostname.endsWith('.ts.net')
+  if (servedByFioca && (await isAlive(location.origin))) return location.origin
   const saved = localStorage.getItem(SERVER_KEY)
   return firstAlive([...(saved ? [saved] : []), ...KNOWN_URLS])
 }
@@ -571,6 +573,8 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     shareChat: async () => ({ ok: false }),
     macServiceState: async () => false,
     setMacService: async () => false,
+    tailscaleState: async () => ({ kind: 'missing', address: '', error: '', funnel: false }),
+    setTailscale: async () => ({ kind: 'missing', address: '', error: '', funnel: false }),
     pickCopyFolder: async () => null,
     icloudCopyFolder: async () => null,
     autoCopyStatus: async () => ({ last: null, error: '' }),

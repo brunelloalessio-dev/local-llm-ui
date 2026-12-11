@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.58.0 — 2026-12-11
+
+- **Indirizzo sicuro (https) con Tailscale:** in Impostazioni › Telefono, un interruttore dà a Fioca un indirizzo https sul tuo computer (Tailscale è gratis per uso personale). Serve per microfono, notifiche e Face ID sul telefono; l'indirizzo senza https resta com'è.
+- **Dettatura sul telefono:** quando non c'è, il messaggio dice di usare il microfono della tastiera.
+
 ## 1.57.1 — 2026-12-11
 
 - **Ricerca approfondita più decisa:** se il modello risponde dopo una sola ricerca e senza aprire pagine, Fioca gli chiede di cercare con altre parole e di leggere più fonti (al massimo due richieste).

@@ -4,6 +4,7 @@ import { join } from 'path'
 import type { ExportResult } from '../shared/types'
 // Loaded here because both are Mac-only helpers for the window: they register the calls of the Services entry and of the text reader.
 import './macService'
+import './tailscale'
 import './visionText'
 import { chatPdfBytes, sharedPdfName } from './exportPdf'
 

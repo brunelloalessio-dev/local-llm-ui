@@ -246,6 +246,8 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
 
+**Secure address (https) with Tailscale.** In Settings › Phone, **Secure address (https) with Tailscale** gives Fioca an https address on the computer. It is needed for the microphone, notifications and Face ID on the phone, which browsers block on plain `http`. Tailscale is free for personal use: it needs its account (and the app on the computer and the phone) and “HTTPS Certificates” turned on in its admin page. With the switch on, Fioca shows the address to open on the phone with Tailscale on; the Home Screen icon has to be added again from that address. The address without https keeps working.
+
 **Scanned PDFs (Mac).** A PDF made only of pictures is read by Fioca with Apple's text recognition, on the computer: it comes in as a text document (up to 30 pages) and works with a model that cannot see images. On the phone and on Windows the pages still go in as photos.
 
 **Sharing a chat from the Mac.** In the menu under an answer, **Send with AirDrop…** opens the Mac's share menu with the chat as a PDF.

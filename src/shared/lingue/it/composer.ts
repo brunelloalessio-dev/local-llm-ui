@@ -85,7 +85,7 @@ export const allegati = {
 export const dettatura = {
   /** Language code the browser listens in. */
   codice: 'it-IT',
-  assente: 'La dettatura non è disponibile in questo browser.',
+  assente: 'La dettatura non è disponibile qui. Usa il microfono della tastiera del telefono.',
   bloccato: 'Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.',
   usaWindows: 'Qui il microfono non funziona: usa la dettatura di Windows (tasto Windows + H).',
   usaMac: 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).',

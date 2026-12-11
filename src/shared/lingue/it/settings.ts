@@ -115,6 +115,27 @@ export const impostazioni = {
     nonSiApre: 'Il file non si apre.',
     file: 'La nota è anche un file in Documenti › llm-locale › quaderni: se lo cambi lì, Fioca lo rilegge.'
   },
+  tailscale: {
+    nome: 'Indirizzo sicuro (https) con Tailscale',
+    nota: 'Serve per il microfono, le notifiche e Face ID sul telefono. Tailscale è gratis per uso personale: ci vuole il suo account e la sua app su questo computer e sul telefono.',
+    mancante: 'Tailscale non è installato su questo computer.',
+    scarica: 'Scarica Tailscale',
+    fuori: 'Apri Tailscale e accedi con il tuo account, poi torna qui.',
+    senzaHttps: 'Nel pannello di Tailscale (Impostazioni › DNS) accendi «HTTPS Certificates», poi torna qui.',
+    pannello: 'Apri il pannello',
+    pronto: 'Tailscale è pronto: accendi l’interruttore.',
+    acceso:
+      'Dal telefono, con Tailscale acceso, apri questo indirizzo e aggiungi di nuovo Fioca alla schermata Home (l’icona di prima apre ancora la pagina senza https).',
+    copia: 'Copia l’indirizzo',
+    copiato: 'Copiato',
+    errore: 'Tailscale ha risposto:',
+    occupata: 'Sull’indirizzo https di questo computer c’è già un altro servizio: Fioca non lo tocca.',
+    soloQui: 'Hai scelto «Solo su questo computer»: toglilo, salva e poi accendi questo.',
+    scaduto: 'Tailscale non ha risposto in tempo. Se mostra un link per attivare «Serve», aprilo e riprova.',
+    nonRisponde: 'Non è partito: riprova.',
+    funnel:
+      'Attenzione: Tailscale Funnel è acceso e questo indirizzo è aperto a tutta internet. Spegnilo con «tailscale funnel reset».'
+  },
   rete: {
     soloQui: 'Solo questo computer',
     codice: 'Codice per gli altri dispositivi',

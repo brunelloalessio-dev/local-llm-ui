@@ -86,7 +86,7 @@ export const allegati: Testi['allegati'] = {
 
 export const dettatura: Testi['dettatura'] = {
   codice: 'en-US',
-  assente: 'Dictation is not available in this browser.',
+  assente: 'Dictation is not available here. Use the microphone on the phone keyboard.',
   bloccato: 'The microphone is blocked. Allow it in your browser settings.',
   usaWindows: 'The microphone doesn’t work here: use Windows dictation (Windows key + H).',
   usaMac: 'The microphone doesn’t work here: use macOS dictation (System Settings › Keyboard › Dictation).',
