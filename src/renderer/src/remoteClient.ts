@@ -572,6 +572,7 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     macServiceState: async () => false,
     setMacService: async () => false,
     pickCopyFolder: async () => null,
+    icloudCopyFolder: async () => null,
     autoCopyStatus: async () => ({ last: null, error: '' }),
     pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
     openExternal: async (url) => {

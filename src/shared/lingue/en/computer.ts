@@ -7,6 +7,7 @@ export const computer: Testi['computer'] = {
   replyReady: 'Your answer is ready.',
   timerRang: (text: string) => (text ? `⏰ Timer is up: ${text}` : '⏰ The timer is up.'),
   photoTitle: 'Photo',
+  shortcutTaken: (keys: string) => `The keys ${keys} already belong to another app: the previous shortcut stays.`,
   menu: {
     updates: 'Check for updates…',
     quit: 'Quit Fioca',

@@ -1,12 +1,15 @@
 import {
   Bell,
+  Cloud,
   Command,
   Keyboard,
   Link2,
   ListChecks,
   ScanText,
+  Search,
   Share,
   TextSelect,
+  ThumbsUp,
   Timer,
   Zap,
   type LucideIcon
@@ -24,7 +27,10 @@ const ICONS: Record<NewsIcon, LucideIcon> = {
   bell: Bell,
   steps: ListChecks,
   services: TextSelect,
-  scan: ScanText
+  scan: ScanText,
+  thumbs: ThumbsUp,
+  cloud: Cloud,
+  search: Search
 }
 
 /**

@@ -205,6 +205,14 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 24 ore): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre. I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un giorno o un'ora precisa usa un promemoria o un evento.
 
+**Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già.
+
+**Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer.
+
+**Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Più completa, più lenta.
+
+**Copia in iCloud Drive (Mac).** In Impostazioni › Dati, accanto alla copia settimanale, **Usa iCloud Drive** sceglie la cartella «Fioca» dentro iCloud Drive. La copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.
+
 **Chiedere su un testo selezionato (Mac).** In Impostazioni › Generali accendi **«Chiedi a Fioca» nel menu Servizi**. Poi, in qualsiasi app, selezioni del testo, tasto destro › Servizi › **Chiedi a Fioca**: Fioca si apre con il testo scritto, da mandare tu. Spegnendo l'interruttore la voce sparisce.
 
 **PDF scansionati (Mac).** Un PDF fatto di sole immagini viene letto da Fioca con il riconoscimento del testo di Apple, sul computer: entra come documento di testo (fino a 30 pagine) e va bene anche a un modello che non vede le immagini. Sul telefono e su Windows le pagine entrano ancora come foto.

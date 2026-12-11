@@ -4,6 +4,8 @@ export const casella = {
   modelloMuto: 'Il modello non risponde',
   fotoAllegata: 'Foto allegata',
   togliFoto: 'Togli la foto',
+  leggiTesto: 'Leggi il testo della foto',
+  nessunTesto: 'Nessun testo trovato nella foto',
   contaFoto: (current: number, max: number) => `${current} di ${max} foto`,
   /**
    * Label of the button removing an attachment.

@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.57.0',
+      lines: [
+        { icon: 'scan', text: 'Su una foto allegata, il tasto «Aa» legge il testo e lo scrive nel messaggio (Mac).' },
+        { icon: 'thumbs', text: 'Dal menu «Altro» sotto una risposta puoi segnarla come buona o da migliorare.' },
+        { icon: 'cloud', text: 'La copia settimanale delle chat può andare in iCloud Drive, con un tasto.' },
+        { icon: 'search', text: 'Ricerca web approfondita: più ricerche e più pagine, si accende nelle Impostazioni.' }
+      ]
+    },
+    {
       v: '1.56.0',
       lines: [
         {

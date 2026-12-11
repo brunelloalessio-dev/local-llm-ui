@@ -12,6 +12,7 @@ import { cancelTimer } from '../timers'
 import {
   createConversation,
   decideMemory,
+  rateReply,
   deleteConversation,
   forkConversation,
   getConversation,
@@ -102,6 +103,12 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       // Only a real yes or no: the string "false" must not count as yes.
       if (typeof body.tieni === 'boolean')
         decideMemory(boundedText(body.conversationId), boundedText(body.messageId), body.tieni)
+      return snapshot(caller)
+    },
+
+    valutaRisposta: (body, caller) => {
+      const vote = body.vote === 'good' || body.vote === 'bad' ? body.vote : 'none'
+      rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote)
       return snapshot(caller)
     },
 

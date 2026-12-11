@@ -74,6 +74,8 @@ export const chat = {
   branch: 'Continua in una nuova chat da qui',
   branchBlocked: 'Dirama non c’è da qui: la chat è stata compattata, si può solo dall’ultima risposta.',
   branchShort: 'Dirama',
+  rateGood: 'Risposta buona',
+  rateBad: 'Risposta da migliorare',
   code: 'codice',
   table: 'Tabella',
   picture: 'Immagine',

@@ -4,7 +4,7 @@
  * The release whose news the lines tell. Change it together with the lines, only when a release has
  * something worth showing: whoever already saw this edition is not shown it again.
  */
-export const NEWS_EDITION = '1.56.0'
+export const NEWS_EDITION = '1.57.0'
 
 /** Where each device keeps the last edition it saw. */
 export const NEWS_KEY = 'lume-novita'
@@ -26,7 +26,19 @@ export const NEWS_MAX_EDITIONS = 3
 
 /** The little picture beside a line of news; the screen maps each name to an icon. */
 export type NewsIcon =
-  'timer' | 'keyboard' | 'share' | 'shortcuts' | 'quick' | 'link' | 'bell' | 'steps' | 'services' | 'scan'
+  | 'timer'
+  | 'keyboard'
+  | 'share'
+  | 'shortcuts'
+  | 'quick'
+  | 'link'
+  | 'bell'
+  | 'steps'
+  | 'services'
+  | 'scan'
+  | 'thumbs'
+  | 'cloud'
+  | 'search'
 
 /** One line of news. */
 export interface NewsLine {

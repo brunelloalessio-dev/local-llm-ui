@@ -2,6 +2,7 @@
 import { publish } from './eventStream'
 import { computerTexts } from './language'
 import { isWriting } from './reply/running'
+import { summarizing } from './reply/summary'
 import { getConversation, getState, saveConversation } from './store'
 import { TIMER_MAX_RUNNING } from '../shared/limits'
 import type { Conversation } from '../shared/types'
@@ -75,10 +76,11 @@ function ring(chatId: string, messageId: string, attempt = 0): void {
   const card = chat.messages.find((message) => message.id === messageId)?.timer
   // A stopped answer may not be saved yet: a few more tries before giving the timer up.
   const unsaved = !card && attempt < MISSING_TRIES
-  if (isWriting() || unsaved) {
+  // A compaction in progress would refuse to save if a line landed in the chat meanwhile.
+  if (isWriting() || summarizing || unsaved) {
     waiting.set(
       key,
-      setTimeout(() => ring(chatId, messageId, attempt + 1), RETRY_MS)
+      setTimeout(() => ring(chatId, messageId, unsaved ? attempt + 1 : attempt), RETRY_MS)
     )
     return
   }

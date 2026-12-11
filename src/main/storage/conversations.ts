@@ -274,6 +274,22 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
 }
 
 /**
+ * Marks an answer as good or to improve. Only an answer of the assistant can be marked.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the answer
+ * @param vote - `none` takes the mark away
+ */
+export function rateReply(conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none'): void {
+  const conversation = getConversation(conversationId)
+  const message = conversation?.messages.find((item) => item.id === messageId)
+  if (!conversation || message?.role !== 'assistant') return
+  if (vote === 'none') delete message.feedback
+  else message.feedback = vote
+  saveConversation(conversation)
+}
+
+/**
  * Sets the open chat.
  *
  * @param id - the chat, or null for none

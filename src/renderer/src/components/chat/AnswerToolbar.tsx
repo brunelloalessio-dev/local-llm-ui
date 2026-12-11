@@ -44,6 +44,24 @@ function chatExportItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
 }
 
 /**
+ * The two lines that mark the answer as good or to improve; a second pick takes the mark away.
+ * The mark stays on this computer.
+ *
+ * @param view the answer on screen
+ * @returns the menu lines
+ */
+function ratingItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
+  const { labels, message } = view
+  /** Marks the answer, or clears the mark if it is already that one. */
+  const rate = (vote: 'good' | 'bad') =>
+    void window.lume.valutaRisposta(view.conversation?.id ?? '', message.id, message.feedback === vote ? 'none' : vote)
+  return [
+    { label: `${message.feedback === 'good' ? '✓ ' : ''}${labels.rateGood}`, onPick: () => rate('good') },
+    { label: `${message.feedback === 'bad' ? '✓ ' : ''}${labels.rateBad}`, onPick: () => rate('bad') }
+  ]
+}
+
+/**
  * Under a finished answer: Copy and Retry stand out, then the three ways to redo the last one
  * (shorter, simpler, translated) and a menu with what is used less (share, read, export, branch).
  *
@@ -78,6 +96,7 @@ export function AnswerToolbar() {
         void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
       }
     },
+    ...ratingItems(view),
     ...chatExportItems(view),
     {
       label: labels.branchShort,

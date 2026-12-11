@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import { ipcMain } from 'electron'
+import { existsSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import { homedir } from 'os'
 import { join } from 'path'
 import { copiesToRemove, copyDay, copyFileName, copyNames, isCopyDue } from '../shared/autoCopy'
 import type { AutoCopyStatus } from '../shared/types'
@@ -81,3 +83,25 @@ export function startAutoCopy(): void {
   setTimeout(checkAutoCopy, 30_000).unref()
   setInterval(checkAutoCopy, CHECK_EVERY_MS).unref()
 }
+
+/**
+ * The folder «Fioca» inside iCloud Drive, made if it is missing. Only on a Mac where iCloud Drive is on.
+ * ! The copy is not encrypted: whoever enters the Apple account can read the chats. The screen says so.
+ *
+ * @returns its path, or null where iCloud Drive is not there
+ */
+export function icloudCopyFolder(): string | null {
+  if (process.platform !== 'darwin') return null
+  const drive = join(homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs')
+  if (!isFolder(drive)) return null
+  const folder = join(drive, 'Fioca')
+  try {
+    mkdirSync(folder, { recursive: true })
+    return folder
+  } catch {
+    return null
+  }
+}
+
+// Only the window asks, like the other choices of the folder: never in `operations.ts`.
+ipcMain.handle('copy:icloud', () => icloudCopyFolder())

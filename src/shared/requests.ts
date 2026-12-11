@@ -118,6 +118,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   modelStay: isModelStay,
   pythonPath: isString(4096),
   maxResults: isNumber,
+  deepSearch: isBoolean,
   think: isBoolean,
   planFirst: isBoolean,
   apriAllAvvio: isBoolean,

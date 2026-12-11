@@ -1,5 +1,6 @@
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
+import { PhotoTextButton } from './PhotoTextButton'
 import { RemoveButton } from './RemoveButton'
 import { MAX_PHOTOS } from '../../../../shared/limits'
 
@@ -18,6 +19,7 @@ export function AttachedPhoto() {
       {images.map((src, index) => (
         <div key={`${index}-${src.length}`} className="flex items-center gap-1">
           <img src={src} alt={labels.fotoAllegata} className="h-14 w-14 rounded-xl object-cover" />
+          <PhotoTextButton photo={src} />
           <RemoveButton label={labels.togliFoto} onClick={() => onImages(images.filter((_, i) => i !== index))} />
         </div>
       ))}

@@ -21,6 +21,7 @@ const MUTATING: OperationName[] = [
   'rewindLastTurn',
   'compattaChat',
   'decidiMemoria',
+  'valutaRisposta',
   'decidiAutomazione',
   'decidiEvento',
   'annullaTimer',

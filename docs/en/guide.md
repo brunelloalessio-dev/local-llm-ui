@@ -234,6 +234,14 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 
 The address `fioca://ask?text=…` opens Fioca with the question already written in an empty chat: **it does not send by itself**, you press Enter, so a link cannot make the model work for you. For example `fioca://ask?text=Summarise%20my%20notes`. Use it from Shortcuts (the **Open URL** action), a note or another app. It works on the installed app, on Mac and Windows.
 
+**Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there.
+
+**Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer.
+
+**Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. More complete, slower.
+
+**Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.
+
 **Timers.** Write “remind me in 30 minutes” (from 1 minute to 24 hours): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it. Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise day or hour use a reminder or an event.
 
 **Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.

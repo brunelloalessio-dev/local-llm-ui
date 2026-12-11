@@ -2,6 +2,16 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.57.0 — 2026-12-11
+
+- **Testo dalle foto (Mac):** sulla miniatura di una foto allegata il tasto «Aa» legge il testo con Vision, sul computer, e lo scrive nel messaggio.
+- **Risposte buone o da migliorare:** dal menu «Altro» sotto una risposta; il segno resta solo sul computer.
+- **Copia in iCloud Drive:** in Impostazioni › Dati, «Usa iCloud Drive» sceglie la cartella Fioca dentro iCloud Drive per la copia settimanale (non è cifrata, e Fioca lo dice).
+- **Ricerca web approfondita:** un interruttore nelle Impostazioni › Modello; il modello fa più ricerche e legge più pagine prima di rispondere.
+- **Scorciatoia già occupata:** se i tasti scelti per la finestra rapida sono di un'altra app, Fioca lo dice con una notifica e tiene la scelta di prima.
+- **Timer durante una compattazione:** il messaggio di scadenza aspetta la fine, così la compattazione non fallisce.
+- **Finestra rapida e link:** non impostano più timer o schede che nessuno vedrebbe.
+
 ## 1.56.0 — 2026-12-11
 
 - **Novità più belle e più veloci:** la schermata «Cosa c'è di nuovo» è una linea del tempo con un'icona per ogni riga, che compare in mezzo secondo. Chi ha saltato degli aggiornamenti vede anche le novità di quelli di mezzo.

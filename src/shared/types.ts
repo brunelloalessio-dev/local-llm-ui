@@ -60,6 +60,8 @@ export type Settings = {
   modelStay: '5m' | '30m' | 'forever'
   pythonPath: string
   maxResults: number
+  /** With Web on, the model searches again with other words and reads more pages before answering. */
+  deepSearch: boolean
   think: boolean
   /** The model writes the plan first, and starts only after a yes. */
   planFirst: boolean
@@ -170,6 +172,8 @@ export type UiMessage = {
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
   modello?: string
+  /** What the person thought of this answer; kept only on this computer, never sent anywhere. */
+  feedback?: 'good' | 'bad'
   /** The procedure the user chose with this message (user messages only). */
   procedure?: { id: string; nome: string }
 }
@@ -446,6 +450,8 @@ export type LumeApi = {
   decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
+  /** Marks an answer as good or to improve; `none` takes the mark away. Nothing leaves the computer. */
+  valutaRisposta: (conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none') => Promise<PersistedState>
   /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
   propostePulizia: () => Promise<NoteCleanupResult>
   setActive: (id: string) => Promise<PersistedState>
@@ -494,6 +500,8 @@ export type LumeApi = {
   pickWatchedFolder?: () => Promise<string | null>
   /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */
   pickCopyFolder: () => Promise<string | null>
+  /** The «Fioca» folder in iCloud Drive (made if missing), or null where iCloud Drive is not on. */
+  icloudCopyFolder: () => Promise<string | null>
   /** When the last weekly copy was made and, if it failed, why. Only the window. */
   autoCopyStatus: () => Promise<AutoCopyStatus>
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>

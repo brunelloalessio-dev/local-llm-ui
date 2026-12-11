@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.57.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'On an attached photo, the “Aa” button reads the text and writes it in the message (Mac).'
+        },
+        { icon: 'thumbs', text: 'From the “More” menu under an answer you can mark it as good or to improve.' },
+        { icon: 'cloud', text: 'The weekly copy of the chats can go to iCloud Drive, with one button.' },
+        { icon: 'search', text: 'Deeper web search: more searches and more pages, turned on in Settings.' }
+      ]
+    },
+    {
       v: '1.56.0',
       lines: [
         {

@@ -25,6 +25,7 @@ export { exportArchive, importArchive } from './storage/archive'
 export {
   createConversation,
   decideMemory,
+  rateReply,
   deleteConversation,
   forkConversation,
   pinConversation,

@@ -7,6 +7,8 @@ export const computer = {
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'La risposta è pronta.',
   timerRang: (text: string) => (text ? `⏰ Timer scaduto: ${text}` : '⏰ Il timer è scaduto.'),
+  // Notification when the keys chosen for the quick window belong to another app.
+  shortcutTaken: (keys: string) => `Le scorciatoie ${keys} sono già usate da un’altra app: resta quella di prima.`,
   menu: {
     updates: 'Cerca aggiornamenti…',
     quit: 'Esci da Fioca',

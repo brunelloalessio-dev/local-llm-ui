@@ -20,6 +20,7 @@ export function AutoCopy() {
   const { lingua, testi } = useLanguage()
   const labels = testi.impostazioni.dati
   const onServer = isOnServer()
+  const [noIcloud, setNoIcloud] = useState(false)
   const [status, setStatus] = useState<AutoCopyStatus>({ last: null, error: '' })
 
   // Read again when the saved folder changes: saving a new one makes the first copy.
@@ -50,12 +51,30 @@ export function AutoCopy() {
             >
               {folder ? labels.automaticaCambia : labels.automaticaScegli}
             </button>
+            {/Mac/.test(navigator.platform) && (
+              <button
+                type="button"
+                className={BUTTON}
+                onClick={() =>
+                  void window.lume.icloudCopyFolder().then((path) => {
+                    setNoIcloud(!path)
+                    if (path) set('autoCopyFolder', path)
+                  })
+                }
+              >
+                {labels.automaticaIcloud}
+              </button>
+            )}
             {folder && (
               <button type="button" className={BUTTON} onClick={() => set('autoCopyFolder', '')}>
                 {labels.automaticaTogli}
               </button>
             )}
           </div>
+        )}
+        {noIcloud && <p className="mt-2 text-xs text-red-300">{labels.automaticaIcloudNo}</p>}
+        {onServer && folder.includes('com~apple~CloudDocs') && (
+          <p className="mt-2 text-xs text-white/55">{labels.automaticaIcloudAvviso}</p>
         )}
         {onServer && folder && <p className="mt-2 break-all text-xs text-white/55">{labels.automaticaIn(folder)}</p>}
         {onServer && folder && folder === saved.autoCopyFolder && (

@@ -87,6 +87,8 @@ export const impostazioni: Testi['impostazioni'] = {
     fantasia: 'Creativity',
     fantasiaNota: 'From 0 (precise and repeatable) to 2 (very free). 0.4 is almost always fine.',
     risultati: 'Results per web search',
+    approfondita: 'Deeper web search',
+    approfonditaNota: 'The model searches more and reads more pages before answering. More complete, slower.',
     risultatiNota: 'From 1 to 8. More results give a better documented but slower answer.',
     python: 'Python for web search',
     sfoglia: 'Browse',
@@ -157,6 +159,10 @@ export const impostazioni: Testi['impostazioni'] = {
     automaticaNota:
       'Fioca saves chats and notebooks by itself to a folder you choose, once a week. The last 4 stay. Pick a folder outside Fioca, for example on an external drive.',
     automaticaScegli: 'Choose the folder',
+    automaticaIcloud: 'Use iCloud Drive',
+    automaticaIcloudNo: 'iCloud Drive is not on for this Mac.',
+    automaticaIcloudAvviso:
+      'In iCloud Drive the copy is not encrypted: anyone who gets into your Apple account can read the chats.',
     automaticaCambia: 'Change folder',
     automaticaTogli: 'Turn off',
     automaticaSulComputer: 'It is chosen on the computer.',

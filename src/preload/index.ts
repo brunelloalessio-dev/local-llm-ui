@@ -57,6 +57,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickWatchedFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:watchedFolder'),
   pickCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:copyFolder'),
+  icloudCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('copy:icloud'),
   autoCopyStatus: (): Promise<AutoCopyStatus> => ipcRenderer.invoke('copy:status'),
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),

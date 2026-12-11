@@ -6,6 +6,8 @@ import { leavesComputer } from './leavesComputer'
 import { SettingsGroup } from './SettingsGroup'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
+import { Switch } from './Switch'
+import { Toggle } from './Toggle'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm } from './settingsState'
 
@@ -144,6 +146,9 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
             className="field w-20"
           />
         </SettingRow>
+        <Toggle name={t.modello.approfondita} note={t.modello.approfonditaNota}>
+          <Switch checked={form.deepSearch} onChange={(on) => set('deepSearch', on)} />
+        </Toggle>
         {onServer && (
           <div className="px-4 py-3">
             <span className="block">{t.modello.python}</span>

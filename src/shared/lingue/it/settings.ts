@@ -85,6 +85,8 @@ export const impostazioni = {
     fantasia: 'Fantasia',
     fantasiaNota: 'Da 0 (preciso e ripetibile) a 2 (molto libero). 0,4 va bene quasi sempre.',
     risultati: 'Risultati per ricerca web',
+    approfondita: 'Ricerca web approfondita',
+    approfonditaNota: 'Il modello fa più ricerche e legge più pagine prima di rispondere. Più completa, più lenta.',
     risultatiNota: 'Da 1 a 8. Con più risultati la risposta è più documentata, ma più lenta.',
     python: 'Python per la ricerca web',
     sfoglia: 'Sfoglia',
@@ -156,6 +158,10 @@ export const impostazioni = {
     automaticaNota:
       'Fioca salva da sola le chat e i quaderni in una cartella che scegli, una volta a settimana. Restano le ultime 4. Scegli una cartella fuori da Fioca, per esempio su un disco esterno.',
     automaticaScegli: 'Scegli la cartella',
+    automaticaIcloud: 'Usa iCloud Drive',
+    automaticaIcloudNo: 'iCloud Drive non è attivo su questo Mac.',
+    automaticaIcloudAvviso:
+      'In iCloud Drive la copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.',
     automaticaCambia: 'Cambia cartella',
     automaticaTogli: 'Spegni',
     automaticaSulComputer: 'Si sceglie sul computer.',

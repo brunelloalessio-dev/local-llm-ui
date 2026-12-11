@@ -13,7 +13,7 @@ import {
   toggleQuick,
   unregisterQuickShortcut
 } from './quickWindow'
-import { quickAccelerator, type QuickShortcut } from '../shared/quickShortcut'
+import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/quickShortcut'
 import { longReplyChat, noteWindowReply } from './longReply'
 import { startAddresses } from './openAddress'
 import {
@@ -25,15 +25,15 @@ import {
   nativeTheme,
   Notification,
   type IpcMainEvent,
-  screen,
   shell,
   Tray
 } from 'electron'
-import { existsSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
-import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
+import { MIN_WINDOW } from '../shared/windowBounds'
+import { savedBounds, saveBounds } from './windowBounds'
 import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
@@ -54,46 +54,12 @@ import { SETUP } from './setup'
 import { hasAdHocSignature } from './signature'
 import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
 import { createService } from './service'
-import { getConversation, getSettings, loadStore } from './store'
+import { getConversation, getSettings, loadStore, updateSettings } from './store'
 
 /** The window, if open, and the tray icon (not on Mac). */
 let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
 const onMac = process.platform === 'darwin'
-
-/** Where the window's size and position are kept. */
-const windowFile = () => join(app.getPath('userData'), 'finestra.json')
-
-/**
- * The saved window geometry.
- *
- * @returns it, or null if missing or no longer on any screen
- */
-function savedBounds(): WindowBounds | null {
-  try {
-    const saved = JSON.parse(readFileSync(windowFile(), 'utf8')) as unknown
-    return windowToRestore(
-      saved,
-      screen.getAllDisplays().map((display) => display.workArea)
-    )
-  } catch {
-    return null
-  }
-}
-
-/**
- * Remembers the window geometry; failures are ignored.
- *
- * @param window - the window being closed
- */
-function saveBounds(window: BrowserWindow): void {
-  try {
-    const bounds: WindowBounds = { ...window.getNormalBounds(), massimizzata: window.isMaximized() }
-    writeFileSync(windowFile(), JSON.stringify(bounds), 'utf8')
-  } catch {
-    /* next time it opens at the default size */
-  }
-}
 
 /** Creates the main window, locked down to its own page, and sets the menu. */
 function createWindow(): void {
@@ -178,8 +144,16 @@ let quickChoice: QuickShortcut | null = null
 function applyQuickShortcut(): void {
   const choice = getSettings().quickShortcut
   if (choice === quickChoice) return
-  quickChoice = choice
-  registerQuickShortcut(choice)
+  if (registerQuickShortcut(choice)) quickChoice = choice
+  else {
+    // The keys belong to another app: the old ones stay, and so does the choice shown in the settings.
+    const keys = quickKeysLabel(choice, onMac)
+    if (quickChoice) updateSettings({ quickShortcut: quickChoice })
+    publish({ type: 'cambiato' })
+    if (Notification.isSupported()) {
+      new Notification({ title: 'Fioca', body: computerTexts().computer.shortcutTaken(keys) }).show()
+    }
+  }
   drawMenus()
 }
 

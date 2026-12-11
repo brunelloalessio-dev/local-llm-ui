@@ -70,6 +70,8 @@ export const chat: typeof model = {
   branch: 'Continue in a new chat from here',
   branchBlocked: 'Branching is not possible from here: the chat was compacted, so it only works from the last answer.',
   branchShort: 'Branch',
+  rateGood: 'Good answer',
+  rateBad: 'Answer to improve',
   code: 'code',
   table: 'Table',
   picture: 'Picture',

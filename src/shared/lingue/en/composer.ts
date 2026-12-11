@@ -6,6 +6,8 @@ export const casella: Testi['casella'] = {
   modelloMuto: 'The model is not answering',
   fotoAllegata: 'Attached photo',
   togliFoto: 'Remove the photo',
+  leggiTesto: 'Read the text in the photo',
+  nessunTesto: 'No text found in the photo',
   contaFoto: (current: number, max: number) => `${current} of ${max} photos`,
   /**
    * Label of the button removing an attachment.

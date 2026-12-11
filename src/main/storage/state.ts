@@ -10,6 +10,7 @@ export let data: PersistedState = {
     modelStay: '30m',
     pythonPath: '',
     maxResults: 5,
+    deepSearch: false,
     think: false,
     planFirst: false,
     apriAllAvvio: false,

@@ -42,6 +42,7 @@ export function defaultSettings(): Settings {
     modelStay: '30m',
     pythonPath: defaultPython(),
     maxResults: 5,
+    deepSearch: false,
     think: false,
     planFirst: false,
     apriAllAvvio: false,
@@ -122,6 +123,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     maxResults: Number.isFinite(maxResults)
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
+    deepSearch: Boolean(src.deepSearch),
     think: Boolean(src.think),
     planFirst: Boolean(src.planFirst),
     apriAllAvvio: Boolean(src.apriAllAvvio),
