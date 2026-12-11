@@ -48,8 +48,30 @@ async function serving(): Promise<HttpsUse> {
  */
 export async function tailscaleState(error = ''): Promise<TailscaleInfo> {
   const status = await run(['status', '--json'])
-  if (status.missing) return { kind: 'missing', address: '', error, funnel: false }
-  return { ...tailscaleInfo(parseStatus(status.out), await serving()), error }
+  const info: TailscaleInfo = status.missing
+    ? { kind: 'missing', address: '', error, funnel: false }
+    : { ...tailscaleInfo(parseStatus(status.out), await serving()), error }
+  shared = { address: info.address, at: Date.now(), reading: false }
+  return info
+}
+
+/** The https address last seen, so the page on http can be sent there without running a command per request. */
+let shared = { address: '', at: 0, reading: false }
+
+/**
+ * The https address of Fioca through Tailscale, or an empty text. Served by `/api/health`, which a
+ * page polls often: the answer is the one kept, and it is read again in the background once a minute.
+ *
+ * @returns the address, empty when Fioca is not shared or the program is missing
+ */
+export function httpsAddress(): string {
+  if (!shared.reading && Date.now() - shared.at > 60_000) {
+    shared = { ...shared, reading: true }
+    void tailscaleState().catch(() => {
+      shared = { ...shared, reading: false, at: Date.now() }
+    })
+  }
+  return shared.address
 }
 
 /**

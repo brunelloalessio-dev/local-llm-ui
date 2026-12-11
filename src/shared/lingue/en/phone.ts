@@ -7,6 +7,11 @@ export const chiEntra: Testi['chiEntra'] = {
 }
 
 export const telefono: Testi['telefono'] = {
+  httpsTitolo: 'There is a secure (https) version of Fioca',
+  httpsTesto:
+    'The microphone and notifications work with it. Open it in Safari, then Share › “Add to Home Screen”: the new icon replaces this one.',
+  httpsApri: 'Open the https version',
+  httpsDopo: 'Not now',
   giaInHome: 'Fioca is already on this device’s home screen.',
   chiPuoEntrare: 'Who can get in',
   stessaWifi: 'Connect your phone to the same Wi-Fi as the computer.',

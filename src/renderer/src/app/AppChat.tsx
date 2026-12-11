@@ -9,6 +9,7 @@ import {
   OpenChatContext
 } from '../components/chat/conversation'
 import { PageUpdater } from '../components/phone/PageUpdater'
+import { HttpsNotice } from '../components/phone/HttpsNotice'
 import { ExpiryNotice } from '../components/sidebar/ExpiryNotice'
 import { useReadyFrame } from './appFrame'
 import { bind, ContextStack } from './ContextStack'
@@ -41,6 +42,7 @@ export function AppChat() {
         />
       </ContextStack>
       <PageUpdater busy={frame.streaming != null} />
+      <HttpsNotice />
     </>
   )
 }

@@ -5,6 +5,11 @@ export const chiEntra = {
 }
 
 export const telefono = {
+  httpsTitolo: 'C’è la versione sicura (https) di Fioca',
+  httpsTesto:
+    'Con quella funzionano microfono e notifiche. Aprila in Safari, poi Condividi › «Aggiungi a Home»: l’icona nuova sostituisce questa.',
+  httpsApri: 'Apri la versione https',
+  httpsDopo: 'Non ora',
   giaInHome: 'Fioca è già sulla schermata Home di questo dispositivo.',
   chiPuoEntrare: 'Chi può entrare',
   stessaWifi: 'Collega il telefono alla stessa Wi-Fi del computer.',

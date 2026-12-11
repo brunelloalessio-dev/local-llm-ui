@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.58.1 — 2026-12-11
+
+- **Dal telefono, avviso https:** se l'indirizzo https di Tailscale è acceso e risponde, la pagina aperta in `http` mostra un avviso con «Apri la versione https» (o «Non ora», per tre giorni). Senza Tailscale sul telefono non compare. L'icona sulla Home va rimessa una volta dall'indirizzo https.
+
 ## 1.58.0 — 2026-12-11
 
 - **Indirizzo sicuro (https) con Tailscale:** in Impostazioni › Telefono, un interruttore dà a Fioca un indirizzo https sul tuo computer (Tailscale è gratis per uso personale). Serve per microfono, notifiche e Face ID sul telefono; l'indirizzo senza https resta com'è.
