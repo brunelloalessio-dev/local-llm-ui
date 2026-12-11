@@ -39,7 +39,7 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 - Use a calculator for sums instead of guessing.
 - Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep; once a month it offers to tidy them.
 - On the Mac, read your **Calendar** (and say when you are free) and **Reminders** (only if you switch it on) and propose events and reminders: they go in only when you click. On Windows it reads a private address (Google, Outlook) and, with the same click, opens a file to add to the calendar.
-- Create an automation by writing it in the chat; recall the prompts you use often with “/”, and jump to chats and commands with ⌘K.
+- Create an automation by writing it in the chat; recall the instructions you use often with “/”, and jump to chats and commands with ⌘K.
 - Redo an answer with another model, and «Dirama» (Branch) copies the chat into a new one to try another path.
 - Keep your chats in order, with search, daily copies (and a weekly one in a folder you choose) and export to Markdown or PDF.
 - On the computer, use **external tools** ([MCP](https://modelcontextprotocol.io) programs, for example to read a folder of files): it asks before using them. [How](docs/en/guide.md#external-tools).

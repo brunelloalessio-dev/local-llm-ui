@@ -13,7 +13,7 @@ const box = (window: Page) => window.locator('#messaggio')
  * @param window Window of the app.
  */
 async function saveProcedure(window: Page) {
-  await window.getByRole('button', { name: 'I miei prompt' }).click()
+  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: /Nuova procedura/ }).click()
   // A new procedure opens with the box ticked.

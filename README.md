@@ -36,7 +36,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 - Per i conti usa una calcolatrice invece di andare a memoria.
 - Raccoglie le chat in **progetti**, ognuno con le sue istruzioni, e ricorda le cose che gli dici di tenere; una volta al mese propone di riordinarle.
 - Sul Mac legge il **Calendario** (e dice quando sei libero) e i **Promemoria** (se li accendi tu) e propone eventi e promemoria: entrano solo con un tuo click. Su Windows legge un indirizzo privato (Google, Outlook) e, con lo stesso click, apre un file da aggiungere al calendario.
-- Un'automazione si crea scrivendolo in chat; i prompt che usi spesso si richiamano con «/», e ⌘K salta a chat e comandi.
+- Un'automazione si crea scrivendolo in chat; le istruzioni che usi spesso si richiamano con «/», e ⌘K salta a chat e comandi.
 - Puoi rifare una risposta con un altro modello, e «Dirama» copia la chat in una nuova per provare un'altra strada.
 - Tiene le chat in ordine, con ricerca, copie giornaliere (anche ogni settimana in una cartella che scegli) ed esportazione in Markdown o PDF.
 - Sul computer può usare **strumenti esterni** (programmi [MCP](https://modelcontextprotocol.io), per esempio per leggere una cartella di file): prima di usarli chiede il permesso. [Come si fa](docs/guida.md#strumenti-esterni).
