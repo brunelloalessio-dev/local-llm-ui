@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscita
+## 1.53.0 — 2026-12-11
 
 - **Procedure:** in «I miei prompt» c'è anche «Nuova procedura»: un elenco di passi che Fioca segue per rispondere al messaggio dopo. Si sceglie con «/» (o «Usa»), sopra il campo compare il suo nome, e nella chat resta il tuo testo. Si possono esportare e importare come file `SKILL.md`.
 

@@ -4,9 +4,9 @@ import type { Testi } from '../it'
 export const news: Testi['news'] = {
   title: 'What’s new',
   lines: [
+    'New “procedures”: steps Fioca follows to answer. Find them in “My prompts” and with “/”.',
     'An answer you stopped, or that reached the step limit, goes on with “Continue”.',
-    'On the phone Web, Reasoning and Plan are behind a single button.',
-    'For requests with several steps Fioca writes a plan and ticks it as it works.'
+    'On the phone Web, Reasoning and Plan are behind a single button.'
   ],
   ok: 'OK',
   rowName: 'What’s new',

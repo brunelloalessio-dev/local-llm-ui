@@ -2,9 +2,9 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
+    'Nuove «procedure»: passi che Fioca segue per rispondere. Le trovi in «I miei prompt» e con «/».',
     'Una risposta fermata, o arrivata al limite dei passi, si riprende con «Continua».',
-    'Sul telefono Web, Ragionamento e Piano stanno dietro un tasto solo.',
-    'Per le richieste a più passi Fioca scrive un piano e lo spunta mentre lavora.'
+    'Sul telefono Web, Ragionamento e Piano stanno dietro un tasto solo.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',
