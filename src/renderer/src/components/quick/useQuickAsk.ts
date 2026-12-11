@@ -21,6 +21,8 @@ export function useQuickAsk() {
   const chatId = useRef('')
   const field = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLDivElement>(null)
+  const typing = text.length > 0
+  const [resets, setResets] = useState(0)
 
   useEffect(() => {
     field.current?.focus()
@@ -28,9 +30,13 @@ export function useQuickAsk() {
     const readLanguage = () =>
       void window.lume.getState().then((state) => setLanguage(linguaDa(state.settings.lingua, navigator.language)))
     readLanguage()
+    // Whenever the window is brought forward, the cursor goes to the line.
+    const focusLine = () => field.current?.focus()
+    window.addEventListener('focus', focusLine)
     const offCommand = window.lume.onCommand((command) => {
       if (command !== 'quick-reset') return
       readLanguage()
+      setResets((count) => count + 1)
       chatId.current = ''
       setText('')
       setAnswer('')
@@ -50,6 +56,7 @@ export function useQuickAsk() {
       }
     })
     return () => {
+      window.removeEventListener('focus', focusLine)
       offCommand()
       offEvent()
     }
@@ -57,9 +64,9 @@ export function useQuickAsk() {
 
   // The window is as tall as its content, up to a limit the computer sets.
   useEffect(() => {
-    // Its own box plus the margin around it: the page itself is never shorter than the window.
-    if (box.current) window.lume.quick.size(box.current.offsetHeight + 16)
-  }, [answer, phase, error])
+    // Its own box plus the margin around it: the page itself is never shorter than the window. 24 is the margin for the shadow.
+    if (box.current) window.lume.quick.size(box.current.offsetHeight + 24)
+  }, [answer, phase, error, resets, typing])
 
   /** Sends the text as the first message of a new chat. */
   async function send() {
@@ -68,23 +75,12 @@ export function useQuickAsk() {
     setAnswer('')
     setError('')
     setPhase('waiting')
-    const before = await window.lume.getState()
-    const created = await window.lume.createConversation(baseNotebook(before.settings.quaderni).id)
-    const chat = created.conversations.find((item) => item.id === created.activeId)
-    if (!chat) {
+    const id = await startInNewChat(question)
+    if (!id) {
       setPhase('error')
       return
     }
-    chatId.current = chat.id
-    window.lume.quick.start({
-      conversationId: chat.id,
-      userId: newId(),
-      assistantId: newId(),
-      text: question,
-      mode: chat.mode ?? 'chat',
-      model: chat.model || created.settings.defaultModel,
-      webSearch: Boolean(chat.webSearch)
-    })
+    chatId.current = id
   }
 
   return {
@@ -101,4 +97,27 @@ export function useQuickAsk() {
     close: () => window.lume.quick.close(),
     stop: () => window.lume.stopChat()
   }
+}
+
+/**
+ * Makes a new chat in the base project and sends the question there, without external tools.
+ *
+ * @param question - what was typed
+ * @returns the id of the chat, or null if it could not be made
+ */
+async function startInNewChat(question: string): Promise<string | null> {
+  const before = await window.lume.getState()
+  const created = await window.lume.createConversation(baseNotebook(before.settings.quaderni).id)
+  const chat = created.conversations.find((item) => item.id === created.activeId)
+  if (!chat) return null
+  window.lume.quick.start({
+    conversationId: chat.id,
+    userId: newId(),
+    assistantId: newId(),
+    text: question,
+    mode: chat.mode ?? 'chat',
+    model: chat.model || created.settings.defaultModel,
+    webSearch: Boolean(chat.webSearch)
+  })
+  return chat.id
 }

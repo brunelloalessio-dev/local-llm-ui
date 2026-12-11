@@ -13,6 +13,7 @@ test('the small window asks, shows the answer and keeps it as a chat', async ({ 
     .then(() => app.windows().find((page) => page.url().includes('#rapida'))!)
   const field = quick.getByPlaceholder('Chiedi a Fioca…')
   await expect(field).toBeVisible()
+  await expect(field).toBeFocused()
   await field.fill('Ciao dalla barra')
   await field.press('Enter')
   await expect(quick.getByText(FAKE_REPLY)).toBeVisible()

@@ -4,9 +4,9 @@ import { join } from 'node:path'
 
 /** Width of the window and the height of the line alone, in pixels. */
 const WIDTH = 680
-const LINE_HEIGHT = 76
+const LINE_HEIGHT = 88
 /** The tallest it grows to hold an answer. */
-const MAX_HEIGHT = 460
+const MAX_HEIGHT = 480
 
 /** The shortcut: ⌥Space on the Mac, Ctrl+Alt+Space elsewhere (Alt+Space is the window menu there). */
 const SHORTCUT = process.platform === 'darwin' ? 'Alt+Space' : 'CommandOrControl+Alt+Space'
@@ -27,7 +27,8 @@ function quickWindow(): BrowserWindow {
     alwaysOnTop: true,
     fullscreenable: false,
     transparent: true,
-    hasShadow: true,
+    // The page draws its own soft shadow inside the transparent margin: the system one would add an outline.
+    hasShadow: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -63,7 +64,12 @@ export function toggleQuick(): void {
   })
   window.show()
   window.focus()
-  window.webContents.send('command', 'quick-reset')
+  // ! The page must take the keyboard itself: the window being in front is not enough.
+  window.webContents.focus()
+  const reset = () => window.webContents.send('command', 'quick-reset')
+  // The first time the page may still be loading: the reset would be lost.
+  if (window.webContents.isLoading()) window.webContents.once('did-finish-load', reset)
+  else reset()
 }
 
 /** Puts the window away. */

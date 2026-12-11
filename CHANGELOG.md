@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.54.1 — 2026-12-11
+
+- **Finestra rapida:** il cursore è subito nella riga, e l'aspetto è più curato: candela, angoli morbidi, niente doppio bordo, il suggerimento sotto compare solo quando scrivi.
+
 ## 1.54.0 — 2026-12-11
 
 - **Procedure con passi numerati:** i passi `1.`, `2.`… diventano il piano che si spunta mentre Fioca risponde.
