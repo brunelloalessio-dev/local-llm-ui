@@ -2,10 +2,10 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Una barra rapida: ⌥Spazio da qualsiasi app, scrivi e la risposta scorre sotto.',
-    'Una procedura si può legare a un progetto o a un’automazione, e i suoi passi numerati diventano il piano.',
-    'Se una risposta lunga finisce mentre sei altrove, arriva una notifica.',
-    '«fioca://chiedi?testo=…» apre Fioca con la domanda già scritta.'
+    'Timer nella chat: «ricordamelo tra 30 minuti» e la chat ti scrive quando scade.',
+    'Scegli tu i tasti della barra rapida, in Impostazioni › Generali.',
+    'Dal menu sotto una risposta, «Manda con AirDrop…» condivide la chat in PDF (Mac).',
+    'Nella guida ci sono quattro Comandi Rapidi pronti da copiare.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

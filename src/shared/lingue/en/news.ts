@@ -4,10 +4,10 @@ import type { Testi } from '../it'
 export const news: Testi['news'] = {
   title: 'What’s new',
   lines: [
-    'A quick bar: ⌥Space from any app, type and the answer scrolls below.',
-    'A procedure can be linked to a project or an automation, and its numbered steps become the plan.',
-    'If a long answer finishes while you are elsewhere, a notification arrives.',
-    '“fioca://ask?text=…” opens Fioca with the question already written.'
+    'Timers in chat: “remind me in 30 minutes” and the chat writes to you when it runs out.',
+    'Pick the keys of the quick bar yourself, in Settings › General.',
+    'From the menu under an answer, “Send with AirDrop…” shares the chat as a PDF (Mac).',
+    'The guide has four ready-made Shortcuts to copy.'
   ],
   ok: 'OK',
   rowName: 'What’s new',

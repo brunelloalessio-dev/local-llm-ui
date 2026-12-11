@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.55.0 — 2026-12-11
+
+- **Timer nella chat:** scrivi «ricordamelo tra 30 minuti» e sotto la risposta compare una scheda con i minuti che mancano e «Annulla». Allo scadere la stessa chat riceve un messaggio e arriva una notifica; se Fioca era chiusa, suona alla riapertura.
+- **Scorciatoia a scelta:** in Impostazioni › Generali scegli i tasti della finestra rapida tra quattro scelte, anche «Nessuna».
+- **Condividi con AirDrop:** nel menu sotto la risposta, «Manda con AirDrop…» apre la condivisione del Mac con la chat in PDF (solo sul Mac).
+- **Comandi Rapidi pronti:** nella guida, quattro comandi da copiare (a voce, «Cosa ho oggi?», riassunto degli appunti, digest).
+- **`fioca://chiedi`:** se nella chat vuota c'è già del testo, la nuova domanda va sotto invece di cancellarlo.
+
 ## 1.54.1 — 2026-12-11
 
 - **Finestra rapida:** il cursore è subito nella riga, e l'aspetto è più curato: candela, angoli morbidi, niente doppio bordo, il suggerimento sotto compare solo quando scrivi.
