@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.58.2 — 2026-12-11
+
+- **Tolto l'indirizzo https con Tailscale** (1.58.0 e 1.58.1): sull'iPhone non funzionava. Spariscono l'interruttore in Impostazioni › Telefono e la barra «versione https» sulla pagina del telefono. Il resto non cambia.
+
 ## 1.58.1 — 2026-12-11
 
 - **Dal telefono, avviso https:** se l'indirizzo https di Tailscale è acceso e risponde, la pagina aperta in `http` mostra un avviso con «Apri la versione https» (o «Non ora», per tre giorni). Senza Tailscale sul telefono non compare. L'icona sulla Home va rimessa una volta dall'indirizzo https.

@@ -8,7 +8,6 @@ import type { EventOnMessage } from './calendarEvent'
 import type { McpApi, McpAsk } from './mcp'
 import type { ReplyPlan } from './plan'
 import type { RunOutcome } from './digest'
-import type { TailscaleInfo } from './tailscale'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
 import type { NoteChange } from './noteCleanup'
@@ -491,10 +490,6 @@ export type LumeApi = {
   macServiceState: () => Promise<boolean>
   /** Installs or removes the Services entry; returns whether it is installed afterwards. */
   setMacService: (on: boolean) => Promise<boolean>
-  /** Where Tailscale stands (installed, signed in, HTTPS, shared). Only the window. */
-  tailscaleState: () => Promise<TailscaleInfo>
-  /** Shares Fioca over https with Tailscale, or stops. Only the window. */
-  setTailscale: (on: boolean) => Promise<TailscaleInfo>
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>

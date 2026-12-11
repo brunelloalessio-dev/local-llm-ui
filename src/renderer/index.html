@@ -8,7 +8,6 @@
       - Si eseguono solo i file di Fioca e i tre script scritti in questa pagina, riconosciuti
         dall'impronta: chi ne cambia uno cambia l'impronta (il test csp dice quella nuova).
       - connect-src http: la pagina pubblica chiama il computer di casa, a un indirizzo che non si sa prima.
-      - connect-src https://*.ts.net: la pagina in http controlla se l'indirizzo https di Tailscale risponde.
       - worker-src blob: nella finestra il lettore dei PDF parte così.
       - Gli stili in linea servono a quello qui sotto, alla scritta d'emergenza e ai menu.
       Il server di sviluppo mette il suo script prima di questa riga, che quindi non lo ferma.
@@ -19,7 +18,7 @@
         script-src 'self' 'sha256-8bJGkRqP/ilYiCEz45Q3TTRyqANs1SQ71GmETzvIoTk=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-7Ue5eM3frGH3Ca4p3jK9qZCooHMxl4NV/2SNIc6IgMM=';
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: blob:;
-        connect-src 'self' http: https://*.ts.net;
+        connect-src 'self' http:;
         worker-src 'self' blob:;
         object-src 'none';
         base-uri 'self';

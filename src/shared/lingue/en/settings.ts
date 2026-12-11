@@ -117,27 +117,6 @@ export const impostazioni: Testi['impostazioni'] = {
     nonSiApre: 'The file does not open.',
     file: 'The note is also a file in Documents › llm-locale › quaderni: if you change it there, Fioca reads it again.'
   },
-  tailscale: {
-    nome: 'Secure address (https) with Tailscale',
-    nota: 'Needed for the microphone, notifications and Face ID on the phone. Tailscale is free for personal use: it needs its account and its app on this computer and on the phone.',
-    mancante: 'Tailscale is not installed on this computer.',
-    scarica: 'Download Tailscale',
-    fuori: 'Open Tailscale and sign in with your account, then come back here.',
-    senzaHttps: 'In the Tailscale admin page (Settings › DNS) turn on “HTTPS Certificates”, then come back here.',
-    pannello: 'Open the admin page',
-    pronto: 'Tailscale is ready: turn the switch on.',
-    acceso:
-      'On the phone, with Tailscale on, open this address and add Fioca to the Home Screen again (the old icon still opens the page without https).',
-    copia: 'Copy the address',
-    copiato: 'Copied',
-    errore: 'Tailscale said:',
-    occupata: 'Something else is already served on the https address of this computer: Fioca leaves it alone.',
-    soloQui: 'You chose “Only on this computer”: turn it off, save, then turn this on.',
-    scaduto: 'Tailscale did not answer in time. If it shows a link to turn on “Serve”, open it and try again.',
-    nonRisponde: 'It did not start: try again.',
-    funnel:
-      'Careful: Tailscale Funnel is on and this address is open to the whole internet. Turn it off with “tailscale funnel reset”.'
-  },
   rete: {
     soloQui: 'This computer only',
     codice: 'Code for other devices',

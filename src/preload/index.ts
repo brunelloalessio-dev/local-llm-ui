@@ -1,6 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
-import type { TailscaleInfo } from '../shared/tailscale'
 import type { AutoCopyStatus, ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 /**
@@ -54,8 +53,6 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
   macServiceState: (): Promise<boolean> => ipcRenderer.invoke('service:state'),
   setMacService: (on: boolean): Promise<boolean> => ipcRenderer.invoke('service:set', on),
-  tailscaleState: (): Promise<TailscaleInfo> => ipcRenderer.invoke('tailscale:state'),
-  setTailscale: (on: boolean): Promise<TailscaleInfo> => ipcRenderer.invoke('tailscale:set', on),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickWatchedFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:watchedFolder'),

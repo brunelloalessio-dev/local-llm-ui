@@ -7,7 +7,6 @@ import { TabPanel } from './TabPanel'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
-import { TailscaleRow } from './TailscaleRow'
 
 /**
  * The "phone" tab: who can reach this computer, the link with the code and the QR.
@@ -45,11 +44,6 @@ export function PhoneTab() {
           <Switch checked={Boolean(form.richiediCodice)} onChange={(on) => set('richiediCodice', on)} />
         </Toggle>
       </SettingsGroup>
-      {onServer && !form.soloMac && (
-        <SettingsGroup>
-          <TailscaleRow />
-        </SettingsGroup>
-      )}
       <div className="space-y-2 px-1">
         {form.soloMac ? (
           <p className="text-xs leading-5 text-white/50">{t.rete.chiusa}</p>

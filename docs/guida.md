@@ -215,8 +215,6 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Chiedere su un testo selezionato (Mac).** In Impostazioni › Generali accendi **«Chiedi a Fioca» nel menu Servizi**. Poi, in qualsiasi app, selezioni del testo, tasto destro › Servizi › **Chiedi a Fioca**: Fioca si apre con il testo scritto, da mandare tu. Spegnendo l'interruttore la voce sparisce.
 
-**Indirizzo sicuro (https) con Tailscale.** In Impostazioni › Telefono, **Indirizzo sicuro (https) con Tailscale** dà a Fioca un indirizzo https sul computer. Serve per il microfono, le notifiche e Face ID sul telefono, che sul solo `http` i browser bloccano. Tailscale è gratis per uso personale: ci vogliono il suo account (e l'app su computer e telefono) e, nel suo pannello, «HTTPS Certificates» acceso. Con l'interruttore acceso, Fioca mostra l'indirizzo da aprire sul telefono con Tailscale attivo; l'icona sulla Home va rimessa da quell'indirizzo. L'indirizzo senza https continua a funzionare.
-
 **PDF scansionati (Mac).** Un PDF fatto di sole immagini viene letto da Fioca con il riconoscimento del testo di Apple, sul computer: entra come documento di testo (fino a 30 pagine) e va bene anche a un modello che non vede le immagini. Sul telefono e su Windows le pagine entrano ancora come foto.
 
 **Condividere una chat dal Mac.** Nel menu sotto una risposta, **Manda con AirDrop…** apre la condivisione del Mac con la chat in PDF.

@@ -1,4 +1,3 @@
-import { httpsAddress } from './tailscale'
 import { randomBytes, timingSafeEqual } from 'crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
@@ -383,13 +382,7 @@ const MAX_BODY: Partial<Record<OperationName, number>> = { importaArchivio: 32_0
 async function api(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const pathname = url.pathname
   if (pathname === '/api/health') {
-    json(req, res, 200, {
-      ok: true,
-      name: 'lume',
-      codice: getSettings().richiediCodice === true,
-      // The name of the tailnet is not for whoever has no code.
-      https: getSettings().soloMac || getSettings().richiediCodice ? '' : httpsAddress()
-    })
+    json(req, res, 200, { ok: true, name: 'lume', codice: getSettings().richiediCodice === true })
     return
   }
   if (req.method === 'GET' && pathname === '/api/chat/poll') {
