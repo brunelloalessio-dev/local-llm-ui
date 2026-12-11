@@ -2,6 +2,7 @@
 // Split out of `writeReply` so each step stays short. The order of the events, of the saves and of
 // the abort listener is the one `writeReply` used when this was still inside it.
 import { charCount, tokensFrom } from '../../shared/context'
+import { countSearchCalls, type SearchEffort } from '../../shared/deepSearch'
 import { readInParts } from '../documentReader'
 import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
@@ -27,6 +28,7 @@ import { TIMER_TOOLS, isTimerCall, runTimerCall } from './timerCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
+import { searchAgain } from './deepNudge'
 import { finishError, aborted, markStopped } from './outcome'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
@@ -76,6 +78,8 @@ type Live = {
   /** The external functions offered in this reply. */
   external: OfferedTool[]
   emptyReplies: number
+  /** Searches and pages so far: a deep search sends the model back if they are too few. */
+  effort: SearchEffort
   coldStart: boolean
   settings: Settings | null
   status: OllamaStatus | null
@@ -129,6 +133,7 @@ function startLive(
     toolsAllowed: Boolean(prepared.tools),
     external: [],
     emptyReplies: 0,
+    effort: { searches: 0, pages: 0, nudges: 0 },
     coldStart: false,
     settings: null,
     status: null,
@@ -450,6 +455,10 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
   const settings = live.settings
   if (!settings) return 'stop'
   live.openRound = live.conversation.transcript.length
+  countSearchCalls(
+    live.effort,
+    result.toolCalls.map((call) => call.function.name)
+  )
   live.conversation.transcript.push({
     role: 'assistant',
     content: result.content,
@@ -546,6 +555,7 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   // An automation has nobody to press it: it fails as before, and is tried again.
   if (result.toolCalls.length && !live.conversation.automatic) live.draft.paused = 'limit'
   if (result.content.trim()) {
+    if (searchAgain(live, result, round)) return 'next'
     await acceptAnswer(live, result)
     return 'stop'
   }

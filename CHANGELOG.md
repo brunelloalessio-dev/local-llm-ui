@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.57.1 — 2026-12-11
+
+- **Ricerca approfondita più decisa:** se il modello risponde dopo una sola ricerca e senza aprire pagine, Fioca gli chiede di cercare con altre parole e di leggere più fonti (al massimo due richieste).
+
 ## 1.57.0 — 2026-12-11
 
 - **Testo dalle foto (Mac):** sulla miniatura di una foto allegata il tasto «Aa» legge il testo con Vision, sul computer, e lo scrive nel messaggio.
