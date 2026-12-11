@@ -4,7 +4,7 @@
  * The release whose news the lines tell. Change it together with the lines, only when a release has
  * something worth showing: whoever already saw this edition is not shown it again.
  */
-export const NEWS_EDITION = '1.53.0'
+export const NEWS_EDITION = '1.54.0'
 
 /** Where each device keeps the last edition it saw. */
 export const NEWS_KEY = 'lume-novita'

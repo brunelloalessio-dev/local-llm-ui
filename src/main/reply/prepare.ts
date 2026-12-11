@@ -50,6 +50,10 @@ export function prepareTurn(
   const documents = requestDocuments(request)
   // The instruction to rewrite goes to the model only: the chat keeps the user's own words.
   // A procedure goes the same way. Only one the computer has saved: the request carries just its id.
+  // A project can start its first message with a procedure of its own, if none was chosen.
+  // ! Written back to the request: the plan reads the same id later.
+  if (!request.procedureId && !request.rewrite && conversation.messages.length === 0)
+    request.procedureId = getSettings().quaderni.find((item) => item.id === conversation.quadernoId)?.procedureId
   const procedure = getPrompts().find((item) => item.procedure && item.id === request.procedureId)
   const note = (request.rewrite ? rewriteNote(request.rewrite) : '') + (procedure ? procedureNote(procedure) : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')

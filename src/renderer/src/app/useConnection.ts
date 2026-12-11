@@ -7,6 +7,8 @@ export type ConnectionHandlers = {
   reconnected: (snapshot: PersistedState) => void
   newChat: () => void
   openChat: (id: string) => void
+  /** A question that came from an address `fioca://`: written in the box, not sent. */
+  askText: (text: string) => void
 }
 
 /**
@@ -95,6 +97,7 @@ export function useConnection({
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
       if (command === 'new-chat') handlers.current.newChat()
+      if (command.startsWith('ask:')) handlers.current.askText(command.slice('ask:'.length))
       if (command.startsWith('apri:')) handlers.current.openChat(command.slice('apri:'.length))
     })
     const offChat = window.lume.onChatEvent((event) => applyEvent(event))

@@ -1,6 +1,7 @@
 import { projectsOf } from '../../../../shared/notebooks'
 import { MODES, type Mode } from '../../../../shared/types'
 import { Select } from '../common/Select'
+import { usePrompts } from '../prompts/promptsState'
 import { ChoiceField } from './ChoiceField'
 import { useAutomationSheetState } from './automationSheet'
 
@@ -11,7 +12,9 @@ import { useAutomationSheetState } from './automationSheet'
  */
 export function AutomationChoices() {
   const { draft, texts, modi, notebooks, update } = useAutomationSheetState()
+  const { prompts } = usePrompts()
   if (!draft) return null
+  const procedures = prompts.filter((prompt) => prompt.procedure)
   const projects = projectsOf(notebooks)
   return (
     <>
@@ -31,6 +34,15 @@ export function AutomationChoices() {
               ['', texts.noProject],
               ...projects.map((project): [string, string] => [project.id, project.nome])
             ]}
+          />
+        </ChoiceField>
+      )}
+      {procedures.length > 0 && (
+        <ChoiceField label={texts.procedure}>
+          <Select
+            value={procedures.some((item) => item.id === draft.procedureId) ? draft.procedureId : ''}
+            onChange={(id) => update('procedureId', id)}
+            options={[['', texts.noProcedure], ...procedures.map((item): [string, string] => [item.id, item.nome])]}
           />
         </ChoiceField>
       )}

@@ -2,9 +2,10 @@
 export const news = {
   title: 'Cosa c’è di nuovo',
   lines: [
-    'Nuove «procedure»: passi che Fioca segue per rispondere. Le trovi in «Le mie istruzioni» e con «/».',
-    'Una risposta fermata, o arrivata al limite dei passi, si riprende con «Continua».',
-    'Sul telefono Web, Ragionamento e Piano stanno dietro un tasto solo.'
+    'Una barra rapida: ⌥Spazio da qualsiasi app, scrivi e la risposta scorre sotto.',
+    'Una procedura si può legare a un progetto o a un’automazione, e i suoi passi numerati diventano il piano.',
+    'Se una risposta lunga finisce mentre sei altrove, arriva una notifica.',
+    '«fioca://chiedi?testo=…» apre Fioca con la domanda già scritta.'
   ],
   ok: 'Va bene',
   rowName: 'Novità',

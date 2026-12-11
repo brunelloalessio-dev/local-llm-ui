@@ -105,16 +105,32 @@ export function useChatActions({
       openSettings()
       return
     }
-    let id = active && active.messages.length === 0 ? active.id : null
-    if (!id) {
-      const created = await window.lume.createConversation(state ? baseNotebook(state.settings.quaderni).id : undefined)
-      mergeSnapshot(created, created.activeId)
-      id = created.activeId
-    }
+    const id = await emptyChatId()
     if (!id) return
     await mutate(() => window.lume.patchConversation(id, { mode: 'chat', webSearch: Boolean(firstTry.web) }))
     composer.fill(firstTry.richiesta, [], [])
     composer.setHint(firstTry.aiuto || 'La richiesta è già scritta: premi invio.')
+  }
+
+  /** @returns the open chat if it is empty, otherwise a new one in the base project; null if none could be made */
+  async function emptyChatId(): Promise<string | null> {
+    if (active && active.messages.length === 0) return active.id
+    const created = await window.lume.createConversation(state ? baseNotebook(state.settings.quaderni).id : undefined)
+    mergeSnapshot(created, created.activeId)
+    return created.activeId
+  }
+
+  /**
+   * A question that came from outside (the address `fioca://chiedi`): written in an empty chat, never sent.
+   * ! The person presses enter: a link must not start the model on its own.
+   *
+   * @param text The question.
+   */
+  async function askFromOutside(text: string) {
+    overlays.setSheet(null)
+    setMenu(false)
+    if (!(await emptyChatId())) return
+    composer.fill(text, [], [])
   }
 
   /**
@@ -222,6 +238,7 @@ export function useChatActions({
     saveProject,
     deleteProject,
     startTry,
+    askFromOutside,
     decideMemory,
     decideAutomation,
     decideEvent,

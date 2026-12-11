@@ -82,9 +82,19 @@ export function setAppMenu({ checkUpdates, send }: MenuActions): void {
  * @param quit turns Fioca off
  * @returns the menu and the line shown over the icon
  */
-export function trayMenu(open: () => void, quit: () => void): { menu: Menu; tooltip: string } {
+export function trayMenu(
+  open: () => void,
+  quit: () => void,
+  extra: { ask: () => void; newChat: () => void } | null = null
+): { menu: Menu; tooltip: string } {
   const texts = computerTexts().computer.tray
   const menu = Menu.buildFromTemplate([
+    ...(extra
+      ? ([
+          { label: texts.ask, accelerator: 'Alt+Space', registerAccelerator: false, click: extra.ask },
+          { label: texts.newChat, click: extra.newChat }
+        ] as MenuItemConstructorOptions[])
+      : []),
     { label: texts.open, click: open },
     { type: 'separator' },
     { label: texts.quit, click: quit }

@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import type { Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
+import { Select } from '../common/Select'
 import { Sheet } from '../common/Sheet'
+import { usePrompts } from '../prompts/promptsState'
 
 /** The fields of a project that this sheet edits. */
-export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti'>
+export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti' | 'procedureId'>
 
 /**
  * The sheet with the instructions of a project.
@@ -25,6 +27,8 @@ export function ProjectSheet({
   const [instructions, setInstructions] = useState(project?.consegna || '')
   const [notes, setNotes] = useState(project?.nota || '')
   const [sources, setSources] = useState(project?.fonti || '')
+  const [procedureId, setProcedureId] = useState(project?.procedureId || '')
+  const procedures = usePrompts().prompts.filter((prompt) => prompt.procedure)
   const [fileError, setFileError] = useState('')
 
   /** Asks for confirmation, saying what is lost, then deletes the project. */
@@ -39,7 +43,13 @@ export function ProjectSheet({
         onSubmit={(event) => {
           event.preventDefault()
           if (name.trim())
-            onDone({ nome: name.trim(), consegna: instructions.trim(), nota: notes.trim(), fonti: sources.trim() })
+            onDone({
+              nome: name.trim(),
+              consegna: instructions.trim(),
+              nota: notes.trim(),
+              fonti: sources.trim(),
+              procedureId: procedures.some((item) => item.id === procedureId) ? procedureId : undefined
+            })
         }}
       >
         <label className="block">
@@ -65,6 +75,17 @@ export function ProjectSheet({
             className="field min-h-28 resize-y"
           />
         </label>
+        {procedures.length > 0 && (
+          <div className="block">
+            <span className="mb-1 block text-xs text-white/50">{texts.procedure}</span>
+            <Select
+              value={procedures.some((item) => item.id === procedureId) ? procedureId : ''}
+              onChange={setProcedureId}
+              options={[['', texts.procedureNone], ...procedures.map((item): [string, string] => [item.id, item.nome])]}
+            />
+            <span className="mt-1 block text-xs text-white/40">{texts.procedureHint}</span>
+          </div>
+        )}
         <label className="block">
           <span className="mb-1 block text-xs text-white/50">{texts.notes}</span>
           <textarea

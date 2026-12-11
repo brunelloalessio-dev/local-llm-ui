@@ -1,7 +1,9 @@
 // The two tools of the plan: the model writes the steps, then ticks them one at a time.
 // They only draw a list above the answer: nothing is run and nothing is asked.
 import { LINGUE, TESTI } from '../../shared/lingue/index'
-import { PLAN_FIRST_NOTE, PLAN_RUN_NOTE, planResumeNote } from '../prompts'
+import { PLAN_FIRST_NOTE, PLAN_RUN_NOTE, PROCEDURE_PLAN_NOTE, planResumeNote } from '../prompts'
+import { procedureSteps } from '../../shared/procedureSteps'
+import { getPrompts } from '../store'
 import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
 import type { ChatStart, Conversation, OllamaMessage, OllamaToolCall, Settings, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
@@ -87,13 +89,15 @@ export function runPlanCall(
  * @param draft - that answer
  * @param planFirst - the switch is on and this reply may use it
  * @param text - the new message: only «Vai», in any language, starts an accepted plan
+ * @param steps - the numbered steps of the procedure chosen with this message, if it has them
  */
 function planStage(
   conversation: Conversation,
   draft: UiMessage,
   planFirst: boolean,
-  text: string
-): 'ask' | 'run' | 'resume' | null {
+  text: string,
+  steps: string[] | null
+): 'ask' | 'run' | 'resume' | 'procedure' | null {
   const before = conversation.messages.slice(
     0,
     conversation.messages.findIndex((item) => item.id === draft.id)
@@ -110,7 +114,13 @@ function planStage(
     draft.plan = { steps: unfinished.steps, done: unfinished.done }
     return 'resume'
   }
-  return planFirst ? 'ask' : null
+  if (planFirst) return 'ask'
+  // The procedure already says the steps: the screen shows them without asking the model to write them.
+  if (steps) {
+    draft.plan = { steps, done: 0 }
+    return 'procedure'
+  }
+  return null
 }
 
 /** The parts of the reply being written that the plan reads and changes. */
@@ -135,15 +145,24 @@ export function preparePlan(live: PlanReply): void {
   if (!live.canPropose || live.request.rewrite) return
   const { conversation, draft } = live
   const planFirst = Boolean(live.settings?.planFirst) && !live.request.unattended
-  const stage = planStage(conversation, draft, planFirst, live.request.text)
+  const chosen = getPrompts().find((item) => item.procedure && item.id === live.request.procedureId)
+  const stage = planStage(
+    conversation,
+    draft,
+    planFirst,
+    live.request.text,
+    chosen ? procedureSteps(chosen.testo) : null
+  )
   if (!stage) return
   live.planOnly = stage === 'ask'
   const note =
     stage === 'resume' && draft.plan
       ? planResumeNote(draft.plan.steps, draft.plan.done)
-      : live.planOnly
-        ? PLAN_FIRST_NOTE
-        : PLAN_RUN_NOTE
+      : stage === 'procedure'
+        ? PROCEDURE_PLAN_NOTE
+        : live.planOnly
+          ? PLAN_FIRST_NOTE
+          : PLAN_RUN_NOTE
   live.userTurn.content += `\n\n${note}`
   if (draft.plan) live.emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan: draft.plan })
 }

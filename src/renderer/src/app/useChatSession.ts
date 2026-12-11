@@ -76,6 +76,9 @@ export function useChatSession(core: Core, revealSettings: () => void) {
   handlers.current.newChat = () => {
     void chats.newChat()
   }
+  handlers.current.askText = (text) => {
+    void chats.askFromOutside(text)
+  }
   // From a click on the notification of an automation.
   handlers.current.openChat = (id) => {
     swipe.setMenu(false)

@@ -32,20 +32,14 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 
 ## What it can do
 
-- Answer, explain, rewrite and translate. On the last answer, the «Più corta», «Più semplice» and «Traduci» buttons shorten, simplify and translate it.
-- Search the web when needed: you see what it is doing and which sites it reads, with the sources underneath.
-- Read up to four photos and up to four documents per message, long or scanned PDFs, Word and Excel included. On the computer, a folder’s files at that level are read too.
-- Prepare a news **digest**, and run on its own the requests you choose, at the time you want. Two come ready to switch on, and one can read the new files of a folder.
-- Use a calculator for sums instead of guessing.
-- Group chats into **projects**, each with its own instructions, and remember the things you ask it to keep; once a month it offers to tidy them.
-- On the Mac, read your **Calendar** (and say when you are free) and **Reminders** (only if you switch it on) and propose events and reminders: they go in only when you click. On Windows it reads a private address (Google, Outlook) and, with the same click, opens a file to add to the calendar.
-- Create an automation by writing it in the chat; recall the instructions you use often with “/”, and jump to chats and commands with ⌘K.
-- Redo an answer with another model, and «Dirama» (Branch) copies the chat into a new one to try another path.
-- Keep your chats in order, with search, daily copies (and a weekly one in a folder you choose) and export to Markdown or PDF.
-- On the computer, use **external tools** ([MCP](https://modelcontextprotocol.io) programs, for example to read a folder of files): it asks before using them. [How](docs/en/guide.md#external-tools).
-- For requests with several steps it writes a **plan** and ticks it as it works; with the **Plan** button it starts only after your «Go». [How it works](docs/en/guide.md#the-plan).
-- From the iPhone, a Shortcut sends the selected text to Fioca.
-- Read answers aloud.
+- **Answers and thinks it through with you:** explains, rewrites, translates, does sums with a calculator, searches the web and shows its sources, and for requests with several steps writes a **plan** it ticks as it works.
+- **Reads what you give it:** photos, PDFs (even scanned), Word and Excel, and the files of a folder on the computer.
+- **Works on its own:** the news **digest** and the requests you choose, at the time you want, even reading the new files of a folder.
+- **Remembers and keeps order:** chats grouped in **projects** with their own instructions, notes to keep, search, copies and export. The instructions and **procedures** you use often are one “/” away.
+- **Connects to the rest:** Calendar and Reminders on the Mac (it proposes, nothing goes in without your click), **external tools** ([MCP](https://modelcontextprotocol.io)) with your permission, Shortcuts and the `fioca://ask` address to ask it something from other apps.
+- **Everywhere:** from the phone on the same Wi-Fi, in Italian and English, and it reads answers aloud.
+
+What is new, version by version, is in the [changelog](CHANGELOG.md) (in Italian); how to use each thing is in the [guide](docs/en/guide.md).
 
 ## What computer you need
 

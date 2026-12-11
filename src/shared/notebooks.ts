@@ -1,5 +1,5 @@
 import type { Notebook } from './types'
-import { INSTRUCTIONS_MAX, MAX_PROJECTS, NAME_MAX, NOTE_MAX, SOURCES_MAX } from './limits'
+import { INSTRUCTIONS_MAX, PROCEDURE_ID_MAX, MAX_PROJECTS, NAME_MAX, NOTE_MAX, SOURCES_MAX } from './limits'
 import { trimmedText } from './validate'
 
 // Longest note, instructions, sources and name of a project, in characters.
@@ -23,7 +23,14 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
   const notebooks: Notebook[] = []
   for (const item of rawList) {
     if (!item || typeof item !== 'object') continue
-    const row = item as { id?: unknown; nome?: unknown; nota?: unknown; consegna?: unknown; fonti?: unknown }
+    const row = item as {
+      id?: unknown
+      nome?: unknown
+      nota?: unknown
+      consegna?: unknown
+      fonti?: unknown
+      procedureId?: unknown
+    }
     const id = String(row.id || '')
       .trim()
       .slice(0, 80)
@@ -39,12 +46,14 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
       .slice(0, NOTE_MAX)
     const instructions = trimmedText(row.consegna, INSTRUCTIONS_MAX)
     const sources = trimmedText(row.fonti, SOURCES_MAX)
+    const procedureId = trimmedText(row.procedureId, PROCEDURE_ID_MAX)
     notebooks.push({
       id,
       nome: name,
       nota: note,
       consegna: instructions || undefined,
-      fonti: sources || undefined
+      fonti: sources || undefined,
+      procedureId: procedureId || undefined
     })
     if (notebooks.length === MAX) break
   }

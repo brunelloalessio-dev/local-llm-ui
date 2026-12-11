@@ -5,7 +5,7 @@ import { newId } from '../../newId'
 export type Draft = Pick<
   Automation,
   'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'
-> & { folder: string }
+> & { folder: string; procedureId: string }
 
 /**
  * A blank draft: every day at 12:30, with web search.
@@ -22,7 +22,8 @@ export const newDraft = (): Draft => ({
   webSearch: true,
   mode: 'chat',
   attiva: true,
-  folder: ''
+  folder: '',
+  procedureId: ''
 })
 
 /**
@@ -47,7 +48,8 @@ export const draftOf = (automation: Automation, texts: AutomationTexts): Draft =
     webSearch,
     mode,
     attiva,
-    folder: automation.folder ?? ''
+    folder: automation.folder ?? '',
+    procedureId: automation.procedureId ?? ''
   }
 }
 

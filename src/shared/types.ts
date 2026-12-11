@@ -31,6 +31,8 @@ export type Notebook = {
   consegna?: string
   /** Up to 2,000 characters. Sites or feeds, one per line: the digest reads them first. */
   fonti?: string
+  /** Id of a procedure that starts the first message of every chat in this project. */
+  procedureId?: string
 }
 
 /** An attached document, already reduced to text; `tagliato` says it was cut. */
@@ -405,7 +407,7 @@ export const LIMITS = {
 }
 
 /** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
-export type Command = 'new-chat' | 'settings' | `apri:${string}`
+export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}` | `ask:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).
@@ -452,6 +454,17 @@ export type LumeApi = {
   stopChat: () => void
   onChatEvent: (callback: (event: ChatEvent) => void) => () => void
   onCommand: (callback: (command: Command) => void) => () => void
+  /** The small window opened with a shortcut. Only the window of the computer: the phone has none. */
+  quick: {
+    /** Closes it and opens this chat in the main window. */
+    open: (chatId: string) => void
+    /** Sends the message typed there. No external tools: nobody can say yes on a card in that window. */
+    start: (request: ChatStart) => void
+    /** Hides it. */
+    close: () => void
+    /** Sets its height, in pixels, to fit the answer. */
+    size: (height: number) => void
+  }
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
   /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
   exportPdf: (defaultName: string, content: string) => Promise<ExportResult>

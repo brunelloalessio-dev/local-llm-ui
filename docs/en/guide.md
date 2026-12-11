@@ -130,6 +130,8 @@ Ready texts you use often, saved once. Open them from **Le mie istruzioni** (My 
 
 **Procedures.** A procedure is an instruction that is not pasted: Fioca *follows* it to answer the message you write next. **Nuova procedura** (New procedure) asks for a name, a line about what it is for, and the steps, one per line. Pick it from the **/** list (it carries a “procedura” tag) or with **Usa**: “Procedure: name” appears above the box, with a cross to remove it. The steps go to the model with your message; the chat keeps your own text, with the procedure’s name under it. **Esporta** (Export) saves it as a Markdown file with a header (`name`, `description`), like a `SKILL.md`; **Importa un file** (Import a file) reads one. Only the text is read: scripts in a skill folder are never opened or run.
 
+If the steps are **numbered** (`1.`, `2.`…), they become the **plan** above the answer and are ticked as Fioca works, without the model having to write it; with the **Plan** button on, the usual way stays: the plan first, then your «Go». A procedure can also be linked to a **project** (“Starting procedure” field: it applies to the first message of every chat in the project, unless you pick another) and to an **automation** (“Procedure” field: the request follows it at every run). Both fields only appear if you have at least one procedure.
+
 ## Automations
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automazioni** (Automations) in the left bar. Each one is a candle: lit or out.
@@ -227,6 +229,14 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 - One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
 - In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
+
+## Asking from other apps, on the computer
+
+The address `fioca://ask?text=…` opens Fioca with the question already written in an empty chat: **it does not send by itself**, you press Enter, so a link cannot make the model work for you. For example `fioca://ask?text=Summarise%20my%20notes`. Use it from Shortcuts (the **Open URL** action), a note or another app. It works on the installed app, on Mac and Windows.
+
+**The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. If another app already uses the same shortcut, Fioca leaves it to that app.
+
+When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).
 
 ## From other devices
 

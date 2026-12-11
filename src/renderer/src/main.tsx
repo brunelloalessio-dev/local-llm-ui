@@ -7,6 +7,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Root } from './components/onboarding/Root'
+import { QuickAsk } from './components/quick/QuickAsk'
 import { registerPwa } from './components/phone/InstallButton'
 import '@fontsource/nunito-sans/latin-400.css'
 import '@fontsource/nunito-sans/latin-ext-400.css'
@@ -25,8 +26,9 @@ registerPwa()
 // `window.lume` already exists here only in the desktop window, where the preload puts it.
 if (window.lume && !/Mac/.test(navigator.userAgent)) document.documentElement.classList.add('barra-di-sistema')
 
+// The small window opened with a shortcut has a transparent background, for its rounded corners.
+if (location.hash === '#rapida') document.documentElement.classList.add('rapida')
+
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Root />
-  </StrictMode>
+  <StrictMode>{location.hash === '#rapida' && window.lume ? <QuickAsk /> : <Root />}</StrictMode>
 )

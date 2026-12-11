@@ -4,6 +4,10 @@
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
+import { boundedText } from '../shared/validate'
+import { forwardToQuick, hideQuick, registerQuickShortcut, resizeQuick, toggleQuick } from './quickWindow'
+import { longReplyChat, noteWindowReply } from './longReply'
+import { startAddresses } from './openAddress'
 import {
   app,
   BrowserWindow,
@@ -12,6 +16,7 @@ import {
   nativeImage,
   nativeTheme,
   Notification,
+  type IpcMainEvent,
   screen,
   shell,
   Tray
@@ -21,7 +26,7 @@ import { join } from 'path'
 import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
 import { MIN_WINDOW, windowToRestore, type WindowBounds } from '../shared/windowBounds'
-import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
+import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
 import { startAutomations, type Finished } from './automationRunner'
@@ -141,7 +146,11 @@ function createWindow(): void {
 function drawMenus(): void {
   setAppMenu({ checkUpdates: () => void checkForUpdates(mainWindow, true), send: sendCommand })
   if (!tray) return
-  const { menu, tooltip } = trayMenu(showWindow, () => app.quit())
+  const { menu, tooltip } = trayMenu(
+    showWindow,
+    () => app.quit(),
+    onMac ? { ask: toggleQuick, newChat: () => sendCommand('new-chat') } : null
+  )
   tray.setToolTip(tooltip)
   tray.setContextMenu(menu)
 }
@@ -194,9 +203,32 @@ function notifyFinished({ automazione: automation, chatId }: Finished): void {
   notification.show()
 }
 
+/**
+ * Notifies that a long answer asked for from the window is ready, if the window is behind.
+ *
+ * @param event - what happened in a reply
+ */
+function notifyLongReply(event: ChatEvent): void {
+  const chatId = longReplyChat(event, Date.now())
+  if (!chatId || !Notification.isSupported() || mainWindow?.isFocused()) return
+  const notification = new Notification({ title: 'Fioca', body: computerTexts().computer.replyReady })
+  notification.on('click', () => sendCommand(`apri:${chatId}`))
+  notifications.set(`reply:${chatId}`, notification)
+  notification.show()
+}
+
 /** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */
 function createTray(): void {
-  if (onMac) return
+  if (onMac) {
+    // The menu bar icon: a template image, so macOS draws it dark or light by itself.
+    const folder = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'build')
+    const mark = nativeImage.createFromPath(join(folder, 'trayTemplate.png'))
+    if (mark.isEmpty()) return
+    mark.setTemplateImage(true)
+    tray = new Tray(mark)
+    drawMenus()
+    return
+  }
   const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
   const icon = nativeImage.createFromPath(file)
   if (icon.isEmpty()) return
@@ -248,9 +280,13 @@ app.whenReady().then(() => {
   onLanguageChange(drawMenus)
   startAutomations(notifyFinished)
   startAutoCopy()
+  subscribe(notifyLongReply)
+  registerQuickShortcut()
+  startAddresses((text) => sendCommand(`ask:${text}`), toggleQuick)
   setTimeout(() => void checkForUpdates(mainWindow, false), 4000)
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    // The hidden small window also counts as a window: look at the main one.
+    if (!mainWindow || mainWindow.isDestroyed()) createWindow()
   })
 })
 
@@ -300,9 +336,24 @@ ipcMain.handle('mcp', (_event, name: string, ...values: unknown[]) => {
 
 subscribe((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
+  forwardToQuick(payload)
 })
 
-ipcMain.on('chat:start', (event, request: ChatStart) => {
+ipcMain.on('quick:close', hideQuick)
+ipcMain.on('quick:size', (_event, height: unknown) => resizeQuick(height))
+ipcMain.on('quick:open', (_event, chatId: unknown) => {
+  hideQuick()
+  if (boundedText(chatId, 80) && getConversation(chatId as string)) sendCommand(`apri:${chatId}`)
+})
+
+/**
+ * Starts an answer, or tells the sender the computer is busy.
+ *
+ * @param event - the message from the page
+ * @param request - the message to answer
+ * @param tools - whether external programs may be used: only where the yes can be given
+ */
+function startFrom(event: IpcMainEvent, request: ChatStart, tools: boolean): void {
   if (replyInProgress()) {
     event.sender.send('chat:event', {
       type: 'error',
@@ -313,9 +364,17 @@ ipcMain.on('chat:start', (event, request: ChatStart) => {
     })
     return
   }
-  // Only a message sent from this window gets the external tools: the yes is given here.
-  void startChat(publish, request, { tools: true })
+  void startChat(publish, request, { tools })
+}
+
+// Only a message sent from the main window gets the external tools: the yes is given there.
+ipcMain.on('chat:start', (event, request: ChatStart) => {
+  if (!replyInProgress()) noteWindowReply(request.conversationId, Date.now())
+  startFrom(event, request, true)
 })
+
+// The small window has no card to answer: no tools, and no notification for its answers.
+ipcMain.on('quick:start', (event, request: ChatStart) => startFrom(event, request, false))
 
 ipcMain.on('chat:stop', () => {
   stopChat()

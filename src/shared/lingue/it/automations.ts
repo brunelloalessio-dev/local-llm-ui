@@ -29,6 +29,8 @@ export const automations = {
   answerKind: 'Tipo di risposta',
   project: 'Progetto',
   noProject: 'Nessuno',
+  procedure: 'Procedura',
+  noProcedure: 'Nessuna',
   web: 'Cerca in rete',
   save: 'Salva',
   saveAndTry: 'Salva e prova',

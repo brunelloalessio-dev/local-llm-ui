@@ -138,3 +138,9 @@ export const MCP_OFFER_SECONDS = 8
 /** Steps of the plan above an answer, and how long each one can be. */
 export const PLAN_STEPS_MAX = 8
 export const PLAN_STEP_MAX = 120
+
+/** An answer written from the window that takes at least this long, in seconds, is announced when the window is behind. */
+export const LONG_REPLY_SECONDS = 20
+
+/** Longest id of a saved procedure, as kept on a project or an automation. */
+export const PROCEDURE_ID_MAX = 80

@@ -3,6 +3,8 @@ import type { Testi } from '../it'
 export const computer: Testi['computer'] = {
   onYourBehalf: { photo: 'Look at this photo.', document: 'Tell me what is in it.' },
   // Title of a chat that starts with a photo and no words.
+  // Notification when a long answer is ready and the window is not in front.
+  replyReady: 'Your answer is ready.',
   photoTitle: 'Photo',
   menu: {
     updates: 'Check for updates…',
@@ -30,7 +32,7 @@ export const computer: Testi['computer'] = {
     zoom: 'Zoom',
     close: 'Close'
   },
-  tray: { running: 'Fioca is on', open: 'Open Fioca', quit: 'Quit' },
+  tray: { running: 'Fioca is on', open: 'Open Fioca', quit: 'Quit', ask: 'Ask Fioca', newChat: 'New chat' },
   save: {
     shareTitle: 'Fioca copy',
     pythonPrompt: 'Path of Python on the computer',

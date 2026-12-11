@@ -32,7 +32,8 @@ export function useAppCore() {
   const handlers = useRef<ConnectionHandlers>({
     reconnected: () => undefined,
     newChat: () => undefined,
-    openChat: () => undefined
+    openChat: () => undefined,
+    askText: () => undefined
   })
   const compactingRef = useRef(false)
   const reply = useReplyEvents({ setState, composer, setDisconnected, lastSent, waitingRef, resent })

@@ -102,6 +102,8 @@ Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzi
 
 **Procedure.** Una procedura è un'istruzione che non si incolla: Fioca la *segue* per rispondere al messaggio che scrivi dopo. **Nuova procedura** chiede un nome, una riga su a cosa serve e i passi, uno per riga. Si sceglie dall'elenco di **/** (porta l'etichetta «procedura») o da **Usa**: sopra il campo compare «Procedura: nome», con la croce per toglierla. I passi vanno al modello insieme al messaggio; nella chat resta il tuo testo, con il nome della procedura sotto. **Esporta** salva la procedura in un file Markdown con intestazione (`name`, `description`), come un `SKILL.md`; **Importa un file** ne legge uno. Si legge solo il testo: gli script di una cartella di skill non si aprono e non si eseguono.
 
+Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la risposta e si spuntano mentre Fioca lavora, senza che il modello debba scriverlo; con il tasto **Piano** acceso resta il solito giro: prima il piano, poi il tuo «Vai». Una procedura si può anche legare a un **progetto** (campo «Procedura di partenza»: vale per il primo messaggio di ogni chat del progetto, se non ne scegli un'altra) e a un'**automazione** (campo «Procedura»: la richiesta la segue a ogni giro). I due campi compaiono solo se hai almeno una procedura.
+
 ## Automazioni
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
@@ -196,6 +198,14 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
+
+## Chiedere da altre app, sul computer
+
+L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in una chat vuota: **non parte da sola**, la mandi tu con Invio, così un link non fa lavorare il modello al posto tuo. Per esempio `fioca://chiedi?testo=Riassumi%20gli%20appunti`. Lo puoi usare da Comandi Rapidi (azione **Apri URL**), da una nota o da un'altra app. Funziona sull'app installata, su Mac e su Windows.
+
+**La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Se un'altra app usa già la stessa scorciatoia, Fioca la lascia a lei.
+
+Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la finestra non è in primo piano, arriva una notifica: toccandola si apre la chat. Dal telefono e dalle automazioni non arriva (le automazioni hanno già la loro).
 
 ## Dagli altri dispositivi
 

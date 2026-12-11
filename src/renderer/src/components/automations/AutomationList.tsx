@@ -34,7 +34,7 @@ export function AutomationList() {
                 automation={preset}
                 onToggle={() => toggleCandle(preset)}
                 // Saved from the sheet it starts switched on, like every new automation.
-                onOpen={() => show({ ...preset, attiva: true, folder: '' })}
+                onOpen={() => show({ ...preset, attiva: true, folder: '', procedureId: '' })}
               />
             ))
           ]}

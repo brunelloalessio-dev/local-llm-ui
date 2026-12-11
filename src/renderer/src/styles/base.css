@@ -217,3 +217,11 @@ summary::-webkit-details-marker {
   cursor: default;
   opacity: 0.45;
 }
+
+/* The small window opened with a shortcut: only its own rounded box is drawn. */
+html.rapida,
+html.rapida body,
+html.rapida #root {
+  height: auto;
+  background: transparent;
+}

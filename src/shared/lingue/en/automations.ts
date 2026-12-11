@@ -34,6 +34,8 @@ export const automations: Testi['automations'] = {
   answerKind: 'Kind of answer',
   project: 'Project',
   noProject: 'None',
+  procedure: 'Procedure',
+  noProcedure: 'None',
   web: 'Search the web',
   save: 'Save',
   saveAndTry: 'Save and try',

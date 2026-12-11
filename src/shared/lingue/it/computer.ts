@@ -4,6 +4,8 @@ export const computer = {
   onYourBehalf: { photo: 'Guarda questa foto.', document: 'Dimmi cosa contiene.' },
   // Title of a chat that starts with a photo and no words.
   photoTitle: 'Foto',
+  // Notification when a long answer is ready and the window is not in front.
+  replyReady: 'La risposta è pronta.',
   menu: {
     updates: 'Cerca aggiornamenti…',
     quit: 'Esci da Fioca',
@@ -30,7 +32,7 @@ export const computer = {
     zoom: 'Zoom',
     close: 'Chiudi'
   },
-  tray: { running: 'Fioca è accesa', open: 'Apri Fioca', quit: 'Esci' },
+  tray: { running: 'Fioca è accesa', open: 'Apri Fioca', quit: 'Esci', ask: 'Chiedi a Fioca', newChat: 'Nuova chat' },
   save: {
     shareTitle: 'Copia di Fioca',
     pythonPrompt: 'Percorso di Python sul computer',

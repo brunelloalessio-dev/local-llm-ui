@@ -9,6 +9,7 @@ import { VALID_TIME } from './digest'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import {
   ASK_TEXT_MAX,
+  PROCEDURE_ID_MAX,
   AUTO_COPY_FOLDER_MAX,
   CALENDAR_URL_MAX,
   MAX_ATTACHMENTS,
@@ -61,7 +62,7 @@ export function chatRequest(value: unknown): ChatStart | null {
     // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined,
     rewrite: receivedRewrite(value.rewrite),
-    procedureId: boundedText(value.procedureId, 80) || undefined
+    procedureId: boundedText(value.procedureId, PROCEDURE_ID_MAX) || undefined
   }
 }
 
@@ -102,7 +103,9 @@ const isNotebookList: Check = (value) =>
   value.length > 0 &&
   value.every((row: Record<string, unknown> | null) => {
     if (!row || typeof row !== 'object' || !boundedText(row.id, 80).trim()) return false
-    return ['nome', 'nota', 'consegna', 'fonti'].every((field) => row[field] == null || typeof row[field] === 'string')
+    return ['nome', 'nota', 'consegna', 'fonti', 'procedureId'].every(
+      (field) => row[field] == null || typeof row[field] === 'string'
+    )
   })
 
 /** Every setting has its row: if a new one appears, the type check asks for it. */

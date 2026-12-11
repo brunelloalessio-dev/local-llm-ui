@@ -4,7 +4,7 @@ import { automations as ITALIAN } from './lingue/it/automations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
-import { AUTOMATION_PROMPT_MAX, FOLDER_PATH_MAX, MAX_AUTOMATIONS, NAME_MAX } from './limits'
+import { AUTOMATION_PROMPT_MAX, FOLDER_PATH_MAX, MAX_AUTOMATIONS, NAME_MAX, PROCEDURE_ID_MAX } from './limits'
 import { oneLine, trimmedText } from './validate'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
@@ -32,6 +32,8 @@ export type Automation = {
   folder?: string
   /** Until when the files of `folder` were already read, in milliseconds. Kept by the computer. */
   folderSeen?: number
+  /** Id of a procedure the request follows at every run. */
+  procedureId?: string
 }
 
 /** An automation that is due, with the time it was meant to start. */
@@ -242,6 +244,9 @@ export function normalizeAutomation(value: unknown): Automation | null {
     dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
     esito: readOutcome(row.esito),
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
+    ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
+      ? { procedureId: trimmedText(row.procedureId, PROCEDURE_ID_MAX) }
+      : {}),
     ...(Number.isFinite(row.folderSeen) && (row.folderSeen as number) > 0
       ? { folderSeen: row.folderSeen as number }
       : {})

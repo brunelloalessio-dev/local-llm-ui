@@ -563,6 +563,7 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     stopChat: () => stopChat(session),
     onChatEvent: (callback) => onChatEvent(session, callback),
     onCommand: () => () => undefined,
+    quick: { start: () => undefined, open: () => undefined, close: () => undefined, size: () => undefined },
     salvaFile: saveArchive,
     exportMarkdown: saveMarkdown,
     // The PDF is printed by the window. The phone never shows the menu line.

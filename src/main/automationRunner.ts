@@ -71,6 +71,7 @@ function writeAnswer(automation: Automation, chat: Conversation, folderText?: st
       text: shownRequest(automation, computerTexts().automations),
       ...(folderText && automation.folder ? { documento: folderDocument(automation.folder, folderText) } : {}),
       mode: automation.mode,
+      ...(automation.procedureId ? { procedureId: automation.procedureId } : {}),
       model: chat.model,
       webSearch: automation.webSearch && !automation.folder
     },

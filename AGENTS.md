@@ -69,7 +69,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - `resources/prompt_sistema.md` — prompt dei report, se non c'è quello in `~/Documents/llm-locale/`.
 - `e2e/` — Playwright sull’app costruita: `app.ts` apre una copia con dati finti in una cartella temporanea, `fakeOllama.ts` fa da modello. Su GitHub è un lavoro a parte.
 - `test/` — `node --test` sui sorgenti `.ts` con un Electron finto, più `unittest` per il Python.
-- `README.md` e `docs/` per chi la usa, con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme.
+- `README.md` e `docs/` per chi la usa, con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme. **Il README non elenca ogni funzione:** «Cosa sa fare» ha poche righe per categoria; una funzione nuova va nel `CHANGELOG.md` (una riga per ciò che si nota) e in `docs/guida.md`, e il README cambia solo se nasce una categoria nuova.
 - `LICENSE`, `NOTICE`, `CONTRIBUTING.md` — licenza AGPL-3.0, condizioni aggiuntive, accordo per chi contribuisce.
 - `.github/` — controlli, installer, Dependabot e moduli per le segnalazioni.
 

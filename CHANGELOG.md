@@ -2,7 +2,13 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscita
+## 1.54.0 — 2026-12-11
+
+- **Procedure con passi numerati:** i passi `1.`, `2.`… diventano il piano che si spunta mentre Fioca risponde.
+- **Procedura nel progetto e nell'automazione:** un menu «Procedura di partenza» nel progetto (per il primo messaggio di ogni chat) e uno «Procedura» nell'automazione (a ogni giro).
+- **Indirizzo `fioca://chiedi?testo=…`:** apre Fioca con la domanda scritta, senza mandarla. Per Comandi Rapidi e altre app, su Mac e Windows.
+- **Finestra rapida:** con ⌥Spazio (Windows: Ctrl+Alt+Spazio) compare una barra su qualsiasi app: scrivi, Invio manda, la risposta scorre sotto, ⌘Invio apre la chat. Sul Mac c'è anche l'icona nella barra dei menu.
+- **Notifica a risposta lunga:** se una risposta dura più di 20 secondi e la finestra non è in primo piano, arriva una notifica che apre la chat.
 
 - **«Le mie istruzioni»:** la lista che si chiamava «I miei prompt» ora ha questo nome, e i testi da incollare si chiamano «testi pronti», accanto alle procedure.
 

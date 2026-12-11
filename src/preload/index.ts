@@ -38,6 +38,12 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.on('command', listener)
     return () => ipcRenderer.removeListener('command', listener)
   },
+  quick: {
+    start: (request: ChatStart): void => ipcRenderer.send('quick:start', request),
+    open: (chatId: string): void => ipcRenderer.send('quick:open', chatId),
+    close: (): void => ipcRenderer.send('quick:close'),
+    size: (height: number): void => ipcRenderer.send('quick:size', height)
+  },
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
   exportPdf: (defaultName: string, content: string): Promise<ExportResult> =>

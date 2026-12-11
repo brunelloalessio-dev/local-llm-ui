@@ -327,6 +327,11 @@ export const PLAN_RUN_NOTE =
   '[Ho detto sì al piano: eseguilo ora con gli strumenti, chiamando passo_fatto dopo ogni passo, poi rispondi. ' +
   "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
 
+/** Added when a procedure with numbered steps is chosen: the plan is already on screen. */
+export const PROCEDURE_PLAN_NOTE =
+  '[Il piano è già mostrato, coi passi della procedura: non chiamare scrivi_piano. Esegui i passi in ordine, chiamando passo_fatto dopo ognuno, poi rispondi. ' +
+  "Scrivi nella lingua della domanda dell'utente, non in quella di questo avviso.]"
+
 /**
  * Tells the model where an unfinished plan had got to. The steps are written out: after a Stop its
  * own call that wrote them may no longer be in the chat it reads.
