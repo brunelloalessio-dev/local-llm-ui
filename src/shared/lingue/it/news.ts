@@ -1,12 +1,47 @@
+import type { NewsEdition } from '../../whatsNew'
+
 // What is new after an update: few plain lines, replaced at the releases that have something to show.
 export const news = {
   title: 'Cosa c’è di nuovo',
-  lines: [
-    'Timer nella chat: «ricordamelo tra 30 minuti» e la chat ti scrive quando scade.',
-    'Scegli tu i tasti della barra rapida, in Impostazioni › Generali.',
-    'Dal menu sotto una risposta, «Manda con AirDrop…» condivide la chat in PDF (Mac).',
-    'Nella guida ci sono quattro Comandi Rapidi pronti da copiare.'
-  ],
+  // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
+  editions: [
+    {
+      v: '1.56.0',
+      lines: [
+        {
+          icon: 'services',
+          text: 'Seleziona del testo in qualsiasi app e scegli Servizi › Chiedi a Fioca (si accende in Impostazioni › Generali, Mac).'
+        },
+        { icon: 'scan', text: 'I PDF scansionati si leggono come testo, sul Mac, senza mandare niente fuori.' }
+      ]
+    },
+    {
+      v: '1.55.0',
+      lines: [
+        { icon: 'timer', text: 'Timer nella chat: «ricordamelo tra 30 minuti» e la chat ti scrive quando scade.' },
+        { icon: 'keyboard', text: 'Scegli tu i tasti della barra rapida, in Impostazioni › Generali.' },
+        { icon: 'share', text: 'Dal menu sotto una risposta, «Manda con AirDrop…» condivide la chat in PDF (Mac).' },
+        { icon: 'shortcuts', text: 'Nella guida ci sono quattro Comandi Rapidi pronti da copiare.' }
+      ]
+    },
+    {
+      v: '1.54.0',
+      lines: [
+        { icon: 'quick', text: 'Barra rapida: ⌥Spazio da qualsiasi app, scrivi e la risposta scorre sotto.' },
+        {
+          icon: 'link',
+          text: 'Il link fioca://chiedi apre Fioca con la domanda scritta, per Comandi Rapidi e altre app.'
+        },
+        { icon: 'bell', text: 'Una risposta lunga ti avvisa con una notifica quando è pronta.' }
+      ]
+    },
+    {
+      v: '1.53.0',
+      lines: [
+        { icon: 'steps', text: 'Procedure: elenchi di passi che Fioca segue, da scegliere con «/» nel messaggio.' }
+      ]
+    }
+  ] as NewsEdition[],
   ok: 'Va bene',
   rowName: 'Novità',
   rowNote: 'Cosa è cambiato con l’ultimo aggiornamento.'

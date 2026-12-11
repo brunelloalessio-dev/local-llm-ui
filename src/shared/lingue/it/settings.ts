@@ -20,6 +20,10 @@ export const impostazioni = {
     nota: 'I tasti che aprono la barra per chiedere da qualsiasi app. Se non succede niente, li tiene già un’altra app: scegline altri.',
     nessuna: 'Nessuna'
   },
+  servizio: {
+    nome: 'Chiedi a Fioca nel menu Servizi',
+    nota: 'Seleziona un testo in qualsiasi app, tasto destro › Servizi › «Chiedi a Fioca»: si apre con il testo scritto, da inviare.'
+  },
   ragiona: {
     nome: 'Ragiona prima di rispondere',
     nota: 'Risposte più curate ma più lente. È lo stesso tasto «Ragiona» sotto il messaggio.'

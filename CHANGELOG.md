@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.56.0 — 2026-12-11
+
+- **Novità più belle e più veloci:** la schermata «Cosa c'è di nuovo» è una linea del tempo con un'icona per ogni riga, che compare in mezzo secondo. Chi ha saltato degli aggiornamenti vede anche le novità di quelli di mezzo.
+- **«Chiedi a Fioca» nel menu Servizi (Mac):** in Impostazioni › Generali; seleziona del testo in qualsiasi app, Servizi › Chiedi a Fioca, e Fioca si apre con il testo scritto.
+- **PDF scansionati letti come testo (Mac):** il riconoscimento del testo di Apple, sul computer, legge fino a 30 pagine e le allega come documento, anche per i modelli che non vedono le immagini.
+
 ## 1.55.0 — 2026-12-11
 
 - **Timer nella chat:** scrivi «ricordamelo tra 30 minuti» e sotto la risposta compare una scheda con i minuti che mancano e «Annulla». Allo scadere la stessa chat riceve un messaggio e arriva una notifica; se Fioca era chiusa, suona alla riapertura.

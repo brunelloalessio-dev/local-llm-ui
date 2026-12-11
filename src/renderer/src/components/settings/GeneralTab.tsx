@@ -11,6 +11,7 @@ import { CalendarSetting } from './CalendarSetting'
 import { CalendarFeedSetting } from './CalendarFeedSetting'
 import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
+import { MacServiceRow } from './MacServiceRow'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
@@ -46,6 +47,7 @@ export function GeneralTab() {
           </Toggle>
         )}
         {onServer && <QuickShortcutRow />}
+        {onServer && /Mac/.test(navigator.platform) && <MacServiceRow />}
         <Toggle name={t.ragiona.nome} note={t.ragiona.nota}>
           <Switch checked={form.think} onChange={(on) => set('think', on)} />
         </Toggle>

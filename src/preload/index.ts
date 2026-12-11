@@ -50,6 +50,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
+  readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
+  macServiceState: (): Promise<boolean> => ipcRenderer.invoke('service:state'),
+  setMacService: (on: boolean): Promise<boolean> => ipcRenderer.invoke('service:set', on),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:salva', defaultName, content),
   pickWatchedFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:watchedFolder'),

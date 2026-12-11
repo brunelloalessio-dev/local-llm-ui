@@ -22,6 +22,10 @@ export const impostazioni: Testi['impostazioni'] = {
     nota: 'The keys that open the bar to ask from any app. If nothing happens, another app already owns them: pick others.',
     nessuna: 'None'
   },
+  servizio: {
+    nome: '“Ask Fioca” in the Services menu',
+    nota: 'Select text in any app, right-click › Services › “Chiedi a Fioca”: Fioca opens with the text written, ready to send.'
+  },
   ragiona: {
     nome: 'Think before answering',
     nota: 'More careful but slower answers. It is the same “Think” button under the message.'

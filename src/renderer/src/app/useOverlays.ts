@@ -3,6 +3,7 @@ import type { OllamaStatus, PersistedState } from '../../../shared/types'
 import { NEWS_EDITION, NEWS_KEY, showsNews } from '../../../shared/whatsNew'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import type { Sheet } from './sheet'
+import { rememberNewsSeen } from './newsSeen'
 
 /**
  * What is open over the chat (settings, a sheet or a project) and the steps of the first start.
@@ -67,7 +68,9 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
     void Promise.resolve(setup?.primaVolta())
       .catch(() => false)
       .then((firstTime) => {
-        const news = showsNews(localStorage.getItem(NEWS_KEY), used)
+        const seenNews = localStorage.getItem(NEWS_KEY)
+        rememberNewsSeen(seenNews)
+        const news = showsNews(seenNews, used)
         // Recorded on opening: it shows once, however it is closed. A fresh install records it too.
         localStorage.setItem(NEWS_KEY, NEWS_EDITION)
         if (firstTime) setSheet('scelte')

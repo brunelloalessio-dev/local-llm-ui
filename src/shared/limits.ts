@@ -37,6 +37,13 @@ export const FOLDER_CHARS_MAX = 150_000
 /** Pages read from one PDF. The rest is left out, with a line that says so. */
 export const PDF_PAGES_MAX = 120
 
+/** Most pages of a scanned PDF read with the Mac's text recognition (a page takes about a second). */
+export const OCR_PAGES_MAX = 30
+
+/** Pages sent to the recognition program in one go, and the longest picture accepted (as a data URL). */
+export const OCR_BATCH = 6
+export const OCR_IMAGE_MAX = 4_000_000
+
 /** A model name: with some servers it is the whole path of a file. */
 export const MODEL_NAME_MAX = 1000
 /** Longest name of a project or an automation. */

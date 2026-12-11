@@ -6,6 +6,7 @@ import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
+import { scannedPdfText } from './scannedPdf'
 
 // pdf.js parses in a worker, which has to be one of the page's own files.
 GlobalWorkerOptions.workerSrc = workerUrl
@@ -78,7 +79,12 @@ export async function prepareDocument(file: File, texts: Testi['allegati']): Pro
       return trimDocument(name, await pdfText(file), texts)
     } catch (error) {
       // ! `senzaTesto` is thrown by `trimDocument` and must get through: anything else means a broken PDF.
-      if (error instanceof Error && error.message === texts.senzaTesto) throw new ScannedPdfError(texts.senzaTesto)
+      if (error instanceof Error && error.message === texts.senzaTesto) {
+        // On the Mac the pages are read with Apple's Vision; elsewhere the caller attaches them as photos.
+        const scanned = await scannedPdfText(file)
+        if (scanned) return trimDocument(name, scanned, texts)
+        throw new ScannedPdfError(texts.senzaTesto)
+      }
       throw new Error(texts.pdfIlleggibile)
     }
   }

@@ -111,18 +111,38 @@
   border: 0;
 }
 
-/* The news sheet: --accensione is when the candle lights; the lines follow every 60 ms. */
+/* The news sheet: a timeline. --accensione is the splash screen still on top; the rail draws itself, then each
+   line comes in every 70 ms (the whole thing is over in about half a second). */
 .novita-fiamma {
-  animation: novita-fiamma 300ms ease-out var(--accensione, 200ms) both;
+  animation: novita-fiamma 260ms ease-out var(--accensione, 0ms) both;
 }
 
 .novita-alone {
-  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(231, 163, 58, 0.22), transparent 70%);
-  animation: novita-alone 500ms ease-out var(--accensione, 200ms) both;
+  background: radial-gradient(ellipse 55% 60% at 50% 46%, rgba(231, 163, 58, 0.22), transparent 70%);
+  animation: novita-alone 400ms ease-out var(--accensione, 0ms) both;
+}
+
+/* The thin rail behind the round marks (left: half of a mark, 16px). */
+.novita-filo::before {
+  content: '';
+  position: absolute;
+  left: 15.5px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(231, 163, 58, 0.5), rgba(231, 163, 58, 0.08));
+  transform-origin: top;
+  animation: novita-filo 420ms ease-out var(--accensione, 0ms) both;
 }
 
 .novita {
-  animation: novita 150ms ease-out calc(var(--accensione, 200ms) + 120ms + var(--n, 0) * 60ms) both;
+  animation: novita 220ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--accensione, 0ms) + 60ms + var(--n, 0) * 70ms) both;
+}
+
+/* The mark pops in with its line: a small overshoot, like a candle catching. */
+.novita-nodo {
+  animation: novita-nodo 300ms cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--accensione, 0ms) + 80ms + var(--n, 0) * 70ms)
+    both;
 }
 
 @keyframes novita-fiamma {
@@ -138,15 +158,30 @@
   }
 }
 
+@keyframes novita-filo {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 @keyframes novita {
   from {
     opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes novita-nodo {
+  from {
+    transform: scale(0.4);
   }
 }
 
 /* ! After the rules above: same specificity, the last one wins. */
 @media (prefers-reduced-motion: reduce) {
   .novita,
+  .novita-nodo,
+  .novita-filo::before,
   .novita-fiamma,
   .novita-alone {
     animation: none;

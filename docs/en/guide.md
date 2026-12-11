@@ -236,6 +236,10 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Timers.** Write “remind me in 30 minutes” (from 1 minute to 24 hours): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it. Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise day or hour use a reminder or an event.
 
+**Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
+
+**Scanned PDFs (Mac).** A PDF made only of pictures is read by Fioca with Apple's text recognition, on the computer: it comes in as a text document (up to 30 pages) and works with a model that cannot see images. On the phone and on Windows the pages still go in as photos.
+
 **Sharing a chat from the Mac.** In the menu under an answer, **Send with AirDrop…** opens the Mac's share menu with the chat as a PDF.
 
 **The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. You can change the keys in Settings › General (**Quick window shortcut**, or “None”). If another app already uses the same keys, Fioca leaves them to that app: pick others.

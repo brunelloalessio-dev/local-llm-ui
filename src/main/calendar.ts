@@ -1,7 +1,5 @@
-import { app } from 'electron'
 import { execFile } from 'child_process'
-import { existsSync } from 'fs'
-import { join } from 'path'
+import { nativeHelperPath } from './nativeHelper'
 import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
 import { accessReport, type AccessReport } from '../shared/whyNot'
 import { openEventFile } from './calendarFile'
@@ -17,11 +15,7 @@ const HELPER_TIMEOUT_MS = 100_000
  * @returns its path, or null when it is not there (Windows, or not built)
  */
 function calendarHelperPath(): string | null {
-  if (process.platform !== 'darwin') return null
-  const path = app.isPackaged
-    ? join(process.resourcesPath, 'calendar-helper')
-    : join(app.getAppPath(), 'build', 'native', 'calendar-helper')
-  return existsSync(path) ? path : null
+  return nativeHelperPath('calendar-helper')
 }
 
 /**

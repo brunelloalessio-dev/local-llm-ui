@@ -1,13 +1,16 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useLanguage } from '../../language'
 import { splashLeft } from '../../splash'
 import { useCloseSheet } from '../common/closeSheet'
 import { Mark } from '../common/Mark'
+import { NewsMark } from './NewsMark'
 import { Sheet } from '../common/Sheet'
+import { newsSeenBefore, rememberNewsSeen } from '../../app/newsSeen'
+import { NEWS_EDITION, newsToShow } from '../../../../shared/whatsNew'
 
 /**
- * What is new after an update: a small candle lights, a warm halo spreads behind the lines, the lines
- * light up one after the other (about 0.7 s in all), then the button.
+ * What is new after an update, as a timeline: a rail draws itself, and each line comes in with its round icon,
+ * one after the other (about half a second in all), then the button. Skipped updates show one label per version.
  * With no props: texts from the language, closing from `useCloseSheet`.
  * With «reduce motion» nothing moves (see the media query in overlays.css).
  *
@@ -16,8 +19,13 @@ import { Sheet } from '../common/Sheet'
 export function WhatsNew() {
   const t = useLanguage().testi.news
   const close = useCloseSheet()
+  const editions = useState(() => newsToShow(t.editions, newsSeenBefore()))[0]
+  // Shown once: reopened from Settings in the same run, it tells the latest edition alone.
+  useEffect(() => rememberNewsSeen(NEWS_EDITION), [])
+  // One running number gives each line its turn, across editions.
+  let turn = 0
   // At the opening of the app the splash screen is still on top: the candle lights when it leaves.
-  const [lightUp] = useState(() => splashLeft() + 200)
+  const [lightUp] = useState(() => splashLeft())
   /**
    * @param n place in the sequence
    * @returns the style that delays that piece
@@ -26,30 +34,39 @@ export function WhatsNew() {
   return (
     <Sheet title={t.title}>
       <div className="relative" style={{ '--accensione': `${lightUp}ms` } as CSSProperties}>
-        <div className="novita-alone pointer-events-none absolute inset-x-0 -top-2 h-40" aria-hidden="true" />
+        <div className="novita-alone pointer-events-none absolute -inset-x-5 -top-16 h-56" aria-hidden="true" />
         <div className="novita-fiamma relative flex justify-center pt-1" aria-hidden="true">
-          <Mark size={32} lit />
+          <Mark size={38} lit />
         </div>
-        <ul className="relative mt-3 space-y-2">
-          {t.lines.map((line, index) => (
-            <li
-              key={line}
-              style={after(index)}
-              className="novita rounded-2xl border border-white/10 bg-[#141414]/60 px-4 py-3 text-sm leading-6 text-white/85"
-            >
-              {line}
+        <ol className="novita-filo relative mt-4 space-y-4 pl-0">
+          {editions.map((edition) => (
+            <li key={edition.v} className="space-y-4">
+              {editions.length > 1 && (
+                <p className="novita pl-11 text-xs font-medium text-amber-200/70" style={after(turn)}>
+                  {edition.v}
+                </p>
+              )}
+              <ul className="space-y-4">
+                {edition.lines.map((line) => (
+                  <li
+                    key={line.text}
+                    style={after(turn++)}
+                    className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white/85"
+                  >
+                    <NewsMark icon={line.icon} />
+                    {line.text}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
-        </ul>
-        <div
-          style={after(t.lines.length)}
-          className="novita relative mt-5 flex justify-center pb-[env(safe-area-inset-bottom)]"
-        >
+        </ol>
+        <div style={after(turn)} className="novita relative mt-5 flex justify-center pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             autoFocus
             onClick={close}
-            className="tono press rounded-full px-10 py-2.5 text-sm font-medium"
+            className="press rounded-full border border-amber-200/30 bg-amber-200/15 px-10 py-2.5 text-sm font-medium text-amber-100 shadow-[0_0_24px_rgba(231,163,58,0.18)] outline-none transition-colors hover:bg-amber-200/25 focus-visible:ring-2 focus-visible:ring-amber-200/50"
           >
             {t.ok}
           </button>

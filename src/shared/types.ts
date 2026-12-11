@@ -478,6 +478,12 @@ export type LumeApi = {
   exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
   /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
   shareChat: (defaultName: string, content: string) => Promise<ExportResult>
+  /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
+  readImageText?: (images: string[]) => Promise<string[] | null>
+  /** Whether the Services entry «Chiedi a Fioca» is installed. Only the window, on the Mac. */
+  macServiceState: () => Promise<boolean>
+  /** Installs or removes the Services entry; returns whether it is installed afterwards. */
+  setMacService: (on: boolean) => Promise<boolean>
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>

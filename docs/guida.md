@@ -205,6 +205,10 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 24 ore): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre. I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un giorno o un'ora precisa usa un promemoria o un evento.
 
+**Chiedere su un testo selezionato (Mac).** In Impostazioni › Generali accendi **«Chiedi a Fioca» nel menu Servizi**. Poi, in qualsiasi app, selezioni del testo, tasto destro › Servizi › **Chiedi a Fioca**: Fioca si apre con il testo scritto, da mandare tu. Spegnendo l'interruttore la voce sparisce.
+
+**PDF scansionati (Mac).** Un PDF fatto di sole immagini viene letto da Fioca con il riconoscimento del testo di Apple, sul computer: entra come documento di testo (fino a 30 pagine) e va bene anche a un modello che non vede le immagini. Sul telefono e su Windows le pagine entrano ancora come foto.
+
 **Condividere una chat dal Mac.** Nel menu sotto una risposta, **Manda con AirDrop…** apre la condivisione del Mac con la chat in PDF.
 
 **La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Puoi cambiare i tasti in Impostazioni › Generali (**Scorciatoia della finestra rapida**, anche «Nessuna»). Se un'altra app usa già gli stessi tasti, Fioca li lascia a lei: scegline altri.
