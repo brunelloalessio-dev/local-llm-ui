@@ -23,6 +23,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 
 Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.
 
+**Il push e le release si fanno la sera:** da lunedì a venerdì prima delle 19:30 si committa soltanto, senza `git push` né tag e senza lanciare la release, e a fine chat lo si dice. Poi si pubblica con il comando `sera` (nel weekend o dopo le 19:30), che sistema le date dei commit non ancora pubblicati e fa il push.
+
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
 ## Inizio chat
