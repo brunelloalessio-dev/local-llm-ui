@@ -1,5 +1,6 @@
 import { Menu, Search, Share, SquarePen } from 'lucide-react'
 import { FindBar } from './FindBar'
+import { PrivacyButton } from './PrivacyButton'
 import { computerLine } from './computerLine'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
@@ -19,6 +20,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
   return (
     <>
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
+        <PrivacyButton />
         <button
           type="button"
           onClick={onShare}
@@ -69,6 +71,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <h1 className="min-w-0 flex-1 truncate text-center text-ui font-medium">
               {conversation?.title ? computerLine(conversation.title, labels) : 'Fioca'}
             </h1>
+            <PrivacyButton />
             <button
               type="button"
               onClick={onShare}

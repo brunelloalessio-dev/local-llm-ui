@@ -2,6 +2,24 @@
 import type { chat as model } from '../it/chat'
 
 export const chat: typeof model = {
+  privacy: {
+    button: 'What stays on the computer?',
+    model: 'Model',
+    web: 'Web search',
+    telegram: 'Telegram',
+    calendar: 'Calendar',
+    stays: 'Stays on this computer',
+    /** @param where The service that receives the chat. */
+    goes: (where: string) => `Goes online: ${where}`,
+    /** @param where The address on the home network. */
+    home: (where: string) => `Stays on your home network: ${where}`,
+    webOff: 'Off: nothing leaves',
+    webOn: 'On: the words searched leave',
+    telegramOn: 'This chat passes through Telegram’s servers',
+    telegramOff: 'Not involved',
+    calendarOn: 'The model may read it, only with a model that stays here',
+    calendarOff: 'Off'
+  },
   share: 'Share the chat',
   find: 'Find in this chat',
   newChat: 'New chat',

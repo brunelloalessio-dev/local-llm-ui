@@ -1,6 +1,24 @@
 // Texts of the chat screen.
 export const chat = {
   share: 'Condividi la chat',
+  privacy: {
+    button: 'Cosa resta sul computer?',
+    model: 'Modello',
+    web: 'Ricerca web',
+    telegram: 'Telegram',
+    calendar: 'Calendario',
+    stays: 'Resta su questo computer',
+    /** @param where The service that receives the chat. */
+    goes: (where: string) => `Va online: ${where}`,
+    /** @param where The address on the home network. */
+    home: (where: string) => `Resta nella rete di casa: ${where}`,
+    webOff: 'Spenta: niente esce',
+    webOn: 'Accesa: le parole cercate escono',
+    telegramOn: 'Questa chat passa dai server di Telegram',
+    telegramOff: 'Non c’entra',
+    calendarOn: 'Il modello può leggerlo, solo con un modello che resta qui',
+    calendarOff: 'Spento'
+  },
   find: 'Cerca in questa chat',
   newChat: 'Nuova chat',
   chats: 'Conversazioni',
