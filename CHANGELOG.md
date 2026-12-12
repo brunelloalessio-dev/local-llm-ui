@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## 1.59.1 — 2026-12-12
+## Non ancora uscito
 
 - **Grafica più ordinata:** testi deboli e segnaposto più leggibili, bordi e sfondi con meno varianti, pulsanti tutti uguali. Sul telefono i pulsanti sotto le risposte e le icone sono più grandi da toccare.
 
