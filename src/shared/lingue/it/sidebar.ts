@@ -64,6 +64,21 @@ export const barra = {
   libero: 'Libero la memoria…',
   libera: 'Libera la memoria',
   primeProve: 'Prime prove',
+  trash: {
+    title: 'Cestino',
+    /** @param count Chats in the bin. */
+    entry: (count: number) => `Cestino (${count})`,
+    note: 'Le chat cancellate restano qui 7 giorni, poi spariscono per sempre.',
+    empty: 'Il cestino è vuoto.',
+    restore: 'Ripristina',
+    erase: 'Elimina ora',
+    eraseAll: 'Svuota il cestino',
+    sure: 'Sicuro? Non si torna indietro.',
+    /** @param days Days left. */
+    daysLeft: (days: number) => (days === 1 ? 'Ultimo giorno' : `Ancora ${days} giorni`),
+    /** @param count Messages in the chat. */
+    messages: (count: number) => (count === 1 ? '1 messaggio' : `${count} messaggi`)
+  },
   impostazioni: 'Impostazioni',
   installa: 'Installa l’app'
 }

@@ -2,6 +2,7 @@ import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
 import { isCloudModel } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
+import { TrashButton } from './TrashButton'
 import { InstallButton } from '../phone/InstallButton'
 import { useChatList, useFooter } from './sidebarState'
 
@@ -61,6 +62,7 @@ export function SidebarFooter() {
         </button>
       )}
       {!online && status?.error && <p className="px-2 text-xs leading-4 text-red-300">{status.error}</p>}
+      <TrashButton />
       <button
         type="button"
         onClick={onFirstTries}

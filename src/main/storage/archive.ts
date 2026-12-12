@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { purgedTrash } from '../../shared/trash'
 import { compactPages, retainChats, compareChats, markExpiring, isPastRetention } from '../../shared/retention'
 import { readBackup } from '../../shared/backup'
 import { writeNotebooks } from '../notebookFiles'
@@ -42,6 +43,14 @@ export function tidyArchive(): boolean {
   data.conversations = retained.conversations
   data.activeId = retained.activeId
   if (data.conversations.length !== before || data.activeId !== activeBefore) changed = true
+  // The bin lets go of what is a week old.
+  if (data.trash?.length) {
+    const kept = purgedTrash(data.trash, Date.now())
+    if (kept.length !== data.trash.length) {
+      data.trash = kept
+      changed = true
+    }
+  }
   return changed
 }
 

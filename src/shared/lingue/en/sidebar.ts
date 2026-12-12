@@ -65,6 +65,21 @@ export const barra: Testi['barra'] = {
   liberaSpiegazione: 'Removes the model from memory. The next reply loads it again.',
   libero: 'Freeing memory…',
   libera: 'Free memory',
+  trash: {
+    title: 'Bin',
+    /** @param count Chats in the bin. */
+    entry: (count: number) => `Bin (${count})`,
+    note: 'Deleted chats stay here for 7 days, then they are gone for good.',
+    empty: 'The bin is empty.',
+    restore: 'Restore',
+    erase: 'Delete now',
+    eraseAll: 'Empty the bin',
+    sure: 'Sure? There is no going back.',
+    /** @param days Days left. */
+    daysLeft: (days: number) => (days === 1 ? 'Last day' : `${days} days left`),
+    /** @param count Messages in the chat. */
+    messages: (count: number) => (count === 1 ? '1 message' : `${count} messages`)
+  },
   primeProve: 'First tries',
   impostazioni: 'Settings',
   installa: 'Install the app'

@@ -1,5 +1,6 @@
 import { applyMemoryChange } from '../../shared/memoryChange'
 import { compareChats } from '../../shared/retention'
+import { purgedTrash } from '../../shared/trash'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
@@ -109,7 +110,7 @@ export function tagConversation(id: string, tag: ChatTag | undefined): void {
   persist()
 }
 
-/** Chats deleted since Fioca was opened: they serve «Annulla» and are not stored on disk. */
+/** Chats deleted since Fioca was opened: they serve «Annulla», even the empty ones, and keep work still running from bringing a chat back. */
 const deleted = new Map<string, Conversation>()
 
 /**
@@ -120,7 +121,11 @@ const deleted = new Map<string, Conversation>()
  */
 export function deleteConversation(id: string): string | null {
   const removed = getConversation(id)
+  // Kept aside for a week: an empty chat is not worth a place in the bin.
   if (removed) deleted.set(id, removed)
+  if (removed?.messages.length) {
+    data.trash = purgedTrash([...(data.trash ?? []), { at: Date.now(), chat: removed }], Date.now())
+  }
   data.conversations = data.conversations.filter((c) => c.id !== id)
   if (data.activeId === id) {
     data.activeId = sortedConversations()[0]?.id ?? null
@@ -135,9 +140,10 @@ export function deleteConversation(id: string): string | null {
  * @param id - which chat
  */
 export function restoreConversation(id: string): void {
-  const chat = deleted.get(id)
+  const chat = data.trash?.find((entry) => entry.chat.id === id)?.chat ?? deleted.get(id)
   if (!chat || getConversation(id)) return
   deleted.delete(id)
+  data.trash = data.trash?.filter((entry) => entry.chat.id !== id)
   // Meanwhile its project may be gone, or the two pinned chats may be others.
   if (!data.settings.quaderni.some((notebook) => notebook.id === chat.quadernoId)) {
     chat.quadernoId = baseNotebook(data.settings.quaderni).id
@@ -332,5 +338,21 @@ export function saveConversation(conversation: Conversation): void {
   if (index === -1 && deleted.has(conversation.id)) return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
+  persist()
+}
+
+/**
+ * Removes one chat from the bin for good.
+ *
+ * @param id - which chat
+ */
+export function eraseFromTrash(id: string): void {
+  data.trash = data.trash?.filter((entry) => entry.chat.id !== id)
+  persist()
+}
+
+/** Empties the bin for good. */
+export function emptyTrash(): void {
+  data.trash = []
   persist()
 }

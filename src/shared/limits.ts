@@ -25,6 +25,10 @@ export const OLD_READING_QUERY_MAX = 500
 /** How many errors the log keeps. */
 export const ERROR_LOG_MAX = 50
 
+/** How many days a deleted chat stays in the bin, and how many the bin holds. */
+export const TRASH_DAYS = 7
+export const TRASH_MAX = 30
+
 /** Days the usage summary looks back. */
 export const USAGE_DAYS = 30
 

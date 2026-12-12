@@ -13,6 +13,7 @@ import { join } from 'path'
 import { normalizeAutomations } from '../../shared/automations'
 import { normalizePrompts } from '../../shared/prompts'
 import type { PersistedState, Settings } from '../../shared/types'
+import type { TrashedChat } from '../../shared/trash'
 import { clampSettings } from './settings'
 import { data } from './state'
 
@@ -185,6 +186,17 @@ function replaceFile(from: string, to: string): void {
   }
 }
 
+/** Whether a stored bin entry has the shape of one: a moment and a chat with its messages. */
+function isTrashed(entry: unknown): entry is TrashedChat {
+  const chat = (entry as TrashedChat | null)?.chat
+  return (
+    typeof (entry as TrashedChat | null)?.at === 'number' &&
+    typeof chat?.id === 'string' &&
+    Array.isArray(chat.messages) &&
+    Array.isArray(chat.transcript)
+  )
+}
+
 /**
  * Reads a data file, correcting out-of-range settings.
  *
@@ -209,7 +221,8 @@ export function readData(path: string): PersistedState | null {
       automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),
       digest: parsed.digest,
       ...(parsed.prompts === undefined ? {} : { prompts: normalizePrompts(parsed.prompts) }),
-      ...(parsed.daScegliere === true ? { daScegliere: true } : {})
+      ...(parsed.daScegliere === true ? { daScegliere: true } : {}),
+      ...(Array.isArray(parsed.trash) ? { trash: parsed.trash.filter(isTrashed) } : {})
     }
   } catch {
     return null

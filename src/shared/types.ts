@@ -15,6 +15,8 @@ import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
 import type { HealthReport } from './health'
+import type { TrashedChat, TrashLine } from './trash'
+import type { SetupApi } from './setupTypes'
 import type { UsageSummary } from './usageStats'
 import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
@@ -282,6 +284,8 @@ export type PersistedState = {
   digest?: RunOutcome
   /** Data created just now, and the first-start questions are still unanswered. */
   daScegliere?: boolean
+  /** Chats deleted in the last days, which can still be brought back. Missing: none. */
+  trash?: TrashedChat[]
   /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InProgress | null
 }
@@ -464,6 +468,12 @@ export type LumeApi = CardApi & {
   deleteConversation: (id: string) => Promise<PersistedState>
   /** Brings back a chat deleted since Fioca was opened. */
   ripristinaConversazione: (id: string) => Promise<PersistedState>
+  /** The chats deleted in the last days, newest first. */
+  leggiCestino: () => Promise<TrashLine[]>
+  /** Removes one chat from the bin for good; returns the bin. */
+  eliminaDalCestino: (id: string) => Promise<TrashLine[]>
+  /** Empties the bin for good. */
+  svuotaCestino: () => Promise<TrashLine[]>
   fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
   /** Copies the chat up to one answer into a new open chat. */
   diramaChat: (id: string, messageId: string) => Promise<PersistedState>
@@ -604,56 +614,12 @@ export type RemoteInfo = {
   visto?: boolean
 }
 
-/** A model suggested for this computer. */
-export type RecommendedModel = { nome: string; peso: string; numCtx: number }
-
-/** Progress of a model download, in bytes. */
-export type DownloadProgress = { nome: string; fatto: number; totale: number; errore?: string; finito?: boolean }
-
-/** State of web search: ready, to be set up, or Python is missing. */
-export type SearchSetup = { stato: 'pronta' | 'da-preparare' | 'manca-python'; inCorso?: boolean; errore?: string }
-
-/** What is needed to start, as it stands now. */
-export type SetupState = {
-  memoriaGb: number
-  videoGb: number | null
-  consigliato: RecommendedModel
-  status: OllamaStatus
-  modello: string
-  scaricamento: DownloadProgress | null
-  ricerca: SearchSetup
-  dispositivoVisto: boolean
-  /** This computer is a Mac. */
-  mac: boolean
-  /** Calendar and Reminders permission. Null when this computer cannot say. */
-  access: { calendar: 'ok' | 'denied' | 'unknown'; reminders: 'ok' | 'denied' | 'unknown' } | null
-}
-
-/** A model Ollama holds on this computer. `nuvola` ones run online and take no space. */
-type InstalledModel = { nome: string; byte: number; nuvola: boolean; inUso: boolean }
-
-/** What the settings show to manage models. `locale` is false when they are not on this disk. */
-export type ModelList = { locale: boolean; modelli: InstalledModel[]; liberoByte: number | null }
-
-/** Result of the trial question to the model. */
-export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore?: string }
-
-/** Setup calls, window only. ! Never add them to operations.ts. */
-export type SetupApi = {
-  /** With `recheck`, Python is checked again too, which takes a few seconds. */
-  stato: (recheck?: boolean) => Promise<SetupState>
-  scarica: (name: string) => Promise<void>
-  ferma: () => Promise<void>
-  usa: (name: string) => Promise<void>
-  prova: () => Promise<TrialResult>
-  preparaRicerca: () => Promise<SearchSetup>
-  /** True the first time: then the two questions must be asked. */
-  primaVolta: () => Promise<boolean>
-  sceltaFatta: () => Promise<void>
-  /** LM Studio or Jan already running on this computer. */
-  trovaServer: () => Promise<FoundServer[]>
-  /** Models on this disk, for the settings. */
-  modelli: () => Promise<ModelList>
-  /** Deletes one; refuses the model in use. */
-  eliminaModello: (name: string) => Promise<void>
-}
+export type {
+  RecommendedModel,
+  DownloadProgress,
+  SearchSetup,
+  SetupState,
+  ModelList,
+  TrialResult,
+  SetupApi
+} from './setupTypes'

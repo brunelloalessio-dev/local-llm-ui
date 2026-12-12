@@ -3,6 +3,7 @@ import { readChatTag } from '../../shared/chatTag'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { MODEL_NAME_MAX } from '../../shared/limits'
+import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
 import { compactConversation, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
@@ -19,6 +20,9 @@ import {
   tagConversation,
   renameConversation,
   restoreConversation,
+  eraseFromTrash,
+  emptyTrash,
+  getState,
   rewindLastTurn,
   saveConversation,
   setActive,
@@ -54,6 +58,18 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       if (replyInProgress()?.conversationId === id) stopChat()
       deleteConversation(id)
       return snapshot(caller)
+    },
+
+    leggiCestino: () => trashLines(getState().trash ?? []),
+
+    eliminaDalCestino: (body) => {
+      eraseFromTrash(boundedText(body.id))
+      return trashLines(getState().trash ?? [])
+    },
+
+    svuotaCestino: () => {
+      emptyTrash()
+      return []
     },
 
     ripristinaConversazione: (body, caller) => {

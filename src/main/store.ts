@@ -35,6 +35,8 @@ export {
   renameConversation,
   rewindLastTurn,
   restoreConversation,
+  eraseFromTrash,
+  emptyTrash,
   saveConversation,
   setActive,
   sortedConversations
