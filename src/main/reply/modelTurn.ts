@@ -141,7 +141,8 @@ function startLive(
     // ! A rewrite works on the answer it is given: no search tool, so that answer cannot end up in a query.
     web: request.webSearch && !request.rewrite,
     // A chat written by an automation must not create more of them.
-    canPropose: request.mode === 'chat' && !conversation.automatic && !request.unattended,
+    // A temporary chat leaves nothing behind: no memory, automation, plan or timer cards either.
+    canPropose: request.mode === 'chat' && !conversation.automatic && !request.unattended && !conversation.temporary,
     calendar: 'off',
     reminders: 'off',
     events: false,

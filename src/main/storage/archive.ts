@@ -9,7 +9,7 @@ import type { BackupFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
 import { copiesFolder, dayStamp, persist } from './disk'
-import { sortedConversations } from './conversations'
+import { dropTemporary, sortedConversations } from './conversations'
 import { computerTexts } from '../language'
 
 /**
@@ -120,6 +120,8 @@ export function importArchive(
       backup.file.quadernoId
     )
   })
+  // A temporary chat open now does not survive the replacement, and late work must not bring it back.
+  dropTemporary(null)
   data.conversations = backup.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
   // Chats older than the retention period do not come back: the user has to be told.

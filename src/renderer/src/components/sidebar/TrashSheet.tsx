@@ -3,6 +3,7 @@ import { daysLeftInTrash } from '../../../../shared/trash'
 import type { TrashLine } from '../../../../shared/trash'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { useNow } from '../common/useNow'
 
 /**
  * The bin of the deleted chats: each can be brought back or deleted for good, or all at once.
@@ -15,11 +16,14 @@ export function TrashSheet({ lines, onChange }: { lines: TrashLine[]; onChange: 
   const words = useLanguage().testi.barra.trash
   // The «Elimina» that asked «Sicuro?»: «all» for the whole bin.
   const [asking, setAsking] = useState<string | null>(null)
-  const now = Date.now()
+  const now = useNow(60_000)
 
   /** Brings one chat back; the app reloads by itself. */
   const restore = (id: string) =>
-    void window.lume.ripristinaConversazione(id).then(() => onChange(lines.filter((line) => line.id !== id)))
+    void window.lume
+      .ripristinaConversazione(id)
+      .then(() => window.lume.leggiCestino())
+      .then(onChange)
 
   /** Deletes for good what was asked about, after the second click. */
   const erase = (id: string) => {

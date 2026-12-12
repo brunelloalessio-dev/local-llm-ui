@@ -132,9 +132,11 @@ test('what the pages send, old ones too, gets through as before', () => {
   assert.equal(getSettings().temperature, 1.2)
   assert.equal(getSettings().numCtx, 131072)
   // Without naming the project, as the first versions did.
-  const countBefore = getState().conversations.length
+  // A temporary chat left by an earlier test does not count: a new chat lets it go.
+  const saved = () => getState().conversations.filter((chat) => !chat.temporary).length
+  const countBefore = saved()
   service.createConversation({}, fromOutside)
-  assert.equal(getState().conversations.length, countBefore + 1)
+  assert.equal(saved(), countBefore + 1)
 })
 
 test('a chat changes only with values that exist', () => {

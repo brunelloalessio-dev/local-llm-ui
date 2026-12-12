@@ -130,7 +130,7 @@ const droppedTemporary = new Set<string>()
  *
  * @param keepId - the chat that is being opened, which stays
  */
-function dropTemporary(keepId: string | null): void {
+export function dropTemporary(keepId: string | null): void {
   for (const chat of data.conversations) if (chat.temporary && chat.id !== keepId) droppedTemporary.add(chat.id)
   data.conversations = data.conversations.filter((chat) => !chat.temporary || chat.id === keepId)
 }
@@ -172,6 +172,8 @@ export function restoreConversation(id: string): void {
     chat.quadernoId = baseNotebook(data.settings.quaderni).id
   }
   if (data.conversations.filter((item) => item.fissata).length >= 2) chat.fissata = false
+  // Brought back today: the cleaning of old chats must not take it at the next start.
+  chat.updatedAt = Date.now()
   data.conversations.push(chat)
   data.conversations.sort(compareChats)
   persist()
@@ -371,12 +373,14 @@ export function saveConversation(conversation: Conversation): void {
  * @param id - which chat
  */
 export function eraseFromTrash(id: string): void {
+  deleted.delete(id)
   data.trash = data.trash?.filter((entry) => entry.chat.id !== id)
   persist()
 }
 
 /** Empties the bin for good. */
 export function emptyTrash(): void {
+  deleted.clear()
   data.trash = []
   persist()
 }
