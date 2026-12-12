@@ -120,6 +120,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 - Puoi anche chiederla scrivendo in chat, per esempio «ogni mattina alle 8 dammi le notizie»: sotto la risposta compare una scheda con ora, giorni e richiesta. **Crea** la accende, **Cambia** la apre in Automazioni per ritoccarla, **No** la scarta. Senza il tuo sì non si crea niente. Nelle chat preparate da un'automazione non si propone.
 - Il digest del mattino è la prima della lista.
 - Partono solo con il computer acceso e Fioca aperta, con le stesse regole del digest: se il computer dormiva, entro otto ore. Una appena accesa, con l'ora di oggi già passata, parte dalla volta dopo.
+- **Avvisami: Solo se cambia**: la notifica arriva soltanto se la risposta è diversa da quella dell'ultimo giro (lettere maiuscole e spazi non contano); la chat si scrive comunque, e il primo giro avvisa sempre. Cambiando la richiesta il confronto riparte.
 - Dal telefono si guardano e si provano. Per crearle o cambiarle da lì serve il **codice d'accesso** acceso; senza, le pronte non si vedono.
 - La copia scaricata non le comprende.
 
@@ -186,6 +187,8 @@ Si chiede ogni volta.
 
 - Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. Nel campo si possono scrivere anche `modello:gemma`, `dopo:2026-12-01` e `prima:2026-12-10`. Con Ollama su questo computer e il modello `embeddinggemma` (`ollama pull embeddinggemma`, circa 600 MB) sotto i risultati compare **Per significato**: le chat che parlano della stessa cosa con altre parole. Fioca non scarica il modello da sola e il testo delle chat non esce dal computer; i numeri che le rappresentano stanno nel file `embeddings.json` accanto alle chat e si aggiornano alla ricerca dopo (cancellalo se vuoi toglierli subito). **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
+- **Cestino**: una chat cancellata resta 7 giorni in **Cestino (n)**, in fondo alla barra laterale; da lì si **ripristina**, si elimina subito (due click) o si svuota tutto. Le chat vuote e quelle temporanee non ci finiscono.
+- **Chat temporanea**: il fantasmino accanto a **Nuova chat** ne apre una che non si salva: non va su disco, né nelle copie, né nella ricerca per significato. Sparisce quando apri un'altra chat o chiudi Fioca. Un fantasma con le palpebre ti segue con lo sguardo; con «Meno» movimento resta fermo. Non la salvi nemmeno per sbaglio: copia ciò che ti serve prima di uscire.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
 - Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Fioca resta com'era. Le chat vuote si tolgono, tranne quella aperta.
 - Negli ultimi tre giorni un riquadro dice quante chat stanno per cancellarsi: **Guarda quali** le mostra e le fa fissare, **Va bene** lo toglie, su quel dispositivo, finché non se ne aggiungono altre. Le chat scritte da un’automazione, a cui non hai risposto, non lo fanno comparire: sono comunque nell’elenco.
@@ -214,6 +217,8 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 ## Dove stanno i dati
 
 - In Impostazioni › Dati, **Come vanno i modelli** mostra per ogni modello, negli ultimi 30 giorni, quante risposte ha scritto, quanti secondi ci ha messo, un grafico a barre delle risposte giorno per giorno, il totale, quanto era pieno il contesto e i voti (buoni e da migliorare) delle risposte che hanno ancora una chat. Sono solo numeri, in `uso.json` accanto alle chat, senza nessun testo; **Azzera i numeri** li cancella (i voti restano sulle risposte). Partono dalla prima risposta dopo l'aggiornamento.
+- **Salute di Fioca** (Impostazioni › Dati, «Mostra») riassume versione, modello, spazio dei dati, cosa è acceso e l'ultimo errore, e si copia come testo: niente testi delle chat, percorsi o indirizzi.
+- Il **lucchetto** in alto nella chat dice, per quella chat, dove va il modello, se la ricerca web è accesa, se passa da Telegram e (nella finestra) se il Calendario è attivo.
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
@@ -221,7 +226,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 
 ## Scrivere a Fioca da Telegram
 
-In **Impostazioni › Generali › Bot Telegram**, spento di partenza e solo dal computer che fa da server. Crei un bot con @BotFather, incolli il **token** (resta sul computer, cifrato) e scrivi gli **id** di chi può scrivere (li dà @userinfobot): chi non è nell'elenco non riceve nessuna risposta, e senza id il bot non risponde a nessuno. Fioca chiede lui i messaggi a Telegram, quindi non si apre nessuna porta. Ogni persona ha la sua chat «Telegram · Nome» tra quelle di Fioca; `/nuova` ne comincia una nuova. Il bot risponde solo con un modello che resta sul computer, senza ricerca web e senza le schede che agiscono (Calendario, file, programmi, strumenti esterni). **Telegram vede quello che scrivete**: quelle conversazioni non restano soltanto sul computer. I messaggi più vecchi di 10 minuti non si rispondono.
+In **Impostazioni › Generali › Bot Telegram**, spento di partenza e solo dal computer che fa da server. Crei un bot con @BotFather, incolli il **token** (resta sul computer, cifrato) e scrivi gli **id** di chi può scrivere (li dà @userinfobot): chi non è nell'elenco non riceve nessuna risposta, e senza id il bot non risponde a nessuno. Fioca chiede lui i messaggi a Telegram, quindi non si apre nessuna porta. Ogni persona ha la sua chat «Telegram · Nome» tra quelle di Fioca; `/nuova` ne comincia una nuova, `/stato` dice se il modello risponde e `/ultima` rimanda l'ultima risposta. Il bot risponde solo con un modello che resta sul computer, senza ricerca web e senza le schede che agiscono (Calendario, file, programmi, strumenti esterni). **Telegram vede quello che scrivete**: quelle conversazioni non restano soltanto sul computer. I messaggi più vecchi di 10 minuti non si rispondono.
 
 ## Chiedere da altre app, sul computer
 

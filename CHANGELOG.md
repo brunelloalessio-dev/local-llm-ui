@@ -2,6 +2,15 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.68.0 — 2026-12-12
+
+- **Chat temporanea:** accanto a «Nuova chat» c'è un fantasmino. Apre una chat che non si salva da nessuna parte e sparisce quando ne apri un'altra o chiudi Fioca. Il fantasma ti segue con lo sguardo e batte le palpebre.
+- **Cestino delle chat:** una chat cancellata resta 7 giorni in «Cestino», in fondo alla barra laterale, e si può ripristinare.
+- **Cosa resta sul computer?** Un lucchetto nella barra della chat dice, per quella chat, dove va il modello, se la ricerca web è accesa, se passa da Telegram e se il Calendario è attivo.
+- **Salute di Fioca:** in Impostazioni › Dati, un riquadro con versione, modello, spazio dei dati, cosa è acceso e l'ultimo errore, da copiare in un messaggio.
+- **Automazioni, «Solo se cambia»:** la notifica arriva solo se la risposta è diversa da quella dell'ultimo giro.
+- **Telegram:** `/stato` dice se il modello risponde, `/ultima` rimanda l'ultima risposta.
+
 ## 1.67.0 — 2026-12-12
 
 - **Scrivere a Fioca da Telegram:** in Impostazioni › Generali si accende il bot, si incolla il token e si scrivono gli id ammessi. Una chat per persona, solo con un modello che resta sul computer, senza ricerca web e senza schede che agiscono; chi non è nell'elenco non riceve risposta. Telegram vede quello che scrivete.
