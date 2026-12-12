@@ -113,6 +113,10 @@
         {
           "from": "build/native/dictation-helper",
           "to": "dictation-helper"
+        },
+        {
+          "from": "build/native/scan-helper",
+          "to": "scan-helper"
         }
       ]
     },

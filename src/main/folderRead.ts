@@ -6,7 +6,15 @@
 import { lstatSync, readdirSync, readFileSync, statSync } from 'fs'
 import { app } from 'electron'
 import { extname, join, sep } from 'path'
-import { AUDIO_MAX, FILE_MAX, FOLDER_CHARS_MAX, FOLDER_FILES_MAX, FOLDER_NAMES_MAX } from '../shared/limits'
+import {
+  AUDIO_MAX,
+  FILE_MAX,
+  FOLDER_AUDIO_MAX,
+  FOLDER_AUDIO_MS_MAX,
+  FOLDER_CHARS_MAX,
+  FOLDER_FILES_MAX,
+  FOLDER_NAMES_MAX
+} from '../shared/limits'
 import { officeText } from '../shared/office/officeText'
 import { transcribeAudio } from './audioText'
 import { computerTexts } from './language'
@@ -105,7 +113,13 @@ async function fileBodies(files: Entry[]): Promise<{ bodies: string[]; left: num
   let read = 0
   let left = 0
   let stopped = false
+  // Transcribing is slow: a folder of recordings must not keep the computer busy for hours.
+  let audioDone = 0
+  const audioStart = Date.now()
   for (const file of files) {
+    const isAudio = AUDIO.has(extname(file.name).toLowerCase())
+    if (isAudio && (audioDone >= FOLDER_AUDIO_MAX || Date.now() - audioStart > FOLDER_AUDIO_MS_MAX)) stopped = true
+    if (isAudio && !stopped) audioDone += 1
     if (stopped || read >= FOLDER_FILES_MAX) {
       left += 1
       continue

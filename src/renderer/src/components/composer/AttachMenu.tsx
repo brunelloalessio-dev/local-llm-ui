@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { FileText, Image as ImageIcon, Plus } from 'lucide-react'
+import { FileText, Image as ImageIcon, Plus, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
@@ -15,8 +15,24 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
   const { casella: labels } = useLanguage().testi
   const { busy } = useOpenChat()
   const { addPhotos, addDocuments } = useAttachments(onProblem)
+  // Only the Mac's window has the helper; the phone's page and Windows do not get the line.
+  const canScan = Boolean(window.lume.scanFromIphone) && navigator.userAgent.includes('Mac')
   const photoInput = useRef<HTMLInputElement>(null)
   const documentInput = useRef<HTMLInputElement>(null)
+  /** Waits for the iPhone and attaches what it sends: pictures as photos, a scan as a document. */
+  async function scanFromIphone() {
+    try {
+      const received = (await window.lume.scanFromIphone?.()) ?? []
+      if (!received.length) return onProblem(labels.iphoneVuoto)
+      const files = received.map((file) => new File([file.data as BlobPart], file.name, { type: file.type }))
+      const photos = files.filter((file) => file.type.startsWith('image/'))
+      if (photos.length) await addPhotos(photos)
+      const others = files.filter((file) => !file.type.startsWith('image/'))
+      if (others.length) await addDocuments(others)
+    } catch {
+      onProblem(labels.iphoneVuoto)
+    }
+  }
   return (
     <>
       <input
@@ -76,6 +92,15 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
               <FileText size={15} />
               {labels.documento}
             </DropdownMenu.Item>
+            {canScan && (
+              <DropdownMenu.Item
+                onSelect={() => void scanFromIphone()}
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <Smartphone size={15} />
+                {labels.daIphone}
+              </DropdownMenu.Item>
+            )}
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

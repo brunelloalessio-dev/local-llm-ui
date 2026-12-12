@@ -8,6 +8,8 @@ export const usage = {
   answers: 'Answers',
   seconds: 'Seconds per answer',
   context: 'Context used',
+  total: 'In all',
+  busiestDay: (count: number) => `Busiest day: ${count}`,
   votes: 'Votes',
   votesNote: 'Votes count the answers whose chat is still here.',
   votesOf: (good: number, bad: number) => `${good} good · ${bad} to improve`,

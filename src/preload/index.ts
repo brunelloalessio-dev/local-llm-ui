@@ -53,6 +53,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
+  scanFromIphone: () => ipcRenderer.invoke('scan:iphone'),
   transcribeAudio: (data: Uint8Array, extension: string, locale: string) =>
     ipcRenderer.invoke('audio:transcribe', data, extension, locale),
   voice: {

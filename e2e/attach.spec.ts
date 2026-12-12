@@ -21,7 +21,7 @@ async function attach(
 ) {
   await window.getByRole('button', { name: 'Allega' }).click()
   const chooser = window.waitForEvent('filechooser')
-  await window.getByRole('menuitem', { name: entry }).click()
+  await window.getByRole('menuitem', { name: entry, exact: true }).click()
   await (await chooser).setFiles(files)
 }
 

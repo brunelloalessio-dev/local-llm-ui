@@ -45,7 +45,7 @@ Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso 
 
 ## Allegati
 
-Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a quattro documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie.
+Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a quattro documenti per messaggio. Sul computer le foto si incollano nel riquadro e un file si trascina sulla chat; dal telefono la foto si scatta o si sceglie. Sul Mac c'è anche **Da iPhone (foto o scansione)**: si apre una finestrella, tasto destro, «Importa da iPhone o iPad» (Continuity Camera: iPhone vicino, stesso account Apple).
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. In un PDF ogni pagina letta è segnata con `[pagina N]`: se la risposta cita una pagina, quel numero viene da lì. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande. Un PDF che è una scansione, senza testo, si allega come foto delle sue pagine (al massimo 4, con un modello che vede le immagini).
@@ -202,7 +202,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 
 ## Dove stanno i dati
 
-- In Impostazioni › Dati, **Come vanno i modelli** mostra per ogni modello, negli ultimi 30 giorni, quante risposte ha scritto, quanti secondi ci ha messo, quanto era pieno il contesto e i voti (buoni e da migliorare) delle risposte che hanno ancora una chat. Sono solo numeri, in `uso.json` accanto alle chat, senza nessun testo; **Azzera i numeri** li cancella (i voti restano sulle risposte). Partono dalla prima risposta dopo l'aggiornamento.
+- In Impostazioni › Dati, **Come vanno i modelli** mostra per ogni modello, negli ultimi 30 giorni, quante risposte ha scritto, quanti secondi ci ha messo, un grafico a barre delle risposte giorno per giorno, il totale, quanto era pieno il contesto e i voti (buoni e da migliorare) delle risposte che hanno ancora una chat. Sono solo numeri, in `uso.json` accanto alle chat, senza nessun testo; **Azzera i numeri** li cancella (i voti restano sulle risposte). Partono dalla prima risposta dopo l'aggiornamento.
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`.
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.

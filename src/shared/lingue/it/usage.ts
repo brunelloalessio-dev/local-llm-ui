@@ -9,6 +9,9 @@ export const usage = {
   answers: 'Risposte',
   seconds: 'Secondi a risposta',
   context: 'Contesto usato',
+  total: 'In tutto',
+  /** @param count risposte nel giorno più pieno */
+  busiestDay: (count: number) => `Il giorno più pieno: ${count}`,
   votes: 'Voti',
   votesNote: 'I voti contano le risposte che hanno ancora una chat.',
   /** @param good voti buoni @param bad voti da migliorare */

@@ -18,7 +18,12 @@ export const chat: typeof model = {
   modelAtHome: (where) => `The model runs on another computer at home (${where}).`,
   modelHere: 'The model runs on your computer.',
   webHint: 'Turn on web search when you need up-to-date sources.',
-  idea: 'Tell me in two sentences what you can do',
+  ideasDay: ['Help me plan my day', 'Summarise a text I paste here', 'Tell me in two sentences what you can do'],
+  ideasEvening: [
+    'Help me sum up what I did today',
+    'Help me write a message',
+    'Tell me in two sentences what you can do'
+  ],
   homeScreen: 'Safari’s buttons disappear if you open Fioca from its Home Screen icon. Share, then Add to Home Screen.',
   fixIt: 'Fix it',
   modelNotOnServer: (model) => `The model “${model}” is not listed on this server.`,

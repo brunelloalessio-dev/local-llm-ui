@@ -73,7 +73,7 @@ The model always receives today's date and the time of each message, in the time
 
 ## Attachments
 
-The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to four documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
+The **+** attaches a **Foto** (photo) or a **Documento** (document): up to four photos and up to four documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it. On the Mac there is also **Da iPhone** (from iPhone, photo or scan): a small window opens, right click, “Import from iPhone or iPad” (Continuity Camera: iPhone nearby, same Apple account).
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
 - A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. In a PDF each page that was read is marked `[pagina N]`: if an answer cites a page, that number comes from there. Its text stays in the chat's context, so you can ask more questions. A scanned PDF, with no text in it, is attached as photos of its pages instead (up to 4, with a model that sees images).
@@ -233,7 +233,7 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 
 ## Where your data is
 
-- In Settings › Data, **How the models are doing** (Come vanno i modelli) shows, per model and over the last 30 days, how many answers it wrote, how many seconds each took, how full the context was, and the votes (good and to improve) of the answers whose chat is still here. Only numbers, in `uso.json` next to the chats, never any text; **Reset the numbers** erases them (votes stay on the answers). They start with the first answer after the update.
+- In Settings › Data, **How the models are doing** (Come vanno i modelli) shows, per model and over the last 30 days, how many answers it wrote, how many seconds each took, how full the context was, a bar chart of answers per day, the total, and the votes (good and to improve) of the answers whose chat is still here. Only numbers, in `uso.json` next to the chats, never any text; **Reset the numbers** erases them (votes stay on the answers). They start with the first answer after the update.
 - Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. These are ordinary files: apart from the API key, they are not encrypted by Fioca.
 - One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
 - In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.

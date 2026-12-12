@@ -143,6 +143,10 @@ export const SEMANTIC_BATCH = 8
 export const SEMANTIC_QUERY_MAX = 300
 /** Largest audio file the window may send to be transcribed. */
 export const AUDIO_MAX = 200 * 1024 * 1024
+/** Audio files transcribed in one pass over a folder; the others wait for the next pass. */
+export const FOLDER_AUDIO_MAX = 5
+/** Time spent transcribing in one pass over a folder, in milliseconds. */
+export const FOLDER_AUDIO_MS_MAX = 10 * 60 * 1000
 /** Longest text one dictation sends back to the window. */
 export const VOICE_TEXT_MAX = 20000
 /** A task handed to a helper (`delega`): longest brief, longest summary back, rounds and pages the helper may use. */

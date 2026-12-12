@@ -495,6 +495,8 @@ export type LumeApi = {
   shareChat: (defaultName: string, content: string) => Promise<ExportResult>
   /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
   readImageText?: (images: string[]) => Promise<string[] | null>
+  /** Opens the iPhone's camera or document scanner (Continuity Camera). null without the Mac helper. Only the window. */
+  scanFromIphone?: () => Promise<{ name: string; type: string; data: Uint8Array }[] | null>
   /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
   transcribeAudio?: (
     data: Uint8Array,

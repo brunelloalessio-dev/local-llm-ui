@@ -32,7 +32,12 @@ export type UseRow = {
 }
 
 /** What the screen shows. */
-export type UsageSummary = { days: number; rows: UseRow[] }
+export type UsageSummary = {
+  days: number
+  rows: UseRow[]
+  /** Answers per day, one number for each of the last `days` days, the oldest first. */
+  perDay: number[]
+}
 
 /**
  * Reads the stored log, checking its shape. A damaged line is dropped, not the whole log.
@@ -81,9 +86,13 @@ export function addUse(log: UseEntry[], entry: UseEntry): UseEntry[] {
  */
 export function summarizeUse(log: UseEntry[], votes: ModelVotes, now: number): UsageSummary {
   const since = now - USAGE_DAYS * 86_400_000
+  const perDay = Array.from({ length: USAGE_DAYS }, () => 0)
   const sums = new Map<string, { answers: number; ms: number; token: number; counted: number }>()
   for (const entry of log) {
     if (entry.at < since) continue
+    // Slots of 24 hours counted back from now, so the last one is «the last day».
+    const slot = USAGE_DAYS - 1 - Math.floor((now - entry.at) / 86_400_000)
+    perDay[Math.max(0, slot)] += 1
     const sum = sums.get(entry.model) ?? { answers: 0, ms: 0, token: 0, counted: 0 }
     sum.answers += 1
     sum.ms += entry.ms
@@ -106,5 +115,5 @@ export function summarizeUse(log: UseEntry[], votes: ModelVotes, now: number): U
     }
   })
   rows.sort((a, b) => b.answers - a.answers || a.model.localeCompare(b.model))
-  return { days: USAGE_DAYS, rows }
+  return { days: USAGE_DAYS, rows, perDay }
 }

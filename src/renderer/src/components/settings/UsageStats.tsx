@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
+import { UsageDays } from './UsageDays'
 import { useSettingsForm } from './settingsState'
 
 /**
@@ -36,6 +37,15 @@ export function UsageStats() {
           ) : (
             <>
               <p className="mb-1 text-xs text-white/50">{t.period(summary.days)}</p>
+              <UsageDays perDay={summary.perDay} />
+              <p className="mb-2 text-xs text-white/70">
+                {t.total}: {t.answers.toLowerCase()} {summary.rows.reduce((n, row) => n + row.answers, 0)}
+                {summary.rows.some((row) => row.good + row.bad > 0) &&
+                  ` · ${t.votes.toLowerCase()} ${t.votesOf(
+                    summary.rows.reduce((n, row) => n + row.good, 0),
+                    summary.rows.reduce((n, row) => n + row.bad, 0)
+                  )}`}
+              </p>
               <ul className="space-y-2 text-xs leading-5 text-white/70">
                 {summary.rows.map((row) => (
                   <li key={row.model}>

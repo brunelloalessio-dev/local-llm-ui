@@ -32,6 +32,8 @@ export const casella: Testi['casella'] = {
   allega: 'Attach',
   foto: 'Photo',
   documento: 'Document',
+  daIphone: 'From iPhone (photo or scan)',
+  iphoneVuoto: 'Nothing came from the iPhone.',
   modalita: 'Mode',
   modi: {
     chat: { nome: 'Chat', corto: 'Chat', aiuto: 'Questions and answers' },

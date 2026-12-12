@@ -18,7 +18,17 @@ export const chat = {
   modelAtHome: (where: string) => `Il modello gira su un altro computer di casa (${where}).`,
   modelHere: 'Il modello gira sul tuo computer.',
   webHint: 'Attiva la ricerca web quando ti servono fonti aggiornate.',
-  idea: 'Spiegami in due frasi cosa sai fare',
+  /** Ideas to tap on the new chat: the first row until 6 pm, the second after. */
+  ideasDay: [
+    'Aiutami a organizzare la mia giornata',
+    'Riassumi un testo che incollo qui',
+    'Spiegami in due frasi cosa sai fare'
+  ],
+  ideasEvening: [
+    'Fammi un riassunto di quello che ho fatto oggi',
+    'Aiutami a scrivere un messaggio',
+    'Spiegami in due frasi cosa sai fare'
+  ],
   homeScreen: 'I tasti di Safari spariscono se apri Fioca dall’icona sulla Home. Condividi, poi Aggiungi a Home.',
   fixIt: 'Sistemalo',
   modelNotOnServer: (model: string) => `Il modello «${model}» non risulta su questo server.`,

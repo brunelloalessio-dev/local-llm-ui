@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
@@ -22,7 +23,8 @@ export function Empty({
   onPick: (text: string) => void
 }) {
   const labels = useLanguage().testi.chat
-  const ideas = [labels.idea]
+  // Read once per mount: the list must not change under a finger.
+  const [ideas] = useState(() => (new Date().getHours() < 18 ? labels.ideasDay : labels.ideasEvening))
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
       <div data-fiamma className="h-11 w-11">

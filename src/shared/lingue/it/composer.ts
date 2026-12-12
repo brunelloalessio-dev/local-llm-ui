@@ -30,6 +30,8 @@ export const casella = {
   allega: 'Allega',
   foto: 'Foto',
   documento: 'Documento',
+  daIphone: 'Da iPhone (foto o scansione)',
+  iphoneVuoto: 'Dall’iPhone non è arrivato niente.',
   modalita: 'Modalità',
   modi: {
     chat: { nome: 'Chat', corto: 'Chat', aiuto: 'Domande e risposte' },

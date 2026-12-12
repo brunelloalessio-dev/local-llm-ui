@@ -45,3 +45,20 @@ test('a damaged log is cleaned line by line', () => {
   assert.deepEqual(read, [{ at: 1, model: 'a', ms: 2, token: 0 }])
   assert.deepEqual(readUseLog('nope'), [])
 })
+
+test('the answers are counted per day, the last day last', () => {
+  const day = 86_400_000
+  const now = 40 * day
+  const { perDay } = summarizeUse(
+    [
+      { at: now - 100, model: 'a', ms: 1, token: 0 },
+      { at: now - 200, model: 'a', ms: 1, token: 0 },
+      { at: now - day - 5, model: 'a', ms: 1, token: 0 }
+    ],
+    {},
+    now
+  )
+  assert.equal(perDay.length, 30)
+  assert.equal(perDay[29], 2)
+  assert.equal(perDay[28], 1)
+})

@@ -2,6 +2,13 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Chat nuova più accogliente:** sotto la domanda compaiono tre idee da toccare, diverse di giorno e di sera.
+- **Foto e scansioni dall'iPhone:** nel **+** del Mac, **Da iPhone (foto o scansione)** apre una finestrella: tasto destro, «Importa da iPhone o iPad», e la foto o il documento scansionato entrano nel messaggio. Serve un iPhone vicino al Mac, con lo stesso account Apple.
+- **«Come vanno i modelli» più ricco:** un grafico a barre delle risposte giorno per giorno, il totale di risposte e di voti.
+- **Una cartella con molte registrazioni non occupa più il Mac per ore:** a ogni giro se ne trascrivono al massimo 5 (e al massimo 10 minuti); le altre aspettano il giro dopo.
+
 ## 1.62.0 — 2026-12-12
 
 - **Trascrivi una registrazione:** trascina un memo vocale (`.m4a`, `.mp3`, `.wav`…) sulla chat o scegli **Documento**: sul Mac Fioca ne scrive le parole, senza internet, e nel messaggio compare già «Riassumi questa registrazione e elenca le cose da fare», da cambiare come vuoi. Serve macOS 26 e il riconoscimento vocale italiano installato. Su Windows, se metti whisper.cpp e un modello nella cartella `whisper` dei dati di Fioca, legge i file `.wav`.

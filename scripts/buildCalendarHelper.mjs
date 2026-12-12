@@ -12,7 +12,7 @@ if (process.platform !== 'darwin') {
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 mkdirSync(`${root}build/native`, { recursive: true })
-for (const name of ['calendar-helper', 'vision-helper', 'dictation-helper']) {
+for (const name of ['calendar-helper', 'vision-helper', 'dictation-helper', 'scan-helper']) {
   execFileSync(
     'swiftc',
     [
