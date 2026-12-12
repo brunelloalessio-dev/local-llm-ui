@@ -5,6 +5,10 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileS
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from './app'
+import { FAKE_MODEL } from './fakeOllama'
+
+// A new chat takes the default model, which the fake server must know.
+test.use({ extra: { settings: { defaultModel: FAKE_MODEL } } })
 
 /**
  * A small repository with one commit.

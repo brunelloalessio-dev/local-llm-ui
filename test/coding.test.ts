@@ -16,13 +16,15 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
-import { dangerousCommand, validBranch, worktreeFolder, compactDiff } from '../src/shared/coding'
+import { withoutCalendar } from '../src/shared/calendar'
+import { CODING_TOOL_LIST, dangerousCommand, validBranch, worktreeFolder, compactDiff } from '../src/shared/coding'
 import type { Conversation, OllamaToolCall, UiMessage } from '../src/shared/types'
 import { insideRepo } from '../src/main/coding/confine'
 import { changeFile, undoChange } from '../src/main/coding/files'
 import { addWorktree, checkout, newBranch, removeWorktree, status } from '../src/main/coding/git'
 import { answerCard, keepYes, mustAsk } from '../src/main/coding/grants'
 import { runCodingCall, type CodingContext } from '../src/main/coding/steps'
+import { CODING_TOOL_NAMES } from '../src/main/coding/tools'
 import { readBackup } from '../src/shared/backup'
 import { drawBit, runsOf, STILL, BIT_H, BIT_W } from '../src/renderer/src/components/coding/bitSprite'
 
@@ -144,10 +146,27 @@ test('dangerous commands are recognised, ordinary ones are not', () => {
     'chmod -R 777 .',
     'dd if=/dev/zero of=x',
     'rd /s /q build',
-    'Remove-Item build -Recurse'
+    'Remove-Item build -Recurse',
+    'git -C . push --force',
+    'git --no-pager push',
+    'git -c user.name=x reset --hard',
+    'git checkout -f main',
+    'git checkout -- src/',
+    'git switch --discard-changes main',
+    'git stash drop'
   ])
     assert.equal(dangerousCommand(line), true, line)
-  for (const line of ['npm test', 'git status', 'git diff', 'ls -la', 'node --test', 'git commit -m "x"', 'rm a.txt'])
+  for (const line of [
+    'npm test',
+    'git status',
+    'git diff',
+    'ls -la',
+    'node --test',
+    'git commit -m "x"',
+    'rm a.txt',
+    'git -C sub status',
+    'git checkout -b nuovo'
+  ])
     assert.equal(dangerousCommand(line), false, line)
 })
 
@@ -330,4 +349,19 @@ test('Bit draws inside its canvas, and still with «Less motion»', () => {
   const fast = drawBit({ ...STILL, f: 3, fast: true }, (_x, _y, kind) => scared.push(kind))
   assert.equal(fast.opacity, 0.55)
   assert.deepEqual(scared, ['l'])
+})
+
+test('what a repository gave never goes to an online model, and the list of names matches the tools', () => {
+  const messages = [
+    { tool_name: 'leggi_file', content: 'SECRET=1' },
+    { tool_name: 'esegui_comando', content: 'out' },
+    { tool_name: undefined, content: 'ciao' }
+  ]
+  const safe = withoutCalendar(messages, true, '[nascosto]')
+  assert.deepEqual(
+    safe.map((m) => m.content),
+    ['[nascosto]', '[nascosto]', 'ciao']
+  )
+  assert.equal(withoutCalendar(messages, false, '[nascosto]')[0].content, 'SECRET=1')
+  assert.deepEqual([...CODING_TOOL_LIST].sort(), [...CODING_TOOL_NAMES].sort())
 })

@@ -4,6 +4,7 @@ import { homedir } from 'os'
 import { join } from 'path'
 import { copiesToRemove, copyDay, copyFileName, copyNames, isCopyDue } from '../shared/autoCopy'
 import type { AutoCopyStatus } from '../shared/types'
+import { isLocked } from './storage/dataKey'
 import { getSettings, exportArchiveForCopy } from './store'
 
 /** How often the app looks whether a copy is due: the computer may stay on for weeks. */
@@ -35,6 +36,9 @@ function isFolder(path: string): boolean {
  * @param now - the current time
  */
 export function checkAutoCopy(now = new Date()): void {
+  // ! With the chats waiting for their phrase the memory is empty: a copy made now would be empty and
+  // would push the real ones out of the folder.
+  if (isLocked()) return
   const folder = getSettings().autoCopyFolder
   if (!folder) {
     lastError = ''

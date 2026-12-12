@@ -15,7 +15,7 @@ import { computerTexts } from '../language'
 import type { Emit } from '../reply/running'
 import { runCommand } from './command'
 import { insideRepo } from './confine'
-import { changeFile, currentText, readLines, searchCode, tree } from './files'
+import { changeFile, currentText, isBinaryFile, readLines, searchCode, tree } from './files'
 import { git } from './git'
 import { keepYes, mustAsk, waitForAnswer, type CodingAnswer } from './grants'
 
@@ -244,6 +244,13 @@ function planChange(
   const path = arg(call, 'percorso')
   const place = insideRepo(context.repo.path, path, true)
   if (!place) return refusal(path)
+  if (isBinaryFile(place.full))
+    return {
+      label: computerTexts().coding.steps.failed(place.shown),
+      detail: '',
+      failed: true,
+      answer: 'Il file è binario: non si può cambiare né cancellare da qui.'
+    }
   const before = currentText(place.full)
   if (call.function.name === 'cancella_file') {
     if (before === null)

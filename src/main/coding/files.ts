@@ -2,7 +2,20 @@
 // so a step can be undone while the file is still as it was left.
 import { createHash, randomUUID } from 'crypto'
 import { app } from 'electron'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import {
+  chmodSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  renameSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync
+} from 'fs'
 import { dirname, join } from 'path'
 import { CODING_READ_MAX, CODING_SEARCH_MAX, CODING_TREE_MAX } from '../../shared/limits'
 import { git } from './git'
@@ -82,6 +95,24 @@ const backupsFolder = (conversationId: string): string =>
   join(app.getPath('userData'), 'coding-backups', conversationId.replace(/[^\w-]/g, '_'))
 
 /**
+ * Whether a file holds bytes that are not text (a NUL in its first 8 KB), so reading it as text and
+ * writing it back would corrupt it.
+ *
+ * @param full - the absolute path
+ * @returns true for a binary file; false for text or a file that does not exist
+ */
+export function isBinaryFile(full: string): boolean {
+  if (!existsSync(full) || statSync(full).isDirectory()) return false
+  const fd = openSync(full, 'r')
+  try {
+    const head = Buffer.alloc(8192)
+    return head.subarray(0, readSync(fd, head, 0, head.length, 0)).includes(0)
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/**
  * What a file holds now, or null if it does not exist.
  *
  * @param full - the absolute path
@@ -118,6 +149,8 @@ export function changeFile(
   mkdirSync(dirname(full), { recursive: true })
   const temporary = `${full}.fioca-${backup.slice(0, 8)}.tmp`
   writeFileSync(temporary, text, 'utf8')
+  // ! The new file replaces the old one: it keeps its permissions, or a script loses its «executable».
+  if (before !== null) chmodSync(temporary, statSync(full).mode & 0o7777)
   renameSync(temporary, full)
   return { backup, after: hashOf(text) }
 }

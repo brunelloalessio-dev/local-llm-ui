@@ -35,11 +35,24 @@ export function runCommand(
       windowsHide: true,
       detached: !windows
     })
-    /** Stops the command and what it started. */
+    let killer: NodeJS.Timeout | undefined
+    /** Stops the command and what it started; what ignores the polite stop is killed a few seconds later. */
     const stop = () => {
       try {
-        if (!windows && child.pid) process.kill(-child.pid, 'SIGTERM')
-        else child.kill()
+        if (windows && child.pid) {
+          // ! `child.kill()` would leave the programs the shell started: taskkill takes the whole tree.
+          spawn('taskkill', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore', windowsHide: true })
+        } else if (child.pid) {
+          const pid = child.pid
+          process.kill(-pid, 'SIGTERM')
+          killer = setTimeout(() => {
+            try {
+              process.kill(-pid, 'SIGKILL')
+            } catch {
+              /* already gone */
+            }
+          }, 3000)
+        } else child.kill()
       } catch {
         /* already ended */
       }
@@ -58,10 +71,12 @@ export function runCommand(
     child.stderr.on('data', keep)
     child.on('error', (error) => {
       clearTimeout(timer)
+      clearTimeout(killer)
       resolve({ code: null, output: error.message, timedOut })
     })
     child.on('close', (code) => {
       clearTimeout(timer)
+      clearTimeout(killer)
       signal.removeEventListener('abort', stop)
       const cut = output.length > CODING_OUTPUT_MAX ? `…\n${output.slice(-CODING_OUTPUT_MAX)}` : output
       resolve({ code, output: cut, timedOut })

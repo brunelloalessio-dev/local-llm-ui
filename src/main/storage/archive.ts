@@ -9,7 +9,7 @@ import type { BackupFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
 import { copiesFolder, dayStamp, persist } from './disk'
-import { currentKey, fileText } from './dataKey'
+import { currentKey, fileText, isLocked } from './dataKey'
 import { isSealed, unseal } from './sealing'
 import type { SealedFile } from '../../shared/encryption'
 import { dropTemporary, sortedConversations } from './conversations'
@@ -137,6 +137,8 @@ function copyBeforeRestore(): void {
 export function importArchive(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
+  // ! Locked chats: nothing is written to disk, so an import would be lost without a word.
+  if (isLocked()) return { ok: false, errore: computerTexts().encryption.lockedNote }
   const opened = openCopy(raw)
   if (!opened.ok) return opened
   const backup = readBackup(opened.value, computerTexts().errors)

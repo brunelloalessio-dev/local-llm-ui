@@ -150,6 +150,8 @@ export function turnOn(seed: Uint8Array): EncryptionResult {
   try {
     persist()
     copyFileSync(filePath(), safetyCopy())
+    // ! A copy cut short (full disk) must not be the way back: it is read before going on.
+    if (!('state' in readDataFile(safetyCopy()))) throw new Error('The clear copy cannot be read back')
     writeSeed(seed)
     useSeed(seed)
     const expected = clearDiskText()
@@ -181,7 +183,8 @@ export function turnOn(seed: Uint8Array): EncryptionResult {
 function goBackToClear(key: Buffer): void {
   eachFile(sideFiles(), (path) => openFile(path, key))
   if (existsSync(safetyCopy())) {
-    copyFileSync(safetyCopy(), filePath())
+    // Only a copy that reads back goes over dati.json: a broken one would replace a file that may be fine.
+    if ('state' in readDataFile(safetyCopy())) copyFileSync(safetyCopy(), filePath())
     unlinkSync(safetyCopy())
   }
   useSeed(null)
@@ -203,7 +206,9 @@ export function turnOff(): EncryptionResult {
   const seed = currentSeed()
   if (!key || !seed) return { ok: false, errore: texts.notOn }
   try {
-    for (const path of sideFiles()) openFile(path, key)
+    // A copy that cannot be opened (damaged) must not keep encryption on for ever: it stays as it is.
+    if (eachFile(sideFiles(), (path) => openFile(path, key)) > 0)
+      console.error('Encryption off: some copies could not be opened and stay encrypted')
     useSeed(null)
     persist()
     const raw = readFileSync(filePath(), 'utf8')

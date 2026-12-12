@@ -88,6 +88,9 @@ const DANGEROUS: RegExp[] = [
   /\bgit\s+reset\s+--hard\b/,
   /\bgit\s+clean\b/,
   /\bgit\s+checkout\s+(--\s+)?\.(\s|$)/,
+  /\bgit\s+checkout\s+(-f|--force|--)(\s|$)/,
+  /\bgit\s+switch\s+(-f|--force|--discard-changes)\b/,
+  /\bgit\s+stash\s+(drop|clear)\b/,
   /\bgit\s+restore\b/,
   /\bgit\s+branch\s+-D\b/,
   /\bgit\s+rebase\b/,
@@ -115,7 +118,8 @@ const DANGEROUS: RegExp[] = [
  * @example dangerousCommand('npm test') // false
  */
 export function dangerousCommand(command: string): boolean {
-  const line = command.replace(/\s+/g, ' ')
+  // Global options of git (`git -C . push`, `git --no-pager reset`) must not hide the subcommand.
+  const line = command.replace(/\s+/g, ' ').replace(/\bgit (?:(?:-[cC] \S+|--[\w-]+(?:=\S+)?) )+/g, 'git ')
   return DANGEROUS.some((rule) => rule.test(line))
 }
 
@@ -173,3 +177,23 @@ export function compactDiff(before: string, after: string, max = 40): string {
 export function grantKey(kind: CodingStepKind, target: string): string {
   return kind === 'command' ? `command:${target.trim().replace(/\s+/g, ' ')}` : `file:${target}`
 }
+
+/** The names of the Coding functions, as the model calls them. */
+export const CODING_TOOL_LIST: readonly string[] = [
+  'leggi_albero',
+  'leggi_file',
+  'cerca_codice',
+  'git_leggi',
+  'scrivi_file',
+  'modifica_file',
+  'cancella_file',
+  'esegui_comando'
+]
+
+/**
+ * Whether a function name is one of the Coding ones.
+ *
+ * @param name - the `tool_name` of a message
+ * @returns true for a Coding function
+ */
+export const isCodingName = (name: string | undefined): boolean => name !== undefined && CODING_TOOL_LIST.includes(name)

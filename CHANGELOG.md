@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.0.0 — 2026-12-12
+
+- **Modalità Coding:** con **Coding** la barra mostra le tue repo e le loro chat. Il modello legge il codice, scrive file e lancia comandi dentro la cartella della repo, sempre dopo un tuo sì su una scheda (o con il livello che scegli per la chat); i comandi pericolosi chiedono ogni volta. Rami e worktree si cambiano dalla pillola in alto, ogni passo resta in un registro e si annulla dove si può. Solo con un modello che resta sul computer.
+- **Dal telefono** si vedono repo e chat di coding; per approvare serve il codice d'accesso acceso e si tiene premuto un secondo, un passo per volta.
+- **Bit**, il piccolo compagno della chat nuova di Coding, ti segue con lo sguardo mentre scrivi.
+- **Chat cifrate:** in Impostazioni › Dati puoi cifrare le chat e le loro copie (anche in iCloud Drive). La chiave sta nel Portachiavi; una frase di 12 parole la riporta su un altro computer. Chi perde la frase e il computer non può riaprirle.
+- **Novità raccontate a schede** quando si apre Fioca dopo l'aggiornamento.
+
 ## 1.69.0 — 2026-12-12
 
 - **Segnalibri:** in **Altro**, sotto una risposta, **Metti un segnalibro**; scrivendo «segnalibri» in ⌘K li trovi tutti, di tutte le chat.
