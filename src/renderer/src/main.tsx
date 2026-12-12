@@ -18,9 +18,11 @@ import '@fontsource/nunito-sans/latin-ext-600.css'
 import '@fontsource/nunito-sans/latin-700.css'
 import '@fontsource/nunito-sans/latin-ext-700.css'
 import './index.css'
+import { applyAppearance, readAppearance } from './appearance'
 
 // Entry point of the interface, for both the desktop window and the web page.
 registerPwa()
+applyAppearance(readAppearance())
 
 // On Windows the window keeps the system title bar: no room is needed for the Mac traffic lights.
 // `window.lume` already exists here only in the desktop window, where the preload puts it.

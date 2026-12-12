@@ -10,7 +10,7 @@ export function Mark({ size = 16, lit = false }: { size?: number; lit?: boolean 
   if (!lit) {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <path fill="#f4efe6" d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />
+        <path style={{ fill: 'rgb(var(--cream))' }} d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />
         <ellipse cx="32" cy="40.3" rx="4.6" ry="7" fill="#e7a33a" />
       </svg>
     )
@@ -34,7 +34,7 @@ export function Mark({ size = 16, lit = false }: { size?: number; lit?: boolean 
           opacity="0.28"
           filter="url(#lume-glow)"
         />
-        <path fill="#f4efe6" d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />
+        <path style={{ fill: 'rgb(var(--cream))' }} d="M32 7.7 44.5 32a14.1 14.1 0 1 1-25 0Z" />
         <path className="candela-lingua" fill="#f2c98a" d="M32 18.5 38.2 33.2a7.2 7.2 0 1 1-12.4 0Z" />
         <ellipse className="candela-cuore" cx="32" cy="40.3" rx="4.6" ry="7" fill="#e7a33a" />
         <ellipse className="candela-punta" cx="32" cy="37.2" rx="1.7" ry="2.6" fill="#fff6e4" />

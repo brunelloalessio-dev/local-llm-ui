@@ -1,4 +1,5 @@
 /* The order matters: later rules win. */
+@import './styles/theme.css';
 @import './styles/base.css';
 @import './styles/candle.css';
 @import './styles/phone.css';

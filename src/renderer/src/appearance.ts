@@ -1,0 +1,55 @@
+// Applies the look chosen on this device: text size, theme and movement. It runs before the first
+// paint, so the page never flashes in the wrong colours.
+import { useCallback, useEffect, useState } from 'react'
+import { APPEARANCE_KEY, isLight, parseAppearance, type Appearance } from '../../shared/appearance'
+
+/** The media query that tells whether the system prefers a light page. */
+const LIGHT_QUERY = '(prefers-color-scheme: light)'
+
+/**
+ * Puts a choice on the page: classes on `<html>` and the colour of the browser bar.
+ *
+ * @param choice the look to show
+ */
+export function applyAppearance(choice: Appearance) {
+  const root = document.documentElement
+  const light = isLight(choice.theme, window.matchMedia(LIGHT_QUERY).matches)
+  root.classList.toggle('light', light)
+  root.classList.toggle('text-small', choice.text === 'small')
+  root.classList.toggle('text-large', choice.text === 'large')
+  root.classList.toggle('less-motion', choice.motion === 'less')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#fbf9f4' : '#0a0a0a')
+}
+
+/** @returns the choice kept on this device */
+export function readAppearance(): Appearance {
+  return parseAppearance(localStorage.getItem(APPEARANCE_KEY))
+}
+
+/**
+ * The choice of this device and a way to change it. While the theme is `auto`, the page follows
+ * the system as it changes.
+ *
+ * @returns the current choice and `change`, which merges a partial choice, saves and applies it
+ */
+export function useAppearance() {
+  const [choice, setChoice] = useState(readAppearance)
+  useEffect(() => {
+    if (choice.theme !== 'auto') return
+    const query = window.matchMedia(LIGHT_QUERY)
+    /** Redraws the page when the system switches between light and dark. */
+    const onChange = () => applyAppearance(choice)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [choice])
+  const change = useCallback(
+    (part: Partial<Appearance>) => {
+      const next = { ...choice, ...part }
+      localStorage.setItem(APPEARANCE_KEY, JSON.stringify(next))
+      applyAppearance(next)
+      setChoice(next)
+    },
+    [choice]
+  )
+  return { choice, change }
+}

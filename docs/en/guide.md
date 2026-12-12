@@ -41,6 +41,8 @@ Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the mode
 
 **Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Fioca on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
 
+In **Impostazioni** (Settings) › **Generali** (General) there are also **Misura del testo** (Text size: Small, Normal, Large), **Tema** (Theme: Dark, Light, Like the system) and **Movimento** (Movement: Like the system, or Less, which turns animations off). They are kept per device: the phone can have bigger text than the Mac. Small is not offered on the phone, because Safari would zoom into the fields.
+
 ## The model
 
 Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).

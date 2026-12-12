@@ -1,0 +1,155 @@
+/* Colour channels behind the tokens of `tailwind.config.cjs`. Dark is the default; `html.light` swaps them. */
+:root {
+  --surface: 10 10 10;
+  --raised: 20 20 20;
+  --overlay: 28 28 28;
+  --ink: 255 255 255;
+  --cream: 244 239 230;
+  --cream-hover: 233 225 210;
+  --cream-ink: 26 20 12;
+  --accent: 231 163 58;
+  --accent-wash: 36 26 12;
+  --page: #0a0a0a;
+  --dock: #141414;
+  color-scheme: dark;
+}
+
+html.light {
+  --surface: 251 249 244;
+  --raised: 242 238 229;
+  --overlay: 255 255 255;
+  --ink: 26 20 12;
+  --cream: 26 20 12;
+  --cream-hover: 52 42 30;
+  --cream-ink: 244 239 230;
+  --accent: 176 108 14;
+  --accent-wash: 246 231 204;
+  --page: #fbf9f4;
+  --dock: #f2eee5;
+  color-scheme: light;
+}
+
+/* Text size, per device. Sizes are in rem. Small is for large screens only: on a phone fields under 16 px make Safari zoom. */
+html.text-large {
+  font-size: 18px;
+}
+
+@media (min-width: 768px) {
+  html.text-small {
+    font-size: 14.5px;
+  }
+}
+
+/* The colours of Tailwind that are not tokens, kept legible on a light page. */
+html.light .text-red-300 {
+  color: rgb(185 28 28);
+}
+
+html.light .text-amber-100\/80,
+html.light .text-amber-100\/90,
+html.light .text-amber-100,
+html.light .text-amber-200,
+html.light .text-amber-200\/70 {
+  color: rgb(146 84 6);
+}
+
+html.light .text-emerald-400,
+html.light .text-emerald-300 {
+  color: rgb(4 120 87);
+}
+
+html.light .markdown a {
+  color: rgb(3 105 161);
+}
+
+html.light .markdown code {
+  color: rgb(7 89 133);
+}
+
+/* The setting "less movement" switches every animation and transition off, as the system option does. */
+html.less-motion *,
+html.less-motion *::before,
+html.less-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Typography plugin: `prose-invert` makes light text for a dark page, so on the light theme its colours are set again. */
+html.light .prose-invert {
+  --tw-prose-body: rgb(var(--ink) / 0.9);
+  --tw-prose-headings: rgb(var(--ink));
+  --tw-prose-lead: rgb(var(--ink) / 0.7);
+  --tw-prose-links: rgb(3 105 161);
+  --tw-prose-bold: rgb(var(--ink));
+  --tw-prose-counters: rgb(var(--ink) / 0.6);
+  --tw-prose-bullets: rgb(var(--ink) / 0.5);
+  --tw-prose-hr: rgb(var(--ink) / 0.15);
+  --tw-prose-quotes: rgb(var(--ink) / 0.9);
+  --tw-prose-quote-borders: rgb(var(--ink) / 0.2);
+  --tw-prose-captions: rgb(var(--ink) / 0.6);
+  --tw-prose-code: rgb(7 89 133);
+  --tw-prose-pre-code: rgb(var(--ink) / 0.9);
+  --tw-prose-pre-bg: rgb(var(--raised));
+  --tw-prose-th-borders: rgb(var(--ink) / 0.2);
+  --tw-prose-td-borders: rgb(var(--ink) / 0.12);
+}
+
+/* Code colours: `github-dark` is loaded for the dark page; these are the matching `github` ones. */
+html.light .hljs {
+  color: #24292e;
+  background: transparent;
+}
+
+html.light .hljs-doctag,
+html.light .hljs-keyword,
+html.light .hljs-meta .hljs-keyword,
+html.light .hljs-template-tag,
+html.light .hljs-template-variable,
+html.light .hljs-type,
+html.light .hljs-variable.language_ {
+  color: #d73a49;
+}
+
+html.light .hljs-title,
+html.light .hljs-title.class_,
+html.light .hljs-title.function_ {
+  color: #6f42c1;
+}
+
+html.light .hljs-attr,
+html.light .hljs-attribute,
+html.light .hljs-literal,
+html.light .hljs-meta,
+html.light .hljs-number,
+html.light .hljs-operator,
+html.light .hljs-variable,
+html.light .hljs-selector-attr,
+html.light .hljs-selector-class,
+html.light .hljs-selector-id {
+  color: #005cc5;
+}
+
+html.light .hljs-regexp,
+html.light .hljs-string,
+html.light .hljs-meta .hljs-string {
+  color: #032f62;
+}
+
+html.light .hljs-built_in,
+html.light .hljs-symbol {
+  color: #e36209;
+}
+
+html.light .hljs-comment,
+html.light .hljs-code,
+html.light .hljs-formula {
+  color: #6a737d;
+}
+
+html.light .hljs-name,
+html.light .hljs-quote,
+html.light .hljs-selector-tag,
+html.light .hljs-selector-pseudo {
+  color: #22863a;
+}

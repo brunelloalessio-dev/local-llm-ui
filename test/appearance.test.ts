@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DEFAULT_APPEARANCE, isLight, parseAppearance } from '../src/shared/appearance'
+
+test('a missing or broken choice gives the defaults', () => {
+  assert.deepEqual(parseAppearance(null), DEFAULT_APPEARANCE)
+  assert.deepEqual(parseAppearance('{broken'), DEFAULT_APPEARANCE)
+  assert.deepEqual(parseAppearance('[1]'), DEFAULT_APPEARANCE)
+})
+
+test('only allowed values are kept', () => {
+  const got = parseAppearance('{"text":"large","theme":"neon","motion":"less"}')
+  assert.deepEqual(got, { text: 'large', theme: 'dark', motion: 'less' })
+})
+
+test('auto follows the system, the others do not', () => {
+  assert.equal(isLight('auto', true), true)
+  assert.equal(isLight('auto', false), false)
+  assert.equal(isLight('dark', true), false)
+  assert.equal(isLight('light', false), true)
+})

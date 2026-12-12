@@ -15,7 +15,7 @@ export function Candle({ lit }: { lit: boolean }) {
       ) : (
         <path d="M12 21q0-4 2.5-6.5" fill="none" stroke="#6b665e" strokeWidth="1.8" strokeLinecap="round" />
       )}
-      <rect x="5" y="22" width="14" height="25" rx="3" fill={lit ? '#e9e1d2' : '#55514b'} />
+      <rect x="5" y="22" width="14" height="25" rx="3" style={{ fill: lit ? 'rgb(var(--cream-hover))' : '#55514b' }} />
     </svg>
   )
 }

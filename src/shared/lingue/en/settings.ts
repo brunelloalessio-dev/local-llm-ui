@@ -37,6 +37,21 @@ export const impostazioni: Testi['impostazioni'] = {
     ora: 'Digest time',
     chiuso: 'Change it on the computer, or from here with the access code on.'
   },
+  aspetto: {
+    testo: 'Text size',
+    nota: 'Only for this device: the phone can differ from the computer.',
+    piccolo: 'Small',
+    normale: 'Normal',
+    grande: 'Large',
+    tema: 'Theme',
+    scuro: 'Dark',
+    chiaro: 'Light',
+    automatico: 'Like the system',
+    movimento: 'Movement',
+    movimentoNota: '“Less” turns animations off, even if the system does not ask for it.',
+    delSistema: 'Like the system',
+    meno: 'Less'
+  },
   controlla: {
     nome: 'Check that everything works',
     nota: 'Ollama, model, web search and phone. If something is wrong, the first row says why.'

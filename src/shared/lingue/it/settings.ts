@@ -35,6 +35,21 @@ export const impostazioni = {
     ora: 'Ora del digest',
     chiuso: 'Si cambia dal computer, o da qui con il codice d’accesso acceso.'
   },
+  aspetto: {
+    testo: 'Misura del testo',
+    nota: 'Vale solo per questo dispositivo: il telefono può averla diversa dal computer.',
+    piccolo: 'Piccola',
+    normale: 'Normale',
+    grande: 'Grande',
+    tema: 'Tema',
+    scuro: 'Scuro',
+    chiaro: 'Chiaro',
+    automatico: 'Come il sistema',
+    movimento: 'Movimento',
+    movimentoNota: '«Meno» spegne le animazioni, anche se il sistema non lo chiede.',
+    delSistema: 'Come il sistema',
+    meno: 'Meno'
+  },
   controlla: {
     nome: 'Controlla che sia tutto a posto',
     nota: 'Ollama, modello, ricerca web e telefono. Se qualcosa non va, la prima riga dice perché.'

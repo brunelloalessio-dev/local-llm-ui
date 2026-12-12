@@ -12,6 +12,7 @@ import { CalendarFeedSetting } from './CalendarFeedSetting'
 import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
 import { MacServiceRow } from './MacServiceRow'
+import { AppearanceSettings } from './AppearanceSettings'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
@@ -52,6 +53,7 @@ export function GeneralTab() {
           <Switch checked={form.think} onChange={(on) => set('think', on)} />
         </Toggle>
       </SettingsGroup>
+      <AppearanceSettings />
       <SettingsGroup>
         <Toggle name={t.digest.nome} note={t.digest.nota}>
           <Switch

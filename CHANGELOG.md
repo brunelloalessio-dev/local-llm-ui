@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.64.0 — 2026-12-12
+
+- **Tema chiaro:** in **Impostazioni › Generali › Tema** scegli Scuro, Chiaro o Come il sistema. Vale per il dispositivo che usi: il telefono e il Mac possono avere temi diversi.
+- **Misura del testo:** Piccola, Normale o Grande, sempre per dispositivo (sul telefono la piccola non c'è: sotto i 16 px Safari ingrandisce da solo i campi).
+- **Meno movimento:** un interruttore spegne tutte le animazioni, anche se il sistema non lo chiede.
+
 ## 1.63.0 — 2026-12-12
 
 - **Chat nuova più accogliente:** sotto la domanda compaiono tre idee da toccare, diverse di giorno e di sera.

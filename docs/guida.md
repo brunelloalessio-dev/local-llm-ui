@@ -14,6 +14,8 @@ Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Fioca sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
+In **Impostazioni › Generali** trovi anche **Misura del testo** (Piccola, Normale, Grande), **Tema** (Scuro, Chiaro, Come il sistema) e **Movimento** (Come il sistema, oppure Meno, che spegne le animazioni). Si ricordano per dispositivo: il telefono può avere il testo più grande del Mac. La misura piccola sul telefono non c'è, perché Safari ingrandirebbe da solo i campi.
+
 ## Il modello
 
 Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).

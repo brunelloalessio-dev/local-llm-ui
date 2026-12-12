@@ -6,6 +6,14 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.64.0',
+      lines: [
+        { icon: 'shortcuts', text: 'C’è il tema chiaro: Impostazioni › Generali › Tema, anche «Come il sistema».' },
+        { icon: 'keyboard', text: 'Scegli la misura del testo, diversa sul telefono e sul Mac.' },
+        { icon: 'steps', text: 'Un interruttore spegne le animazioni.' }
+      ]
+    },
+    {
       v: '1.63.0',
       lines: [
         { icon: 'share', text: 'Dal Mac prendi una foto o una scansione con l’iPhone: «+» › «Da iPhone».' },

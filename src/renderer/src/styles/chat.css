@@ -99,7 +99,7 @@
 }
 
 .testo-lucido {
-  background: linear-gradient(90deg, rgba(244, 239, 230, 0.45) 35%, #f4efe6 50%, rgba(244, 239, 230, 0.45) 65%);
+  background: linear-gradient(90deg, rgb(var(--cream) / 0.45) 35%, rgb(var(--cream)) 50%, rgb(var(--cream) / 0.45) 65%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;

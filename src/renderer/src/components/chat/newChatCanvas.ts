@@ -281,7 +281,8 @@ function tiltFlame(scene: Scene, cx: number, settle: number, liveliness: number)
  * @returns nothing
  */
 function cutDarkness(scene: Scene, radius: number, typedLength: number, settle: number, cx: number, cy: number): void {
-  const darkness = 0.38 * settle
+  // The light page has nothing to darken: a grey veil would only make it look dirty.
+  const darkness = document.documentElement.classList.contains('light') ? 0 : 0.38 * settle
   if (darkness <= 0 || !scene.lantern) return
   scene.shade.fillStyle = `rgba(0,0,0,${darkness})`
   scene.shade.fillRect(0, 0, scene.W, scene.H)
@@ -332,7 +333,7 @@ function paintParticles(scene: Scene, now: number, step: number, cx: number, cy:
       rest * rest * ember.y0 + 2 * rest * eased * ember.my + eased * eased * cy,
       ember.r * (1 - eased * 0.5),
       progress < 0 ? 0.5 : (1 - eased) * 2.4,
-      eased < 0.35 ? '#f4efe6' : '#e7a33a'
+      eased < 0.35 && !document.documentElement.classList.contains('light') ? '#f4efe6' : '#e7a33a'
     )
     return true
   })

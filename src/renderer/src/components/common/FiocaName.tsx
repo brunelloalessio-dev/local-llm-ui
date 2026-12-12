@@ -1,5 +1,5 @@
-// One colour for each letter of the name, from bright to dim.
-const LIGHT = ['#f4efe6', '#dcd7cf', '#bcb8b1', '#9a968f', '#7d7a74']
+// How strongly each letter of the name shows, from bright to dim. The colour follows the theme.
+const LIGHT = [1, 0.88, 0.74, 0.6, 0.48]
 
 /**
  * The name next to the candle: the light grows dim as it moves away from the flame.
@@ -11,8 +11,8 @@ export function FiocaName({ className }: { className: string }) {
   return (
     <span className={className}>
       <span className="sr-only">Fioca</span>
-      {LIGHT.map((colour, i) => (
-        <span key={colour} aria-hidden="true" style={{ color: colour }}>
+      {LIGHT.map((strength, i) => (
+        <span key={strength} aria-hidden="true" style={{ color: `rgb(var(--cream) / ${strength})` }}>
           {'Fioca'[i]}
         </span>
       ))}

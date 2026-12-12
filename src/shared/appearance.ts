@@ -1,0 +1,59 @@
+/*
+ * Fioca. Copyright (C) 2026 Alessio Brunello.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
+ * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
+ */
+import { isObject } from './validate'
+
+/** How big the text is. The choice is per device: a phone and a Mac need not agree. */
+export type TextSize = 'small' | 'normal' | 'large'
+/** `auto` follows the system. */
+export type ThemeChoice = 'auto' | 'dark' | 'light'
+/** `system` follows the "reduce motion" setting of the device; `less` always switches movement off. */
+export type MotionChoice = 'system' | 'less'
+
+/** What the person chose about the look of the page. */
+export type Appearance = { text: TextSize; theme: ThemeChoice; motion: MotionChoice }
+
+/** Dark and system motion, as before this setting existed. */
+export const DEFAULT_APPEARANCE: Appearance = { text: 'normal', theme: 'dark', motion: 'system' }
+
+/** Key under which the choice is kept in the browser of each device. */
+export const APPEARANCE_KEY = 'lume-aspetto'
+
+/**
+ * Reads the saved choice, ignoring whatever is not valid.
+ *
+ * @param raw the saved text, if any
+ * @returns a complete choice
+ * @example parseAppearance('{"theme":"light"}') // { text: 'normal', theme: 'light', motion: 'system' }
+ */
+export function parseAppearance(raw: string | null): Appearance {
+  let data: unknown
+  try {
+    data = raw ? JSON.parse(raw) : null
+  } catch {
+    data = null
+  }
+  const source = isObject(data) ? data : {}
+  /** Takes the saved value only if it is one of the allowed ones. */
+  const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
+    allowed.includes(value as T) ? (value as T) : fallback
+  return {
+    text: pick(source.text, ['small', 'normal', 'large'], DEFAULT_APPEARANCE.text),
+    theme: pick(source.theme, ['auto', 'dark', 'light'], DEFAULT_APPEARANCE.theme),
+    motion: pick(source.motion, ['system', 'less'], DEFAULT_APPEARANCE.motion)
+  }
+}
+
+/**
+ * Whether the page is light, once `auto` is settled.
+ *
+ * @param theme the choice
+ * @param systemIsLight what the system prefers right now
+ * @returns true for the light theme
+ */
+export function isLight(theme: ThemeChoice, systemIsLight: boolean): boolean {
+  return theme === 'auto' ? systemIsLight : theme === 'light'
+}

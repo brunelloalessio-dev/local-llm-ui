@@ -12,21 +12,28 @@ module.exports = {
         sans: ['"Nunito Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       colors: {
-        // Three elevations of the dark background: the page and fields, cards and docks, menus and sheets.
-        surface: '#0a0a0a',
-        raised: '#141414',
-        overlay: '#1c1c1c',
+        // The values live in `styles/theme.css` as space-separated channels, so the light theme can
+        // swap them. Three elevations of the background: the page and fields, cards and docks, menus and sheets.
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        raised: 'rgb(var(--raised) / <alpha-value>)',
+        overlay: 'rgb(var(--overlay) / <alpha-value>)',
+        // ! `white` is the colour of ink, not literally white: dark text on the light theme.
+        white: 'rgb(var(--ink) / <alpha-value>)',
         // The warm off-white of main buttons and active marks, and the amber accent.
-        cream: { DEFAULT: '#f4efe6', hover: '#e9e1d2', ink: '#1a140c' },
-        accent: { DEFAULT: '#e7a33a', wash: '#241a0c' }
+        cream: {
+          DEFAULT: 'rgb(var(--cream) / <alpha-value>)',
+          hover: 'rgb(var(--cream-hover) / <alpha-value>)',
+          ink: 'rgb(var(--cream-ink) / <alpha-value>)'
+        },
+        accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', wash: 'rgb(var(--accent-wash) / <alpha-value>)' }
       },
       fontSize: {
-        // The smallest text allowed: labels and counters only, never a sentence.
-        micro: ['11px', '1.3'],
+        // Sizes are in rem so the text size chosen in Settings scales them. The smallest text allowed: labels and counters only, never a sentence.
+        micro: ['0.6875rem', '1.3'],
         // Titles in bars, answers, the message box and the choices: one step above sm.
-        ui: ['15px', '1.5'],
+        ui: ['0.9375rem', '1.5'],
         // Code and tables.
-        code: ['13px', '1.5']
+        code: ['0.8125rem', '1.5']
       },
       zIndex: {
         // dock 20 · sidebar 30 · sheets 40 · menus 50 · toasts and cards over a sheet 60

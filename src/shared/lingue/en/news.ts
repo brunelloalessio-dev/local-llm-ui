@@ -5,6 +5,14 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.64.0',
+      lines: [
+        { icon: 'shortcuts', text: 'There is a light theme: Settings › General › Theme, also “Like the system”.' },
+        { icon: 'keyboard', text: 'Pick the text size, different on the phone and on the Mac.' },
+        { icon: 'steps', text: 'A switch turns animations off.' }
+      ]
+    },
+    {
       v: '1.63.0',
       lines: [
         { icon: 'share', text: 'From the Mac, take a photo or a scan with your iPhone: “+” › “From iPhone”.' },

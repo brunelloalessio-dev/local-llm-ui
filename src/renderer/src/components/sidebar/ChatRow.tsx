@@ -49,7 +49,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             value={renaming.draft}
             onChange={(event) => setRenaming({ id: conversation.id, draft: event.target.value })}
             onBlur={() => save(renaming.draft)}
-            className="w-full rounded-lg border border-white/20 bg-black px-2.5 py-2 text-sm outline-none"
+            className="w-full rounded-lg border border-white/20 bg-surface px-2.5 py-2 text-sm outline-none"
             aria-label={labels.nuovoTitolo}
           />
         </form>
