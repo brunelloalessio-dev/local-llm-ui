@@ -153,7 +153,13 @@ export const impostazioni = {
     erroriSalva: 'Salva',
     erroriCopiato: 'Copiato.',
     erroriSalvato: 'Salvato.',
-    erroriFonti: { modello: 'Modello', ricerca: 'Ricerca', automazione: 'Automazione', strumento: 'Strumento' },
+    erroriFonti: {
+      modello: 'Modello',
+      ricerca: 'Ricerca',
+      automazione: 'Automazione',
+      strumento: 'Strumento',
+      telegram: 'Telegram'
+    },
     giorni: 'Per quanti giorni tenere le chat',
     giorniNota:
       'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',

@@ -33,7 +33,7 @@ import {
   shell,
   Tray
 } from 'electron'
-import { existsSync, writeFileSync } from 'fs'
+import { writeFileSync } from 'fs'
 import { join } from 'path'
 import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
@@ -43,6 +43,8 @@ import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '.
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
 import { startAutomations, type Finished } from './automationRunner'
+import { startTelegram } from './bot/telegram'
+import { dockIcon } from './dockIcon'
 import { setAppMenu, trayMenu } from './appMenu'
 import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
@@ -275,19 +277,6 @@ app.on('second-instance', () => {
   if (app.isReady()) showWindow()
 })
 
-/**
- * The Dock icon to set while developing.
- *
- * @returns the image path, or null when nothing has to be set
- */
-function dockIcon(): string | null {
-  // The installed app uses the bundle icon, which macOS cuts into a squircle. setIcon shows the
-  // bitmap as it is, so only in development do we pass the already shaped image.
-  if (app.isPackaged || process.platform !== 'darwin') return null
-  const candidates = [join(app.getAppPath(), 'build', 'icon-dock.png'), join(process.cwd(), 'build', 'icon-dock.png')]
-  return candidates.find((path) => existsSync(path)) ?? null
-}
-
 app.whenReady().then(() => {
   if (!isOnlyInstance) return
   const path = dockIcon()
@@ -304,6 +293,7 @@ app.whenReady().then(() => {
   createTray()
   onLanguageChange(drawMenus)
   startAutomations(notifyFinished)
+  startTelegram()
   startAutoCopy()
   startTimers(notifyTimer)
   subscribe(notifyLongReply)

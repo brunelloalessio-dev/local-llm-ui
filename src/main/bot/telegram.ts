@@ -1,0 +1,213 @@
+import { externalDestination } from '../computerFiles'
+import { replyInProgress, startChat } from '../chat'
+import { recordError } from '../errorLog'
+import { publish } from '../eventStream'
+import { computerTexts } from '../language'
+import { createConversation, getConversation, getSettings, saveConversation, sortedConversations } from '../store'
+import { isAllowed, splitReply } from '../../shared/telegram'
+import { oneLine } from '../../shared/validate'
+import type { Conversation } from '../../shared/types'
+
+/** What of a Telegram update this bot reads: a private text message. */
+export type TelegramMessage = {
+  date?: number
+  text?: string
+  chat?: { id?: number; type?: string }
+  from?: { id?: number; first_name?: string; is_bot?: boolean }
+}
+
+/** One item of `getUpdates`. */
+export type TelegramUpdate = { update_id: number; message?: TelegramMessage }
+
+/** The two things the bot asks of Telegram, so a test can stand in for it. */
+export type TelegramApi = {
+  /** Sends a text to a chat. */
+  send: (chatId: number, text: string) => Promise<void>
+  /** Shows «writing…» in a chat. */
+  typing: (chatId: number) => Promise<void>
+}
+
+/** A message older than this is not answered: the computer may have been off for hours. */
+const STALE_MS = 10 * 60_000
+/** The wait of a long poll, in seconds. */
+const POLL_SECONDS = 25
+
+/**
+ * The chat of one Telegram id, made when it writes for the first time.
+ * ! No web: what is written here already passes through Telegram, and a page read for it could carry orders.
+ *
+ * @param telegramId - the id of the sender
+ * @param name - the first name on Telegram, for the title
+ * @returns the chat
+ */
+function chatFor(telegramId: string, name: string): Conversation {
+  const found = sortedConversations().find((chat) => chat.telegramId === telegramId)
+  if (found) return found
+  const chat = createConversation({ attiva: false })
+  chat.title = computerTexts().telegram.chatTitle(oneLine(name, 40))
+  chat.webSearch = false
+  chat.telegramId = telegramId
+  saveConversation(chat)
+  return chat
+}
+
+/**
+ * Asks the model and returns the answer, as a normal chat message that nobody has to be in front of.
+ *
+ * @param chat - where to write
+ * @param text - what the person wrote
+ * @returns the answer, or null if the model gave none
+ */
+async function answerInChat(chat: Conversation, text: string): Promise<string | null> {
+  const assistantId = crypto.randomUUID()
+  await startChat(
+    publish,
+    {
+      conversationId: chat.id,
+      userId: crypto.randomUUID(),
+      assistantId,
+      text,
+      mode: 'chat',
+      model: chat.model,
+      webSearch: false,
+      unattended: true,
+      telegram: true
+    },
+    // The window must not jump to this chat: someone may be writing in it.
+    { automatico: true }
+  )
+  const message = getConversation(chat.id)?.messages.find((item) => item.id === assistantId)
+  return message && !message.error && message.content.trim() ? message.content : null
+}
+
+/**
+ * Handles one update: only a private message from an allowed id gets an answer.
+ * ! Anyone else is ignored without a word, so the bot does not tell strangers that it exists.
+ *
+ * @param update - what Telegram sent
+ * @param api - how to answer
+ * @param now - the current moment, in milliseconds
+ * @param answer - how the model answers; the real one unless a test replaces it
+ * @returns resolves when the answer is sent
+ */
+export async function handleUpdate(
+  update: TelegramUpdate,
+  api: TelegramApi,
+  now = Date.now(),
+  answer: typeof answerInChat = answerInChat
+): Promise<void> {
+  const message = update.message
+  const senderId = message?.from?.id
+  const chatId = message?.chat?.id
+  const text = message?.text?.trim()
+  if (!message || !text || senderId === undefined || chatId === undefined) return
+  if (message.chat?.type !== 'private' || message.from?.is_bot) return
+  if (!isAllowed(getSettings().telegramUsers, senderId)) return
+  if (message.date && now - message.date * 1000 > STALE_MS) return
+
+  const words = computerTexts().telegram
+  if (text === '/start') return api.send(chatId, words.hello)
+  if (text === '/nuova') {
+    const old = sortedConversations().find((chat) => chat.telegramId === String(senderId))
+    if (old) {
+      delete old.telegramId
+      saveConversation(old)
+    }
+    return api.send(chatId, words.newChat)
+  }
+  if (replyInProgress()) return api.send(chatId, words.busy)
+  const chat = chatFor(String(senderId), message.from?.first_name ?? '')
+  // ! The model of this very chat must stay here: Telegram already sees the text, a cloud model would be a second stop.
+  if (await externalDestination(chat.model)) return api.send(chatId, words.notHere)
+  // ! Looked at again after the wait: a reply started meanwhile would be stopped by this one.
+  if (replyInProgress()) return api.send(chatId, words.busy)
+  const typing = setInterval(() => void api.typing(chatId).catch(() => {}), 4000)
+  void api.typing(chatId).catch(() => {})
+  try {
+    const reply = await answer(chat, text)
+    for (const piece of splitReply(reply ?? words.failed)) await api.send(chatId, piece)
+  } finally {
+    clearInterval(typing)
+  }
+}
+
+/**
+ * The calls to Telegram's server for one token.
+ *
+ * @param token - the bot token
+ * @param base - the server address; a test points it somewhere else
+ * @returns the functions to send, to show «writing…» and to wait for new messages
+ */
+export function telegramApi(token: string, base = process.env.LUME_TELEGRAM_API || 'https://api.telegram.org') {
+  /** One call; the token is in the address, so an error never repeats it. */
+  const call = async (
+    method: string,
+    body: object,
+    signal?: AbortSignal
+  ): Promise<{ ok: boolean; result?: unknown }> => {
+    const response = await fetch(`${base}/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal
+    })
+    if (!response.ok) throw new Error(`Telegram ${response.status}`)
+    return (await response.json()) as { ok: boolean; result?: unknown }
+  }
+  return {
+    send: async (chatId: number, text: string) => void (await call('sendMessage', { chat_id: chatId, text })),
+    typing: async (chatId: number) => void (await call('sendChatAction', { chat_id: chatId, action: 'typing' })),
+    updates: async (offset: number, signal: AbortSignal): Promise<TelegramUpdate[]> => {
+      const reply = await call('getUpdates', { offset, timeout: POLL_SECONDS, allowed_updates: ['message'] }, signal)
+      return Array.isArray(reply.result) ? (reply.result as TelegramUpdate[]) : []
+    }
+  }
+}
+
+/** The wait between two checks while the bot is off or fails, in milliseconds. */
+const IDLE_MS = 5000
+
+/**
+ * Starts the bot's loop. It reads the settings at every turn, so the switch and the token apply at
+ * once and nothing opens while it is off. Nothing is awaited by the caller.
+ */
+export function startTelegram(): void {
+  let offset = 0
+  let lastToken = ''
+  let failures = 0
+  void (async () => {
+    for (;;) {
+      const { telegramOn, telegramToken, telegramUsers } = getSettings()
+      if (!telegramOn || !telegramToken || !telegramUsers) {
+        offset = 0
+        await new Promise((resolve) => setTimeout(resolve, IDLE_MS))
+        continue
+      }
+      // A new token is a new bot: its numbers start again.
+      if (telegramToken !== lastToken) {
+        lastToken = telegramToken
+        offset = 0
+      }
+      const api = telegramApi(telegramToken)
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), (POLL_SECONDS + 10) * 1000)
+      try {
+        const updates = await api.updates(offset, controller.signal)
+        clearTimeout(timer)
+        for (const update of updates) {
+          offset = Math.max(offset, update.update_id + 1)
+          await handleUpdate(update, api).catch((error) =>
+            recordError('telegram', error instanceof Error ? error.message : String(error))
+          )
+        }
+        failures = 0
+      } catch (error) {
+        if (!controller.signal.aborted) recordError('telegram', error instanceof Error ? error.message : String(error))
+        failures += 1
+        await new Promise((resolve) => setTimeout(resolve, Math.min(60_000, IDLE_MS * failures)))
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+  })()
+}

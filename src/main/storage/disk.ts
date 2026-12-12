@@ -103,7 +103,8 @@ export function lastGoodCopy(): PersistedState | null {
 /** The secrets kept out of clear text, and the name of each encrypted copy on disk. */
 const SECRETS = [
   ['apiKey', 'apiKeyCifrata'],
-  ['calendarUrl', 'calendarUrlCifrata']
+  ['calendarUrl', 'calendarUrlCifrata'],
+  ['telegramToken', 'telegramTokenCifrata']
 ] as const
 
 /** A saved secret this installation cannot decrypt, kept as it is so a later save does not wipe it. */
@@ -193,12 +194,14 @@ function replaceFile(from: string, to: string): void {
 export function readData(path: string): PersistedState | null {
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<PersistedState>
-    const stored = parsed.settings as (Settings & { apiKeyCifrata?: string; calendarUrlCifrata?: string }) | undefined
+    const stored = parsed.settings as
+      (Settings & { apiKeyCifrata?: string; calendarUrlCifrata?: string; telegramTokenCifrata?: string }) | undefined
     return {
       settings: clampSettings({
         ...stored,
         apiKey: stored?.apiKey || decrypt(stored?.apiKeyCifrata, 'apiKeyCifrata'),
-        calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata')
+        calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata'),
+        telegramToken: stored?.telegramToken || decrypt(stored?.telegramTokenCifrata, 'telegramTokenCifrata')
       }),
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,

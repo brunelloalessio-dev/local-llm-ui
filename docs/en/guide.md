@@ -276,6 +276,10 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).
 
+## Writing to Fioca from Telegram
+
+In **Settings › General › Telegram bot**, off by default and only on the computer that acts as server. You create a bot with @BotFather, paste its **token** (it stays on the computer, encrypted) and list the **ids** allowed to write (@userinfobot gives them): anyone not on the list gets no answer, and with no ids the bot answers nobody. Fioca asks Telegram for the messages itself, so no port is opened. Each person has their own «Telegram · Name» chat among Fioca's chats; `/nuova` starts a new one. The bot answers only with a model that stays on the computer, with no web search and none of the cards that act (Calendar, files, programs, external tools). **Telegram sees what you write**: those conversations do not stay only on the computer. Messages older than 10 minutes are not answered.
+
 ## From other devices
 
 Fioca must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).

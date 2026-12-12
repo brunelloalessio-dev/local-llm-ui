@@ -244,6 +244,11 @@ async function openAndCheck(live: Live): Promise<boolean> {
   const closedByWeb = live.web && !canAsk(live)
   live.calendar = calendarBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
   live.reminders = remindersBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
+  // ! What the bot answers goes through Telegram's servers: the Mac's own apps stay closed.
+  if (live.request.telegram) {
+    live.calendar = 'off'
+    live.reminders = 'off'
+  }
   live.events = live.canPropose && calendarWriteOn(checked.settings)
   live.cards = cardsOffered(live, checked.settings, checked.status)
   dropCodeNoteIfOnline(live, checked.settings, checked.status)

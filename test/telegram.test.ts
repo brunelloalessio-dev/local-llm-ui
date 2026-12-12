@@ -1,0 +1,134 @@
+// The Telegram bot: who is let in, how long answers are cut, and what the loop does with an update.
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { test } from 'node:test'
+import { handleUpdate, telegramApi, type TelegramApi, type TelegramUpdate } from '../src/main/bot/telegram'
+import { getSettings, loadStore, updateSettings } from '../src/main/store'
+import { isAllowed, splitReply, telegramIds } from '../src/shared/telegram'
+import { receivedSettings } from '../src/shared/requests'
+
+loadStore()
+
+/** An api that remembers what it was asked to send. */
+function recorder(): { api: TelegramApi; sent: string[] } {
+  const sent: string[] = []
+  return {
+    sent,
+    api: {
+      send: async (_chat, text) => void sent.push(text),
+      typing: async () => {}
+    }
+  }
+}
+
+/** A private message from `id`. */
+const message = (id: number, text: string, date = Math.floor(Date.now() / 1000)): TelegramUpdate => ({
+  update_id: 1,
+  message: { date, text, chat: { id, type: 'private' }, from: { id, first_name: 'Ada' } }
+})
+
+test('the ids are read from free text, without repeats or junk', () => {
+  assert.deepEqual(telegramIds('123, 456 123 abc\n789'), ['123', '456', '789'])
+  assert.deepEqual(telegramIds(''), [])
+  assert.deepEqual(telegramIds('@nome 12x'), [])
+})
+
+test('an empty list lets nobody in', () => {
+  assert.equal(isAllowed('', 5), false)
+  assert.equal(isAllowed('5,6', 6), true)
+  assert.equal(isAllowed('5,6', '7'), false)
+})
+
+test('a long answer is cut under the limit at a space or a line, and nothing is lost', () => {
+  const text = Array.from({ length: 900 }, (_, i) => `parola${i}`).join(' ')
+  const pieces = splitReply(text, 1000)
+  assert.ok(pieces.length > 1)
+  assert.ok(pieces.every((piece) => piece.length <= 1000 && piece.length > 0))
+  assert.equal(pieces.join(' '), text)
+  assert.deepEqual(splitReply('   '), [])
+  assert.equal(splitReply('x'.repeat(5000)).length, 2)
+})
+
+test('the token and the ids are saved and checked, and the list is cleaned', () => {
+  updateSettings({ telegramOn: true, telegramToken: ' abc:def ', telegramUsers: '5, x, 6, 5' })
+  const settings = getSettings()
+  assert.equal(settings.telegramToken, 'abc:def')
+  assert.equal(settings.telegramUsers, '5,6')
+  assert.equal('telegramOn' in receivedSettings({ telegramOn: 'sì' }), false)
+  assert.equal(receivedSettings({ telegramOn: true }).telegramOn, true)
+  updateSettings({ telegramOn: false, telegramToken: '', telegramUsers: '' })
+})
+
+test('only a private message from an allowed id gets an answer', async () => {
+  updateSettings({ telegramUsers: '42' })
+  const stranger = recorder()
+  await handleUpdate(message(7, 'ciao'), stranger.api, Date.now(), async () => 'no')
+  assert.deepEqual(stranger.sent, [])
+
+  const group = recorder()
+  const inGroup = message(42, 'ciao')
+  inGroup.message!.chat!.type = 'group'
+  await handleUpdate(inGroup, group.api, Date.now(), async () => 'no')
+  assert.deepEqual(group.sent, [])
+
+  const old = recorder()
+  await handleUpdate(message(42, 'ciao', Math.floor(Date.now() / 1000) - 3600), old.api, Date.now(), async () => 'no')
+  assert.deepEqual(old.sent, [])
+
+  const friend = recorder()
+  await handleUpdate(message(42, 'ciao'), friend.api, Date.now(), async (_chat, text) => `eco: ${text}`)
+  assert.deepEqual(friend.sent, ['eco: ciao'])
+  updateSettings({ telegramUsers: '' })
+})
+
+test('a new chat is made once per id, and /nuova closes it', async () => {
+  updateSettings({ telegramUsers: '42' })
+  const seen: string[] = []
+  const answer = async (chat: { id: string; webSearch: boolean }) => {
+    seen.push(chat.id)
+    assert.equal(chat.webSearch, false)
+    return 'ok'
+  }
+  const { api } = recorder()
+  await handleUpdate(message(42, 'uno'), api, Date.now(), answer as never)
+  await handleUpdate(message(42, 'due'), api, Date.now(), answer as never)
+  assert.equal(seen[0], seen[1])
+  await handleUpdate(message(42, '/nuova'), api, Date.now(), answer as never)
+  await handleUpdate(message(42, 'tre'), api, Date.now(), answer as never)
+  assert.notEqual(seen[2], seen[0])
+  updateSettings({ telegramUsers: '' })
+})
+
+test('the calls go to the bot address of the token and carry the right fields', async () => {
+  const calls: { url: string; body: Record<string, unknown> }[] = []
+  const server = createServer((request, response) => {
+    let raw = ''
+    request.on('data', (chunk) => (raw += chunk))
+    request.on('end', () => {
+      calls.push({ url: request.url ?? '', body: JSON.parse(raw) })
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify({ ok: true, result: [{ update_id: 9, message: { text: 'ciao' } }] }))
+    })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address() as { port: number }
+  const api = telegramApi('123:abc', `http://127.0.0.1:${port}`)
+  await api.send(5, 'ciao')
+  const updates = await api.updates(3, new AbortController().signal)
+  server.close()
+  assert.equal(calls[0].url, '/bot123:abc/sendMessage')
+  assert.deepEqual(calls[0].body, { chat_id: 5, text: 'ciao' })
+  assert.equal(calls[1].url, '/bot123:abc/getUpdates')
+  assert.equal(calls[1].body.offset, 3)
+  assert.equal(updates[0].update_id, 9)
+})
+
+test('a busy computer and a model that is not kept here both stop the answer', async () => {
+  updateSettings({ telegramUsers: '42', provider: 'openai', openaiBaseUrl: 'https://api.openai.com/v1' })
+  const online = recorder()
+  let asked = false
+  await handleUpdate(message(42, 'ciao'), online.api, Date.now(), async () => ((asked = true), 'no'))
+  assert.equal(asked, false)
+  assert.equal(online.sent.length, 1)
+  updateSettings({ telegramUsers: '', provider: 'ollama', openaiBaseUrl: '' })
+})

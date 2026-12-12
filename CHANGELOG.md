@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.67.0 — 2026-12-12
+
+- **Scrivere a Fioca da Telegram:** in Impostazioni › Generali si accende il bot, si incolla il token e si scrivono gli id ammessi. Una chat per persona, solo con un modello che resta sul computer, senza ricerca web e senza schede che agiscono; chi non è nell'elenco non riceve risposta. Telegram vede quello che scrivete.
+
 ## 1.66.1 — 2026-12-12
 
 - **Il taccuino si scrive anche con il modello piccolo:** se un'automazione risponde senza aggiornare il suo taccuino, il modello viene rimandato una volta a scriverlo prima di chiudere.

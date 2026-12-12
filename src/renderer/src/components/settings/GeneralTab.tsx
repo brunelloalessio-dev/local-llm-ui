@@ -9,6 +9,7 @@ import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
 import { CalendarSetting } from './CalendarSetting'
 import { CalendarFeedSetting } from './CalendarFeedSetting'
+import { TelegramSetting } from './TelegramSetting'
 import { CodeRunSetting } from './CodeRunSetting'
 import { FilesWriteSetting } from './FilesWriteSetting'
 import { LinkRow } from './LinkRow'
@@ -81,6 +82,7 @@ export function GeneralTab() {
       {onServer && (/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />)}
       {onServer && <CodeRunSetting />}
       {onServer && <FilesWriteSetting />}
+      {onServer && <TelegramSetting />}
       {onCheckSetup && (
         <SettingsGroup>
           <LinkRow name={t.controlla.nome} note={t.controlla.nota} onClick={onCheckSetup} />

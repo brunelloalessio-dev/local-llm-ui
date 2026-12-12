@@ -6,6 +6,16 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.67.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'Puoi scrivere a Fioca da Telegram: lo accendi nelle Impostazioni e rispondono solo gli id che scegli tu.'
+        },
+        { icon: 'steps', text: 'Il taccuino di un’automazione si scrive anche con un modello piccolo.' }
+      ]
+    },
+    {
       v: '1.66.0',
       lines: [
         {

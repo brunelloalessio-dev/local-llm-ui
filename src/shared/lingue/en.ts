@@ -17,6 +17,7 @@ import { expiry } from './en/expiry'
 import { noteTidy } from './en/noteTidy'
 import { projects } from './en/projects'
 import { quick } from './en/quick'
+import { telegram } from './en/telegram'
 import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -31,6 +32,7 @@ import { casella, allegati, dettatura } from './en/composer'
 export const en: Testi = {
   nome: 'English',
   quick,
+  telegram,
   code,
   patch,
   revision,

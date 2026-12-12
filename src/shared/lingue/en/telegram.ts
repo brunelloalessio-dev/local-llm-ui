@@ -1,0 +1,24 @@
+// The Telegram bot: what it says in the chat, and the setting.
+export const telegram = {
+  /** Answer to /start. */
+  hello: 'Hi! Write to me and I answer with the model running on the computer at home. /nuova starts a new chat.',
+  newChat: 'Done: from here on a new chat begins.',
+  busy: 'The computer is already answering someone. Try again in a moment.',
+  notHere:
+    "This chat's model does not stay on the computer: I do not answer here, so your messages do not go elsewhere.",
+  failed: 'I could not answer. Try again in a moment.',
+  /** The chat title in the list, when the sender has a name. @param name The first name on Telegram. */
+  chatTitle: (name: string) => (name ? `Telegram · ${name}` : 'Telegram'),
+  settings: {
+    title: 'Telegram bot',
+    text: 'Write to Fioca from Telegram. The computer asks Telegram for the messages itself, so no port is opened. It answers only the ids you list below, in one chat per person, with no web search and no cards that act.',
+    tokenLabel: 'Bot token',
+    tokenNote: 'Given by @BotFather when you create the bot. It stays on this computer, encrypted.',
+    usersLabel: 'Allowed ids',
+    usersNote:
+      'The numbers of who may write, separated by commas (@userinfobot gives them). With no ids the bot answers nobody.',
+    usersPlaceholder: '123456789, 987654321',
+    privacy:
+      'Telegram sees what you write: those conversations do not stay only on the computer. The model answers only if it stays here.'
+  }
+}

@@ -219,6 +219,10 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
 
+## Scrivere a Fioca da Telegram
+
+In **Impostazioni › Generali › Bot Telegram**, spento di partenza e solo dal computer che fa da server. Crei un bot con @BotFather, incolli il **token** (resta sul computer, cifrato) e scrivi gli **id** di chi può scrivere (li dà @userinfobot): chi non è nell'elenco non riceve nessuna risposta, e senza id il bot non risponde a nessuno. Fioca chiede lui i messaggi a Telegram, quindi non si apre nessuna porta. Ogni persona ha la sua chat «Telegram · Nome» tra quelle di Fioca; `/nuova` ne comincia una nuova. Il bot risponde solo con un modello che resta sul computer, senza ricerca web e senza le schede che agiscono (Calendario, file, programmi, strumenti esterni). **Telegram vede quello che scrivete**: quelle conversazioni non restano soltanto sul computer. I messaggi più vecchi di 10 minuti non si rispondono.
+
 ## Chiedere da altre app, sul computer
 
 L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in una chat vuota: **non parte da sola**, la mandi tu con Invio, così un link non fa lavorare il modello al posto tuo. Per esempio `fioca://chiedi?testo=Riassumi%20gli%20appunti`. Lo puoi usare da Comandi Rapidi (azione **Apri URL**), da una nota o da un'altra app. Funziona sull'app installata, su Mac e su Windows.

@@ -52,6 +52,7 @@ export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFr
     openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
     apiKey: (form.apiKey || '').trim(),
     calendarUrl: (form.calendarUrl || '').trim(),
+    telegramToken: (form.telegramToken || '').trim(),
     defaultModel: form.defaultModel.trim(),
     pythonPath,
     numCtx: Number(form.numCtx),

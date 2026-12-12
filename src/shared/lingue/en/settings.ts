@@ -154,7 +154,13 @@ export const impostazioni: Testi['impostazioni'] = {
     erroriSalva: 'Save',
     erroriCopiato: 'Copied.',
     erroriSalvato: 'Saved.',
-    erroriFonti: { modello: 'Model', ricerca: 'Search', automazione: 'Automation', strumento: 'Tool' },
+    erroriFonti: {
+      modello: 'Model',
+      ricerca: 'Search',
+      automazione: 'Automation',
+      strumento: 'Tool',
+      telegram: 'Telegram'
+    },
     giorni: 'How many days to keep chats',
     giorniNota:
       'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',

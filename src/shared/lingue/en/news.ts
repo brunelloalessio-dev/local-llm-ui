@@ -5,6 +5,16 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.67.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'You can write to Fioca from Telegram: switch it on in Settings and only the ids you choose get an answer.'
+        },
+        { icon: 'steps', text: 'An automation’s notebook is now written even with a small model.' }
+      ]
+    },
+    {
       v: '1.66.0',
       lines: [
         { icon: 'steps', text: 'A text to revise opens in a panel beside the chat: you accept or reject each change.' },

@@ -6,7 +6,8 @@ import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
 import { isQuickShortcut } from '../../shared/quickShortcut'
-import { AUTO_COPY_FOLDER_MAX } from '../../shared/limits'
+import { AUTO_COPY_FOLDER_MAX, TELEGRAM_TOKEN_MAX } from '../../shared/limits'
+import { telegramIds } from '../../shared/telegram'
 import { isModelStay } from '../../shared/modelStay'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
 
@@ -58,6 +59,9 @@ export function defaultSettings(): Settings {
     openaiBaseUrl: '',
     apiKey: '',
     calendarUrl: '',
+    telegramOn: false,
+    telegramToken: '',
+    telegramUsers: '',
     retentionDays: 30,
     autoCopyFolder: '',
     digestOra: '',
@@ -141,6 +145,11 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     openaiBaseUrl: String(src.openaiBaseUrl || '').replace(/\/+$/, ''),
     apiKey: String(src.apiKey || '').trim(),
     calendarUrl,
+    telegramOn: Boolean(src.telegramOn),
+    telegramToken: String(src.telegramToken || '')
+      .trim()
+      .slice(0, TELEGRAM_TOKEN_MAX),
+    telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,

@@ -13,6 +13,8 @@ import {
   PROCEDURE_ID_MAX,
   AUTO_COPY_FOLDER_MAX,
   CALENDAR_URL_MAX,
+  TELEGRAM_TOKEN_MAX,
+  TELEGRAM_USERS_MAX,
   MAX_ATTACHMENTS,
   MAX_PHOTOS,
   MODEL_NAME_MAX
@@ -134,6 +136,9 @@ const CHECKS: Record<keyof Settings, Check> = {
   openaiBaseUrl: isString(2000),
   apiKey: isString(10_000),
   calendarUrl: isString(CALENDAR_URL_MAX),
+  telegramOn: isBoolean,
+  telegramToken: isString(TELEGRAM_TOKEN_MAX),
+  telegramUsers: isString(TELEGRAM_USERS_MAX),
   retentionDays: isNumber,
   autoCopyFolder: isString(AUTO_COPY_FOLDER_MAX),
   digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),

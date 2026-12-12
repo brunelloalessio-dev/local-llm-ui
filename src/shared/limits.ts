@@ -116,6 +116,13 @@ export const CALENDAR_FREE_UNTIL = 20
 export const CALENDAR_FREE_MIN_MINUTES = 30
 /** Longest private calendar address. */
 export const CALENDAR_URL_MAX = 2000
+
+/** Longest Telegram bot token kept (real ones are about 46 characters). */
+export const TELEGRAM_TOKEN_MAX = 200
+/** Longest list of Telegram ids kept, as text. */
+export const TELEGRAM_USERS_MAX = 400
+/** Telegram refuses a message longer than this many characters. */
+export const TELEGRAM_MESSAGE_MAX = 4096
 /** Most bytes read from a private calendar address. */
 export const CALENDAR_FEED_MAX_BYTES = 2_000_000
 /** How long a reading of a private calendar address may take, in milliseconds. */

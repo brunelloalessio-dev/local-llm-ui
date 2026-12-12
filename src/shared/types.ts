@@ -100,6 +100,12 @@ export type Settings = {
    * ! It never goes out to the phone. On a Mac the Calendar app is used instead.
    */
   calendarUrl: string
+  /** Telegram bot switch. Off by default. ! Only on this computer: the messages pass through Telegram's servers. */
+  telegramOn: boolean
+  /** Token of the Telegram bot. ! A secret like the API key: it never goes out to the phone. */
+  telegramToken: string
+  /** Telegram ids allowed to write to the bot, separated by commas. Anyone else is ignored. */
+  telegramUsers: string
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
   /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
@@ -249,6 +255,8 @@ export type Conversation = {
   automatic?: boolean
   /** Which automation wrote it, so the next run can compare with this answer. */
   automationId?: string
+  /** The Telegram id this chat answers, when it was written through the bot. */
+  telegramId?: string
   /** External functions this chat may use without asking, as `programId:function`. */
   allowedTools?: string[]
   /** When the expiry warning started, for the chat as it was at `updatedAt`. */
@@ -310,6 +318,8 @@ export type ChatStart = {
   procedureId?: string
   /** Nobody is in front of the answer to say yes: the plan switch does not apply. */
   unattended?: boolean
+  /** Written through the Telegram bot: nothing is read from this computer (Calendar, Reminders). Set only here, never by a request from the network. */
+  telegram?: boolean
   mode: Mode
   model: string
   webSearch: boolean
@@ -407,11 +417,7 @@ export type ImportResult = {
 export type NoteCleanupResult = { ok: true; changes: NoteChange[] } | { ok: false; errore: string }
 
 /** Result of compacting a chat. */
-type CompactResult = {
-  ok: boolean
-  errore?: string
-  state: PersistedState
-}
+type CompactResult = PromptResult
 
 /** Result of an operation on the library of prompts. */
 export type PromptResult = {
