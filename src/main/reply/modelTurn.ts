@@ -2,18 +2,11 @@
 // Split out of `writeReply` so each step stays short. The order of the events, of the saves and of
 // the abort listener is the one `writeReply` used when this was still inside it.
 import { charCount, tokensFrom } from '../../shared/context'
-import { countSearchCalls, type SearchEffort } from '../../shared/deepSearch'
+import { countSearchCalls } from '../../shared/deepSearch'
 import { readInParts } from '../documentReader'
 import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
-import {
-  LIMITS,
-  type ChatStart,
-  type Conversation,
-  type OllamaStatus,
-  type OllamaToolCall,
-  type Settings
-} from '../../shared/types'
+import type { ChatStart, Conversation, OllamaToolCall, Settings } from '../../shared/types'
 import { streamChat, toolsFor, type StreamResult } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
@@ -37,7 +30,6 @@ import {
 import { recordUse } from '../usageStats'
 import { notesToolsFor, isNotesCall, runNotesCall } from './notesCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
-import type { OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
@@ -46,120 +38,15 @@ import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
 import { calendarBlock, calendarWriteOn } from './calendarCall'
 import { remindersBlock } from './remindersCall'
-import { withoutCalendar, type CalendarBlock } from '../../shared/calendar'
+import { withoutCalendar } from '../../shared/calendar'
 import { withoutPlanText } from '../../shared/plan'
+import { codingTools, roundsOf, runCodingOne, setUpCoding } from './codingTurn'
+import { startLive, type Live } from './live'
+
+export type { Live } from './live'
 
 /** What one round of the model asks the caller to do next. */
 type Step = 'stop' | 'break' | 'next'
-
-/**
- * The reply while the model is working. The fields change in place: the abort listener and the
- * rounds share this one object, so a Stop sees the same partial answer the stream is writing.
- */
-export type Live = {
-  emit: Emit
-  request: ChatStart
-  controller: AbortController
-  conversation: Conversation
-  draft: PreparedTurn['draft']
-  forModel: string
-  documents: PreparedTurn['documents']
-  /** The user message in the model's context. A long document fills it in later. */
-  userTurn: PreparedTurn['turn']
-  codeNote: string
-  inParts: boolean
-  budget: number
-  shortRequest: string
-  /** Where the current round starts in the text on screen. */
-  roundStart: number
-  /** Where an unfinished search round starts in the model's context. */
-  openRound: number | null
-  thinkingSince: number
-  thoughtMs: number
-  web: boolean
-  canPropose: boolean
-  /** Why the Calendar is closed in this reply, or null when the model may read it. Known once the server is checked. */
-  calendar: CalendarBlock | null
-  /** Why the Reminders app is closed for this reply, or null when the model may read it. */
-  reminders: CalendarBlock | null
-  /** The model may propose an event for the Calendar in this reply. */
-  events: boolean
-  /** Which cards the model may draw in this reply: a script to run, changes to files. */
-  cards: { code: boolean; patch: boolean; revision: boolean }
-  /** The plan comes first: nothing else runs until the person says yes. */
-  planOnly: boolean
-  pythonBroken: boolean
-  /** The window sent this message: external programs may be used. */
-  toolsAllowed: boolean
-  /** The external functions offered in this reply. */
-  external: OfferedTool[]
-  emptyReplies: number
-  /** Searches and pages so far: a deep search sends the model back if they are too few. */
-  effort: SearchEffort
-  coldStart: boolean
-  settings: Settings | null
-  status: OllamaStatus | null
-  system: string
-  /** Removes the abort listener. A no-op until the listener is attached. */
-  detach: () => void
-}
-
-/**
- * Builds the shared state of one reply. Nothing is sent yet: `setWriting` has already run.
- *
- * @param emit - sends the events to the clients
- * @param request - the message to answer
- * @param controller - aborting it stops the reply
- * @param conversation - the chat, already holding the user message and the empty answer
- * @param prepared - those two messages and the documents
- * @returns the state the rounds share
- */
-function startLive(
-  emit: Emit,
-  request: ChatStart,
-  controller: AbortController,
-  conversation: Conversation,
-  prepared: PreparedTurn & { tools?: boolean }
-): Live {
-  return {
-    emit,
-    request,
-    controller,
-    conversation,
-    draft: prepared.draft,
-    forModel: prepared.forModel,
-    documents: prepared.documents,
-    userTurn: prepared.turn,
-    codeNote: prepared.codeNote,
-    inParts: prepared.inParts,
-    budget: prepared.budget,
-    shortRequest: prepared.shortRequest,
-    roundStart: 0,
-    openRound: null,
-    thinkingSince: 0,
-    thoughtMs: 0,
-    // ! A rewrite works on the answer it is given: no search tool, so that answer cannot end up in a query.
-    web: request.webSearch && !request.rewrite,
-    // A chat written by an automation must not create more of them.
-    // A temporary chat leaves nothing behind: no memory, automation, plan or timer cards either.
-    canPropose: request.mode === 'chat' && !conversation.automatic && !request.unattended && !conversation.temporary,
-    calendar: 'off',
-    reminders: 'off',
-    events: false,
-    cards: { code: false, patch: false, revision: false },
-    planOnly: false,
-    pythonBroken: false,
-    toolsAllowed: Boolean(prepared.tools),
-    external: [],
-    emptyReplies: 0,
-    effort: { searches: 0, pages: 0, nudges: 0 },
-    coldStart: false,
-    settings: null,
-    status: null,
-    system: '',
-    detach: () => undefined
-  }
-}
 
 /**
  * Stops the reasoning timer and stores how many seconds it lasted.
@@ -185,6 +72,7 @@ function endThinking(live: Live): void {
 function keepPartial(live: Live): void {
   endThinking(live)
   delete live.draft.toolAsk
+  delete live.draft.codingAsk
   if (live.openRound !== null) live.conversation.transcript.length = live.openRound
   live.openRound = null
   const partial = live.draft.content.slice(live.roundStart)
@@ -258,6 +146,7 @@ async function openAndCheck(live: Live): Promise<boolean> {
   live.emit({ type: 'activity', conversationId: live.conversation.id, text })
   live.external = await externalTools(live, checked.settings, checked.status)
   if (live.controller.signal.aborted) return false
+  setUpCoding(live, checked.settings, checked.status)
   // After the activity line: building the prompt sends nothing, and a throw here is not a model error.
   live.system = systemOf(live, checked.settings, checked.status)
   return true
@@ -334,7 +223,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       ...notesToolsFor(live.conversation),
       // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
       ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : []),
-      ...cardTools(live)
+      ...cardTools(live),
+      ...codingTools(live)
     ],
     {
       signal: live.controller.signal,
@@ -402,6 +292,8 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   }
   if (conversation.automatic && isNotesCall(call)) return runNotesCall(call, conversation)
   if (live.canPropose && isTimerCall(call)) return runTimerCall(call, context)
+  const coding = runCodingOne(live, call)
+  if (coding) return coding
   const card = runCardCall(live, call, context)
   if (card) return card
   if (live.canPropose && live.web && isDelegateCall(call))
@@ -497,7 +389,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
  */
 function nudge(live: Live, round: number): Step {
   live.emptyReplies += 1
-  if (live.emptyReplies > 2 || round === LIMITS.maxRounds) return 'break'
+  if (live.emptyReplies > 2 || round === roundsOf(live)) return 'break'
   live.conversation.transcript.push({
     role: 'user',
     hidden: true,
@@ -525,13 +417,13 @@ async function oneRound(live: Live, round: number): Promise<Step> {
     live.emit({
       type: 'activity',
       conversationId: live.conversation.id,
-      text: live.web && round > 1 ? computerTexts().activity.round(round, LIMITS.maxRounds) : 'Scrivo…'
+      text: live.web && round > 1 ? computerTexts().activity.round(round, roundsOf(live)) : 'Scrivo…'
     })
   }
   const result = await streamIntoDraft(live)
   if (live.controller.signal.aborted) return 'stop'
   endThinking(live)
-  if (result.toolCalls.length && round < LIMITS.maxRounds) return applyTools(live, result)
+  if (result.toolCalls.length && round < roundsOf(live)) return applyTools(live, result)
   // The model wanted more tools than the rounds allow: the person can ask to go on.
   // An automation has nobody to press it: it fails as before, and is tried again.
   if (result.toolCalls.length && !live.conversation.automatic) live.draft.paused = 'limit'
@@ -570,7 +462,7 @@ async function closeFromScreen(live: Live): Promise<void> {
  * @returns nothing
  */
 async function answerInRounds(live: Live): Promise<void> {
-  for (let round = 1; round <= LIMITS.maxRounds; round += 1) {
+  for (let round = 1; round <= roundsOf(live); round += 1) {
     const step = await oneRound(live, round)
     if (step === 'stop') return
     if (step === 'break') break

@@ -95,6 +95,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     disable: () => ipcRenderer.invoke('encryption', 'disable'),
     openPasswords: () => ipcRenderer.invoke('encryption', 'openPasswords')
   },
+  repoFolder: {
+    add: () => ipcRenderer.invoke('coding:add'),
+    forget: (repoId: string) => ipcRenderer.invoke('coding:forget', repoId)
+  },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),

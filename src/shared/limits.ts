@@ -225,3 +225,23 @@ export const LONG_REPLY_SECONDS = 20
 
 /** Longest id of a saved procedure, as kept on a project or an automation. */
 export const PROCEDURE_ID_MAX = 80
+
+// The Coding mode.
+/** Files listed by one look at the tree. */
+export const CODING_TREE_MAX = 400
+/** Characters of a file read at once: a longer file is read in parts, by line. */
+export const CODING_READ_MAX = 60_000
+/** Lines found by one search in the code. */
+export const CODING_SEARCH_MAX = 80
+/** Characters of a command's output kept for the model and the screen. */
+export const CODING_OUTPUT_MAX = 20_000
+/** How long a command may run before it is stopped, in milliseconds. */
+export const CODING_COMMAND_MS = 180_000
+/** Characters of a file written in one step. */
+export const CODING_WRITE_MAX = 400_000
+/** Rounds of tools in one answer of a coding chat: reading, changing and testing take many. */
+export const CODING_MAX_ROUNDS = 30
+/** Steps kept in a chat's record of actions. */
+export const CODING_LOG_MAX = 300
+/** Repositories in the list. */
+export const CODING_REPOS_MAX = 50

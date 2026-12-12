@@ -5,6 +5,7 @@ import { automations } from './it/automations'
 import { reminders } from './it/reminders'
 import { calendar } from './it/calendar'
 import { code } from './it/code'
+import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { revision } from './it/revision'
 import { meeting } from './it/meeting'
@@ -37,6 +38,7 @@ export const it = {
   health,
   encryption,
   code,
+  coding,
   patch,
   revision,
   meeting,

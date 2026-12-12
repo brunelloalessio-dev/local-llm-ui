@@ -101,6 +101,19 @@ export const OPERATIONS = {
     percorso: '/api/conversations/revisione',
     corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
   },
+  leggiRepo: { metodo: 'GET', percorso: '/api/coding/repo', corpo: nothing },
+  creaChatCoding: { metodo: 'POST', percorso: '/api/coding/chat', corpo: fields('repoId') },
+  cambiaRamo: { metodo: 'POST', percorso: '/api/coding/ramo', corpo: fields('repoId', 'ramo') },
+  nuovoRamo: { metodo: 'POST', percorso: '/api/coding/nuovo-ramo', corpo: fields('repoId', 'ramo') },
+  creaWorktree: { metodo: 'POST', percorso: '/api/coding/worktree', corpo: fields('repoId', 'da', 'ramo') },
+  rimuoviWorktree: { metodo: 'POST', percorso: '/api/coding/worktree/rimuovi', corpo: fields('repoId') },
+  decidiCoding: {
+    metodo: 'POST',
+    percorso: '/api/coding/decidi',
+    corpo: fields('conversationId', 'askId', 'scelta')
+  },
+  livelloCoding: { metodo: 'POST', percorso: '/api/coding/livello', corpo: fields('conversationId', 'livello') },
+  annullaCoding: { metodo: 'POST', percorso: '/api/coding/annulla', corpo: fields('conversationId', 'actionId') },
   creaChatTemporanea: { metodo: 'POST', percorso: '/api/conversations/temporanea', corpo: nothing },
   setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
   patchConversation: {

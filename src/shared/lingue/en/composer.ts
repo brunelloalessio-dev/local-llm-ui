@@ -67,7 +67,8 @@ export const casella: Testi['casella'] = {
    * @param percento From 0 to 100.
    */
   contesto: (percento: number) => `context ${percento}%`,
-  comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line'
+  comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line',
+  comeSiScriveCodice: 'Enter sends, Shift+Enter for a new line'
 }
 
 export const allegati: Testi['allegati'] = {

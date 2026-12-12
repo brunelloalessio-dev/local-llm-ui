@@ -8,6 +8,7 @@ import type { Live } from './modelTurn'
 import type { ToolDef } from '../ollama'
 import { CODE_TOOLS, codeRunOn, isCodeCall, runCodeCall } from './codeCall'
 import { REVISION_TOOLS, isRevisionCall, runRevisionCall, textToRevise } from './revisionCall'
+import { codingPrompt } from './codingTurn'
 import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCall'
 
 /**
@@ -21,18 +22,28 @@ import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCal
  */
 export function systemOf(live: Live, settings: Settings, status: OllamaStatus): string {
   const notebook = notebookOf(settings, live.conversation.quadernoId)
-  return systemPrompt(
-    live.request.mode,
-    live.request.webSearch,
-    notebook ? notebook.nota : notebookNote(settings, live.conversation.quadernoId),
-    notebook?.consegna,
-    notebook?.fonti,
-    externalService(settings, live.request.model, status.remoti) !== null,
-    live.canPropose,
-    live.external.length > 0,
-    settings.deepSearch
+  return (
+    systemPrompt(
+      live.request.mode,
+      live.request.webSearch,
+      notebook ? notebook.nota : notebookNote(settings, live.conversation.quadernoId),
+      notebook?.consegna,
+      notebook?.fonti,
+      externalService(settings, live.request.model, status.remoti) !== null,
+      live.canPropose,
+      live.external.length > 0,
+      settings.deepSearch
+    ) + codingNote(live)
   )
 }
+
+/**
+ * The Coding lines of the system prompt, only when the chat belongs to a repository that is open.
+ *
+ * @param live - the reply
+ * @returns the lines with a blank line before them, or nothing
+ */
+const codingNote = (live: Live): string => (live.coding ? `\n\n${codingPrompt(live.coding.repo.name)}` : '')
 
 /**
  * Whether this reply can stop on a card: a chat message written in the computer's window, the only

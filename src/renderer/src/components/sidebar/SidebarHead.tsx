@@ -6,6 +6,8 @@ import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
 import { useListView } from './listView'
 import { NewChatRow } from './NewChatRow'
+import { SidebarModeTabs } from '../coding/SidebarModeTabs'
+import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
 
 /**
@@ -21,6 +23,7 @@ export function SidebarHead() {
   const { onAutomations, onClose } = useSidebarCommands()
   const { onManage: onPrompts } = usePrompts()
   const view = useListView()
+  const coding = useCodingView()
 
   return (
     <>
@@ -44,44 +47,49 @@ export function SidebarHead() {
           <Mark size={18} />
           <FiocaName className="text-ui font-semibold tracking-tight" />
         </div>
-        <NewChatRow />
-        {onAutomations && (
-          <button
-            type="button"
-            onClick={onAutomations}
-            className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-          >
-            <Clock size={16} strokeWidth={1.75} />
-            {labels.automazioni}
-          </button>
+        <SidebarModeTabs />
+        {!coding && (
+          <>
+            <NewChatRow />
+            {onAutomations && (
+              <button
+                type="button"
+                onClick={onAutomations}
+                className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+              >
+                <Clock size={16} strokeWidth={1.75} />
+                {labels.automazioni}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onPrompts}
+              className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+            >
+              <BookMarked size={16} strokeWidth={1.75} />
+              {all.prompts.title}
+            </button>
+            {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+              className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/50 md:hidden"
+            >
+              <Search size={14} className="shrink-0" aria-hidden="true" />
+              {labels.cercaOComando}
+            </button>
+            <label className="mt-2 hidden items-center gap-2 md:flex rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
+              <Search size={14} className="shrink-0 text-white/50" />
+              <input
+                value={view.query}
+                onChange={(event) => view.setQuery(event.target.value)}
+                placeholder={labels.cerca}
+                aria-label={labels.cercaDove}
+                className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50 md:text-sm"
+              />
+            </label>
+          </>
         )}
-        <button
-          type="button"
-          onClick={onPrompts}
-          className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-        >
-          <BookMarked size={16} strokeWidth={1.75} />
-          {all.prompts.title}
-        </button>
-        {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/50 md:hidden"
-        >
-          <Search size={14} className="shrink-0" aria-hidden="true" />
-          {labels.cercaOComando}
-        </button>
-        <label className="mt-2 hidden items-center gap-2 md:flex rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
-          <Search size={14} className="shrink-0 text-white/50" />
-          <input
-            value={view.query}
-            onChange={(event) => view.setQuery(event.target.value)}
-            placeholder={labels.cerca}
-            aria-label={labels.cercaDove}
-            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50 md:text-sm"
-          />
-        </label>
       </div>
     </>
   )

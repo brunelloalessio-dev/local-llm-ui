@@ -13,11 +13,15 @@ export function useAnswerFlags() {
   const { casella: labels } = useLanguage().testi
   const { conversation, busy } = useOpenChat()
   const { onWebSearch, think, onThink, planFirst, onPlanFirst } = useChatChoices()
+  // * A coding chat never searches the web, and its steps already ask one by one: no Web, no plan.
+  const coding = Boolean(conversation?.repoId)
   const flags = [
-    { id: 'web', texts: labels.web, Icon: Globe, on: conversation?.webSearch ?? false, set: onWebSearch },
+    ...(coding
+      ? []
+      : [{ id: 'web', texts: labels.web, Icon: Globe, on: conversation?.webSearch ?? false, set: onWebSearch }]),
     { id: 'think', texts: labels.ragiona, Icon: Brain, on: think, set: onThink }
   ]
-  if ((conversation?.mode ?? 'chat') === 'chat') {
+  if ((conversation?.mode ?? 'chat') === 'chat' && !coding) {
     flags.push({ id: 'plan', texts: labels.piano, Icon: ListChecks, on: planFirst, set: onPlanFirst })
   }
   return { flags, busy }

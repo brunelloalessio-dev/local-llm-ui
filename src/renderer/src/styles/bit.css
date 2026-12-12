@@ -1,0 +1,67 @@
+/* Bit, the pixel ghost of the Coding mode. Its own small palette: the outline is lighter on the dark
+   page, or it would vanish there; pupils and details stay dark on both. */
+.bit {
+  --bit-k: 74 63 94;
+  --bit-K: 11 9 16;
+  --bit-w: 255 248 236;
+  --bit-l: 207 238 255;
+  --bit-y: 255 215 94;
+  --bit-o: 255 138 61;
+  --bit-n: 114 255 158;
+  --bit-p: 155 122 230;
+  --bit-r: 238 90 114;
+  --bit-m: 255 157 181;
+  --bit-G: 125 120 145;
+  --bit-s: 119 113 138;
+  --bit-h: 0 0 0 / 0.45;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+html.light .bit {
+  --bit-k: 35 29 44;
+  --bit-K: 26 21 34;
+  --bit-s: 154 148 168;
+  --bit-h: 40 30 50 / 0.16;
+}
+
+.bit .c-k {
+  fill: rgb(var(--bit-k));
+}
+.bit .c-K {
+  fill: rgb(var(--bit-K));
+}
+.bit .c-w {
+  fill: rgb(var(--bit-w));
+}
+.bit .c-l {
+  fill: rgb(var(--bit-l));
+}
+.bit .c-y {
+  fill: rgb(var(--bit-y));
+}
+.bit .c-o {
+  fill: rgb(var(--bit-o));
+}
+.bit .c-n {
+  fill: rgb(var(--bit-n));
+}
+.bit .c-p {
+  fill: rgb(var(--bit-p));
+}
+.bit .c-r {
+  fill: rgb(var(--bit-r));
+}
+.bit .c-m {
+  fill: rgb(var(--bit-m));
+}
+.bit .c-G {
+  fill: rgb(var(--bit-G));
+}
+.bit .c-s {
+  fill: rgb(var(--bit-s));
+}
+.bit .c-h {
+  fill: rgb(var(--bit-h));
+}

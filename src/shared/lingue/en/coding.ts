@@ -1,0 +1,98 @@
+// The Coding mode: the steps under an answer, the cards, the sidebar, the header of a coding chat.
+import type { coding as model } from '../it/coding'
+
+export const coding: typeof model = {
+  steps: {
+    tree: (where: string) => `Looked at the files of ${where}`,
+    read: (path: string) => `Read ${path}`,
+    search: (text: string) => `Searched “${text}”`,
+    git: (what: string) => `git ${what}`,
+    write: (path: string) => `Wrote ${path}`,
+    edit: (path: string) => `Changed ${path}`,
+    delete: (path: string) => `Deleted ${path}`,
+    command: (command: string) => `Ran ${command}`,
+    refused: (what: string) => `Not allowed: ${what}`,
+    failed: (what: string) => `Failed: ${what}`,
+    waiting: 'Waiting for your yes…',
+    running: 'The command is running…'
+  },
+  card: {
+    write: 'Write this file?',
+    edit: 'Change this file?',
+    delete: 'Delete this file?',
+    command: 'Run this command?',
+    dangerous: 'This command can delete work or send it away: look at it carefully.',
+    inFolder: (where: string) => `In ${where}`,
+    apply: 'Apply',
+    applyRemember: 'Apply and remember',
+    run: 'Run',
+    runRemember: 'Run and remember',
+    no: 'No',
+    holdToApply: 'Hold to apply',
+    phoneOnce: 'From the phone it counts for this step only.',
+    needsCode: 'From the phone you can approve only with the access code on (Settings › Phone).'
+  },
+  sidebar: {
+    chats: 'Chats',
+    coding: 'Coding',
+    addRepo: 'Add repo',
+    newChat: 'New chat',
+    noRepos: 'No repos yet. Add the folder of a project with git.',
+    noReposPhone: 'No repos yet: they are added from the computer.',
+    pickFolder: 'Choose the project folder',
+    notRepo: 'That folder is not inside a git repo.',
+    missing: 'Folder not found',
+    worktree: 'worktree',
+    forget: 'Remove from the list',
+    removeWorktree: 'Remove worktree',
+    removeWorktreeConfirm: 'Remove this worktree? The folder goes, the branch stays.'
+  },
+  header: {
+    changes: (count: number) => (count === 1 ? '1 change' : `${count} changes`),
+    clean: 'clean',
+    branches: 'Branches',
+    newBranch: 'New branch…',
+    newWorktree: 'New worktree…',
+    branchName: 'Name of the new branch',
+    create: 'Create',
+    cancel: 'Cancel',
+    dirty: 'There are unsaved changes: commit before switching branch.',
+    badName: 'Not a valid branch name.',
+    levels: { ask: 'Always ask', session: 'Ask once per session', chat: 'Act alone in this chat' },
+    levelsShort: { ask: 'Always ask', session: 'Per session', chat: 'Alone' },
+    levelNote: 'Dangerous commands ask anyway.',
+    levelPhone: 'The level is changed from the computer.',
+    codeButton: 'Coding'
+  },
+  worktree: {
+    title: 'New worktree',
+    from: 'Starts from branch',
+    branch: 'New branch',
+    folder: (folder: string) => `Creates the folder ${folder}`,
+    exists: 'There is already a folder with that name next to the repo.'
+  },
+  empty: {
+    title: (repo: string) => `What shall we do on ${repo}?`,
+    ideas: ['Explain how this repo is made', 'Run the tests and tell me what is wrong', 'Suggest a small improvement'],
+    local: 'Only with a model that stays on this computer: the code does not go online.'
+  },
+  log: {
+    title: 'Action log',
+    empty: 'No actions yet in this chat.',
+    undo: 'Undo',
+    undone: 'Undone',
+    changed: 'The file changed afterwards: I leave it alone.',
+    gone: 'The earlier copy is gone.',
+    by: (by: 'computer' | 'phone' | 'alone') =>
+      ({ computer: 'from the computer', phone: 'from the phone', alone: 'alone' })[by]
+  },
+  errors: {
+    notHere: 'Coding works only with a model that stays on this computer.',
+    noRepo: 'This chat’s repo is no longer in the list.',
+    phoneNoCode: 'From the phone, without the access code, Coding only reads.',
+    path: 'Path not allowed: only files inside the repo, never in .git.',
+    notFound: 'The text to find is not in the file.',
+    twice: 'The text to find appears more than once: copy a longer piece.',
+    tooLong: 'The content is too long for one step.'
+  }
+}

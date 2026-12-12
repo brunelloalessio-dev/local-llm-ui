@@ -6,6 +6,7 @@ import { automations } from './en/automations'
 import { reminders } from './en/reminders'
 import { calendar } from './en/calendar'
 import { code } from './en/code'
+import { coding } from './en/coding'
 import { patch } from './en/patch'
 import { revision } from './en/revision'
 import { meeting } from './en/meeting'
@@ -38,6 +39,7 @@ export const en: Testi = {
   health,
   encryption,
   code,
+  coding,
   patch,
   revision,
   meeting,

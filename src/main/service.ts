@@ -3,6 +3,7 @@ import { publish } from './eventStream'
 import { archiveOps } from './service/archiveOps'
 import { automationOps } from './service/automationOps'
 import { chatOps } from './service/chatOps'
+import { codingOps } from './service/codingOps'
 import { type Handler } from './service/common'
 import { settingsOps } from './service/settingsOps'
 
@@ -36,7 +37,14 @@ const MUTATING: OperationName[] = [
   'eliminaAutomazione',
   'provaAutomazione',
   'salvaPrompt',
-  'eliminaPrompt'
+  'eliminaPrompt',
+  'creaChatCoding',
+  'cambiaRamo',
+  'nuovoRamo',
+  'creaWorktree',
+  'rimuoviWorktree',
+  'livelloCoding',
+  'annullaCoding'
 ]
 
 /**
@@ -69,7 +77,8 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     ...settingsOps(afterSettings),
     ...chatOps(),
     ...archiveOps(),
-    ...automationOps()
+    ...automationOps(),
+    ...codingOps()
   } as Record<OperationName, Handler>
   for (const name of MUTATING) operations[name] = notifying(operations[name])
   return operations

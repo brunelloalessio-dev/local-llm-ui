@@ -1,4 +1,6 @@
-import { Ghost, Menu, Search, Share, SquarePen } from 'lucide-react'
+import { CodeXml, Ghost, Menu, Search, Share, SquarePen } from 'lucide-react'
+import { CodingBar } from '../coding/CodingBar'
+import { setCodingView, useCodingView } from '../coding/codingState'
 import { FindBar } from './FindBar'
 import { PrivacyButton } from './PrivacyButton'
 import { computerLine } from './computerLine'
@@ -18,9 +20,13 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
   const { open: findOpen, setOpen: setFindOpen } = useFind()
   const all = useLanguage().testi
   const labels = all.chat
+  const coding = useCodingView()
   return (
     <>
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
+        <div className="flex min-w-0 flex-1 items-center pl-4">
+          <CodingBar />
+        </div>
         <PrivacyButton />
         <button
           type="button"
@@ -39,6 +45,18 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
         >
           <Search size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setCodingView(!coding)}
+          aria-label={all.coding.header.codeButton}
+          title={all.coding.header.codeButton}
+          aria-pressed={coding}
+          className={`app-no-drag press grid h-9 w-9 place-items-center rounded-full hover:bg-white/10 ${
+            coding ? 'bg-white/10 text-white' : 'text-white/70 hover:text-white'
+          }`}
+        >
+          <CodeXml size={18} />
         </button>
         <button
           type="button"
@@ -115,6 +133,11 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             >
               <SquarePen size={20} />
             </button>
+          </div>
+        )}
+        {conversation?.repoId && !findOpen && (
+          <div className="px-3 pb-2">
+            <CodingBar />
           </div>
         )}
       </header>

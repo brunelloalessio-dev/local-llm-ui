@@ -160,7 +160,10 @@ function conversationFrom(value: unknown): Conversation | null {
         : undefined,
     contestoCompatto: row.contestoCompatto === true ? true : undefined,
     digestDel: typeof row.digestDel === 'string' ? row.digestDel.slice(0, 10) : undefined,
-    contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined
+    contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined,
+    // ! Only the link to the repository: what a coding chat allowed, and the record of its steps,
+    // ! never come from a file. A restored chat asks again.
+    repoId: boundedText(row.repoId, 80) || undefined
   }
 }
 

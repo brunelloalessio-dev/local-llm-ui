@@ -1,0 +1,140 @@
+/* The 2.0 story of the news: three cards that slide, each one plays its picture when it comes in.
+   Every animation starts from its first frame (`both`), so with «Less motion» each card is complete. */
+.storia-binario {
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.storia-scheda {
+  flex: 0 0 100%;
+  min-height: 21rem;
+  padding: 0.5rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.storia-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgb(var(--ink) / 0.25);
+  transition:
+    width 300ms,
+    background 300ms;
+}
+
+.storia-punto-on {
+  width: 22px;
+  background: rgb(var(--accent));
+}
+
+.storia-due text {
+  fill: rgb(var(--ink));
+  stroke: rgb(var(--accent));
+  stroke-width: 0;
+  stroke-dasharray: 420;
+}
+
+.storia-on .storia-due text {
+  animation:
+    storia-traccia 1.6s 0.3s ease-out both,
+    storia-riempi 0.6s 1.6s both;
+}
+
+/* After the drawing the words are gone into the lock: that is how the card stays when still. */
+.storia-parola {
+  opacity: 0;
+}
+
+.storia-on .storia-parola {
+  animation:
+    storia-cade 0.4s calc(var(--i) * 80ms + 0.2s) ease-out both,
+    storia-raccoglie 0.6s 1.8s ease-in forwards;
+}
+
+.storia-on .storia-lucchetto {
+  animation: storia-scatta 0.5s 2.2s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.storia-on .storia-riga {
+  animation: storia-entra 0.35s calc(var(--i) * 140ms + 0.2s) ease-out both;
+}
+
+.storia-on .storia-proposta {
+  animation: storia-sale 0.5s 1.1s ease-out both;
+}
+
+@keyframes storia-traccia {
+  from {
+    fill: transparent;
+    stroke-width: 2;
+    stroke-dashoffset: 420;
+  }
+  to {
+    fill: transparent;
+    stroke-width: 2;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes storia-riempi {
+  from {
+    fill: transparent;
+    stroke-width: 2;
+  }
+}
+
+@keyframes storia-cade {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes storia-raccoglie {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--gx), var(--gy)) scale(0.3);
+  }
+}
+
+@keyframes storia-scatta {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes storia-entra {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes storia-sale {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storia-on .storia-due text,
+  .storia-on .storia-parola,
+  .storia-on .storia-lucchetto,
+  .storia-on .storia-riga,
+  .storia-on .storia-proposta {
+    animation: none;
+  }
+}

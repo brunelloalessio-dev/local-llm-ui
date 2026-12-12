@@ -5,6 +5,20 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.0.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'You can encrypt your chats and copies: the key stays in the Keychain, twelve words bring it elsewhere.'
+        },
+        {
+          icon: 'steps',
+          text: 'The Coding mode works on a repository of yours: it reads, writes and runs commands, always after your yes.'
+        },
+        { icon: 'quick', text: 'Branches and worktrees change from the bar at the top, and every step can be undone.' }
+      ]
+    },
+    {
       v: '1.69.0',
       lines: [
         { icon: 'thumbs', text: 'Bookmark a message and find it again from ⌘K by typing “bookmarks”.' },
@@ -148,6 +162,24 @@ export const news: Testi['news'] = {
   ],
   ok: 'OK',
   older: 'Older versions are on GitHub',
+  story: {
+    kicker: 'The dim light grows',
+    intro: 'Two big changes, then everything as always.',
+    lockTitle: 'Your chats, under lock and key',
+    lockText: 'The key stays in the Keychain. Twelve words, saved in Passwords, bring it to another computer.',
+    codeTitle: 'Coding, with your yes',
+    codeText:
+      'The model reads your repository, writes and runs commands only after a card. Branches and worktrees one click away.',
+    changes: '3 changes',
+    newChat: '+ New chat',
+    apply: 'Apply',
+    remember: '…and remember',
+    no: 'No',
+    back: 'Back',
+    next: 'Next',
+    start: 'Start',
+    place: (n: number, of: number) => `Card ${n} of ${of}`
+  },
   rowName: 'What’s new',
   rowNote: 'What changed with the latest update.'
 }

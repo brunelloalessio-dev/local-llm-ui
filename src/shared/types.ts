@@ -1,4 +1,5 @@
 import type { EncryptionResult, EncryptionStatus, NewPhrase, SealedFile } from './encryption'
+import type { CodingAction, CodingAsk, CodingLevel } from './coding'
 import type { SceltaLingua } from './lingue/index'
 import type { QuickShortcut } from './quickShortcut'
 import type { TimerOnMessage } from './timer'
@@ -6,6 +7,7 @@ import type { CodeOnMessage } from './codeRun'
 import type { PatchOnMessage } from './patch'
 import type { RevisionOnMessage } from './revision'
 import type { CardApi } from './cardApi'
+import type { CodingApi } from './codingApi'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
@@ -133,7 +135,7 @@ export type Settings = {
 export type ToolTrace = {
   id: string
   /** `mcp` is a function of an external program. */
-  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp' | 'delega'
+  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp' | 'delega' | 'coding'
   label: string
   detail: string
   sources?: { title: string; url: string }[]
@@ -199,6 +201,8 @@ export type UiMessage = {
   revision?: RevisionOnMessage
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
+  /** A step of a coding chat waiting for a yes: a file to write or a command to run. */
+  codingAsk?: CodingAsk
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
   /** Model that wrote the answer. */
@@ -266,6 +270,14 @@ export type Conversation = {
   telegramId?: string
   /** External functions this chat may use without asking, as `programId:function`. */
   allowedTools?: string[]
+  /** A coding chat: the repository it works in (see `shared/coding.ts`). */
+  repoId?: string
+  /** How much it may do without asking. Missing: every step asks. */
+  codingLevel?: CodingLevel
+  /** Steps it may repeat without asking, given with «Apply and remember» (see `grantKey`). */
+  codingAllowed?: string[]
+  /** What was written and run, when and by whom. */
+  codingLog?: CodingAction[]
   /** When the expiry warning started, for the chat as it was at `updatedAt`. */
   expiryNoticed?: { since: number; updatedAt: number }
   messages: UiMessage[]
@@ -343,38 +355,8 @@ export type Rewrite = {
   previous: string
 }
 
-/** What the computer tells the screens while chats change. */
-export type ChatEvent =
-  /** An answer has started, from this device or another. */
-  | { type: 'inizio'; conversation: Conversation; messageId: string }
-  /** Screen side only: events were lost, the state must be read again. */
-  | { type: 'risincronizza' }
-  /** A device changed chats or settings: reread, without touching the answer in progress. */
-  | { type: 'cambiato' }
-  /** `da` and `indice` say where the piece goes: see shared/streamChunks.ts. */
-  | { type: 'thinking'; conversationId: string; messageId: string; delta: string; da?: number }
-  | { type: 'token'; conversationId: string; messageId: string; delta: string; da?: number }
-  | { type: 'trace'; conversationId: string; messageId: string; trace: ToolTrace; indice?: number }
-  | { type: 'activity'; conversationId: string; text: string }
-  | { type: 'plan'; conversationId: string; messageId: string; plan: ReplyPlan }
-  /** A call waits for a yes; without `ask`, it no longer does. */
-  | { type: 'ask'; conversationId: string; messageId: string; ask?: McpAsk }
-  /** Web was switched off for the chat while its answer goes on. */
-  | { type: 'webOff'; conversationId: string }
-  | { type: 'done'; conversation: Conversation }
-  | { type: 'coda'; conversationId: string; messageId: string; seguiti: string[]; memoria: string[]; titolo?: string }
-  | {
-      type: 'error'
-      conversationId: string
-      messageId: string
-      message: string
-      conversation?: Conversation
-      /** The message did not leave: it can be sent again when the computer answers. */
-      perso?: boolean
-      /** The computer is already writing another answer: the message goes back to the box. */
-      occupato?: boolean
-    }
-  | { type: 'aborted'; conversation: Conversation }
+import type { ChatEvent } from './chatEvent'
+export type { ChatEvent }
 
 /** Result of saving a file. */
 export type ExportResult = { ok: boolean; path?: string; canceled?: boolean }
@@ -462,155 +444,162 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  * Everything the interface can ask of the computer (`window.lume`).
  * ! The same names are used over the network: see operations.ts.
  */
-export type LumeApi = CardApi & {
-  getState: () => Promise<PersistedState>
-  saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
-  ollamaStatus: () => Promise<OllamaStatus>
-  unloadModel: (model: string) => Promise<OllamaStatus>
-  createConversation: (quadernoId?: string) => Promise<PersistedState>
-  /** A chat that is not saved: it goes when another chat is opened or Fioca closes. */
-  creaChatTemporanea: () => Promise<PersistedState>
-  renameConversation: (id: string, title: string) => Promise<PersistedState>
-  deleteConversation: (id: string) => Promise<PersistedState>
-  /** Brings back a chat deleted since Fioca was opened. */
-  ripristinaConversazione: (id: string) => Promise<PersistedState>
-  /** The chats deleted in the last days, newest first. */
-  leggiCestino: () => Promise<TrashLine[]>
-  /** Removes one chat from the bin for good; returns the bin. */
-  eliminaDalCestino: (id: string) => Promise<TrashLine[]>
-  /** Empties the bin for good. */
-  svuotaCestino: () => Promise<TrashLine[]>
-  fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
-  /** Copies the chat up to one answer into a new open chat. */
-  diramaChat: (id: string, messageId: string) => Promise<PersistedState>
-  rewindLastTurn: (id: string) => Promise<RewindResult>
-  compattaChat: (id: string) => Promise<CompactResult>
-  /** Answers the card of a proposed automation: create it, drop it or open it in the automations. */
-  decidiAutomazione: (
-    conversationId: string,
-    messageId: string,
-    scelta: 'crea' | 'no' | 'cambia'
-  ) => Promise<AutomationResult>
-  decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
-  /** Marks an answer as good or to improve; `none` takes the mark away. Nothing leaves the computer. */
-  valutaRisposta: (conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none') => Promise<PersistedState>
-  /** Makes an earlier version of a redone answer the one in the chat; the one it replaces takes its place. */
-  tieniVersione: (conversationId: string, messageId: string, index: number) => Promise<PersistedState>
-  /** Puts a bookmark on a message, or takes it away. */
-  segnaMessaggio: (conversationId: string, messageId: string, starred: boolean) => Promise<PersistedState>
-  /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
-  propostePulizia: () => Promise<NoteCleanupResult>
-  setActive: (id: string) => Promise<PersistedState>
-  patchConversation: (
-    id: string,
-    patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string; tag?: ChatTag | 'none' }
-  ) => Promise<PersistedState>
-  /**
-   * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.
-   * The chat is saved and does not become the open one.
-   */
-  chiedi: (text: string) => Promise<AskResult>
-  startChat: (request: ChatStart) => void
-  stopChat: () => void
-  onChatEvent: (callback: (event: ChatEvent) => void) => () => void
-  onCommand: (callback: (command: Command) => void) => () => void
-  /** The small window opened with a shortcut. Only the window of the computer: the phone has none. */
-  quick: {
-    /** Closes it and opens this chat in the main window. */
-    open: (chatId: string) => void
-    /** Sends the message typed there. No external tools: nobody can say yes on a card in that window. */
-    start: (request: ChatStart) => void
-    /** Hides it. */
-    close: () => void
-    /** Sets its height, in pixels, to fit the answer. */
-    size: (height: number) => void
+export type LumeApi = CardApi &
+  CodingApi & {
+    getState: () => Promise<PersistedState>
+    saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
+    ollamaStatus: () => Promise<OllamaStatus>
+    unloadModel: (model: string) => Promise<OllamaStatus>
+    createConversation: (quadernoId?: string) => Promise<PersistedState>
+    /** A chat that is not saved: it goes when another chat is opened or Fioca closes. */
+    creaChatTemporanea: () => Promise<PersistedState>
+    renameConversation: (id: string, title: string) => Promise<PersistedState>
+    deleteConversation: (id: string) => Promise<PersistedState>
+    /** Brings back a chat deleted since Fioca was opened. */
+    ripristinaConversazione: (id: string) => Promise<PersistedState>
+    /** The chats deleted in the last days, newest first. */
+    leggiCestino: () => Promise<TrashLine[]>
+    /** Removes one chat from the bin for good; returns the bin. */
+    eliminaDalCestino: (id: string) => Promise<TrashLine[]>
+    /** Empties the bin for good. */
+    svuotaCestino: () => Promise<TrashLine[]>
+    fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
+    /** Copies the chat up to one answer into a new open chat. */
+    diramaChat: (id: string, messageId: string) => Promise<PersistedState>
+    rewindLastTurn: (id: string) => Promise<RewindResult>
+    compattaChat: (id: string) => Promise<CompactResult>
+    /** Answers the card of a proposed automation: create it, drop it or open it in the automations. */
+    decidiAutomazione: (
+      conversationId: string,
+      messageId: string,
+      scelta: 'crea' | 'no' | 'cambia'
+    ) => Promise<AutomationResult>
+    decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
+    /** Marks an answer as good or to improve; `none` takes the mark away. Nothing leaves the computer. */
+    valutaRisposta: (
+      conversationId: string,
+      messageId: string,
+      vote: 'good' | 'bad' | 'none'
+    ) => Promise<PersistedState>
+    /** Makes an earlier version of a redone answer the one in the chat; the one it replaces takes its place. */
+    tieniVersione: (conversationId: string, messageId: string, index: number) => Promise<PersistedState>
+    /** Puts a bookmark on a message, or takes it away. */
+    segnaMessaggio: (conversationId: string, messageId: string, starred: boolean) => Promise<PersistedState>
+    /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
+    propostePulizia: () => Promise<NoteCleanupResult>
+    setActive: (id: string) => Promise<PersistedState>
+    patchConversation: (
+      id: string,
+      patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string; tag?: ChatTag | 'none' }
+    ) => Promise<PersistedState>
+    /**
+     * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.
+     * The chat is saved and does not become the open one.
+     */
+    chiedi: (text: string) => Promise<AskResult>
+    startChat: (request: ChatStart) => void
+    stopChat: () => void
+    onChatEvent: (callback: (event: ChatEvent) => void) => () => void
+    onCommand: (callback: (command: Command) => void) => () => void
+    /** The small window opened with a shortcut. Only the window of the computer: the phone has none. */
+    quick: {
+      /** Closes it and opens this chat in the main window. */
+      open: (chatId: string) => void
+      /** Sends the message typed there. No external tools: nobody can say yes on a card in that window. */
+      start: (request: ChatStart) => void
+      /** Hides it. */
+      close: () => void
+      /** Sets its height, in pixels, to fit the answer. */
+      size: (height: number) => void
+    }
+    exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
+    /** Saves the whole chat as a Word file. Only the window. */
+    exportDocx: (defaultName: string, content: string) => Promise<ExportResult>
+    /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
+    exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
+    /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
+    shareChat: (defaultName: string, content: string) => Promise<ExportResult>
+    /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
+    readImageText?: (images: string[]) => Promise<string[] | null>
+    /** Opens the iPhone's camera or document scanner (Continuity Camera). null without the Mac helper. Only the window. */
+    scanFromIphone?: () => Promise<{ name: string; type: string; data: Uint8Array }[] | null>
+    /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
+    transcribeAudio?: (
+      data: Uint8Array,
+      extension: string,
+      locale: string
+    ) => Promise<{ text: string } | { error: 'unsupported' | 'model-missing' | 'failed' }>
+    /**
+     * Dictation with Apple's speech recognition (Mac, offline). `start` resolves false when it cannot
+     * run (older Mac, model not installed, no permission): the caller then uses the browser's.
+     * Only the window.
+     */
+    voice?: {
+      start: (locale: string, onText: (text: string) => void, onEnd: () => void) => Promise<boolean>
+      stop: () => void
+    }
+    /** Whether the Services entry «Chiedi a Fioca» is installed. Only the window, on the Mac. */
+    macServiceState: () => Promise<boolean>
+    /** Installs or removes the Services entry; returns whether it is installed afterwards. */
+    setMacService: (on: boolean) => Promise<boolean>
+    leggiArchivio: () => Promise<BackupFile | SealedFile>
+    /** The latest errors of the model, the search and the automations, without personal data. */
+    leggiRegistroErrori: () => Promise<ErrorEntry[]>
+    /** How Fioca is doing: version, model, size of the data, what is on. No chat text. */
+    leggiSalute: () => Promise<HealthReport>
+    /** The summary of how the models were used in the last days: only numbers. */
+    /** The chats that are about the same as the words, found by meaning. Needs Ollama here and its embedding model. */
+    cercaPerSignificato: (
+      query: string
+    ) => Promise<{ ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }>
+    leggiUso: () => Promise<UsageSummary>
+    /** Forgets the numbers of that summary. */
+    azzeraUso: () => Promise<UsageSummary>
+    salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
+    importaArchivio: (file: unknown) => Promise<ImportResult>
+    pickPython: () => Promise<string | null>
+    /** Only the window: asks for a folder an automation may read at every run. null if cancelled. */
+    pickWatchedFolder?: () => Promise<string | null>
+    /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */
+    pickCopyFolder: () => Promise<string | null>
+    /** The «Fioca» folder in iCloud Drive (made if missing), or null where iCloud Drive is not on. */
+    icloudCopyFolder: () => Promise<string | null>
+    /** When the last weekly copy was made and, if it failed, why. Only the window. */
+    autoCopyStatus: () => Promise<AutoCopyStatus>
+    /** Encryption of the chats: only the window of the computer reaches it, never the network. */
+    encryption: {
+      status: () => Promise<EncryptionStatus>
+      newPhrase: () => Promise<NewPhrase>
+      enable: (answers: [string, string]) => Promise<EncryptionResult>
+      usePhrase: (phrase: string) => Promise<EncryptionResult>
+      showPhrase: () => Promise<string[] | null>
+      disable: () => Promise<EncryptionResult>
+      openPasswords: () => Promise<boolean>
+    }
+    apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
+    /** Creates or changes: without an id it is new. From another device only with the code on. */
+    salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>
+    eliminaAutomazione: (id: string) => Promise<AutomationResult>
+    /** Starts right away, in a new chat. */
+    provaAutomazione: (id: string) => Promise<AutomationResult>
+    /** Creates or changes a prompt: without an id it is new. Allowed from every device. */
+    salvaPrompt: (prompt: Partial<SavedPrompt>) => Promise<PromptResult>
+    eliminaPrompt: (id: string) => Promise<PromptResult>
+    openExternal: (url: string) => Promise<void>
+    kind?: 'remote'
+    remoteInfo?: () => Promise<RemoteInfo>
+    /** Only in the computer's window: the Calendar permission of a Fioca with the ad-hoc signature. */
+    calendarPermission?: { adHoc: () => Promise<boolean>; openSettings: () => Promise<void> }
+    /** Only in the computer's window: downloads and installs, not to be asked from outside. */
+    preparazione?: SetupApi
+    /** Only in the computer's window: external programs and the yes to their calls. */
+    mcp?: McpApi
+    /**
+     * Only in the computer's window: reads the files written in the message, after permission.
+     * `model` is the chat's model: if it goes online, the permission request says so.
+     */
+    guardaPercorsi?: (text: string, already: AlreadyAttached, model: string, chatId: string) => Promise<InspectedFiles>
   }
-  exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
-  /** Saves the whole chat as a Word file. Only the window. */
-  exportDocx: (defaultName: string, content: string) => Promise<ExportResult>
-  /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
-  exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
-  /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
-  shareChat: (defaultName: string, content: string) => Promise<ExportResult>
-  /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
-  readImageText?: (images: string[]) => Promise<string[] | null>
-  /** Opens the iPhone's camera or document scanner (Continuity Camera). null without the Mac helper. Only the window. */
-  scanFromIphone?: () => Promise<{ name: string; type: string; data: Uint8Array }[] | null>
-  /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
-  transcribeAudio?: (
-    data: Uint8Array,
-    extension: string,
-    locale: string
-  ) => Promise<{ text: string } | { error: 'unsupported' | 'model-missing' | 'failed' }>
-  /**
-   * Dictation with Apple's speech recognition (Mac, offline). `start` resolves false when it cannot
-   * run (older Mac, model not installed, no permission): the caller then uses the browser's.
-   * Only the window.
-   */
-  voice?: {
-    start: (locale: string, onText: (text: string) => void, onEnd: () => void) => Promise<boolean>
-    stop: () => void
-  }
-  /** Whether the Services entry «Chiedi a Fioca» is installed. Only the window, on the Mac. */
-  macServiceState: () => Promise<boolean>
-  /** Installs or removes the Services entry; returns whether it is installed afterwards. */
-  setMacService: (on: boolean) => Promise<boolean>
-  leggiArchivio: () => Promise<BackupFile | SealedFile>
-  /** The latest errors of the model, the search and the automations, without personal data. */
-  leggiRegistroErrori: () => Promise<ErrorEntry[]>
-  /** How Fioca is doing: version, model, size of the data, what is on. No chat text. */
-  leggiSalute: () => Promise<HealthReport>
-  /** The summary of how the models were used in the last days: only numbers. */
-  /** The chats that are about the same as the words, found by meaning. Needs Ollama here and its embedding model. */
-  cercaPerSignificato: (query: string) => Promise<{ ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }>
-  leggiUso: () => Promise<UsageSummary>
-  /** Forgets the numbers of that summary. */
-  azzeraUso: () => Promise<UsageSummary>
-  salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
-  importaArchivio: (file: unknown) => Promise<ImportResult>
-  pickPython: () => Promise<string | null>
-  /** Only the window: asks for a folder an automation may read at every run. null if cancelled. */
-  pickWatchedFolder?: () => Promise<string | null>
-  /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */
-  pickCopyFolder: () => Promise<string | null>
-  /** The «Fioca» folder in iCloud Drive (made if missing), or null where iCloud Drive is not on. */
-  icloudCopyFolder: () => Promise<string | null>
-  /** When the last weekly copy was made and, if it failed, why. Only the window. */
-  autoCopyStatus: () => Promise<AutoCopyStatus>
-  /** Encryption of the chats: only the window of the computer reaches it, never the network. */
-  encryption: {
-    status: () => Promise<EncryptionStatus>
-    newPhrase: () => Promise<NewPhrase>
-    enable: (answers: [string, string]) => Promise<EncryptionResult>
-    usePhrase: (phrase: string) => Promise<EncryptionResult>
-    showPhrase: () => Promise<string[] | null>
-    disable: () => Promise<EncryptionResult>
-    openPasswords: () => Promise<boolean>
-  }
-  apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
-  /** Creates or changes: without an id it is new. From another device only with the code on. */
-  salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>
-  eliminaAutomazione: (id: string) => Promise<AutomationResult>
-  /** Starts right away, in a new chat. */
-  provaAutomazione: (id: string) => Promise<AutomationResult>
-  /** Creates or changes a prompt: without an id it is new. Allowed from every device. */
-  salvaPrompt: (prompt: Partial<SavedPrompt>) => Promise<PromptResult>
-  eliminaPrompt: (id: string) => Promise<PromptResult>
-  openExternal: (url: string) => Promise<void>
-  kind?: 'remote'
-  remoteInfo?: () => Promise<RemoteInfo>
-  /** Only in the computer's window: the Calendar permission of a Fioca with the ad-hoc signature. */
-  calendarPermission?: { adHoc: () => Promise<boolean>; openSettings: () => Promise<void> }
-  /** Only in the computer's window: downloads and installs, not to be asked from outside. */
-  preparazione?: SetupApi
-  /** Only in the computer's window: external programs and the yes to their calls. */
-  mcp?: McpApi
-  /**
-   * Only in the computer's window: reads the files written in the message, after permission.
-   * `model` is the chat's model: if it goes online, the permission request says so.
-   */
-  guardaPercorsi?: (text: string, already: AlreadyAttached, model: string, chatId: string) => Promise<InspectedFiles>
-}
 
 /** What the message already has attached, so it is not added twice. */
 export type AlreadyAttached = { documenti: string[]; foto: boolean }

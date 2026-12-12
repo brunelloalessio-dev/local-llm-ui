@@ -65,7 +65,9 @@ export const casella = {
    * @param percento From 0 to 100.
    */
   contesto: (percento: number) => `contesto ${percento}%`,
-  comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo'
+  comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo',
+  /** The same line in a coding chat, which never searches the web. */
+  comeSiScriveCodice: 'Invio invia, Maiusc+Invio va a capo'
 }
 
 export const allegati = {

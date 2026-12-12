@@ -8,6 +8,8 @@ import { AppMenu } from './AppMenu'
 import { AppOverlay } from './AppOverlay'
 import { useReadyFrame } from './appFrame'
 import { bind, ContextStack } from './ContextStack'
+import { codingHandlers } from './codingHandlers'
+import { CodingContext } from '../components/coding/codingState'
 
 /**
  * The sidebar, the chat and the sheets, once the state has arrived.
@@ -26,6 +28,7 @@ export function AppShell() {
       bindings={[
         bind(LanguageContext, frame.language),
         bind(ExpiryContext, expiry),
+        bind(CodingContext, codingHandlers(frame)),
         bind(
           PromptsContext,
           promptsHandlers(frame.state.prompts ?? [], {

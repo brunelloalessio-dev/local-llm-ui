@@ -23,7 +23,9 @@ export function Destination({
 }) {
   const { lingua: language, testi: all } = useLanguage()
   const labels = all.casella
-  const temporary = useOpenChat().conversation?.temporary === true
+  const open = useOpenChat().conversation
+  const temporary = open?.temporary === true
+  const coding = Boolean(open?.repoId)
   // On the phone "this computer" would sound like the phone itself.
   const staysLabel = window.lume.kind === 'remote' ? labels.restaACasa : labels.restaQui
   const home = external !== null && isHomeAddress(external)
@@ -42,7 +44,8 @@ export function Destination({
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}
         <span className="hidden sm:inline">
-          {percent == null ? '' : ` · ${labels.contesto(percent)}`} · {labels.comeSiScrive}
+          {percent == null ? '' : ` · ${labels.contesto(percent)}`} ·{' '}
+          {coding ? labels.comeSiScriveCodice : labels.comeSiScrive}
         </span>
       </span>
     </p>

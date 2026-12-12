@@ -10,6 +10,7 @@ import './iphoneScan'
 import './codeDecision'
 import './patchDecision'
 import './encryption'
+import './coding/window'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,

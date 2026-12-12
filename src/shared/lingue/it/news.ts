@@ -6,6 +6,20 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.0.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Puoi cifrare le chat e le copie: la chiave resta nel Portachiavi, dodici parole la riportano altrove.'
+        },
+        {
+          icon: 'steps',
+          text: 'La modalità Coding lavora su una tua repo: legge, scrive e lancia comandi, sempre dopo un tuo sì.'
+        },
+        { icon: 'quick', text: 'Rami e worktree si cambiano dalla barra in alto, e ogni passo si può annullare.' }
+      ]
+    },
+    {
       v: '1.69.0',
       lines: [
         { icon: 'thumbs', text: 'Metti un segnalibro a un messaggio e ritrovalo da ⌘K scrivendo «segnalibri».' },
@@ -155,5 +169,25 @@ export const news = {
   ok: 'Va bene',
   older: 'Le versioni più vecchie sono su GitHub',
   rowName: 'Novità',
+  // The 2.0 story, three cards: shown only for that edition (see `NEWS_STORY`).
+  story: {
+    kicker: 'La luce fioca cresce',
+    intro: 'Due novità grandi, poi tutto come sempre.',
+    lockTitle: 'Le chat, chiuse a chiave',
+    lockText:
+      'La chiave resta nel Portachiavi. Dodici parole, da salvare in Password, la riportano su un altro computer.',
+    codeTitle: 'Coding, con il tuo sì',
+    codeText: 'Il modello legge la tua repo, scrive e lancia comandi solo dopo una scheda. Rami e worktree a un clic.',
+    changes: '3 modifiche',
+    newChat: '+ Nuova chat',
+    apply: 'Applica',
+    remember: '…e ricorda',
+    no: 'No',
+    back: 'Indietro',
+    next: 'Avanti',
+    start: 'Inizia',
+    /** @param n the card shown @param of how many there are */
+    place: (n: number, of: number) => `Scheda ${n} di ${of}`
+  },
   rowNote: 'Cosa è cambiato con l’ultimo aggiornamento.'
 }

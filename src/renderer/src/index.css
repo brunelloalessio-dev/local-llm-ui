@@ -2,6 +2,8 @@
 @import './styles/theme.css';
 @import './styles/base.css';
 @import './styles/candle.css';
+@import './styles/bit.css';
+@import './styles/story.css';
 @import './styles/phone.css';
 @import './styles/chat.css';
 @import './styles/overlays.css';

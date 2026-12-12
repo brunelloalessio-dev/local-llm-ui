@@ -4,6 +4,8 @@ import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
 import { SidebarHead } from './SidebarHead'
 import { SidebarList } from './SidebarList'
+import { RepoList } from '../coding/RepoList'
+import { useCodingView } from '../coding/codingState'
 import { ListViewContext, useListViewState } from './listView'
 
 /**
@@ -15,6 +17,7 @@ import { ListViewContext, useListViewState } from './listView'
 export function Sidebar() {
   const { lingua: language } = useLanguage()
   const view = useListViewState()
+  const coding = useCodingView()
 
   return (
     <ListViewContext.Provider value={view}>
@@ -23,7 +26,7 @@ export function Sidebar() {
         className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-surface pt-[env(safe-area-inset-top)] md:w-[268px]"
       >
         <SidebarHead />
-        <SidebarList />
+        {coding ? <RepoList /> : <SidebarList />}
         <SidebarFooter />
         <CommandPalette />
         <ShortcutsDialog />

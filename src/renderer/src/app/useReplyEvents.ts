@@ -349,6 +349,15 @@ export function useReplyEvents({
       applyAsk(event)
       return
     }
+    if (event.type === 'codingAsk') {
+      setState((current) =>
+        patchMessage(current, event.conversationId, event.messageId, (message) => ({
+          ...message,
+          codingAsk: event.ask
+        }))
+      )
+      return
+    }
     if (event.type === 'coda') {
       applyTail(event)
       return

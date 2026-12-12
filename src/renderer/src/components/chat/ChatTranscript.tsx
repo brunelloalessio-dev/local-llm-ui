@@ -2,6 +2,7 @@ import { ActivityLine } from './ActivityLine'
 import { computerLine } from './computerLine'
 import { useChatChoices, useMessageBox, useOpenChat } from './conversation'
 import { Empty } from './Empty'
+import { CodingEmpty } from '../coding/CodingEmpty'
 import { Message } from './Message'
 import { messagesWithActions } from './messages'
 import { useLanguage } from '../../language'
@@ -22,6 +23,19 @@ export function ChatTranscript({ projectName }: { projectName?: string }) {
   const labels = useLanguage().testi.chat
   const chatId = conversation?.id || ''
   const empty = !conversation || conversation.messages.length === 0
+
+  if (conversation?.repoId && empty) {
+    return (
+      <CodingEmpty
+        key={chatId}
+        external={external}
+        onPick={(text) => {
+          onDraft(text)
+          onSend(text)
+        }}
+      />
+    )
+  }
 
   if (!conversation || empty) {
     return (

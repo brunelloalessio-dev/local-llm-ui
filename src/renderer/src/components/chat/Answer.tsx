@@ -18,6 +18,7 @@ import { PlanList } from './PlanList'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
+import { CodingAskCard } from '../coding/CodingAskCard'
 import { useAnswerView } from './useAnswerView'
 import { WorkLog } from './WorkLog'
 
@@ -47,6 +48,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <FollowUps />
         <MemoryProposal />
         {streaming && latest && <ToolAskCard message={message} />}
+        {streaming && latest && <CodingAskCard message={message} />}
         {!streaming && message.automazione && <AutomationCard message={message} />}
         {!streaming && message.calendarEvent && <EventCard message={message} />}
         {message.timer && <TimerCard message={message} />}

@@ -16,7 +16,9 @@ import { useChatList } from './sidebarState'
  */
 export function SidebarList() {
   const labels = useLanguage().testi.barra
-  const { conversations, notebooks } = useChatList()
+  const { conversations: all, notebooks } = useChatList()
+  // The chats of a repository live in the Coding half.
+  const conversations = all.filter((conversation) => !conversation.repoId)
   const view = useListView()
   const search = parseChatSearch(view.query)
   const { visible, top, below } = listParts(conversations, projectsOf(notebooks), search)

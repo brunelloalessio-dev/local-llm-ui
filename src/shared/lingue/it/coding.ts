@@ -1,0 +1,115 @@
+// The Coding mode: the steps under an answer, the cards, the sidebar, the header of a coding chat.
+export const coding = {
+  steps: {
+    /** @param where The folder listed. */
+    tree: (where: string) => `Guardato i file di ${where}`,
+    /** @param path The file read. */
+    read: (path: string) => `Letto ${path}`,
+    /** @param text What was searched. */
+    search: (text: string) => `Cercato «${text}»`,
+    /** @param what The git command. */
+    git: (what: string) => `git ${what}`,
+    /** @param path The file. */
+    write: (path: string) => `Scritto ${path}`,
+    /** @param path The file. */
+    edit: (path: string) => `Modificato ${path}`,
+    /** @param path The file. */
+    delete: (path: string) => `Cancellato ${path}`,
+    /** @param command The command. */
+    command: (command: string) => `Lanciato ${command}`,
+    /** @param what The step refused. */
+    refused: (what: string) => `Non consentito: ${what}`,
+    /** @param what The step that failed. */
+    failed: (what: string) => `Non riuscito: ${what}`,
+    waiting: 'Aspetto il tuo sì…',
+    running: 'Il comando è in corso…'
+  },
+  card: {
+    write: 'Scrivere questo file?',
+    edit: 'Modificare questo file?',
+    delete: 'Cancellare questo file?',
+    command: 'Lanciare questo comando?',
+    dangerous: 'Comando che può cancellare lavoro o mandarlo fuori: guardalo bene.',
+    /** @param where The repository. */
+    inFolder: (where: string) => `In ${where}`,
+    apply: 'Applica',
+    applyRemember: 'Applica e ricorda',
+    run: 'Lancia',
+    runRemember: 'Lancia e ricorda',
+    no: 'No',
+    holdToApply: 'Tieni premuto per applicare',
+    phoneOnce: 'Dal telefono vale solo per questo passo.',
+    needsCode: 'Dal telefono si approva solo con il codice d’accesso acceso (Impostazioni › Telefono).'
+  },
+  sidebar: {
+    chats: 'Chat',
+    coding: 'Coding',
+    addRepo: 'Aggiungi repo',
+    newChat: 'Nuova chat',
+    noRepos: 'Nessuna repo ancora. Aggiungi la cartella di un progetto con git.',
+    noReposPhone: 'Nessuna repo ancora: si aggiungono dal computer.',
+    pickFolder: 'Scegli la cartella del progetto',
+    notRepo: 'Quella cartella non è dentro una repo git.',
+    missing: 'Cartella non trovata',
+    worktree: 'worktree',
+    forget: 'Togli dall’elenco',
+    removeWorktree: 'Rimuovi worktree',
+    removeWorktreeConfirm: 'Rimuovere questo worktree? La cartella sparisce, il ramo resta.'
+  },
+  header: {
+    /** @param count Files changed. */
+    changes: (count: number) => (count === 1 ? '1 modifica' : `${count} modifiche`),
+    clean: 'pulito',
+    branches: 'Rami',
+    newBranch: 'Nuovo ramo…',
+    newWorktree: 'Nuovo worktree…',
+    branchName: 'Nome del nuovo ramo',
+    create: 'Crea',
+    cancel: 'Annulla',
+    dirty: 'Ci sono modifiche non salvate: fai un commit prima di cambiare ramo.',
+    badName: 'Nome del ramo non valido.',
+    levels: { ask: 'Chiedo sempre', session: 'Chiedo una volta per sessione', chat: 'Fai da solo in questa chat' },
+    levelsShort: { ask: 'Chiedo sempre', session: 'Per sessione', chat: 'Da solo' },
+    levelNote: 'I comandi pericolosi chiedono comunque.',
+    levelPhone: 'Il livello si cambia dal computer.',
+    codeButton: 'Coding'
+  },
+  worktree: {
+    title: 'Nuovo worktree',
+    from: 'Parte dal ramo',
+    branch: 'Nuovo ramo',
+    /** @param folder The folder that will be made. */
+    folder: (folder: string) => `Nasce la cartella ${folder}`,
+    exists: 'C’è già una cartella con quel nome accanto alla repo.'
+  },
+  empty: {
+    /** @param repo The repository's name. */
+    title: (repo: string) => `Cosa facciamo su ${repo}?`,
+    ideas: [
+      'Spiegami com’è fatta questa repo',
+      'Lancia i test e dimmi cosa non va',
+      'Proponi un piccolo miglioramento'
+    ],
+    local: 'Solo con un modello che resta su questo computer: il codice non va online.'
+  },
+  log: {
+    title: 'Registro delle azioni',
+    empty: 'Nessuna azione ancora in questa chat.',
+    undo: 'Annulla',
+    undone: 'Annullato',
+    changed: 'Il file è cambiato dopo: non lo tocco.',
+    gone: 'La copia di prima non c’è più.',
+    /** @param by Who said yes. */
+    by: (by: 'computer' | 'phone' | 'alone') =>
+      ({ computer: 'dal computer', phone: 'dal telefono', alone: 'da solo' })[by]
+  },
+  errors: {
+    notHere: 'Il Coding funziona solo con un modello che resta su questo computer.',
+    noRepo: 'La repo di questa chat non c’è più nell’elenco.',
+    phoneNoCode: 'Dal telefono, senza codice d’accesso, il Coding legge soltanto.',
+    path: 'Percorso non consentito: solo file dentro la repo, mai in .git.',
+    notFound: 'Il testo da trovare non c’è nel file.',
+    twice: 'Il testo da trovare compare più volte: copia un pezzo più lungo.',
+    tooLong: 'Il contenuto è troppo lungo per un solo passo.'
+  }
+}

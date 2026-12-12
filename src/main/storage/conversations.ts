@@ -272,6 +272,10 @@ export function forkConversation(id: string, messageId: string): Conversation | 
     messages: structuredClone(source.messages.slice(0, index + 1)),
     transcript: structuredClone(source.transcript.slice(0, cut))
   }
+  // ! A copy of a coding chat keeps its repository but starts again from «always ask».
+  if (copy.repoId) copy.codingLevel = 'ask'
+  delete copy.codingAllowed
+  delete copy.codingLog
   // The last answer of the copy keeps no follow-ups and no open note proposal from the old chat.
   const last = copy.messages[copy.messages.length - 1]
   delete last.seguiti

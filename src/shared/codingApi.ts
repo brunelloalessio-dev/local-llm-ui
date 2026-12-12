@@ -1,0 +1,33 @@
+// What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
+import type { CodingChoice, CodingLevel, RepoView } from './coding'
+import type { PersistedState } from './types'
+
+/** The answer of a Coding step that may fail: the line to show, and the state. */
+export type CodingResult = { ok: boolean; error?: string; state: PersistedState }
+
+/** The Coding operations. The phone has them too; what changes a repository needs the access code there. */
+export type CodingApi = {
+  /** The repositories, with branch and changes read now. Names only, never paths. */
+  leggiRepo: () => Promise<RepoView[]>
+  /** Opens a new coding chat on a repository. */
+  creaChatCoding: (repoId: string) => Promise<PersistedState>
+  /** Moves a repository to another branch, only with nothing changed. */
+  cambiaRamo: (repoId: string, ramo: string) => Promise<CodingResult>
+  /** Makes a branch from the current one and moves to it. */
+  nuovoRamo: (repoId: string, ramo: string) => Promise<CodingResult>
+  /** Makes a worktree next to the repository, on a new branch. */
+  creaWorktree: (repoId: string, da: string, ramo: string) => Promise<CodingResult>
+  /** Takes away a worktree made here, only with nothing changed in it. */
+  rimuoviWorktree: (repoId: string) => Promise<CodingResult>
+  /** Answers the card of a step. From another device «remember» counts as once. */
+  decidiCoding: (conversationId: string, askId: string, scelta: CodingChoice) => Promise<CodingResult>
+  /** How much a coding chat may do alone. From another device it only goes down. */
+  livelloCoding: (conversationId: string, livello: CodingLevel) => Promise<CodingResult>
+  /** Puts a file back as it was before a step. */
+  annullaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
+  /** Only in the window: picks a folder with the dialog, or forgets a repository. */
+  repoFolder?: {
+    add: () => Promise<{ ok: boolean; error?: string }>
+    forget: (repoId: string) => Promise<void>
+  }
+}
