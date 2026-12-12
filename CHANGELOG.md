@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima
+## 1.66.1 — 2026-12-12
 
 - **Il taccuino si scrive anche con il modello piccolo:** se un'automazione risponde senza aggiornare il suo taccuino, il modello viene rimandato una volta a scriverlo prima di chiudere.
 - **Modifiche ai file più sicure:** se la scrittura di un file fallisce a metà, quelli già scritti tornano com'erano; e un file consentito in una chat non si apre più al modello delle altre.
