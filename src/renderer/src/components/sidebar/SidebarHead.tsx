@@ -1,10 +1,11 @@
-import { BookMarked, Clock, Plus, Search, X } from 'lucide-react'
+import { BookMarked, Clock, Search, X } from 'lucide-react'
 import { OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
 import { FiocaName } from '../common/FiocaName'
 import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
 import { useListView } from './listView'
+import { NewChatRow } from './NewChatRow'
 import { useSidebarCommands } from './sidebarState'
 
 /**
@@ -17,7 +18,7 @@ import { useSidebarCommands } from './sidebarState'
 export function SidebarHead() {
   const { testi: all } = useLanguage()
   const labels = all.barra
-  const { onNew, onAutomations, onClose } = useSidebarCommands()
+  const { onAutomations, onClose } = useSidebarCommands()
   const { onManage: onPrompts } = usePrompts()
   const view = useListView()
 
@@ -43,14 +44,7 @@ export function SidebarHead() {
           <Mark size={18} />
           <FiocaName className="text-ui font-semibold tracking-tight" />
         </div>
-        <button
-          type="button"
-          onClick={onNew}
-          className="press flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/90 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-        >
-          <Plus size={16} strokeWidth={1.75} />
-          {labels.nuovaChat}
-        </button>
+        <NewChatRow />
         {onAutomations && (
           <button
             type="button"

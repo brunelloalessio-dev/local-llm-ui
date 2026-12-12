@@ -35,6 +35,8 @@ export type RowCommands = {
 export type SidebarCommands = {
   /** Starts a chat. */
   onNew: () => void
+  /** Starts a temporary chat: it is not saved. */
+  onNewTemporary: () => void
   /** Starts a chat inside a project. */
   onNewIn: (projectId: string) => void
   /** Opens the instructions of a project; an empty id creates one. */

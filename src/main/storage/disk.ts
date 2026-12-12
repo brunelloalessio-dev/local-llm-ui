@@ -151,7 +151,10 @@ function forDisk(): unknown {
       sealed = true
     }
   }
-  return sealed ? { ...data, settings } : data
+  // ! A temporary chat is never written: not here, not in the daily copies, which are copies of this file.
+  const kept = data.conversations.filter((chat) => !chat.temporary)
+  const activeId = kept.some((chat) => chat.id === data.activeId) ? data.activeId : (kept[0]?.id ?? null)
+  return { ...data, settings: sealed ? settings : data.settings, conversations: kept, activeId }
 }
 
 /** Writes the state to disk through a temporary file, so a crash cannot leave it half written. */
@@ -215,7 +218,7 @@ export function readData(path: string): PersistedState | null {
         calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata'),
         telegramToken: stored?.telegramToken || decrypt(stored?.telegramTokenCifrata, 'telegramTokenCifrata')
       }),
-      conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
+      conversations: Array.isArray(parsed.conversations) ? parsed.conversations.filter((chat) => !chat.temporary) : [],
       activeId: parsed.activeId ?? null,
       // ! A missing field stays missing: it marks that the move from the digest is still to do.
       automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),

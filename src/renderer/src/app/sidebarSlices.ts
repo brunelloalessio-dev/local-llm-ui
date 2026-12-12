@@ -63,6 +63,12 @@ function sidebarHandlers(
     commands: {
       onNew: () => void app.newChat(),
       onNewIn: (id) => void app.newChat(id),
+      onNewTemporary: () => {
+        app.setPendingSearch('')
+        app.setHint('')
+        app.setMenu(false)
+        void app.mutate(() => window.lume.creaChatTemporanea(), true)
+      },
       onProject: (id) => {
         app.setMenu(false)
         app.setProjectId(id)

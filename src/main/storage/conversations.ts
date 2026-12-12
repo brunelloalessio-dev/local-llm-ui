@@ -37,7 +37,11 @@ export function getConversation(id: string): Conversation | null {
  * @returns the new chat
  * @example createConversation({ attiva: false })
  */
-export function createConversation({ attiva: makeActive = true, quadernoId = '' } = {}): Conversation {
+export function createConversation({
+  attiva: makeActive = true,
+  quadernoId = '',
+  temporary = false
+} = {}): Conversation {
   const now = Date.now()
   const conversation: Conversation = {
     id: crypto.randomUUID(),
@@ -52,10 +56,14 @@ export function createConversation({ attiva: makeActive = true, quadernoId = '' 
     createdAt: now,
     updatedAt: now,
     messages: [],
-    transcript: []
+    transcript: [],
+    ...(temporary ? { temporary: true } : {})
   }
   data.conversations.unshift(conversation)
-  if (makeActive) data.activeId = conversation.id
+  if (makeActive) {
+    dropTemporary(conversation.id)
+    data.activeId = conversation.id
+  }
   persist()
   return conversation
 }
@@ -113,6 +121,20 @@ export function tagConversation(id: string, tag: ChatTag | undefined): void {
 /** Chats deleted since Fioca was opened: they serve «Annulla», even the empty ones, and keep work still running from bringing a chat back. */
 const deleted = new Map<string, Conversation>()
 
+/** Temporary chats already let go: work that ends later must not bring them back. */
+const droppedTemporary = new Set<string>()
+
+/**
+ * Lets go of the temporary chats other than the one now in front: they live only while open.
+ * ! They are not put in the bin and not in `deleted`: nothing of them is kept.
+ *
+ * @param keepId - the chat that is being opened, which stays
+ */
+function dropTemporary(keepId: string | null): void {
+  for (const chat of data.conversations) if (chat.temporary && chat.id !== keepId) droppedTemporary.add(chat.id)
+  data.conversations = data.conversations.filter((chat) => !chat.temporary || chat.id === keepId)
+}
+
 /**
  * Deletes a chat, keeping it aside so it can be restored.
  *
@@ -122,8 +144,9 @@ const deleted = new Map<string, Conversation>()
 export function deleteConversation(id: string): string | null {
   const removed = getConversation(id)
   // Kept aside for a week: an empty chat is not worth a place in the bin.
-  if (removed) deleted.set(id, removed)
-  if (removed?.messages.length) {
+  if (removed?.temporary) droppedTemporary.add(id)
+  else if (removed) deleted.set(id, removed)
+  if (removed?.messages.length && !removed.temporary) {
     data.trash = purgedTrash([...(data.trash ?? []), { at: Date.now(), chat: removed }], Date.now())
   }
   data.conversations = data.conversations.filter((c) => c.id !== id)
@@ -322,6 +345,7 @@ export function rateReply(conversationId: string, messageId: string, vote: 'good
  * @param id - the chat, or null for none
  */
 export function setActive(id: string | null): void {
+  dropTemporary(id)
   data.activeId = id
   persist()
 }
@@ -335,7 +359,7 @@ export function saveConversation(conversation: Conversation): void {
   const index = data.conversations.findIndex((c) => c.id === conversation.id)
   conversation.updatedAt = Date.now()
   // Work finishing after «Elimina» must not make the chat reappear.
-  if (index === -1 && deleted.has(conversation.id)) return
+  if (index === -1 && (deleted.has(conversation.id) || droppedTemporary.has(conversation.id))) return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
   persist()

@@ -25,6 +25,8 @@ module.exports = {
           hover: 'rgb(var(--cream-hover) / <alpha-value>)',
           ink: 'rgb(var(--cream-ink) / <alpha-value>)'
         },
+        // The ghost of the temporary chat: its body and its eyes.
+        ghost: { DEFAULT: 'rgb(var(--ghost) / <alpha-value>)', ink: 'rgb(var(--ghost-ink) / <alpha-value>)' },
         accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', wash: 'rgb(var(--accent-wash) / <alpha-value>)' }
       },
       fontSize: {

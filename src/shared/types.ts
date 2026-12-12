@@ -258,6 +258,8 @@ export type Conversation = {
   automatic?: boolean
   /** Which automation wrote it, so the next run can compare with this answer. */
   automationId?: string
+  /** A chat that is never saved: it lives in memory and goes when another chat is opened or Fioca closes. */
+  temporary?: boolean
   /** The Telegram id this chat answers, when it was written through the bot. */
   telegramId?: string
   /** External functions this chat may use without asking, as `programId:function`. */
@@ -464,6 +466,8 @@ export type LumeApi = CardApi & {
   ollamaStatus: () => Promise<OllamaStatus>
   unloadModel: (model: string) => Promise<OllamaStatus>
   createConversation: (quadernoId?: string) => Promise<PersistedState>
+  /** A chat that is not saved: it goes when another chat is opened or Fioca closes. */
+  creaChatTemporanea: () => Promise<PersistedState>
   renameConversation: (id: string, title: string) => Promise<PersistedState>
   deleteConversation: (id: string) => Promise<PersistedState>
   /** Brings back a chat deleted since Fioca was opened. */

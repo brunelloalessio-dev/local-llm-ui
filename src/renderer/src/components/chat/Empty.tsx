@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { Mark } from '../common/Mark'
+import { TemporaryGhost } from './TemporaryGhost'
+import { useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
 
 /**
@@ -23,25 +25,34 @@ export function Empty({
   onPick: (text: string) => void
 }) {
   const labels = useLanguage().testi.chat
+  const temporary = useOpenChat().conversation?.temporary === true
   // Read once per mount: the list must not change under a finger.
   const [ideas] = useState(() => (new Date().getHours() < 18 ? labels.ideasDay : labels.ideasEvening))
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-1 pb-10 text-center md:pb-16">
-      <div data-fiamma className="h-11 w-11">
+      {temporary ? (
         <div className="si-accende">
-          <div data-inclina className="origin-[50%_80%]">
-            <Mark size={44} lit />
+          <TemporaryGhost size={64} />
+        </div>
+      ) : (
+        <div data-fiamma className="h-11 w-11">
+          <div className="si-accende">
+            <div data-inclina className="origin-[50%_80%]">
+              <Mark size={44} lit />
+            </div>
           </div>
         </div>
-      </div>
+      )}
       {projectName && <p className="sorge mt-4 text-xs text-white/50">{labels.project(projectName)}</p>}
       <h1 className="sorge mt-5 text-3xl font-semibold tracking-tight [--n:1] sm:text-4xl">{labels.question}</h1>
       <p className="sorge mt-3 max-w-md text-sm text-white/50 [--n:2]">
-        {!external
-          ? labels.modelHere
-          : isHomeAddress(external)
-            ? labels.modelAtHome(external)
-            : labels.questionsGoTo(external)}{' '}
+        {temporary
+          ? labels.temporaryNote
+          : !external
+            ? labels.modelHere
+            : isHomeAddress(external)
+              ? labels.modelAtHome(external)
+              : labels.questionsGoTo(external)}{' '}
         {labels.webHint}
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">

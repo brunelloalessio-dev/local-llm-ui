@@ -57,6 +57,7 @@ export const casella: Testi['casella'] = {
    * Says the questions leave the computer.
    * @param dove Name of the external service.
    */
+  temporanea: 'Temporary · not saved',
   vaOnline: (dove: string) => `Goes online: ${dove}`,
   /** @param where Address of the other computer at home. */
   staysAtHome: (where: string) => `Stays on your home network: ${where}`,

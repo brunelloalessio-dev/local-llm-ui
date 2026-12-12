@@ -1,7 +1,12 @@
 // Texts of the chat screen.
 export const chat = {
   share: 'Condividi la chat',
+  temporaryNote: 'Chat temporanea: non viene salvata e sparisce quando ne apri un’altra o chiudi Fioca.',
+  temporaryTag: 'Temporanea',
   privacy: {
+    saving: 'Salvataggio',
+    savingTemporary: 'Non viene salvata: sparisce quando esci',
+    savingNormal: 'Resta tra le tue chat',
     button: 'Cosa resta sul computer?',
     model: 'Modello',
     web: 'Ricerca web',

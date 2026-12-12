@@ -36,6 +36,11 @@ export function PrivacyButton() {
   const model = !external ? words.stays : online ? words.goes(external) : words.home(external)
   const rows: [string, string, boolean][] = [
     [words.model, model, online],
+    [
+      words.saving,
+      conversation?.temporary ? words.savingTemporary : words.savingNormal,
+      Boolean(conversation?.temporary)
+    ],
     [words.web, conversation?.webSearch ? words.webOn : words.webOff, Boolean(conversation?.webSearch)]
   ]
   if (conversation?.telegramId) rows.push([words.telegram, words.telegramOn, true])

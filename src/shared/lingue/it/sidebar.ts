@@ -64,6 +64,7 @@ export const barra = {
   libero: 'Libero la memoria…',
   libera: 'Libera la memoria',
   primeProve: 'Prime prove',
+  chatTemporanea: 'Nuova chat temporanea',
   trash: {
     title: 'Cestino',
     /** @param count Chats in the bin. */

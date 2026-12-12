@@ -92,7 +92,7 @@ async function embed(root: string, texts: string[]): Promise<number[][] | null> 
  * @returns false if the server could not make them
  */
 async function bringIndexUpToDate(root: string): Promise<boolean> {
-  const chats = sortedConversations()
+  const chats = sortedConversations().filter((chat) => !chat.temporary)
   const known = current()
   for (const id of Object.keys(known)) if (!chats.some((chat) => chat.id === id)) delete known[id]
   const stale = chats

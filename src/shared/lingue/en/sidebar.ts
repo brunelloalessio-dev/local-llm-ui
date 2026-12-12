@@ -65,6 +65,7 @@ export const barra: Testi['barra'] = {
   liberaSpiegazione: 'Removes the model from memory. The next reply loads it again.',
   libero: 'Freeing memory…',
   libera: 'Free memory',
+  chatTemporanea: 'New temporary chat',
   trash: {
     title: 'Bin',
     /** @param count Chats in the bin. */

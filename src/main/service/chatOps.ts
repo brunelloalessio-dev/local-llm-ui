@@ -43,6 +43,11 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       return snapshot(caller)
     },
 
+    creaChatTemporanea: (_body, caller) => {
+      createConversation({ temporary: true })
+      return snapshot(caller)
+    },
+
     // One question from the shortcut. A bad text never reaches the model.
     chiedi: (body) => askFioca(receivedAsk(body)),
 

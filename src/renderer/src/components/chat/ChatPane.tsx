@@ -90,7 +90,9 @@ export function ChatPane({
                 <ChatTranscript projectName={projectName} />
               </div>
             </div>
-            {empty && <NewChatLight chat={chatId} snapshot={snapshot} typed={draft.length} />}
+            {empty && !conversation?.temporary && (
+              <NewChatLight chat={chatId} snapshot={snapshot} typed={draft.length} />
+            )}
           </div>
           <ChatDock shareNote={shareNote} fileError={fileError} />
         </section>

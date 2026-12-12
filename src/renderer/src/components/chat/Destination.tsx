@@ -1,6 +1,7 @@
 import { Globe, House, Laptop } from 'lucide-react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
+import { useOpenChat } from './conversation'
 
 /**
  * Always visible under the composer, on the phone too: whether the chat stays here, stays on the home
@@ -22,6 +23,7 @@ export function Destination({
 }) {
   const { lingua: language, testi: all } = useLanguage()
   const labels = all.casella
+  const temporary = useOpenChat().conversation?.temporary === true
   // On the phone "this computer" would sound like the phone itself.
   const staysLabel = window.lume.kind === 'remote' ? labels.restaACasa : labels.restaQui
   const home = external !== null && isHomeAddress(external)
@@ -35,6 +37,7 @@ export function Destination({
     >
       <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
       <span className="min-w-0">
+        {temporary && <span className="text-ghost">{labels.temporanea} · </span>}
         <span className={online ? 'text-accent' : undefined}>{text}</span>
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}

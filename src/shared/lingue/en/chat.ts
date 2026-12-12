@@ -2,7 +2,12 @@
 import type { chat as model } from '../it/chat'
 
 export const chat: typeof model = {
+  temporaryNote: 'Temporary chat: it is not saved and goes when you open another one or close Fioca.',
+  temporaryTag: 'Temporary',
   privacy: {
+    saving: 'Saving',
+    savingTemporary: 'Not saved: it goes when you leave',
+    savingNormal: 'Stays in your chats',
     button: 'What stays on the computer?',
     model: 'Model',
     web: 'Web search',

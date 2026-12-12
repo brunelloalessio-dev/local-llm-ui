@@ -55,6 +55,7 @@ export const casella = {
    * Says the questions leave the computer.
    * @param dove Name of the external service.
    */
+  temporanea: 'Temporanea · non si salva',
   vaOnline: (dove: string) => `Va online: ${dove}`,
   /** @param where Address of the other computer at home. */
   staysAtHome: (where: string) => `Resta nella rete di casa: ${where}`,

@@ -65,7 +65,7 @@ export function exportArchive(): BackupFile {
     esportato: Date.now(),
     quaderni: data.settings.quaderni,
     quadernoId: data.settings.quadernoId,
-    conversations: data.conversations
+    conversations: data.conversations.filter((chat) => !chat.temporary)
   }
 }
 

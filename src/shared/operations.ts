@@ -91,6 +91,7 @@ export const OPERATIONS = {
     percorso: '/api/conversations/revisione',
     corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
   },
+  creaChatTemporanea: { metodo: 'POST', percorso: '/api/conversations/temporanea', corpo: nothing },
   setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
   patchConversation: {
     metodo: 'POST',
