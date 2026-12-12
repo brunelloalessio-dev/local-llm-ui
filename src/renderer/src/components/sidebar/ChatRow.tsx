@@ -47,7 +47,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             value={renaming.draft}
             onChange={(event) => setRenaming({ id: conversation.id, draft: event.target.value })}
             onBlur={() => save(renaming.draft)}
-            className="w-full rounded-lg border border-white/15 bg-black px-2.5 py-2 text-sm outline-none"
+            className="w-full rounded-lg border border-white/20 bg-black px-2.5 py-2 text-sm outline-none"
             aria-label={labels.nuovoTitolo}
           />
         </form>
@@ -65,10 +65,10 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}
           >
             <span className="flex w-full min-w-0 items-center gap-1.5">
-              {conversation.fissata && <Pin size={12} className="shrink-0 text-[#f4efe6]" aria-hidden />}
+              {conversation.fissata && <Pin size={12} className="shrink-0 text-cream" aria-hidden />}
               <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
             </span>
-            {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/40">{snippet}</span>}
+            {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/50">{snippet}</span>}
           </button>
           {answeringId === conversation.id && (
             <span

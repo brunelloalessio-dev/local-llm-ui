@@ -24,7 +24,7 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
   return (
     <>
       {status && !status.online && (
-        <p className="mb-2 px-3 text-sm text-red-200/90">
+        <p className="mb-2 px-3 text-sm text-red-300">
           {offlineNotice(status, labels)}
           {onFix && <FixLink onClick={onFix} />}
         </p>
@@ -50,14 +50,14 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
           <button
             type="button"
             onClick={onCompact}
-            className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80"
+            className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/70"
           >
             {labels.compact}
           </button>
         </div>
       )}
       {compactError && <p className="mb-2 px-3 text-xs text-red-300">{computerLine(compactError, labels)}</p>}
-      {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/55">{labels.chatCopied}</p>}
+      {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/60">{labels.chatCopied}</p>}
       {fileError && <p className="mb-2 px-3 text-xs text-red-300">{fileError}</p>}
       {warning && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{warning}</p>}
       {hint && !busy && (

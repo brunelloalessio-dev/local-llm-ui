@@ -35,7 +35,7 @@ export function FoundServers() {
             key={server.url}
             type="button"
             disabled={form.openaiBaseUrl === server.url}
-            className="rounded-xl border border-white/15 px-3 py-1.5 hover:bg-white/10 disabled:opacity-50"
+            className="rounded-xl border border-white/20 px-3 py-1.5 hover:bg-white/10 disabled:opacity-50"
             onClick={() => {
               set('openaiBaseUrl', server.url)
               set('defaultModel', modelAfterSwitch(form.defaultModel, server.models))

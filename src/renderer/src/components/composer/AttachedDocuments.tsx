@@ -19,11 +19,11 @@ export function AttachedDocuments() {
   const space = documentBudget(numCtx, status?.gestisceMemoria === false)
   return documents.map((doc, index) => (
     <div key={`${doc.nome}-${index}`} className="flex items-center gap-2 px-3 pt-2">
-      <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">
+      <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/70">
         <FileText size={15} className="shrink-0" />
         <span className="truncate">{doc.nome}</span>
         {(doc.tagliato || tooLong(documents, space)) && (
-          <span className="shrink-0 text-xs text-white/45">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
+          <span className="shrink-0 text-xs text-white/50">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
         )}
       </span>
       <RemoveButton

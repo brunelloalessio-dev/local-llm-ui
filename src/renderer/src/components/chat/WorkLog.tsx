@@ -53,13 +53,13 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
           ) : (
             keeps && (
               <details className="group entra">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/55 hover:text-white/80">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm leading-6 text-white/60 hover:text-white/70">
                   <ChevronRight size={14} className="shrink-0 transition group-open:rotate-90" aria-hidden="true" />
                   {workSummary(traces, Boolean(thinking), shown.ragionato, { ...work, ...labels })}
                 </summary>
                 <div className="mt-2 space-y-1.5">
                   {thinking && (
-                    <p className="selezionabile whitespace-pre-wrap rounded-xl bg-white/[0.04] px-3 py-2 text-xs leading-5 text-white/55">
+                    <p className="selezionabile whitespace-pre-wrap rounded-xl bg-white/[0.04] px-3 py-2 text-xs leading-5 text-white/60">
                       {thinking}
                     </p>
                   )}
@@ -77,7 +77,7 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
                   <button
                     type="button"
                     onClick={() => void window.lume.openExternal(page.url)}
-                    className="rounded-full border border-white/20 px-2.5 text-xs leading-5 text-white/75 hover:bg-white/10 hover:text-white"
+                    className="rounded-full border border-white/20 px-2.5 text-xs leading-5 text-white/70 hover:bg-white/10 hover:text-white"
                   >
                     {page.sito}
                   </button>

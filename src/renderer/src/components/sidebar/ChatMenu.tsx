@@ -55,7 +55,7 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
           {projects.length > 0 && (
             <>
               <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
-              <DropdownMenu.Label className="px-2.5 py-1 text-[11px] uppercase tracking-wide text-white/40">
+              <DropdownMenu.Label className="px-2.5 py-1 text-micro uppercase tracking-wide text-white/50">
                 {labels.sposta}
               </DropdownMenu.Label>
               {projects

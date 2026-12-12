@@ -83,9 +83,9 @@ export function FirstChoices({
       role="dialog"
       aria-modal="true"
       aria-labelledby="scelta-domanda"
-      className="app-no-drag fixed inset-0 z-50 flex flex-col bg-[#0a0a0a]"
+      className="app-no-drag fixed inset-0 z-50 flex flex-col bg-surface"
     >
-      <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/55">
+      <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/60">
         {all.primeScelte.passo(step + 1, questions.length)}
       </p>
       {/* In a short window it scrolls: the button to go on does not stay out of view. */}
@@ -94,7 +94,7 @@ export function FirstChoices({
           <div className="si-accende flex flex-col items-center">
             <Mark size={44} lit />
             {/* The wax under the flame, as in the chosen drawing. The margin removes the gap at the bottom of the drawing. */}
-            <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-[#e9e1d2]" />
+            <span aria-hidden="true" className="-mt-1.5 h-9 w-5 rounded bg-cream-hover" />
           </div>
           <div key={step} className="entra w-full">
             <h1 id="scelta-domanda" className="mt-5 text-center text-2xl font-semibold tracking-tight">
@@ -112,16 +112,16 @@ export function FirstChoices({
                     onClick={() =>
                       setPicked((current) => current.map((item, index) => (index === step ? choice.id : item)))
                     }
-                    className={`block w-full rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
+                    className={`block w-full rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
                   >
-                    <span className="block text-[15px] text-white/90">{choice.titolo}</span>
-                    <span className="mt-0.5 block text-xs leading-5 text-white/55">{choice.testo}</span>
+                    <span className="block text-ui text-white/90">{choice.titolo}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-white/60">{choice.testo}</span>
                   </button>
                 )
               })}
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-white/45">{all.primeScelte.cambiaIdea}</p>
+          <p className="mt-3 text-center text-xs text-white/50">{all.primeScelte.cambiaIdea}</p>
           <button
             type="button"
             autoFocus

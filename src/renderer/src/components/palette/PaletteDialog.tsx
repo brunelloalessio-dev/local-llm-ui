@@ -55,7 +55,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
   const section = (title: string, group: PaletteItem[]) =>
     group.length > 0 && (
       <div role="group" aria-label={title} className="mb-1">
-        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-white/35">{title}</p>
+        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-white/50">{title}</p>
         {group.map((line) => {
           const selected = lines[at]?.id === line.id
           const Icon = line.icon
@@ -72,11 +72,11 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
                 onClose()
                 line.run()
               }}
-              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${selected ? 'bg-white/10 text-white' : 'text-white/80'}`}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${selected ? 'bg-white/10 text-white' : 'text-white/70'}`}
             >
-              {Icon && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white/55" />}
+              {Icon && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white/60" />}
               <span className="truncate">{line.label}</span>
-              {line.hint && <span className="min-w-0 flex-1 truncate text-xs text-white/40">{line.hint}</span>}
+              {line.hint && <span className="min-w-0 flex-1 truncate text-xs text-white/50">{line.hint}</span>}
             </button>
           )
         })}
@@ -92,11 +92,11 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
         role="dialog"
         aria-modal="true"
         aria-label={labels.titolo}
-        className="palette-panel app-no-drag flex max-h-[min(520px,76dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141414] shadow-2xl"
+        className="palette-panel app-no-drag flex max-h-[min(520px,76dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-raised shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <label className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
-          <Search size={16} className="shrink-0 text-white/40" />
+          <Search size={16} className="shrink-0 text-white/50" />
           <input
             autoFocus
             value={query}
@@ -112,7 +112,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
             aria-controls="palette-list"
             aria-autocomplete="list"
             aria-activedescendant={lines[at] ? `palette-${lines[at].id}` : undefined}
-            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35"
+            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50"
           />
         </label>
         <div
@@ -125,10 +125,10 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
           {section(labels.chat, chats)}
           {section(labels.comandi, commands)}
           {lines.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-white/40">{labels.nessunRisultato}</p>
+            <p className="px-3 py-6 text-center text-sm text-white/50">{labels.nessunRisultato}</p>
           )}
         </div>
-        <p className="hidden border-t border-white/[0.07] px-4 py-2 text-xs text-white/35 md:block">{labels.tasti}</p>
+        <p className="hidden border-t border-white/[0.07] px-4 py-2 text-xs text-white/50 md:block">{labels.tasti}</p>
       </div>
     </div>
   )

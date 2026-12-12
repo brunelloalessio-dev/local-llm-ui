@@ -78,7 +78,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
           )}
         </SettingsGroup>
       ) : (
-        <p className="px-1 text-xs leading-5 text-white/55">{t.server.soloComputer}</p>
+        <p className="px-1 text-xs leading-5 text-white/60">{t.server.soloComputer}</p>
       )}
       {onServer && window.lume.preparazione && (
         <SettingsGroup>
@@ -165,7 +165,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
               />
               <button
                 type="button"
-                className="shrink-0 rounded-xl border border-white/15 px-3 hover:bg-white/10"
+                className="shrink-0 rounded-xl border border-white/20 px-3 hover:bg-white/10"
                 onClick={() => {
                   void window.lume.pickPython().then((path) => {
                     if (path) {
@@ -179,7 +179,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
               </button>
             </div>
             {pythonMsg && <p className="mt-1 text-xs text-red-300">{pythonMsg}</p>}
-            <p className="mt-1 text-xs leading-5 text-white/45">{t.modello.pythonNota}</p>
+            <p className="mt-1 text-xs leading-5 text-white/50">{t.modello.pythonNota}</p>
           </div>
         )}
       </SettingsGroup>

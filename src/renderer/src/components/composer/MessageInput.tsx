@@ -102,7 +102,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
             onSubmit()
           }
         }}
-        className="max-h-44 w-full resize-none bg-transparent px-3 py-3 text-base leading-7 text-white outline-none placeholder:text-white/45 disabled:opacity-50 md:text-[15px]"
+        className="max-h-44 w-full resize-none bg-transparent px-3 py-3 text-base leading-7 text-white outline-none placeholder:text-white/50 disabled:opacity-50 md:text-ui"
       />
     </>
   )

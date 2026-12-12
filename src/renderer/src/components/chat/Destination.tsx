@@ -31,11 +31,11 @@ export function Destination({
   return (
     <p
       lang={language}
-      className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-[11px] leading-4 text-white/50 sm:pb-0 sm:pt-2"
+      className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/50 sm:pb-0 sm:pt-2"
     >
-      <Icon size={12} className={`shrink-0 ${online ? 'text-[#e7a33a]' : ''}`} aria-hidden="true" />
+      <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
       <span className="min-w-0">
-        <span className={online ? 'text-[#e7a33a]' : undefined}>{text}</span>
+        <span className={online ? 'text-accent' : undefined}>{text}</span>
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}
         <span className="hidden sm:inline">

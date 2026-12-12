@@ -38,7 +38,7 @@ export function CalendarFeedSetting() {
           placeholder={t.feedPlaceholder}
         />
       </Field>
-      <p className="px-4 pb-3 text-xs leading-5 text-white/45">{`${t.noWeb} ${t.computerOnly}`}</p>
+      <p className="px-4 pb-3 text-xs leading-5 text-white/50">{`${t.noWeb} ${t.computerOnly}`}</p>
       <Toggle name={t.writeFileTitle} note={t.writeFileText}>
         <Switch checked={form.calendarWriteOn} onChange={(on) => set('calendarWriteOn', on)} />
       </Toggle>

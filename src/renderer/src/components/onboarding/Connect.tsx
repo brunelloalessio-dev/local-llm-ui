@@ -160,9 +160,9 @@ export function Connect({ onFound }: { onFound: () => void }) {
             {phase === 'chiedi' ? labels.allow : unlit && fromComputer ? labels.retry : labels.searchAgain}
           </button>
         )}
-        <InstallButton className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80" />
+        <InstallButton className="mt-4 rounded-full border border-white/20 px-4 py-2 text-sm text-white/70" />
         {phase !== 'cerco' && (
-          <p className="mt-4 text-xs text-white/35">
+          <p className="mt-4 text-xs text-white/50">
             <a href={HOME_ADDRESS} className="underline decoration-white/20 underline-offset-2">
               lume.local:8787
             </a>

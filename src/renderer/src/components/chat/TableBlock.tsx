@@ -25,7 +25,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
   }
 
   return (
-    <div className="table-frame my-3 overflow-hidden rounded-xl border border-white/10 bg-[#101010]">
+    <div className="table-frame my-3 overflow-hidden rounded-xl border border-white/10 bg-raised">
       <div className="not-prose flex items-center justify-between px-3 py-1.5 text-xs text-white/50">
         <span>{labels.table}</span>
         <button

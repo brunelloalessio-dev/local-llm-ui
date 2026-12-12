@@ -260,10 +260,47 @@ export function longFunctions(source) {
  */
 export function warnings(file, source) {
   if (!file.startsWith('src/') || !/\.(tsx?|mjs)$/.test(file)) return []
-  return longFunctions(codeLines(source, file).join('\n')).map(
+  const long = longFunctions(codeLines(source, file).join('\n')).map(
     (item) =>
       `${file}: una funzione di ${item.lines} righe (circa riga ${item.line}), sopra le ${MAX_FUNCTION_LINES}: va divisa`
   )
+  return [...long, ...looseValues(file, source)]
+}
+
+// Values that have a token (see .claude/skills/grafica/SKILL.md): written by hand they drift apart.
+const LOOSE_VALUES = [
+  [
+    /\b(?:bg|text|border|ring)-\[#[0-9a-fA-F]{3,8}\]/,
+    'un colore scritto a mano: serve un token (surface, raised, overlay, cream, accent)'
+  ],
+  [
+    /\bbg-neutral-\d+/,
+    'un grigio di Tailwind al posto di un livello di sfondo: usa bg-surface, bg-raised o bg-overlay'
+  ],
+  [/\btext-\[\d+(?:\.\d+)?px\]/, 'una misura del testo scritta a mano: usa text-micro, text-xs, code, sm, ui o base'],
+  [
+    /(?<!disabled:)(?<!\]:)(?<![\w-])text-white\/(?!(?:50|60|70|90)\b)\d+/,
+    'una trasparenza del testo fuori scala: usa text-white/50, /60, /70, /90 o text-white'
+  ],
+  [
+    /(?<!disabled:)(?<![\w-])border-white\/(?!(?:10|20)\b)\d+/,
+    'un bordo fuori scala: usa border-white/10 o border-white/20'
+  ]
+]
+
+/**
+ * Looks for visual values that should come from the design tokens. Only components are checked.
+ *
+ * @param {string} file Path from the root of the repository, with forward slashes.
+ * @param {string} source Text of the file.
+ * @returns {string[]} One sentence in Italian for each kind of loose value found, with how many times.
+ */
+export function looseValues(file, source) {
+  if (!file.startsWith('src/renderer/src/components/') || !file.endsWith('.tsx')) return []
+  return LOOSE_VALUES.flatMap(([pattern, advice]) => {
+    const found = codeLines(source, file).filter((line) => pattern.test(line)).length
+    return found ? [`${file}: ${advice} (${found} righe)`] : []
+  })
 }
 
 /**

@@ -93,6 +93,7 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 - **Le richieste al modello** (`main/prompts.ts` e gli strumenti) restano in italiano e chiedono di rispondere nella lingua di chi scrive. Un messaggio aggiunto di nascosto a nome dell'utente lo dice anche lui.
 - L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
+- **Grafica:** colori, misure del testo, bordi, raggi e pulsanti vengono dai token di `tailwind.config.cjs` e dalle classi `btn` di `src/renderer/src/styles/components.css`; non si scrivono valori a mano nei componenti. Le regole stanno in `.claude/skills/grafica`, da leggere prima di toccare uno stile. `npm run guardrails` avvisa dei valori fuori scala.
 - Commit: una frase in inglese al presente, terza persona («Adds…», «Fixes…», «No longer reloads…»), poi se serve poche righe sul perché.
 - Come si commenta: vedi «Commenti».
 - Niente librerie nuove se bastano poche righe.
@@ -183,5 +184,6 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 - [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.
 - [CHANGELOG.md](CHANGELOG.md) — cosa è cambiato. Una riga per ogni cambiamento che si nota.
 - `.claude/skills/prova` — provare l'app con dati finti.
+- `.claude/skills/grafica` — le regole grafiche (token, pulsanti, contrasto, telefono).
 - `.claude/skills/rilascio` — fare una versione nuova.
 - `.claude/skills/fine-chat` — chiudere una chat.

@@ -44,7 +44,7 @@ export function TimerCard({ message }: { message: UiMessage }) {
       <button
         type="button"
         onClick={() => conversation && void window.lume.annullaTimer(conversation.id, message.id)}
-        className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10"
+        className="btn btn-ghost"
       >
         {t.cancel}
       </button>

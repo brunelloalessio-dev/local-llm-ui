@@ -19,7 +19,7 @@ export function ProjectList({ visible }: { visible: Conversation[] }) {
   return (
     <div>
       <div className="flex items-center justify-between pb-1 pl-2.5 pr-1">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-white/50">{labels.progetti}</span>
+        <span className="text-micro font-medium uppercase tracking-wide text-white/50">{labels.progetti}</span>
         <button
           type="button"
           onClick={() => onProject('')}
@@ -27,12 +27,12 @@ export function ProjectList({ visible }: { visible: Conversation[] }) {
           disabled={projects.length >= MAX_PROJECTS}
           aria-label={labels.nuovoProgetto}
           title={projects.length >= MAX_PROJECTS ? labels.troppiProgetti(MAX_PROJECTS) : labels.nuovoProgetto}
-          className="grid h-9 w-9 place-items-center rounded-md text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-30 md:h-6 md:w-6"
+          className="grid h-9 w-9 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-30 md:h-6 md:w-6"
         >
           <FolderPlus size={15} strokeWidth={1.75} />
         </button>
       </div>
-      {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/35">{labels.cosEUnProgetto}</p>}
+      {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/50">{labels.cosEUnProgetto}</p>}
       <ul className="space-y-0.5">
         {projects.map((project) => (
           <ProjectFolder

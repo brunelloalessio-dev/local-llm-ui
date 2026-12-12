@@ -12,7 +12,7 @@ export function DateBlock({ group }: { group: Group }) {
   const labels = useLanguage().testi.barra
   return (
     <div>
-      <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-white/50">
+      <div className="px-2.5 pb-1 text-micro font-medium uppercase tracking-wide text-white/50">
         {labels.gruppi[group.id]}
       </div>
       <ul className="space-y-0.5">

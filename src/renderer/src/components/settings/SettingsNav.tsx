@@ -18,7 +18,7 @@ export function SettingsNav() {
           type="button"
           onClick={() => setTab(id)}
           aria-current={tab === id ? 'page' : undefined}
-          className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-[13px] sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${tab === id ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5'}`}
+          className={`flex flex-auto shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-code sm:flex-none sm:justify-start sm:px-3 sm:text-sm ${tab === id ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5'}`}
         >
           <Icon size={16} className="hidden sm:block" aria-hidden="true" />
           {testi.impostazioni.schede[id]}

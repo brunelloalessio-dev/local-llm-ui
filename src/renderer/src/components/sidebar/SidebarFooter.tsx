@@ -39,39 +39,37 @@ export function SidebarFooter() {
 
   return (
     <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
-      <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/65" role="status">
+      <div className="flex items-center gap-2 px-2 py-1 text-xs text-white/70" role="status">
         <span
           className={`h-1.5 w-1.5 rounded-full ${!status || !online ? 'bg-red-400' : loaded ? 'bg-emerald-400' : 'bg-amber-300'}`}
         />
         <span className="truncate">{statusText}</span>
       </div>
       {online && managesMemory && !loaded && model && (
-        <p className="px-2 text-[11px] leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
+        <p className="px-2 text-xs leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
       )}
-      {online && serverManagesItself && (
-        <p className="px-2 text-[11px] leading-4 text-white/45">{labels.memoriaAltrove}</p>
-      )}
+      {online && serverManagesItself && <p className="px-2 text-xs leading-4 text-white/50">{labels.memoriaAltrove}</p>}
       {online && managesMemory && loaded && (
         <button
           type="button"
           onClick={onUnload}
           disabled={unloading || answeringId !== null}
           title={labels.liberaSpiegazione}
-          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/55 hover:bg-white/10 hover:text-white disabled:opacity-40"
+          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-40"
         >
           {unloading ? labels.libero : labels.libera}
         </button>
       )}
-      {!online && status?.error && <p className="px-2 text-[11px] leading-4 text-red-200/80">{status.error}</p>}
+      {!online && status?.error && <p className="px-2 text-xs leading-4 text-red-300">{status.error}</p>}
       <button
         type="button"
         onClick={onFirstTries}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10"
       >
         <ListChecks size={15} strokeWidth={1.75} />
         {labels.primeProve}
         {triesDone < FIRST_TRIES.length && (
-          <span className="ml-auto text-xs text-white/45">
+          <span className="ml-auto text-xs text-white/50">
             {triesDone}/{FIRST_TRIES.length}
           </span>
         )}
@@ -79,12 +77,12 @@ export function SidebarFooter() {
       <button
         type="button"
         onClick={onOpenSettings}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10"
       >
         <Settings size={15} strokeWidth={1.75} />
         {labels.impostazioni}
       </button>
-      <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/75 hover:bg-white/10" />
+      <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10" />
     </div>
   )
 }

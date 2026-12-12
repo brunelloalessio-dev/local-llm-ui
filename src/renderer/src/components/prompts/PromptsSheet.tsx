@@ -37,7 +37,7 @@ export function PromptsSheet() {
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
       <div className="space-y-2 text-sm">
-        {!prompts.length && <p className="py-3 text-white/55">{texts.none}</p>}
+        {!prompts.length && <p className="py-3 text-white/60">{texts.none}</p>}
         <ul className="space-y-2">
           {prompts.map((prompt) => (
             <PromptRow
@@ -51,14 +51,14 @@ export function PromptsSheet() {
           <button
             type="button"
             onClick={() => setEditing({ id: newId(), procedure: false })}
-            className="press flex-1 rounded-full border border-dashed border-white/25 py-2.5 hover:bg-white/10"
+            className="press flex-1 rounded-full border border-dashed border-white/20 py-2.5 hover:bg-white/10"
           >
             + {texts.newPrompt}
           </button>
           <button
             type="button"
             onClick={() => setEditing({ id: newId(), procedure: true })}
-            className="press flex-1 rounded-full border border-dashed border-white/25 py-2.5 hover:bg-white/10"
+            className="press flex-1 rounded-full border border-dashed border-white/20 py-2.5 hover:bg-white/10"
           >
             + {texts.newProcedure}
           </button>

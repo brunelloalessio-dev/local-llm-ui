@@ -15,7 +15,7 @@ export function FollowUps() {
           key={followUp}
           type="button"
           onClick={() => commands.onFollowUp(followUp)}
-          className="max-w-full rounded-2xl border border-white/10 px-3 py-2 text-left text-sm text-white/75 hover:bg-white/10"
+          className="max-w-full rounded-2xl border border-white/10 px-3 py-2 text-left text-sm text-white/70 hover:bg-white/10"
         >
           {followUp}
         </button>

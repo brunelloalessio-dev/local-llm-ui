@@ -39,7 +39,7 @@ textarea,
     bottom: var(--dock-bottom, 0px);
     left: 0;
     z-index: 20;
-    background: #101010;
+    background: #141414;
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -101,8 +101,7 @@ body {
 }
 
 .tono {
-  background: #f4efe6;
-  color: #1a140c;
+  @apply bg-cream text-cream-ink;
 }
 
 .markdown table {
@@ -163,7 +162,7 @@ summary::-webkit-details-marker {
   width: 100%;
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #0c0c0c;
+  @apply bg-surface;
   padding: 0.5rem 0.75rem;
   font-size: 16px;
   outline: none;

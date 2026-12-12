@@ -25,12 +25,7 @@ export function QrReveal({ target }: { target: QrTarget }) {
 
   return (
     <div className="space-y-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
-        className="rounded-full border border-white/20 px-3 py-1.5 text-xs hover:bg-white/10"
-      >
+      <button type="button" aria-expanded={open} onClick={() => setOpen((was) => !was)} className="btn btn-outline">
         {open ? t.nascondi : t.mostra}
       </button>
       {open && (

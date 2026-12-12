@@ -19,7 +19,7 @@ export function Sidebar() {
     <ListViewContext.Provider value={view}>
       <aside
         lang={language}
-        className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:w-[268px]"
+        className="flex h-full w-full shrink-0 flex-col border-r border-white/[0.06] bg-surface pt-[env(safe-area-inset-top)] md:w-[268px]"
       >
         <SidebarHead />
         <SidebarList />

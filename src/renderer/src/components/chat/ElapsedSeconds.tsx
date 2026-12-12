@@ -15,7 +15,7 @@ export function ElapsedSeconds({ messageId }: { messageId: string }) {
   const seconds = Math.floor((now - startTimes.get(messageId)!) / 1000)
   if (seconds < 1) return null
   return (
-    <span className="shrink-0 text-xs tabular-nums text-white/40" aria-hidden="true">
+    <span className="shrink-0 text-xs tabular-nums text-white/50" aria-hidden="true">
       {seconds} s
     </span>
   )

@@ -62,7 +62,7 @@ export function ChatPane({
     <FindContext.Provider value={find}>
       <section
         lang={language}
-        className="gesture-y relative flex min-w-0 flex-1 flex-col bg-[#0a0a0a]"
+        className="gesture-y relative flex min-w-0 flex-1 flex-col bg-surface"
         onDragEnter={enterFile}
         onDragOver={moveFile}
         onDragLeave={leaveFile}
@@ -70,7 +70,7 @@ export function ChatPane({
       >
         {dragOver && (
           <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/55">
-            <p className="rounded-2xl border border-white/20 bg-[#141414] px-4 py-3 text-sm text-white">
+            <p className="rounded-2xl border border-white/20 bg-raised px-4 py-3 text-sm text-white">
               {labels.dropHere}
             </p>
           </div>

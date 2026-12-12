@@ -39,7 +39,7 @@ export function Composer() {
   return (
     <div
       lang={language}
-      className="relative border-t border-white/10 bg-[#101010] px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-[#141414] md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
+      className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
     >
       <AttachedPhoto />
       <AttachedDocuments />

@@ -15,7 +15,7 @@ export function SettingRow({ name, note, children }: { name: string; note?: stri
     <div className="flex items-center justify-between gap-4 px-4 py-3">
       <div className="min-w-0">
         <span className="block">{name}</span>
-        {note && <p className="text-xs leading-5 text-white/45">{note}</p>}
+        {note && <p className="text-xs leading-5 text-white/50">{note}</p>}
       </div>
       <div className="shrink-0">
         <ChoiceNameContext.Provider value={{ label: name }}>{children}</ChoiceNameContext.Provider>

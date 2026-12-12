@@ -1,0 +1,44 @@
+/* Shared pieces. Use these before writing a button by hand: see .claude/skills/grafica/SKILL.md. */
+@layer components {
+  /* Every pill button. Add one colour class: btn-solid, btn-outline or btn-ghost. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50;
+  }
+
+  /* The bigger one, for the main action of a sheet or a card. */
+  .btn-lg {
+    @apply px-4 py-2 text-sm;
+  }
+
+  /* The main action: cream with dark text. Only one per view. */
+  .btn-solid {
+    @apply bg-cream text-cream-ink [&:not(:disabled)]:hover:bg-cream-hover;
+  }
+
+  /* A secondary action. */
+  .btn-outline {
+    @apply border border-white/20 text-white/70 hover:bg-white/10;
+  }
+
+  /* A quiet action, without a frame. */
+  .btn-ghost {
+    @apply text-white/60 hover:bg-white/10;
+  }
+
+  /* A round icon button, 32 px; on a phone it grows to 44 px so it can be hit. */
+  .btn-icon {
+    @apply grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30;
+  }
+
+  @media (max-width: 767px) {
+    /* A finger needs more room than a pointer. */
+    .btn {
+      min-height: 2.25rem;
+    }
+
+    .btn-icon {
+      height: 2.75rem;
+      width: 2.75rem;
+    }
+  }
+}

@@ -16,11 +16,11 @@ export function AnswerVersions() {
         aria-label={labels.previousAnswer}
         disabled={view === 0}
         onClick={() => setView((current) => Math.max(0, current - 1))}
-        className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
+        className="btn-icon"
       >
         <ChevronLeft size={16} />
       </button>
-      <span className="text-xs text-white/45">
+      <span className="text-xs text-white/50">
         {labels.versionOf(view + 1, previous + 1)}
         {shown.modello ? ` · ${shown.modello}` : ''}
       </span>
@@ -29,7 +29,7 @@ export function AnswerVersions() {
         aria-label={labels.nextAnswer}
         disabled={view >= previous}
         onClick={() => setView((current) => Math.min(previous, current + 1))}
-        className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-30"
+        className="btn-icon"
       >
         <ChevronRight size={16} />
       </button>

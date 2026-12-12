@@ -20,7 +20,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
     <div className="msg-in flex flex-col items-end gap-1">
       <div
         data-bolla
-        className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-[#1c1c1c] px-4 py-3 text-[16px] leading-7 md:text-[15px]"
+        className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-overlay px-4 py-3 text-base leading-7 md:text-ui"
       >
         {photos.length > 0 && (
           <div className={`flex flex-wrap gap-2 ${message.content || documents.length ? 'mb-2' : ''}`}>
@@ -54,7 +54,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-lg px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+          className="rounded-lg px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
         >
           {labels.edit}
         </button>

@@ -32,7 +32,7 @@ export function SettingsPanel() {
       >
         <form
           ref={drag.panel}
-          className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#141414] shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
+          className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-raised shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
           style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
           onMouseDown={(event) => event.stopPropagation()}
           onInvalidCapture={(event) => openInvalidTab(event, frame.tab, frame.setTab)}

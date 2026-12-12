@@ -79,7 +79,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
         // While streaming, plain code: colouring it again at every word would be wasted work.
         if (streaming) {
           return (
-            <pre className="my-3 overflow-x-auto rounded-xl border border-white/10 bg-[#101010] px-3 py-3 text-[13px]">
+            <pre className="my-3 overflow-x-auto rounded-xl border border-white/10 bg-raised px-3 py-3 text-code">
               <code>{raw}</code>
             </pre>
           )

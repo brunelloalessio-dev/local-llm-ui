@@ -40,17 +40,13 @@ export function NoteTidyNotice() {
 
   return (
     <section aria-label={texts.region} className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
-      <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3">
-        <p className="text-sm text-white/85">{texts.text}</p>
+      <div className="rounded-2xl border border-white/20 bg-white/[0.04] px-4 py-3">
+        <p className="text-sm text-white/90">{texts.text}</p>
         <div className="mt-2 flex gap-2">
-          <button type="button" onClick={tidy} className="tono press rounded-full px-3 py-1.5 text-xs font-medium">
+          <button type="button" onClick={tidy} className="btn btn-solid press">
             {texts.tidy}
           </button>
-          <button
-            type="button"
-            onClick={later}
-            className="press rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
-          >
+          <button type="button" onClick={later} className="press btn btn-outline">
             {texts.later}
           </button>
         </div>

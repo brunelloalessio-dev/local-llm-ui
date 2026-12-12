@@ -16,7 +16,7 @@ export function AutomationList() {
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
       <div className="space-y-2 text-sm">
-        {!automations.length && <p className="py-3 text-white/55">{texts.none}</p>}
+        {!automations.length && <p className="py-3 text-white/60">{texts.none}</p>}
         <ul className="space-y-2">
           {/* A single list: so a ready-made one, once switched on, stays the same row. */}
           {[

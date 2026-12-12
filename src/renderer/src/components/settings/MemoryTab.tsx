@@ -20,7 +20,7 @@ export function MemoryTab() {
 
   return (
     <TabPanel id="memoria">
-      <p className="px-1 text-xs leading-5 text-white/45">{t.memoria.dove}</p>
+      <p className="px-1 text-xs leading-5 text-white/50">{t.memoria.dove}</p>
       <MemoryNotes />
       <MemoryCleanup />
       {notebook && (
@@ -33,11 +33,11 @@ export function MemoryTab() {
                 if (!result.ok) setFileMsg(result.errore || t.memoria.nonSiApre)
               })
             }}
-            className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+            className="text-xs text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white"
           >
             {t.memoria.apri}
           </button>
-          <p className="mt-1 text-xs leading-5 text-white/45">{t.memoria.file}</p>
+          <p className="mt-1 text-xs leading-5 text-white/50">{t.memoria.file}</p>
           {fileMsg && <p className="text-xs text-red-300">{fileMsg}</p>}
         </div>
       )}

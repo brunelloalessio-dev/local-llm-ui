@@ -88,7 +88,7 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
           className="field"
         />
       </label>
-      <label className="flex items-center gap-2 text-white/80">
+      <label className="flex items-center gap-2 text-white/70">
         <input type="checkbox" checked={procedure} onChange={(event) => setProcedure(event.target.checked)} />
         {texts.asProcedure}
       </label>
@@ -123,7 +123,7 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
       </label>
       {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
       <div className="flex items-center gap-2 pt-1">
-        <button type="submit" className="tono press rounded-full px-5 py-2 font-medium">
+        <button type="submit" className="btn btn-solid btn-lg press">
           {texts.save}
         </button>
         {saved && (

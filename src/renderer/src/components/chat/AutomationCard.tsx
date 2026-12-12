@@ -40,7 +40,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
   const { proposta } = card
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/45">{texts.cardTitle}</p>
+      <p className="text-xs text-white/50">{texts.cardTitle}</p>
       <div className="mt-1 flex items-center gap-3">
         <Candle lit={false} />
         <div className="min-w-0">
@@ -57,7 +57,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
           type="button"
           disabled={waiting}
           onClick={() => void choose('crea')}
-          className="tono rounded-full px-3 py-1 text-xs font-medium disabled:opacity-50"
+          className="btn btn-solid disabled:opacity-50"
         >
           {texts.cardCreate}
         </button>
@@ -73,7 +73,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
           type="button"
           disabled={waiting}
           onClick={() => void choose('no')}
-          className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10 disabled:opacity-50"
+          className="btn btn-ghost disabled:opacity-50"
         >
           {texts.cardNo}
         </button>

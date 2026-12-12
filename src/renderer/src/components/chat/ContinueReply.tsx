@@ -11,7 +11,7 @@ export function ContinueReply() {
   const { streaming, message, canRetry, latest, commands, labels } = useAnswer()
   if (streaming || !canRetry || !latest || !message.paused) return null
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/55">
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
       <span>{message.paused === 'limit' ? labels.pausedLimit : labels.pausedStopped}</span>
       <button
         type="button"

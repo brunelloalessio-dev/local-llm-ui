@@ -12,7 +12,7 @@ export function PlanChoice({ messageId }: { messageId: string }) {
   const labels = useLanguage().testi.chat
   const { onPlan, onFollowUp } = useChatCommands()
   const [waiting, setWaiting] = useState(false)
-  const quiet = 'rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10 disabled:opacity-50'
+  const quiet = 'btn btn-ghost disabled:opacity-50'
 
   /**
    * Records the choice and, for a yes, sends the message that starts the work.
@@ -31,7 +31,7 @@ export function PlanChoice({ messageId }: { messageId: string }) {
         type="button"
         disabled={waiting}
         onClick={() => void choose('vai')}
-        className="tono rounded-full px-3 py-1 text-xs font-medium disabled:opacity-50"
+        className="btn btn-solid disabled:opacity-50"
       >
         {labels.planGo}
       </button>

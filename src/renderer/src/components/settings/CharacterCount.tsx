@@ -7,5 +7,5 @@
  * @example <CharacterCount text="ciao" max={20} /> // 4 / 20
  */
 export function CharacterCount({ text, max }: { text: string; max: number }) {
-  return <span className="text-[11px] text-white/35">{`${text.length} / ${max}`}</span>
+  return <span className="text-micro text-white/50">{`${text.length} / ${max}`}</span>
 }

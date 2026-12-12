@@ -18,7 +18,7 @@ export function PromptRow({ prompt, onEdit }: { prompt: SavedPrompt; onEdit: () 
       <span className="flex items-center gap-2 font-medium">
         <span className="truncate">{prompt.nome}</span>
         {prompt.procedure && (
-          <span className="shrink-0 rounded-full bg-white/10 px-2 text-[11px] font-normal text-white/60">
+          <span className="shrink-0 rounded-full bg-white/10 px-2 text-micro font-normal text-white/60">
             {texts.procedureBadge}
           </span>
         )}
@@ -27,7 +27,7 @@ export function PromptRow({ prompt, onEdit }: { prompt: SavedPrompt; onEdit: () 
         {prompt.procedure ? prompt.description || prompt.testo : prompt.testo}
       </span>
       <span className="mt-2 flex gap-2">
-        <button type="button" onClick={() => onUse(prompt)} className="tono press rounded-full px-4 py-1.5 font-medium">
+        <button type="button" onClick={() => onUse(prompt)} className="btn btn-solid btn-lg press">
           {texts.use}
         </button>
         <button

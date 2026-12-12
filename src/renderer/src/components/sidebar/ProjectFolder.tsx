@@ -23,7 +23,7 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
   const writing = inside.some((conversation) => conversation.id === answeringId)
   return (
     <li>
-      <div className="group flex items-center rounded-lg text-white/85 hover:bg-white/[0.06]">
+      <div className="group flex items-center rounded-lg text-white/90 hover:bg-white/[0.06]">
         <button
           type="button"
           aria-expanded={open}
@@ -31,9 +31,9 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
           className="press flex min-w-0 flex-1 items-center gap-1.5 px-2 py-3 text-left text-base md:py-1.5 md:text-sm"
         >
           {open ? (
-            <ChevronDown size={14} className="shrink-0 text-white/45" />
+            <ChevronDown size={14} className="shrink-0 text-white/50" />
           ) : (
-            <ChevronRight size={14} className="shrink-0 text-white/45" />
+            <ChevronRight size={14} className="shrink-0 text-white/50" />
           )}
           {open ? (
             <FolderOpen size={15} strokeWidth={1.75} className="shrink-0" />
@@ -81,7 +81,7 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
           {inside.map((conversation) => (
             <ChatRow key={conversation.id} conversation={conversation} />
           ))}
-          {inside.length === 0 && <li className="px-2.5 py-1 text-xs text-white/35">{labels.premiPiu}</li>}
+          {inside.length === 0 && <li className="px-2.5 py-1 text-xs text-white/50">{labels.premiPiu}</li>}
         </ul>
       )}
     </li>

@@ -32,7 +32,7 @@ export function ExpiringChats() {
                 disabled={pinnedCount >= 2}
                 onClick={() => onPin(chat.id)}
                 aria-label={texts.pinNamed(chat.title)}
-                className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10 disabled:opacity-40"
+                className="shrink-0 btn btn-outline disabled:opacity-40"
               >
                 {texts.pin}
               </button>
@@ -41,7 +41,7 @@ export function ExpiringChats() {
         </ul>
         {list.length > 0 && (
           // Opening it does not change its date: say so, or it looks like it has been saved.
-          <p className="mt-3 text-xs leading-5 text-white/55">
+          <p className="mt-3 text-xs leading-5 text-white/60">
             {texts.openingIsNotEnough} {howToKeep(list.length, pinnedCount, texts)}
           </p>
         )}

@@ -27,9 +27,9 @@ export function InstalledModelRow({ model }: { model: ListedModel }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
       <span className="min-w-0 flex-1 break-all">{model.nome}</span>
-      <span className="text-xs text-white/55">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
+      <span className="text-xs text-white/60">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
       {inUse ? (
-        <span className="text-xs text-white/55">{t.inUso}</span>
+        <span className="text-xs text-white/60">{t.inUso}</span>
       ) : asking === model.nome ? (
         <span className="flex items-center gap-2 text-xs">
           {t.eliminare}

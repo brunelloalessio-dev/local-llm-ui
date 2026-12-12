@@ -22,7 +22,7 @@ export function SlashMenu({
   const { prompts, onManage } = usePrompts()
   const texts = useLanguage().testi.prompts
   return (
-    <div className="absolute inset-x-0 bottom-full z-30 mb-2 rounded-2xl border border-white/10 bg-[#1a1a1a] p-1.5 shadow-2xl">
+    <div className="absolute inset-x-0 bottom-full z-30 mb-2 rounded-2xl border border-white/10 bg-overlay p-1.5 shadow-2xl">
       {items.length > 0 ? (
         <ul role="listbox" aria-label={texts.slashLabel} className="max-h-60 overflow-y-auto">
           {items.map((prompt, at) => (
@@ -40,7 +40,7 @@ export function SlashMenu({
               <span className="flex items-center gap-2 text-sm">
                 <span className="truncate">{prompt.nome}</span>
                 {prompt.procedure && (
-                  <span className="shrink-0 rounded-full bg-white/10 px-2 text-[11px] text-white/60">
+                  <span className="shrink-0 rounded-full bg-white/10 px-2 text-micro text-white/60">
                     {texts.procedureBadge}
                   </span>
                 )}
@@ -52,7 +52,7 @@ export function SlashMenu({
           ))}
         </ul>
       ) : (
-        <p className="px-3 py-2 text-sm text-white/55">{prompts.length ? texts.slashNone : texts.slashEmpty}</p>
+        <p className="px-3 py-2 text-sm text-white/60">{prompts.length ? texts.slashNone : texts.slashEmpty}</p>
       )}
       <button
         type="button"
@@ -64,7 +64,7 @@ export function SlashMenu({
       >
         {texts.slashManage}
       </button>
-      <p className="hidden px-3 pb-1 pt-1 text-xs text-white/35 md:block">{texts.slashKeys}</p>
+      <p className="hidden px-3 pb-1 pt-1 text-xs text-white/50 md:block">{texts.slashKeys}</p>
     </div>
   )
 }

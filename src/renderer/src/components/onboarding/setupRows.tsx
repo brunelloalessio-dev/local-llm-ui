@@ -142,7 +142,7 @@ function downloadingRow(input: Input, download: NonNullable<SetupState['scaricam
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="h-1.5 rounded-full bg-[#e7a33a]" style={{ width: `${percent}%` }} />
+        <div className="h-1.5 rounded-full bg-accent" style={{ width: `${percent}%` }} />
       </div>
     )
   }
@@ -210,7 +210,7 @@ function modelChoices(
             <button
               key={name}
               type="button"
-              className="rounded-full border border-white/15 px-2 py-0.5 hover:bg-white/10"
+              className="rounded-full border border-white/20 px-2 py-0.5 hover:bg-white/10"
               onClick={() => chooseModel(name)}
             >
               {name}

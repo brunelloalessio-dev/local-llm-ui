@@ -33,7 +33,7 @@ export function SidebarHead() {
           type="button"
           onClick={onClose}
           aria-label={labels.chiudi}
-          className="grid h-11 w-11 place-items-center rounded-full text-white/80 hover:bg-white/10"
+          className="grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10"
         >
           <X size={20} />
         </button>
@@ -41,7 +41,7 @@ export function SidebarHead() {
       <div className="px-3 pb-2">
         <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
           <Mark size={18} />
-          <FiocaName className="text-[15px] font-semibold tracking-tight" />
+          <FiocaName className="text-ui font-semibold tracking-tight" />
         </div>
         <button
           type="button"
@@ -55,7 +55,7 @@ export function SidebarHead() {
           <button
             type="button"
             onClick={onAutomations}
-            className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+            className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
           >
             <Clock size={16} strokeWidth={1.75} />
             {labels.automazioni}
@@ -64,7 +64,7 @@ export function SidebarHead() {
         <button
           type="button"
           onClick={onPrompts}
-          className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/80 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+          className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
         >
           <BookMarked size={16} strokeWidth={1.75} />
           {all.prompts.title}
@@ -73,19 +73,19 @@ export function SidebarHead() {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/35 md:hidden"
+          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/50 md:hidden"
         >
           <Search size={14} className="shrink-0" aria-hidden="true" />
           {labels.cercaOComando}
         </button>
         <label className="mt-2 hidden items-center gap-2 md:flex rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
-          <Search size={14} className="shrink-0 text-white/35" />
+          <Search size={14} className="shrink-0 text-white/50" />
           <input
             value={view.query}
             onChange={(event) => view.setQuery(event.target.value)}
             placeholder={labels.cerca}
             aria-label={labels.cercaDove}
-            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/35 md:text-sm"
+            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50 md:text-sm"
           />
         </label>
       </div>

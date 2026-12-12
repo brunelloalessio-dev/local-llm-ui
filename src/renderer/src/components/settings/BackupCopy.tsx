@@ -24,24 +24,16 @@ export function BackupCopy() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{labels.copia}</span>
-        <p className="mb-2 text-xs leading-5 text-white/45">
+        <p className="mb-2 text-xs leading-5 text-white/50">
           {labels.copiaNota}
           {onServer ? '' : ` ${labels.rimettiSulComputer}`}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => void downloadBackup(labels, notice)}
-            className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10"
-          >
+          <button type="button" onClick={() => void downloadBackup(labels, notice)} className="btn btn-outline">
             {labels.scarica}
           </button>
           {onServer && (
-            <button
-              type="button"
-              onClick={() => fileInput.current?.click()}
-              className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10"
-            >
+            <button type="button" onClick={() => fileInput.current?.click()} className="btn btn-outline">
               {labels.rimetti}
             </button>
           )}
@@ -58,7 +50,7 @@ export function BackupCopy() {
             }}
           />
         </div>
-        {backupDone && <p className="mt-1 text-xs text-white/55">{backupDone}</p>}
+        {backupDone && <p className="mt-1 text-xs text-white/60">{backupDone}</p>}
         {backupError && <p className="mt-1 text-xs text-red-300">{backupError}</p>}
       </div>
     </SettingsGroup>

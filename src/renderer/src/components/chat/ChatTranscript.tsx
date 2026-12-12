@@ -44,7 +44,7 @@ export function ChatTranscript({ projectName }: { projectName?: string }) {
         <div
           key={item.message.id}
           id={`msg-${item.message.id}`}
-          className={index === find.currentMatch ? 'rounded-2xl ring-1 ring-[#f4efe6]/40' : undefined}
+          className={index === find.currentMatch ? 'rounded-2xl ring-1 ring-cream/40' : undefined}
         >
           <Message message={item.message} canEdit={item.canEdit} canRetry={item.canRetry} />
         </div>

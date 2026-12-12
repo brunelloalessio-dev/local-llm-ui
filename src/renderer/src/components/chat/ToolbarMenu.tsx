@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react'
 export type ToolbarItem = { label: string; onPick: () => void }
 
 /** The look of the round chips of the toolbar. */
-export const CHIP = 'rounded-full border border-white/15 px-3 py-1 text-xs text-white/80 hover:bg-white/10'
+export const CHIP = 'btn btn-outline'
 
 /** Height of one line of the menu, and the room kept for the bar at the top of the window. */
 const LINE_PX = 32
@@ -58,9 +58,9 @@ export function ToolbarMenu({ label, title, items }: { label: string; title?: st
       {open && (
         <div
           role="menu"
-          className={`absolute left-0 z-20 min-w-44 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-xl`}
+          className={`absolute left-0 z-20 min-w-44 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
         >
-          {title && <p className="px-2 py-1 text-[11px] text-white/40">{title}</p>}
+          {title && <p className="px-2 py-1 text-micro text-white/50">{title}</p>}
           {items.map((item) => (
             <button
               key={item.label}
@@ -70,7 +70,7 @@ export function ToolbarMenu({ label, title, items }: { label: string; title?: st
                 setOpen(false)
                 item.onPick()
               }}
-              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-xs text-white/80 hover:bg-white/10"
+              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-xs text-white/70 hover:bg-white/10"
             >
               {item.label}
             </button>

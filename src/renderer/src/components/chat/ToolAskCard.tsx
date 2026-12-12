@@ -39,11 +39,7 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
       {ask.web && <p className="mt-1 text-xs text-amber-200">{words.webWarning}</p>}
       {api && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => choose(ask.web ? 'offline' : 'once')}
-            className="tono rounded-full px-3 py-1 text-xs font-medium"
-          >
+          <button type="button" onClick={() => choose(ask.web ? 'offline' : 'once')} className="btn btn-solid">
             {ask.web ? words.offline : words.allow}
           </button>
           <button
@@ -53,11 +49,7 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
           >
             {ask.web ? words.online : words.always}
           </button>
-          <button
-            type="button"
-            onClick={() => choose('no')}
-            className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10"
-          >
+          <button type="button" onClick={() => choose('no')} className="btn btn-ghost">
             {words.deny}
           </button>
         </div>

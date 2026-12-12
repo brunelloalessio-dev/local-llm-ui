@@ -51,7 +51,7 @@ export function WhatsNew() {
                   <li
                     key={line.text}
                     style={after(turn++)}
-                    className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white/85"
+                    className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white/90"
                   >
                     <NewsMark icon={line.icon} />
                     {line.text}

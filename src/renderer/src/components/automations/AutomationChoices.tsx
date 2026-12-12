@@ -46,7 +46,7 @@ export function AutomationChoices() {
           />
         </ChoiceField>
       )}
-      <label className="flex items-center gap-2 text-white/80">
+      <label className="flex items-center gap-2 text-white/70">
         <input
           type="checkbox"
           checked={draft.webSearch}

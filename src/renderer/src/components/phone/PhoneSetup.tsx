@@ -85,7 +85,7 @@ export function PhoneSetup({
                 setCopied(false)
                 onSettings(choice.patch)
               }}
-              className={`block w-full rounded-xl border px-3 py-2 text-left ${access === choice.id ? 'border-[#f4efe6]/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
+              className={`block w-full rounded-xl border px-3 py-2 text-left ${access === choice.id ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
             >
               <span className="block text-white/90">{labels.chiEntra[choice.id].titolo}</span>
               <span className="block text-xs text-white/50">{labels.chiEntra[choice.id].testo}</span>
@@ -99,7 +99,7 @@ export function PhoneSetup({
       ) : (
         <>
           <PhoneChoice selected={phone} onSelect={setPhone} />
-          <ol className="selezionabile list-decimal space-y-1 pl-5 leading-6 text-white/80">
+          <ol className="selezionabile list-decimal space-y-1 pl-5 leading-6 text-white/70">
             {steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -108,7 +108,7 @@ export function PhoneSetup({
           {withLink && info?.lanLink && (
             <button
               type="button"
-              className="rounded-full border border-white/20 px-3 py-1.5 text-xs hover:bg-white/10"
+              className="btn btn-outline"
               onClick={() => {
                 void navigator.clipboard.writeText(info.lanLink || '').then(() => setCopied(true))
               }}

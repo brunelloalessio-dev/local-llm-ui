@@ -14,7 +14,7 @@ export function PlanList({ plan, running }: { plan: ReplyPlan; running: boolean 
   const labels = useLanguage().testi.chat
   return (
     <section aria-label={labels.plan} className="mb-3 rounded-xl border border-white/10 px-3 py-2 text-sm leading-6">
-      <p className="text-xs text-white/45">{plan.state === 'proposed' ? labels.planProposed : labels.plan}</p>
+      <p className="text-xs text-white/50">{plan.state === 'proposed' ? labels.planProposed : labels.plan}</p>
       <ol>
         {plan.steps.map((step, index) => {
           const done = index < plan.done

@@ -28,9 +28,9 @@ export function SidebarList() {
       {below.map((group) => (
         <DateBlock key={group.id} group={group} />
       ))}
-      {conversations.length === 0 && <p className="px-2.5 text-sm text-white/35">{labels.vuoto}</p>}
+      {conversations.length === 0 && <p className="px-2.5 text-sm text-white/50">{labels.vuoto}</p>}
       {conversations.length > 0 && visible.length === 0 && (
-        <p className="px-2.5 text-sm text-white/35">{labels.nessunRisultato}</p>
+        <p className="px-2.5 text-sm text-white/50">{labels.nessunRisultato}</p>
       )}
     </nav>
   )

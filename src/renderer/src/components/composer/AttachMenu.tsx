@@ -50,7 +50,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
             type="button"
             disabled={busy}
             aria-label={labels.allega}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/60 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
           >
             <Plus size={18} strokeWidth={1.75} />
           </button>
@@ -60,7 +60,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
             side="top"
             align="start"
             sideOffset={8}
-            className="z-50 min-w-[180px] rounded-2xl border border-white/10 bg-[#1c1c1c] p-1 text-sm text-white shadow-xl"
+            className="z-50 min-w-[180px] rounded-2xl border border-white/10 bg-overlay p-1 text-sm text-white shadow-xl"
           >
             <DropdownMenu.Item
               onSelect={() => photoInput.current?.click()}

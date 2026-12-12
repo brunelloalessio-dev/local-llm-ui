@@ -30,7 +30,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
   const { shown, streaming, latest } = view
   return (
     <AnswerViewContext.Provider value={view}>
-      <article data-risposta className="msg-in text-[16px] leading-8 md:text-[15.5px]">
+      <article data-risposta className="msg-in text-base leading-8 md:text-ui">
         {shown.plan && <PlanList plan={shown.plan} running={streaming && latest} />}
         <WorkLog shown={shown} running={streaming && latest} />
         {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}

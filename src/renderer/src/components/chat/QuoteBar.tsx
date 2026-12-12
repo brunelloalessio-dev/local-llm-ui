@@ -14,12 +14,12 @@ export function QuoteBar() {
   if (!quote) return null
   return (
     <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
-      <p className="min-w-0 flex-1 truncate text-xs text-white/55">«{quote}»</p>
+      <p className="min-w-0 flex-1 truncate text-xs text-white/60">«{quote}»</p>
       <button
         type="button"
         disabled={busy}
         onClick={translateQuote}
-        className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 disabled:opacity-40"
+        className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/70 disabled:opacity-40"
       >
         {labels.translate}
       </button>

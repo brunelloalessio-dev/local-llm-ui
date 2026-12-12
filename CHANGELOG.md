@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.59.1 — 2026-12-12
+
+- **Grafica più ordinata:** testi deboli e segnaposto più leggibili, bordi e sfondi con meno varianti, pulsanti tutti uguali. Sul telefono i pulsanti sotto le risposte e le icone sono più grandi da toccare.
+
 ## 1.59.0 — 2026-12-12
 
 - **Più spazio nelle chat con il web:** il testo delle pagine lette resta per la risposta che le ha lette e per il messaggio dopo, poi al modello restano solo titolo e indirizzo. La chat regge più messaggi prima di riassumersi.

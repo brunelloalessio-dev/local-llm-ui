@@ -17,7 +17,7 @@ export function Credits({ labels }: { labels: Testi['impostazioni']['crediti'] }
     [labels.sorgente, REPOSITORY]
   ]
   return (
-    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/45">
+    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/50">
       <p className="text-white/60">{labels.creata}</p>
       <p>{labels.licenzaBreve}</p>
       <p className="flex flex-wrap justify-center gap-x-3">
@@ -26,7 +26,7 @@ export function Credits({ labels }: { labels: Testi['impostazioni']['crediti'] }
             key={name}
             type="button"
             onClick={() => void window.lume.openExternal(url)}
-            className="underline decoration-white/20 underline-offset-2 hover:text-white/80"
+            className="underline decoration-white/20 underline-offset-2 hover:text-white/70"
           >
             {name}
           </button>

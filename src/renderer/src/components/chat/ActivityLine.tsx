@@ -30,7 +30,7 @@ export function ActivityLine({
   const shine = phase !== 'writing' || text !== labels.writing
   return (
     <div
-      className="flex items-center gap-2.5 text-sm leading-6 text-white/55"
+      className="flex items-center gap-2.5 text-sm leading-6 text-white/60"
       style={pace ? ({ '--passo': pace } as CSSProperties) : undefined}
     >
       <span className="candela-attesa shrink-0">

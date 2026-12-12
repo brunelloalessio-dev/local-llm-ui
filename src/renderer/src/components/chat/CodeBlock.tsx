@@ -75,14 +75,14 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   }
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-white/10 bg-[#101010]">
+    <div className="my-3 overflow-hidden rounded-xl border border-white/10 bg-raised">
       <div className="flex items-center justify-between px-3 py-1.5 text-xs text-white/50">
         <span>{lang || labels.code}</span>
         <button type="button" onClick={copy} className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
           {copied ? labels.copied : labels.copy}
         </button>
       </div>
-      <pre className="overflow-x-auto px-3 pb-3 text-[13px] leading-6">
+      <pre className="overflow-x-auto px-3 pb-3 text-code leading-6">
         <code className="hljs" dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
     </div>

@@ -59,16 +59,16 @@ export function EventCard({ message }: { message: UiMessage }) {
   const weekday = words.weekdays[new Date(year, month - 1, day).getDay()]
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/45">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
+      <p className="text-xs text-white/50">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
       <div className="mt-2 flex items-center gap-3">
         {reminder ? (
           // An empty circle, like the one that is ticked in the Reminders app.
-          <span className="ml-3 mr-2 size-6 shrink-0 rounded-full border-2 border-white/40" aria-hidden="true" />
+          <span className="ml-3 mr-2 size-6 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
         ) : (
           <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
-            <span className="block text-[10px] leading-3 tracking-wider text-white/55">{words.months[month - 1]}</span>
+            <span className="block text-micro leading-3 tracking-wider text-white/60">{words.months[month - 1]}</span>
             <span className="block text-2xl leading-7 tabular-nums">{day}</span>
-            <span className="block text-[10px] leading-3 text-white/55">{weekday}</span>
+            <span className="block text-micro leading-3 text-white/60">{weekday}</span>
           </div>
         )}
         <div className="min-w-0">
@@ -79,7 +79,7 @@ export function EventCard({ message }: { message: UiMessage }) {
               : timeLine(proposal, words.allDay)}
             {proposal.location ? ` · ${proposal.location}` : ''}
           </span>
-          <span className="block text-xs text-white/40">
+          <span className="block text-xs text-white/50">
             {reminder ? words.reminder.defaultList : file ? words.fileNote : words.defaultCalendar}
           </span>
         </div>
@@ -93,7 +93,7 @@ export function EventCard({ message }: { message: UiMessage }) {
           type="button"
           disabled={waiting}
           onClick={() => void choose('aggiungi')}
-          className="tono rounded-full px-3 py-1 text-xs font-medium disabled:opacity-50"
+          className="btn btn-solid disabled:opacity-50"
         >
           {file ? words.openFile : words.add}
         </button>
@@ -101,7 +101,7 @@ export function EventCard({ message }: { message: UiMessage }) {
           type="button"
           disabled={waiting}
           onClick={() => void choose('no')}
-          className="rounded-full px-3 py-1 text-xs text-white/60 hover:bg-white/10 disabled:opacity-50"
+          className="btn btn-ghost disabled:opacity-50"
         >
           {words.no}
         </button>

@@ -33,8 +33,8 @@ export function Empty({
         </div>
       </div>
       {projectName && <p className="sorge mt-4 text-xs text-white/50">{labels.project(projectName)}</p>}
-      <h1 className="sorge mt-5 text-[1.7rem] font-semibold tracking-tight [--n:1] sm:text-4xl">{labels.question}</h1>
-      <p className="sorge mt-3 max-w-md text-sm text-white/45 [--n:2]">
+      <h1 className="sorge mt-5 text-3xl font-semibold tracking-tight [--n:1] sm:text-4xl">{labels.question}</h1>
+      <p className="sorge mt-3 max-w-md text-sm text-white/50 [--n:2]">
         {!external
           ? labels.modelHere
           : isHomeAddress(external)
@@ -50,7 +50,7 @@ export function Empty({
             onClick={() => onPick(idea)}
             // Each idea comes in after the flame has lit (--accensione), one after the other.
             style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (index + 3)}ms)` }}
-            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-[15px] text-white/75 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
+            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-ui text-white/70 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
             {idea}
           </button>

@@ -14,7 +14,7 @@ export function AutomationActions() {
     <>
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {!readOnly && (
-          <button type="submit" className="tono press rounded-full px-5 py-2 font-medium">
+          <button type="submit" className="btn btn-solid btn-lg press">
             {texts.save}
           </button>
         )}
@@ -40,7 +40,7 @@ export function AutomationActions() {
           </button>
         )}
       </div>
-      {saved && <p className="text-xs text-white/45">{lastRunLabel(saved, now, texts)}</p>}
+      {saved && <p className="text-xs text-white/50">{lastRunLabel(saved, now, texts)}</p>}
     </>
   )
 }

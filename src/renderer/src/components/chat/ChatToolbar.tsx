@@ -24,7 +24,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           onClick={onShare}
           disabled={!conversation?.messages.length || busy}
           aria-label={labels.share}
-          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30"
+          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30"
         >
           <Share size={18} />
         </button>
@@ -33,7 +33,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           onClick={() => setFindOpen((open) => !open)}
           aria-label={labels.find}
           aria-pressed={findOpen}
-          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
+          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
         >
           <Search size={18} />
         </button>
@@ -41,7 +41,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           type="button"
           onClick={onNew}
           aria-label={labels.newChat}
-          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
+          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
         >
           <SquarePen size={18} />
         </button>
@@ -51,7 +51,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           <FindBar />
         </div>
       )}
-      <header className="sticky top-0 shrink-0 border-b border-white/[0.06] bg-[#0c0c0c] pt-[env(safe-area-inset-top)] md:hidden">
+      <header className="sticky top-0 shrink-0 border-b border-white/[0.06] bg-surface pt-[env(safe-area-inset-top)] md:hidden">
         {findOpen ? (
           <div className="flex h-14 items-center gap-1 px-2">
             <FindBar />
@@ -66,7 +66,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             >
               <Menu size={22} />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-center text-[15px] font-medium">
+            <h1 className="min-w-0 flex-1 truncate text-center text-ui font-medium">
               {conversation?.title ? computerLine(conversation.title, labels) : 'Fioca'}
             </h1>
             <button

@@ -47,7 +47,7 @@ export function InstalledModels() {
     <ModelAskContext.Provider value={{ asking, setAsking, remove }}>
       <div className="px-4 py-3">
         <span className="block">{t.titolo}</span>
-        <p className="mt-1 text-xs leading-5 text-white/45">
+        <p className="mt-1 text-xs leading-5 text-white/50">
           {t.spazio(formatSize(total, decimal), list.liberoByte === null ? null : formatSize(list.liberoByte, decimal))}
         </p>
         <ul className="mt-2 divide-y divide-white/10">

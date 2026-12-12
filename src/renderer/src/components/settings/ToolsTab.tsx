@@ -44,9 +44,9 @@ export function ToolsTab() {
         <SettingsGroup>
           <div className="px-4 py-3">
             <span className="block">{words.title}</span>
-            <p className="text-xs leading-5 text-white/45">{`${words.intro} ${words.rules}`}</p>
+            <p className="text-xs leading-5 text-white/50">{`${words.intro} ${words.rules}`}</p>
           </div>
-          {servers === null && <p className="px-4 py-3 text-xs text-white/45">{words.loading}</p>}
+          {servers === null && <p className="px-4 py-3 text-xs text-white/50">{words.loading}</p>}
           {servers?.map((server) => (
             <McpServerBox key={server.id} server={server} />
           ))}

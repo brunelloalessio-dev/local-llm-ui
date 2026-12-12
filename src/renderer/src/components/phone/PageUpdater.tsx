@@ -163,14 +163,10 @@ export function PageUpdater({ busy }: { busy: boolean }) {
 
   return (
     <div
-      className="fixed inset-x-0 z-[60] flex justify-center px-3"
+      className="fixed inset-x-0 z-60 flex justify-center px-3"
       style={{ top: 'calc(env(safe-area-inset-top) + 4.25rem)' }}
     >
-      <button
-        type="button"
-        onClick={() => void reload()}
-        className="tono rounded-full px-4 py-2 text-sm font-medium shadow-lg"
-      >
+      <button type="button" onClick={() => void reload()} className="btn btn-solid btn-lg shadow-lg">
         Aggiorna Fioca
       </button>
     </div>

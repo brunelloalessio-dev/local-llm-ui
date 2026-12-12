@@ -42,13 +42,13 @@ export function Sheet({ title, subtitle, children }: { title: string; subtitle?:
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="sheet-panel app-no-drag max-h-[min(680px,92dvh)] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#141414] p-5 shadow-2xl sm:rounded-2xl"
+        className="sheet-panel app-no-drag max-h-[min(680px,92dvh)] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-raised p-5 shadow-2xl sm:rounded-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="mb-2 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold">{title}</h2>
-            {subtitle && <p className="text-sm text-white/55">{subtitle}</p>}
+            {subtitle && <p className="text-sm text-white/60">{subtitle}</p>}
           </div>
           <button
             type="button"

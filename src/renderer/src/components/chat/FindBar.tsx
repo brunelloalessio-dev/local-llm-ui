@@ -31,31 +31,16 @@ export function FindBar() {
         data-trova
         placeholder={labels.find}
         aria-label={labels.find}
-        className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/40 md:text-sm"
+        className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/50 md:text-sm"
       />
-      <span className="shrink-0 text-xs text-white/45">{total ? `${position}/${total}` : '0'}</span>
-      <button
-        type="button"
-        aria-label={labels.previousMatch}
-        onClick={() => goTo(-1)}
-        className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10"
-      >
+      <span className="shrink-0 text-xs text-white/50">{total ? `${position}/${total}` : '0'}</span>
+      <button type="button" aria-label={labels.previousMatch} onClick={() => goTo(-1)} className="btn-icon">
         <ChevronUp size={16} />
       </button>
-      <button
-        type="button"
-        aria-label={labels.nextMatch}
-        onClick={() => goTo(1)}
-        className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10"
-      >
+      <button type="button" aria-label={labels.nextMatch} onClick={() => goTo(1)} className="btn-icon">
         <ChevronDown size={16} />
       </button>
-      <button
-        type="button"
-        aria-label={labels.closeFind}
-        onClick={close}
-        className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10"
-      >
+      <button type="button" aria-label={labels.closeFind} onClick={close} className="btn-icon">
         <X size={16} />
       </button>
     </div>

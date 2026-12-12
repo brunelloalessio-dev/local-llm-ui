@@ -29,7 +29,7 @@ export function AutomationDays() {
                   [0, 1, 2, 3, 4, 5, 6].filter((other) => (other === day ? !chosen : draft.giorni.includes(other)))
                 )
               }
-              className={`h-9 w-9 rounded-full text-xs uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white/55'}`}
+              className={`h-9 w-9 rounded-full text-xs uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white/60'}`}
             >
               {texts.dayNames[day].charAt(0)}
             </button>

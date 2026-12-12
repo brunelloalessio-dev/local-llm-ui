@@ -83,7 +83,7 @@ export function ProjectSheet({
               onChange={setProcedureId}
               options={[['', texts.procedureNone], ...procedures.map((item): [string, string] => [item.id, item.nome])]}
             />
-            <span className="mt-1 block text-xs text-white/40">{texts.procedureHint}</span>
+            <span className="mt-1 block text-xs text-white/50">{texts.procedureHint}</span>
           </div>
         )}
         <label className="block">
@@ -117,7 +117,7 @@ export function ProjectSheet({
                 if (!result.ok) setFileError(result.errore || texts.fileFailed)
               })
             }}
-            className="text-xs text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+            className="text-xs text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white"
           >
             {texts.openAsFile}
           </button>
@@ -125,17 +125,13 @@ export function ProjectSheet({
         {fileError && <p className="text-xs text-red-300">{fileError}</p>}
         <div className="flex items-center justify-between gap-3 pt-1">
           {project ? (
-            <button type="button" onClick={confirmDelete} className="text-xs text-red-300 hover:text-red-200">
+            <button type="button" onClick={confirmDelete} className="text-xs text-red-300 hover:text-red-300">
               {texts.remove}
             </button>
           ) : (
             <span />
           )}
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="tono press rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
-          >
+          <button type="submit" disabled={!name.trim()} className="btn btn-solid btn-lg press disabled:opacity-40">
             {project ? texts.save : texts.create}
           </button>
         </div>
