@@ -1,7 +1,13 @@
-import { LIMITS, type Conversation, type Settings } from '../../shared/types'
-import { needsMoreSearch, type SearchEffort } from '../../shared/deepSearch'
+import { LIMITS, type Conversation, type Settings, type ToolTrace } from '../../shared/types'
+import {
+  DEEP_MIN_PAGES,
+  DEEP_MIN_SEARCHES,
+  needsMoreSearch,
+  unreadPages,
+  type SearchEffort
+} from '../../shared/deepSearch'
 import type { StreamResult } from '../ollama'
-import { DEEP_NUDGE } from '../prompts'
+import { deepNudgeFor } from '../prompts'
 import { computerTexts } from '../language'
 import type { Emit } from './running'
 
@@ -13,6 +19,7 @@ type DeepLive = {
   pythonBroken: boolean
   settings: Settings | null
   effort: SearchEffort
+  draft: { traces?: ToolTrace[] }
 }
 
 /**
@@ -30,8 +37,21 @@ export function searchAgain(live: DeepLive, result: StreamResult, round: number)
   live.effort.nudges += 1
   live.conversation.transcript.push(
     { role: 'assistant', content: result.content, thinking: result.thinking || undefined },
-    { role: 'user', hidden: true, content: DEEP_NUDGE }
+    { role: 'user', hidden: true, content: deepNudgeFor(pagesToRead(live)) }
   )
   live.emit({ type: 'activity', conversationId: live.conversation.id, text: computerTexts().activity.askingAgain })
   return true
+}
+
+/**
+ * The pages to name in the follow-up: only once the searches are enough, so the model
+ * reads what it found instead of searching again.
+ *
+ * @param live - the reply
+ * @returns the addresses to open, empty when another search is what is missing
+ */
+function pagesToRead(live: DeepLive): string[] {
+  const { searches, pages } = live.effort
+  if (searches < DEEP_MIN_SEARCHES || pages >= DEEP_MIN_PAGES) return []
+  return unreadPages(live.draft.traces || [], DEEP_MIN_PAGES - pages)
 }

@@ -108,7 +108,9 @@ function uiMessage(value: unknown): UiMessage | null {
     memoria: row.memoria,
     versioni: replyVersions(row.versioni),
     modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
-    procedure: procedureOn(row.procedure)
+    procedure: procedureOn(row.procedure),
+    // Only an answer carries a vote, and only one of the two known marks.
+    feedback: row.role === 'assistant' && (row.feedback === 'good' || row.feedback === 'bad') ? row.feedback : undefined
   }
 }
 

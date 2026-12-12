@@ -45,3 +45,64 @@ export function countSearchCalls(effort: SearchEffort, names: string[]): void {
     else if (name === 'fetch_page') effort.pages += 1
   }
 }
+
+/** The part of a step on screen this file reads. */
+type SearchTrace = { name: string; failed?: boolean; sources?: { url: string }[] }
+
+/**
+ * Lists pages the searches found that were never opened, one site at a time first, so the
+ * model can be told exactly what to read instead of searching again.
+ *
+ * @param traces - the steps of this reply, in order
+ * @param count - how many addresses to return at most
+ * @returns addresses of unread pages, other sites first
+ * @example
+ * unreadPages([{ name: 'web_search', sources: [{ url: 'https://a.it/1' }] }], 3) // ['https://a.it/1']
+ */
+export function unreadPages(traces: SearchTrace[], count: number): string[] {
+  const read = new Set<string>()
+  const found: string[] = []
+  for (const trace of traces) {
+    if (trace.failed) continue
+    const urls = (trace.sources || []).map((source) => source.url).filter(Boolean)
+    if (trace.name === 'fetch_page') urls.forEach((url) => read.add(sameAddress(url)))
+    else if (trace.name === 'web_search') found.push(...urls)
+  }
+  const unread = [...new Set(found)].filter((url) => !read.has(sameAddress(url)))
+  const readHosts = new Set([...read].map(hostOf))
+  // Sites not read yet come first: the point is to compare different sources.
+  const fresh = unread.filter((url) => !readHosts.has(hostOf(url)))
+  const firstPerHost = fresh.filter((url, index) => fresh.findIndex((other) => hostOf(other) === hostOf(url)) === index)
+  const rest = unread.filter((url) => !firstPerHost.includes(url))
+  return [...firstPerHost, ...rest].slice(0, count)
+}
+
+/**
+ * The host of an address, or the address itself when it does not parse.
+ *
+ * @param url - an address
+ * @returns its host name
+ */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/**
+ * An address without `www.`, a final slash or a `#` part, so a page that was opened after
+ * a redirect still counts as the one the search found.
+ *
+ * @param url - an address
+ * @returns the form used to compare two addresses
+ */
+function sameAddress(url: string): string {
+  try {
+    const parsed = new URL(url)
+    return `${parsed.hostname.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}${parsed.search}`
+  } catch {
+    return url
+  }
+}

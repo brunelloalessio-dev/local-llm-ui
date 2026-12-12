@@ -70,6 +70,19 @@ test('a very long chat comes back whole', () => {
   assert.equal(getState().conversations.find((item) => item.title === 'Lunga')?.messages.length, 1200)
 })
 
+test('votes on answers come back, and only on answers', () => {
+  const voted = chat('Votata', 2)
+  voted.messages[1].feedback = 'good'
+  saveConversation(voted)
+  const copy = structuredClone(exportArchive())
+  const saved = copy.conversations.find((item) => item.title === 'Votata')!
+  Object.assign(saved.messages[0], { feedback: 'bad' })
+  assert.ok(importArchive(copy).ok)
+  const back = getState().conversations.find((item) => item.title === 'Votata')!
+  assert.equal(back.messages[1].feedback, 'good')
+  assert.equal(back.messages[0].feedback, undefined)
+})
+
 test('what does not come back is counted', () => {
   updateSettings({ retentionDays: 30 })
   const copy = emptyCopy()

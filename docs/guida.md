@@ -207,9 +207,11 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già.
 
-**Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer.
+**Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer, e torna con le copie rimesse.
 
-**Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Più completa, più lenta.
+**Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Se ha cercato ma letto poche pagine, Fioca gli indica quali aprire tra quelle trovate. Più completa, più lenta.
+
+**Pagine lette e spazio nella chat.** Il testo delle pagine lette dal web resta per la risposta che le ha lette e per il messaggio dopo; poi al modello restano solo titolo e indirizzo, così la chat ha spazio per continuare. Se ti serve di nuovo un dettaglio, con Web acceso il modello può riaprire la pagina.
 
 **Copia in iCloud Drive (Mac).** In Impostazioni › Dati, accanto alla copia settimanale, **Usa iCloud Drive** sceglie la cartella «Fioca» dentro iCloud Drive. La copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.
 

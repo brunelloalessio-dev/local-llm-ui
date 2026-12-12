@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.59.0 — 2026-12-12
+
+- **Più spazio nelle chat con il web:** il testo delle pagine lette resta per la risposta che le ha lette e per il messaggio dopo, poi al modello restano solo titolo e indirizzo. La chat regge più messaggi prima di riassumersi.
+- **Ricerca approfondita:** se il modello ha già cercato ma ha letto poche pagine, Fioca gli dice quali aprire tra quelle trovate, invece di farlo cercare ancora.
+- **Copie rimesse:** il segno «buona» o «da migliorare» sulle risposte ora torna con la copia.
+
 ## 1.58.2 — 2026-12-11
 
 - **Tolto l'indirizzo https con Tailscale** (1.58.0 e 1.58.1): sull'iPhone non funzionava. Spariscono l'interruttore in Impostazioni › Telefono e la barra «versione https» sulla pagina del telefono. Il resto non cambia.

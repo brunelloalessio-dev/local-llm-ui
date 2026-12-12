@@ -236,9 +236,11 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there.
 
-**Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer.
+**Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer, and comes back with a restored copy.
 
-**Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. More complete, slower.
+**Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. If it searched but read few pages, Fioca tells it which of the pages it found to open. More complete, slower.
+
+**Pages read and room in the chat.** The text of pages read on the web stays for the answer that read them and for the next message; after that the model keeps only their title and address, so the chat has room to go on. If you need a detail again, with Web on the model can open the page again.
 
 **Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.
 

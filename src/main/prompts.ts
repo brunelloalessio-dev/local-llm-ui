@@ -370,7 +370,23 @@ export const NUDGE =
 export const NUDGE_NO_WEB = `Scrivi ORA la risposta finale completa in Markdown, con quello che hai. ${SAME_LANGUAGE}`
 
 /** Hidden follow-up when a deep search stopped too early: search again and read more pages. */
-export const DEEP_NUDGE =
+const DEEP_NUDGE =
   'Non basta: la ricerca approfondita chiede almeno due ricerche con parole diverse e la lettura con fetch_page di 4-6 pagine di fonti diverse. ' +
   "Fai ora un'altra web_search con altre parole, poi apri con fetch_page le pagine più utili che non hai ancora letto; solo dopo scrivi la risposta, segnalando dove le fonti non concordano. " +
   SAME_LANGUAGE
+
+/**
+ * The follow-up for a deep search that searched enough but read too few pages: it names the
+ * pages to open, because models told only "read more" tend to search again instead.
+ *
+ * @param pages - addresses found by the searches and not opened yet
+ * @returns the hidden message, or the general one when there is nothing specific to name
+ */
+export function deepNudgeFor(pages: string[]): string {
+  if (!pages.length) return DEEP_NUDGE
+  return (
+    `Hai già cercato abbastanza: non fare altre web_search. Apri ora con fetch_page queste pagine che hai trovato e non hai ancora letto: ${pages.join(', ')}. ` +
+    'Poi scrivi la risposta, confrontando le fonti e segnalando dove non concordano. ' +
+    SAME_LANGUAGE
+  )
+}

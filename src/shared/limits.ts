@@ -18,6 +18,10 @@ export const MAX_PROJECTS = 19
 export const MAX_AUTOMATIONS = 20
 /** How many saved prompts are kept at most. */
 export const MAX_PROMPTS = 100
+/** Longest address, title and search text kept when an old web reading is shortened. */
+export const OLD_READING_URL_MAX = 2000
+export const OLD_READING_TITLE_MAX = 300
+export const OLD_READING_QUERY_MAX = 500
 /** How many errors the log keeps. */
 export const ERROR_LOG_MAX = 50
 

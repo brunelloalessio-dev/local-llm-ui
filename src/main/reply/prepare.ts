@@ -3,6 +3,7 @@ import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { isCloudModel } from '../../shared/modelLocation'
 import type { ChatStart, Conversation, OllamaMessage, UiMessage } from '../../shared/types'
 import { procedureNote } from '../../shared/prompts'
+import { shortenOldReadings } from '../../shared/oldReadings'
 import { rewriteNote } from '../../shared/rewrite'
 import { computerTexts } from '../language'
 import { modelIsLoaded, ollamaStatus } from '../ollama'
@@ -89,6 +90,8 @@ export function prepareTurn(
   for (const message of conversation.transcript) {
     if (message.images) delete message.images
   }
+  // Pages read two messages ago leave only their title and address: they filled the context.
+  shortenOldReadings(conversation.transcript)
   const budget = documentBudget(getSettings().numCtx, getSettings().provider === 'openai')
   const inParts = tooLong(documents, budget)
   const shortRequest = (text || computerTexts().computer.onYourBehalf.document) + note
