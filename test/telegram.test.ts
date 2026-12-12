@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { handleUpdate, telegramApi, type TelegramApi, type TelegramUpdate } from '../src/main/bot/telegram'
-import { getSettings, loadStore, updateSettings } from '../src/main/store'
+import { createConversation, getSettings, loadStore, saveConversation, updateSettings } from '../src/main/store'
 import { isAllowed, splitReply, telegramIds } from '../src/shared/telegram'
 import { receivedSettings } from '../src/shared/requests'
 
@@ -96,6 +96,20 @@ test('a new chat is made once per id, and /nuova closes it', async () => {
   await handleUpdate(message(42, '/nuova'), api, Date.now(), answer as never)
   await handleUpdate(message(42, 'tre'), api, Date.now(), answer as never)
   assert.notEqual(seen[2], seen[0])
+  updateSettings({ telegramUsers: '' })
+})
+
+test('/ultima sends the last answer again, and says so when there is none', async () => {
+  updateSettings({ telegramUsers: '77' })
+  const { api, sent } = recorder()
+  await handleUpdate(message(77, '/ultima'), api)
+  assert.equal(sent.length, 1)
+  const chat = createConversation({ attiva: false })
+  chat.telegramId = '77'
+  chat.messages.push({ id: 'a1', role: 'assistant', content: 'la risposta', createdAt: Date.now() } as never)
+  saveConversation(chat)
+  await handleUpdate(message(77, '/ultima'), api)
+  assert.equal(sent[1], 'la risposta')
   updateSettings({ telegramUsers: '' })
 })
 

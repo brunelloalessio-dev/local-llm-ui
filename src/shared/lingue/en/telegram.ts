@@ -1,8 +1,14 @@
 // The Telegram bot: what it says in the chat, and the setting.
 export const telegram = {
   /** Answer to /start. */
-  hello: 'Hi! Write to me and I answer with the model running on the computer at home. /nuova starts a new chat.',
+  hello:
+    'Hi! Write to me and I answer with the model running on the computer at home. /nuova starts a new chat; /stato says whether the model answers; /ultima sends the last answer again.',
   newChat: 'Done: from here on a new chat begins.',
+  statusOff: 'The computer is on, but the model does not answer.',
+  /** @param model The model loaded, if any. @param busy Whether a reply is in progress. */
+  statusOn: (model: string, busy: boolean) =>
+    `The computer is on and the model answers${model ? ` (${model})` : ''}.${busy ? ' It is already answering someone.' : ''}`,
+  noLast: 'There is no answer to send again yet.',
   busy: 'The computer is already answering someone. Try again in a moment.',
   notHere:
     "This chat's model does not stay on the computer: I do not answer here, so your messages do not go elsewhere.",

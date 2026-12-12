@@ -1,6 +1,7 @@
 import { externalDestination } from '../computerFiles'
 import { replyInProgress, startChat } from '../chat'
 import { recordError } from '../errorLog'
+import { ollamaStatus } from '../ollama'
 import { publish } from '../eventStream'
 import { computerTexts } from '../language'
 import { createConversation, getConversation, getSettings, saveConversation, sortedConversations } from '../store'
@@ -81,6 +82,19 @@ async function answerInChat(chat: Conversation, text: string): Promise<string | 
 }
 
 /**
+ * One line on how the computer is: whether the model answers and whether it is busy.
+ * ! Nothing from the chats: the line says only if it is on, which model is loaded and if it is busy.
+ *
+ * @returns the text to send
+ */
+async function statusLine(): Promise<string> {
+  const words = computerTexts().telegram
+  const status = await ollamaStatus(getSettings()).catch(() => null)
+  if (!status?.online) return words.statusOff
+  return words.statusOn(status.loaded[0] ?? '', Boolean(replyInProgress()))
+}
+
+/**
  * Handles one update: only a private message from an allowed id gets an answer.
  * ! Anyone else is ignored without a word, so the bot does not tell strangers that it exists.
  *
@@ -114,6 +128,14 @@ export async function handleUpdate(
       saveConversation(old)
     }
     return api.send(chatId, words.newChat)
+  }
+  if (text === '/stato') return api.send(chatId, await statusLine())
+  if (text === '/ultima') {
+    const mine = sortedConversations().find((chat) => chat.telegramId === String(senderId))
+    const last = mine?.messages.filter((item) => item.role === 'assistant' && !item.error && item.content.trim()).at(-1)
+    if (!last) return api.send(chatId, words.noLast)
+    for (const piece of splitReply(last.content)) await api.send(chatId, piece)
+    return
   }
   if (replyInProgress()) return api.send(chatId, words.busy)
   const chat = chatFor(String(senderId), message.from?.first_name ?? '')
