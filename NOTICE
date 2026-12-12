@@ -73,6 +73,13 @@ NOTES (information, not additional terms)
 Your content. The author of Fioca claims no rights over what you write in Fioca
 or over the answers you get: they are yours.
 
+Other licenses. The AGPL is the license everyone gets. If you want to use Fioca
+in a way it does not allow, for example inside a closed product or an online
+service whose source you do not want to share, the author may offer a separate
+commercial license. To ask, open an issue in the repository above, saying only
+that you want to talk about a license (do not include private details: the
+page is public).
+
 No warranty. Fioca is provided "as is" (see sections 15 and 16 of the license).
 The answers of a language model can be wrong: check them before relying on
 them.
@@ -119,6 +126,11 @@ condizioni:
 Da sapere (non sono condizioni):
 
 - quello che scrivi in Fioca e le risposte che ottieni restano tuoi;
+- altre licenze: l'AGPL è quella che hanno tutti. Se vuoi usare Fioca in un
+  modo che non permette (dentro un prodotto chiuso, o in un servizio online di
+  cui non vuoi dare il codice), l'autore può offrire una licenza commerciale a
+  parte: apri una segnalazione nel progetto, scrivendo solo che vuoi parlare di
+  una licenza;
 - nessuna garanzia: Fioca è fornita «così com'è». Le risposte di un modello
   possono essere sbagliate, controllale prima di farci affidamento;
 - le librerie e i caratteri di altri restano soggetti alle loro licenze;

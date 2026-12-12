@@ -116,7 +116,7 @@ Instead of Ollama you can also use a server that speaks the OpenAI format (LM St
 - the creator, Alessio Brunello, stays visibly credited, and a changed version says that it is one;
 - the name «Fioca», the logo and the candle artwork are not granted as trademarks.
 
-What you write in Fioca and the answers you get remain yours. No warranty. Versions up to and including 1.13.2 remain under the license they were released with. This is only a summary: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count. Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md#contributing-to-fioca) first.
+For uses the AGPL does not allow (a closed product, an online service without sharing the code) there is a separate commercial license: [open an issue](https://github.com/brunelloalessio-dev/local-llm-ui/issues) to talk about it. What you write in Fioca and the answers you get remain yours. No warranty. Versions up to and including 1.13.2 remain under the license they were released with. This is only a summary: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count. Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md#contributing-to-fioca) first.
 
 ## For developers
 

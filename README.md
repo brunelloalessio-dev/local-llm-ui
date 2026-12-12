@@ -113,7 +113,7 @@ Si può usare anche un server in formato OpenAI (LM Studio, Jan, llama.cpp, vLLM
 - il creatore resta citato in modo visibile, e una versione modificata dice di esserlo;
 - il nome «Fioca», il logo e la candela non sono concessi come marchi.
 
-Quello che scrivi e le risposte che ottieni restano tuoi. Nessuna garanzia. Le versioni fino alla 1.13.2 restano con la licenza di allora. Vuoi contribuire? Leggi [CONTRIBUTING.md](CONTRIBUTING.md).
+Per usi che l'AGPL non permette (un prodotto chiuso, un servizio online senza dare il codice) esiste una licenza commerciale a parte: apri una [segnalazione](https://github.com/brunelloalessio-dev/local-llm-ui/issues) per parlarne. Quello che scrivi e le risposte che ottieni restano tuoi. Nessuna garanzia. Le versioni fino alla 1.13.2 restano con la licenza di allora. Vuoi contribuire? Leggi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Per chi sviluppa
 

@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## 1.65.0 — 2026-12-12
 
 - **Perché «Fioca»:** in Impostazioni, in fondo, e come ultimo passo del primo avvio, una spiegazione del nome: *fioca* vuol dire debole, come una luce che resta accesa. «Una luce fioca è meglio del buio.»
+- **Altre licenze:** la licenza resta l'AGPL-3.0; per usi che non permette (un prodotto chiuso, un servizio online senza dare il codice) c'è una licenza commerciale a parte, spiegata in `NOTICE` e nel README.
 
 ## 1.64.0 — 2026-12-12
 
