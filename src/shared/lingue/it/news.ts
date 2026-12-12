@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.68.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'Il fantasmino accanto a «Nuova chat» apre una chat temporanea: non si salva e sparisce quando esci.'
+        },
+        { icon: 'steps', text: 'Le chat cancellate restano 7 giorni nel Cestino, in fondo alla barra laterale.' },
+        { icon: 'search', text: 'Il lucchetto in alto nella chat dice cosa resta sul computer e cosa esce.' },
+        { icon: 'bell', text: 'Un’automazione può avvisarti solo se la risposta è cambiata.' }
+      ]
+    },
+    {
       v: '1.67.0',
       lines: [
         {

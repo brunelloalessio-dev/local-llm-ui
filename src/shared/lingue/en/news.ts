@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.68.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'The ghost next to “New chat” opens a temporary chat: it is not saved and goes when you leave.'
+        },
+        { icon: 'steps', text: 'Deleted chats stay 7 days in the Bin, at the foot of the sidebar.' },
+        { icon: 'search', text: 'The lock at the top of the chat says what stays on the computer and what leaves.' },
+        { icon: 'bell', text: 'An automation can notify you only when the answer has changed.' }
+      ]
+    },
+    {
       v: '1.67.0',
       lines: [
         {
