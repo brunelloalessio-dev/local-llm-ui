@@ -1,4 +1,5 @@
 import type { Body, OperationName } from '../../shared/operations'
+import { needsInput } from '../../shared/automations'
 import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
@@ -31,11 +32,16 @@ function withOwnFolder(body: Body, caller: Caller) {
 export function automationOps(): Partial<Record<OperationName, Handler>> {
   return {
     salvaAutomazione: (body, caller) => {
+      // ! The page check still holding its «[…]» would run every day on nothing.
+      const blank =
+        body.id === 'pronta-pagina' && typeof body.richiesta === 'string' && needsInput({ richiesta: body.richiesta })
       const refusal = automationsLocked(caller)
         ? onlyWithCode()
-        : saveAutomation(withOwnFolder(body, caller))
-          ? ''
-          : computerTexts().errors.automationInvalid
+        : blank
+          ? computerTexts().errors.automationBlank
+          : saveAutomation(withOwnFolder(body, caller))
+            ? ''
+            : computerTexts().errors.automationInvalid
       return { ok: !refusal, errore: refusal || undefined, state: snapshot(caller) }
     },
 

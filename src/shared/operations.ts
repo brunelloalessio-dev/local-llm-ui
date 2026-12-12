@@ -65,6 +65,16 @@ export const OPERATIONS = {
     percorso: '/api/conversations/valuta',
     corpo: fields('conversationId', 'messageId', 'vote')
   },
+  tieniVersione: {
+    metodo: 'POST',
+    percorso: '/api/conversations/versione',
+    corpo: fields('conversationId', 'messageId', 'index')
+  },
+  segnaMessaggio: {
+    metodo: 'POST',
+    percorso: '/api/conversations/segnalibro',
+    corpo: fields('conversationId', 'messageId', 'starred')
+  },
   propostePulizia: { metodo: 'POST', percorso: '/api/memoria/pulizia', corpo: nothing, attesa: 300_000 },
   decidiAutomazione: {
     metodo: 'POST',

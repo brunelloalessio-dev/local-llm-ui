@@ -1,4 +1,4 @@
-import { readyToShow } from '../../../../shared/automations'
+import { needsInput, readyToShow } from '../../../../shared/automations'
 import { Sheet } from '../common/Sheet'
 import { AutomationRow } from './AutomationRow'
 import { draftOf, newDraft } from './automationDraft'
@@ -32,10 +32,22 @@ export function AutomationList() {
               <AutomationRow
                 key={preset.id}
                 automation={preset}
-                onToggle={() => toggleCandle(preset)}
+                // One with a blank to fill in (a page address) opens the sheet instead of starting empty.
+                onToggle={() =>
+                  needsInput(preset)
+                    ? show({ ...preset, attiva: true, folder: '', procedureId: '', notes: '', onlyIfChanged: true })
+                    : toggleCandle(preset)
+                }
                 // Saved from the sheet it starts switched on, like every new automation.
                 onOpen={() =>
-                  show({ ...preset, attiva: true, folder: '', procedureId: '', notes: '', onlyIfChanged: false })
+                  show({
+                    ...preset,
+                    attiva: true,
+                    folder: '',
+                    procedureId: '',
+                    notes: '',
+                    onlyIfChanged: preset.onlyIfChanged === true
+                  })
                 }
               />
             ))

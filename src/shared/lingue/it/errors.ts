@@ -83,6 +83,7 @@ export const errors = {
   promptInvalid: 'Serve il testo (al massimo 8000 caratteri). Se le istruzioni sono già 100, prima toglierne una.',
   automationInvalid: 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.',
   folderNotHere: 'Questa automazione legge una cartella del computer: con un modello che non resta qui non parte.',
+  automationBlank: 'Scrivi prima l’indirizzo della pagina al posto delle parentesi quadre.',
   automationGone: 'Questa automazione non c’è più.',
   unknownOperation: 'Operazione sconosciuta.',
   modelBusy: 'Una risposta è in corso: aspetta che finisca.',

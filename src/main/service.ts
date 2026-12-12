@@ -23,6 +23,8 @@ const MUTATING: OperationName[] = [
   'compattaChat',
   'decidiMemoria',
   'valutaRisposta',
+  'segnaMessaggio',
+  'tieniVersione',
   'decidiAutomazione',
   'decidiEvento',
   'decidiRevisione',

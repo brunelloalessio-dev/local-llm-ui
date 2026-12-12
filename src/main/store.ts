@@ -28,6 +28,8 @@ export {
   createConversation,
   decideMemory,
   rateReply,
+  bookmarkMessage,
+  keepVersion,
   deleteConversation,
   forkConversation,
   pinConversation,

@@ -371,8 +371,54 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
     webSearch: false,
     mode: 'chat',
     attiva: false
+  },
+  {
+    id: 'pronta-novita',
+    ...ITALIAN.presets['pronta-novita'],
+    ora: '08:00',
+    giorni: [1, 2, 3, 4, 5],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false,
+    // Days with nothing new stay quiet.
+    onlyIfChanged: true
+  },
+  {
+    id: 'pronta-offerte',
+    ...ITALIAN.presets['pronta-offerte'],
+    ora: '09:00',
+    giorni: [6],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false
+  },
+  {
+    id: 'pronta-pagina',
+    ...ITALIAN.presets['pronta-pagina'],
+    ora: '09:00',
+    giorni: [1, 2, 3, 4, 5],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false,
+    onlyIfChanged: true
   }
 ]
+
+/** The mark of a ready-made request that still wants something from the person: `[…]`. */
+const BLANK_MARK = /\[[^\]]*\]/
+
+/**
+ * Whether a ready-made automation has a blank to fill in (the page to watch) before it can be switched on.
+ *
+ * @param ready the proposal
+ * @returns true when its request still holds a `[…]` to replace
+ */
+export function needsInput(ready: Pick<ReadyAutomation, 'richiesta'>): boolean {
+  return BLANK_MARK.test(ready.richiesta)
+}
 
 /**
  * The ready-made proposals that have not been saved yet.

@@ -65,6 +65,7 @@ export const errors: Testi['errors'] = {
     'The text is needed (8000 characters at most). If there are 100 instructions already, remove one first.',
   automationInvalid: 'A request, a time and at least one day are needed. If there are 20 already, remove one first.',
   folderNotHere: 'This automation reads a folder of this computer: it does not run with a model that is not kept here.',
+  automationBlank: 'First write the page address in place of the square brackets.',
   automationGone: 'This automation is not there any more.',
   modelBusy: 'A reply is being written: wait for it to finish.',
   modelDeleteFailed: (status) => `Ollama did not delete the model (error ${status}).`,

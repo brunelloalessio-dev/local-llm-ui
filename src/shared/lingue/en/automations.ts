@@ -74,6 +74,10 @@ export const automations: Testi['automations'] = {
   neverRun: 'It has not run on its own yet.',
   moment: (when: Date, isToday: boolean) =>
     `${isToday ? 'today' : `on ${when.getDate()} ${MONTHS[when.getMonth()]}`} at ${pad(when.getHours())}:${pad(when.getMinutes())}`,
+  history: 'History',
+  historyNone: 'No runs yet.',
+  historyOpen: 'Open',
+  historyFailed: 'did not work',
   lastRun: (moment: string) => `Last time: ${moment}.`,
   failedRun: (moment: string) => `Tried ${moment}: it has not worked yet.`,
   readyHint: 'Ready: tap the candle',
@@ -93,6 +97,21 @@ export const automations: Testi['automations'] = {
       nome: 'Lunchtime news',
       richiesta:
         'Tell me today’s main news, in my country and in the world, in a few lines. Search the web, read the useful pages and cite your sources.'
+    },
+    'pronta-novita': {
+      nome: 'News I care about',
+      richiesta:
+        'Search the web for what is new on the topics I care about, according to what you remember about me, and tell me only the real news of the last few days, in a few lines with sources. If there is nothing new, say so in one line.'
+    },
+    'pronta-offerte': {
+      nome: 'This week’s offers',
+      richiesta:
+        'Search for this week’s supermarket offers in my area, according to what you remember about me, and tell me in a few lines the most useful ones for my shopping. Cite the sources and do not make up prices: if you find nothing certain, say so.'
+    },
+    'pronta-pagina': {
+      nome: 'Watch a page',
+      richiesta:
+        'Read the page [paste the address here] and tell me in a few lines what it says now. Do not make anything up: if you cannot open it, say so.'
     },
     'pronta-settimana': {
       nome: 'My week',

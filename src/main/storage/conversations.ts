@@ -5,7 +5,7 @@ import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
-import type { Conversation } from '../../shared/types'
+import type { Conversation, ReplyVersion } from '../../shared/types'
 import { data } from './state'
 import { persist } from './disk'
 import { updateSettings, syncNotebooks } from './preferences'
@@ -338,6 +338,67 @@ export function rateReply(conversationId: string, messageId: string, vote: 'good
   if (!conversation || message?.role !== 'assistant') return
   if (vote === 'none') delete message.feedback
   else message.feedback = vote
+  saveConversation(conversation)
+}
+
+/**
+ * Makes an earlier version of a redone answer the one in the chat. The answer it replaces
+ * goes in its place, so nothing is lost and the person can go back.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the answer
+ * @param index - which earlier version, as in `versioni`
+ */
+export function keepVersion(conversationId: string, messageId: string, index: number): void {
+  const conversation = getConversation(conversationId)
+  const message = conversation?.messages.find((item) => item.id === messageId)
+  const picked = message?.versioni?.[index]
+  if (!conversation || !message?.versioni || message.role !== 'assistant' || !picked) return
+  // ! The model reads the transcript, not the screen: without the old answer there (after a
+  // ! compaction, say) the swap would leave the model remembering the one that was dropped.
+  const remembered = [...conversation.transcript]
+    .reverse()
+    .find((turn) => turn.role === 'assistant' && turn.content === message.content)
+  if (!remembered || !picked.content.trim() || !message.content.trim()) return
+  remembered.content = picked.content
+  const current: ReplyVersion = {
+    content: message.content,
+    thinking: message.thinking,
+    traces: message.traces,
+    plan: message.plan,
+    ragionato: message.ragionato,
+    error: message.error,
+    modello: message.modello
+  }
+  message.versioni = message.versioni.map((version, at) => (at === index ? current : version))
+  Object.assign(message, {
+    content: picked.content,
+    thinking: picked.thinking,
+    traces: picked.traces,
+    plan: picked.plan,
+    ragionato: picked.ragionato,
+    error: picked.error,
+    modello: picked.modello,
+    // What followed the old answer does not belong to the other one.
+    seguiti: undefined,
+    memoria: undefined
+  })
+  saveConversation(conversation)
+}
+
+/**
+ * Puts a bookmark on a message, or takes it away. Any message can have one.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the message
+ * @param starred - false takes the bookmark away
+ */
+export function bookmarkMessage(conversationId: string, messageId: string, starred: boolean): void {
+  const conversation = getConversation(conversationId)
+  const message = conversation?.messages.find((item) => item.id === messageId)
+  if (!conversation || !message) return
+  if (starred) message.starred = true
+  else delete message.starred
   saveConversation(conversation)
 }
 

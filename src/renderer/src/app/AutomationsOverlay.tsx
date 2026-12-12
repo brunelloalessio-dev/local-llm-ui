@@ -21,6 +21,8 @@ export function AutomationsOverlay() {
     notebooks: settings.quaderni,
     readOnly: window.lume.kind === 'remote' && !settings.richiediCodice,
     busy,
+    chats: state.conversations,
+    onOpenRun: (chatId) => value.onOpenChat(chatId, state),
     onState: mergeSnapshot,
     onOpenChat: (chatId, snapshot) => {
       setSheet(null)

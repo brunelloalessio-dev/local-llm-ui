@@ -3,7 +3,7 @@ import type { Rewrite } from './types'
 import { cutText, isObject } from './validate'
 
 /** The kinds of rewriting offered under an answer. */
-const REWRITE_KINDS = ['shorter', 'simpler', 'translate'] as const
+const REWRITE_KINDS = ['shorter', 'longer', 'simpler', 'translate'] as const
 
 /** The languages the answer can be translated into, written the way their speakers write them. */
 export const TRANSLATE_TARGETS = ['Italiano', 'English', 'Español', 'Français', 'Deutsch'] as const
@@ -38,6 +38,7 @@ export function receivedRewrite(value: unknown): Rewrite | undefined {
 export function rewriteNote(rewrite: Rewrite): string {
   const what = {
     shorter: 'in modo più breve, tenendo solo l’essenziale, nella stessa lingua',
+    longer: 'con più dettagli ed esempi, restando chiara, nella stessa lingua',
     simpler: 'con parole più semplici e frasi corte, nella stessa lingua',
     translate: `traducendola in ${rewrite.language ?? ''}, senza aggiungere altro`
   }[rewrite.kind]

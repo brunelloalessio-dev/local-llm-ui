@@ -12,6 +12,8 @@ import {
   createConversation,
   decideMemory,
   rateReply,
+  bookmarkMessage,
+  keepVersion,
   deleteConversation,
   forkConversation,
   getConversation,
@@ -130,6 +132,25 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
     valutaRisposta: (body, caller) => {
       const vote = body.vote === 'good' || body.vote === 'bad' ? body.vote : 'none'
       rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote)
+      return snapshot(caller)
+    },
+
+    tieniVersione: (body, caller) => {
+      // Only a whole number: anything else changes nothing.
+      // Not while the answer is being written: the swap would meet the text that is still coming in.
+      const chatId = boundedText(body.conversationId)
+      if (
+        typeof body.index === 'number' &&
+        Number.isInteger(body.index) &&
+        replyInProgress()?.conversationId !== chatId
+      )
+        keepVersion(chatId, boundedText(body.messageId), body.index)
+      return snapshot(caller)
+    },
+
+    segnaMessaggio: (body, caller) => {
+      // Only a real true: the string "false" must not count as a bookmark.
+      bookmarkMessage(boundedText(body.conversationId), boundedText(body.messageId), body.starred === true)
       return snapshot(caller)
     },
 

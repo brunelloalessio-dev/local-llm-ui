@@ -1,4 +1,5 @@
 import { CommandPalette } from '../palette/CommandPalette'
+import { ShortcutsDialog } from '../palette/ShortcutsDialog'
 import { useLanguage } from '../../language'
 import { SidebarFooter } from './SidebarFooter'
 import { SidebarHead } from './SidebarHead'
@@ -25,6 +26,7 @@ export function Sidebar() {
         <SidebarList />
         <SidebarFooter />
         <CommandPalette />
+        <ShortcutsDialog />
       </aside>
     </ListViewContext.Provider>
   )

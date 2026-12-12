@@ -204,6 +204,8 @@ export type UiMessage = {
   modello?: string
   /** What the person thought of this answer; kept only on this computer, never sent anywhere. */
   feedback?: 'good' | 'bad'
+  /** A bookmark: the person marked this message to find it again from any chat. */
+  starred?: boolean
   /** The procedure the user chose with this message (user messages only). */
   procedure?: { id: string; nome: string }
 }
@@ -333,7 +335,7 @@ export type ChatStart = {
 
 /** A request to rewrite the last answer. The model gets `previous` along with the instruction. */
 export type Rewrite = {
-  kind: 'shorter' | 'simpler' | 'translate'
+  kind: 'shorter' | 'longer' | 'simpler' | 'translate'
   /** One of `TRANSLATE_TARGETS`, only for `translate`. */
   language?: string
   /** The answer being rewritten. */
@@ -491,6 +493,10 @@ export type LumeApi = CardApi & {
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   /** Marks an answer as good or to improve; `none` takes the mark away. Nothing leaves the computer. */
   valutaRisposta: (conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none') => Promise<PersistedState>
+  /** Makes an earlier version of a redone answer the one in the chat; the one it replaces takes its place. */
+  tieniVersione: (conversationId: string, messageId: string, index: number) => Promise<PersistedState>
+  /** Puts a bookmark on a message, or takes it away. */
+  segnaMessaggio: (conversationId: string, messageId: string, starred: boolean) => Promise<PersistedState>
   /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
   propostePulizia: () => Promise<NoteCleanupResult>
   setActive: (id: string) => Promise<PersistedState>

@@ -2,7 +2,7 @@
 import { createContext } from 'react'
 import type { Automation } from '../../../../shared/automations'
 import type { AutomationProposal } from '../../../../shared/automationProposal'
-import type { Notebook, PersistedState } from '../../../../shared/types'
+import type { Conversation, Notebook, PersistedState } from '../../../../shared/types'
 import { useProvided } from '../chat/conversation'
 
 /** The automations and what can be done with them. */
@@ -17,6 +17,10 @@ export type AutomationsState = {
   busy: boolean
   /** A proposal from the chat to open in the form, if any. */
   seed: AutomationProposal | null
+  /** The chats, from which the history of each automation is read. */
+  chats: Conversation[]
+  /** Opens the chat of an earlier run. */
+  onOpenRun: (chatId: string) => void
   /** Receives the new state after each operation. */
   onState: (state: PersistedState) => void
   /** Opens the chat where the test run is writing. */

@@ -42,7 +42,8 @@ test('a script runs and gives back what it printed', { skip: process.platform ==
   const result = await runCode(PYTHON, 'print(2**10)\nimport sys\nprint("e", file=sys.stderr)')
   assert.ok(typeof result === 'object')
   assert.equal(result.output, '1024')
-  assert.equal(result.error, 'e')
+  // ! A system python3 shim (e.g. on CI runners) may print its own cache warnings first.
+  assert.match(result.error, /(^|\n)e$/)
   assert.equal(result.exitCode, 0)
   assert.equal(result.timedOut, false)
 })

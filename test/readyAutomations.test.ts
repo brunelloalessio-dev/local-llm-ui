@@ -12,12 +12,14 @@ import {
   DIGEST_ID,
   normalizeAutomation,
   readyToShow,
-  readyLine
+  readyLine,
+  needsInput
 } from '../src/shared/automations'
 
 loadStore()
 
-const [news, week] = READY_AUTOMATIONS
+const [news, week, novelty, offers, page] = READY_AUTOMATIONS
+const rest = [novelty.id, offers.id, page.id]
 /** A moment in December 2026, where the 7th is a Monday. */
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 /** Ids of the ready-made automations still offered. */
@@ -28,7 +30,10 @@ test('the two ready ones are saved as they are, off until someone touches them',
     READY_AUTOMATIONS.map(({ nome, ora, giorni, webSearch, attiva }) => ({ nome, ora, giorni, webSearch, attiva })),
     [
       { nome: 'Notizie a pranzo', ora: '12:30', giorni: [0, 1, 2, 3, 4, 5, 6], webSearch: true, attiva: false },
-      { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false }
+      { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false },
+      { nome: 'Novità che mi interessano', ora: '08:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false },
+      { nome: 'Offerte della settimana', ora: '09:00', giorni: [6], webSearch: true, attiva: false },
+      { nome: 'Controllo di una pagina', ora: '09:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false }
     ]
   )
   // Nothing is lost going through the checks: no name too long and no field written wrong.
@@ -38,6 +43,12 @@ test('the two ready ones are saved as they are, off until someone touches them',
   assert.match(week.richiesta, /Calendario/)
   assert.match(week.richiesta, /promemoria/)
   assert.match(week.richiesta, /non inventare mai impegni/)
+  assert.equal(novelty.onlyIfChanged, true)
+  // Only the page check has a blank to fill in: its candle opens the sheet.
+  assert.deepEqual(
+    READY_AUTOMATIONS.filter(needsInput).map((ready) => ready.id),
+    [page.id]
+  )
   assert.equal(readyLine(news, words), 'Pronta: tocca la candela')
   assert.equal(readyLine(week, words), 'Pronta · ogni lunedì')
 })
@@ -56,15 +67,15 @@ test('turned on after today’s time, a ready one does not run at once', () => {
 })
 
 test('once saved it leaves the ready ones, even with another name, and once deleted it comes back', () => {
-  assert.deepEqual(offered(), [news.id, week.id])
+  assert.deepEqual(offered(), [news.id, week.id, ...rest])
   const service = createService(() => {})
   service.salvaAutomazione({ ...news, attiva: true }, { remoto: false })
-  assert.deepEqual(offered(), [week.id])
+  assert.deepEqual(offered(), [week.id, ...rest])
   saveAutomation({ ...news, nome: 'Il mio pranzo', ora: '13:00' })
-  assert.deepEqual(offered(), [week.id])
+  assert.deepEqual(offered(), [week.id, ...rest])
   assert.equal(getAutomations().filter((a) => a.id === news.id).length, 1)
   deleteAutomation(news.id)
-  assert.deepEqual(offered(), [news.id, week.id])
+  assert.deepEqual(offered(), [news.id, week.id, ...rest])
 })
 
 test('with twenty automations a ready one is not added', () => {
@@ -74,4 +85,19 @@ test('with twenty automations a ready one is not added', () => {
   assert.equal(saveAutomation({ ...week, attiva: true }), null)
   assert.equal(getAutomations().length, MAX_AUTOMATIONS)
   assert.ok(offered().includes(week.id))
+})
+
+test('the page check cannot be saved while its blank is still there', () => {
+  // The test before leaves the list full.
+  for (const automation of getAutomations()) deleteAutomation(automation.id)
+  const service = createService(() => {})
+  const refused = service.salvaAutomazione({ ...page, attiva: true }, { remoto: false }) as { ok: boolean }
+  assert.equal(refused.ok, false)
+  assert.equal(
+    getAutomations().some((automation) => automation.id === page.id),
+    false
+  )
+  const filled = { ...page, richiesta: 'Leggi la pagina https://example.com e dimmi cosa dice.', attiva: true }
+  assert.equal((service.salvaAutomazione(filled, { remoto: false }) as { ok: boolean }).ok, true)
+  deleteAutomation(page.id)
 })

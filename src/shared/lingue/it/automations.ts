@@ -98,6 +98,10 @@ export const automations = {
    * A run that worked.
    * @param moment Day and time.
    */
+  history: 'Cronologia',
+  historyNone: 'Ancora nessuna esecuzione.',
+  historyOpen: 'Apri',
+  historyFailed: 'non riuscita',
   lastRun: (moment: string) => `Ultima volta: ${moment}.`,
   /**
    * A run that did not work.
@@ -132,6 +136,21 @@ export const automations = {
         'Dimmi le notizie principali di oggi, in Italia e nel mondo, in poche righe. Cerca in rete, leggi le pagine utili e cita le fonti.'
     },
     // ! The request must keep the ban on invented events: the readings can be switched off or blocked, and then the model would fill the week with made-up ones.
+    'pronta-novita': {
+      nome: 'Novità che mi interessano',
+      richiesta:
+        'Cerca in rete cosa c’è di nuovo sugli argomenti che mi interessano, secondo quello che ricordi di me, e dimmi solo le novità vere degli ultimi giorni, in poche righe e con le fonti. Se non c’è niente di nuovo, scrivilo in una riga.'
+    },
+    'pronta-offerte': {
+      nome: 'Offerte della settimana',
+      richiesta:
+        'Cerca le offerte della settimana dei supermercati della mia zona, secondo quello che ricordi di me, e dimmi in poche righe le più utili per la spesa. Cita le fonti e non inventare prezzi: se non trovi niente di sicuro, dillo.'
+    },
+    'pronta-pagina': {
+      nome: 'Controllo di una pagina',
+      richiesta:
+        'Leggi la pagina [incolla qui l’indirizzo] e dimmi in poche righe cosa dice adesso. Non inventare niente: se non riesci ad aprirla, dillo.'
+    },
     'pronta-settimana': {
       nome: 'La mia settimana',
       richiesta:

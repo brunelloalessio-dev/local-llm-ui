@@ -1,4 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Columns2 } from 'lucide-react'
+import { AnswerCompare } from './AnswerCompare'
 import { useAnswer } from './answerView'
 
 /**
@@ -8,6 +10,7 @@ import { useAnswer } from './answerView'
  */
 export function AnswerVersions() {
   const { canRetry, streaming, previous, view, setView, shown, labels } = useAnswer()
+  const [comparing, setComparing] = useState(false)
   if (!canRetry || streaming || previous <= 0) return null
   return (
     <div className="mt-3 flex items-center gap-1" aria-label={labels.versions}>
@@ -33,6 +36,19 @@ export function AnswerVersions() {
       >
         <ChevronRight size={16} />
       </button>
+      <button
+        type="button"
+        aria-label={labels.compare}
+        title={labels.compare}
+        onClick={() => setComparing(true)}
+        className="btn-icon"
+      >
+        <Columns2 size={16} />
+      </button>
+      {comparing && (
+        // The earlier version on screen, or the one just before the latest when the latest is shown.
+        <AnswerCompare older={Math.min(view, previous - 1)} onClose={() => setComparing(false)} />
+      )}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { listBookmarks } from '../../../../shared/bookmarks'
 import type { Conversation } from '../../../../shared/types'
 import { excerpt, listParts } from '../sidebar/chatList'
 
@@ -25,6 +26,7 @@ const MAX_CHATS = 8
  * @param query what was typed
  * @param open opens a chat
  * @param untitled name for a chat with an empty title
+ * @param bookmarkWord the word that lists every bookmark ("Segnalibri"); bookmarks also match their own words
  * @returns the lines in the order shown
  */
 export function paletteItems(
@@ -32,7 +34,8 @@ export function paletteItems(
   commands: PaletteItem[],
   query: string,
   open: (id: string, search?: string) => void,
-  untitled: string
+  untitled: string,
+  bookmarkWord = ''
 ): PaletteItem[] {
   const needle = query.trim().toLocaleLowerCase('it')
   const chats = listParts(conversations, [], { words: needle, model: '', tag: '', after: 0, before: 0 }).visible.slice(
@@ -52,5 +55,19 @@ export function paletteItems(
     }
   })
   const commandItems = commands.filter((command) => command.label.toLocaleLowerCase('it').includes(needle))
-  return [...chatItems, ...commandItems]
+  // The bookmark word (or its first letters) lists them all; other words find them by their text.
+  const word = bookmarkWord.toLocaleLowerCase('it')
+  const all = needle.length >= 3 && word.startsWith(needle)
+  const marks = needle
+    ? listBookmarks(conversations, all ? '' : needle)
+        .slice(0, MAX_CHATS)
+        .map<PaletteItem>((mark) => ({
+          id: `bookmark-${mark.messageId}`,
+          kind: 'chat',
+          label: `★ ${mark.text || untitled}`,
+          hint: mark.chatTitle || untitled,
+          run: () => open(mark.chatId, mark.text.split(' ').slice(0, 3).join(' '))
+        }))
+    : []
+  return [...marks, ...chatItems, ...commandItems]
 }

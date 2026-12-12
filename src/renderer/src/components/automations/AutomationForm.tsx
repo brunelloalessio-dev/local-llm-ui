@@ -5,6 +5,7 @@ import { AutomationActions } from './AutomationActions'
 import { AutomationAlert } from './AutomationAlert'
 import { AutomationChoices } from './AutomationChoices'
 import { AutomationDays } from './AutomationDays'
+import { AutomationHistory } from './AutomationHistory'
 import { AutomationFields } from './AutomationFields'
 import { AutomationFolder } from './AutomationFolder'
 import { AutomationNotes } from './AutomationNotes'
@@ -46,6 +47,7 @@ export function AutomationForm() {
         </fieldset>
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         <AutomationActions />
+        <AutomationHistory />
       </form>
     </Sheet>
   )

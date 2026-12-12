@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BookMarked, Clock, Plus, Settings, Sparkles } from 'lucide-react'
+import { BookMarked, Clock, Keyboard, Plus, Settings, Sparkles } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
 import { useChatList, useFooter, useRowCommands, useSidebarCommands } from '../sidebar/sidebarState'
 import { PaletteDialog } from './PaletteDialog'
+import { OPEN_SHORTCUTS_EVENT } from './ShortcutsDialog'
 import { paletteItems, type PaletteItem } from './paletteItems'
 
 /** Sent on `window` to open the quick jump without the keyboard shortcut. */
@@ -61,7 +62,14 @@ export function CommandPalette() {
       : []),
     { id: 'prompts', kind: 'command', label: testi.prompts.title, icon: BookMarked, run: onManage },
     { id: 'settings', kind: 'command', label: labels.impostazioni, icon: Settings, run: onOpenSettings },
-    { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries }
+    { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries },
+    {
+      id: 'shortcuts',
+      kind: 'command',
+      label: testi.palette.scorciatoie.titolo,
+      icon: Keyboard,
+      run: () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))
+    }
   ]
   // Each prompt is a line too, but only once something is typed: a long library would bury the commands.
   const promptCommands = prompts.map<PaletteItem>((prompt) => ({
@@ -79,7 +87,8 @@ export function CommandPalette() {
           query.trim() ? [...commands, ...promptCommands] : commands,
           query,
           onSelect,
-          testi.palette.senzaTitolo
+          testi.palette.senzaTitolo,
+          testi.palette.segnalibri
         )
       }
       onClose={() => setOpen(false)}

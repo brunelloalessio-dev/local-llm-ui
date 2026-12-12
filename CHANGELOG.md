@@ -4,6 +4,10 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Segnalibri:** in **Altro**, sotto una risposta, **Metti un segnalibro**; scrivendo «segnalibri» in ⌘K li trovi tutti, di tutte le chat.
+- **Confronta le versioni:** l'icona a due colonne accanto alle frecce affianca una versione precedente e quella nella chat, e **Tieni questa** le scambia.
+- **Più lunga**, accanto a Più corta e Più semplice; **Esporta la chat (.html)**; **?** mostra le scorciatoie da tastiera.
+- **Automazioni:** tre nuove pronte (**Novità che mi interessano**, **Offerte della settimana**, **Controllo di una pagina**) e la **Cronologia** delle ultime esecuzioni in fondo alla scheda.
 - **Freccia su per riprendere un messaggio:** con il cursore all'inizio del campo, la freccia su riporta i messaggi che hai già mandato in quella chat; la freccia giù torna avanti, fino a quello che stavi scrivendo.
 
 ## 1.68.1 — 2026-12-12
