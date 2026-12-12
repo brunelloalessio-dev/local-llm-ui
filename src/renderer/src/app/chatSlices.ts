@@ -170,6 +170,7 @@ function choicesSlice({ active, settings, status, composer }: Screen, app: Actio
 function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
   return {
     onNew: () => void app.newChat(),
+    onNewTemporary: () => void app.mutate(() => window.lume.creaChatTemporanea(), true),
     onOpenMenu: () => app.setMenu(true),
     onEditLast: () => void app.editLast(),
     onRetryLast: (model) => void app.retryLast(model),

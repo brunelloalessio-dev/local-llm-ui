@@ -61,6 +61,8 @@ export type ChatChoices = {
 export type ChatCommands = {
   /** Starts a new chat. */
   onNew: () => void
+  /** Starts a temporary chat: it is not saved. */
+  onNewTemporary: () => void
   /** Opens the list of chats (phone). */
   onOpenMenu: () => void
   /** Edits the last user message. */

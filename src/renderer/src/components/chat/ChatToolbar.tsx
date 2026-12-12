@@ -1,4 +1,4 @@
-import { Menu, Search, Share, SquarePen } from 'lucide-react'
+import { Ghost, Menu, Search, Share, SquarePen } from 'lucide-react'
 import { FindBar } from './FindBar'
 import { PrivacyButton } from './PrivacyButton'
 import { computerLine } from './computerLine'
@@ -14,9 +14,10 @@ import { useLanguage } from '../../language'
  */
 export function ChatToolbar({ onShare }: { onShare: () => void }) {
   const { conversation, busy } = useOpenChat()
-  const { onNew, onOpenMenu } = useChatCommands()
+  const { onNew, onNewTemporary, onOpenMenu } = useChatCommands()
   const { open: findOpen, setOpen: setFindOpen } = useFind()
-  const labels = useLanguage().testi.chat
+  const all = useLanguage().testi
+  const labels = all.chat
   return (
     <>
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
@@ -38,6 +39,15 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
         >
           <Search size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={onNewTemporary}
+          aria-label={all.barra.chatTemporanea}
+          title={all.barra.chatTemporanea}
+          className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-ghost hover:bg-white/10"
+        >
+          <Ghost size={18} />
         </button>
         <button
           type="button"
@@ -88,6 +98,14 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
               className="press grid h-11 w-11 place-items-center rounded-full text-white"
             >
               <Search size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={onNewTemporary}
+              aria-label={all.barra.chatTemporanea}
+              className="press grid h-11 w-11 place-items-center rounded-full text-ghost"
+            >
+              <Ghost size={20} />
             </button>
             <button
               type="button"
