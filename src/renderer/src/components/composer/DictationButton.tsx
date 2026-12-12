@@ -17,7 +17,7 @@ export function DictationButton({ listening, onToggle }: { listening: boolean; o
   const text = listening ? labels.ferma : labels.detta
   return (
     <Hint text={text.aiuto}>
-      <button {...flagLook(listening)} aria-label={text.nome} disabled={busy} onClick={onToggle}>
+      <button {...flagLook(listening, true)} aria-label={text.nome} disabled={busy} onClick={onToggle}>
         <Mic size={16} strokeWidth={1.75} />
       </button>
     </Hint>

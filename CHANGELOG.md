@@ -4,7 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
-- **Grafica più ordinata:** testi deboli e segnaposto più leggibili, bordi e sfondi con meno varianti, pulsanti tutti uguali. Sul telefono i pulsanti sotto le risposte e le icone sono più grandi da toccare.
+- **Grafica più ordinata:** testi deboli e segnaposto più leggibili, bordi e sfondi con meno varianti, pulsanti tutti uguali. Sotto il messaggio, Web, Ragiona e Piano stanno in un gruppo a destra; sul telefono sono tre icone sempre visibili e il selettore chat e modello sta sopra il campo. Sul telefono i pulsanti sotto le risposte e le icone sono più grandi da toccare.
 
 ## 1.59.0 — 2026-12-12
 

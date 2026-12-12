@@ -2,17 +2,15 @@ import { useState } from 'react'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { AnswerFlags } from './AnswerFlags'
-import { AnswerFlagsMenu } from './AnswerFlagsMenu'
 import { AttachedDocuments } from './AttachedDocuments'
 import { AttachedPhoto } from './AttachedPhoto'
 import { AttachMenu } from './AttachMenu'
 import { CalendarWebNotice } from './CalendarWebNotice'
+import { ChoicePair } from './ChoicePair'
 import { DictationButton } from './DictationButton'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
 import { ProcedureChip } from './ProcedureChip'
-import { ModelMenu } from './ModelMenu'
-import { ModeMenu } from './ModeMenu'
 import { SendButton } from './SendButton'
 import { useDictation } from './useDictation'
 
@@ -41,6 +39,9 @@ export function Composer() {
       lang={language}
       className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
     >
+      <div className="px-1 pb-1 pt-1 md:hidden">
+        <ChoicePair />
+      </div>
       <AttachedPhoto />
       <AttachedDocuments />
       <ProcedureChip />
@@ -48,17 +49,14 @@ export function Composer() {
       <CalendarWebNotice />
       <MemoryNotice />
       <MessageInput onSubmit={submit} onProblem={setProblem} />
-      <div className="flex items-center gap-0.5 md:gap-1 md:px-1">
+      <div className="flex items-center gap-1 md:px-1">
         <AttachMenu onProblem={setProblem} />
-        <div className="flex h-9 min-w-0 items-center rounded-full bg-white/[0.05]">
-          <ModeMenu />
-          <span className="h-4 w-px shrink-0 bg-white/10" aria-hidden="true" />
-          <ModelMenu />
+        <div className="hidden min-w-0 md:block">
+          <ChoicePair />
         </div>
         <AnswerFlags />
-        <AnswerFlagsMenu />
         <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
-        <div className="ml-auto">
+        <div className="ml-auto md:ml-1">
           <SendButton onSubmit={submit} />
         </div>
       </div>
