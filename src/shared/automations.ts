@@ -39,6 +39,10 @@ export type Automation = {
   folder?: string
   /** Until when the files of `folder` were already read, in milliseconds. Kept by the computer. */
   folderSeen?: number
+  /** The notification comes only when the answer is different from the last run's. Missing: always. */
+  onlyIfChanged?: boolean
+  /** A fingerprint of the last answer, for `onlyIfChanged`. Kept by the computer. */
+  answerSignature?: string
   /** Id of a procedure the request follows at every run. */
   procedureId?: string
   /**
@@ -201,7 +205,7 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     previous.ora === next.ora &&
     String(previous.giorni) === String(next.giorni)
   const sameFolder = previous?.folder === next.folder
-  const { folderSeen: _writer, notesBefore: _before, ...rest } = next
+  const { folderSeen: _writer, notesBefore: _before, answerSignature: _signature, ...rest } = next
   const notes = next.notes ?? ''
   const wasNotes = previous?.notes ?? ''
   return {
@@ -214,6 +218,10 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
       : previous?.notesBefore
         ? { notesBefore: previous.notesBefore }
         : {}),
+    // The fingerprint is the computer's too, and a new request starts the comparison again.
+    ...(previous?.answerSignature && previous.richiesta === next.richiesta
+      ? { answerSignature: previous.answerSignature }
+      : {}),
     // The reading mark is the computer's: a new folder starts again from the day it was chosen.
     ...(sameFolder && previous?.folderSeen
       ? { folderSeen: previous.folderSeen }
@@ -266,6 +274,8 @@ export function normalizeAutomation(value: unknown): Automation | null {
     dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
     esito: readOutcome(row.esito),
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
+    ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
+    ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
       ? { procedureId: trimmedText(row.procedureId, PROCEDURE_ID_MAX) }
       : {}),
@@ -447,4 +457,17 @@ export function doneMessage(automation: Automation, texts: AutomationTexts): str
  */
 export function shownName(automation: ReadyAutomation, texts: AutomationTexts): string {
   return isOriginalDigest(automation) ? texts.digestName : automation.nome
+}
+
+/**
+ * Whether the end of a run must be announced: always, unless the automation wants a notification only
+ * for a different answer and this one is the same as the last.
+ *
+ * @param automation The automation that just ran.
+ * @param signature The fingerprint of the new answer.
+ * @returns false only for an unchanged answer of an automation that asked to hear about changes.
+ * @example shouldAnnounce({ ...automation, onlyIfChanged: true, answerSignature: 'a' }, 'a') // false
+ */
+export function shouldAnnounce(automation: Automation, signature: string): boolean {
+  return !automation.onlyIfChanged || automation.answerSignature !== signature
 }

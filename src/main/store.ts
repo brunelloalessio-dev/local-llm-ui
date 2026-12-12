@@ -19,6 +19,7 @@ export {
   saveAutomation,
   recordOutcome,
   recordFolderSeen,
+  recordSignature,
   recordNotes
 } from './storage/automations'
 export { deletePrompt, getPrompts, recordProcedureNotes, savePrompt } from './storage/prompts'

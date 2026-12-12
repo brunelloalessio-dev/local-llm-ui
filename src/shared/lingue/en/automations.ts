@@ -25,6 +25,11 @@ export const automations: Testi['automations'] = {
   request: 'What it should ask',
   requestPlaceholder: 'For example: tell me today’s news in a few lines.',
   time: 'At what time',
+  alert: 'Notify me',
+  alertAlways: 'Always',
+  alertChanged: 'Only if it changes',
+  alertHelp:
+    'With «Only if it changes» the notification comes only if the answer differs from the last run’s. The chat is still written.',
   folder: 'Folder to watch',
   folderHelp:
     'At every run it reads the new files of this folder. It stays on this computer: it does not run with an online model.',

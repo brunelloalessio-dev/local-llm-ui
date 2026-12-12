@@ -121,6 +121,17 @@ export function recordFolderSeen(id: string, seen: number): void {
 }
 
 /**
+ * Remembers the fingerprint of the last answer of an automation.
+ *
+ * @param id - which automation
+ * @param signature - the fingerprint
+ */
+export function recordSignature(id: string, signature: string): void {
+  setAutomations(getAutomations().map((item) => (item.id === id ? { ...item, answerSignature: signature } : item)))
+  persist()
+}
+
+/**
  * Rewrites the notes of an automation, keeping the previous text one step back.
  *
  * @param id - which automation

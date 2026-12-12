@@ -5,7 +5,7 @@ import { newId } from '../../newId'
 export type Draft = Pick<
   Automation,
   'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'
-> & { folder: string; procedureId: string; notes: string }
+> & { folder: string; procedureId: string; notes: string; onlyIfChanged: boolean }
 
 /**
  * A blank draft: every day at 12:30, with web search.
@@ -24,7 +24,8 @@ export const newDraft = (): Draft => ({
   attiva: true,
   folder: '',
   procedureId: '',
-  notes: ''
+  notes: '',
+  onlyIfChanged: false
 })
 
 /**
@@ -51,7 +52,8 @@ export const draftOf = (automation: Automation, texts: AutomationTexts): Draft =
     attiva,
     folder: automation.folder ?? '',
     procedureId: automation.procedureId ?? '',
-    notes: automation.notes ?? ''
+    notes: automation.notes ?? '',
+    onlyIfChanged: automation.onlyIfChanged === true
   }
 }
 

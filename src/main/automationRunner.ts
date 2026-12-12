@@ -1,8 +1,17 @@
+import { createHash } from 'node:crypto'
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
 import { changeNote, runHistory } from '../shared/automationChange'
 import { notesNote } from '../shared/automationNotes'
-import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
+import {
+  DIGEST_ID,
+  newAttempt,
+  nextDueRun,
+  chatTitle,
+  shouldAnnounce,
+  shownRequest,
+  type Automation
+} from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
 import type { Attachment, Conversation } from '../shared/types'
@@ -16,6 +25,7 @@ import { ollamaStatus } from './ollama'
 import {
   createConversation,
   deleteConversation,
+  recordSignature,
   getAutomations,
   getConversation,
   getSettings,
@@ -155,6 +165,16 @@ export function runNow(automation: Automation, now = new Date()): string {
 }
 
 /**
+ * A fingerprint of an answer, blind to capitals and spaces, to tell whether two runs said the same.
+ *
+ * @param text - the answer
+ * @returns a short hex string
+ */
+function fingerprint(text: string): string {
+  return createHash('sha256').update(text.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 32)
+}
+
+/**
  * Runs the automation that is waiting, if it is time and the model is free.
  * One at a time: the others get their turn in later rounds.
  *
@@ -205,7 +225,12 @@ export async function checkAutomations(
       recordOutcome(automation.id, { ...attempt, fatto: true })
       if (fresh) recordFolderSeen(automation.id, fresh.readUntil ?? now.getTime())
       // Stopped by hand before writing: there is nothing to announce.
-      if (answer?.content.trim()) onFinished({ automazione: automation, chatId: chat.id })
+      if (answer?.content.trim()) {
+        const signature = fingerprint(answer.content)
+        recordSignature(automation.id, signature)
+        // ! The old fingerprint is the one in `automation`, read before this run.
+        if (shouldAnnounce(automation, signature)) onFinished({ automazione: automation, chatId: chat.id })
+      }
     } else if (hasAttemptsLeft(attempt.tentativi)) {
       // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)

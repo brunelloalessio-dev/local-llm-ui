@@ -21,6 +21,11 @@ export const automations = {
   request: 'Cosa deve chiedere',
   requestPlaceholder: 'Per esempio: dimmi le notizie di oggi in poche righe.',
   time: 'A che ora',
+  alert: 'Avvisami',
+  alertAlways: 'Sempre',
+  alertChanged: 'Solo se cambia',
+  alertHelp:
+    'Con «Solo se cambia» la notifica arriva solo se la risposta è diversa da quella dell’ultimo giro. La chat si scrive comunque.',
   folder: 'Cartella da guardare',
   folderHelp: 'A ogni giro legge i file nuovi di questa cartella. Resta sul computer: con un modello online non parte.',
   folderPick: 'Scegli cartella',

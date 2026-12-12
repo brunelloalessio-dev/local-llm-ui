@@ -2,6 +2,7 @@ import { ChevronLeft } from 'lucide-react'
 import { shownName } from '../../../../shared/automations'
 import { Sheet } from '../common/Sheet'
 import { AutomationActions } from './AutomationActions'
+import { AutomationAlert } from './AutomationAlert'
 import { AutomationChoices } from './AutomationChoices'
 import { AutomationDays } from './AutomationDays'
 import { AutomationFields } from './AutomationFields'
@@ -40,6 +41,7 @@ export function AutomationForm() {
           <AutomationFolder />
           <AutomationDays />
           <AutomationChoices />
+          <AutomationAlert />
           <AutomationNotes />
         </fieldset>
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}

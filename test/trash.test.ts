@@ -14,7 +14,7 @@ import {
   restoreConversation,
   saveConversation
 } from '../src/main/store'
-import type { TrashedChat } from '../src/shared/types'
+import type { TrashedChat } from '../src/shared/trash'
 
 loadStore()
 const DAY = 86_400_000
