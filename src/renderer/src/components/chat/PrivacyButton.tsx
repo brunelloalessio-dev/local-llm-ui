@@ -39,8 +39,9 @@ export function PrivacyButton() {
     [words.web, conversation?.webSearch ? words.webOn : words.webOff, Boolean(conversation?.webSearch)]
   ]
   if (conversation?.telegramId) rows.push([words.telegram, words.telegramOn, true])
-  // The phone never learns whether the Calendar is on: the row is shown only where it is known.
-  if (calendarOn !== undefined) rows.push([words.calendar, calendarOn ? words.calendarOn : words.calendarOff, false])
+  // The phone never learns whether the Calendar is on: the row is shown only in the window.
+  if (window.lume.kind !== 'remote')
+    rows.push([words.calendar, calendarOn ? words.calendarOn : words.calendarOff, false])
 
   return (
     <div ref={box} className="relative">
