@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ClipboardEvent } from 'react'
+import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { SavedPrompt } from '../../../../shared/prompts'
+import { sentTexts, stepHistory } from '../../../../shared/sentHistory'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
@@ -17,12 +18,16 @@ import { useSlashMenu } from './useSlashMenu'
 export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; onProblem: (problem: string) => void }) {
   const { casella: labels } = useLanguage().testi
   const { draft, onDraft, onProcedure } = useMessageBox()
-  const { status, busy } = useOpenChat()
+  const { conversation, status, busy } = useOpenChat()
   const { addPhotos } = useAttachments(onProblem)
   const canSend = useCanSend()
   const slash = useSlashMenu(draft)
   const ref = useRef<HTMLTextAreaElement>(null)
+  // Where the arrows have taken the user among the messages sent (-1: none), and the text they put in the box.
+  const walk = useRef({ position: -1, shown: '' })
   const disabled = status?.online === false
+  // A recalled message that starts with «/» is not a search in the prompts.
+  const menuOpen = slash.open && walk.current.position < 0
 
   /**
    * Uses a prompt from the «/» menu: its text goes in the box; a procedure is chosen and the slash is cleared.
@@ -34,6 +39,36 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
       onProcedure({ id: prompt.id, nome: prompt.nome })
       onDraft('')
     } else onDraft(prompt.testo)
+  }
+
+  /**
+   * Up arrow at the start of the box brings back the messages already sent; down arrow goes forward
+   * and ends on what was being written.
+   *
+   * @param event the key press
+   * @returns true if the key was used
+   */
+  function walkSent(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+    const up = event.key === 'ArrowUp'
+    if ((!up && event.key !== 'ArrowDown') || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey)
+      return false
+    const { selectionStart, selectionEnd, value } = event.currentTarget
+    const walking = walk.current.position >= 0
+    // Only when the caret has no further line to go to, so moving inside a long message still works.
+    // While walking, the caret sits at the end of the recalled text: the first line is enough to go further back.
+    const edge = up
+      ? walking
+        ? !value.slice(0, selectionStart).includes('\n')
+        : selectionStart === 0 && selectionEnd === 0
+      : walking && selectionStart === value.length
+    if (!edge || (up && value !== '' && !walking)) return false
+    const step = stepHistory(sentTexts(conversation?.messages ?? []), walk.current.position, up ? 'up' : 'down')
+    if (step.position === walk.current.position) return walking
+    walk.current.position = step.position
+    walk.current.shown = step.text ?? ''
+    onDraft(walk.current.shown)
+    event.preventDefault()
+    return true
   }
 
   /**
@@ -52,6 +87,11 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
     void addPhotos(pictures)
   }
 
+  // The walk ends when the box holds anything but what the arrows put there (sent, dictated, a prompt, another chat).
+  useEffect(() => {
+    if (draft !== walk.current.shown) walk.current.position = -1
+  }, [draft, conversation?.id])
+
   // The box grows with the text up to a limit; resetting first lets it shrink too.
   useEffect(() => {
     const el = ref.current
@@ -62,7 +102,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
 
   return (
     <>
-      {slash.open && <SlashMenu items={slash.items} index={slash.index} onPick={pick} />}
+      {menuOpen && <SlashMenu items={slash.items} index={slash.index} onPick={pick} />}
       <label className="sr-only" htmlFor="messaggio">
         {labels.messaggio}
       </label>
@@ -73,12 +113,15 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
         value={draft}
         disabled={disabled}
         placeholder={disabled ? labels.modelloMuto : labels.chiedi}
-        onChange={(event) => onDraft(event.target.value)}
+        onChange={(event) => {
+          walk.current.position = -1
+          onDraft(event.target.value)
+        }}
         onPaste={pasteImage}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return
           // With the «/» menu open, the arrows and Enter work on it, not on the text.
-          if (slash.open) {
+          if (menuOpen) {
             const { items, index } = slash
             if (event.key === 'Escape') {
               event.preventDefault()
@@ -96,6 +139,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
               return
             }
           }
+          if (walkSent(event)) return
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
             if (busy || !canSend) return

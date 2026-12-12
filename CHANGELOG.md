@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Freccia su per riprendere un messaggio:** con il cursore all'inizio del campo, la freccia su riporta i messaggi che hai già mandato in quella chat; la freccia giù torna avanti, fino a quello che stavi scrivendo.
+
 ## 1.68.1 — 2026-12-12
 
 - **Chat temporanea più a portata di mano:** il fantasmino compare anche in alto a destra nella chat, accanto al tasto «Nuova chat».
