@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.0.1 — 2026-12-12
+
+- **«Salva in Password» ora funziona:** copia la frase di recupero e apre l'app Password; la frase negli appunti sparisce dopo due minuti.
+- **Coding più sicuro:** i comandi pericolosi chiedono anche se scritti con le opzioni di git (`git -C . push`), i file binari non si toccano, un file cambiato tiene i suoi permessi e un comando che non risponde allo stop viene fermato. Quello che il modello ha letto dalla repo non va a un modello online.
+- **Chat cifrate:** con le chat ancora da sbloccare la copia settimanale e il «Rimetti una copia» non scrivono niente; togliere la cifratura riesce anche se una vecchia copia è rovinata.
+
 ## 2.0.0 — 2026-12-12
 
 - **Modalità Coding:** con **Coding** la barra mostra le tue repo e le loro chat. Il modello legge il codice, scrive file e lancia comandi dentro la cartella della repo, sempre dopo un tuo sì su una scheda (o con il livello che scegli per la chat); i comandi pericolosi chiedono ogni volta. Rami e worktree si cambiano dalla pillola in alto, ogni passo resta in un registro e si annulla dove si può. Solo con un modello che resta sul computer.
