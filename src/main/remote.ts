@@ -7,7 +7,7 @@ import { gzip, gzipSync } from 'zlib'
 import { app, powerMonitor } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName } from '../shared/operations'
 import type { RemoteInfo } from '../shared/types'
-import { startAnnouncing, stopAnnouncing, homeAddress, renewAnnouncement } from './mdnsAnnouncer'
+import { startAnnouncing, stopAnnouncing, homeAddress, renewAnnouncement, announcedName } from './mdnsAnnouncer'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { readFrom, publish, latestNumber } from './eventStream'
 import { isAllowedHost, isAllowedOrigin } from './guard'
@@ -84,7 +84,7 @@ export function remoteInfo(): RemoteInfo {
   const lanApi = host ? `http://${host}:${serverPort()}` : null
   const lanLink = lanApi ? accessLink(lanApi, lanApi) : null
   // The test copy does not announce itself: lume.local would lead to the installed app.
-  const name = isTestCopy() ? null : `http://lume.local:${serverPort()}`
+  const name = isTestCopy() ? null : `http://${announcedName()}:${serverPort()}`
   return { role: 'host', lanLink, errore: networkError, indirizzo: lanApi, nome: name, visto: seen }
 }
 

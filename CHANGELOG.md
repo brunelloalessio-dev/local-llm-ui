@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima
+
+- **Due Fioca nella stessa rete:** se un altro computer risponde già a `lume.local`, questo si annuncia con un nome suo (`lume-nome-del-computer.local`), mostrato nelle Impostazioni e nel QR, così il telefono non finisce sul computer sbagliato.
+- **Riunioni:** la richiesta di riassunto chiede anche il promemoria per la cosa da fare più vicina.
+
 ## 1.66.0 — 2026-12-12
 
 - **Rivedere un testo, una modifica alla volta:** allega o incolla un testo e chiedi di correggerlo, accorciarlo, renderlo più formale. Sotto la risposta compare una scheda e, accanto alla chat, un pannello con il testo e le differenze parola per parola: accetti o rifiuti ogni modifica (✓ ✗), poi copi il testo o lo salvi in Word. Il testo cambia solo con quello che hai accettato.

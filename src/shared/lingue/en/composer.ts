@@ -78,7 +78,8 @@ export const allegati: Testi['allegati'] = {
   pdfScansione: 'This PDF is a scan: I attached it as photos of the pages (up to 4).',
   pdfIlleggibile: 'This PDF can’t be read. If it is a scan, attach a photo of the page.',
   soloTesto: 'Use a PDF, a Word or Excel file, an audio file or a text file.',
-  riassumiAudio: 'Summarize this recording and list what has to be done.',
+  riassumiAudio:
+    'Summarize this recording and list what has to be done. For the task with the nearest deadline, if you can, propose a reminder.',
   audioIlleggibile:
     'This audio file can’t be read here. Transcribing needs a Mac with the speech model installed (System Settings › Keyboard › Dictation).',
   officeUnreadable: 'This file can’t be read. It may have a password or be damaged.',

@@ -76,7 +76,8 @@ export const allegati = {
   pdfScansione: 'Questo PDF è una scansione: l’ho allegato come foto delle pagine (al massimo 4).',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
   soloTesto: 'Usa un PDF, un file Word o Excel, un file audio o un file di testo.',
-  riassumiAudio: 'Riassumi questa registrazione e elenca le cose da fare.',
+  riassumiAudio:
+    'Riassumi questa registrazione e elenca le cose da fare. Per quella con la scadenza più vicina, se puoi, proponi il promemoria.',
   audioIlleggibile:
     'Questo file audio non si legge qui. La trascrizione serve un Mac con il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura).',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',

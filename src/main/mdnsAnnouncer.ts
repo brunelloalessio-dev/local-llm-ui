@@ -1,7 +1,8 @@
 import { spawn } from 'child_process'
 import { createSocket } from 'dgram'
 import { networkInterfaces, type NetworkInterfaceInfo } from 'os'
-import { asksForAddress, addressReply } from '../shared/mdns'
+import { hostname } from 'os'
+import { asksForAddress, addressReply, addressQuestion, addressInAnswer } from '../shared/mdns'
 
 /**
  * lume.local: the name is registered with the address of the moment, so it must be redone
@@ -11,6 +12,8 @@ import { asksForAddress, addressReply } from '../shared/mdns'
 // How often the address is checked, then the multicast DNS constants.
 const EVERY_MS = 15_000
 const NAME = 'lume.local'
+// How long to listen for another computer that already answers to the name.
+const PROBE_MS = 1200
 const GROUP = '224.0.0.251'
 const MDNS_PORT = 5353
 
@@ -103,6 +106,10 @@ let announcement: Announcement | null = null
 let announced: string | null = null
 let timer: NodeJS.Timeout | null = null
 let currentPort = 0
+let currentName = NAME
+let probing = false
+// Bumped when announcing stops, so a probe that finishes later does not register anything.
+let generation = 0
 
 /** Withdraws the current announcement, if any. */
 function close(): void {
@@ -124,9 +131,9 @@ function register(address: string): Announcement {
   }
   let created: Announcement
   if (process.platform !== 'darwin') {
-    created = answerAsName(NAME, address, onFailure)
+    created = answerAsName(currentName, address, onFailure)
   } else {
-    const child = spawn('dns-sd', ['-P', 'Fioca', '_http._tcp', 'local', String(currentPort), NAME, address], {
+    const child = spawn('dns-sd', ['-P', 'Fioca', '_http._tcp', 'local', String(currentPort), currentName, address], {
       stdio: 'ignore'
     })
     child.on('error', onFailure)
@@ -136,14 +143,90 @@ function register(address: string): Announcement {
   return created
 }
 
+/**
+ * Asks the network whether another computer already answers to the shared name.
+ *
+ * @param address - this computer's address: an answer carrying it is our own
+ * @returns true if some other address answers
+ */
+function nameTaken(address: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = createSocket({ type: 'udp4', reuseAddr: true })
+    let done = false
+    /** Closes the socket and gives the verdict, once. */
+    const finish = (taken: boolean) => {
+      if (done) return
+      done = true
+      clearTimeout(wait)
+      try {
+        socket.close()
+      } catch {
+        // Already closed.
+      }
+      resolve(taken)
+    }
+    const wait = setTimeout(() => finish(false), PROBE_MS)
+    socket.on('error', () => finish(false))
+    socket.on('message', (packet) => {
+      const other = addressInAnswer(packet, NAME)
+      if (other && other !== address) finish(true)
+    })
+    socket.bind(MDNS_PORT, () => {
+      try {
+        socket.addMembership(GROUP, address)
+        socket.setMulticastInterface(address)
+        socket.send(addressQuestion(NAME), MDNS_PORT, GROUP, () => undefined)
+      } catch {
+        finish(false)
+      }
+    })
+  })
+}
+
+/**
+ * The name another computer has not taken: `lume.local`, or one with this computer's name when the
+ * first is already answered by a different address. Two computers with the same name would send the
+ * phone to either one.
+ *
+ * @param address - this computer's address
+ * @returns the name to announce
+ */
+async function freeName(address: string): Promise<string> {
+  if (!(await nameTaken(address))) return NAME
+  const own = hostname()
+    .toLowerCase()
+    .replace(/\.local$/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `lume-${(own || 'pc').slice(0, 50)}.local`
+}
+
+/** The name this computer announces right now, for the address shown in the window. */
+export function announcedName(): string {
+  return currentName
+}
+
 /** Redoes the announcement if the address changed or the previous one died. */
 function refresh(): void {
   const address = homeAddress()
   if (address === announced && announcement) return
+  if (probing) return
   close()
   if (!address) return
-  announcement = register(address)
-  announced = address
+  probing = true
+  const turn = generation
+  void freeName(address)
+    .then((name) => {
+      // Stopped or moved on during the wait: the next round sees it.
+      if (turn !== generation || homeAddress() !== address) return
+      currentName = name
+      announcement = register(address)
+      announced = address
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      probing = false
+    })
 }
 
 /**
@@ -167,6 +250,7 @@ export function renewAnnouncement(): void {
 
 /** Stops announcing. */
 export function stopAnnouncing(): void {
+  generation += 1
   if (timer) clearInterval(timer)
   timer = null
   close()

@@ -81,3 +81,22 @@ test('the answer carries the name and the address', () => {
   // oxlint-disable-next-line unicorn/no-useless-spread -- turns bytes into a plain array
   assert.deepEqual([...reply.slice(-6)], [0, 4, 192, 168, 1, 40])
 })
+
+test('addressInAnswer reads the address another computer gives for the name', async () => {
+  const { addressInAnswer, addressQuestion, addressReply } = await import('../src/shared/mdns')
+  assert.equal(addressInAnswer(addressReply('lume.local', '192.168.1.20'), 'lume.local'), '192.168.1.20')
+  assert.equal(addressInAnswer(addressReply('other.local', '192.168.1.21'), 'lume.local'), null)
+  // A question is not an answer, and a cut packet does not crash.
+  assert.equal(addressInAnswer(addressQuestion('lume.local'), 'lume.local'), null)
+  assert.equal(addressInAnswer(addressReply('lume.local', '192.168.1.20').slice(0, 25), 'lume.local'), null)
+})
+
+test('addressQuestion is understood by asksForAddress', async () => {
+  const { addressQuestion, asksForAddress } = await import('../src/shared/mdns')
+  assert.equal(asksForAddress(addressQuestion('lume.local'), 'lume.local'), true)
+})
+
+test('a goodbye (no time left) is not an answer that holds the name', async () => {
+  const { addressInAnswer, addressReply } = await import('../src/shared/mdns')
+  assert.equal(addressInAnswer(addressReply('lume.local', '192.168.1.20', 0), 'lume.local'), null)
+})

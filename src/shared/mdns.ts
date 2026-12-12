@@ -1,6 +1,6 @@
 /**
  * The minimum of mDNS needed to be found as lume.local where dns-sd is missing (Windows):
- * only one question is answered, «what is the address of this name?».
+ * one question is answered and one is asked, «what is the address of this name?».
  */
 /** DNS record type A. */
 const A_RECORD = 1
@@ -99,4 +99,53 @@ export function addressReply(name: string, address: string, seconds = 120): Uint
     4,
     ...address.split('.').map(Number)
   ])
+}
+
+/**
+ * Builds a question «what is the address of this name?», as a computer asks it on the network.
+ *
+ * @param name The name to ask for, e.g. 'lume.local'.
+ * @returns The packet to send.
+ */
+export function addressQuestion(name: string): Uint8Array {
+  const encoded = name.split('.').flatMap((label) => [label.length, ...Array.from(label, (c) => c.charCodeAt(0))])
+  return new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...encoded, 0, 0, A_RECORD, 0, 1])
+}
+
+/**
+ * Reads an answer and says which address it gives for a name.
+ *
+ * @param packet The raw packet from the network.
+ * @param name The name we are interested in.
+ * @returns The IPv4 address in dotted form, or null if the packet does not give one for that name.
+ */
+export function addressInAnswer(packet: Uint8Array, name: string): string | null {
+  if (packet.length < 12 || !(packet[2] & 0x80)) return null
+  const questions = (packet[4] << 8) | packet[5]
+  const answers = (packet[6] << 8) | packet[7]
+  let offset = 12
+  for (let i = 0; i < questions; i += 1) {
+    const read = readName(packet, offset)
+    if (!read) return null
+    offset = read.dopo + 4
+  }
+  for (let i = 0; i < answers; i += 1) {
+    const read = readName(packet, offset)
+    if (!read || read.dopo + 10 > packet.length) return null
+    const type = (packet[read.dopo] << 8) | packet[read.dopo + 1]
+    const ttl =
+      ((packet[read.dopo + 4] << 24) |
+        (packet[read.dopo + 5] << 16) |
+        (packet[read.dopo + 6] << 8) |
+        packet[read.dopo + 7]) >>>
+      0
+    const length = (packet[read.dopo + 8] << 8) | packet[read.dopo + 9]
+    const data = read.dopo + 10
+    if (data + length > packet.length) return null
+    // A record with no time left is a goodbye: the name is being given up, not held.
+    if (read.nome === name.toLowerCase() && type === A_RECORD && length === 4 && ttl > 0)
+      return Array.from(packet.subarray(data, data + 4)).join('.')
+    offset = data + length
+  }
+  return null
 }
