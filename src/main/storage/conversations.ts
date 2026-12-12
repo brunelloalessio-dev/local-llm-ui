@@ -250,6 +250,14 @@ export function forkConversation(id: string, messageId: string): Conversation | 
   // Every card of the copy, not only the last: an older one still open could add the event twice.
   for (const item of copy.messages)
     if (item.calendarEvent?.state === 'proposed') item.calendarEvent = { ...item.calendarEvent, state: 'dropped' }
+  // A script proposed in the original must not run twice, once per chat.
+  for (const item of copy.messages)
+    if (item.codeRun?.state === 'proposed') item.codeRun = { ...item.codeRun, state: 'dropped' }
+  // Changes to files: a card still open must not be applied from two chats, and «Undo» stays with the original.
+  for (const item of copy.messages) {
+    if (item.patch?.state === 'proposed') item.patch = { ...item.patch, state: 'dropped' }
+    else if (item.patch?.backup) item.patch = { ...item.patch, backup: undefined }
+  }
   // A timer belongs to the chat that set it: the copy must not ring a second time.
   for (const item of copy.messages)
     if (item.timer?.state === 'running') item.timer = { ...item.timer, state: 'cancelled' }

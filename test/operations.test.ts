@@ -65,6 +65,8 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
     calendarOn: false,
     calendarWriteOn: false,
     remindersOn: false,
+    codeRunOn: false,
+    filesWriteOn: false,
     apriAllAvvio: false
   })
   service.saveSettings(
@@ -74,6 +76,8 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
       calendarOn: true,
       calendarWriteOn: true,
       remindersOn: true,
+      codeRunOn: true,
+      filesWriteOn: true,
       calendarUrl: 'https://altro.example/a.ics'
     },
     { remoto: true }
@@ -84,6 +88,9 @@ test('from another device the expiry cannot be shortened and a copy cannot be re
   assert.equal(getSettings().calendarOn, false)
   assert.equal(getSettings().calendarWriteOn, false)
   assert.equal(getSettings().remindersOn, false)
+  // Running code is the computer's own too: a phone cannot switch it on.
+  assert.equal(getSettings().codeRunOn, false)
+  assert.equal(getSettings().filesWriteOn, false)
   assert.equal(getSettings().calendarUrl, '')
   const earlier = snapshot({ remoto: false }).conversations.length
   const copy = { conversations: [], quaderni: [] }

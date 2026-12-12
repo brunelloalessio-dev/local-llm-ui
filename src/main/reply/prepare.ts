@@ -1,6 +1,8 @@
 import { documentBudget, tooLong } from '../../shared/documentParts'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
-import { isCloudModel } from '../../shared/modelLocation'
+import { codeResultNote } from '../../shared/codeRun'
+import { patchResultNote } from '../../shared/patch'
+import { externalService, isCloudModel } from '../../shared/modelLocation'
 import type { ChatStart, Conversation, OllamaMessage, UiMessage } from '../../shared/types'
 import { procedureNote } from '../../shared/prompts'
 import { shortenOldReadings } from '../../shared/oldReadings'
@@ -27,6 +29,8 @@ export type PreparedTurn = {
   inParts: boolean
   /** How many characters of documents fit. */
   budget: number
+  /** What a script printed, added to the message for the model; empty if nothing. */
+  codeNote: string
   /** The short version of the request, used while a document is read in parts. */
   shortRequest: string
 }
@@ -56,7 +60,18 @@ export function prepareTurn(
   if (!request.procedureId && !request.rewrite && conversation.messages.length === 0)
     request.procedureId = getSettings().quaderni.find((item) => item.id === conversation.quadernoId)?.procedureId
   const procedure = getPrompts().find((item) => item.procedure && item.id === request.procedureId)
+  // What a script gave goes with the next message, once, and only to a model that stays here.
+  const lastReply = [...conversation.messages].reverse().find((item) => item.role === 'assistant')
+  const codeNote =
+    lastReply?.codeRun && !request.rewrite && externalService(getSettings(), request.model) === null
+      ? codeResultNote(lastReply.codeRun)
+      : ''
+  if (codeNote && lastReply?.codeRun) lastReply.codeRun = { ...lastReply.codeRun, told: true }
+  const patchNote = request.rewrite ? '' : patchResultNote(lastReply?.patch)
+  if (patchNote && lastReply?.patch) lastReply.patch = { ...lastReply.patch, told: true }
   const note =
+    codeNote +
+    patchNote +
     (request.rewrite ? rewriteNote(request.rewrite) : '') +
     (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
@@ -110,7 +125,7 @@ export function prepareTurn(
   if (photos.length) turn.images = photos
   conversation.transcript.push(turn)
   saveConversation(conversation)
-  return { text, documents, forModel, draft, turn, inParts, budget, shortRequest }
+  return { text, documents, forModel, draft, turn, inParts, budget, shortRequest, codeNote }
 }
 
 /**

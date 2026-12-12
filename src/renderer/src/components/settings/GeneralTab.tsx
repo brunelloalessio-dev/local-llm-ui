@@ -9,6 +9,8 @@ import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
 import { CalendarSetting } from './CalendarSetting'
 import { CalendarFeedSetting } from './CalendarFeedSetting'
+import { CodeRunSetting } from './CodeRunSetting'
+import { FilesWriteSetting } from './FilesWriteSetting'
 import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
 import { MacServiceRow } from './MacServiceRow'
@@ -77,6 +79,8 @@ export function GeneralTab() {
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
       </SettingsGroup>
       {onServer && (/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />)}
+      {onServer && <CodeRunSetting />}
+      {onServer && <FilesWriteSetting />}
       {onCheckSetup && (
         <SettingsGroup>
           <LinkRow name={t.controlla.nome} note={t.controlla.nota} onClick={onCheckSetup} />

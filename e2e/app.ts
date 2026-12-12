@@ -26,6 +26,8 @@ export type Extra = {
   calendar?: boolean
   /** The Reminders switch is on, and the open chat has Web on. */
   reminders?: boolean
+  /** Other settings to start with. */
+  settings?: Record<string, unknown>
 }
 
 /** What a test receives. */
@@ -108,7 +110,8 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       // A Mac reads calendarOn. Other computers treat a saved address as the switch.
       ...(extra.calendar && { calendarOn: true, calendarUrl: 'https://calendar.example/a.ics' }),
       ...(extra.reminders && { remindersOn: true }),
-      ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays })
+      ...(extra.retentionDays !== undefined && { retentionDays: extra.retentionDays }),
+      ...extra.settings
     },
     conversations: [
       {

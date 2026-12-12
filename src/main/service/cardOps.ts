@@ -1,0 +1,51 @@
+import type { OperationName } from '../../shared/operations'
+import { boundedText } from '../../shared/validate'
+import { decideEvent } from '../eventDecision'
+import { decidePlan } from '../planDecision'
+import { decideRevision } from '../revisionDecision'
+import { cancelTimer } from '../timers'
+import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
+
+/**
+ * Answering the cards under an answer: a plan, a timer, a Calendar event and a revised text.
+ *
+ * @returns those handlers
+ */
+export function cardOps(): Partial<Record<OperationName, Handler>> {
+  return {
+    decidiPiano: (body, caller) => {
+      const ok = decidePlan(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.scelta === 'vai' ? 'vai' : 'no'
+      )
+      return { ok, state: snapshot(caller) }
+    },
+
+    annullaTimer: (body, caller) => {
+      const ok = cancelTimer(boundedText(body.conversationId, 80), boundedText(body.messageId, 80))
+      return { ok, state: snapshot(caller) }
+    },
+
+    decidiEvento: async (body, caller) => {
+      const result = await decideEvent(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
+        automationsLocked(caller),
+        onlyWithCode()
+      )
+      return { ...result, state: snapshot(caller) }
+    },
+
+    decidiRevisione: (body, caller) => {
+      const ok = decideRevision(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        Number(body.indice),
+        body.scelta === 'accepted' || body.scelta === 'rejected' ? body.scelta : 'pending'
+      )
+      return { ok, state: snapshot(caller) }
+    }
+  }
+}

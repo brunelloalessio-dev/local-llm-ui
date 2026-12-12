@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook } from '../../../shared/notebooks'
+import type { RevisionDecision } from '../../../shared/revision'
 import type { Conversation, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
@@ -185,6 +186,61 @@ export function useChatActions({
   }
 
   /**
+   * Answers the card of a script the last answer proposed: runs it (the answer comes when it ends) or drops it.
+   *
+   * @param messageId The answer carrying the card.
+   * @param choice Run it, or drop it.
+   * @returns What went wrong, empty if it went well.
+   */
+  async function decideCode(messageId: string, choice: 'esegui' | 'no'): Promise<string> {
+    if (!active || !window.lume.runCode) return ''
+    try {
+      const result = await window.lume.runCode(active.id, messageId, choice)
+      mergeSnapshot(result.state)
+      return result.ok ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
+   * Answers the card of changes to files the last answer proposed: writes them, puts the old text back, or drops them.
+   *
+   * @param messageId The answer carrying the card.
+   * @param choice Apply, undo what was applied, or drop.
+   * @returns What went wrong, empty if it went well.
+   */
+  async function decidePatch(messageId: string, choice: 'applica' | 'annulla' | 'no'): Promise<string> {
+    if (!active || !window.lume.decidePatch) return ''
+    try {
+      const result = await window.lume.decidePatch(active.id, messageId, choice)
+      mergeSnapshot(result.state)
+      return result.ok ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
+   * Records what was decided about a change of a revised text.
+   *
+   * @param messageId The answer carrying the revision.
+   * @param index The change, or -1 for all of them.
+   * @param decision Accepted, rejected, or back to pending.
+   * @returns What went wrong, empty if it went well.
+   */
+  async function decideRevision(messageId: string, index: number, decision: RevisionDecision): Promise<string> {
+    if (!active) return ''
+    try {
+      const result = await window.lume.decidiRevisione(active.id, messageId, index, decision)
+      mergeSnapshot(result.state)
+      return result.ok ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
    * Answers a plan that waits for a yes.
    *
    * @param messageId The answer carrying it.
@@ -243,6 +299,9 @@ export function useChatActions({
     decideMemory,
     decideAutomation,
     decideEvent,
+    decideCode,
+    decidePatch,
+    decideRevision,
     decidePlan,
     mutate
   }

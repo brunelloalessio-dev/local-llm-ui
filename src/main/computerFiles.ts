@@ -17,6 +17,7 @@ import { getSettings } from './store'
 import { FILE_MAX, PATHS_AT_ONCE } from '../shared/limits'
 import { computerTexts } from './language'
 import { folderReport } from './folderRead'
+import { grantPath } from './fileGrants'
 
 const PHOTO_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -188,6 +189,8 @@ export async function inspectPaths(
   })
   if (response === 1) return { esito: 'niente' }
   if (response !== 0) return { esito: 'annulla' }
+  // ! Only here: a proposal to change a file may name only what this dialog allowed.
+  for (const item of found) grantPath(item.percorso, item.cartella ? 'folder' : 'file')
 
   const items: Extract<InspectedFiles, { esito: 'letti' }>['elementi'] = []
   for (const item of found) {

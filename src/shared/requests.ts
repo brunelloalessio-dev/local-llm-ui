@@ -125,6 +125,8 @@ const CHECKS: Record<keyof Settings, Check> = {
   quickShortcut: isQuickShortcut,
   calendarOn: isBoolean,
   calendarWriteOn: isBoolean,
+  codeRunOn: isBoolean,
+  filesWriteOn: isBoolean,
   remindersOn: isBoolean,
   soloMac: isBoolean,
   richiediCodice: isBoolean,

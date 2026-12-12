@@ -66,6 +66,11 @@ html.light .markdown code {
   color: rgb(7 89 133);
 }
 
+/* The glow of the new chat is drawn to be added to a dark page (`mix-blend-screen`); on a light page that adds nothing, so there it darkens instead. */
+html.light canvas.mix-blend-screen {
+  mix-blend-mode: multiply;
+}
+
 /* The setting "less movement" switches every animation and transition off, as the system option does. */
 html.less-motion *,
 html.less-motion *::before,

@@ -5,6 +5,9 @@ import { AnswerViewContext } from './answerView'
 import { AutomationCard } from './AutomationCard'
 import { EventCard } from './EventCard'
 import { TimerCard } from './TimerCard'
+import { CodeRunCard } from './CodeRunCard'
+import { PatchCard } from './PatchCard'
+import { RevisionCard } from './RevisionCard'
 import { BranchNote } from './BranchNote'
 import { ContinueReply } from './ContinueReply'
 import { FollowUps } from './FollowUps'
@@ -47,6 +50,9 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.automazione && <AutomationCard message={message} />}
         {!streaming && message.calendarEvent && <EventCard message={message} />}
         {message.timer && <TimerCard message={message} />}
+        {!streaming && message.codeRun && <CodeRunCard message={message} />}
+        {!streaming && message.patch && <PatchCard message={message} />}
+        {!streaming && message.revision && <RevisionCard message={message} />}
         <AnswerToolbar />
         <BranchNote />
         <RetryEmpty />

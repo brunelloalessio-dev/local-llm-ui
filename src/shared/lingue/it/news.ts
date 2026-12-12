@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.66.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Un testo da rivedere si apre in un pannello accanto alla chat: accetti o rifiuti ogni modifica.'
+        },
+        {
+          icon: 'share',
+          text: 'Il modello può proporre modifiche ai file che nomini: le applichi tu, e puoi annullare.'
+        },
+        { icon: 'keyboard', text: 'Per un calcolo esatto propone un piccolo programma Python: lo lanci tu.' },
+        { icon: 'quick', text: 'Il tasto con le onde registra una riunione e la trascrive sul Mac.' }
+      ]
+    },
+    {
       v: '1.64.0',
       lines: [
         { icon: 'shortcuts', text: 'C’è il tema chiaro: Impostazioni › Generali › Tema, anche «Come il sistema».' },

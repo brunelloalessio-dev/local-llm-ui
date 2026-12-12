@@ -8,11 +8,16 @@ import { AttachMenu } from './AttachMenu'
 import { CalendarWebNotice } from './CalendarWebNotice'
 import { ChoicePair } from './ChoicePair'
 import { DictationButton } from './DictationButton'
+import { MeetingBar } from './MeetingBar'
+import { MeetingButton } from './MeetingButton'
+import { MeetingContext } from './meetingState'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
 import { ProcedureChip } from './ProcedureChip'
 import { SendButton } from './SendButton'
+import { useAttachments } from './useAttachments'
 import { useDictation } from './useDictation'
+import { useMeeting } from './useMeeting'
 
 /**
  * The box where the message is written: attachments, text, mode and model, Web, reasoning,
@@ -27,6 +32,8 @@ export function Composer() {
   const { onSend } = useMessageBox()
   const [problem, setProblem] = useState('')
   const dictation = useDictation(setProblem)
+  const { addDocuments } = useAttachments(setProblem)
+  const meeting = useMeeting((file) => addDocuments([file]), setProblem)
 
   /** Turns the microphone off and sends the draft. */
   function submit() {
@@ -35,31 +42,35 @@ export function Composer() {
   }
 
   return (
-    <div
-      lang={language}
-      className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
-    >
-      <div className="px-1 pb-1 pt-1 md:hidden">
-        <ChoicePair />
-      </div>
-      <AttachedPhoto />
-      <AttachedDocuments />
-      <ProcedureChip />
-      {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
-      <CalendarWebNotice />
-      <MemoryNotice />
-      <MessageInput onSubmit={submit} onProblem={setProblem} />
-      <div className="flex items-center gap-1 md:px-1">
-        <AttachMenu onProblem={setProblem} />
-        <div className="hidden min-w-0 md:block">
+    <MeetingContext.Provider value={meeting}>
+      <div
+        lang={language}
+        className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
+      >
+        <div className="px-1 pb-1 pt-1 md:hidden">
           <ChoicePair />
         </div>
-        <AnswerFlags />
-        <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
-        <div className="ml-auto md:ml-1">
-          <SendButton onSubmit={submit} />
+        <MeetingBar />
+        <AttachedPhoto />
+        <AttachedDocuments />
+        <ProcedureChip />
+        {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
+        <CalendarWebNotice />
+        <MemoryNotice />
+        <MessageInput onSubmit={submit} onProblem={setProblem} />
+        <div className="flex items-center gap-1 md:px-1">
+          <AttachMenu onProblem={setProblem} />
+          <div className="hidden min-w-0 md:block">
+            <ChoicePair />
+          </div>
+          <AnswerFlags />
+          <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
+          <MeetingButton />
+          <div className="ml-auto md:ml-1">
+            <SendButton onSubmit={submit} />
+          </div>
         </div>
       </div>
-    </div>
+    </MeetingContext.Provider>
   )
 }

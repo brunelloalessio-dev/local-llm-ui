@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.66.0 — 2026-12-12
+
+- **Rivedere un testo, una modifica alla volta:** allega o incolla un testo e chiedi di correggerlo, accorciarlo, renderlo più formale. Sotto la risposta compare una scheda e, accanto alla chat, un pannello con il testo e le differenze parola per parola: accetti o rifiuti ogni modifica (✓ ✗), poi copi il testo o lo salvi in Word. Il testo cambia solo con quello che hai accettato.
+- **Modifiche ai file, con il tuo sì:** se nomini un file nel messaggio (si apre il solito permesso), il modello può proporre di cambiarlo. Una scheda elenca i file con le righe aggiunte e tolte, «Vedi» mostra le differenze, «Applica» scrive. «Annulla» rimette il testo di prima, purché il file non sia stato toccato nel frattempo. Si accende in Impostazioni › Generali, solo dal computer.
+- **Programmi Python proposti dal modello:** per un calcolo esatto il modello può proporre un piccolo programma; lo vedi e lo lanci tu con «Esegui», e l'uscita compare nella scheda e arriva al modello con il messaggio dopo. Sul Mac non usa la rete e non scrive fuori da una cartella temporanea; si ferma dopo 15 secondi. Spento di partenza, solo dal computer e con un modello che resta qui.
+- **Registrare una riunione:** il tasto con le onde accanto al microfono registra dal microfono del Mac (fino a 90 minuti), poi trascrive sul computer e prepara la richiesta di riassunto con le cose da fare.
+- **Tema chiaro più curato:** la luce della chat nuova si vede anche sul chiaro.
+
 ## 1.65.0 — 2026-12-12
 
 - **Perché «Fioca»:** in Impostazioni, in fondo, e come ultimo passo del primo avvio, una spiegazione del nome: *fioca* vuol dire debole, come una luce che resta accesa. «Una luce fioca è meglio del buio.»

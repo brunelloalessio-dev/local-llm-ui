@@ -24,6 +24,7 @@ const MUTATING: OperationName[] = [
   'valutaRisposta',
   'decidiAutomazione',
   'decidiEvento',
+  'decidiRevisione',
   'annullaTimer',
   'decidiPiano',
   'patchConversation',

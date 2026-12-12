@@ -183,6 +183,15 @@ With the **Plan** button (next to Web and Reasoning, in Chat only) the model wri
 - **Diagrams.** A «mermaid» code block (flow, sequence, pie…) is drawn as a picture; the **code** button shows the text. If the diagram has an error, the code stays. All on the computer.
 - **Memory.** Besides proposing new lines, the model can propose to **rewrite** or **remove** a line of the «things to remember» note, for example if you say you moved. A card under the answer shows what changes: the note changes only with **Tieni** (keep).
 
+## Texts to revise, changes to files and programs
+
+Four things the model **proposes** and that start only with a click of yours.
+
+- **Revising a text.** Attach or paste a text (a few sentences at least) and ask to fix it or rewrite it. A card appears under the answer; **Open the revision** shows the text beside the chat with the differences word by word. ✓ accepts a change, ✗ rejects it, ↺ puts it back on hold; **Accept all** and **Reject all** cover all of them. The text at the bottom has only the accepted changes: **Copy the text** or **Save as Word** (from the computer). It works on the phone too, where the panel covers the chat.
+- **Changes to files.** In **Settings › General**, on the computer only, switch on “File changes proposed by the model”. Then write the path of the file in the message (as in [Files and folders on the computer](#files-and-folders-on-the-computer)): the model may propose to change it, but only the files you have just allowed. The card says how many files and lines change; **View** shows the differences, **Apply** writes. All or nothing: if a file has changed meanwhile, none is written. **Undo** puts the old text back, but only if the file has not been touched since; the old copies are kept for 30 days. Not from the phone.
+- **Python programs.** In **Settings › General**, on the computer only, switch on “Programs proposed by the model”. For a calculation or a data clean-up the model proposes a small program; **Run** starts it, **Not now** drops it. On the Mac the program cannot use the network or write outside a temporary folder, and stops after 15 seconds; on Windows it only has the temporary folder and the time limit, so read the code carefully. It can read the computer's files, like any program. The output shows in the card and goes to the model with your next message. Only with a model that stays on the computer, and only from the window.
+- **Recording a meeting.** The waves button, beside the microphone (window only), records from the Mac's microphone for up to 90 minutes; macOS asks for permission the first time. **Stop and transcribe** attaches the recording, transcribed on the computer like a voice memo, with the summary request already written. The sound never leaves the computer.
+
 ## External tools
 
 In **Settings › Tools** (computer window only) you add programs that speak [MCP](https://modelcontextprotocol.io): a name and the command that starts them, for example `npx -y …`. Of what they offer, you switch on only the functions you want, at most 12 together (and 5 programs).

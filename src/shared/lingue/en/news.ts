@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.66.0',
+      lines: [
+        { icon: 'steps', text: 'A text to revise opens in a panel beside the chat: you accept or reject each change.' },
+        { icon: 'share', text: 'The model can propose changes to files you name: you apply them, and you can undo.' },
+        { icon: 'keyboard', text: 'For an exact calculation it proposes a small Python program: you run it.' },
+        { icon: 'quick', text: 'The waves button records a meeting and transcribes it on the Mac.' }
+      ]
+    },
+    {
       v: '1.64.0',
       lines: [
         { icon: 'shortcuts', text: 'There is a light theme: Settings › General › Theme, also “Like the system”.' },

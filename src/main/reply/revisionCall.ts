@@ -1,0 +1,81 @@
+// The tool that proposes a revised text: it only draws a card above the answer and fills the panel.
+import { REVISION_CHARS_MAX } from '../../shared/limits'
+import { attachmentsOf } from '../../shared/attachments'
+import { REVISION_TOOL, revisionFromArgs } from '../../shared/revision'
+import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
+import type { ToolDef } from '../ollama'
+
+/** The function offered together with the other tools of a chat. */
+export const REVISION_TOOLS: ToolDef[] = [
+  {
+    type: 'function',
+    function: {
+      name: REVISION_TOOL,
+      description:
+        'Mostra all’utente, in un pannello accanto alla chat, la tua versione rivista di un testo che ha allegato o incollato, con le differenze una per una: lui accetta o rifiuta ogni modifica. Usala quando chiede di correggere, riscrivere, accorciare, rendere più formale o migliorare un testo suo. Non per rispondere a domande sul testo.',
+      parameters: {
+        type: 'object',
+        properties: {
+          testo: {
+            type: 'string',
+            description: `Il testo rivisto per intero (non solo le parti cambiate), al massimo ${REVISION_CHARS_MAX} caratteri. Cambia solo quello che serve alla richiesta e lascia il resto identico.`
+          }
+        },
+        required: ['testo']
+      }
+    }
+  }
+]
+
+/** Whether a call is the revision tool. */
+export const isRevisionCall = (call: OllamaToolCall): boolean => call.function.name === REVISION_TOOL
+
+/** Shortest message that counts as a pasted text, in characters. */
+const PASTED_MIN = 120
+
+/**
+ * The last thing the person gave to work on: the documents of their last message, else the message
+ * itself when it is long enough to be a pasted text.
+ *
+ * @param conversation - the chat
+ * @returns the name and the text, or null when there is nothing to revise
+ */
+export function textToRevise(conversation: Conversation): { name: string; text: string; cut: boolean } | null {
+  const last = [...conversation.messages].reverse().find((item) => item.role === 'user')
+  if (!last) return null
+  const documents = attachmentsOf(last)
+  if (documents.length) {
+    const [first] = documents
+    return { name: first.nome, text: first.testo, cut: Boolean(first.tagliato) }
+  }
+  return last.content.length >= PASTED_MIN ? { name: '', text: last.content, cut: false } : null
+}
+
+/**
+ * Compares the revised text with the original, fills the card and tells the model.
+ * One card per answer.
+ *
+ * @param call - the call of the model
+ * @param context - the chat and the answer being written
+ * @returns true, so that the caller goes on with the next call
+ */
+export function runRevisionCall(call: OllamaToolCall, context: { conversation: Conversation; draft: UiMessage }): true {
+  const { conversation, draft } = context
+  const source = textToRevise(conversation)
+  let answer: string
+  if (draft.revision) answer = 'C’è già una revisione in questa risposta: ne propone una alla volta.'
+  else if (!source) answer = 'Non riuscito: non c’è un testo da rivedere. Chiedi all’utente di allegarlo o incollarlo.'
+  else if (source.cut)
+    answer = 'Non riuscito: il documento è troppo lungo e non è stato letto per intero. Dillo all’utente.'
+  else {
+    const parsed = revisionFromArgs(call.function.arguments || {}, source.text, source.name)
+    if ('errore' in parsed) answer = `Non riuscito: ${parsed.errore}`
+    else {
+      draft.revision = parsed.revision
+      answer =
+        'Revisione mostrata all’utente nel pannello accanto alla chat, con le modifiche una per una. Scrivi una frase su cosa hai cambiato: non ripetere il testo.'
+    }
+  }
+  conversation.transcript.push({ role: 'tool', tool_name: REVISION_TOOL, content: answer })
+  return true
+}

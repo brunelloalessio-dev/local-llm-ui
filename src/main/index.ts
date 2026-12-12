@@ -7,6 +7,8 @@
 import { killVoice } from './voice'
 import './audioText'
 import './iphoneScan'
+import './codeDecision'
+import './patchDecision'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,

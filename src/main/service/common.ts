@@ -24,6 +24,8 @@ export const SERVER_ONLY_FIELDS = [
   'quickShortcut',
   'calendarOn',
   'calendarWriteOn',
+  'codeRunOn',
+  'filesWriteOn',
   'remindersOn',
   'retentionDays',
   'autoCopyFolder'

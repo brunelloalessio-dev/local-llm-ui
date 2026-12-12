@@ -5,6 +5,10 @@ import { tools } from './en/tools'
 import { automations } from './en/automations'
 import { reminders } from './en/reminders'
 import { calendar } from './en/calendar'
+import { code } from './en/code'
+import { patch } from './en/patch'
+import { revision } from './en/revision'
+import { meeting } from './en/meeting'
 import { chat } from './en/chat'
 import { checklist } from './en/checklist'
 import { computer } from './en/computer'
@@ -27,6 +31,10 @@ import { casella, allegati, dettatura } from './en/composer'
 export const en: Testi = {
   nome: 'English',
   quick,
+  code,
+  patch,
+  revision,
+  meeting,
   usage,
   chiEntra,
   primeScelte: {

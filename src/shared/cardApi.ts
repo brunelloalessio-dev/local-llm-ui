@@ -1,0 +1,24 @@
+// What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { PatchChoice } from './patch'
+import type { RevisionDecision } from './revision'
+import type { AutomationResult } from './types'
+
+/** Answers to the cards a model can draw under its answer. Each gives back the state, as the other cards do. */
+export type CardApi = {
+  /** Cancels a timer still running. */
+  annullaTimer: (conversationId: string, messageId: string) => Promise<AutomationResult>
+  /** Answers the card of a proposed Calendar event: add it or drop it. */
+  decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
+  decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
+  /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
+  decidiRevisione: (
+    conversationId: string,
+    messageId: string,
+    indice: number,
+    scelta: RevisionDecision
+  ) => Promise<AutomationResult>
+  /** Runs, or drops, the script of a card. Only in the window: never from another device. */
+  runCode?: (conversationId: string, messageId: string, choice: 'esegui' | 'no') => Promise<AutomationResult>
+  /** Applies, undoes or drops the changes of a card. Only in the window: never from another device. */
+  decidePatch?: (conversationId: string, messageId: string, choice: PatchChoice) => Promise<AutomationResult>
+}

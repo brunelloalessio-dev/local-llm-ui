@@ -45,7 +45,7 @@ export function WhatsNew() {
           {editions.map((edition) => (
             <li key={edition.v} className="space-y-4">
               {editions.length > 1 && (
-                <p className="novita pl-11 text-xs font-medium text-amber-200/70" style={after(turn)}>
+                <p className="novita pl-11 text-xs font-medium text-amber-100/80" style={after(turn)}>
                   {edition.v}
                 </p>
               )}
@@ -69,7 +69,7 @@ export function WhatsNew() {
             <button
               type="button"
               onClick={() => void window.lume.openExternal(RELEASES_URL)}
-              className="underline underline-offset-2 hover:text-white/80"
+              className="underline underline-offset-2 hover:text-white"
             >
               {t.older}
             </button>

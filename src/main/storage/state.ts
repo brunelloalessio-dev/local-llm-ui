@@ -17,6 +17,8 @@ export let data: PersistedState = {
     quickShortcut: 'default',
     calendarOn: false,
     calendarWriteOn: false,
+    codeRunOn: false,
+    filesWriteOn: false,
     remindersOn: false,
     soloMac: false,
     richiediCodice: false,

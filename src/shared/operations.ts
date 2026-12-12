@@ -83,6 +83,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/evento',
     corpo: fields('conversationId', 'messageId', 'scelta')
   },
+  decidiRevisione: {
+    metodo: 'POST',
+    percorso: '/api/conversations/revisione',
+    corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
+  },
   setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
   patchConversation: {
     metodo: 'POST',

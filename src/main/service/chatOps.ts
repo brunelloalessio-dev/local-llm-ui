@@ -1,6 +1,5 @@
 import type { OperationName } from '../../shared/operations'
 import { readChatTag } from '../../shared/chatTag'
-import { decidePlan } from '../planDecision'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { MODEL_NAME_MAX } from '../../shared/limits'
@@ -8,8 +7,6 @@ import { boundedText } from '../../shared/validate'
 import { compactConversation, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
 import { decideProposal } from '../proposalDecision'
-import { decideEvent } from '../eventDecision'
-import { cancelTimer } from '../timers'
 import {
   createConversation,
   decideMemory,
@@ -27,6 +24,7 @@ import {
   setActive,
   updateSettings
 } from '../store'
+import { cardOps } from './cardOps'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
@@ -126,31 +124,6 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       return { ...result, state: snapshot(caller) }
     },
 
-    decidiPiano: (body, caller) => {
-      const ok = decidePlan(
-        boundedText(body.conversationId, 80),
-        boundedText(body.messageId, 80),
-        body.scelta === 'vai' ? 'vai' : 'no'
-      )
-      return { ok, state: snapshot(caller) }
-    },
-
-    annullaTimer: (body, caller) => {
-      const ok = cancelTimer(boundedText(body.conversationId, 80), boundedText(body.messageId, 80))
-      return { ok, state: snapshot(caller) }
-    },
-
-    decidiEvento: async (body, caller) => {
-      const result = await decideEvent(
-        boundedText(body.conversationId, 80),
-        boundedText(body.messageId, 80),
-        body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
-        automationsLocked(caller),
-        onlyWithCode()
-      )
-      return { ...result, state: snapshot(caller) }
-    },
-
     setActive: (body, caller) => {
       const id = boundedText(body.id)
       // An id that matches no chat is not saved. Empty means no chat is open.
@@ -188,5 +161,5 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
  * @returns the handlers by operation name
  */
 export function chatOps(): Partial<Record<OperationName, Handler>> {
-  return { ...chatStoreOps(), ...chatAnswerOps() }
+  return { ...chatStoreOps(), ...chatAnswerOps(), ...cardOps() }
 }

@@ -6,7 +6,6 @@ import { countSearchCalls, type SearchEffort } from '../../shared/deepSearch'
 import { readInParts } from '../documentReader'
 import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
-import { notebookNote, notebookOf } from '../../shared/notebooks'
 import {
   LIMITS,
   type ChatStart,
@@ -16,7 +15,7 @@ import {
   type Settings
 } from '../../shared/types'
 import { streamChat, toolsFor, type StreamResult } from '../ollama'
-import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB, systemPrompt } from '../prompts'
+import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
 import { type Emit, finishReply } from './running'
 import { assistantMessage } from './request'
@@ -26,10 +25,19 @@ import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
 import { DELEGATE_TOOLS, isDelegateCall, runDelegateCall } from './delegateCall'
 import { TIMER_TOOLS, isTimerCall, runTimerCall } from './timerCall'
+import {
+  canAsk,
+  cardTools,
+  dropCodeNoteIfOnline,
+  cardsOffered,
+  externalTools,
+  runCardCall,
+  systemOf
+} from './turnSetup'
 import { recordUse } from '../usageStats'
 import { notesToolsFor, isNotesCall, runNotesCall } from './notesCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
-import { offeredTools, type OfferedTool } from '../mcp/offer'
+import type { OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { finishError, aborted, markStopped } from './outcome'
@@ -47,7 +55,7 @@ type Step = 'stop' | 'break' | 'next'
  * The reply while the model is working. The fields change in place: the abort listener and the
  * rounds share this one object, so a Stop sees the same partial answer the stream is writing.
  */
-type Live = {
+export type Live = {
   emit: Emit
   request: ChatStart
   controller: AbortController
@@ -57,6 +65,7 @@ type Live = {
   documents: PreparedTurn['documents']
   /** The user message in the model's context. A long document fills it in later. */
   userTurn: PreparedTurn['turn']
+  codeNote: string
   inParts: boolean
   budget: number
   shortRequest: string
@@ -74,6 +83,8 @@ type Live = {
   reminders: CalendarBlock | null
   /** The model may propose an event for the Calendar in this reply. */
   events: boolean
+  /** Which cards the model may draw in this reply: a script to run, changes to files. */
+  cards: { code: boolean; patch: boolean; revision: boolean }
   /** The plan comes first: nothing else runs until the person says yes. */
   planOnly: boolean
   pythonBroken: boolean
@@ -118,6 +129,7 @@ function startLive(
     forModel: prepared.forModel,
     documents: prepared.documents,
     userTurn: prepared.turn,
+    codeNote: prepared.codeNote,
     inParts: prepared.inParts,
     budget: prepared.budget,
     shortRequest: prepared.shortRequest,
@@ -132,6 +144,7 @@ function startLive(
     calendar: 'off',
     reminders: 'off',
     events: false,
+    cards: { code: false, patch: false, revision: false },
     planOnly: false,
     pythonBroken: false,
     toolsAllowed: Boolean(prepared.tools),
@@ -209,55 +222,6 @@ function fail(live: Live, message: string): void {
 }
 
 /**
- * The instructions for this reply. They depend on server, model, Web and the external programs
- * offered, never on the time or on counters: Ollama would reread the whole chat at every message.
- *
- * @param live - the reply, with settings already known
- * @param settings - the settings just read
- * @param status - how the server is doing
- * @returns the system prompt
- */
-function systemOf(live: Live, settings: Settings, status: OllamaStatus): string {
-  const notebook = notebookOf(settings, live.conversation.quadernoId)
-  return systemPrompt(
-    live.request.mode,
-    live.request.webSearch,
-    notebook ? notebook.nota : notebookNote(settings, live.conversation.quadernoId),
-    notebook?.consegna,
-    notebook?.fonti,
-    externalService(settings, live.request.model, status.remoti) !== null,
-    live.canPropose,
-    live.external.length > 0,
-    settings.deepSearch
-  )
-}
-
-/**
- * Whether this reply can stop on a card: a chat message written in the computer's window, the only
- * place where the buttons work. Without it, what needs a question stays closed with Web on.
- *
- * @param live - the reply
- */
-function canAsk(live: Live): boolean {
-  const { request, conversation } = live
-  return live.toolsAllowed && request.mode === 'chat' && !request.rewrite && !conversation.automatic
-}
-
-/**
- * The external functions for this reply. None with a model that is not kept here, in automations
- * or from another device. With web search each call asks first: see `runMcpCall`.
- *
- * @param live - the reply
- * @param settings - the settings just read
- * @param status - how the server is doing
- * @returns the functions switched on
- */
-async function externalTools(live: Live, settings: Settings, status: OllamaStatus): Promise<OfferedTool[]> {
-  const here = externalService(settings, live.request.model, status.remoti) === null
-  return canAsk(live) && here ? offeredTools(live.controller.signal) : []
-}
-
-/**
  * Tells the screen that the answer has started, then asks the server how it is.
  * On Stop during the check, returns without closing again: the listener already did.
  *
@@ -280,6 +244,8 @@ async function openAndCheck(live: Live): Promise<boolean> {
   live.calendar = calendarBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
   live.reminders = remindersBlock(checked.settings, live.request.model, checked.status.remoti, closedByWeb)
   live.events = live.canPropose && calendarWriteOn(checked.settings)
+  live.cards = cardsOffered(live, checked.settings, checked.status)
+  dropCodeNoteIfOnline(live, checked.settings, checked.status)
   live.coldStart = checked.coldStart
   const text = live.coldStart ? computerTexts().activity.loading(live.request.model) : 'Scrivo…'
   live.emit({ type: 'activity', conversationId: live.conversation.id, text })
@@ -360,7 +326,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       ...live.external.map((offered) => offered.def),
       ...notesToolsFor(live.conversation),
       // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
-      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : [])
+      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : []),
+      ...cardTools(live)
     ],
     {
       signal: live.controller.signal,
@@ -428,6 +395,8 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   }
   if (conversation.automatic && isNotesCall(call)) return runNotesCall(call, conversation)
   if (live.canPropose && isTimerCall(call)) return runTimerCall(call, context)
+  const card = runCardCall(live, call, context)
+  if (card) return card
   if (live.canPropose && live.web && isDelegateCall(call))
     return runDelegateCall(call, { ...context, model: live.request.model })
   const offered = live.external.find((item) => item.name === call.function.name)

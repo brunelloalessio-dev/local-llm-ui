@@ -130,6 +130,22 @@ export const TIMER_MIN_MINUTES = 1
 export const TIMER_MAX_MINUTES = 7 * 1440
 export const TIMER_TEXT_MAX = 200
 export const TIMER_MAX_RUNNING = 10
+/** Code the model proposes to run: longest script, longest wait, and the output kept (card and model's context). */
+export const CODE_MAX_CHARS = 8000
+export const CODE_TIMEOUT_MS = 15_000
+export const CODE_OUTPUT_MAX = 4000
+/** A meeting recorded from the microphone: the longest one in minutes, and the sample rate it is kept at (enough for speech). */
+export const MEETING_MAX_MINUTES = 90
+export const MEETING_SAMPLE_RATE = 16_000
+/** Changes the model proposes to files: files and edits per proposal, and the longest text to find or to put in. */
+export const PATCH_FILES_MAX = 5
+export const PATCH_EDITS_MAX = 10
+export const PATCH_TEXT_MAX = 6000
+/** Files and folders the window allowed in this run, remembered so that a proposal can name them. */
+export const GRANTED_PATHS_MAX = 200
+/** A text the model revises: the longest original or revised version, and the most cells the word comparison may fill. */
+export const REVISION_CHARS_MAX = 30_000
+export const REVISION_DIFF_CELLS_MAX = 4_000_000
 /** The model's proposals for the memory note: longest line, and most lines added, changed or removed at once. */
 export const MEMORY_LINE_MAX = 200
 export const MEMORY_CHANGES_MAX = 6

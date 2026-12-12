@@ -1,6 +1,10 @@
 import type { SceltaLingua } from './lingue/index'
 import type { QuickShortcut } from './quickShortcut'
 import type { TimerOnMessage } from './timer'
+import type { CodeOnMessage } from './codeRun'
+import type { PatchOnMessage } from './patch'
+import type { RevisionOnMessage } from './revision'
+import type { CardApi } from './cardApi'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ProposalOnMessage } from './automationProposal'
@@ -75,6 +79,10 @@ export type Settings = {
   calendarOn: boolean
   /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
   calendarWriteOn: boolean
+  /** The model may propose small Python scripts; each one runs only after a click on a card. Off to begin with, only on this computer, never with an online model. */
+  codeRunOn: boolean
+  /** The model may propose changes to the files named in the message; each needs a click on a card. Off to begin with, only on this computer. */
+  filesWriteOn: boolean
   /** The model may read the reminders still to do in the Reminders app. Off to begin with, only on this computer, never with an online model. */
   remindersOn: boolean
   /** Off: port 8787 is on the home network. On: only this computer. */
@@ -174,6 +182,12 @@ export type UiMessage = {
   calendarEvent?: EventOnMessage
   /** A timer the model set in this answer. */
   timer?: TimerOnMessage
+  /** A script the model proposed to run in this answer, and what came out. */
+  codeRun?: CodeOnMessage
+  /** Changes to files the model proposed in this answer, and what was decided. */
+  patch?: PatchOnMessage
+  /** A revised text the model proposed in this answer, and what was decided for each change. */
+  revision?: RevisionOnMessage
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
   /** Earlier answers to the same turn, most recent last. */
@@ -433,7 +447,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  * Everything the interface can ask of the computer (`window.lume`).
  * ! The same names are used over the network: see operations.ts.
  */
-export type LumeApi = {
+export type LumeApi = CardApi & {
   getState: () => Promise<PersistedState>
   saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
   ollamaStatus: () => Promise<OllamaStatus>
@@ -454,11 +468,6 @@ export type LumeApi = {
     messageId: string,
     scelta: 'crea' | 'no' | 'cambia'
   ) => Promise<AutomationResult>
-  /** Answers the card of a proposed Calendar event: add it or drop it. */
-  /** Cancels a timer still running; the answer is the state, as for the other cards. */
-  annullaTimer: (conversationId: string, messageId: string) => Promise<AutomationResult>
-  decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
-  decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   decidiMemoria: (conversationId: string, messageId: string, keep: boolean) => Promise<PersistedState>
   /** Marks an answer as good or to improve; `none` takes the mark away. Nothing leaves the computer. */
   valutaRisposta: (conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none') => Promise<PersistedState>

@@ -1,6 +1,7 @@
 // What the chat screen receives from the app, sliced by topic so that no component has to pass it down.
 // The app provides each slice; a component takes only the ones it needs.
 import { createContext, useContext, type Context } from 'react'
+import type { RevisionDecision } from '../../../../shared/revision'
 import type { Attachment, Conversation, OllamaStatus, Rewrite, UiMessage } from '../../../../shared/types'
 
 /** The open chat and what the model is doing in it. */
@@ -80,6 +81,12 @@ export type ChatCommands = {
   onAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   /** Answers the card of a proposed Calendar event. Gives back what went wrong, empty if nothing. */
   onEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
+  /** Answers the card of a proposed script. Gives back what went wrong, empty if nothing. */
+  onCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
+  /** Answers the card of proposed changes to files. Gives back what went wrong, empty if nothing. */
+  onPatch: (messageId: string, choice: 'applica' | 'annulla' | 'no') => Promise<string>
+  /** Decides a change of a revised text (index -1: all of them). Gives back what went wrong, empty if nothing. */
+  onRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
   /** Answers a plan that waits for a yes. */
   onPlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   /** Shortens the context. */

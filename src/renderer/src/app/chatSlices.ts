@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
+import type { RevisionDecision } from '../../../shared/revision'
 import type { Attachment, Conversation, OllamaStatus, PersistedState, Rewrite, Settings } from '../../../shared/types'
 import type { ChatAlerts, ChatChoices, ChatCommands, MessageBox, OpenChat } from '../components/chat/conversation'
 import type { ChatList, FooterState } from '../components/sidebar/sidebarState'
@@ -126,6 +127,9 @@ type Actions = {
   decideMemory: (keep: boolean) => Promise<void>
   decideAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   decideEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
+  decideCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
+  decidePatch: (messageId: string, choice: 'applica' | 'annulla' | 'no') => Promise<string>
+  decideRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
   decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   compact: () => Promise<void>
 }
@@ -186,6 +190,9 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
       return problem
     },
     onEvent: (messageId, choice) => app.decideEvent(messageId, choice),
+    onCode: (messageId, choice) => app.decideCode(messageId, choice),
+    onPatch: (messageId, choice) => app.decidePatch(messageId, choice),
+    onRevision: (messageId, index, decision) => app.decideRevision(messageId, index, decision),
     onPlan: (messageId, choice) => app.decidePlan(messageId, choice),
     onCompact: () => void app.compact()
   }
@@ -274,6 +281,10 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     decideAutomation: (messageId, choice) =>
       live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),
     decideEvent: (messageId, choice) => live.current?.actions.decideEvent(messageId, choice) ?? Promise.resolve(''),
+    decideCode: (messageId, choice) => live.current?.actions.decideCode(messageId, choice) ?? Promise.resolve(''),
+    decidePatch: (messageId, choice) => live.current?.actions.decidePatch(messageId, choice) ?? Promise.resolve(''),
+    decideRevision: (messageId, index, decision) =>
+      live.current?.actions.decideRevision(messageId, index, decision) ?? Promise.resolve(''),
     decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(false),
     compact: () => live.current?.actions.compact() ?? Promise.resolve()
   }
