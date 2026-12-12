@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.68.1 — 2026-12-12
+
+- **Chat temporanea più a portata di mano:** il fantasmino compare anche in alto a destra nella chat, accanto al tasto «Nuova chat».
+
 ## 1.68.0 — 2026-12-12
 
 - **Chat temporanea:** accanto a «Nuova chat» c'è un fantasmino. Apre una chat che non si salva da nessuna parte e sparisce quando ne apri un'altra o chiudi Fioca. Il fantasma ti segue con lo sguardo e batte le palpebre.
