@@ -183,7 +183,7 @@ export const impostazioni: Testi['impostazioni'] = {
     automaticaIcloud: 'Use iCloud Drive',
     automaticaIcloudNo: 'iCloud Drive is not on for this Mac.',
     automaticaIcloudAvviso:
-      'In iCloud Drive the copy is not encrypted: anyone who gets into your Apple account can read the chats.',
+      'Unless “Encrypt the chats” is on, the copy in iCloud Drive is plain text: anyone who gets into your Apple account can read the chats.',
     automaticaCambia: 'Change folder',
     automaticaTogli: 'Turn off',
     automaticaSulComputer: 'It is chosen on the computer.',

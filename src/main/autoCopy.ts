@@ -4,7 +4,7 @@ import { homedir } from 'os'
 import { join } from 'path'
 import { copiesToRemove, copyDay, copyFileName, copyNames, isCopyDue } from '../shared/autoCopy'
 import type { AutoCopyStatus } from '../shared/types'
-import { getSettings, exportArchive } from './store'
+import { getSettings, exportArchiveForCopy } from './store'
 
 /** How often the app looks whether a copy is due: the computer may stay on for weeks. */
 const CHECK_EVERY_MS = 60 * 60 * 1000
@@ -52,7 +52,7 @@ export function checkAutoCopy(now = new Date()): void {
     }
     const name = copyFileName(now)
     const target = join(folder, name)
-    writeFileSync(`${target}.tmp`, JSON.stringify(exportArchive()), 'utf8')
+    writeFileSync(`${target}.tmp`, JSON.stringify(exportArchiveForCopy()), 'utf8')
     renameSync(`${target}.tmp`, target)
     for (const old of copiesToRemove([...names, name])) unlinkSync(join(folder, old))
     lastError = ''
@@ -86,7 +86,7 @@ export function startAutoCopy(): void {
 
 /**
  * The folder «Fioca» inside iCloud Drive, made if it is missing. Only on a Mac where iCloud Drive is on.
- * ! The copy is not encrypted: whoever enters the Apple account can read the chats. The screen says so.
+ * ! The copy is in clear unless encryption is on: whoever enters the Apple account can read it. The screen says so.
  *
  * @returns its path, or null where iCloud Drive is not there
  */

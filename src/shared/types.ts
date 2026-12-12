@@ -1,3 +1,4 @@
+import type { EncryptionResult, EncryptionStatus, NewPhrase, SealedFile } from './encryption'
 import type { SceltaLingua } from './lingue/index'
 import type { QuickShortcut } from './quickShortcut'
 import type { TimerOnMessage } from './timer'
@@ -554,7 +555,7 @@ export type LumeApi = CardApi & {
   macServiceState: () => Promise<boolean>
   /** Installs or removes the Services entry; returns whether it is installed afterwards. */
   setMacService: (on: boolean) => Promise<boolean>
-  leggiArchivio: () => Promise<BackupFile>
+  leggiArchivio: () => Promise<BackupFile | SealedFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>
   /** How Fioca is doing: version, model, size of the data, what is on. No chat text. */
@@ -576,6 +577,16 @@ export type LumeApi = CardApi & {
   icloudCopyFolder: () => Promise<string | null>
   /** When the last weekly copy was made and, if it failed, why. Only the window. */
   autoCopyStatus: () => Promise<AutoCopyStatus>
+  /** Encryption of the chats: only the window of the computer reaches it, never the network. */
+  encryption: {
+    status: () => Promise<EncryptionStatus>
+    newPhrase: () => Promise<NewPhrase>
+    enable: (answers: [string, string]) => Promise<EncryptionResult>
+    usePhrase: (phrase: string) => Promise<EncryptionResult>
+    showPhrase: () => Promise<string[] | null>
+    disable: () => Promise<EncryptionResult>
+    openPasswords: () => Promise<boolean>
+  }
   apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
   /** Creates or changes: without an id it is new. From another device only with the code on. */
   salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>

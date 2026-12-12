@@ -1,6 +1,7 @@
 import { useLanguage } from '../../language'
 import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
+import { EncryptionBlock } from './EncryptionBlock'
 import { ErrorLog } from './ErrorLog'
 import { HealthBlock } from './HealthBlock'
 import { UsageStats } from './UsageStats'
@@ -10,7 +11,7 @@ import { isOnServer, useSettingsForm } from './settingsState'
 import { TabPanel } from './TabPanel'
 
 /**
- * The "data" tab: how many days chats are kept, and downloading or restoring a copy.
+ * The "data" tab: how many days chats are kept, their encryption, and downloading or restoring a copy.
  * With no props.
  *
  * @returns the panel of the tab
@@ -39,6 +40,7 @@ export function DataTab() {
           />
         </SettingRow>
       </SettingsGroup>
+      <EncryptionBlock />
       <BackupCopy />
       <AutoCopy />
       <SettingsGroup>

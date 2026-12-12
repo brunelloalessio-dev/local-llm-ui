@@ -6,7 +6,7 @@ import { computerTexts, languageMayHaveChanged } from '../language'
 import { recentErrors } from '../errorLog'
 import { healthReport } from '../health'
 import { clearUsage, usageSummary } from '../usageStats'
-import { exportArchive, importArchive, notebookFile } from '../store'
+import { exportArchiveForCopy, importArchive, notebookFile } from '../store'
 import { searchByMeaning } from '../semanticSearch'
 import { snapshot, type Handler } from './common'
 
@@ -17,7 +17,7 @@ import { snapshot, type Handler } from './common'
  */
 export function archiveOps(): Partial<Record<OperationName, Handler>> {
   return {
-    leggiArchivio: () => exportArchive(),
+    leggiArchivio: () => exportArchiveForCopy(),
     leggiRegistroErrori: () => recentErrors(),
     leggiSalute: () => healthReport(),
     leggiUso: () => usageSummary(),

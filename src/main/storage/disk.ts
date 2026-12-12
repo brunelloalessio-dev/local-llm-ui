@@ -16,6 +16,8 @@ import type { PersistedState, Settings } from '../../shared/types'
 import type { TrashedChat } from '../../shared/trash'
 import { clampSettings } from './settings'
 import { data } from './state'
+import { currentKey, fileText, isLocked } from './dataKey'
+import { openJson, type OpenFailure } from './sealing'
 
 /**
  * The data file.
@@ -159,13 +161,24 @@ function forDisk(): unknown {
 
 /** Writes the state to disk through a temporary file, so a crash cannot leave it half written. */
 export function persist(): void {
+  // ! Chats waiting for their phrase are never overwritten by the empty state in memory.
+  if (isLocked()) return
   copyOfTheDay()
   const dir = app.getPath('userData')
   mkdirSync(dir, { recursive: true })
   const target = filePath()
   const tmp = target + '.tmp'
-  writeFileSync(tmp, JSON.stringify(forDisk(), null, 2), 'utf8')
+  writeFileSync(tmp, fileText(forDisk(), true), 'utf8')
   replaceFile(tmp, target)
+}
+
+/**
+ * The state as it would be written now, in clear: the encryption switch compares it with what it reads back.
+ *
+ * @returns the JSON text of dati.json before encryption
+ */
+export function clearDiskText(): string {
+  return JSON.stringify(forDisk(), null, 2)
 }
 
 /**
@@ -176,7 +189,7 @@ export function persist(): void {
  * @param to - the destination
  * @throws if it still fails
  */
-function replaceFile(from: string, to: string): void {
+export function replaceFile(from: string, to: string): void {
   for (let attempt = 1; ; attempt += 1) {
     try {
       renameSync(from, to)
@@ -207,8 +220,38 @@ function isTrashed(entry: unknown): entry is TrashedChat {
  * @returns the state, or null if it cannot be read or parsed
  */
 export function readData(path: string): PersistedState | null {
+  const read = readDataFile(path)
+  return 'state' in read ? read.state : null
+}
+
+/**
+ * Reads a data file, clear or encrypted, and says why it failed.
+ *
+ * @param path - dati.json or one of its copies
+ * @returns the state, or why not: `nokey` and `otherkey` for an encrypted file this computer cannot open,
+ *   `broken` for anything else (missing, damaged, not JSON)
+ */
+export function readDataFile(path: string): { state: PersistedState } | { why: OpenFailure } {
+  let opened: ReturnType<typeof openJson>
   try {
-    const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<PersistedState>
+    opened = openJson(readFileSync(path, 'utf8'), currentKey())
+  } catch {
+    return { why: 'broken' }
+  }
+  if (!opened.ok) return { why: opened.why }
+  const state = stateFrom(opened.value)
+  return state ? { state } : { why: 'broken' }
+}
+
+/**
+ * The state of a parsed data file.
+ *
+ * @param value - the parsed JSON
+ * @returns the state, or null if it does not have the shape of one
+ */
+function stateFrom(value: unknown): PersistedState | null {
+  try {
+    const parsed = value as Partial<PersistedState>
     const stored = parsed.settings as
       (Settings & { apiKeyCifrata?: string; calendarUrlCifrata?: string; telegramTokenCifrata?: string }) | undefined
     return {

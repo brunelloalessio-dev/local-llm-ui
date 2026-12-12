@@ -19,6 +19,7 @@ import { projects } from './en/projects'
 import { quick } from './en/quick'
 import { telegram } from './en/telegram'
 import { health } from './en/health'
+import { encryption } from './en/encryption'
 import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -35,6 +36,7 @@ export const en: Testi = {
   quick,
   telegram,
   health,
+  encryption,
   code,
   patch,
   revision,

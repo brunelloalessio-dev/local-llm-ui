@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import App from '../../App'
 import { Connect } from './Connect'
+import { LockedChats } from './LockedChats'
 import { linguaDa } from '../../../../shared/lingue/index'
 import { LanguageContext } from '../../language'
 
@@ -11,7 +12,12 @@ import { LanguageContext } from '../../language'
  */
 export function Root() {
   const [ready, setReady] = useState(() => Boolean(window.lume))
-  if (ready) return <App />
+  if (ready)
+    return (
+      <LockedChats>
+        <App />
+      </LockedChats>
+    )
   // Before reaching the computer there are no settings: the language is that of this device.
   return (
     <LanguageContext.Provider value={linguaDa('auto', navigator.language)}>

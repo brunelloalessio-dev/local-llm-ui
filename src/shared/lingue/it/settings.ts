@@ -182,7 +182,7 @@ export const impostazioni = {
     automaticaIcloud: 'Usa iCloud Drive',
     automaticaIcloudNo: 'iCloud Drive non è attivo su questo Mac.',
     automaticaIcloudAvviso:
-      'In iCloud Drive la copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.',
+      'Senza «Cifra le chat» accesa, in iCloud Drive la copia è in chiaro: chi entra nel tuo account Apple può leggere le chat.',
     automaticaCambia: 'Cambia cartella',
     automaticaTogli: 'Spegni',
     automaticaSulComputer: 'Si sceglie sul computer.',

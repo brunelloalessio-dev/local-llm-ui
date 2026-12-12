@@ -9,6 +9,7 @@ import './audioText'
 import './iphoneScan'
 import './codeDecision'
 import './patchDecision'
+import './encryption'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,

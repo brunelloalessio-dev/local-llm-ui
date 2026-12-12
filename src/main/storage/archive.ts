@@ -9,6 +9,9 @@ import type { BackupFile } from '../../shared/types'
 import { clampSettings } from './settings'
 import { data } from './state'
 import { copiesFolder, dayStamp, persist } from './disk'
+import { currentKey, fileText } from './dataKey'
+import { isSealed, unseal } from './sealing'
+import type { SealedFile } from '../../shared/encryption'
 import { dropTemporary, sortedConversations } from './conversations'
 import { computerTexts } from '../language'
 
@@ -69,6 +72,37 @@ export function exportArchive(): BackupFile {
   }
 }
 
+/**
+ * The copy of the chats to hand out («Scarica una copia», the weekly copy): encrypted when encryption is on,
+ * so it opens again only with the phrase.
+ *
+ * @returns the archive, or its encrypted form
+ */
+export function exportArchiveForCopy(): BackupFile | SealedFile {
+  return JSON.parse(fileText(exportArchive())) as BackupFile | SealedFile
+}
+
+/**
+ * A copy to restore, opened if it is encrypted.
+ *
+ * @param raw - the parsed file, not yet trusted
+ * @returns its content, or why it cannot be opened here
+ */
+function openCopy(raw: unknown): { ok: true; value: unknown } | { ok: false; errore: string } {
+  if (!isSealed(raw)) return { ok: true, value: raw }
+  const texts = computerTexts().encryption.errors
+  const opened = unseal(raw, currentKey())
+  if (!opened.ok) {
+    const errore = { nokey: texts.backupNoKey, otherkey: texts.backupOtherKey, broken: texts.backupBroken }[opened.why]
+    return { ok: false, errore }
+  }
+  try {
+    return { ok: true, value: JSON.parse(opened.text) }
+  } catch {
+    return { ok: false, errore: texts.backupBroken }
+  }
+}
+
 /** Names of the safety copies made before a restore, and how many of them are kept. */
 const BEFORE_RESTORE = /^prima-di-rimettere-[\d-]+\.json$/
 const BEFORE_RESTORE_KEPT = 3
@@ -86,7 +120,7 @@ function copyBeforeRestore(): void {
   const now = new Date()
   const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
   const name = `prima-di-rimettere-${dayStamp(now)}-${time}-${String(now.getMilliseconds()).padStart(3, '0')}.json`
-  writeFileSync(join(folder, name), JSON.stringify(exportArchive()), 'utf8')
+  writeFileSync(join(folder, name), fileText(exportArchive()), 'utf8')
   const oldCopies = readdirSync(folder)
     .filter((file) => BEFORE_RESTORE.test(file))
     .sort()
@@ -103,7 +137,9 @@ function copyBeforeRestore(): void {
 export function importArchive(
   raw: unknown
 ): { ok: true; scartate: number; scadute: number } | { ok: false; errore: string } {
-  const backup = readBackup(raw, computerTexts().errors)
+  const opened = openCopy(raw)
+  if (!opened.ok) return opened
+  const backup = readBackup(opened.value, computerTexts().errors)
   if (!backup.ok) return backup
   try {
     copyBeforeRestore()

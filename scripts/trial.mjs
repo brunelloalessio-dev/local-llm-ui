@@ -3,6 +3,7 @@
 // porta: port · dati: data folder · debug: remote debugging port · senza-build: skip the build ·
 // senza-modello: no model is reached
 import { execFileSync, spawn } from 'node:child_process'
+import { createDecipheriv, scryptSync } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -119,8 +120,35 @@ if (!existsSync(dataFile)) {
   }
   writeFileSync(dataFile, JSON.stringify({ settings, conversations, activeId: 'faro' }, null, 2))
 }
+/**
+ * The data of a test folder, opened if encrypted with the fake key of a test copy (`chiave.bin` in «prova»
+ * mode). Same format as `src/main/storage/sealing.ts`.
+ *
+ * @returns the parsed state, or null when it is encrypted with a key this folder does not hold
+ */
+function readTrialData() {
+  const raw = JSON.parse(readFileSync(dataFile, 'utf8'))
+  if (raw.cifrato !== 'fioca-aes-256-gcm') return raw
+  try {
+    const saved = JSON.parse(readFileSync(join(dataDir, 'chiave.bin'), 'utf8'))
+    if (saved.modo !== 'prova') return null
+    const salt = Buffer.from('fioca-frase-1')
+    const key = scryptSync(Buffer.from(saved.seme, 'base64'), salt, 32, { N: 1 << 14, r: 8, p: 1, maxmem: 64 << 20 })
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(raw.nonce, 'base64'))
+    decipher.setAAD(Buffer.from('fioca-dati-v2'))
+    decipher.setAuthTag(Buffer.from(raw.tag, 'base64'))
+    return JSON.parse(Buffer.concat([decipher.update(Buffer.from(raw.dati, 'base64')), decipher.final()]).toString())
+  } catch {
+    return null
+  }
+}
+
 // Data already there is not rewritten: if it talks to a real model, better to stop.
-if (values['senza-modello'] && JSON.parse(readFileSync(dataFile, 'utf8')).settings?.ollamaUrl !== UNREACHABLE) {
+const existing = values['senza-modello'] ? readTrialData() : undefined
+if (existing === null) {
+  // * Locked chats: the window shows only the page of the phrase, which reaches no model.
+  console.log('Le chat di quella cartella sono cifrate con un’altra chiave: si apre la pagina della frase.')
+} else if (existing && existing.settings?.ollamaUrl !== UNREACHABLE) {
   throw new Error('Quella cartella parla già con un modello: togli --dati o --senza-modello.')
 }
 

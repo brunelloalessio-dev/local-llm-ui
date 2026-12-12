@@ -575,6 +575,16 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     pickCopyFolder: async () => null,
     icloudCopyFolder: async () => null,
     autoCopyStatus: async () => ({ last: null, error: '' }),
+    // The phone never sees or changes the encryption: it is a matter of the computer's disk.
+    encryption: {
+      status: async () => ({ available: false, on: false, locked: false }),
+      newPhrase: async () => ({ words: [], check: [1, 7] }),
+      enable: async () => ({ ok: false, errore: '' }),
+      usePhrase: async () => ({ ok: false, errore: '' }),
+      showPhrase: async () => null,
+      disable: async () => ({ ok: false, errore: '' }),
+      openPasswords: async () => false
+    },
     pickPython: async () => window.prompt(pageTexts().computer.save.pythonPrompt),
     openExternal: async (url) => {
       if (url.startsWith('http://') || url.startsWith('https://')) window.open(url, '_blank', 'noopener')

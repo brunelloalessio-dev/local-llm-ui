@@ -7,7 +7,9 @@ import { isTestCopy } from './paths'
 import type { PersistedState, Settings } from '../shared/types'
 import { defaultSettings, freshData } from './storage/settings'
 import { data, setData } from './storage/state'
-import { filePath, dailyCopies, copyOfTheDay, lastGoodCopy, persist, readData } from './storage/disk'
+import { filePath, dailyCopies, copyOfTheDay, lastGoodCopy, persist, readData, readDataFile } from './storage/disk'
+import { loadKey, setLocked } from './storage/dataKey'
+import { finishEncryptionMove } from './storage/encryptionSwitch'
 import { tidyAutomations } from './storage/automations'
 import { syncNotebooks } from './storage/preferences'
 import { tidyArchive } from './storage/archive'
@@ -23,7 +25,7 @@ export {
   recordNotes
 } from './storage/automations'
 export { deletePrompt, getPrompts, recordProcedureNotes, savePrompt } from './storage/prompts'
-export { exportArchive, importArchive } from './storage/archive'
+export { exportArchive, exportArchiveForCopy, importArchive } from './storage/archive'
 export {
   createConversation,
   decideMemory,
@@ -56,6 +58,8 @@ export { defaultSettings } from './storage/settings'
  */
 export function loadStore(): PersistedState {
   const target = filePath()
+  loadKey()
+  setLocked(false)
   if (!existsSync(target)) {
     const legacy = join(app.getPath('appData'), 'Grok Locale', 'dati.json')
     const hasLegacy = !isTestCopy() && existsSync(legacy)
@@ -71,8 +75,16 @@ export function loadStore(): PersistedState {
     persist()
     return data
   }
-  const loaded = readData(target)
+  const read = readDataFile(target)
+  if ('why' in read && read.why !== 'broken') {
+    // ! Encrypted chats without their key here: nothing is touched or written until the phrase opens them.
+    setLocked(true)
+    setData({ settings: defaultSettings(), conversations: [], activeId: null })
+    return data
+  }
+  const loaded = 'state' in read ? read.state : null
   if (loaded) {
+    finishEncryptionMove()
     copyOfTheDay()
     setData(loaded)
     const notesChanged = syncNotebooks()

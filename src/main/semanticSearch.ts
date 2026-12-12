@@ -15,6 +15,8 @@ import {
 import { boundedText, isObject } from '../shared/validate'
 import { replyInProgress } from './chat'
 import { getSettings, sortedConversations } from './store'
+import { currentKey, fileText } from './storage/dataKey'
+import { openJson } from './storage/sealing'
 
 /** What the window gets back: the ids of the chats, or why there is nothing. */
 export type MeaningResult = { ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }
@@ -36,7 +38,9 @@ function current(): Index {
   if (index) return index
   index = {}
   try {
-    const saved: unknown = JSON.parse(readFileSync(indexFile(), 'utf8'))
+    // ! With encryption on the index is encrypted too: the numbers of a chat say a lot about its text.
+    const opened = openJson(readFileSync(indexFile(), 'utf8'), currentKey())
+    const saved = opened.ok ? opened.value : null
     if (isObject(saved)) {
       for (const [id, entry] of Object.entries(saved)) {
         const vectors = isObject(entry) ? readEmbeddings([entry.vector], 1) : null
@@ -54,7 +58,7 @@ function current(): Index {
 function save(): void {
   try {
     const target = indexFile()
-    writeFileSync(`${target}.tmp`, JSON.stringify(current()))
+    writeFileSync(`${target}.tmp`, fileText(current()))
     renameSync(`${target}.tmp`, target)
   } catch {
     /* Not worth stopping a search for. */

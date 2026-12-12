@@ -18,6 +18,7 @@ import { projects } from './it/projects'
 import { quick } from './it/quick'
 import { telegram } from './it/telegram'
 import { health } from './it/health'
+import { encryption } from './it/encryption'
 import { usage } from './it/usage'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
@@ -34,6 +35,7 @@ export const it = {
   quick,
   telegram,
   health,
+  encryption,
   code,
   patch,
   revision,

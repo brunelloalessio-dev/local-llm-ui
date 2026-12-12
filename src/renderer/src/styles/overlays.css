@@ -188,3 +188,22 @@
     animation: none;
   }
 }
+
+/* Printing the recovery phrase: only the list of words goes on paper, nothing of the window around it. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-phrase,
+  .print-phrase * {
+    visibility: visible;
+    color: black !important;
+  }
+
+  .print-phrase {
+    position: absolute;
+    inset: 0 0 auto 0;
+    background: white !important;
+  }
+}
