@@ -253,7 +253,7 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.
 
-**Timers.** Write “remind me in 30 minutes” (from 1 minute to 24 hours): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it. Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise day or hour use a reminder or an event.
+**Timers.** Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomorrow”): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it (even if you are looking at another chat). Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise hour of the day (at 3 pm) use a reminder or an event.
 
 **Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
 

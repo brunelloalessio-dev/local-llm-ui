@@ -23,3 +23,12 @@ test('chats are filtered by model and day', () => {
   assert.equal(passesFilters(search, { model: 'qwen3.5:9b', updatedAt: day(4) }), false)
   assert.equal(passesFilters(search, { model: 'gemma4', updatedAt: day(6) }), false)
 })
+
+test('a colour in the search keeps only the chats with that colour', () => {
+  const search = parseChatSearch('fattura etichetta:rosso')
+  assert.equal(search.tag, 'red')
+  assert.equal(search.words, 'fattura')
+  assert.equal(passesFilters(search, { model: 'm', updatedAt: 1, tag: 'red' }), true)
+  assert.equal(passesFilters(search, { model: 'm', updatedAt: 1, tag: 'blue' }), false)
+  assert.equal(passesFilters(search, { model: 'm', updatedAt: 1 }), false)
+})

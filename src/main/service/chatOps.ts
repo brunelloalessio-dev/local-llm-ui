@@ -1,4 +1,5 @@
 import type { OperationName } from '../../shared/operations'
+import { readChatTag } from '../../shared/chatTag'
 import { decidePlan } from '../planDecision'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
@@ -18,6 +19,7 @@ import {
   getConversation,
   getSettings,
   pinConversation,
+  tagConversation,
   renameConversation,
   restoreConversation,
   rewindLastTurn,
@@ -170,7 +172,11 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       if (getSettings().quaderni.some((notebook) => notebook.id === body.quadernoId)) {
         conversation.quadernoId = String(body.quadernoId)
       }
-      saveConversation(conversation)
+      // A colour alone is not a change of the chat: it must not bring it to the top of the list.
+      if (Object.keys(body).some((key) => key !== 'id' && key !== 'tag')) saveConversation(conversation)
+      // Only the two known answers count: a wrong value from the network changes nothing.
+      if (body.tag === 'none') tagConversation(conversation.id, undefined)
+      else if (readChatTag(body.tag)) tagConversation(conversation.id, readChatTag(body.tag))
       return snapshot(caller)
     }
   }

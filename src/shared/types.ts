@@ -11,6 +11,7 @@ import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
 import type { UsageSummary } from './usageStats'
+import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
 
 /** What the chat is for: it changes the instructions given to the model. */
@@ -222,6 +223,8 @@ export type Conversation = {
   quadernoId?: string
   /** Stays at the top of the history and does not expire. At most two. */
   fissata?: boolean
+  /** A coloured dot next to the title, to find the chat at a glance. */
+  tag?: ChatTag
   /** The model only has a summary: the messages stay visible in the chat. */
   contestoCompatto?: boolean
   /** Tokens used after the last answer, as counted by Ollama. */
@@ -464,7 +467,7 @@ export type LumeApi = {
   setActive: (id: string) => Promise<PersistedState>
   patchConversation: (
     id: string,
-    patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string }
+    patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string; tag?: ChatTag | 'none' }
   ) => Promise<PersistedState>
   /**
    * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.

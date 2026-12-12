@@ -3,6 +3,7 @@ import { compareChats } from '../../shared/retention'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
+import type { ChatTag } from '../../shared/chatTag'
 import type { Conversation } from '../../shared/types'
 import { data } from './state'
 import { persist } from './disk'
@@ -92,6 +93,19 @@ export function pinConversation(id: string, pinned: boolean): void {
     conversation.fissata = false
   }
   data.conversations.sort(compareChats)
+  persist()
+}
+
+/**
+ * Sets or clears the colour of a chat. The chat keeps its place in the list: a colour is not a change of the chat.
+ *
+ * @param id - which chat
+ * @param tag - the colour, or undefined to clear it
+ */
+export function tagConversation(id: string, tag: ChatTag | undefined): void {
+  const conversation = getConversation(id)
+  if (!conversation) return
+  conversation.tag = tag
   persist()
 }
 

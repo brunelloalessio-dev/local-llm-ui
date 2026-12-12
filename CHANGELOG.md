@@ -2,12 +2,18 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 1.63.0 — 2026-12-12
 
 - **Chat nuova più accogliente:** sotto la domanda compaiono tre idee da toccare, diverse di giorno e di sera.
 - **Foto e scansioni dall'iPhone:** nel **+** del Mac, **Da iPhone (foto o scansione)** apre una finestrella: tasto destro, «Importa da iPhone o iPad», e la foto o il documento scansionato entrano nel messaggio. Serve un iPhone vicino al Mac, con lo stesso account Apple.
 - **«Come vanno i modelli» più ricco:** un grafico a barre delle risposte giorno per giorno, il totale di risposte e di voti.
 - **Una cartella con molte registrazioni non occupa più il Mac per ore:** a ogni giro se ne trascrivono al massimo 5 (e al massimo 10 minuti); le altre aspettano il giro dopo.
+
+- **Tabelle vere nell'export in Word:** una tabella della chat esce come tabella, non più come righe con le barre.
+- **Esporta una sola risposta:** dal menu «Altro» sotto una risposta, **Esporta la risposta (.pdf)** o **(.docx)**.
+- **La ricerca guarda anche dentro i documenti allegati:** una parola scritta in un PDF o in un Word allegato trova la chat; anche la ricerca per significato ne tiene conto.
+- **Etichette a colori sulle chat:** dal menu della chat (i tre puntini) scegli un colore: compare un pallino accanto al titolo. Nella ricerca scrivi `etichetta:rosso` (o verde, blu, arancio, viola) per vedere solo quelle.
+- **Timer fino a 7 giorni:** «ricordamelo domani» ora funziona. La scheda dice quanti giorni o ore mancano e quando suona, e la notifica arriva anche se stai guardando un'altra chat.
 
 ## 1.62.0 — 2026-12-12
 

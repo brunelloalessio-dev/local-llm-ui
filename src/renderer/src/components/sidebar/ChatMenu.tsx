@@ -5,6 +5,7 @@ import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
+import { TagRow } from './TagRow'
 import { useChatList, useRowCommands } from './sidebarState'
 
 /**
@@ -51,6 +52,7 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
             <Pencil size={14} />
             {labels.rinomina}
           </DropdownMenu.Item>
+          <TagRow conversation={conversation} />
           {/* Entries in a row and not a submenu: on a phone a submenu closes before you can touch it. */}
           {projects.length > 0 && (
             <>

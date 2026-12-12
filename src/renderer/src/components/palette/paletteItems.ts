@@ -35,7 +35,7 @@ export function paletteItems(
   untitled: string
 ): PaletteItem[] {
   const needle = query.trim().toLocaleLowerCase('it')
-  const chats = listParts(conversations, [], { words: needle, model: '', after: 0, before: 0 }).visible.slice(
+  const chats = listParts(conversations, [], { words: needle, model: '', tag: '', after: 0, before: 0 }).visible.slice(
     0,
     MAX_CHATS
   )

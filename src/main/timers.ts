@@ -52,7 +52,7 @@ export function canSetTimer(): boolean {
  */
 export function armTimer(chatId: string, messageId: string, dueAt: number): void {
   clearTimeout(waiting.get(keyOf(chatId, messageId)))
-  // setTimeout stops working above 2^31 ms: a day at most is asked, but a clock change must not break it.
+  // setTimeout stops working above 2^31 ms: a week at most is asked, but a clock change must not break it.
   const delay = Math.min(Math.max(0, dueAt - Date.now()), 2 ** 31 - 1)
   waiting.set(
     keyOf(chatId, messageId),

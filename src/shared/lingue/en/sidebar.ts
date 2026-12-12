@@ -20,6 +20,8 @@ export const barra: Testi['barra'] = {
   togli: 'Unpin',
   giaDue: 'Two already pinned',
   fissa: 'Pin to top',
+  etichetta: 'Label',
+  colori: { red: 'Red', orange: 'Orange', green: 'Green', blue: 'Blue', purple: 'Purple' },
   rinomina: 'Rename',
   sposta: 'Move to',
   fuori: 'Out of projects',

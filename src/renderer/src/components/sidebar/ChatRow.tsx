@@ -5,6 +5,7 @@ import { parseChatSearch } from '../../../../shared/chatSearch'
 import { useLanguage } from '../../language'
 import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
+import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
@@ -66,6 +67,13 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}
           >
             <span className="flex w-full min-w-0 items-center gap-1.5">
+              {conversation.tag && (
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${TAG_DOT[conversation.tag]}`}
+                  role="img"
+                  aria-label={all.barra.colori[conversation.tag]}
+                />
+              )}
               {conversation.fissata && <Pin size={12} className="shrink-0 text-cream" aria-hidden />}
               <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
             </span>

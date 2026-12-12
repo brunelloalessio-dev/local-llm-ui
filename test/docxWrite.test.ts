@@ -15,3 +15,12 @@ test('a chat written as Word is read back by the Word reader', async () => {
   assert.match(text, /• uno/)
   assert.match(text, /codice/)
 })
+
+test('a Markdown table becomes a Word table that is read back row by row', async () => {
+  const bytes = docxFromMarkdown('Prima\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\nDopo')
+  const text = await officeText(bytes, 'docx')
+  assert.doesNotMatch(text, /---/)
+  assert.match(text, /a/)
+  assert.match(text, /2/)
+  assert.match(text, /Dopo/)
+})

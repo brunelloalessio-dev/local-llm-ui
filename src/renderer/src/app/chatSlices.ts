@@ -290,7 +290,7 @@ function chatListKey({ state, settings, streaming }: Screen): string {
   const answering = streaming?.conversationId ?? ''
   let key = `${state.activeId ?? ''}\0${answering}\0${JSON.stringify(settings.quaderni)}\0`
   for (const chat of state.conversations) {
-    key += `${chat.id}\t${chat.title}\t${chat.updatedAt}\t${chat.fissata ? 1 : 0}\t${chat.quadernoId ?? ''}\n`
+    key += `${chat.id}\t${chat.title}\t${chat.updatedAt}\t${chat.fissata ? 1 : 0}\t${chat.tag ?? ''}\t${chat.quadernoId ?? ''}\n`
   }
   return key
 }

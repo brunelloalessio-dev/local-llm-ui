@@ -30,3 +30,11 @@ test('an answer that does not have the right shape is refused', () => {
   assert.equal(readEmbeddings([['a']], 1), null)
   assert.equal(readEmbeddings('x', 1), null)
 })
+
+test('the name and the start of an attached document stand for the chat', () => {
+  const text = chatEmbeddingText({
+    title: 'Casa',
+    messages: [{ content: 'Guarda', documenti: [{ nome: 'contratto.pdf', testo: 'affitto   mensile di 700 euro' }] }]
+  })
+  assert.match(text, /contratto\.pdf: affitto mensile di 700 euro/)
+})

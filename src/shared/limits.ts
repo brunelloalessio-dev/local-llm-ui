@@ -127,12 +127,14 @@ export const EVENT_TITLE_MAX = 160
 export const EVENT_NOTES_MAX = 1000
 /** Timers in a chat: the shortest and longest wait in minutes, the length of the text, and how many may run at once. */
 export const TIMER_MIN_MINUTES = 1
-export const TIMER_MAX_MINUTES = 1440
+export const TIMER_MAX_MINUTES = 7 * 1440
 export const TIMER_TEXT_MAX = 200
 export const TIMER_MAX_RUNNING = 10
 /** The model's proposals for the memory note: longest line, and most lines added, changed or removed at once. */
 export const MEMORY_LINE_MAX = 200
 export const MEMORY_CHANGES_MAX = 6
+/** How much of each attached document stands for the chat in the search by meaning. */
+export const SEMANTIC_DOC_CHARS = 600
 /** Search by meaning: characters of a chat that stand for it, how many results, and the lowest similarity that counts. */
 export const SEMANTIC_CHAT_CHARS = 4000
 export const SEMANTIC_RESULTS = 8

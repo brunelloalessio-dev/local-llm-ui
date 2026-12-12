@@ -68,13 +68,26 @@ export const chat = {
   answerName: 'risposta',
   exportMarkdown: 'Esporta .md',
   exportChat: 'Esporta la chat (.md)',
+  exportAnswerPdf: 'Esporta la risposta (.pdf)',
+  exportAnswerDocx: 'Esporta la risposta (.docx)',
   exportChatPdf: 'Esporta la chat (.pdf)',
   exportChatDocx: 'Esporta la chat (.docx)',
   shareChat: 'Manda con AirDrop…',
   timer: {
     title: 'Timer',
-    left: (minutes: number) => (minutes === 1 ? 'Manca 1 minuto' : `Mancano ${minutes} minuti`),
-    at: (time: string) => `Suona alle ${time}`,
+    left: (minutes: number) => {
+      if (minutes >= 1440) {
+        const days = Math.floor(minutes / 1440)
+        return `Manc${days === 1 ? 'a 1 giorno' : `ano ${days} giorni`}`
+      }
+      if (minutes >= 60) {
+        const hours = Math.floor(minutes / 60)
+        return `Manc${hours === 1 ? 'a 1 ora' : `ano ${hours} ore`}${minutes % 60 ? ` e ${minutes % 60} min` : ''}`
+      }
+      return minutes === 1 ? 'Manca 1 minuto' : `Mancano ${minutes} minuti`
+    },
+    /** @param time the hour, @param day the day when it is not today, empty otherwise */
+    at: (time: string, day = '') => (day ? `Suona ${day} alle ${time}` : `Suona alle ${time}`),
     cancel: 'Annulla',
     done: 'Il timer è scaduto.',
     cancelled: 'Timer annullato.'

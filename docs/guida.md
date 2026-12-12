@@ -212,7 +212,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 
 L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in una chat vuota: **non parte da sola**, la mandi tu con Invio, così un link non fa lavorare il modello al posto tuo. Per esempio `fioca://chiedi?testo=Riassumi%20gli%20appunti`. Lo puoi usare da Comandi Rapidi (azione **Apri URL**), da una nota o da un'altra app. Funziona sull'app installata, su Mac e su Windows.
 
-**Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 24 ore): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre. I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un giorno o un'ora precisa usa un promemoria o un evento.
+**Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 7 giorni: «ricordamelo domani»): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre (anche se stai guardando un'altra chat). I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un'ora precisa del giorno (alle 15) usa un promemoria o un evento.
 
 **Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già.
 

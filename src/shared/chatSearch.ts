@@ -3,12 +3,30 @@
  * `dopo:` and `prima:` (a day, as `2026-12-01`). Logic only, with no DOM.
  */
 
+import type { ChatTag } from './chatTag'
+
+/** The colour words the search understands, in Italian and English. */
+const TAG_WORDS: Record<string, ChatTag> = {
+  rosso: 'red',
+  red: 'red',
+  arancio: 'orange',
+  orange: 'orange',
+  verde: 'green',
+  green: 'green',
+  blu: 'blue',
+  blue: 'blue',
+  viola: 'purple',
+  purple: 'purple'
+}
+
 /** The search split into its parts. */
 export type ChatSearch = {
   /** The free words, trimmed and lowercase. */
   words: string
   /** A part of the name of the model, lowercase; empty if not asked. */
   model: string
+  /** Only chats with this colour; empty if not asked. */
+  tag: ChatTag | ''
   /** Only chats changed from the start of this day, in milliseconds; 0 if not asked. */
   after: number
   /** Only chats changed up to the end of this day, in milliseconds; 0 if not asked. */
@@ -37,14 +55,16 @@ function dayStart(text: string): number | null {
  * @example parseChatSearch('fattura modello:gemma dopo:2026-12-01') // words 'fattura', model 'gemma', after the 1st
  */
 export function parseChatSearch(query: string): ChatSearch {
-  const search: ChatSearch = { words: '', model: '', after: 0, before: 0 }
+  const search: ChatSearch = { words: '', model: '', tag: '', after: 0, before: 0 }
   const rest: string[] = []
   for (const piece of query.trim().split(/\s+/)) {
-    const match = /^(modello|model|dopo|after|prima|before):(.+)$/i.exec(piece)
+    const match = /^(modello|model|etichetta|tag|dopo|after|prima|before):(.+)$/i.exec(piece)
     const key = match?.[1].toLowerCase()
     const value = match?.[2] ?? ''
-    const day = key && !key.startsWith('mod') ? dayStart(value) : null
-    if (key && key.startsWith('mod')) search.model = value.toLocaleLowerCase('it')
+    const colour = key === 'etichetta' || key === 'tag' ? TAG_WORDS[value.toLocaleLowerCase('it')] : undefined
+    const day = key && !key.startsWith('mod') && !colour ? dayStart(value) : null
+    if (colour) search.tag = colour
+    else if (key && key.startsWith('mod')) search.model = value.toLocaleLowerCase('it')
     else if (day !== null && (key === 'dopo' || key === 'after')) search.after = day
     // The whole day counts: the end is the start of the next one.
     else if (day !== null) search.before = day + 24 * 60 * 60 * 1000 - 1
@@ -61,7 +81,8 @@ export function parseChatSearch(query: string): ChatSearch {
  * @param chat - the model and the last change of the chat
  * @returns true if the chat fits
  */
-export function passesFilters(search: ChatSearch, chat: { model: string; updatedAt: number }): boolean {
+export function passesFilters(search: ChatSearch, chat: { model: string; updatedAt: number; tag?: ChatTag }): boolean {
+  if (search.tag && chat.tag !== search.tag) return false
   if (search.model && !chat.model.toLocaleLowerCase('it').includes(search.model)) return false
   if (search.after && chat.updatedAt < search.after) return false
   if (search.before && chat.updatedAt > search.before) return false
@@ -75,4 +96,4 @@ export function passesFilters(search: ChatSearch, chat: { model: string; updated
  * @returns true if there are words or at least one filter
  */
 export const isSearching = (search: ChatSearch): boolean =>
-  Boolean(search.words || search.model || search.after || search.before)
+  Boolean(search.words || search.model || search.tag || search.after || search.before)

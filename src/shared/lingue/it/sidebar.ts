@@ -19,6 +19,8 @@ export const barra = {
   giaDue: 'Già due in cima',
   fissa: 'Fissa in cima',
   rinomina: 'Rinomina',
+  etichetta: 'Etichetta',
+  colori: { red: 'Rosso', orange: 'Arancio', green: 'Verde', blue: 'Blu', purple: 'Viola' },
   sposta: 'Sposta in',
   fuori: 'Fuori dai progetti',
   elimina: 'Elimina',

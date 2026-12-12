@@ -12,7 +12,14 @@ import type { Conversation, Notebook } from '../../../../shared/types'
  */
 export function excerpt(conversation: Conversation, search: string): string {
   for (const message of conversation.messages) {
-    const texts = [message.content, ...(message.versioni || []).map((version) => version.content)]
+    const documents = message.documenti ?? (message.documento ? [message.documento] : [])
+    // What was attached counts too: the words of a PDF or a Word file are searched like the messages.
+    const texts = [
+      message.content,
+      ...(message.versioni || []).map((version) => version.content),
+      // One letter would match every document: the attachments are searched from two letters on.
+      ...(search.length > 1 ? documents.map((document) => document.testo) : [])
+    ]
     for (const text of texts) {
       const lower = text.toLocaleLowerCase('it')
       const at = lower.indexOf(search)

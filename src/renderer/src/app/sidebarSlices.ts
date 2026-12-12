@@ -57,6 +57,7 @@ function sidebarHandlers(
       onRename: (id, title) => void app.mutate(() => window.lume.renameConversation(id, title)),
       onDelete: (id) => void app.deleteChat(id),
       onPin: pin,
+      onTag: (id, tag) => void app.mutate(() => window.lume.patchConversation(id, { tag: tag ?? 'none' })),
       onMove: (id, quadernoId) => void app.mutate(() => window.lume.patchConversation(id, { quadernoId }))
     },
     commands: {

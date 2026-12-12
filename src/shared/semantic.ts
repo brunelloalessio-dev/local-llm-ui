@@ -2,7 +2,7 @@
  * Search by meaning: each chat becomes one list of numbers (an embedding) and the chats whose numbers point the
  * same way as the question are the ones about the same thing. Logic only: the computer asks the model for the numbers.
  */
-import { SEMANTIC_CHAT_CHARS, SEMANTIC_MIN_SCORE, SEMANTIC_RESULTS } from './limits'
+import { SEMANTIC_CHAT_CHARS, SEMANTIC_DOC_CHARS, SEMANTIC_MIN_SCORE, SEMANTIC_RESULTS } from './limits'
 
 /** The model that makes the numbers: about 600 MB, understands Italian and many other languages. */
 export const EMBEDDING_MODEL = 'embeddinggemma'
@@ -17,8 +17,20 @@ export const DOCUMENT_PREFIX = 'title: none | text: '
  * @param chat - title and messages
  * @returns the text to turn into numbers, empty if the chat has nothing to say
  */
-export function chatEmbeddingText(chat: { title: string; messages: { content: string }[] }): string {
-  const parts = [chat.title.trim(), ...chat.messages.map((message) => message.content.replace(/\s+/g, ' ').trim())]
+export function chatEmbeddingText(chat: {
+  title: string
+  messages: { content: string; documenti?: { nome: string; testo: string }[] }[]
+}): string {
+  // The name and the start of an attached document say what the chat is about as much as the messages do.
+  const parts = [
+    chat.title.trim(),
+    ...chat.messages.flatMap((message) => [
+      message.content.replace(/\s+/g, ' ').trim(),
+      ...(message.documenti ?? []).map(
+        (document) => `${document.nome}: ${document.testo.replace(/\s+/g, ' ').trim().slice(0, SEMANTIC_DOC_CHARS)}`
+      )
+    ])
+  ]
   return parts.filter(Boolean).join('\n').slice(0, SEMANTIC_CHAT_CHARS)
 }
 

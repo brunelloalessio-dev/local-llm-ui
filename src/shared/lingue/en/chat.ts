@@ -62,13 +62,25 @@ export const chat: typeof model = {
   shareChat: 'Send with AirDrop…',
   timer: {
     title: 'Timer',
-    left: (minutes: number) => (minutes === 1 ? '1 minute left' : `${minutes} minutes left`),
-    at: (time: string) => `Rings at ${time}`,
+    left: (minutes: number) => {
+      if (minutes >= 1440) {
+        const days = Math.floor(minutes / 1440)
+        return `${days} day${days === 1 ? '' : 's'} left`
+      }
+      if (minutes >= 60) {
+        const hours = Math.floor(minutes / 60)
+        return `${hours} hour${hours === 1 ? '' : 's'}${minutes % 60 ? ` ${minutes % 60} min` : ''} left`
+      }
+      return minutes === 1 ? '1 minute left' : `${minutes} minutes left`
+    },
+    at: (time: string, day = '') => (day ? `Rings ${day} at ${time}` : `Rings at ${time}`),
     cancel: 'Cancel',
     done: 'The timer is up.',
     cancelled: 'Timer cancelled.'
   },
   exportChatDocx: 'Export the chat (.docx)',
+  exportAnswerPdf: 'Export the answer (.pdf)',
+  exportAnswerDocx: 'Export the answer (.docx)',
   exportChatPdf: 'Export the chat (.pdf)',
   chatName: 'chat',
   more: 'More',

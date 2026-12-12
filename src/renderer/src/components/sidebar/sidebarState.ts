@@ -1,6 +1,7 @@
 // What the sidebar and the expiry notices receive from the app, sliced by topic so that no component
 // has to pass it down. The app provides each slice; a component takes only the ones it needs.
 import { createContext } from 'react'
+import type { ChatTag } from '../../../../shared/chatTag'
 import type { Expiring } from '../../../../shared/retention'
 import type { Conversation, Notebook, OllamaStatus } from '../../../../shared/types'
 import { useProvided } from '../chat/conversation'
@@ -24,6 +25,8 @@ export type RowCommands = {
   onDelete: (id: string) => void
   /** Pins or unpins a chat. */
   onPin: (id: string, pinned: boolean) => void
+  /** Marks a chat with a colour, or takes the colour away (undefined). */
+  onTag: (id: string, tag: ChatTag | undefined) => void
   /** Moves a chat to another notebook. */
   onMove: (conversationId: string, quadernoId: string) => void
 }

@@ -58,7 +58,7 @@ import { SETUP } from './setup'
 import { hasAdHocSignature } from './signature'
 import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
 import { createService } from './service'
-import { getConversation, getSettings, loadStore, updateSettings } from './store'
+import { getConversation, getSettings, getState, loadStore, updateSettings } from './store'
 
 /** The window, if open, and the tray icon (not on Mac). */
 let mainWindow: BrowserWindow | null = null
@@ -215,10 +215,14 @@ function notifyFinished({ automazione: automation, chatId }: Finished): void {
  * @param rang - the chat and what it was for
  */
 function notifyTimer({ chatId, text }: Rang): void {
-  if (!Notification.isSupported() || mainWindow?.isFocused()) return
+  // Looking at another chat is not seeing this one: the notification is skipped only when it is already open.
+  const seen = mainWindow?.isFocused() && getState().activeId === chatId
+  if (!Notification.isSupported() || seen) return
   const notification = new Notification({ title: 'Fioca', body: computerTexts().computer.timerRang(text) })
   notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
-  notifications.set(`timer:${chatId}:${Date.now()}`, notification)
+  const key = `timer:${chatId}:${Date.now()}`
+  notification.on('close', () => notifications.delete(key))
+  notifications.set(key, notification)
   notification.show()
 }
 

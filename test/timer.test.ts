@@ -16,7 +16,7 @@ test('the text may be missing, and minutes are rounded', () => {
 })
 
 test('minutes out of range or not a number are refused', () => {
-  for (const minuti of [0, -5, 1441, 'presto', null, undefined, NaN]) {
+  for (const minuti of [0, -5, 10081, 'presto', null, undefined, NaN]) {
     assert.ok('errore' in timerFromArgs({ minuti }, 0), String(minuti))
   }
 })
@@ -25,4 +25,8 @@ test('the card never shows zero while the timer runs', () => {
   assert.equal(minutesLeft(1000, 999), 1)
   assert.equal(minutesLeft(60_001, 0), 2)
   assert.equal(minutesLeft(1000, 1000), 0)
+})
+
+test('a timer for a week is accepted', () => {
+  assert.ok('timer' in timerFromArgs({ minuti: 10080 }, 0))
 })

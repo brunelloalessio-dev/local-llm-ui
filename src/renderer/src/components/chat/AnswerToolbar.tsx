@@ -51,6 +51,20 @@ function chatExportItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
 }
 
 /**
+ * A file name for one answer: its first line without the Markdown marks.
+ *
+ * @param view the answer on screen
+ * @returns the name, without extension
+ */
+function answerName(view: ReturnType<typeof useAnswer>): string {
+  const first = view.shown.content.split('\n').find((line) => line.trim()) || view.labels.answerName
+  return first
+    .replace(/^#+\s*/, '')
+    .replace(/[*_`]/g, '')
+    .slice(0, 60)
+}
+
+/**
  * The two lines that mark the answer as good or to improve; a second pick takes the mark away.
  * The mark stays on this computer.
  *
@@ -103,6 +117,13 @@ export function AnswerToolbar() {
         void window.lume.exportMarkdown(name.replace(/^#+\s*/, ''), shown.content)
       }
     },
+    // The PDF and Word printers are in the window: the phone has only the Markdown line above.
+    ...(window.lume.kind === 'remote'
+      ? []
+      : [
+          { label: labels.exportAnswerPdf, onPick: () => void window.lume.exportPdf(answerName(view), shown.content) },
+          { label: labels.exportAnswerDocx, onPick: () => void window.lume.exportDocx(answerName(view), shown.content) }
+        ]),
     ...ratingItems(view),
     ...chatExportItems(view),
     {

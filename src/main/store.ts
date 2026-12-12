@@ -30,6 +30,7 @@ export {
   deleteConversation,
   forkConversation,
   pinConversation,
+  tagConversation,
   getConversation,
   renameConversation,
   rewindLastTurn,

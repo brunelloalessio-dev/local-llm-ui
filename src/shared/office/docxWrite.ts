@@ -117,6 +117,36 @@ function paragraph(
 }
 
 /**
+ * A Word table from the lines of a Markdown table.
+ *
+ * @param lines - the lines, each starting with `|`; the line of dashes under the header is skipped
+ * @returns the XML of the table, the first row in bold
+ */
+function table(lines: string[]): string {
+  const rows = lines
+    // Only the line under the header is the line of dashes; a data row made of dashes is kept.
+    .filter((line, index) => !(index === 1 && /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.includes('-')))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((cell) => cell.trim().replace(/\*\*(.+?)\*\*/g, '$1'))
+    )
+  if (!rows.length) return ''
+  const columns = Math.max(...rows.map((cells) => cells.length))
+  const border = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+    .map((side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`)
+    .join('')
+  const xml = rows.map((cells, index) => {
+    const row = cells.map((cell) => `<w:tc>${paragraph(cell, { bold: index === 0 })}</w:tc>`).join('')
+    return `<w:tr>${row}</w:tr>`
+  })
+  // A paragraph after the table: Word wants one between a table and whatever comes next.
+  return `<w:tbl><w:tblPr><w:tblBorders>${border}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol/>'.repeat(columns)}</w:tblGrid>${xml.join('')}</w:tbl>${paragraph('')}`
+}
+
+/**
  * The paragraphs of a Markdown text.
  *
  * @param markdown - the chat
@@ -125,7 +155,18 @@ function paragraph(
 function body(markdown: string): string {
   const out: string[] = []
   let code = false
+  let pending: string[] = []
+  /** Writes the table collected so far, if there is one. */
+  const flushTable = () => {
+    if (pending.length) out.push(table(pending))
+    pending = []
+  }
   for (const raw of markdown.replace(/\r\n?/g, '\n').split('\n')) {
+    if (!code && raw.trimStart().startsWith('|')) {
+      pending.push(raw)
+      continue
+    }
+    flushTable()
     if (raw.startsWith('```')) {
       code = !code
       continue
@@ -144,6 +185,7 @@ function body(markdown: string): string {
     else if (quote) out.push(paragraph(quote[1], { indent: 540 }))
     else out.push(paragraph(raw.replace(/\*\*(.+?)\*\*/g, '$1')))
   }
+  flushTable()
   return out.join('')
 }
 

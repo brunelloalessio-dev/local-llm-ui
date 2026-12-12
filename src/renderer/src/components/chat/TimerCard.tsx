@@ -27,6 +27,11 @@ export function TimerCard({ message }: { message: UiMessage }) {
   const t = labels.timer
   if (!running) return <p className="mt-3 text-xs text-white/50">{card.state === 'done' ? t.done : t.cancelled}</p>
   const time = new Date(card.dueAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  // A timer for another day says which day: the hour alone would be taken for today.
+  const day =
+    new Date(card.dueAt).toDateString() === new Date(now).toDateString()
+      ? ''
+      : new Date(card.dueAt).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })
   return (
     <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       <span className="text-xl" aria-hidden="true">
@@ -38,7 +43,7 @@ export function TimerCard({ message }: { message: UiMessage }) {
         </span>
         <span className="block break-words text-xs text-white/60">
           {card.text ? `${card.text} · ` : ''}
-          {t.at(time)}
+          {t.at(time, day)}
         </span>
       </div>
       <button

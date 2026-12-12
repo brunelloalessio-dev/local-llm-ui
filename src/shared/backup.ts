@@ -1,4 +1,5 @@
 import { attachmentsOf } from './attachments'
+import { readChatTag } from './chatTag'
 import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
@@ -150,6 +151,7 @@ function conversationFrom(value: unknown): Conversation | null {
     transcript,
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
     fissata: row.fissata === true ? true : undefined,
+    tag: readChatTag(row.tag),
     automatic: row.automatic === true ? true : undefined,
     automationId:
       typeof row.automationId === 'string' && row.automationId.trim()
