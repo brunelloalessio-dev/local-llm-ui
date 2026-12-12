@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.65.0 — 2026-12-12
+
+- **Perché «Fioca»:** in Impostazioni, in fondo, e come ultimo passo del primo avvio, una spiegazione del nome: *fioca* vuol dire debole, come una luce che resta accesa. «Una luce fioca è meglio del buio.»
+
 ## 1.64.0 — 2026-12-12
 
 - **Tema chiaro:** in **Impostazioni › Generali › Tema** scegli Scuro, Chiaro o Come il sistema. Vale per il dispositivo che usi: il telefono e il Mac possono avere temi diversi.

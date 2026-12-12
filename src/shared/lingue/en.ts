@@ -46,7 +46,15 @@ export const en: Testi = {
         'Chats untouched for more than 30 days are deleted when Fioca reopens, except the two you can pin to the top.'
     },
     cambiaIdea: 'You can change your mind in Settings.',
-    avanti: 'Next'
+    avanti: 'Next',
+    inizia: 'Start'
+  },
+  perche: {
+    titolo: 'Why Fioca',
+    motto: 'A dim light beats the dark.',
+    significato:
+      '“Fioca” is Italian for faint: like the light of a candle, or a voice you can barely hear. A model running on your own computer is weaker than the big online ones, and doesn’t pretend otherwise. But it’s always there: free, unlimited, and still on when the network drops.',
+    ardente: 'One day, if local models grow strong enough, it might be called Ardente (“burning”).'
   },
   lavoro: {
     pensa: 'Thinking…',

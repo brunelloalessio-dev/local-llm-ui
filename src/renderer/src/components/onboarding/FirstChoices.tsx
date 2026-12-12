@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { linguaDa, TESTI, type Testi } from '../../../../shared/lingue/index'
 import type { Settings } from '../../../../shared/types'
 import { Mark } from '../common/Mark'
+import { NameStory } from '../common/NameStory'
 import { accessFrom, ACCESS_CHOICES } from '../phone/PhoneSetup'
 
 /** One answer: its texts and the settings it applies. */
@@ -40,7 +41,7 @@ function questionsIn(all: Testi): { question: string; choices: Choice[] }[] {
 }
 
 /**
- * The two questions for someone installing from scratch, one per screen. Each answer is saved on moving on.
+ * The two questions for someone installing from scratch, one per screen, then the story of the name. Each answer is saved on moving on.
  *
  * ! The preselected answers come from the current settings: do not change those defaults without asking.
  *
@@ -67,13 +68,16 @@ export function FirstChoices({
   const language = linguaDa(settings.lingua, navigator.language)
   const all = TESTI[language]
   const questions = questionsIn(all)
-  const { question, choices } = questions[step]
+  // After the questions comes one last screen that asks nothing: why the app is called Fioca.
+  const total = questions.length + 1
+  const onName = step === questions.length
+  const { question, choices } = onName ? { question: all.perche.titolo, choices: [] } : questions[step]
 
   /** Saves the selected answer and goes to the next question, or finishes. */
   function next() {
     const choice = choices.find((item) => item.id === picked[step])
     if (choice) onSettings(choice.patch)
-    if (step + 1 < questions.length) setStep(step + 1)
+    if (step + 1 < total) setStep(step + 1)
     else onDone()
   }
 
@@ -86,7 +90,7 @@ export function FirstChoices({
       className="app-no-drag fixed inset-0 z-50 flex flex-col bg-surface"
     >
       <p className="app-drag flex h-[52px] shrink-0 items-center justify-center text-xs text-white/60">
-        {all.primeScelte.passo(step + 1, questions.length)}
+        {all.primeScelte.passo(step + 1, total)}
       </p>
       {/* In a short window it scrolls: the button to go on does not stay out of view. */}
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -100,7 +104,12 @@ export function FirstChoices({
             <h1 id="scelta-domanda" className="mt-5 text-center text-2xl font-semibold tracking-tight">
               {question}
             </h1>
-            <div role="radiogroup" aria-labelledby="scelta-domanda" className="mt-5 space-y-2">
+            {onName && (
+              <div className="mt-5">
+                <NameStory texts={all.perche} />
+              </div>
+            )}
+            <div role="radiogroup" aria-labelledby="scelta-domanda" hidden={onName} className="mt-5 space-y-2">
               {choices.map((choice) => {
                 const isPicked = picked[step] === choice.id
                 return (
@@ -121,14 +130,14 @@ export function FirstChoices({
               })}
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-white/50">{all.primeScelte.cambiaIdea}</p>
+          {!onName && <p className="mt-3 text-center text-xs text-white/50">{all.primeScelte.cambiaIdea}</p>}
           <button
             type="button"
             autoFocus
             onClick={next}
             className="tono press mt-5 rounded-full px-10 py-2.5 text-sm font-medium"
           >
-            {all.primeScelte.avanti}
+            {onName ? all.primeScelte.inizia : all.primeScelte.avanti}
           </button>
         </div>
       </div>

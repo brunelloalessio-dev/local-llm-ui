@@ -13,10 +13,18 @@
 
 <p align="center">
   <img src="docs/immagini/fioca-computer.png" alt="Fioca on a computer: the list of chats on the left, the candle of a new chat in the middle" width="72%">
-  <img src="docs/immagini/fioca-telefono.png" alt="Fioca on a phone, with a chat open" width="21%">
+  <img src="docs/immagini/fioca-telefono.png" alt="Fioca on a phone, in the light theme, with a chat open" width="21%">
 </p>
 
 The model lives on your computer, run by [Ollama](https://ollama.com) (free). Fioca is the window you talk to it through: on the computer, and on your phone when you are on the same Wi-Fi.
+
+## Why "Fioca"?
+
+> *A dim light beats the dark.*
+
+*Fioca* (pronounced *FYOH-kah*) is Italian for **faint**: the light of a distant candle, or a voice you can barely hear. It is an honest name. A model running on your own computer is weaker than the biggest online ones, and Fioca does not pretend otherwise. But it is always there: free, unlimited, and still on when the network drops.
+
+If local models ever grow strong enough, it might one day be called *Ardente*, "burning". For now, it stays lit.
 
 ## On your phone
 

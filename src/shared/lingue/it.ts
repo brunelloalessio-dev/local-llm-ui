@@ -45,7 +45,15 @@ export const it = {
         'Quelle ferme da più di 30 giorni si cancellano quando Fioca si riapre, tranne le due che puoi fissare in cima.'
     },
     cambiaIdea: 'Puoi cambiare idea nelle Impostazioni.',
-    avanti: 'Avanti'
+    avanti: 'Avanti',
+    inizia: 'Inizia'
+  },
+  perche: {
+    titolo: 'Perché Fioca',
+    motto: 'Una luce fioca è meglio del buio.',
+    significato:
+      '«Fioca» vuol dire debole: come la luce di una candela, o una voce che si sente appena. Un modello che gira sul tuo computer è più debole dei grandi modelli online, e non finge il contrario. Ma è sempre lì: non costa niente, non ha limiti e non si spegne se cade la rete.',
+    ardente: 'Un giorno, se i modelli locali cresceranno abbastanza, potrà chiamarsi Ardente.'
   },
   lavoro: {
     pensa: 'Ci penso…',

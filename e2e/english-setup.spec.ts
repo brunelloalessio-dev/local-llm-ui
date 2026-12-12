@@ -1,4 +1,4 @@
-// The first start in English: the two questions, the checklist and the first things to try.
+// The first start in English: the two questions, the name, the checklist and the first things to try.
 import { expect, test } from './app'
 
 test.use({ extra: { firstStart: true, language: 'en' } })
@@ -10,6 +10,10 @@ test('the questions, the checklist and the first tries speak English', async ({ 
   // ! The answer already marked keeps the test copy off the home network: it is not changed.
   await next.click()
   await next.click()
+  // The last screen explains the name, with the English meaning of "fioca".
+  const name = window.getByRole('dialog', { name: 'Why Fioca' })
+  await expect(name.getByText('A dim light beats the dark.')).toBeVisible()
+  await name.getByRole('button', { name: 'Start' }).click()
 
   const checklist = window.getByRole('dialog', { name: 'Let’s set up Fioca' })
   await expect(checklist).toContainText('Ollama is running')

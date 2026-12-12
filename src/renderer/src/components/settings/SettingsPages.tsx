@@ -4,6 +4,7 @@ import { Credits } from './Credits'
 import { DataTab } from './DataTab'
 import { GeneralTab } from './GeneralTab'
 import { MemoryTab } from './MemoryTab'
+import { NameNote } from './NameNote'
 import { ModelTab } from './ModelTab'
 import { PhoneTab } from './PhoneTab'
 import { ToolsTab } from './ToolsTab'
@@ -34,6 +35,7 @@ export function SettingsPages() {
         <PhoneTab />
         <DataTab />
       </SettingsTabContext.Provider>
+      <NameNote />
       <Credits labels={testi.impostazioni.crediti} />
     </div>
   )
