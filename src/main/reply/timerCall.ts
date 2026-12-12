@@ -40,8 +40,9 @@ export const isTimerCall = (call: OllamaToolCall): boolean => call.function.name
  *
  * @param call - the call of the model
  * @param context - the chat and the answer being written
+ * @returns true, so that the caller goes on with the next call
  */
-export function runTimerCall(call: OllamaToolCall, context: { conversation: Conversation; draft: UiMessage }): void {
+export function runTimerCall(call: OllamaToolCall, context: { conversation: Conversation; draft: UiMessage }): true {
   const { conversation, draft } = context
   const parsed = timerFromArgs(call.function.arguments || {}, Date.now())
   let answer: string
@@ -55,4 +56,5 @@ export function runTimerCall(call: OllamaToolCall, context: { conversation: Conv
     answer = 'Timer avviato: la persona lo vede sotto la risposta e a scadenza riceve un messaggio. Dillo in una frase.'
   }
   conversation.transcript.push({ role: 'tool', tool_name: TIMER_TOOL, content: answer })
+  return true
 }

@@ -2,6 +2,7 @@ import { useLanguage } from '../../language'
 import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
 import { ErrorLog } from './ErrorLog'
+import { UsageStats } from './UsageStats'
 import { SettingRow } from './SettingRow'
 import { SettingsGroup } from './SettingsGroup'
 import { isOnServer, useSettingsForm } from './settingsState'
@@ -40,6 +41,7 @@ export function DataTab() {
       <BackupCopy />
       <AutoCopy />
       <SettingsGroup>
+        <UsageStats />
         <ErrorLog />
       </SettingsGroup>
     </TabPanel>

@@ -1,0 +1,20 @@
+// The small summary of how the models were used, in the Data tab of the Settings.
+export const usage = {
+  title: 'Come vanno i modelli',
+  note: 'Solo numeri, sul computer: quale modello, quanto ci ha messo e quanto era pieno il contesto. Nessun testo delle chat.',
+  show: 'Mostra',
+  empty: 'Ancora niente da mostrare: i numeri partono dalla prossima risposta.',
+  /** @param days quanti giorni */
+  period: (days: number) => `Ultimi ${days} giorni`,
+  answers: 'Risposte',
+  seconds: 'Secondi a risposta',
+  context: 'Contesto usato',
+  votes: 'Voti',
+  votesNote: 'I voti contano le risposte che hanno ancora una chat.',
+  /** @param good voti buoni @param bad voti da migliorare */
+  votesOf: (good: number, bad: number) => `${good} buoni · ${bad} da migliorare`,
+  /** @param token media dei token @param percent quanto del contesto in uso */
+  contextOf: (token: number, percent: number) => `${token} token (${percent}%)`,
+  reset: 'Azzera i numeri',
+  resetDone: 'Numeri azzerati. I voti restano sulle risposte.'
+}

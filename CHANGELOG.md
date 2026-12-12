@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.61.0 — 2026-12-12
+
+- **Un taccuino per ogni automazione:** alla fine di un giro il modello può scriversi cosa gli serve la volta dopo (cosa ha già visto, cosa aspettare). Lo trovi in fondo alla scheda dell'automazione: lo leggi, lo cambi, e **Torna a prima** rimette la versione precedente.
+- **Come vanno i modelli:** in Impostazioni › Dati, per ogni modello, le risposte degli ultimi 30 giorni, i secondi che ci ha messo, quanto era pieno il contesto e i voti. Solo numeri, sul computer; **Azzera i numeri** li cancella.
+- **Novità saltate:** chi salta qualche aggiornamento vede le novità di tutte le versioni di mezzo (fino a cinque), con il link alle versioni più vecchie su GitHub.
+
 ## 1.60.0 — 2026-12-12
 
 - **Dettatura sul Mac, senza internet:** nella finestra di Fioca il microfono ora scrive quello che dici con il riconoscimento vocale di Apple (macOS 26 o più nuovo), tutto sul computer. Se il Mac non ha ancora il modello vocale italiano, Fioca non lo scarica da sola: prova la dettatura del browser. Al primo uso macOS chiede il permesso del microfono.

@@ -56,11 +56,12 @@ export const isPlanCall = (call: OllamaToolCall): boolean =>
  *
  * @param call - one of the two plan tools
  * @param context - the reply: where to send events, the chat and its answer
+ * @returns true, so that the caller goes on with the next call
  */
 export function runPlanCall(
   call: OllamaToolCall,
   context: { emit: Emit; conversation: Conversation; draft: UiMessage }
-): void {
+): true {
   const { emit, conversation, draft } = context
   const args = call.function.arguments || {}
   let plan: ReplyPlan | undefined = draft.plan
@@ -78,6 +79,7 @@ export function runPlanCall(
     emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan })
   }
   conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
+  return true
 }
 
 /**

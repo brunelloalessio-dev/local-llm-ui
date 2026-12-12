@@ -18,7 +18,8 @@ export {
   getAutomations,
   saveAutomation,
   recordOutcome,
-  recordFolderSeen
+  recordFolderSeen,
+  recordNotes
 } from './storage/automations'
 export { deletePrompt, getPrompts, savePrompt } from './storage/prompts'
 export { exportArchive, importArchive } from './storage/archive'

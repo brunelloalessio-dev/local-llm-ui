@@ -5,6 +5,20 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.61.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Every automation has a notebook: it writes what it needs next time, and you can read and change it.'
+        },
+        {
+          icon: 'search',
+          text: 'In Settings › Data you see how the models are doing: answers, seconds, context and votes.'
+        },
+        { icon: 'bell', text: 'If you skip updates, you find here the news of every version in between.' }
+      ]
+    },
+    {
       v: '1.60.0',
       lines: [
         { icon: 'keyboard', text: 'On the Mac the microphone dictates with Apple’s recognition, with no internet.' },
@@ -64,6 +78,7 @@ export const news: Testi['news'] = {
     }
   ],
   ok: 'OK',
+  older: 'Older versions are on GitHub',
   rowName: 'What’s new',
   rowNote: 'What changed with the latest update.'
 }

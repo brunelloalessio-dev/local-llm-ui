@@ -6,7 +6,9 @@ import { Mark } from '../common/Mark'
 import { NewsMark } from './NewsMark'
 import { Sheet } from '../common/Sheet'
 import { newsSeenBefore, rememberNewsSeen } from '../../app/newsSeen'
-import { NEWS_EDITION, newsToShow } from '../../../../shared/whatsNew'
+import { NEWS_EDITION, newsCutOff, newsToShow } from '../../../../shared/whatsNew'
+
+const RELEASES_URL = 'https://github.com/brunelloalessio-dev/local-llm-ui/releases'
 
 /**
  * What is new after an update, as a timeline: a rail draws itself, and each line comes in with its round icon,
@@ -19,7 +21,8 @@ import { NEWS_EDITION, newsToShow } from '../../../../shared/whatsNew'
 export function WhatsNew() {
   const t = useLanguage().testi.news
   const close = useCloseSheet()
-  const editions = useState(() => newsToShow(t.editions, newsSeenBefore()))[0]
+  const [seen] = useState(newsSeenBefore)
+  const editions = newsToShow(t.editions, seen)
   // Shown once: reopened from Settings in the same run, it tells the latest edition alone.
   useEffect(() => rememberNewsSeen(NEWS_EDITION), [])
   // One running number gives each line its turn, across editions.
@@ -61,6 +64,17 @@ export function WhatsNew() {
             </li>
           ))}
         </ol>
+        {newsCutOff(t.editions, seen) && (
+          <p style={after(turn)} className="novita relative mt-4 text-center text-xs text-white/60">
+            <button
+              type="button"
+              onClick={() => void window.lume.openExternal(RELEASES_URL)}
+              className="underline underline-offset-2 hover:text-white/80"
+            >
+              {t.older}
+            </button>
+          </p>
+        )}
         <div style={after(turn)} className="novita relative mt-5 flex justify-center pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"

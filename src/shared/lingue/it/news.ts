@@ -6,6 +6,20 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.61.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Ogni automazione ha un taccuino: ci scrive cosa le serve la volta dopo, tu lo leggi e lo cambi.'
+        },
+        {
+          icon: 'search',
+          text: 'In Impostazioni › Dati vedi come vanno i modelli: risposte, secondi, contesto e voti.'
+        },
+        { icon: 'bell', text: 'Se salti degli aggiornamenti, qui trovi le novità di tutte le versioni di mezzo.' }
+      ]
+    },
+    {
       v: '1.60.0',
       lines: [
         { icon: 'keyboard', text: 'Sul Mac il microfono detta con il riconoscimento di Apple, senza internet.' },
@@ -61,6 +75,7 @@ export const news = {
     }
   ] as NewsEdition[],
   ok: 'Va bene',
+  older: 'Le versioni più vecchie sono su GitHub',
   rowName: 'Novità',
   rowNote: 'Cosa è cambiato con l’ultimo aggiornamento.'
 }

@@ -12,6 +12,7 @@ import { expiry } from './it/expiry'
 import { noteTidy } from './it/noteTidy'
 import { projects } from './it/projects'
 import { quick } from './it/quick'
+import { usage } from './it/usage'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
 import { news } from './it/news'
@@ -25,6 +26,7 @@ import { casella, allegati, dettatura } from './it/composer'
 export const it = {
   nome: 'Italiano',
   quick,
+  usage,
   chiEntra,
   primeScelte: {
     /**

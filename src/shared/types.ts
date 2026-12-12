@@ -10,6 +10,7 @@ import type { ReplyPlan } from './plan'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
+import type { UsageSummary } from './usageStats'
 import type { NoteChange } from './noteCleanup'
 
 /** What the chat is for: it changes the instructions given to the model. */
@@ -508,6 +509,10 @@ export type LumeApi = {
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>
+  /** The summary of how the models were used in the last days: only numbers. */
+  leggiUso: () => Promise<UsageSummary>
+  /** Forgets the numbers of that summary. */
+  azzeraUso: () => Promise<UsageSummary>
   salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
   importaArchivio: (file: unknown) => Promise<ImportResult>
   pickPython: () => Promise<string | null>

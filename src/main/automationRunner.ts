@@ -1,6 +1,7 @@
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
 import { changeNote, runHistory } from '../shared/automationChange'
+import { notesNote } from '../shared/automationNotes'
 import { DIGEST_ID, newAttempt, nextDueRun, chatTitle, shownRequest, type Automation } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
@@ -75,7 +76,15 @@ function writeAnswer(automation: Automation, chat: Conversation, folderText?: st
       model: chat.model,
       webSearch: automation.webSearch && !automation.folder
     },
-    { automatico: true, confronto: changeNote(runHistory(sortedConversations(), automation.id, chat.id)) }
+    {
+      automatico: true,
+      confronto: [
+        notesNote(automation.notes ?? ''),
+        changeNote(runHistory(sortedConversations(), automation.id, chat.id))
+      ]
+        .filter(Boolean)
+        .join('\n\n')
+    }
   )
 }
 

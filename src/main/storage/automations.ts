@@ -121,6 +121,23 @@ export function recordFolderSeen(id: string, seen: number): void {
 }
 
 /**
+ * Rewrites the notes of an automation, keeping the previous text one step back.
+ *
+ * @param id - which automation
+ * @param notes - the new notes, already checked
+ * @returns false if the automation is gone
+ */
+export function recordNotes(id: string, notes: string): boolean {
+  const found = getAutomations().find((item) => item.id === id)
+  if (!found) return false
+  const { notes: before = '' } = found
+  const next: Automation = { ...found, notes, ...(before && before !== notes ? { notesBefore: before } : {}) }
+  setAutomations(getAutomations().map((item) => (item === found ? next : item)))
+  persist()
+  return true
+}
+
+/**
  * Records the result of a run.
  *
  * @param id - which automation

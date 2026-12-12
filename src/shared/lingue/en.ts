@@ -13,6 +13,7 @@ import { expiry } from './en/expiry'
 import { noteTidy } from './en/noteTidy'
 import { projects } from './en/projects'
 import { quick } from './en/quick'
+import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
 import { news } from './en/news'
@@ -26,6 +27,7 @@ import { casella, allegati, dettatura } from './en/composer'
 export const en: Testi = {
   nome: 'English',
   quick,
+  usage,
   chiEntra,
   primeScelte: {
     /**

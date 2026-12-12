@@ -41,6 +41,8 @@ export type StreamResult = {
   toolCalls: OllamaToolCall[]
   /** Tokens of question and answer, if the server counts them. */
   token?: number
+  /** How long the server took, in milliseconds. */
+  ms?: number
 }
 
 /** The calculator tool. The model reads these Italian texts. */
@@ -424,8 +426,10 @@ export async function streamChat(
 ): Promise<StreamResult> {
   // Summaries and titles go through here too: an online model never gets the Calendar readings.
   const safe = withoutCalendar(messages, externalService(settings, model) !== null, computerTexts().calendar.notSent)
-  if (settings.provider === 'openai') {
-    return streamOpenAi(settings, model, system, safe, tools, handlers)
-  }
-  return streamOllama(settings, model, system, safe, tools, handlers)
+  const started = Date.now()
+  const result =
+    settings.provider === 'openai'
+      ? await streamOpenAi(settings, model, system, safe, tools, handlers)
+      : await streamOllama(settings, model, system, safe, tools, handlers)
+  return { ...result, ms: Date.now() - started }
 }

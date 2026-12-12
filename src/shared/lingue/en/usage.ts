@@ -1,0 +1,17 @@
+// The small summary of how the models were used, in the Data tab of the Settings.
+export const usage = {
+  title: 'How the models are doing',
+  note: 'Only numbers, on this computer: which model, how long it took and how full the context was. No chat text.',
+  show: 'Show',
+  empty: 'Nothing to show yet: the numbers start with the next answer.',
+  period: (days: number) => `Last ${days} days`,
+  answers: 'Answers',
+  seconds: 'Seconds per answer',
+  context: 'Context used',
+  votes: 'Votes',
+  votesNote: 'Votes count the answers whose chat is still here.',
+  votesOf: (good: number, bad: number) => `${good} good · ${bad} to improve`,
+  contextOf: (token: number, percent: number) => `${token} tokens (${percent}%)`,
+  reset: 'Reset the numbers',
+  resetDone: 'Numbers reset. Votes stay on the answers.'
+}

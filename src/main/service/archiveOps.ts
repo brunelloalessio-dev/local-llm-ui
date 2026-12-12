@@ -4,6 +4,7 @@ import { boundedText } from '../../shared/validate'
 import { replyInProgress } from '../chat'
 import { computerTexts, languageMayHaveChanged } from '../language'
 import { recentErrors } from '../errorLog'
+import { clearUsage, usageSummary } from '../usageStats'
 import { exportArchive, importArchive, notebookFile } from '../store'
 import { snapshot, type Handler } from './common'
 
@@ -16,6 +17,9 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
   return {
     leggiArchivio: () => exportArchive(),
     leggiRegistroErrori: () => recentErrors(),
+    leggiUso: () => usageSummary(),
+    // Only the window forgets the numbers, like the restore of a copy.
+    azzeraUso: (_body, caller) => (caller.remoto ? usageSummary() : clearUsage()),
 
     importaArchivio: (body, caller) => {
       // It replaces everything: with the home network open, only whoever is at the computer may.

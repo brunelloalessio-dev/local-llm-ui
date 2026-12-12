@@ -25,6 +25,15 @@ export const OLD_READING_QUERY_MAX = 500
 /** How many errors the log keeps. */
 export const ERROR_LOG_MAX = 50
 
+/** Days the usage summary looks back. */
+export const USAGE_DAYS = 30
+
+/** Days the usage log is kept: more than what is shown, so that a longer view can come later. */
+export const USAGE_KEEP_DAYS = 90
+
+/** Most answers kept in the usage log. */
+export const USAGE_LOG_MAX = 5000
+
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
 /** Longest path of a folder an automation watches. */
@@ -60,6 +69,9 @@ export const INSTRUCTIONS_MAX = 8000
 export const SOURCES_MAX = 2000
 /** Longest request of an automation. */
 export const AUTOMATION_PROMPT_MAX = 4000
+
+/** Most characters of the notes an automation keeps from one run to the next. */
+export const AUTOMATION_NOTES_MAX = 2000
 /** Longest name of a saved prompt. */
 export const PROMPT_NAME_MAX = 80
 /** Longest text of a saved prompt. */

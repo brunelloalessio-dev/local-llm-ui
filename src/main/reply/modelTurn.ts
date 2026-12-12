@@ -26,6 +26,8 @@ import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
 import { DELEGATE_TOOLS, isDelegateCall, runDelegateCall } from './delegateCall'
 import { TIMER_TOOLS, isTimerCall, runTimerCall } from './timerCall'
+import { recordUse } from '../usageStats'
+import { notesToolsFor, isNotesCall, runNotesCall } from './notesCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
@@ -355,6 +357,7 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
         process.platform === 'darwin' && live.events
       ),
       ...live.external.map((offered) => offered.def),
+      ...notesToolsFor(live.conversation),
       // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
       ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : [])
     ],
@@ -416,19 +419,14 @@ function appendThinking(live: Live, delta: string): void {
 async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Promise<boolean> {
   const { emit, conversation, draft } = live
   const context = { emit, conversation, draft, settings, signal: live.controller.signal }
-  if (live.canPropose && isPlanCall(call)) {
-    runPlanCall(call, context)
-    return true
-  }
+  if (live.canPropose && isPlanCall(call)) return runPlanCall(call, context)
   if (live.planOnly) {
     const content = 'Non eseguito: scrivi prima il piano e aspetta il sì.'
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content })
     return true
   }
-  if (live.canPropose && isTimerCall(call)) {
-    runTimerCall(call, context)
-    return true
-  }
+  if (conversation.automatic && isNotesCall(call)) return runNotesCall(call, conversation)
+  if (live.canPropose && isTimerCall(call)) return runTimerCall(call, context)
   if (live.canPropose && live.web && isDelegateCall(call))
     return runDelegateCall(call, { ...context, model: live.request.model })
   const offered = live.external.find((item) => item.name === call.function.name)
@@ -505,6 +503,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.conversation.contestoToken = result.token
     ? Math.max(1, result.token - tokensFrom(fullChars - charCount(live.conversation.transcript)))
     : undefined
+  if (result.ms) recordUse(live.request.model, result.ms, result.token)
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })

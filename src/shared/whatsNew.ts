@@ -4,7 +4,7 @@
  * The release whose news the lines tell. Change it together with the lines, only when a release has
  * something worth showing: whoever already saw this edition is not shown it again.
  */
-export const NEWS_EDITION = '1.60.0'
+export const NEWS_EDITION = '1.61.0'
 
 /** Where each device keeps the last edition it saw. */
 export const NEWS_KEY = 'lume-novita'
@@ -22,7 +22,7 @@ export function showsNews(seen: string | null, used: boolean): boolean {
 }
 
 /** Most editions shown together: whoever skipped more finds the rest in the release page. */
-export const NEWS_MAX_EDITIONS = 3
+export const NEWS_MAX_EDITIONS = 5
 
 /** The little picture beside a line of news; the screen maps each name to an icon. */
 export type NewsIcon =
@@ -81,6 +81,30 @@ export function compareVersions(a: string, b: string): number {
  * @example newsToShow(editions, '1.53.0') // the editions after 1.53.0
  */
 export function newsToShow(editions: NewsEdition[], seen: string | null): NewsEdition[] {
-  const fresh = seen && /^\d+\.\d+\.\d+$/.test(seen) ? editions.filter((e) => compareVersions(e.v, seen) > 0) : []
-  return (fresh.length ? fresh : editions.slice(0, 1)).slice(0, NEWS_MAX_EDITIONS)
+  return (freshEditions(editions, seen) ?? editions.slice(0, 1)).slice(0, NEWS_MAX_EDITIONS)
+}
+
+/**
+ * The editions newer than the last one seen, or null when that version is unknown or nothing is newer.
+ *
+ * @param editions all the editions, newest first
+ * @param seen edition this device saw last, null if none
+ * @returns the newer editions, newest first, or null
+ */
+function freshEditions(editions: NewsEdition[], seen: string | null): NewsEdition[] | null {
+  if (!seen || !/^\d+\.\d+\.\d+$/.test(seen)) return null
+  const fresh = editions.filter((e) => compareVersions(e.v, seen) > 0)
+  return fresh.length ? fresh : null
+}
+
+/**
+ * Whether more editions were skipped than `newsToShow` can tell, so the screen points to the release page.
+ *
+ * @param editions all the editions, newest first
+ * @param seen edition this device saw last, null if none
+ * @returns true if some news is left out
+ * @example newsCutOff(editions, '1.9.0') // true when more than five editions came after 1.9.0
+ */
+export function newsCutOff(editions: NewsEdition[], seen: string | null): boolean {
+  return (freshEditions(editions, seen)?.length ?? 0) > NEWS_MAX_EDITIONS
 }

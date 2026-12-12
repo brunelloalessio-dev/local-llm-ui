@@ -1,0 +1,110 @@
+/**
+ * What the computer remembers about how the models are used, to show a small summary in the Settings.
+ * Only numbers: which model, when, how long it took and how full the context was. No text of any chat.
+ */
+import { USAGE_DAYS, USAGE_KEEP_DAYS, USAGE_LOG_MAX } from './limits'
+import { isObject } from './validate'
+
+/** One finished answer. ! Stored on disk: the names do not change. */
+export type UseEntry = {
+  /** When the answer ended, in milliseconds. */
+  at: number
+  model: string
+  /** How long the model took, in milliseconds. */
+  ms: number
+  /** Tokens of the whole chat when the answer ended; 0 if the server does not count them. */
+  token: number
+}
+
+/** The votes a model got on its answers, from the chats still on this computer. */
+export type ModelVotes = Record<string, { good: number; bad: number }>
+
+/** One line of the summary: a model over the last days. */
+export type UseRow = {
+  model: string
+  answers: number
+  /** Average seconds per answer, 0 with no data. */
+  seconds: number
+  /** Average tokens of context when the answer ended, 0 with no data. */
+  token: number
+  good: number
+  bad: number
+}
+
+/** What the screen shows. */
+export type UsageSummary = { days: number; rows: UseRow[] }
+
+/**
+ * Reads the stored log, checking its shape. A damaged line is dropped, not the whole log.
+ *
+ * @param value anything read from the file
+ * @returns the entries that make sense, the newest `USAGE_LOG_MAX`
+ */
+export function readUseLog(value: unknown): UseEntry[] {
+  if (!Array.isArray(value)) return []
+  const entries: UseEntry[] = []
+  for (const item of value) {
+    if (!isObject(item)) continue
+    const { at, model, ms, token } = item
+    if (typeof model !== 'string' || !model || !Number.isFinite(at) || !Number.isFinite(ms)) continue
+    entries.push({
+      at: at as number,
+      model: model.slice(0, 200),
+      ms: ms as number,
+      token: Number.isFinite(token) ? (token as number) : 0
+    })
+  }
+  return entries.slice(-USAGE_LOG_MAX)
+}
+
+/**
+ * Adds one answer to the log and drops what is too old or beyond the limit.
+ *
+ * @param log - the log so far, oldest first
+ * @param entry - the answer that just ended
+ * @returns the new log
+ */
+export function addUse(log: UseEntry[], entry: UseEntry): UseEntry[] {
+  const oldest = entry.at - USAGE_KEEP_DAYS * 86_400_000
+  return [...log, entry].filter((item) => item.at >= oldest).slice(-USAGE_LOG_MAX)
+}
+
+/**
+ * The summary per model over the last `USAGE_DAYS` days, the busiest model first. A model with votes
+ * but no recent answer still shows, so a vote is never hidden.
+ *
+ * @param log - the entries, any order
+ * @param votes - the votes on the answers still in the chats
+ * @param now - the current moment, in milliseconds
+ * @returns the summary
+ * @example summarizeUse([{ at: 5, model: 'a', ms: 2000, token: 100 }], {}, 10).rows[0].seconds // 2
+ */
+export function summarizeUse(log: UseEntry[], votes: ModelVotes, now: number): UsageSummary {
+  const since = now - USAGE_DAYS * 86_400_000
+  const sums = new Map<string, { answers: number; ms: number; token: number; counted: number }>()
+  for (const entry of log) {
+    if (entry.at < since) continue
+    const sum = sums.get(entry.model) ?? { answers: 0, ms: 0, token: 0, counted: 0 }
+    sum.answers += 1
+    sum.ms += entry.ms
+    if (entry.token > 0) {
+      sum.token += entry.token
+      sum.counted += 1
+    }
+    sums.set(entry.model, sum)
+  }
+  const models = new Set([...sums.keys(), ...Object.keys(votes)])
+  const rows = [...models].map((model): UseRow => {
+    const sum = sums.get(model)
+    return {
+      model,
+      answers: sum?.answers ?? 0,
+      seconds: sum?.answers ? Math.round(sum.ms / sum.answers / 100) / 10 : 0,
+      token: sum?.counted ? Math.round(sum.token / sum.counted) : 0,
+      good: votes[model]?.good ?? 0,
+      bad: votes[model]?.bad ?? 0
+    }
+  })
+  rows.sort((a, b) => b.answers - a.answers || a.model.localeCompare(b.model))
+  return { days: USAGE_DAYS, rows }
+}

@@ -4,7 +4,14 @@ import { automations as ITALIAN } from './lingue/it/automations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
-import { AUTOMATION_PROMPT_MAX, FOLDER_PATH_MAX, MAX_AUTOMATIONS, NAME_MAX, PROCEDURE_ID_MAX } from './limits'
+import {
+  AUTOMATION_NOTES_MAX,
+  AUTOMATION_PROMPT_MAX,
+  FOLDER_PATH_MAX,
+  MAX_AUTOMATIONS,
+  NAME_MAX,
+  PROCEDURE_ID_MAX
+} from './limits'
 import { oneLine, trimmedText } from './validate'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
@@ -34,6 +41,13 @@ export type Automation = {
   folderSeen?: number
   /** Id of a procedure the request follows at every run. */
   procedureId?: string
+  /**
+   * The notes of this automation: what it keeps from one run to the next. The model rewrites them at
+   * the end of a run (tool `aggiorna_taccuino`); the person can read and change them in the sheet.
+   */
+  notes?: string
+  /** The notes as they were before the last change, so that one step can be undone. Kept by the computer. */
+  notesBefore?: string
 }
 
 /** An automation that is due, with the time it was meant to start. */
@@ -187,11 +201,19 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     previous.ora === next.ora &&
     String(previous.giorni) === String(next.giorni)
   const sameFolder = previous?.folder === next.folder
-  const { folderSeen: _writer, ...rest } = next
+  const { folderSeen: _writer, notesBefore: _before, ...rest } = next
+  const notes = next.notes ?? ''
+  const wasNotes = previous?.notes ?? ''
   return {
     ...rest,
     dal: sameSchedule ? previous.dal : now.getTime(),
     esito: previous?.esito,
+    // The step back is the computer's: a change of the notes keeps what they said before.
+    ...(notes !== wasNotes
+      ? { notesBefore: wasNotes || previous?.notesBefore }
+      : previous?.notesBefore
+        ? { notesBefore: previous.notesBefore }
+        : {}),
     // The reading mark is the computer's: a new folder starts again from the day it was chosen.
     ...(sameFolder && previous?.folderSeen
       ? { folderSeen: previous.folderSeen }
@@ -246,6 +268,10 @@ export function normalizeAutomation(value: unknown): Automation | null {
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
       ? { procedureId: trimmedText(row.procedureId, PROCEDURE_ID_MAX) }
+      : {}),
+    ...(trimmedText(row.notes, AUTOMATION_NOTES_MAX) ? { notes: trimmedText(row.notes, AUTOMATION_NOTES_MAX) } : {}),
+    ...(trimmedText(row.notesBefore, AUTOMATION_NOTES_MAX)
+      ? { notesBefore: trimmedText(row.notesBefore, AUTOMATION_NOTES_MAX) }
       : {}),
     ...(Number.isFinite(row.folderSeen) && (row.folderSeen as number) > 0
       ? { folderSeen: row.folderSeen as number }
