@@ -42,6 +42,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 - **Lavora da sola:** il **digest** delle notizie e le richieste che scegli tu, all'ora che vuoi, anche leggendo i file nuovi di una cartella.
 - **Ricorda e si organizza:** chat in **progetti** con le loro istruzioni, note da tenere, ricerca, copie e esportazione. Le istruzioni e le **procedure** che usi spesso si richiamano con «/».
 - **Si collega al resto:** Calendario e Promemoria sul Mac (propone, entra solo con un tuo click), **strumenti esterni** [MCP](https://modelcontextprotocol.io) con il tuo permesso, Comandi Rapidi e l'indirizzo `fioca://chiedi` per farle una domanda da altre app.
+- **Programma con te:** la modalità **Coding** lavora su una tua repo, in locale: legge, scrive e lancia comandi solo dopo un tuo sì. Le chat si possono **cifrare**, con una frase di recupero.
 - **Ovunque:** dal telefono sulla stessa Wi-Fi, in italiano e in inglese, e legge le risposte ad alta voce.
 
 Le novità, versione per versione, sono nel [registro dei cambiamenti](CHANGELOG.md); come si usa ogni cosa è nella [guida](docs/guida.md).

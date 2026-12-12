@@ -45,6 +45,7 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 - **Works on its own:** the news **digest** and the requests you choose, at the time you want, even reading the new files of a folder.
 - **Remembers and keeps order:** chats grouped in **projects** with their own instructions, notes to keep, search, copies and export. The instructions and **procedures** you use often are one “/” away.
 - **Connects to the rest:** Calendar and Reminders on the Mac (it proposes, nothing goes in without your click), **external tools** ([MCP](https://modelcontextprotocol.io)) with your permission, Shortcuts and the `fioca://ask` address to ask it something from other apps.
+- **Codes with you:** the **Coding** mode works on a repo of yours, locally: it reads, writes and runs commands only after your yes. The chats can be **encrypted**, with a recovery phrase.
 - **Everywhere:** from the phone on the same Wi-Fi, in Italian and English, and it reads answers aloud.
 
 What is new, version by version, is in the [changelog](CHANGELOG.md) (in Italian); how to use each thing is in the [guide](docs/en/guide.md).
