@@ -14,6 +14,7 @@ import type { ReplyPlan } from './plan'
 import type { RunOutcome } from './digest'
 import type { FoundServer } from './localServers'
 import type { ErrorEntry } from './errorLog'
+import type { HealthReport } from './health'
 import type { UsageSummary } from './usageStats'
 import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
@@ -537,6 +538,8 @@ export type LumeApi = CardApi & {
   leggiArchivio: () => Promise<BackupFile>
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>
+  /** How Fioca is doing: version, model, size of the data, what is on. No chat text. */
+  leggiSalute: () => Promise<HealthReport>
   /** The summary of how the models were used in the last days: only numbers. */
   /** The chats that are about the same as the words, found by meaning. Needs Ollama here and its embedding model. */
   cercaPerSignificato: (query: string) => Promise<{ ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }>

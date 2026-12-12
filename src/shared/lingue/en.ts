@@ -18,6 +18,7 @@ import { noteTidy } from './en/noteTidy'
 import { projects } from './en/projects'
 import { quick } from './en/quick'
 import { telegram } from './en/telegram'
+import { health } from './en/health'
 import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -33,6 +34,7 @@ export const en: Testi = {
   nome: 'English',
   quick,
   telegram,
+  health,
   code,
   patch,
   revision,

@@ -2,6 +2,7 @@ import { useLanguage } from '../../language'
 import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
 import { ErrorLog } from './ErrorLog'
+import { HealthBlock } from './HealthBlock'
 import { UsageStats } from './UsageStats'
 import { SettingRow } from './SettingRow'
 import { SettingsGroup } from './SettingsGroup'
@@ -41,6 +42,7 @@ export function DataTab() {
       <BackupCopy />
       <AutoCopy />
       <SettingsGroup>
+        <HealthBlock />
         <UsageStats />
         <ErrorLog />
       </SettingsGroup>
