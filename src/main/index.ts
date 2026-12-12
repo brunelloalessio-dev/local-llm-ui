@@ -4,6 +4,7 @@
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
+import { killVoice } from './voice'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,
@@ -314,6 +315,7 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  killVoice()
   stopRemote()
   stopServers()
 })

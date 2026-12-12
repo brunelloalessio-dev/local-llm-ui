@@ -230,7 +230,10 @@ export function useReplyEvents({
       const updated = patchMessage(current, event.conversationId, event.messageId, (message) => ({
         ...message,
         seguiti: event.seguiti,
-        memoria: event.memoria.length ? { righe: event.memoria, stato: 'proposta' as const } : message.memoria
+        memoria:
+          event.memoria.length && !message.memoria
+            ? { righe: event.memoria, stato: 'proposta' as const }
+            : message.memoria
       }))
       if (!updated || !event.titolo) return updated
       const title = event.titolo

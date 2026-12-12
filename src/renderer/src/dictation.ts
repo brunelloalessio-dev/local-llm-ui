@@ -32,6 +32,20 @@ function recognitionClass(): (new () => Recognition) | null {
 }
 
 /**
+ * Whether dictation can work where the page runs.
+ * In a browser the page is served over plain http: the microphone needs a secure address, so the button
+ * stays, says «coming soon» and waits for the secure address (plan, theme D). Without any recognition
+ * at all the button would never work: it is hidden.
+ *
+ * @returns `ready` it can start, `soon` it will work once the address is secure, `none` it cannot work here
+ */
+export function dictationState(): 'ready' | 'soon' | 'none' {
+  if (window.lume.voice) return 'ready'
+  if (!recognitionClass()) return window.lume.kind === 'remote' ? 'none' : 'ready'
+  return window.lume.kind === 'remote' && !window.isSecureContext ? 'soon' : 'ready'
+}
+
+/**
  * Starts listening and reports the words as they come.
  *
  * @param onText Called with everything said since the start, not only the last words.
@@ -41,6 +55,37 @@ function recognitionClass(): (new () => Recognition) | null {
  * @example const stop = startDictation(setDraft, showError, testi.dettatura)
  */
 export function startDictation(
+  onText: (text: string) => void,
+  onEnd: (error?: string) => void,
+  texts: Testi['dettatura']
+): () => void {
+  const apple = window.lume.voice
+  if (!apple) return startBrowserDictation(onText, onEnd, texts)
+  // Apple's recognition first (Mac, offline); if it cannot start, the browser's takes over silently.
+  let stopped = false
+  let stopNow: () => void = () => {
+    stopped = true
+  }
+  void apple
+    .start(texts.codice, onText, () => onEnd())
+    .catch(() => false)
+    .then((started) => {
+      if (stopped && started) apple.stop()
+      else if (!started && !stopped) stopNow = startBrowserDictation(onText, onEnd, texts)
+      else if (started) stopNow = () => apple.stop()
+    })
+  return () => stopNow()
+}
+
+/**
+ * The browser's own recognition, used where Apple's is not there.
+ *
+ * @param onText Called with everything said since the start.
+ * @param onEnd Called once when listening ends, with a message if something went wrong.
+ * @param texts Language code and error messages.
+ * @returns The function that stops listening.
+ */
+function startBrowserDictation(
   onText: (text: string) => void,
   onEnd: (error?: string) => void,
   texts: Testi['dettatura']

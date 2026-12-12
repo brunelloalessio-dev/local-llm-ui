@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "1.59.0",
+  "version": "1.60.0",
   "description": "Chat in italiano per un modello che gira sul tuo computer (Ollama o server in formato OpenAI), con ricerca web.",
   "author": "Alessio Brunello",
   "license": "AGPL-3.0-only",
@@ -97,6 +97,7 @@
       "gatekeeperAssess": false,
       "hardenedRuntime": false,
       "extendInfo": {
+        "NSMicrophoneUsageDescription": "Fioca ascolta il microfono solo mentre tieni acceso il tasto di dettatura, e trascrive la voce sul computer, senza mandarla fuori. · Fioca listens to the microphone only while dictation is on, and transcribes your voice on this computer without sending it anywhere.",
         "NSRemindersFullAccessUsageDescription": "Fioca aggiunge un promemoria solo quando premi «Aggiungi» su una scheda e legge i promemoria ancora da fare solo quando glielo chiedi, per risponderti; non li cambia, non li spunta e non li cancella. · Fioca adds a reminder only when you press “Add” on a card, and reads the reminders still to do only when you ask, to answer you; it does not change, tick off or delete them.",
         "NSCalendarsFullAccessUsageDescription": "Fioca legge gli appuntamenti del Calendario solo quando glielo chiedi, per risponderti. Aggiunge un evento solo quando premi «Aggiungi» su una scheda; non cambia né cancella quelli che ci sono. · Fioca reads your Calendar appointments only when you ask, to answer you. It adds an event only when you press “Add” on a card; it does not change or delete the ones already there."
       },
@@ -108,6 +109,10 @@
         {
           "from": "build/native/vision-helper",
           "to": "vision-helper"
+        },
+        {
+          "from": "build/native/dictation-helper",
+          "to": "dictation-helper"
         }
       ]
     },
@@ -171,5 +176,8 @@
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "mermaid": "^12.4.1"
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { startDictation } from '../../dictation'
+import { dictationState, startDictation } from '../../dictation'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 
@@ -34,6 +34,10 @@ export function useDictation(onProblem: (problem: string) => void) {
     }
     // Dictation sends the whole phrase again as it improves: it is appended to what was there before.
     dictationBase.current = draft.trim()
+    if (dictationState() === 'soon') {
+      onProblem(labels.inArrivo)
+      return
+    }
     onProblem('')
     setListening(true)
     stopListening.current = startDictation(

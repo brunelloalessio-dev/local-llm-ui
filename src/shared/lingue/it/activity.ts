@@ -9,6 +9,8 @@ export const activity = {
    */
   round: (round: number, total: number) => `Passaggio ${round} di ${total}…`,
   maths: 'Faccio i conti…',
+  delegating: 'Un aiuto sta cercando e leggendo…',
+  delegated: 'Ricerca affidata a un aiuto',
   unknownTool: 'Strumento sconosciuto…',
   /** @param query What is being searched. */
   searching: (query: string) => `Cerco: ${query}`,

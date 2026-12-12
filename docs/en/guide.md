@@ -67,7 +67,7 @@ In the settings you can switch **Server del modello** (Model server) to a server
 - On the phone Web, Reasoning and Plan are behind a single button next to the model: it shows the icons of those switched on.
 - For sums the model has a calculator, even with **Web** off. Above the answer appears **Ho fatto i conti** (I did the sums): open it to read the numbers it used, which is the thing to check. This needs a model that can use tools.
 - The kind of answer and the model are chosen in the capsule under the message box. **Chat** is ordinary questions and answers. **Digest** (news round-up), **Recap** (summary of a period) and **Analisi** (comparison of sources) produce a report; they follow the instructions in `Documents/llm-locale/prompt_sistema.md` in your home folder, if that file exists, otherwise the ones inside the app.
-- The microphone, next to **Ragiona**, takes dictation with the browser's speech recognition, in the language of the message box (Italian or English): where there is one, your voice may leave the computer. **It does not work in Fioca's own window**: there, use your system's dictation, which writes in the box as it does anywhere. On Mac switch it on in System Settings › Keyboard › Dictation; on Windows open it with the Windows key + H.
+- The microphone, next to **Ragiona**, takes dictation in the language of the message box (Italian or English). **On a Mac with macOS 26 or newer**, in Fioca's own window it uses Apple's speech recognition, entirely on the computer; macOS asks for the microphone the first time, and the speech model for the language must be installed (System Settings › Keyboard › Dictation: Fioca does not download it). Where that is missing, the browser's recognition is tried, and your voice may leave the computer. In the window on Windows, or without Apple's, use your system's dictation: Windows key + H, or System Settings › Keyboard › Dictation on a Mac. **From the phone** the button says «not enabled yet»: it needs an https address; for now use the keyboard's microphone.
 
 The model always receives today's date and the time of each message, in the time zone of the computer Fioca is installed on.
 
@@ -172,6 +172,12 @@ On Windows, in the same place, there is **Calendar address**: the private one fr
 When a request takes more than one step with the tools (for example search, read and then calculate), the model writes the steps in a list above the answer and ticks them as it works. It asks for no extra permission. How often it does depends on the model.
 
 With the **Plan** button (next to Web and Reasoning, in Chat only) the model writes the steps first and stops: **Go** starts it, **Change** takes you back to the box to say what to change, **No** drops it. The button stays on until you turn it off.
+
+## Long searches, diagrams and memory
+
+- **A helper for long searches.** With Web on, for a comparison or a round-up that needs several pages, the model can hand the search to a helper: it searches and reads in a context of its own (at most 4 pages) and gives back only a summary with the sources, so the chat does not fill up. The helper's steps show above the answer. Nothing to switch on.
+- **Diagrams.** A «mermaid» code block (flow, sequence, pie…) is drawn as a picture; the **code** button shows the text. If the diagram has an error, the code stays. All on the computer.
+- **Memory.** Besides proposing new lines, the model can propose to **rewrite** or **remove** a line of the «things to remember» note, for example if you say you moved. A card under the answer shows what changes: the note changes only with **Tieni** (keep).
 
 ## External tools
 

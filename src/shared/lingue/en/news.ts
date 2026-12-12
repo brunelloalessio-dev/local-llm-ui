@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.60.0',
+      lines: [
+        { icon: 'keyboard', text: 'On the Mac the microphone dictates with Apple’s recognition, with no internet.' },
+        { icon: 'search', text: 'For long searches the model can call a helper, and the chat stays light.' },
+        { icon: 'steps', text: 'A “mermaid” block in an answer becomes a drawn diagram.' },
+        { icon: 'thumbs', text: 'The model can propose to correct or remove lines of your note, and you decide.' }
+      ]
+    },
+    {
       v: '1.57.0',
       lines: [
         {

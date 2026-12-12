@@ -2,8 +2,13 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 1.60.0 — 2026-12-12
 
+- **Dettatura sul Mac, senza internet:** nella finestra di Fioca il microfono ora scrive quello che dici con il riconoscimento vocale di Apple (macOS 26 o più nuovo), tutto sul computer. Se il Mac non ha ancora il modello vocale italiano, Fioca non lo scarica da sola: prova la dettatura del browser. Al primo uso macOS chiede il permesso del microfono.
+- **Dal telefono, niente tasti che non funzionano:** il microfono dice «non ancora abilitato, ci stiamo lavorando» finché la pagina non ha un indirizzo https; dove non potrà mai funzionare sparisce.
+- **Ricerche lunghe affidate a un aiuto:** con il Web acceso il modello può passare una ricerca che richiede più pagine a un aiuto, che legge in un contesto a parte e restituisce solo un riassunto con le fonti. La chat resta leggera; i passi si vedono sopra la risposta.
+- **Diagrammi e grafici:** se il modello scrive un diagramma (flusso, sequenza, torta…) in un blocco «mermaid», lo vedi disegnato; «codice» mostra il testo. Se non si può disegnare resta il codice.
+- **La memoria si può correggere:** il modello può proporre di aggiungere, riscrivere o togliere righe della nota «cose da ricordare»; una scheda sotto la risposta le mostra e la nota cambia solo se premi «Tieni».
 - **Grafica più ordinata:** testi deboli e segnaposto più leggibili, bordi e sfondi con meno varianti, pulsanti tutti uguali. Sotto il messaggio, Web, Ragiona e Piano stanno in un gruppo a destra; sul telefono sono tre icone sempre visibili e il selettore chat e modello sta sopra il campo. Sul telefono i pulsanti sotto le risposte e le icone sono più grandi da toccare.
 
 ## 1.59.0 — 2026-12-12

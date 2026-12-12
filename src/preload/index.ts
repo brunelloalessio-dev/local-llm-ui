@@ -51,6 +51,25 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
+  voice: {
+    start: async (locale, onText, onEnd) => {
+      const text = (_event: unknown, heard: string) => onText(heard)
+      const end = () => {
+        ipcRenderer.removeListener('voice:text', text)
+        ipcRenderer.removeListener('voice:end', end)
+        onEnd()
+      }
+      ipcRenderer.on('voice:text', text)
+      ipcRenderer.on('voice:end', end)
+      const started: boolean = await Promise.resolve(ipcRenderer.invoke('voice:start', locale)).catch(() => false)
+      if (!started) {
+        ipcRenderer.removeListener('voice:text', text)
+        ipcRenderer.removeListener('voice:end', end)
+      }
+      return started
+    },
+    stop: () => ipcRenderer.send('voice:stop')
+  },
   macServiceState: (): Promise<boolean> => ipcRenderer.invoke('service:state'),
   setMacService: (on: boolean): Promise<boolean> => ipcRenderer.invoke('service:set', on),
   salvaFile: (defaultName: string, content: string): Promise<ExportResult> =>

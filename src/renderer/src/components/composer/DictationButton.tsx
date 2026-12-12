@@ -1,4 +1,5 @@
 import { Mic } from 'lucide-react'
+import { dictationState } from '../../dictation'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { flagLook } from './flagLook'
@@ -14,6 +15,8 @@ import { Hint } from './Hint'
 export function DictationButton({ listening, onToggle }: { listening: boolean; onToggle: () => void }) {
   const { casella: labels } = useLanguage().testi
   const { busy } = useOpenChat()
+  // Where dictation can never work, a button that does nothing would only confuse.
+  if (dictationState() === 'none') return null
   const text = listening ? labels.ferma : labels.detta
   return (
     <Hint text={text.aiuto}>

@@ -43,6 +43,11 @@ export function countSearchCalls(effort: SearchEffort, names: string[]): void {
   for (const name of names) {
     if (name === 'web_search') effort.searches += 1
     else if (name === 'fetch_page') effort.pages += 1
+    // A helper has already searched and read in its own context: the model need not search again.
+    else if (name === 'delega') {
+      effort.searches += 1
+      effort.pages += 2
+    }
   }
 }
 

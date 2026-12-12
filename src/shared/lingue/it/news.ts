@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.60.0',
+      lines: [
+        { icon: 'keyboard', text: 'Sul Mac il microfono detta con il riconoscimento di Apple, senza internet.' },
+        { icon: 'search', text: 'Per le ricerche lunghe il modello può chiamare un aiuto, e la chat resta leggera.' },
+        { icon: 'steps', text: 'Un blocco «mermaid» nella risposta diventa un diagramma disegnato.' },
+        { icon: 'thumbs', text: 'Il modello può proporre di correggere o togliere righe della tua nota, e decidi tu.' }
+      ]
+    },
+    {
       v: '1.57.0',
       lines: [
         { icon: 'scan', text: 'Su una foto allegata, il tasto «Aa» legge il testo e lo scrive nel messaggio (Mac).' },

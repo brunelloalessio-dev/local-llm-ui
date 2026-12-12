@@ -89,5 +89,7 @@ export const dettatura: Testi['dettatura'] = {
   bloccato: 'The microphone is blocked. Allow it in your browser settings.',
   usaWindows: 'The microphone doesn’t work here: use Windows dictation (Windows key + H).',
   usaMac: 'The microphone doesn’t work here: use macOS dictation (System Settings › Keyboard › Dictation).',
-  nonPartita: 'Dictation did not start.'
+  nonPartita: 'Dictation did not start.',
+  inArrivo:
+    'Dictation is not yet enabled on the phone: we are working on it. For now use the microphone on the keyboard.'
 }

@@ -60,7 +60,8 @@ export async function suggest(
     }
     const tail = readReplyTail(raw, question)
     message.seguiti = tail.seguiti
-    if (tail.memoria.length) message.memoria = { righe: tail.memoria, stato: 'proposta' }
+    // A card the model already proposed with the memory tool stays: one card per answer.
+    if (tail.memoria.length && !message.memoria) message.memoria = { righe: tail.memoria, stato: 'proposta' }
     // The title is chosen on the first exchange and only over the provisional one: a typed one stays.
     const first = fresh.messages[0]
     const provisional = titleFrom(first.content || first.documenti?.[0]?.nome || computerTexts().computer.photoTitle)

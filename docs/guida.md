@@ -39,7 +39,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Stu
 - **Ragiona** aggiunge un passaggio prima della risposta. È più lento.
 - Per i conti il modello ha una calcolatrice, anche con **Web** spento. Sopra la risposta compare **Ho fatto i conti**: aprendolo si leggono i numeri che ci ha messo dentro, che è la cosa da controllare. Serve un modello che sappia usare gli strumenti.
 - Modalità e modello stanno nella capsula sotto il riquadro. **Digest notizie**, **Recap** e **Analisi** usano il prompt nel file `llm-locale/prompt_sistema.md` dentro la cartella Documenti, se c'è, altrimenti quello dentro l'app.
-- Il microfono, accanto a **Ragiona**, detta con il riconoscimento del browser, nella lingua della casella (italiano o inglese): dove c'è, la voce può uscire dal computer. **Nella finestra di Fioca non funziona**: lì si usa la dettatura del sistema, che scrive nel riquadro come ovunque. Sul Mac si accende in Impostazioni di Sistema › Tastiera › Dettatura; su Windows si apre con il tasto Windows + H.
+- Il microfono, accanto a **Ragiona**, detta nella lingua della casella (italiano o inglese). **Sul Mac con macOS 26 o più nuovo**, nella finestra di Fioca usa il riconoscimento vocale di Apple, tutto sul computer; al primo uso macOS chiede il permesso del microfono, e serve il modello vocale della lingua (si scarica da Impostazioni di Sistema › Tastiera › Dettatura: Fioca non lo scarica da sola). Dove non c'è, si prova il riconoscimento del browser, e la voce può uscire dal computer. Nella finestra su Windows, o senza Apple, si usa la dettatura del sistema: tasto Windows + H, oppure Impostazioni di Sistema › Tastiera › Dettatura sul Mac. **Dal telefono** il tasto risponde «non ancora abilitato»: serve un indirizzo https; per ora usa il microfono della tastiera.
 
 Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Fioca.
 
@@ -141,6 +141,12 @@ Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello priv
 Quando una richiesta vuole più passi con gli strumenti (per esempio cercare, leggere e poi calcolare), il modello li scrive in un elenco sopra la risposta e li spunta mentre lavora. Non chiede permessi in più. Quanto lo usa dipende dal modello.
 
 Con il tasto **Piano** (accanto a Web e Ragiona, solo in Chat) il modello scrive prima i passi e si ferma: **Vai** lo fa partire, **Cambia** ti riporta al campo per dire cosa cambiare, **No** lascia stare. Il tasto resta acceso finché non lo spegni.
+
+## Ricerche lunghe, diagrammi e memoria
+
+- **Aiuto per le ricerche lunghe.** Con il Web acceso, per un confronto o una rassegna che richiede di aprire più pagine il modello può affidare la ricerca a un aiuto: cerca e legge in un contesto a parte (al massimo 4 pagine) e restituisce solo un riassunto con le fonti, così la chat non si riempie. I passi dell'aiuto si vedono sopra la risposta. Non c'è niente da accendere.
+- **Diagrammi.** Un blocco di codice «mermaid» (flusso, sequenza, torta…) si vede disegnato; il tasto **codice** mostra il testo. Se il diagramma ha un errore resta il codice. Tutto sul computer.
+- **Memoria.** Oltre a proporre righe nuove, il modello può proporre di **riscrivere** o **togliere** una riga della nota «cose da ricordare», per esempio se dici che ti sei trasferito. Una scheda sotto la risposta mostra cosa cambia: la nota si cambia solo con **Tieni**.
 
 ## Strumenti esterni
 

@@ -114,7 +114,7 @@ export type Settings = {
 export type ToolTrace = {
   id: string
   /** `mcp` is a function of an external program. */
-  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp'
+  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp' | 'delega'
   label: string
   detail: string
   sources?: { title: string; url: string }[]
@@ -159,7 +159,13 @@ export type UiMessage = {
   /** Three possible follow-ups, on the last answer. */
   seguiti?: string[]
   /** Facts proposed for memory, and what was decided about them. */
-  memoria?: { righe: string[]; stato: 'proposta' | 'tenuta' | 'scartata' }
+  memoria?: {
+    righe: string[]
+    /** Lines to rewrite and lines to take away, when the model proposed more than new notes. */
+    change?: { from: string; to: string }[]
+    remove?: string[]
+    stato: 'proposta' | 'tenuta' | 'scartata'
+  }
   /** An automation the model proposed in this answer, and what was decided. */
   automazione?: ProposalOnMessage
   /** An event the model proposed for the Calendar in this answer, and what was decided. */
@@ -486,6 +492,15 @@ export type LumeApi = {
   shareChat: (defaultName: string, content: string) => Promise<ExportResult>
   /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
   readImageText?: (images: string[]) => Promise<string[] | null>
+  /**
+   * Dictation with Apple's speech recognition (Mac, offline). `start` resolves false when it cannot
+   * run (older Mac, model not installed, no permission): the caller then uses the browser's.
+   * Only the window.
+   */
+  voice?: {
+    start: (locale: string, onText: (text: string) => void, onEnd: () => void) => Promise<boolean>
+    stop: () => void
+  }
   /** Whether the Services entry «Chiedi a Fioca» is installed. Only the window, on the Mac. */
   macServiceState: () => Promise<boolean>
   /** Installs or removes the Services entry; returns whether it is installed afterwards. */

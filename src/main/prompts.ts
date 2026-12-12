@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
-import { CALENDAR_MAX_EVENTS } from '../shared/limits'
+import { CALENDAR_MAX_EVENTS, DELEGATE_MAX_PAGES } from '../shared/limits'
 import type { Mode } from '../shared/types'
 
 // * The instructions are written in Italian, but the answer follows the person writing, whatever
@@ -196,6 +196,10 @@ const TIMER_HINT =
 const PLAN_HINT =
   'Quando la richiesta vuole più passi con gli strumenti (per esempio cercare, leggere e poi calcolare), la tua prima chiamata è scrivi_piano, nella stessa risposta in cui chiami lo strumento del primo passo; quando un passo è finito chiama passo_fatto. Per una domanda semplice o un passo solo non scrivere il piano.'
 
+/** Tells the model how to keep the note about the user tidy. Fixed text, like the others. */
+const MEMORY_HINT =
+  "Se l'utente dice di sé qualcosa di stabile (dove vive, gusti, lavoro, progetti), o corregge o toglie una cosa che sai di lui, usa proponi_memoria: aggiungi, cambia o togli righe della nota «cose da ricordare». Non cambia niente da solo: l'utente vede una scheda e decide. Le righe da cambiare o togliere si copiano dalla nota com'è. Mai fatti di notizie o pagine web."
+
 /** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
@@ -281,7 +285,7 @@ export function systemPrompt(
       "Lavori in modo chiaro e diretto. Informi, non decidi al posto dell'utente.",
       REPLY_LANGUAGE,
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
-      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi.',
+      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi. Per un flusso, uno schema o delle relazioni puoi disegnare un diagramma in un blocco di codice «mermaid» (flowchart, sequenceDiagram, pie…), solo se rende più chiara la risposta.',
       "Se nel messaggio c'è una foto, guardala e rispondi su quello che si vede.",
       'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono. ' +
         'In un PDF «[pagina N]» è il numero di pagina messo dal programma: citalo solo così, e non inventarne altri.',
@@ -294,6 +298,7 @@ export function systemPrompt(
       EVENT_HINT,
       REMINDER_HINT,
       canPropose ? AUTOMATION_HINT : '',
+      canPropose ? MEMORY_HINT : '',
       canPropose ? PLAN_HINT : '',
       canPropose ? TIMER_HINT : '',
       tone,
@@ -390,3 +395,6 @@ export function deepNudgeFor(pages: string[]): string {
     SAME_LANGUAGE
   )
 }
+
+/** The instructions of the helper that `delega` starts: it sees only its task, never the chat. */
+export const DELEGATE_SYSTEM = `Sei un aiuto che fa ricerche per conto di un altro assistente. Hai solo web_search e fetch_page. Cerca, apri al massimo ${DELEGATE_MAX_PAGES} pagine delle fonti migliori, poi scrivi un riassunto breve e preciso in Markdown: i fatti trovati, i numeri e le date, e per ognuno l'URL che gli strumenti ti hanno restituito. Non inventare link né dati: se non trovi qualcosa, dillo. Non fare domande. ${SAME_LANGUAGE}`

@@ -5,6 +5,8 @@ export const activity: Testi['activity'] = {
   loading: (model) => `The model “${model}” is not in memory. Loading it now: it can take a minute.`,
   round: (round, total) => `Step ${round} of ${total}…`,
   maths: 'Doing the sums…',
+  delegating: 'A helper is searching and reading…',
+  delegated: 'Research handed to a helper',
   unknownTool: 'Unknown tool…',
   searching: (query) => `Searching: ${query}`,
   reading: (site) => `Reading ${site}…`,

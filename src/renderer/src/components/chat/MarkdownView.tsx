@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CodeBlock } from './CodeBlock'
+import { MermaidBlock } from './MermaidBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
 
@@ -84,6 +85,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
             </pre>
           )
         }
+        if (lang === 'mermaid') return <MermaidBlock code={raw} />
         return <CodeBlock code={raw} lang={lang} />
       },
       table({ children }) {

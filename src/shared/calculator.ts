@@ -157,7 +157,9 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
           tool.function.name === 'passo_fatto' ||
           tool.function.name === 'imposta_timer' ||
           tool.function.name === 'leggi_calendario' ||
-          tool.function.name === 'leggi_promemoria'
+          tool.function.name === 'leggi_promemoria' ||
+          tool.function.name === 'delega' ||
+          tool.function.name === 'proponi_memoria'
       )
     ) && /tool/i.test(refusal)
   )

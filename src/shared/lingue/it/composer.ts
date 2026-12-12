@@ -88,5 +88,7 @@ export const dettatura = {
   bloccato: 'Il microfono è bloccato. Consenti l’uso nelle impostazioni del browser.',
   usaWindows: 'Qui il microfono non funziona: usa la dettatura di Windows (tasto Windows + H).',
   usaMac: 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).',
-  nonPartita: 'La dettatura non è partita.'
+  nonPartita: 'La dettatura non è partita.',
+  inArrivo:
+    'La dettatura non è ancora abilitata da telefono: ci stiamo lavorando. Per ora usa il microfono della tastiera.'
 }

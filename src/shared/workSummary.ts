@@ -74,7 +74,7 @@ export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
   const searches = steps.filter((step) => step.name === 'web_search' || step.name === 'fetch_page')
   if (!searches.length) {
     // The Calendar, Reminders and external programs: their own label already says what happened.
-    const own = steps.find((step) => ['leggi_calendario', 'leggi_promemoria', 'mcp'].includes(step.name))
+    const own = steps.find((step) => ['leggi_calendario', 'leggi_promemoria', 'mcp', 'delega'].includes(step.name))
     return own ? own.label : texts.calculated
   }
   return searches.every(failed) ? texts.searchFailed : texts.searched

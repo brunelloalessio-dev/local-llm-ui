@@ -1,3 +1,4 @@
+import { applyMemoryChange } from '../../shared/memoryChange'
 import { compareChats } from '../../shared/retention'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
@@ -262,10 +263,8 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
     const id = conversation.quadernoId || data.settings.quadernoId
     const notebooks = data.settings.quaderni.map((notebook) => {
       if (notebook.id !== id) return notebook
-      const newLines = message.memoria!.righe.filter(
-        (line) => line && !notebook.nota.toLowerCase().includes(line.toLowerCase())
-      )
-      return { ...notebook, nota: [notebook.nota.trim(), ...newLines].filter(Boolean).join('\n') }
+      const { righe, change = [], remove = [] } = message.memoria!
+      return { ...notebook, nota: applyMemoryChange(notebook.nota, { add: righe, change, remove }) }
     })
     updateSettings({ quaderni: notebooks })
   }

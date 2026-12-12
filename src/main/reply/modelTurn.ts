@@ -24,6 +24,7 @@ import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
 import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
+import { DELEGATE_TOOLS, isDelegateCall, runDelegateCall } from './delegateCall'
 import { TIMER_TOOLS, isTimerCall, runTimerCall } from './timerCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { offeredTools, type OfferedTool } from '../mcp/offer'
@@ -354,7 +355,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
         process.platform === 'darwin' && live.events
       ),
       ...live.external.map((offered) => offered.def),
-      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS] : [])
+      // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
+      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : [])
     ],
     {
       signal: live.controller.signal,
@@ -427,6 +429,8 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
     runTimerCall(call, context)
     return true
   }
+  if (live.canPropose && live.web && isDelegateCall(call))
+    return runDelegateCall(call, { ...context, model: live.request.model })
   const offered = live.external.find((item) => item.name === call.function.name)
   const asking = { ...context, web: live.web, goOffline: () => goOffline(live) }
   if (offered) return !(await runMcpCall(call, offered, asking)).aborted

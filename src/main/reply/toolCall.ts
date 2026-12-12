@@ -8,6 +8,8 @@ import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
+import { MEMORY_TOOL, memoryFromArgs } from '../../shared/memoryChange'
+import { notebookNote } from '../../shared/notebooks'
 import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
 import { runRemindersCall } from './remindersCall'
@@ -73,6 +75,23 @@ export async function runToolCall(
     const read = await runRemindersCall(args, reminders, signal)
     if (!read) return { aborted: true, pythonBroken: false }
     addTrace(read.trace, read.answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  if (call.function.name === MEMORY_TOOL && canPropose) {
+    // Only a card under the answer: the note changes when the person says yes (`decideMemory`).
+    const parsed = memoryFromArgs(args, notebookNote(settings, conversation.quadernoId))
+    // One card per answer: the facts the model proposes after the reply share it.
+    const second = draft.memoria !== undefined
+    if ('memory' in parsed && !second) {
+      const { add, change, remove } = parsed.memory
+      draft.memoria = { righe: add, change, remove, stato: 'proposta' }
+    }
+    const answer = second
+      ? 'C’è già una scheda per la memoria in questa risposta: ne propone una alla volta. Dillo all’utente.'
+      : 'memory' in parsed
+        ? 'Scheda mostrata all’utente: aspetta la sua conferma. La nota non è ancora cambiata.'
+        : `Non riuscito: ${parsed.errore}`
+    conversation.transcript.push({ role: 'tool', tool_name: MEMORY_TOOL, content: answer })
     return { aborted: false, pythonBroken: false }
   }
   if (call.function.name === PROPOSAL_TOOL && canPropose) {

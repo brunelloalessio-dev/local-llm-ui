@@ -1,3 +1,4 @@
+import { MEMORY_TOOL_DEF } from '../shared/memoryChange'
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
 import { EVENT_TOOL, REMINDER_TOOL } from '../shared/calendarEvent'
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
@@ -214,7 +215,7 @@ export function toolsFor(
   reminders = false,
   proposeReminders = events
 ): ToolDef[] {
-  const base = canPropose ? [CALCULATOR_TOOL, PROPOSAL_TOOL_DEF] : [CALCULATOR_TOOL]
+  const base = canPropose ? [CALCULATOR_TOOL, PROPOSAL_TOOL_DEF, MEMORY_TOOL_DEF] : [CALCULATOR_TOOL]
   if (calendar) base.push(CALENDAR_TOOL_DEF)
   if (events) base.push(EVENT_TOOL_DEF)
   if (proposeReminders) base.push(REMINDER_TOOL_DEF)

@@ -118,6 +118,16 @@ export const TIMER_MIN_MINUTES = 1
 export const TIMER_MAX_MINUTES = 1440
 export const TIMER_TEXT_MAX = 200
 export const TIMER_MAX_RUNNING = 10
+/** The model's proposals for the memory note: longest line, and most lines added, changed or removed at once. */
+export const MEMORY_LINE_MAX = 200
+export const MEMORY_CHANGES_MAX = 6
+/** Longest text one dictation sends back to the window. */
+export const VOICE_TEXT_MAX = 20000
+/** A task handed to a helper (`delega`): longest brief, longest summary back, rounds and pages the helper may use. */
+export const DELEGATE_TASK_MAX = 800
+export const DELEGATE_ANSWER_MAX = 4000
+export const DELEGATE_MAX_ROUNDS = 6
+export const DELEGATE_MAX_PAGES = 4
 /** Longest event the model can propose, in minutes: a day. */
 export const EVENT_MAX_MINUTES = 1440
 /** Lines a note needs before Fioca offers to tidy it. The message in the languages says this number. */
