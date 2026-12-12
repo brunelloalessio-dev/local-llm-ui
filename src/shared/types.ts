@@ -570,7 +570,7 @@ export type LumeApi = CardApi & {
    * Only in the computer's window: reads the files written in the message, after permission.
    * `model` is the chat's model: if it goes online, the permission request says so.
    */
-  guardaPercorsi?: (text: string, already: AlreadyAttached, model: string) => Promise<InspectedFiles>
+  guardaPercorsi?: (text: string, already: AlreadyAttached, model: string, chatId: string) => Promise<InspectedFiles>
 }
 
 /** What the message already has attached, so it is not added twice. */

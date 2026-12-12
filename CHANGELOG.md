@@ -4,6 +4,10 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima
 
+- **Il taccuino si scrive anche con il modello piccolo:** se un'automazione risponde senza aggiornare il suo taccuino, il modello viene rimandato una volta a scriverlo prima di chiudere.
+- **Modifiche ai file più sicure:** se la scrittura di un file fallisce a metà, quelli già scritti tornano com'erano; e un file consentito in una chat non si apre più al modello delle altre.
+- **Programmi Python più chiusi sul Mac:** non leggono più Documenti, Scrivania, Download, Foto, chiavi e dati delle app, e non possono lanciare `open` né `osascript`.
+- **Tema chiaro:** il pulsante «Ok» della schermata delle novità si vede anche sul chiaro.
 - **Due Fioca nella stessa rete:** se un altro computer risponde già a `lume.local`, questo si annuncia con un nome suo (`lume-nome-del-computer.local`), mostrato nelle Impostazioni e nel QR, così il telefono non finisce sul computer sbagliato.
 - **Riunioni:** la richiesta di riassunto chiede anche il promemoria per la cosa da fare più vicina.
 

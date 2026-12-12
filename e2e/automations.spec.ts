@@ -71,5 +71,6 @@ test('a ready-made automation is changed and tried, which opens its chat', async
   await sheet.getByRole('button', { name: 'Salva e prova' }).click()
   await expect(sheet).toBeHidden()
   await expect(window.getByText(FAKE_REPLY)).toBeVisible()
-  expect(ollama.questions.at(-1)).toContain('Una notizia sola.')
+  // The run is sent back once to write its notebook: the request is not the last question.
+  expect(ollama.questions.join('\n')).toContain('Una notizia sola.')
 })

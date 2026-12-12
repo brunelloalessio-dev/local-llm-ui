@@ -40,6 +40,7 @@ import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall 
 import type { OfferedTool } from '../mcp/offer'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
+import { writeNotesFirst } from './notesNudge'
 import { finishError, aborted, markStopped } from './outcome'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
@@ -529,7 +530,7 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   // An automation has nobody to press it: it fails as before, and is tried again.
   if (result.toolCalls.length && !live.conversation.automatic) live.draft.paused = 'limit'
   if (result.content.trim()) {
-    if (searchAgain(live, result, round)) return 'next'
+    if (searchAgain(live, result, round) || writeNotesFirst(live, result, round)) return 'next'
     await acceptAnswer(live, result)
     return 'stop'
   }

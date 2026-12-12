@@ -32,6 +32,6 @@ test('the digest asks in English and names its chat in English', async ({ fioca 
     return lume.provaAutomazione('digest')
   })
   expect(result.ok).toBe(true)
-  await expect.poll(() => ollama.questions.at(-1)).toContain('Give me the digest of today’s news')
+  await expect.poll(() => ollama.questions.join('\n')).toContain('Give me the digest of today’s news')
   await expect(window.getByText(/^Digest of \d\d\/\d\d$/).first()).toBeVisible()
 })

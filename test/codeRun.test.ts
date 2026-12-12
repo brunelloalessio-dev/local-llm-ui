@@ -76,3 +76,29 @@ test('on the Mac the script cannot use the network', { skip: process.platform !=
 test('a missing interpreter is reported, not thrown', async () => {
   assert.equal(await runCode('/nonexistent/python', 'print(1)'), 'no-python')
 })
+
+test(
+  'on the Mac the script cannot read the private folders or start open',
+  { skip: process.platform !== 'darwin' },
+  async () => {
+    const result = await runCode(
+      PYTHON,
+      [
+        'import os, subprocess',
+        "home = os.path.expanduser('~')",
+        'try:',
+        "    os.listdir(os.path.join(home, 'Library', 'Application Support'))",
+        "    print('read')",
+        'except OSError:',
+        "    print('blocked')",
+        'try:',
+        "    subprocess.run(['/usr/bin/osascript', '-e', '1'], check=True, capture_output=True)",
+        "    print('ran')",
+        'except Exception:',
+        "    print('blocked')"
+      ].join('\n')
+    )
+    assert.ok(typeof result === 'object')
+    assert.equal(result.output, 'blocked\nblocked')
+  }
+)

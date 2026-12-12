@@ -93,7 +93,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     adHoc: () => ipcRenderer.invoke('calendario:firma'),
     openSettings: () => ipcRenderer.invoke('calendario:privacy')
   },
-  guardaPercorsi: (text, already, model) => ipcRenderer.invoke('file:guarda', text, already, model),
+  guardaPercorsi: (text, already, model, conversationId) =>
+    ipcRenderer.invoke('file:guarda', text, already, model, conversationId),
   mcp: {
     list: () => ipcRenderer.invoke('mcp', 'list'),
     add: (name, commandLine) => ipcRenderer.invoke('mcp', 'add', name, commandLine),

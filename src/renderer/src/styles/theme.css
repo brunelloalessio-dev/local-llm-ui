@@ -53,6 +53,20 @@ html.light .text-amber-200\/70 {
   color: rgb(146 84 6);
 }
 
+/* The pale amber of buttons and rings is drawn for a dark page: on a light one it would nearly vanish. */
+html.light .border-amber-200\/25,
+html.light .border-amber-200\/30 {
+  border-color: rgb(var(--accent) / 0.55);
+}
+
+html.light .bg-amber-200\/15 {
+  background-color: rgb(var(--accent-wash));
+}
+
+html.light .hover\:bg-amber-200\/25:hover {
+  background-color: rgb(var(--accent) / 0.22);
+}
+
 html.light .text-emerald-400,
 html.light .text-emerald-300 {
   color: rgb(4 120 87);

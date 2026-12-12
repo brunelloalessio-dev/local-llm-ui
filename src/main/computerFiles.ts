@@ -155,13 +155,15 @@ export async function externalDestination(model: string): Promise<string | null>
  * @param text - the message
  * @param already - what is already attached
  * @param model - the chat's model
+ * @param conversationId - the chat the message goes to: files allowed here are open to its model only
  * @returns `letti` with the contents, `niente` to send as is, `annulla`, or `errore`
  */
 export async function inspectPaths(
   window: BrowserWindow | null,
   text: string,
   already: AlreadyAttached,
-  model = ''
+  model = '',
+  conversationId = ''
 ): Promise<InspectedFiles> {
   const found = findInText(String(text || ''))
     // After «Modifica» the attachments are already there: do not ask again.
@@ -190,7 +192,7 @@ export async function inspectPaths(
   if (response === 1) return { esito: 'niente' }
   if (response !== 0) return { esito: 'annulla' }
   // ! Only here: a proposal to change a file may name only what this dialog allowed.
-  for (const item of found) grantPath(item.percorso, item.cartella ? 'folder' : 'file')
+  for (const item of found) grantPath(conversationId, item.percorso, item.cartella ? 'folder' : 'file')
 
   const items: Extract<InspectedFiles, { esito: 'letti' }>['elementi'] = []
   for (const item of found) {

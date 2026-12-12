@@ -75,7 +75,7 @@ export async function runPatchCall(
   if ('errore' in parsed) return done(`Non riuscito: ${parsed.errore}`)
   const files: PatchFile[] = []
   for (const request of parsed.requests) {
-    const found = resolveGranted(request.file)
+    const found = resolveGranted(conversation.id, request.file)
     if ('errore' in found) return done(`Non riuscito: ${found.errore}`)
     const planned = await planChange(found.path, [
       ...(files.find((file) => file.path === found.path)?.edits ?? []),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { notesFromArgs, notesNote } from '../src/shared/automationNotes'
+import { NOTES_NUDGE, NOTES_TOOL, needsNotesNudge, notesFromArgs, notesNote } from '../src/shared/automationNotes'
 import { normalizeAutomation, readyToSave, type Automation } from '../src/shared/automations'
 import { AUTOMATION_NOTES_MAX } from '../src/shared/limits'
 
@@ -48,4 +48,10 @@ test('notes from disk are cut to the limit', () => {
   const read = normalizeAutomation({ ...base, notes: 'y'.repeat(AUTOMATION_NOTES_MAX + 50) })
   assert.equal(read?.notes?.length, AUTOMATION_NOTES_MAX)
   assert.equal(normalizeAutomation({ ...base, notes: 5 })?.notes, undefined)
+})
+
+test('a run that never touched the notebook is sent back once', () => {
+  assert.equal(needsNotesNudge([{ role: 'user', content: 'ciao' }]), true)
+  assert.equal(needsNotesNudge([{ role: 'user', content: NOTES_NUDGE }]), false)
+  assert.equal(needsNotesNudge([{ role: 'tool', tool_name: NOTES_TOOL, content: 'ok' }]), false)
 })

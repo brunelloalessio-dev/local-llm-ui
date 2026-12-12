@@ -30,7 +30,7 @@ export async function absorbNamedFiles(
   try {
     const already = { documenti: docs.map((doc) => doc.nome), foto: attached.length >= MAX_PHOTOS }
     const modelName = base.conversations.find((item) => item.id === base.activeId)?.model || base.settings.defaultModel
-    const inspected = await window.lume.guardaPercorsi(content, already, modelName)
+    const inspected = await window.lume.guardaPercorsi(content, already, modelName, base.activeId ?? '')
     if (inspected.esito === 'annulla') return null
     if (inspected.esito === 'errore') {
       setHint(inspected.errore)

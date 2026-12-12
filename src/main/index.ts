@@ -349,8 +349,8 @@ ipcMain.handle('preparazione', (_event, name: string, value?: unknown) => {
 })
 
 // Window only, as above: nobody on the network must be able to ask for a file.
-ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, model: string) =>
-  inspectPaths(BrowserWindow.fromWebContents(event.sender), text, already, model)
+ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, model: string, conversationId: string) =>
+  inspectPaths(BrowserWindow.fromWebContents(event.sender), text, already, model, String(conversationId ?? ''))
 )
 
 // Window only: adding a program is choosing a command this computer runs.

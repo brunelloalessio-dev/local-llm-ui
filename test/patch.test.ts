@@ -66,13 +66,15 @@ test('a file with Windows line endings is matched and keeps them', () => {
 
 test('only files the window allowed can be named', () => {
   forgetGrants()
-  assert.ok('errore' in resolveGranted('/etc/hosts'))
-  assert.ok('errore' in resolveGranted('hosts'))
-  grantPath('/etc/hosts', 'file')
-  assert.deepEqual(resolveGranted('hosts'), { path: '/etc/hosts' })
-  assert.deepEqual(resolveGranted('/etc/hosts'), { path: '/etc/hosts' })
+  assert.ok('errore' in resolveGranted('c1', '/etc/hosts'))
+  assert.ok('errore' in resolveGranted('c1', 'hosts'))
+  grantPath('c1', '/etc/hosts', 'file')
+  assert.deepEqual(resolveGranted('c1', 'hosts'), { path: '/etc/hosts' })
+  assert.deepEqual(resolveGranted('c1', '/etc/hosts'), { path: '/etc/hosts' })
+  // Another chat was not given this file.
+  assert.ok('errore' in resolveGranted('c2', 'hosts'))
   // Another file in the same folder was not allowed.
-  assert.ok('errore' in resolveGranted('/etc/passwd'))
+  assert.ok('errore' in resolveGranted('c1', '/etc/passwd'))
   forgetGrants()
 })
 
@@ -81,9 +83,9 @@ test('files directly inside an allowed folder can be named, deeper ones cannot',
   const folder = await mkdtemp(join(tmpdir(), 'fioca-grant-'))
   try {
     await writeFile(join(folder, 'notes.txt'), 'x')
-    grantPath(folder, 'folder')
-    assert.deepEqual(resolveGranted('notes.txt'), { path: join(folder, 'notes.txt') })
-    assert.ok('errore' in resolveGranted(join(folder, 'sub', 'deep.txt')))
+    grantPath('c1', folder, 'folder')
+    assert.deepEqual(resolveGranted('c1', 'notes.txt'), { path: join(folder, 'notes.txt') })
+    assert.ok('errore' in resolveGranted('c1', join(folder, 'sub', 'deep.txt')))
   } finally {
     forgetGrants()
     await rm(folder, { recursive: true, force: true })

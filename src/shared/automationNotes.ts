@@ -41,3 +41,24 @@ export function notesFromArgs(args: Record<string, unknown>): { notes: string } 
     return { errore: `Troppo lungo: al massimo ${AUTOMATION_NOTES_MAX} caratteri. Riassumi.` }
   return { notes: text }
 }
+
+/** The hidden message that sends the model back to its notebook once. */
+export const NOTES_NUDGE =
+  'Prima di chiudere: se c’è qualcosa che ti serve la prossima volta (cosa hai già visto, una soglia, cosa aspettare), ' +
+  'chiama ora aggiorna_taccuino con il testo intero aggiornato. Poi riscrivi la stessa risposta di prima, senza nominare il taccuino. ' +
+  'Se non c’è niente da ricordare, riscrivi solo la risposta. Scrivi nella lingua della richiesta, non in quella di questo avviso.'
+
+/**
+ * Whether a run that is about to finish without touching its notebook should be sent back once.
+ * Small models with reasoning off say they updated the notes and never call the tool.
+ *
+ * @param transcript - what the model has received and written so far in this run
+ * @returns true when the notebook was neither written nor asked for yet
+ */
+export function needsNotesNudge(transcript: { role: string; tool_name?: string; content?: string }[]): boolean {
+  return !transcript.some(
+    (message) =>
+      (message.role === 'tool' && message.tool_name === NOTES_TOOL) ||
+      (message.role === 'user' && message.content === NOTES_NUDGE)
+  )
+}

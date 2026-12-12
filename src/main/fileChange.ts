@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { chmod, copyFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { FILE_MAX } from '../shared/limits'
 import type { PatchEdit, PatchFile } from '../shared/patch'
@@ -96,12 +96,34 @@ export async function writeChanges(
   }
   await mkdir(backupFolder, { recursive: true })
   const written: PatchFile[] = []
-  for (const [index, { file, after }] of planned.entries()) {
-    await copyFile(file.path, join(backupFolder, `${index}-${basename(file.path)}`))
-    await replaceFile(file.path, after)
-    written.push({ ...file, appliedHash: hashOf(after) })
+  try {
+    for (const [index, { file, after }] of planned.entries()) {
+      await copyFile(file.path, join(backupFolder, `${index}-${basename(file.path)}`))
+      await replaceFile(file.path, after)
+      written.push({ ...file, appliedHash: hashOf(after) })
+    }
+  } catch (error) {
+    // ! All or nothing: a file that fails halfway puts back the ones already written.
+    await putBack(written, backupFolder)
+    return { errore: error instanceof Error ? error.message : 'scrittura non riuscita' }
   }
   return { files: written }
+}
+
+/**
+ * Puts the old text back in files this run already wrote, ignoring what cannot be put back.
+ *
+ * @param written - the files written so far, in the order of the card
+ * @param backupFolder - where the old texts were kept
+ */
+async function putBack(written: PatchFile[], backupFolder: string): Promise<void> {
+  for (const [index, file] of written.entries()) {
+    try {
+      await replaceFile(file.path, await readFile(join(backupFolder, `${index}-${basename(file.path)}`), 'utf8'))
+    } catch {
+      // Nothing more can be done for this one: the next ones are still tried.
+    }
+  }
 }
 
 /**
@@ -133,7 +155,12 @@ export async function restoreChanges(files: PatchFile[], backupFolder: string): 
 async function replaceFile(path: string, text: string): Promise<void> {
   const temporary = `${path}.fioca-tmp`
   const mode = (await stat(path)).mode & 0o7777
-  await writeFile(temporary, text, 'utf8')
-  await chmod(temporary, mode)
-  await rename(temporary, path)
+  try {
+    await writeFile(temporary, text, 'utf8')
+    await chmod(temporary, mode)
+    await rename(temporary, path)
+  } catch (error) {
+    await rm(temporary, { force: true })
+    throw error
+  }
 }
