@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.69.0',
+      lines: [
+        { icon: 'thumbs', text: 'Metti un segnalibro a un messaggio e ritrovalo da ⌘K scrivendo «segnalibri».' },
+        {
+          icon: 'steps',
+          text: 'Dopo un «Rifai», l’icona a due colonne affianca le versioni e ti fa tenere quella che vuoi.'
+        },
+        { icon: 'bell', text: 'Tre automazioni pronte in più, e la Cronologia delle ultime esecuzioni.' },
+        { icon: 'shortcuts', text: 'Premi «?» per vedere le scorciatoie da tastiera.' }
+      ]
+    },
+    {
       v: '1.68.0',
       lines: [
         {

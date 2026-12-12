@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## 1.69.0 — 2026-12-12
 
 - **Segnalibri:** in **Altro**, sotto una risposta, **Metti un segnalibro**; scrivendo «segnalibri» in ⌘K li trovi tutti, di tutte le chat.
 - **Confronta le versioni:** l'icona a due colonne accanto alle frecce affianca una versione precedente e quella nella chat, e **Tieni questa** le scambia.

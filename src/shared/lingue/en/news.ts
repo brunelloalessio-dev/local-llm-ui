@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.69.0',
+      lines: [
+        { icon: 'thumbs', text: 'Bookmark a message and find it again from ⌘K by typing “bookmarks”.' },
+        {
+          icon: 'steps',
+          text: 'After a “Redo”, the two-column icon puts the versions side by side and lets you keep the one you like.'
+        },
+        { icon: 'bell', text: 'Three more ready-made automations, and a History of the latest runs.' },
+        { icon: 'shortcuts', text: 'Press “?” to see the keyboard shortcuts.' }
+      ]
+    },
+    {
       v: '1.68.0',
       lines: [
         {
