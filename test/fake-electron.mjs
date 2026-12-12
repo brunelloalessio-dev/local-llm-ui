@@ -38,6 +38,18 @@ export const app = {
 export const shell = { openPath: async () => '', openExternal: async () => {} }
 export const net = { fetch: (...args) => fetch(...args) }
 export const dialog = {}
+export const clipboard = {
+  text: '',
+  writeText(t) {
+    this.text = t
+  },
+  readText() {
+    return this.text
+  },
+  clear() {
+    this.text = ''
+  }
+}
 export const ipcMain = { handle: () => {}, on: () => {} }
 export const BrowserWindow = {}
 export const powerMonitor = { on: () => {} }

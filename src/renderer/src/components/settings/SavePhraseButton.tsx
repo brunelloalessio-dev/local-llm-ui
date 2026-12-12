@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLanguage } from '../../language'
 
 /**
- * «Save in Passwords»: copies the phrase and, on a Mac, opens Apple's Passwords app, where iCloud keeps it
+ * «Save in Passwords»: asks the computer to copy the phrase and, on a Mac, to open Apple's Passwords app, where iCloud keeps it
  * on the other devices; elsewhere it only copies. A line under the buttons says what to do next.
  *
  * @param props.words the twelve words of the phrase
@@ -13,11 +13,13 @@ export function SavePhraseButton({ words }: { words: string[] }) {
   const mac = /Mac/.test(navigator.platform)
   const [done, setDone] = useState(false)
 
-  /** Copies the phrase, then opens Passwords where there is one. */
+  /** The computer copies the phrase and opens Passwords where there is one; the line says what to do next. */
   const save = async () => {
-    await navigator.clipboard.writeText(words.join(' '))
-    if (mac) await window.lume.encryption.openPasswords()
-    setDone(true)
+    try {
+      setDone(await window.lume.encryption.openPasswords())
+    } catch {
+      setDone(false)
+    }
   }
 
   return (

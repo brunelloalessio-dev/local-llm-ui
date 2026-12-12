@@ -2,7 +2,7 @@
 // `operations.ts`, so no other device can turn it on or off or read the phrase.
 import { execFile } from 'child_process'
 import { randomBytes } from 'crypto'
-import { ipcMain } from 'electron'
+import { clipboard, ipcMain } from 'electron'
 import { normalWord, phraseFromSeed, SEED_BYTES, splitPhrase, wordsToCheck } from '../shared/recoveryPhrase'
 import type { EncryptionResult, EncryptionStatus, NewPhrase } from '../shared/encryption'
 import { computerTexts } from './language'
@@ -78,6 +78,28 @@ function openPasswords(): Promise<boolean> {
   })
 }
 
+/**
+ * Puts the phrase on the clipboard and opens the Passwords app. The copy is made here and not in the
+ * page: the clipboard of a web page can refuse, and then nothing would open. The phrase is the one in
+ * the sheet (not yet confirmed) or the one kept; the clipboard is emptied after two minutes if nobody
+ * has copied anything else.
+ *
+ * @returns true if the phrase was copied
+ */
+async function savePhrase(): Promise<boolean> {
+  const seed = pending?.seed ?? currentSeed()
+  if (!seed) return false
+  const text = phraseFromSeed(seed).join(' ')
+  clipboard.writeText(text)
+  setTimeout(() => {
+    void Promise.resolve(clipboard.readText()).then((now) => {
+      if (now === text) clipboard.clear()
+    })
+  }, 120_000).unref()
+  await openPasswords()
+  return true
+}
+
 ipcMain.handle('encryption', (_event, action: unknown, argument: unknown) => {
   switch (action) {
     case 'status':
@@ -95,7 +117,7 @@ ipcMain.handle('encryption', (_event, action: unknown, argument: unknown) => {
     case 'disable':
       return turnOff()
     case 'openPasswords':
-      return openPasswords()
+      return savePhrase()
     default:
       return null
   }
