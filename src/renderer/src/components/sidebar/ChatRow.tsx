@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { Pin } from 'lucide-react'
 import type { Conversation } from '../../../../shared/types'
+import { parseChatSearch } from '../../../../shared/chatSearch'
 import { useLanguage } from '../../language'
 import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
@@ -22,7 +23,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
   const { activeId, answeringId } = useChatList()
   const { onSelect, onRename } = useRowCommands()
   const { query, renaming, setRenaming } = useListView()
-  const needle = query.trim().toLocaleLowerCase('it')
+  const needle = parseChatSearch(query).words
   const active = conversation.id === activeId
   const snippet =
     needle && !conversation.title.toLocaleLowerCase('it').includes(needle) ? excerpt(conversation, needle) : ''
@@ -59,7 +60,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
         >
           <button
             type="button"
-            onClick={() => onSelect(conversation.id, snippet ? query.trim() : '')}
+            onClick={() => onSelect(conversation.id, snippet ? needle : '')}
             onDoubleClick={() => setRenaming({ id: conversation.id, draft: conversation.title })}
             className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
             aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}

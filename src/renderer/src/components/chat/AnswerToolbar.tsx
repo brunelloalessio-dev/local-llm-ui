@@ -21,24 +21,31 @@ const STRONG = 'bg-white/10 text-white/90'
 function chatExportItems(view: ReturnType<typeof useAnswer>): ToolbarItem[] {
   const { labels } = view
   /**
-   * Writes the chat, as Markdown or as PDF.
+   * Writes the chat, as Markdown, PDF or Word.
    *
-   * @param asPdf true for the PDF
+   * @param as the file to write
    * @param share true to hand the PDF to the Mac share menu (AirDrop…) instead of a file
    */
-  const save = (asPdf: boolean, share = false) => {
+  const save = (as: 'md' | 'pdf' | 'docx', share = false) => {
     const conversation = view.conversation
     if (!conversation || conversation.messages.length === 0) return
     const name = conversation.title || labels.chatName
     const text = chatText(conversation, labels)
     if (share) void window.lume.shareChat(name, text)
-    else void (asPdf ? window.lume.exportPdf(name, text) : window.lume.exportMarkdown(name, text))
+    else if (as === 'pdf') void window.lume.exportPdf(name, text)
+    else if (as === 'docx') void window.lume.exportDocx(name, text)
+    else void window.lume.exportMarkdown(name, text)
   }
   return [
-    { label: labels.exportChat, onPick: () => save(false) },
-    ...(window.lume.kind === 'remote' ? [] : [{ label: labels.exportChatPdf, onPick: () => save(true) }]),
+    { label: labels.exportChat, onPick: () => save('md') },
+    ...(window.lume.kind === 'remote'
+      ? []
+      : [
+          { label: labels.exportChatPdf, onPick: () => save('pdf') },
+          { label: labels.exportChatDocx, onPick: () => save('docx') }
+        ]),
     ...(window.lume.kind !== 'remote' && /Mac/.test(navigator.platform)
-      ? [{ label: labels.shareChat, onPick: () => save(true, true) }]
+      ? [{ label: labels.shareChat, onPick: () => save('pdf', true) }]
       : [])
   ]
 }

@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '1.62.0',
+      lines: [
+        { icon: 'keyboard', text: 'Trascini un memo vocale e Fioca ne scrive le parole sul Mac, senza internet.' },
+        { icon: 'search', text: 'La ricerca trova anche per significato e capisce «modello:», «dopo:» e «prima:».' },
+        { icon: 'share', text: 'Esporti la chat anche in Word.' },
+        { icon: 'steps', text: 'Anche una procedura può tenere un taccuino.' }
+      ]
+    },
+    {
       v: '1.61.0',
       lines: [
         {

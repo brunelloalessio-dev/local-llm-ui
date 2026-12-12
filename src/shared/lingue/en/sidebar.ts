@@ -46,6 +46,7 @@ export const barra: Testi['barra'] = {
   nuovaChatQui: 'New chat in this project',
   premiPiu: 'Press + to start.',
   vuoto: 'Your chats stay on your computer.',
+  perSignificato: 'By meaning',
   nessunRisultato: 'No chat matches.',
   controllo: 'Checking…',
   ollamaSpento: 'Ollama is not running',

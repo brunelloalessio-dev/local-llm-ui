@@ -1,0 +1,160 @@
+// Search by meaning: the chats are turned into numbers by a small model of Ollama on this computer.
+import { app } from 'electron'
+import { readFileSync, renameSync, writeFileSync } from 'fs'
+import { join } from 'path'
+import { SEMANTIC_BATCH, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import { externalService } from '../shared/modelLocation'
+import {
+  chatEmbeddingText,
+  DOCUMENT_PREFIX,
+  EMBEDDING_MODEL,
+  QUERY_PREFIX,
+  rankByMeaning,
+  readEmbeddings
+} from '../shared/semantic'
+import { boundedText, isObject } from '../shared/validate'
+import { replyInProgress } from './chat'
+import { getSettings, sortedConversations } from './store'
+
+/** What the window gets back: the ids of the chats, or why there is nothing. */
+export type MeaningResult = { ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }
+
+/** The numbers of each chat, with the moment of the chat they were made from. */
+type Index = Record<string, { updatedAt: number; vector: number[] }>
+
+/** The index in memory, read from disk the first time. */
+let index: Index | null = null
+
+/** One search at a time builds the index: a second one waits for the first. */
+let building: Promise<boolean> | null = null
+
+/** @returns the file next to the chats; a test copy has its own folder */
+const indexFile = (): string => join(app.getPath('userData'), 'embeddings.json')
+
+/** @returns the index, read from disk once; an unreadable file counts as empty */
+function current(): Index {
+  if (index) return index
+  index = {}
+  try {
+    const saved: unknown = JSON.parse(readFileSync(indexFile(), 'utf8'))
+    if (isObject(saved)) {
+      for (const [id, entry] of Object.entries(saved)) {
+        const vectors = isObject(entry) ? readEmbeddings([entry.vector], 1) : null
+        if (isObject(entry) && vectors && typeof entry.updatedAt === 'number')
+          index[id] = { updatedAt: entry.updatedAt, vector: vectors[0] }
+      }
+    }
+  } catch {
+    /* No file yet: the first search makes it. */
+  }
+  return index
+}
+
+/** Writes the index through a temporary file. A failure only means it is made again next time. */
+function save(): void {
+  try {
+    const target = indexFile()
+    writeFileSync(`${target}.tmp`, JSON.stringify(current()))
+    renameSync(`${target}.tmp`, target)
+  } catch {
+    /* Not worth stopping a search for. */
+  }
+}
+
+/**
+ * Asks Ollama for the numbers of some texts.
+ *
+ * @param root - the address of Ollama
+ * @param texts - what to turn into numbers
+ * @returns one list per text, or null if the server does not answer as expected
+ */
+async function embed(root: string, texts: string[]): Promise<number[][] | null> {
+  try {
+    // `keep_alive: 0` frees the small model at once: the chat model must not lose its place in memory.
+    const response = await fetch(`${root}/api/embed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: EMBEDDING_MODEL, input: texts, keep_alive: 0 }),
+      signal: AbortSignal.timeout(120_000)
+    })
+    if (!response.ok) return null
+    const body: unknown = await response.json()
+    return isObject(body) ? readEmbeddings(body.embeddings, texts.length) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Makes the numbers of the chats that have none or have changed, and forgets the chats that are gone.
+ *
+ * @param root - the address of Ollama
+ * @returns false if the server could not make them
+ */
+async function bringIndexUpToDate(root: string): Promise<boolean> {
+  const chats = sortedConversations()
+  const known = current()
+  for (const id of Object.keys(known)) if (!chats.some((chat) => chat.id === id)) delete known[id]
+  const stale = chats
+    .filter((chat) => known[chat.id]?.updatedAt !== chat.updatedAt)
+    .map((chat) => ({ chat, text: chatEmbeddingText(chat) }))
+    .filter((item) => item.text)
+  for (let from = 0; from < stale.length; from += SEMANTIC_BATCH) {
+    const batch = stale.slice(from, from + SEMANTIC_BATCH)
+    const vectors = await embed(
+      root,
+      batch.map((item) => DOCUMENT_PREFIX + item.text)
+    )
+    if (!vectors) {
+      // What was made before the failure is kept.
+      save()
+      return false
+    }
+    batch.forEach((item, at) => {
+      known[item.chat.id] = { updatedAt: item.chat.updatedAt, vector: vectors[at] }
+    })
+  }
+  save()
+  return true
+}
+
+/**
+ * The chats that are about what was asked, found by meaning and not by words.
+ * Only with Ollama on this computer and its small embedding model installed: nothing is downloaded here.
+ *
+ * @param query - what to look for
+ * @returns the chat ids, best first, or why it cannot be done
+ */
+export async function searchByMeaning(query: unknown): Promise<MeaningResult> {
+  const text = boundedText(query, SEMANTIC_QUERY_MAX).trim()
+  const settings = getSettings()
+  if (!text || settings.provider === 'openai' || externalService(settings, EMBEDDING_MODEL)) return { off: 'not-here' }
+  // A reply is being written: loading another model now could push the chat model out of memory.
+  if (replyInProgress()) return { off: 'failed' }
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
+  try {
+    const tags = await fetch(`${root}/api/tags`, { signal: AbortSignal.timeout(2500) })
+    const body: unknown = tags.ok ? await tags.json() : null
+    const models = isObject(body) && Array.isArray(body.models) ? body.models : []
+    const installed = models.some(
+      (model) => isObject(model) && String(model.name ?? model.model ?? '').startsWith(EMBEDDING_MODEL)
+    )
+    if (!installed) return { off: 'missing-model' }
+  } catch {
+    return { off: 'failed' }
+  }
+  building ??= bringIndexUpToDate(root).finally(() => {
+    building = null
+  })
+  const ready = await building
+  if (!ready) return { off: 'failed' }
+  const asked = await embed(root, [QUERY_PREFIX + text])
+  if (!asked) return { off: 'failed' }
+  const known = current()
+  return {
+    ids: rankByMeaning(
+      asked[0],
+      Object.entries(known).map(([id, entry]) => ({ id, vector: entry.vector }))
+    )
+  }
+}

@@ -85,3 +85,10 @@ test('impossible and future dates do not stop the copies', () => {
   assert.equal(isCopyDue(['fioca-chat-2026-99-99.json'], day(2026, 12, 9)), true)
   assert.equal(isCopyDue(['fioca-chat-2030-01-01.json'], day(2026, 12, 9)), true)
 })
+
+test('an iCloud placeholder still counts as its copy and can be removed', () => {
+  const names = ['.fioca-chat-2026-11-01.json.icloud', 'fioca-chat-2026-11-08.json', 'fioca-chat-2026-11-15.json']
+  assert.equal(copyDay('.fioca-chat-2026-11-01.json.icloud'), new Date(2026, 10, 1).getTime())
+  assert.deepEqual(copyNames(names), names)
+  assert.equal(isCopyDue(['.fioca-chat-2026-12-08.json.icloud'], day(2026, 12, 9)), false)
+})

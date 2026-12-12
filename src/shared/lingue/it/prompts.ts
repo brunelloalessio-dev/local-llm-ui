@@ -36,6 +36,9 @@ export const prompts = {
   newProcedureTitle: 'Nuova procedura',
   asProcedure: 'È una procedura',
   procedureHint: 'Non si incolla nel messaggio: Fioca la segue per rispondere. Scrivi un passo per riga.',
+  notebook: 'Tiene un taccuino',
+  notebookPlaceholder: 'Vuoto: lo scrive il modello dopo un uso, se serve.',
+  notebookHelp: 'Ciò che la procedura si ricorda da un uso all’altro. Puoi leggerlo e cambiarlo.',
   description: 'A cosa serve',
   descriptionPlaceholder: 'Per esempio: Prepara la chiusura del mese dai documenti allegati',
   procedureTextPlaceholder:

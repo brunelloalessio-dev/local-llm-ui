@@ -21,7 +21,7 @@ export {
   recordFolderSeen,
   recordNotes
 } from './storage/automations'
-export { deletePrompt, getPrompts, savePrompt } from './storage/prompts'
+export { deletePrompt, getPrompts, recordProcedureNotes, savePrompt } from './storage/prompts'
 export { exportArchive, importArchive } from './storage/archive'
 export {
   createConversation,

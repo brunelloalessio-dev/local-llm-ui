@@ -56,7 +56,9 @@ export function prepareTurn(
   if (!request.procedureId && !request.rewrite && conversation.messages.length === 0)
     request.procedureId = getSettings().quaderni.find((item) => item.id === conversation.quadernoId)?.procedureId
   const procedure = getPrompts().find((item) => item.procedure && item.id === request.procedureId)
-  const note = (request.rewrite ? rewriteNote(request.rewrite) : '') + (procedure ? procedureNote(procedure) : '')
+  const note =
+    (request.rewrite ? rewriteNote(request.rewrite) : '') +
+    (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
   // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.

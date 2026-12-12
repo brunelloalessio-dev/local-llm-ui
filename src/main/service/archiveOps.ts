@@ -6,6 +6,7 @@ import { computerTexts, languageMayHaveChanged } from '../language'
 import { recentErrors } from '../errorLog'
 import { clearUsage, usageSummary } from '../usageStats'
 import { exportArchive, importArchive, notebookFile } from '../store'
+import { searchByMeaning } from '../semanticSearch'
 import { snapshot, type Handler } from './common'
 
 /**
@@ -18,6 +19,7 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
     leggiArchivio: () => exportArchive(),
     leggiRegistroErrori: () => recentErrors(),
     leggiUso: () => usageSummary(),
+    cercaPerSignificato: (body) => searchByMeaning(body.query),
     // Only the window forgets the numbers, like the restore of a copy.
     azzeraUso: (_body, caller) => (caller.remoto ? usageSummary() : clearUsage()),
 

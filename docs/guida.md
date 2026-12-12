@@ -49,6 +49,7 @@ Il **+** allega **Foto** o **Documento**: fino a quattro foto e fino a quattro d
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 - Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine. In un PDF ogni pagina letta è segnata con `[pagina N]`: se la risposta cita una pagina, quel numero viene da lì. Il suo testo resta nel contesto della chat, quindi si possono fare altre domande. Un PDF che è una scansione, senza testo, si allega come foto delle sue pagine (al massimo 4, con un modello che vede le immagini).
+- Un **memo vocale** (`.m4a`, `.mp3`, `.wav`…) si allega come un documento: sul Mac, con macOS 26 e il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura), Fioca ne scrive le parole sul computer, senza internet, e propone «Riassumi questa registrazione…» nel messaggio. Su Windows serve whisper.cpp: metti `whisper-cli.exe` e un modello `ggml-….bin` nella cartella `whisper` dei dati di Fioca; per ora legge solo `.wav`. Un'automazione che tiene d'occhio una cartella trascrive anche i memo nuovi (sul Mac).
 - Di **Word** si leggono testo, elenchi e tabelle; non intestazioni, note a piè di pagina, commenti e immagini. Di **Excel** i fogli visibili, con il risultato delle formule salvato nel file (Fioca non ricalcola); date scritte come 2026-03-15; niente grafici né fogli nascosti. I vecchi `.doc` e `.xls`, e i file con password, non si leggono.
 - Se non entra intero (circa 39.000 caratteri con il contesto predefinito) il riquadro scrive **lo leggo a parti**: il modello prende appunti su ogni parte e risponde da quelli. Ci mette di più, e nei messaggi dopo ricorda gli appunti, non il testo.
 
@@ -68,7 +69,7 @@ Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come per
 
 Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers o un foglio Google finisce nelle celle. Una cella che il foglio calcolerebbe come formula (per esempio se comincia con `=`) arriva con un apostrofo davanti, così resta testo.
 
-Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** (la risposta), **Esporta la chat (.md)** (tutta la conversazione), **Esporta la chat (.pdf)** (la stessa, solo dal computer) e **Dirama**. L'ultima risposta ha in più:
+Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Rifai**, e un menu **Altro** con **Condividi**, **Esporta .md** (la risposta), **Esporta la chat (.md)** (tutta la conversazione), **Esporta la chat (.pdf)** e **Esporta la chat (.docx)** (la stessa, solo dal computer; il Word ha titoli, elenchi e codice semplici) e **Dirama**. L'ultima risposta ha in più:
 
 - **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra, con il nome del modello che l'ha scritta. Con la freccia accanto a Rifai la rifai con un altro modello (la chat poi lo tiene). Il modello ricorda l'ultima.
 - **Più corta**, **Più semplice** e **Traduci** (italiano, inglese, spagnolo, francese, tedesco): riscrivono l'ultima risposta senza che tu debba chiedere. La chat non mostra nessuna richiesta tua; la risposta di prima resta tra le versioni, così si può tornare indietro.
@@ -102,7 +103,7 @@ Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzi
 
 **Procedure.** Una procedura è un'istruzione che non si incolla: Fioca la *segue* per rispondere al messaggio che scrivi dopo. **Nuova procedura** chiede un nome, una riga su a cosa serve e i passi, uno per riga. Si sceglie dall'elenco di **/** (porta l'etichetta «procedura») o da **Usa**: sopra il campo compare «Procedura: nome», con la croce per toglierla. I passi vanno al modello insieme al messaggio; nella chat resta il tuo testo, con il nome della procedura sotto. **Esporta** salva la procedura in un file Markdown con intestazione (`name`, `description`), come un `SKILL.md`; **Importa un file** ne legge uno. Si legge solo il testo: gli script di una cartella di skill non si aprono e non si eseguono.
 
-Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la risposta e si spuntano mentre Fioca lavora, senza che il modello debba scriverlo; con il tasto **Piano** acceso resta il solito giro: prima il piano, poi il tuo «Vai». Una procedura si può anche legare a un **progetto** (campo «Procedura di partenza»: vale per il primo messaggio di ogni chat del progetto, se non ne scegli un'altra) e a un'**automazione** (campo «Procedura»: la richiesta la segue a ogni giro). I due campi compaiono solo se hai almeno una procedura.
+Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la risposta e si spuntano mentre Fioca lavora, senza che il modello debba scriverlo; con il tasto **Piano** acceso resta il solito giro: prima il piano, poi il tuo «Vai». Una procedura si può anche legare a un **progetto** (campo «Procedura di partenza»: vale per il primo messaggio di ogni chat del progetto, se non ne scegli un'altra) e a un'**automazione** (campo «Procedura»: la richiesta la segue a ogni giro). I due campi compaiono solo se hai almeno una procedura. Con **Tiene un taccuino** una procedura si ricorda qualcosa da un uso all'altro: il modello lo riscrive alla fine, e lo leggi e cambi dal modulo.
 
 ## Automazioni
 
@@ -172,7 +173,7 @@ Si chiede ogni volta.
 
 ## Storico e progetti
 
-- Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
+- Rinomina, elimina, **Cerca** per titolo e dentro i messaggi. Nel campo si possono scrivere anche `modello:gemma`, `dopo:2026-12-01` e `prima:2026-12-10`. Con Ollama su questo computer e il modello `embeddinggemma` (`ollama pull embeddinggemma`, circa 600 MB) sotto i risultati compare **Per significato**: le chat che parlano della stessa cosa con altre parole. Fioca non scarica il modello da sola e il testo delle chat non esce dal computer; i numeri che le rappresentano stanno nel file `embeddings.json` accanto alle chat e si aggiornano alla ricerca dopo (cancellalo se vuoi toglierli subito). **Elimina** non chiede conferma: per qualche secondo c’è **Annulla**, in basso. Se la chat stava rispondendo, la risposta si ferma.
 - Il titolo lo propone il modello dopo la prima risposta; quello che scrivi tu resta.
 - **Fissa in cima**: due chat restano sopra le altre e non scadono.
 - Con un numero di giorni nelle Impostazioni (0 le tiene tutte), all'avvio restano le chat toccate in quel periodo. Chi installa da zero parte da 0, se alla prima apertura non sceglie 30; chi aveva già Fioca resta com'era. Le chat vuote si tolgono, tranne quella aperta.

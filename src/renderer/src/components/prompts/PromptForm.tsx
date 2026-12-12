@@ -3,7 +3,12 @@ import { ChevronLeft } from 'lucide-react'
 import type { PromptResult } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { usePrompts } from './promptsState'
-import { PROCEDURE_DESCRIPTION_MAX, PROMPT_NAME_MAX, PROMPT_TEXT_MAX } from '../../../../shared/limits'
+import {
+  AUTOMATION_NOTES_MAX,
+  PROCEDURE_DESCRIPTION_MAX,
+  PROMPT_NAME_MAX,
+  PROMPT_TEXT_MAX
+} from '../../../../shared/limits'
 
 /**
  * The form of one prompt or procedure: name, text and, for a procedure, what it is for; with «Save» and,
@@ -22,6 +27,8 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
   const [text, setText] = useState(saved?.testo ?? '')
   const [procedure, setProcedure] = useState(saved ? saved.procedure === true : asProcedure)
   const [about, setAbout] = useState(saved?.description ?? '')
+  const [notebook, setNotebook] = useState(saved?.notebook === true)
+  const [notes, setNotes] = useState(saved?.notes ?? '')
   const [errorText, setErrorText] = useState('')
 
   /**
@@ -52,7 +59,7 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
           id,
           nome: name,
           testo: text,
-          ...(procedure ? { procedure, description: about } : {})
+          ...(procedure ? { procedure, description: about, ...(notebook ? { notebook, notes } : {}) } : {})
         })
       )
     )
@@ -105,6 +112,24 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
               className="field"
             />
           </label>
+          <label className="flex items-center gap-2 text-white/70">
+            <input type="checkbox" checked={notebook} onChange={(event) => setNotebook(event.target.checked)} />
+            {texts.notebook}
+          </label>
+          {notebook && (
+            <label className="block">
+              <textarea
+                value={notes}
+                maxLength={AUTOMATION_NOTES_MAX}
+                rows={3}
+                placeholder={texts.notebookPlaceholder}
+                aria-label={texts.notebook}
+                onChange={(event) => setNotes(event.target.value)}
+                className="field resize-y"
+              />
+              <span className="mt-1 block text-xs leading-5 text-white/50">{texts.notebookHelp}</span>
+            </label>
+          )}
         </>
       )}
       <label className="block">

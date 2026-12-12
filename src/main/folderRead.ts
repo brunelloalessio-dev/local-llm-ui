@@ -4,14 +4,17 @@
  * ! Called only after permission, and only from the window. The model has no tool that reaches here.
  */
 import { lstatSync, readdirSync, readFileSync, statSync } from 'fs'
+import { app } from 'electron'
 import { extname, join, sep } from 'path'
-import { FILE_MAX, FOLDER_CHARS_MAX, FOLDER_FILES_MAX, FOLDER_NAMES_MAX } from '../shared/limits'
+import { AUDIO_MAX, FILE_MAX, FOLDER_CHARS_MAX, FOLDER_FILES_MAX, FOLDER_NAMES_MAX } from '../shared/limits'
 import { officeText } from '../shared/office/officeText'
+import { transcribeAudio } from './audioText'
 import { computerTexts } from './language'
 import { pdfPlainText } from './pdfText'
 
 const PHOTO = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
 const OFFICE = new Set(['.docx', '.xlsx'])
+const AUDIO = new Set(['.m4a', '.mp3', '.wav', '.aac', '.aif', '.aiff', '.caf'])
 
 /** One entry of the folder, after links have been followed. */
 type Entry = { name: string; path: string; directory: boolean; size: number; modified: number }
@@ -65,6 +68,17 @@ function sizeLabel(file: string): string {
  */
 async function knownText(file: Entry): Promise<string | 'error'> {
   const ext = extname(file.name).toLowerCase()
+  // A voice memo is read by the speech recognition of the Mac, on this computer. Without it the file is only named.
+  if (AUDIO.has(ext)) {
+    if (file.size > AUDIO_MAX) return ''
+    try {
+      const language = app.getPreferredSystemLanguages()[0]?.replace('_', '-') ?? ''
+      const heard = await transcribeAudio(new Uint8Array(readFileSync(file.path)), ext.slice(1), language)
+      return 'text' in heard ? heard.text.trim() : ''
+    } catch {
+      return 'error'
+    }
+  }
   if (file.size > FILE_MAX || PHOTO.has(ext) || ext === '.doc' || ext === '.xls') return ''
   try {
     const data = readFileSync(file.path)

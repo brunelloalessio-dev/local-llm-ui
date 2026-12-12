@@ -90,6 +90,7 @@ export const OPERATIONS = {
     corpo: (id: unknown, patch: unknown) => ({ ...asBody(patch), id })
   },
   leggiRegistroErrori: { metodo: 'GET', percorso: '/api/errori', corpo: nothing },
+  cercaPerSignificato: { metodo: 'POST', percorso: '/api/cerca-significato', corpo: fields('query'), attesa: 120_000 },
   leggiUso: { metodo: 'GET', percorso: '/api/uso', corpo: nothing },
   azzeraUso: { metodo: 'POST', percorso: '/api/uso/azzera', corpo: nothing },
   leggiArchivio: { metodo: 'GET', percorso: '/api/archivio', corpo: nothing },

@@ -487,12 +487,20 @@ export type LumeApi = {
     size: (height: number) => void
   }
   exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
+  /** Saves the whole chat as a Word file. Only the window. */
+  exportDocx: (defaultName: string, content: string) => Promise<ExportResult>
   /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
   exportPdf: (defaultName: string, content: string) => Promise<ExportResult>
   /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
   shareChat: (defaultName: string, content: string) => Promise<ExportResult>
   /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
   readImageText?: (images: string[]) => Promise<string[] | null>
+  /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
+  transcribeAudio?: (
+    data: Uint8Array,
+    extension: string,
+    locale: string
+  ) => Promise<{ text: string } | { error: 'unsupported' | 'model-missing' | 'failed' }>
   /**
    * Dictation with Apple's speech recognition (Mac, offline). `start` resolves false when it cannot
    * run (older Mac, model not installed, no permission): the caller then uses the browser's.
@@ -510,6 +518,8 @@ export type LumeApi = {
   /** The latest errors of the model, the search and the automations, without personal data. */
   leggiRegistroErrori: () => Promise<ErrorEntry[]>
   /** The summary of how the models were used in the last days: only numbers. */
+  /** The chats that are about the same as the words, found by meaning. Needs Ollama here and its embedding model. */
+  cercaPerSignificato: (query: string) => Promise<{ ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }>
   leggiUso: () => Promise<UsageSummary>
   /** Forgets the numbers of that summary. */
   azzeraUso: () => Promise<UsageSummary>

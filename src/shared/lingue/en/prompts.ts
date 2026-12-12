@@ -31,6 +31,9 @@ export const prompts: Testi['prompts'] = {
   newProcedureTitle: 'New procedure',
   asProcedure: 'This is a procedure',
   procedureHint: 'It is not pasted into the message: Fioca follows it to answer. Write one step per line.',
+  notebook: 'Keeps a notebook',
+  notebookPlaceholder: 'Empty: the model writes it after a use, if needed.',
+  notebookHelp: 'What the procedure remembers from one use to the next. You can read and change it.',
   description: 'What it is for',
   descriptionPlaceholder: 'For example: Prepares the month-end close from the attached documents',
   procedureTextPlaceholder:

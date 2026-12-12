@@ -53,3 +53,18 @@ export function cleanPlan(value: unknown): ReplyPlan | undefined {
   // A plan coming from outside can no longer be started.
   return value.state ? { ...plan, state: 'dropped' } : plan
 }
+
+/**
+ * Takes out the lines where a model wrote a plan tool as plain text, such as `passo_fatto(numero=2)`,
+ * instead of calling it: the person would read them as part of the answer.
+ *
+ * @param text - the answer
+ * @returns the answer without those lines
+ * @example withoutPlanText('Fatto.\npasso_fatto(2)') // 'Fatto.'
+ */
+export function withoutPlanText(text: string): string {
+  return text
+    .replace(/^[ \t]*[`*]*(?:passo_fatto|scrivi_piano)\s*\([^\n]*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd()
+}

@@ -568,6 +568,7 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     exportMarkdown: saveMarkdown,
     // The PDF is printed by the window. The phone never shows the menu line.
     exportPdf: async () => ({ ok: false }),
+    exportDocx: async () => ({ ok: false }),
     shareChat: async () => ({ ok: false }),
     macServiceState: async () => false,
     setMacService: async () => false,

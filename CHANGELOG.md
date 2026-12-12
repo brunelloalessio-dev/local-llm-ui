@@ -2,6 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 1.62.0 — 2026-12-12
+
+- **Trascrivi una registrazione:** trascina un memo vocale (`.m4a`, `.mp3`, `.wav`…) sulla chat o scegli **Documento**: sul Mac Fioca ne scrive le parole, senza internet, e nel messaggio compare già «Riassumi questa registrazione e elenca le cose da fare», da cambiare come vuoi. Serve macOS 26 e il riconoscimento vocale italiano installato. Su Windows, se metti whisper.cpp e un modello nella cartella `whisper` dei dati di Fioca, legge i file `.wav`.
+- **Una cartella tenuta d'occhio ascolta anche i memo vocali:** un'automazione con una cartella legge le registrazioni nuove e ne trascrive le parole, sul Mac.
+- **Cerca per significato:** scrivendo almeno quattro lettere nella ricerca, sotto i risultati compare «Per significato» con le chat che parlano della stessa cosa anche con parole diverse. Serve Ollama su questo computer e il modello `embeddinggemma` (`ollama pull embeddinggemma`, circa 600 MB). Fioca non lo scarica da sola, e le chat non escono dal computer.
+- **Filtri nella ricerca:** `modello:gemma`, `dopo:2026-12-01` e `prima:2026-12-10` si scrivono nel campo di ricerca, anche insieme alle parole.
+- **Esporta la chat in Word:** dal menu «Altro» sotto una risposta, **Esporta la chat (.docx)**.
+- **Un taccuino anche per le procedure:** spunta «Tiene un taccuino» in una procedura: dopo ogni uso il modello può scriversi cosa gli serve la volta dopo, e tu lo leggi e lo cambi dal modulo della procedura.
+- **Più ordine nelle copie in iCloud Drive:** le copie vecchie che iCloud ha trasformato in segnaposto ora si contano e si tolgono come le altre.
+- **Una riga di piano scritta come testo** (`passo_fatto(2)`) non compare più nella risposta.
+
 ## 1.61.0 — 2026-12-12
 
 - **Un taccuino per ogni automazione:** alla fine di un giro il modello può scriversi cosa gli serve la volta dopo (cosa ha già visto, cosa aspettare). Lo trovi in fondo alla scheda dell'automazione: lo leggi, lo cambi, e **Torna a prima** rimette la versione precedente.

@@ -6,6 +6,19 @@ const DAY = 24 * 60 * 60 * 1000
 /** The name of an automatic copy: `fioca-chat-YYYY-MM-DD.json`. Nothing else in the folder is ever touched. */
 const COPY_NAME = /^fioca-chat-(\d{4})-(\d{2})-(\d{2})\.json$/
 
+/** iCloud Drive may swap an old file for a placeholder named `.fioca-chat-….json.icloud`: it is still that copy. */
+const ICLOUD_PLACEHOLDER = /^\.(.+)\.icloud$/
+
+/**
+ * The name of a copy as it was written, also when iCloud Drive has turned it into a placeholder.
+ *
+ * @param name - a file name found in the folder
+ * @returns the name without the placeholder dress
+ */
+function storedName(name: string): string {
+  return ICLOUD_PLACEHOLDER.exec(name)?.[1] ?? name
+}
+
 /**
  * The file name of the copy made on a given day.
  *
@@ -22,10 +35,12 @@ export function copyFileName(when: Date): string {
  * The automatic copies among some file names, oldest first.
  *
  * @param names - everything found in the folder
- * @returns only the names that follow the copy pattern
+ * @returns only the names that follow the copy pattern, placeholders of iCloud Drive included
  */
 export function copyNames(names: string[]): string[] {
-  return names.filter((name) => COPY_NAME.test(name)).sort()
+  return names
+    .filter((name) => COPY_NAME.test(storedName(name)))
+    .sort((a, b) => storedName(a).localeCompare(storedName(b)))
 }
 
 /**
@@ -35,7 +50,7 @@ export function copyNames(names: string[]): string[] {
  * @returns local midnight of that day, or null if the name does not follow it
  */
 export function copyDay(name: string): number | null {
-  const match = COPY_NAME.exec(name)
+  const match = COPY_NAME.exec(storedName(name))
   if (!match) return null
   const [year, month, dayOfMonth] = [Number(match[1]), Number(match[2]), Number(match[3])]
   const date = new Date(year, month - 1, dayOfMonth)

@@ -75,7 +75,7 @@ test('four documents at most are attached, and what is left is sent', async ({ f
   await expect(box).toBeEnabled()
 
   await attach(window, 'Documento', [{ name: 'foto.bin', mimeType: 'application/zip', buffer: Buffer.from('x') }])
-  await expect(window.getByText('Usa un PDF, un file Word o Excel, o un file di testo.')).toBeVisible()
+  await expect(window.getByText('Usa un PDF, un file Word o Excel, un file audio o un file di testo.')).toBeVisible()
 
   await attach(window, 'Documento', [
     note('primo.txt', 'Il guardiano sale alle sei.'),

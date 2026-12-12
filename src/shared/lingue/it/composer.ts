@@ -73,7 +73,10 @@ export const allegati = {
   senzaTesto: 'In questo file non c’è testo da leggere.',
   pdfScansione: 'Questo PDF è una scansione: l’ho allegato come foto delle pagine (al massimo 4).',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
-  soloTesto: 'Usa un PDF, un file Word o Excel, o un file di testo.',
+  soloTesto: 'Usa un PDF, un file Word o Excel, un file audio o un file di testo.',
+  riassumiAudio: 'Riassumi questa registrazione e elenca le cose da fare.',
+  audioIlleggibile:
+    'Questo file audio non si legge qui. La trascrizione serve un Mac con il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura).',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',
   oldOffice: 'I vecchi .doc e .xls non si leggono: salvalo come .docx o .xlsx.',
   scegliFoto: 'Scegli una foto.',

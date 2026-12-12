@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '1.62.0',
+      lines: [
+        { icon: 'keyboard', text: 'Drop a voice memo and Fioca writes down its words on the Mac, with no internet.' },
+        { icon: 'search', text: 'Search also finds by meaning and understands “modello:”, “dopo:” and “prima:”.' },
+        { icon: 'share', text: 'Export the chat to Word too.' },
+        { icon: 'steps', text: 'A procedure can keep a notebook as well.' }
+      ]
+    },
+    {
       v: '1.61.0',
       lines: [
         {

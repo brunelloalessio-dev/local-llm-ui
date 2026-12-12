@@ -33,7 +33,7 @@ export function ChatPane({
   expiryNotice?: ReactNode
 }) {
   const { conversation, busy } = useOpenChat()
-  const { draft, images, documents, onImages, onDocuments } = useMessageBox()
+  const { draft, onDraft, images, documents, onImages, onDocuments } = useMessageBox()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
   const { shareChat, shareNote } = useShareChat()
@@ -41,7 +41,9 @@ export function ChatPane({
     documents,
     images,
     onImages,
-    onDocuments
+    onDocuments,
+    draft,
+    onDraft
   })
   const chatId = conversation?.id || ''
   const empty = !conversation || conversation.messages.length === 0

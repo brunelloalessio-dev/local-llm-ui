@@ -4,7 +4,7 @@ import { DOCUMENT_MAX } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
-import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
+import { AUDIO_MAX, FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 import { scannedPdfText } from './scannedPdf'
 
@@ -13,6 +13,37 @@ GlobalWorkerOptions.workerSrc = workerUrl
 
 /** A PDF whose pages hold only pictures: the caller may attach the pages as photos instead. */
 export class ScannedPdfError extends Error {}
+
+/** Audio files the Mac can turn into text. */
+export const AUDIO_EXTENSIONS = ['m4a', 'mp3', 'wav', 'aac', 'aif', 'aiff', 'caf', 'mp4']
+
+/**
+ * Whether a file is a recording the Mac can transcribe.
+ *
+ * @param file The file.
+ * @returns True for audio types and the usual audio extensions.
+ */
+export function isAudioFile(file: File): boolean {
+  const ext = file.name.split('.').pop()?.toLowerCase() || ''
+  return file.type.startsWith('audio/') || AUDIO_EXTENSIONS.includes(ext)
+}
+
+/**
+ * Transcribes an audio file with the speech recognition of the Mac, in the window.
+ *
+ * @param file The recording.
+ * @param ext Its extension, in lower case.
+ * @param texts Error messages in the user's language.
+ * @returns The words, to be cleaned up like any other document.
+ * @throws If this computer cannot transcribe, or the file cannot be read.
+ */
+async function audioText(file: File, ext: string, texts: Testi['allegati']): Promise<string> {
+  const transcribe = window.lume.transcribeAudio
+  if (!transcribe || file.size > AUDIO_MAX) throw new Error(texts.audioIlleggibile)
+  const answer = await transcribe(new Uint8Array(await file.arrayBuffer()), ext, navigator.language || 'it-IT')
+  if ('error' in answer) throw new Error(texts.audioIlleggibile)
+  return answer.text
+}
 
 /**
  * Cleans up the text of a document and cuts it to the length the app accepts.
@@ -70,9 +101,10 @@ async function pdfText(file: File): Promise<string> {
  * @throws If the file is too big, of another kind, unreadable or without text.
  */
 export async function prepareDocument(file: File, texts: Testi['allegati']): Promise<Attachment> {
-  if (file.size > FILE_MAX) throw new Error(texts.documentoPesante)
   const name = (file.name || 'documento').replace(/[\r\n]/g, ' ').trim() || 'documento'
   const ext = name.split('.').pop()?.toLowerCase() || ''
+  if (isAudioFile(file)) return trimDocument(name, await audioText(file, ext, texts), texts)
+  if (file.size > FILE_MAX) throw new Error(texts.documentoPesante)
   const plainText = file.type.startsWith('text/') || ['txt', 'md', 'markdown', 'csv', 'json'].includes(ext)
   if (file.type === 'application/pdf' || ext === 'pdf') {
     try {

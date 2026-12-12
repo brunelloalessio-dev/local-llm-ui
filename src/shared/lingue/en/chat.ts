@@ -63,6 +63,7 @@ export const chat: typeof model = {
     done: 'The timer is up.',
     cancelled: 'Timer cancelled.'
   },
+  exportChatDocx: 'Export the chat (.docx)',
   exportChatPdf: 'Export the chat (.pdf)',
   chatName: 'chat',
   more: 'More',

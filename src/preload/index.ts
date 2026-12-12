@@ -46,11 +46,15 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
+  exportDocx: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:exportDocx', defaultName, content),
   exportPdf: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
+  transcribeAudio: (data: Uint8Array, extension: string, locale: string) =>
+    ipcRenderer.invoke('audio:transcribe', data, extension, locale),
   voice: {
     start: async (locale, onText, onEnd) => {
       const text = (_event: unknown, heard: string) => onText(heard)

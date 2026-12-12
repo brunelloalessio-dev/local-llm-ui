@@ -44,6 +44,7 @@ export const barra = {
   nuovaChatQui: 'Nuova chat in questo progetto',
   premiPiu: 'Premi + per iniziare.',
   vuoto: 'Le chat restano sul tuo computer.',
+  perSignificato: 'Per significato',
   nessunRisultato: 'Nessuna chat con questo nome.',
   controllo: 'Controllo…',
   ollamaSpento: 'Ollama non attivo',

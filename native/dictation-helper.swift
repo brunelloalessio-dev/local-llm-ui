@@ -2,6 +2,7 @@
 // Usage: dictation-helper check <locale>    -> {"available":true|false,"installed":true|false}
 //        dictation-helper listen <locale>   -> {"ready":true} once the microphone is on, then one line per change:
 //                                              {"text":"everything heard so far"}
+//        dictation-helper transcribe <locale> <file> -> one line {"text":"the whole transcript"} then {"end":true}
 // `listen` stops when its standard input closes (the app closes it) and then prints {"end":true}.
 // Errors are one line {"error":"unsupported"|"model-missing"|"denied"|"failed"}; the app falls back to the browser's dictation.
 // ! The speech model is never downloaded here: if it is not installed the app is told, and the person decides.
@@ -83,11 +84,43 @@ func listen(_ locale: Locale) async {
     exit(0)
 }
 
+/// Transcribes a whole audio file (a voice memo, a recording) and prints the transcript once.
+@available(macOS 26.0, *)
+func transcribe(_ locale: Locale, _ path: String) async {
+    guard SpeechTranscriber.isAvailable else { fail("unsupported") }
+    guard await isInstalled(locale) else { fail("model-missing") }
+    guard let file = try? AVAudioFile(forReading: URL(fileURLWithPath: path)) else { fail("failed") }
+    let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [])
+    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    let collector = Task { () -> String in
+        var parts: [String] = []
+        do {
+            for try await result in transcriber.results where result.isFinal {
+                parts.append(String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        } catch {}
+        return parts.filter { !$0.isEmpty }.joined(separator: " ")
+    }
+    do {
+        if let last = try await analyzer.analyzeSequence(from: file) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+    } catch { fail("failed") }
+    emit(["text": await collector.value])
+    emit(["end": true])
+    exit(0)
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
-guard arguments.count == 2, arguments[0] == "check" || arguments[0] == "listen" else { fail("failed") }
+guard arguments.count >= 2, ["check", "listen", "transcribe"].contains(arguments[0]) else { fail("failed") }
 let locale = Locale(identifier: arguments[1])
 if #available(macOS 26.0, *) {
-    if arguments[0] == "check" {
+    if arguments[0] == "transcribe" {
+        guard arguments.count == 3 else { fail("failed") }
+        Task { await transcribe(locale, arguments[2]) }
+    } else if arguments[0] == "check" {
         Task {
             let installed = await isInstalled(locale)
             emit(["available": SpeechTranscriber.isAvailable, "installed": installed])

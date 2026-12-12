@@ -1,4 +1,4 @@
-import { prepareDocument, ScannedPdfError } from '../../textDocument'
+import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
@@ -13,7 +13,7 @@ import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
  */
 export function useAttachments(onProblem: (problem: string) => void) {
   const { allegati: labels } = useLanguage().testi
-  const { images, onImages, documents, onDocuments } = useMessageBox()
+  const { images, onImages, documents, onDocuments, draft, onDraft } = useMessageBox()
 
   /**
    * Shrinks and attaches pictures after the ones already there, up to `MAX_PHOTOS`.
@@ -66,6 +66,8 @@ export function useAttachments(onProblem: (problem: string) => void) {
       }
     }
     onProblem(problem)
+    // A recording alone in an empty message: the usual request is already there, ready to be changed.
+    if (!draft.trim() && next.length > documents.length && files.some(isAudioFile)) onDraft(labels.riassumiAudio)
     if (photos.length !== images.length) onImages(photos)
     if (next.length !== documents.length) onDocuments(next)
   }

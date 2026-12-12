@@ -59,6 +59,7 @@ export const chat = {
   exportMarkdown: 'Esporta .md',
   exportChat: 'Esporta la chat (.md)',
   exportChatPdf: 'Esporta la chat (.pdf)',
+  exportChatDocx: 'Esporta la chat (.docx)',
   shareChat: 'Manda con AirDrop…',
   timer: {
     title: 'Timer',

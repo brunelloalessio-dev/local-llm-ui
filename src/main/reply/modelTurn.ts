@@ -38,6 +38,7 @@ import { recordError } from '../errorLog'
 import { calendarBlock, calendarWriteOn } from './calendarCall'
 import { remindersBlock } from './remindersCall'
 import { withoutCalendar, type CalendarBlock } from '../../shared/calendar'
+import { withoutPlanText } from '../../shared/plan'
 
 /** What one round of the model asks the caller to do next. */
 type Step = 'stop' | 'break' | 'next'
@@ -492,9 +493,10 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
 async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
   if (!live.draft.paused) finishPlan(live.draft)
+  live.draft.content = withoutPlanText(live.draft.content)
   live.conversation.transcript.push({
     role: 'assistant',
-    content: result.content,
+    content: withoutPlanText(result.content),
     thinking: result.thinking || undefined
   })
   const fullChars = charCount(live.conversation.transcript)

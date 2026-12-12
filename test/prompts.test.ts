@@ -167,3 +167,20 @@ test('a header with a folded description, or an empty header, is read', () => {
     testo: 'Somma i conti'
   })
 })
+
+test('a procedure with a notebook keeps its notes, and tells the model', () => {
+  const kept = normalizePrompt({
+    id: 'a',
+    nome: 'Spesa',
+    testo: '1. Leggi',
+    procedure: true,
+    notebook: true,
+    notes: 'Latte'
+  })
+  assert.equal(kept?.notes, 'Latte')
+  assert.match(procedureNote(kept!), /Taccuino di questa procedura[\s\S]*Latte/)
+  // Without the switch the notes are dropped and the model is not told about a notebook.
+  const closed = normalizePrompt({ id: 'a', nome: 'Spesa', testo: '1. Leggi', procedure: true, notes: 'Latte' })
+  assert.equal(closed?.notes, undefined)
+  assert.doesNotMatch(procedureNote(closed!), /Taccuino/)
+})

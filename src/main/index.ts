@@ -5,6 +5,7 @@
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
 import { killVoice } from './voice'
+import './audioText'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,
@@ -47,6 +48,7 @@ import { inspectPaths } from './computerFiles'
 import { choose } from './mcp/pending'
 import { addServer, listServers, removeServer, setTool, stopServers } from './mcp/servers'
 import { exportChatPdf } from './exportPdf'
+import { exportChatDocx } from './exportDocx'
 import { shareChat } from './shareChat'
 import { startTimers, type Rang } from './timers'
 import { subscribe, publish } from './eventStream'
@@ -405,6 +407,10 @@ ipcMain.on('chat:stop', () => {
 
 ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown) =>
   exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content)
+)
+
+ipcMain.handle('dialog:exportDocx', (event, defaultName: unknown, content: unknown) =>
+  exportChatDocx(BrowserWindow.fromWebContents(event.sender), defaultName, content)
 )
 
 ipcMain.handle('share:chat', (event, defaultName: unknown, content: unknown) =>

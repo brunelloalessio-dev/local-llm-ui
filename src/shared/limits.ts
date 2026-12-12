@@ -133,6 +133,16 @@ export const TIMER_MAX_RUNNING = 10
 /** The model's proposals for the memory note: longest line, and most lines added, changed or removed at once. */
 export const MEMORY_LINE_MAX = 200
 export const MEMORY_CHANGES_MAX = 6
+/** Search by meaning: characters of a chat that stand for it, how many results, and the lowest similarity that counts. */
+export const SEMANTIC_CHAT_CHARS = 4000
+export const SEMANTIC_RESULTS = 8
+export const SEMANTIC_MIN_SCORE = 0.35
+/** Texts sent to the model server in one request when the chats are indexed. */
+export const SEMANTIC_BATCH = 8
+/** Largest search the window may send. */
+export const SEMANTIC_QUERY_MAX = 300
+/** Largest audio file the window may send to be transcribed. */
+export const AUDIO_MAX = 200 * 1024 * 1024
 /** Longest text one dictation sends back to the window. */
 export const VOICE_TEXT_MAX = 20000
 /** A task handed to a helper (`delega`): longest brief, longest summary back, rounds and pages the helper may use. */

@@ -1,0 +1,76 @@
+/**
+ * Search by meaning: each chat becomes one list of numbers (an embedding) and the chats whose numbers point the
+ * same way as the question are the ones about the same thing. Logic only: the computer asks the model for the numbers.
+ */
+import { SEMANTIC_CHAT_CHARS, SEMANTIC_MIN_SCORE, SEMANTIC_RESULTS } from './limits'
+
+/** The model that makes the numbers: about 600 MB, understands Italian and many other languages. */
+export const EMBEDDING_MODEL = 'embeddinggemma'
+
+/** The model is trained with these two openings: one for a question, one for what is searched. */
+export const QUERY_PREFIX = 'task: search result | query: '
+export const DOCUMENT_PREFIX = 'title: none | text: '
+
+/**
+ * The text that stands for a chat: its title and the start of what was said, cut to the size the model reads.
+ *
+ * @param chat - title and messages
+ * @returns the text to turn into numbers, empty if the chat has nothing to say
+ */
+export function chatEmbeddingText(chat: { title: string; messages: { content: string }[] }): string {
+  const parts = [chat.title.trim(), ...chat.messages.map((message) => message.content.replace(/\s+/g, ' ').trim())]
+  return parts.filter(Boolean).join('\n').slice(0, SEMANTIC_CHAT_CHARS)
+}
+
+/**
+ * How much two lists of numbers point the same way.
+ *
+ * @param a - one embedding
+ * @param b - another one
+ * @returns from -1 to 1, 0 when they cannot be compared
+ */
+export function cosine(a: number[], b: number[]): number {
+  if (a.length === 0 || a.length !== b.length) return 0
+  let dot = 0
+  let normA = 0
+  let normB = 0
+  for (let i = 0; i < a.length; i += 1) {
+    dot += a[i] * b[i]
+    normA += a[i] * a[i]
+    normB += b[i] * b[i]
+  }
+  return normA && normB ? dot / Math.sqrt(normA * normB) : 0
+}
+
+/**
+ * The chats that are about the same as a question, best first.
+ *
+ * @param query - the embedding of the question
+ * @param chats - id and embedding of each chat
+ * @returns at most `SEMANTIC_RESULTS` ids, the ones that score at least `SEMANTIC_MIN_SCORE`
+ */
+export function rankByMeaning(query: number[], chats: { id: string; vector: number[] }[]): string[] {
+  return chats
+    .map((chat) => ({ id: chat.id, score: cosine(query, chat.vector) }))
+    .filter((entry) => entry.score >= SEMANTIC_MIN_SCORE)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, SEMANTIC_RESULTS)
+    .map((entry) => entry.id)
+}
+
+/**
+ * Reads the numbers of an answer of the model server, which is not trusted.
+ *
+ * @param value - the `embeddings` field of the answer
+ * @returns one list of finite numbers per text, or null if the answer does not have that shape
+ */
+export function readEmbeddings(value: unknown, count: number): number[][] | null {
+  if (!Array.isArray(value) || value.length !== count) return null
+  const lists: number[][] = []
+  for (const item of value) {
+    if (!Array.isArray(item) || item.length < 1 || !item.every((n) => typeof n === 'number' && Number.isFinite(n)))
+      return null
+    lists.push(item as number[])
+  }
+  return lists
+}

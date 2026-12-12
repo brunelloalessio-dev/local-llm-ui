@@ -1,4 +1,5 @@
 import type { Testi } from '../../../../shared/lingue/index'
+import { isSearching, passesFilters, type ChatSearch } from '../../../../shared/chatSearch'
 import type { Conversation, Notebook } from '../../../../shared/types'
 
 /**
@@ -75,19 +76,24 @@ export type Group = { id: DateGroup; items: Conversation[] }
  *
  * @param conversations all chats
  * @param projects project folders that exist
- * @param needle searched text, trimmed and lowercase; empty when not searching
+ * @param search what was typed, already split into words and filters
  * @returns the matching chats in order, the headings above the folders and those below
  */
 export function listParts(
   conversations: Conversation[],
   projects: Notebook[],
-  needle: string
+  search: ChatSearch
 ): { visible: Conversation[]; top: Group[]; below: Group[] } {
+  const needle = search.words
+  const searching = isSearching(search)
   const visible = (
-    needle
+    searching
       ? conversations.filter(
           (conversation) =>
-            conversation.title.toLocaleLowerCase('it').includes(needle) || Boolean(excerpt(conversation, needle))
+            passesFilters(search, conversation) &&
+            (!needle ||
+              conversation.title.toLocaleLowerCase('it').includes(needle) ||
+              Boolean(excerpt(conversation, needle)))
         )
       : conversations
   )
@@ -103,13 +109,13 @@ export function listParts(
   const groups: Group[] = []
   for (const conversation of visible) {
     const inFolder = projects.some((project) => project.id === conversation.quadernoId)
-    if (!needle && !conversation.fissata && inFolder) continue
+    if (!searching && !conversation.fissata && inFolder) continue
     const id = conversation.fissata ? 'fissate' : dateGroupOf(conversation.updatedAt)
     const current = groups.find((group) => group.id === id)
     if (current) current.items.push(conversation)
     else groups.push({ id, items: [conversation] })
   }
-  const top = needle ? [] : groups.filter((group) => group.id === 'fissate')
-  const below = needle ? groups : groups.filter((group) => group.id !== 'fissate')
+  const top = searching ? [] : groups.filter((group) => group.id === 'fissate')
+  const below = searching ? groups : groups.filter((group) => group.id !== 'fissate')
   return { visible, top, below }
 }

@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { Attachment } from '../../../../shared/types'
-import { prepareDocument, ScannedPdfError } from '../../textDocument'
+import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
@@ -13,18 +13,24 @@ import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
  * @param images photos already attached
  * @param onImages replaces the attached photos
  * @param onDocuments replaces the attached documents
+ * @param draft the message being written
+ * @param onDraft replaces the message being written
  * @returns whether files are hovering (dragOver), the last error and the four drag handlers
  */
 export function useFileDrop({
   documents,
   images,
   onImages,
-  onDocuments
+  onDocuments,
+  draft,
+  onDraft
 }: {
   documents: Attachment[]
   images: string[]
   onImages: (images: string[]) => void
   onDocuments: (documents: Attachment[]) => void
+  draft: string
+  onDraft: (value: string) => void
 }) {
   const { allegati: labels } = useLanguage().testi
   const [dragOver, setDragOver] = useState(false)
@@ -118,6 +124,7 @@ export function useFileDrop({
     }
     if (photos.length !== images.length) onImages(photos)
     if (added) onDocuments(docs)
+    if (added && !draft.trim() && files.some(isAudioFile)) onDraft(labels.riassumiAudio)
     setFileError(problem)
   }
 
