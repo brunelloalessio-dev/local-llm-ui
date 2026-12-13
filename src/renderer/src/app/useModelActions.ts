@@ -86,7 +86,8 @@ export function useModelActions({
     setActivity('Riassumo la chat…')
     try {
       const result = await window.lume.continuaDaQui(active.id, messageId)
-      mergeSnapshot(result.state)
+      // ! The new chat is opened by name: without it the screen stays on the original.
+      mergeSnapshot(result.state, result.ok ? result.state.activeId : undefined)
       if (!result.ok) setCompactError(result.errore || 'Non riesco a riassumere.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
