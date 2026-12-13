@@ -37,3 +37,18 @@ test('at the limit of rounds the plan stays unfinished and is taken up again', a
   await expect(window.getByRole('region', { name: 'Il piano' }).last().getByText(', fatto')).toHaveCount(2)
   expect(ollama.contexts.at(-1)).toContain('Passi: 1. Uno (fatto); 2. Due')
 })
+
+test('«Continua da qui» opens the new chat with its summary on top', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  // Offered only when there is something before the answer: a second exchange first.
+  ollama.replies.push('Di notte la luce si vede da lontano.')
+  const box = window.locator('#messaggio')
+  await box.fill('E di notte?')
+  await box.press('Enter')
+  await expect(window.getByText('Di notte la luce si vede da lontano.')).toBeVisible()
+  ollama.replies.push('Riassunto: si parla di come funziona un faro e della sua lente.')
+  await window.getByRole('button', { name: 'Altro' }).last().click()
+  await window.getByRole('menuitem', { name: 'Questa chat' }).click()
+  await window.getByRole('menuitem', { name: 'Continua da qui con un riassunto' }).click()
+  await expect(window.getByText('Apri la chat originale')).toBeVisible()
+})

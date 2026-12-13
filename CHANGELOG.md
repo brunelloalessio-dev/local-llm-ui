@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Il menu «Altro» è più corto:** esportazioni, voto e cose della chat stanno in tre gruppi.
+- **«Continua da qui»** apre subito la chat nuova, invece di lasciarti su quella vecchia.
+- **Coding:** in Plan una modifica rifiutata non dice più che arriva dal telefono, e non falliscono più le modifiche di un modello che sbaglia i nomi.
+
 ## 2.2.0 — 2026-12-13
 
 - **Continua da qui**, in **Altro** sotto una risposta: il modello riassume la chat fino a quel punto e si apre una chat nuova che parte da quel riassunto, con in cima il link alla chat di prima. La vecchia resta com'è, anche con quello che c'era dopo.
