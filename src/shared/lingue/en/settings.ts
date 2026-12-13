@@ -198,6 +198,13 @@ export const impostazioni: Testi['impostazioni'] = {
     automaticaUltima: (quando: string) => `Last copy: ${quando}.`,
     automaticaMancaCartella: 'I cannot find the folder. If it is on an external drive, plug it in.',
     automaticaNonScrive: 'I cannot write to the folder.',
+    copie: 'Copies on this computer',
+    copieNota:
+      'One a day, the last seven, and one before every new version. Restoring replaces chats and projects; first I copy the ones there are now.',
+    copiePrima: (version: string) => `Before ${version}`,
+    copieRipristina: 'Restore',
+    copieConferma: (name: string) => `Put back the chats of “${name}”? The current ones are replaced, after a copy.`,
+    copieFatto: 'Done: the chats are those of the copy.',
     nonRimessa: 'Could not restore the copy.',
     /**
      * After restoring a backup: chats too old to come back.

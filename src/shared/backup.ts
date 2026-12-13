@@ -213,3 +213,15 @@ export function readBackup(
     }
   }
 }
+
+/**
+ * A data file (`dati.json` or one of its copies) in the shape a restore reads. Anything else is returned as it is.
+ *
+ * @param stored - the parsed file, already opened, not yet trusted
+ * @returns the chats and projects as a backup file
+ */
+export function asBackup(stored: unknown): unknown {
+  if (!isObject(stored) || stored.lume !== undefined || !isObject(stored.settings)) return stored
+  const { quaderni, quadernoId } = stored.settings
+  return { lume: 1, esportato: Date.now(), quaderni, quadernoId, conversations: stored.conversations }
+}

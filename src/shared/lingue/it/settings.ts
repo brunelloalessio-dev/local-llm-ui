@@ -199,6 +199,14 @@ export const impostazioni = {
     automaticaUltima: (quando: string) => `Ultima copia: ${quando}.`,
     automaticaMancaCartella: 'Non trovo la cartella. Se è su un disco esterno, collegalo.',
     automaticaNonScrive: 'Non riesco a scrivere nella cartella.',
+    copie: 'Copie su questo computer',
+    copieNota:
+      'Una al giorno, le ultime sette, e una prima di ogni versione nuova. Ripristinare sostituisce chat e progetti; prima ne faccio una di quelle di adesso.',
+    copiePrima: (version: string) => `Prima della ${version}`,
+    copieRipristina: 'Ripristina',
+    copieConferma: (name: string) =>
+      `Rimettere le chat di «${name}»? Quelle di adesso vengono sostituite, dopo una copia.`,
+    copieFatto: 'Fatto: le chat sono quelle della copia.',
     nonRimessa: 'Non riesco a rimettere la copia.',
     /**
      * After restoring a backup: chats too old to come back.

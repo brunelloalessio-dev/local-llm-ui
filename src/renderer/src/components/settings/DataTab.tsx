@@ -1,6 +1,7 @@
 import { useLanguage } from '../../language'
 import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
+import { LocalCopies } from './LocalCopies'
 import { DataCare } from './DataCare'
 import { DataExport } from './DataExport'
 import { EncryptionBlock } from './EncryptionBlock'
@@ -45,6 +46,7 @@ export function DataTab() {
       <EncryptionBlock />
       <BackupCopy />
       <AutoCopy />
+      <LocalCopies />
       <DataExport />
       <DataCare />
       <SettingsGroup>

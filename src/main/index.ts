@@ -4,6 +4,8 @@
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
+import './copiesWindow'
+import { copyBeforeUpdate } from './storage/updateCopy'
 import { killVoice } from './voice'
 import './windowOnly'
 import { lockNow, startLock } from './lock'
@@ -283,6 +285,8 @@ app.whenReady().then(() => {
     if (!icon.isEmpty()) app.dock?.setIcon(icon)
   }
   if (!onMac) nativeTheme.themeSource = 'dark'
+  // ! Before the store is read: it may rewrite the file the previous version left.
+  copyBeforeUpdate()
   loadStore()
   renewLoginItem(getSettings().apriAllAvvio)
   app.setAboutPanelOptions({ applicationName: 'Fioca' })

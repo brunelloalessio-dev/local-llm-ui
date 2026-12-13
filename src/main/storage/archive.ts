@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { purgedTrash } from '../../shared/trash'
 import { compactPages, retainChats, compareChats, markExpiring, isPastRetention } from '../../shared/retention'
-import { readBackup } from '../../shared/backup'
+import { asBackup, readBackup } from '../../shared/backup'
 import { writeNotebooks } from '../notebookFiles'
 import { notebookNote, baseNotebook } from '../../shared/notebooks'
 import type { BackupFile } from '../../shared/types'
@@ -141,7 +141,7 @@ export function importArchive(
   if (isLocked()) return { ok: false, errore: computerTexts().encryption.lockedNote }
   const opened = openCopy(raw)
   if (!opened.ok) return opened
-  const backup = readBackup(opened.value, computerTexts().errors)
+  const backup = readBackup(asBackup(opened.value), computerTexts().errors)
   if (!backup.ok) return backup
   try {
     copyBeforeRestore()

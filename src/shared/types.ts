@@ -557,6 +557,11 @@ export type LumeApi = CardApi &
     /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */
     readImageText?: (images: string[]) => Promise<string[] | null>
     /** Opens the iPhone's camera or document scanner (Continuity Camera). null without the Mac helper. Only the window. */
+    /** The copies on this computer, and putting one back. Only the window. */
+    copies?: {
+      list: () => Promise<LocalCopy[]>
+      restore: (name: string) => Promise<{ ok: boolean; errore?: string; scadute?: number }>
+    }
     scanFromIphone?: () => Promise<{ name: string; type: string; data: Uint8Array }[] | null>
     /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
     transcribeAudio?: (
@@ -627,6 +632,9 @@ export type LumeApi = CardApi &
      */
     guardaPercorsi?: (text: string, already: AlreadyAttached, model: string, chatId: string) => Promise<InspectedFiles>
   }
+
+/** A copy of the chats kept on this computer: made before an update, or one of the daily ones. */
+export type LocalCopy = { name: string; version?: string; day?: string }
 
 /** What the message already has attached, so it is not added twice. */
 export type AlreadyAttached = { documenti: string[]; foto: boolean }
