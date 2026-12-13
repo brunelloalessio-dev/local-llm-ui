@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
 import { decisionsText } from '../../../../shared/decisions'
 import { useLanguage } from '../../language'
 import { useOpenChat } from './conversation'
 import { DECISIONS_PANEL, useRevisionPanel } from './revisionOpen'
 import { copyText } from './share'
+import { useDecisionsDraw } from './useDecisionsDraw'
 
 /**
  * The panel beside the chat with «What I decided so far»: decisions, things to do and facts that the
@@ -16,29 +16,9 @@ export function DecisionsPanel() {
   const words = useLanguage().testi.reliability.decisions
   const { openId, setOpenId } = useRevisionPanel()
   const { conversation, busy } = useOpenChat()
-  const [working, setWorking] = useState(false)
-  const [notice, setNotice] = useState('')
   const open = openId === DECISIONS_PANEL
+  const { working, notice, setNotice, update } = useDecisionsDraw(open)
   const decisions = conversation?.decisions
-  const chatId = conversation?.id ?? ''
-
-  /** Asks the computer to draw the lists again. */
-  async function update() {
-    if (!chatId) return
-    setWorking(true)
-    setNotice('')
-    const result = await window.lume.estraiDecisioni(chatId)
-    setWorking(false)
-    if (!result.ok) setNotice(result.errore ?? '')
-  }
-
-  // The first opening on a chat without lists draws them at once.
-  useEffect(() => {
-    if (!open || !chatId || decisions || busy) return
-    const timer = window.setTimeout(() => void update(), 0)
-    return () => window.clearTimeout(timer)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- only when it opens or the chat changes
-  }, [open, chatId])
 
   if (!open || !conversation) return null
   const sections = (['decisions', 'todos', 'facts'] as const).filter((key) => decisions?.[key].length)

@@ -173,6 +173,11 @@ summary::-webkit-details-marker {
   border-color: rgb(var(--ink) / 0.35);
 }
 
+/* * Examples in empty fields stay dimmer than what is typed, in both themes. */
+.field::placeholder {
+  color: rgb(var(--ink) / 0.4);
+}
+
 .levetta {
   appearance: none;
   position: relative;

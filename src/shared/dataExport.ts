@@ -37,7 +37,6 @@ const SECRET_FIELDS = ['apiKey', 'calendarUrl', 'telegramToken', 'telegramUsers'
  */
 export function safeName(name: string, fallback: string): string {
   const clean = name
-    // oxlint-disable-next-line no-control-regex -- control characters cannot be in a file name
     .replace(/[\u0000-\u001f<>:"/\\|?*]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

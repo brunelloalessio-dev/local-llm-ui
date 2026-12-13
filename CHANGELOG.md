@@ -9,6 +9,14 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Più computer a casa:** in **Impostazioni › Telefono** si segnano gli altri computer con Fioca (nome e indirizzo `.local` o di casa); dal telefono compare un link per ognuno nella barra laterale. Ogni computer tiene le sue chat e il suo codice.
 - **Coding:** tasto **Plan** (legge e scrive un piano, poi «Vai») e **Commit automatico** opzionale, un commit per ogni modifica approvata.
 - **Strumenti esatti per i modelli piccoli:** conversione di unità, calcoli con le date (con le feste italiane e la Pasqua) e controllo di JSON, CSV e tabelle; la calcolatrice sa anche radici, logaritmi e pi greco. Li esegue il programma, il modello non deve fare i conti a mente.
+- **Quando una risposta va storta** compare una scheda che dice cosa è successo e cosa puoi fare, con i tasti giusti (riprova, apri le impostazioni, cambia modello…). Anche il registro degli errori in Impostazioni lo dice per ogni riga.
+- **Ricontrolla**, in **Altro** sotto una risposta: il modello la rilegge e chiude con una riga «Controllo:». Dopo un pollice in giù puoi dire **cosa non andava** (sbagliata, inventata, troppo lunga, senza strumenti); i motivi si vedono nelle statistiche d'uso.
+- **Cosa ho deciso finora:** in **Altro**, un pannello a lato raccoglie decisioni, cose da fare e fatti della chat, con «Aggiorna» e «Copia».
+- **Coding:** ogni repo ha le sue **note** (le leggono tutte le chat su quella repo, e ci finisce un «Tieni» del modello) e un **comando di controllo** che parte dopo ogni modifica applicata, con il tuo sì. La scheda di una modifica mostra le righe tolte e aggiunte, una per una. In modalità Plan un modello piccolo non rilegge più lo stesso file all'infinito.
+- **Una bozza per ogni chat:** quello che stavi scrivendo resta nella sua chat anche se ne apri un'altra; una matita lo segnala nella barra.
+- **Digest della settimana:** una nuova automazione pronta, la domenica alle 18:00.
+- **Esporta i miei dati:** in **Impostazioni › Dati**, una cartella con una pagina per chat, progetti, istruzioni, automazioni e impostazioni, che si apre anche senza Fioca. Chiavi e token restano fuori.
+- **Ritocchi grafici:** la barra del messaggio va a capo quando un pannello a lato la stringe, gli esempi nei campi sono più tenui, le schede hanno più respiro sotto il titolo.
 
 ## 2.0.1 — 2026-12-12
 

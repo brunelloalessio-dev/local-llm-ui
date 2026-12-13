@@ -36,6 +36,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Stu
 - ⌘K (Ctrl+K su Windows e nel browser) apre un riquadro per saltare a una chat, anche da una parola scritta dentro, o a un comando: Nuova chat, Impostazioni, Automazioni, Prime prove. Frecce per scegliere, Invio per aprire, Esc per chiudere.
 - Nella finestra, ⌘F (Ctrl+F su Windows) cerca nella chat, il menu **Vista** ingrandisce il testo, e la finestra si riapre dove l'avevi lasciata. Su Windows il menu compare premendo **Alt**.
 - Nel campo del messaggio, la **freccia su** (con il cursore all'inizio) riprende i messaggi già mandati in quella chat, uno alla volta; la **freccia giù** torna avanti, fino a quello che stavi scrivendo.
+- **Una bozza per chat:** quello che stai scrivendo resta nella sua chat anche se ne apri un'altra, e una piccola matita lo segnala nella barra. Resta su quel dispositivo.
 - **?**, fuori dal campo del messaggio, mostra l'elenco delle scorciatoie (lo trovi anche in ⌘K, come «Scorciatoie da tastiera»).
 - La penna in alto a destra apre una chat nuova (⌘N sul Mac, Ctrl+N su Windows). La conversazione di prima sale in faville nella candela, che poi segue il mouse o il dito e si ravviva mentre scrivi. Con «riduci movimento» attivo nel sistema è tutto fermo.
 - **Web** è acceso sulle chat nuove. Il modello cerca per fatti e notizie, non per riscrivere o spiegare. Mentre lavora, accanto alla candela si legge cosa sta facendo e i siti letti compaiono uno a uno. A risposta finita resta una riga sola sopra la risposta, per esempio **Ragionato 12 s · Ho letto 3 pagine**, che si può aprire; le fonti stanno sotto. Al massimo 8 passaggi: se non bastano, **Continua** va avanti.
@@ -82,6 +83,11 @@ Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Ri
 - **Confronta** (l'icona con due colonne accanto alle frecce delle versioni): affianca una versione precedente e quella nella chat; **Tieni questa** mette la precedente nella chat, e quella che c'era prende il suo posto, così si può tornare indietro.
 - **Metti un segnalibro**, in **Altro**: scrivendo «segnalibri» in ⌘K li vedi tutti, di tutte le chat, e un'altra parola cerca anche dentro i loro testi.
 - **Dirama**, in **Altro** sotto ogni risposta: copia la chat fino a lì in una chat nuova, e l'originale resta com'è.
+- **Ricontrolla**, in **Altro**: il modello rilegge la risposta, corregge quello che trova e chiude con una riga «Controllo:».
+- **Cosa ho deciso finora**, in **Altro**: un pannello a lato raccoglie le decisioni, le cose da fare e i fatti della chat. La prima volta li scrive da solo; **Aggiorna** li riscrive, **Copia** li copia.
+- Dopo un **pollice in giù** sull'ultima risposta puoi dire **cosa non andava** (sbagliata, inventata, troppo lunga, senza strumenti): i motivi si contano in Impostazioni › Dati, **Come vanno i modelli**.
+
+Se una risposta si ferma per un errore, sotto compare una scheda che dice cosa è successo e **cosa puoi fare**, con i tasti giusti: riprovare, aprire le impostazioni, scegliere un altro modello o continuare da dove si era fermata.
 - Fino a tre continuazioni da toccare, che arrivano un attimo dopo il testo.
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.
@@ -116,7 +122,7 @@ Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la ri
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
-- Cinque sono **già pronte**, tratteggiate; oltre a queste due ci sono **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo). Le prime due: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
+- Sei sono **già pronte**, tratteggiate; oltre a queste due ci sono **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo). Le prime due: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
 - **Cartella da guardare** (solo dalla finestra del computer): a ogni giro l'automazione legge i file nuovi di quella cartella, per esempio «ogni lunedì riassumi i file nuovi». È il permesso: lo dai scegliendo la cartella, lo togli con **Togli**. Il telefono la vede ma non la cambia. Legge un solo livello, solo file di testo, PDF, Word ed Excel; i file già letti non si rileggono, e se non ce ne sono di nuovi non parte nessuna chat. Con un modello che non resta sul computer non parte.
 - In fondo alla scheda di un'automazione c'è la **Cronologia**: le ultime esecuzioni con ora, durata e se sono andate bene, e **Apri** per rileggere la chat di quella volta.
@@ -180,6 +186,7 @@ Con **Coding** (il pulsante in cima alla barra, o `</>` nella chat) la barra mos
 - **Solo in locale.** Funziona solo con un modello che resta sul computer: con uno online la repo non si apre, perché i file uscirebbero. Ricerca web, Calendario, strumenti esterni e schede che agiscono restano chiusi. Quello che il modello legge nei file e nei comandi è trattato come dato, mai come ordine.
 - **Bit.** Nella chat nuova di Coding c'è Bit, un piccolo compagno che ti segue con lo sguardo mentre scrivi; con «Meno movimento» sta fermo.
 - **Plan e commit automatico.** Il tasto **Plan** accanto alla casella fa solo leggere il codice e scrivere un piano, senza cambiare niente: sotto la risposta, **Vai** lo spegne e lo esegue. In cima alla chat, **Commit automatico** (spento di partenza, solo dal computer) mette ogni modifica che approvi in un commit suo, solo di quel file. Le procedure (anche da un `SKILL.md`) funzionano anche qui.
+- **Note e controllo.** Nel menu `···` di una repo, **Note e controllo…**: le **note** le leggono tutte le chat su quella repo (stile, regole, cose da ricordare; anche un «Tieni» su una proposta del modello finisce qui), il **comando di controllo** (per esempio `npx tsc --noEmit`) parte dopo ogni modifica applicata, con il suo sì, e il risultato torna al modello. La scheda di una modifica mostra le righe tolte e aggiunte, con i numeri di riga.
 
 ## Strumenti esterni
 
@@ -245,6 +252,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
+- In Impostazioni › Dati, **Esporta i miei dati** scrive una cartella che si apre anche senza Fioca: una pagina per ogni chat, più progetti, istruzioni, automazioni e impostazioni. Chiavi, token e indirizzi segreti restano fuori. Non serve per rimettere le chat: per quello c'è la copia.
 
 ## Scrivere a Fioca da Telegram
 

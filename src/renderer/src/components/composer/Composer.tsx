@@ -58,16 +58,20 @@ export function Composer() {
         <CalendarWebNotice />
         <MemoryNotice />
         <MessageInput onSubmit={submit} onProblem={setProblem} />
-        <div className="flex items-center gap-1 md:px-1">
+        {/* * It wraps when a panel beside the chat leaves it narrow, instead of piling the choices up. */}
+        <div className="flex flex-wrap items-center gap-1 md:px-1">
           <AttachMenu onProblem={setProblem} />
-          <div className="hidden min-w-0 md:block">
+          <div className="hidden md:block">
             <ChoicePair />
           </div>
-          <AnswerFlags />
-          <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
-          <MeetingButton />
-          <div className="ml-auto md:ml-1">
-            <SendButton onSubmit={submit} />
+          {/* * On a wide screen the flags and buttons move as one block, so a wrap keeps them on the right. */}
+          <div className="contents md:ml-auto md:flex md:flex-wrap md:items-center md:justify-end md:gap-1">
+            <AnswerFlags />
+            <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
+            <MeetingButton />
+            <div className="ml-auto md:ml-1">
+              <SendButton onSubmit={submit} />
+            </div>
           </div>
         </div>
       </div>
