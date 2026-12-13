@@ -33,6 +33,8 @@ export type CodingContext = {
   fromWindow: boolean
   /** Writes and commands may happen at all: off from the phone without the access code. */
   canChange: boolean
+  /** The chat is in Plan mode: that, and not the device, is why nothing may change. */
+  plan?: boolean
 }
 
 /** What a step answers: the line on screen and the text the model reads. */
@@ -43,6 +45,10 @@ const arg = (call: OllamaToolCall, name: string): string => {
   const value = (call.function.arguments || {})[name]
   return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : ''
 }
+
+/** What the model reads when it asks for a change that cannot happen. */
+const blocked = (context: CodingContext): string =>
+  computerTexts().coding.errors[context.plan ? 'planMode' : 'phoneNoCode']
 
 /**
  * Runs one Coding call and puts its answer in the model's context.
@@ -239,7 +245,7 @@ async function command(line: string, context: CodingContext): Promise<Outcome | 
   const texts = computerTexts().coding
   if (!line) return refusal('')
   if (!context.canChange)
-    return { label: texts.steps.refused(line), detail: '', failed: true, answer: texts.errors.phoneNoCode }
+    return { label: texts.steps.refused(line), detail: '', failed: true, answer: blocked(context) }
   const dangerous = dangerousCommand(line)
   const answer = await yesFor(context, { kind: 'command', command: line, dangerous }, line)
   if (!answer) return null
@@ -308,9 +314,19 @@ function planChange(
       }
     return { kind: 'write', ...place, before: before ?? '', after: content, diff: lineDiff(before ?? '', content) }
   }
-  const find = arg(call, 'trova')
-  const replace = arg(call, 'sostituisci')
-  const count = before && find ? before.split(find).length - 1 : 0
+  // ! A model that guessed the names while the tool was not offered keeps using its guess.
+  const find = arg(call, 'trova') || arg(call, 'testo_da_trovare')
+  const replaceName = 'sostituisci' in (call.function.arguments || {}) ? 'sostituisci' : 'testo_da_sostituire'
+  const replace = arg(call, replaceName)
+  // ! Without both, «not found» would mislead and a missing replacement would delete the text.
+  if (!find || !(replaceName in (call.function.arguments || {})))
+    return {
+      label: computerTexts().coding.steps.failed(place.shown),
+      detail: errors.editArgs,
+      failed: true,
+      answer: errors.editArgs
+    }
+  const count = before ? before.split(find).length - 1 : 0
   if (count !== 1) {
     const answer = count === 0 ? errors.notFound : errors.twice
     return { label: computerTexts().coding.steps.failed(place.shown), detail: answer, failed: true, answer }
@@ -333,7 +349,7 @@ async function changeOf(call: OllamaToolCall, context: CodingContext): Promise<O
       label: texts.steps.refused(arg(call, 'percorso')),
       detail: '',
       failed: true,
-      answer: texts.errors.phoneNoCode
+      answer: blocked(context)
     }
   const plan = planChange(call, context)
   if ('answer' in plan) return plan

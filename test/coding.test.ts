@@ -400,3 +400,20 @@ test('after an applied change the check command runs, and its errors reach the m
   assert.equal(chat.transcript.length, before + 1)
   assert.doesNotMatch(String(chat.transcript.at(-1)?.content), /Controllo dopo/)
 })
+
+test('a change asked in Plan mode says why, and guessed argument names still edit', async () => {
+  const repo = makeRepo('plan')
+  const chat = codingChat('chat')
+  const planning = context(repo, chat, { window: true, change: false })
+  planning.value.plan = true
+  await runCodingCall(call('scrivi_file', { percorso: 'x.txt', contenuto: 'x' }), planning.value)
+  assert.match(String(chat.transcript.at(-1)?.content), /modalità Piano/)
+
+  const { value } = context(repo, chat, { window: true, change: true })
+  const missing = call('modifica_file', { percorso: 'src/a.js', trova: '= 1' })
+  await runCodingCall(missing, value)
+  assert.match(String(chat.transcript.at(-1)?.content), /sostituisci/)
+  const guessed = { percorso: 'src/a.js', testo_da_trovare: '= 1', testo_da_sostituire: '= 2' }
+  await runCodingCall(call('modifica_file', guessed), value)
+  assert.match(String(chat.transcript.at(-1)?.content), /^Fatto\./)
+})

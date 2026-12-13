@@ -131,6 +131,8 @@ export const coding = {
     path: 'Percorso non consentito: solo file dentro la repo, mai in .git.',
     notFound: 'Il testo da trovare non c’è nel file.',
     twice: 'Il testo da trovare compare più volte: copia un pezzo più lungo.',
+    planMode: 'Sei in modalità Piano: non puoi cambiare niente. Scrivi il piano e fermati.',
+    editArgs: 'Servono percorso, trova e sostituisci.',
     tooLong: 'Il contenuto è troppo lungo per un solo passo.'
   }
 }

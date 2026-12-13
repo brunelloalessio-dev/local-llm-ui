@@ -112,6 +112,8 @@ export const coding: typeof model = {
     path: 'Path not allowed: only files inside the repo, never in .git.',
     notFound: 'The text to find is not in the file.',
     twice: 'The text to find appears more than once: copy a longer piece.',
+    planMode: 'You are in Plan mode: you cannot change anything. Write the plan and stop.',
+    editArgs: 'percorso, trova and sostituisci are needed.',
     tooLong: 'The content is too long for one step.'
   }
 }

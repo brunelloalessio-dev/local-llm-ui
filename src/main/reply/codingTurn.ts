@@ -65,6 +65,7 @@ export function setUpCoding(live: Live, settings: Settings, status: OllamaStatus
   live.coding = {
     repo,
     fromWindow,
+    plan: Boolean(live.conversation.codingPlan),
     canChange: !live.conversation.codingPlan && (fromWindow || (settings.richiediCodice && !live.request.unattended))
   }
 }

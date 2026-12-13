@@ -58,7 +58,7 @@ export type Live = {
   status: OllamaStatus | null
   system: string
   /** The repository of a coding chat and what may happen in it, or null in an ordinary chat. */
-  coding: Pick<CodingContext, 'repo' | 'fromWindow' | 'canChange'> | null
+  coding: Pick<CodingContext, 'repo' | 'fromWindow' | 'canChange' | 'plan'> | null
   /** Removes the abort listener. A no-op until the listener is attached. */
   detach: () => void
 }
