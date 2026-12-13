@@ -254,6 +254,8 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
 
+**Modalità lettura.** Su una risposta lunga, **Altro › Modalità lettura** la apre a tutto schermo, con il testo più grande e, se ha dei titoli, un indice per saltare da uno all’altro. Si chiude con **Chiudi** o Esc.
+
 **Confrontare due documenti.** Allega due file e tocca **Confronta**: a lato compaiono le frasi tolte e aggiunte, con le frecce per passare da un cambio all’altro. Non usa il modello, è immediato ed esatto. Il primo allegato è il «prima».
 
 **Copie su questo computer.** In **Impostazioni › Dati**, dalla finestra: una copia al giorno (le ultime sette) e una prima di ogni versione nuova (le ultime tre). **Ripristina** rimette chat e progetti di quella copia, dopo averne fatta una di quelle di adesso.

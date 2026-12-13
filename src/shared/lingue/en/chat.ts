@@ -114,6 +114,7 @@ export const chat: typeof model = {
   exportChatPdf: 'Export the chat (.pdf)',
   chatName: 'chat',
   more: 'More',
+  readingMode: 'Reading mode',
   menuBack: 'Back',
   menuExport: 'Share and export',
   menuVote: 'Rate the answer',

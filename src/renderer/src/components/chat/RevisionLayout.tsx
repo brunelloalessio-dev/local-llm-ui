@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ComparePanel } from './ComparePanel'
 import { DecisionsPanel } from './DecisionsPanel'
+import { ReadingSheet } from './ReadingSheet'
 import { RevisionPanel } from './RevisionPanel'
 import { RevisionPanelContext } from './revisionOpen'
 
@@ -20,6 +21,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
         <RevisionPanel />
         <DecisionsPanel />
         <ComparePanel />
+        <ReadingSheet />
       </div>
     </RevisionPanelContext.Provider>
   )

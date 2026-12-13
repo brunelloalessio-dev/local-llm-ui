@@ -3,10 +3,13 @@ import { branchBlocked } from '../../../../shared/summary'
 import { readAloud } from '../../readAloud'
 import type { useAnswer } from './answerView'
 import { chatText } from './messages'
-import { DECISIONS_PANEL } from './revisionOpen'
+import { DECISIONS_PANEL, READING_PREFIX } from './revisionOpen'
 import { saveHtml } from './saveHtml'
 import { shareText } from './share'
 import type { ToolbarItem } from './ToolbarMenu'
+
+/** Characters from which «Reading mode» is offered. */
+const READING_MIN = 600
 
 type View = ReturnType<typeof useAnswer>
 
@@ -169,6 +172,10 @@ export function moreItems(view: View, setShared: (text: 'Copiato') => void): Too
   const { labels, message, canRetry, latest, reading, shown } = view
   const again = canRetry && latest
   return [
+    // * Only for an answer long enough to be worth a page of its own.
+    ...(shown.content.length > READING_MIN
+      ? [{ label: labels.readingMode, onPick: () => view.openPanel(READING_PREFIX + message.id) }]
+      : []),
     ...(again
       ? [
           {

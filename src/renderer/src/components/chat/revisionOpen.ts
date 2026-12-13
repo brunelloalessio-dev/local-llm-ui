@@ -11,6 +11,9 @@ export const DECISIONS_PANEL = 'decisions'
 /** The value of `openId` when the panel compares the two attached documents. */
 export const COMPARE_PANEL = 'compare'
 
+/** `openId` is this and the id of an answer when that answer is open to read on the whole screen. */
+export const READING_PREFIX = 'read:'
+
 export const RevisionPanelContext = createContext<RevisionPanelState | null>(null)
 
 /** @returns the state of the panel beside the chat */

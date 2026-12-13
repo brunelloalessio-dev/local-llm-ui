@@ -124,6 +124,7 @@ export const chat = {
   },
   chatName: 'chat',
   more: 'Altro',
+  readingMode: 'Modalità lettura',
   menuBack: 'Indietro',
   menuExport: 'Condividi ed esporta',
   menuVote: 'Vota la risposta',

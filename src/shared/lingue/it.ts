@@ -6,6 +6,7 @@ import { reminders } from './it/reminders'
 import { calendar } from './it/calendar'
 import { code } from './it/code'
 import { compare } from './it/compare'
+import { reading } from './it/reading'
 import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { revision } from './it/revision'
@@ -51,6 +52,7 @@ export const it = {
   code,
   coding,
   compare,
+  reading,
   patch,
   revision,
   meeting,

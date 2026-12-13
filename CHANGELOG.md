@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Modalità lettura:** una risposta lunga a tutto schermo, con l'indice dei titoli.
 - **Confronta due documenti:** alleghi due file e vedi cosa è cambiato, senza modello.
 - **Copia prima di ogni aggiornamento:** in Impostazioni › Dati le copie del computer si rimettono con **Ripristina**.
 - **Foto e file sul bot Telegram:** mandi una foto, un PDF, un Word, un Excel o un testo e li legge il modello di casa.

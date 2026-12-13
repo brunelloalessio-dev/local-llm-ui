@@ -285,6 +285,8 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 - In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
 
+**Reading mode.** On a long answer, **Altro › Modalità lettura** (More › Reading mode) opens it on the whole screen, with bigger text and, if it has headings, an index to jump between them. **Chiudi** (Close) or Esc closes it.
+
 **Comparing two documents.** Attach two files and tap **Confronta** (Compare): the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
 
 **Copies on this computer.** In **Settings › Data**, from the window: one copy a day (the last seven) and one before every new version (the last three). **Ripristina** (Restore) puts back the chats and projects of that copy, after copying the current ones.

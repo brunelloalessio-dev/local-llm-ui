@@ -7,6 +7,7 @@ import { reminders } from './en/reminders'
 import { calendar } from './en/calendar'
 import { code } from './en/code'
 import { compare } from './en/compare'
+import { reading } from './en/reading'
 import { coding } from './en/coding'
 import { patch } from './en/patch'
 import { revision } from './en/revision'
@@ -52,6 +53,7 @@ export const en: Testi = {
   code,
   coding,
   compare,
+  reading,
   patch,
   revision,
   meeting,
