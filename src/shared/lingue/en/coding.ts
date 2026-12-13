@@ -45,7 +45,20 @@ export const coding: typeof model = {
     worktree: 'worktree',
     forget: 'Remove from the list',
     removeWorktree: 'Remove worktree',
+    settings: 'Notes and check…',
     removeWorktreeConfirm: 'Remove this worktree? The folder goes, the branch stays.'
+  },
+  repoSettings: {
+    title: 'Notes and check',
+    notes: 'Repository notes',
+    notesHelp:
+      'Every chat on this repository reads them: style, rules, things to remember. A proposal of the model also ends up here if you say «Keep».',
+    check: 'Check command',
+    checkHelp:
+      'It runs after every applied change, with its own permission, and the errors go back to the model. For example: npx tsc --noEmit',
+    save: 'Save',
+    cancel: 'Cancel',
+    failed: 'Could not save.'
   },
   header: {
     changes: (count: number) => (count === 1 ? '1 change' : `${count} changes`),

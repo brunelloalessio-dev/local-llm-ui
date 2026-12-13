@@ -9,7 +9,14 @@ export type Repo = {
   name: string
   /** The repository this worktree was made from. */
   worktreeOf?: string
+  /** What every coding chat on it should know (style, rules), written by the person. */
+  notes?: string
+  /** The command run after an approved change to check it (typecheck, lint), with its own yes. */
+  check?: string
 }
+
+/** The settings of a repository, edited only from the computer's window. */
+export type RepoSettings = { notes: string; check: string }
 
 /** A repository as the screens see it: no full path, and where it stands now. */
 export type RepoView = {

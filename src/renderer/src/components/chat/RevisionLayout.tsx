@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
+import { DecisionsPanel } from './DecisionsPanel'
 import { RevisionPanel } from './RevisionPanel'
 import { RevisionPanelContext } from './revisionOpen'
 
 /**
- * Puts the chat column and, when a revision is open, the panel beside it. It keeps which revision
+ * Puts the chat column and, when a revision or «What I decided so far» is open, the panel beside it. It keeps which revision
  * is open for the card under the answer and for the panel.
  *
  * @param props.children the chat column
@@ -16,6 +17,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 min-w-0 flex-1">
         {children}
         <RevisionPanel />
+        <DecisionsPanel />
       </div>
     </RevisionPanelContext.Provider>
   )

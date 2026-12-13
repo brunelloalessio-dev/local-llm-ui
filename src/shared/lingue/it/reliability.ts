@@ -27,5 +27,17 @@ export const reliability = {
   },
   reasonSaved: 'Segnato. Resta solo su questo computer.',
   /** In «Come vanno i modelli»: the reasons of the answers marked to improve. */
-  reasonsLine: 'Motivi'
+  reasonsLine: 'Motivi',
+  decisions: {
+    title: 'Cosa ho deciso finora',
+    titles: { decisions: 'Decisioni', todos: 'Da fare', facts: 'Fatti' },
+    reading: 'Leggo la chat…',
+    empty: 'Niente di deciso, per ora.',
+    /** @param time Hour and minutes, already written. */
+    when: (time: string) => `Aggiornato alle ${time}, dal modello della chat. Può sbagliare: ricontrolla.`,
+    update: 'Aggiorna',
+    copy: 'Copia',
+    copied: 'Copiato',
+    close: 'Chiudi'
+  }
 }

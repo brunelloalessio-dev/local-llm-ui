@@ -1,13 +1,16 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
+import { MoreHorizontal, NotebookPen, Trash2, X } from 'lucide-react'
 import type { RepoView } from '../../../../shared/coding'
 import { useLanguage } from '../../language'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from '../sidebar/menuStyles'
 import { useCoding } from './codingState'
 import { refreshRepos } from './repoStore'
+import { RepoSettingsSheet } from './RepoSettingsSheet'
 
 /**
- * The three dots of a repository: forget it (only in the window), or remove a worktree.
+ * The three dots of a repository: its notes and check command, or forget it (only in the window); or
+ * remove a worktree.
  *
  * @param props.repo the repository or worktree
  * @param props.onProblem shows why removing did not work, or clears it
@@ -17,6 +20,7 @@ export function RepoMenu({ repo, onProblem }: { repo: RepoView; onProblem: (text
   const words = useLanguage().testi.coding.sidebar
   const { run } = useCoding()
   const picker = window.lume.repoFolder
+  const [editing, setEditing] = useState(false)
   if (!repo.worktreeOf && !picker) return null
 
   /** Takes the worktree away, after a yes: its folder goes, the branch stays. */
@@ -32,27 +36,36 @@ export function RepoMenu({ repo, onProblem }: { repo: RepoView; onProblem: (text
   }
 
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label={repo.name} className={`mr-1 ${DOTS_BUTTON}`}>
-          <MoreHorizontal size={16} />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
-          {repo.worktreeOf ? (
-            <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void removeWorktree()}>
-              <Trash2 size={14} />
-              {words.removeWorktree}
-            </DropdownMenu.Item>
-          ) : (
-            <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void forget()}>
-              <X size={14} />
-              {words.forget}
-            </DropdownMenu.Item>
-          )}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button type="button" aria-label={repo.name} className={`mr-1 ${DOTS_BUTTON}`}>
+            <MoreHorizontal size={16} />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
+            {repo.worktreeOf ? (
+              <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void removeWorktree()}>
+                <Trash2 size={14} />
+                {words.removeWorktree}
+              </DropdownMenu.Item>
+            ) : (
+              <>
+                <DropdownMenu.Item className={MENU_ITEM} onSelect={() => setEditing(true)}>
+                  <NotebookPen size={14} />
+                  {words.settings}
+                </DropdownMenu.Item>
+                <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void forget()}>
+                  <X size={14} />
+                  {words.forget}
+                </DropdownMenu.Item>
+              </>
+            )}
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      {editing && <RepoSettingsSheet repo={repo} onClose={() => setEditing(false)} />}
+    </>
   )
 }

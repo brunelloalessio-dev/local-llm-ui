@@ -5,6 +5,9 @@ import { useProvided } from './conversation'
 /** The answer whose revision is open, and how to open or close it. */
 export type RevisionPanelState = { openId: string | null; setOpenId: (id: string | null) => void }
 
+/** The value of `openId` when the panel shows «What I decided so far» instead of a revision. */
+export const DECISIONS_PANEL = 'decisions'
+
 export const RevisionPanelContext = createContext<RevisionPanelState | null>(null)
 
 /** @returns the state of the panel beside the chat */

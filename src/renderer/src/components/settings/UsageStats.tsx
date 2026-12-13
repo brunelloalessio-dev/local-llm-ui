@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FEEDBACK_REASONS } from '../../../../shared/types'
+import { FEEDBACK_REASONS } from '../../../../shared/feedback'
 import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
 import { UsageDays } from './UsageDays'

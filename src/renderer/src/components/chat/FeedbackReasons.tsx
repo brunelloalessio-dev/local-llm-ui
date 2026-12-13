@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FEEDBACK_REASONS, type FeedbackReason } from '../../../../shared/types'
+import { FEEDBACK_REASONS, type FeedbackReason } from '../../../../shared/feedback'
 import { useLanguage } from '../../language'
 import { useAnswer } from './answerView'
 import { CHIP } from './ToolbarMenu'

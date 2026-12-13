@@ -248,6 +248,16 @@ export const CODING_MAX_ROUNDS = 30
 export const CODING_LOG_MAX = 300
 /** Repositories in the list. */
 export const CODING_REPOS_MAX = 50
+/** Items in each list of «What I decided so far». */
+export const DECISIONS_ITEMS_MAX = 15
+/** Characters of one item of those lists. */
+export const DECISIONS_ITEM_MAX = 240
+/** Characters of the chat, the most recent, that the model reads to draw them. */
+export const DECISIONS_CHAT_MAX = 60_000
+/** Characters of the notes of a repository, which every coding chat on it reads. */
+export const REPO_NOTES_MAX = 4000
+/** Characters of the check command of a repository (for example `npx tsc --noEmit`). */
+export const REPO_CHECK_MAX = 300
 
 /** Longest text the exact tools (JSON and table checks) take from the model. */
 export const EXACT_TEXT_MAX = 100_000

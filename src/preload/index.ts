@@ -107,7 +107,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   repoFolder: {
     add: () => ipcRenderer.invoke('coding:add'),
-    forget: (repoId: string) => ipcRenderer.invoke('coding:forget', repoId)
+    forget: (repoId: string) => ipcRenderer.invoke('coding:forget', repoId),
+    settings: (repoId: string) => ipcRenderer.invoke('coding:settings', repoId),
+    saveSettings: (repoId: string, notes: string, check: string) =>
+      ipcRenderer.invoke('coding:save-settings', repoId, notes, check)
   },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),

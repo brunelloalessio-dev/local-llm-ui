@@ -3,6 +3,7 @@ import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { isReading, onReadingChange } from '../../readAloud'
 import { useChatCommands, useOpenChat } from './conversation'
+import { useRevisionPanel } from './revisionOpen'
 import { messageView, versionIndex } from './messages'
 import { useFind } from './useFindInChat'
 import { useOnChange } from '../common/useOnChange'
@@ -18,6 +19,7 @@ export function useAnswerView(message: UiMessage, canRetry: boolean) {
   const { streamingMessageId, conversation } = useOpenChat()
   const [branchNote, setBranchNote] = useState(false)
   const commands = useChatCommands()
+  const { setOpenId } = useRevisionPanel()
   const { query } = useFind()
   const { lingua: language, testi } = useLanguage()
   // Older versions of a redone answer; the index equal to their number is the current one.
@@ -63,6 +65,8 @@ export function useAnswerView(message: UiMessage, canRetry: boolean) {
     language,
     labels: testi.chat,
     reliability: testi.reliability,
+    /** Opens the panel beside the chat: a revision, or «What I decided so far». */
+    openPanel: setOpenId,
     conversation,
     commands
   }

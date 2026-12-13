@@ -54,7 +54,20 @@ export const coding = {
     worktree: 'worktree',
     forget: 'Togli dall’elenco',
     removeWorktree: 'Rimuovi worktree',
-    removeWorktreeConfirm: 'Rimuovere questo worktree? La cartella sparisce, il ramo resta.'
+    removeWorktreeConfirm: 'Rimuovere questo worktree? La cartella sparisce, il ramo resta.',
+    settings: 'Note e controllo…'
+  },
+  repoSettings: {
+    title: 'Note e controllo',
+    notes: 'Note della repo',
+    notesHelp:
+      'Ogni chat su questa repo le legge: stile, regole, cose da ricordare. Anche una proposta del modello, se dici «Tieni», finisce qui.',
+    check: 'Comando di controllo',
+    checkHelp:
+      'Parte dopo ogni modifica applicata, con il suo permesso, e gli errori tornano al modello. Per esempio: npx tsc --noEmit',
+    save: 'Salva',
+    cancel: 'Annulla',
+    failed: 'Non sono riuscito a salvare.'
   },
   header: {
     /** @param count Files changed. */

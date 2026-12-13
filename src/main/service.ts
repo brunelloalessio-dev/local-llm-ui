@@ -22,6 +22,7 @@ const MUTATING: OperationName[] = [
   'diramaChat',
   'rewindLastTurn',
   'compattaChat',
+  'estraiDecisioni',
   'decidiMemoria',
   'valutaRisposta',
   'segnaMessaggio',

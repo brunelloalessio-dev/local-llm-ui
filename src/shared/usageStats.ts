@@ -3,7 +3,7 @@
  * Only numbers: which model, when, how long it took and how full the context was. No text of any chat.
  */
 import { USAGE_DAYS, USAGE_KEEP_DAYS, USAGE_LOG_MAX } from './limits'
-import type { FeedbackReason } from './types'
+import type { FeedbackReason } from './feedback'
 import { isObject } from './validate'
 
 /** One finished answer. ! Stored on disk: the names do not change. */

@@ -1,4 +1,5 @@
 // What a reply decides before the model starts: the system prompt, where the cards can ask, and the external tools.
+import { repoNotes } from '../coding/repos'
 import { externalService } from '../../shared/modelLocation'
 import { notebookNote, notebookOf } from '../../shared/notebooks'
 import type { Conversation, OllamaStatus, OllamaToolCall, Settings, UiMessage } from '../../shared/types'
@@ -44,7 +45,9 @@ export function systemOf(live: Live, settings: Settings, status: OllamaStatus): 
  * @returns the lines with a blank line before them, or nothing
  */
 const codingNote = (live: Live): string =>
-  live.coding ? `\n\n${codingPrompt(live.coding.repo.name, live.conversation.codingPlan)}` : ''
+  live.coding
+    ? `\n\n${codingPrompt(live.coding.repo.name, live.conversation.codingPlan, repoNotes(live.coding.repo))}`
+    : ''
 
 /**
  * Whether this reply can stop on a card: a chat message written in the computer's window, the only

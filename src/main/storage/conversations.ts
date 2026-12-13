@@ -1,11 +1,13 @@
 import { applyMemoryChange } from '../../shared/memoryChange'
+import { changeRepoNotes } from '../coding/repos'
 import { compareChats } from '../../shared/retention'
 import { purgedTrash } from '../../shared/trash'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
-import type { Conversation, FeedbackReason, ReplyVersion } from '../../shared/types'
+import type { Conversation, ReplyVersion } from '../../shared/types'
+import type { FeedbackReason } from '../../shared/feedback'
 import { data } from './state'
 import { persist } from './disk'
 import { updateSettings, syncNotebooks } from './preferences'
@@ -315,7 +317,11 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || !message?.memoria || message.memoria.stato !== 'proposta') return
-  if (keep) {
+  if (keep && conversation.repoId) {
+    // * In a coding chat the card writes into the notes of the repository, not into the project.
+    const { righe, change = [], remove = [] } = message.memoria
+    changeRepoNotes(conversation.repoId, (notes) => applyMemoryChange(notes, { add: righe, change, remove }))
+  } else if (keep) {
     syncNotebooks()
     const id = conversation.quadernoId || data.settings.quadernoId
     const notebooks = data.settings.quaderni.map((notebook) => {

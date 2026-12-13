@@ -27,5 +27,16 @@ export const reliability: typeof model = {
     noTools: 'No tools'
   },
   reasonSaved: 'Noted. It stays on this computer.',
-  reasonsLine: 'Reasons'
+  reasonsLine: 'Reasons',
+  decisions: {
+    title: 'What I decided so far',
+    titles: { decisions: 'Decisions', todos: 'To do', facts: 'Facts' },
+    reading: 'Reading the chat…',
+    empty: 'Nothing decided yet.',
+    when: (time) => `Updated at ${time}, by the chat’s model. It can be wrong: check it.`,
+    update: 'Update',
+    copy: 'Copy',
+    copied: 'Copied',
+    close: 'Close'
+  }
 }

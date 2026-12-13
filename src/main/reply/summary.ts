@@ -1,5 +1,7 @@
 import { powerSaveBlocker } from 'electron'
 import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
+import { withoutCalendar } from '../../shared/calendar'
+import { externalService } from '../../shared/modelLocation'
 import { textToSummarize, turnsFromSummary } from '../../shared/summary'
 import type { Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
@@ -76,9 +78,11 @@ export async function compactConversation(
   }
   const turns = conversation.transcript
   const count = turns.length
-  const text = textToSummarize(turns)
-  if (text.length < 40) return { ok: false, errore: computerTexts().errors.tooLittle }
   const settings = getSettings()
+  // ! What was read from the Calendar, a repository or external programs never goes to an online model.
+  const online = externalService(settings, conversation.model || settings.defaultModel) !== null
+  const text = textToSummarize(withoutCalendar(turns, online, computerTexts().calendar.notSent))
+  if (text.length < 40) return { ok: false, errore: computerTexts().errors.tooLittle }
   const controller = new AbortController()
   summarizing = controller
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')

@@ -1,5 +1,5 @@
 // What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
-import type { CodingChoice, CodingLevel, RepoView } from './coding'
+import type { CodingChoice, CodingLevel, RepoSettings, RepoView } from './coding'
 import type { PersistedState } from './types'
 
 /** The answer of a Coding step that may fail: the line to show, and the state. */
@@ -29,5 +29,9 @@ export type CodingApi = {
   repoFolder?: {
     add: () => Promise<{ ok: boolean; error?: string }>
     forget: (repoId: string) => Promise<void>
+    /** The notes and the check command of a repository, or null if it is not in the list. */
+    settings: (repoId: string) => Promise<RepoSettings | null>
+    /** Saves them; false if the repository is not in the list. */
+    saveSettings: (repoId: string, notes: string, check: string) => Promise<boolean>
   }
 }

@@ -55,6 +55,7 @@ export const OPERATIONS = {
   diramaChat: { metodo: 'POST', percorso: '/api/conversations/dirama', corpo: fields('id', 'messageId') },
   rewindLastTurn: { metodo: 'POST', percorso: '/api/conversations/rewind', corpo: fields('id') },
   compattaChat: { metodo: 'POST', percorso: '/api/conversations/compatta', corpo: fields('id'), attesa: 900_000 },
+  estraiDecisioni: { metodo: 'POST', percorso: '/api/conversations/decisioni', corpo: fields('id'), attesa: 300_000 },
   decidiMemoria: {
     metodo: 'POST',
     percorso: '/api/conversations/memoria',

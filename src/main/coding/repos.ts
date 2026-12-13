@@ -5,8 +5,8 @@ import { app } from 'electron'
 import { readFileSync, renameSync, writeFileSync } from 'fs'
 import { basename, join } from 'path'
 import type { Repo, RepoView } from '../../shared/coding'
-import { CODING_REPOS_MAX } from '../../shared/limits'
-import { boundedText, isObject } from '../../shared/validate'
+import { CODING_REPOS_MAX, REPO_CHECK_MAX, REPO_NOTES_MAX } from '../../shared/limits'
+import { boundedText, cutText, isObject, oneLine } from '../../shared/validate'
 import { status, topLevel } from './git'
 
 /** The list in memory, read once. */
@@ -31,8 +31,17 @@ export function listRepos(): Repo[] {
       const id = boundedText(row.id, 80)
       const path = boundedText(row.path, 4000)
       const name = boundedText(row.name, 200)
+      const notes = cutText(row.notes, REPO_NOTES_MAX).trim()
+      const check = oneLine(row.check, REPO_CHECK_MAX)
       if (id && path && name)
-        repos.push({ id, path, name, ...(typeof row.worktreeOf === 'string' ? { worktreeOf: row.worktreeOf } : {}) })
+        repos.push({
+          id,
+          path,
+          name,
+          ...(typeof row.worktreeOf === 'string' ? { worktreeOf: row.worktreeOf } : {}),
+          ...(notes ? { notes } : {}),
+          ...(check ? { check } : {})
+        })
     }
   } catch {
     /* no file yet */
@@ -109,4 +118,48 @@ export async function repoViews(): Promise<RepoView[]> {
 /** Forgets the list in memory, for the tests that change data folder. */
 export function resetRepos(): void {
   repos = null
+}
+
+/**
+ * Changes the notes and the check command of a repository. Empty takes them away.
+ *
+ * @param id - its id
+ * @param settings - the new notes and command, already as typed
+ * @returns false when the repository is not in the list
+ */
+export function setRepoSettings(id: string, settings: { notes: unknown; check: unknown }): boolean {
+  const repo = findRepo(id)
+  if (!repo) return false
+  const notes = cutText(settings.notes, REPO_NOTES_MAX).trim()
+  const check = oneLine(settings.check, REPO_CHECK_MAX)
+  if (notes) repo.notes = notes
+  else delete repo.notes
+  if (check) repo.check = check
+  else delete repo.check
+  save()
+  return true
+}
+
+/**
+ * The notes a coding chat reads: those of the repository, or for a worktree those of the repository it
+ * was made from.
+ *
+ * @param repo - the repository or worktree
+ * @returns the notes, empty for none
+ */
+export const repoNotes = (repo: Repo): string =>
+  repo.notes ?? (repo.worktreeOf ? (findRepo(repo.worktreeOf)?.notes ?? '') : '')
+
+/**
+ * Adds, changes or removes lines of the notes of a repository, as a kept memory card asks.
+ *
+ * @param id - the repository (a worktree writes into the one it was made from)
+ * @param change - the result of applying the card to the notes as they are
+ * @returns false when the repository is not in the list
+ */
+export function changeRepoNotes(id: string, change: (notes: string) => string): boolean {
+  const own = findRepo(id)
+  const repo = own?.worktreeOf && !own.notes ? findRepo(own.worktreeOf) : own
+  if (!repo) return false
+  return setRepoSettings(repo.id, { notes: change(repo.notes ?? ''), check: repo.check ?? '' })
 }

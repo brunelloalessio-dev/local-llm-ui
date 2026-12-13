@@ -3,7 +3,7 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { publish } from '../eventStream'
 import { computerTexts } from '../language'
-import { addRepo, findRepo, forgetRepo } from './repos'
+import { addRepo, findRepo, forgetRepo, setRepoSettings } from './repos'
 
 ipcMain.handle('coding:add', async (event) => {
   const texts = computerTexts().coding.sidebar
@@ -25,4 +25,17 @@ ipcMain.handle('coding:forget', (_event, id: unknown) => {
   if (!findRepo(id)) return
   forgetRepo(String(id))
   publish({ type: 'cambiato' })
+})
+
+// The notes and the check command of a repository. ! Only from the window: the notes go into every
+// coding prompt and the command runs in the repository, so no other device may change them.
+ipcMain.handle('coding:settings', (_event, id: unknown) => {
+  const repo = findRepo(id)
+  return repo ? { notes: repo.notes ?? '', check: repo.check ?? '' } : null
+})
+
+ipcMain.handle('coding:save-settings', (_event, id: unknown, notes: unknown, check: unknown) => {
+  if (typeof id !== 'string' || !setRepoSettings(id, { notes, check })) return false
+  publish({ type: 'cambiato' })
+  return true
 })

@@ -7,6 +7,7 @@ import { RetryMenu } from './RetryMenu'
 import { RewriteChips } from './RewriteChips'
 import { CHIP, ToolbarMenu, type ToolbarItem } from './ToolbarMenu'
 import { useAnswer } from './answerView'
+import { DECISIONS_PANEL } from './revisionOpen'
 
 /** The most used chips stand out from the others. */
 const STRONG = 'bg-white/10 text-white/90'
@@ -134,6 +135,7 @@ export function AnswerToolbar() {
       ? [{ label: view.reliability.recheck, onPick: () => view.commands.onRewriteLast('check') }]
       : []),
     ...ratingItems(view),
+    { label: view.reliability.decisions.title, onPick: () => view.openPanel(DECISIONS_PANEL) },
     ...chatExportItems(view),
     {
       label: labels.branchShort,

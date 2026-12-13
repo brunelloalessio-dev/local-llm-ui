@@ -280,6 +280,8 @@ export type Conversation = {
   tag?: ChatTag
   /** The model only has a summary: the messages stay visible in the chat. */
   contestoCompatto?: boolean
+  /** «What I decided so far», as last drawn by the model. */
+  decisions?: ChatDecisions
   /** Tokens used after the last answer, as counted by Ollama. */
   contestoToken?: number
   /** Digest prepared on its own: the day (YYYY-MM-DD) it refers to. */
@@ -316,12 +318,6 @@ export type Conversation = {
 export type InProgress = { conversationId: string; messageId: string }
 
 /** The whole state: what is saved on disk and what the screens receive. */
-/** Why an answer was not good. ! Stored on disk and sent over the network: the names do not change. */
-export type FeedbackReason = 'wrong' | 'invented' | 'long' | 'noTools'
-
-/** The reasons, in the order the chips show them. */
-export const FEEDBACK_REASONS: FeedbackReason[] = ['wrong', 'invented', 'long', 'noTools']
-
 export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
@@ -390,6 +386,8 @@ export type Rewrite = {
 }
 
 import type { ChatEvent } from './chatEvent'
+import type { ChatDecisions } from './decisions'
+import type { FeedbackReason } from './feedback'
 export type { ChatEvent }
 
 /** Result of saving a file. */
@@ -503,6 +501,8 @@ export type LumeApi = CardApi &
     diramaChat: (id: string, messageId: string) => Promise<PersistedState>
     rewindLastTurn: (id: string) => Promise<RewindResult>
     compattaChat: (id: string) => Promise<CompactResult>
+    /** Draws «What I decided so far» from the chat with its model and saves it on the chat. */
+    estraiDecisioni: (id: string) => Promise<CompactResult>
     /** Answers the card of a proposed automation: create it, drop it or open it in the automations. */
     decidiAutomazione: (
       conversationId: string,
