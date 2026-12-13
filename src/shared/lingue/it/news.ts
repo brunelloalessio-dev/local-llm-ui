@@ -6,6 +6,14 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.5.0',
+      lines: [
+        { icon: 'search', text: 'I tasti con la sola icona dicono cosa fanno: passaci sopra.' },
+        { icon: 'steps', text: 'Chip, tasti e campi tutti della stessa misura, con il testo più leggibile.' },
+        { icon: 'quick', text: 'Fogli e finestre da tastiera: Tab resta dentro, Esc li chiude tutti.' }
+      ]
+    },
+    {
       v: '2.4.0',
       lines: [
         {

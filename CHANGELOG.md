@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.5.0 — 2026-12-13
 
 - **I tasti con la sola icona dicono cosa fanno** passandoci sopra o con la tastiera, con la scorciatoia dove c’è.
 - **Tutto della stessa misura e più leggibile:** chip, tasti, menu e campi sono alti uguali, e il testo non è più sbiadito.

@@ -5,6 +5,14 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.5.0',
+      lines: [
+        { icon: 'search', text: 'Buttons with only an icon say what they do: hover them.' },
+        { icon: 'steps', text: 'Chips, buttons and fields are all one size, with text that is easier to read.' },
+        { icon: 'quick', text: 'Sheets and windows by keyboard: Tab stays inside, Esc closes every one.' }
+      ]
+    },
+    {
       v: '2.4.0',
       lines: [
         { icon: 'search', text: 'Photos and PDFs open full window, with zoom. Other files show in their folder.' },
