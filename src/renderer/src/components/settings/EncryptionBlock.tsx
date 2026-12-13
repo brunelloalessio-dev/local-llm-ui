@@ -8,7 +8,7 @@ import { isOnServer } from './settingsState'
 import { useEncryptionState } from './useEncryptionState'
 
 /**
- * The block «Encrypt the chats» of the Data tab: what it protects, the switch that opens the sheet of
+ * The block «Encrypt the chats» of the Security tab: what it protects, the switch that opens the sheet of
  * the phrase, «I already have a phrase», and once on, the phrase shown again or encryption taken away.
  * Only the computer that holds the chats changes it; the phone reads why. No props.
  *

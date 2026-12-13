@@ -36,7 +36,7 @@ export function SettingsPanel() {
             ref={drag.panel}
             className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-raised shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
             style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
-            onInvalidCapture={(event) => openInvalidTab(event, frame.tab, frame.setTab)}
+            onInvalidCapture={(event) => openInvalidTab(event, frame)}
             onSubmit={(event) => saveSettings(event, form, frame)}
           >
             <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">

@@ -54,11 +54,14 @@ export function SettingsModal() {
   const [tab, setTab] = useState<SettingsTab>(tidyOnOpen ? 'memoria' : 'generali')
   const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
+  const [query, setQuery] = useState('')
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)
   const editNotebook = (patch: Partial<Notebook>) => editBaseNotebook(setForm, patch)
   return (
     <SettingsFormContext.Provider value={{ form, set, editNotebook }}>
-      <SettingsFrameContext.Provider value={{ tab, setTab, pythonMsg, setPythonMsg, digestAtOpen, onSave }}>
+      <SettingsFrameContext.Provider
+        value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave }}
+      >
         <SettingsPanel />
       </SettingsFrameContext.Provider>
     </SettingsFormContext.Provider>

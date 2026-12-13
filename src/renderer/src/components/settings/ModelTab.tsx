@@ -28,7 +28,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
   return (
     <TabPanel id="modello">
       {onServer ? (
-        <SettingsGroup>
+        <SettingsGroup title={t.titoli.server}>
           <SettingRow name={t.server.nome} note={t.server.nota}>
             <Select
               value={form.provider || 'ollama'}
@@ -81,11 +81,11 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
         <p className="px-1 text-xs leading-5 text-white/70">{t.server.soloComputer}</p>
       )}
       {onServer && window.lume.preparazione && (
-        <SettingsGroup>
+        <SettingsGroup title={t.titoli.modelli}>
           <InstalledModels />
         </SettingsGroup>
       )}
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.risposte}>
         <Field label={t.modello.nuove} hint={t.modello.nuoveNota}>
           <input
             value={form.defaultModel}
@@ -134,7 +134,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
           />
         </SettingRow>
       </SettingsGroup>
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.web}>
         <SettingRow name={t.modello.risultati} note={t.modello.risultatiNota}>
           <input
             type="number"

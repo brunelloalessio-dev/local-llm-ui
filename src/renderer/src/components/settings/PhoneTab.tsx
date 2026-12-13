@@ -7,6 +7,7 @@ import { TabPanel } from './TabPanel'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { PeersSetting } from './PeersSetting'
+import { SettingsBlock } from './SettingsBlock'
 import { Switch } from './Switch'
 
 /**
@@ -37,7 +38,7 @@ export function PhoneTab() {
   return (
     <TabPanel id="telefono">
       {networkError && <p className="px-1 text-xs leading-5 text-red-300">{networkError}</p>}
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.accesso}>
         <Toggle name={t.rete.soloQui}>
           <Switch checked={Boolean(form.soloMac)} onChange={(on) => set('soloMac', on)} />
         </Toggle>
@@ -45,7 +46,7 @@ export function PhoneTab() {
           <Switch checked={Boolean(form.richiediCodice)} onChange={(on) => set('richiediCodice', on)} />
         </Toggle>
       </SettingsGroup>
-      <div className="space-y-2 px-1">
+      <div data-block="" className="space-y-2 px-1">
         {form.soloMac ? (
           <p className="text-xs leading-5 text-white/70">{t.rete.chiusa}</p>
         ) : form.richiediCodice ? (
@@ -85,7 +86,11 @@ export function PhoneTab() {
           <SettingsQr access={initial.richiediCodice ? 'codice' : 'aperta'} network={network} />
         )}
       </div>
-      {onServer && <PeersSetting />}
+      {onServer && (
+        <SettingsBlock title={t.titoli.altriComputer}>
+          <PeersSetting />
+        </SettingsBlock>
+      )}
     </TabPanel>
   )
 }

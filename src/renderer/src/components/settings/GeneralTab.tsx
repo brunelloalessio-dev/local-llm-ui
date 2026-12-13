@@ -11,9 +11,10 @@ import { Switch } from './Switch'
 import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
 import { MacServiceRow } from './MacServiceRow'
+import { AppearanceSettings } from './AppearanceSettings'
 
 /**
- * The "general" tab: language, opening at login, reasoning, daily digest, checklist and what is new.
+ * The "general" tab: language, opening at login, reasoning, daily digest, how Fioca looks on this device, checklist and what is new.
  * With no props.
  *
  * @returns the panel of the tab
@@ -29,7 +30,7 @@ export function GeneralTab() {
   const t = all.impostazioni
   return (
     <TabPanel id="generali">
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.lingua}>
         {/* First, and named in two languages: someone who does not read Italian has to find it. */}
         <SettingRow name="Lingua · Language" note={all.lingua.spiegazione}>
           <Select
@@ -52,7 +53,7 @@ export function GeneralTab() {
           <Switch checked={form.think} onChange={(on) => set('think', on)} />
         </Toggle>
       </SettingsGroup>
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.mattino}>
         <Toggle name={t.digest.nome} note={t.digest.nota}>
           <Switch
             disabled={digestLocked}
@@ -74,19 +75,16 @@ export function GeneralTab() {
         )}
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
       </SettingsGroup>
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.primiPassi}>
         {/* Of this device and at once: it does not wait for «Save». */}
         <Toggle name={t.prove.nome} note={t.prove.nota}>
           <Switch checked={triesShown} onChange={setTriesShown} />
         </Toggle>
         <LinkRow name={t.prove.apri} note={t.prove.apriNota} onClick={onTries} />
       </SettingsGroup>
-      {onCheckSetup && (
-        <SettingsGroup>
-          <LinkRow name={t.controlla.nome} note={t.controlla.nota} onClick={onCheckSetup} />
-        </SettingsGroup>
-      )}
-      <SettingsGroup>
+      <AppearanceSettings />
+      <SettingsGroup title={t.titoli.novita}>
+        {onCheckSetup && <LinkRow name={t.controlla.nome} note={t.controlla.nota} onClick={onCheckSetup} />}
         <LinkRow name={all.news.rowName} note={all.news.rowNote} onClick={onNews} />
       </SettingsGroup>
     </TabPanel>

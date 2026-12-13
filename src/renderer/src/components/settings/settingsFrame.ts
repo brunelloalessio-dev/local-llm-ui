@@ -10,6 +10,9 @@ export type SettingsFrame = {
   tab: SettingsTab
   setTab: Dispatch<SetStateAction<SettingsTab>>
   pythonMsg: string
+  /** What is typed in the search field. */
+  query: string
+  setQuery: Dispatch<SetStateAction<string>>
   setPythonMsg: Dispatch<SetStateAction<string>>
   /** Digest time as it was when the sheet opened. */
   digestAtOpen: string

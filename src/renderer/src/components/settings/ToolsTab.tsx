@@ -11,6 +11,7 @@ import { CalendarFeedSetting } from './CalendarFeedSetting'
 import { TelegramSetting } from './TelegramSetting'
 import { CodeRunSetting } from './CodeRunSetting'
 import { FilesWriteSetting } from './FilesWriteSetting'
+import { SettingsBlock } from './SettingsBlock'
 import { TabPanel } from './TabPanel'
 
 /**
@@ -23,6 +24,7 @@ import { TabPanel } from './TabPanel'
  */
 export function ToolsTab() {
   const words = useLanguage().testi.tools
+  const titles = useLanguage().testi.impostazioni.titoli
   const open = useSettingsTab() === 'strumenti'
   const [servers, setServers] = useState<McpServerView[] | null>(null)
   const [error, setError] = useState('')
@@ -46,12 +48,26 @@ export function ToolsTab() {
   if (!window.lume.mcp) return null
   return (
     <TabPanel id="strumenti">
-      {isOnServer() && (/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />)}
-      {isOnServer() && <CodeRunSetting />}
-      {isOnServer() && <FilesWriteSetting />}
-      {isOnServer() && <TelegramSetting />}
+      {isOnServer() && (
+        <SettingsBlock title={titles.calendario}>
+          {/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />}
+        </SettingsBlock>
+      )}
+      {isOnServer() && (
+        <SettingsBlock title={titles.programmi}>
+          <div className="space-y-3">
+            <CodeRunSetting />
+            <FilesWriteSetting />
+          </div>
+        </SettingsBlock>
+      )}
+      {isOnServer() && (
+        <SettingsBlock title={titles.telegram}>
+          <TelegramSetting />
+        </SettingsBlock>
+      )}
       <McpListContext.Provider value={{ servers, change }}>
-        <SettingsGroup>
+        <SettingsGroup title={titles.esterni}>
           <div className="px-4 py-3">
             <span className="block">{words.title}</span>
             <p className="text-xs leading-5 text-white/70">{`${words.intro} ${words.rules}`}</p>

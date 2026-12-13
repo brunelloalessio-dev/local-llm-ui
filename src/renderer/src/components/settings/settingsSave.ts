@@ -11,16 +11,18 @@ import type { SettingsTab } from './tabs'
  * Opens the tab that holds a field the browser refused, so the error is visible.
  *
  * @param event - the invalid event
- * @param tab - the tab open now
- * @param setTab - opens another tab
+ * @param frame - the tab open now, how to open another, and the search
  * @returns nothing
  */
-export function openInvalidTab(event: FormEvent, tab: SettingsTab, setTab: (tab: SettingsTab) => void): void {
+export function openInvalidTab(event: FormEvent, frame: SettingsFrame): void {
   // ! A wrong field in a closed tab would block saving without saying anything: open that tab.
   const input = event.target as HTMLInputElement
   const owner = input.closest<HTMLElement>('[data-scheda]')?.dataset.scheda as SettingsTab | undefined
-  if (!owner || owner === tab) return
-  setTab(owner)
+  const searching = frame.query.trim() !== ''
+  // While searching every tab is open, so «the open tab» says nothing: leave the search.
+  if (!owner || (owner === frame.tab && !searching)) return
+  frame.setQuery('')
+  frame.setTab(owner)
   requestAnimationFrame(() => input.reportValidity())
 }
 
@@ -38,6 +40,7 @@ export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFr
   if (isOnServer() && pythonPath && !isPythonName(pythonPath)) {
     const language = linguaDa(form.lingua, navigator.language)
     frame.setPythonMsg(TESTI[language].impostazioni.modello.pythonNome)
+    frame.setQuery('')
     frame.setTab('modello')
     return
   }

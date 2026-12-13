@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.6.0 — 2026-12-13
+
+- **Impostazioni più ordinate:** un campo **Cerca nelle impostazioni** in cima trova una voce in qualunque scheda, e ogni scheda ha i suoi gruppi con un titolo.
+- **Meno schede:** l'Aspetto è dentro Generali, e la cifratura delle chat sta in Sicurezza, insieme al blocco.
+
 ## 2.5.0 — 2026-12-13
 
 - **I tasti con la sola icona dicono cosa fanno** passandoci sopra o con la tastiera, con la scorciatoia dove c’è.

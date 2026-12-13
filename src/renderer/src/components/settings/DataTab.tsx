@@ -4,17 +4,17 @@ import { BackupCopy } from './BackupCopy'
 import { LocalCopies } from './LocalCopies'
 import { DataCare } from './DataCare'
 import { DataExport } from './DataExport'
-import { EncryptionBlock } from './EncryptionBlock'
 import { ErrorLog } from './ErrorLog'
 import { HealthBlock } from './HealthBlock'
 import { UsageStats } from './UsageStats'
 import { SettingRow } from './SettingRow'
+import { SettingsBlock } from './SettingsBlock'
 import { SettingsGroup } from './SettingsGroup'
 import { isOnServer, useSettingsForm } from './settingsState'
 import { TabPanel } from './TabPanel'
 
 /**
- * The "data" tab: how many days chats are kept, their encryption, and downloading or restoring a copy.
+ * The "data" tab: how many days chats are kept, copies, export, and the health and error log.
  * With no props.
  *
  * @returns the panel of the tab
@@ -26,7 +26,7 @@ export function DataTab() {
 
   return (
     <TabPanel id="dati">
-      <SettingsGroup>
+      <SettingsGroup title={t.titoli.conservazione}>
         <SettingRow
           name={t.dati.giorni}
           note={onServer ? t.dati.giorniNota : `${t.dati.giorniNota} ${t.dati.giorniSulComputer}`}
@@ -43,13 +43,20 @@ export function DataTab() {
           />
         </SettingRow>
       </SettingsGroup>
-      <EncryptionBlock />
-      <BackupCopy />
-      <AutoCopy />
-      <LocalCopies />
-      <DataExport />
-      <DataCare />
-      <SettingsGroup>
+      <SettingsBlock title={t.titoli.copie}>
+        <div className="space-y-3">
+          <BackupCopy />
+          <AutoCopy />
+          <LocalCopies />
+        </div>
+      </SettingsBlock>
+      <SettingsBlock title={t.titoli.esporta}>
+        <div className="space-y-3">
+          <DataExport />
+          <DataCare />
+        </div>
+      </SettingsBlock>
+      <SettingsGroup title={t.titoli.stato}>
         <HealthBlock />
         <UsageStats />
         <ErrorLog />
