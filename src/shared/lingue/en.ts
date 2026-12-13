@@ -6,6 +6,7 @@ import { automations } from './en/automations'
 import { reminders } from './en/reminders'
 import { calendar } from './en/calendar'
 import { code } from './en/code'
+import { compare } from './en/compare'
 import { coding } from './en/coding'
 import { patch } from './en/patch'
 import { revision } from './en/revision'
@@ -50,6 +51,7 @@ export const en: Testi = {
   peers,
   code,
   coding,
+  compare,
   patch,
   revision,
   meeting,

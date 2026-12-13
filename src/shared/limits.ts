@@ -284,3 +284,6 @@ export const LOCK_MINUTES_DEFAULT = 15
 /** Other computers with Fioca a phone can jump to, and the longest name given to one. */
 export const PEERS_MAX = 5
 export const PEER_NAME_MAX = 40
+
+/** Rows of the comparison of two documents shown in the panel. */
+export const COMPARE_ROWS_MAX = 1500

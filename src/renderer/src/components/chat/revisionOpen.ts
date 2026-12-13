@@ -8,6 +8,9 @@ export type RevisionPanelState = { openId: string | null; setOpenId: (id: string
 /** The value of `openId` when the panel shows «What I decided so far» instead of a revision. */
 export const DECISIONS_PANEL = 'decisions'
 
+/** The value of `openId` when the panel compares the two attached documents. */
+export const COMPARE_PANEL = 'compare'
+
 export const RevisionPanelContext = createContext<RevisionPanelState | null>(null)
 
 /** @returns the state of the panel beside the chat */

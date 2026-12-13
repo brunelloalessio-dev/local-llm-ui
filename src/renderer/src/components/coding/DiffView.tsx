@@ -12,9 +12,10 @@ const TONE: Record<string, string> = {
  * few lines of context, and the long equal runs folded into one quiet line.
  *
  * @param props.diff the rows made by `lineDiff` (an older card may have plain `+`/`-` lines)
- * @returns the rows
+ * @param props.wrap long lines go to a new line, for prose, instead of scrolling
+ * @returns the rows; the added and removed ones carry `data-changed`
  */
-export function DiffView({ diff }: { diff: string }) {
+export function DiffView({ diff, wrap = false }: { diff: string; wrap?: boolean }) {
   const words = useLanguage().testi.coding.card
   return (
     <>
@@ -32,12 +33,16 @@ export function DiffView({ diff }: { diff: string }) {
         // * A card written before the numbered diff: the line as it was, coloured by its first sign.
         const mark = parts?.[1] ?? (row.startsWith('+') ? '+' : row.startsWith('-') ? '-' : ' ')
         return (
-          <code key={index} className={`flex whitespace-pre ${TONE[mark]}`}>
+          <code
+            key={index}
+            data-changed={mark === ' ' ? undefined : true}
+            className={`flex ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'} ${TONE[mark]}`}
+          >
             <span aria-hidden="true" className="w-10 shrink-0 select-none pr-2 text-right text-white/50">
               {parts?.[2] ?? ''}
             </span>
             <span className="w-4 shrink-0 select-none">{parts ? mark.trim() : ''}</span>
-            <span>{parts ? parts[3] : row}</span>
+            <span className="min-w-0">{parts ? parts[3] : row}</span>
           </code>
         )
       })}

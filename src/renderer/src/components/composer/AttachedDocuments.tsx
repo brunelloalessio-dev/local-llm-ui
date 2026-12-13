@@ -2,11 +2,12 @@ import { FileText } from 'lucide-react'
 import { documentBudget, tooLong } from '../../../../shared/documentParts'
 import { useLanguage } from '../../language'
 import { useChatChoices, useMessageBox, useOpenChat } from '../chat/conversation'
+import { COMPARE_PANEL, useRevisionPanel } from '../chat/revisionOpen'
 import { RemoveButton } from './RemoveButton'
 
 /**
  * One line for each attached document: its name, whether it was cut or will be read in parts,
- * and the cross that removes it. No props.
+ * and the cross that removes it. With exactly two, «Compare» shows what changed between them. No props.
  *
  * @returns the lines, none without documents
  */
@@ -15,9 +16,11 @@ export function AttachedDocuments() {
   const { documents, onDocuments } = useMessageBox()
   const { status } = useOpenChat()
   const { numCtx } = useChatChoices()
+  const { setOpenId } = useRevisionPanel()
+  const compareLabel = useLanguage().testi.compare.open
   // Characters of documents that fit whole in the context.
   const space = documentBudget(numCtx, status?.gestisceMemoria === false)
-  return documents.map((doc, index) => (
+  const lines = documents.map((doc, index) => (
     <div key={`${doc.nome}-${index}`} className="flex items-center gap-2 px-3 pt-2">
       <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/70">
         <FileText size={15} className="shrink-0" />
@@ -32,4 +35,16 @@ export function AttachedDocuments() {
       />
     </div>
   ))
+  return (
+    <>
+      {lines}
+      {documents.length === 2 && (
+        <div className="px-3 pt-2">
+          <button type="button" onClick={() => setOpenId(COMPARE_PANEL)} className="btn btn-outline">
+            {compareLabel}
+          </button>
+        </div>
+      )}
+    </>
+  )
 }
