@@ -146,6 +146,11 @@ export const automations = {
       richiesta:
         'Cerca le offerte della settimana dei supermercati della mia zona, secondo quello che ricordi di me, e dimmi in poche righe le più utili per la spesa. Cita le fonti e non inventare prezzi: se non trovi niente di sicuro, dillo.'
     },
+    'pronta-digest-settimana': {
+      nome: 'Digest della settimana',
+      richiesta:
+        'Fammi il digest della settimana: i fatti più importanti degli ultimi sette giorni, in Italia e nel mondo, raggruppati per tema, in poche righe ciascuno. Cerca in rete, leggi le pagine utili e cita le fonti. Non inventare niente: se un fatto non è sicuro, lascialo fuori.'
+    },
     'pronta-pagina': {
       nome: 'Controllo di una pagina',
       richiesta:

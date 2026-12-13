@@ -248,6 +248,10 @@ export const CODING_MAX_ROUNDS = 30
 export const CODING_LOG_MAX = 300
 /** Repositories in the list. */
 export const CODING_REPOS_MAX = 50
+/** Chats whose unsent text is kept on a device. */
+export const DRAFTS_MAX = 50
+/** Characters of one kept draft. */
+export const DRAFT_CHARS_MAX = 20_000
 /** Items in each list of «What I decided so far». */
 export const DECISIONS_ITEMS_MAX = 15
 /** Characters of one item of those lists. */

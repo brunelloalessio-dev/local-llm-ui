@@ -14,6 +14,7 @@ export const barra = {
    */
   fissata: (titolo: string) => `${titolo}, fissata`,
   inGenerazione: 'In generazione',
+  bozza: 'Bozza non mandata',
   azioni: 'Azioni conversazione',
   togli: 'Togli dalla cima',
   giaDue: 'Già due in cima',

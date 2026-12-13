@@ -16,6 +16,7 @@ export const barra: Testi['barra'] = {
    */
   fissata: (titolo: string) => `${titolo}, pinned`,
   inGenerazione: 'Replying',
+  bozza: 'Unsent draft',
   azioni: 'Chat actions',
   togli: 'Unpin',
   giaDue: 'Two already pinned',

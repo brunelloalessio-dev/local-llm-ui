@@ -1,6 +1,7 @@
 import { useLanguage } from '../../language'
 import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
+import { DataExport } from './DataExport'
 import { EncryptionBlock } from './EncryptionBlock'
 import { ErrorLog } from './ErrorLog'
 import { HealthBlock } from './HealthBlock'
@@ -43,6 +44,7 @@ export function DataTab() {
       <EncryptionBlock />
       <BackupCopy />
       <AutoCopy />
+      <DataExport />
       <SettingsGroup>
         <HealthBlock />
         <UsageStats />

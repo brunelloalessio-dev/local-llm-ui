@@ -5,13 +5,8 @@
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
 import { killVoice } from './voice'
-import './audioText'
-import './iphoneScan'
-import './codeDecision'
-import './patchDecision'
-import './encryption'
+import './windowOnly'
 import { lockNow, startLock } from './lock'
-import './coding/window'
 import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,

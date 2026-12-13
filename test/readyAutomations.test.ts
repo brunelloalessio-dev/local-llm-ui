@@ -18,8 +18,8 @@ import {
 
 loadStore()
 
-const [news, week, novelty, offers, page] = READY_AUTOMATIONS
-const rest = [novelty.id, offers.id, page.id]
+const [news, week, novelty, offers, weekly, page] = READY_AUTOMATIONS
+const rest = [novelty.id, offers.id, weekly.id, page.id]
 /** A moment in December 2026, where the 7th is a Monday. */
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 /** Ids of the ready-made automations still offered. */
@@ -33,6 +33,7 @@ test('the two ready ones are saved as they are, off until someone touches them',
       { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false },
       { nome: 'Novità che mi interessano', ora: '08:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false },
       { nome: 'Offerte della settimana', ora: '09:00', giorni: [6], webSearch: true, attiva: false },
+      { nome: 'Digest della settimana', ora: '18:00', giorni: [0], webSearch: true, attiva: false },
       { nome: 'Controllo di una pagina', ora: '09:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false }
     ]
   )

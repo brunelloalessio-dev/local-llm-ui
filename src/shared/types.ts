@@ -591,6 +591,8 @@ export type LumeApi = CardApi &
     salvaFile: (defaultName: string, content: string) => Promise<ExportResult>
     importaArchivio: (file: unknown) => Promise<ImportResult>
     pickPython: () => Promise<string | null>
+    /** Only the window: writes «Export my data» into a folder the person picks. */
+    exportMyData?: () => Promise<ExportResult>
     /** Only the window: asks for a folder an automation may read at every run. null if cancelled. */
     pickWatchedFolder?: () => Promise<string | null>
     /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */

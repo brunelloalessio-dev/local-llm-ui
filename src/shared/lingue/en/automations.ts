@@ -108,6 +108,11 @@ export const automations: Testi['automations'] = {
       richiesta:
         'Search for this week’s supermarket offers in my area, according to what you remember about me, and tell me in a few lines the most useful ones for my shopping. Cite the sources and do not make up prices: if you find nothing certain, say so.'
     },
+    'pronta-digest-settimana': {
+      nome: 'Weekly digest',
+      richiesta:
+        'Give me the digest of the week: the most important facts of the last seven days, in my country and in the world, grouped by topic, a few lines each. Search the web, read the useful pages and cite the sources. Do not make anything up: if a fact is not certain, leave it out.'
+    },
     'pronta-pagina': {
       nome: 'Watch a page',
       richiesta:

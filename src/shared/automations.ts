@@ -395,6 +395,17 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
     attiva: false
   },
   {
+    id: 'pronta-digest-settimana',
+    ...ITALIAN.presets['pronta-digest-settimana'],
+    // Sunday evening: the week is over and there is time to read.
+    ora: '18:00',
+    giorni: [0],
+    quadernoId: '',
+    webSearch: true,
+    mode: 'chat',
+    attiva: false
+  },
+  {
     id: 'pronta-pagina',
     ...ITALIAN.presets['pronta-pagina'],
     ora: '09:00',

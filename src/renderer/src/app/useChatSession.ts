@@ -1,3 +1,4 @@
+import { useChatDrafts } from './useChatDrafts'
 import type { Settings } from '../../../shared/types'
 import { useChatActions } from './useChatActions'
 import { useModelActions } from './useModelActions'
@@ -44,6 +45,7 @@ export function openSettings(core: Core): void {
 export function useChatSession(core: Core, revealSettings: () => void) {
   const { state, setState, status, setStatus, overlays, composer, reply, swipe, handlers, compactingRef } = core
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
+  useChatDrafts(composer, state?.activeId ?? null)
   const sent = useSend({
     state,
     setState,

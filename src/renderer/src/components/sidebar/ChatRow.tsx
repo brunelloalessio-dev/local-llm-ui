@@ -7,6 +7,7 @@ import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
 import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
+import { DraftMark } from './DraftMark'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
 
@@ -77,6 +78,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
               {conversation.fissata && <Pin size={12} className="shrink-0 text-cream" aria-hidden />}
               {conversation.temporary && <Ghost size={12} className="shrink-0 text-ghost" aria-hidden />}
               <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
+              <DraftMark chatId={conversation.id} />
             </span>
             {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/50">{snippet}</span>}
           </button>

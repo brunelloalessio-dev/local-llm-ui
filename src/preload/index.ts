@@ -113,6 +113,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
       ipcRenderer.invoke('coding:save-settings', repoId, notes, check)
   },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
+  exportMyData: (): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => ipcRenderer.invoke('data:export'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
   calendarPermission: {
