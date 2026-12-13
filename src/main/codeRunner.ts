@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process'
+import { execFile, spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
@@ -87,6 +87,26 @@ const holdsPython = (path: string) =>
   ['pyvenv.cfg', 'conda-meta', 'versions'].some((mark) => existsSync(join(path, mark)))
 
 /**
+ * The program behind the path of the Settings. `/usr/bin/python3` only forwards to the Python of
+ * Xcode, and needs to read and write things the sandbox keeps closed.
+ *
+ * ! Runs outside the sandbox, and only our own line: never the script.
+ *
+ * @param python - path of the interpreter
+ * @returns the real interpreter, or the path given if it does not say
+ */
+function realInterpreter(python: string): Promise<string> {
+  // -S: without it a virtual environment would run its start-up files here, outside the sandbox.
+  const ask = ['-I', '-S', '-B', '-c', 'import sys; print(sys.executable)']
+  return new Promise((resolve) => {
+    execFile(python, ask, { timeout: CODE_TIMEOUT_MS }, (error, stdout) => {
+      const path = String(stdout).trim()
+      resolve(!error && path && existsSync(path) ? path : python)
+    })
+  })
+}
+
+/**
  * The folders the interpreter lives in, so the rules above do not shut it out: a virtual environment
  * in Documents is the usual case. Both the path given and the real one it points to.
  *
@@ -128,7 +148,11 @@ export async function runCode(python: string, code: string): Promise<CodeResult 
     // ! On the Mac the card promises no network and no writing: without the sandbox nothing runs.
     if (sandboxed && !existsSync('/usr/bin/sandbox-exec')) return 'no-sandbox'
     const command = sandboxed ? '/usr/bin/sandbox-exec' : python
-    const full = sandboxed ? ['-p', sandboxProfile(folder, await interpreterFolders(python)), python, ...args] : args
+    let full = args
+    if (sandboxed) {
+      const real = await realInterpreter(python)
+      full = ['-p', sandboxProfile(folder, await interpreterFolders(real)), real, ...args]
+    }
     return await new Promise<CodeResult>((resolve) => {
       const child = spawn(command, full, {
         cwd: folder,

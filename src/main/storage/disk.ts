@@ -1,4 +1,4 @@
-import { app, safeStorage } from 'electron'
+import { app } from 'electron'
 import {
   copyFileSync,
   existsSync,
@@ -17,6 +17,7 @@ import type { TrashedChat } from '../../shared/trash'
 import { clampSettings } from './settings'
 import { data } from './state'
 import { currentKey, fileText, isLocked } from './dataKey'
+import { canSeal, isOldSeal, openSecret, sealSecret } from './keychain'
 import { openJson, type OpenFailure } from './sealing'
 
 /**
@@ -113,6 +114,15 @@ const SECRETS = [
 /** A saved secret this installation cannot decrypt, kept as it is so a later save does not wipe it. */
 const unreadable: Record<string, string> = {}
 
+/** The last locked form of each secret, written back if it cannot be locked again. */
+const lastSealed: Record<string, string> = {}
+
+/** Set when a secret was read with the lock of an older version. */
+let oldLock = false
+
+/** @returns whether a save is needed to lock the secrets again, so the Keychain stops asking */
+export const secretsNeedNewLock = (): boolean => oldLock
+
 /**
  * Decrypts one stored secret.
  *
@@ -123,11 +133,34 @@ const unreadable: Record<string, string> = {}
 function decrypt(encrypted: unknown, cipher: string): string {
   if (typeof encrypted !== 'string' || !encrypted) return ''
   try {
-    return safeStorage.decryptString(Buffer.from(encrypted, 'base64'))
+    const sealed = Buffer.from(encrypted, 'base64')
+    const value = openSecret(sealed)
+    lastSealed[cipher] = encrypted
+    oldLock ||= isOldSeal(sealed)
+    return value
   } catch {
     unreadable[cipher] = encrypted
     return ''
   }
+}
+
+/**
+ * Locks a secret for the file.
+ *
+ * ! A Keychain that does not answer must not stop the save of the chats: the last locked form is
+ * kept, and the secret is never written in clear.
+ *
+ * @param value - the secret
+ * @param cipher - the name it is stored under
+ * @returns base64, or undefined if it cannot be locked and never was
+ */
+function lockForDisk(value: string, cipher: string): string | undefined {
+  try {
+    lastSealed[cipher] = sealSecret(value).toString('base64')
+  } catch (error) {
+    console.error('A secret could not be locked:', error instanceof Error ? error.message : error)
+  }
+  return lastSealed[cipher]
 }
 
 /**
@@ -144,9 +177,11 @@ function forDisk(): unknown {
     const value = String(settings[field] || '')
     if (value) {
       delete unreadable[cipher]
-      if (!safeStorage.isEncryptionAvailable()) continue
+      if (!canSeal()) continue
       settings[field] = ''
-      settings[cipher] = safeStorage.encryptString(value).toString('base64')
+      const locked = lockForDisk(value, cipher)
+      if (locked) settings[cipher] = locked
+      else delete settings[cipher]
       sealed = true
     } else if (unreadable[cipher]) {
       settings[cipher] = unreadable[cipher]

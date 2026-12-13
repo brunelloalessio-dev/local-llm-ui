@@ -7,7 +7,16 @@ import { isTestCopy } from './paths'
 import type { PersistedState, Settings } from '../shared/types'
 import { defaultSettings, freshData } from './storage/settings'
 import { data, setData } from './storage/state'
-import { filePath, dailyCopies, copyOfTheDay, lastGoodCopy, persist, readData, readDataFile } from './storage/disk'
+import {
+  filePath,
+  dailyCopies,
+  copyOfTheDay,
+  lastGoodCopy,
+  persist,
+  readData,
+  readDataFile,
+  secretsNeedNewLock
+} from './storage/disk'
 import { loadKey, setLocked } from './storage/dataKey'
 import { finishEncryptionMove } from './storage/encryptionSwitch'
 import { tidyAutomations } from './storage/automations'
@@ -115,7 +124,7 @@ export function loadStore(): PersistedState {
  */
 export function noteExpiringChats(): boolean {
   const changed = markExpiring(data.conversations, data.settings.retentionDays)
-  if (changed) persist()
+  if (changed || secretsNeedNewLock()) persist()
   return changed
 }
 

@@ -1,11 +1,12 @@
-// The key of the encrypted chats: kept in `chiave.bin` next to the data, itself locked by the system
-// keychain (Keychain on the Mac, DPAPI on Windows) through Electron's safeStorage.
+// The key of the encrypted chats: kept in `chiave.bin` next to the data, itself locked with a secret
+// of the system keychain (Keychain on the Mac, DPAPI on Windows): see `keychain.ts`.
 import { app, safeStorage } from 'electron'
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { SEED_BYTES } from '../../shared/recoveryPhrase'
 import { isObject } from '../../shared/validate'
 import { isTestCopy } from '../paths'
+import { canSeal, isOldSeal, openSecret, ownKey, sealSecret } from './keychain'
 import { keyFromSeed, seal } from './sealing'
 
 /** The seed of the phrase and the data key made from it, while encryption is on. */
@@ -41,8 +42,8 @@ function fakeLock(): boolean {
  * @returns false on a Linux without a key service, where safeStorage would keep the seed in clear
  */
 export function encryptionAvailable(): boolean {
-  if (fakeLock()) return true
-  if (!safeStorage.isEncryptionAvailable()) return false
+  if (fakeLock() || ownKey()) return true
+  if (!canSeal()) return false
   const backend = (safeStorage as { getSelectedStorageBackend?: () => string }).getSelectedStorageBackend?.()
   return backend !== 'basic_text'
 }
@@ -57,7 +58,7 @@ function readSeed(): Uint8Array | null {
     const saved: unknown = JSON.parse(readFileSync(keyFile(), 'utf8'))
     if (!isObject(saved) || typeof saved.seme !== 'string') return null
     const wrapped = Buffer.from(saved.seme, 'base64')
-    const clear = saved.modo === 'prova' ? wrapped : Buffer.from(safeStorage.decryptString(wrapped), 'base64')
+    const clear = saved.modo === 'prova' ? wrapped : Buffer.from(openSecret(wrapped), 'base64')
     return clear.length === SEED_BYTES ? Uint8Array.from(clear) : null
   } catch {
     return null
@@ -68,6 +69,23 @@ function readSeed(): Uint8Array | null {
 export function loadKey(): void {
   seed = existsSync(keyFile()) ? readSeed() : null
   key = seed ? keyFromSeed(seed) : null
+  if (seed) renewLock(seed)
+}
+
+/**
+ * Locks the key file again if an older version wrote it, so the Keychain stops asking. If it cannot
+ * be done now the old file stays, and it is tried at the next start.
+ *
+ * @param current - the seed just read
+ */
+function renewLock(current: Uint8Array): void {
+  try {
+    const saved: unknown = JSON.parse(readFileSync(keyFile(), 'utf8'))
+    if (!isObject(saved) || saved.modo === 'prova' || typeof saved.seme !== 'string') return
+    if (isOldSeal(Buffer.from(saved.seme, 'base64'))) writeSeed(current)
+  } catch (error) {
+    console.error('The key file keeps its old lock:', error)
+  }
 }
 
 /**
@@ -79,7 +97,9 @@ export function loadKey(): void {
 export function writeSeed(next: Uint8Array): void {
   const clear = Buffer.from(next)
   const fake = fakeLock()
-  const wrapped = fake ? clear : safeStorage.encryptString(clear.toString('base64'))
+  const wrapped = fake ? clear : sealSecret(clear.toString('base64'))
+  // ! Opened before the old file is replaced: a lock that does not open would lose the key.
+  if (!fake && openSecret(wrapped) !== clear.toString('base64')) throw new Error('The new lock does not open')
   const target = keyFile()
   writeFileSync(
     `${target}.tmp`,

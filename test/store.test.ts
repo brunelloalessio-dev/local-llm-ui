@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { app } from 'electron'
+import { app, safeStorage } from 'electron'
 import {
   createConversation,
   notebookFile,
@@ -50,6 +50,27 @@ test('the server key does not stay in clear text on disk and is read back', () =
   const cleared = readFileSync(dataFile(), 'utf8')
   assert.ok(!cleared.includes('apiKeyCifrata'))
   assert.ok(!cleared.includes('calendarUrlCifrata'))
+})
+
+test('a keychain that refuses does not stop the save, and nothing goes in clear', () => {
+  updateSettings({ apiKey: 'chiave-di-prova' })
+  const lock = safeStorage.encryptString
+  safeStorage.encryptString = () => {
+    throw new Error('refused')
+  }
+  try {
+    const chat = createConversation()
+    renameConversation(chat.id, 'Salvata lo stesso')
+    updateSettings({ apiKey: 'chiave-nuova' })
+  } finally {
+    safeStorage.encryptString = lock
+  }
+  const disk = readFileSync(dataFile(), 'utf8')
+  assert.ok(disk.includes('Salvata lo stesso'))
+  assert.ok(!disk.includes('chiave-nuova'))
+  loadStore()
+  assert.equal(getSettings().apiKey, 'chiave-di-prova')
+  updateSettings({ apiKey: '' })
 })
 
 test('a note changed in its own file does not skip the cleanup of old chats', () => {

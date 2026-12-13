@@ -73,7 +73,7 @@ Un solo processo sul computer fa tutto: finestra, chiamate al modello, ricerca, 
 - `renderer/index.html`: la pagina esegue solo i file di Fioca e i suoi tre script, riconosciuti dall'impronta (`test/csp.test.ts`).
 - `python/search_tools.py`: legge solo indirizzi pubblici, ricontrollati a ogni reindirizzamento.
 - `MarkdownView.tsx`: le immagini remote diventano link.
-- `main/storage/disk.ts`: la chiave del server è cifrata con `safeStorage`.
+- `main/storage/keychain.ts`: blocca la chiave delle chat cifrate e la chiave del server. Sul Mac con una chiave letta dal comando `security`, su Windows e Linux con `safeStorage`.
 - `updater.ts`: il dmg o l'exe scaricato deve avere lo sha256 dichiarato da GitHub.
 
 ## Mac e Windows

@@ -7,9 +7,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **I tasti con la sola icona dicono cosa fanno** passandoci sopra o con la tastiera, con la scorciatoia dove c’è.
 - **Tutto della stessa misura e più leggibile:** chip, tasti, menu e campi sono alti uguali, e il testo non è più sbiadito.
 - **Fogli e finestre si usano meglio da tastiera:** Tab resta dentro, Esc li chiude tutti (anche le Impostazioni) e il cursore torna dov’era.
-- **Niente richiesta della password del Mac dopo un aggiornamento**, se non usi cifratura, chiavi o indirizzi segreti.
+- **Basta password del Mac a ogni aggiornamento:** la chiede un’ultima volta al primo avvio, poi non più. Con la cifratura accesa, la chiave nel Portachiavi la legge ora il comando di sistema `security`.
 - **Il modello sa che giorno della settimana è.**
-- **«Esegui» di nuovo con il Python di Xcode:** dalla 2.4.0 il programma non partiva.
+- **«Esegui» di nuovo con il Python di Xcode:** dalla 2.4.0 poteva non partire.
 
 ## 2.4.0 — 2026-12-13
 
