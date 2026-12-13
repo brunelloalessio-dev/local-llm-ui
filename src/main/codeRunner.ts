@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join, sep } from 'node:path'
+import { dirname, join } from 'node:path'
 import { CODE_TIMEOUT_MS } from '../shared/limits'
 import { cutOutput, type CodeResult } from '../shared/codeRun'
 
@@ -20,6 +20,7 @@ const SYSTEM_FOLDERS = [
   '/sbin',
   '/opt',
   '/Library',
+  '/Applications',
   '/private/etc',
   '/private/var/db',
   '/dev'
@@ -66,6 +67,7 @@ const PERSONAL = ['Documents', 'Desktop', 'Downloads', 'Pictures', 'Movies', 'Mu
  *
  * ! Never the home or anything above it, and never a personal folder whole. A folder straight under the
  * home is opened only if it is a Python installation (`~/venv`, `~/miniconda3`, `~/.pyenv`).
+ * Only the Mac has the sandbox, so the paths are Mac paths, wherever this runs.
  *
  * @param path - the folder
  * @param home - the home folder
@@ -74,10 +76,10 @@ const PERSONAL = ['Documents', 'Desktop', 'Downloads', 'Pictures', 'Movies', 'Mu
  * @example mayOpen('/Users/a', '/Users/a', () => true) // false: it would open everything
  */
 export function mayOpen(path: string, home: string, isPython: (path: string) => boolean): boolean {
-  if (path === home || home.startsWith(path.endsWith(sep) ? path : `${path}${sep}`)) return false
-  if (!path.startsWith(`${home}${sep}`)) return true
+  if (path === home || home.startsWith(path.endsWith('/') ? path : `${path}/`)) return false
+  if (!path.startsWith(`${home}/`)) return true
   const inside = path.slice(home.length + 1)
-  return inside.includes(sep) || (!PERSONAL.includes(inside) && isPython(path))
+  return inside.includes('/') || (!PERSONAL.includes(inside) && isPython(path))
 }
 
 /** Whether a folder is a Python environment or installation. */
