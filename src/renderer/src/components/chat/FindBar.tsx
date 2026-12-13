@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { useFind } from './useFindInChat'
 import { useLanguage } from '../../language'
+import { Hint } from '../common/Hint'
 
 /**
  * The find field of a chat: what to look for, which match is shown and the arrows to move.
@@ -33,16 +34,22 @@ export function FindBar() {
         aria-label={labels.find}
         className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/50 md:text-sm"
       />
-      <span className="shrink-0 text-xs text-white/50">{total ? `${position}/${total}` : '0'}</span>
-      <button type="button" aria-label={labels.previousMatch} onClick={() => goTo(-1)} className="btn-icon">
-        <ChevronUp size={16} />
-      </button>
-      <button type="button" aria-label={labels.nextMatch} onClick={() => goTo(1)} className="btn-icon">
-        <ChevronDown size={16} />
-      </button>
-      <button type="button" aria-label={labels.closeFind} onClick={close} className="btn-icon">
-        <X size={16} />
-      </button>
+      <span className="shrink-0 text-xs text-white/70">{total ? `${position}/${total}` : '0'}</span>
+      <Hint text={labels.previousMatch} keys="⇧↵">
+        <button type="button" aria-label={labels.previousMatch} onClick={() => goTo(-1)} className="btn-icon">
+          <ChevronUp size={16} />
+        </button>
+      </Hint>
+      <Hint text={labels.nextMatch} keys="↵">
+        <button type="button" aria-label={labels.nextMatch} onClick={() => goTo(1)} className="btn-icon">
+          <ChevronDown size={16} />
+        </button>
+      </Hint>
+      <Hint text={labels.closeFind} keys="Esc">
+        <button type="button" aria-label={labels.closeFind} onClick={close} className="btn-icon">
+          <X size={16} />
+        </button>
+      </Hint>
     </div>
   )
 }

@@ -15,7 +15,7 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: stri
         <span className="mb-2 flex items-baseline justify-between gap-3">{label}</span>
         {children}
       </label>
-      {hint && <p className="mt-1 text-xs leading-5 text-white/50">{hint}</p>}
+      {hint && <p className="mt-1 text-xs leading-5 text-white/70">{hint}</p>}
     </div>
   )
 }

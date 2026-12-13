@@ -4,6 +4,7 @@ import { History, Undo2 } from 'lucide-react'
 import type { CodingAction } from '../../../../shared/coding'
 import { useLanguage } from '../../language'
 import { useCoding } from './codingState'
+import { Hint } from '../common/Hint'
 
 /**
  * The record of what a coding chat wrote, deleted or ran: when, from which device, and «Undo» for a
@@ -33,33 +34,35 @@ export function CodingActions({ conversationId, log }: { conversationId: string;
 
   return (
     <DropdownMenu.Root onOpenChange={() => setProblem('')}>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          aria-label={words.log.title}
-          title={words.log.title}
-          className="app-no-drag press grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
-        >
-          <History size={17} />
-        </button>
-      </DropdownMenu.Trigger>
+      <Hint text={words.log.title}>
+        <DropdownMenu.Trigger asChild>
+          <button
+            type="button"
+            aria-label={words.log.title}
+
+            className="app-no-drag press grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/10"
+          >
+            <History size={17} />
+          </button>
+        </DropdownMenu.Trigger>
+      </Hint>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
           className="z-30 max-h-[min(420px,var(--radix-dropdown-menu-content-available-height))] w-80 overflow-y-auto rounded-xl border border-white/10 bg-overlay p-2 text-sm shadow-xl"
         >
-          <p className="px-1 pb-1 text-micro uppercase tracking-wide text-white/50">{words.log.title}</p>
-          {log.length === 0 && <p className="px-1 py-2 text-white/60">{words.log.empty}</p>}
+          <p className="px-1 pb-1 text-micro uppercase tracking-wide text-white/70">{words.log.title}</p>
+          {log.length === 0 && <p className="px-1 py-2 text-white/70">{words.log.empty}</p>}
           {[...log].reverse().map((action) => (
             <div key={action.id} className="flex items-start gap-2 rounded-lg px-1 py-1.5">
               <div className="min-w-0 flex-1">
                 <p
-                  className={`break-words font-mono text-xs ${action.undone ? 'text-white/50 line-through' : 'text-white/90'}`}
+                  className={`break-words font-mono text-xs ${action.undone ? 'text-white/70 line-through' : 'text-white'}`}
                 >
                   {line(action)}
                 </p>
-                <p className="text-micro text-white/50">
+                <p className="text-micro text-white/70">
                   {new Date(action.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ·{' '}
                   {words.log.by(action.by)}
                   {action.undone ? ` · ${words.log.undone}` : ''}

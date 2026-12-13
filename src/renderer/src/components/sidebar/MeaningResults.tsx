@@ -22,7 +22,7 @@ export function MeaningResults({ search, shown }: { search: ChatSearch; shown: s
   if (!chats.length) return null
   return (
     <div>
-      <div className="px-2.5 pb-1 text-micro font-medium uppercase tracking-wide text-white/50">
+      <div className="px-2.5 pb-1 text-micro font-medium uppercase tracking-wide text-white/70">
         {labels.perSignificato}
       </div>
       <ul className="space-y-0.5">

@@ -81,12 +81,12 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
         void save()
       }}
     >
-      <button type="button" onClick={onDone} className="-ml-1 flex items-center gap-1 text-white/60 hover:text-white">
+      <button type="button" onClick={onDone} className="-ml-1 flex items-center gap-1 text-white">
         <ChevronLeft size={16} aria-hidden="true" />
         {texts.all}
       </button>
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{texts.name}</span>
+        <span className="mb-1 block text-xs text-white/70">{texts.name}</span>
         <input
           value={name}
           maxLength={PROMPT_NAME_MAX}
@@ -95,15 +95,15 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
           className="field"
         />
       </label>
-      <label className="flex items-center gap-2 text-white/70">
+      <label className="flex items-center gap-2 text-white">
         <input type="checkbox" checked={procedure} onChange={(event) => setProcedure(event.target.checked)} />
         {texts.asProcedure}
       </label>
       {procedure && (
         <>
-          <p className="text-xs leading-5 text-white/50">{texts.procedureHint}</p>
+          <p className="text-xs leading-5 text-white/70">{texts.procedureHint}</p>
           <label className="block">
-            <span className="mb-1 block text-xs text-white/50">{texts.description}</span>
+            <span className="mb-1 block text-xs text-white/70">{texts.description}</span>
             <input
               value={about}
               maxLength={PROCEDURE_DESCRIPTION_MAX}
@@ -112,7 +112,7 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
               className="field"
             />
           </label>
-          <label className="flex items-center gap-2 text-white/70">
+          <label className="flex items-center gap-2 text-white">
             <input type="checkbox" checked={notebook} onChange={(event) => setNotebook(event.target.checked)} />
             {texts.notebook}
           </label>
@@ -127,13 +127,13 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
                 onChange={(event) => setNotes(event.target.value)}
                 className="field resize-y"
               />
-              <span className="mt-1 block text-xs leading-5 text-white/50">{texts.notebookHelp}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/70">{texts.notebookHelp}</span>
             </label>
           )}
         </>
       )}
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{texts.text}</span>
+        <span className="mb-1 block text-xs text-white/70">{texts.text}</span>
         <textarea
           value={text}
           maxLength={PROMPT_TEXT_MAX}
@@ -155,7 +155,7 @@ export function PromptForm({ id, asProcedure, onDone }: { id: string; asProcedur
           <button
             type="button"
             onClick={() => void remove()}
-            className="press ml-auto rounded-full px-4 py-2 text-red-300 hover:bg-white/10"
+            className="min-h-9 py-1 text-sm press ml-auto rounded-full px-4 text-red-300 hover:bg-white/10"
           >
             {texts.remove}
           </button>

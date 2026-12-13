@@ -7,10 +7,10 @@
  * @example <button {...flagLook(think)} aria-label="Ragionamento">
  */
 export function flagLook(pressed: boolean, iconOnly = false) {
-  const colours = pressed ? 'tono' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
+  const colours = pressed ? 'tono' : 'text-white hover:bg-white/[0.06]'
   return {
     type: 'button' as const,
     'aria-pressed': pressed,
-    className: `flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs disabled:opacity-50 ${iconOnly ? '' : 'md:w-auto md:px-3'} ${colours}`
+    className: `flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm disabled:opacity-50 ${iconOnly ? '' : 'md:w-auto md:px-3'} ${colours}`
   }
 }

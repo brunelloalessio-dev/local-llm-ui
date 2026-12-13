@@ -17,13 +17,28 @@ Una cosa che si ripete sta nei **token** (`tailwind.config.cjs`) o in una **clas
 
 Sopra, solo `bg-white/5`, `/10` per hover e selezione. Il crema (`bg-cream`, testo scuro `text-cream-ink`) è per l'azione principale e per ciò che è acceso; l'ambra (`accent`) per avvisi gentili e la candela. Mai un `#` scritto in un componente.
 
-## Testo: cinque livelli
+## Una misura sola (decisa il 13/12/2026)
 
-`text-white` (titoli, ciò che si legge) · `text-white/90` (corpo) · `text-white/70` (secondario, icone) · `text-white/60` (note) · `text-white/50` (il più debole: contatori, segnaposto). Sotto il 50% non si va, nemmeno per i segnaposto. Eccezione: `disabled:`.
+Chip, tasti, menu a tendina e campi sono **alti 36 px con testo 14** (`text-sm`): `min-h-9` e le classi `btn` e `.field` lo fanno da sé. I tasti con la sola icona sono `btn-icon` (36 px, 44 sul telefono). Tra campi e tasti vicini `gap-2`. I campi sul telefono restano a 16 px (lo fa `.field`). Fanno eccezione solo le righe di un elenco (chat, progetti, menu) e i segni dentro una frase (✓ ✗ di una revisione).
 
-Misure: `text-micro` 11 px (solo etichette e contatori, mai una frase) · `text-xs` 12 · `text-code` 13 (codice e tabelle) · `text-sm` 14 · `text-ui` 15 (titoli di barra, risposte, campo messaggio) · `text-base` 16 (telefono: sotto i 16 px Safari ingrandisce da solo i campi). Titoli grandi: `text-2xl` e oltre.
+## Testo pieno (deciso il 13/12/2026)
+
+| Livello | Classe | Dove |
+| --- | --- | --- |
+| Pieno | `text-white` | chip, tasti, campi, righe, icone, titoli, risposte |
+| Spiegazioni | `text-white/70` | la riga sotto una voce, contatori, etichette di gruppo, note |
+| Segnaposto | `placeholder:text-white/50` | solo il testo di esempio in un campo vuoto |
+
+Non esistono altri livelli: niente `/50`, `/60`, `/90`. Acceso e spento si distinguono con lo sfondo (`tono`, `bg-white/10`), non sbiadendo il testo. Eccezione: `disabled:`.
+
+Misure: `text-micro` 11 px (solo etichette e contatori, mai una frase) · `text-xs` 12 (spiegazioni) · `text-code` 13 (codice e tabelle) · `text-sm` 14 (controlli e righe) · `text-ui` 15 (titoli di barra, risposte, campo messaggio) · `text-base` 16 (telefono). Titoli grandi: `text-2xl` e oltre.
 
 Errori: `text-red-300`, un solo tono. Avviso gentile: `text-amber-100/80`. Riuscito: `text-emerald-400`.
+
+## Tasti con la sola icona e finestre
+
+- Un tasto senza testo accanto sta in `<Hint text={…}>` (`common/Hint.tsx`), con `keys` se ha una scorciatoia (`common/shortcutKeys.ts`). Ha anche `aria-label`; niente `title` sopra un `Hint`.
+- Ogni foglio, finestra o velo modale sta in `<Modal label onClose>` (`common/Modal.tsx`): fuoco chiuso dentro e restituito, Esc, click fuori. Niente `role="dialog"` o `aria-modal` scritti a mano, niente ascolto di Esc proprio. Mentre è aperta, il resto della pagina non si clicca: ciò che deve stare sopra è anch'esso un `Modal`.
 
 ## Bordi, raggi, ombre
 
@@ -33,7 +48,7 @@ Errori: `text-red-300`, un solo tono. Avviso gentile: `text-amber-100/80`. Riusc
 
 ## Pulsanti: una famiglia sola
 
-`btn` più un colore: `btn-solid` (crema, **uno solo per vista**) · `btn-outline` (secondario) · `btn-ghost` (silenzioso). `btn-lg` per l'azione principale di un foglio. `btn-icon` per un'icona tonda. Sul telefono `btn` è alto almeno 36 px e `btn-icon` 44 px: non servono altre regole. La classe `tono` resta per le cose «accese» che non sono pulsanti (interruttori attivi, il tasto di invio). Un pulsante nuovo con un'altra forma è una domanda da fare, non un'altra pillola.
+`btn` più un colore: `btn-solid` (crema, **uno solo per vista**) · `btn-outline` (secondario) · `btn-ghost` (silenzioso). `btn-lg` è solo più largo, per l'azione principale di un foglio. `btn-icon` per un'icona tonda. Sul telefono `btn` è alto almeno 36 px e `btn-icon` 44 px: non servono altre regole. La classe `tono` resta per le cose «accese» che non sono pulsanti (interruttori attivi, il tasto di invio). Un pulsante nuovo con un'altra forma è una domanda da fare, non un'altra pillola.
 
 ## Livelli (`z-index`)
 
@@ -51,7 +66,9 @@ Una sola durata (150–200 ms) e `ease-out` per comparire e sparire; niente rimb
 
 ## Prima di dire «fatto»
 
-1. `npm run guardrails`: nessun avviso nuovo dei valori fuori scala.
+1. `npm run guardrails`: passa (testo sbiadito, chip di altra misura, finestre a mano e icone senza tooltip lo **fermano**, vedi `scripts/designRules.mjs`) e nessun avviso nuovo dei valori fuori scala.
 2. Guardata a 1000 px e a 390 px, con la copia di prova (skill `prova`).
 3. Testo più lungo (inglese, tedesco) senza tagli né sovrapposizioni.
-4. Contrasto: nessun testo sotto `white/50`.
+4. Accanto ai controlli che c'erano già: stessa altezza, stesso testo.
+
+Una regola grafica nuova si scrive qui e, se si può riconoscere da una riga, anche in `scripts/designRules.mjs`.

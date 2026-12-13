@@ -15,7 +15,7 @@ export function SettingsFooter() {
       <button
         type="button"
         onClick={onClose}
-        className="rounded-full px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+        className="min-h-9 py-1 rounded-full px-4 text-sm text-white hover:bg-white/10"
       >
         {t.annulla}
       </button>

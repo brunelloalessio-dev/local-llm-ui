@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { Modal } from '../common/Modal'
 import type { PaletteItem } from './paletteItems'
 
 /**
@@ -26,7 +27,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
   }, [at, query])
 
   /**
-   * Arrows move, Enter runs the chosen line, Escape closes.
+   * Arrows move, Enter runs the chosen line.
    *
    * @param event the key pressed in the field
    */
@@ -43,9 +44,6 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
       if (!line) return
       onClose()
       line.run()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
     }
   }
 
@@ -55,7 +53,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
   const section = (title: string, group: PaletteItem[]) =>
     group.length > 0 && (
       <div role="group" aria-label={title} className="mb-1">
-        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-white/50">{title}</p>
+        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-white/70">{title}</p>
         {group.map((line) => {
           const selected = lines[at]?.id === line.id
           const Icon = line.icon
@@ -72,11 +70,11 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
                 onClose()
                 line.run()
               }}
-              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${selected ? 'bg-white/10 text-white' : 'text-white/70'}`}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${selected ? 'bg-white/10 text-white' : 'text-white'}`}
             >
-              {Icon && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white/60" />}
+              {Icon && <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white" />}
               <span className="truncate">{line.label}</span>
-              {line.hint && <span className="min-w-0 flex-1 truncate text-xs text-white/50">{line.hint}</span>}
+              {line.hint && <span className="min-w-0 flex-1 truncate text-xs text-white/70">{line.hint}</span>}
             </button>
           )
         })}
@@ -84,52 +82,45 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
     )
 
   return (
-    <div
-      className="sheet-shade fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-3 pt-[12vh] sm:p-6 sm:pt-[14vh]"
-      onMouseDown={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={labels.titolo}
-        className="palette-panel app-no-drag flex max-h-[min(520px,76dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-raised shadow-2xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <label className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
-          <Search size={16} className="shrink-0 text-white/50" />
-          <input
-            autoFocus
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setCurrent(0)
-            }}
-            onKeyDown={onKey}
-            placeholder={labels.cerca}
-            aria-label={labels.cerca}
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="palette-list"
-            aria-autocomplete="list"
-            aria-activedescendant={lines[at] ? `palette-${lines[at].id}` : undefined}
-            className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50"
-          />
-        </label>
-        <div
-          ref={list}
-          id="palette-list"
-          role="listbox"
-          aria-label={labels.titolo}
-          className="min-h-0 flex-1 overflow-y-auto p-1.5"
-        >
-          {section(labels.chat, chats)}
-          {section(labels.comandi, commands)}
-          {lines.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-white/50">{labels.nessunRisultato}</p>
-          )}
+    <div className="sheet-shade fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-3 pt-[12vh] sm:p-6 sm:pt-[14vh]">
+      <Modal label={labels.titolo} onClose={onClose}>
+        <div className="palette-panel app-no-drag flex max-h-[min(520px,76dvh)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-raised shadow-2xl">
+          <label className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
+            <Search size={16} className="shrink-0 text-white" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setCurrent(0)
+              }}
+              onKeyDown={onKey}
+              placeholder={labels.cerca}
+              aria-label={labels.cerca}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="palette-list"
+              aria-autocomplete="list"
+              aria-activedescendant={lines[at] ? `palette-${lines[at].id}` : undefined}
+              className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50"
+            />
+          </label>
+          <div
+            ref={list}
+            id="palette-list"
+            role="listbox"
+            aria-label={labels.titolo}
+            className="min-h-0 flex-1 overflow-y-auto p-1.5"
+          >
+            {section(labels.chat, chats)}
+            {section(labels.comandi, commands)}
+            {lines.length === 0 && (
+              <p className="px-3 py-6 text-center text-sm text-white/70">{labels.nessunRisultato}</p>
+            )}
+          </div>
+          <p className="hidden border-t border-white/[0.07] px-4 py-2 text-xs text-white/70 md:block">{labels.tasti}</p>
         </div>
-        <p className="hidden border-t border-white/[0.07] px-4 py-2 text-xs text-white/50 md:block">{labels.tasti}</p>
-      </div>
+      </Modal>
     </div>
   )
 }

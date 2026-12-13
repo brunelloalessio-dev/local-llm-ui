@@ -38,7 +38,7 @@ export function PeersSetting() {
           {peers.map((peer) => (
             <li key={peer.address} className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate">
-                {peer.name} <span className="text-white/50">· {peer.address}</span>
+                {peer.name} <span className="text-white/70">· {peer.address}</span>
               </span>
               <button
                 type="button"

@@ -22,8 +22,8 @@ export function PatchCard({ message }: { message: UiMessage }) {
   const [open, setOpen] = useState<PatchFile | null>(null)
   const card = message.patch
   if (!card) return null
-  if (card.state === 'dropped') return <p className="mt-3 text-xs text-white/50">{words.dropped}</p>
-  if (card.state === 'undone') return <p className="mt-3 text-xs text-white/50">{words.undone}</p>
+  if (card.state === 'dropped') return <p className="mt-3 text-xs text-white/70">{words.dropped}</p>
+  if (card.state === 'undone') return <p className="mt-3 text-xs text-white/70">{words.undone}</p>
 
   /**
    * Sends the choice and shows why it did not work.
@@ -40,7 +40,7 @@ export function PatchCard({ message }: { message: UiMessage }) {
   const canAct = Boolean(window.lume.decidePatch)
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/50">{applied ? words.applied : words.cardTitle(card.files.length)}</p>
+      <p className="text-xs text-white/70">{applied ? words.applied : words.cardTitle(card.files.length)}</p>
       <ul className="mt-2 flex flex-col gap-1">
         {card.files.map((file) => {
           const { added, removed } = patchCounts(file.edits)
@@ -49,7 +49,7 @@ export function PatchCard({ message }: { message: UiMessage }) {
               <span className="min-w-0 flex-1 truncate" title={file.path}>
                 {file.name}
               </span>
-              <span className="text-xs tabular-nums text-white/60">{words.counts(added, removed)}</span>
+              <span className="text-xs tabular-nums text-white/70">{words.counts(added, removed)}</span>
               <button type="button" onClick={() => setOpen(file)} className="btn btn-ghost">
                 {words.see}
               </button>

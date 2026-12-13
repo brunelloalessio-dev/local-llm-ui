@@ -45,12 +45,12 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
           <button
             type="button"
             onClick={() => void show()}
-            className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/10"
+            className="min-h-9 py-1 text-sm flex items-center gap-2 rounded-lg border border-white/10 px-3 hover:bg-white/10"
           >
             <FolderOpen size={15} />
             {labels.show}
           </button>
-          {gone && <span className="text-white/60">{labels.gone}</span>}
+          {gone && <span className="text-white/70">{labels.gone}</span>}
         </div>
       )}
       {pages ? (
@@ -58,7 +58,7 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
       ) : (
         pages === null && (
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-            <p className="mx-auto mb-3 max-w-2xl text-xs text-white/50">{labels.textOnly}</p>
+            <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
             <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
           </div>
         )

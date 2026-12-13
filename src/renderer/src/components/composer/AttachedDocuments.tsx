@@ -26,7 +26,7 @@ export function AttachedDocuments() {
         <FileText size={15} className="shrink-0" />
         <span className="truncate">{doc.nome}</span>
         {(doc.tagliato || tooLong(documents, space)) && (
-          <span className="shrink-0 text-xs text-white/50">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
+          <span className="shrink-0 text-xs text-white/70">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
         )}
       </span>
       <RemoveButton

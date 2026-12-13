@@ -14,7 +14,7 @@ export function ProcedureChip() {
   if (!procedure) return null
   return (
     <div className="flex items-center gap-1 px-3 pt-2">
-      <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-white/[0.07] py-1 pl-3 pr-3 text-xs text-white/70">
+      <span className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-sm text-white">
         <ListChecks size={14} aria-hidden="true" className="shrink-0" />
         <span className="truncate">{texts.chosen(procedure.nome)}</span>
       </span>

@@ -42,16 +42,16 @@ export function DecisionsPanel() {
         </button>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto border-y border-white/10 px-4 py-3">
-        {working && <p className="text-sm text-white/60">{words.reading}</p>}
-        {!working && decisions && sections.length === 0 && <p className="text-sm text-white/60">{words.empty}</p>}
+        {working && <p className="text-sm text-white/70">{words.reading}</p>}
+        {!working && decisions && sections.length === 0 && <p className="text-sm text-white/70">{words.empty}</p>}
         {!working &&
           sections.map((key) => (
             <section key={key}>
-              <h3 className="mb-1 text-micro font-medium uppercase tracking-wide text-white/50">{words.titles[key]}</h3>
-              <ul className="selezionabile space-y-1 text-sm leading-6 text-white/90">
+              <h3 className="mb-1 text-micro font-medium uppercase tracking-wide text-white/70">{words.titles[key]}</h3>
+              <ul className="selezionabile space-y-1 text-sm leading-6 text-white">
                 {decisions?.[key].map((item, index) => (
                   <li key={`${key}-${index}`} className="flex gap-2">
-                    <span aria-hidden="true" className="text-white/50">
+                    <span aria-hidden="true" className="text-white/70">
                       •
                     </span>
                     <span className="min-w-0">{item}</span>
@@ -63,7 +63,7 @@ export function DecisionsPanel() {
       </div>
       <div className="px-4 py-3">
         {decisions && (
-          <p className="mb-2 text-xs text-white/50">
+          <p className="mb-2 text-xs text-white/70">
             {words.when(new Date(decisions.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}
           </p>
         )}
@@ -74,7 +74,7 @@ export function DecisionsPanel() {
           <button type="button" onClick={copy} disabled={!sections.length} className="btn btn-ghost">
             {words.copy}
           </button>
-          {notice && <span className="text-xs text-white/60">{notice}</span>}
+          {notice && <span className="text-xs text-white/70">{notice}</span>}
         </div>
       </div>
     </aside>

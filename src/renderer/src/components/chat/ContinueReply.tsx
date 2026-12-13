@@ -11,7 +11,7 @@ export function ContinueReply() {
   const { streaming, message, canRetry, latest, commands, labels } = useAnswer()
   if (streaming || !canRetry || !latest || !message.paused) return null
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/70">
       <span>
         {message.paused === 'limit'
           ? labels.pausedLimit
@@ -22,7 +22,7 @@ export function ContinueReply() {
       <button
         type="button"
         onClick={() => commands.onFollowUp(labels.carryOn)}
-        className="tono flex items-center gap-1.5 rounded-full px-3 py-1.5"
+        className="min-h-9 py-1 text-sm tono flex items-center gap-1.5 rounded-full px-3 "
       >
         <Play size={12} aria-hidden="true" />
         {labels.carryOn}
@@ -30,7 +30,7 @@ export function ContinueReply() {
       <button
         type="button"
         onClick={() => commands.onFollowUp(labels.carryOnSummaryMessage)}
-        className="rounded-full px-3 py-1.5 hover:bg-white/10"
+        className="text-white min-h-9 py-1 text-sm rounded-full px-3 hover:bg-white/10"
       >
         {labels.carryOnSummary}
       </button>

@@ -32,7 +32,7 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
             : words.ask(ask.tool, ask.server)}
       </p>
       {ask.detail && (
-        <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-xs text-white/60">
+        <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-xs text-white/70">
           {ask.detail}
         </p>
       )}
@@ -45,7 +45,7 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
           <button
             type="button"
             onClick={() => choose(ask.web ? 'once' : 'always')}
-            className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/90"
+            className="min-h-9 py-1 rounded-full bg-white/10 px-3 text-sm text-white"
           >
             {ask.web ? words.online : words.always}
           </button>

@@ -205,7 +205,7 @@ function modelChoices(
       {errore && <p className="text-xs leading-5 text-red-300">{errore}</p>}
       {others.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-white/50">{labels.orUseYours}</span>
+          <span className="text-white/70">{labels.orUseYours}</span>
           {others.map((name) => (
             <button
               key={name}
@@ -371,7 +371,7 @@ function whyRow(input: Input): CheckRow | null {
             {id === 'calendar' && (
               <button
                 type="button"
-                className="ml-2 underline"
+                className="text-white ml-2 underline"
                 onClick={() => void window.lume.calendarPermission?.openSettings()}
               >
                 {labels.whyOpen}

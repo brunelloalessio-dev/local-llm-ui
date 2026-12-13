@@ -23,7 +23,7 @@ export function AutomationActions() {
           disabled={busy}
           title={busy ? texts.waitForReply : undefined}
           onClick={() => void tryNow()}
-          className="press rounded-full border border-white/20 px-4 py-2 hover:bg-white/10 disabled:opacity-40"
+          className="min-h-9 py-1 text-sm press rounded-full border border-white/20 px-4 hover:bg-white/10 disabled:opacity-40"
         >
           {!readOnly && changed ? texts.saveAndTry : texts.tryNow}
         </button>
@@ -34,13 +34,13 @@ export function AutomationActions() {
               if (!window.confirm(texts.confirmRemove(shownName(saved, texts)))) return
               void ask(() => window.lume.eliminaAutomazione(saved.id)).then((result) => result && show(null))
             }}
-            className="ml-auto rounded-full px-3 py-2 text-red-300 hover:bg-white/10"
+            className="min-h-9 py-1 text-sm ml-auto rounded-full px-3 text-red-300 hover:bg-white/10"
           >
             {texts.remove}
           </button>
         )}
       </div>
-      {saved && <p className="text-xs text-white/50">{lastRunLabel(saved, now, texts)}</p>}
+      {saved && <p className="text-xs text-white/70">{lastRunLabel(saved, now, texts)}</p>}
     </>
   )
 }

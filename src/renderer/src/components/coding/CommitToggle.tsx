@@ -34,7 +34,7 @@ export function CommitToggle({
           )
         )
       }
-      className={`press app-no-drag flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs ${on ? 'border-accent/40 bg-accent/20 text-white' : 'border-white/20 text-white/60 hover:text-white'}`}
+      className={`min-h-9 py-1 press app-no-drag flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-sm ${on ? 'border-accent/40 bg-accent/20 text-white' : 'border-white/20 text-white'}`}
     >
       <GitCommitHorizontal size={13} aria-hidden="true" />
       {words.commit}

@@ -16,7 +16,7 @@ export function SettingsHeader() {
       <button
         type="button"
         onClick={onClose}
-        className="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10"
+        className="min-h-9 py-1 rounded-lg px-2 text-sm text-white hover:bg-white/10"
         aria-label={t.chiudi}
       >
         {t.chiudi}

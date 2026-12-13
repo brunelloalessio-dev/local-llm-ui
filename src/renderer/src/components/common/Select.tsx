@@ -29,10 +29,10 @@ export function Select({
         <button
           type="button"
           aria-label={`${label}: ${name}`}
-          className={`flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] py-2 pl-3.5 pr-3 text-left text-sm hover:bg-white/10 disabled:opacity-50 data-[state=open]:border-white/20 ${wide ? 'w-full' : ''}`}
+          className={`min-h-9 py-1 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] pl-3.5 pr-3 text-left text-sm hover:bg-white/10 disabled:opacity-50 data-[state=open]:border-white/20 ${wide ? 'w-full' : ''}`}
         >
           <span className="truncate">{name}</span>
-          <ChevronsUpDown size={14} className="shrink-0 text-white/50" aria-hidden="true" />
+          <ChevronsUpDown size={14} className="shrink-0 text-white" aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

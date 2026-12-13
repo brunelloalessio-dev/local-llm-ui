@@ -40,13 +40,21 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
 
   return (
     <div className="table-frame my-3 overflow-hidden rounded-xl border border-white/10 bg-raised">
-      <div className="not-prose flex items-center justify-between px-3 py-1.5 text-xs text-white/50">
+      <div className="not-prose flex items-center justify-between px-3 py-1.5 text-xs text-white/70">
         <span>{labels.table}</span>
         <span className={`flex gap-1 ${streaming ? 'invisible' : ''}`}>
-          <button type="button" onClick={download} className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
+          <button
+            type="button"
+            onClick={download}
+            className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
+          >
             {labels.csv}
           </button>
-          <button type="button" onClick={copy} className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
+          <button
+            type="button"
+            onClick={copy}
+            className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
+          >
             {copied ? labels.copied : labels.copy}
           </button>
         </span>

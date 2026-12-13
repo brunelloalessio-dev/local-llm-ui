@@ -56,7 +56,7 @@ export function RevisionPanel() {
       <div className="flex items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">{revision.name || words.title}</h2>
-          <p className="text-xs text-white/60">{words.progress(decided, revision.decisions.length)}</p>
+          <p className="text-xs text-white/70">{words.progress(decided, revision.decisions.length)}</p>
         </div>
         <button type="button" onClick={() => setOpenId(null)} className="btn btn-ghost">
           {words.close}
@@ -74,7 +74,7 @@ export function RevisionPanel() {
         <RevisionText revision={revision} onDecide={(index, decision) => void decide(index, decision)} />
       </div>
       <div className="px-4 py-3">
-        <p className="mb-2 text-xs text-white/50">{words.note}</p>
+        <p className="mb-2 text-xs text-white/70">{words.note}</p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={copy} className="btn btn-solid">
             {words.copy}
@@ -84,7 +84,7 @@ export function RevisionPanel() {
               {words.save}
             </button>
           )}
-          {notice && <span className="text-xs text-white/60">{notice}</span>}
+          {notice && <span className="text-xs text-white/70">{notice}</span>}
         </div>
       </div>
     </aside>

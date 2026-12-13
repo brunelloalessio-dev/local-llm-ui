@@ -64,7 +64,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
       ) : (
         <div
           className={`group flex items-center rounded-lg ${
-            active ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/[0.06]'
+            active ? 'bg-white/10 text-white' : 'text-white hover:bg-white/[0.06]'
           }`}
         >
           <button
@@ -87,7 +87,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
               <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
               <DraftMark chatId={conversation.id} />
             </span>
-            {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/50">{snippet}</span>}
+            {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/70">{snippet}</span>}
           </button>
           {answeringId === conversation.id && (
             <span

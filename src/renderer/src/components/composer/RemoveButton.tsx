@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { Hint } from '../common/Hint'
 
 /**
  * The cross that takes an attachment off the message.
@@ -9,13 +10,10 @@ import { X } from 'lucide-react'
  */
 export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-    >
-      <X size={16} />
-    </button>
+    <Hint text={label}>
+      <button type="button" onClick={onClick} aria-label={label} className="btn-icon">
+        <X size={16} />
+      </button>
+    </Hint>
   )
 }

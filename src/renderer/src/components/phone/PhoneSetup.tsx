@@ -53,7 +53,7 @@ export function PhoneSetup({
   }, [onComputer, access])
 
   if (!onComputer && document.documentElement.classList.contains('pwa')) {
-    return <p className="text-sm leading-6 text-white/60">{t.giaInHome}</p>
+    return <p className="text-sm leading-6 text-white/70">{t.giaInHome}</p>
   }
 
   const address = info?.nome || info?.indirizzo || 'http://lume.local:8787'
@@ -74,7 +74,7 @@ export function PhoneSetup({
     <div className="space-y-3 text-sm">
       {onComputer && (
         <div className="space-y-1.5" role="radiogroup" aria-label={t.chiPuoEntrare}>
-          <p className="text-xs text-white/50">{t.chiPuoEntrare}</p>
+          <p className="text-xs text-white/70">{t.chiPuoEntrare}</p>
           {ACCESS_CHOICES.map((choice) => (
             <button
               key={choice.id}
@@ -87,15 +87,15 @@ export function PhoneSetup({
               }}
               className={`block w-full rounded-xl border px-3 py-2 text-left ${access === choice.id ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
             >
-              <span className="block text-white/90">{labels.chiEntra[choice.id].titolo}</span>
-              <span className="block text-xs text-white/50">{labels.chiEntra[choice.id].testo}</span>
+              <span className="block text-white">{labels.chiEntra[choice.id].titolo}</span>
+              <span className="block text-xs text-white/70">{labels.chiEntra[choice.id].testo}</span>
             </button>
           ))}
         </div>
       )}
       {info?.errore && <p className="text-xs leading-5 text-red-300">{info.errore}</p>}
       {onComputer && access === 'nessuno' ? (
-        <p className="text-xs leading-5 text-white/50">{t.scegliVoce}</p>
+        <p className="text-xs leading-5 text-white/70">{t.scegliVoce}</p>
       ) : (
         <>
           <PhoneChoice selected={phone} onSelect={setPhone} />
@@ -117,7 +117,7 @@ export function PhoneSetup({
             </button>
           )}
           {onComputer && !withLink && phone === 'iphone' && (
-            <p className="selezionabile text-xs leading-5 text-white/50">
+            <p className="selezionabile text-xs leading-5 text-white/70">
               {info?.nome && info.indirizzo ? `${t.altroIndirizzo(info.indirizzo)} ` : ''}
               {t.soloIndirizzo}
             </p>

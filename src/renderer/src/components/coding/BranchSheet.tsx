@@ -62,7 +62,7 @@ export function BranchSheet({
           }}
         >
           {kind === 'worktree' && (
-            <label className="block text-sm text-white/70">
+            <label className="block text-sm text-white">
               {words.worktree.from}
               <div className="mt-1">
                 <ChoiceNameContext.Provider value={{ label: words.worktree.from, wide: true }}>
@@ -71,7 +71,7 @@ export function BranchSheet({
               </div>
             </label>
           )}
-          <label className="block text-sm text-white/70">
+          <label className="block text-sm text-white">
             {kind === 'branch' ? words.header.branchName : words.worktree.branch}
             <input
               autoFocus
@@ -86,7 +86,7 @@ export function BranchSheet({
             />
           </label>
           {kind === 'worktree' && clean && (
-            <p className="text-xs text-white/60">{words.worktree.folder(`../${worktreeFolder(repo.name, clean)}`)}</p>
+            <p className="text-xs text-white/70">{words.worktree.folder(`../${worktreeFolder(repo.name, clean)}`)}</p>
           )}
           {problem && <p className="text-sm text-red-300">{problem}</p>}
           <div className="flex justify-end gap-2 pt-1">

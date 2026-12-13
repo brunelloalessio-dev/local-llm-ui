@@ -147,21 +147,32 @@ html.less-motion *::after {
   scroll-behavior: auto !important;
 }
 
+/* Answers and everything written in Markdown are drawn at full ink on every theme. */
+.markdown.prose-invert {
+  --tw-prose-body: rgb(var(--ink));
+  --tw-prose-lead: rgb(var(--ink));
+  --tw-prose-quotes: rgb(var(--ink));
+  --tw-prose-counters: rgb(var(--ink));
+  --tw-prose-bullets: rgb(var(--ink));
+  --tw-prose-captions: rgb(var(--ink));
+  --tw-prose-pre-code: rgb(var(--ink));
+}
+
 /* Typography plugin: `prose-invert` makes light text for a dark page, so on the light theme its colours are set again. */
 html.light .prose-invert {
-  --tw-prose-body: rgb(var(--ink) / 0.9);
+  --tw-prose-body: rgb(var(--ink));
   --tw-prose-headings: rgb(var(--ink));
-  --tw-prose-lead: rgb(var(--ink) / 0.7);
+  --tw-prose-lead: rgb(var(--ink));
   --tw-prose-links: rgb(3 105 161);
   --tw-prose-bold: rgb(var(--ink));
-  --tw-prose-counters: rgb(var(--ink) / 0.6);
-  --tw-prose-bullets: rgb(var(--ink) / 0.5);
+  --tw-prose-counters: rgb(var(--ink));
+  --tw-prose-bullets: rgb(var(--ink));
   --tw-prose-hr: rgb(var(--ink) / 0.15);
-  --tw-prose-quotes: rgb(var(--ink) / 0.9);
+  --tw-prose-quotes: rgb(var(--ink));
   --tw-prose-quote-borders: rgb(var(--ink) / 0.2);
-  --tw-prose-captions: rgb(var(--ink) / 0.6);
+  --tw-prose-captions: rgb(var(--ink));
   --tw-prose-code: rgb(7 89 133);
-  --tw-prose-pre-code: rgb(var(--ink) / 0.9);
+  --tw-prose-pre-code: rgb(var(--ink));
   --tw-prose-pre-bg: rgb(var(--raised));
   --tw-prose-th-borders: rgb(var(--ink) / 0.2);
   --tw-prose-td-borders: rgb(var(--ink) / 0.12);

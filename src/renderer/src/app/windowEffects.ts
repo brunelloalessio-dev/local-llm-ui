@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import { hintEscapes } from '../components/common/hintEscape'
 
 /**
  * Esc stops the answer or the summary. An open sheet, menu or field closes first: Esc is theirs.
@@ -15,7 +16,8 @@ export function useEscapeToStop(
   useEffect(() => {
     /** Stops the answer or the summary when Esc belongs to nobody else. */
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (event.key !== 'Escape' || event.isComposing) return
+      if (event.defaultPrevented && !hintEscapes.has(event)) return
       if (settingsRef.current || event.target instanceof HTMLInputElement) return
       if (streamingRef.current || compactingRef.current) window.lume.stopChat()
     }

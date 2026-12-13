@@ -166,7 +166,12 @@ export function PageUpdater({ busy }: { busy: boolean }) {
       className="fixed inset-x-0 z-60 flex justify-center px-3"
       style={{ top: 'calc(env(safe-area-inset-top) + 4.25rem)' }}
     >
-      <button type="button" onClick={() => void reload()} className="btn btn-solid btn-lg shadow-lg">
+      <button
+        type="button"
+        data-above-sheets
+        onClick={() => void reload()}
+        className="btn btn-solid btn-lg pointer-events-auto shadow-lg"
+      >
         Aggiorna Fioca
       </button>
     </div>

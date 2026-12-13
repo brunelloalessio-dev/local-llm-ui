@@ -31,7 +31,7 @@ export function RepoList() {
   return (
     <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-3" aria-label={words.coding}>
       {repos && roots.length === 0 && (
-        <p className="px-2.5 py-2 text-sm text-white/50">{picker ? words.noRepos : words.noReposPhone}</p>
+        <p className="px-2.5 py-2 text-sm text-white/70">{picker ? words.noRepos : words.noReposPhone}</p>
       )}
       <ul className="space-y-1">
         {roots.map((repo) => (
@@ -42,7 +42,7 @@ export function RepoList() {
         <button
           type="button"
           onClick={() => void add()}
-          className="press mt-2 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm text-white/70 hover:bg-white/10"
+          className="press mt-2 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm text-white hover:bg-white/10"
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
           {words.addRepo}

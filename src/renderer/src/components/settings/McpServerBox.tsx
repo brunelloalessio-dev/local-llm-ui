@@ -20,11 +20,11 @@ export function McpServerBox({ server }: { server: McpServerView }) {
       <div className="flex items-start justify-between gap-3 px-4 py-2">
         <div className="min-w-0">
           <span className="block font-medium">{server.name}</span>
-          <span className="block break-all text-xs text-white/50">{[server.command, ...server.args].join(' ')}</span>
+          <span className="block break-all text-xs text-white/70">{[server.command, ...server.args].join(' ')}</span>
         </div>
         <button
           type="button"
-          className="shrink-0 rounded-lg px-2 py-1 text-xs hover:bg-white/10"
+          className="min-h-9 py-1 shrink-0 rounded-lg px-2 text-sm hover:bg-white/10"
           onClick={() => void change(() => api.remove(server.id))}
         >
           {words.remove}
@@ -32,7 +32,7 @@ export function McpServerBox({ server }: { server: McpServerView }) {
       </div>
       {server.error && <p className="px-4 pb-2 text-xs text-red-300">{server.error}</p>}
       {!server.error && server.available.length === 0 && (
-        <p className="px-4 pb-2 text-xs text-white/50">{words.nothing}</p>
+        <p className="px-4 pb-2 text-xs text-white/70">{words.nothing}</p>
       )}
       {server.available.map((tool) => (
         <Toggle key={tool.name} name={tool.name} note={tool.description}>

@@ -17,7 +17,7 @@ export function ChoiceList({ title, children }: { title: string; children: React
         sideOffset={8}
         className="z-50 max-h-72 min-w-[220px] overflow-y-auto rounded-2xl border border-white/10 bg-overlay p-1 text-sm text-white shadow-xl"
       >
-        <div className="px-3 pb-1 pt-2 text-micro uppercase tracking-wide text-white/50">{title}</div>
+        <div className="px-3 pb-1 pt-2 text-micro uppercase tracking-wide text-white/70">{title}</div>
         {children}
       </DropdownMenu.Content>
     </DropdownMenu.Portal>

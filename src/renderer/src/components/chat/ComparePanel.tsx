@@ -5,6 +5,7 @@ import { useLanguage } from '../../language'
 import { DiffView } from '../coding/DiffView'
 import { useMessageBox } from './conversation'
 import { COMPARE_PANEL, useRevisionPanel } from './revisionOpen'
+import { Hint } from '../common/Hint'
 
 /**
  * The panel beside the chat with what changed between the two attached documents, the first one as
@@ -57,13 +58,17 @@ export function ComparePanel() {
         </button>
       </div>
       <div className="flex items-center gap-2 px-4 pb-2">
-        <p className="flex-1 text-xs text-white/60">{words.changes(result.changes)}</p>
-        <button type="button" aria-label={words.previous} onClick={() => jump(-1)} className="btn btn-ghost">
-          <ChevronUp size={14} />
-        </button>
-        <button type="button" aria-label={words.next} onClick={() => jump(1)} className="btn btn-ghost">
-          <ChevronDown size={14} />
-        </button>
+        <p className="flex-1 text-xs text-white/70">{words.changes(result.changes)}</p>
+        <Hint text={words.previous}>
+          <button type="button" aria-label={words.previous} onClick={() => jump(-1)} className="btn btn-ghost">
+            <ChevronUp size={14} />
+          </button>
+        </Hint>
+        <Hint text={words.next}>
+          <button type="button" aria-label={words.next} onClick={() => jump(1)} className="btn btn-ghost">
+            <ChevronDown size={14} />
+          </button>
+        </Hint>
       </div>
       <div
         ref={scroller}
@@ -72,7 +77,7 @@ export function ComparePanel() {
         {result.changes > 0 && <DiffView diff={result.diff} wrap />}
       </div>
       {(documents[0].tagliato || documents[1].tagliato) && (
-        <p className="px-4 py-2 text-xs text-white/50">{words.cut}</p>
+        <p className="px-4 py-2 text-xs text-white/70">{words.cut}</p>
       )}
     </aside>
   )

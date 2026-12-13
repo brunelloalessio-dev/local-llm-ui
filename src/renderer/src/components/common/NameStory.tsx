@@ -8,10 +8,10 @@ import type { Testi } from '../../../../shared/lingue/index'
  */
 export function NameStory({ texts }: { texts: Testi['perche'] }) {
   return (
-    <div className="text-center text-xs leading-5 text-white/60">
-      <p className="text-sm text-white/90">{texts.motto}</p>
+    <div className="text-center text-xs leading-5 text-white/70">
+      <p className="text-sm text-white">{texts.motto}</p>
       <p className="mt-2">{texts.significato}</p>
-      <p className="mt-2 text-white/50">{texts.ardente}</p>
+      <p className="mt-2 text-white/70">{texts.ardente}</p>
     </div>
   )
 }

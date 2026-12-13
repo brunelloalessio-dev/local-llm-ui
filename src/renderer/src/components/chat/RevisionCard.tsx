@@ -20,7 +20,7 @@ export function RevisionCard({ message }: { message: UiMessage }) {
     <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{revision.name || words.title}</span>
-        <span className="block text-xs text-white/60">{words.card(changeCount(revision))}</span>
+        <span className="block text-xs text-white/70">{words.card(changeCount(revision))}</span>
       </div>
       <button
         type="button"

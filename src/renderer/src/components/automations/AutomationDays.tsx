@@ -11,7 +11,7 @@ export function AutomationDays() {
   if (!draft) return null
   return (
     <div>
-      <span className="mb-1 block text-xs text-white/50">{texts.onDays}</span>
+      <span className="mb-1 block text-xs text-white/70">{texts.onDays}</span>
       <div className="flex gap-1.5">
         {WEEK_ORDER.map((day) => {
           const chosen = draft.giorni.includes(day)
@@ -29,7 +29,7 @@ export function AutomationDays() {
                   [0, 1, 2, 3, 4, 5, 6].filter((other) => (other === day ? !chosen : draft.giorni.includes(other)))
                 )
               }
-              className={`h-9 w-9 rounded-full text-xs uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white/60'}`}
+              className={`h-9 w-9 rounded-full text-sm uppercase ${chosen ? 'tono font-semibold' : 'bg-white/[0.07] text-white'}`}
             >
               {texts.dayNames[day].charAt(0)}
             </button>

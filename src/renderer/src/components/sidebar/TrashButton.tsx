@@ -32,7 +32,7 @@ export function TrashButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white hover:bg-white/10"
       >
         <Trash2 size={15} strokeWidth={1.75} />
         {words.entry(lines.length)}

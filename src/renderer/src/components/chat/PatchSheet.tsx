@@ -18,7 +18,7 @@ export function PatchSheet({ file, onClose }: { file: PatchFile; onClose: () => 
         <div className="flex flex-col gap-3">
           {file.edits.map((edit, index) => (
             <section key={index} aria-label={words.edit(index + 1)}>
-              {file.edits.length > 1 && <h3 className="mb-1 text-xs text-white/50">{words.edit(index + 1)}</h3>}
+              {file.edits.length > 1 && <h3 className="mb-1 text-xs text-white/70">{words.edit(index + 1)}</h3>}
               <pre className="overflow-x-auto rounded-xl border border-white/10 bg-surface p-2 text-code leading-5">
                 <span className="block whitespace-pre-wrap break-words text-red-300">
                   {edit.find

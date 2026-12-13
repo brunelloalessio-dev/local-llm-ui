@@ -45,17 +45,17 @@ export function NewsStory() {
               </text>
             </svg>
             <h3 className="text-2xl font-semibold tracking-tight">{t.kicker}</h3>
-            <p className="max-w-sm text-sm text-white/60">{t.intro}</p>
+            <p className="max-w-sm text-sm text-white/70">{t.intro}</p>
           </section>
           <section aria-hidden={at !== 1} className={`storia-scheda ${at === 1 ? 'storia-on' : ''}`}>
             <StoryLock />
             <h3 className="text-2xl font-semibold tracking-tight">{t.lockTitle}</h3>
-            <p className="max-w-sm text-sm text-white/60">{t.lockText}</p>
+            <p className="max-w-sm text-sm text-white/70">{t.lockText}</p>
           </section>
           <section aria-hidden={at !== 2} className={`storia-scheda ${at === 2 ? 'storia-on' : ''}`}>
             <StoryCode />
             <h3 className="text-2xl font-semibold tracking-tight">{t.codeTitle}</h3>
-            <p className="max-w-sm text-sm text-white/60">{t.codeText}</p>
+            <p className="max-w-sm text-sm text-white/70">{t.codeText}</p>
           </section>
         </div>
       </div>

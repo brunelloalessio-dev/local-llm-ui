@@ -31,11 +31,11 @@ export function DataExport() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{words.title}</span>
-        <p className="mb-2 text-xs leading-5 text-white/50">{words.note}</p>
+        <p className="mb-2 text-xs leading-5 text-white/70">{words.note}</p>
         <button type="button" disabled={working} onClick={() => void exportAll()} className="btn btn-outline">
           {words.button}
         </button>
-        {done && <p className="selezionabile mt-2 break-all text-xs text-white/60">{done}</p>}
+        {done && <p className="selezionabile mt-2 break-all text-xs text-white/70">{done}</p>}
       </div>
     </SettingsGroup>
   )

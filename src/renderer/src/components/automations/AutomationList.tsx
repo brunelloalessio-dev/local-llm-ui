@@ -19,7 +19,7 @@ export function AutomationList() {
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
       <div className="space-y-2 text-sm">
-        {!automations.length && <p className="py-3 text-white/60">{texts.none}</p>}
+        {!automations.length && <p className="py-3 text-white/70">{texts.none}</p>}
         <ul className="space-y-2">
           {/* A single list: so a ready-made one, once switched on, stays the same row. */}
           {[
@@ -61,19 +61,19 @@ export function AutomationList() {
             type="button"
             aria-expanded={browsing}
             onClick={() => setBrowsing(!browsing)}
-            className="w-full rounded-lg py-2 text-xs text-white/70 hover:bg-white/10"
+            className="min-h-9 py-1 w-full rounded-lg text-sm text-white hover:bg-white/10"
           >
             {browsing ? texts.hideReady : texts.showReady(ready.length)}
           </button>
         )}
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         {readOnly ? (
-          <p className="pt-1 text-xs leading-5 text-white/50">{texts.readOnlyNote}</p>
+          <p className="pt-1 text-xs leading-5 text-white/70">{texts.readOnlyNote}</p>
         ) : (
           <button
             type="button"
             onClick={() => show(newDraft())}
-            className="tono press w-full rounded-full py-2.5 font-medium"
+            className="min-h-9 py-1 text-sm tono press w-full rounded-full font-medium"
           >
             {texts.lightNew}
           </button>

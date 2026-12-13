@@ -27,7 +27,7 @@ export default function App() {
   }
   if (!screen.ready) {
     return (
-      <div className="grid h-full place-items-center text-sm text-white/50">
+      <div className="grid h-full place-items-center text-sm text-white/70">
         {TESTI[screen.language].access.opening}
       </div>
     )

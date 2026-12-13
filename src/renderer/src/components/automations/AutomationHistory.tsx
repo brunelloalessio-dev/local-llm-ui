@@ -15,8 +15,8 @@ export function AutomationHistory() {
   const runs = automationRuns(chats, saved.id)
   return (
     <section aria-label={texts.history} className="space-y-1.5 pt-2">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-white/50">{texts.history}</h3>
-      {runs.length === 0 && <p className="text-xs text-white/50">{texts.historyNone}</p>}
+      <h3 className="text-xs font-medium uppercase tracking-wide text-white/70">{texts.history}</h3>
+      {runs.length === 0 && <p className="text-xs text-white/70">{texts.historyNone}</p>}
       <ul className="space-y-1.5">
         {runs.map((run) => {
           const when = new Date(run.at)
@@ -28,12 +28,12 @@ export function AutomationHistory() {
                   {shortDuration(run.durationMs)}
                   {run.failed ? ` · ${texts.historyFailed}` : ''}
                 </p>
-                {run.preview && <p className="truncate text-xs text-white/50">{run.preview}</p>}
+                {run.preview && <p className="truncate text-xs text-white/70">{run.preview}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => onOpenRun(run.chatId)}
-                className="press shrink-0 rounded-full px-2.5 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+                className="min-h-9 py-1 press shrink-0 rounded-full px-2.5 text-sm text-white hover:bg-white/10"
               >
                 {texts.historyOpen}
               </button>

@@ -23,14 +23,14 @@ export function CodingEmpty({ external, onPick }: { external: string | null; onP
         <Bit />
       </div>
       {repo && (
-        <p className="sorge mt-1 font-mono text-xs text-white/60">
+        <p className="sorge mt-1 font-mono text-xs text-white/70">
           {repo.name} · ⎇ {repo.branch}
         </p>
       )}
       <h1 className="sorge mt-4 text-3xl font-semibold tracking-tight [--n:1] sm:text-4xl">
         {words.empty.title(name)}
       </h1>
-      <p className={`sorge mt-3 max-w-md text-sm [--n:2] ${external ? 'text-amber-100/80' : 'text-white/50'}`}>
+      <p className={`sorge mt-3 max-w-md text-sm [--n:2] ${external ? 'text-amber-100/80' : 'text-white/70'}`}>
         {external ? words.errors.notHere : words.empty.local}
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
@@ -40,7 +40,7 @@ export function CodingEmpty({ external, onPick }: { external: string | null; onP
             type="button"
             onClick={() => onPick(idea)}
             style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (index + 3)}ms)` }}
-            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-ui text-white/70 hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
+            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-ui text-white hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
             {idea}
           </button>

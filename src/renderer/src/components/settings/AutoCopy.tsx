@@ -38,7 +38,7 @@ export function AutoCopy() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{labels.automatica}</span>
-        <p className="mb-2 text-xs leading-5 text-white/50">
+        <p className="mb-2 text-xs leading-5 text-white/70">
           {labels.automaticaNota}
           {onServer ? '' : ` ${labels.automaticaSulComputer}`}
         </p>
@@ -74,11 +74,11 @@ export function AutoCopy() {
         )}
         {noIcloud && <p className="mt-2 text-xs text-red-300">{labels.automaticaIcloudNo}</p>}
         {onServer && folder.includes('com~apple~CloudDocs') && (
-          <p className="mt-2 text-xs text-white/60">{labels.automaticaIcloudAvviso}</p>
+          <p className="mt-2 text-xs text-white/70">{labels.automaticaIcloudAvviso}</p>
         )}
-        {onServer && folder && <p className="mt-2 break-all text-xs text-white/60">{labels.automaticaIn(folder)}</p>}
+        {onServer && folder && <p className="mt-2 break-all text-xs text-white/70">{labels.automaticaIn(folder)}</p>}
         {onServer && folder && folder === saved.autoCopyFolder && (
-          <p className={`mt-1 text-xs ${status.error ? 'text-red-300' : 'text-white/60'}`}>
+          <p className={`mt-1 text-xs ${status.error ? 'text-red-300' : 'text-white/70'}`}>
             {status.error ? problem : when}
           </p>
         )}

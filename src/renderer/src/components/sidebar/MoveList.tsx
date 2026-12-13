@@ -26,7 +26,7 @@ export function MoveList({ conversation, back }: { conversation: Conversation; b
   return (
     <>
       <DropdownMenu.Item
-        className={`${MENU_ITEM} text-white/50`}
+        className={`${MENU_ITEM} text-white`}
         onSelect={(event) => {
           event.preventDefault()
           back()

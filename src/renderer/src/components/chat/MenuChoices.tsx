@@ -22,7 +22,7 @@ export function MenuChoices({ item, close }: { item: Extract<ToolbarItem, { choi
               close()
               choice.onPick()
             }}
-            className="rounded-md border border-white/10 px-1.5 py-1 text-micro hover:bg-white/10"
+            className="text-white rounded-md border border-white/10 px-1.5 py-1 text-xs hover:bg-white/10"
           >
             {choice.short}
           </button>

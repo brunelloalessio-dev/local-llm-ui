@@ -43,7 +43,7 @@ export function RepoSettingsSheet({ repo, onClose }: { repo: RepoView; onClose: 
             void save()
           }}
         >
-          <label className="block text-sm text-white/70">
+          <label className="block text-sm text-white">
             {words.notes}
             <textarea
               autoFocus
@@ -53,9 +53,9 @@ export function RepoSettingsSheet({ repo, onClose }: { repo: RepoView; onClose: 
               onChange={(event) => setNotes(event.target.value)}
               className="field mt-1 resize-y text-white"
             />
-            <span className="mt-1 block text-xs leading-5 text-white/60">{words.notesHelp}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/70">{words.notesHelp}</span>
           </label>
-          <label className="block text-sm text-white/70">
+          <label className="block text-sm text-white">
             {words.check}
             <input
               value={check}
@@ -66,7 +66,7 @@ export function RepoSettingsSheet({ repo, onClose }: { repo: RepoView; onClose: 
               placeholder="npx tsc --noEmit"
               className="field mt-1 font-mono text-white"
             />
-            <span className="mt-1 block text-xs leading-5 text-white/60">{words.checkHelp}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/70">{words.checkHelp}</span>
           </label>
           {problem && <p className="text-sm text-red-300">{problem}</p>}
           <div className="flex justify-end gap-2 pt-1">

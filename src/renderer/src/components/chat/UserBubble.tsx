@@ -51,7 +51,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
             key={`${doc.nome}-${index}`}
             type="button"
             onClick={() => setOpened({ messageId: message.id, index, doc })}
-            className="mb-2 flex max-w-full items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-white/70 hover:bg-white/10"
+            className="mb-2 flex max-w-full items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-white hover:bg-white/10"
           >
             <FileText size={15} className="shrink-0" />
             <span className="truncate">
@@ -61,7 +61,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
           </button>
         ))}
         {message.procedure && (
-          <p className="mb-1 text-xs text-white/50">{testi.prompts.chosen(message.procedure.nome)}</p>
+          <p className="mb-1 text-xs text-white/70">{testi.prompts.chosen(message.procedure.nome)}</p>
         )}
         {message.content}
       </div>
@@ -69,7 +69,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-lg px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+          className="min-h-9 py-1 rounded-lg px-2 text-sm text-white hover:bg-white/10"
         >
           {labels.edit}
         </button>

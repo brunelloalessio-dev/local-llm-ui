@@ -10,7 +10,7 @@ export function PhraseWords({ words }: { words: string[] }) {
     <ol className="print-phrase selezionabile grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-xl border border-white/10 bg-surface p-3 sm:grid-cols-3">
       {words.map((word, at) => (
         <li key={at} className="flex items-baseline gap-2 text-ui">
-          <span className="w-5 text-right text-xs tabular-nums text-white/50">{at + 1}</span>
+          <span className="w-5 text-right text-xs tabular-nums text-white/70">{at + 1}</span>
           <span className="font-medium text-white">{word}</span>
         </li>
       ))}

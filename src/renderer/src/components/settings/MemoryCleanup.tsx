@@ -69,11 +69,11 @@ export function MemoryCleanup() {
         type="button"
         disabled={waiting}
         onClick={() => void ask()}
-        className="text-xs text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white disabled:opacity-50"
+        className="min-h-9 py-1 text-sm text-white underline decoration-white/20 underline-offset-2 disabled:opacity-50"
       >
         {waiting ? t.pulisciAttesa : t.pulisci}
       </button>
-      <p className="mt-1 text-xs leading-5 text-white/50">{t.pulisciNota}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{t.pulisciNota}</p>
       {message && <p className="text-xs text-red-300">{message}</p>}
       {changes?.length === 0 && <p className="text-xs text-white/70">{t.pulisciNiente}</p>}
       {changes && changes.length > 0 && <NoteChangeList changes={changes} onDecide={decide} />}

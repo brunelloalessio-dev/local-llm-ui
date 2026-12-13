@@ -31,7 +31,7 @@ export function LevelSwitch({
       role="radiogroup"
       aria-label={words.levelNote}
       title={words.levelNote}
-      className="app-no-drag flex shrink-0 rounded-full border border-white/20 p-0.5 text-xs"
+      className="app-no-drag flex shrink-0 rounded-full border border-white/20 p-px text-sm"
     >
       {CODING_LEVELS.map((item) => (
         <button
@@ -41,12 +41,8 @@ export function LevelSwitch({
           aria-checked={item === level}
           title={`${words.levels[item]}. ${words.levelNote}`}
           onClick={() => item !== level && void pick(item)}
-          className={`press whitespace-nowrap rounded-full px-2.5 py-1 ${
-            item === level
-              ? item === 'chat'
-                ? 'bg-accent/20 text-white'
-                : 'bg-white/15 text-white'
-              : 'text-white/60 hover:text-white'
+          className={`min-h-8 text-sm press whitespace-nowrap rounded-full px-2.5 ${
+            item === level ? (item === 'chat' ? 'bg-accent/20 text-white' : 'bg-white/15 text-white') : 'text-white'
           }`}
         >
           {words.levelsShort[item]}

@@ -23,7 +23,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
 
   if (card.stato !== 'proposta') {
     const line = { creata: texts.cardCreated, scartata: texts.cardDropped, cambiata: texts.cardOpened }[card.stato]
-    return <p className="mt-3 text-xs text-white/50">{line}</p>
+    return <p className="mt-3 text-xs text-white/70">{line}</p>
   }
 
   /**
@@ -40,17 +40,17 @@ export function AutomationCard({ message }: { message: UiMessage }) {
   const { proposta } = card
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/50">{texts.cardTitle}</p>
+      <p className="text-xs text-white/70">{texts.cardTitle}</p>
       <div className="mt-1 flex items-center gap-3">
         <Candle lit={false} />
         <div className="min-w-0">
           <span className="block text-2xl leading-7 tabular-nums">{proposta.ora}</span>
           <span className="block truncate text-sm">{proposta.nome}</span>
-          <span className="block text-xs text-white/50">{repeatLabel(proposta.giorni, texts)}</span>
+          <span className="block text-xs text-white/70">{repeatLabel(proposta.giorni, texts)}</span>
         </div>
       </div>
       {/* The whole request, scrolling if long: whoever confirms must be able to read all of it. */}
-      <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs text-white/60">{proposta.richiesta}</p>
+      <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposta.richiesta}</p>
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
       <div className="mt-2 flex gap-2">
         <button
@@ -65,7 +65,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
           type="button"
           disabled={waiting}
           onClick={() => void choose('cambia')}
-          className="rounded-full border border-white/20 px-3 py-1 text-xs hover:bg-white/10 disabled:opacity-50"
+          className="min-h-9 py-1 rounded-full border border-white/20 px-3 text-sm hover:bg-white/10 disabled:opacity-50"
         >
           {texts.cardChange}
         </button>

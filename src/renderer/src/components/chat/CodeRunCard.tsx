@@ -20,7 +20,7 @@ export function CodeRunCard({ message }: { message: UiMessage }) {
   const [waiting, setWaiting] = useState(false)
   const card = message.codeRun
   if (!card) return null
-  if (card.state === 'dropped') return <p className="mt-3 text-xs text-white/50">{words.dropped}</p>
+  if (card.state === 'dropped') return <p className="mt-3 text-xs text-white/70">{words.dropped}</p>
 
   /**
    * Sends the choice and shows why it did not work.
@@ -37,11 +37,11 @@ export function CodeRunCard({ message }: { message: UiMessage }) {
   const mac = navigator.userAgent.includes('Mac')
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      {card.state === 'proposed' && <p className="text-xs text-white/50">{words.cardTitle}</p>}
+      {card.state === 'proposed' && <p className="text-xs text-white/70">{words.cardTitle}</p>}
       <CodeBlock code={card.code} lang="python" />
       {card.state === 'proposed' && (
         <>
-          <p className="text-xs text-white/60">{mac ? words.safeMac : words.safeOther}</p>
+          <p className="text-xs text-white/70">{mac ? words.safeMac : words.safeOther}</p>
           {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
           {window.lume.runCode && (
             <div className="mt-2 flex gap-2">
@@ -67,7 +67,7 @@ export function CodeRunCard({ message }: { message: UiMessage }) {
       )}
       {result && (
         <div className="mt-1 border-t border-white/10 pt-2 text-code">
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-white/70">
             {words.output} · {words.took((result.ms / 1000).toFixed(1))}
           </p>
           <pre className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-words">

@@ -19,11 +19,7 @@ export function StatusIcon({ status }: { status: Status }) {
     return <CircleAlert {...common} className={`${common.className} text-accent`} aria-label={spoken.manca} />
   if (status === 'lavoro')
     return (
-      <LoaderCircle
-        {...common}
-        className={`${common.className} animate-spin text-white/70`}
-        aria-label={spoken.lavoro}
-      />
+      <LoaderCircle {...common} className={`${common.className} animate-spin text-white`} aria-label={spoken.lavoro} />
     )
-  return <Circle {...common} className={`${common.className} text-white/50`} aria-label={spoken.attesa} />
+  return <Circle {...common} className={`${common.className} text-white`} aria-label={spoken.attesa} />
 }

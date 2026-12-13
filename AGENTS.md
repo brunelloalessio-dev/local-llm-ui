@@ -96,10 +96,10 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 - L'app si chiama **Fioca** (prima Lume), solo nel nome che si vede. Cartella delle chat, `appId`, `app.setName`, chiavi `lume-…`, `LUME_DATI`, `window.lume`, `lume.local` e indirizzo della pagina restano: non vanno rinominati.
 - Testi dell'interfaccia corti e semplici, senza gergo.
 - **Il significato del nome** (deciso il 12/12/2026): *fioca* è la luce debole che resta accesa; il motto è «Una luce fioca è meglio del buio» / «A dim light beats the dark». Dove il nome si spiega (README, pagina web, Impostazioni, primo avvio: `perche` in `lingue/`) va sempre con la traduzione inglese di «debole». *Ardente* è solo una strizzata d'occhio in una riga («un giorno, se i modelli locali crescono…»): mai nel motto, mai una promessa, e non si inventano nomi intermedi.
-- **Grafica:** colori, misure del testo, bordi, raggi e pulsanti vengono dai token di `tailwind.config.cjs` e dalle classi `btn` di `src/renderer/src/styles/components.css`; non si scrivono valori a mano nei componenti. Le regole stanno in `.claude/skills/grafica`, da leggere prima di toccare uno stile. `npm run guardrails` avvisa dei valori fuori scala.
+- **Grafica:** colori, misure, testo, raggi e pulsanti vengono dai token di `tailwind.config.cjs` e dalle classi di `styles/components.css`; non si scrivono valori a mano nei componenti. Le regole stanno in `.claude/skills/grafica`, **da leggere prima di toccare un componente o uno stile**: una misura sola (36 px, testo 14), testo pieno, tooltip sulle icone, finestre in `Modal`. Il testo sbiadito, i chip di altre misure, le finestre a mano e le icone senza tooltip fermano `npm run guardrails`.
 - Commit: una frase in inglese al presente, terza persona («Adds…», «Fixes…», «No longer reloads…»), poi se serve poche righe sul perché.
 - Come si commenta: vedi «Commenti».
-- **Componenti open source prima di scriverli (deciso il 13/12/2026):** quando serve un pezzo di interfaccia o una funzione non banale (visualizzatore, zoom, date, tabelle, trascinamento…), prima si cerca in rete un pacchetto già fatto, con licenza permissiva e mantenuto. Poi si **propone** a chi usa Fioca, in due righe: il pacchetto, quanto pesa con le sue dipendenze, cosa risolve, e il parere («lo uso» o «meglio scriverlo»). Non si tira dentro un componente enorme per una funzione sola, e se bastano poche righe si scrivono senza chiedere.
+- **Riusare prima di scrivere (deciso il 13/12/2026):** prima di un componente, un hook o una funzione non banale si guarda, nell'ordine, cosa c'è già nel progetto, cosa fanno le librerie già installate e se c'è un pacchetto permissivo e mantenuto: la procedura e l'elenco del pronto sono in `.claude/skills/componenti`. Un pacchetto nuovo si **propone** (peso, cosa risolve, parere) e si aspetta il sì; non si tira dentro un componente enorme per una funzione sola. Vale anche per il codice che c'è: se si ripara per la seconda volta ciò che un pacchetto fa già, lo si dice.
 
 ## Commenti
 
@@ -192,5 +192,6 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 - [CHANGELOG.md](CHANGELOG.md) — cosa è cambiato. Una riga per ogni cambiamento che si nota.
 - `.claude/skills/prova` — provare l'app con dati finti.
 - `.claude/skills/grafica` — le regole grafiche (token, pulsanti, contrasto, telefono).
+- `.claude/skills/componenti` — cosa c'è già di pronto e quando prendere un pacchetto.
 - `.claude/skills/rilascio` — fare una versione nuova.
 - `.claude/skills/fine-chat` — chiudere una chat.

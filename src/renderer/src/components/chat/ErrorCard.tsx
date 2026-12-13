@@ -29,7 +29,7 @@ export function ErrorCard() {
     <div className="mt-3 rounded-xl border border-white/10 bg-raised px-4 py-3">
       <p className="text-sm leading-6 text-red-300">{shown.error}</p>
       {live && (
-        <p className="mt-1 text-xs leading-5 text-white/60">
+        <p className="mt-1 text-xs leading-5 text-white/70">
           <span className="text-white/70">{t.whatToDo}:</span> {t.advice[kind]}
         </p>
       )}

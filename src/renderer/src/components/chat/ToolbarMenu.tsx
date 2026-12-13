@@ -15,7 +15,7 @@ export type ToolbarItem =
 export const CHIP = 'btn btn-outline'
 
 /** Height of one line of the menu, and the room kept for the bar at the top of the window. */
-const LINE_PX = 32
+const LINE_PX = 36
 const TOP_BAR_PX = 64
 
 /**
@@ -77,7 +77,7 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
               type="button"
               role="menuitem"
               onClick={() => setInside(null)}
-              className="flex w-full items-center gap-1 border-b border-white/10 px-2 py-1.5 text-left text-xs text-white/50 hover:text-white/90"
+              className="flex w-full items-center gap-1 border-b border-white/10 px-2 py-1.5 text-left text-sm text-white"
             >
               <ChevronLeft size={12} aria-hidden="true" />
               {testi.chat.menuBack}
@@ -97,7 +97,7 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
                   setOpen(false)
                   item.onPick()
                 }}
-                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-xs text-white/70 hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-white hover:bg-white/10"
               >
                 <span className="truncate">{item.label}</span>
                 {'items' in item && <ChevronRight size={12} aria-hidden="true" />}

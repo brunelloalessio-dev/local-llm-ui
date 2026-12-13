@@ -14,7 +14,7 @@ export function ExpiryNotice() {
   return (
     <section aria-label={texts.region} className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
       <div className="rounded-2xl border border-accent/40 bg-accent/[0.08] px-4 py-3">
-        <p className="text-sm font-medium text-white/90">{expirySentence(list, texts)}</p>
+        <p className="text-sm font-medium text-white">{expirySentence(list, texts)}</p>
         <p className="mt-0.5 text-xs leading-5 text-white/70">
           {texts.onReopen} {howToKeep(list.length, pinnedCount, texts)}
         </p>

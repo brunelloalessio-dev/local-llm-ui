@@ -27,7 +27,7 @@ export function SavePhraseButton({ words }: { words: string[] }) {
       <button type="button" className="btn btn-outline" disabled={!words.length} onClick={() => void save()}>
         {mac ? texts.savePasswords : texts.savePasswordsOther}
       </button>
-      {done && <p className="w-full text-xs leading-5 text-white/60">{mac ? texts.savedMac : texts.savedOther}</p>}
+      {done && <p className="w-full text-xs leading-5 text-white/70">{mac ? texts.savedMac : texts.savedOther}</p>}
     </>
   )
 }

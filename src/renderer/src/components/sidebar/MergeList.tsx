@@ -26,7 +26,7 @@ export function MergeList({ conversation, back }: { conversation: Conversation; 
   return (
     <>
       <DropdownMenu.Item
-        className={`${MENU_ITEM} text-white/50`}
+        className={`${MENU_ITEM} text-white`}
         onSelect={(event) => {
           event.preventDefault()
           back()
@@ -36,7 +36,7 @@ export function MergeList({ conversation, back }: { conversation: Conversation; 
         {testi.chat.menuBack}
       </DropdownMenu.Item>
       <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
-      <DropdownMenu.Label className="max-w-64 px-3 py-1.5 text-xs text-white/50">
+      <DropdownMenu.Label className="max-w-64 px-3 py-1.5 text-xs text-white/70">
         {others.length ? testi.barra.unisciNota : testi.barra.unisciNiente}
       </DropdownMenu.Label>
       {others.map((other) => (

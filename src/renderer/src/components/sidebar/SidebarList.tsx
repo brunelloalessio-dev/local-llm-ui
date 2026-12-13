@@ -33,9 +33,9 @@ export function SidebarList() {
         <DateBlock key={group.id} group={group} />
       ))}
       {search.words && <MeaningResults search={search} shown={visible.map((conversation) => conversation.id)} />}
-      {conversations.length === 0 && <p className="px-2.5 text-sm text-white/50">{labels.vuoto}</p>}
+      {conversations.length === 0 && <p className="px-2.5 text-sm text-white/70">{labels.vuoto}</p>}
       {conversations.length > 0 && visible.length === 0 && (
-        <p className="px-2.5 text-sm text-white/50">{labels.nessunRisultato}</p>
+        <p className="px-2.5 text-sm text-white/70">{labels.nessunRisultato}</p>
       )}
     </nav>
   )

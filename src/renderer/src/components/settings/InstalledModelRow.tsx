@@ -27,20 +27,24 @@ export function InstalledModelRow({ model }: { model: ListedModel }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
       <span className="min-w-0 flex-1 break-all">{model.nome}</span>
-      <span className="text-xs text-white/60">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
+      <span className="text-xs text-white/70">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
       {inUse ? (
-        <span className="text-xs text-white/60">{t.inUso}</span>
+        <span className="text-xs text-white/70">{t.inUso}</span>
       ) : asking === model.nome ? (
         <span className="flex items-center gap-2 text-xs">
           {t.eliminare}
           <button
             type="button"
-            className="rounded-lg px-2 py-1 text-red-300 hover:bg-white/10"
+            className="min-h-9 py-1 text-sm rounded-lg px-2 text-red-300 hover:bg-white/10"
             onClick={() => remove(model.nome)}
           >
             {t.si}
           </button>
-          <button type="button" className="rounded-lg px-2 py-1 hover:bg-white/10" onClick={() => setAsking('')}>
+          <button
+            type="button"
+            className="min-h-9 py-1 text-sm rounded-lg px-2 hover:bg-white/10"
+            onClick={() => setAsking('')}
+          >
             {t.no}
           </button>
         </span>
@@ -49,7 +53,7 @@ export function InstalledModelRow({ model }: { model: ListedModel }) {
           {!model.nuvola && (
             <button
               type="button"
-              className="rounded-lg px-2 py-1 hover:bg-white/10"
+              className="min-h-9 py-1 text-sm rounded-lg px-2 hover:bg-white/10"
               onClick={() => set('defaultModel', model.nome)}
             >
               {t.usa}
@@ -57,7 +61,7 @@ export function InstalledModelRow({ model }: { model: ListedModel }) {
           )}
           <button
             type="button"
-            className="rounded-lg px-2 py-1 hover:bg-white/10"
+            className="min-h-9 py-1 text-sm rounded-lg px-2 hover:bg-white/10"
             onClick={() => setAsking(model.nome)}
           >
             {t.elimina}

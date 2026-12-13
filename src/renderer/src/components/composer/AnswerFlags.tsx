@@ -1,5 +1,5 @@
 import { flagLook } from './flagLook'
-import { Hint } from './Hint'
+import { Hint } from '../common/Hint'
 import { useAnswerFlags } from './useAnswerFlags'
 
 /**

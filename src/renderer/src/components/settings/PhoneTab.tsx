@@ -47,7 +47,7 @@ export function PhoneTab() {
       </SettingsGroup>
       <div className="space-y-2 px-1">
         {form.soloMac ? (
-          <p className="text-xs leading-5 text-white/50">{t.rete.chiusa}</p>
+          <p className="text-xs leading-5 text-white/70">{t.rete.chiusa}</p>
         ) : form.richiediCodice ? (
           link ? (
             <div className="space-y-1">
@@ -61,7 +61,7 @@ export function PhoneTab() {
               />
               <button
                 type="button"
-                className="text-xs text-white/70 underline decoration-white/20 underline-offset-2"
+                className="min-h-9 py-1 text-sm text-white underline decoration-white/20 underline-offset-2"
                 onClick={() => {
                   void navigator.clipboard.writeText(link).then(
                     () => setCopied(true),
@@ -73,12 +73,12 @@ export function PhoneTab() {
               </button>
             </div>
           ) : (
-            <p className="text-xs leading-5 text-white/50">
+            <p className="text-xs leading-5 text-white/70">
               {onServer ? (initial.richiediCodice ? t.rete.senzaRete : t.rete.primaSalva) : t.rete.linkSulComputer}
             </p>
           )
         ) : (
-          <p className="text-xs leading-5 text-white/50">{t.rete.aperta}</p>
+          <p className="text-xs leading-5 text-white/70">{t.rete.aperta}</p>
         )}
         {/* Only for what is already saved: before saving, the QR would lead where nobody can get in yet. */}
         {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (

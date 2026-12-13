@@ -25,7 +25,7 @@ export function CodingBar() {
       {repo ? (
         <BranchMenu repo={repo} onProblem={setProblem} />
       ) : (
-        repos && <span className="text-xs text-white/50">{words.errors.noRepo}</span>
+        repos && <span className="text-xs text-white/70">{words.errors.noRepo}</span>
       )}
       <LevelSwitch conversationId={conversation.id} level={conversation.codingLevel ?? 'ask'} onProblem={setProblem} />
       {window.lume.kind !== 'remote' && (

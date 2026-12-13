@@ -15,7 +15,7 @@ export function AutomationAlert() {
   ]
   return (
     <div>
-      <span className="mb-1 block text-xs text-white/50">{texts.alert}</span>
+      <span className="mb-1 block text-xs text-white/70">{texts.alert}</span>
       <div className="flex gap-1.5" role="group" aria-label={texts.alert}>
         {choices.map(({ value, label }) => (
           <button
@@ -23,13 +23,13 @@ export function AutomationAlert() {
             type="button"
             aria-pressed={draft.onlyIfChanged === value}
             onClick={() => update('onlyIfChanged', value)}
-            className={`rounded-full px-3 py-1 text-xs ${draft.onlyIfChanged === value ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
+            className={`min-h-9 py-1 rounded-full px-3 text-sm ${draft.onlyIfChanged === value ? 'tono' : 'text-white hover:bg-white/10'}`}
           >
             {label}
           </button>
         ))}
       </div>
-      <p className="mt-1 text-xs leading-5 text-white/50">{texts.alertHelp}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{texts.alertHelp}</p>
     </div>
   )
 }

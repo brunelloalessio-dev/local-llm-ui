@@ -25,7 +25,7 @@ export function RepoRow({ repo, worktrees }: { repo: RepoView; worktrees: RepoVi
 
   return (
     <li>
-      <div className="group flex items-center rounded-lg text-white/90 hover:bg-white/[0.06]">
+      <div className="group flex items-center rounded-lg text-white hover:bg-white/[0.06]">
         <button
           type="button"
           onClick={() => setOpen(!open)}
@@ -35,18 +35,18 @@ export function RepoRow({ repo, worktrees }: { repo: RepoView; worktrees: RepoVi
           <ChevronRight
             size={14}
             aria-hidden="true"
-            className={`shrink-0 text-white/50 transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
+            className={`shrink-0 text-white transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
           />
           {repo.worktreeOf ? (
-            <GitBranch size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-white/60" />
+            <GitBranch size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-white" />
           ) : (
-            <FolderGit2 size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-white/60" />
+            <FolderGit2 size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-white/70" />
           )}
           <span className="min-w-0 flex-1 truncate">
             {repo.name}
-            {repo.worktreeOf && <span className="ml-1 text-micro text-white/50">{words.sidebar.worktree}</span>}
+            {repo.worktreeOf && <span className="ml-1 text-micro text-white/70">{words.sidebar.worktree}</span>}
           </span>
-          <span className="max-w-[45%] shrink-0 truncate text-xs text-white/50">
+          <span className="max-w-[45%] shrink-0 truncate text-xs text-white/70">
             {repo.missing ? words.sidebar.missing : `⎇ ${repo.branch}`}
           </span>
         </button>
@@ -63,7 +63,7 @@ export function RepoRow({ repo, worktrees }: { repo: RepoView; worktrees: RepoVi
               <button
                 type="button"
                 onClick={() => onNewChat(repo.id)}
-                className="press flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-base text-white/60 hover:bg-white/[0.06] hover:text-white md:py-1.5 md:text-sm"
+                className="press flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-base text-white hover:bg-white/[0.06] md:py-1.5 md:text-sm"
               >
                 <Plus size={14} aria-hidden="true" />
                 {words.sidebar.newChat}

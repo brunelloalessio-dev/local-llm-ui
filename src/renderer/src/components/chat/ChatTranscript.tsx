@@ -53,7 +53,7 @@ export function ChatTranscript({ projectName }: { projectName?: string }) {
 
   return (
     <div className="space-y-7 pt-5 md:space-y-9 md:pt-3">
-      {conversation.contestoCompatto && <p className="text-xs leading-5 text-white/50">{labels.summaryKept}</p>}
+      {conversation.contestoCompatto && <p className="text-xs leading-5 text-white/70">{labels.summaryKept}</p>}
       {messagesWithActions(conversation.messages, busy).map((item, index) => (
         <div
           key={item.message.id}

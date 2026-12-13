@@ -9,7 +9,7 @@ export function BranchNote() {
   const { branchNote, labels } = useAnswer()
   if (!branchNote) return null
   return (
-    <p role="status" className="mt-1 px-2 text-xs text-white/50">
+    <p role="status" className="mt-1 px-2 text-xs text-white/70">
       {labels.branchBlocked}
     </p>
   )

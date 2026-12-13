@@ -24,7 +24,7 @@ export function DateBlock({ group }: { group: Group }) {
   })
   return (
     <div {...handlers} className={over ? 'rounded-lg bg-white/10' : undefined}>
-      <div className="px-2.5 pb-1 text-micro font-medium uppercase tracking-wide text-white/50">
+      <div className="px-2.5 pb-1 text-micro font-medium uppercase tracking-wide text-white/70">
         {labels.gruppi[group.id]}
       </div>
       <ul className="space-y-0.5">

@@ -13,7 +13,7 @@ export function RetryEmpty() {
     <button
       type="button"
       onClick={() => commands.onRetryLast()}
-      className="mt-2 rounded-lg px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+      className="min-h-9 py-1 mt-2 rounded-lg px-2 text-sm text-white hover:bg-white/10"
     >
       {labels.retry}
     </button>

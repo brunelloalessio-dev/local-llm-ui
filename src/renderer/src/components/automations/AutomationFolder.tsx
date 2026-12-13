@@ -13,26 +13,26 @@ export function AutomationFolder() {
   if (!draft || (!pick && !draft.folder)) return null
   return (
     <div className="block">
-      <span className="mb-1 block text-xs text-white/50">{texts.folder}</span>
+      <span className="mb-1 block text-xs text-white/70">{texts.folder}</span>
       <div className="flex items-center gap-2">
         {draft.folder && <span className="min-w-0 flex-1 truncate text-white/70">{draft.folder}</span>}
         {pick && (
           <button
             type="button"
             onClick={() => void pick().then((path) => path && update('folder', path))}
-            className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-white/70 hover:bg-white/15"
+            className="min-h-9 py-1 text-sm flex items-center gap-1 rounded-lg bg-white/10 px-3 text-white hover:bg-white/15"
           >
             <FolderOpen size={14} aria-hidden="true" />
             {texts.folderPick}
           </button>
         )}
         {pick && draft.folder && (
-          <button type="button" onClick={() => update('folder', '')} className="text-white/60 hover:text-white">
+          <button type="button" onClick={() => update('folder', '')} className="text-white">
             {texts.folderRemove}
           </button>
         )}
       </div>
-      <p className="mt-1 text-xs leading-5 text-white/50">{texts.folderHelp}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{texts.folderHelp}</p>
     </div>
   )
 }

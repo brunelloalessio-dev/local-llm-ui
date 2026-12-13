@@ -17,7 +17,7 @@ export function TagRow({ conversation }: { conversation: Conversation }) {
   const { onTag } = useRowCommands()
   return (
     <>
-      <DropdownMenu.Label className="px-2.5 py-1 text-micro uppercase tracking-wide text-white/50">
+      <DropdownMenu.Label className="px-2.5 py-1 text-micro uppercase tracking-wide text-white/70">
         {labels.etichetta}
       </DropdownMenu.Label>
       <div className="flex items-center gap-1 px-1.5 pb-1">

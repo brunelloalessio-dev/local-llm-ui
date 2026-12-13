@@ -13,7 +13,7 @@ export function SidebarModeTabs() {
   const coding = useCodingView()
   const tab = (on: boolean) =>
     `press flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-base md:py-1.5 md:text-sm ${
-      coding === on ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'
+      coding === on ? 'bg-white/10 text-white' : 'text-white'
     }`
   return (
     <div role="tablist" className="mb-2 flex gap-1 rounded-xl bg-white/[0.04] p-1">

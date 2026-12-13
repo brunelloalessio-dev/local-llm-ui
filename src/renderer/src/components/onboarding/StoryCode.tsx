@@ -11,7 +11,7 @@ export function StoryCode() {
   const t = useLanguage().testi.news.story
   const rows = [
     <>
-      fioca <span className="ml-1.5 text-white/50">⎇ main · {t.changes}</span>
+      fioca <span className="ml-1.5 text-white/70">⎇ main · {t.changes}</span>
     </>,
     <>&nbsp;&nbsp;├ src/</>,
     <>&nbsp;&nbsp;├ test/</>,
@@ -34,7 +34,7 @@ export function StoryCode() {
         <div className="mt-2 flex gap-1.5 font-sans">
           <span className="rounded-full bg-cream px-2.5 py-0.5 text-cream-ink">{t.apply}</span>
           <span className="rounded-full border border-white/20 px-2.5 py-0.5">{t.remember}</span>
-          <span className="rounded-full px-2.5 py-0.5 text-white/60">{t.no}</span>
+          <span className="rounded-full px-2.5 py-0.5 text-white/70">{t.no}</span>
         </div>
       </div>
     </div>

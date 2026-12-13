@@ -29,12 +29,12 @@ export function ServerUnreachable({
           <UnlitCandle />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{retrying ? labels.looking : labels.off.title}</h1>
-        <p className="mt-3 text-sm leading-6 text-white/50">{waiting ? labels.messageWaits : labels.off.text}</p>
+        <p className="mt-3 text-sm leading-6 text-white/70">{waiting ? labels.messageWaits : labels.off.text}</p>
         <button
           type="button"
           onClick={onRetry}
           disabled={retrying}
-          className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
+          className="min-h-9 py-1 tono mt-5 rounded-full px-4 text-sm font-medium disabled:opacity-40"
         >
           {labels.retry}
         </button>

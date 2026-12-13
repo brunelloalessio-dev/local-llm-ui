@@ -27,7 +27,7 @@ export function ChoiceItem({
       <span className="min-w-0 flex-1">
         <span className="block truncate">{entry.label}</span>
         {entry.hint && entry.hint !== entry.label && (
-          <span className="block truncate text-xs text-white/50">{entry.hint}</span>
+          <span className="block truncate text-xs text-white/70">{entry.hint}</span>
         )}
       </span>
       {chosen && <Check size={14} className="shrink-0 text-cream" />}

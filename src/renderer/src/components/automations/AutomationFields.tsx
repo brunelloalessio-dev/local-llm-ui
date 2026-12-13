@@ -11,7 +11,7 @@ export function AutomationFields() {
   return (
     <>
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{texts.name}</span>
+        <span className="mb-1 block text-xs text-white/70">{texts.name}</span>
         <input
           value={draft.nome}
           maxLength={40}
@@ -21,7 +21,7 @@ export function AutomationFields() {
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{texts.request}</span>
+        <span className="mb-1 block text-xs text-white/70">{texts.request}</span>
         <textarea
           value={draft.richiesta}
           maxLength={4000}
@@ -32,7 +32,7 @@ export function AutomationFields() {
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-white/50">{texts.time}</span>
+        <span className="mb-1 block text-xs text-white/70">{texts.time}</span>
         <input
           type="time"
           value={draft.ora}

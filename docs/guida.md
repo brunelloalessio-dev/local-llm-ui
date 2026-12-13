@@ -33,7 +33,7 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Stu
 ## Scrivere
 
 - **Invio** manda, **Maiusc+Invio** va a capo. **Stop**, o **Esc**, ferma la risposta: quello che è già scritto resta, e **Continua**, sotto la risposta, la riprende da lì.
-- ⌘K (Ctrl+K su Windows e nel browser) apre un riquadro per saltare a una chat, anche da una parola scritta dentro, o a un comando: Nuova chat, Impostazioni, Automazioni, Prime prove. Frecce per scegliere, Invio per aprire, Esc per chiudere.
+- ⌘K (Ctrl+K su Windows e nel browser) apre un riquadro per saltare a una chat, anche da una parola scritta dentro, o a un comando: Nuova chat, Impostazioni, Automazioni, Prime prove. Frecce per scegliere, Invio per aprire, Esc per chiudere. Passando sopra un tasto con la sola icona compare cosa fa, con la sua scorciatoia se ne ha una.
 - Nella finestra, ⌘F (Ctrl+F su Windows) cerca nella chat, il menu **Vista** ingrandisce il testo, e la finestra si riapre dove l'avevi lasciata. Su Windows il menu compare premendo **Alt**.
 - Nel campo del messaggio, la **freccia su** (con il cursore all'inizio) riprende i messaggi già mandati in quella chat, uno alla volta; la **freccia giù** torna avanti, fino a quello che stavi scrivendo.
 - **Una bozza per chat:** quello che stai scrivendo resta nella sua chat anche se ne apri un'altra, e una piccola matita lo segnala nella barra. Resta su quel dispositivo.

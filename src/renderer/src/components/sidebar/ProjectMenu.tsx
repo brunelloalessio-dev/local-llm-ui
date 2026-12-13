@@ -5,6 +5,7 @@ import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
 import { useChatList, useSidebarCommands } from './sidebarState'
+import { Hint } from '../common/Hint'
 
 /**
  * The three dots of a project folder: instructions, rename, and delete with its chats (after a confirmation).
@@ -26,11 +27,13 @@ export function ProjectMenu({ project }: { project: Notebook }) {
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label={labels.azioniProgetto(project.nome)} className={DOTS_BUTTON}>
-          <MoreHorizontal size={16} />
-        </button>
-      </DropdownMenu.Trigger>
+      <Hint text={labels.azioniProgetto(project.nome)}>
+        <DropdownMenu.Trigger asChild>
+          <button type="button" aria-label={labels.azioniProgetto(project.nome)} className={DOTS_BUTTON}>
+            <MoreHorizontal size={16} />
+          </button>
+        </DropdownMenu.Trigger>
+      </Hint>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
           <DropdownMenu.Item className={MENU_ITEM} onSelect={() => onProject(project.id)}>

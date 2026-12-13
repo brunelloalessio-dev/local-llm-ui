@@ -106,12 +106,12 @@ export function FirstTries({
                       aria-label={labels.done}
                     />
                   ) : (
-                    <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white/50" aria-label={labels.todo} />
+                    <Circle size={20} strokeWidth={1.75} className="shrink-0 text-white" aria-label={labels.todo} />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className={`text-sm ${isDone ? 'text-white/50' : 'text-white/90'}`}>{entry.titolo}</p>
+                    <p className={`text-sm ${isDone ? 'text-white/70' : 'text-white'}`}>{entry.titolo}</p>
                     {!isDone && entry.id === 'quaderno' && (
-                      <p className="text-xs leading-5 text-white/50">{entry.aiuto}</p>
+                      <p className="text-xs leading-5 text-white/70">{entry.aiuto}</p>
                     )}
                   </div>
                   {(!isDone || isPhone) && (
@@ -133,16 +133,20 @@ export function FirstTries({
             )
           })}
         </ul>
-        <p className="mt-3 text-xs leading-5 text-white/50">{labels.how}</p>
+        <p className="mt-3 text-xs leading-5 text-white/70">{labels.how}</p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
           {onCheckSetup && (
-            <button type="button" className="underline decoration-white/25 underline-offset-2" onClick={onCheckSetup}>
+            <button
+              type="button"
+              className="text-white underline decoration-white/25 underline-offset-2"
+              onClick={onCheckSetup}
+            >
               {labels.checkSetup}
             </button>
           )}
           <button
             type="button"
-            className="underline decoration-white/25 underline-offset-2"
+            className="text-white underline decoration-white/25 underline-offset-2"
             onClick={() => void window.lume.openExternal(GUIDE_URL)}
           >
             {labels.guide}

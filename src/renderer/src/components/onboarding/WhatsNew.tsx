@@ -54,7 +54,7 @@ export function WhatsNew() {
                   <li
                     key={line.text}
                     style={after(turn++)}
-                    className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white/90"
+                    className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white"
                   >
                     <NewsMark icon={line.icon} />
                     {line.text}
@@ -65,7 +65,7 @@ export function WhatsNew() {
           ))}
         </ol>
         {newsCutOff(t.editions, seen) && (
-          <p style={after(turn)} className="novita relative mt-4 text-center text-xs text-white/60">
+          <p style={after(turn)} className="novita relative mt-4 text-center text-xs text-white/70">
             <button
               type="button"
               onClick={() => void window.lume.openExternal(RELEASES_URL)}
@@ -80,7 +80,7 @@ export function WhatsNew() {
             type="button"
             autoFocus
             onClick={close}
-            className="press rounded-full border border-amber-200/30 bg-amber-200/15 px-10 py-2.5 text-sm font-medium text-amber-100 shadow-[0_0_24px_rgba(231,163,58,0.18)] outline-none transition-colors hover:bg-amber-200/25 focus-visible:ring-2 focus-visible:ring-amber-200/50"
+            className="min-h-9 py-1 press rounded-full border border-amber-200/30 bg-amber-200/15 px-10 text-sm font-medium text-amber-100 shadow-[0_0_24px_rgba(231,163,58,0.18)] outline-none transition-colors hover:bg-amber-200/25 focus-visible:ring-2 focus-visible:ring-amber-200/50"
           >
             {t.ok}
           </button>

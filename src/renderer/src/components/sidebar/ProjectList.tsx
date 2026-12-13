@@ -5,6 +5,7 @@ import { useLanguage } from '../../language'
 import { ProjectFolder } from './ProjectFolder'
 import { useChatList, useSidebarCommands } from './sidebarState'
 import { MAX_PROJECTS } from '../../../../shared/limits'
+import { Hint } from '../common/Hint'
 
 /**
  * The «Projects» heading with the button for a new one, and the folders.
@@ -19,20 +20,22 @@ export function ProjectList({ visible }: { visible: Conversation[] }) {
   return (
     <div>
       <div className="flex items-center justify-between pb-1 pl-2.5 pr-1">
-        <span className="text-micro font-medium uppercase tracking-wide text-white/50">{labels.progetti}</span>
-        <button
-          type="button"
-          onClick={() => onProject('')}
-          // Past the maximum the new one would be lost silently.
-          disabled={projects.length >= MAX_PROJECTS}
-          aria-label={labels.nuovoProgetto}
-          title={projects.length >= MAX_PROJECTS ? labels.troppiProgetti(MAX_PROJECTS) : labels.nuovoProgetto}
-          className="grid h-9 w-9 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-30 md:h-6 md:w-6"
-        >
-          <FolderPlus size={15} strokeWidth={1.75} />
-        </button>
+        <span className="text-micro font-medium uppercase tracking-wide text-white/70">{labels.progetti}</span>
+        <Hint text={projects.length >= MAX_PROJECTS ? labels.troppiProgetti(MAX_PROJECTS) : labels.nuovoProgetto}>
+          <button
+            type="button"
+            onClick={() => onProject('')}
+            // Past the maximum the new one would be lost silently.
+            disabled={projects.length >= MAX_PROJECTS}
+            aria-label={labels.nuovoProgetto}
+
+            className="grid h-9 w-9 place-items-center rounded-md text-white hover:bg-white/10 disabled:opacity-30 md:h-6 md:w-6"
+          >
+            <FolderPlus size={15} strokeWidth={1.75} />
+          </button>
+        </Hint>
       </div>
-      {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/50">{labels.cosEUnProgetto}</p>}
+      {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/70">{labels.cosEUnProgetto}</p>}
       <ul className="space-y-0.5">
         {projects.map((project) => (
           <ProjectFolder

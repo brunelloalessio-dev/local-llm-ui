@@ -145,9 +145,9 @@ export function Connect({ onFound }: { onFound: () => void }) {
           </div>
         )}
         <h1 className="text-2xl font-semibold tracking-tight">{screen.title}</h1>
-        <p className="mt-3 text-sm leading-6 text-white/50">{screen.text}</p>
+        <p className="mt-3 text-sm leading-6 text-white/70">{screen.text}</p>
         {phase === 'safari' && (
-          <a href={HOME_ADDRESS} className="tono mt-5 inline-block rounded-full px-4 py-2 text-sm font-medium">
+          <a href={HOME_ADDRESS} className="min-h-9 py-1 tono mt-5 inline-block rounded-full px-4 text-sm font-medium">
             {labels.open}
           </a>
         )}
@@ -155,14 +155,14 @@ export function Connect({ onFound }: { onFound: () => void }) {
           <button
             type="button"
             onClick={() => void search()}
-            className="tono mt-5 rounded-full px-4 py-2 text-sm font-medium"
+            className="min-h-9 py-1 tono mt-5 rounded-full px-4 text-sm font-medium"
           >
             {phase === 'chiedi' ? labels.allow : unlit && fromComputer ? labels.retry : labels.searchAgain}
           </button>
         )}
-        <InstallButton className="mt-4 rounded-full border border-white/20 px-4 py-2 text-sm text-white/70" />
+        <InstallButton className="min-h-9 py-1 mt-4 rounded-full border border-white/20 px-4 text-sm text-white" />
         {phase !== 'cerco' && (
-          <p className="mt-4 text-xs text-white/50">
+          <p className="mt-4 text-xs text-white/70">
             <a href={HOME_ADDRESS} className="underline decoration-white/20 underline-offset-2">
               lume.local:8787
             </a>

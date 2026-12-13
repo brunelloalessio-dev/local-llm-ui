@@ -33,7 +33,7 @@ export function CalendarSetting() {
       <Toggle name={t.title} note={`${t.text} ${t.firstUse}`}>
         <Switch checked={form.calendarOn} onChange={(on) => set('calendarOn', on)} />
       </Toggle>
-      <p className="px-4 pb-3 text-xs leading-5 text-white/50">{`${t.noWeb} ${t.computerOnly}`}</p>
+      <p className="px-4 pb-3 text-xs leading-5 text-white/70">{`${t.noWeb} ${t.computerOnly}`}</p>
       {/* Always visible, so a person looking for reminders finds it; greyed out until the Calendar is on. */}
       <div className={form.calendarOn ? '' : 'opacity-50'}>
         <Toggle name={t.writeTitle} note={form.calendarOn ? t.writeText : `${t.writeNeedsCalendar} ${t.writeText}`}>
@@ -47,14 +47,14 @@ export function CalendarSetting() {
       <Toggle name={r.title} note={r.text}>
         <Switch checked={form.remindersOn} onChange={(on) => set('remindersOn', on)} />
       </Toggle>
-      <p className="px-4 pb-3 text-xs leading-5 text-white/50">{r.noWeb}</p>
+      <p className="px-4 pb-3 text-xs leading-5 text-white/70">{r.noWeb}</p>
       {form.calendarOn && online && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.online}</p>}
       {form.calendarOn && adHoc && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-xs leading-5 text-amber-100/80">
           <p className="min-w-0 flex-1">{t.adHoc}</p>
           <button
             type="button"
-            className="press rounded-full bg-white/10 px-3 py-1.5 text-white/90"
+            className="min-h-9 py-1 text-sm press rounded-full bg-white/10 px-3 text-white"
             onClick={() => void window.lume.calendarPermission?.openSettings()}
           >
             {t.openSystem}

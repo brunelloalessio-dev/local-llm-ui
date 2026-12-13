@@ -18,7 +18,7 @@ export function PhoneChoice({ selected, onSelect }: { selected: PhoneKind; onSel
           type="button"
           aria-pressed={selected === kind}
           onClick={() => onSelect(kind)}
-          className={`rounded-full px-3 py-1 text-xs ${selected === kind ? 'tono' : 'text-white/60 hover:bg-white/10'}`}
+          className={`min-h-9 py-1 rounded-full px-3 text-sm ${selected === kind ? 'tono' : 'text-white hover:bg-white/10'}`}
         >
           {kind === 'iphone' ? 'iPhone' : 'Android'}
         </button>

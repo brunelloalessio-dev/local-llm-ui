@@ -7,6 +7,7 @@ import { DOTS_BUTTON, MENU, MENU_ITEM } from '../sidebar/menuStyles'
 import { useCoding } from './codingState'
 import { refreshRepos } from './repoStore'
 import { RepoSettingsSheet } from './RepoSettingsSheet'
+import { Hint } from '../common/Hint'
 
 /**
  * The three dots of a repository: its notes and check command, or forget it (only in the window); or
@@ -17,7 +18,9 @@ import { RepoSettingsSheet } from './RepoSettingsSheet'
  * @returns the button and its menu, or nothing on the phone for a repository
  */
 export function RepoMenu({ repo, onProblem }: { repo: RepoView; onProblem: (text: string) => void }) {
-  const words = useLanguage().testi.coding.sidebar
+  const { testi } = useLanguage()
+  const words = testi.coding.sidebar
+  const actions = testi.barra.azioni
   const { run } = useCoding()
   const picker = window.lume.repoFolder
   const [editing, setEditing] = useState(false)
@@ -38,11 +41,13 @@ export function RepoMenu({ repo, onProblem }: { repo: RepoView; onProblem: (text
   return (
     <>
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild>
-          <button type="button" aria-label={repo.name} className={`mr-1 ${DOTS_BUTTON}`}>
-            <MoreHorizontal size={16} />
-          </button>
-        </DropdownMenu.Trigger>
+        <Hint text={actions}>
+          <DropdownMenu.Trigger asChild>
+            <button type="button" aria-label={repo.name} className={`mr-1 ${DOTS_BUTTON}`}>
+              <MoreHorizontal size={16} />
+            </button>
+          </DropdownMenu.Trigger>
+        </Hint>
         <DropdownMenu.Portal>
           <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
             {repo.worktreeOf ? (

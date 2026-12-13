@@ -1,6 +1,7 @@
 // The only implementation of the file rules in AGENTS.md. `npm run controlla` runs it on the whole
 // repository, and the Claude Code hook runs it on the file just written.
 // Idea taken from Truck Track, same author.
+import { designBreaks } from './designRules.mjs'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -279,10 +280,6 @@ const LOOSE_VALUES = [
   ],
   [/\btext-\[\d+(?:\.\d+)?px\]/, 'una misura del testo scritta a mano: usa text-micro, text-xs, code, sm, ui o base'],
   [
-    /(?<!disabled:)(?<!\]:)(?<![\w-])text-white\/(?!(?:50|60|70|90)\b)\d+/,
-    'una trasparenza del testo fuori scala: usa text-white/50, /60, /70, /90 o text-white'
-  ],
-  [
     /(?<!disabled:)(?<![\w-])border-white\/(?!(?:10|20)\b)\d+/,
     'un bordo fuori scala: usa border-white/10 o border-white/20'
   ]
@@ -354,9 +351,10 @@ const EXPLAIN = {
  */
 export function violations(file, source, exceptions = EXCEPTIONS) {
   const allowed = exceptions[file] ?? {}
-  return Object.entries(measure(file, source))
+  const size = Object.entries(measure(file, source))
     .filter(([rule, value]) => (rule === 'name' ? allowed.name !== value : !(value <= allowed[rule])))
     .map(([rule, value]) => `${file}: ${EXPLAIN[rule](value)}`)
+  return [...size, ...designBreaks(file, codeLines(source, file))]
 }
 
 /**

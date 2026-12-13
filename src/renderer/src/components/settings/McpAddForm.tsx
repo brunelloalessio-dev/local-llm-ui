@@ -3,7 +3,7 @@ import { MCP_COMMAND_MAX, MCP_NAME_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { useMcpList } from './mcpList'
 
-const FIELD = 'w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm'
+const FIELD = 'field'
 
 /**
  * The two fields that add a program: a name and the command line.

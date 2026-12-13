@@ -17,9 +17,9 @@ export function LinkRow({ name, note, onClick }: { name: string; note: string; o
     >
       <span>
         {name}
-        <span className="block text-xs leading-5 text-white/50">{note}</span>
+        <span className="block text-xs leading-5 text-white/70">{note}</span>
       </span>
-      <ChevronRight size={16} className="shrink-0 text-white/50" aria-hidden="true" />
+      <ChevronRight size={16} className="shrink-0 text-white" aria-hidden="true" />
     </button>
   )
 }

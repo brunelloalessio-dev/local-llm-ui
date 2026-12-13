@@ -21,7 +21,7 @@ export function UsageDays({ perDay }: { perDay: number[] }) {
           />
         ))}
       </div>
-      <p className="mt-1 text-xs text-white/50">{t.busiestDay(top)}</p>
+      <p className="mt-1 text-xs text-white/70">{t.busiestDay(top)}</p>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { dictationState } from '../../dictation'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { flagLook } from './flagLook'
-import { Hint } from './Hint'
+import { Hint } from '../common/Hint'
 
 /**
  * The microphone button.

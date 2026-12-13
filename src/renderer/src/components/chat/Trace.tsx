@@ -15,7 +15,7 @@ export function Trace({ trace }: { trace: ToolTrace }) {
         </svg>
         <span className="truncate">{trace.label}</span>
       </summary>
-      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs leading-5 text-white/60">
+      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs leading-5 text-white/70">
         {trace.detail}
       </pre>
     </details>

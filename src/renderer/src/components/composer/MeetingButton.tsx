@@ -2,7 +2,7 @@ import { AudioLines } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { flagLook } from './flagLook'
-import { Hint } from './Hint'
+import { Hint } from '../common/Hint'
 import { useMeetingState } from './meetingState'
 
 /**

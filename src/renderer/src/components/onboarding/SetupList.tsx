@@ -4,9 +4,9 @@ import { StatusIcon } from './StatusIcon'
 import type { CheckRow } from './setupRows'
 
 // Button looks: shared shape, highlighted, outlined.
-const button = 'shrink-0 rounded-full px-3 py-1.5 text-xs'
+const button = 'min-h-9 shrink-0 rounded-full px-3 py-1 text-sm'
 const primaryButton = `${button} tono font-medium`
-const outlineButton = `${button} border border-white/20 text-white/70 hover:bg-white/10`
+const outlineButton = `${button} border border-white/20 text-white hover:bg-white/10`
 
 /**
  * The rows of the checklist, the button that checks again and the one that closes the sheet.
@@ -36,8 +36,8 @@ export function SetupList({
             <div className="flex items-start gap-3">
               <StatusIcon status={row.status} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-white/90">{row.title}</p>
-                <p className="selezionabile break-words text-xs leading-5 text-white/60">{row.text}</p>
+                <p className="text-sm text-white">{row.title}</p>
+                <p className="selezionabile break-words text-xs leading-5 text-white/70">{row.text}</p>
               </div>
               {row.action && (
                 <button
@@ -57,7 +57,7 @@ export function SetupList({
         <button
           type="button"
           disabled={checking}
-          className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/70 hover:bg-white/10 disabled:opacity-40"
+          className="min-h-9 py-1 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10 disabled:opacity-40"
           onClick={onRecheck}
         >
           {checking ? labels.checking : labels.recheck}

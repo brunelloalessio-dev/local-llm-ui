@@ -16,12 +16,12 @@ export function CodingGo() {
   const words = useLanguage().testi.coding.header
   if (streaming || !canRetry || !latest || !conversation?.codingPlan || !message.content.trim()) return null
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/70">
       <span>{words.goNote}</span>
       <button
         type="button"
         onClick={() => void onCodingPlan(false).then(() => commands.onFollowUp(words.go))}
-        className="tono flex items-center gap-1.5 rounded-full px-3 py-1.5"
+        className="min-h-9 py-1 text-sm tono flex items-center gap-1.5 rounded-full px-3 "
       >
         <Play size={12} aria-hidden="true" />
         {words.go}

@@ -1,6 +1,7 @@
 import { linguaDa } from '../../../../shared/lingue/index'
-import { LanguageContext } from '../../language'
+import { LanguageContext, useLanguage } from '../../language'
 import { useCloseSheet } from '../common/closeSheet'
+import { Modal } from '../common/Modal'
 import { openInvalidTab, saveSettings } from './settingsSave'
 import { useSettingsForm } from './settingsState'
 import { useSettingsFrame } from './settingsFrame'
@@ -19,6 +20,7 @@ import { useSheetDrag } from './useSheetDrag'
 export function SettingsPanel() {
   const onClose = useCloseSheet()
   const drag = useSheetDrag(onClose)
+  const title = useLanguage().testi.barra.impostazioni
   const frame = useSettingsFrame()
   const { form } = useSettingsForm()
   // From the choice in the sheet, not the saved one: the new language shows right away.
@@ -28,26 +30,26 @@ export function SettingsPanel() {
       <div
         lang={language}
         className="sheet-shade fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6"
-        onMouseDown={onClose}
       >
-        <form
-          ref={drag.panel}
-          className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-raised shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
-          style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
-          onMouseDown={(event) => event.stopPropagation()}
-          onInvalidCapture={(event) => openInvalidTab(event, frame.tab, frame.setTab)}
-          onSubmit={(event) => saveSettings(event, form, frame)}
-        >
-          <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
-            <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
-          </div>
-          <SettingsHeader />
-          <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
-            <SettingsNav />
-            <SettingsPages />
-          </div>
-          <SettingsFooter />
-        </form>
+        <Modal label={title} onClose={onClose}>
+          <form
+            ref={drag.panel}
+            className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-raised shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
+            style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
+            onInvalidCapture={(event) => openInvalidTab(event, frame.tab, frame.setTab)}
+            onSubmit={(event) => saveSettings(event, form, frame)}
+          >
+            <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
+              <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />
+            </div>
+            <SettingsHeader />
+            <div className="flex min-h-0 flex-1 flex-col border-t border-white/10 sm:flex-row">
+              <SettingsNav />
+              <SettingsPages />
+            </div>
+            <SettingsFooter />
+          </form>
+        </Modal>
       </div>
     </LanguageContext.Provider>
   )

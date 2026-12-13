@@ -4,7 +4,7 @@ import { useLanguage } from '../../language'
 const TONE: Record<string, string> = {
   '+': 'bg-emerald-400/10 text-emerald-400',
   '-': 'bg-red-300/10 text-red-300',
-  ' ': 'text-white/70'
+  ' ': 'text-white'
 }
 
 /**
@@ -24,7 +24,7 @@ export function DiffView({ diff, wrap = false }: { diff: string; wrap?: boolean 
         if (folded) {
           const count = Number(folded[2])
           return (
-            <code key={index} className="block py-0.5 pl-12 text-white/50">
+            <code key={index} className="block py-0.5 pl-12 text-white/70">
               {folded[1] === '@' ? words.sameLines(count) : words.moreRows(count)}
             </code>
           )
@@ -38,7 +38,7 @@ export function DiffView({ diff, wrap = false }: { diff: string; wrap?: boolean 
             data-changed={mark === ' ' ? undefined : true}
             className={`flex ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'} ${TONE[mark]}`}
           >
-            <span aria-hidden="true" className="w-10 shrink-0 select-none pr-2 text-right text-white/50">
+            <span aria-hidden="true" className="w-10 shrink-0 select-none pr-2 text-right text-white/70">
               {parts?.[2] ?? ''}
             </span>
             <span className="w-4 shrink-0 select-none">{parts ? mark.trim() : ''}</span>

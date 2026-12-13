@@ -17,8 +17,8 @@ export function Credits({ labels }: { labels: Testi['impostazioni']['crediti'] }
     [labels.sorgente, REPOSITORY]
   ]
   return (
-    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/50">
-      <p className="text-white/60">{labels.creata}</p>
+    <div className="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-5 text-white/70">
+      <p className="text-white/70">{labels.creata}</p>
       <p>{labels.licenzaBreve}</p>
       <p className="flex flex-wrap justify-center gap-x-3">
         {links.map(([name, url]) => (

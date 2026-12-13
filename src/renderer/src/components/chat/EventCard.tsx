@@ -47,7 +47,7 @@ export function EventCard({ message }: { message: UiMessage }) {
     const again = proposal.repeat
     const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
     return (
-      <p className="mt-3 text-xs text-white/50">
+      <p className="mt-3 text-xs text-white/70">
         {card.state === 'added' ? (reminder ? words.reminder.added : file ? words.opened : words.added) : words.dropped}
         {card.state === 'added' && often ? ` ${often}.` : ''}
       </p>
@@ -67,33 +67,33 @@ export function EventCard({ message }: { message: UiMessage }) {
 
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/50">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
+      <p className="text-xs text-white/70">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
       <div className="mt-2 flex items-center gap-3">
         {reminder ? (
           // An empty circle, like the one that is ticked in the Reminders app.
           <span className="ml-3 mr-2 size-6 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
         ) : (
           <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
-            <span className="block text-micro leading-3 tracking-wider text-white/60">{words.months[month - 1]}</span>
+            <span className="block text-micro leading-3 tracking-wider text-white/70">{words.months[month - 1]}</span>
             <span className="block text-2xl leading-7 tabular-nums">{day}</span>
-            <span className="block text-micro leading-3 text-white/60">{weekday}</span>
+            <span className="block text-micro leading-3 text-white/70">{weekday}</span>
           </div>
         )}
         <div className="min-w-0">
           <span className="block break-words text-sm font-medium">{proposal.title}</span>
-          <span className="block text-xs text-white/60">
+          <span className="block text-xs text-white/70">
             {reminder
               ? `${weekday} ${day} ${words.months[month - 1].toLowerCase()}${proposal.allDay ? '' : ` · ${proposal.start.slice(11)}`}`
               : timeLine(proposal, words.allDay)}
             {proposal.location ? ` · ${proposal.location}` : ''}
           </span>
-          <span className="block text-xs text-white/50">
+          <span className="block text-xs text-white/70">
             {reminder ? words.reminder.defaultList : file ? words.fileNote : words.defaultCalendar}
           </span>
         </div>
       </div>
       {proposal.notes && (
-        <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/60">{proposal.notes}</p>
+        <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposal.notes}</p>
       )}
       <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}

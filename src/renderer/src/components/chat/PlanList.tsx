@@ -14,7 +14,7 @@ export function PlanList({ plan, running }: { plan: ReplyPlan; running: boolean 
   const labels = useLanguage().testi.chat
   return (
     <section aria-label={labels.plan} className="mb-3 rounded-xl border border-white/10 px-3 py-2 text-sm leading-6">
-      <p className="text-xs text-white/50">{plan.state === 'proposed' ? labels.planProposed : labels.plan}</p>
+      <p className="text-xs text-white/70">{plan.state === 'proposed' ? labels.planProposed : labels.plan}</p>
       <ol>
         {plan.steps.map((step, index) => {
           const done = index < plan.done
@@ -23,7 +23,7 @@ export function PlanList({ plan, running }: { plan: ReplyPlan; running: boolean 
           return (
             <li
               key={index}
-              className={`flex items-start gap-2 ${done || current ? 'text-white/90' : 'text-white/50'}`}
+              className={`flex items-start gap-2 ${done || current ? 'text-white' : 'text-white/70'}`}
               aria-current={current ? 'step' : undefined}
             >
               <Icon size={14} className="mt-[5px] shrink-0" aria-hidden="true" />

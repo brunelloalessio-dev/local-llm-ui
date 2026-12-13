@@ -30,13 +30,13 @@ export function BranchMenu({ repo, onProblem }: { repo: RepoView; onProblem: (te
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
-            className="app-no-drag press flex min-w-0 items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-xs text-white/90 hover:bg-white/10"
+            className="min-h-9 py-1 app-no-drag press flex min-w-0 items-center gap-1 rounded-full border border-white/20 px-3 text-sm text-white hover:bg-white/10"
           >
             <span className="truncate font-mono">⎇ {repo.branch || '—'}</span>
-            <span className={repo.changes > 0 ? 'shrink-0 text-amber-100/80' : 'shrink-0 text-white/50'}>
+            <span className={repo.changes > 0 ? 'shrink-0 text-amber-100/80' : 'shrink-0 text-white/70'}>
               · {changes}
             </span>
-            <ChevronDown size={13} aria-hidden="true" className="shrink-0 text-white/60" />
+            <ChevronDown size={13} aria-hidden="true" className="shrink-0 text-white" />
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -45,7 +45,7 @@ export function BranchMenu({ repo, onProblem }: { repo: RepoView; onProblem: (te
             sideOffset={6}
             className="z-30 max-h-[min(360px,var(--radix-dropdown-menu-content-available-height))] w-60 overflow-y-auto rounded-xl border border-white/10 bg-overlay p-1 text-sm shadow-xl"
           >
-            <DropdownMenu.Label className="px-2.5 py-1 text-micro uppercase tracking-wide text-white/50">
+            <DropdownMenu.Label className="px-2.5 py-1 text-micro uppercase tracking-wide text-white/70">
               {words.branches}
             </DropdownMenu.Label>
             {repo.branches.map((branch) => (

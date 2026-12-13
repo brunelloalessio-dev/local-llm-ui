@@ -6,7 +6,7 @@ import { CHIP, ToolbarMenu } from './ToolbarMenu'
 import { useAnswer } from './answerView'
 
 /** The most used chips stand out from the others. */
-const STRONG = 'bg-white/10 text-white/90'
+const STRONG = 'bg-white/10 text-white'
 
 /**
  * Under a finished answer: Copy and Retry stand out, then the three ways to redo the last one

@@ -11,7 +11,7 @@ import { ChoiceNameContext } from '../common/choiceName'
 export function ChoiceField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <span className="mb-1 block text-xs text-white/50">{label}</span>
+      <span className="mb-1 block text-xs text-white/70">{label}</span>
       <ChoiceNameContext.Provider value={{ label, wide: true }}>{children}</ChoiceNameContext.Provider>
     </div>
   )

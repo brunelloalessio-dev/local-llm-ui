@@ -5,6 +5,7 @@ import { useLanguage } from '../../language'
 // Sets the worker of pdf.js.
 import '../../textDocument'
 import { ZoomStage } from './ZoomStage'
+import { Hint } from '../common/Hint'
 
 /** Longest side a page is drawn at: sharp enough to zoom in. */
 const PAGE_SIDE = 2200
@@ -53,7 +54,7 @@ export function PdfPages({ data }: { data: Uint8Array }) {
     }
   }, [pdf, page])
 
-  if (broken) return <p className="p-4 text-sm text-white/60">{labels.broken}</p>
+  if (broken) return <p className="p-4 text-sm text-white/70">{labels.broken}</p>
   return (
     <>
       <ZoomStage key={page}>
@@ -61,25 +62,29 @@ export function PdfPages({ data }: { data: Uint8Array }) {
       </ZoomStage>
       {pdf && pdf.numPages > 1 && (
         <div className="flex items-center justify-center gap-3 py-2 text-sm">
-          <button
-            type="button"
-            className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-30"
-            aria-label={labels.previous}
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
+          <Hint text={labels.previous}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={labels.previous}
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </Hint>
           <span>{labels.page(page, pdf.numPages)}</span>
-          <button
-            type="button"
-            className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-30"
-            aria-label={labels.next}
-            disabled={page >= pdf.numPages}
-            onClick={() => setPage(page + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
+          <Hint text={labels.next}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={labels.next}
+              disabled={page >= pdf.numPages}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </Hint>
         </div>
       )}
     </>

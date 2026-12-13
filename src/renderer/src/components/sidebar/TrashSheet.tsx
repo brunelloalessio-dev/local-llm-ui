@@ -35,13 +35,13 @@ export function TrashSheet({ lines, onChange }: { lines: TrashLine[]; onChange: 
   return (
     <Sheet title={words.title} subtitle={words.note}>
       {lines.length === 0 ? (
-        <p className="py-4 text-sm text-white/60">{words.empty}</p>
+        <p className="py-4 text-sm text-white/70">{words.empty}</p>
       ) : (
         <ul className="mt-2 divide-y divide-white/[0.06]">
           {lines.map((line) => (
             <li key={line.id} className="py-3">
               <p className="truncate text-sm">{line.title}</p>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-white/70">
                 {words.messages(line.messages)} · {words.daysLeft(daysLeftInTrash(line.at, now))}
               </p>
               <div className="mt-2 flex gap-2">

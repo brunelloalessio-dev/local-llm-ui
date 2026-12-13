@@ -29,6 +29,12 @@ file, types, tests). Look for what it cannot see:
    order of effects must be as before. A lost `key`, a state that now lives one level lower, a
    function recreated in an effect's dependencies are findings.
 5. **Licence:** headers and the credit line stay; no new dependency without a permissive licence.
+6. **Graphics** (when `.tsx` or `.css` changed, read `.claude/skills/grafica/SKILL.md`): controls
+   36 px with 14 px text, `btn`/`.field` instead of hand-made pills; text is `text-white` for controls
+   and rows, `/70` only for explanations, `/50` only for placeholders; icon-only buttons inside
+   `<Hint>`; dialogs inside `<Modal>`, with no Escape listener of their own; no `title` on a hinted button.
+7. **Reuse** (`.claude/skills/componenti/SKILL.md`): new code that redoes what `common/`, `shared/`
+   or an installed library already does is a finding. Say which one to use.
 
 Do not suggest new features or refactors nobody asked for. Do not claim anything about layout that
 you have not seen: write «to check on screen». If the code is fine, say so.

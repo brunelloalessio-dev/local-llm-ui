@@ -4,6 +4,7 @@ import { FileText, Image as ImageIcon, Plus, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
+import { Hint } from '../common/Hint'
 
 /**
  * The plus button: attaches a photo or documents through the system's file picker.
@@ -61,16 +62,18 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
         }}
       />
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild>
-          <button
-            type="button"
-            disabled={busy}
-            aria-label={labels.allega}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/60 hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
-          >
-            <Plus size={18} strokeWidth={1.75} />
-          </button>
-        </DropdownMenu.Trigger>
+        <Hint text={labels.allega}>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={labels.allega}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/[0.06] disabled:opacity-40"
+            >
+              <Plus size={18} strokeWidth={1.75} />
+            </button>
+          </DropdownMenu.Trigger>
+        </Hint>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
             side="top"

@@ -25,7 +25,7 @@ export function TimerCard({ message }: { message: UiMessage }) {
   }, [running])
   if (!card) return null
   const t = labels.timer
-  if (!running) return <p className="mt-3 text-xs text-white/50">{card.state === 'done' ? t.done : t.cancelled}</p>
+  if (!running) return <p className="mt-3 text-xs text-white/70">{card.state === 'done' ? t.done : t.cancelled}</p>
   const time = new Date(card.dueAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   // A timer for another day says which day: the hour alone would be taken for today.
   const day =
@@ -41,7 +41,7 @@ export function TimerCard({ message }: { message: UiMessage }) {
         <span className="block text-sm font-medium tabular-nums">
           {t.left(Math.max(1, minutesLeft(card.dueAt, now)))}
         </span>
-        <span className="block break-words text-xs text-white/60">
+        <span className="block break-words text-xs text-white/70">
           {card.text ? `${card.text} · ` : ''}
           {t.at(time, day)}
         </span>

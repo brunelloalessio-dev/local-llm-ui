@@ -29,11 +29,7 @@ export function AutomationForm() {
           void save().then((ok) => ok && show(null))
         }}
       >
-        <button
-          type="button"
-          onClick={() => show(null)}
-          className="-ml-1 flex items-center gap-1 text-white/60 hover:text-white"
-        >
+        <button type="button" onClick={() => show(null)} className="-ml-1 flex items-center gap-1 text-white">
           <ChevronLeft size={16} aria-hidden="true" />
           {texts.all}
         </button>

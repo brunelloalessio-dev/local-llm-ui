@@ -20,7 +20,7 @@ export function MeetingBar() {
         <>
           <span className="size-2 shrink-0 animate-pulse rounded-full bg-red-300" aria-hidden="true" />
           <span className="tabular-nums">{words.recording(time)}</span>
-          <span className="hidden min-w-0 flex-1 truncate text-xs text-white/60 md:block">{words.only}</span>
+          <span className="hidden min-w-0 flex-1 truncate text-xs text-white/70 md:block">{words.only}</span>
           <span className="flex-1 md:hidden" />
           <button type="button" onClick={onCancel} className="btn btn-ghost">
             {words.cancel}

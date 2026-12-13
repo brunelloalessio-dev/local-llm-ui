@@ -17,7 +17,7 @@ export function FeedbackReasons() {
   const [saved, setSaved] = useState(false)
   const last = conversation?.messages.at(-1)?.id === message.id
   if (streaming || message.feedback !== 'bad' || !last) return null
-  if (message.feedbackReason) return saved ? <p className="mt-2 text-xs text-white/60">{t.reasonSaved}</p> : null
+  if (message.feedbackReason) return saved ? <p className="mt-2 text-xs text-white/70">{t.reasonSaved}</p> : null
   /** Saves the reason with the mark. */
   const pick = (reason: FeedbackReason) => {
     setSaved(true)
@@ -25,7 +25,7 @@ export function FeedbackReasons() {
   }
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-xs text-white/60">{t.whyBad}</span>
+      <span className="mr-1 text-xs text-white/70">{t.whyBad}</span>
       {FEEDBACK_REASONS.map((reason) => (
         <button key={reason} type="button" className={CHIP} onClick={() => pick(reason)}>
           {t.reasons[reason]}

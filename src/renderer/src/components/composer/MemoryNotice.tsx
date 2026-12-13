@@ -66,7 +66,7 @@ export function MemoryNotice() {
       {conversation.webSearch && (
         <button
           type="button"
-          className="rounded-full bg-white/10 px-2.5 py-1 text-white/90"
+          className="min-h-9 py-1 text-sm rounded-full bg-white/10 px-2.5 text-white"
           onClick={() => {
             onDraft(`${labels.chiediRilettura(pages.join('; '))} ${draft}`)
             answered()
@@ -75,7 +75,7 @@ export function MemoryNotice() {
           {pages.length === 1 ? labels.rileggi : labels.rileggiTutte}
         </button>
       )}
-      <button type="button" className="rounded-full px-2.5 py-1 text-amber-100/80" onClick={answered}>
+      <button type="button" className="min-h-9 py-1 text-sm rounded-full px-2.5 text-amber-100/80" onClick={answered}>
         {labels.vaBene}
       </button>
     </div>

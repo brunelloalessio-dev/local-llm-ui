@@ -14,5 +14,5 @@ export function DraftMark({ chatId }: { chatId: string }) {
   const [has, setHas] = useState(() => Boolean(draftOf(chatId)))
   useEffect(() => onDraftsChange(() => setHas(Boolean(draftOf(chatId)))), [chatId])
   if (!has) return null
-  return <PencilLine size={12} className="shrink-0 text-white/50" role="img" aria-label={label} />
+  return <PencilLine size={12} className="shrink-0 text-white" role="img" aria-label={label} />
 }

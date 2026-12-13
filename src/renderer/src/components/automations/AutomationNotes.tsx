@@ -15,7 +15,7 @@ export function AutomationNotes() {
   const before = saved?.notesBefore
   return (
     <div className="block">
-      <span className="mb-1 flex items-center justify-between text-xs text-white/50">
+      <span className="mb-1 flex items-center justify-between text-xs text-white/70">
         {texts.notes}
         {before && before !== draft.notes && (
           <button type="button" onClick={() => update('notes', before)} className="btn btn-ghost">
@@ -32,7 +32,7 @@ export function AutomationNotes() {
         onChange={(event) => update('notes', event.target.value)}
         className="field resize-y"
       />
-      <p className="mt-1 text-xs leading-5 text-white/50">{texts.notesHelp}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{texts.notesHelp}</p>
     </div>
   )
 }

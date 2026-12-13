@@ -11,6 +11,7 @@ import { MergeList } from './MergeList'
 import { MoveList } from './MoveList'
 import { TagRow } from './TagRow'
 import { useChatList, useRowCommands } from './sidebarState'
+import { Hint } from '../common/Hint'
 
 /**
  * The three dots of a chat: pin, rename, move to a project, add another chat, delete.
@@ -28,11 +29,13 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
   const projects = projectsOf(notebooks)
   return (
     <DropdownMenu.Root onOpenChange={() => setList(null)}>
-      <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label={labels.azioni} className={`mr-1 ${DOTS_BUTTON}`}>
-          <MoreHorizontal size={16} />
-        </button>
-      </DropdownMenu.Trigger>
+      <Hint text={labels.azioni}>
+        <DropdownMenu.Trigger asChild>
+          <button type="button" aria-label={labels.azioni} className={`mr-1 ${DOTS_BUTTON}`}>
+            <MoreHorizontal size={16} />
+          </button>
+        </DropdownMenu.Trigger>
+      </Hint>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"

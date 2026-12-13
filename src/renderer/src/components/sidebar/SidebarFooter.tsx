@@ -50,14 +50,14 @@ export function SidebarFooter() {
       {online && managesMemory && !loaded && model && (
         <p className="px-2 text-xs leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
       )}
-      {online && serverManagesItself && <p className="px-2 text-xs leading-4 text-white/50">{labels.memoriaAltrove}</p>}
+      {online && serverManagesItself && <p className="px-2 text-xs leading-4 text-white/70">{labels.memoriaAltrove}</p>}
       {online && managesMemory && loaded && (
         <button
           type="button"
           onClick={onUnload}
           disabled={unloading || answeringId !== null}
           title={labels.liberaSpiegazione}
-          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-40"
+          className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white hover:bg-white/10 disabled:opacity-40"
         >
           {unloading ? labels.libero : labels.libera}
         </button>
@@ -68,13 +68,13 @@ export function SidebarFooter() {
       <button
         type="button"
         onClick={onOpenSettings}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white hover:bg-white/10"
       >
         <Settings size={15} strokeWidth={1.75} />
         {labels.impostazioni}
       </button>
       <PeerLinks />
-      <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10" />
+      <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white hover:bg-white/10" />
     </div>
   )
 }

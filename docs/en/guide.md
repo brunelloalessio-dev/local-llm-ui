@@ -60,7 +60,7 @@ In the settings you can switch **Server del modello** (Model server) to a server
 ## Writing
 
 - **Enter** sends, **Shift+Enter** starts a new line. The square stop button, or **Esc**, stops the answer: what is already written stays, and **Continua** (Continue) under the answer takes it up from there.
-- ⌘K (Ctrl+K on Windows and in the browser) opens a box to jump to a chat, even by a word written inside it, or to a command: New chat, Settings, Automations, First tries. Arrows to choose, Enter to open, Esc to close.
+- ⌘K (Ctrl+K on Windows and in the browser) opens a box to jump to a chat, even by a word written inside it, or to a command: New chat, Settings, Automations, First tries. Arrows to choose, Enter to open, Esc to close. Hovering a button that has only an icon shows what it does, with its shortcut if it has one.
 - In the app window, ⌘F (Ctrl+F on Windows) searches the chat, the **Vista** (View) menu makes the text bigger, and the window reopens where you left it. On Windows press **Alt** to show the menu.
 - In the message box, the **up arrow** (with the cursor at the start) brings back the messages you already sent in that chat, one at a time; the **down arrow** goes forward again, ending on what you were writing.
 - **A draft per chat:** what you are writing stays in its chat even if you open another one, and a small pencil marks it in the sidebar. It stays on that device.

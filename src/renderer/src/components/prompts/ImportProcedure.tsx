@@ -60,11 +60,11 @@ export function ImportProcedure() {
           setMessage('')
           field.current?.click()
         }}
-        className="press w-full rounded-full border border-white/20 py-2 hover:bg-white/10"
+        className="min-h-9 py-1 text-sm press w-full rounded-full border border-white/20 hover:bg-white/10"
       >
         {texts.importFile}
       </button>
-      {message && <p className="px-2 text-xs leading-5 text-white/60">{message}</p>}
+      {message && <p className="px-2 text-xs leading-5 text-white/70">{message}</p>}
     </div>
   )
 }

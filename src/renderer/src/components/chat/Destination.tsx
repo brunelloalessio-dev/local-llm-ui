@@ -35,7 +35,7 @@ export function Destination({
   return (
     <p
       lang={language}
-      className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/50 sm:pb-0 sm:pt-2"
+      className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/70 sm:pb-0 sm:pt-2"
     >
       <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
       <span className="min-w-0">

@@ -23,7 +23,7 @@ export function RepeatRow({
   const words = useLanguage().testi.calendar.event.repeat
   const names = { ...words, weekly: words.weekly(words.days[weekday]) }
   return (
-    <div className="mt-2 flex items-center gap-2 text-xs text-white/60">
+    <div className="mt-2 flex items-center gap-2 text-xs text-white/70">
       <span aria-hidden="true">{words.label}</span>
       <ChoiceNameContext.Provider value={{ label: words.label }}>
         <Select

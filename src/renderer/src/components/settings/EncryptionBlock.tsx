@@ -25,10 +25,10 @@ export function EncryptionBlock() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{words.title}</span>
-        <p className="mb-2 text-xs leading-5 text-white/50">
+        <p className="mb-2 text-xs leading-5 text-white/70">
           {on ? words.onNote : words.note} {onServer ? words.phoneNote : words.onlyComputer}
         </p>
-        {onServer && status && !status.available && <p className="text-xs text-white/60">{words.unavailable}</p>}
+        {onServer && status && !status.available && <p className="text-xs text-white/70">{words.unavailable}</p>}
         {onServer && status?.available && (
           <div className="flex flex-wrap gap-2">
             {on ? (
@@ -66,7 +66,7 @@ export function EncryptionBlock() {
         )}
         {typing && !on && (
           <div className="mt-3">
-            <p className="mb-2 text-xs leading-5 text-white/60">{words.useNote}</p>
+            <p className="mb-2 text-xs leading-5 text-white/70">{words.useNote}</p>
             <PhraseForm label={words.usePhrase} onDone={() => finished(words.done)} />
           </div>
         )}

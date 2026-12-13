@@ -32,7 +32,7 @@ export function LocalCopies() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{labels.copie}</span>
-        <p className="mb-2 text-xs leading-5 text-white/50">{labels.copieNota}</p>
+        <p className="mb-2 text-xs leading-5 text-white/70">{labels.copieNota}</p>
         <ul className="max-h-48 overflow-y-auto">
           {copies.map((copy) => {
             const title = copy.version
@@ -48,7 +48,7 @@ export function LocalCopies() {
             )
           })}
         </ul>
-        {notice && <p className="mt-1 text-xs text-white/60">{notice}</p>}
+        {notice && <p className="mt-1 text-xs text-white/70">{notice}</p>}
       </div>
     </SettingsGroup>
   )

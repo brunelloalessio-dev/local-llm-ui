@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { useChatChoices, useOpenChat } from './conversation'
+import { Hint } from '../common/Hint'
 
 /**
  * A lock in the bar of the chat: it opens a small box that says, for this chat, what stays on the
@@ -50,15 +51,17 @@ export function PrivacyButton() {
 
   return (
     <div ref={box} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-label={words.button}
-        aria-expanded={open}
-        className="app-no-drag press grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white md:h-9 md:w-9"
-      >
-        <Lock size={18} className={online ? 'text-accent' : ''} />
-      </button>
+      <Hint text={words.button}>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-label={words.button}
+          aria-expanded={open}
+          className="app-no-drag press grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/10 md:h-9 md:w-9"
+        >
+          <Lock size={18} className={online ? 'text-accent' : ''} />
+        </button>
+      </Hint>
       {open && (
         <div
           role="dialog"
@@ -69,7 +72,7 @@ export function PrivacyButton() {
           <ul className="space-y-2">
             {rows.map(([name, value, leaves]) => (
               <li key={name}>
-                <span className="block text-white/50">{name}</span>
+                <span className="block text-white/70">{name}</span>
                 <span className={leaves ? 'text-accent' : 'text-white/70'}>{value}</span>
               </li>
             ))}

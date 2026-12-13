@@ -27,17 +27,17 @@ export function UsageStats() {
   return (
     <div className="px-4 py-3">
       <span className="block">{t.title}</span>
-      <p className="mb-2 text-xs leading-5 text-white/50">{t.note}</p>
+      <p className="mb-2 text-xs leading-5 text-white/70">{t.note}</p>
       <button type="button" onClick={() => void window.lume.leggiUso().then(setSummary)} className="btn btn-outline">
         {t.show}
       </button>
       {summary && (
         <div className="mt-3">
           {summary.rows.length === 0 ? (
-            <p className="text-xs text-white/60">{t.empty}</p>
+            <p className="text-xs text-white/70">{t.empty}</p>
           ) : (
             <>
-              <p className="mb-1 text-xs text-white/50">{t.period(summary.days)}</p>
+              <p className="mb-1 text-xs text-white/70">{t.period(summary.days)}</p>
               <UsageDays perDay={summary.perDay} />
               <p className="mb-2 text-xs text-white/70">
                 {t.total}: {t.answers.toLowerCase()} {summary.rows.reduce((n, row) => n + row.answers, 0)}
@@ -50,7 +50,7 @@ export function UsageStats() {
               <ul className="space-y-2 text-xs leading-5 text-white/70">
                 {summary.rows.map((row) => (
                   <li key={row.model}>
-                    <span className="block break-all text-white/90">{row.model}</span>
+                    <span className="block break-all text-white">{row.model}</span>
                     {row.answers > 0 && (
                       <span className="block">
                         {t.answers}: {row.answers} · {t.seconds}: {row.seconds}
@@ -74,13 +74,13 @@ export function UsageStats() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-white/50">{t.votesNote}</p>
+              <p className="mt-2 text-xs text-white/70">{t.votesNote}</p>
               <button type="button" onClick={() => void reset()} className="btn btn-outline mt-2">
                 {t.reset}
               </button>
             </>
           )}
-          {done && <p className="mt-1 text-xs text-white/60">{done}</p>}
+          {done && <p className="mt-1 text-xs text-white/70">{done}</p>}
         </div>
       )}
     </div>

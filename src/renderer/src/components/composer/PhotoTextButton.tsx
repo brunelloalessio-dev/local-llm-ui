@@ -3,6 +3,7 @@ import { ScanText } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { appendLine } from '../../app/useComposer'
+import { Hint } from '../common/Hint'
 
 /**
  * The small «Aa» button next to an attached photo: reads the text in it with Apple's Vision and adds it to
@@ -33,15 +34,17 @@ export function PhotoTextButton({ photo }: { photo: string }) {
 
   const label = state === 'none' ? labels.nessunTesto : labels.leggiTesto
   return (
-    <button
-      type="button"
-      onClick={() => void readText()}
-      disabled={state === 'busy'}
-      aria-label={label}
-      title={label}
-      className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-40"
-    >
-      <ScanText size={16} />
-    </button>
+    <Hint text={label}>
+      <button
+        type="button"
+        onClick={() => void readText()}
+        disabled={state === 'busy'}
+        aria-label={label}
+
+        className="btn-icon"
+      >
+        <ScanText size={16} />
+      </button>
+    </Hint>
   )
 }

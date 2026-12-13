@@ -21,7 +21,7 @@ export function ContinuedNote() {
   return (
     <section aria-label={labels.continuedRegion} className="entra mx-auto w-full max-w-[760px] shrink-0 px-4 pt-2">
       <div className="rounded-2xl border border-white/10 bg-raised px-4 py-3">
-        <p className="text-sm text-white/90">{labels.continuedFrom(origin.title)}</p>
+        <p className="text-sm text-white">{labels.continuedFrom(origin.title)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {exists && (
             <button type="button" onClick={() => frame.sidebar.rows.onSelect(origin.id)} className="btn btn-outline">

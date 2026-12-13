@@ -50,18 +50,18 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
           <button
             type="button"
             onClick={onCompact}
-            className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/70"
+            className="min-h-9 py-1 shrink-0 rounded-full border border-white/20 px-3 text-sm text-white"
           >
             {labels.compact}
           </button>
         </div>
       )}
       {compactError && <p className="mb-2 px-3 text-xs text-red-300">{computerLine(compactError, labels)}</p>}
-      {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/60">{labels.chatCopied}</p>}
+      {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/70">{labels.chatCopied}</p>}
       {fileError && <p className="mb-2 px-3 text-xs text-red-300">{fileError}</p>}
       {warning && busy && <p className="mb-2 px-3 text-xs text-amber-100/90">{warning}</p>}
       {hint && !busy && (
-        <p className="mb-2 px-3 text-xs text-white/60" role="status">
+        <p className="mb-2 px-3 text-xs text-white/70" role="status">
           {computerLine(hint, labels)}
         </p>
       )}

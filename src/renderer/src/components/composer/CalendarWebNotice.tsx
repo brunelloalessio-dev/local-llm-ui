@@ -46,14 +46,14 @@ export function CalendarWebNotice() {
       <span className="min-w-0 flex-1">{about}</span>
       <button
         type="button"
-        className="rounded-full bg-white/10 px-2.5 py-1 text-white/90"
+        className="min-h-9 py-1 text-sm rounded-full bg-white/10 px-2.5 text-white"
         onClick={() => onWebSearch(false)}
       >
         {labels.spegniWeb}
       </button>
       <button
         type="button"
-        className="rounded-full px-2.5 py-1 text-amber-100/80"
+        className="min-h-9 py-1 text-sm rounded-full px-2.5 text-amber-100/80"
         onClick={() => setSkipped([...skipped, key])}
       >
         {labels.vaBene}

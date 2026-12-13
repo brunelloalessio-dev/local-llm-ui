@@ -24,7 +24,7 @@ export function AttachedPhoto() {
         </div>
       ))}
       {images.length > 1 && (
-        <span className="text-xs text-white/50">{labels.contaFoto(images.length, MAX_PHOTOS)}</span>
+        <span className="text-xs text-white/70">{labels.contaFoto(images.length, MAX_PHOTOS)}</span>
       )}
     </div>
   )

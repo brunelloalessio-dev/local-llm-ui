@@ -53,7 +53,7 @@ export function ProjectSheet({
         }}
       >
         <label className="block">
-          <span className="mb-1 block text-xs text-white/50">{texts.name}</span>
+          <span className="mb-1 block text-xs text-white/70">{texts.name}</span>
           <input
             autoFocus={!project}
             required
@@ -65,7 +65,7 @@ export function ProjectSheet({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-white/50">{texts.instructions}</span>
+          <span className="mb-1 block text-xs text-white/70">{texts.instructions}</span>
           <textarea
             value={instructions}
             maxLength={8000}
@@ -77,17 +77,17 @@ export function ProjectSheet({
         </label>
         {procedures.length > 0 && (
           <div className="block">
-            <span className="mb-1 block text-xs text-white/50">{texts.procedure}</span>
+            <span className="mb-1 block text-xs text-white/70">{texts.procedure}</span>
             <Select
               value={procedures.some((item) => item.id === procedureId) ? procedureId : ''}
               onChange={setProcedureId}
               options={[['', texts.procedureNone], ...procedures.map((item): [string, string] => [item.id, item.nome])]}
             />
-            <span className="mt-1 block text-xs text-white/50">{texts.procedureHint}</span>
+            <span className="mt-1 block text-xs text-white/70">{texts.procedureHint}</span>
           </div>
         )}
         <label className="block">
-          <span className="mb-1 block text-xs text-white/50">{texts.notes}</span>
+          <span className="mb-1 block text-xs text-white/70">{texts.notes}</span>
           <textarea
             value={notes}
             maxLength={20000}
@@ -98,7 +98,7 @@ export function ProjectSheet({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-white/50">{texts.sources}</span>
+          <span className="mb-1 block text-xs text-white/70">{texts.sources}</span>
           <textarea
             value={sources}
             maxLength={2000}
@@ -117,7 +117,7 @@ export function ProjectSheet({
                 if (!result.ok) setFileError(result.errore || texts.fileFailed)
               })
             }}
-            className="text-xs text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white"
+            className="min-h-9 py-1 text-sm text-white underline decoration-white/20 underline-offset-2"
           >
             {texts.openAsFile}
           </button>
@@ -125,7 +125,11 @@ export function ProjectSheet({
         {fileError && <p className="text-xs text-red-300">{fileError}</p>}
         <div className="flex items-center justify-between gap-3 pt-1">
           {project ? (
-            <button type="button" onClick={confirmDelete} className="text-xs text-red-300 hover:text-red-300">
+            <button
+              type="button"
+              onClick={confirmDelete}
+              className="min-h-9 py-1 text-sm text-red-300 hover:text-red-300"
+            >
               {texts.remove}
             </button>
           ) : (

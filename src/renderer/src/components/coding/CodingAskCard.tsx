@@ -46,14 +46,14 @@ export function CodingAskCard({ message }: { message: UiMessage }) {
           ]
         }
       </p>
-      <p className="text-xs text-white/60">
+      <p className="text-xs text-white/70">
         {words.inFolder(ask.where)}
         {ask.path ? ` · ${ask.path}` : ''}
       </p>
       {ask.dangerous && <p className="mt-1 text-xs text-red-300">{words.dangerous}</p>}
       <pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-surface px-3 py-2 text-code leading-5">
         {command ? (
-          <code className="whitespace-pre-wrap break-all text-white/90">$ {ask.command}</code>
+          <code className="whitespace-pre-wrap break-all text-white">$ {ask.command}</code>
         ) : (
           <DiffView diff={ask.diff ?? ''} />
         )}
@@ -75,7 +75,7 @@ export function CodingAskCard({ message }: { message: UiMessage }) {
           {words.no}
         </button>
       </div>
-      {!window_ && <p className="mt-1.5 text-xs text-white/60">{words.phoneOnce}</p>}
+      {!window_ && <p className="mt-1.5 text-xs text-white/70">{words.phoneOnce}</p>}
       {problem && <p className="mt-1.5 text-xs text-red-300">{problem}</p>}
     </div>
   )

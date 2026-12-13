@@ -8,6 +8,7 @@ import { NewChatRow } from './NewChatRow'
 import { SidebarModeTabs } from '../coding/SidebarModeTabs'
 import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
+import { Hint } from '../common/Hint'
 
 /**
  * The top of the sidebar: the name, a new chat, automations, prompts and the search.
@@ -32,14 +33,16 @@ export function SidebarHead() {
           <Mark size={30} />
           <span className="text-2xl font-bold tracking-tight">Fioca</span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={labels.chiudi}
-          className="grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10"
-        >
-          <X size={20} />
-        </button>
+        <Hint text={labels.chiudi}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={labels.chiudi}
+            className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/10"
+          >
+            <X size={20} />
+          </button>
+        </Hint>
       </div>
       <div className="px-3 pb-2">
         <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
@@ -54,7 +57,7 @@ export function SidebarHead() {
               <button
                 type="button"
                 onClick={onAutomations}
-                className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+                className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
               >
                 <Clock size={16} strokeWidth={1.75} />
                 {labels.automazioni}
@@ -63,7 +66,7 @@ export function SidebarHead() {
             <button
               type="button"
               onClick={onPrompts}
-              className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white/70 hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
+              className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
             >
               <BookMarked size={16} strokeWidth={1.75} />
               {all.prompts.title}
@@ -72,13 +75,13 @@ export function SidebarHead() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-              className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white/50 md:hidden"
+              className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-base text-white md:hidden"
             >
               <Search size={14} className="shrink-0" aria-hidden="true" />
               {labels.cercaOComando}
             </button>
             <label className="mt-2 hidden items-center gap-2 md:flex rounded-xl bg-white/[0.04] px-3 py-2 md:rounded-lg md:py-1.5">
-              <Search size={14} className="shrink-0 text-white/50" />
+              <Search size={14} className="shrink-0 text-white" />
               <input
                 value={view.query}
                 onChange={(event) => view.setQuery(event.target.value)}

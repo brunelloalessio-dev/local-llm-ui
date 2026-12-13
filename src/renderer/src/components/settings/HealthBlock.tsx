@@ -19,7 +19,7 @@ export function HealthBlock() {
   /** One row: the name on the left, the value on the right. */
   const row = (name: string, value: string, key = name) => (
     <li key={key} className="flex justify-between gap-4">
-      <span className="text-white/50">{name}</span>
+      <span className="text-white/70">{name}</span>
       <span className="text-right text-white/70">{value}</span>
     </li>
   )
@@ -32,7 +32,7 @@ export function HealthBlock() {
   return (
     <div className="px-4 py-3">
       <span className="block">{words.title}</span>
-      <p className="mb-2 text-xs leading-5 text-white/50">{words.note}</p>
+      <p className="mb-2 text-xs leading-5 text-white/70">{words.note}</p>
       <button
         type="button"
         onClick={() => {
@@ -74,7 +74,7 @@ export function HealthBlock() {
               {words.report}
             </button>
           </div>
-          {done && <p className="mt-1 text-xs text-white/60">{words.copied}</p>}
+          {done && <p className="mt-1 text-xs text-white/70">{words.copied}</p>}
         </div>
       )}
     </div>

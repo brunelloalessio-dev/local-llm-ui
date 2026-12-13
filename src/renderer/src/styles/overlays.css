@@ -207,3 +207,8 @@
     background: white !important;
   }
 }
+
+/* A dialog takes the focus itself when it opens: no ring around the whole panel. */
+[role='dialog']:focus {
+  outline: none;
+}

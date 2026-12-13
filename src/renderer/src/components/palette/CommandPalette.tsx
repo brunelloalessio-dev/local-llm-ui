@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BookMarked, Clock, Keyboard, Plus, Settings, Sparkles } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { isScreenLocked } from '../common/screenLock'
 import { usePrompts } from '../prompts/promptsState'
 import { useChatList, useFooter, useRowCommands, useSidebarCommands } from '../sidebar/sidebarState'
 import { PaletteDialog } from './PaletteDialog'
@@ -39,7 +40,7 @@ export function CommandPalette() {
     const onKey = (event: KeyboardEvent) => {
       const command = mac ? event.metaKey : event.ctrlKey
       if (!command || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
-      if (document.querySelector('.sheet-panel')) return
+      if (isScreenLocked() || document.querySelector('.sheet-panel')) return
       event.preventDefault()
       setOpen((now) => !now)
     }

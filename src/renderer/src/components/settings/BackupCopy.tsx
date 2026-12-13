@@ -24,7 +24,7 @@ export function BackupCopy() {
     <SettingsGroup>
       <div className="px-4 py-3">
         <span className="block">{labels.copia}</span>
-        <p className="mb-2 text-xs leading-5 text-white/50">
+        <p className="mb-2 text-xs leading-5 text-white/70">
           {labels.copiaNota}
           {onServer ? '' : ` ${labels.rimettiSulComputer}`}
         </p>
@@ -50,7 +50,7 @@ export function BackupCopy() {
             }}
           />
         </div>
-        {backupDone && <p className="mt-1 text-xs text-white/60">{backupDone}</p>}
+        {backupDone && <p className="mt-1 text-xs text-white/70">{backupDone}</p>}
         {backupError && <p className="mt-1 text-xs text-red-300">{backupError}</p>}
       </div>
     </SettingsGroup>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
+import { Hint } from '../common/Hint'
 
 /**
  * The «Retry» button of the last answer, with an arrow that opens the models installed on the
@@ -30,7 +31,7 @@ export function RetryMenu() {
       document.removeEventListener('keydown', away)
     }
   }, [open])
-  const button = 'border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 hover:bg-white/15'
+  const button = 'border border-white/20 bg-white/10 min-h-9 px-3 text-sm text-white hover:bg-white/15'
   return (
     <div ref={box} className="relative flex">
       <button
@@ -41,22 +42,24 @@ export function RetryMenu() {
         {labels.retry}
       </button>
       {others.length > 0 && (
-        <button
-          type="button"
-          aria-label={labels.retryWith}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className={`${button} rounded-r-full px-2`}
-        >
-          <ChevronDown size={14} />
-        </button>
+        <Hint text={labels.retryWith}>
+          <button
+            type="button"
+            aria-label={labels.retryWith}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className={`${button} rounded-r-full px-2`}
+          >
+            <ChevronDown size={14} />
+          </button>
+        </Hint>
       )}
       {open && (
         <div
           role="menu"
           className="absolute bottom-full left-0 z-20 mb-1 min-w-48 rounded-xl border border-white/10 bg-overlay p-1 shadow-xl"
         >
-          <p className="px-2 py-1 text-micro text-white/50">{labels.retryWith}</p>
+          <p className="px-2 py-1 text-micro text-white/70">{labels.retryWith}</p>
           {others.map((name) => (
             <button
               key={name}
@@ -66,7 +69,7 @@ export function RetryMenu() {
                 setOpen(false)
                 onRetryLast(name)
               }}
-              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-xs text-white/70 hover:bg-white/10"
+              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-sm text-white hover:bg-white/10"
             >
               {name}
             </button>
