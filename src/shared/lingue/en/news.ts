@@ -5,6 +5,20 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.2.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'In “More”, “Continue from here” opens a new chat that starts from the summary of a long one.'
+        },
+        { icon: 'quick', text: 'Projects can be dragged, renamed and deleted together with their chats.' },
+        {
+          icon: 'search',
+          text: 'An easy-to-read typeface, “Free up space” and “Rebuild the search index” in Settings.'
+        }
+      ]
+    },
+    {
       v: '2.1.0',
       lines: [
         { icon: 'steps', text: 'When an answer goes wrong, a card says what happened and what you can do.' },

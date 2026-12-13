@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.2.0 — 2026-12-13
+
+- **Continua da qui**, in **Altro** sotto una risposta: il modello riassume la chat fino a quel punto e si apre una chat nuova che parte da quel riassunto, con in cima il link alla chat di prima. La vecchia resta com'è, anche con quello che c'era dopo.
+- **Progetti come cartelle complete:** trascina una chat su un progetto per spostarla (o sulle date, per toglierla dal progetto); dai puntini del progetto si **rinomina** e si **elimina con le sue chat**, dopo una conferma che dice quante sono: vanno nel Cestino per 7 giorni. Dal telefono resta **Sposta in**.
+- **Carattere facile da leggere** (Impostazioni › Generali): lettere più semplici e più spazio tra lettere e parole, per la dislessia e per gli occhi stanchi. Vale per dispositivo, senza scaricare niente.
+- **Libera spazio** (Impostazioni › Dati): toglie i file che Fioca ha lasciato nella cartella temporanea, e dice quanto spazio torna. **Rifai l'indice di ricerca** fa rifare alla prossima ricerca per significato i numeri di tutte le chat, anche dei documenti allegati a quelle vecchie.
+- **Un'automazione che dura troppo** (oltre 45 minuti, per esempio con tanti audio) viene fermata: quello che era già scritto resta nella chat.
+
 ## 2.1.0 — 2026-12-13
 
 - **Blocco con Touch ID (Mac):** in **Impostazioni › Sicurezza**, spento di partenza. Nasconde la finestra finché non usi Touch ID o la password del Mac. Si sceglie dopo quanto blocca (solo all'apertura, 1, 5, 15, 30 minuti o 1 ora) e se bloccare anche quando il Mac va in stop; c'è anche «Blocca ora» (⌥⌘L).

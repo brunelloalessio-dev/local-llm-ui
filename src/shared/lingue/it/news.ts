@@ -6,6 +6,20 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.2.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'In «Altro», «Continua da qui» apre una chat nuova che parte dal riassunto di quella lunga.'
+        },
+        { icon: 'quick', text: 'I progetti si trascinano, si rinominano e si eliminano insieme alle loro chat.' },
+        {
+          icon: 'search',
+          text: 'Un carattere facile da leggere, «Libera spazio» e «Rifai l’indice» nelle Impostazioni.'
+        }
+      ]
+    },
+    {
       v: '2.1.0',
       lines: [
         { icon: 'steps', text: 'Quando una risposta va storta, una scheda dice cosa è successo e cosa puoi fare.' },
