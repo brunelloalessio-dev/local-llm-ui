@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.3.0',
+      lines: [
+        { icon: 'search', text: '«Confronta» due documenti allegati e «Modalità lettura» per le risposte lunghe.' },
+        {
+          icon: 'steps',
+          text: 'Menu più corti: «Altro» a gruppi, «Riscrivi», e la scheda «Aspetto» nelle Impostazioni.'
+        },
+        { icon: 'quick', text: 'Promemoria che si ripetono, e il bot Telegram legge foto e file.' },
+        {
+          icon: 'share',
+          text: 'Prima di ogni versione nuova Fioca copia le chat: si rimettono da Impostazioni › Dati.'
+        }
+      ]
+    },
+    {
       v: '2.2.0',
       lines: [
         {

@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## 2.3.0 — 2026-12-13
 
 - **Modalità lettura:** una risposta lunga a tutto schermo, con l'indice dei titoli.
 - **Confronta due documenti:** alleghi due file e vedi cosa è cambiato, senza modello.

@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.3.0',
+      lines: [
+        { icon: 'search', text: '“Compare” two attached documents, and “Reading mode” for long answers.' },
+        { icon: 'steps', text: 'Shorter menus: “More” in groups, “Rewrite”, and an “Appearance” tab in Settings.' },
+        { icon: 'quick', text: 'Reminders that repeat, and the Telegram bot reads photos and files.' },
+        { icon: 'share', text: 'Before every new version Fioca copies your chats: put them back from Settings › Data.' }
+      ]
+    },
+    {
       v: '2.2.0',
       lines: [
         {
