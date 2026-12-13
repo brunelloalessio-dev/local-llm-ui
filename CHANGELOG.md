@@ -5,6 +5,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Prossima versione
 
 - **Il menu «Altro» è più corto:** esportazioni, voto e cose della chat stanno in tre gruppi.
+- **Meno tasti sotto la risposta:** più corta, più lunga, più semplice e traduci stanno in **Riscrivi**.
+- **Impostazioni più in ordine:** testo, tema, movimento e carattere nella nuova scheda **Aspetto**; Calendario, programmi, modifiche ai file e bot Telegram in **Strumenti**.
+- **Menu di una chat più corto:** i progetti si aprono con **Sposta in**.
 - **«Continua da qui»** apre subito la chat nuova, invece di lasciarti su quella vecchia.
 - **Coding:** in Plan una modifica rifiutata non dice più che arriva dal telefono, e non falliscono più le modifiche di un modello che sbaglia i nomi.
 

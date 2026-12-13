@@ -5,6 +5,7 @@ export const impostazioni = {
   salva: 'Salva',
   schede: {
     generali: 'Generali',
+    aspetto: 'Aspetto',
     modello: 'Modello',
     memoria: 'Memoria',
     telefono: 'Telefono',

@@ -7,6 +7,7 @@ export const impostazioni: Testi['impostazioni'] = {
   salva: 'Save',
   schede: {
     generali: 'General',
+    aspetto: 'Appearance',
     modello: 'Model',
     memoria: 'Memory',
     telefono: 'Phone',

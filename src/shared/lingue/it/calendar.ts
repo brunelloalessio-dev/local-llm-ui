@@ -51,7 +51,7 @@ export const calendar = {
     feedTimeout: 'L’indirizzo del calendario non ha risposto in tempo.',
     noHelper: 'Manca il programma che legge il Calendario: aggiorna Fioca.',
     failed: 'Il Calendario non si è letto.',
-    noUrl: 'Manca l’indirizzo del calendario. Si mette dal computer, in Impostazioni › Generali.'
+    noUrl: 'Manca l’indirizzo del calendario. Si mette dal computer, in Impostazioni › Strumenti.'
   },
   /** The card under an answer that proposes an event, and what the computer says when it cannot add it. */
   event: {

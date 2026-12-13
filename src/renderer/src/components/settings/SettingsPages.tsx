@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLanguage } from '../../language'
+import { AppearanceSettings } from './AppearanceSettings'
 import { Credits } from './Credits'
 import { DataTab } from './DataTab'
 import { GeneralTab } from './GeneralTab'
@@ -30,6 +31,7 @@ export function SettingsPages() {
     <div ref={body} className="min-w-0 flex-1 overflow-y-auto p-4 text-sm">
       <SettingsTabContext.Provider value={tab}>
         <GeneralTab />
+        <AppearanceSettings />
         <ModelTab pythonMsg={pythonMsg} setPythonMsg={setPythonMsg} />
         <MemoryTab />
         <ToolsTab />

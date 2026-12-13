@@ -84,6 +84,7 @@ test('a project is made, filled, changed and deleted', async ({ fioca }) => {
 
   // Moving the open chat inside, then closing and opening the folder.
   await list.getByRole('button', { name: 'Azioni conversazione' }).first().click()
+  await window.getByRole('menuitem', { name: 'Sposta in' }).click()
   await window.getByRole('menuitem', { name: 'Casa' }).click()
   const inside = folder.locator('xpath=ancestor::li[1]')
   await expect(inside.getByRole('button', { name: SEEDED_TITLE })).toBeVisible()
@@ -92,6 +93,7 @@ test('a project is made, filled, changed and deleted', async ({ fioca }) => {
   await folder.click()
 
   await inside.getByRole('button', { name: 'Azioni conversazione' }).click()
+  await window.getByRole('menuitem', { name: 'Sposta in' }).click()
   await window.getByRole('menuitem', { name: 'Fuori dai progetti' }).click()
   await expect(list.getByText('Premi + per iniziare.')).toBeVisible()
   await expect(list.getByRole('button', { name: SEEDED_TITLE })).toBeVisible()

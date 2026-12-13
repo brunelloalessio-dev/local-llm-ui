@@ -5,12 +5,18 @@ import { McpAddForm } from './McpAddForm'
 import { McpListContext } from './mcpList'
 import { McpServerBox } from './McpServerBox'
 import { SettingsGroup } from './SettingsGroup'
-import { useSettingsTab } from './settingsState'
+import { isOnServer, useSettingsTab } from './settingsState'
+import { CalendarSetting } from './CalendarSetting'
+import { CalendarFeedSetting } from './CalendarFeedSetting'
+import { TelegramSetting } from './TelegramSetting'
+import { CodeRunSetting } from './CodeRunSetting'
+import { FilesWriteSetting } from './FilesWriteSetting'
 import { TabPanel } from './TabPanel'
 
 /**
- * The Tools tab: the external programs, what each offers with a switch, and how to add one.
- * Changes apply at once, without Save.
+ * The Tools tab: what the model may use on this computer (calendar, programs, file changes,
+ * Telegram), then the external programs, each with a switch, and how to add one.
+ * The external programs apply at once, without Save.
  * ! Only in the computer's window. The programs are started when the tab is first opened.
  *
  * @returns the tab, empty on other devices
@@ -40,6 +46,10 @@ export function ToolsTab() {
   if (!window.lume.mcp) return null
   return (
     <TabPanel id="strumenti">
+      {isOnServer() && (/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />)}
+      {isOnServer() && <CodeRunSetting />}
+      {isOnServer() && <FilesWriteSetting />}
+      {isOnServer() && <TelegramSetting />}
       <McpListContext.Provider value={{ servers, change }}>
         <SettingsGroup>
           <div className="px-4 py-3">

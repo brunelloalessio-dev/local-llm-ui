@@ -75,7 +75,7 @@ export const setup = {
     'Il Mac non lascia leggere il Calendario. In Impostazioni di sistema, Privacy e sicurezza, Calendario, accendi Fioca.',
   whyReminders:
     'Il Mac non lascia leggere i Promemoria. In Impostazioni di sistema, Privacy e sicurezza, Promemoria, accendi Fioca.',
-  whyCalendarAddress: 'Manca l’indirizzo del calendario. In Impostazioni › Generali, incollalo.',
+  whyCalendarAddress: 'Manca l’indirizzo del calendario. In Impostazioni › Strumenti, incollalo.',
   whyOpen: 'Apri Impostazioni'
 }
 

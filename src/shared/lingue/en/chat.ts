@@ -120,6 +120,7 @@ export const chat: typeof model = {
   menuThisChat: 'This chat',
   menuAnswer: 'Answer',
   menuChat: 'Chat',
+  rewrite: 'Rewrite',
   shorter: 'Shorter',
   longer: 'Longer',
   simpler: 'Simpler',

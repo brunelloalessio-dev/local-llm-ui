@@ -56,7 +56,8 @@ test('«Più corta» redoes the answer with the old one and the instruction, and
   const { window, ollama } = fioca
   ollama.replies.push('Un fascio di luce.')
 
-  await window.getByRole('button', { name: 'Più corta' }).click()
+  await window.getByRole('button', { name: 'Riscrivi' }).click()
+  await window.getByRole('menuitem', { name: 'Più corta' }).click()
 
   await expect(window.getByText('Un fascio di luce.')).toBeVisible()
   expect(ollama.questions).toHaveLength(1)
@@ -72,7 +73,8 @@ test('«Traduci» offers the languages and asks for the one picked', async ({ fi
   const { window, ollama } = fioca
   ollama.replies.push('A lens gathers the light.')
 
-  await window.getByRole('button', { name: 'Traduci', exact: true }).click()
+  await window.getByRole('button', { name: 'Riscrivi' }).click()
+  await window.getByRole('menuitem', { name: 'Traduci' }).click()
   await window.getByRole('menuitem', { name: 'English' }).click()
 
   await expect(window.getByText('A lens gathers the light.')).toBeVisible()

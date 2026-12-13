@@ -73,7 +73,7 @@ export const setup: typeof setupModel = {
     'The Mac does not let Fioca read the Calendar. In System Settings, Privacy & Security, Calendars, turn Fioca on.',
   whyReminders:
     'The Mac does not let Fioca read Reminders. In System Settings, Privacy & Security, Reminders, turn Fioca on.',
-  whyCalendarAddress: 'The calendar address is missing. In Settings › General, paste it.',
+  whyCalendarAddress: 'The calendar address is missing. In Settings › Tools, paste it.',
   whyOpen: 'Open Settings'
 }
 

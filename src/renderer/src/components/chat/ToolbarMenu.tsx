@@ -24,11 +24,10 @@ const TOP_BAR_PX = 64
  * anywhere else and on Escape. A line with its own items opens them in the same box, with a way back.
  *
  * @param props.label - the text of the chip
- * @param props.title - the heading shown above the lines, if any
  * @param props.items - the lines: their text and what to do when picked
  * @returns the chip and, while open, its menu
  */
-export function ToolbarMenu({ label, title, items }: { label: string; title?: string; items: ToolbarItem[] }) {
+export function ToolbarMenu({ label, items }: { label: string; items: ToolbarItem[] }) {
   const [open, setOpen] = useState(false)
   const [down, setDown] = useState(false)
   /** Label of the submenu on screen, null for the first level. */
@@ -59,7 +58,7 @@ export function ToolbarMenu({ label, title, items }: { label: string; title?: st
         onClick={() => {
           // ! Measured at the click: the answer may have been scrolled since the last one.
           const top = box.current?.getBoundingClientRect().top ?? Infinity
-          setDown(top < (items.length + (title ? 1 : 0)) * LINE_PX + TOP_BAR_PX)
+          setDown(top < items.length * LINE_PX + TOP_BAR_PX)
           setInside(null)
           setOpen((value) => !value)
         }}
@@ -73,7 +72,6 @@ export function ToolbarMenu({ label, title, items }: { label: string; title?: st
           role="menu"
           className={`absolute left-0 z-20 min-w-56 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
         >
-          {title && <p className="px-2 py-1 text-micro text-white/50">{title}</p>}
           {group && (
             <button
               type="button"

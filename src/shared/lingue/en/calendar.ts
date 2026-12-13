@@ -35,7 +35,7 @@ export const calendar: Testi['calendar'] = {
     feedTimeout: 'The calendar address did not answer in time.',
     noHelper: 'The program that reads the Calendar is missing: update Fioca.',
     failed: 'The Calendar could not be read.',
-    noUrl: 'The calendar address is missing. It is set on the computer, in Settings › General.'
+    noUrl: 'The calendar address is missing. It is set on the computer, in Settings › Tools.'
   },
   event: {
     gone: 'This card is gone.',

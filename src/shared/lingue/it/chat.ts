@@ -130,6 +130,7 @@ export const chat = {
   menuThisChat: 'Questa chat',
   menuAnswer: 'Risposta',
   menuChat: 'Chat',
+  rewrite: 'Riscrivi',
   shorter: 'Più corta',
   longer: 'Più lunga',
   simpler: 'Più semplice',
