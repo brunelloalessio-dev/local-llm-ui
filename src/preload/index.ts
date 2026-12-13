@@ -86,6 +86,16 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   pickCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:copyFolder'),
   icloudCopyFolder: (): Promise<string | null> => ipcRenderer.invoke('copy:icloud'),
   autoCopyStatus: (): Promise<AutoCopyStatus> => ipcRenderer.invoke('copy:status'),
+  lock: {
+    state: () => ipcRenderer.invoke('lock', 'state'),
+    unlock: () => ipcRenderer.invoke('lock', 'unlock'),
+    lockNow: () => ipcRenderer.invoke('lock', 'lockNow'),
+    onChange: (callback: (locked: boolean) => void) => {
+      const listener = (_event: unknown, value: boolean) => callback(value)
+      ipcRenderer.on('lock:changed', listener)
+      return () => ipcRenderer.removeListener('lock:changed', listener)
+    }
+  },
   encryption: {
     status: () => ipcRenderer.invoke('encryption', 'status'),
     newPhrase: () => ipcRenderer.invoke('encryption', 'newPhrase'),

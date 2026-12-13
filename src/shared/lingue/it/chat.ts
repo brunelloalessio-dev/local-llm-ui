@@ -165,6 +165,10 @@ export const chat = {
   pausedLimit: 'Arrivata al limite dei passi.',
   /** The button, and the message it sends. */
   carryOn: 'Continua',
+  pausedError: 'Si è interrotta.',
+  carryOnSummary: 'Riassumi e prosegui',
+  /** The message the button above sends. */
+  carryOnSummaryMessage: 'Riassumi in due righe quello che hai scritto finora, poi prosegui da dove ti sei interrotto.',
   searchFailed: 'La ricerca non è riuscita',
   searched: 'Ho cercato in rete',
   /** A reason that already says Ollama is off, as the computer words it. */

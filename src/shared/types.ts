@@ -1,4 +1,5 @@
-import type { EncryptionResult, EncryptionStatus, NewPhrase, SealedFile } from './encryption'
+import type { SecurityApi } from './securityApi'
+import type { SealedFile } from './encryption'
 import type { CodingAction, CodingAsk, CodingLevel } from './coding'
 import type { SceltaLingua } from './lingue/index'
 import type { QuickShortcut } from './quickShortcut'
@@ -107,6 +108,12 @@ export type Settings = {
   calendarUrl: string
   /** Telegram bot switch. Off by default. ! Only on this computer: the messages pass through Telegram's servers. */
   telegramOn: boolean
+  /** The window locks and opens with Touch ID. Off to start with; only the computer changes it. */
+  lockOn: boolean
+  /** Minutes without use before it locks: one of `LOCK_MINUTES`, 0 is only at start. */
+  lockMinutes: number
+  /** It also locks when the Mac sleeps or the screen locks. Off to start with. */
+  lockOnSleep: boolean
   /** Token of the Telegram bot. ! A secret like the API key: it never goes out to the phone. */
   telegramToken: string
   /** Telegram ids allowed to write to the bot, separated by commas. Anyone else is ignored. */
@@ -186,8 +193,8 @@ export type UiMessage = {
   /** Seconds spent reasoning, for the line above the answer. */
   ragionato?: number
   error?: string
-  /** The answer was cut short and can be carried on: by Stop, or by the limit of rounds. */
-  paused?: 'stopped' | 'limit'
+  /** The answer was cut short and can be carried on: by Stop, by the limit of rounds, or by an error. */
+  paused?: 'stopped' | 'limit' | 'error'
   /** Three possible follow-ups, on the last answer. */
   seguiti?: string[]
   /** Facts proposed for memory, and what was decided about them. */
@@ -456,7 +463,8 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = CardApi &
-  CodingApi & {
+  CodingApi &
+  SecurityApi & {
     getState: () => Promise<PersistedState>
     saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
     ollamaStatus: () => Promise<OllamaStatus>
@@ -577,16 +585,6 @@ export type LumeApi = CardApi &
     icloudCopyFolder: () => Promise<string | null>
     /** When the last weekly copy was made and, if it failed, why. Only the window. */
     autoCopyStatus: () => Promise<AutoCopyStatus>
-    /** Encryption of the chats: only the window of the computer reaches it, never the network. */
-    encryption: {
-      status: () => Promise<EncryptionStatus>
-      newPhrase: () => Promise<NewPhrase>
-      enable: (answers: [string, string]) => Promise<EncryptionResult>
-      usePhrase: (phrase: string) => Promise<EncryptionResult>
-      showPhrase: () => Promise<string[] | null>
-      disable: () => Promise<EncryptionResult>
-      openPasswords: () => Promise<boolean>
-    }
     apriQuaderno: (id: string) => Promise<{ ok: boolean; errore?: string }>
     /** Creates or changes: without an id it is new. From another device only with the code on. */
     salvaAutomazione: (automation: Partial<Automation>) => Promise<AutomationResult>

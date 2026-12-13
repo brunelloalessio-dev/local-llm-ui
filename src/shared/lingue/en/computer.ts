@@ -29,11 +29,13 @@ export const computer: Testi['computer'] = {
     chat: 'Chat',
     newChat: 'New chat',
     settings: 'Settings',
+    lock: 'Lock Fioca',
     window: 'Window',
     minimize: 'Minimise',
     zoom: 'Zoom',
     close: 'Close'
   },
+  lock: { reason: 'unlock Fioca' },
   tray: { running: 'Fioca is on', open: 'Open Fioca', quit: 'Quit', ask: 'Ask Fioca', newChat: 'New chat' },
   save: {
     shareTitle: 'Fioca copy',

@@ -9,6 +9,7 @@ export const impostazioni = {
     memoria: 'Memoria',
     telefono: 'Telefono',
     dati: 'Dati',
+    sicurezza: 'Sicurezza',
     strumenti: 'Strumenti'
   },
   avvio: {

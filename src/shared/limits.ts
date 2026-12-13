@@ -255,3 +255,8 @@ export const EXACT_TEXT_MAX = 100_000
 export const EXACT_JSON_ECHO_MAX = 4000
 /** Most days an exact date calculation may span, so a typo cannot freeze the loop. */
 export const EXACT_DAYS_MAX = 366 * 400
+
+/** Minutes of no use after which Fioca locks. 0 means only when it starts. */
+export const LOCK_MINUTES = [0, 1, 5, 15, 30, 60] as const
+/** The choice the lock starts with once it is switched on. */
+export const LOCK_MINUTES_DEFAULT = 15

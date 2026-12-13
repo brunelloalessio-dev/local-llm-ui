@@ -9,6 +9,7 @@ import { AppOverlay } from './AppOverlay'
 import { useReadyFrame } from './appFrame'
 import { bind, ContextStack } from './ContextStack'
 import { codingHandlers } from './codingHandlers'
+import { LockGate } from '../components/lock/LockGate'
 import { CodingContext } from '../components/coding/codingState'
 
 /**
@@ -48,6 +49,7 @@ export function AppShell() {
           <AppChat />
           <AppOverlay />
         </div>
+        <LockGate />
       </Tooltip.Provider>
     </ContextStack>
   )

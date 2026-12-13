@@ -7,6 +7,7 @@ import { computerTexts } from './language'
 export type MenuActions = {
   checkUpdates: () => void
   send: (name: Command) => void
+  lockNow: () => void
 }
 
 /**
@@ -14,7 +15,7 @@ export type MenuActions = {
  *
  * @param actions what the entries of Fioca's own do
  */
-export function setAppMenu({ checkUpdates, send }: MenuActions): void {
+export function setAppMenu({ checkUpdates, send, lockNow }: MenuActions): void {
   const texts = computerTexts().computer.menu
   const onMac = process.platform === 'darwin'
   const updates: MenuItemConstructorOptions = { label: texts.updates, click: checkUpdates }
@@ -60,7 +61,8 @@ export function setAppMenu({ checkUpdates, send }: MenuActions): void {
       label: texts.chat,
       submenu: [
         { label: texts.newChat, accelerator: 'CmdOrCtrl+N', click: () => send('new-chat') },
-        { label: texts.settings, accelerator: 'CmdOrCtrl+,', click: () => send('settings') }
+        { label: texts.settings, accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
+        ...(onMac ? [{ label: texts.lock, accelerator: 'Alt+CmdOrCtrl+L', click: lockNow }] : [])
       ]
     },
     {

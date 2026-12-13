@@ -1,3 +1,4 @@
+import { LOCK_MINUTES_DEFAULT } from '../../shared/limits'
 import { DEFAULT_MODEL, type PersistedState } from '../../shared/types'
 
 /** The state in memory. These values are placeholders until `loadStore` runs. */
@@ -27,6 +28,9 @@ export let data: PersistedState = {
     apiKey: '',
     calendarUrl: '',
     telegramOn: false,
+    lockOn: false,
+    lockMinutes: LOCK_MINUTES_DEFAULT,
+    lockOnSleep: false,
     telegramToken: '',
     telegramUsers: '',
     retentionDays: 30,

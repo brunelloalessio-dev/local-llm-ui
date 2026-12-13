@@ -14,6 +14,8 @@ import { assistantMessage } from './request'
 export function finishError(emit: Emit, conversation: Conversation, messageId: string, message: string): void {
   const visible = assistantMessage(conversation, messageId)
   visible.error = message
+  // Half an answer survives an error (crash, timeout, memory): it can be carried on.
+  if (visible.content.trim()) visible.paused = 'error'
   saveConversation(conversation)
   emit({
     type: 'error',

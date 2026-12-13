@@ -11,6 +11,7 @@ export const impostazioni: Testi['impostazioni'] = {
     memoria: 'Memory',
     telefono: 'Phone',
     dati: 'Data',
+    sicurezza: 'Security',
     strumenti: 'Tools'
   },
   avvio: {

@@ -2,7 +2,7 @@ import { Play } from 'lucide-react'
 import { useAnswer } from './answerView'
 
 /**
- * Under the last answer, when it was cut short: why it stopped and the button that goes on. The
+ * Under the last answer, when it was cut short (Stop, step limit or an error): why, and the buttons that go on. The
  * button sends a message like any other, shown in the chat. Reads the answer from its context.
  *
  * @returns the line, or nothing
@@ -12,7 +12,13 @@ export function ContinueReply() {
   if (streaming || !canRetry || !latest || !message.paused) return null
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
-      <span>{message.paused === 'limit' ? labels.pausedLimit : labels.pausedStopped}</span>
+      <span>
+        {message.paused === 'limit'
+          ? labels.pausedLimit
+          : message.paused === 'error'
+            ? labels.pausedError
+            : labels.pausedStopped}
+      </span>
       <button
         type="button"
         onClick={() => commands.onFollowUp(labels.carryOn)}
@@ -20,6 +26,13 @@ export function ContinueReply() {
       >
         <Play size={12} aria-hidden="true" />
         {labels.carryOn}
+      </button>
+      <button
+        type="button"
+        onClick={() => commands.onFollowUp(labels.carryOnSummaryMessage)}
+        className="rounded-full px-3 py-1.5 hover:bg-white/10"
+      >
+        {labels.carryOnSummary}
       </button>
     </div>
   )

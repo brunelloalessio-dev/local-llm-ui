@@ -1,6 +1,7 @@
 // The small window that opens with a shortcut, over any app: one line to ask, the answer below.
 import { BrowserWindow, globalShortcut, screen } from 'electron'
 import { join } from 'node:path'
+import { isWindowLocked } from './lock'
 import { quickAccelerator, type QuickShortcut } from '../shared/quickShortcut'
 
 /** Width of the window and the height of the line alone, in pixels. */
@@ -52,6 +53,8 @@ function quickWindow(): BrowserWindow {
 
 /** Shows the window on the screen with the cursor, empty and ready to type; hides it if already open. */
 export function toggleQuick(): void {
+  // ! A locked Fioca does not open the small window: it would answer behind the lock.
+  if (isWindowLocked()) return
   const window = quickWindow()
   if (window.isVisible()) {
     window.hide()

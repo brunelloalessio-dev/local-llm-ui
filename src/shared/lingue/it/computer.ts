@@ -30,11 +30,14 @@ export const computer = {
     chat: 'Conversazione',
     newChat: 'Nuova chat',
     settings: 'Impostazioni',
+    lock: 'Blocca Fioca',
     window: 'Finestra',
     minimize: 'Contrai',
     zoom: 'Zoom',
     close: 'Chiudi'
   },
+  /** The reason the system dialog gives, after «Fioca wants to…». */
+  lock: { reason: 'sbloccare Fioca' },
   tray: { running: 'Fioca è accesa', open: 'Apri Fioca', quit: 'Esci', ask: 'Chiedi a Fioca', newChat: 'Nuova chat' },
   save: {
     shareTitle: 'Copia di Fioca',

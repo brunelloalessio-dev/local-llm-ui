@@ -9,6 +9,7 @@ import { VALID_TIME } from './digest'
 import { isQuickShortcut } from './quickShortcut'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import {
+  LOCK_MINUTES,
   ASK_TEXT_MAX,
   PROCEDURE_ID_MAX,
   AUTO_COPY_FOLDER_MAX,
@@ -137,6 +138,9 @@ const CHECKS: Record<keyof Settings, Check> = {
   apiKey: isString(10_000),
   calendarUrl: isString(CALENDAR_URL_MAX),
   telegramOn: isBoolean,
+  lockOn: isBoolean,
+  lockMinutes: (value) => LOCK_MINUTES.some((minutes) => minutes === value),
+  lockOnSleep: isBoolean,
   telegramToken: isString(TELEGRAM_TOKEN_MAX),
   telegramUsers: isString(TELEGRAM_USERS_MAX),
   retentionDays: isNumber,

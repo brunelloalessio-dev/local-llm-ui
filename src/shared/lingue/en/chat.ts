@@ -155,6 +155,9 @@ export const chat: typeof model = {
   pausedStopped: 'Stopped.',
   pausedLimit: 'Reached the step limit.',
   carryOn: 'Continue',
+  pausedError: 'It was interrupted.',
+  carryOnSummary: 'Summarise and go on',
+  carryOnSummaryMessage: 'Summarise in two lines what you have written so far, then go on from where you stopped.',
   // The computer words it in Italian: in other languages it is replaced.
   ollamaOffReason: () => 'Ollama is not running',
   ollamaOff: (reason) => `Ollama is not running${reason}. Start it and check the URL in Settings.`,

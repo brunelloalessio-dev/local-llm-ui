@@ -10,6 +10,7 @@ import './iphoneScan'
 import './codeDecision'
 import './patchDecision'
 import './encryption'
+import { lockNow, startLock } from './lock'
 import './coding/window'
 import { boundedText } from '../shared/validate'
 import {
@@ -130,7 +131,7 @@ function createWindow(): void {
 
 /** Sets, in the current language, the menu at the top and the one of the notification area. */
 function drawMenus(): void {
-  setAppMenu({ checkUpdates: () => void checkForUpdates(mainWindow, true), send: sendCommand })
+  setAppMenu({ checkUpdates: () => void checkForUpdates(mainWindow, true), send: sendCommand, lockNow })
   if (!tray) return
   const { menu, tooltip } = trayMenu(
     showWindow,
@@ -290,6 +291,7 @@ app.whenReady().then(() => {
   loadStore()
   renewLoginItem(getSettings().apriAllAvvio)
   app.setAboutPanelOptions({ applicationName: 'Fioca' })
+  startLock()
   startRemote()
   createWindow()
   createTray()

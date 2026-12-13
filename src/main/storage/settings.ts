@@ -6,7 +6,8 @@ import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
 import { isQuickShortcut } from '../../shared/quickShortcut'
-import { AUTO_COPY_FOLDER_MAX, TELEGRAM_TOKEN_MAX } from '../../shared/limits'
+import { AUTO_COPY_FOLDER_MAX, LOCK_MINUTES_DEFAULT, TELEGRAM_TOKEN_MAX } from '../../shared/limits'
+import { normalLockMinutes } from '../../shared/lock'
 import { telegramIds } from '../../shared/telegram'
 import { isModelStay } from '../../shared/modelStay'
 import { DEFAULT_MODEL, LIMITS, type PersistedState, type Settings } from '../../shared/types'
@@ -60,6 +61,9 @@ export function defaultSettings(): Settings {
     apiKey: '',
     calendarUrl: '',
     telegramOn: false,
+    lockOn: false,
+    lockMinutes: LOCK_MINUTES_DEFAULT,
+    lockOnSleep: false,
     telegramToken: '',
     telegramUsers: '',
     retentionDays: 30,
@@ -146,6 +150,9 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     apiKey: String(src.apiKey || '').trim(),
     calendarUrl,
     telegramOn: Boolean(src.telegramOn),
+    lockOn: Boolean(src.lockOn),
+    lockMinutes: normalLockMinutes(src.lockMinutes),
+    lockOnSleep: Boolean(src.lockOnSleep),
     telegramToken: String(src.telegramToken || '')
       .trim()
       .slice(0, TELEGRAM_TOKEN_MAX),

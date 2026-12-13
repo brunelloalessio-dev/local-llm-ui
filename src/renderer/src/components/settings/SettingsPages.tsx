@@ -6,6 +6,7 @@ import { GeneralTab } from './GeneralTab'
 import { MemoryTab } from './MemoryTab'
 import { NameNote } from './NameNote'
 import { ModelTab } from './ModelTab'
+import { SecurityTab } from './SecurityTab'
 import { PhoneTab } from './PhoneTab'
 import { ToolsTab } from './ToolsTab'
 import { useSettingsFrame } from './settingsFrame'
@@ -34,6 +35,7 @@ export function SettingsPages() {
         <ToolsTab />
         <PhoneTab />
         <DataTab />
+        <SecurityTab />
       </SettingsTabContext.Provider>
       <NameNote />
       <Credits labels={testi.impostazioni.crediti} />
