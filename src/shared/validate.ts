@@ -38,3 +38,11 @@ export function trimmedText(value: unknown, max: number): string {
 export function oneLine(value: unknown, max: number): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 }
+
+/**
+ * Whether a value is a text, empty included.
+ *
+ * @param value - not trusted
+ * @returns true for a string
+ */
+export const isText = (value: unknown): value is string => typeof value === 'string'

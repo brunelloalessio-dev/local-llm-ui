@@ -1,6 +1,6 @@
 // A photo or a file sent to the Telegram bot, turned into what a chat message carries.
 import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
-import { FILE_MAX } from '../../shared/limits'
+import { FILE_MAX, IMAGE_URL_MAX } from '../../shared/limits'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { oneLine } from '../../shared/validate'
@@ -60,7 +60,10 @@ export async function readTelegramFile(
   if ((file.file_size ?? 0) > FILE_MAX) return 'tooBig'
   const bytes = await download(String(file.file_id))
   if (bytes.byteLength > FILE_MAX) return 'tooBig'
-  if (picture) return { images: [`data:${type};base64,${Buffer.from(bytes).toString('base64')}`] }
+  if (picture) {
+    const url = `data:${type};base64,${Buffer.from(bytes).toString('base64')}`
+    return url.length > IMAGE_URL_MAX ? 'tooBig' : { images: [url] }
+  }
   let raw = ''
   try {
     if (ext === 'pdf') raw = await pdfPlainText(bytes)

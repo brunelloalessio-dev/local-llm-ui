@@ -8,7 +8,14 @@ import { savedContinuation } from './continuation'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 import { TESTI, type Testi } from './lingue/index'
-import { BACKUP_CHATS_MAX, BACKUP_MESSAGES_MAX, BACKUP_TURNS_MAX, MAX_PHOTOS, PROMPT_NAME_MAX } from './limits'
+import {
+  BACKUP_CHATS_MAX,
+  BACKUP_MESSAGES_MAX,
+  BACKUP_TURNS_MAX,
+  MAX_PHOTOS,
+  PROMPT_NAME_MAX,
+  IMAGE_URL_MAX
+} from './limits'
 import { boundedText, cutText, isObject } from './validate'
 
 /** The modes accepted from a backup. */
@@ -81,7 +88,7 @@ function uiMessage(value: unknown): UiMessage | null {
   if (!value || typeof value !== 'object') return null
   const row = value as Partial<UiMessage>
   if ((row.role !== 'user' && row.role !== 'assistant') || typeof row.id !== 'string' || !row.id) return null
-  const image = typeof row.image === 'string' && row.image.length <= 2_000_000 ? row.image : undefined
+  const image = typeof row.image === 'string' && row.image.length <= IMAGE_URL_MAX ? row.image : undefined
   const attachments = attachmentsOf({
     documento: attachment(row.documento),
     documenti: Array.isArray(row.documenti)
@@ -95,7 +102,7 @@ function uiMessage(value: unknown): UiMessage | null {
     image,
     images: Array.isArray(row.images)
       ? row.images
-          .filter((item): item is string => typeof item === 'string' && item.length <= 2_000_000)
+          .filter((item): item is string => typeof item === 'string' && item.length <= IMAGE_URL_MAX)
           .slice(0, MAX_PHOTOS)
       : undefined,
     documento: attachments[0],

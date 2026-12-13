@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { compareDocuments } from '../../../../shared/compareText'
 import { useLanguage } from '../../language'
@@ -21,6 +21,11 @@ export function ComparePanel() {
   const before = open ? documents[0].testo : ''
   const after = open ? documents[1].testo : ''
   const result = useMemo(() => compareDocuments(before, after), [before, after])
+  // ! Closed for good when the two documents go, or the next pair would open it by itself.
+  const gone = openId === COMPARE_PANEL && documents.length !== 2
+  useEffect(() => {
+    if (gone) setOpenId(null)
+  }, [gone, setOpenId])
   if (!open) return null
 
   /** Scrolls to the next or previous place that changed. */

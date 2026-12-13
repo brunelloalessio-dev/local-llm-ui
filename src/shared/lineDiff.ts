@@ -34,14 +34,15 @@ function linesOf(text: string): string[] {
  * @param b - the lines after
  * @param start - number of the first line of both, counted from 1
  * @param startAfter - number of the first line after
+ * @param cells - the most cells of the comparison table
  * @returns the rows of the middle
  */
-function middleRows(a: string[], b: string[], start: number, startAfter: number): Row[] {
+function middleRows(a: string[], b: string[], start: number, startAfter: number, cells: number): Row[] {
   const removedAll = (): Row[] => [
     ...a.map((text, index): Row => ({ mark: '-', number: start + index, text })),
     ...b.map((text, index): Row => ({ mark: '+', number: startAfter + index, text }))
   ]
-  if (!a.length || !b.length || a.length * b.length > COMPARE_CELLS) return removedAll()
+  if (!a.length || !b.length || a.length * b.length > cells) return removedAll()
   const width = b.length + 1
   // Longest common subsequence of every pair of tails.
   const table = new Uint32Array((a.length + 1) * width)
@@ -77,10 +78,11 @@ function middleRows(a: string[], b: string[], start: number, startAfter: number)
  * @param before - the file as it is, empty for a new file
  * @param after - the file as it would be, empty for a deletion
  * @param maxRows - the most rows to show
+ * @param cells - above this many, the middle is not compared line by line
  * @returns the rows, one per line (see the top of this file)
  * @example lineDiff('a\nb\n', 'a\nc\n') // ' 1\ta\n-2\tb\n+2\tc'
  */
-export function lineDiff(before: string, after: string, maxRows = 300): string {
+export function lineDiff(before: string, after: string, maxRows = 300, cells = COMPARE_CELLS): string {
   const a = linesOf(before)
   const b = linesOf(after)
   let head = 0
@@ -92,7 +94,7 @@ export function lineDiff(before: string, after: string, maxRows = 300): string {
     b.slice(from, to).map((text, index): Row => ({ mark: ' ', number: from + index + 1 + shift, text }))
   const rows: Row[] = [
     ...same(0, head, 0),
-    ...middleRows(a.slice(head, a.length - tail), b.slice(head, b.length - tail), head + 1, head + 1),
+    ...middleRows(a.slice(head, a.length - tail), b.slice(head, b.length - tail), head + 1, head + 1, cells),
     ...same(b.length - tail, b.length, 0)
   ]
   return fold(rows, maxRows).join('\n')

@@ -12,3 +12,9 @@ test('a changed sentence inside a long line is one change, and equal texts have 
   assert.match(result.diff, /\+2\tIl prezzo è 1\.350 euro\./)
   assert.equal(compareDocuments(before, before).changes, 0)
 })
+
+test('long documents are still compared, and the count includes the changes past the rows shown', () => {
+  const lines = Array.from({ length: 2500 }, (_, index) => `Riga ${index}.`)
+  const changed = lines.map((line, index) => (index === 10 || index === 2400 ? `${line} nuova` : line))
+  assert.equal(compareDocuments(lines.join('\n'), changed.join('\n')).changes, 2)
+})

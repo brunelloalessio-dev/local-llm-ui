@@ -1,5 +1,6 @@
 // One call of the model in a coding chat: read freely inside the repository; write, delete or run only
 // after a yes (or within what the chat allows), keeping a copy and a record of what was done.
+import { isText } from '../../shared/validate'
 import { randomUUID } from 'crypto'
 import { diffAsText, lineDiff } from '../../shared/lineDiff'
 import {
@@ -319,7 +320,7 @@ function planChange(
   const replaceName = 'sostituisci' in (call.function.arguments || {}) ? 'sostituisci' : 'testo_da_sostituire'
   const replace = arg(call, replaceName)
   // ! Without both, «not found» would mislead and a missing replacement would delete the text.
-  if (!find || !(replaceName in (call.function.arguments || {})))
+  if (!find || !isText((call.function.arguments || {})[replaceName]))
     return {
       label: computerTexts().coding.steps.failed(place.shown),
       detail: errors.editArgs,

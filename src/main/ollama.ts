@@ -143,7 +143,6 @@ const REMINDERS_TOOL_DEF: ToolDef = {
   }
 }
 
-/** The tool that proposes an event for the Calendar. It only draws a card: the user adds it. */
 /** «Every week» and the like, the same for an event and a reminder. */
 const REPEAT_PARAMETER = {
   type: 'string',
@@ -151,6 +150,7 @@ const REPEAT_PARAMETER = {
   description: 'Solo se l’utente chiede che si ripeta, per esempio «ogni lunedì»: allora la data è la prima volta.'
 }
 
+/** The tool that proposes an event for the Calendar. It only draws a card: the user adds it. */
 const EVENT_TOOL_DEF: ToolDef = {
   type: 'function',
   function: {

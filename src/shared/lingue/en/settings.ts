@@ -200,7 +200,7 @@ export const impostazioni: Testi['impostazioni'] = {
     automaticaNonScrive: 'I cannot write to the folder.',
     copie: 'Copies on this computer',
     copieNota:
-      'One a day, the last seven, and one before every new version. Restoring replaces chats and projects; first I copy the ones there are now.',
+      'One a day, the last seven, and one before every new version. Restoring replaces chats and projects; first I copy the ones there are now. Cards already proposed and the link with Telegram chats do not come back.',
     copiePrima: (version: string) => `Before ${version}`,
     copieRipristina: 'Restore',
     copieConferma: (name: string) => `Put back the chats of “${name}”? The current ones are replaced, after a copy.`,

@@ -201,7 +201,7 @@ export const impostazioni = {
     automaticaNonScrive: 'Non riesco a scrivere nella cartella.',
     copie: 'Copie su questo computer',
     copieNota:
-      'Una al giorno, le ultime sette, e una prima di ogni versione nuova. Ripristinare sostituisce chat e progetti; prima ne faccio una di quelle di adesso.',
+      'Una al giorno, le ultime sette, e una prima di ogni versione nuova. Ripristinare sostituisce chat e progetti; prima ne faccio una di quelle di adesso. Le schede già proposte e il collegamento con le chat di Telegram non tornano.',
     copiePrima: (version: string) => `Prima della ${version}`,
     copieRipristina: 'Ripristina',
     copieConferma: (name: string) =>

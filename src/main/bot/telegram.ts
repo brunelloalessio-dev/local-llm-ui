@@ -22,7 +22,7 @@ export type TelegramMessage = TelegramAttachments & {
 /** One item of `getUpdates`. */
 export type TelegramUpdate = { update_id: number; message?: TelegramMessage }
 
-/** The two things the bot asks of Telegram, so a test can stand in for it. */
+/** What the bot asks of Telegram, so a test can stand in for it. */
 export type TelegramApi = {
   /** Sends a text to a chat. */
   send: (chatId: number, text: string) => Promise<void>
@@ -194,7 +194,7 @@ export function telegramApi(token: string, base = process.env.LUME_TELEGRAM_API 
     send: async (chatId: number, text: string) => void (await call('sendMessage', { chat_id: chatId, text })),
     typing: async (chatId: number) => void (await call('sendChatAction', { chat_id: chatId, action: 'typing' })),
     download: async (fileId: string): Promise<Uint8Array> => {
-      const reply = await call('getFile', { file_id: fileId })
+      const reply = await call('getFile', { file_id: fileId }, AbortSignal.timeout(60_000))
       const path = (reply.result as { file_path?: unknown } | undefined)?.file_path
       // ! The path goes into an address with the token: only plain names, never out of the folder.
       if (typeof path !== 'string' || !/^[\w./-]+$/.test(path) || path.includes('..')) throw new Error('Telegram file')

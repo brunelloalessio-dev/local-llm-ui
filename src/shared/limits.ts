@@ -287,3 +287,9 @@ export const PEER_NAME_MAX = 40
 
 /** Rows of the comparison of two documents shown in the panel. */
 export const COMPARE_ROWS_MAX = 1500
+
+/** Lines of one document times lines of the other that are still compared one by one: about 64 MB. */
+export const COMPARE_CELLS_MAX = 16_000_000
+
+/** Characters of a photo kept with a message, as a data URL: a restored copy drops longer ones. */
+export const IMAGE_URL_MAX = 2_000_000
