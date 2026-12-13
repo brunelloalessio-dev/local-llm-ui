@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.1.0',
+      lines: [
+        { icon: 'steps', text: 'When an answer goes wrong, a card says what happened and what you can do.' },
+        { icon: 'search', text: 'In “More”, “What I decided so far” gathers the chat’s decisions and things to do.' },
+        { icon: 'quick', text: 'Every chat keeps its own draft, and Fioca can lock with Touch ID.' },
+        { icon: 'share', text: 'In Settings › Data, “Export my data” writes a folder that opens without Fioca.' }
+      ]
+    },
+    {
       v: '2.0.0',
       lines: [
         {

@@ -66,7 +66,11 @@ export async function runCodingCall(call: OllamaToolCall, context: CodingContext
   const check = repoCheck(context.repo)
   if (check && !outcome.failed && CHANGE_TOOLS.has(call.function.name)) {
     const checked = await command(check, context)
-    if (!checked) return false
+    if (!checked) {
+      // ! The change is already applied: its answer stays in the chat even when Stop came during the check.
+      context.conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
+      return false
+    }
     showStep(checked, context)
     answer += `\n\nControllo dopo la modifica («${check}»):\n${checked.answer}`
   }

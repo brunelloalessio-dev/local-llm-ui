@@ -8,16 +8,19 @@ import type { useComposer } from './useComposer'
  *
  * @param composer - the message box
  * @param activeId - the chat on screen, null when none
+ * @param keep - false for a temporary chat: its text is never written down
  */
-export function useChatDrafts(composer: ReturnType<typeof useComposer>, activeId: string | null): void {
+export function useChatDrafts(composer: ReturnType<typeof useComposer>, activeId: string | null, keep: boolean): void {
   const shown = useRef<string | null>(null)
+  const keeping = useRef(keep)
+  keeping.current = keep
   const { draft, setDraft } = composer
   useEffect(() => {
     const previous = shown.current
     if (previous === activeId) return
     shown.current = activeId
     if (!activeId) return
-    const saved = draftOf(activeId)
+    const saved = keep ? draftOf(activeId) : ''
     if (saved) setDraft(saved)
     // ! Only the text left by the chat just closed goes away: a text written in by a first try or a
     // ! prompt, just before the new chat opened, stays in the box.
@@ -25,6 +28,7 @@ export function useChatDrafts(composer: ReturnType<typeof useComposer>, activeId
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- only when the chat on screen changes
   }, [activeId])
   useEffect(() => {
-    if (shown.current) keepDraft(shown.current, draft)
+    // * A temporary chat leaves nothing behind, not even its unsent text.
+    if (shown.current && keeping.current) keepDraft(shown.current, draft)
   }, [draft])
 }

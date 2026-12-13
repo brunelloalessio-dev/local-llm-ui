@@ -4,13 +4,13 @@
  * The release whose news the lines tell. Change it together with the lines, only when a release has
  * something worth showing: whoever already saw this edition is not shown it again.
  */
-export const NEWS_EDITION = '2.0.0'
+export const NEWS_EDITION: string = '2.1.0'
 
 /**
  * The one edition told as a story of cards instead of the timeline: 2.0. When `NEWS_EDITION` moves on,
  * the timeline comes back by itself.
  */
-export const NEWS_STORY = '2.0.0'
+export const NEWS_STORY: string = '2.0.0'
 
 /** Where each device keeps the last edition it saw. */
 export const NEWS_KEY = 'lume-novita'

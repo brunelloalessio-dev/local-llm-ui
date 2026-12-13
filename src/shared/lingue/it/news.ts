@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.1.0',
+      lines: [
+        { icon: 'steps', text: 'Quando una risposta va storta, una scheda dice cosa è successo e cosa puoi fare.' },
+        { icon: 'search', text: 'In «Altro», «Cosa ho deciso finora» raccoglie decisioni e cose da fare della chat.' },
+        { icon: 'quick', text: 'Ogni chat tiene la sua bozza, e Fioca si può bloccare con Touch ID.' },
+        {
+          icon: 'share',
+          text: 'In Impostazioni › Dati, «Esporta i miei dati» scrive una cartella che si apre senza Fioca.'
+        }
+      ]
+    },
+    {
       v: '2.0.0',
       lines: [
         {

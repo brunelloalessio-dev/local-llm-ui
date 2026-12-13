@@ -24,7 +24,7 @@ ipcMain.handle('data:export', async (event): Promise<{ ok: boolean; path?: strin
   try {
     for (const file of exportFiles(getState(), texts.files)) {
       const path = join(folder, file.path)
-      mkdirSync(dirname(path), { recursive: true })
+      mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
       writeFileSync(path, file.text, { encoding: 'utf8', mode: 0o600 })
     }
     return { ok: true, path: folder }

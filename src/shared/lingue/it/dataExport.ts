@@ -1,7 +1,7 @@
 // «Esporta i miei dati»: the button in Settings › Data and the words of the folder it writes.
 export const dataExport = {
   title: 'Esporta i miei dati',
-  note: 'Una cartella che si apre anche senza Fioca: una pagina per chat, progetti, istruzioni, automazioni e impostazioni, senza chiavi né token. Non serve per rimettere le chat: per quello c’è la copia qui sopra.',
+  note: 'Una cartella che si apre anche senza Fioca: una pagina per chat, progetti, istruzioni, automazioni e impostazioni, senza chiavi né token. È in chiaro, anche con le chat cifrate. Non serve per rimettere le chat: per quello c’è la copia qui sopra.',
   button: 'Esporta…',
   pick: 'Scegli dove mettere la cartella',
   /** @param path Where the folder was written. */

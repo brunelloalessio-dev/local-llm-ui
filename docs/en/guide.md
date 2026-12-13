@@ -283,7 +283,7 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 - One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
 - In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
-- In Settings › Data, **Esporta i miei dati** (Export my data) writes a folder that opens without Fioca too: one page per chat, plus projects, instructions, automations and settings. Keys, tokens and secret addresses are left out. It is not for restoring chats: the copy is for that.
+- In Settings › Data, **Esporta i miei dati** (Export my data) writes a folder that opens without Fioca too: one page per chat, plus projects, instructions, automations and settings. Keys, tokens and secret addresses are left out; the folder is not encrypted, even when your chats are. It is not for restoring chats: the copy is for that.
 
 ## Asking from other apps, on the computer
 

@@ -3,7 +3,7 @@ import type { dataExport as model } from '../it/dataExport'
 
 export const dataExport: typeof model = {
   title: 'Export my data',
-  note: 'A folder that opens even without Fioca: one page per chat, projects, prompts, automations and settings, without keys or tokens. It is not for restoring chats: the copy above is for that.',
+  note: 'A folder that opens even without Fioca: one page per chat, projects, prompts, automations and settings, without keys or tokens. It is not encrypted, even when your chats are. It is not for restoring chats: the copy above is for that.',
   button: 'Export…',
   pick: 'Choose where to put the folder',
   done: (path) => `Done: ${path}`,
