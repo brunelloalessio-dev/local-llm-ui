@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## 2.1.0 — 2026-12-13
 
 - **Blocco con Touch ID (Mac):** in **Impostazioni › Sicurezza**, spento di partenza. Nasconde la finestra finché non usi Touch ID o la password del Mac. Si sceglie dopo quanto blocca (solo all'apertura, 1, 5, 15, 30 minuti o 1 ora) e se bloccare anche quando il Mac va in stop; c'è anche «Blocca ora» (⌥⌘L).
 - **Una risposta interrotta da un errore** ora offre «Continua» e «Riassumi e prosegui».
