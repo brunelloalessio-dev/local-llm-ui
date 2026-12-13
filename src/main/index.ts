@@ -97,7 +97,9 @@ function createWindow(): void {
   const window = mainWindow
   window.once('ready-to-show', () => {
     if (previous?.massimizzata) window.maximize()
-    window.show()
+    // ! The tests set this: the window is never shown, so a run cannot come in front of what the
+    // ! person is doing. It still loads and answers to the test (Playwright drives it by script).
+    if (!process.env.LUME_NO_FOCUS) window.show()
   })
   window.on('close', () => saveBounds(window))
   // A closed window cannot be used again: the menu and notifications open another.

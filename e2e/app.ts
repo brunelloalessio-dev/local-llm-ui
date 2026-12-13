@@ -144,6 +144,9 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
  */
 function launch(folder: string, port: number): Promise<ElectronApplication> {
   const env = { ...process.env, LUME_DATI: folder, LUME_PORTA: String(port) } as Record<string, string>
+  // The window is never shown: a local run lets the person keep working.
+  // `E2E_FOCUS=1` shows it again, to watch a test.
+  if (!process.env.E2E_FOCUS) env.LUME_NO_FOCUS = '1'
   // Set by some editors: Electron would start as plain Node.
   delete env.ELECTRON_RUN_AS_NODE
   // The Linux machines of GitHub do not allow the Chromium sandbox.
