@@ -53,8 +53,16 @@ export const OPERATIONS = {
   ripristinaConversazione: { metodo: 'POST', percorso: '/api/conversations/ripristina', corpo: fields('id') },
   fissaConversazione: { metodo: 'POST', percorso: '/api/conversations/fissa', corpo: fields('id', 'fissata') },
   diramaChat: { metodo: 'POST', percorso: '/api/conversations/dirama', corpo: fields('id', 'messageId') },
+  rinominaProgetto: { metodo: 'POST', percorso: '/api/progetti/rinomina', corpo: fields('id', 'name') },
+  eliminaProgetto: { metodo: 'POST', percorso: '/api/progetti/elimina', corpo: fields('id', 'withChats') },
   rewindLastTurn: { metodo: 'POST', percorso: '/api/conversations/rewind', corpo: fields('id') },
   compattaChat: { metodo: 'POST', percorso: '/api/conversations/compatta', corpo: fields('id'), attesa: 900_000 },
+  continuaDaQui: {
+    metodo: 'POST',
+    percorso: '/api/conversations/continua',
+    corpo: fields('id', 'messageId'),
+    attesa: 900_000
+  },
   estraiDecisioni: { metodo: 'POST', percorso: '/api/conversations/decisioni', corpo: fields('id'), attesa: 300_000 },
   decidiMemoria: {
     metodo: 'POST',

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { ContinuedNote } from './ContinuedNote'
 import { NewChatLight } from './NewChatLight'
 import { SnapshotBeforeSwitch, type ChatSnapshot } from './SnapshotBeforeSwitch'
 import { ChatToolbar } from './ChatToolbar'
@@ -83,6 +84,7 @@ export function ChatPane({
           <HomeScreenHint />
           {expiryNotice}
           <NoteTidyNotice />
+          <ContinuedNote />
           <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
           <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
             <div ref={scroller} className="phone-scroll flex-1 overflow-y-auto" onScroll={onScroll}>

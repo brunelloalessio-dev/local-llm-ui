@@ -41,6 +41,10 @@ export type SidebarCommands = {
   onNewIn: (projectId: string) => void
   /** Opens the instructions of a project; an empty id creates one. */
   onProject: (id: string) => void
+  /** Gives a project a new name. */
+  onRenameProject: (id: string, name: string) => void
+  /** Deletes a project; with `withChats` its chats go to the bin too. */
+  onDeleteProject: (id: string, withChats: boolean) => void
   /** Opens the automations; absent to hide the entry. */
   onAutomations?: () => void
   /** Closes the drawer on a phone. */

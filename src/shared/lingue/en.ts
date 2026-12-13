@@ -24,6 +24,7 @@ import { encryption } from './en/encryption'
 import { lock } from './en/lock'
 import { reliability } from './en/reliability'
 import { dataExport } from './en/dataExport'
+import { dataCare } from './en/dataCare'
 import { peers } from './en/peers'
 import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
@@ -45,6 +46,7 @@ export const en: Testi = {
   lock,
   reliability,
   dataExport,
+  dataCare,
   peers,
   code,
   coding,

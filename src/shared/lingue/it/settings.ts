@@ -49,7 +49,11 @@ export const impostazioni = {
     movimento: 'Movimento',
     movimentoNota: '«Meno» spegne le animazioni, anche se il sistema non lo chiede.',
     delSistema: 'Come il sistema',
-    meno: 'Meno'
+    meno: 'Meno',
+    carattere: 'Carattere',
+    carattereNota:
+      '«Facile da leggere» usa lettere più semplici con più spazio tra lettere e parole: aiuta con la dislessia e con gli occhi stanchi.',
+    facile: 'Facile da leggere'
   },
   controlla: {
     nome: 'Controlla che sia tutto a posto',

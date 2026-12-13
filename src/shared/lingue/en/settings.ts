@@ -51,7 +51,11 @@ export const impostazioni: Testi['impostazioni'] = {
     movimento: 'Movement',
     movimentoNota: '“Less” turns animations off, even if the system does not ask for it.',
     delSistema: 'Like the system',
-    meno: 'Less'
+    meno: 'Less',
+    carattere: 'Typeface',
+    carattereNota:
+      '“Easy to read” uses plainer letters with more space between letters and words: it helps with dyslexia and tired eyes.',
+    facile: 'Easy to read'
   },
   controlla: {
     nome: 'Check that everything works',

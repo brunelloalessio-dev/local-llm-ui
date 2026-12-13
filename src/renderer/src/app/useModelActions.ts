@@ -73,5 +73,30 @@ export function useModelActions({
     }
   }
 
-  return { unloading, unload, compacting, compactError, compact }
+  /**
+   * «Continue from here»: summarises the chat up to a message and opens a new chat that starts from
+   * that summary. It is shown like the compaction: a status line while the model writes.
+   *
+   * @param messageId the last message that goes into the summary
+   */
+  async function continueFrom(messageId: string) {
+    if (!active || streaming || compacting) return
+    setCompactError('')
+    setCompacting(true)
+    setActivity('Riassumo la chat…')
+    try {
+      const result = await window.lume.continuaDaQui(active.id, messageId)
+      mergeSnapshot(result.state)
+      if (!result.ok) setCompactError(result.errore || 'Non riesco a riassumere.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Non riesco a riassumere.'
+      if (window.lume.kind === 'remote' && saysUnreachable(message)) setDisconnected(true)
+      else setCompactError(message)
+    } finally {
+      setCompacting(false)
+      setActivity('')
+    }
+  }
+
+  return { unloading, unload, compacting, compactError, compact, continueFrom }
 }

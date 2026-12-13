@@ -75,6 +75,8 @@ export type ChatCommands = {
   onRewriteLast: (kind: Rewrite['kind'], language?: string) => void
   /** Copies the chat up to the given answer into a new chat. */
   onBranch: (messageId: string) => void
+  /** Summarises the chat up to the given message and opens a new chat that starts from the summary. */
+  onContinue: (messageId: string) => void
   /** Sends a suggested follow-up. */
   onFollowUp: (text: string) => void
   /** Sends a question about a selected passage. */

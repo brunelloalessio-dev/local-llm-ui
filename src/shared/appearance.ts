@@ -12,12 +12,14 @@ export type TextSize = 'small' | 'normal' | 'large'
 export type ThemeChoice = 'auto' | 'dark' | 'light'
 /** `system` follows the "reduce motion" setting of the device; `less` always switches movement off. */
 export type MotionChoice = 'system' | 'less'
+/** `easy` is a plainer typeface with more air between letters and words, easier on tired eyes and for dyslexia. */
+export type FontChoice = 'normal' | 'easy'
 
 /** What the person chose about the look of the page. */
-export type Appearance = { text: TextSize; theme: ThemeChoice; motion: MotionChoice }
+export type Appearance = { text: TextSize; theme: ThemeChoice; motion: MotionChoice; font: FontChoice }
 
 /** Dark and system motion, as before this setting existed. */
-export const DEFAULT_APPEARANCE: Appearance = { text: 'normal', theme: 'dark', motion: 'system' }
+export const DEFAULT_APPEARANCE: Appearance = { text: 'normal', theme: 'dark', motion: 'system', font: 'normal' }
 
 /** Key under which the choice is kept in the browser of each device. */
 export const APPEARANCE_KEY = 'lume-aspetto'
@@ -27,7 +29,7 @@ export const APPEARANCE_KEY = 'lume-aspetto'
  *
  * @param raw the saved text, if any
  * @returns a complete choice
- * @example parseAppearance('{"theme":"light"}') // { text: 'normal', theme: 'light', motion: 'system' }
+ * @example parseAppearance('{"theme":"light"}') // { text: 'normal', theme: 'light', motion: 'system', font: 'normal' }
  */
 export function parseAppearance(raw: string | null): Appearance {
   let data: unknown
@@ -43,7 +45,8 @@ export function parseAppearance(raw: string | null): Appearance {
   return {
     text: pick(source.text, ['small', 'normal', 'large'], DEFAULT_APPEARANCE.text),
     theme: pick(source.theme, ['auto', 'dark', 'light'], DEFAULT_APPEARANCE.theme),
-    motion: pick(source.motion, ['system', 'less'], DEFAULT_APPEARANCE.motion)
+    motion: pick(source.motion, ['system', 'less'], DEFAULT_APPEARANCE.motion),
+    font: pick(source.font, ['normal', 'easy'], DEFAULT_APPEARANCE.font)
   }
 }
 

@@ -2,10 +2,10 @@ import { powerSaveBlocker } from 'electron'
 import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
 import { withoutCalendar } from '../../shared/calendar'
 import { externalService } from '../../shared/modelLocation'
-import { textToSummarize, turnsFromSummary } from '../../shared/summary'
-import type { Settings } from '../../shared/types'
+import { isSummary, textToSummarize, turnsFromSummary } from '../../shared/summary'
+import type { OllamaMessage, Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
-import { getConversation, getSettings, saveConversation } from '../store'
+import { createConversation, getConversation, getSettings, saveConversation } from '../store'
 import { isWriting } from './running'
 import { computerTexts } from '../language'
 
@@ -113,5 +113,98 @@ export async function compactConversation(
   fresh.contestoCompatto = true
   delete fresh.contestoToken
   saveConversation(fresh)
+  return { ok: true }
+}
+
+/**
+ * The chat up to one message, as plain text for the summary. The messages on screen are used (they
+ * stay whole even after a compaction), with the earlier summary in front when there is one.
+ *
+ * @param messages - the messages from the start of the chat to the chosen one
+ * @param transcript - what the model had, to find an earlier summary
+ * @returns the text to summarise
+ */
+function textUpTo(messages: { role: string; content: string }[], transcript: OllamaMessage[]): string {
+  const earlier = transcript[0] && isSummary(transcript[0], 0) ? [transcript[0]] : []
+  const turns: OllamaMessage[] = [
+    ...earlier,
+    ...messages
+      .filter((message) => message.content.trim())
+      .map((message) => ({
+        role: message.role === 'user' ? ('user' as const) : ('assistant' as const),
+        content: message.content
+      }))
+  ]
+  return textToSummarize(turns)
+}
+
+/**
+ * «Continue from here»: summarises the chat up to one message and opens a new chat that starts from
+ * that summary. The original is not touched, and what came after the message stays there.
+ * ! Like the summary of a chat, it does not run on an online model when the chat holds readings
+ * ! of the Calendar, a repository or external programs.
+ *
+ * @param id - the chat to continue
+ * @param messageId - the last message that goes into the summary
+ * @param onProgress - receives progress messages
+ * @returns `ok` with the new chat open, or the reason in words the user can read
+ */
+export async function continueFromHere(
+  id: string,
+  messageId: string,
+  onProgress: (text: string) => void = () => {}
+): Promise<{ ok: true } | { ok: false; errore: string }> {
+  if (isWriting()) return { ok: false, errore: computerTexts().errors.waitForReply }
+  if (summarizing) return { ok: false, errore: computerTexts().errors.alreadySummarising }
+  const source = getConversation(id)
+  const at = source ? source.messages.findIndex((message) => message.id === messageId) : -1
+  if (!source || at < 0) return { ok: false, errore: computerTexts().errors.chatNotFound }
+  const settings = getSettings()
+  const model = source.model || settings.defaultModel
+  if (externalService(settings, model) !== null) {
+    // A chat already summarised here may hold readings the summary no longer shows as such.
+    if (source.contestoCompatto) return { ok: false, errore: computerTexts().errors.continueNeedsLocal }
+    const note = computerTexts().calendar.notSent
+    const cut = withoutCalendar(source.transcript, true, note)
+    if (cut.some((turn, index) => turn !== source.transcript[index])) {
+      return { ok: false, errore: computerTexts().errors.continueNeedsLocal }
+    }
+  }
+  const text = textUpTo(source.messages.slice(0, at + 1), source.transcript)
+  if (text.length < 40) return { ok: false, errore: computerTexts().errors.tooLittle }
+  const controller = new AbortController()
+  summarizing = controller
+  const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
+  let summary = ''
+  try {
+    summary = await summarize(settings, model, text, controller.signal, onProgress)
+  } catch (error) {
+    if (controller.signal.aborted) return { ok: false, errore: computerTexts().errors.summaryStopped }
+    const message = error instanceof Error ? error.message : ''
+    return { ok: false, errore: message || computerTexts().errors.cannotSummarise }
+  } finally {
+    summarizing = null
+    if (keepAwake !== undefined) powerSaveBlocker.stop(keepAwake)
+  }
+  // The original may have been deleted while the model was writing.
+  const fresh = getConversation(id)
+  if (!fresh) return { ok: false, errore: computerTexts().errors.chatNotFound }
+  const next = createConversation({ attiva: true, quadernoId: fresh.quadernoId })
+  // A different title from the original, or the two look the same in the list.
+  next.title = computerTexts().chat.continuedTitle(fresh.title).slice(0, 80)
+  next.mode = fresh.mode
+  next.model = fresh.model
+  next.webSearch = fresh.webSearch
+  next.tag = fresh.tag
+  // ! A continued coding chat keeps its repository but starts again from «always ask».
+  if (fresh.repoId) {
+    next.repoId = fresh.repoId
+    next.codingLevel = 'ask'
+    if (fresh.codingPlan) next.codingPlan = true
+  }
+  next.transcript = turnsFromSummary(summary)
+  next.contestoCompatto = true
+  next.continuedFrom = { id: fresh.id, title: fresh.title, summary }
+  saveConversation(next)
   return { ok: true }
 }

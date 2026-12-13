@@ -41,6 +41,10 @@ export const barra: Testi['barra'] = {
    */
   azioniProgetto: (nome: string) => `Actions for project ${nome}`,
   istruzioni: 'Instructions',
+  eliminaConChat: 'Delete with its chats…',
+  nuovoNomeProgetto: 'New name of the project',
+  confermaEliminaConChat: (nome, chat) =>
+    `Delete the project “${nome}” and its chats? The chats go to the Bin for 7 days. The project’s instructions and notes are lost at once.${chat ? ` Chats inside: ${chat}.` : ''}`,
   /**
    * Button starting a chat in a project.
    * @param nome Project name.

@@ -1,14 +1,16 @@
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronDown, ChevronRight, Folder, FolderOpen, MoreHorizontal, Pencil, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Folder, FolderOpen, Plus } from 'lucide-react'
 import type { Conversation, Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { ChatRow } from './ChatRow'
+import { useChatDrop } from './chatDrag'
 import { useListView } from './listView'
-import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
-import { useChatList, useSidebarCommands } from './sidebarState'
+import { ProjectMenu } from './ProjectMenu'
+import { ProjectRename } from './ProjectRename'
+import { useChatList, useRowCommands, useSidebarCommands } from './sidebarState'
 
 /**
- * A project folder: its name, instructions, new chat button and, when open, its chats.
+ * A project folder: its name, instructions, new chat button and, when open, its chats. A chat dragged
+ * onto it moves in; its menu renames it and deletes it with its chats, after a confirmation.
  *
  * @param props.project the project
  * @param props.inside its chats that are not pinned on top
@@ -17,13 +19,23 @@ import { useChatList, useSidebarCommands } from './sidebarState'
 export function ProjectFolder({ project, inside }: { project: Notebook; inside: Conversation[] }) {
   const labels = useLanguage().testi.barra
   const { answeringId } = useChatList()
-  const { onProject, onNewIn } = useSidebarCommands()
-  const { isOpen, setFolderOpen } = useListView()
+  const { onNewIn } = useSidebarCommands()
+  const { onMove } = useRowCommands()
+  const { isOpen, setFolderOpen, renaming } = useListView()
+  const { over, handlers } = useChatDrop((id) => {
+    setFolderOpen(project.id, true)
+    onMove(id, project.id)
+  })
   const open = isOpen(project.id)
   const writing = inside.some((conversation) => conversation.id === answeringId)
+
+  if (renaming?.id === project.id) return <ProjectRename project={project} />
+
   return (
-    <li>
-      <div className="group flex items-center rounded-lg text-white/90 hover:bg-white/[0.06]">
+    <li {...handlers}>
+      <div
+        className={`group flex items-center rounded-lg text-white/90 ${over ? 'bg-white/10 ring-1 ring-cream/40' : 'hover:bg-white/[0.06]'}`}
+      >
         <button
           type="button"
           aria-expanded={open}
@@ -48,21 +60,7 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
             />
           )}
         </button>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
-            <button type="button" aria-label={labels.azioniProgetto(project.nome)} className={DOTS_BUTTON}>
-              <MoreHorizontal size={16} />
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" sideOffset={4} className={MENU}>
-              <DropdownMenu.Item className={MENU_ITEM} onSelect={() => onProject(project.id)}>
-                <Pencil size={14} />
-                {labels.istruzioni}
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <ProjectMenu project={project} />
         <button
           type="button"
           onClick={() => {

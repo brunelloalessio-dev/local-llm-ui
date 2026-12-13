@@ -137,6 +137,10 @@ export function AnswerToolbar() {
     ...ratingItems(view),
     { label: view.reliability.decisions.title, onPick: () => view.openPanel(DECISIONS_PANEL) },
     ...chatExportItems(view),
+    // * Needs something before it to summarise: not offered on the very first answer of a short chat.
+    ...(view.conversation && view.conversation.messages.length > 2
+      ? [{ label: labels.continueShort, onPick: () => view.commands.onContinue(message.id) }]
+      : []),
     {
       label: labels.branchShort,
       onPick: () => {

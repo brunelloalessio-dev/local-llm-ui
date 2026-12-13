@@ -14,7 +14,7 @@ Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e
 
 **Prime prove**, in basso nello storico, sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Fioca sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
-In **Impostazioni › Generali** trovi anche **Misura del testo** (Piccola, Normale, Grande), **Tema** (Scuro, Chiaro, Come il sistema) e **Movimento** (Come il sistema, oppure Meno, che spegne le animazioni). Si ricordano per dispositivo: il telefono può avere il testo più grande del Mac. La misura piccola sul telefono non c'è, perché Safari ingrandirebbe da solo i campi.
+In **Impostazioni › Generali** trovi anche **Misura del testo** (Piccola, Normale, Grande), **Tema** (Scuro, Chiaro, Come il sistema) **Movimento** (Come il sistema, oppure Meno, che spegne le animazioni) e **Carattere** (Normale, oppure Facile da leggere: lettere più semplici e più spazio tra lettere e parole, utile con la dislessia). Si ricordano per dispositivo: il telefono può avere il testo più grande del Mac. La misura piccola sul telefono non c'è, perché Safari ingrandirebbe da solo i campi.
 
 ## Il modello
 
@@ -83,6 +83,7 @@ Sotto ogni risposta ci sono due tasti in rilievo, **Copia** e (sull'ultima) **Ri
 - **Confronta** (l'icona con due colonne accanto alle frecce delle versioni): affianca una versione precedente e quella nella chat; **Tieni questa** mette la precedente nella chat, e quella che c'era prende il suo posto, così si può tornare indietro.
 - **Metti un segnalibro**, in **Altro**: scrivendo «segnalibri» in ⌘K li vedi tutti, di tutte le chat, e un'altra parola cerca anche dentro i loro testi.
 - **Dirama**, in **Altro** sotto ogni risposta: copia la chat fino a lì in una chat nuova, e l'originale resta com'è.
+- **Continua da qui con un riassunto**, in **Altro** (dalla terza risposta in poi): il modello riassume la chat fino a quella risposta e si apre una chat nuova che parte da quel riassunto, per una chat diventata lunga. In cima c'è un riquadro con il nome della chat di prima, **Apri la chat originale** e il riassunto. L'originale non cambia. Con un modello online non si può se la chat contiene letture del Calendario, di una repo o di programmi esterni.
 - **Ricontrolla**, in **Altro**: il modello rilegge la risposta, corregge quello che trova e chiude con una riga «Controllo:».
 - **Cosa ho deciso finora**, in **Altro**: un pannello a lato raccoglie le decisioni, le cose da fare e i fatti della chat. La prima volta li scrive da solo; **Aggiorna** li riscrive, **Copia** li copia.
 - Dopo un **pollice in giù** sull'ultima risposta puoi dire **cosa non andava** (sbagliata, inventata, troppo lunga, senza strumenti): i motivi si contano in Impostazioni › Dati, **Come vanno i modelli**.
@@ -123,7 +124,7 @@ Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la ri
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
 - Sei sono **già pronte**, tratteggiate; oltre a queste due ci sono **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo). Le prime due: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
-- **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20.
+- **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20. Se un'automazione tiene occupato il modello più di 45 minuti (per esempio con tanti audio) viene fermata e quello che era già scritto resta.
 - **Cartella da guardare** (solo dalla finestra del computer): a ogni giro l'automazione legge i file nuovi di quella cartella, per esempio «ogni lunedì riassumi i file nuovi». È il permesso: lo dai scegliendo la cartella, lo togli con **Togli**. Il telefono la vede ma non la cambia. Legge un solo livello, solo file di testo, PDF, Word ed Excel; i file già letti non si rileggono, e se non ce ne sono di nuovi non parte nessuna chat. Con un modello che non resta sul computer non parte.
 - In fondo alla scheda di un'automazione c'è la **Cronologia**: le ultime esecuzioni con ora, durata e se sono andate bene, e **Apri** per rileggere la chat di quella volta.
 - Toccando la candela si accende o si spegne; toccando il resto si cambia, si elimina o si prova subito con **Prova ora**.
@@ -224,8 +225,8 @@ Un **progetto** è una cartella di chat con le sue istruzioni, per esempio Casa 
 
 - Si crea con l'icona della cartella accanto a **Progetti**.
 - Il **+** accanto al nome apre una chat nuova lì dentro, che segue le istruzioni del progetto.
-- Dai puntini del progetto, **Istruzioni** le cambia o elimina il progetto. Le chat restano, fuori dalla cartella.
-- Dai puntini di una chat, **Sposta in** la mette in un progetto o la toglie.
+- Dai puntini del progetto, **Istruzioni** le cambia o elimina il progetto (le chat restano, fuori dalla cartella), **Rinomina** cambia il nome sul posto, **Elimina con le chat…** toglie il progetto e le sue chat dopo una conferma che dice quante sono: le chat vanno nel Cestino per 7 giorni, le istruzioni del progetto si perdono subito.
+- Dai puntini di una chat, **Sposta in** la mette in un progetto o la toglie. Sul computer basta anche **trascinarla** sul progetto, o su un titolo di data per toglierla dal progetto.
 - Anche le chat dei progetti scadono come le altre.
 
 Ogni progetto ha:
@@ -252,6 +253,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
+- In Impostazioni › Dati, **Libera spazio** toglie i file che Fioca ha lasciato nella cartella temporanea del computer (programmi provati, scansioni, installer scaricati, se più vecchi di dieci minuti) e dice quanto spazio torna. **Rifai l'indice di ricerca** fa dimenticare i numeri della ricerca per significato: alla ricerca dopo si rifanno per tutte le chat, anche per i documenti allegati a quelle vecchie (la prima volta è lenta).
 - In Impostazioni › Dati, **Esporta i miei dati** scrive una cartella che si apre anche senza Fioca: una pagina per ogni chat, più progetti, istruzioni, automazioni e impostazioni. Chiavi, token e indirizzi segreti restano fuori; la cartella è in chiaro anche con le chat cifrate. Non serve per rimettere le chat: per quello c'è la copia.
 
 ## Scrivere a Fioca da Telegram

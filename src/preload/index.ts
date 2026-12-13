@@ -114,6 +114,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   exportMyData: (): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => ipcRenderer.invoke('data:export'),
+  cleanTemp: {
+    scan: (): Promise<{ files: number; bytes: number }> => ipcRenderer.invoke('temp:scan'),
+    clean: (): Promise<{ files: number; bytes: number }> => ipcRenderer.invoke('temp:clean')
+  },
+  rebuildSearchIndex: (): Promise<boolean> => ipcRenderer.invoke('search:reindex'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),
   calendarPermission: {

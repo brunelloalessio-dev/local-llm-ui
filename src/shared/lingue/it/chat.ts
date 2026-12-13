@@ -133,6 +133,14 @@ export const chat = {
   branch: 'Continua in una nuova chat da qui',
   branchBlocked: 'Dirama non c’è da qui: la chat è stata compattata, si può solo dall’ultima risposta.',
   branchShort: 'Dirama',
+  /** @param title Title of the chat it continues. */
+  continuedTitle: (title: string) => `${title} · continua`,
+  continueShort: 'Continua da qui con un riassunto',
+  continuedRegion: 'Chat continuata da un’altra',
+  /** @param title Title of the chat it comes from. */
+  continuedFrom: (title: string) => `Continua da «${title}»`,
+  continuedSummary: 'Riassunto con cui parte',
+  continuedOpen: 'Apri la chat originale',
   bookmark: 'Metti un segnalibro',
   unbookmark: 'Togli il segnalibro',
   rateGood: 'Risposta buona',

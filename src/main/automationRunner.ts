@@ -16,10 +16,11 @@ import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
 import type { Attachment, Conversation } from '../shared/types'
 import { DOCUMENT_MAX } from '../shared/documentParts'
+import { AUTOMATION_RUN_MAX_MS } from '../shared/limits'
 import { externalDestination } from './computerFiles'
 import { newFilesReport } from './folderRead'
 import { basename } from 'path'
-import { replyInProgress, startChat } from './chat'
+import { replyInProgress, startChat, stopChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus } from './ollama'
 import {
@@ -99,6 +100,29 @@ function writeAnswer(automation: Automation, chat: Conversation, folderText?: st
 }
 
 /**
+ * Writes the answer, but stops it when it takes longer than `AUTOMATION_RUN_MAX_MS`.
+ * ! Stopping is the same as the Stop button; what was written stays, and the error log says why it is short.
+ *
+ * @param automation - its request, mode and web setting
+ * @param chat - where to write
+ * @param folderText - the new files of the watched folder
+ * @returns resolves when the reply is over
+ */
+async function writeWithinTime(automation: Automation, chat: Conversation, folderText?: string): Promise<void> {
+  const timer = setTimeout(() => {
+    // Only this automation's own reply: not a summary or another answer started meanwhile.
+    if (replyInProgress()?.conversationId !== chat.id) return
+    recordError('automazione', computerTexts().errors.automationTooLong)
+    stopChat()
+  }, AUTOMATION_RUN_MAX_MS)
+  try {
+    await writeAnswer(automation, chat, folderText)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
  * The new files of the folder an automation watches, as one document.
  * ! The only reader of a watched folder. It reads nothing when the model is not kept on this
  * ! computer, and nothing outside the folder chosen from the window.
@@ -144,7 +168,7 @@ export function runNow(automation: Automation, now = new Date()): string {
   const chat = prepareChat(automation, now)
   saveConversation(chat)
   // Without a folder the reply starts at once, so `replyInProgress` is true as soon as this returns.
-  if (!automation.folder) void writeAnswer(automation, chat)
+  if (!automation.folder) void writeWithinTime(automation, chat)
   else
     void (async () => {
       let folderText: string | undefined
@@ -159,7 +183,7 @@ export function runNow(automation: Automation, now = new Date()): string {
         publish({ type: 'risincronizza' })
         return
       }
-      await writeAnswer(automation, chat, folderText)
+      await writeWithinTime(automation, chat, folderText)
     })()
   return chat.id
 }
@@ -216,7 +240,7 @@ export async function checkAutomations(
     const attempt = newAttempt(automation, planned, now)
     recordOutcome(automation.id, attempt)
 
-    await writeAnswer(automation, chat, fresh?.text)
+    await writeWithinTime(automation, chat, fresh?.text)
 
     const written = getConversation(chat.id)
     const answer = written?.messages.at(-1)

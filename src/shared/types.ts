@@ -13,6 +13,7 @@ import type { CardApi } from './cardApi'
 import type { CodingApi } from './codingApi'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
+import type { ListApi, RemoteInfo } from './listApi'
 import type { ProposalOnMessage } from './automationProposal'
 import type { EventOnMessage } from './calendarEvent'
 import type { McpApi, McpAsk } from './mcp'
@@ -263,6 +264,9 @@ export type OllamaMessage = {
   ora?: string
 }
 
+/** The origin of a chat that was continued from a point of a longer one. ! Stored on disk: the names do not change. */
+export type ContinuedFrom = { id: string; title: string; summary: string }
+
 /** A saved chat. `messages` is what is shown, `transcript` what the model receives. */
 export type Conversation = {
   id: string
@@ -280,6 +284,8 @@ export type Conversation = {
   tag?: ChatTag
   /** The model only has a summary: the messages stay visible in the chat. */
   contestoCompatto?: boolean
+  /** A chat started with «Continue from here»: where it came from and the summary it starts with. */
+  continuedFrom?: ContinuedFrom
   /** «What I decided so far», as last drawn by the model. */
   decisions?: ChatDecisions
   /** Tokens used after the last answer, as counted by Ollama. */
@@ -408,13 +414,8 @@ type RewindResult = {
   state: PersistedState
 }
 
-/** How the weekly copy of the chats is doing. */
-export type AutoCopyStatus = {
-  /** Time of the newest copy in the folder, or null if there is none (or no folder). */
-  last: number | null
-  /** Why the last attempt failed: the folder is gone, or it cannot be written. */
-  error: '' | 'missing' | 'write'
-}
+export type { AutoCopyStatus } from './autoCopy'
+import type { AutoCopyStatus } from './autoCopy'
 
 /** A backup file. ! `lume: 1` marks the format and must stay. */
 export type BackupFile = {
@@ -477,6 +478,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = CardApi &
+  ListApi &
   CodingApi &
   SecurityApi & {
     getState: () => Promise<PersistedState>
@@ -635,19 +637,7 @@ export type InspectedFiles =
   | { esito: 'errore'; errore: string }
   | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array }[] }
 
-/** How the other devices reach this computer. */
-export type RemoteInfo = {
-  role: 'host' | 'client'
-  lanLink: string | null
-  /** Why the server for the other devices did not start. */
-  errore?: string | null
-  /** Addresses to open on the phone, without the code. */
-  indirizzo?: string | null
-  nome?: string | null
-  /** Another device has connected since Fioca was opened. */
-  visto?: boolean
-}
-
+export type { RemoteInfo } from './listApi'
 export type {
   RecommendedModel,
   DownloadProgress,

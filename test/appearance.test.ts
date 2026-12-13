@@ -9,8 +9,9 @@ test('a missing or broken choice gives the defaults', () => {
 })
 
 test('only allowed values are kept', () => {
-  const got = parseAppearance('{"text":"large","theme":"neon","motion":"less"}')
-  assert.deepEqual(got, { text: 'large', theme: 'dark', motion: 'less' })
+  const got = parseAppearance('{"text":"large","theme":"neon","motion":"less","font":"easy"}')
+  assert.deepEqual(got, { text: 'large', theme: 'dark', motion: 'less', font: 'easy' })
+  assert.equal(parseAppearance('{"font":"comic"}').font, 'normal')
 })
 
 test('auto follows the system, the others do not', () => {

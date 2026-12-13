@@ -74,6 +74,12 @@ export const SOURCES_MAX = 2000
 /** Longest request of an automation. */
 export const AUTOMATION_PROMPT_MAX = 4000
 
+/** Longest summary a continued chat keeps to show at its top. */
+export const CONTINUATION_SUMMARY_MAX = 8000
+
+/** Longest an automation may keep the model busy, in milliseconds: a long folder of audio must not hold it all day. */
+export const AUTOMATION_RUN_MAX_MS = 45 * 60_000
+
 /** Most characters of the notes an automation keeps from one run to the next. */
 export const AUTOMATION_NOTES_MAX = 2000
 /** Longest name of a saved prompt. */

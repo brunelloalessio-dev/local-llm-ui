@@ -66,6 +66,8 @@ export const errors = {
   needMessages: 'Servono almeno un paio di messaggi.',
   tooLittle: 'C’è poco da riassumere.',
   summaryStopped: 'Riassunto interrotto.',
+  continueNeedsLocal:
+    'Questa chat ha letture del Calendario, di una repo o di programmi esterni: con un modello online non si può continuare da qui.',
   cannotSummarise: 'Non riesco a riassumere adesso.',
   chatNotFound: 'Chat non trovata.',
   noteTooShort: 'Le note sono troppo corte per essere riordinate: servono almeno tre righe.',
@@ -82,6 +84,8 @@ export const errors = {
   fileWontOpen: 'Il file non si apre.',
   promptInvalid: 'Serve il testo (al massimo 8000 caratteri). Se le istruzioni sono già 100, prima toglierne una.',
   automationInvalid: 'Servono una richiesta, un’ora e almeno un giorno. Se sono già 20, prima toglierne una.',
+  automationTooLong:
+    'Un’automazione ha impiegato più di 45 minuti ed è stata fermata: quello che era già scritto resta nella chat.',
   folderNotHere: 'Questa automazione legge una cartella del computer: con un modello che non resta qui non parte.',
   automationBlank: 'Scrivi prima l’indirizzo della pagina al posto delle parentesi quadre.',
   automationGone: 'Questa automazione non c’è più.',

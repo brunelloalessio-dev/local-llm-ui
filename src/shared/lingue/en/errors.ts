@@ -47,6 +47,8 @@ export const errors: Testi['errors'] = {
   alreadySummarising: 'I am already summarising a chat.',
   needMessages: 'At least a couple of messages are needed.',
   tooLittle: 'There is little to summarise.',
+  continueNeedsLocal:
+    'This chat holds readings from the Calendar, a repository or external programs: it cannot be continued from here with an online model.',
   summaryStopped: 'Summary stopped.',
   cannotSummarise: 'I cannot summarise right now.',
   chatNotFound: 'Chat not found.',
@@ -64,6 +66,8 @@ export const errors: Testi['errors'] = {
   promptInvalid:
     'The text is needed (8000 characters at most). If there are 100 instructions already, remove one first.',
   automationInvalid: 'A request, a time and at least one day are needed. If there are 20 already, remove one first.',
+  automationTooLong:
+    'An automation took more than 45 minutes and was stopped: what was already written stays in the chat.',
   folderNotHere: 'This automation reads a folder of this computer: it does not run with a model that is not kept here.',
   automationBlank: 'First write the page address in place of the square brackets.',
   automationGone: 'This automation is not there any more.',

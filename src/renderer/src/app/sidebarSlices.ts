@@ -73,6 +73,8 @@ function sidebarHandlers(
         app.setMenu(false)
         app.setProjectId(id)
       },
+      onRenameProject: (id, name) => void app.mutate(() => window.lume.rinominaProgetto(id, name)),
+      onDeleteProject: (id, withChats) => void app.mutate(() => window.lume.eliminaProgetto(id, withChats)),
       onAutomations: hasAutomations ? openAutomations : undefined,
       onClose: () => app.setMenu(false)
     },

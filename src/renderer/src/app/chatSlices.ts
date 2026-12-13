@@ -132,6 +132,7 @@ type Actions = {
   decideRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
   decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   compact: () => Promise<void>
+  continueFrom: (messageId: string) => Promise<void>
 }
 
 /**
@@ -178,6 +179,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onBranch: (messageId) => {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
+    onContinue: (messageId) => void app.continueFrom(messageId),
     onFollowUp: (text) => void app.send(text, undefined, [], null),
     onQuote: (text) => void app.send(text, undefined, [], null),
     onMemory: (keep) => void app.decideMemory(keep),
@@ -287,7 +289,8 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     decideRevision: (messageId, index, decision) =>
       live.current?.actions.decideRevision(messageId, index, decision) ?? Promise.resolve(''),
     decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(false),
-    compact: () => live.current?.actions.compact() ?? Promise.resolve()
+    compact: () => live.current?.actions.compact() ?? Promise.resolve(),
+    continueFrom: (messageId) => live.current?.actions.continueFrom(messageId) ?? Promise.resolve()
   }
 }
 

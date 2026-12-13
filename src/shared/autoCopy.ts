@@ -1,5 +1,13 @@
 import { AUTO_COPY_DAYS, AUTO_COPY_KEPT } from './limits'
 
+/** How the weekly copy of the chats is doing. */
+export type AutoCopyStatus = {
+  /** Time of the newest copy in the folder, or null if there is none (or no folder). */
+  last: number | null
+  /** Why the last attempt failed: the folder is gone, or it cannot be written. */
+  error: '' | 'missing' | 'write'
+}
+
 /** One day, in milliseconds. */
 const DAY = 24 * 60 * 60 * 1000
 

@@ -7,7 +7,7 @@ import { MODEL_NAME_MAX } from '../../shared/limits'
 import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
 import { FEEDBACK_REASONS } from '../../shared/feedback'
-import { compactConversation, replyInProgress, stopChat } from '../chat'
+import { compactConversation, continueFromHere, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
 import { decideProposal } from '../proposalDecision'
 import {
@@ -33,6 +33,7 @@ import {
   updateSettings
 } from '../store'
 import { cardOps } from './cardOps'
+import { projectOps } from './projectOps'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
@@ -118,6 +119,14 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
  */
 function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
   return {
+    continuaDaQui: async (body, caller) => {
+      const id = boundedText(body.id)
+      const result = await continueFromHere(id, boundedText(body.messageId, 80), (text) =>
+        publish({ type: 'activity', conversationId: id, text })
+      )
+      return { ...result, state: snapshot(caller) }
+    },
+
     compattaChat: async (body, caller) => {
       const id = boundedText(body.id)
       const result = await compactConversation(id, (text) => publish({ type: 'activity', conversationId: id, text }))
@@ -221,5 +230,5 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
  * @returns the handlers by operation name
  */
 export function chatOps(): Partial<Record<OperationName, Handler>> {
-  return { ...chatStoreOps(), ...chatAnswerOps(), ...cardOps() }
+  return { ...chatStoreOps(), ...chatAnswerOps(), ...projectOps(), ...cardOps() }
 }

@@ -164,7 +164,8 @@ function sliceInput(
       decidePatch: session.chats.decidePatch,
       decideRevision: session.chats.decideRevision,
       decidePlan: session.chats.decidePlan,
-      compact: session.model.compact
+      compact: session.model.compact,
+      continueFrom: session.model.continueFrom
     },
     compactError: session.model.compactError,
     notice: core.reply.notice,

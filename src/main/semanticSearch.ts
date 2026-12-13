@@ -1,6 +1,7 @@
 // Search by meaning: the chats are turned into numbers by a small model of Ollama on this computer.
 import { app } from 'electron'
-import { readFileSync, renameSync, writeFileSync } from 'fs'
+import { ipcMain } from 'electron'
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { SEMANTIC_BATCH, SEMANTIC_QUERY_MAX } from '../shared/limits'
 import { externalService } from '../shared/modelLocation'
@@ -162,3 +163,23 @@ export async function searchByMeaning(query: unknown): Promise<MeaningResult> {
     )
   }
 }
+
+/**
+ * Forgets every number, so the next search by meaning makes them again, with the documents attached
+ * to old chats too. Nothing is asked of the model now: it happens at the next search.
+ *
+ * @returns false when the index is being made right now
+ */
+export function forgetMeaningIndex(): boolean {
+  if (building) return false
+  index = {}
+  try {
+    rmSync(indexFile(), { force: true })
+  } catch {
+    /* The file is made again next time anyway. */
+  }
+  return true
+}
+
+// ! Window only: it deletes a file of this computer, so it is not in `operations.ts`.
+ipcMain.handle('search:reindex', () => forgetMeaningIndex())

@@ -39,6 +39,15 @@ export const barra = {
    */
   azioniProgetto: (nome: string) => `Azioni del progetto ${nome}`,
   istruzioni: 'Istruzioni',
+  eliminaConChat: 'Elimina con le chat…',
+  nuovoNomeProgetto: 'Nuovo nome del progetto',
+  /**
+   * Asked before deleting a project together with its chats.
+   * @param nome Project name.
+   * @param chat How many chats it holds (not counting the pinned ones, shown above).
+   */
+  confermaEliminaConChat: (nome: string, chat: number) =>
+    `Eliminare il progetto «${nome}» e le sue chat? Le chat vanno nel Cestino e ci restano 7 giorni. Istruzioni e cose da ricordare del progetto si perdono subito.${chat ? ` Chat qui dentro: ${chat}.` : ''}`,
   /**
    * Button starting a chat in a project.
    * @param nome Project name.

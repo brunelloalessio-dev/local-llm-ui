@@ -24,6 +24,10 @@ FATTI:
 DECISIONI sono le scelte prese; DA FARE le cose ancora da fare; FATTI i dati stabili (nomi, numeri, date, vincoli).
 Voci brevi, nella lingua in cui scrive l'utente. Se una sezione non ha niente, lasciala senza voci.`
 
+/** A small model fills an empty list with «Nessuna decisione presa.»: it is not an item. */
+const EMPTY_ITEM =
+  /^((nessun[oa]?|niente|none|nothing)|(nessun[oa]?|no) (decision[ei]|azion[ei]|fatt[oi]|cos[ae]|voc[ei]|element[oi]|decisions?|to-?dos?|facts?|actions?)(?: (?:pres[aeio]|emers[oa]|emersi|stabilit[oa]|da fare|da registrare|found|made|yet|to do|recorded))*)\.?$/i
+
 /** The headers, as the model may write them: the asked ones and their English. */
 const HEADERS: [keyof Omit<ChatDecisions, 'at'>, RegExp][] = [
   ['decisions', /^(decisioni|decisions)\s*:?\s*$/i],
@@ -52,7 +56,7 @@ export function parseDecisions(raw: string, now: number): ChatDecisions | null {
       continue
     }
     const item = oneLine(clean.replace(/^[-•·\d.)\s]+/, ''), DECISIONS_ITEM_MAX)
-    if (!section || !item || /^(nessuna|nessuno|niente|none|nothing)\.?$/i.test(item)) continue
+    if (!section || !item || EMPTY_ITEM.test(item)) continue
     if (result[section].length < DECISIONS_ITEMS_MAX) result[section].push(item)
   }
   return found ? result : null

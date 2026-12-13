@@ -1,4 +1,4 @@
-// Applies the look chosen on this device: text size, theme and movement. It runs before the first
+// Applies the look chosen on this device: text size, theme, movement and typeface. It runs before the first
 // paint, so the page never flashes in the wrong colours.
 import { useCallback, useEffect, useState } from 'react'
 import { APPEARANCE_KEY, isLight, parseAppearance, type Appearance } from '../../shared/appearance'
@@ -18,6 +18,7 @@ export function applyAppearance(choice: Appearance) {
   root.classList.toggle('text-small', choice.text === 'small')
   root.classList.toggle('text-large', choice.text === 'large')
   root.classList.toggle('less-motion', choice.motion === 'less')
+  root.classList.toggle('easy-font', choice.font === 'easy')
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#fbf9f4' : '#0a0a0a')
 }
 

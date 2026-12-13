@@ -176,3 +176,16 @@ html.light .hljs-selector-tag,
 html.light .hljs-selector-pseudo {
   color: #22863a;
 }
+
+/* "Easy to read": a plain typeface found on every system, with more air between letters and words. No font is downloaded. */
+html.easy-font,
+html.easy-font body,
+html.easy-font .font-sans,
+html.easy-font button,
+html.easy-font input,
+html.easy-font textarea,
+html.easy-font select {
+  font-family: Verdana, 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.1em;
+}

@@ -9,7 +9,7 @@ import { summarizing } from './reply/summary'
 import { computerTexts } from './language'
 
 export { replyInProgress } from './reply/running'
-export { compactConversation } from './reply/summary'
+export { compactConversation, continueFromHere } from './reply/summary'
 
 /** The reply in progress, so that Stop and a new message can abort it. */
 let current: AbortController | null = null

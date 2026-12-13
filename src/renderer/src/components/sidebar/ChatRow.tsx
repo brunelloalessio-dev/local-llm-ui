@@ -7,6 +7,7 @@ import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
 import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
+import { CHAT_DRAG } from './chatDrag'
 import { DraftMark } from './DraftMark'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
@@ -37,7 +38,13 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
   }
 
   return (
-    <li>
+    <li
+      draggable={renaming?.id !== conversation.id}
+      onDragStart={(event) => {
+        event.dataTransfer.setData(CHAT_DRAG, conversation.id)
+        event.dataTransfer.effectAllowed = 'move'
+      }}
+    >
       {renaming?.id === conversation.id ? (
         <form
           onSubmit={(event) => {

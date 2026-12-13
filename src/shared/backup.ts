@@ -4,6 +4,7 @@ import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
 import { FEEDBACK_REASONS } from './feedback'
 import { savedDecisions } from './decisions'
+import { savedContinuation } from './continuation'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 import { TESTI, type Testi } from './lingue/index'
@@ -167,6 +168,7 @@ function conversationFrom(value: unknown): Conversation | null {
         : undefined,
     contestoCompatto: row.contestoCompatto === true ? true : undefined,
     decisions: savedDecisions(row.decisions),
+    continuedFrom: savedContinuation(row.continuedFrom),
     digestDel: typeof row.digestDel === 'string' ? row.digestDel.slice(0, 10) : undefined,
     contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined,
     // ! Only the link to the repository: what a coding chat allowed, and the record of its steps,

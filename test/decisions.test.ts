@@ -13,6 +13,7 @@ test('the three lists are read, also with bold headers, numbers and «none»', (
     '1. Niente Docker',
     'DA FARE:',
     '- nessuna',
+    '- Nessuna azione da fare.',
     'Facts:',
     '• Budget 500 €',
     ''
@@ -33,4 +34,12 @@ test('what comes from disk is checked, and the copy leaves out empty lists', () 
 test('the notes of a repository reach the coding prompt, and no notes add nothing', () => {
   assert.match(codingPrompt('app', false, 'Commit in inglese.'), /Note della repo[^\n]*\nCommit in inglese\./)
   assert.doesNotMatch(codingPrompt('app'), /Note della repo,/)
+})
+
+test('an empty list is dropped, a real item that starts with «no» is kept', () => {
+  const raw =
+    'FATTI:\n- Nessun fatto emerso.\n- No action on the invoice until Monday\nDECISIONI:\n- Nessuna decisione presa.'
+  const read = parseDecisions(raw, 1)
+  assert.deepEqual(read?.facts, ['No action on the invoice until Monday'])
+  assert.deepEqual(read?.decisions, [])
 })
