@@ -62,6 +62,7 @@ export function useAnswerView(message: UiMessage, canRetry: boolean) {
     setBranchNote,
     language,
     labels: testi.chat,
+    reliability: testi.reliability,
     conversation,
     commands
   }

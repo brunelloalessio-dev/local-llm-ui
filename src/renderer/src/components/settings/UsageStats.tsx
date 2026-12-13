@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FEEDBACK_REASONS } from '../../../../shared/types'
 import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
 import { UsageDays } from './UsageDays'
@@ -12,7 +13,7 @@ import { useSettingsForm } from './settingsState'
  * @returns the block
  */
 export function UsageStats() {
-  const t = useLanguage().testi.usage
+  const { usage: t, reliability } = useLanguage().testi
   const { form } = useSettingsForm()
   const [summary, setSummary] = useState<UsageSummary | null>(null)
   const [done, setDone] = useState('')
@@ -60,6 +61,14 @@ export function UsageStats() {
                     {row.good + row.bad > 0 && (
                       <span className="block">
                         {t.votes}: {t.votesOf(row.good, row.bad)}
+                      </span>
+                    )}
+                    {FEEDBACK_REASONS.some((reason) => row.reasons[reason]) && (
+                      <span className="block">
+                        {reliability.reasonsLine}:{' '}
+                        {FEEDBACK_REASONS.filter((reason) => row.reasons[reason])
+                          .map((reason) => `${reliability.reasons[reason]} ${row.reasons[reason]}`)
+                          .join(' · ')}
                       </span>
                     )}
                   </li>

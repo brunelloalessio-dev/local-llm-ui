@@ -22,6 +22,7 @@ import { telegram } from './en/telegram'
 import { health } from './en/health'
 import { encryption } from './en/encryption'
 import { lock } from './en/lock'
+import { reliability } from './en/reliability'
 import { peers } from './en/peers'
 import { usage } from './en/usage'
 import { setup, tries } from './en/setup'
@@ -41,6 +42,7 @@ export const en: Testi = {
   health,
   encryption,
   lock,
+  reliability,
   peers,
   code,
   coding,

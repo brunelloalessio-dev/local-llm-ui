@@ -5,6 +5,7 @@ import { askFioca } from '../ask'
 import { MODEL_NAME_MAX } from '../../shared/limits'
 import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
+import { FEEDBACK_REASONS } from '../../shared/types'
 import { compactConversation, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
 import { decideProposal } from '../proposalDecision'
@@ -131,7 +132,8 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
 
     valutaRisposta: (body, caller) => {
       const vote = body.vote === 'good' || body.vote === 'bad' ? body.vote : 'none'
-      rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote)
+      const reason = FEEDBACK_REASONS.find((known) => known === body.reason)
+      rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote, reason)
       return snapshot(caller)
     },
 

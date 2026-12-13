@@ -25,7 +25,7 @@ test('the summary averages per model over the last days, busiest first', () => {
 
 test('a vote shows even for a model without recent answers', () => {
   const { rows } = summarizeUse([], { old: { good: 2, bad: 1 } }, now)
-  assert.deepEqual(rows, [{ model: 'old', answers: 0, seconds: 0, token: 0, good: 2, bad: 1 }])
+  assert.deepEqual(rows, [{ model: 'old', answers: 0, seconds: 0, token: 0, good: 2, bad: 1, reasons: {} }])
 })
 
 test('the log drops what is too old and what is beyond the limit', () => {

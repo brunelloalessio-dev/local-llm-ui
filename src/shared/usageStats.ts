@@ -3,6 +3,7 @@
  * Only numbers: which model, when, how long it took and how full the context was. No text of any chat.
  */
 import { USAGE_DAYS, USAGE_KEEP_DAYS, USAGE_LOG_MAX } from './limits'
+import type { FeedbackReason } from './types'
 import { isObject } from './validate'
 
 /** One finished answer. ! Stored on disk: the names do not change. */
@@ -17,7 +18,10 @@ export type UseEntry = {
 }
 
 /** The votes a model got on its answers, from the chats still on this computer. */
-export type ModelVotes = Record<string, { good: number; bad: number }>
+export type ModelVotes = Record<string, { good: number; bad: number; reasons?: ReasonCount }>
+
+/** How many answers were marked with each reason. */
+export type ReasonCount = Partial<Record<FeedbackReason, number>>
 
 /** One line of the summary: a model over the last days. */
 export type UseRow = {
@@ -29,6 +33,8 @@ export type UseRow = {
   token: number
   good: number
   bad: number
+  /** Why the answers marked `bad` were not good, when the person said it. */
+  reasons: ReasonCount
 }
 
 /** What the screen shows. */
@@ -111,7 +117,8 @@ export function summarizeUse(log: UseEntry[], votes: ModelVotes, now: number): U
       seconds: sum?.answers ? Math.round(sum.ms / sum.answers / 100) / 10 : 0,
       token: sum?.counted ? Math.round(sum.token / sum.counted) : 0,
       good: votes[model]?.good ?? 0,
-      bad: votes[model]?.bad ?? 0
+      bad: votes[model]?.bad ?? 0,
+      reasons: votes[model]?.reasons ?? {}
     }
   })
   rows.sort((a, b) => b.answers - a.answers || a.model.localeCompare(b.model))

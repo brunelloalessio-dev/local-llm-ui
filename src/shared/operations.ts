@@ -63,7 +63,7 @@ export const OPERATIONS = {
   valutaRisposta: {
     metodo: 'POST',
     percorso: '/api/conversations/valuta',
-    corpo: fields('conversationId', 'messageId', 'vote')
+    corpo: fields('conversationId', 'messageId', 'vote', 'reason')
   },
   tieniVersione: {
     metodo: 'POST',

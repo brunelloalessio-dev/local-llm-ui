@@ -5,7 +5,7 @@ import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { baseNotebook } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
-import type { Conversation, ReplyVersion } from '../../shared/types'
+import type { Conversation, FeedbackReason, ReplyVersion } from '../../shared/types'
 import { data } from './state'
 import { persist } from './disk'
 import { updateSettings, syncNotebooks } from './preferences'
@@ -335,13 +335,21 @@ export function decideMemory(conversationId: string, messageId: string, keep: bo
  * @param conversationId - the chat
  * @param messageId - the answer
  * @param vote - `none` takes the mark away
+ * @param reason - why a `bad` answer was not good; ignored with the other votes
  */
-export function rateReply(conversationId: string, messageId: string, vote: 'good' | 'bad' | 'none'): void {
+export function rateReply(
+  conversationId: string,
+  messageId: string,
+  vote: 'good' | 'bad' | 'none',
+  reason?: FeedbackReason
+): void {
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || message?.role !== 'assistant') return
   if (vote === 'none') delete message.feedback
   else message.feedback = vote
+  if (vote === 'bad' && reason) message.feedbackReason = reason
+  else delete message.feedbackReason
   saveConversation(conversation)
 }
 

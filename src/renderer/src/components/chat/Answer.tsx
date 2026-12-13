@@ -11,6 +11,8 @@ import { RevisionCard } from './RevisionCard'
 import { BranchNote } from './BranchNote'
 import { CodingGo } from '../coding/CodingGo'
 import { ContinueReply } from './ContinueReply'
+import { ErrorCard } from './ErrorCard'
+import { FeedbackReasons } from './FeedbackReasons'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
 import { MemoryProposal } from './MemoryProposal'
@@ -41,7 +43,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
         {/* Sources show once the answer is over: before that they would move at every line. */}
         {!(streaming && latest) && <Sources message={shown} />}
-        {shown.error && <p className="mt-2 text-sm text-red-300">{shown.error}</p>}
+        <ErrorCard />
         {!streaming && canRetry && latest && message.plan?.state === 'proposed' && (
           <PlanChoice messageId={message.id} />
         )}
@@ -57,6 +59,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.patch && <PatchCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
         <AnswerToolbar />
+        <FeedbackReasons />
         <BranchNote />
         <RetryEmpty />
         <ContinueReply />

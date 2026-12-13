@@ -2,6 +2,7 @@ import { attachmentsOf } from './attachments'
 import { readChatTag } from './chatTag'
 import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
+import { FEEDBACK_REASONS } from './types'
 import type { BackupFile, Conversation, Attachment, Mode, OllamaMessage, UiMessage, ReplyVersion } from './types'
 import { DOCUMENT_MAX } from './documentParts'
 import { TESTI, type Testi } from './lingue/index'
@@ -112,7 +113,12 @@ function uiMessage(value: unknown): UiMessage | null {
     procedure: procedureOn(row.procedure),
     // Only an answer carries a vote, and only one of the two known marks.
     starred: row.starred === true ? true : undefined,
-    feedback: row.role === 'assistant' && (row.feedback === 'good' || row.feedback === 'bad') ? row.feedback : undefined
+    feedback:
+      row.role === 'assistant' && (row.feedback === 'good' || row.feedback === 'bad') ? row.feedback : undefined,
+    feedbackReason:
+      row.role === 'assistant' && row.feedback === 'bad'
+        ? FEEDBACK_REASONS.find((known) => known === row.feedbackReason)
+        : undefined
   }
 }
 

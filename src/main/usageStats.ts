@@ -58,7 +58,7 @@ export function recordUse(model: string, ms: number, token: number | undefined):
 /**
  * The votes on the answers still in the chats, by model.
  *
- * @returns the count of good and bad votes per model
+ * @returns the count of good and bad votes per model, with the reasons of the bad ones
  */
 function votesByModel(): ModelVotes {
   const votes: ModelVotes = {}
@@ -67,6 +67,10 @@ function votesByModel(): ModelVotes {
       if (!message.feedback || !message.modello) continue
       const row = (votes[message.modello] ??= { good: 0, bad: 0 })
       row[message.feedback] += 1
+      if (message.feedback === 'bad' && message.feedbackReason) {
+        const reasons = (row.reasons ??= {})
+        reasons[message.feedbackReason] = (reasons[message.feedbackReason] ?? 0) + 1
+      }
     }
   return votes
 }

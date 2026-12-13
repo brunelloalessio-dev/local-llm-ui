@@ -129,6 +129,10 @@ export function AnswerToolbar() {
           { label: labels.exportAnswerPdf, onPick: () => void window.lume.exportPdf(answerName(view), shown.content) },
           { label: labels.exportAnswerDocx, onPick: () => void window.lume.exportDocx(answerName(view), shown.content) }
         ]),
+    // * A second look by the model at its own answer: a new version, kept next to the first.
+    ...(canRetry && latest
+      ? [{ label: view.reliability.recheck, onPick: () => view.commands.onRewriteLast('check') }]
+      : []),
     ...ratingItems(view),
     ...chatExportItems(view),
     {

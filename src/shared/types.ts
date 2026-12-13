@@ -231,6 +231,8 @@ export type UiMessage = {
   modello?: string
   /** What the person thought of this answer; kept only on this computer, never sent anywhere. */
   feedback?: 'good' | 'bad'
+  /** Why an answer marked `bad` was not good, if the person said it. Only with `feedback: 'bad'`. */
+  feedbackReason?: FeedbackReason
   /** A bookmark: the person marked this message to find it again from any chat. */
   starred?: boolean
   /** The procedure the user chose with this message (user messages only). */
@@ -314,6 +316,12 @@ export type Conversation = {
 export type InProgress = { conversationId: string; messageId: string }
 
 /** The whole state: what is saved on disk and what the screens receive. */
+/** Why an answer was not good. ! Stored on disk and sent over the network: the names do not change. */
+export type FeedbackReason = 'wrong' | 'invented' | 'long' | 'noTools'
+
+/** The reasons, in the order the chips show them. */
+export const FEEDBACK_REASONS: FeedbackReason[] = ['wrong', 'invented', 'long', 'noTools']
+
 export type PersistedState = {
   settings: Settings
   conversations: Conversation[]
@@ -374,7 +382,7 @@ export type ChatStart = {
 
 /** A request to rewrite the last answer. The model gets `previous` along with the instruction. */
 export type Rewrite = {
-  kind: 'shorter' | 'longer' | 'simpler' | 'translate'
+  kind: 'shorter' | 'longer' | 'simpler' | 'translate' | 'check'
   /** One of `TRANSLATE_TARGETS`, only for `translate`. */
   language?: string
   /** The answer being rewritten. */
@@ -506,7 +514,8 @@ export type LumeApi = CardApi &
     valutaRisposta: (
       conversationId: string,
       messageId: string,
-      vote: 'good' | 'bad' | 'none'
+      vote: 'good' | 'bad' | 'none',
+      reason?: FeedbackReason
     ) => Promise<PersistedState>
     /** Makes an earlier version of a redone answer the one in the chat; the one it replaces takes its place. */
     tieniVersione: (conversationId: string, messageId: string, index: number) => Promise<PersistedState>

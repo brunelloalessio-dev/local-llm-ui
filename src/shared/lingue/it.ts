@@ -21,6 +21,7 @@ import { telegram } from './it/telegram'
 import { health } from './it/health'
 import { encryption } from './it/encryption'
 import { lock } from './it/lock'
+import { reliability } from './it/reliability'
 import { peers } from './it/peers'
 import { usage } from './it/usage'
 import { setup, tries } from './it/setup'
@@ -40,6 +41,7 @@ export const it = {
   health,
   encryption,
   lock,
+  reliability,
   peers,
   code,
   coding,

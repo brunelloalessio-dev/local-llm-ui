@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorKind } from '../../../../shared/errorAdvice'
 import { errorLogText, type ErrorEntry } from '../../../../shared/errorLog'
 import { useLanguage } from '../../language'
 
@@ -9,7 +10,8 @@ import { useLanguage } from '../../language'
  * @returns the block
  */
 export function ErrorLog() {
-  const t = useLanguage().testi.impostazioni.dati
+  const { impostazioni, reliability } = useLanguage().testi
+  const t = impostazioni.dati
   const [entries, setEntries] = useState<ErrorEntry[] | null>(null)
   const [done, setDone] = useState('')
   const text = () => errorLogText(entries ?? [])
@@ -51,6 +53,11 @@ export function ErrorLog() {
                   </span>
                   <br />
                   {entry.testo}
+                  {errorKind(entry.testo) !== 'other' && (
+                    <span className="block text-white/60">
+                      {reliability.whatToDo}: {reliability.advice[errorKind(entry.testo)]}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

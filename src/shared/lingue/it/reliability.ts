@@ -1,0 +1,31 @@
+// Errors that say what to do, «Ricontrolla» and the reasons of a bad mark.
+export const reliability = {
+  whatToDo: 'Cosa puoi fare',
+  /** One line per family of errors (`shared/errorAdvice.ts`). */
+  advice: {
+    offline: 'Fioca non raggiunge il modello: controlla che Ollama, o il server, sia aperto.',
+    timeout: 'Il modello ci ha messo troppo. Riprova; se la chat è lunga, aprine una nuova.',
+    memory: 'Il modello non entra nella memoria: scegline uno più piccolo o abbassa «Memoria della chat».',
+    model: 'Il modello di questa chat manca: scegline un altro dal selettore o installalo.',
+    context: 'La chat è troppo lunga per il modello: riassumila o aprine una nuova.',
+    empty: 'Il modello non ha scritto niente. Riprova, magari con «Ragiona» spento.',
+    other: 'Riprova. Se succede ancora, Impostazioni › Dati › Errori aiuta a capire.'
+  },
+  actions: {
+    retry: 'Riprova',
+    newChat: 'Nuova chat',
+    compact: 'Riassumi la chat',
+    settings: 'Apri le impostazioni'
+  },
+  recheck: 'Ricontrolla',
+  whyBad: 'Cosa non andava?',
+  reasons: {
+    wrong: 'Sbagliata',
+    invented: 'Inventata',
+    long: 'Troppo lunga',
+    noTools: 'Senza strumenti'
+  },
+  reasonSaved: 'Segnato. Resta solo su questo computer.',
+  /** In «Come vanno i modelli»: the reasons of the answers marked to improve. */
+  reasonsLine: 'Motivi'
+}
