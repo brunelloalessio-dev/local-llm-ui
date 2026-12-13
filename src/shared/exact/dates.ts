@@ -164,6 +164,8 @@ function span(from: Date, to: Date): { anni: number; mesi: number; giorni: numbe
 
 /** The working days between two days, the first excluded and the last included. */
 function workdaysBetween(from: Date, to: Date): number {
+  if (daysBetween(from, to) > EXACT_DAYS_MAX)
+    throw new InvalidDate('Intervallo troppo lungo per contare i giorni lavorativi.')
   let count = 0
   for (let day = plusDays(from, 1); day <= to; day = plusDays(day, 1)) if (isWorkday(day)) count += 1
   return count
@@ -229,6 +231,8 @@ export function dateTool(args: Record<string, unknown>, today: Date): DateAnswer
           whole(args.mesi, 'mesi') + whole(args.anni, 'anni') * 12
         )
         const result = workdays ? plusWorkdays(moved, workdays) : moved
+        if (result.getUTCFullYear() < 1583 || result.getUTCFullYear() > 9999)
+          throw new InvalidDate('Il risultato cade fuori dagli anni 1583-9999.')
         return { data: iso(result), testo: long(result) }
       }
       case 'giorno':

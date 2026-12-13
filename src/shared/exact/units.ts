@@ -36,7 +36,7 @@ const UNITS: Unit[] = [
     factor: 1,
     names: ['kg', 'chilo', 'chili', 'chilogrammo', 'chilogrammi', 'kilogram', 'kilograms']
   },
-  { id: 't', family: 'mass', factor: 1000, names: ['t', 'tonnellata', 'tonnellate', 'ton', 'tonne', 'tonnes'] },
+  { id: 't', family: 'mass', factor: 1000, names: ['t', 'tonnellata', 'tonnellate', 'tonne', 'tonnes', 'metric ton'] },
   { id: 'oz', family: 'mass', factor: 0.028349523125, names: ['oz', 'oncia', 'once', 'ounce', 'ounces'] },
   { id: 'lb', family: 'mass', factor: 0.45359237, names: ['lb', 'lbs', 'libbra', 'libbre', 'pound', 'pounds'] },
   { id: 'ml', family: 'volume', factor: 0.001, names: ['ml', 'millilitro', 'millilitri', 'milliliter', 'milliliters'] },
@@ -184,7 +184,12 @@ function show(value: number): string {
  * @example convertUnit(5, 'miglia', 'km') // { risultato: '8.04672', da: '5 mi', a: 'km' }
  */
 export function convertUnit(value: unknown, from: unknown, to: unknown): Conversion {
-  const number = typeof value === 'string' ? Number(value.trim().replace(/^\+/, '')) : value
+  const number =
+    typeof value === 'string'
+      ? /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value.trim())
+        ? Number(value.trim())
+        : NaN
+      : value
   if (typeof number !== 'number' || !Number.isFinite(number) || (typeof value === 'string' && value.includes(','))) {
     return { errore: 'Il valore deve essere un numero con il punto per i decimali, per esempio 12.5.' }
   }

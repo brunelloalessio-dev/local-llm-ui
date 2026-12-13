@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Strumenti esatti per i modelli piccoli:** conversione di unità, calcoli con le date (con le feste italiane e la Pasqua) e controllo di JSON, CSV e tabelle; la calcolatrice sa anche radici, logaritmi e pi greco. Li esegue il programma, il modello non deve fare i conti a mente.
+
 ## 2.0.1 — 2026-12-12
 
 - **«Salva in Password» ora funziona:** copia la frase di recupero e apre l'app Password; la frase negli appunti sparisce dopo due minuti.

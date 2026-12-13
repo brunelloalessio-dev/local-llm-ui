@@ -107,7 +107,7 @@ function checkMarkdownTable(text: string): FormatAnswer {
       .replace(/\|$/, '')
       .split(/(?<!\\)\|/).length
   if (lines.length < 2) return { valido: false, errore: 'Servono almeno l’intestazione e la riga di separazione.' }
-  if (!/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(lines[1])) {
+  if (!/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[1])) {
     return { valido: false, errore: 'La seconda riga deve essere il separatore, per esempio | --- | --- |.' }
   }
   const width = cells(lines[0])

@@ -125,8 +125,8 @@ function evaluate(tokens: (number | string)[]): number {
       return inner
     }
     if (typeof token === 'string' && /^[a-z]/.test(token)) {
-      if (token in CONSTANTS && peek() !== '(') return CONSTANTS[token]
-      const apply = FUNCTIONS[token]
+      if (Object.hasOwn(CONSTANTS, token) && peek() !== '(') return CONSTANTS[token]
+      const apply = Object.hasOwn(FUNCTIONS, token) ? FUNCTIONS[token] : undefined
       if (!apply || tokens[position++] !== '(') throw new InvalidCalculation('unknownName')
       const inner = sum()
       if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')

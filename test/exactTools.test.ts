@@ -19,6 +19,15 @@ test('the calculator knows functions and constants, and refuses other words', ()
   assert.ok('errore' in calculate('sqrt 4'))
 })
 
+test('names from the prototype chain are not functions, and odd inputs are refused', () => {
+  for (const name of ['valueOf', 'hasOwnProperty', 'constructor', 'toString'])
+    assert.ok('errore' in calculate(`${name}(1)`), name)
+  assert.ok('errore' in convertUnit('', 'kg', 'g'))
+  assert.ok('errore' in convertUnit('0x10', 'kg', 'g'))
+  assert.ok('errore' in dateTool({ operazione: 'aggiungi', data: '2026-01-01', anni: 9000 }, today))
+  assert.ok('errore' in dateTool({ operazione: 'differenza', da: '1583-01-01', a: '9999-12-31' }, today))
+})
+
 test('converts units exactly, in Italian or English, and refuses what it cannot', () => {
   assert.deepEqual(convertUnit(5, 'miglia', 'km'), { risultato: '8.04672', da: '5 mi', a: 'km' })
   assert.equal((convertUnit('100', '°F', '°C') as { risultato: string }).risultato, '37.7777777778')
