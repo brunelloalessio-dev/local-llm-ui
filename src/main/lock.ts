@@ -4,12 +4,15 @@
 import { BrowserWindow, ipcMain, powerMonitor, systemPreferences } from 'electron'
 import { shouldLockForIdle, shouldLockOnSleep, type LockState } from '../shared/lock'
 import { computerTexts } from './language'
+import { hideQuick } from './quickWindow'
 import { getSettings } from './store'
 
 /** How often the idle time is looked at, in milliseconds. */
 const CHECK_EVERY = 15_000
 
 let locked = false
+/** The Touch ID dialog being shown, if any. */
+let asking: Promise<boolean> | null = null
 
 /** True on a Mac that has Touch ID (or can ask for the Mac password in its place). */
 function available(): boolean {
@@ -27,6 +30,8 @@ export const isWindowLocked = (): boolean => locked
 function setLocked(value: boolean): void {
   if (locked === value) return
   locked = value
+  // ! The small window would stay usable over the lock.
+  if (locked) hideQuick()
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) window.webContents.send('lock:changed', locked)
   }
@@ -44,14 +49,19 @@ export function lockNow(): void {
  */
 async function unlock(): Promise<boolean> {
   if (!locked) return true
-  try {
-    await systemPreferences.promptTouchID(computerTexts().computer.lock.reason)
-    setLocked(false)
-    return true
-  } catch {
+  // One system dialog at a time: a second click shares the first.
+  asking ??= systemPreferences
+    .promptTouchID(computerTexts().computer.lock.reason)
+    .then(() => {
+      setLocked(false)
+      return true
+    })
     // Cancelled or refused: it stays closed.
-    return false
-  }
+    .catch(() => false)
+    .finally(() => {
+      asking = null
+    })
+  return asking
 }
 
 /** Starts the checks: locked at start if the lock is on, then idle time, sleep and screen lock. */

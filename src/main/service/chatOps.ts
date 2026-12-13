@@ -185,7 +185,9 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       }
       if (typeof body.webSearch === 'boolean') conversation.webSearch = body.webSearch
       if (conversation.repoId) {
-        if (typeof body.codingPlan === 'boolean') conversation.codingPlan = body.codingPlan
+        // ! The phone may switch Plan on but not off: leaving it is a step towards writing.
+        if (typeof body.codingPlan === 'boolean' && (body.codingPlan || !caller.remoto))
+          conversation.codingPlan = body.codingPlan
         // ! Commits are made by the computer on its own: only its window switches them on.
         if (typeof body.codingCommit === 'boolean' && !caller.remoto) conversation.codingCommit = body.codingCommit
       }

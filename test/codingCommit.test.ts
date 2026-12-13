@@ -41,3 +41,18 @@ test('Plan mode adds one fixed line to the prompt, and only then', () => {
   assert.ok(plan.startsWith(normal))
   assert.match(plan, /MODALITÀ PIANO/)
 })
+
+test('a file named like a pathspec is committed by its own name only', async () => {
+  const repo = mkdtempSync(join(tmpdir(), 'fioca-commit-'))
+  git(repo, 'init', '-q')
+  git(repo, 'config', 'user.email', 'prova@example.com')
+  git(repo, 'config', 'user.name', 'Prova')
+  writeFileSync(join(repo, 'other.txt'), 'x\n')
+  git(repo, 'add', '.')
+  git(repo, 'commit', '-q', '-m', 'start')
+  writeFileSync(join(repo, 'other.txt'), 'changed, not saved by the person\n')
+  writeFileSync(join(repo, '*'), 'star\n')
+  assert.equal(await commitChange(repo, '*', 'write'), true)
+  assert.equal(git(repo, 'show', '--name-only', '--format=', 'HEAD'), '*')
+  assert.match(git(repo, 'status', '--short'), /^M other\.txt$/m)
+})

@@ -163,7 +163,9 @@ function conversationFrom(value: unknown): Conversation | null {
     contestoToken: typeof row.contestoToken === 'number' && row.contestoToken > 0 ? row.contestoToken : undefined,
     // ! Only the link to the repository: what a coding chat allowed, and the record of its steps,
     // ! never come from a file. A restored chat asks again.
-    repoId: boundedText(row.repoId, 80) || undefined
+    repoId: boundedText(row.repoId, 80) || undefined,
+    // Plan is the cautious side, so it survives a copy; the automatic commit and the level do not.
+    codingPlan: row.codingPlan === true ? true : undefined
   }
 }
 

@@ -15,9 +15,17 @@ const VERB: Record<string, string> = { write: 'writes', edit: 'edits', delete: '
  * @example await commitChange('/work/app', 'src/a.ts', 'edit') // commit «Fioca: edits src/a.ts»
  */
 export async function commitChange(repoPath: string, shown: string, change: string): Promise<boolean> {
-  // `--` keeps a path that starts with a dash from being read as an option.
-  const added = await git(repoPath, ['add', '-A', '--', shown])
+  // `--` keeps a path that starts with a dash from being read as an option; `--literal-pathspecs` keeps
+  // a file named `:(glob)**` or `*` from matching more than itself.
+  const added = await git(repoPath, ['--literal-pathspecs', 'add', '-A', '--', shown])
   if (!added.ok) return false
-  const done = await git(repoPath, ['commit', '-m', `Fioca: ${VERB[change] ?? 'changes'} ${shown}`, '--', shown])
+  const done = await git(repoPath, [
+    '--literal-pathspecs',
+    'commit',
+    '-m',
+    `Fioca: ${VERB[change] ?? 'changes'} ${shown}`,
+    '--',
+    shown
+  ])
   return done.ok
 }
