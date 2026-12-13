@@ -1,4 +1,5 @@
 import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { primeChimeIfOn } from '../chime'
 import { attachmentsOf, photosOf } from '../../../shared/attachments'
 import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
@@ -55,6 +56,8 @@ async function deliver(
   const procedure = text === undefined ? (composer.procedure ?? undefined) : chosen
   const base = source ?? state
   if ((!content && !attached.length && !docs.length) || streaming || !base) return
+  // Still inside the click or the key press: later a phone would refuse to make a sound.
+  primeChimeIfOn()
   // ! Only for what is typed in the box: a suggestion from the model must never open files.
   if (text === undefined && content) {
     const taken = await absorbNamedFiles(reading, content, attached, docs, base, setHint)

@@ -156,6 +156,21 @@ export const chat = {
   code: 'codice',
   diagram: 'diagramma',
   table: 'Tabella',
+  csv: 'CSV',
+  viewer: {
+    open: 'Apri la foto',
+    photo: 'Foto',
+    in: 'Ingrandisci',
+    out: 'Riduci',
+    previous: 'Pagina precedente',
+    next: 'Pagina successiva',
+    /** @param page The one shown. @param total How many there are. */
+    page: (page: number, total: number) => `${page} di ${total}`,
+    show: 'Mostra nella cartella',
+    gone: 'Il file non è più dov’era.',
+    textOnly: 'Questo è il testo che Fioca ha letto dal file.',
+    broken: 'Non riesco a disegnare questo PDF.'
+  },
   picture: 'Immagine',
   sources: 'Fonti',
   pagesRead: 'Pagine lette',

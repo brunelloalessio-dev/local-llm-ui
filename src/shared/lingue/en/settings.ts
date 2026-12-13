@@ -39,6 +39,12 @@ export const impostazioni: Testi['impostazioni'] = {
     ora: 'Digest time',
     chiuso: 'Change it on the computer, or from here with the access code on.'
   },
+  prove: {
+    nome: 'First tries on the bar',
+    nota: 'The entry at the bottom with six things to try. It goes by itself once you have done them all.',
+    apri: 'Open First tries',
+    apriNota: 'What you have tried and what you have not.'
+  },
   aspetto: {
     testo: 'Text size',
     nota: 'Only for this device: the phone can differ from the computer.',
@@ -48,12 +54,18 @@ export const impostazioni: Testi['impostazioni'] = {
     tema: 'Theme',
     scuro: 'Dark',
     chiaro: 'Light',
+    carta: 'Paper',
+    contrasto: 'High contrast',
     automatico: 'Like the system',
     movimento: 'Movement',
     movimentoNota: '“Less” turns animations off, even if the system does not ask for it.',
     delSistema: 'Like the system',
     meno: 'Less',
     carattere: 'Typeface',
+    suono: 'Sound when a reply is done',
+    suonoNota: 'A short chime on this device, while the page is open.',
+    spento: 'Off',
+    acceso: 'On',
     carattereNota:
       '“Easy to read” uses plainer letters with more space between letters and words: it helps with dyslexia and tired eyes.',
     facile: 'Easy to read'

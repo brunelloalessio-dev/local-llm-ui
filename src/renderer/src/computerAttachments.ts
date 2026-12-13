@@ -31,7 +31,8 @@ export async function attachFromComputer(
     } else {
       if (all.length >= MAX_ATTACHMENTS) throw new Error(texts.soloQuattro)
       try {
-        all.push(await prepareDocument(file, texts))
+        const document = await prepareDocument(file, texts)
+        all.push(item.originalPath ? { ...document, originalPath: item.originalPath } : document)
       } catch (error) {
         if (!(error instanceof ScannedPdfError)) throw error
         // A scan has no text: its pages go in as photos.

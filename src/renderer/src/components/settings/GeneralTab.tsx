@@ -5,6 +5,7 @@ import { Toggle } from './Toggle'
 import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
 import { useLanguage } from '../../language'
+import { setTriesShown, useTriesShown } from '../onboarding/triesShown'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
 import { LinkRow } from './LinkRow'
@@ -19,7 +20,8 @@ import { MacServiceRow } from './MacServiceRow'
  */
 export function GeneralTab() {
   const { form, set } = useSettingsForm()
-  const { saved, onCheckSetup, onNews } = useSettingsHost()
+  const { saved, onCheckSetup, onNews, onTries } = useSettingsHost()
+  const triesShown = useTriesShown()
   const { testi: all } = useLanguage()
   const onServer = isOnServer()
   // The digest is an automation: from another device it changes only when the code is on.
@@ -71,6 +73,13 @@ export function GeneralTab() {
           </SettingRow>
         )}
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
+      </SettingsGroup>
+      <SettingsGroup>
+        {/* Of this device and at once: it does not wait for «Save». */}
+        <Toggle name={t.prove.nome} note={t.prove.nota}>
+          <Switch checked={triesShown} onChange={setTriesShown} />
+        </Toggle>
+        <LinkRow name={t.prove.apri} note={t.prove.apriNota} onClick={onTries} />
       </SettingsGroup>
       {onCheckSetup && (
         <SettingsGroup>

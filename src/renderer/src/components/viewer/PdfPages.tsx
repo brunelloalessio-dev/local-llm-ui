@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from 'react'
+import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLanguage } from '../../language'
+// Sets the worker of pdf.js.
+import '../../textDocument'
+import { ZoomStage } from './ZoomStage'
+
+/** Longest side a page is drawn at: sharp enough to zoom in. */
+const PAGE_SIDE = 2200
+
+/**
+ * The pages of a PDF, one at a time.
+ *
+ * @param props.data the bytes of the file
+ * @returns the page with the arrows to turn it
+ */
+export function PdfPages({ data }: { data: Uint8Array }) {
+  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
+  const [page, setPage] = useState(1)
+  const [broken, setBroken] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const labels = useLanguage().testi.chat.viewer
+
+  useEffect(() => {
+    // pdf.js takes the buffer for itself: it gets a copy.
+    const loading = getDocument({ data: data.slice() })
+    loading.promise.then(setPdf, () => setBroken(true))
+    return () => void loading.destroy()
+  }, [data])
+
+  useEffect(() => {
+    if (!pdf) return
+    let task: { cancel: () => void } | null = null
+    let gone = false
+    void pdf.getPage(page).then((current) => {
+      const target = canvas.current
+      if (gone || !target) return
+      const natural = current.getViewport({ scale: 1 })
+      const viewport = current.getViewport({ scale: PAGE_SIDE / Math.max(natural.width, natural.height) })
+      target.width = viewport.width
+      target.height = viewport.height
+      const context = target.getContext('2d')
+      if (!context) return
+      const render = current.render({ canvas: target, canvasContext: context, viewport })
+      task = render
+      // A page turned before it was drawn cancels it: not an error.
+      render.promise.catch(() => undefined)
+    })
+    return () => {
+      gone = true
+      task?.cancel()
+    }
+  }, [pdf, page])
+
+  if (broken) return <p className="p-4 text-sm text-white/60">{labels.broken}</p>
+  return (
+    <>
+      <ZoomStage key={page}>
+        <canvas ref={canvas} className="max-h-full max-w-full" />
+      </ZoomStage>
+      {pdf && pdf.numPages > 1 && (
+        <div className="flex items-center justify-center gap-3 py-2 text-sm">
+          <button
+            type="button"
+            className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-30"
+            aria-label={labels.previous}
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <span>{labels.page(page, pdf.numPages)}</span>
+          <button
+            type="button"
+            className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-30"
+            aria-label={labels.next}
+            disabled={page >= pdf.numPages}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      )}
+    </>
+  )
+}

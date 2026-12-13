@@ -18,6 +18,9 @@ export const automations: Testi['automations'] = {
   none: 'No automations yet.',
   readOnlyNote: 'To change them from here, turn on the access code in the computer’s Settings.',
   lightNew: 'Light a new one',
+  /** @param count How many ready-made automations are still off. */
+  showReady: (count: number) => `Add a ready-made one (${count})`,
+  hideReady: 'Hide the ready-made ones',
   newTitle: 'New automation',
   all: 'All',
   name: 'Name',

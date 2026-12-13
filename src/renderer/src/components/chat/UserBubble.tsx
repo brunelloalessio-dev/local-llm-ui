@@ -1,7 +1,11 @@
+import { useState } from 'react'
+import { FileText } from 'lucide-react'
 import { attachmentsOf, photosOf } from '../../../../shared/attachments'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
+import { DocumentViewer, type AttachmentPlace } from '../viewer/DocumentViewer'
+import { PhotoViewer } from '../viewer/PhotoViewer'
 
 /**
  * The bubble of a message written by the person, with its photos, documents and the edit button.
@@ -16,6 +20,8 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
   const labels = testi.chat
   const photos = photosOf(message)
   const documents = attachmentsOf(message)
+  const [photo, setPhoto] = useState('')
+  const [opened, setOpened] = useState<AttachmentPlace | null>(null)
   return (
     <div className="msg-in flex flex-col items-end gap-1">
       <div
@@ -25,25 +31,34 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
         {photos.length > 0 && (
           <div className={`flex flex-wrap gap-2 ${message.content || documents.length ? 'mb-2' : ''}`}>
             {photos.map((src, index) => (
-              <img
+              <button
                 key={`${index}-${src.length}`}
-                src={src}
-                alt=""
-                className={`rounded-xl object-cover ${photos.length > 1 ? 'h-32 w-32' : 'max-h-64'}`}
-              />
+                type="button"
+                onClick={() => setPhoto(src)}
+                aria-label={labels.viewer.open}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  className={`rounded-xl object-cover ${photos.length > 1 ? 'h-32 w-32' : 'max-h-64'}`}
+                />
+              </button>
             ))}
           </div>
         )}
         {documents.map((doc, index) => (
-          <details key={`${doc.nome}-${index}`} className="mb-2">
-            <summary className="cursor-pointer text-sm text-white/70">
+          <button
+            key={`${doc.nome}-${index}`}
+            type="button"
+            onClick={() => setOpened({ messageId: message.id, index, doc })}
+            className="mb-2 flex max-w-full items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-white/70 hover:bg-white/10"
+          >
+            <FileText size={15} className="shrink-0" />
+            <span className="truncate">
               {doc.nome}
               {doc.tagliato ? ` · ${labels.shortened}` : ''}
-            </summary>
-            <p className="selezionabile mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-white/60">
-              {doc.testo}
-            </p>
-          </details>
+            </span>
+          </button>
         ))}
         {message.procedure && (
           <p className="mb-1 text-xs text-white/50">{testi.prompts.chosen(message.procedure.nome)}</p>
@@ -59,6 +74,8 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
           {labels.edit}
         </button>
       )}
+      {photo && <PhotoViewer src={photo} onClose={() => setPhoto('')} />}
+      {opened && <DocumentViewer place={opened} onClose={() => setOpened(null)} />}
     </div>
   )
 }

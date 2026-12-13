@@ -1,7 +1,7 @@
 // Applies the look chosen on this device: text size, theme, movement and typeface. It runs before the first
 // paint, so the page never flashes in the wrong colours.
 import { useCallback, useEffect, useState } from 'react'
-import { APPEARANCE_KEY, isLight, parseAppearance, type Appearance } from '../../shared/appearance'
+import { APPEARANCE_KEY, barColour, isLight, parseAppearance, type Appearance } from '../../shared/appearance'
 
 /** The media query that tells whether the system prefers a light page. */
 const LIGHT_QUERY = '(prefers-color-scheme: light)'
@@ -15,11 +15,13 @@ export function applyAppearance(choice: Appearance) {
   const root = document.documentElement
   const light = isLight(choice.theme, window.matchMedia(LIGHT_QUERY).matches)
   root.classList.toggle('light', light)
+  root.classList.toggle('paper', choice.theme === 'paper')
+  root.classList.toggle('contrast', choice.theme === 'contrast')
   root.classList.toggle('text-small', choice.text === 'small')
   root.classList.toggle('text-large', choice.text === 'large')
   root.classList.toggle('less-motion', choice.motion === 'less')
   root.classList.toggle('easy-font', choice.font === 'easy')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#fbf9f4' : '#0a0a0a')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColour(choice.theme, light))
 }
 
 /** @returns the choice kept on this device */

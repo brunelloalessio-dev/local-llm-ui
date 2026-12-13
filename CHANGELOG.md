@@ -2,6 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.4.0 — 2026-12-13
+
+- **Foto e file si guardano in Fioca:** un tocco su una foto la apre a tutta finestra, con pizzico, trascinamento e doppio tocco; un PDF si sfoglia pagina per pagina. Per gli altri documenti si vede il testo letto, e **Mostra nella cartella** apre dove sta il file. Vale per i file allegati da ora, dal computer: Fioca ricorda dov’era il file, non ne fa una copia.
+- **Temi nuovi:** **Carta**, caldo e riposante, e **Contrasto alto**.
+- **Aggiungi qui una chat**, nel menu di una chat: un’altra va in fondo a questa e finisce nel Cestino.
+- **Le tabelle si scaricano in CSV**, accanto a «Copia».
+- **Suono a risposta finita** (Impostazioni › Aspetto), spento di partenza.
+- **Copia e segnala un problema**, in Impostazioni › Dati › Salute.
+- **I programmi Python sul Mac sono più chiusi:** leggono solo la loro cartella, il sistema e Python, non i tuoi documenti.
+- **Meno cose in mezzo:** «Prime prove» si può togliere dalla barra (e rimettere dalle Impostazioni), le automazioni pronte si aprono con **Aggiungine una pronta**, e il nome in alto si legge meglio.
+
 ## 2.3.0 — 2026-12-13
 
 - **Modalità lettura:** una risposta lunga a tutto schermo, con l'indice dei titoli.

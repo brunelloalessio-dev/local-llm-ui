@@ -19,6 +19,8 @@ export function useAutomationSheet() {
     host.seed ? { ...newDraft(), ...host.seed, nome: host.seed.nome, attiva: true } : null
   )
   const [errorText, setErrorText] = useState('')
+  // Kept here, not in the list: coming back from a ready-made one must not fold them away again.
+  const [browsing, setBrowsing] = useState(false)
   const [, setMinute] = useState(0)
 
   // Today and tomorrow change with the time, also while the sheet is open.
@@ -40,6 +42,8 @@ export function useAutomationSheet() {
     texts,
     modi: testi.casella.modi,
     errorText,
+    browsing,
+    setBrowsing,
     draft,
     ask,
     show,

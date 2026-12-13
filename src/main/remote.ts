@@ -207,7 +207,8 @@ function sendBytes(res: ServerResponse, status: number, content: Buffer, compres
 function json(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
   commonHeaders(req, res)
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  const content = Buffer.from(JSON.stringify(body))
+  // ! Paths of this computer's files stay here.
+  const content = Buffer.from(JSON.stringify(body, (key, value) => (key === 'originalPath' ? undefined : value)))
   if (content.length < COMPRESS_FROM || !acceptsGzip(req)) {
     sendBytes(res, status, content, false)
     return

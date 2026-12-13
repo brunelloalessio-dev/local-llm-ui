@@ -19,7 +19,9 @@ async function openAutomations(window: Page) {
 test('an automation is written, saved, switched off and deleted', async ({ fioca }) => {
   const { window } = fioca
   const sheet = await openAutomations(window)
-  // The digest is always there, switched off.
+  // The ready-made ones stay folded away until asked for.
+  await expect(sheet.getByRole('button', { name: /Notizie a pranzo/ })).toHaveCount(0)
+  await sheet.getByRole('button', { name: /^Aggiungine una pronta/ }).click()
   await expect(sheet.getByRole('button', { name: /Digest del mattino Spenta/ })).toBeVisible()
   await sheet.getByRole('button', { name: 'Accendine una nuova' }).click()
 
@@ -60,6 +62,7 @@ test('a ready-made automation is changed and tried, which opens its chat', async
   await window.evaluate((model) => (globalThis as any).lume.saveSettings({ defaultModel: model }), FAKE_MODEL)
   await window.reload()
   const sheet = await openAutomations(window)
+  await sheet.getByRole('button', { name: /^Aggiungine una pronta/ }).click()
   await sheet.getByRole('button', { name: /Notizie a pranzo Pronta/ }).click()
   await sheet.getByRole('button', { name: 'Tutte' }).click()
   await sheet.getByRole('button', { name: 'Accendi «Notizie a pranzo»' }).click()

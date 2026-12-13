@@ -1,9 +1,9 @@
-import { ListChecks, Settings } from 'lucide-react'
-import { FIRST_TRIES } from '../../../../shared/firstTries'
+import { Settings } from 'lucide-react'
 import { isCloudModel } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { PeerLinks } from './PeerLinks'
 import { TrashButton } from './TrashButton'
+import { TriesRow } from './TriesRow'
 import { InstallButton } from '../phone/InstallButton'
 import { useChatList, useFooter } from './sidebarState'
 
@@ -14,7 +14,7 @@ import { useChatList, useFooter } from './sidebarState'
  * @returns the footer
  */
 export function SidebarFooter() {
-  const { status, model, unloading, onUnload, onOpenSettings, triesDone, onFirstTries } = useFooter()
+  const { status, model, unloading, onUnload, onOpenSettings } = useFooter()
   const { answeringId } = useChatList()
   const labels = useLanguage().testi.barra
   const online = status?.online === true
@@ -64,19 +64,7 @@ export function SidebarFooter() {
       )}
       {!online && status?.error && <p className="px-2 text-xs leading-4 text-red-300">{status.error}</p>}
       <TrashButton />
-      <button
-        type="button"
-        onClick={onFirstTries}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10"
-      >
-        <ListChecks size={15} strokeWidth={1.75} />
-        {labels.primeProve}
-        {triesDone < FIRST_TRIES.length && (
-          <span className="ml-auto text-xs text-white/50">
-            {triesDone}/{FIRST_TRIES.length}
-          </span>
-        )}
-      </button>
+      <TriesRow />
       <button
         type="button"
         onClick={onOpenSettings}

@@ -1,4 +1,7 @@
 import { DOCUMENT_MAX } from '../../shared/documentParts'
+import { boundedText } from '../../shared/validate'
+import { isAbsolute } from 'node:path'
+import { ORIGINAL_PATH_MAX } from '../../shared/limits'
 import { cleanPlan } from '../../shared/plan'
 import { MAX_ATTACHMENTS } from '../../shared/limits'
 import type { ChatStart, Conversation, Attachment, UiMessage, ReplyVersion } from '../../shared/types'
@@ -48,7 +51,10 @@ function cleanDocument(input: Attachment | undefined): Attachment | null {
     .trim()
     .slice(0, DOCUMENT_MAX)
   if (!name || !text) return null
-  return { nome: name, testo: text, tagliato: Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX }
+  const cut = Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX
+  // From the window only: what comes from the network has no path (see `chatRequest`).
+  const path = boundedText(input.originalPath, ORIGINAL_PATH_MAX)
+  return { nome: name, testo: text, tagliato: cut, ...(path && isAbsolute(path) ? { originalPath: path } : {}) }
 }
 
 /**

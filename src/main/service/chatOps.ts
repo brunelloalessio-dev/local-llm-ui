@@ -18,6 +18,7 @@ import {
   keepVersion,
   deleteConversation,
   forkConversation,
+  mergeConversations,
   getConversation,
   getSettings,
   pinConversation,
@@ -67,6 +68,15 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       // If it is answering there, stop first: what was written stays, for «Annulla».
       if (replyInProgress()?.conversationId === id) stopChat()
       deleteConversation(id)
+      return snapshot(caller)
+    },
+
+    unisciChat: (body, caller) => {
+      const target = boundedText(body.id)
+      const source = boundedText(body.sourceId)
+      // Not while either is being answered: the text still coming in would be lost.
+      const busy = replyInProgress()?.conversationId
+      if (busy !== target && busy !== source) mergeConversations(target, source)
       return snapshot(caller)
     },
 

@@ -9,48 +9,38 @@ import { cutOutput, type CodeResult } from '../shared/codeRun'
 /** How much of each stream is read before the rest is thrown away: well above what is kept. */
 const STREAM_BYTES_MAX = 64_000
 
-/** The places in the home folder where the person's own things live: a script has no reason to read them. */
-const PRIVATE_HOME_FOLDERS = [
-  'Documents',
-  'Desktop',
-  'Downloads',
-  'Pictures',
-  'Movies',
-  'Music',
-  '.ssh',
-  '.aws',
-  '.gnupg',
-  '.config',
-  '.netrc',
-  '.npmrc',
-  '.kube',
-  '.docker',
-  '.git-credentials',
-  '.zsh_history',
-  '.bash_history',
-  'Library/Preferences',
-  'Library/Application Support',
-  'Library/Keychains',
-  'Library/Mail',
-  'Library/Messages',
-  'Library/Safari',
-  'Library/Cookies',
-  'Library/Calendars',
-  'Library/Containers',
-  'Library/Group Containers'
+/**
+ * What a script may read, besides its own folder and its interpreter: the system, the libraries installed
+ * for everyone, the applications (Xcode holds a Python) and Homebrew. Everything else is closed, the home folder and the other temporary files included.
+ */
+const SYSTEM_FOLDERS = [
+  '/System',
+  '/usr',
+  '/bin',
+  '/sbin',
+  '/opt',
+  '/Library',
+  '/private/etc',
+  '/private/var/db',
+  '/dev'
 ]
 
+/** Kept closed inside the folders above: keys and settings shared by every account of the computer. */
+const CLOSED_SYSTEM_FOLDERS = ['/Library/Keychains', '/Library/Application Support', '/Library/Preferences']
+
 /**
- * The rules of the Mac's sandbox: the script cannot use the network, can write only in its own
- * temporary folder, cannot read the person's own folders, and cannot start `open` or `osascript`.
+ * The rules of the Mac's sandbox: the script cannot use the network, can write only in its own temporary
+ * folder, can read only that, the system and its Python, and cannot start `open` or `osascript`.
  *
  * @param folder - the temporary folder, as the system names it (no symbolic links)
- * @param options - `home` is the home folder; `readable` are folders under it the script still needs (the Python's own)
+ * @param readable - folders the script also needs: the Python's own
  * @returns the profile for `sandbox-exec`
  */
-export function sandboxProfile(folder: string, options: { home?: string; readable?: string[] } = {}): string {
+export function sandboxProfile(folder: string, readable: string[] = []): string {
   const quoted = JSON.stringify(folder)
-  const lines = [
+  /** The rule form of a list of folders. */
+  const under = (paths: string[]) => paths.map((path) => `(subpath ${JSON.stringify(path)})`).join(' ')
+  return [
     '(version 1)',
     '(allow default)',
     '(deny network*)',
@@ -58,16 +48,41 @@ export function sandboxProfile(folder: string, options: { home?: string; readabl
     `(allow file-write* (subpath ${quoted}) (literal "/dev/null") (literal "/dev/dtracehelper"))`,
     // ! Without these two a script could ask macOS to open a link or run an AppleScript for it.
     '(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))',
-    '(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd"))'
-  ]
-  if (options.home) {
-    const denied = PRIVATE_HOME_FOLDERS.map((name) => `(subpath ${JSON.stringify(join(options.home as string, name))})`)
-    lines.push(`(deny file-read* ${denied.join(' ')})`)
-    // Later rules win: what the interpreter itself needs is opened again.
-    for (const path of options.readable ?? []) lines.push(`(allow file-read* (subpath ${JSON.stringify(path)}))`)
-  }
-  return lines.join('\n')
+    '(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd"))',
+    '(deny file-read*)',
+    // Later rules win. Names and sizes stay visible: without them a path cannot even be followed.
+    '(allow file-read-metadata)',
+    `(allow file-read* (literal "/") ${under(SYSTEM_FOLDERS)})`,
+    `(deny file-read* ${under(CLOSED_SYSTEM_FOLDERS)})`,
+    `(allow file-read* ${under([folder, ...readable])})`
+  ].join('\n')
 }
+
+/** The folders of the person's own things: never opened to a script, whatever the interpreter's path says. */
+const PERSONAL = ['Documents', 'Desktop', 'Downloads', 'Pictures', 'Movies', 'Music', 'Library', '.ssh']
+
+/**
+ * Whether a folder may be opened to a script so that its interpreter can start.
+ *
+ * ! Never the home or anything above it, and never a personal folder whole. A folder straight under the
+ * home is opened only if it is a Python installation (`~/venv`, `~/miniconda3`, `~/.pyenv`).
+ *
+ * @param path - the folder
+ * @param home - the home folder
+ * @param isPython - whether it holds a Python environment
+ * @returns true if it can be read
+ * @example mayOpen('/Users/a', '/Users/a', () => true) // false: it would open everything
+ */
+export function mayOpen(path: string, home: string, isPython: (path: string) => boolean): boolean {
+  if (path === home || home.startsWith(path.endsWith(sep) ? path : `${path}${sep}`)) return false
+  if (!path.startsWith(`${home}${sep}`)) return true
+  const inside = path.slice(home.length + 1)
+  return inside.includes(sep) || (!PERSONAL.includes(inside) && isPython(path))
+}
+
+/** Whether a folder is a Python environment or installation. */
+const holdsPython = (path: string) =>
+  ['pyvenv.cfg', 'conda-meta', 'versions'].some((mark) => existsSync(join(path, mark)))
 
 /**
  * The folders the interpreter lives in, so the rules above do not shut it out: a virtual environment
@@ -79,9 +94,8 @@ export function sandboxProfile(folder: string, options: { home?: string; readabl
 async function interpreterFolders(python: string): Promise<string[]> {
   const real = await realpath(python).catch(() => python)
   const home = homedir()
-  // ! A folder straight under the home (Documents) is one of the closed ones: never opened again whole.
-  const deep = (path: string) => !path.startsWith(`${home}${sep}`) || path.slice(home.length + 1).includes(sep)
-  return [...new Set([dirname(dirname(python)), dirname(dirname(real))])].filter(deep)
+  const folders = [dirname(dirname(python)), dirname(dirname(real))]
+  return [...new Set(folders)].filter((path) => mayOpen(path, home, holdsPython))
 }
 
 let busy = false
@@ -112,9 +126,7 @@ export async function runCode(python: string, code: string): Promise<CodeResult 
     // ! On the Mac the card promises no network and no writing: without the sandbox nothing runs.
     if (sandboxed && !existsSync('/usr/bin/sandbox-exec')) return 'no-sandbox'
     const command = sandboxed ? '/usr/bin/sandbox-exec' : python
-    const full = sandboxed
-      ? ['-p', sandboxProfile(folder, { home: homedir(), readable: await interpreterFolders(python) }), python, ...args]
-      : args
+    const full = sandboxed ? ['-p', sandboxProfile(folder, await interpreterFolders(python)), python, ...args] : args
     return await new Promise<CodeResult>((resolve) => {
       const child = spawn(command, full, {
         cwd: folder,
@@ -124,6 +136,8 @@ export async function runCode(python: string, code: string): Promise<CodeResult 
           TMPDIR: folder,
           LANG: 'en_US.UTF-8',
           PYTHONIOENCODING: 'utf-8',
+          // The system's `python3` is a stub that wants to cache where the real one is, outside the folder.
+          xcrun_nocache: '1',
           ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot ?? '' } : {})
         },
         windowsHide: true,

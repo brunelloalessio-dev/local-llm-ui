@@ -5,14 +5,17 @@ import { draftOf, newDraft } from './automationDraft'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
- * The list of automations: one candle each, lit or unlit, and the ready-made ones still off.
+ * The list of automations: one candle each, lit or unlit. The ready-made ones
+ * not switched on yet show only when asked for.
  *
  * @returns the list inside the sheet
  */
 export function AutomationList() {
-  const { automations, readOnly, texts, errorText, show, toggleCandle } = useAutomationSheetState()
+  const sheet = useAutomationSheetState()
+  const { automations, readOnly, texts, errorText, show, toggleCandle, browsing, setBrowsing } = sheet
   // Whoever can only look could not switch them on.
-  const presets = readOnly ? [] : readyToShow(automations, texts)
+  const ready = readOnly ? [] : readyToShow(automations, texts)
+  const presets = browsing ? ready : []
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
       <div className="space-y-2 text-sm">
@@ -53,6 +56,16 @@ export function AutomationList() {
             ))
           ]}
         </ul>
+        {ready.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={browsing}
+            onClick={() => setBrowsing(!browsing)}
+            className="w-full rounded-lg py-2 text-xs text-white/70 hover:bg-white/10"
+          >
+            {browsing ? texts.hideReady : texts.showReady(ready.length)}
+          </button>
+        )}
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         {readOnly ? (
           <p className="pt-1 text-xs leading-5 text-white/50">{texts.readOnlyNote}</p>

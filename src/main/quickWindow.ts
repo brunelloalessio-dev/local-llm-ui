@@ -99,7 +99,8 @@ export function resizeQuick(height: unknown): void {
  * @param payload - a chat event
  */
 export function forwardToQuick(payload: unknown): void {
-  if (quick && !quick.isDestroyed() && quick.isVisible()) quick.webContents.send('chat:event', payload)
+  // ! Also while hidden: it hides as soon as it loses the focus, and would be left waiting for good.
+  if (quick && !quick.isDestroyed()) quick.webContents.send('chat:event', payload)
 }
 
 /**

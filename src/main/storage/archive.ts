@@ -63,13 +63,15 @@ export function tidyArchive(): boolean {
  * @returns the content of «Scarica una copia»
  */
 export function exportArchive(): BackupFile {
-  return {
+  const file: BackupFile = {
     lume: 1,
     esportato: Date.now(),
     quaderni: data.settings.quaderni,
     quadernoId: data.settings.quadernoId,
     conversations: data.conversations.filter((chat) => !chat.temporary)
   }
+  // ! Where the files were stays on this computer: a copy goes around, and restoring it drops the paths anyway.
+  return JSON.parse(JSON.stringify(file, (key, value) => (key === 'originalPath' ? undefined : value))) as BackupFile
 }
 
 /**

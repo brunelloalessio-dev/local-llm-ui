@@ -144,6 +144,21 @@ export const chat: typeof model = {
   code: 'code',
   diagram: 'diagram',
   table: 'Table',
+  csv: 'CSV',
+  viewer: {
+    open: 'Open the photo',
+    photo: 'Photo',
+    in: 'Zoom in',
+    out: 'Zoom out',
+    previous: 'Previous page',
+    next: 'Next page',
+    /** @param page The one shown. @param total How many there are. */
+    page: (page: number, total: number) => `${page} of ${total}`,
+    show: 'Show in folder',
+    gone: 'The file is no longer where it was.',
+    textOnly: 'This is the text Fioca read from the file.',
+    broken: 'I cannot draw this PDF.'
+  },
   picture: 'Picture',
   sources: 'Sources',
   pagesRead: 'Pages read',

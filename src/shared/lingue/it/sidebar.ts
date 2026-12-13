@@ -24,6 +24,9 @@ export const barra = {
   colori: { red: 'Rosso', orange: 'Arancio', green: 'Verde', blue: 'Blu', purple: 'Viola' },
   sposta: 'Sposta in',
   fuori: 'Fuori dai progetti',
+  unisci: 'Aggiungi qui una chat',
+  unisciNota: 'La chat scelta va in fondo a questa, poi finisce nel cestino.',
+  unisciNiente: 'Nessun’altra chat da aggiungere.',
   elimina: 'Elimina',
   progetti: 'Progetti',
   nuovoProgetto: 'Nuovo progetto',
@@ -74,6 +77,7 @@ export const barra = {
   libero: 'Libero la memoria…',
   libera: 'Libera la memoria',
   primeProve: 'Prime prove',
+  nascondiProve: 'Nascondi dalla barra',
   chatTemporanea: 'Nuova chat temporanea',
   trash: {
     title: 'Cestino',

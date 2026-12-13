@@ -14,6 +14,9 @@ export const automations = {
   none: 'Nessuna automazione, per ora.',
   readOnlyNote: 'Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.',
   lightNew: 'Accendine una nuova',
+  /** @param count How many ready-made automations are still off. */
+  showReady: (count: number) => `Aggiungine una pronta (${count})`,
+  hideReady: 'Nascondi quelle pronte',
   newTitle: 'Nuova automazione',
   all: 'Tutte',
   name: 'Nome',

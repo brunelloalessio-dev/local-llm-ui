@@ -4,6 +4,7 @@ import { compareChats } from '../../shared/retention'
 import { purgedTrash } from '../../shared/trash'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
+import { canJoin, closeCards, mergedChat } from '../../shared/mergeChats'
 import { baseNotebook } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
 import type { Conversation, ReplyVersion } from '../../shared/types'
@@ -284,26 +285,33 @@ export function forkConversation(id: string, messageId: string): Conversation | 
   if (last.memoria?.stato === 'proposta') last.memoria = { ...last.memoria, stato: 'scartata' }
   // Same for an automation proposal: the card must not be confirmable twice, once per chat.
   if (last.automazione?.stato === 'proposta') last.automazione = { ...last.automazione, stato: 'scartata' }
-  // Every card of the copy, not only the last: an older one still open could add the event twice.
-  for (const item of copy.messages)
-    if (item.calendarEvent?.state === 'proposed') item.calendarEvent = { ...item.calendarEvent, state: 'dropped' }
-  // A script proposed in the original must not run twice, once per chat.
-  for (const item of copy.messages)
-    if (item.codeRun?.state === 'proposed') item.codeRun = { ...item.codeRun, state: 'dropped' }
-  // Changes to files: a card still open must not be applied from two chats, and «Undo» stays with the original.
-  for (const item of copy.messages) {
-    if (item.patch?.state === 'proposed') item.patch = { ...item.patch, state: 'dropped' }
-    else if (item.patch?.backup) item.patch = { ...item.patch, backup: undefined }
-  }
-  // A timer belongs to the chat that set it: the copy must not ring a second time.
-  for (const item of copy.messages)
-    if (item.timer?.state === 'running') item.timer = { ...item.timer, state: 'cancelled' }
+  closeCards(copy.messages)
   delete copy.contestoToken
   copy.contestoCompatto = copy.transcript.some(isSummary)
   data.conversations.unshift(copy)
   data.activeId = copy.id
   persist()
   return copy
+}
+
+/**
+ * Adds a chat at the end of another and puts the added one in the bin, from where it can be restored.
+ *
+ * @param targetId - the chat that stays
+ * @param sourceId - the chat to add
+ * @returns true if it was done
+ */
+export function mergeConversations(targetId: string, sourceId: string): boolean {
+  const target = getConversation(targetId)
+  const source = getConversation(sourceId)
+  if (!target || !source || !canJoin(target, source)) return false
+  data.conversations = data.conversations.map((chat) =>
+    chat.id === targetId ? mergedChat(target, source, Date.now()) : chat
+  )
+  deleteConversation(sourceId)
+  data.activeId = targetId
+  persist()
+  return true
 }
 
 /**

@@ -197,7 +197,8 @@ export async function inspectPaths(
   const items: Extract<InspectedFiles, { esito: 'letti' }>['elementi'] = []
   for (const item of found) {
     try {
-      items.push(await readFound(item))
+      // A folder becomes a report written on the spot: there is no file to show afterwards.
+      items.push({ ...(await readFound(item)), ...(item.cartella ? {} : { originalPath: item.percorso }) })
     } catch (error) {
       return { esito: 'errore', errore: explainError(error, item.percorso) }
     }

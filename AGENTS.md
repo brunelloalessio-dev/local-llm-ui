@@ -99,7 +99,7 @@ Cosa si fa e in che ordine sta in `piano/`, un repository **privato** a parte (`
 - **Grafica:** colori, misure del testo, bordi, raggi e pulsanti vengono dai token di `tailwind.config.cjs` e dalle classi `btn` di `src/renderer/src/styles/components.css`; non si scrivono valori a mano nei componenti. Le regole stanno in `.claude/skills/grafica`, da leggere prima di toccare uno stile. `npm run guardrails` avvisa dei valori fuori scala.
 - Commit: una frase in inglese al presente, terza persona («Adds…», «Fixes…», «No longer reloads…»), poi se serve poche righe sul perché.
 - Come si commenta: vedi «Commenti».
-- Niente librerie nuove se bastano poche righe.
+- **Componenti open source prima di scriverli (deciso il 13/12/2026):** quando serve un pezzo di interfaccia o una funzione non banale (visualizzatore, zoom, date, tabelle, trascinamento…), prima si cerca in rete un pacchetto già fatto, con licenza permissiva e mantenuto. Poi si **propone** a chi usa Fioca, in due righe: il pacchetto, quanto pesa con le sue dipendenze, cosa risolve, e il parere («lo uso» o «meglio scriverlo»). Non si tira dentro un componente enorme per una funzione sola, e se bastano poche righe si scrivono senza chiedere.
 
 ## Commenti
 

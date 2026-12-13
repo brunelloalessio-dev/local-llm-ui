@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
 import type { AutoCopyStatus, ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
@@ -52,6 +52,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
+  originals: {
+    pathOf: (file) => webUtils.getPathForFile(file),
+    read: (conversationId, messageId, index) => ipcRenderer.invoke('original:read', conversationId, messageId, index),
+    show: (conversationId, messageId, index) => ipcRenderer.invoke('original:show', conversationId, messageId, index)
+  },
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
   scanFromIphone: () => ipcRenderer.invoke('scan:iphone'),
   decidePatch: (conversationId, messageId, choice) =>

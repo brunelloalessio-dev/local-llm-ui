@@ -27,3 +27,14 @@ test('a first try writes its request, and the others open their parts', async ({
   await expect(window.getByRole('button', { name: 'Ricerca web' })).toHaveAttribute('aria-pressed', 'true')
   await expect(window.getByText('La richiesta è già scritta')).toBeVisible()
 })
+
+test('the entry can be taken off the bar and put back from the settings', async ({ fioca }) => {
+  const { window } = fioca
+  const entry = window.getByRole('button', { name: 'Prime prove' })
+  await window.getByRole('button', { name: 'Nascondi dalla barra' }).click()
+  await expect(entry).toBeHidden()
+  await window.getByRole('button', { name: 'Impostazioni' }).click()
+  await window.getByRole('switch', { name: /Prime prove nella barra/ }).check()
+  await window.getByRole('button', { name: 'Chiudi', exact: true }).click()
+  await expect(entry).toBeVisible()
+})

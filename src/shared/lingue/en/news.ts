@@ -5,6 +5,21 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.4.0',
+      lines: [
+        { icon: 'search', text: 'Photos and PDFs open full window, with zoom. Other files show in their folder.' },
+        {
+          icon: 'steps',
+          text: 'Two new themes, Paper and High contrast, and a sound when a reply is done, in Settings › Appearance.'
+        },
+        { icon: 'quick', text: 'Add a chat here, tables as CSV, and Python programs no longer read your documents.' },
+        {
+          icon: 'share',
+          text: 'Less in the way: First tries can be taken off and ready-made automations open when you ask.'
+        }
+      ]
+    },
+    {
       v: '2.3.0',
       lines: [
         { icon: 'search', text: '“Compare” two attached documents, and “Reading mode” for long answers.' },

@@ -37,6 +37,10 @@ export function SettingsOverlay() {
           setSheet('preparazione')
         }
       : undefined,
+    onTries: () => {
+      setSettingsOpen(false)
+      setSheet('prove')
+    },
     onNews: () => {
       setSettingsOpen(false)
       setSheet('novita')

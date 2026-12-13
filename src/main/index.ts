@@ -21,6 +21,7 @@ import {
 import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/quickShortcut'
 import { longReplyChat, noteWindowReply } from './longReply'
 import { startAddresses } from './openAddress'
+import { registerOriginals } from './originals'
 import {
   app,
   BrowserWindow,
@@ -364,6 +365,7 @@ subscribe((payload) => {
   forwardToQuick(payload)
 })
 
+registerOriginals()
 ipcMain.on('quick:close', hideQuick)
 ipcMain.on('quick:size', (_event, height: unknown) => resizeQuick(height))
 ipcMain.on('quick:open', (_event, chatId: unknown) => {

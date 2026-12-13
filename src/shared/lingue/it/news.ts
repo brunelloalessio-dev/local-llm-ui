@@ -6,6 +6,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.4.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Foto e PDF si aprono a tutta finestra, con lo zoom. Gli altri file si mostrano nella loro cartella.'
+        },
+        {
+          icon: 'steps',
+          text: 'Due temi nuovi, Carta e Contrasto alto, e un suono a risposta finita, in Impostazioni › Aspetto.'
+        },
+        {
+          icon: 'quick',
+          text: 'Aggiungi qui una chat, tabelle in CSV, e i programmi Python non leggono più i tuoi documenti.'
+        },
+        {
+          icon: 'share',
+          text: 'Meno cose in mezzo: Prime prove si può togliere e le automazioni pronte si aprono quando vuoi.'
+        }
+      ]
+    },
+    {
       v: '2.3.0',
       lines: [
         { icon: 'search', text: '«Confronta» due documenti allegati e «Modalità lettura» per le risposte lunghe.' },

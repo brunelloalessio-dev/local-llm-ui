@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { chimeIfOn } from '../chime'
 import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { Composer } from './useComposer'
@@ -366,6 +367,7 @@ export function useReplyEvents({
       if (isFollowed(event.conversation.id)) {
         lastSent.current = null
         endReply()
+        if (event.type === 'done') chimeIfOn()
       }
       setState((current) => replaceConversation(current, event.conversation))
       return

@@ -17,6 +17,8 @@ export type SettingsHost = {
   onCheckSetup?: () => void
   /** Shows again what is new. */
   onNews: () => void
+  /** Opens «First tries». */
+  onTries: () => void
 }
 
 /** The copy being edited, kept only on save. */

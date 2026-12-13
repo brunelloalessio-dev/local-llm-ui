@@ -3,6 +3,7 @@ export const health = {
   title: 'Salute di Fioca',
   note: 'Una schermata sola per capire perché qualcosa non va. Solo numeri e interruttori: niente testi delle chat.',
   show: 'Mostra',
+  report: 'Copia e segnala un problema',
   copy: 'Copia come testo',
   copied: 'Copiato.',
   version: 'Versione',

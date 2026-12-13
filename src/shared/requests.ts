@@ -33,6 +33,9 @@ export function knownMode(value: unknown): Mode | undefined {
 const isAttachment = (value: unknown): value is Attachment =>
   isObject(value) && typeof value.nome === 'string' && typeof value.testo === 'string'
 
+/** A device on the network must not choose which file of this computer an attachment points to. */
+const withoutPath = ({ originalPath: _path, ...rest }: Attachment): Attachment => rest
+
 /**
  * The request for an answer that came from the network.
  *
@@ -61,8 +64,10 @@ export function chatRequest(value: unknown): ChatStart | null {
     images: Array.isArray(value.images)
       ? value.images.filter((item) => typeof item === 'string').slice(0, MAX_PHOTOS)
       : undefined,
-    documento: isAttachment(value.documento) ? value.documento : undefined,
-    documenti: Array.isArray(attachments) ? attachments.filter(isAttachment).slice(0, MAX_ATTACHMENTS) : undefined,
+    documento: isAttachment(value.documento) ? withoutPath(value.documento) : undefined,
+    documenti: Array.isArray(attachments)
+      ? attachments.filter(isAttachment).slice(0, MAX_ATTACHMENTS).map(withoutPath)
+      : undefined,
     // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined,
     rewrite: receivedRewrite(value.rewrite),

@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { healthText, sizeLabel, type HealthReport, type HealthSwitch } from '../../../../shared/health'
 import { useLanguage } from '../../language'
 
+/** The form for a problem, empty: nothing about this computer is put in the address. */
+const ISSUE_URL = 'https://github.com/brunelloalessio-dev/local-llm-ui/issues/new?template=1-problema.yml'
+
 /**
  * The «Health» block of the data tab: a button that shows, in rows, how Fioca is doing,
- * and copies it as text. No props.
+ * copies it as text and opens the form to report a problem. No props.
  *
  * @returns the block
  */
@@ -20,6 +23,11 @@ export function HealthBlock() {
       <span className="text-right text-white/70">{value}</span>
     </li>
   )
+
+  /** Puts the report on the clipboard. */
+  function copy() {
+    if (report) void navigator.clipboard.writeText(healthText(report, words)).then(() => setDone(true))
+  }
 
   return (
     <div className="px-4 py-3">
@@ -51,13 +59,21 @@ export function HealthBlock() {
               report.lastError ? `${report.lastError.fonte} · ${report.lastError.testo}` : words.noError
             )}
           </ul>
-          <button
-            type="button"
-            onClick={() => void navigator.clipboard.writeText(healthText(report, words)).then(() => setDone(true))}
-            className="btn btn-outline mt-2"
-          >
-            {words.copy}
-          </button>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={copy} className="btn btn-outline">
+              {words.copy}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                copy()
+                window.open(ISSUE_URL, '_blank', 'noopener')
+              }}
+              className="btn btn-outline"
+            >
+              {words.report}
+            </button>
+          </div>
           {done && <p className="mt-1 text-xs text-white/60">{words.copied}</p>}
         </div>
       )}

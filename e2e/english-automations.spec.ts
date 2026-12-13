@@ -11,6 +11,7 @@ test('the sheet of the automations is in English', async ({ fioca }) => {
   // The digest is saved with an Italian name and shown in English.
   await expect(sheet.getByRole('button', { name: /Morning digest Off/ })).toBeVisible()
 
+  await sheet.getByRole('button', { name: /^Add a ready-made one/ }).click()
   await sheet.getByRole('button', { name: 'Switch on “My week”' }).click()
   await expect(sheet.getByRole('button', { name: /07:00 My week .* · every Monday/ })).toBeVisible()
 

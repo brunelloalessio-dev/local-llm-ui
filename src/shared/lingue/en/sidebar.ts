@@ -25,6 +25,9 @@ export const barra: Testi['barra'] = {
   colori: { red: 'Red', orange: 'Orange', green: 'Green', blue: 'Blue', purple: 'Purple' },
   rinomina: 'Rename',
   sposta: 'Move to',
+  unisci: 'Add a chat here',
+  unisciNota: 'The chat you pick goes at the end of this one, then to the bin.',
+  unisciNiente: 'No other chat to add.',
   fuori: 'Out of projects',
   elimina: 'Delete',
   progetti: 'Projects',
@@ -87,6 +90,7 @@ export const barra: Testi['barra'] = {
     messages: (count: number) => (count === 1 ? '1 message' : `${count} messages`)
   },
   primeProve: 'First tries',
+  nascondiProve: 'Hide from the bar',
   impostazioni: 'Settings',
   installa: 'Install the app'
 }

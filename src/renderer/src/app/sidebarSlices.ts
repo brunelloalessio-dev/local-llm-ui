@@ -58,7 +58,8 @@ function sidebarHandlers(
       onDelete: (id) => void app.deleteChat(id),
       onPin: pin,
       onTag: (id, tag) => void app.mutate(() => window.lume.patchConversation(id, { tag: tag ?? 'none' })),
-      onMove: (id, quadernoId) => void app.mutate(() => window.lume.patchConversation(id, { quadernoId }))
+      onMove: (id, quadernoId) => void app.mutate(() => window.lume.patchConversation(id, { quadernoId })),
+      onMerge: (id, sourceId) => void app.mutate(() => window.lume.unisciChat(id, sourceId), true)
     },
     commands: {
       onNew: () => void app.newChat(),

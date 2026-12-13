@@ -4,13 +4,14 @@ import { SettingRow } from './SettingRow'
 import { TabPanel } from './TabPanel'
 import { useLanguage } from '../../language'
 import { useAppearance } from '../../appearance'
-import type { FontChoice, MotionChoice, TextSize, ThemeChoice } from '../../../../shared/appearance'
+import { chime } from '../../chime'
+import type { FontChoice, MotionChoice, SoundChoice, TextSize, ThemeChoice } from '../../../../shared/appearance'
 
 /**
- * Text size, theme, movement and typeface. They belong to the device, not to the computer that serves Fioca:
+ * Text size, theme, movement, typeface and the sound of a finished reply. They belong to the device, not to the computer that serves Fioca:
  * the phone can have bigger text than the Mac. With no props.
  *
- * @returns the tab, one group of four rows
+ * @returns the tab, one group of five rows
  */
 export function AppearanceSettings() {
   const { choice, change } = useAppearance()
@@ -36,6 +37,8 @@ export function AppearanceSettings() {
             options={[
               ['dark', t.scuro],
               ['light', t.chiaro],
+              ['paper', t.carta],
+              ['contrast', t.contrasto],
               ['auto', t.automatico]
             ]}
           />
@@ -57,6 +60,20 @@ export function AppearanceSettings() {
             options={[
               ['normal', t.normale],
               ['easy', t.facile]
+            ]}
+          />
+        </SettingRow>
+        <SettingRow name={t.suono} note={t.suonoNota}>
+          <Select
+            value={choice.sound}
+            onChange={(id) => {
+              change({ sound: id as SoundChoice })
+              // Played at once: it shows what was chosen, and the click is what lets a browser play it later.
+              if (id === 'on') chime()
+            }}
+            options={[
+              ['off', t.spento],
+              ['on', t.acceso]
             ]}
           />
         </SettingRow>

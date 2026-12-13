@@ -33,6 +33,7 @@ export {
   bookmarkMessage,
   keepVersion,
   deleteConversation,
+  mergeConversations,
   forkConversation,
   pinConversation,
   tagConversation,

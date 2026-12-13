@@ -12,10 +12,21 @@ import type { PersistedState, PromptResult } from './types'
 export type ListApi = {
   /** Summarises the chat up to one message and opens a new chat that starts from that summary. */
   continuaDaQui: (id: string, messageId: string) => Promise<PromptResult>
+  /** Adds the chat `sourceId` at the end of `id`; the added one goes to the bin. */
+  unisciChat: (id: string, sourceId: string) => Promise<PersistedState>
   /** Renames a project (a folder of the list). */
   rinominaProgetto: (id: string, name: string) => Promise<PersistedState>
   /** Deletes a project; with `withChats` its chats go to the bin too, otherwise they stay, outside it. */
   eliminaProgetto: (id: string, withChats: boolean) => Promise<PersistedState>
+  /** Only the window: the files the attachments came from, still where they were. */
+  originals?: {
+    /** The path of a file picked or dropped, empty if it has none. */
+    pathOf: (file: File) => string
+    /** The bytes of an attached PDF; null if the file is gone. */
+    read: (conversationId: string, messageId: string, index: number) => Promise<Uint8Array | null>
+    /** Shows the file in the Finder or in its folder; false if it is gone. */
+    show: (conversationId: string, messageId: string, index: number) => Promise<boolean>
+  }
   /** Only the window: what Fioca left in the temporary folder, and removing it. */
   cleanTemp?: {
     scan: () => Promise<{ files: number; bytes: number }>
@@ -37,3 +48,12 @@ export type RemoteInfo = {
   /** Another device has connected since Fioca was opened. */
   visto?: boolean
 }
+
+/** What the message already has attached, so it is not added twice. */
+export type AlreadyAttached = { documenti: string[]; foto: boolean }
+
+/** Outcome of reading the files written in a message. */
+export type InspectedFiles =
+  | { esito: 'niente' | 'annulla' }
+  | { esito: 'errore'; errore: string }
+  | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array; originalPath?: string }[] }

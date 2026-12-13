@@ -33,6 +33,55 @@ html.light {
   color-scheme: light;
 }
 
+/* Paper: the light theme on a warm page, for long reading. It comes with `light`, so only the tokens change. */
+html.light.paper {
+  --surface: 242 232 213;
+  --raised: 233 221 198;
+  --overlay: 249 241 225;
+  --ink: 59 42 24;
+  --cream: 59 42 24;
+  --cream-hover: 84 63 40;
+  --cream-ink: 249 241 225;
+  --accent: 150 82 10;
+  --accent-wash: 231 210 170;
+  --page: #f2e8d5;
+  --dock: #e9ddc6;
+}
+
+/* High contrast: a black page, a brighter amber, and nothing faded. */
+html.contrast {
+  --surface: 0 0 0;
+  --raised: 16 16 16;
+  --overlay: 24 24 24;
+  --cream: 255 255 255;
+  --cream-hover: 222 222 222;
+  --cream-ink: 0 0 0;
+  --accent: 255 196 61;
+  --accent-wash: 58 42 8;
+  --page: #000000;
+  --dock: #101010;
+}
+
+/* Secondary text and thin borders are drawn with faded ink: here they are brought back up. */
+html.contrast [class*='text-white/'] {
+  color: rgb(var(--ink) / 0.94);
+}
+
+html.contrast [class*='placeholder:text-white/']::placeholder {
+  color: rgb(var(--ink) / 0.75);
+}
+
+html.contrast [class*='border-white/'] {
+  border-color: rgb(var(--ink) / 0.55);
+}
+
+html.contrast .prose-invert {
+  --tw-prose-body: rgb(var(--ink));
+  --tw-prose-counters: rgb(var(--ink));
+  --tw-prose-bullets: rgb(var(--ink));
+  --tw-prose-hr: rgb(var(--ink) / 0.55);
+}
+
 /* Text size, per device. Sizes are in rem. Small is for large screens only: on a phone fields under 16 px make Safari zoom. */
 html.text-large {
   font-size: 18px;

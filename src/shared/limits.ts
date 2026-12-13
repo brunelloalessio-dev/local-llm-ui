@@ -293,3 +293,9 @@ export const COMPARE_CELLS_MAX = 16_000_000
 
 /** Characters of a photo kept with a message, as a data URL: a restored copy drops longer ones. */
 export const IMAGE_URL_MAX = 2_000_000
+
+/** Recent chats offered by «Add a chat here». */
+export const MERGE_LIST_MAX = 8
+
+/** Longest path of a file kept with an attachment. */
+export const ORIGINAL_PATH_MAX = 1000

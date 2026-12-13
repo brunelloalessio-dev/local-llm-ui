@@ -4,7 +4,7 @@
  * The release whose news the lines tell. Change it together with the lines, only when a release has
  * something worth showing: whoever already saw this edition is not shown it again.
  */
-export const NEWS_EDITION: string = '2.3.0'
+export const NEWS_EDITION: string = '2.4.0'
 
 /**
  * The one edition told as a story of cards instead of the timeline: 2.0. When `NEWS_EDITION` moves on,

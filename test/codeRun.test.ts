@@ -1,9 +1,10 @@
 // Checks the script the model may propose: what it may ask, how a run ends, and what the model is told after.
 import assert from 'node:assert/strict'
+import { homedir } from 'node:os'
 import { test } from 'node:test'
 import { codeFromArgs, codeResultNote } from '../src/shared/codeRun'
 import { CODE_MAX_CHARS } from '../src/shared/limits'
-import { runCode, sandboxProfile } from '../src/main/codeRunner'
+import { mayOpen, runCode, sandboxProfile } from '../src/main/codeRunner'
 
 const PYTHON = '/usr/bin/python3'
 
@@ -36,6 +37,23 @@ test('the Mac profile allows writing only in the temporary folder and no network
   assert.match(profile, /\(deny network\*\)/)
   assert.match(profile, /\(deny file-write\*\)/)
   assert.match(profile, /\(allow file-write\* \(subpath "\/private\/var\/folders\/ab\/fioca-code-1"\)/)
+})
+
+test('on the Mac the script cannot read what is not its own', { skip: process.platform !== 'darwin' }, async () => {
+  const result = await runCode(
+    PYTHON,
+    `import os
+for path in [${JSON.stringify(homedir())}, '/private/tmp', '/Library/Keychains']:
+    try:
+        os.listdir(path)
+        print('open', path)
+    except PermissionError:
+        print('closed')
+open('own.txt', 'w').write('mine')
+print(open('own.txt').read())`
+  )
+  assert.ok(typeof result === 'object')
+  assert.equal(result.output, 'closed\nclosed\nclosed\nmine')
 })
 
 test('a script runs and gives back what it printed', { skip: process.platform === 'win32' }, async () => {
@@ -103,3 +121,23 @@ test(
     assert.equal(result.output, 'blocked\nblocked')
   }
 )
+
+test('the interpreter never opens the home or a personal folder', () => {
+  const home = '/Users/a'
+  const yes = () => true
+  for (const path of [home, '/Users', '/', `${home}/Documents`, `${home}/Library`])
+    assert.equal(mayOpen(path, home, yes), false, path)
+  assert.equal(
+    mayOpen(`${home}/bin-folder`, home, () => false),
+    false
+  )
+  assert.equal(mayOpen(`${home}/venv`, home, yes), true)
+  assert.equal(
+    mayOpen(`${home}/Documents/progetto/.venv`, home, () => false),
+    true
+  )
+  assert.equal(
+    mayOpen('/opt/homebrew', home, () => false),
+    true
+  )
+})

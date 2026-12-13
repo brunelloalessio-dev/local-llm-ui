@@ -29,6 +29,8 @@ export type RowCommands = {
   onTag: (id: string, tag: ChatTag | undefined) => void
   /** Moves a chat to another notebook. */
   onMove: (conversationId: string, quadernoId: string) => void
+  /** Adds the chat `sourceId` at the end of another one. */
+  onMerge: (conversationId: string, sourceId: string) => void
 }
 
 /** What can be asked from the sidebar apart from the single chats. */

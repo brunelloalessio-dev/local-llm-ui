@@ -1,7 +1,6 @@
 import { BookMarked, Clock, Search, X } from 'lucide-react'
 import { OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
-import { FiocaName } from '../common/FiocaName'
 import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
 import { useListView } from './listView'
@@ -30,8 +29,8 @@ export function SidebarHead() {
       <div className="app-drag hidden h-[52px] shrink-0 md:block" />
       <div className="flex items-center justify-between px-4 pb-2 pt-3 md:hidden">
         <div className="flex items-center gap-2">
-          <Mark size={22} />
-          <FiocaName className="text-lg font-semibold tracking-tight" />
+          <Mark size={30} />
+          <span className="text-2xl font-bold tracking-tight">Fioca</span>
         </div>
         <button
           type="button"
@@ -44,8 +43,8 @@ export function SidebarHead() {
       </div>
       <div className="px-3 pb-2">
         <div className="mb-2 hidden items-center gap-2 px-2 md:flex">
-          <Mark size={18} />
-          <FiocaName className="text-ui font-semibold tracking-tight" />
+          <Mark size={28} />
+          <span className="text-xl font-bold tracking-tight">Fioca</span>
         </div>
         <SidebarModeTabs />
         {!coding && (

@@ -14,6 +14,7 @@ import type { CodingApi } from './codingApi'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ListApi, RemoteInfo } from './listApi'
+import type { AlreadyAttached, InspectedFiles } from './listApi'
 import type { ProposalOnMessage } from './automationProposal'
 import type { EventOnMessage } from './calendarEvent'
 import type { McpApi, McpAsk } from './mcp'
@@ -57,6 +58,8 @@ export type Attachment = {
   nome: string
   testo: string
   tagliato?: boolean
+  /** Where the file was on the computer that serves Fioca. ! Never sent to other devices. */
+  originalPath?: string
 }
 
 /** The kind of model server. */
@@ -636,16 +639,7 @@ export type LumeApi = CardApi &
 /** A copy of the chats kept on this computer: made before an update, or one of the daily ones. */
 export type LocalCopy = { name: string; version?: string; day?: string }
 
-/** What the message already has attached, so it is not added twice. */
-export type AlreadyAttached = { documenti: string[]; foto: boolean }
-
-/** Outcome of reading the files written in a message. */
-export type InspectedFiles =
-  | { esito: 'niente' | 'annulla' }
-  | { esito: 'errore'; errore: string }
-  | { esito: 'letti'; elementi: { nome: string; mime: string; dati: Uint8Array }[] }
-
-export type { RemoteInfo } from './listApi'
+export type { RemoteInfo, AlreadyAttached, InspectedFiles } from './listApi'
 export type {
   RecommendedModel,
   DownloadProgress,

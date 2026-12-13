@@ -3,6 +3,7 @@ export const health = {
   title: 'Fioca health',
   note: 'One screen to see why something is wrong. Only numbers and switches: no chat text.',
   show: 'Show',
+  report: 'Copy and report a problem',
   copy: 'Copy as text',
   copied: 'Copied.',
   version: 'Version',

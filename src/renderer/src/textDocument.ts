@@ -96,6 +96,14 @@ async function pdfText(file: File): Promise<string> {
  * @throws If the file is too big, of another kind, unreadable or without text.
  */
 export async function prepareDocument(file: File, texts: Testi['allegati']): Promise<Attachment> {
+  const document = await documentText(file, texts)
+  // Only in the window: a browser never says where a file is.
+  const path = window.lume.originals?.pathOf(file)
+  return path ? { ...document, originalPath: path } : document
+}
+
+/** What `prepareDocument` reads out of the file. */
+async function documentText(file: File, texts: Testi['allegati']): Promise<Attachment> {
   const name = (file.name || 'documento').replace(/[\r\n]/g, ' ').trim() || 'documento'
   const ext = name.split('.').pop()?.toLowerCase() || ''
   if (isAudioFile(file)) return trimDocument(name, await audioText(file, ext, texts), texts)

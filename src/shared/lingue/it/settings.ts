@@ -37,6 +37,12 @@ export const impostazioni = {
     ora: 'Ora del digest',
     chiuso: 'Si cambia dal computer, o da qui con il codice d’accesso acceso.'
   },
+  prove: {
+    nome: 'Prime prove nella barra',
+    nota: 'La voce in basso con le sei cose da provare. Sparisce da sola quando le hai fatte tutte.',
+    apri: 'Apri le Prime prove',
+    apriNota: 'Cosa hai già provato e cosa no.'
+  },
   aspetto: {
     testo: 'Misura del testo',
     nota: 'Vale solo per questo dispositivo: il telefono può averla diversa dal computer.',
@@ -46,11 +52,17 @@ export const impostazioni = {
     tema: 'Tema',
     scuro: 'Scuro',
     chiaro: 'Chiaro',
+    carta: 'Carta',
+    contrasto: 'Contrasto alto',
     automatico: 'Come il sistema',
     movimento: 'Movimento',
     movimentoNota: '«Meno» spegne le animazioni, anche se il sistema non lo chiede.',
     delSistema: 'Come il sistema',
     meno: 'Meno',
+    suono: 'Suono a risposta finita',
+    suonoNota: 'Un tocco breve su questo dispositivo, con la pagina aperta.',
+    spento: 'Spento',
+    acceso: 'Acceso',
     carattere: 'Carattere',
     carattereNota:
       '«Facile da leggere» usa lettere più semplici con più spazio tra lettere e parole: aiuta con la dislessia e con gli occhi stanchi.',

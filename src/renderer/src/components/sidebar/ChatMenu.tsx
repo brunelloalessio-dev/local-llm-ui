@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronRight, FolderInput, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react'
+import { ChevronRight, FolderInput, Merge, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react'
+import { canMerge } from '../../../../shared/mergeChats'
 import { projectsOf } from '../../../../shared/notebooks'
 import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
+import { MergeList } from './MergeList'
 import { MoveList } from './MoveList'
 import { TagRow } from './TagRow'
 import { useChatList, useRowCommands } from './sidebarState'
 
 /**
- * The three dots of a chat: pin, rename, move to a project, delete.
+ * The three dots of a chat: pin, rename, move to a project, add another chat, delete.
  *
  * @param props.conversation the chat it acts on
  * @returns the button and its menu
@@ -21,11 +23,11 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
   const { conversations, notebooks } = useChatList()
   const { onPin, onDelete } = useRowCommands()
   const { setRenaming } = useListView()
-  const [moving, setMoving] = useState(false)
+  const [list, setList] = useState<'move' | 'merge' | null>(null)
   const pinnedCount = conversations.filter((other) => other.fissata).length
   const projects = projectsOf(notebooks)
   return (
-    <DropdownMenu.Root onOpenChange={() => setMoving(false)}>
+    <DropdownMenu.Root onOpenChange={() => setList(null)}>
       <DropdownMenu.Trigger asChild>
         <button type="button" aria-label={labels.azioni} className={`mr-1 ${DOTS_BUTTON}`}>
           <MoreHorizontal size={16} />
@@ -37,8 +39,10 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
           sideOffset={4}
           className={`${MENU} max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto`}
         >
-          {moving ? (
-            <MoveList conversation={conversation} back={() => setMoving(false)} />
+          {list === 'move' ? (
+            <MoveList conversation={conversation} back={() => setList(null)} />
+          ) : list === 'merge' ? (
+            <MergeList conversation={conversation} back={() => setList(null)} />
           ) : (
             <>
               <DropdownMenu.Item
@@ -63,11 +67,24 @@ export function ChatMenu({ conversation }: { conversation: Conversation }) {
                   onSelect={(event) => {
                     // * The list takes the place of the menu: a submenu on a phone closes before you can touch it.
                     event.preventDefault()
-                    setMoving(true)
+                    setList('move')
                   }}
                 >
                   <FolderInput size={14} />
                   <span className="flex-1">{labels.sposta}</span>
+                  <ChevronRight size={14} />
+                </DropdownMenu.Item>
+              )}
+              {canMerge(conversation) && (
+                <DropdownMenu.Item
+                  className={MENU_ITEM}
+                  onSelect={(event) => {
+                    event.preventDefault()
+                    setList('merge')
+                  }}
+                >
+                  <Merge size={14} />
+                  <span className="flex-1">{labels.unisci}</span>
                   <ChevronRight size={14} />
                 </DropdownMenu.Item>
               )}
