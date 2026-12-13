@@ -157,24 +157,6 @@ export function worktreeFolder(repoName: string, branch: string): string {
 }
 
 /**
- * A compact diff of a change, to show on the card: the old lines with `-`, the new ones with `+`.
- *
- * @param before - the text that goes, empty for a new file
- * @param after - the text that comes, empty for a deleted file
- * @param max - the most lines of each side to show
- * @returns the lines, with a note when some are left out
- */
-export function compactDiff(before: string, after: string, max = 40): string {
-  const side = (text: string, mark: string) => {
-    if (!text) return []
-    const lines = text.split('\n')
-    const shown = lines.slice(0, max).map((line) => `${mark} ${line}`)
-    return lines.length > max ? [...shown, `${mark} … (+${lines.length - max})`] : shown
-  }
-  return [...side(before, '-'), ...side(after, '+')].join('\n')
-}
-
-/**
  * The key a remembered yes is kept under in a chat: a command line as it is, or every write to a file.
  *
  * @param kind - what the step does

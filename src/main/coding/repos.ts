@@ -163,3 +163,12 @@ export function changeRepoNotes(id: string, change: (notes: string) => string): 
   if (!repo) return false
   return setRepoSettings(repo.id, { notes: change(repo.notes ?? ''), check: repo.check ?? '' })
 }
+
+/**
+ * The check command a change runs after: the repository's, or for a worktree the one it was made from.
+ *
+ * @param repo - the repository or worktree
+ * @returns the command, empty for none
+ */
+export const repoCheck = (repo: Repo): string =>
+  repo.check ?? (repo.worktreeOf ? (findRepo(repo.worktreeOf)?.check ?? '') : '')

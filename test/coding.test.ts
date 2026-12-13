@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { withoutCalendar } from '../src/shared/calendar'
-import { CODING_TOOL_LIST, dangerousCommand, validBranch, worktreeFolder, compactDiff } from '../src/shared/coding'
+import { CODING_TOOL_LIST, dangerousCommand, validBranch, worktreeFolder } from '../src/shared/coding'
 import type { Conversation, OllamaToolCall, UiMessage } from '../src/shared/types'
 import { insideRepo } from '../src/main/coding/confine'
 import { changeFile, undoChange } from '../src/main/coding/files'
@@ -178,7 +178,6 @@ test('branch names cannot be options, and a worktree folder is named after repos
   assert.equal(validBranch('a..b'), false)
   assert.equal(validBranch('con spazio'), false)
   assert.equal(worktreeFolder('fioca', 'fix/menu'), 'fioca-fix-menu')
-  assert.equal(compactDiff('a', 'b'), '- a\n+ b')
 })
 
 test('the three levels: ask always, once per session, alone; dangerous always asks; remember keeps a line', () => {
@@ -379,4 +378,25 @@ test('what a repository gave never goes to an online model, and the list of name
   )
   assert.equal(withoutCalendar(messages, false, '[nascosto]')[0].content, 'SECRET=1')
   assert.deepEqual([...CODING_TOOL_LIST].sort(), [...CODING_TOOL_NAMES].sort())
+})
+
+test('after an applied change the check command runs, and its errors reach the model', async () => {
+  const repo = makeRepo('check')
+  const chat = codingChat('chat')
+  const { value, draft } = context(repo, chat, { window: true, change: true })
+  value.repo = { ...value.repo, check: `node -e "process.stdout.write('tipo sbagliato'); process.exit(2)"` }
+  assert.equal(
+    await runCodingCall(call('modifica_file', { percorso: 'src/a.js', trova: '= 1', sostituisci: '= 2' }), value),
+    true
+  )
+  const answer = String(chat.transcript.at(-1)?.content)
+  assert.match(answer, /^Fatto\./)
+  assert.match(answer, /Controllo dopo la modifica[\s\S]*tipo sbagliato/)
+  assert.equal(draft.traces?.length, 2)
+  assert.equal(draft.traces?.[1]?.failed, true)
+  // A refused or failed change runs no check.
+  const before = chat.transcript.length
+  await runCodingCall(call('modifica_file', { percorso: 'src/a.js', trova: 'assente', sostituisci: 'x' }), value)
+  assert.equal(chat.transcript.length, before + 1)
+  assert.doesNotMatch(String(chat.transcript.at(-1)?.content), /Controllo dopo/)
 })

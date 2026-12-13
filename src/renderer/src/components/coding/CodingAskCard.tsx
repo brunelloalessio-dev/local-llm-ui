@@ -4,6 +4,7 @@ import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useCoding } from './codingState'
+import { DiffView } from './DiffView'
 import { HoldButton } from './HoldButton'
 
 /**
@@ -54,14 +55,7 @@ export function CodingAskCard({ message }: { message: UiMessage }) {
         {command ? (
           <code className="whitespace-pre-wrap break-all text-white/90">$ {ask.command}</code>
         ) : (
-          (ask.diff ?? '').split('\n').map((line, index) => (
-            <code
-              key={index}
-              className={`block whitespace-pre ${line.startsWith('+') ? 'text-emerald-400' : line.startsWith('-') ? 'text-red-300' : 'text-white/70'}`}
-            >
-              {line}
-            </code>
-          ))
+          <DiffView diff={ask.diff ?? ''} />
         )}
       </pre>
       <div className="mt-2 flex flex-wrap items-center gap-2">

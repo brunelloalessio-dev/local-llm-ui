@@ -1,8 +1,8 @@
 // One call of the model in a coding chat: read freely inside the repository; write, delete or run only
 // after a yes (or within what the chat allows), keeping a copy and a record of what was done.
 import { randomUUID } from 'crypto'
+import { diffAsText, lineDiff } from '../../shared/lineDiff'
 import {
-  compactDiff,
   dangerousCommand,
   type CodingAction,
   type CodingAsk,
@@ -20,6 +20,7 @@ import { commitChange } from './commit'
 import { git } from './git'
 import { keepYes, mustAsk, waitForAnswer, type CodingAnswer } from './grants'
 import { isRepeat, REPEAT_NOTE } from './repeats'
+import { repoCheck } from './repos'
 
 /** What a call needs: the reply, the repository, and where the message came from. */
 export type CodingContext = {
@@ -58,6 +59,31 @@ export async function runCodingCall(call: OllamaToolCall, context: CodingContext
   }
   const outcome = await stepOf(call, context)
   if (!outcome) return false
+  showStep(outcome, context)
+  let answer = outcome.answer
+  // * After an applied change the check command of the repository runs, with its own yes, and its
+  // * errors reach the model in the same answer: one result per call.
+  const check = repoCheck(context.repo)
+  if (check && !outcome.failed && CHANGE_TOOLS.has(call.function.name)) {
+    const checked = await command(check, context)
+    if (!checked) return false
+    showStep(checked, context)
+    answer += `\n\nControllo dopo la modifica («${check}»):\n${checked.answer}`
+  }
+  context.conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
+  return true
+}
+
+/** The calls that change a file: the check command runs after them. */
+const CHANGE_TOOLS = new Set(['scrivi_file', 'modifica_file', 'cancella_file'])
+
+/**
+ * Adds the line of a step under the answer and tells the screen.
+ *
+ * @param outcome - what the step did
+ * @param context - the reply
+ */
+function showStep(outcome: Outcome, context: CodingContext): void {
   const trace: ToolTrace = {
     id: randomUUID(),
     name: 'coding',
@@ -69,8 +95,6 @@ export async function runCodingCall(call: OllamaToolCall, context: CodingContext
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
-  conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: outcome.answer })
-  return true
 }
 
 /**
@@ -267,7 +291,7 @@ function planChange(
         failed: true,
         answer: 'Il file non esiste.'
       }
-    return { kind: 'delete', ...place, before, after: null, diff: compactDiff(before, '', 12) }
+    return { kind: 'delete', ...place, before, after: null, diff: lineDiff(before, '', 60) }
   }
   if (call.function.name === 'scrivi_file') {
     const content = arg(call, 'contenuto')
@@ -278,7 +302,7 @@ function planChange(
         failed: true,
         answer: errors.tooLong
       }
-    return { kind: 'write', ...place, before: before ?? '', after: content, diff: compactDiff(before ?? '', content) }
+    return { kind: 'write', ...place, before: before ?? '', after: content, diff: lineDiff(before ?? '', content) }
   }
   const find = arg(call, 'trova')
   const replace = arg(call, 'sostituisci')
@@ -287,13 +311,8 @@ function planChange(
     const answer = count === 0 ? errors.notFound : errors.twice
     return { label: computerTexts().coding.steps.failed(place.shown), detail: answer, failed: true, answer }
   }
-  return {
-    kind: 'edit',
-    ...place,
-    before: before ?? '',
-    after: (before ?? '').replace(find, () => replace),
-    diff: compactDiff(find, replace)
-  }
+  const after = (before ?? '').replace(find, () => replace)
+  return { kind: 'edit', ...place, before: before ?? '', after, diff: lineDiff(before ?? '', after) }
 }
 
 /**
@@ -333,7 +352,7 @@ async function changeOf(call: OllamaToolCall, context: CodingContext): Promise<O
       : null
     const note =
       committed === null ? '' : committed ? ' Commit fatto.' : ' Commit non riuscito: il file resta cambiato.'
-    return { label, detail: plan.diff, answer: `Fatto.${note}` }
+    return { label, detail: diffAsText(plan.diff), answer: `Fatto.${note}` }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     record(context.conversation, { kind: plan.kind, target: plan.shown, by: answer.by, ok: false })

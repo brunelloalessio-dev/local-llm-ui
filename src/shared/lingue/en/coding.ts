@@ -17,6 +17,8 @@ export const coding: typeof model = {
     running: 'The command is running…'
   },
   card: {
+    sameLines: (count: number) => (count === 1 ? '… 1 unchanged line' : `… ${count} unchanged lines`),
+    moreRows: (count: number) => `… and ${count} more lines`,
     write: 'Write this file?',
     edit: 'Change this file?',
     delete: 'Delete this file?',

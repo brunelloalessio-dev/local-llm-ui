@@ -25,6 +25,10 @@ export const coding = {
     running: 'Il comando è in corso…'
   },
   card: {
+    /** @param count Equal lines folded in the diff. */
+    sameLines: (count: number) => (count === 1 ? '… 1 riga uguale' : `… ${count} righe uguali`),
+    /** @param count Rows of the diff not shown. */
+    moreRows: (count: number) => `… e altre ${count} righe`,
     write: 'Scrivere questo file?',
     edit: 'Modificare questo file?',
     delete: 'Cancellare questo file?',
