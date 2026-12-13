@@ -1,9 +1,9 @@
 // Reads events from the Mac's Calendar, reads the reminders still to do, or adds an event or a reminder, through EventKit. It never changes or deletes anything that exists.
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
 //        calendar-helper reminders <today|late|week>   (reminders not done yet: today = due today or late, late = due before today, week = due in the next 7 days or late)
-//        calendar-helper remind <title> <due> <dateOnly 0|1> <notes>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
+//        calendar-helper remind <title> <due> <dateOnly 0|1> <notes> <repeat>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
 //        calendar-helper status   (prints the Calendar and Reminders permission, and does not ask for it)
-//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
+//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes> <repeat>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
 // Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"items":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
 // ! `reminders` only reads: it never ticks off or changes a reminder. `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
@@ -77,9 +77,20 @@ func requireReminderAccess() {
     }
 }
 
+/// The rule for «daily», «weekly», «monthly» or «yearly», without an end; nil for anything else.
+func recurrence(_ word: String) -> EKRecurrenceRule? {
+    let frequencies: [String: EKRecurrenceFrequency] = [
+        "daily": .daily, "weekly": .weekly, "monthly": .monthly, "yearly": .yearly
+    ]
+    guard let frequency = frequencies[word] else { return nil }
+    return EKRecurrenceRule(recurrenceWith: frequency, interval: 1, end: nil)
+}
+
 /// Adds one reminder to the default list of the Reminders app and stops.
 /// A reminder with a time also gets an alert at that time; one with only a day is due that day.
 func createReminder() -> Never {
+    // The last argument says how often it comes back; empty for once.
+    let rule = recurrence(args[6])
     let dateOnly = args[4] == "1"
     let parser = DateFormatter()
     parser.locale = Locale(identifier: "en_US_POSIX")
@@ -97,11 +108,12 @@ func createReminder() -> Never {
     if !dateOnly { reminder.addAlarm(EKAlarm(absoluteDate: due)) }
     let notes = String(args[5].prefix(1000))
     if !notes.isEmpty { reminder.notes = notes }
+    if let rule { reminder.addRecurrenceRule(rule) }
     do { try store.save(reminder, commit: true) } catch { finish(["error": "internal"]) }
     finish(["ok": true, "calendar": clip(list.title)])
 }
 
-if args.count == 6, args[1] == "remind" { createReminder() }
+if args.count == 7, args[1] == "remind" { createReminder() }
 
 /// Prints the reminders not done yet, oldest first, and stops. Reads only.
 /// ! Keep maxEvents equal to REMINDERS_MAX_ITEMS in src/shared/limits.ts.
@@ -163,6 +175,7 @@ func createEvent() -> Never {
     if !place.isEmpty { event.location = place }
     let notes = String(args[7].prefix(1000))
     if !notes.isEmpty { event.notes = notes }
+    if let rule = recurrence(args[8]) { event.addRecurrenceRule(rule) }
     do { try store.save(event, span: .thisEvent, commit: true) } catch { finish(["error": "internal"]) }
     finish(["ok": true, "calendar": clip(target.title)])
 }
@@ -183,7 +196,7 @@ if args.count == 2, args[1] == "status" {
     ])
 }
 
-if args.count == 8, args[1] == "create" { createEvent() }
+if args.count == 9, args[1] == "create" { createEvent() }
 
 guard args.count == 4, args[1] == "events", let first = Int(args[2]), let last = Int(args[3]), first <= last,
       last - first <= 400 else {

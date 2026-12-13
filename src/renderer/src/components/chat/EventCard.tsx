@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { EventProposal } from '../../../../shared/calendarEvent'
+import type { EventProposal, Repeat } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
+import { RepeatRow } from './RepeatRow'
 
 /**
  * The time of an event as one line: `09:30–10:30`, or «all day» (with the last day if it lasts more).
@@ -30,15 +31,25 @@ export function EventCard({ message }: { message: UiMessage }) {
   const { onEvent } = useChatCommands()
   const [problem, setProblem] = useState('')
   const [waiting, setWaiting] = useState(false)
+  // What the menu says; until it is touched, what the model proposed.
+  const [picked, setPicked] = useState<Repeat | 'none'>()
   const card = message.calendarEvent
   if (!card) return null
 
   const reminder = card.proposal.reminder === true
   const file = card.proposal.opensFile === true && !reminder
+  const { proposal } = card
+  const [year, month, day] = proposal.start.slice(0, 10).split('-').map(Number)
+  const dayOfWeek = new Date(year, month - 1, day).getDay()
+  const weekday = words.weekdays[dayOfWeek]
+  const repeat = picked ?? proposal.repeat ?? 'none'
   if (card.state !== 'proposed') {
+    const again = proposal.repeat
+    const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
     return (
       <p className="mt-3 text-xs text-white/50">
         {card.state === 'added' ? (reminder ? words.reminder.added : file ? words.opened : words.added) : words.dropped}
+        {card.state === 'added' && often ? ` ${often}.` : ''}
       </p>
     )
   }
@@ -50,13 +61,10 @@ export function EventCard({ message }: { message: UiMessage }) {
    */
   async function choose(choice: 'aggiungi' | 'no') {
     setWaiting(true)
-    setProblem(await onEvent(message.id, choice))
+    setProblem(await onEvent(message.id, choice, repeat))
     setWaiting(false)
   }
 
-  const { proposal } = card
-  const [year, month, day] = proposal.start.slice(0, 10).split('-').map(Number)
-  const weekday = words.weekdays[new Date(year, month - 1, day).getDay()]
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       <p className="text-xs text-white/50">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
@@ -87,6 +95,7 @@ export function EventCard({ message }: { message: UiMessage }) {
       {proposal.notes && (
         <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/60">{proposal.notes}</p>
       )}
+      <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
       <div className="mt-2 flex gap-2">
         <button

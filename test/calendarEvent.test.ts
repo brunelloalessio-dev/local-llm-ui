@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { eventFromArgs, parseCreation, reminderFromArgs, EVENT_TOOL, REMINDER_TOOL } from '../src/shared/calendarEvent'
+import { icsForEvent } from '../src/shared/ics'
 import { EVENT_TITLE_MAX } from '../src/shared/limits'
 import { toolsFor } from '../src/main/ollama'
 import { createService } from '../src/main/service'
@@ -121,4 +122,14 @@ test('the reminder tool is offered together with the event tool, never alone', (
   const names = (events: boolean) => toolsFor(5, false, true, false, events).map((tool) => tool.function.name)
   assert.equal(names(false).includes(REMINDER_TOOL), false)
   assert.equal(names(true).includes(REMINDER_TOOL), true)
+})
+
+test('a repetition the model asks for is kept, and the file carries it', () => {
+  const made = reminderFromArgs({ titolo: 'Spazzatura', quando: '2026-12-14 20:00', ripeti: 'ogni_settimana' })
+  assert.ok('proposal' in made)
+  assert.equal(made.proposal.repeat, 'weekly')
+  assert.match(icsForEvent(made.proposal), /RRULE:FREQ=WEEKLY/)
+  const once = eventFromArgs({ titolo: 'Dentista', inizio: '2026-12-14 09:00', ripeti: 'boh' })
+  assert.ok('proposal' in once)
+  assert.equal(once.proposal.repeat, undefined)
 })

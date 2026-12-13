@@ -1,6 +1,6 @@
 import { MEMORY_TOOL_DEF } from '../shared/memoryChange'
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
-import { EVENT_TOOL, REMINDER_TOOL } from '../shared/calendarEvent'
+import { EVENT_TOOL, REMINDER_TOOL, REPEAT_WORDS } from '../shared/calendarEvent'
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
 import { REMINDERS_TOOL } from '../shared/reminders'
 import { externalService } from '../shared/modelLocation'
@@ -144,6 +144,13 @@ const REMINDERS_TOOL_DEF: ToolDef = {
 }
 
 /** The tool that proposes an event for the Calendar. It only draws a card: the user adds it. */
+/** «Every week» and the like, the same for an event and a reminder. */
+const REPEAT_PARAMETER = {
+  type: 'string',
+  enum: REPEAT_WORDS,
+  description: 'Solo se l’utente chiede che si ripeta, per esempio «ogni lunedì»: allora la data è la prima volta.'
+}
+
 const EVENT_TOOL_DEF: ToolDef = {
   type: 'function',
   function: {
@@ -164,7 +171,8 @@ const EVENT_TOOL_DEF: ToolDef = {
         durata_minuti: { type: 'integer', description: 'Durata in minuti se non c’è la fine. Predefinita: 60.' },
         tutto_il_giorno: { type: 'boolean', description: 'true per un evento che dura tutto il giorno.' },
         luogo: { type: 'string', description: 'Dove, se l’utente lo ha detto.' },
-        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' }
+        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' },
+        ripeti: REPEAT_PARAMETER
       },
       required: ['titolo', 'inizio']
     }
@@ -188,7 +196,8 @@ const REMINDER_TOOL_DEF: ToolDef = {
           type: 'string',
           description: 'Scadenza: aaaa-mm-gg HH:MM, per esempio 2026-12-10 15:00. Se non c’è un’ora solo aaaa-mm-gg.'
         },
-        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' }
+        note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' },
+        ripeti: REPEAT_PARAMETER
       },
       required: ['titolo', 'quando']
     }

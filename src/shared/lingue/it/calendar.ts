@@ -72,6 +72,17 @@ export const calendar = {
     /** Short names, month 0 is January, weekday 0 is Sunday. */
     months: ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'],
     weekdays: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'],
+    /** The menu that says how often it comes back. */
+    repeat: {
+      label: 'Ripeti',
+      never: 'Non si ripete',
+      daily: 'Ogni giorno',
+      /** @param day the name of the weekday */
+      weekly: (day: string) => `Ogni ${day}`,
+      monthly: 'Ogni mese',
+      yearly: 'Ogni anno',
+      days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
+    },
     /** The same card when the model proposes a reminder for the Reminders app. */
     reminder: {
       cardTitle: 'Aggiungere ai Promemoria?',

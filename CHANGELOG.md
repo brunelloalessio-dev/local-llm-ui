@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Promemoria ed eventi che si ripetono:** «ricordami la spazzatura ogni lunedì», con il menu **Ripeti** sulla scheda.
 - **Il menu «Altro» è più corto:** esportazioni, voto e cose della chat stanno in tre gruppi.
 - **Meno tasti sotto la risposta:** più corta, più lunga, più semplice e traduci stanno in **Riscrivi**.
 - **Impostazioni più in ordine:** testo, tema, movimento e carattere nella nuova scheda **Aspetto**; Calendario, programmi, modifiche ai file e bot Telegram in **Strumenti**.

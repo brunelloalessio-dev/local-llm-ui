@@ -490,6 +490,7 @@ export function icsForEvent(event: EventProposal): string {
   }
   if (event.location) lines.push(`LOCATION:${escapeIcs(event.location)}`)
   if (event.notes) lines.push(`DESCRIPTION:${escapeIcs(event.notes)}`)
+  if (event.repeat) lines.push(`RRULE:FREQ=${event.repeat.toUpperCase()}`)
   lines.push('END:VEVENT', 'END:VCALENDAR')
   return `${lines.join('\r\n')}\r\n`
 }

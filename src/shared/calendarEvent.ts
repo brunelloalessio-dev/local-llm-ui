@@ -11,6 +11,36 @@ export const EVENT_TOOL = 'proponi_evento'
 /** The tool that proposes a reminder for the Reminders app: same card, same click. */
 export const REMINDER_TOOL = 'proponi_promemoria'
 
+/** How often an event or a reminder comes back. */
+export const REPEATS = ['daily', 'weekly', 'monthly', 'yearly'] as const
+
+export type Repeat = (typeof REPEATS)[number]
+
+/** What the model writes in the field `ripeti`, in the language of the prompts. */
+const MODEL_REPEATS: Record<string, Repeat> = {
+  ogni_giorno: 'daily',
+  ogni_settimana: 'weekly',
+  ogni_mese: 'monthly',
+  ogni_anno: 'yearly'
+}
+
+/** The values the model may pass, for the tool's definition. */
+export const REPEAT_WORDS = Object.keys(MODEL_REPEATS)
+
+/**
+ * Reads a repetition chosen on the card.
+ *
+ * @param value - not trusted
+ * @returns the repetition, or undefined for none
+ */
+export const repeatOf = (value: unknown): Repeat | undefined => REPEATS.find((item) => item === value)
+
+/** The repetition of a call of the model, as a part of the proposal. */
+const repeatPart = (args: Record<string, unknown>): { repeat?: Repeat } => {
+  const repeat = MODEL_REPEATS[trimmedText(args.ripeti, 20)]
+  return repeat ? { repeat } : {}
+}
+
 /** The event as it is saved on the message and shown on the card. Local time, no zone. */
 export type EventProposal = {
   title: string
@@ -22,6 +52,8 @@ export type EventProposal = {
   notes?: string
   /** A reminder for the Reminders app, not an event: `start` is its due day (and time), `end` equals `start`. */
   reminder?: boolean
+  /** It comes back; the person can change it on the card before adding. */
+  repeat?: Repeat
   /**
    * The confirmation opens an `.ics` file instead of writing to the Mac's Calendar.
    * Set by the computer that is not a Mac, and only used to choose the words on the card.
@@ -99,7 +131,8 @@ export function eventFromArgs(args: Record<string, unknown>): { proposal: EventP
     }
     const first = Math.floor(start.minutes / 1440) * 1440
     if (end < first) return { errore: 'La fine non può essere prima dell’inizio.' }
-    return { proposal: build(title, wallText(first, true), wallText(end, true), true, place, notes) }
+    const event = build(title, wallText(first, true), wallText(end, true), true, place, notes)
+    return { proposal: { ...event, ...repeatPart(args) } }
   }
   if (args.fine !== undefined && args.fine !== null && args.fine !== '') {
     const last = wallClock(args.fine)
@@ -113,7 +146,8 @@ export function eventFromArgs(args: Record<string, unknown>): { proposal: EventP
   if (end <= start.minutes) return { errore: 'La fine deve essere dopo l’inizio.' }
   if (end - start.minutes > EVENT_MAX_MINUTES)
     return { errore: 'Un evento dura al massimo un giorno: per più giorni usa tutto_il_giorno.' }
-  return { proposal: build(title, wallText(start.minutes, false), wallText(end, false), false, place, notes) }
+  const event = build(title, wallText(start.minutes, false), wallText(end, false), false, place, notes)
+  return { proposal: { ...event, ...repeatPart(args) } }
 }
 
 /**
@@ -147,7 +181,8 @@ export function reminderFromArgs(args: Record<string, unknown>): { proposal: Eve
     return { errore: 'Il quando deve essere nel formato aaaa-mm-gg oppure aaaa-mm-gg HH:MM, con una data che esiste.' }
   const text = wallText(due.minutes, !due.timed)
   const notes = trimmedText(args.note, EVENT_NOTES_MAX)
-  return { proposal: { ...build(title, text, text, !due.timed, '', notes), reminder: true } }
+  const reminder = build(title, text, text, !due.timed, '', notes)
+  return { proposal: { ...reminder, reminder: true, ...repeatPart(args) } }
 }
 
 /**

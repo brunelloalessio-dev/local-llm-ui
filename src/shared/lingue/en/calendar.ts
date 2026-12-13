@@ -55,6 +55,16 @@ export const calendar: Testi['calendar'] = {
     months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
     weekdays: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
     /** The same card when the model proposes a reminder for the Reminders app. */
+    repeat: {
+      label: 'Repeat',
+      never: 'Does not repeat',
+      daily: 'Every day',
+      /** @param day the name of the weekday */
+      weekly: (day: string) => `Every ${day}`,
+      monthly: 'Every month',
+      yearly: 'Every year',
+      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    },
     reminder: {
       cardTitle: 'Add to Reminders?',
       added: 'Added to Reminders.',

@@ -8,7 +8,12 @@ export type CardApi = {
   /** Cancels a timer still running. */
   annullaTimer: (conversationId: string, messageId: string) => Promise<AutomationResult>
   /** Answers the card of a proposed Calendar event: add it or drop it. */
-  decidiEvento: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
+  decidiEvento: (
+    conversationId: string,
+    messageId: string,
+    scelta: 'aggiungi' | 'no',
+    repeat?: string
+  ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
   decidiRevisione: (

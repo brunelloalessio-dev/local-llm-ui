@@ -126,7 +126,7 @@ type Actions = {
   retryLast: (model?: string, rewrite?: Pick<Rewrite, 'kind' | 'language'>) => Promise<void>
   decideMemory: (keep: boolean) => Promise<void>
   decideAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
-  decideEvent: (messageId: string, choice: 'aggiungi' | 'no') => Promise<string>
+  decideEvent: (messageId: string, choice: 'aggiungi' | 'no', repeat?: string) => Promise<string>
   decideCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
   decidePatch: (messageId: string, choice: 'applica' | 'annulla' | 'no') => Promise<string>
   decideRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
@@ -192,7 +192,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
       }
       return problem
     },
-    onEvent: (messageId, choice) => app.decideEvent(messageId, choice),
+    onEvent: (messageId, choice, repeat) => app.decideEvent(messageId, choice, repeat),
     onCode: (messageId, choice) => app.decideCode(messageId, choice),
     onPatch: (messageId, choice) => app.decidePatch(messageId, choice),
     onRevision: (messageId, index, decision) => app.decideRevision(messageId, index, decision),
@@ -283,7 +283,8 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     decideMemory: (keep) => live.current?.actions.decideMemory(keep) ?? Promise.resolve(),
     decideAutomation: (messageId, choice) =>
       live.current?.actions.decideAutomation(messageId, choice) ?? Promise.resolve(''),
-    decideEvent: (messageId, choice) => live.current?.actions.decideEvent(messageId, choice) ?? Promise.resolve(''),
+    decideEvent: (messageId, choice, repeat) =>
+      live.current?.actions.decideEvent(messageId, choice, repeat) ?? Promise.resolve(''),
     decideCode: (messageId, choice) => live.current?.actions.decideCode(messageId, choice) ?? Promise.resolve(''),
     decidePatch: (messageId, choice) => live.current?.actions.decidePatch(messageId, choice) ?? Promise.resolve(''),
     decideRevision: (messageId, index, decision) =>

@@ -1,5 +1,6 @@
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
+import { repeatOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
@@ -33,7 +34,8 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
         boundedText(body.messageId, 80),
         body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
         automationsLocked(caller),
-        onlyWithCode()
+        onlyWithCode(),
+        body.repeat === undefined ? undefined : (repeatOf(body.repeat) ?? null)
       )
       return { ...result, state: snapshot(caller) }
     },

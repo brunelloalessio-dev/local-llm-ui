@@ -1,3 +1,4 @@
+import type { Repeat } from '../shared/calendarEvent'
 import { computerTexts } from './language'
 import { createCalendarEvent } from './calendar'
 import { calendarWriteOn } from './reply/calendarCall'
@@ -24,7 +25,9 @@ export async function decideEvent(
   messageId: string,
   choice: 'aggiungi' | 'no',
   locked: boolean,
-  lockedMessage: string
+  lockedMessage: string,
+  /** What was chosen on the card: a repetition, `null` for none, undefined to keep the proposed one. */
+  repeat?: Repeat | null
 ): Promise<{ ok: boolean; errore?: string }> {
   const words = computerTexts().calendar.event
   const conversation = getConversation(conversationId)
@@ -33,13 +36,14 @@ export async function decideEvent(
   if (!conversation || !message || !card) return { ok: false, errore: words.gone }
   // Answered already, maybe from another screen: nothing to write twice.
   if (card.state !== 'proposed') return { ok: true }
+  const proposal = repeat === undefined ? card.proposal : { ...card.proposal, repeat: repeat ?? undefined }
   if (choice === 'aggiungi') {
     if (locked) return { ok: false, errore: lockedMessage }
     if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }
     if (writing.has(messageId)) return { ok: true }
     writing.add(messageId)
     try {
-      const result = await createCalendarEvent(card.proposal, new AbortController().signal)
+      const result = await createCalendarEvent(proposal, new AbortController().signal)
       const reminder = card.proposal.reminder === true
       const asked = computerTexts().calendar
       if (result === 'no-helper')
@@ -57,7 +61,7 @@ export async function decideEvent(
   const fresh = getConversation(conversationId)
   const target = fresh?.messages.find((item) => item.id === messageId)
   if (!fresh || !target?.calendarEvent) return { ok: true }
-  target.calendarEvent = { ...target.calendarEvent, state: choice === 'aggiungi' ? 'added' : 'dropped' }
+  target.calendarEvent = { ...target.calendarEvent, proposal, state: choice === 'aggiungi' ? 'added' : 'dropped' }
   saveConversation(fresh)
   return { ok: true }
 }

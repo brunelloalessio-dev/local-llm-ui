@@ -172,12 +172,13 @@ export function useChatActions({
    *
    * @param messageId The answer carrying the card.
    * @param choice Add it to the Calendar, or drop it.
+   * @param repeat What the card's menu says, `none` for once.
    * @returns What went wrong, empty if it went well.
    */
-  async function decideEvent(messageId: string, choice: 'aggiungi' | 'no'): Promise<string> {
+  async function decideEvent(messageId: string, choice: 'aggiungi' | 'no', repeat?: string): Promise<string> {
     if (!active) return ''
     try {
-      const result = await window.lume.decidiEvento(active.id, messageId, choice)
+      const result = await window.lume.decidiEvento(active.id, messageId, choice, repeat)
       mergeSnapshot(result.state)
       return result.ok ? '' : result.errore || ''
     } catch (error) {
