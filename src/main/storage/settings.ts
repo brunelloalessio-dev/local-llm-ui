@@ -7,6 +7,7 @@ import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
 import { isQuickShortcut } from '../../shared/quickShortcut'
 import { AUTO_COPY_FOLDER_MAX, LOCK_MINUTES_DEFAULT, TELEGRAM_TOKEN_MAX } from '../../shared/limits'
+import { normalizePeers } from '../../shared/peers'
 import { normalLockMinutes } from '../../shared/lock'
 import { telegramIds } from '../../shared/telegram'
 import { isModelStay } from '../../shared/modelStay'
@@ -61,6 +62,7 @@ export function defaultSettings(): Settings {
     apiKey: '',
     calendarUrl: '',
     telegramOn: false,
+    peers: [],
     lockOn: false,
     lockMinutes: LOCK_MINUTES_DEFAULT,
     lockOnSleep: false,
@@ -150,6 +152,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     apiKey: String(src.apiKey || '').trim(),
     calendarUrl,
     telegramOn: Boolean(src.telegramOn),
+    peers: normalizePeers(src.peers),
     lockOn: Boolean(src.lockOn),
     lockMinutes: normalLockMinutes(src.lockMinutes),
     lockOnSleep: Boolean(src.lockOnSleep),

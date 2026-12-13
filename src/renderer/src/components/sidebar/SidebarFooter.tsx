@@ -2,6 +2,7 @@ import { ListChecks, Settings } from 'lucide-react'
 import { FIRST_TRIES } from '../../../../shared/firstTries'
 import { isCloudModel } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
+import { PeerLinks } from './PeerLinks'
 import { TrashButton } from './TrashButton'
 import { InstallButton } from '../phone/InstallButton'
 import { useChatList, useFooter } from './sidebarState'
@@ -84,6 +85,7 @@ export function SidebarFooter() {
         <Settings size={15} strokeWidth={1.75} />
         {labels.impostazioni}
       </button>
+      <PeerLinks />
       <InstallButton className="w-full rounded-lg px-2 py-1.5 text-left text-sm text-white/70 hover:bg-white/10" />
     </div>
   )

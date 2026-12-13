@@ -309,6 +309,8 @@ In **Settings › General › Telegram bot**, off by default and only on the com
 
 ## From other devices
 
+**More than one computer with Fioca at home.** With Fioca on two computers, the second announces itself as `lume-name.local`. In **Settings › Phone**, “Other computers with Fioca”, note a name and an address (only `.local` names or home addresses, up to 5): the phone shows an “Open …” link for each. Each computer keeps its own chats, settings and access code.
+
 Fioca must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).
 
 **Computer.** In Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) and allow access to the local network: it finds the computer by itself. Safari does not ask for that permission: go to [http://lume.local:8787](http://lume.local:8787).

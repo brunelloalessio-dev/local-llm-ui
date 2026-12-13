@@ -28,6 +28,7 @@ export let data: PersistedState = {
     apiKey: '',
     calendarUrl: '',
     telegramOn: false,
+    peers: [],
     lockOn: false,
     lockMinutes: LOCK_MINUTES_DEFAULT,
     lockOnSleep: false,

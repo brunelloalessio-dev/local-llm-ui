@@ -21,6 +21,7 @@ export const SERVER_ONLY_FIELDS = [
   'apiKey',
   'calendarUrl',
   'telegramOn',
+  'peers',
   'lockOn',
   'lockMinutes',
   'lockOnSleep',

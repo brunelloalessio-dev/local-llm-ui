@@ -138,6 +138,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   apiKey: isString(10_000),
   calendarUrl: isString(CALENDAR_URL_MAX),
   telegramOn: isBoolean,
+  peers: (value) => Array.isArray(value),
   lockOn: isBoolean,
   lockMinutes: (value) => LOCK_MINUTES.some((minutes) => minutes === value),
   lockOnSleep: isBoolean,

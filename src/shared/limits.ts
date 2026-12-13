@@ -260,3 +260,7 @@ export const EXACT_DAYS_MAX = 366 * 400
 export const LOCK_MINUTES = [0, 1, 5, 15, 30, 60] as const
 /** The choice the lock starts with once it is switched on. */
 export const LOCK_MINUTES_DEFAULT = 15
+
+/** Other computers with Fioca a phone can jump to, and the longest name given to one. */
+export const PEERS_MAX = 5
+export const PEER_NAME_MAX = 40

@@ -1,4 +1,6 @@
 import type { SecurityApi } from './securityApi'
+import type { ConversationPatch } from './conversationPatch'
+import type { Peer } from './peers'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingAsk, CodingLevel } from './coding'
 import type { SceltaLingua } from './lingue/index'
@@ -108,6 +110,8 @@ export type Settings = {
   calendarUrl: string
   /** Telegram bot switch. Off by default. ! Only on this computer: the messages pass through Telegram's servers. */
   telegramOn: boolean
+  /** Other computers with Fioca at home, for the phone to jump to. Written only from the computer. */
+  peers: Peer[]
   /** The window locks and opens with Touch ID. Off to start with; only the computer changes it. */
   lockOn: boolean
   /** Minutes without use before it locks: one of `LOCK_MINUTES`, 0 is only at start. */
@@ -511,18 +515,7 @@ export type LumeApi = CardApi &
     /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */
     propostePulizia: () => Promise<NoteCleanupResult>
     setActive: (id: string) => Promise<PersistedState>
-    patchConversation: (
-      id: string,
-      patch: {
-        mode?: Mode
-        model?: string
-        webSearch?: boolean
-        quadernoId?: string
-        tag?: ChatTag | 'none'
-        codingPlan?: boolean
-        codingCommit?: boolean
-      }
-    ) => Promise<PersistedState>
+    patchConversation: (id: string, patch: ConversationPatch) => Promise<PersistedState>
     /**
      * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.
      * The chat is saved and does not become the open one.

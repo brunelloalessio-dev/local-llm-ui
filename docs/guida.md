@@ -278,6 +278,8 @@ Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la fine
 
 ## Dagli altri dispositivi
 
+**Più computer con Fioca a casa.** Se hai Fioca su due computer, il secondo si annuncia come `lume-nome.local`. In **Impostazioni › Telefono**, «Altri computer con Fioca», segni nome e indirizzo (solo nomi `.local` o indirizzi di casa, fino a 5): sul telefono compare un link «Apri …» per ognuno. Ogni computer tiene le sue chat, le sue impostazioni e il suo codice d'accesso.
+
 Fioca deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La prima volta il sistema può chiedere di lasciar entrare le connessioni: accetta (su Windows, per le reti private).
 
 **Computer.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e consenti l'accesso alla rete locale: cerca il computer da sola. Safari non chiede quel permesso: vai su [http://lume.local:8787](http://lume.local:8787).

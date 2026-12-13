@@ -6,6 +6,7 @@ import { Toggle } from './Toggle'
 import { TabPanel } from './TabPanel'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
+import { PeersSetting } from './PeersSetting'
 import { Switch } from './Switch'
 
 /**
@@ -84,6 +85,7 @@ export function PhoneTab() {
           <SettingsQr access={initial.richiediCodice ? 'codice' : 'aperta'} network={network} />
         )}
       </div>
+      {onServer && <PeersSetting />}
     </TabPanel>
   )
 }
