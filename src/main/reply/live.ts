@@ -27,6 +27,8 @@ export type Live = {
   shortRequest: string
   /** Where the current round starts in the text on screen. */
   roundStart: number
+  /** Tools just ran: the next text starts a new paragraph. */
+  afterTools?: boolean
   /** Where an unfinished search round starts in the model's context. */
   openRound: number | null
   thinkingSince: number

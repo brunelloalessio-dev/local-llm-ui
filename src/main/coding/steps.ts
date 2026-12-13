@@ -19,6 +19,7 @@ import { changeFile, currentText, isBinaryFile, readLines, searchCode, tree } fr
 import { commitChange } from './commit'
 import { git } from './git'
 import { keepYes, mustAsk, waitForAnswer, type CodingAnswer } from './grants'
+import { isRepeat, REPEAT_NOTE } from './repeats'
 
 /** What a call needs: the reply, the repository, and where the message came from. */
 export type CodingContext = {
@@ -50,6 +51,11 @@ const arg = (call: OllamaToolCall, name: string): string => {
  * @returns false when Stop arrived meanwhile
  */
 export async function runCodingCall(call: OllamaToolCall, context: CodingContext): Promise<boolean> {
+  // * A repeated reading leaves no new line on screen: the model gets a note, not the same text.
+  if (isRepeat(context.draft, call)) {
+    context.conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: REPEAT_NOTE })
+    return true
+  }
   const outcome = await stepOf(call, context)
   if (!outcome) return false
   const trace: ToolTrace = {

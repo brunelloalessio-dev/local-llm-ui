@@ -249,6 +249,11 @@ function appendContent(live: Live, delta: string): void {
   if (!live.draft.content) {
     live.emit({ type: 'activity', conversationId: live.conversation.id, text: 'Scrivo…' })
   }
+  // * A new round after tools starts on its own paragraph, not glued to the last sentence.
+  if (live.afterTools) {
+    live.afterTools = false
+    if (/\S$/.test(live.draft.content)) delta = `\n\n${delta.trimStart()}`
+  }
   const from = live.draft.content.length
   live.draft.content += delta
   live.emit({ type: 'token', conversationId: live.conversation.id, messageId: live.draft.id, delta, da: from })
@@ -343,6 +348,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
   }
   live.openRound = null
   live.roundStart = live.draft.content.length
+  live.afterTools = true
   if (live.planOnly && live.draft.plan) return proposePlan(live)
   saveConversation(live.conversation)
   // Only once: without the search tools the model carries on with the calculator.

@@ -5,13 +5,14 @@ import { externalService } from '../../shared/modelLocation'
 import { LIMITS, type OllamaStatus, type OllamaToolCall, type Settings } from '../../shared/types'
 import type { ToolDef } from '../ollama'
 import { findRepo } from '../coding/repos'
+import { tooManyRepeats } from '../coding/repeats'
 import { runCodingCall } from '../coding/steps'
 import { CODING_TOOL_NAMES, READ_TOOLS, WRITE_TOOLS } from '../coding/tools'
 import type { Live } from './modelTurn'
 
 /** Added while the chat is in Plan mode: read and plan, change nothing. The same text every time, so the cache holds. */
 const PLAN_MODE_LINE =
-  'MODALITÀ PIANO: puoi solo leggere. Non hai strumenti per scrivere né per lanciare comandi. Leggi quello che serve e rispondi con un piano numerato: per ogni passo il file e cosa cambieresti. Poi fermati: l’utente dice «Vai» quando vuole che tu lo esegua.'
+  'MODALITÀ PIANO: puoi solo leggere, e ogni file una volta sola. Non hai strumenti per scrivere né per lanciare comandi. Leggi quello che serve e rispondi con un piano numerato: per ogni passo il file e cosa cambieresti. Poi fermati: l’utente dice «Vai» quando vuole che tu lo esegua.'
 
 /**
  * The instructions added to the system prompt in a coding chat. Only the repository's name: the
@@ -65,13 +66,13 @@ export function setUpCoding(live: Live, settings: Settings, status: OllamaStatus
 
 /**
  * The Coding functions offered in this reply: the reading ones always, the changing ones only when
- * a change can happen at all.
+ * a change can happen at all. None after too many repeated readings: the model must answer.
  *
  * @param live - the reply
  * @returns the definitions to hand to the model
  */
 export function codingTools(live: Live): ToolDef[] {
-  if (!live.coding) return []
+  if (!live.coding || tooManyRepeats(live.draft)) return []
   return live.coding.canChange ? [...READ_TOOLS, ...WRITE_TOOLS] : READ_TOOLS
 }
 

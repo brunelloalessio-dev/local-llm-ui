@@ -28,6 +28,20 @@ function makeRepo(): string {
   return repo
 }
 
+/**
+ * Removes the temporary folder of a repository. On Windows the app, still open, can hold a handle
+ * on it (a git process, a watcher): the folder is then left to the system's temporary cleanup.
+ *
+ * @param repo - the repository made by {@link makeRepo}
+ */
+function removeRepo(repo: string): void {
+  try {
+    rmSync(join(repo, '..'), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  } catch (error) {
+    if (process.platform !== 'win32') throw error
+  }
+}
+
 test('a coding chat writes a file only after «Applica», and the record undoes it', async ({ fioca }) => {
   const { app, window, ollama } = fioca
   const repo = makeRepo()
@@ -63,7 +77,7 @@ test('a coding chat writes a file only after «Applica», and the record undoes 
     await window.getByRole('button', { name: 'Annulla' }).click()
     await expect.poll(() => existsSync(join(repo, 'nota.txt'))).toBe(false)
   } finally {
-    rmSync(join(repo, '..'), { recursive: true, force: true })
+    removeRepo(repo)
   }
 })
 
@@ -90,6 +104,6 @@ test('a coding chat never offers Web, and a path outside the repository is refus
     expect(existsSync(join(repo, '..', 'fuori.txt'))).toBe(false)
     expect(ollama.contexts.at(-1)).toContain('Percorso non consentito')
   } finally {
-    rmSync(join(repo, '..'), { recursive: true, force: true })
+    removeRepo(repo)
   }
 })
