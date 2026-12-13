@@ -248,3 +248,10 @@ export const CODING_MAX_ROUNDS = 30
 export const CODING_LOG_MAX = 300
 /** Repositories in the list. */
 export const CODING_REPOS_MAX = 50
+
+/** Longest text the exact tools (JSON and table checks) take from the model. */
+export const EXACT_TEXT_MAX = 100_000
+/** Longest pretty-printed JSON handed back to the model after a check. */
+export const EXACT_JSON_ECHO_MAX = 4000
+/** Most days an exact date calculation may span, so a typo cannot freeze the loop. */
+export const EXACT_DAYS_MAX = 366 * 400

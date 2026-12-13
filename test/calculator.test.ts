@@ -118,7 +118,17 @@ test('with web off the model has only the calculator, the proposals of an automa
   const { saved, reply } = await ask(1)
   assert.deepEqual(
     requests[0].tools?.map((s) => s.function.name),
-    ['calcola', 'proponi_automazione', 'proponi_memoria', 'scrivi_piano', 'passo_fatto', 'imposta_timer']
+    [
+      'calcola',
+      'proponi_automazione',
+      'proponi_memoria',
+      'converti',
+      'calcola_data',
+      'controlla_formato',
+      'scrivi_piano',
+      'passo_fatto',
+      'imposta_timer'
+    ]
   )
   const result = requests[1].messages.at(-1)!
   assert.equal(result.role, 'tool')

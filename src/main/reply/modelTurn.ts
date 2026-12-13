@@ -42,6 +42,7 @@ import { withoutCalendar } from '../../shared/calendar'
 import { withoutPlanText } from '../../shared/plan'
 import { codingTools, roundsOf, runCodingOne, setUpCoding } from './codingTurn'
 import { startLive, type Live } from './live'
+import { EXACT_TOOL_DEFS } from './exactTools'
 
 export type { Live } from './live'
 
@@ -219,6 +220,7 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
         live.reminders === null,
         process.platform === 'darwin' && live.events
       ),
+      ...EXACT_TOOL_DEFS,
       ...live.external.map((offered) => offered.def),
       ...notesToolsFor(live.conversation),
       // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.

@@ -1,5 +1,6 @@
 /**
  * The model's calculator: only numbers and operations, no code is ever executed.
+ * Besides the four operations and powers it knows `sqrt`, `ln`, `log`, `abs`, `round`… and `pi`.
  * On ambiguous writing (commas, percentages) it stops with an error: better to have
  * the sum rewritten than to give a wrong result without saying so.
  */
@@ -13,6 +14,25 @@ export type Calculation = { risultato: string; nota?: string } | { errore: strin
 
 /** A mistake in the expression, as opposed to a bug of ours. */
 class InvalidCalculation extends Error {}
+
+/** Functions of one number the model may write: `sqrt(16)`. Angles are in radians. */
+const FUNCTIONS: Record<string, (x: number) => number> = {
+  sqrt: Math.sqrt,
+  abs: Math.abs,
+  ln: Math.log,
+  log: Math.log10,
+  log2: Math.log2,
+  exp: Math.exp,
+  round: Math.round,
+  floor: Math.floor,
+  ceil: Math.ceil,
+  sin: Math.sin,
+  cos: Math.cos,
+  tan: Math.tan
+}
+
+/** Names that stand for a number. */
+const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E }
 
 const SYMBOLS: Record<string, string> = { '×': '*', '·': '*', '÷': '/', '−': '-', '–': '-' }
 
@@ -32,13 +52,13 @@ function tokenize(expression: string): (number | string)[] {
     throw new InvalidCalculation('percent')
   }
   const out: (number | string)[] = []
-  const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^()]))/y
+  const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^()])|([a-zA-Z][a-zA-Z0-9]*))/y
   let end = 0
   while (end < source.trimEnd().length) {
     pattern.lastIndex = end
     const token = pattern.exec(source)
     if (!token) throw new InvalidCalculation('characters')
-    out.push(token[1] === undefined ? token[2] : Number(token[1]))
+    out.push(token[1] !== undefined ? Number(token[1]) : (token[2] ?? token[3].toLowerCase()))
     end = pattern.lastIndex
   }
   return out
@@ -104,6 +124,14 @@ function evaluate(tokens: (number | string)[]): number {
       if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
       return inner
     }
+    if (typeof token === 'string' && /^[a-z]/.test(token)) {
+      if (token in CONSTANTS && peek() !== '(') return CONSTANTS[token]
+      const apply = FUNCTIONS[token]
+      if (!apply || tokens[position++] !== '(') throw new InvalidCalculation('unknownName')
+      const inner = sum()
+      if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
+      return apply(inner)
+    }
     throw new InvalidCalculation('incomplete')
   }
 
@@ -152,6 +180,9 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
       tools?.every(
         (tool) =>
           tool.function.name === 'calcola' ||
+          tool.function.name === 'converti' ||
+          tool.function.name === 'calcola_data' ||
+          tool.function.name === 'controlla_formato' ||
           tool.function.name === 'proponi_automazione' ||
           tool.function.name === 'scrivi_piano' ||
           tool.function.name === 'passo_fatto' ||

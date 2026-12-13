@@ -135,7 +135,18 @@ export type Settings = {
 export type ToolTrace = {
   id: string
   /** `mcp` is a function of an external program. */
-  name: 'web_search' | 'fetch_page' | 'calcola' | 'leggi_calendario' | 'leggi_promemoria' | 'mcp' | 'delega' | 'coding'
+  name:
+    | 'web_search'
+    | 'fetch_page'
+    | 'calcola'
+    | 'converti'
+    | 'calcola_data'
+    | 'controlla_formato'
+    | 'leggi_calendario'
+    | 'leggi_promemoria'
+    | 'mcp'
+    | 'delega'
+    | 'coding'
   label: string
   detail: string
   sources?: { title: string; url: string }[]

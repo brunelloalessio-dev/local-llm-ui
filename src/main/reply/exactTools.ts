@@ -1,0 +1,123 @@
+import { convertUnit } from '../../shared/exact/units'
+import { dateTool } from '../../shared/exact/dates'
+import { checkFormat } from '../../shared/exact/formats'
+import { oneLine } from '../../shared/validate'
+import type { ToolTrace } from '../../shared/types'
+import { computerTexts } from '../language'
+import type { ToolDef } from '../ollama'
+
+/** Names of the exact tools: the program computes, the model only asks. */
+export const EXACT_TOOLS = ['converti', 'calcola_data', 'controlla_formato'] as const
+
+/** True for the name of an exact tool. */
+export const isExactTool = (name: string): boolean => (EXACT_TOOLS as readonly string[]).includes(name)
+
+/** The three exact tools. The model reads these Italian texts. */
+export const EXACT_TOOL_DEFS: ToolDef[] = [
+  {
+    type: 'function',
+    function: {
+      name: 'converti',
+      description:
+        'Converte un valore da un’unità a un’altra in modo esatto: lunghezza, peso, volume, superficie, velocità, tempo, byte, energia, pressione, temperatura. ' +
+        'Non fa il denaro. Usalo invece di convertire a mente.',
+      parameters: {
+        type: 'object',
+        properties: {
+          valore: { type: 'number', description: 'Il numero da convertire.' },
+          da: { type: 'string', description: 'Unità di partenza, per esempio miglia, kg, °F, GB.' },
+          a: { type: 'string', description: 'Unità di arrivo, per esempio km, lb, °C, MiB.' }
+        },
+        required: ['valore', 'da', 'a']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'calcola_data',
+      description:
+        'Calcoli esatti con le date, nel calendario italiano. operazione: differenza (da, a: giorni, mesi, giorni lavorativi), ' +
+        'aggiungi (data più giorni, settimane, mesi, anni o giorni_lavorativi), giorno (che giorno della settimana è, settimana, festivo), ' +
+        'prossimo (la prossima data di un giorno_settimana), festivita (feste nazionali di un anno, Pasqua compresa). ' +
+        'Le date si scrivono 2026-12-25 oppure oggi, domani, ieri.',
+      parameters: {
+        type: 'object',
+        properties: {
+          operazione: { type: 'string', enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita'] },
+          data: { type: 'string', description: 'Giorno di partenza. Se manca vale oggi.' },
+          da: { type: 'string', description: 'Per differenza: primo giorno.' },
+          a: { type: 'string', description: 'Per differenza: secondo giorno.' },
+          giorni: { type: 'integer', description: 'Per aggiungi: giorni, anche negativi.' },
+          settimane: { type: 'integer' },
+          mesi: { type: 'integer' },
+          anni: { type: 'integer' },
+          giorni_lavorativi: {
+            type: 'integer',
+            description: 'Per aggiungi: giorni lavorativi (senza sabato, domenica e feste).'
+          },
+          giorno_settimana: { type: 'string', description: 'Per prossimo: lunedì … domenica.' },
+          anno: { type: 'integer', description: 'Per festivita.' }
+        },
+        required: ['operazione']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'controlla_formato',
+      description:
+        'Controlla che un testo sia JSON, CSV o tabella Markdown valido, e dice dove si rompe. Per un JSON valido lo restituisce formattato.',
+      parameters: {
+        type: 'object',
+        properties: {
+          tipo: { type: 'string', enum: ['json', 'csv', 'tabella_markdown'] },
+          testo: { type: 'string', description: 'Il testo da controllare, intero.' }
+        },
+        required: ['tipo', 'testo']
+      }
+    }
+  }
+]
+
+/**
+ * Runs one exact tool for the model. The step is shown among the others, so the reader
+ * can check what went in.
+ *
+ * @param name One of `EXACT_TOOLS`.
+ * @param args What the model passed.
+ * @param today The day «oggi» means.
+ * @returns `risposta` for the model (JSON) and `trace` for the screen.
+ */
+export function runExactTool(
+  name: string,
+  args: Record<string, unknown>,
+  today: Date = new Date()
+): { risposta: string; trace: ToolTrace } {
+  const texts = computerTexts().activity
+  const answer: Record<string, unknown> =
+    name === 'converti'
+      ? convertUnit(args.valore, args.da, args.a)
+      : name === 'calcola_data'
+        ? dateTool(args, today)
+        : checkFormat(args.tipo, args.testo)
+  const failed = 'errore' in answer || answer.valido === false
+  const asked =
+    name === 'converti'
+      ? `${oneLine(String(args.valore ?? ''), 30)} ${oneLine(args.da, 30)} → ${oneLine(args.a, 30)}`
+      : name === 'calcola_data'
+        ? oneLine(args.operazione, 20)
+        : oneLine(args.tipo, 20)
+  const label = name === 'converti' ? texts.converted : name === 'calcola_data' ? texts.dated : texts.checked
+  return {
+    risposta: JSON.stringify(answer),
+    trace: {
+      id: crypto.randomUUID(),
+      name: name as ToolTrace['name'],
+      label: `${label}: ${asked}`,
+      detail: JSON.stringify(answer, null, 2).slice(0, 1500),
+      ...(failed ? { failed: true } : {})
+    }
+  }
+}

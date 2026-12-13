@@ -9,6 +9,9 @@ export const activity = {
    */
   round: (round: number, total: number) => `Passaggio ${round} di ${total}…`,
   maths: 'Faccio i conti…',
+  converted: 'Conversione',
+  dated: 'Calcolo con le date',
+  checked: 'Controllo del formato',
   delegating: 'Un aiuto sta cercando e leggendo…',
   delegated: 'Ricerca affidata a un aiuto',
   unknownTool: 'Strumento sconosciuto…',

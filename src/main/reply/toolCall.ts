@@ -13,6 +13,7 @@ import { notebookNote } from '../../shared/notebooks'
 import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
 import { runRemindersCall } from './remindersCall'
+import { isExactTool, runExactTool } from './exactTools'
 import type { Emit } from './running'
 
 /** What a tool call needs from the reply that asked for it. */
@@ -60,6 +61,12 @@ export async function runToolCall(
   if (call.function.name === 'calcola') {
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
     const { trace, risposta: answer } = runCalculation(args)
+    addTrace(trace, answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  if (isExactTool(call.function.name)) {
+    emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
+    const { trace, risposta: answer } = runExactTool(call.function.name, args)
     addTrace(trace, answer)
     return { aborted: false, pythonBroken: false }
   }

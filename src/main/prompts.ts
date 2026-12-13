@@ -148,6 +148,7 @@ const UNTRUSTED_WARNING =
 /** Tells the model to use the calculator. */
 const CALCULATOR_HINT =
   'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
+  'Per unità di misura, date (differenze, scadenze, giorni lavorativi, festività) e controllo di JSON, CSV e tabelle hai converti, calcola_data e controlla_formato: li esegue il programma, non farlo a mente. Il denaro non si converte. ' +
   'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
 /**

@@ -118,6 +118,8 @@ export const errors = {
     comma: 'Usa il punto per i decimali e nessun separatore delle migliaia: 1.847,30 si scrive 1847.30.',
     percent: 'Scrivi le percentuali come moltiplicazioni: il 22% di 50 è 50*0.22, uno sconto del 15% è *0.85.',
     characters: 'Sono ammessi solo numeri, + - * / ^ e parentesi.',
+    unknownName:
+      'Funzioni ammesse: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angoli in radianti) e le costanti pi ed e. Altre lettere non vanno.',
     divisionByZero: 'Divisione per zero.',
     tooDeep: 'Troppe parentesi una dentro l’altra.',
     unclosed: 'Manca una parentesi chiusa.',

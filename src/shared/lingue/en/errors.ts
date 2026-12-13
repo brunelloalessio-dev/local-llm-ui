@@ -95,6 +95,8 @@ export const errors: Testi['errors'] = {
     comma: 'Use a point for decimals and no thousands separator: 1,847.30 is written 1847.30.',
     percent: 'Write percentages as multiplications: 22% of 50 is 50*0.22, a 15% discount is *0.85.',
     characters: 'Only numbers, + - * / ^ and brackets are allowed.',
+    unknownName:
+      'Allowed functions: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angles in radians) and the constants pi and e. No other letters.',
     divisionByZero: 'Division by zero.',
     tooDeep: 'Too many brackets inside one another.',
     unclosed: 'A closing bracket is missing.',
