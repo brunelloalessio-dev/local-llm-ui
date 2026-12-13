@@ -43,9 +43,10 @@ textarea,
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* The message box plus the line under it, which says where the chat goes. */
+  /* The message box plus the line under it, which says where the chat goes; taller when a notice sits above
+     the box (`--dock-height` is set by ChatDock). */
   .phone-scroll {
-    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+    padding-bottom: max(calc(9rem + env(safe-area-inset-bottom)), calc(var(--dock-height, 0px) + 1rem));
   }
 
   body {

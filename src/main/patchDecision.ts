@@ -2,6 +2,7 @@ import { ipcMain, app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { CHANGE_BACKUP_DAYS } from '../shared/limits'
 import type { PatchOnMessage } from '../shared/patch'
 import { writeChanges, restoreChanges } from './fileChange'
 import { filesWriteOn } from './reply/patchCall'
@@ -10,7 +11,7 @@ import { snapshot } from './service/common'
 import { getConversation, getSettings, saveConversation } from './store'
 
 /** How long the old texts are kept for «Undo», in milliseconds. */
-const BACKUP_KEEP_MS = 30 * 86_400_000
+const BACKUP_KEEP_MS = CHANGE_BACKUP_DAYS * 86_400_000
 
 /** Whether a card is being written right now, by message: a second click waits for the first. */
 const writing = new Set<string>()

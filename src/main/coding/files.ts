@@ -8,6 +8,7 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   readSync,
   renameSync,
@@ -17,7 +18,7 @@ import {
   writeFileSync
 } from 'fs'
 import { dirname, join } from 'path'
-import { CODING_READ_MAX, CODING_SEARCH_MAX, CODING_TREE_MAX } from '../../shared/limits'
+import { CHANGE_BACKUP_DAYS, CODING_READ_MAX, CODING_SEARCH_MAX, CODING_TREE_MAX } from '../../shared/limits'
 import { git } from './git'
 
 /**
@@ -95,6 +96,30 @@ const backupsFolder = (conversationId: string): string =>
   join(app.getPath('userData'), 'coding-backups', conversationId.replace(/[^\w-]/g, '_'))
 
 /**
+ * Removes the copies of a chat older than `CHANGE_BACKUP_DAYS`, whenever that chat changes a file again: after
+ * that «Undo» answers that the copy is gone. The copies of a chat that no longer writes stay until then.
+ *
+ * @param folder - the copies of one chat
+ */
+function pruneBackups(folder: string): void {
+  const limit = Date.now() - CHANGE_BACKUP_DAYS * 86_400_000
+  let names: string[] = []
+  try {
+    names = readdirSync(folder)
+  } catch {
+    return // No folder yet: nothing to remove.
+  }
+  for (const name of names) {
+    try {
+      const path = join(folder, name)
+      if (statSync(path).mtimeMs < limit) rmSync(path, { force: true })
+    } catch {
+      // A copy that went away meanwhile: the others still get their turn.
+    }
+  }
+}
+
+/**
  * Whether a file holds bytes that are not text (a NUL in its first 8 KB), so reading it as text and
  * writing it back would corrupt it.
  *
@@ -138,6 +163,7 @@ export function changeFile(
 ): { backup: string; after: string } {
   const before = currentText(full)
   const folder = backupsFolder(conversationId)
+  pruneBackups(folder)
   mkdirSync(folder, { recursive: true })
   const backup = randomUUID()
   // A file that did not exist is marked as such: undo deletes it.

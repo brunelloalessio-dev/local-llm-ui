@@ -96,6 +96,9 @@ export const BACKUP_MESSAGES_MAX = 10_000
 /** Most model turns per chat read from a backup. */
 export const BACKUP_TURNS_MAX = 40_000
 
+/** Days the old texts of applied changes (files, Coding) are kept for «Undo». */
+export const CHANGE_BACKUP_DAYS = 30
+
 /** Most characters of the previous answer taken along when it is rewritten (shorter, simpler, translated). */
 export const REWRITE_PREVIOUS_MAX = 60_000
 /** Most characters of the previous automation answer shown to the model for the comparison. */

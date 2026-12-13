@@ -11,8 +11,10 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
+  utimesSync,
   writeFileSync
 } from 'node:fs'
+import { app } from 'electron'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -252,6 +254,19 @@ test('a change keeps a copy, and undo puts it back only if nobody changed the fi
   assert.equal(undoChange('chat-1', join(repo, 'README.md'), removed.backup, removed.after), 'ok')
   assert.equal(readFileSync(join(repo, 'README.md'), 'utf8'), '# Prova\n')
   assert.equal(undoChange('chat-1', file, '../../etc', 'x'), 'gone')
+})
+
+test('copies older than 30 days are removed when the next change is made', () => {
+  const repo = makeRepo('vecchie')
+  const file = join(repo, 'src', 'a.js')
+  const old = changeFile('chat-old', file, 'export const a = 5\n')
+  const copy = join(app.getPath('userData'), 'coding-backups', 'chat-old', old.backup)
+  const longAgo = new Date(Date.now() - 31 * 86_400_000)
+  utimesSync(copy, longAgo, longAgo)
+  const fresh = changeFile('chat-old', file, 'export const a = 6\n')
+  assert.equal(existsSync(copy), false, 'the old copy is gone')
+  assert.equal(undoChange('chat-old', file, old.backup, old.after), 'gone')
+  assert.equal(undoChange('chat-old', file, fresh.backup, fresh.after), 'ok', 'the recent one stays')
 })
 
 test('a write stops on a card; the yes writes, keeps a copy and records who said it', async () => {

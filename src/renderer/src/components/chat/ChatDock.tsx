@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Composer } from '../composer/Composer'
 import { useChatChoices, useOpenChat } from './conversation'
 import { ChatNotices } from './ChatNotices'
@@ -16,9 +17,24 @@ export function ChatDock({ shareNote, fileError }: { shareNote: string; fileErro
   const { conversation } = useOpenChat()
   const { percent } = useContextUse()
   const web = conversation?.webSearch ?? false
+  const dock = useRef<HTMLDivElement>(null)
+
+  // On the phone the dock floats over the chat: its height goes to `--dock-height`, so the last answer
+  // can always be scrolled above it, also when a notice makes the dock taller.
+  useEffect(() => {
+    const element = dock.current
+    if (!element || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--dock-height', `${element.offsetHeight}px`))
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--dock-height')
+    }
+  }, [])
 
   return (
-    <div className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
+    <div ref={dock} className="phone-dock px-0 md:static md:bg-transparent md:px-4 md:pb-4">
       <div className="mx-auto w-full max-w-[760px]">
         <ChatNotices shareNote={shareNote} fileError={fileError} />
         <Composer />
