@@ -210,6 +210,7 @@ With **Coding** (the button at the top of the sidebar, or `</>` in the chat) the
 - **From the phone.** You see the repos and chats and carry on where you were. To have something written or run from the phone the **access code** must be on, and you hold **Apply** for a second: it counts for that step only, never «remember». Without a code, Coding on the phone only reads. Repos are added from the computer.
 - **Local only.** It works only with a model that stays on the computer: with an online model the repo is not opened, because the files would leave. Web search, the Calendar, external tools and acting cards stay closed. What the model reads in files and command output is treated as data, never as orders.
 - **Bit.** The new Coding chat has Bit, a small companion that follows you with its eyes while you type; with reduced motion on it stays still.
+- **Plan and automatic commit.** The **Plan** button next to the box only reads the code and writes a plan, changing nothing: under the answer, **Go** turns it off and carries it out. At the top of the chat, **Automatic commit** (off to start with, computer only) puts each change you approve into its own commit, of that file only. Procedures (a `SKILL.md` too) work here as well.
 
 ## External tools
 
@@ -264,6 +265,8 @@ If an answer brings up a lasting fact about you, **Tenere in nota?** (Keep a not
 When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Memory) asks the model to suggest merging repeated lines and dropping outdated ones. Each suggestion is accepted or refused; then you save as usual. It does not run with an online model. Once a month, when the notes are long enough, Fioca reminds you above the chat: Not now waits another month.
 
 ## Where your data is
+
+**Lock with Touch ID** (a Mac with Touch ID only, **Settings › Security**, off to start with): hides the Fioca window until you prove it is you with Touch ID or the Mac password. You choose after how long without using the computer it closes by itself (only when it opens, 1, 5, 15, 30 minutes, 1 hour; 15 to start with) and whether it also closes when the Mac sleeps or the screen locks (off to start with). It covers the computer's window; the access code protects phones and other computers.
 
 - In Settings › Data, **How the models are doing** (Come vanno i modelli) shows, per model and over the last 30 days, how many answers it wrote, how many seconds each took, how full the context was, a bar chart of answers per day, the total, and the votes (good and to improve) of the answers whose chat is still here. Only numbers, in `uso.json` next to the chats, never any text; **Reset the numbers** erases them (votes stay on the answers). They start with the first answer after the update.
 - **Fioca health** (Settings › Data, «Show») sums up version, model, size of the data, what is on and the last error, and can be copied as text: no chat text, paths or addresses.

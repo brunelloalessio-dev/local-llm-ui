@@ -16,6 +16,7 @@ import type { Emit } from '../reply/running'
 import { runCommand } from './command'
 import { insideRepo } from './confine'
 import { changeFile, currentText, isBinaryFile, readLines, searchCode, tree } from './files'
+import { commitChange } from './commit'
 import { git } from './git'
 import { keepYes, mustAsk, waitForAnswer, type CodingAnswer } from './grants'
 
@@ -320,7 +321,13 @@ async function changeOf(call: OllamaToolCall, context: CodingContext): Promise<O
     const done = changeFile(context.conversation.id, plan.full, plan.after)
     record(context.conversation, { kind: plan.kind, target: plan.shown, by: answer.by, ok: true, ...done })
     const label = texts.steps[plan.kind === 'delete' ? 'delete' : plan.kind === 'edit' ? 'edit' : 'write'](plan.shown)
-    return { label, detail: plan.diff, answer: 'Fatto.' }
+    // With the automatic commit on, the file goes into its own commit; if git refuses, the change stays as it is.
+    const committed = context.conversation.codingCommit
+      ? await commitChange(context.repo.path, plan.shown, plan.kind)
+      : null
+    const note =
+      committed === null ? '' : committed ? ' Commit fatto.' : ' Commit non riuscito: il file resta cambiato.'
+    return { label, detail: plan.diff, answer: `Fatto.${note}` }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     record(context.conversation, { kind: plan.kind, target: plan.shown, by: answer.by, ok: false })

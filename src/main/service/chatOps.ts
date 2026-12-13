@@ -184,6 +184,11 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
         updateSettings({ defaultModel: model })
       }
       if (typeof body.webSearch === 'boolean') conversation.webSearch = body.webSearch
+      if (conversation.repoId) {
+        if (typeof body.codingPlan === 'boolean') conversation.codingPlan = body.codingPlan
+        // ! Commits are made by the computer on its own: only its window switches them on.
+        if (typeof body.codingCommit === 'boolean' && !caller.remoto) conversation.codingCommit = body.codingCommit
+      }
       if (getSettings().quaderni.some((notebook) => notebook.id === body.quadernoId)) {
         conversation.quadernoId = String(body.quadernoId)
       }

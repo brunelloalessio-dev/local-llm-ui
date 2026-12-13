@@ -47,6 +47,11 @@ export const casella: Testi['casella'] = {
   web: { nome: 'Web search', corto: 'Web', aiuto: 'Searches the web and reads the useful pages' },
   ragiona: { nome: 'Reasoning', corto: 'Think', aiuto: 'The model thinks before answering. It is slower' },
   piano: { nome: 'Plan first', corto: 'Plan', aiuto: 'The model writes the steps and starts only after your yes' },
+  pianoCoding: {
+    nome: 'Plan: only read and plan',
+    corto: 'Plan',
+    aiuto: 'The model reads the code and writes a plan, changing nothing. Say “Go” when you want it carried out'
+  },
   detta: { nome: 'Dictate', aiuto: 'Types what you say, in English' },
   ferma: { nome: 'Stop dictation', aiuto: 'Tap to stop' },
   interrompi: 'Stop',

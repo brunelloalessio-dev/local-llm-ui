@@ -12,8 +12,8 @@ import { useChatChoices, useOpenChat } from '../chat/conversation'
 export function useAnswerFlags() {
   const { casella: labels } = useLanguage().testi
   const { conversation, busy } = useOpenChat()
-  const { onWebSearch, think, onThink, planFirst, onPlanFirst } = useChatChoices()
-  // * A coding chat never searches the web, and its steps already ask one by one: no Web, no plan.
+  const { onWebSearch, think, onThink, planFirst, onPlanFirst, onCodingPlan } = useChatChoices()
+  // * A coding chat never searches the web, and its steps already ask one by one: no Web, no ordinary plan.
   const coding = Boolean(conversation?.repoId)
   const flags = [
     ...(coding
@@ -23,6 +23,16 @@ export function useAnswerFlags() {
   ]
   if ((conversation?.mode ?? 'chat') === 'chat' && !coding) {
     flags.push({ id: 'plan', texts: labels.piano, Icon: ListChecks, on: planFirst, set: onPlanFirst })
+  }
+  // A coding chat has its own Plan: it only reads, and the «Go» under the answer lets it write.
+  if (coding) {
+    flags.push({
+      id: 'codingPlan',
+      texts: labels.pianoCoding,
+      Icon: ListChecks,
+      on: conversation?.codingPlan ?? false,
+      set: (on: boolean) => void onCodingPlan(on)
+    })
   }
   return { flags, busy }
 }

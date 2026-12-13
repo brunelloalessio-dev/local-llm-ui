@@ -47,6 +47,8 @@ export type ChatChoices = {
   /** Whether the model writes a plan and waits for a yes. */
   planFirst: boolean
   onPlanFirst: (value: boolean) => void
+  /** Plan mode of a coding chat: reads and plans only, until «Go». Resolves when saved. */
+  onCodingPlan: (value: boolean) => Promise<void>
   /** Context size set for the model. */
   numCtx: number
   /** The Calendar switch in Settings: on means the model may read it when Web is off. */

@@ -4,6 +4,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Blocco con Touch ID (Mac):** in **Impostazioni › Sicurezza**, spento di partenza. Nasconde la finestra finché non usi Touch ID o la password del Mac. Si sceglie dopo quanto blocca (solo all'apertura, 1, 5, 15, 30 minuti o 1 ora) e se bloccare anche quando il Mac va in stop; c'è anche «Blocca ora» (⌥⌘L).
+- **Una risposta interrotta da un errore** ora offre «Continua» e «Riassumi e prosegui».
+- **Coding:** tasto **Plan** (legge e scrive un piano, poi «Vai») e **Commit automatico** opzionale, un commit per ogni modifica approvata.
 - **Strumenti esatti per i modelli piccoli:** conversione di unità, calcoli con le date (con le feste italiane e la Pasqua) e controllo di JSON, CSV e tabelle; la calcolatrice sa anche radici, logaritmi e pi greco. Li esegue il programma, il modello non deve fare i conti a mente.
 
 ## 2.0.1 — 2026-12-12

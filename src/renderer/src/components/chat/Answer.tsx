@@ -9,6 +9,7 @@ import { CodeRunCard } from './CodeRunCard'
 import { PatchCard } from './PatchCard'
 import { RevisionCard } from './RevisionCard'
 import { BranchNote } from './BranchNote'
+import { CodingGo } from '../coding/CodingGo'
 import { ContinueReply } from './ContinueReply'
 import { FollowUps } from './FollowUps'
 import { MarkdownView } from './MarkdownView'
@@ -59,6 +60,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <BranchNote />
         <RetryEmpty />
         <ContinueReply />
+        <CodingGo />
       </article>
     </AnswerViewContext.Provider>
   )

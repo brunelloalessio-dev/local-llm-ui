@@ -61,6 +61,10 @@ export const coding: typeof model = {
     levels: { ask: 'Always ask', session: 'Ask once per session', chat: 'Act alone in this chat' },
     levelsShort: { ask: 'Always ask', session: 'Per session', chat: 'Alone' },
     levelNote: 'Dangerous commands ask anyway.',
+    commit: 'Automatic commit',
+    commitNote: 'Each change you approve goes into its own commit, of that file only. Off to start with.',
+    go: 'Go',
+    goNote: 'The plan is ready: “Go” turns Plan off and carries it out.',
     levelPhone: 'The level is changed from the computer.',
     codeButton: 'Coding'
   },

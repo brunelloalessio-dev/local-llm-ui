@@ -46,7 +46,7 @@ export function choiceHandlers({
   setIdleSearch: (value: boolean) => void
   mutate: (operation: () => Promise<PersistedState>) => unknown
   mergeSnapshot: (snapshot: PersistedState) => void
-}): Pick<ChatChoices, 'onMode' | 'onModel' | 'onWebSearch' | 'onThink' | 'onPlanFirst'> {
+}): Pick<ChatChoices, 'onMode' | 'onModel' | 'onWebSearch' | 'onThink' | 'onPlanFirst' | 'onCodingPlan'> {
   return {
     onMode: (mode) => {
       // Every mode but plain chat searches the web.
@@ -77,6 +77,9 @@ export function choiceHandlers({
     },
     onPlanFirst: (planFirst) => {
       void window.lume.saveSettings({ planFirst }).then(mergeSnapshot)
+    },
+    onCodingPlan: async (codingPlan) => {
+      if (active) mergeSnapshot(await window.lume.patchConversation(active.id, { codingPlan }))
     }
   }
 }

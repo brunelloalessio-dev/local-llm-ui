@@ -179,6 +179,7 @@ Con **Coding** (il pulsante in cima alla barra, o `</>` nella chat) la barra mos
 - **Dal telefono.** Si vedono le repo e le chat e si continua da dove si era. Per far scrivere o lanciare qualcosa dal telefono il **codice d'accesso** deve essere acceso, e si tiene premuto **Applica** un secondo: vale solo per quel passo, mai «ricorda». Senza codice, dal telefono il Coding legge soltanto. Le repo si aggiungono dal computer.
 - **Solo in locale.** Funziona solo con un modello che resta sul computer: con uno online la repo non si apre, perché i file uscirebbero. Ricerca web, Calendario, strumenti esterni e schede che agiscono restano chiusi. Quello che il modello legge nei file e nei comandi è trattato come dato, mai come ordine.
 - **Bit.** Nella chat nuova di Coding c'è Bit, un piccolo compagno che ti segue con lo sguardo mentre scrivi; con «Meno movimento» sta fermo.
+- **Plan e commit automatico.** Il tasto **Plan** accanto alla casella fa solo leggere il codice e scrivere un piano, senza cambiare niente: sotto la risposta, **Vai** lo spegne e lo esegue. In cima alla chat, **Commit automatico** (spento di partenza, solo dal computer) mette ogni modifica che approvi in un commit suo, solo di quel file. Le procedure (anche da un `SKILL.md`) funzionano anche qui.
 
 ## Strumenti esterni
 
@@ -233,6 +234,8 @@ Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: 
 Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa proporre al modello di unire le righe doppie e togliere quelle superate. Ogni proposta si accetta o si rifiuta; poi si salva come sempre. Non parte con un modello online. Se le note sono abbastanza lunghe, una volta al mese Fioca lo ricorda sopra la chat: «Non ora» aspetta un altro mese.
 
 ## Dove stanno i dati
+
+**Blocco con Touch ID** (solo Mac con Touch ID, **Impostazioni › Sicurezza**, spento di partenza): nasconde la finestra di Fioca finché non ti riconosci con Touch ID o con la password del Mac. Scegli dopo quanto tempo senza usare il computer si chiude da sola (solo all'apertura, 1, 5, 15, 30 minuti, 1 ora; 15 di partenza) e se chiudersi anche quando il Mac va in stop o lo schermo si blocca (spento di partenza). Vale per la finestra del computer; il telefono e gli altri computer li protegge il codice d'accesso.
 
 - In Impostazioni › Dati, **Come vanno i modelli** mostra per ogni modello, negli ultimi 30 giorni, quante risposte ha scritto, quanti secondi ci ha messo, un grafico a barre delle risposte giorno per giorno, il totale, quanto era pieno il contesto e i voti (buoni e da migliorare) delle risposte che hanno ancora una chat. Sono solo numeri, in `uso.json` accanto alle chat, senza nessun testo; **Azzera i numeri** li cancella (i voti restano sulle risposte). Partono dalla prima risposta dopo l'aggiornamento.
 - **Salute di Fioca** (Impostazioni › Dati, «Mostra») riassume versione, modello, spazio dei dati, cosa è acceso e l'ultimo errore, e si copia come testo: niente testi delle chat, percorsi o indirizzi.

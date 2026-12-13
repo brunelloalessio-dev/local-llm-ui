@@ -43,7 +43,8 @@ export function systemOf(live: Live, settings: Settings, status: OllamaStatus): 
  * @param live - the reply
  * @returns the lines with a blank line before them, or nothing
  */
-const codingNote = (live: Live): string => (live.coding ? `\n\n${codingPrompt(live.coding.repo.name)}` : '')
+const codingNote = (live: Live): string =>
+  live.coding ? `\n\n${codingPrompt(live.coding.repo.name, live.conversation.codingPlan)}` : ''
 
 /**
  * Whether this reply can stop on a card: a chat message written in the computer's window, the only

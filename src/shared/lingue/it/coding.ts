@@ -71,6 +71,10 @@ export const coding = {
     levels: { ask: 'Chiedo sempre', session: 'Chiedo una volta per sessione', chat: 'Fai da solo in questa chat' },
     levelsShort: { ask: 'Chiedo sempre', session: 'Per sessione', chat: 'Da solo' },
     levelNote: 'I comandi pericolosi chiedono comunque.',
+    commit: 'Commit automatico',
+    commitNote: 'Ogni modifica che approvi va in un commit suo, solo di quel file. Spento di partenza.',
+    go: 'Vai',
+    goNote: 'Il piano è pronto: «Vai» spegne il Plan e lo esegue.',
     levelPhone: 'Il livello si cambia dal computer.',
     codeButton: 'Coding'
   },

@@ -3,6 +3,7 @@ import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { BranchMenu } from './BranchMenu'
 import { CodingActions } from './CodingActions'
+import { CommitToggle } from './CommitToggle'
 import { LevelSwitch } from './LevelSwitch'
 import { useRepos } from './repoStore'
 
@@ -27,6 +28,9 @@ export function CodingBar() {
         repos && <span className="text-xs text-white/50">{words.errors.noRepo}</span>
       )}
       <LevelSwitch conversationId={conversation.id} level={conversation.codingLevel ?? 'ask'} onProblem={setProblem} />
+      {window.lume.kind !== 'remote' && (
+        <CommitToggle conversationId={conversation.id} on={conversation.codingCommit ?? false} onProblem={setProblem} />
+      )}
       <CodingActions conversationId={conversation.id} log={conversation.codingLog ?? []} />
       {problem && <p className="w-full text-xs text-red-300">{problem}</p>}
     </div>

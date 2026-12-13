@@ -292,6 +292,10 @@ export type Conversation = {
   repoId?: string
   /** How much it may do without asking. Missing: every step asks. */
   codingLevel?: CodingLevel
+  /** Plan mode: the model reads and writes a plan, and changes nothing until the person says go. */
+  codingPlan?: boolean
+  /** Each change the person approves is committed on its own. Off to start with. */
+  codingCommit?: boolean
   /** Steps it may repeat without asking, given with «Apply and remember» (see `grantKey`). */
   codingAllowed?: string[]
   /** What was written and run, when and by whom. */
@@ -509,7 +513,15 @@ export type LumeApi = CardApi &
     setActive: (id: string) => Promise<PersistedState>
     patchConversation: (
       id: string,
-      patch: { mode?: Mode; model?: string; webSearch?: boolean; quadernoId?: string; tag?: ChatTag | 'none' }
+      patch: {
+        mode?: Mode
+        model?: string
+        webSearch?: boolean
+        quadernoId?: string
+        tag?: ChatTag | 'none'
+        codingPlan?: boolean
+        codingCommit?: boolean
+      }
     ) => Promise<PersistedState>
     /**
      * Asks the model one thing and waits for the whole answer. The iPhone shortcut uses it.

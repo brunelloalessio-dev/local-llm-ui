@@ -45,6 +45,11 @@ export const casella = {
   web: { nome: 'Ricerca web', corto: 'Web', aiuto: 'Cerca sul web e legge le pagine utili' },
   ragiona: { nome: 'Ragionamento', corto: 'Ragiona', aiuto: 'Il modello ragiona prima di rispondere. È più lento' },
   piano: { nome: 'Piano prima', corto: 'Piano', aiuto: 'Il modello scrive i passi e parte solo dopo il tuo sì' },
+  pianoCoding: {
+    nome: 'Plan: solo leggere e pianificare',
+    corto: 'Plan',
+    aiuto: 'Il modello legge il codice e scrive un piano, senza cambiare niente. Dici «Vai» quando vuoi che lo esegua'
+  },
   detta: { nome: 'Detta', aiuto: 'Scrive quello che dici, in italiano' },
   ferma: { nome: 'Ferma dettatura', aiuto: 'Tocca per fermare' },
   interrompi: 'Interrompi',
