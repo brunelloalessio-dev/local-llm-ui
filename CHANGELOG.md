@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Niente richiesta della password del Mac dopo un aggiornamento**, se non usi cifratura, chiavi o indirizzi segreti.
+- **Il modello sa che giorno della settimana è.**
+
 ## 2.4.0 — 2026-12-13
 
 - **Foto e file si guardano in Fioca:** un tocco su una foto la apre a tutta finestra, con pizzico, trascinamento e doppio tocco; un PDF si sfoglia pagina per pagina. Per gli altri documenti si vede il testo letto, e **Mostra nella cartella** apre dove sta il file. Vale per i file allegati da ora, dal computer: Fioca ricorda dov’era il file, non ne fa una copia.

@@ -65,9 +65,9 @@ export function timeNow(): string {
 /**
  * Today's date and time in Italian format.
  *
- * @returns date, time and year
+ * @returns name of the day, date, time and year
  */
-function currentDateTime(): { data: string; ora: string; anno: number } {
+function currentDateTime(): { giorno: string; data: string; ora: string; anno: number } {
   const now = new Date()
   const date = new Intl.DateTimeFormat('it-IT', {
     day: '2-digit',
@@ -79,7 +79,8 @@ function currentDateTime(): { data: string; ora: string; anno: number } {
     minute: '2-digit',
     hourCycle: 'h23'
   }).format(now)
-  return { data: date, ora: time, anno: now.getFullYear() }
+  const weekday = new Intl.DateTimeFormat('it-IT', { weekday: 'long' }).format(now)
+  return { giorno: weekday, data: date, ora: time, anno: now.getFullYear() }
 }
 
 /**
@@ -98,10 +99,11 @@ function timeZoneLabel(): string {
  * @returns the text for the system prompt
  */
 function dateBlock(): string {
-  const { data: date, anno: year } = currentDateTime()
+  // Without the name of the day a small model guesses it, and guesses wrong.
+  const { giorno: weekday, data: date, anno: year } = currentDateTime()
   // ! No time here: changing every minute, it would make the model reread the whole chat.
   return (
-    `Oggi è ${date}${timeZoneLabel()}. ` +
+    `Oggi è ${weekday} ${date}${timeZoneLabel()}. ` +
     "In coda ai messaggi dell'utente c'è l'ora in cui sono stati scritti, tra parentesi quadre: usala se serve, senza citarla. " +
     'Usa questa data nelle risposte, non una data inventata. ' +
     'Il tuo addestramento è più vecchio: NON mettere anni passati (es. 2024 o 2025) nelle query di ricerca. ' +

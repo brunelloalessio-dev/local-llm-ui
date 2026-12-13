@@ -16,9 +16,9 @@ test('date and time are the computer’s, not the Italian ones', (t) => {
   })
 
   for (const [zone, date, time, year] of [
-    ['America/New_York', '31/12/2026', '18:30', 2026],
-    ['Asia/Tokyo', '01/01/2027', '08:30', 2027],
-    ['Europe/Rome', '01/01/2027', '00:30', 2027]
+    ['America/New_York', 'giovedì 31/12/2026', '18:30', 2026],
+    ['Asia/Tokyo', 'venerdì 01/01/2027', '08:30', 2027],
+    ['Europe/Rome', 'venerdì 01/01/2027', '00:30', 2027]
   ] as const) {
     process.env.TZ = zone
     assert.equal(timeNow(), time, zone)

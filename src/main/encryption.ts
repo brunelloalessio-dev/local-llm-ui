@@ -19,7 +19,10 @@ let pending: { seed: Uint8Array; check: [number, number] } | null = null
  * @returns whether it can be used, whether it is on, and whether the chats wait for their phrase
  */
 export function encryptionStatus(): EncryptionStatus {
-  return { available: encryptionAvailable(), on: Boolean(currentKey()), locked: isLocked() }
+  // ! Asked at every start. On Mac and Windows the key store is always there, and merely asking it makes macOS
+  // want the password after each update: it is asked for real only when encryption is turned on.
+  const available = process.platform === 'linux' ? encryptionAvailable() : true
+  return { available, on: Boolean(currentKey()), locked: isLocked() }
 }
 
 /**
