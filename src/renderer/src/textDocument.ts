@@ -1,6 +1,6 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { DOCUMENT_MAX } from '../../shared/documentParts'
+import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
@@ -55,12 +55,7 @@ async function audioText(file: File, ext: string, texts: Testi['allegati']): Pro
  * @throws If no text is left after cleaning up.
  */
 function trimDocument(name: string, text: string, texts: Testi['allegati']): Attachment {
-  const clean = text
-    .replace(/\u0000/g, '')
-    // The lookbehind keeps a long run of spaces from being scanned once for each of them.
-    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  const clean = cleanDocumentText(text)
   if (clean.length < 1) throw new Error(texts.senzaTesto)
   const cut = clean.length > DOCUMENT_MAX
   return { nome: name.slice(0, 120), testo: clean.slice(0, DOCUMENT_MAX), tagliato: cut }

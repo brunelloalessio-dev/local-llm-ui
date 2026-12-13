@@ -71,3 +71,20 @@ export function splitIntoParts(text: string, size: number): string[] {
   if (rest.trim()) parts.push(rest.trim())
   return parts
 }
+
+/**
+ * The text of a file without the noise: no NUL, no spaces at the end of lines, no runs of empty lines.
+ *
+ * @param text - the raw text
+ * @returns the cleaned text, empty if nothing is left
+ */
+export function cleanDocumentText(text: string): string {
+  return (
+    text
+      .replace(/\u0000/g, '')
+      // The lookbehind keeps a long run of spaces from being scanned once for each of them.
+      .replace(/(?<![ \t])[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  )
+}

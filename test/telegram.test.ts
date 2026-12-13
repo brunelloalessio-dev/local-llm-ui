@@ -146,3 +146,34 @@ test('a busy computer and a model that is not kept here both stop the answer', a
   assert.equal(online.sent.length, 1)
   updateSettings({ telegramUsers: '', provider: 'ollama', openaiBaseUrl: '' })
 })
+
+test('a photo and a text file reach the model; an unknown kind and a stranger’s file do not', async () => {
+  updateSettings({ telegramUsers: '42' })
+  const downloads: string[] = []
+  const got: { text: string; attached: unknown }[] = []
+  const bot = recorder()
+  bot.api.download = async (id) => (downloads.push(id), new TextEncoder().encode('riga uno'))
+  const answer = async (_chat: unknown, text: string, attached: unknown) => (got.push({ text, attached }), 'ok')
+  const withFile = (id: number, extra: object) => {
+    const update = message(id, '')
+    Object.assign(update.message!, { text: undefined }, extra)
+    return update
+  }
+  await handleUpdate(withFile(42, { photo: [{ file_id: 'small' }, { file_id: 'big' }] }), bot.api, Date.now(), answer)
+  await handleUpdate(
+    withFile(42, { caption: 'leggi', document: { file_id: 'doc', file_name: 'a.txt' } }),
+    bot.api,
+    Date.now(),
+    answer
+  )
+  await handleUpdate(withFile(42, { document: { file_id: 'bin', file_name: 'a.exe' } }), bot.api, Date.now(), answer)
+  await handleUpdate(withFile(7, { photo: [{ file_id: 'no' }] }), bot.api, Date.now(), answer)
+  assert.deepEqual(downloads, ['big', 'doc'])
+  assert.equal(got.length, 2)
+  assert.match(got[0].text, /foto/)
+  assert.match(JSON.stringify(got[0].attached), /^\{"images":\["data:image\/jpeg;base64,/)
+  assert.equal(got[1].text, 'leggi')
+  assert.match(JSON.stringify(got[1].attached), /riga uno/)
+  assert.equal(bot.sent.length, 3)
+  updateSettings({ telegramUsers: '' })
+})

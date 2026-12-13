@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Foto e file sul bot Telegram:** mandi una foto, un PDF, un Word, un Excel o un testo e li legge il modello di casa.
 - **Promemoria ed eventi che si ripetono:** «ricordami la spazzatura ogni lunedì», con il menu **Ripeti** sulla scheda.
 - **Il menu «Altro» è più corto:** esportazioni, voto e cose della chat stanno in tre gruppi.
 - **Meno tasti sotto la risposta:** più corta, più lunga, più semplice e traduci stanno in **Riscrivi**.

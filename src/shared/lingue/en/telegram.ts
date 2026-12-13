@@ -15,9 +15,15 @@ export const telegram = {
   failed: 'I could not answer. Try again in a moment.',
   /** The chat title in the list, when the sender has a name. @param name The first name on Telegram. */
   chatTitle: (name: string) => (name ? `Telegram · ${name}` : 'Telegram'),
+  askPhoto: 'What is in this photo?',
+  askDocument: 'Summarise this document.',
+  tooBig: 'The file is too big.',
+  unknownFile: 'I cannot read this kind of file: photo, PDF, Word, Excel or text.',
+  noText: 'I found no text to read in that file.',
+  noDownload: 'I could not download the file. Try again.',
   settings: {
     title: 'Telegram bot',
-    text: 'Write to Fioca from Telegram. The computer asks Telegram for the messages itself, so no port is opened. It answers only the ids you list below, in one chat per person, with no web search and no cards that act.',
+    text: 'It also reads photos, PDF, Word, Excel and text files. Write to Fioca from Telegram. The computer asks Telegram for the messages itself, so no port is opened. It answers only the ids you list below, in one chat per person, with no web search and no cards that act.',
     tokenLabel: 'Bot token',
     tokenNote: 'Given by @BotFather when you create the bot. It stays on this computer, encrypted.',
     usersLabel: 'Allowed ids',

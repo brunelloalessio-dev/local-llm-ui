@@ -8,9 +8,11 @@ import { createConversation, getConversation, getSettings, saveConversation, sor
 import { isAllowed, splitReply } from '../../shared/telegram'
 import { oneLine } from '../../shared/validate'
 import type { Conversation } from '../../shared/types'
+import { fileOf, readTelegramFile, type ReadAttachment, type TelegramAttachments } from './telegramFiles'
 
-/** What of a Telegram update this bot reads: a private text message. */
-export type TelegramMessage = {
+/** What of a Telegram update this bot reads: a private message, a text, a photo or a file. */
+export type TelegramMessage = TelegramAttachments & {
+  caption?: string
   date?: number
   text?: string
   chat?: { id?: number; type?: string }
@@ -26,6 +28,8 @@ export type TelegramApi = {
   send: (chatId: number, text: string) => Promise<void>
   /** Shows «writing…» in a chat. */
   typing: (chatId: number) => Promise<void>
+  /** The bytes of a file sent to the bot. */
+  download?: (fileId: string) => Promise<Uint8Array>
 }
 
 /** A message older than this is not answered: the computer may have been off for hours. */
@@ -57,9 +61,10 @@ function chatFor(telegramId: string, name: string): Conversation {
  *
  * @param chat - where to write
  * @param text - what the person wrote
+ * @param attached - the photo or document of the message
  * @returns the answer, or null if the model gave none
  */
-async function answerInChat(chat: Conversation, text: string): Promise<string | null> {
+async function answerInChat(chat: Conversation, text: string, attached: ReadAttachment = {}): Promise<string | null> {
   const assistantId = crypto.randomUUID()
   await startChat(
     publish,
@@ -68,6 +73,7 @@ async function answerInChat(chat: Conversation, text: string): Promise<string | 
       userId: crypto.randomUUID(),
       assistantId,
       text,
+      ...attached,
       mode: 'chat',
       model: chat.model,
       webSearch: false,
@@ -113,8 +119,9 @@ export async function handleUpdate(
   const message = update.message
   const senderId = message?.from?.id
   const chatId = message?.chat?.id
-  const text = message?.text?.trim()
-  if (!message || !text || senderId === undefined || chatId === undefined) return
+  const found = message ? fileOf(message) : null
+  let text = (message?.text ?? message?.caption)?.trim() ?? ''
+  if (!message || (!text && !found) || senderId === undefined || chatId === undefined) return
   if (message.chat?.type !== 'private' || message.from?.is_bot) return
   if (!isAllowed(getSettings().telegramUsers, senderId)) return
   if (message.date && now - message.date * 1000 > STALE_MS) return
@@ -146,7 +153,14 @@ export async function handleUpdate(
   const typing = setInterval(() => void api.typing(chatId).catch(() => {}), 4000)
   void api.typing(chatId).catch(() => {})
   try {
-    const reply = await answer(chat, text)
+    let attached: ReadAttachment = {}
+    if (found) {
+      const read = api.download ? await readTelegramFile(found, api.download).catch(() => null) : null
+      if (!read || typeof read === 'string') return void (await api.send(chatId, words[read ?? 'noDownload']))
+      attached = read
+      text ||= read.images ? words.askPhoto : words.askDocument
+    }
+    const reply = await answer(chat, text, attached)
     for (const piece of splitReply(reply ?? words.failed)) await api.send(chatId, piece)
   } finally {
     clearInterval(typing)
@@ -179,6 +193,15 @@ export function telegramApi(token: string, base = process.env.LUME_TELEGRAM_API 
   return {
     send: async (chatId: number, text: string) => void (await call('sendMessage', { chat_id: chatId, text })),
     typing: async (chatId: number) => void (await call('sendChatAction', { chat_id: chatId, action: 'typing' })),
+    download: async (fileId: string): Promise<Uint8Array> => {
+      const reply = await call('getFile', { file_id: fileId })
+      const path = (reply.result as { file_path?: unknown } | undefined)?.file_path
+      // ! The path goes into an address with the token: only plain names, never out of the folder.
+      if (typeof path !== 'string' || !/^[\w./-]+$/.test(path) || path.includes('..')) throw new Error('Telegram file')
+      const response = await fetch(`${base}/file/bot${token}/${path}`, { signal: AbortSignal.timeout(60_000) })
+      if (!response.ok) throw new Error(`Telegram ${response.status}`)
+      return new Uint8Array(await response.arrayBuffer())
+    },
     updates: async (offset: number, signal: AbortSignal): Promise<TelegramUpdate[]> => {
       const reply = await call('getUpdates', { offset, timeout: POLL_SECONDS, allowed_updates: ['message'] }, signal)
       return Array.isArray(reply.result) ? (reply.result as TelegramUpdate[]) : []
