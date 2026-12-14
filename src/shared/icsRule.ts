@@ -1,8 +1,9 @@
 /**
  * The repeat rule of a calendar event (`RRULE`) and the days it lands on. Pure logic, no Electron.
  * Understood: FREQ, INTERVAL, COUNT, UNTIL, BYDAY (also «first Monday», `1MO`, and «last Friday», `-1FR`),
- * BYMONTHDAY, BYMONTH and BYSETPOS (the last two only where they make sense). A rule with any other part,
- * or with a part it cannot read, stays a single event: better once on the right day than often on wrong ones.
+ * BYMONTHDAY, BYMONTH, BYSETPOS, and in a yearly repeat BYYEARDAY, BYWEEKNO (ISO weeks) and weekdays of
+ * the whole year (`20MO`). A rule with any other part, with a part it cannot read, or with a part where
+ * it means nothing, stays a single event: better once on the right day than often on wrong ones.
  */
 
 const DAY_MS = 86_400_000
@@ -22,8 +23,12 @@ export type Repeat = {
   bymonthday: number[] | null
   /** Months, 1 to 12. */
   bymonth: number[] | null
-  /** Which of the days a month picks: 1 the first, -1 the last. */
+  /** Which of the days a month (a week, a year) picks: 1 the first, -1 the last. */
   bysetpos: number[] | null
+  /** Days of the year, 1 to 366; negative ones count from the end. Yearly repeats only. */
+  byyearday: number[] | null
+  /** ISO weeks of the year, 1 to 53; negative ones count from the end. Yearly repeats only. */
+  byweekno: number[] | null
 }
 
 /**
@@ -55,7 +60,8 @@ function byday(value: string): RuleDay[] | null {
     const weekday = match ? WEEKDAY[match[2]] : undefined
     if (!match || weekday === undefined) continue
     const nth = match[1] ? Number(match[1]) : null
-    if (nth !== null && (nth === 0 || Math.abs(nth) > 5)) continue
+    // Up to 53: a yearly repeat counts the weekdays of the whole year («the 20th Monday»).
+    if (nth !== null && (nth === 0 || Math.abs(nth) > 53)) continue
     days.push({ weekday, nth })
   }
   return days.length ? days : null
@@ -78,7 +84,7 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
   )
   const freq = parts.FREQ
   // Parts that change which days are picked and are not understood here.
-  if (['BYYEARDAY', 'BYWEEKNO', 'BYHOUR', 'BYMINUTE', 'BYSECOND'].some((key) => key in parts)) return null
+  if (['BYHOUR', 'BYMINUTE', 'BYSECOND'].some((key) => key in parts)) return null
   if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return null
   const interval = Math.max(1, Math.round(Number(parts.INTERVAL)) || 1)
   const count = Number(parts.COUNT)
@@ -90,21 +96,44 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
     byday: parts.BYDAY ? byday(parts.BYDAY) : null,
     bymonthday: numbers(parts.BYMONTHDAY, 31),
     bymonth: numbers(parts.BYMONTH, 12)?.filter((month) => month > 0) ?? null,
-    bysetpos: numbers(parts.BYSETPOS, 366)
+    bysetpos: numbers(parts.BYSETPOS, 366),
+    byyearday: numbers(parts.BYYEARDAY, 366),
+    byweekno: numbers(parts.BYWEEKNO, 53)
   }
   // A part that was there but could not be read would make the event appear on wrong days.
   const unread = [
     [parts.BYDAY, rule.byday],
     [parts.BYMONTHDAY, rule.bymonthday],
     [parts.BYMONTH, rule.bymonth],
-    [parts.BYSETPOS, rule.bysetpos]
+    [parts.BYSETPOS, rule.bysetpos],
+    [parts.BYYEARDAY, rule.byyearday],
+    [parts.BYWEEKNO, rule.byweekno]
   ].some(([written, read]) => written && !read)
-  if (unread) return null
-  const daily = freq === 'DAILY' || freq === 'WEEKLY'
-  // Days of the month or positions in a daily or weekly repeat, or weekdays of a whole year: not placed here.
-  if (daily && (rule.bymonthday || rule.bysetpos)) return null
-  if (freq === 'YEARLY' && rule.byday && !rule.bymonth) return null
-  return rule
+  return unread || !makesSense(rule, parts.WKST) ? null : rule
+}
+
+/**
+ * Whether the parts of a rule go together, as the standard allows: days of the month only filter a daily
+ * repeat, positions need a set of days, days and weeks of the year belong to a yearly repeat.
+ *
+ * @param rule - the repeat as read
+ * @param weekStart - the `WKST` part, if any: only Monday is understood where it changes the days
+ * @returns true when the rule can be placed
+ */
+function makesSense(rule: Repeat, weekStart: string | undefined): boolean {
+  const { freq } = rule
+  if ((rule.byyearday || rule.byweekno) && freq !== 'YEARLY') return false
+  if (freq === 'WEEKLY' && rule.bymonthday) return false
+  if (freq === 'DAILY' && rule.bysetpos) return false
+  if (freq === 'WEEKLY' && rule.bysetpos && !rule.byday) return false
+  // An nth weekday means nothing inside one week, or inside an ISO week.
+  const nth = rule.byday?.some((item) => item.nth !== null)
+  if (nth && (freq === 'DAILY' || freq === 'WEEKLY' || rule.byweekno)) return false
+  // Inside a month there are at most five of each weekday.
+  const inMonths = freq === 'MONTHLY' || (freq === 'YEARLY' && rule.bymonth)
+  if (inMonths && rule.byday?.some((item) => item.nth !== null && Math.abs(item.nth) > 5)) return false
+  const weeks = rule.byweekno || (freq === 'WEEKLY' && (rule.interval > 1 || rule.bysetpos))
+  return !(weeks && weekStart && weekStart.toUpperCase() !== 'MO')
 }
 
 /**
@@ -164,6 +193,103 @@ function inMonth(rule: Repeat, day: number, start: number): boolean {
 }
 
 /**
+ * The ISO week of a day (weeks start on Monday; week 1 holds the first Thursday), and how many weeks its year has.
+ *
+ * @param date - the day
+ * @returns the week number and the weeks of that ISO year
+ */
+function isoWeek(date: Date): { week: number; weeks: number } {
+  const thursday = new Date(date.getTime() + (3 - ((date.getUTCDay() + 6) % 7)) * DAY_MS)
+  const year = thursday.getUTCFullYear()
+  const week = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / DAY_MS / 7) + 1
+  // A year has 53 weeks when 28 December, always in its last week, is in week 53.
+  const last = new Date(Date.UTC(year, 11, 28))
+  const lastThursday = new Date(last.getTime() + (3 - ((last.getUTCDay() + 6) % 7)) * DAY_MS)
+  const weeks = Math.floor((lastThursday.getTime() - Date.UTC(year, 0, 1)) / DAY_MS / 7) + 1
+  return { week, weeks }
+}
+
+/**
+ * Whether a day of a year is one the rule's yearly parts pick, before `BYSETPOS`: days of the year,
+ * ISO weeks, and weekdays counted in the whole year («the 20th Monday»).
+ *
+ * @param rule - the repeat
+ * @param date - the day
+ * @param first - the first day of the repeat
+ * @returns true when the day is picked
+ */
+function pickedInYear(rule: Repeat, date: Date, first: Date): boolean {
+  const year = date.getUTCFullYear()
+  const length = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1 ? 366 : 365
+  const doy = Math.round((date.getTime() - Date.UTC(year, 0, 1)) / DAY_MS) + 1
+  if (rule.byyearday && !rule.byyearday.some((n) => (n > 0 ? n : length + n + 1) === doy)) return false
+  if (rule.byweekno) {
+    const { week, weeks } = isoWeek(date)
+    if (!rule.byweekno.some((n) => (n > 0 ? n : weeks + n + 1) === week)) return false
+    // Weeks with no day named keep the weekday the repeat started on.
+    if (!rule.byday && date.getUTCDay() !== first.getUTCDay()) return false
+  }
+  if (rule.bymonthday) {
+    const monthLength = new Date(Date.UTC(year, date.getUTCMonth() + 1, 0)).getUTCDate()
+    const dom = date.getUTCDate()
+    if (!rule.bymonthday.some((n) => (n > 0 ? n : monthLength + n + 1) === dom)) return false
+  }
+  if (!rule.byday) return true
+  const fromStart = Math.ceil(doy / 7)
+  const fromEnd = -Math.ceil((length - doy + 1) / 7)
+  return rule.byday.some(
+    (item) => item.weekday === date.getUTCDay() && (item.nth === null || item.nth === fromStart || item.nth === fromEnd)
+  )
+}
+
+/**
+ * Whether a day of a yearly repeat is in its year's selection, `BYSETPOS` included.
+ *
+ * @param rule - the repeat
+ * @param day - the day being asked
+ * @param start - the first day of the repeat
+ * @returns true when the day is one of the year's
+ */
+function inYear(rule: Repeat, day: number, start: number): boolean {
+  const date = dateOf(day)
+  const first = dateOf(start)
+  if (!pickedInYear(rule, date, first)) return false
+  if (!rule.bysetpos) return true
+  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1) / DAY_MS
+  const yearEnd = Date.UTC(date.getUTCFullYear() + 1, 0, 1) / DAY_MS
+  const chosen: number[] = []
+  for (let other = yearStart; other < yearEnd; other += 1) {
+    if (
+      (!rule.bymonth || rule.bymonth.includes(dateOf(other).getUTCMonth() + 1)) &&
+      pickedInYear(rule, dateOf(other), first)
+    )
+      chosen.push(other)
+  }
+  const at = chosen.indexOf(day)
+  return rule.bysetpos.some((pos) => (pos > 0 ? pos - 1 : chosen.length + pos) === at)
+}
+
+/**
+ * Whether a day of a weekly repeat is picked, `BYSETPOS` choosing among the week's days («the last working day»).
+ *
+ * @param rule - the repeat
+ * @param day - the day being asked
+ * @param weekdays - the weekdays the repeat names
+ * @returns true when the day is one of the week's
+ */
+function inWeek(rule: Repeat, day: number, weekdays: number[]): boolean {
+  if (!weekdays.includes(dateOf(day).getUTCDay())) return false
+  if (!rule.bysetpos) return true
+  // Monday of the same week, then the named days in order.
+  const monday = day - ((dateOf(day).getUTCDay() + 6) % 7)
+  const chosen = [0, 1, 2, 3, 4, 5, 6]
+    .map((n) => monday + n)
+    .filter((other) => weekdays.includes(dateOf(other).getUTCDay()))
+  const at = chosen.indexOf(day)
+  return rule.bysetpos.some((pos) => (pos > 0 ? pos - 1 : chosen.length + pos) === at)
+}
+
+/**
  * Whether a day is one of the repeats. The count and the exceptions are applied by the caller.
  *
  * @param rule - the repeat
@@ -178,21 +304,43 @@ export function matches(rule: Repeat, start: number, day: number): boolean {
   if (rule.bymonth && !rule.bymonth.includes(to.getUTCMonth() + 1)) return false
   if (rule.freq === 'DAILY') {
     if (rule.byday && !rule.byday.some((item) => item.weekday === to.getUTCDay())) return false
+    if (rule.bymonthday && !inMonth({ ...rule, byday: null }, day, start)) return false
     return (day - start) % rule.interval === 0
   }
   if (rule.freq === 'WEEKLY') {
     // Weeks start on Monday, as a calendar does when it does not say otherwise.
     const weeks = Math.floor((day + 3) / 7) - Math.floor((start + 3) / 7)
     if (weeks < 0 || weeks % rule.interval !== 0) return false
-    const days = rule.byday?.map((item) => item.weekday) ?? [from.getUTCDay()]
-    return days.includes(to.getUTCDay())
+    return inWeek(rule, day, rule.byday?.map((item) => item.weekday) ?? [from.getUTCDay()])
   }
   if (rule.freq === 'MONTHLY') {
     const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth()
     return months >= 0 && months % rule.interval === 0 && inMonth(rule, day, start)
   }
-  // Yearly: in the start's month unless the rule names months.
-  if (!rule.bymonth && to.getUTCMonth() !== from.getUTCMonth()) return false
   const years = to.getUTCFullYear() - from.getUTCFullYear()
-  return years >= 0 && years % rule.interval === 0 && inMonth(rule, day, start)
+  if (years < 0 || years % rule.interval !== 0) return false
+  // Days and weeks of the year, or weekdays with no month: counted in the whole year.
+  if (rule.byyearday || rule.byweekno || (rule.byday && !rule.bymonth)) return inYear(rule, day, start)
+  // Otherwise in the start's month unless the rule names months.
+  if (!rule.bymonth && to.getUTCMonth() !== from.getUTCMonth()) return false
+  return inMonth(rule, day, start)
+}
+
+/**
+ * How many times are left of a counted repeat that a change «from this one on» splits: the times
+ * before the change are already spent. Exceptions count too, as the standard says.
+ *
+ * @param rule - the repeat of the original event
+ * @param start - its first day
+ * @param split - the day the change starts from
+ * @param most - the most days looked at
+ * @returns the times left, at least 1; null when the repeat has no count
+ */
+export function countLeft(rule: Repeat, start: number, split: number, most: number): number | null {
+  if (rule.count === null) return null
+  let spent = 0
+  for (let day = start; day < split && day <= start + most && spent < rule.count; day += 1) {
+    if (matches(rule, start, day)) spent += 1
+  }
+  return Math.max(1, rule.count - spent)
 }

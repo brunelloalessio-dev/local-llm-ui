@@ -6,7 +6,7 @@ import { CALENDAR_MAX_EVENTS, CALENDAR_URL_MAX } from './limits'
 import type { CalendarEvent, CalendarReading } from './calendar'
 import type { EventProposal } from './calendarEvent'
 import { oneLine, trimmedText } from './validate'
-import { matches, parseRule, type Repeat } from './icsRule'
+import { countLeft, matches, parseRule, type Repeat } from './icsRule'
 
 const DAY_MS = 86_400_000
 /** How far before the window a repeating event is still walked, so a weekly one from years ago is found. */
@@ -340,12 +340,11 @@ function withReplacements(events: RawEvent[]): RawEvent[] {
     .filter((event) => !event.cancelled)
     .map((event) => {
       const master = event.uid ? masters.get(event.uid) : undefined
-      // The moved one carries on the repeat from its new day, unless it has a rule of its own.
-      // * Without the count: how many were left is not known here, so the repeat runs until its end date.
+      // The moved one carries on the repeat from its new day, with the times the original had left.
       if (event.override) {
-        return event.fromHereOn && !event.rule && master?.rule
-          ? { ...event, rule: { ...master.rule, count: null } }
-          : event
+        if (!event.fromHereOn || event.rule || !master?.rule || event.replaces === null) return event
+        const count = countLeft(master.rule, master.startDay, event.replaces, REPEAT_DAYS)
+        return { ...event, rule: { ...master.rule, count } }
       }
       const days = event.uid ? skipped.get(event.uid) : undefined
       const end = event.uid ? cut.get(event.uid) : undefined

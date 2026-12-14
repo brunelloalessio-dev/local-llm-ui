@@ -217,9 +217,13 @@ test('a rule part that cannot be read leaves a single event', () => {
 
 test('rules with parts that cannot be placed stay a single event', () => {
   for (const rule of [
-    'FREQ=DAILY;BYMONTHDAY=1',
+    'FREQ=WEEKLY;BYMONTHDAY=1',
     'FREQ=WEEKLY;BYWEEKNO=2',
-    'FREQ=YEARLY;BYDAY=MO',
+    'FREQ=DAILY;BYSETPOS=1',
+    'FREQ=WEEKLY;BYDAY=1MO',
+    'FREQ=MONTHLY;BYDAY=6MO',
+    'FREQ=MONTHLY;BYYEARDAY=1',
+    'FREQ=YEARLY;BYWEEKNO=2;WKST=SU',
     'FREQ=MONTHLY;BYMONTH=13'
   ]) {
     const lines = ['BEGIN:VEVENT', 'DTSTART:20261209T100000', 'SUMMARY:Strano', `RRULE:${rule}`, 'END:VEVENT']

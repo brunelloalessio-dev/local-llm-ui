@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Non ancora uscito
 
 - **Meteo, cambi e Wikipedia con Web acceso:** il modello chiede il meteo a Open-Meteo, converte le valute con i tassi del giorno della BCE e legge l'inizio di una voce di Wikipedia, invece di andare a memoria. La fonte compare tra le fonti.
+- **Il calendario privato legge anche le ripetizioni più rare:** giorni e settimane dell'anno, «il ventesimo lunedì», «l'ultimo giorno lavorativo della settimana», giorni del mese in una ripetizione giornaliera, e un appuntamento spostato «da questo in poi» tiene il numero di volte che restavano.
 - **Titolo, seguiti e riordino della nota più sicuri con Ollama:** il modello non può più rispondere con un JSON rotto, che prima li faceva sparire senza dire niente.
 
 ## 2.7.0 — 2026-12-14
