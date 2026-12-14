@@ -53,5 +53,14 @@ export const activity = {
   /** @param sum The expression. */
   wrongSum: (sum: string) => `Conto da rifare: ${sum}`,
   /** @param sum The expression. */
-  calculated: (sum: string) => `Ho calcolato: ${sum}`
+  calculated: (sum: string) => `Ho calcolato: ${sum}`,
+  /** @param place Where the weather is for. */
+  weather: (place: string) => `Meteo: ${place}`,
+  exchangeRates: 'Guardo il cambio della BCE…',
+  /** @param asked Amount and currencies. */
+  exchanged: (asked: string) => `Cambio: ${asked}`,
+  /** @param query What is searched on Wikipedia. */
+  wikipedia: (query: string) => `Wikipedia: ${query}`,
+  /** @param what What could not be read. */
+  onlineFailed: (what: string) => `Non riuscito: ${what}`
 }

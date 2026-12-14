@@ -284,6 +284,8 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Se ha cercato ma letto poche pagine, Fioca gli indica quali aprire tra quelle trovate. Più completa, più lenta.
 
+**Meteo, cambi e Wikipedia.** Con Web acceso il modello ha tre strumenti in più: **meteo** (adesso e fino a 7 giorni, da Open-Meteo), **cambio di valuta** (con i tassi del giorno della Banca centrale europea, indicativi) e **Wikipedia** (l'inizio della voce più adatta). Rispondono con dati veri invece di andare a memoria, e la fonte compare tra le fonti della risposta. Escono solo il nome del posto o le parole cercate; per i cambi, niente di tuo. Con Web spento non ci sono.
+
 **Pagine lunghe.** Quando una pagina non entra tutta, il modello non riceve più solo l'inizio: riceve l'inizio e i paragrafi che parlano della tua domanda, con «[...]» dove manca qualcosa.
 
 **Chiamate scritte come testo.** Alcuni modelli piccoli, invece di usare uno strumento, ne scrivono la chiamata come testo (un pezzo di JSON). Se la risposta è fatta solo di questo e lo strumento c'era, Fioca la esegue lo stesso e il modello va avanti.

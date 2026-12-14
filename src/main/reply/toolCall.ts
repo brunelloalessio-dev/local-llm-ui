@@ -14,6 +14,7 @@ import { traceFrom, runCalculation } from './traces'
 import { runCalendarCall } from './calendarCall'
 import { runRemindersCall } from './remindersCall'
 import { isExactTool, runExactTool } from './exactTools'
+import { isOnlineTool, onlineActivity, runOnlineTool } from './onlineCall'
 import type { Emit } from './running'
 
 /** What a tool call needs from the reply that asked for it. */
@@ -68,6 +69,22 @@ export async function runToolCall(
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
     const { trace, risposta: answer } = runExactTool(call.function.name, args)
     addTrace(trace, answer)
+    return { aborted: false, pythonBroken: false }
+  }
+  // Only with Web on, like the search they stand beside: they go online.
+  if (isOnlineTool(call.function.name)) {
+    if (!web) {
+      conversation.transcript.push({
+        role: 'tool',
+        tool_name: call.function.name,
+        content: computerTexts().errors.searchOff
+      })
+      return { aborted: false, pythonBroken: false }
+    }
+    emit({ type: 'activity', conversationId: conversation.id, text: onlineActivity(call.function.name, args) })
+    const read = await runOnlineTool(call.function.name, args, signal)
+    if (!read) return { aborted: true, pythonBroken: false }
+    addTrace(read.trace, read.risposta)
     return { aborted: false, pythonBroken: false }
   }
   if (call.function.name === CALENDAR_TOOL) {

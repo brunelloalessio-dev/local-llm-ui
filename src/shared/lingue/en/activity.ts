@@ -31,5 +31,10 @@ export const activity: Testi['activity'] = {
   searched: (query) => `I searched: ${query}`,
   read: (title) => `I read: ${title}`,
   wrongSum: (sum) => `Sum to redo: ${sum}`,
-  calculated: (sum) => `I calculated: ${sum}`
+  calculated: (sum) => `I calculated: ${sum}`,
+  weather: (place) => `Weather: ${place}`,
+  exchangeRates: 'Checking the ECB exchange rates…',
+  exchanged: (asked) => `Exchange: ${asked}`,
+  wikipedia: (query) => `Wikipedia: ${query}`,
+  onlineFailed: (what) => `Did not work: ${what}`
 }

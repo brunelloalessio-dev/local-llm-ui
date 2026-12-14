@@ -309,3 +309,15 @@ export const MERGE_LIST_MAX = 8
 
 /** Longest path of a file kept with an attachment. */
 export const ORIGINAL_PATH_MAX = 1000
+
+/** Weather, exchange rates and Wikipedia: how long one answer may take, and how large it may be. */
+export const ONLINE_TOOL_TIMEOUT_MS = 15_000
+export const ONLINE_TOOL_MAX_BYTES = 1_000_000
+/** Days of weather forecast the model may ask for. */
+export const WEATHER_DAYS_MAX = 7
+/** Longest place name or Wikipedia search the model may send. */
+export const ONLINE_QUERY_MAX = 120
+/** Characters of a Wikipedia article handed to the model: its opening part, so small contexts stay free. */
+export const WIKIPEDIA_TEXT_MAX = 4000
+/** How long the day's exchange rates are kept before they are read again. */
+export const EXCHANGE_RATES_KEEP_MS = 6 * 60 * 60 * 1000

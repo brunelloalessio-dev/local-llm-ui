@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Meteo, cambi e Wikipedia con Web acceso:** il modello chiede il meteo a Open-Meteo, converte le valute con i tassi del giorno della BCE e legge l'inizio di una voce di Wikipedia, invece di andare a memoria. La fonte compare tra le fonti.
 - **Titolo, seguiti e riordino della nota più sicuri con Ollama:** il modello non può più rispondere con un JSON rotto, che prima li faceva sparire senza dire niente.
 
 ## 2.7.0 — 2026-12-14
