@@ -16,7 +16,8 @@ import type { Emit } from './running'
 
 /**
  * The tool for this reply, with the procedures in its description. None when the person has no
- * procedure with a description, or when the message already follows one they chose.
+ * procedure with a description. A message that already follows a procedure they chose still gets it,
+ * so the list stays the same between messages: the call then says to follow the chosen one.
  *
  * @param conversation - the chat being answered
  * @returns the tool, or none

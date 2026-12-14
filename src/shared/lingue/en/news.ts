@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.7.0',
+      lines: [
+        { icon: 'steps', text: 'The model picks one of your procedures by itself when the request matches it.' },
+        { icon: 'search', text: 'Ask “what did we decide about…?”: it searches your past chats.' },
+        { icon: 'scan', text: 'With a model that cannot see photos, Fioca reads their text and passes it on.' },
+        { icon: 'quick', text: 'Long chats summarise themselves, and models say whether they fit in memory.' }
+      ]
+    },
+    {
       v: '2.5.0',
       lines: [
         { icon: 'search', text: 'Buttons with only an icon say what they do: hover them.' },

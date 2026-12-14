@@ -3,7 +3,8 @@
  * for the instructions of one only when the request matches it. Logic only, with no Electron and no DOM.
  * ! A procedure is only text the person wrote: picking one runs nothing and changes nothing.
  */
-import { PROCEDURES_OFFERED_MAX } from './limits'
+import { PROCEDURES_OFFERED_MAX, PROMPT_NAME_MAX } from './limits'
+import { oneLine } from './validate'
 import type { SavedPrompt } from './prompts'
 import { searchWords } from './memorySearch'
 
@@ -51,9 +52,7 @@ export function procedureToolDescription(procedures: SavedPrompt[]): string {
  * @example procedureNamed(list, ' «mese» ')
  */
 export function procedureNamed(procedures: SavedPrompt[], name: unknown): SavedPrompt | undefined {
-  if (typeof name !== 'string') return undefined
-  const wanted = name
-    .trim()
+  const wanted = oneLine(name, PROMPT_NAME_MAX)
     .replace(/^[«"'“]+|[»"'”]+$/g, '')
     .trim()
     .toLowerCase()

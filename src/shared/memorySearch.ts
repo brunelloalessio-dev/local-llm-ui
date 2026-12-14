@@ -66,6 +66,12 @@ const STOP_WORDS = new Set([
  * @example fold('Città') // 'citta'
  */
 export function fold(text: string): string {
+  // Fast path: for most texts one pass keeps one character for one character.
+  const quick = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+  if (quick.length === text.length) return quick
   return text
     .split('')
     .map((char) => {

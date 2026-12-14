@@ -1,7 +1,8 @@
 /**
  * The repeat rule of a calendar event (`RRULE`) and the days it lands on. Pure logic, no Electron.
  * Understood: FREQ, INTERVAL, COUNT, UNTIL, BYDAY (also «first Monday», `1MO`, and «last Friday», `-1FR`),
- * BYMONTHDAY, BYMONTH and BYSETPOS. A rule with anything else it cannot place stays a single event.
+ * BYMONTHDAY, BYMONTH and BYSETPOS (the last two only where they make sense). A rule with any other part,
+ * or with a part it cannot read, stays a single event: better once on the right day than often on wrong ones.
  */
 
 const DAY_MS = 86_400_000
@@ -76,6 +77,8 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
     })
   )
   const freq = parts.FREQ
+  // Parts that change which days are picked and are not understood here.
+  if (['BYYEARDAY', 'BYWEEKNO', 'BYHOUR', 'BYMINUTE', 'BYSECOND'].some((key) => key in parts)) return null
   if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return null
   const interval = Math.max(1, Math.round(Number(parts.INTERVAL)) || 1)
   const count = Number(parts.COUNT)
@@ -90,8 +93,17 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
     bysetpos: numbers(parts.BYSETPOS, 366)
   }
   // A part that was there but could not be read would make the event appear on wrong days.
-  if ((parts.BYDAY && !rule.byday) || (parts.BYMONTHDAY && !rule.bymonthday) || (parts.BYSETPOS && !rule.bysetpos))
-    return null
+  const unread = [
+    [parts.BYDAY, rule.byday],
+    [parts.BYMONTHDAY, rule.bymonthday],
+    [parts.BYMONTH, rule.bymonth],
+    [parts.BYSETPOS, rule.bysetpos]
+  ].some(([written, read]) => written && !read)
+  if (unread) return null
+  const daily = freq === 'DAILY' || freq === 'WEEKLY'
+  // Days of the month or positions in a daily or weekly repeat, or weekdays of a whole year: not placed here.
+  if (daily && (rule.bymonthday || rule.bysetpos)) return null
+  if (freq === 'YEARLY' && rule.byday && !rule.bymonth) return null
   return rule
 }
 

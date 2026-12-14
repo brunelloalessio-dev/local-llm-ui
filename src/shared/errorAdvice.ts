@@ -2,6 +2,7 @@
 // writes its errors in its own language, which may not be the one of the screen: every language is
 // recognised, the advice is then said in the screen's.
 import { LINGUE, TESTI } from './lingue/index'
+export { FAILURES_IN_A_ROW } from './limits'
 
 /** The families of errors that have different remedies. */
 export type ErrorKind = 'offline' | 'timeout' | 'memory' | 'model' | 'context' | 'empty' | 'other'
@@ -85,9 +86,6 @@ export function errorActions(kind: ErrorKind, options: { canFix: boolean; paused
     (action) => !(action === 'settings' && !options.canFix) && !(action === 'retry' && options.paused)
   )
 }
-
-/** Errors in a row, with the same model, after which the chat suggests a change. */
-export const FAILURES_IN_A_ROW = 2
 
 /**
  * How many of the latest answers of a chat ended in an error, one after the other, with the model

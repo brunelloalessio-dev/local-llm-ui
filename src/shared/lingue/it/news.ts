@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.7.0',
+      lines: [
+        { icon: 'steps', text: 'Il modello sceglie da sé una tua procedura, se la richiesta le somiglia.' },
+        { icon: 'search', text: 'Chiedi «cosa avevamo deciso per…?»: cerca nelle tue chat passate.' },
+        { icon: 'scan', text: 'Con un modello che non vede le foto, Fioca ne legge il testo e glielo passa.' },
+        { icon: 'quick', text: 'Le chat lunghe si riassumono da sole, e i modelli dicono se entrano in memoria.' }
+      ]
+    },
+    {
       v: '2.5.0',
       lines: [
         { icon: 'search', text: 'I tasti con la sola icona dicono cosa fanno: passaci sopra.' },

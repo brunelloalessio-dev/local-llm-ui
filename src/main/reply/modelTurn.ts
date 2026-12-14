@@ -460,7 +460,8 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   const result = await streamIntoDraft(live)
   if (live.controller.signal.aborted) return 'stop'
   endThinking(live)
-  if (!result.toolCalls.length && live.settings) {
+  // Not on the last round: there the written text stays the answer, rather than nothing at all.
+  if (!result.toolCalls.length && live.settings && round < roundsOf(live)) {
     // * A small model may write the call as JSON instead of making it: it is run all the same.
     const written = toolCallsFromText(
       result.content,
@@ -545,9 +546,9 @@ export async function runModelTurn(
     const read = await readParts(live)
     if (!read) return
     const activity = (text: string) => live.emit({ type: 'activity', conversationId: live.conversation.id, text })
-    if (live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity)))
-      saveConversation(live.conversation)
+    const photos = live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity))
     if (live.controller.signal.aborted) return
+    if (photos) saveConversation(live.conversation)
     preparePlan(live)
     await answerInRounds(live)
   } catch (error) {

@@ -5,7 +5,7 @@
  * Logic only, with no Electron and no DOM.
  */
 import type { OllamaToolCall } from './types'
-import { isObject } from './validate'
+import { isObject, isText, oneLine } from './validate'
 
 /** Most calls read from one answer, like a round of real calls. */
 const MOST_CALLS = 4
@@ -18,7 +18,7 @@ const MOST_CALLS = 4
  */
 function argumentsOf(value: unknown): Record<string, unknown> | null {
   if (value === undefined) return {}
-  if (typeof value === 'string') {
+  if (isText(value)) {
     try {
       const parsed: unknown = JSON.parse(value)
       return isObject(parsed) && !Array.isArray(parsed) ? parsed : null
@@ -39,7 +39,7 @@ function argumentsOf(value: unknown): Record<string, unknown> | null {
 function callOf(value: unknown, names: Set<string>): OllamaToolCall | null {
   if (!isObject(value)) return null
   const inner = isObject(value.function) ? value.function : value
-  const name = typeof inner.name === 'string' ? inner.name.trim() : ''
+  const name = oneLine(inner.name, 80)
   if (!names.has(name)) return null
   const args = argumentsOf(inner.arguments ?? inner.parameters)
   return args ? { function: { name, arguments: args } } : null

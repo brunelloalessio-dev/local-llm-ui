@@ -214,3 +214,15 @@ test('a rule part that cannot be read leaves a single event', () => {
   ]
   assert.deepEqual(daysOf(lines, 60), ['2026-12-09'])
 })
+
+test('rules with parts that cannot be placed stay a single event', () => {
+  for (const rule of [
+    'FREQ=DAILY;BYMONTHDAY=1',
+    'FREQ=WEEKLY;BYWEEKNO=2',
+    'FREQ=YEARLY;BYDAY=MO',
+    'FREQ=MONTHLY;BYMONTH=13'
+  ]) {
+    const lines = ['BEGIN:VEVENT', 'DTSTART:20261209T100000', 'SUMMARY:Strano', `RRULE:${rule}`, 'END:VEVENT']
+    assert.deepEqual(daysOf(lines, 60), ['2026-12-09'], rule)
+  }
+})

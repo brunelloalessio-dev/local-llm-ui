@@ -341,6 +341,7 @@ function withReplacements(events: RawEvent[]): RawEvent[] {
     .map((event) => {
       const master = event.uid ? masters.get(event.uid) : undefined
       // The moved one carries on the repeat from its new day, unless it has a rule of its own.
+      // * Without the count: how many were left is not known here, so the repeat runs until its end date.
       if (event.override) {
         return event.fromHereOn && !event.rule && master?.rule
           ? { ...event, rule: { ...master.rule, count: null } }

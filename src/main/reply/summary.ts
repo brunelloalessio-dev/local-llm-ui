@@ -144,7 +144,11 @@ export async function summarizeOlderPart(id: string): Promise<boolean> {
   const turns = conversation.transcript
   const start = recentPartStart(turns)
   if (start === null) return false
-  const text = textToSummarize(turns.slice(0, start))
+  const old = turns.slice(0, start)
+  // ! A summary hides where its facts came from: one made of Calendar, repository or external readings
+  // ! could later reach an online model. Those chats keep their old part, and «Compatta» stays the person's choice.
+  if (withoutCalendar(old, true, '').some((turn, index) => turn !== old[index])) return false
+  const text = textToSummarize(old)
   if (text.length < 40) return false
   const controller = new AbortController()
   summarizing = controller
