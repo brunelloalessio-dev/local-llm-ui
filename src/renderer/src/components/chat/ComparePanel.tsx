@@ -74,7 +74,7 @@ export function ComparePanel() {
         ref={scroller}
         className="selezionabile min-h-0 flex-1 overflow-y-auto border-t border-white/10 px-2 py-3 text-code leading-5"
       >
-        {result.changes > 0 && <DiffView diff={result.diff} wrap />}
+        {result.changes > 0 && <DiffView diff={result.diff} prose />}
       </div>
       {(documents[0].tagliato || documents[1].tagliato) && (
         <p className="px-4 py-2 text-xs text-white/70">{words.cut}</p>
