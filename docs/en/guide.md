@@ -99,6 +99,7 @@ A model running on your computer is smaller than the online ones: it does better
 - **An example beats an explanation.** Write one line the way you want it and ask «do the same for these».
 - **For sums, dates and units, let the tools do it:** ask «how many working days between the 3rd and the 28th?» and read the step above the answer.
 - **If the answer drifts, correct it and try again** with a short message («shorter», «in English»), or use **Retry with…**.
+- **Not sure where to start?** Type **/esempi** (or **/examples**) in the message: a list of well-made requests opens, and a click puts the text in the box, with the parts in brackets for you to change.
 - **A request you repeat often** becomes a procedure (menu **More › This chat › Save as a procedure**, or **My instructions**).
 
 ## Attachments

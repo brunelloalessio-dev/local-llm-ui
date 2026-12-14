@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Parole cambiate in Confronta:** quando una frase è stata sostituita da un'altra, nel confronto di due documenti le parole diverse sono evidenziate (più scure e sottolineate), così un prezzo cambiato si vede a colpo d'occhio.
+- **Esempi di richieste:** scrivendo **/esempi** nel messaggio si apre un elenco di richieste ben fatte (riassumere, tradurre, estrarre dati, scrivere una mail, codice…); un clic mette il testo nel campo, con le parti tra parentesi da cambiare.
 - **Cancella tutto di questa chat:** nel menu di una chat, **Cancella tutto…** la toglie per sempre, dopo una conferma: dall'elenco, dal cestino, dalla ricerca per significato e dalle copie che Fioca tiene su questo computer (giornaliere, prima di un aggiornamento e settimanale). Restano le copie che hai scaricato tu e quelle che Fioca non riesce ad aprire.
 
 ## 2.13.0 — 2026-12-15

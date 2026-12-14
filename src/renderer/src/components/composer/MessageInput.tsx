@@ -4,6 +4,7 @@ import { sentTexts, stepHistory } from '../../../../shared/sentHistory'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
+import { ExamplesMenu } from './ExamplesMenu'
 import { SlashMenu } from './SlashMenu'
 import { useCanSend } from './useCanSend'
 import { useSlashMenu } from './useSlashMenu'
@@ -103,7 +104,12 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
 
   return (
     <>
-      {menuOpen && <SlashMenu items={slash.items} index={slash.index} onPick={pick} />}
+      {menuOpen &&
+        (slash.examples ? (
+          <ExamplesMenu items={slash.items} index={slash.index} onPick={pick} />
+        ) : (
+          <SlashMenu items={slash.items} index={slash.index} onPick={pick} />
+        ))}
       <label className="sr-only" htmlFor="messaggio">
         {labels.messaggio}
       </label>

@@ -124,6 +124,18 @@ export function filterPrompts(prompts: SavedPrompt[], query: string): SavedPromp
 }
 
 /**
+ * Whether the words after the slash ask for the examples of requests («/esempi», «/examples») and not for
+ * the library. Only the whole word counts, so a saved prompt that starts with «es» is still found.
+ *
+ * @param query What `slashQuery` found, or null.
+ * @returns True for the examples.
+ * @example asksForExamples('Esempi') // true
+ */
+export function asksForExamples(query: string | null): boolean {
+  return query !== null && ['esempi', 'examples'].includes(query.toLocaleLowerCase('it'))
+}
+
+/**
  * The words after a slash at the start of the message, if the message is just that.
  *
  * @param draft The message being written.

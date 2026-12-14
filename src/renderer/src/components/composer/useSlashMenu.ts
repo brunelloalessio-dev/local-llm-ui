@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { filterPrompts, slashQuery, type SavedPrompt } from '../../../../shared/prompts'
+import { asksForExamples, filterPrompts, slashQuery, type SavedPrompt } from '../../../../shared/prompts'
+import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
 
 /** What the «/» menu shows and which line is chosen. */
@@ -11,6 +12,8 @@ export type SlashMenu = {
   /** Chosen line, always inside `items`. */
   index: number
   setIndex: (index: number) => void
+  /** True when the lines are examples of requests (the message is «/esempi»), not the library. */
+  examples: boolean
   /** Closes it until the text changes. */
   close: () => void
 }
@@ -24,13 +27,20 @@ export type SlashMenu = {
  */
 export function useSlashMenu(draft: string): SlashMenu {
   const { prompts } = usePrompts()
+  const examplesList = useLanguage().testi.prompts.examples
   const [closedFor, setClosedFor] = useState<string | null>(null)
   const [chosen, setIndex] = useState(0)
   const query = slashQuery(draft)
   const open = query !== null && closedFor !== draft
-  const items = open ? filterPrompts(prompts, query) : []
+  const examples = open && asksForExamples(query)
+  const items: SavedPrompt[] = examples
+    ? examplesList.map((item) => ({ id: item.id, nome: item.nome, testo: item.testo }))
+    : open
+      ? filterPrompts(prompts, query)
+      : []
   return {
     open,
+    examples,
     items,
     index: Math.min(chosen, Math.max(items.length - 1, 0)),
     setIndex,

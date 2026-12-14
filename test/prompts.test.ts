@@ -2,7 +2,7 @@ import { MAX_PROMPTS, PROMPT_TEXT_MAX } from '../src/shared/limits'
 // Checks the library of prompts: what is accepted, how it is filtered and when the «/» menu opens.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { filterPrompts, normalizePrompt, normalizePrompts, procedureNote, slashQuery } from '../src/shared/prompts'
+import { asksForExamples, filterPrompts, normalizePrompt, normalizePrompts, procedureNote, slashQuery } from '../src/shared/prompts'
 import { readProcedureFile, writeProcedureFile } from '../src/shared/procedureFile'
 
 test('a prompt needs an id and a text; without a name the first words name it', () => {
@@ -54,6 +54,11 @@ test('the «/» menu opens only on a slash and one word at the start of the mess
   assert.equal(slashQuery('/ri e poi'), null)
   assert.equal(slashQuery('ciao /ri'), null)
   assert.equal(slashQuery('/usr/bin'), null)
+  // Only the whole word opens the examples: a prompt called «Esame» is still found by «/es».
+  assert.equal(asksForExamples(slashQuery('/esempi')), true)
+  assert.equal(asksForExamples(slashQuery('/Examples')), true)
+  assert.equal(asksForExamples(slashQuery('/es')), false)
+  assert.equal(asksForExamples(null), false)
   assert.equal(slashQuery(''), null)
 })
 

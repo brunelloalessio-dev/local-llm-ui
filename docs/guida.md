@@ -97,6 +97,7 @@ Un modello che gira sul tuo computer è più piccolo di quelli online: va meglio
 - **Un esempio vale più di una spiegazione.** Scrivi una riga come la vuoi e chiedi «fai lo stesso per queste».
 - **Per i conti, le date e le unità lascia fare agli strumenti:** chiedi «quanti giorni lavorativi tra il 3 e il 28?» e leggi il passo sopra la risposta.
 - **Se la risposta devia, correggi e riprova** con un messaggio breve («più corta», «in italiano»), o usa **Rifai con…**.
+- **Non sai da dove cominciare?** Scrivi **/esempi** nel messaggio: si apre un elenco di richieste ben fatte, e un clic mette il testo nel campo, con le parti tra parentesi da cambiare.
 - **Una richiesta che ripeti spesso** diventa una procedura (menu **Altro › Questa chat › Salva come procedura**, o **Le mie istruzioni**).
 
 ## Allegati

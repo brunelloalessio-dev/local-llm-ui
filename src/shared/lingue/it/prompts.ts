@@ -27,7 +27,54 @@ export const prompts = {
   slashNone: 'Nessuna istruzione con queste parole.',
   slashEmpty: 'Nessuna istruzione salvata.',
   slashManage: 'Gestisci le istruzioni…',
-  slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere',
+  slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere · /esempi per idee',
+  examplesLabel: 'Esempi di richieste',
+  examplesNote: 'Un modello piccolo va meglio con richieste strette. Scegline una e cambia le parti tra parentesi.',
+  /** Requests that work well with a small model: one thing, with the shape of the answer. */
+  examples: [
+    {
+      id: 'riassumi',
+      nome: 'Riassumere un testo',
+      testo: 'Riassumi il testo che segue in cinque punti, uno per riga:\n\n[incolla qui il testo]'
+    },
+    {
+      id: 'traduci',
+      nome: 'Tradurre',
+      testo: 'Traduci in inglese, con tono formale, il testo che segue. Rispondi solo con la traduzione:\n\n[testo]'
+    },
+    {
+      id: 'dati',
+      nome: 'Estrarre dei dati',
+      testo:
+        'Dal testo che segue ricava nome, data e importo e scrivili in una tabella con tre colonne:\n\n[incolla qui il testo]'
+    },
+    {
+      id: 'correggi',
+      nome: 'Correggere un testo',
+      testo: 'Correggi errori e punteggiatura del testo che segue senza cambiarne il senso:\n\n[testo]'
+    },
+    {
+      id: 'mail',
+      nome: 'Scrivere una mail',
+      testo: 'Scrivi una mail di cinque righe a [chi] per [motivo], con tono cordiale e senza frasi di circostanza.'
+    },
+    {
+      id: 'spiega',
+      nome: 'Spiegare una cosa',
+      testo: 'Spiegami [argomento] in cinque righe, come a una persona che non lo conosce.'
+    },
+    {
+      id: 'confronta',
+      nome: 'Confrontare due cose',
+      testo: 'Confronta [prima cosa] e [seconda cosa] in una tabella con tre colonne: criterio, prima, seconda.'
+    },
+    {
+      id: 'codice',
+      nome: 'Scrivere del codice',
+      testo:
+        'Scrivi in [linguaggio] una funzione che [cosa deve fare]. Dammi solo il codice, con un commento per ogni passo.'
+    }
+  ],
   /** Word before the name of a procedure in the quick jump. */
   procedureWord: 'Procedura',
   /** Small tag next to a procedure in the lists. */

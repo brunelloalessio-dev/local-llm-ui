@@ -24,7 +24,52 @@ export const prompts: Testi['prompts'] = {
   slashNone: 'No instructions with these words.',
   slashEmpty: 'No instructions saved.',
   slashManage: 'Manage instructions…',
-  slashKeys: '↑↓ to choose · Enter to use · Esc to close',
+  slashKeys: '↑↓ to choose · Enter to use · Esc to close · /examples for ideas',
+  examplesLabel: 'Examples of requests',
+  examplesNote: 'A small model does better with narrow requests. Pick one and change the parts in brackets.',
+  examples: [
+    {
+      id: 'riassumi',
+      nome: 'Summarise a text',
+      testo: 'Summarise the following text in five points, one per line:\n\n[paste the text here]'
+    },
+    {
+      id: 'traduci',
+      nome: 'Translate',
+      testo: 'Translate the following text into Italian, in a formal tone. Answer with the translation only:\n\n[text]'
+    },
+    {
+      id: 'dati',
+      nome: 'Pull out some data',
+      testo:
+        'From the following text take the name, the date and the amount and write them in a table with three columns:\n\n[paste the text here]'
+    },
+    {
+      id: 'correggi',
+      nome: 'Correct a text',
+      testo: 'Correct the mistakes and the punctuation of the following text without changing its meaning:\n\n[text]'
+    },
+    {
+      id: 'mail',
+      nome: 'Write an email',
+      testo: 'Write a five-line email to [who] about [reason], in a friendly tone and with no filler phrases.'
+    },
+    {
+      id: 'spiega',
+      nome: 'Explain something',
+      testo: 'Explain [topic] to me in five lines, as to someone who has never heard of it.'
+    },
+    {
+      id: 'confronta',
+      nome: 'Compare two things',
+      testo: 'Compare [first thing] and [second thing] in a table with three columns: criterion, first, second.'
+    },
+    {
+      id: 'codice',
+      nome: 'Write some code',
+      testo: 'Write a [language] function that [what it must do]. Give me only the code, with a comment on each step.'
+    }
+  ],
   procedureWord: 'Procedure',
   procedureBadge: 'procedure',
   newProcedure: 'New procedure',
