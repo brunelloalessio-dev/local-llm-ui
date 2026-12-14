@@ -31,6 +31,8 @@ export type RowCommands = {
   onMove: (conversationId: string, quadernoId: string) => void
   /** Adds the chat `sourceId` at the end of another one. */
   onMerge: (conversationId: string, sourceId: string) => void
+  /** Erases a chat everywhere, with the bin, the index and the copies. */
+  onEraseAll: (conversationId: string) => void
 }
 
 /** What can be asked from the sidebar apart from the single chats. */

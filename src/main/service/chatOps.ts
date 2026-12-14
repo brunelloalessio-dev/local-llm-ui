@@ -9,6 +9,8 @@ import { boundedText } from '../../shared/validate'
 import { FEEDBACK_REASONS } from '../../shared/feedback'
 import { compactConversation, continueFromHere, replyInProgress, stopChat } from '../chat'
 import { publish } from '../eventStream'
+import { forgetChatMeaning } from '../semanticSearch'
+import { eraseFromCopies } from '../storage/eraseCopies'
 import { decideProposal } from '../proposalDecision'
 import {
   createConversation,
@@ -26,6 +28,7 @@ import {
   renameConversation,
   restoreConversation,
   eraseFromTrash,
+  eraseConversation,
   emptyTrash,
   getState,
   rewindLastTurn,
@@ -69,6 +72,17 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       if (replyInProgress()?.conversationId === id) stopChat()
       deleteConversation(id)
       return snapshot(caller)
+    },
+
+    // Everything of one chat goes: list, bin, index of the search by meaning and the copies on this computer.
+    cancellaChat: (body, caller) => {
+      const id = boundedText(body.id)
+      if (replyInProgress()?.conversationId === id) stopChat()
+      eraseConversation(id)
+      forgetChatMeaning(id)
+      // ! After the save: saving makes the copy of the day, and that copy still holds the chat.
+      const copies = eraseFromCopies(id)
+      return { state: snapshot(caller), cleaned: copies.cleaned, skipped: copies.skipped }
     },
 
     unisciChat: (body, caller) => {

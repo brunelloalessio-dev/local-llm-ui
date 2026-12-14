@@ -8,12 +8,20 @@
 // Part of `LumeApi`.
 import type { PersistedState, PromptResult } from './types'
 
+/** What `cancellaChat` returns: the new state and how many copies were cleaned or could not be opened. */
+export type EraseResult = { state: PersistedState; cleaned: number; skipped: number }
+
 /** Chats continued from a summary, projects of the list, and the two chores of Settings › Data. */
 export type ListApi = {
   /** Summarises the chat up to one message and opens a new chat that starts from that summary. */
   continuaDaQui: (id: string, messageId: string) => Promise<PromptResult>
   /** Adds the chat `sourceId` at the end of `id`; the added one goes to the bin. */
   unisciChat: (id: string, sourceId: string) => Promise<PersistedState>
+  /**
+   * Erases a chat everywhere: the list, the bin, the index of the search by meaning and the copies kept on this
+   * computer. Nothing can be restored afterwards.
+   */
+  cancellaChat: (id: string) => Promise<EraseResult>
   /** Renames a project (a folder of the list). */
   rinominaProgetto: (id: string, name: string) => Promise<PersistedState>
   /** Deletes a project; with `withChats` its chats go to the bin too, otherwise they stay, outside it. */

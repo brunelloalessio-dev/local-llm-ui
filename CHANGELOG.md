@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Cancella tutto di questa chat:** nel menu di una chat, **Cancella tutto…** la toglie per sempre, dopo una conferma: dall'elenco, dal cestino, dalla ricerca per significato e dalle copie che Fioca tiene su questo computer (giornaliere, prima di un aggiornamento e settimanale). Restano le copie che hai scaricato tu e quelle che Fioca non riesce ad aprire.
+
 ## 2.13.0 — 2026-12-15
 
 - **Pagina `/rapido` per la schermata Home:** su iPhone, un campo con tre tasti: **Chiedi**, **Riassumi** e **Traduci**; la risposta compare sulla pagina e **Apri la chat** la porta in Fioca.

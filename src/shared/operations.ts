@@ -53,6 +53,7 @@ export const OPERATIONS = {
   svuotaCestino: { metodo: 'POST', percorso: '/api/cestino/svuota', corpo: nothing },
   ripristinaConversazione: { metodo: 'POST', percorso: '/api/conversations/ripristina', corpo: fields('id') },
   fissaConversazione: { metodo: 'POST', percorso: '/api/conversations/fissa', corpo: fields('id', 'fissata') },
+  cancellaChat: { metodo: 'POST', percorso: '/api/conversations/cancella', corpo: fields('id') },
   unisciChat: { metodo: 'POST', percorso: '/api/conversations/unisci', corpo: fields('id', 'sourceId') },
   diramaChat: { metodo: 'POST', percorso: '/api/conversations/dirama', corpo: fields('id', 'messageId') },
   rinominaProgetto: { metodo: 'POST', percorso: '/api/progetti/rinomina', corpo: fields('id', 'name') },

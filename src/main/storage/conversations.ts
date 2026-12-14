@@ -467,6 +467,21 @@ export function eraseFromTrash(id: string): void {
   persist()
 }
 
+/**
+ * Removes a chat from everywhere in memory and on disk: the list, the bin and what is kept aside
+ * for «Annulla». Unlike `deleteConversation`, nothing is left to restore.
+ *
+ * @param id - which chat
+ */
+export function eraseConversation(id: string): void {
+  deleted.delete(id)
+  droppedTemporary.delete(id)
+  data.trash = data.trash?.filter((entry) => entry.chat.id !== id)
+  data.conversations = data.conversations.filter((chat) => chat.id !== id)
+  if (data.activeId === id) data.activeId = sortedConversations()[0]?.id ?? null
+  persist()
+}
+
 /** Empties the bin for good. */
 export function emptyTrash(): void {
   deleted.clear()

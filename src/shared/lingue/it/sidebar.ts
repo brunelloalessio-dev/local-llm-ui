@@ -28,6 +28,10 @@ export const barra = {
   unisciNota: 'La chat scelta va in fondo a questa, poi finisce nel cestino.',
   unisciNiente: 'Nessun’altra chat da aggiungere.',
   elimina: 'Elimina',
+  cancellaTutto: 'Cancella tutto…',
+  cancellaNota:
+    'La chat sparisce subito e per sempre: dall’elenco, dal cestino, dalla ricerca per significato e dalle copie su questo computer. Le copie che hai scaricato tu e quelle che Fioca non riesce ad aprire restano.',
+  cancellaVai: 'Cancella tutto, senza ritorno',
   progetti: 'Progetti',
   nuovoProgetto: 'Nuovo progetto',
   /**

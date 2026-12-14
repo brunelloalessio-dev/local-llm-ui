@@ -237,5 +237,16 @@ function forgetMeaningIndex(): boolean {
   return true
 }
 
+/**
+ * Takes one chat out of the index, on disk too, so its numbers do not outlive the chat.
+ *
+ * @param id - the chat that was erased
+ */
+export function forgetChatMeaning(id: string): void {
+  if (!(id in current())) return
+  delete current()[id]
+  save()
+}
+
 // ! Window only: it deletes a file of this computer, so it is not in `operations.ts`.
 ipcMain.handle('search:reindex', () => forgetMeaningIndex())

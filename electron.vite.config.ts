@@ -1,5 +1,6 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+// @ts-expect-error The script is plain JavaScript with JSDoc: it has no declaration file.
 import { thirdPartyLicenses } from './scripts/thirdPartyLicenses.mjs'
 
 // The render profiler (scripts/profileRenders.mjs) sets this so the measurement build uses

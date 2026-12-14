@@ -52,6 +52,7 @@ export {
   rewindLastTurn,
   restoreConversation,
   eraseFromTrash,
+  eraseConversation,
   emptyTrash,
   saveConversation,
   setActive,
