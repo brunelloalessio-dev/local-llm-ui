@@ -310,6 +310,8 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. If it searched but read few pages, Fioca tells it which of the pages it found to open. More complete, slower.
 
+**Your own SearXNG.** If you run a SearXNG server at home (with its JSON format switched on), write its address in Settings › Model, under the model address, and web search starts there instead of DuckDuckGo. If the server does not answer, Fioca falls back to DuckDuckGo. The address can only be changed on the computer.
+
 **Weather, exchange rates and Wikipedia.** With Web on the model has three more tools: **weather** (now and up to 7 days, from Open-Meteo), **currency exchange** (with the day's reference rates of the European Central Bank, indicative) and **Wikipedia** (the start of the best matching article). They answer with real data instead of from memory, and the source appears among the answer's sources. Only the place name or the words searched leave the computer; for exchange rates, nothing of yours. With Web off they are not there.
 
 **Long pages.** When a page does not fit whole, the model no longer gets only its start: it gets the start and the paragraphs about your question, with “[...]” where something is left out.

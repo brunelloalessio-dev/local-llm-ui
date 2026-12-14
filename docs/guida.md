@@ -284,6 +284,8 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Se ha cercato ma letto poche pagine, Fioca gli indica quali aprire tra quelle trovate. Più completa, più lenta.
 
+**Il tuo SearXNG.** Se in casa hai un server SearXNG (con il formato JSON acceso nelle sue impostazioni), scrivi il suo indirizzo in Impostazioni › Modello, sotto l'indirizzo del modello, e la ricerca web parte da lì invece che da DuckDuckGo. Se il server non risponde, Fioca ripiega su DuckDuckGo. L'indirizzo si cambia solo dal computer.
+
 **Meteo, cambi e Wikipedia.** Con Web acceso il modello ha tre strumenti in più: **meteo** (adesso e fino a 7 giorni, da Open-Meteo), **cambio di valuta** (con i tassi del giorno della Banca centrale europea, indicativi) e **Wikipedia** (l'inizio della voce più adatta). Rispondono con dati veri invece di andare a memoria, e la fonte compare tra le fonti della risposta. Escono solo il nome del posto o le parole cercate; per i cambi, niente di tuo. Con Web spento non ci sono.
 
 **Pagine lunghe.** Quando una pagina non entra tutta, il modello non riceve più solo l'inizio: riceve l'inizio e i paragrafi che parlano della tua domanda, con «[...]» dove manca qualcosa.
