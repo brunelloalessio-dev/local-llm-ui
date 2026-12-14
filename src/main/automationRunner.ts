@@ -23,6 +23,7 @@ import { basename } from 'path'
 import { replyInProgress, startChat, stopChat } from './chat'
 import { publish } from './eventStream'
 import { ollamaStatus } from './ollama'
+import { warmForNextAutomation } from './automationWarmup'
 import {
   createConversation,
   deleteConversation,
@@ -282,6 +283,7 @@ export function startAutomations(onFinished?: (finished: Finished) => void): voi
     // The same clock serves the expiry warnings: Fioca can stay open for weeks.
     if (noteExpiringChats()) publish({ type: 'risincronizza' })
     void checkAutomations(new Date(), onFinished)
+    void warmForNextAutomation(new Date())
   }
   setInterval(check, 60_000)
   setTimeout(check, 15_000)
