@@ -117,3 +117,100 @@ test('a weekly meeting moved one week keeps its other days, and a cancelled one 
   assert.deepEqual(days, ['2026-12-11', '2026-12-24'])
   assert.equal(reading.events[0].title, 'Standup (moved)')
 })
+
+/**
+ * The days an event of a feed falls on, from today on.
+ *
+ * @param lines - the lines of the feed
+ * @param last - the last day asked, counted from today
+ * @returns the start days
+ */
+function daysOf(lines: string[], last: number): string[] {
+  const reading = readingFromFeed(lines.join('\n'), 0, last, today)
+  return 'events' in reading ? reading.events.map((event) => event.start.slice(0, 10)) : []
+}
+
+test('the last Friday of every month', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'DTSTART:20261127T180000',
+    'SUMMARY:Aperitivo',
+    'RRULE:FREQ=MONTHLY;BYDAY=-1FR',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 60), ['2026-12-25', '2027-01-29'])
+})
+
+test('days of the month, counted from the end too', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'DTSTART;VALUE=DATE:20261115',
+    'SUMMARY:Bollette',
+    'RRULE:FREQ=MONTHLY;BYMONTHDAY=15,-1',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 40), ['2026-12-15', '2026-12-31', '2027-01-15'])
+})
+
+test('the last working day of the month, with BYSETPOS', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'DTSTART;VALUE=DATE:20261130',
+    'SUMMARY:Chiusura',
+    'RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 60), ['2026-12-31', '2027-01-29'])
+})
+
+test('extra days named with RDATE', () => {
+  const lines = ['BEGIN:VEVENT', 'DTSTART:20261210T090000', 'RDATE:20261215T090000', 'SUMMARY:Corso', 'END:VEVENT']
+  assert.deepEqual(daysOf(lines, 14), ['2026-12-10', '2026-12-15'])
+})
+
+test('a change from this one on ends the old repeat and carries on from the new day', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'UID:riunione',
+    'DTSTART:20261202T100000',
+    'SUMMARY:Riunione',
+    'RRULE:FREQ=WEEKLY',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:riunione',
+    'RECURRENCE-ID;RANGE=THISANDFUTURE:20261216T100000',
+    'DTSTART:20261217T110000',
+    'SUMMARY:Riunione',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 21), ['2026-12-09', '2026-12-17', '2026-12-24'])
+})
+
+test('a moved happening whose RECURRENCE-ID cannot be read is only itself', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'UID:corso',
+    'DTSTART:20261209T100000',
+    'SUMMARY:Corso',
+    'RRULE:FREQ=WEEKLY',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:corso',
+    'RECURRENCE-ID:non-una-data',
+    'DTSTART:20261211T100000',
+    'SUMMARY:Corso',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 7), ['2026-12-09', '2026-12-11', '2026-12-16'])
+})
+
+test('a rule part that cannot be read leaves a single event', () => {
+  const lines = [
+    'BEGIN:VEVENT',
+    'DTSTART:20261209T100000',
+    'SUMMARY:Strano',
+    'RRULE:FREQ=MONTHLY;BYDAY=XX',
+    'END:VEVENT'
+  ]
+  assert.deepEqual(daysOf(lines, 60), ['2026-12-09'])
+})

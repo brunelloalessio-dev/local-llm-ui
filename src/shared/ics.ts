@@ -6,11 +6,11 @@ import { CALENDAR_MAX_EVENTS, CALENDAR_URL_MAX } from './limits'
 import type { CalendarEvent, CalendarReading } from './calendar'
 import type { EventProposal } from './calendarEvent'
 import { oneLine, trimmedText } from './validate'
+import { matches, parseRule, type Repeat } from './icsRule'
 
 const DAY_MS = 86_400_000
 /** How far before the window a repeating event is still walked, so a weekly one from years ago is found. */
 const REPEAT_DAYS = 20_000
-const WEEKDAY: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }
 
 /** One event taken from the text, before it is repeated into the days that were asked for. */
 type RawEvent = {
@@ -27,17 +27,16 @@ type RawEvent = {
   uid: string
   /** The day this one takes the place of, when it is a single happening moved or cancelled out of a repeating event. */
   replaces: number | null
+  /** The moved happening also changes every one after it (`RANGE=THISANDFUTURE`). */
+  fromHereOn: boolean
+  /** It has a `RECURRENCE-ID`, read or not: it never counts as the repeating event itself. */
+  override: boolean
+  /** Extra days of a repeating event (`RDATE`). */
+  rdates: Set<number>
   cancelled: boolean
 }
 
 /** A repeat rule small enough for the calendars people actually share. */
-type Repeat = {
-  freq: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
-  interval: number
-  count: number | null
-  until: number | null
-  byday: number[] | null
-}
 
 /**
  * The address to fetch, or null when it is not a private calendar link.
@@ -257,72 +256,6 @@ function parseWhen(value: string, params: string): ParsedWhen | null {
 }
 
 /**
- * The days a weekly event names, such as `MO,TH`. A "first Monday" (`1MO`) is left out.
- *
- * @param value - the BYDAY value
- * @returns the weekdays, or null when none were plain days
- */
-function byday(value: string): number[] | null {
-  const days = value
-    .split(',')
-    .map((token) => WEEKDAY[token.trim().toUpperCase()])
-    .filter((day): day is number => day !== undefined)
-  return days.length ? days : null
-}
-
-/**
- * The repeat, from `RRULE`. Anything this does not understand is left as a single event.
- *
- * @param value - the rule
- * @returns the repeat, or null
- */
-function parseRule(value: string): Repeat | null {
-  const parts = Object.fromEntries(value.split(';').map((part) => part.split('=')))
-  const freq = parts.FREQ
-  if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return null
-  const interval = Math.max(1, Math.round(Number(parts.INTERVAL)) || 1)
-  const count = Number(parts.COUNT)
-  const until = parts.UNTIL ? parseWhen(parts.UNTIL, '') : null
-  return {
-    freq,
-    interval,
-    count: Number.isFinite(count) && count > 0 ? count : null,
-    until: until?.day ?? null,
-    byday: parts.BYDAY ? byday(parts.BYDAY) : null
-  }
-}
-
-/**
- * Whether a day is one of the repeats. The count and the exceptions are applied by the caller.
- *
- * @param rule - the repeat
- * @param start - the first day
- * @param day - the day being asked
- * @returns true when the rule lands on that day
- */
-function matches(rule: Repeat, start: number, day: number): boolean {
-  if (day < start || (rule.until !== null && day > rule.until)) return false
-  if (rule.freq === 'DAILY') return (day - start) % rule.interval === 0
-  if (rule.freq === 'WEEKLY') {
-    // Weeks start on Monday, as a calendar does when it does not say otherwise.
-    const weeks = Math.floor((day + 3) / 7) - Math.floor((start + 3) / 7)
-    if (weeks < 0 || weeks % rule.interval !== 0) return false
-    const days = rule.byday ?? [new Date(start * DAY_MS).getUTCDay()]
-    return days.includes(new Date(day * DAY_MS).getUTCDay())
-  }
-  const from = new Date(start * DAY_MS)
-  const to = new Date(day * DAY_MS)
-  if (rule.freq === 'MONTHLY') {
-    if (to.getUTCDate() !== from.getUTCDate()) return false
-    const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth()
-    return months >= 0 && months % rule.interval === 0
-  }
-  if (to.getUTCMonth() !== from.getUTCMonth() || to.getUTCDate() !== from.getUTCDate()) return false
-  const years = to.getUTCFullYear() - from.getUTCFullYear()
-  return years >= 0 && years % rule.interval === 0
-}
-
-/**
  * Reads one event block.
  *
  * @param block - the lines between the markers
@@ -336,8 +269,11 @@ function rawEvent(block: string): RawEvent | null {
   let rule: Repeat | null = null
   let uid = ''
   let replaces: number | null = null
+  let fromHereOn = false
+  let override = false
   let cancelled = false
   const exdates = new Set<number>()
+  const rdates = new Set<number>()
   for (const line of block.split('\n')) {
     const item = property(line.trim())
     if (!item) continue
@@ -345,14 +281,17 @@ function rawEvent(block: string): RawEvent | null {
     else if (item.name === 'LOCATION') location = oneLine(unescapeIcs(item.value), 160)
     else if (item.name === 'DTSTART') start = parseWhen(item.value, item.params)
     else if (item.name === 'DTEND') end = parseWhen(item.value, item.params)
-    else if (item.name === 'RRULE') rule = parseRule(item.value)
+    else if (item.name === 'RRULE') rule = parseRule(item.value, (until) => parseWhen(until, '')?.day ?? null)
     else if (item.name === 'UID') uid = item.value.trim()
-    else if (item.name === 'RECURRENCE-ID') replaces = parseWhen(item.value, item.params)?.day ?? null
-    else if (item.name === 'STATUS') cancelled = /^CANCELLED$/i.test(item.value.trim())
-    else if (item.name === 'EXDATE') {
+    else if (item.name === 'RECURRENCE-ID') {
+      override = true
+      replaces = parseWhen(item.value, item.params)?.day ?? null
+      fromHereOn = /RANGE=THISANDFUTURE/i.test(item.params)
+    } else if (item.name === 'STATUS') cancelled = /^CANCELLED$/i.test(item.value.trim())
+    else if (item.name === 'EXDATE' || item.name === 'RDATE') {
       for (const one of item.value.split(',')) {
-        const skipped = parseWhen(one, item.params)
-        if (skipped) exdates.add(skipped.day)
+        const when = parseWhen(one, item.params)
+        if (when) (item.name === 'EXDATE' ? exdates : rdates).add(when.day)
       }
     }
   }
@@ -371,6 +310,9 @@ function rawEvent(block: string): RawEvent | null {
     exdates,
     uid,
     replaces,
+    fromHereOn,
+    override,
+    rdates,
     cancelled
   }
 }
@@ -384,17 +326,34 @@ function rawEvent(block: string): RawEvent | null {
  */
 function withReplacements(events: RawEvent[]): RawEvent[] {
   const skipped = new Map<string, Set<number>>()
+  // A change «from this one on» ends the repeating event the day before.
+  const cut = new Map<string, number>()
   for (const event of events) {
     if (event.replaces === null || !event.uid) continue
     const days = skipped.get(event.uid) ?? new Set<number>()
     days.add(event.replaces)
     skipped.set(event.uid, days)
+    if (event.fromHereOn) cut.set(event.uid, Math.min(cut.get(event.uid) ?? Infinity, event.replaces))
   }
+  const masters = new Map(events.filter((event) => !event.override && event.rule).map((event) => [event.uid, event]))
   return events
     .filter((event) => !event.cancelled)
     .map((event) => {
-      const days = event.replaces === null && event.uid ? skipped.get(event.uid) : undefined
-      return days ? { ...event, exdates: new Set([...event.exdates, ...days]) } : event
+      const master = event.uid ? masters.get(event.uid) : undefined
+      // The moved one carries on the repeat from its new day, unless it has a rule of its own.
+      if (event.override) {
+        return event.fromHereOn && !event.rule && master?.rule
+          ? { ...event, rule: { ...master.rule, count: null } }
+          : event
+      }
+      const days = event.uid ? skipped.get(event.uid) : undefined
+      const end = event.uid ? cut.get(event.uid) : undefined
+      if (!days && end === undefined) return event
+      const rule =
+        event.rule && end !== undefined
+          ? { ...event.rule, until: Math.min(event.rule.until ?? Infinity, end - 1) }
+          : event.rule
+      return { ...event, rule, exdates: new Set([...event.exdates, ...(days ?? [])]) }
     })
 }
 
@@ -407,7 +366,12 @@ function withReplacements(events: RawEvent[]): RawEvent[] {
  * @returns the start day of each time it happens
  */
 function occurrences(event: RawEvent, first: number, last: number): number[] {
-  if (!event.rule) return event.endDay < first || event.startDay > last ? [] : [event.startDay]
+  // Extra days named one by one (`RDATE`) come on top of the repeat.
+  const extra = [...event.rdates].filter((day) => day >= first && day <= last && !event.exdates.has(day))
+  if (!event.rule) {
+    const own = event.endDay < first || event.startDay > last ? [] : [event.startDay]
+    return [...new Set([...own, ...extra])].sort((a, b) => a - b)
+  }
   const found: number[] = []
   const limit = event.rule.count ?? Number.POSITIVE_INFINITY
   let seen = 0
@@ -418,7 +382,7 @@ function occurrences(event: RawEvent, first: number, last: number): number[] {
     if (event.exdates.has(day) || day < first) continue
     found.push(day)
   }
-  return found
+  return [...new Set([...found, ...extra])].sort((a, b) => a - b)
 }
 
 /**
