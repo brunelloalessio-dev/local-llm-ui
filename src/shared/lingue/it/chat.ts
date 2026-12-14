@@ -157,6 +157,8 @@ export const chat = {
   continuedOpen: 'Apri la chat originale',
   bookmark: 'Metti un segnalibro',
   unbookmark: 'Togli il segnalibro',
+  /** The chip above the chat that lists its bookmarks. */
+  bookmarksHere: 'Segnalibri di questa chat',
   rateGood: 'Risposta buona',
   rateBad: 'Risposta da migliorare',
   code: 'codice',

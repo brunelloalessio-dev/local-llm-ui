@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { usePopover } from '../common/usePopover'
 
 /**
  * The «Retry» button of the last answer, with an arrow that opens the models installed on the
@@ -13,24 +13,9 @@ export function RetryMenu() {
   const { onRetryLast } = useChatCommands()
   const { conversation, status } = useOpenChat()
   const labels = useLanguage().testi.chat
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
+  const { open, setOpen, box } = usePopover()
   const models = status?.models ?? []
   const others = models.filter((name) => name !== conversation?.model)
-  // Closes on a click anywhere else or on Escape.
-  useEffect(() => {
-    if (!open) return
-    const away = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.current?.contains(event.target as Node))
-        setOpen(false)
-    }
-    document.addEventListener('mousedown', away)
-    document.addEventListener('keydown', away)
-    return () => {
-      document.removeEventListener('mousedown', away)
-      document.removeEventListener('keydown', away)
-    }
-  }, [open])
   const button = 'border border-white/20 bg-white/10 min-h-9 px-3 text-sm text-white hover:bg-white/15'
   return (
     <div ref={box} className="relative flex">

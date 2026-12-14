@@ -1,5 +1,6 @@
 import { CodeXml, Ghost, Menu, Search, Share, SquarePen } from 'lucide-react'
 import { CodingBar } from '../coding/CodingBar'
+import { BookmarksChip } from './BookmarksChip'
 import { setCodingView, useCodingView } from '../coding/codingState'
 import { FindBar } from './FindBar'
 import { PrivacyButton } from './PrivacyButton'
@@ -31,6 +32,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
         <div className="flex min-w-0 flex-1 items-center pl-4">
           <CodingBar />
         </div>
+        <BookmarksChip />
         <PrivacyButton />
         <Hint text={labels.share}>
           <button

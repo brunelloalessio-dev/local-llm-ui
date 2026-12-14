@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { usePopover } from '../common/usePopover'
 import { MenuChoices } from './MenuChoices'
 
 /**
@@ -28,27 +29,13 @@ const TOP_BAR_PX = 64
  * @returns the chip and, while open, its menu
  */
 export function ToolbarMenu({ label, items }: { label: string; items: ToolbarItem[] }) {
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, box } = usePopover()
   const [down, setDown] = useState(false)
   /** Label of the submenu on screen, null for the first level. */
   const [inside, setInside] = useState<string | null>(null)
   const { testi } = useLanguage()
   const group = items.find((item) => item.label === inside)
   const lines = group && 'items' in group ? group.items : items
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const away = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.current?.contains(event.target as Node))
-        setOpen(false)
-    }
-    document.addEventListener('mousedown', away)
-    document.addEventListener('keydown', away)
-    return () => {
-      document.removeEventListener('mousedown', away)
-      document.removeEventListener('keydown', away)
-    }
-  }, [open])
   return (
     <div ref={box} className="relative">
       <button

@@ -141,6 +141,7 @@ export const chat: typeof model = {
   continuedOpen: 'Open the original chat',
   bookmark: 'Add a bookmark',
   unbookmark: 'Remove the bookmark',
+  bookmarksHere: 'Bookmarks in this chat',
   rateGood: 'Good answer',
   rateBad: 'Answer to improve',
   code: 'code',

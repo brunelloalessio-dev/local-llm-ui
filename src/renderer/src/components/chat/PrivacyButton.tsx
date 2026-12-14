@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { useChatChoices, useOpenChat } from './conversation'
 import { Hint } from '../common/Hint'
+import { usePopover } from '../common/usePopover'
 
 /**
  * A lock in the bar of the chat: it opens a small box that says, for this chat, what stays on the
@@ -15,23 +15,8 @@ export function PrivacyButton() {
   const words = useLanguage().testi.chat.privacy
   const { external, calendarOn } = useChatChoices()
   const { conversation } = useOpenChat()
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
+  const { open, setOpen, box } = usePopover()
 
-  // Closes on a click elsewhere and on Escape, like the other small menus.
-  useEffect(() => {
-    if (!open) return
-    const away = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.current?.contains(event.target as Node))
-        setOpen(false)
-    }
-    document.addEventListener('mousedown', away)
-    document.addEventListener('keydown', away)
-    return () => {
-      document.removeEventListener('mousedown', away)
-      document.removeEventListener('keydown', away)
-    }
-  }, [open])
 
   const online = external !== null && !isHomeAddress(external)
   const model = !external ? words.stays : online ? words.goes(external) : words.home(external)
