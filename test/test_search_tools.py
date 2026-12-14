@@ -117,6 +117,28 @@ class PageLength(unittest.TestCase):
         self.assertEqual((len(result["content"]), result["truncated"]), (3000, True))
 
 
+class FocusedPage(unittest.TestCase):
+    def setUp(self):
+        filler = "\n\n".join(f"Paragrafo {n} di riempimento senza niente di utile. " * 6 for n in range(40))
+        self.page = "Introduzione alla guida.\n\n" + filler + "\n\nIl prezzo del biglietto è 12 euro.\n\n" + filler
+
+    def test_keeps_the_start_and_the_paragraphs_about_the_question(self):
+        text, focused = search_tools.focused_text(self.page, "Quanto costa il biglietto? prezzo", 3000)
+        self.assertTrue(focused)
+        self.assertTrue(text.startswith("Introduzione alla guida."))
+        self.assertIn("Il prezzo del biglietto è 12 euro.", text)
+        self.assertIn("[...]", text)
+        self.assertLessEqual(len(text), 3000)
+
+    def test_a_short_page_or_no_focus_is_only_cut(self):
+        self.assertEqual(search_tools.focused_text("breve", "prezzo", 3000), ("breve", False))
+        self.assertEqual(search_tools.focused_text(self.page, "", 3000), (self.page[:3000], False))
+
+    def test_accents_do_not_matter(self):
+        text, _ = search_tools.focused_text(self.page.replace("prezzo", "prèzzo"), "prezzo biglietto", 3000)
+        self.assertIn("12 euro", text)
+
+
 class PublicPagesOnly(unittest.TestCase):
     def test_refuses_this_computer_and_the_home_network(self):
         for url in (

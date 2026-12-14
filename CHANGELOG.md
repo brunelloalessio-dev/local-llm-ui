@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Modelli piccoli più affidabili con gli strumenti:** se scrivono la chiamata come testo invece di farla, Fioca la esegue lo stesso.
+- **Pagine lunghe lette meglio:** il modello riceve l'inizio e i paragrafi che parlano della domanda, non solo l'inizio.
 - **Calendario con indirizzo privato:** si leggono anche le ripetizioni come «l'ultimo venerdì del mese» o «l'ultimo giorno lavorativo», i giorni aggiunti a mano e gli spostamenti «da questo in poi».
 - **I modelli dicono se entrano:** in Impostazioni › Modello, accanto al peso, «Entra», «Al limite» o «Troppo grande» rispetto alla memoria del computer.
 - **Le chat lunghe si riassumono da sole:** quando il contesto passa il 70%, finita la risposta Fioca riassume la parte vecchia e tiene intatti gli ultimi due scambi. Si spegne in Impostazioni › Modello.

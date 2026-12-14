@@ -7,7 +7,7 @@ import { readInParts } from '../documentReader'
 import { externalService } from '../../shared/modelLocation'
 import { compactPages } from '../../shared/retention'
 import type { ChatStart, Conversation, OllamaToolCall, Settings } from '../../shared/types'
-import { streamChat, toolsFor, type StreamResult } from '../ollama'
+import { streamChat, toolsFor, type StreamResult, type ToolDef } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
 import { type Emit, finishReply } from './running'
@@ -30,6 +30,7 @@ import {
 import { recordUse } from '../usageStats'
 import { notesToolsFor, isNotesCall, runNotesCall } from './notesCall'
 import { photosAsText } from './photoText'
+import { toolCallsFromText } from '../../shared/toolCallText'
 import { isMemorySearchCall, memorySearchToolsFor, runMemorySearchCall } from './memorySearchCall'
 import { isProcedureCall, procedureToolsFor, runProcedureCall } from './procedureCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
@@ -196,6 +197,45 @@ function proposePlan(live: Live): Step {
 }
 
 /**
+ * Every tool offered to the model in this reply.
+ *
+ * @param live - the reply
+ * @param settings - the settings of the reply
+ * @returns the definitions
+ */
+function toolsOf(live: Live, settings: Settings): ToolDef[] {
+  return [
+    ...toolsFor(
+      settings.maxResults,
+      live.web,
+      live.canPropose,
+      live.calendar === null,
+      live.events,
+      live.reminders === null,
+      process.platform === 'darwin' && live.events
+    ),
+    ...EXACT_TOOL_DEFS,
+    ...live.external.map((offered) => offered.def),
+    ...notesToolsFor(live.conversation),
+    // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
+    ...(live.canPropose
+      ? [
+          ...PLAN_TOOLS,
+          ...procedureToolsFor(live.conversation),
+          ...memorySearchToolsFor(
+            live.conversation,
+            externalService(settings, live.request.model, live.status?.remoti) === null
+          ),
+          ...TIMER_TOOLS,
+          ...(live.web ? DELEGATE_TOOLS : [])
+        ]
+      : []),
+    ...cardTools(live),
+    ...codingTools(live)
+  ]
+}
+
+/**
  * Streams one round into the draft and emits each piece as it arrives.
  *
  * @param live - the reply
@@ -213,35 +253,8 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       externalService(settings, live.request.model, live.status?.remoti) !== null,
       computerTexts().calendar.notSent
     ),
-    [
-      ...toolsFor(
-        settings.maxResults,
-        live.web,
-        live.canPropose,
-        live.calendar === null,
-        live.events,
-        live.reminders === null,
-        process.platform === 'darwin' && live.events
-      ),
-      ...EXACT_TOOL_DEFS,
-      ...live.external.map((offered) => offered.def),
-      ...notesToolsFor(live.conversation),
-      // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
-      ...(live.canPropose
-        ? [
-            ...PLAN_TOOLS,
-            ...procedureToolsFor(live.conversation),
-            ...memorySearchToolsFor(
-              live.conversation,
-              externalService(settings, live.request.model, live.status?.remoti) === null
-            ),
-            ...TIMER_TOOLS,
-            ...(live.web ? DELEGATE_TOOLS : [])
-          ]
-        : []),
-      ...cardTools(live),
-      ...codingTools(live)
-    ],
+    toolsOf(live, settings),
+
     {
       signal: live.controller.signal,
       onContent: (delta) => appendContent(live, delta),
@@ -447,6 +460,18 @@ async function oneRound(live: Live, round: number): Promise<Step> {
   const result = await streamIntoDraft(live)
   if (live.controller.signal.aborted) return 'stop'
   endThinking(live)
+  if (!result.toolCalls.length && live.settings) {
+    // * A small model may write the call as JSON instead of making it: it is run all the same.
+    const written = toolCallsFromText(
+      result.content,
+      toolsOf(live, live.settings).map((tool) => tool.function.name)
+    )
+    if (written) {
+      result.toolCalls = written
+      result.content = ''
+      live.draft.content = live.draft.content.slice(0, live.roundStart)
+    }
+  }
   if (result.toolCalls.length && round < roundsOf(live)) return applyTools(live, result)
   // The model wanted more tools than the rounds allow: the person can ask to go on.
   // An automation has nobody to press it: it fails as before, and is tried again.

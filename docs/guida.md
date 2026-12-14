@@ -284,6 +284,10 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Se ha cercato ma letto poche pagine, Fioca gli indica quali aprire tra quelle trovate. Più completa, più lenta.
 
+**Pagine lunghe.** Quando una pagina non entra tutta, il modello non riceve più solo l'inizio: riceve l'inizio e i paragrafi che parlano della tua domanda, con «[...]» dove manca qualcosa.
+
+**Chiamate scritte come testo.** Alcuni modelli piccoli, invece di usare uno strumento, ne scrivono la chiamata come testo (un pezzo di JSON). Se la risposta è fatta solo di questo e lo strumento c'era, Fioca la esegue lo stesso e il modello va avanti.
+
 **Pagine lette e spazio nella chat.** Il testo delle pagine lette dal web resta per la risposta che le ha lette e per il messaggio dopo; poi al modello restano solo titolo e indirizzo, così la chat ha spazio per continuare. Se ti serve di nuovo un dettaglio, con Web acceso il modello può riaprire la pagina.
 
 **Copia in iCloud Drive (Mac).** In Impostazioni › Dati, accanto alla copia settimanale, **Usa iCloud Drive** sceglie la cartella «Fioca» dentro iCloud Drive. La copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.

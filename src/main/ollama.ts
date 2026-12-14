@@ -276,7 +276,12 @@ export function toolsFor(
         parameters: {
           type: 'object',
           properties: {
-            url: { type: 'string', description: 'URL completo http o https della pagina da leggere.' }
+            url: { type: 'string', description: 'URL completo http o https della pagina da leggere.' },
+            cerca: {
+              type: 'string',
+              description:
+                'Facoltativo: cosa cerchi nella pagina. Se è lunga, ricevi l’inizio e le parti che ne parlano.'
+            }
           },
           required: ['url']
         }

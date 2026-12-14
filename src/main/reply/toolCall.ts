@@ -156,7 +156,10 @@ export async function runToolCall(
     // The model can ask for a search even when we did not offer it.
     if (!web) throw new ToolError(computerTexts().errors.searchOff, false)
     const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')
-    payload = await runTool(settings.pythonPath, name, args, settings.maxResults, signal, pageLimit)
+    // A weak model rarely says what it reads the page for: the person's question stands in for it.
+    const asked = [...conversation.messages].reverse().find((message) => message.role === 'user')?.content ?? ''
+    const withFocus = name === 'fetch_page' && !args.cerca && asked ? { ...args, cerca: asked } : args
+    payload = await runTool(settings.pythonPath, name, withFocus, settings.maxResults, signal, pageLimit)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     payload = { error: message }

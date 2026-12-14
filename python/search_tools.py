@@ -21,6 +21,7 @@ import re
 import socket
 import sys
 import time
+import unicodedata
 from datetime import datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -320,13 +321,75 @@ def download(url: str, client: Any) -> tuple[str, Any]:
     raise ValueError("Troppi reindirizzamenti.")
 
 
-def fetch_page(url: str, client: Any = None, max_chars: int = MAX_PAGE_CHARS) -> dict[str, Any]:
+_WORD = re.compile(r"[^\W_]{3,}", re.UNICODE)
+
+
+def _words(text: str) -> set[str]:
+    """The words of a text worth matching: lower case, without accents, three letters or more."""
+    folded = unicodedata.normalize("NFD", text.lower())
+    return set(_WORD.findall("".join(ch for ch in folded if not unicodedata.combining(ch))))
+
+
+def focused_text(text: str, focus: str, limit: int) -> tuple[str, bool]:
+    """Keeps the start of a long page and then the paragraphs that talk about what is looked for.
+
+    A small model reads a page cut at its start and misses the answer further down: here the
+    paragraphs with the most words of the question come back, in their order, with [...] between gaps.
+
+    Args:
+        text: The page as Markdown.
+        focus: What the page is read for (a question or a few words).
+        limit: Characters to give back at most.
+
+    Returns:
+        The text and whether it was chosen by the focus (False: simply cut at the start).
+    """
+    wanted = _words(focus)
+    if len(text) <= limit or not wanted:
+        return text[:limit], False
+    paragraphs = [part for part in re.split(r"\n\s*\n", text) if part.strip()]
+    head_budget = limit // 6
+    chosen: set[int] = set()
+    used = 0
+    for index, part in enumerate(paragraphs):
+        if used + len(part) > head_budget:
+            break
+        chosen.add(index)
+        used += len(part) + 2
+    scored = sorted(
+        ((len(wanted & _words(part)), index) for index, part in enumerate(paragraphs) if index not in chosen),
+        key=lambda item: (-item[0], item[1]),
+    )
+    for score, index in scored:
+        if score == 0:
+            break
+        part = paragraphs[index]
+        if used + len(part) > limit:
+            continue
+        chosen.add(index)
+        used += len(part) + 7
+    if not chosen:
+        return text[:limit], False
+    pieces: list[str] = []
+    last = -1
+    for index in sorted(chosen):
+        if last >= 0 and index != last + 1:
+            pieces.append("[...]")
+        pieces.append(paragraphs[index])
+        last = index
+    if last < len(paragraphs) - 1:
+        pieces.append("[...]")
+    return "\n\n".join(pieces)[:limit], True
+
+
+def fetch_page(url: str, client: Any = None, max_chars: int = MAX_PAGE_CHARS, focus: str = "") -> dict[str, Any]:
     """Reads a page as Markdown.
 
     Args:
         url: Address to read.
         client: Client to use; None creates one. Tests pass a fake one.
         max_chars: Characters of text to keep, from 500 to MAX_PAGE_CHARS.
+        focus: What the page is read for; a long page then keeps the parts about it.
 
     Returns:
         {"url", "title", "content", "truncated"}, or {"error"}.
@@ -338,12 +401,14 @@ def fetch_page(url: str, client: Any = None, max_chars: int = MAX_PAGE_CHARS) ->
     except ValueError as exc:
         return {"error": str(exc)}
     text = str(response.text_markdown or "")
+    content, focused = focused_text(text, focus, limit)
     title = re.search(r"<title[^>]*>(.*?)</title>", str(response.text or "")[:20000], re.IGNORECASE | re.DOTALL)
     return {
         "url": final_url,
         "title": " ".join(html.unescape(title.group(1)).split())[:200] if title else "",
-        "content": text[:limit],
+        "content": content,
         "truncated": len(text) > limit,
+        **({"parti_scelte": True} if focused else {}),
     }
 
 
@@ -367,7 +432,11 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             language=language,
         )
     if cmd == "fetch_page":
-        result = fetch_page(str(request.get("url") or ""), max_chars=request.get("max_caratteri"))
+        result = fetch_page(
+            str(request.get("url") or ""),
+            max_chars=request.get("max_caratteri"),
+            focus=str(request.get("cerca") or "")[:300],
+        )
         if "error" in result:
             result["error"] = in_language(result["error"], language)
         return result

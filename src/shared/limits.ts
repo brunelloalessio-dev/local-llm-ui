@@ -175,6 +175,8 @@ export const MEMORY_CHANGES_MAX = 6
 export const MEMORY_SEARCH_RESULTS = 5
 /** Characters of each piece of a past chat the memory search gives back. */
 export const MEMORY_EXCERPT_CHARS = 300
+/** Characters of what a page is read for, so a long page gives the parts that talk about it. */
+export const PAGE_FOCUS_MAX = 300
 /** How much of each attached document stands for the chat in the search by meaning. */
 export const SEMANTIC_DOC_CHARS = 600
 /** Search by meaning: characters of a chat that stand for it, how many results, and the lowest similarity that counts. */

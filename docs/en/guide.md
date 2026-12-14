@@ -310,6 +310,10 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. If it searched but read few pages, Fioca tells it which of the pages it found to open. More complete, slower.
 
+**Long pages.** When a page does not fit whole, the model no longer gets only its start: it gets the start and the paragraphs about your question, with “[...]” where something is left out.
+
+**Calls written as text.** Some small models, instead of using a tool, write its call as text (a piece of JSON). If the answer is only that and the tool was offered, Fioca runs it anyway and the model carries on.
+
 **Pages read and room in the chat.** The text of pages read on the web stays for the answer that read them and for the next message; after that the model keeps only their title and address, so the chat has room to go on. If you need a detail again, with Web on the model can open the page again.
 
 **Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.

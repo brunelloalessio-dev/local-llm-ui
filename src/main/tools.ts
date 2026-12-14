@@ -3,6 +3,8 @@ import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { LIMITS } from '../shared/types'
+import { PAGE_FOCUS_MAX as FOCUS_MAX } from '../shared/limits'
+import { oneLine } from '../shared/validate'
 import { computerLanguage, computerTexts } from './language'
 
 /** What search_tools.py returns: results, page content or an error. */
@@ -119,6 +121,9 @@ export function runTool(
   } else {
     payload.url = String(args.url ?? '')
     if (maxChars) payload.max_caratteri = maxChars
+    // What the page is read for: a long page then gives its useful parts, not only its start.
+    const focus = oneLine(args.cerca, FOCUS_MAX)
+    if (focus) payload.cerca = focus
   }
 
   return new Promise((resolve, reject) => {
