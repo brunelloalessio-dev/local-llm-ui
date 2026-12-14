@@ -1,6 +1,6 @@
 // The tool that lets the model look in the person's past chats, when they ask about something said before.
 // It only reads: nothing changes, and the pieces found go only to a model that stays on this computer.
-import { MEMORY_SEARCH_TOOL, memorySearchAnswer, searchPastChats } from '../../shared/memorySearch'
+import { MEMORY_SEARCH_TOOL, memorySearchAnswer, searchPastChats, withMeaning } from '../../shared/memorySearch'
 import { oneLine } from '../../shared/validate'
 import { SEMANTIC_QUERY_MAX } from '../../shared/limits'
 import type { Conversation, OllamaToolCall, ToolTrace, UiMessage } from '../../shared/types'
@@ -8,6 +8,8 @@ import type { ToolDef } from '../ollama'
 import { computerTexts } from '../language'
 import { sortedConversations } from '../store'
 import type { Emit } from './running'
+import { meaningDuringReply } from '../semanticSearch'
+import { MEMORY_SEARCH_RESULTS } from '../../shared/limits'
 
 const MEMORY_SEARCH_TOOLS: ToolDef[] = [
   {
@@ -15,7 +17,7 @@ const MEMORY_SEARCH_TOOLS: ToolDef[] = [
     function: {
       name: MEMORY_SEARCH_TOOL,
       description:
-        'Cerca nelle chat passate dell’utente su questo computer, per parole. Usalo quando chiede di qualcosa detto o deciso prima («cosa avevamo detto di…», «ti ricordi…») e la nota su di lui non basta. Restituisce titolo, giorno e pezzi delle chat.',
+        'Cerca nelle chat passate dell’utente su questo computer, per parole e, quando si può, per significato. Usalo quando chiede di qualcosa detto o deciso prima («cosa avevamo detto di…», «ti ricordi…») e la nota su di lui non basta. Restituisce titolo, giorno e pezzi delle chat.',
       parameters: {
         type: 'object',
         properties: {
@@ -47,21 +49,25 @@ export const memorySearchToolsFor = (conversation: Conversation, here: boolean):
 export const isMemorySearchCall = (call: OllamaToolCall): boolean => call.function.name === MEMORY_SEARCH_TOOL
 
 /**
- * Looks in the past chats, shows the step above the answer and gives the pieces found to the model.
+ * Looks in the past chats, by words and by meaning, shows the step above the answer and gives the pieces found to the model.
  *
  * @param call - the call of the model
  * @param context - where to send events, the chat and its answer
  * @returns true, so that the caller goes on with the next call
  */
-export function runMemorySearchCall(
+export async function runMemorySearchCall(
   call: OllamaToolCall,
   context: { emit: Emit; conversation: Conversation; draft: UiMessage }
-): true {
+): Promise<true> {
   const { emit, conversation, draft } = context
   const words = computerTexts().activity
   const query = oneLine(call.function.arguments?.query, SEMANTIC_QUERY_MAX)
   emit({ type: 'activity', conversationId: conversation.id, text: words.searchingMemory })
-  const hits = query ? searchPastChats(sortedConversations(), query, conversation.id) : []
+  const chats = sortedConversations()
+  const byWords = query ? searchPastChats(chats, query, conversation.id) : []
+  // By meaning too, when the words found few chats and the computer can look without harm.
+  const ids = byWords.length < MEMORY_SEARCH_RESULTS ? await meaningDuringReply(query) : []
+  const hits = withMeaning(byWords, ids, chats, conversation.id)
   const day = (at: number) =>
     new Date(at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
   const trace: ToolTrace = {

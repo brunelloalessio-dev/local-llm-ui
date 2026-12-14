@@ -1,7 +1,7 @@
 /**
  * The search the model can run in the person's past chats, when they ask about something said
- * before («cosa avevamo deciso per il bagno?»). By words, not by meaning: while a reply is being
- * written, loading the embedding model would push the chat model out of memory.
+ * before («cosa avevamo deciso per il bagno?»). By words first; the chats found by meaning are added
+ * after them when the computer could look (see `meaningDuringReply`).
  * Logic only, with no Electron and no DOM.
  */
 import { MEMORY_EXCERPT_CHARS, MEMORY_SEARCH_RESULTS } from './limits'
@@ -160,6 +160,31 @@ export function searchPastChats(chats: Conversation[], query: string, skipId: st
     )
     .slice(0, MEMORY_SEARCH_RESULTS)
     .map(({ chat, score }) => ({ id: chat.id, title: chat.title, updatedAt: chat.updatedAt, excerpts: score.excerpts }))
+}
+
+/**
+ * Adds the chats found by meaning after those found by words, up to the usual number. A chat found
+ * by meaning only has no word to stand around: its pieces are its first question and the start of its answer.
+ *
+ * @param byWords - the chats found by words
+ * @param ids - the chats found by meaning, best first
+ * @param chats - the chats on this computer
+ * @param skipId - the chat being answered
+ * @returns the chats for the model, at most `MEMORY_SEARCH_RESULTS`
+ */
+export function withMeaning(byWords: MemoryHit[], ids: string[], chats: Conversation[], skipId: string): MemoryHit[] {
+  const taken = new Set(byWords.map((hit) => hit.id))
+  const extra: MemoryHit[] = []
+  for (const id of ids) {
+    const chat = chats.find((item) => item.id === id)
+    if (!chat || id === skipId || chat.temporary || taken.has(id)) continue
+    const firsts = (['user', 'assistant'] as const)
+      .map((role) => chat.messages.find((message) => message.role === role && message.content.trim()))
+      .filter((message) => message !== undefined)
+      .map((message) => `${message.role === 'user' ? 'Utente' : 'Fioca'}: ${around(message.content, 0)}`)
+    if (firsts.length) extra.push({ id, title: chat.title, updatedAt: chat.updatedAt, excerpts: firsts })
+  }
+  return [...byWords, ...extra].slice(0, MEMORY_SEARCH_RESULTS)
 }
 
 /**

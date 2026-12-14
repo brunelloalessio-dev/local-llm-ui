@@ -7,6 +7,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Meteo, cambi e Wikipedia con Web acceso:** il modello chiede il meteo a Open-Meteo, converte le valute con i tassi del giorno della BCE e legge l'inizio di una voce di Wikipedia, invece di andare a memoria. La fonte compare tra le fonti.
 - **I modelli piccoli usano meglio gli strumenti:** ogni strumento ha un esempio di chiamata. Su una prova fissa di 28 domande, `qwen3.5:9b` ne azzecca 24 invece di 20.
 - **Il calendario privato legge anche le ripetizioni più rare:** giorni e settimane dell'anno, «il ventesimo lunedì», «l'ultimo giorno lavorativo della settimana», giorni del mese in una ripetizione giornaliera, e un appuntamento spostato «da questo in poi» tiene il numero di volte che restavano.
+- **Le chat passate si trovano anche per significato:** quando il modello cerca nelle tue chat, oltre alle parole usa la ricerca per significato, se ne hai già fatta una dalla barra e il suo modello piccolo entra in memoria accanto a quello della chat.
 - **Titolo, seguiti e riordino della nota più sicuri con Ollama:** il modello non può più rispondere con un JSON rotto, che prima li faceva sparire senza dire niente.
 
 ## 2.7.0 — 2026-12-14

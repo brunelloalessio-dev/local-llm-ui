@@ -2,7 +2,13 @@
  * Search by meaning: each chat becomes one list of numbers (an embedding) and the chats whose numbers point the
  * same way as the question are the ones about the same thing. Logic only: the computer asks the model for the numbers.
  */
-import { SEMANTIC_CHAT_CHARS, SEMANTIC_DOC_CHARS, SEMANTIC_MIN_SCORE, SEMANTIC_RESULTS } from './limits'
+import {
+  MEANING_MEMORY_SHARE,
+  SEMANTIC_CHAT_CHARS,
+  SEMANTIC_DOC_CHARS,
+  SEMANTIC_MIN_SCORE,
+  SEMANTIC_RESULTS
+} from './limits'
 
 /** The model that makes the numbers: about 600 MB, understands Italian and many other languages. */
 export const EMBEDDING_MODEL = 'embeddinggemma'
@@ -96,4 +102,19 @@ export function readEmbeddings(value: unknown, count: number): number[][] | null
     lists.push(item as number[])
   }
   return lists
+}
+
+/**
+ * Whether the small embedding model fits in memory beside the models already loaded, so that using it
+ * during a reply never pushes the chat model out. Half again its size is counted, for its context.
+ *
+ * @param loaded - bytes of the models in memory now
+ * @param embedder - bytes of the embedding model on disk
+ * @param total - bytes of memory of the computer
+ * @returns true when there is room
+ * @example roomBeside(9e9, 6e8, 24e9) // true
+ */
+export function roomBeside(loaded: number, embedder: number, total: number): boolean {
+  if (!(embedder > 0) || !(total > 0) || !(loaded >= 0)) return false
+  return loaded + embedder * 1.5 <= total * MEANING_MEMORY_SHARE
 }

@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { ipcMain } from 'electron'
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { totalmem } from 'os'
 import { SEMANTIC_BATCH, SEMANTIC_QUERY_MAX } from '../shared/limits'
 import { externalService } from '../shared/modelLocation'
 import {
@@ -11,7 +12,8 @@ import {
   EMBEDDING_MODEL,
   QUERY_PREFIX,
   rankByMeaning,
-  readEmbeddings
+  readEmbeddings,
+  roomBeside
 } from '../shared/semantic'
 import { boundedText, isObject } from '../shared/validate'
 import { replyInProgress } from './chat'
@@ -162,6 +164,54 @@ export async function searchByMeaning(query: unknown): Promise<MeaningResult> {
       Object.entries(known).map(([id, entry]) => ({ id, vector: entry.vector }))
     )
   }
+}
+
+/**
+ * The bytes of the models Ollama holds in memory, and of the embedding model on disk (0 when it is not installed).
+ *
+ * @param root - the address of Ollama
+ * @returns the two sizes
+ */
+async function memoryNow(root: string): Promise<{ loaded: number; embedder: number }> {
+  const read = async (path: string): Promise<unknown[]> => {
+    const response = await fetch(`${root}${path}`, { signal: AbortSignal.timeout(2500) })
+    const body: unknown = response.ok ? await response.json() : null
+    return isObject(body) && Array.isArray(body.models) ? body.models : []
+  }
+  const [running, installed] = await Promise.all([read('/api/ps'), read('/api/tags')])
+  const nameOf = (model: unknown) => (isObject(model) ? String(model.name ?? model.model ?? '') : '')
+  const sizeOf = (model: unknown, key: string) => (isObject(model) && typeof model[key] === 'number' ? model[key] : 0)
+  const loaded = running.reduce<number>((sum, model) => sum + (sizeOf(model, 'size_vram') || sizeOf(model, 'size')), 0)
+  const embedder = installed.find((model) => nameOf(model).startsWith(EMBEDDING_MODEL))
+  return { loaded, embedder: sizeOf(embedder, 'size') }
+}
+
+/**
+ * The chats found by meaning while a reply is being written, for the model's search in past chats.
+ * Only when the numbers of the chats are already made (nothing is rebuilt during a reply) and the small
+ * model fits in memory beside the ones loaded: the chat model must keep its place. Otherwise none.
+ *
+ * @param query - what the model asked, already checked
+ * @returns the chat ids, best first, or none
+ */
+export async function meaningDuringReply(query: string): Promise<string[]> {
+  const settings = getSettings()
+  if (!query || settings.provider === 'openai' || externalService(settings, EMBEDDING_MODEL)) return []
+  const known = current()
+  if (building || !Object.keys(known).length) return []
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
+  try {
+    const { loaded, embedder } = await memoryNow(root)
+    if (!roomBeside(loaded, embedder, totalmem())) return []
+  } catch {
+    return []
+  }
+  const asked = await embed(root, [QUERY_PREFIX + query])
+  if (!asked) return []
+  return rankByMeaning(
+    asked[0],
+    Object.entries(known).map(([id, entry]) => ({ id, vector: entry.vector }))
+  )
 }
 
 /**

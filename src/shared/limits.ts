@@ -189,6 +189,11 @@ export const SEMANTIC_MIN_SCORE = 0.35
 export const SEMANTIC_BATCH = 8
 /** Largest search the window may send. */
 export const SEMANTIC_QUERY_MAX = 300
+/**
+ * Share of the computer's memory the models may fill together when the search in past chats also looks
+ * by meaning during a reply: above it, loading the small model could push the chat model out.
+ */
+export const MEANING_MEMORY_SHARE = 0.7
 /** Largest audio file the window may send to be transcribed. */
 export const AUDIO_MAX = 200 * 1024 * 1024
 /** Audio files transcribed in one pass over a folder; the others wait for the next pass. */
