@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import type { Alert, EventProposal, Repeat } from '../../../../shared/calendarEvent'
+import type { Alert, EventOnMessage, EventProposal, Repeat } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
 import { AlertRow } from './AlertRow'
 import { RepeatRow } from './RepeatRow'
+
+/** The texts of the event card. */
+type EventWords = ReturnType<typeof useLanguage>['testi']['calendar']['event']
 
 /**
  * The time of an event as one line: `09:30–10:30`, or «all day» (with the last day if it lasts more).
@@ -17,6 +20,29 @@ function timeLine(event: EventProposal, allDay: string): string {
   if (!event.allDay)
     return `${event.start.slice(11)}–${event.end.slice(event.end.startsWith(event.start.slice(0, 10)) ? 11 : 0)}`
   return event.end === event.start ? allDay : `${allDay} · ${event.start} – ${event.end}`
+}
+
+/**
+ * What an answered card says: added or not, and how often it comes back and when it warns.
+ *
+ * @param card the proposal and what was decided
+ * @param words the texts of the card
+ * @param dayOfWeek the weekday of the first time, 0 is Sunday
+ * @returns the line
+ */
+function answeredLine(card: EventOnMessage, words: EventWords, dayOfWeek: number): string {
+  const { proposal } = card
+  if (card.state !== 'added') return words.dropped
+  const reminder = proposal.reminder === true
+  const again = proposal.repeat
+  const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
+  return [
+    reminder ? words.reminder.added : proposal.opensFile ? words.opened : words.added,
+    often ? `${often}.` : '',
+    proposal.alert && !reminder ? words.alert.addedWith(words.alert[proposal.alert]) : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 /**
@@ -46,17 +72,8 @@ export function EventCard({ message }: { message: UiMessage }) {
   const weekday = words.weekdays[dayOfWeek]
   const repeat = picked ?? proposal.repeat ?? 'none'
   const alert = warn ?? proposal.alert ?? 'none'
-  if (card.state !== 'proposed') {
-    const again = proposal.repeat
-    const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
-    return (
-      <p className="mt-3 text-xs text-white/70">
-        {card.state === 'added' ? (reminder ? words.reminder.added : file ? words.opened : words.added) : words.dropped}
-        {card.state === 'added' && often ? ` ${often}.` : ''}
-        {card.state === 'added' && proposal.alert ? ` ${words.alert.addedWith(words.alert[proposal.alert])}` : ''}
-      </p>
-    )
-  }
+  if (card.state !== 'proposed')
+    return <p className="mt-3 text-xs text-white/70">{answeredLine(card, words, dayOfWeek)}</p>
 
   /**
    * Sends the choice and shows why it did not work.
