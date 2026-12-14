@@ -1,5 +1,6 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { thirdPartyLicenses } from './scripts/thirdPartyLicenses.mjs'
 
 // The render profiler (scripts/profileRenders.mjs) sets this so the measurement build uses
 // react-dom/profiling and lands in out/profile/, leaving a normal build in out/ alone.
@@ -18,7 +19,17 @@ function outDir(folder: string): string | undefined {
 export default defineConfig({
   main: {
     // pdfjs is bundled: the packaged app ships `out/` only, and a folder's PDF is read here.
-    plugins: [externalizeDepsPlugin({ exclude: ['pdfjs-dist'] })],
+    // Whatever it bundles (pdf.js, QuickJS, QR code) travels with its license text.
+    plugins: [
+      externalizeDepsPlugin({ exclude: ['pdfjs-dist'] }),
+      thirdPartyLicenses({
+        fileName: 'third-party-licenses.txt',
+        added: [],
+        intro:
+          'Libraries of others included in the computer side of Fioca (the part that runs on the computer that serves it), with their licenses.\n' +
+          'Electron and Chromium bring their own license files.'
+      })
+    ],
     ...(outDir('main') ? { build: { outDir: outDir('main') } } : {})
   },
   preload: {

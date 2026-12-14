@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url'
 
 const LICENSES_FILE = 'third-party-licenses.txt'
 
+const WEB_INTRO =
+  'Libraries and fonts of others included in the interface of Fioca, with their licenses.\n' +
+  'Electron and Chromium bring their own license files.'
+
 // * Their code or CSS reaches the output without being imported, so the module graph does not show them.
 const ADDED_BY_THE_BUILD = ['tailwindcss', '@tailwindcss/typography', 'vite', 'rolldown']
 
@@ -54,32 +58,42 @@ function readLicense(dir) {
  * Writes the text of the file with every license, one library after the other in alphabetical order.
  *
  * @param {Iterable<string>} dirs Folders of the packages; the same one may come twice.
+ * @param {string} [intro] First lines of the file.
  * @returns {string}
  */
-export function licensesText(dirs) {
+export function licensesText(dirs, intro = WEB_INTRO) {
   const entries = new Map([...dirs].map(readLicense).map((entry) => [entry.title, entry.text]))
   const line = '='.repeat(73)
   const parts = [...entries.keys()].sort().map((title) => `${line}\n${title}\n${line}\n\n${entries.get(title)}`)
-  const intro =
-    'Libraries and fonts of others included in the interface of Fioca, with their licenses.\n' +
-    'Electron and Chromium bring their own license files.'
   return `${intro}\n\n\n${parts.join('\n\n\n')}\n`
 }
 
+// * Vite builds a worker in a build of its own, with its own plugin instances: what it bundles is
+// * recorded here, per output file, so the build that writes the file also sees it.
+const seenByFile = new Map()
+
 /**
- * Vite plugin that puts the license file next to the built page.
+ * Vite plugin that puts the license file next to what it builds.
  *
+ * @param {{ fileName?: string, intro?: string, added?: string[] }} [options] Name of the file, its first lines and the libraries the build adds without importing them; by default those of the interface.
  * @returns {import('vite').Plugin}
+ * @example thirdPartyLicenses({ fileName: 'main-licenses.txt', intro: 'Libraries of the main process.', added: [] })
  */
-export function thirdPartyLicenses() {
+export function thirdPartyLicenses({ fileName = LICENSES_FILE, intro = WEB_INTRO, added = ADDED_BY_THE_BUILD } = {}) {
   const modules = fileURLToPath(new URL('../node_modules/', import.meta.url))
+  const seen = seenByFile.get(fileName) ?? new Set()
+  seenByFile.set(fileName, seen)
   return {
     name: 'third-party-licenses',
     apply: 'build',
+    transform(_code, id) {
+      const dir = packageDir(id)
+      if (dir) seen.add(dir)
+    },
     generateBundle() {
       const imported = [...this.getModuleIds()].map(packageDir).filter(Boolean)
-      const added = ADDED_BY_THE_BUILD.map((name) => join(modules, name)).filter(existsSync)
-      this.emitFile({ type: 'asset', fileName: LICENSES_FILE, source: licensesText([...imported, ...added]) })
+      const extra = added.map((name) => join(modules, name)).filter(existsSync)
+      this.emitFile({ type: 'asset', fileName, source: licensesText([...imported, ...seen, ...extra], intro) })
     }
   }
 }
