@@ -122,7 +122,7 @@ Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzi
 
 Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la risposta e si spuntano mentre Fioca lavora, senza che il modello debba scriverlo; con il tasto **Piano** acceso resta il solito giro: prima il piano, poi il tuo «Vai». Una procedura si può anche legare a un **progetto** (campo «Procedura di partenza»: vale per il primo messaggio di ogni chat del progetto, se non ne scegli un'altra) e a un'**automazione** (campo «Procedura»: la richiesta la segue a ogni giro). I due campi compaiono solo se hai almeno una procedura. Con **Tiene un taccuino** una procedura si ricorda qualcosa da un uso all'altro: il modello lo riscrive alla fine, e lo leggi e cambi dal modulo.
 
-**Il modello sceglie da sé.** Se non scegli niente, il modello vede il nome e la riga «a cosa serve» delle tue procedure (fino a 20) e, quando la richiesta ne ricorda chiaramente una, la apre e la segue: sopra la risposta compare «Segue la procedura «nome»», e i passi numerati diventano il piano. Le procedure senza la riga su a cosa servono non le vede: si usano solo scegliendole tu. Non vale nelle automazioni, che seguono la loro.
+**Il modello sceglie da sé.** Se non scegli niente, il modello vede il nome e la riga «a cosa serve» delle tue procedure (fino a 20) e, quando la richiesta ne ricorda chiaramente una, la apre e la segue (se il messaggio contiene tutte le parole del nome della procedura, Fioca glielo ricorda in coda): sopra la risposta compare «Segue la procedura «nome»», e i passi numerati diventano il piano. Le procedure senza la riga su a cosa servono non le vede: si usano solo scegliendole tu. Non vale nelle automazioni, che seguono la loro.
 
 ## Automazioni
 

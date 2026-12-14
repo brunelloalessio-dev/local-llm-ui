@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PROCEDURES_OFFERED_MAX } from '../src/shared/limits'
-import { offerableProcedures, procedureNamed, procedureToolDescription } from '../src/shared/procedureChoice'
+import {
+  namedInMessage,
+  offerableProcedures,
+  procedureHint,
+  procedureNamed,
+  procedureToolDescription
+} from '../src/shared/procedureChoice'
 import type { SavedPrompt } from '../src/shared/prompts'
 
 const month: SavedPrompt = {
@@ -52,4 +58,15 @@ test('an unknown or missing name finds nothing', () => {
   assert.equal(procedureNamed([month], 'Altro'), undefined)
   assert.equal(procedureNamed([month], ''), undefined)
   assert.equal(procedureNamed([month], 42), undefined)
+})
+
+test('a message that holds every word of one procedure name points to it', () => {
+  assert.equal(namedInMessage([month, mail], 'Mi fai la chiusura del MESE di novembre?')?.id, '1')
+  assert.equal(namedInMessage([month, mail], 'Chiudi il mese'), undefined)
+  assert.match(procedureHint(month), /«Chiusura mese».*segui_procedura/)
+})
+
+test('two procedures named at once point to none', () => {
+  const twin = { ...month, id: '9', nome: 'Mese' }
+  assert.equal(namedInMessage([month, twin], 'chiusura del mese'), undefined)
 })

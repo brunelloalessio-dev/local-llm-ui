@@ -1,3 +1,4 @@
+import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
 import { documentBudget, tooLong } from '../../shared/documentParts'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { codeResultNote } from '../../shared/codeRun'
@@ -73,7 +74,8 @@ export function prepareTurn(
     codeNote +
     patchNote +
     (request.rewrite ? rewriteNote(request.rewrite) : '') +
-    (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '')
+    (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '') +
+    hintOf(request, conversation, text, Boolean(procedure))
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
   // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.
@@ -126,6 +128,23 @@ export function prepareTurn(
   conversation.transcript.push(turn)
   saveConversation(conversation)
   return { text, documents, forModel, draft, turn, inParts, budget, shortRequest, codeNote }
+}
+
+/**
+ * A line pointing the model to a procedure the message names, only where the model is offered the
+ * tool to open it (`canPropose` in `live.ts`: a chat typed by a person, not temporary).
+ *
+ * @param request - the message to answer
+ * @param conversation - the chat
+ * @param text - what the person wrote
+ * @param chosen - the person already chose a procedure
+ * @returns the line, or nothing
+ */
+function hintOf(request: ChatStart, conversation: Conversation, text: string, chosen: boolean): string {
+  if (chosen || request.rewrite || request.mode !== 'chat' || request.unattended) return ''
+  if (conversation.automatic || conversation.temporary) return ''
+  const named = namedInMessage(offerableProcedures(getPrompts()), text)
+  return named ? procedureHint(named) : ''
 }
 
 /**
