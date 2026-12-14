@@ -236,8 +236,26 @@ async function openOllamaChat(
     response = await postChat(root, body, signal)
     refusal = response.ok ? '' : await response.text().catch(() => '')
   }
+  // A model that writes a tool call Ollama cannot read (gemma4, now and then) gets a second try, which
+  // samples differently, and then answers without tools: better a plain answer than an error card.
+  for (let attempt = 0; attempt < 2 && body.tools && brokenToolCall(refusal); attempt++) {
+    if (attempt === 1) delete body.tools
+    response = await postChat(root, body, signal)
+    refusal = response.ok ? '' : await response.text().catch(() => '')
+  }
   if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, refusal))
   return response.body
+}
+
+/**
+ * Whether Ollama refused the request because the model wrote a tool call it could not read.
+ *
+ * @param refusal - the text of the error answer, empty when there was none
+ * @returns true for «invalid arguments in call to tool»
+ * @example brokenToolCall('{"error":"invalid arguments in call to tool \\"meteo\\""}') // true
+ */
+export function brokenToolCall(refusal: string): boolean {
+  return /invalid arguments in call to tool/i.test(refusal)
 }
 
 /**

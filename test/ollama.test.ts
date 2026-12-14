@@ -65,3 +65,10 @@ test('a server that refuses the schema is asked again without it', async () => {
     [true, false]
   )
 })
+
+test('a tool call Ollama cannot read is recognised, an ordinary refusal is not', async () => {
+  const { brokenToolCall } = await import('../src/main/ollamaStream')
+  assert.equal(brokenToolCall('{"error":"invalid arguments in call to tool \\"meteo\\": invalid character"}'), true)
+  assert.equal(brokenToolCall('{"error":"model requires more system memory"}'), false)
+  assert.equal(brokenToolCall(''), false)
+})
