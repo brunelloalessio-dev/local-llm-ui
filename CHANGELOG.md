@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.9.1 — 2026-12-14
+
+- **Calendario privato:** un appuntamento annuale con solo il giorno del mese (per esempio «il 15») ora si ripete ogni mese, come dice lo standard, invece di restare nel mese d'inizio.
+
 ## 2.9.0 — 2026-12-14
 
 - **Cerca con il tuo SearXNG:** in Impostazioni › Modello puoi scrivere l'indirizzo di un server SearXNG di casa (con il formato JSON acceso) e la ricerca web parte da lì invece che da DuckDuckGo. Se non risponde, si usa DuckDuckGo. L'indirizzo si cambia solo dal computer.

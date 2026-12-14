@@ -65,3 +65,11 @@ test('a counted repeat changed from one happening on keeps only the times it had
   const days = 'events' in reading ? reading.events.map((event) => event.start.slice(0, 10)) : []
   assert.deepEqual(days, ['2026-12-09', '2026-12-17', '2026-12-24'])
 })
+
+test('a yearly repeat with a day of the month and no month lands in every month', () => {
+  assert.deepEqual(daysOf('FREQ=YEARLY;BYMONTHDAY=15', 70, '20261115T100000'), [
+    '2026-12-15',
+    '2027-01-15',
+    '2027-02-15'
+  ])
+})

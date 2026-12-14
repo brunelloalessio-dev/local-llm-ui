@@ -321,8 +321,8 @@ export function matches(rule: Repeat, start: number, day: number): boolean {
   if (years < 0 || years % rule.interval !== 0) return false
   // Days and weeks of the year, or weekdays with no month: counted in the whole year.
   if (rule.byyearday || rule.byweekno || (rule.byday && !rule.bymonth)) return inYear(rule, day, start)
-  // Otherwise in the start's month unless the rule names months.
-  if (!rule.bymonth && to.getUTCMonth() !== from.getUTCMonth()) return false
+  // Otherwise in the start's month unless the rule names months or days of the month (those run every month).
+  if (!rule.bymonth && !rule.bymonthday && to.getUTCMonth() !== from.getUTCMonth()) return false
   return inMonth(rule, day, start)
 }
 
