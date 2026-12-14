@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CalendarPlus, ListTodo } from 'lucide-react'
 import type { Alert, EventOnMessage, EventProposal, Repeat } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
@@ -87,8 +88,11 @@ export function EventCard({ message }: { message: UiMessage }) {
   }
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-      <p className="text-xs text-white/70">{reminder ? words.reminder.cardTitle : words.cardTitle}</p>
+    <div className="answer-card">
+      <p className="card-head">
+        {reminder ? <ListTodo size={14} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
+        {reminder ? words.reminder.cardTitle : words.cardTitle}
+      </p>
       <div className="mt-2 flex items-center gap-3">
         {reminder ? (
           // An empty circle, like the one that is ticked in the Reminders app.
@@ -116,10 +120,12 @@ export function EventCard({ message }: { message: UiMessage }) {
       {proposal.notes && (
         <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposal.notes}</p>
       )}
-      <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
-      {!reminder && <AlertRow value={alert} allDay={proposal.allDay} onChange={setWarn} />}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
+        {!reminder && <AlertRow value={alert} allDay={proposal.allDay} onChange={setWarn} />}
+      </div>
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
-      <div className="mt-2 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <button
           type="button"
           disabled={waiting}

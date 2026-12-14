@@ -40,6 +40,10 @@ Errori: `text-red-300`, un solo tono. Avviso gentile: `text-amber-100/80`. Riusc
 - Un tasto senza testo accanto sta in `<Hint text={…}>` (`common/Hint.tsx`), con `keys` se ha una scorciatoia (`common/shortcutKeys.ts`). Ha anche `aria-label`; niente `title` sopra un `Hint`.
 - Ogni foglio, finestra o velo modale sta in `<Modal label onClose>` (`common/Modal.tsx`): fuoco chiuso dentro e restituito, Esc, click fuori. Niente `role="dialog"` o `aria-modal` scritti a mano, niente ascolto di Esc proprio. Mentre è aperta, il resto della pagina non si clicca: ciò che deve stare sopra è anch'esso un `Modal`.
 
+## Schede sotto la risposta (decise il 14/12/2026, proposta A «compatte»)
+
+Una scheda che il modello disegna sotto la risposta (evento, schede di studio, e le nuove) usa `answer-card`: larga al massimo `max-w-md`, non una fascia lungo la chat. La prima riga è `card-head`: icona da 14, nome, e a destra quello che conta («1 di 3»). I menu della scheda stanno affiancati in una riga che va a capo, senza etichetta scritta: il nome lo dice l'icona dentro il menu (`icon` in `ChoiceNameContext`) e lo legge lo screen reader. Il testo principale (una domanda) è `text-ui`; tra i blocchi `mt-3`.
+
 ## Bordi, raggi, ombre
 
 - Bordi: `border-white/10` (separa) o `border-white/20` (cornice di un controllo). Il fuoco di un campo è `.field:focus`.

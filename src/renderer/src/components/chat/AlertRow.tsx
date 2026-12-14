@@ -1,3 +1,4 @@
+import { Bell } from 'lucide-react'
 import { alertsFor, type Alert } from '../../../../shared/calendarEvent'
 import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
@@ -9,7 +10,7 @@ import { Select } from '../common/Select'
  * @param props.value the alert, or `none`
  * @param props.allDay whether the event lasts all day: then only «the day before» is offered
  * @param props.onChange the choice made
- * @returns the name of the choice and its menu
+ * @returns the menu, with its icon in place of a written name
  */
 export function AlertRow({
   value,
@@ -26,15 +27,12 @@ export function AlertRow({
     ...alertsFor(allDay).map((alert): [string, string] => [String(alert), words[alert]])
   ]
   return (
-    <div className="mt-2 flex items-center gap-2 text-xs text-white/70">
-      <span aria-hidden="true">{words.label}</span>
-      <ChoiceNameContext.Provider value={{ label: words.label }}>
-        <Select
-          value={String(value)}
-          onChange={(id) => onChange(id === 'none' ? 'none' : (Number(id) as Alert))}
-          options={options}
-        />
-      </ChoiceNameContext.Provider>
-    </div>
+    <ChoiceNameContext.Provider value={{ label: words.label, icon: <Bell size={14} aria-hidden="true" /> }}>
+      <Select
+        value={String(value)}
+        onChange={(id) => onChange(id === 'none' ? 'none' : (Number(id) as Alert))}
+        options={options}
+      />
+    </ChoiceNameContext.Provider>
   )
 }

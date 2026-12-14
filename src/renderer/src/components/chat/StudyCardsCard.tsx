@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GraduationCap } from 'lucide-react'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 
@@ -46,15 +47,22 @@ export function StudyCardsCard({ message }: { message: UiMessage }) {
   }
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5" aria-live="polite">
-      <p className="text-xs text-white/70">
+    <div className="answer-card" aria-live="polite">
+      <p className="card-head">
+        <GraduationCap size={14} aria-hidden="true" />
         {t.title}
-        {!finished && ` · ${t.position(at + 1, deck.length)}`}
+        {!finished && <span className="ml-auto tabular-nums">{t.position(at + 1, deck.length)}</span>}
       </p>
+      {!finished && (
+        // How far the round has gone: a thin bar, without numbers, beside the count in the head.
+        <div className="mt-2 h-1 rounded-full bg-white/10" aria-hidden="true">
+          <div className="h-1 rounded-full bg-white/70" style={{ width: `${((at + 1) / deck.length) * 100}%` }} />
+        </div>
+      )}
       {finished || !card ? (
         <>
-          <p className="mt-2 text-sm">{t.done(deck.length - missed.length, deck.length)}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <p className="mt-3 text-ui">{t.done(deck.length - missed.length, deck.length)}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
             {missed.length > 0 && (
               <button type="button" onClick={() => start(missed)} className="btn btn-solid">
                 {t.review(missed.length)}
@@ -71,9 +79,9 @@ export function StudyCardsCard({ message }: { message: UiMessage }) {
         </>
       ) : (
         <>
-          <p className="mt-2 break-words text-sm font-medium">{card.question}</p>
+          <p className="mt-3 break-words text-ui font-medium">{card.question}</p>
           {shown && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{card.answer}</p>}
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {shown ? (
               <>
                 <button type="button" onClick={() => answer(true)} className="btn btn-solid">

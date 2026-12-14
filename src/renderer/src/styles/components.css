@@ -8,6 +8,19 @@
     @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-medium transition-colors disabled:opacity-50;
   }
 
+  /*
+   * A card under an answer (an event, study cards…): no wider than a column of text, so it reads as one
+   * object and not as a band across the chat. Its first line is `card-head`: icon, name, and on the right
+   * what counts (1 of 3).
+   */
+  .answer-card {
+    @apply mt-3 max-w-md rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5;
+  }
+
+  .card-head {
+    @apply flex items-center gap-1.5 text-xs text-white/70;
+  }
+
   /* Wider, for the main action of a sheet or a card. */
   .btn-lg {
     @apply px-5;
