@@ -23,6 +23,11 @@ type RawEvent = {
   location: string
   rule: Repeat | null
   exdates: Set<number>
+  /** Names the event, so a moved happening finds the repeating one it belongs to. */
+  uid: string
+  /** The day this one takes the place of, when it is a single happening moved or cancelled out of a repeating event. */
+  replaces: number | null
+  cancelled: boolean
 }
 
 /** A repeat rule small enough for the calendars people actually share. */
@@ -329,6 +334,9 @@ function rawEvent(block: string): RawEvent | null {
   let start: ParsedWhen | null = null
   let end: ParsedWhen | null = null
   let rule: Repeat | null = null
+  let uid = ''
+  let replaces: number | null = null
+  let cancelled = false
   const exdates = new Set<number>()
   for (const line of block.split('\n')) {
     const item = property(line.trim())
@@ -338,6 +346,9 @@ function rawEvent(block: string): RawEvent | null {
     else if (item.name === 'DTSTART') start = parseWhen(item.value, item.params)
     else if (item.name === 'DTEND') end = parseWhen(item.value, item.params)
     else if (item.name === 'RRULE') rule = parseRule(item.value)
+    else if (item.name === 'UID') uid = item.value.trim()
+    else if (item.name === 'RECURRENCE-ID') replaces = parseWhen(item.value, item.params)?.day ?? null
+    else if (item.name === 'STATUS') cancelled = /^CANCELLED$/i.test(item.value.trim())
     else if (item.name === 'EXDATE') {
       for (const one of item.value.split(',')) {
         const skipped = parseWhen(one, item.params)
@@ -357,8 +368,34 @@ function rawEvent(block: string): RawEvent | null {
     allDay: start.allDay,
     location,
     rule,
-    exdates
+    exdates,
+    uid,
+    replaces,
+    cancelled
   }
+}
+
+/**
+ * Settles the happenings that were moved or cancelled out of a repeating event (`RECURRENCE-ID`): the day they
+ * replace is skipped in the repeat, and a moved one stands on its own with its own day and time.
+ *
+ * @param events - every event of the calendar, repeating ones and single ones together
+ * @returns the events to show, with the repeating ones no longer counting the replaced days
+ */
+function withReplacements(events: RawEvent[]): RawEvent[] {
+  const skipped = new Map<string, Set<number>>()
+  for (const event of events) {
+    if (event.replaces === null || !event.uid) continue
+    const days = skipped.get(event.uid) ?? new Set<number>()
+    days.add(event.replaces)
+    skipped.set(event.uid, days)
+  }
+  return events
+    .filter((event) => !event.cancelled)
+    .map((event) => {
+      const days = event.replaces === null && event.uid ? skipped.get(event.uid) : undefined
+      return days ? { ...event, exdates: new Set([...event.exdates, ...days]) } : event
+    })
 }
 
 /**
@@ -418,9 +455,11 @@ function toCalendar(event: RawEvent, day: number): CalendarEvent {
 export function readingFromFeed(text: string, first: number, last: number, today = new Date()): CalendarReading {
   const start = localDay(today) + first
   const end = localDay(today) + last
-  const events = eventBlocks(text)
-    .map(rawEvent)
-    .filter((event): event is RawEvent => event !== null)
+  const events = withReplacements(
+    eventBlocks(text)
+      .map(rawEvent)
+      .filter((event): event is RawEvent => event !== null)
+  )
     .flatMap((event) => occurrences(event, start, end).map((day) => toCalendar(event, day)))
     .sort((a, b) => a.start.localeCompare(b.start))
   return {

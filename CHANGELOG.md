@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Calendario con indirizzo privato:** un appuntamento ripetuto e poi spostato o annullato (per esempio una riunione settimanale spostata di un giorno) esce ora nel giorno giusto.
+- **Il menu dei modelli non mostra più quelli solo per la ricerca** (come `embeddinggemma`).
+- **Nelle Impostazioni**, Esc nel campo di ricerca prima lo svuota, poi chiude.
+
 ## 2.6.0 — 2026-12-13
 
 - **Impostazioni più ordinate:** un campo **Cerca nelle impostazioni** in cima trova una voce in qualunque scheda, e ogni scheda ha i suoi gruppi con un titolo.

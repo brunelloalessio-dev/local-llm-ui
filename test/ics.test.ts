@@ -83,3 +83,37 @@ test('the file of a proposal can be read back as the same event', () => {
   assert.match(day, /DTSTART;VALUE=DATE:20261224/)
   assert.match(day, /DTEND;VALUE=DATE:20261227/)
 })
+
+test('a weekly meeting moved one week keeps its other days, and a cancelled one disappears', () => {
+  const text = [
+    'BEGIN:VEVENT',
+    'UID:standup@example',
+    'DTSTART:20261203T080000Z',
+    'DTEND:20261203T083000Z',
+    'SUMMARY:Standup',
+    'RRULE:FREQ=WEEKLY;BYDAY=TH',
+    'END:VEVENT',
+    // The 10th is moved to the Friday, an hour later.
+    'BEGIN:VEVENT',
+    'UID:standup@example',
+    'RECURRENCE-ID:20261210T080000Z',
+    'DTSTART:20261211T090000Z',
+    'DTEND:20261211T093000Z',
+    'SUMMARY:Standup (moved)',
+    'END:VEVENT',
+    // The 17th is cancelled.
+    'BEGIN:VEVENT',
+    'UID:standup@example',
+    'RECURRENCE-ID:20261217T080000Z',
+    'DTSTART:20261217T080000Z',
+    'STATUS:CANCELLED',
+    'SUMMARY:Standup',
+    'END:VEVENT'
+  ].join('\n')
+  const reading = readingFromFeed(text, 0, 21, today)
+  assert.ok('events' in reading)
+  if (!('events' in reading)) return
+  const days = reading.events.map((event) => event.start.slice(0, 10))
+  assert.deepEqual(days, ['2026-12-11', '2026-12-24'])
+  assert.equal(reading.events[0].title, 'Standup (moved)')
+})

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chatEmbeddingText, cosine, rankByMeaning, readEmbeddings } from '../src/shared/semantic'
+import { chatEmbeddingText, cosine, isEmbeddingModel, rankByMeaning, readEmbeddings } from '../src/shared/semantic'
 
 test('cosine is 1 for the same direction and 0 when it cannot be told', () => {
   assert.equal(Math.round(cosine([1, 2], [2, 4]) * 1000) / 1000, 1)
@@ -37,4 +37,18 @@ test('the name and the start of an attached document stand for the chat', () => 
     messages: [{ content: 'Guarda', documenti: [{ nome: 'contratto.pdf', testo: 'affitto   mensile di 700 euro' }] }]
   })
   assert.match(text, /contratto\.pdf: affitto mensile di 700 euro/)
+})
+
+test('search-only models are not offered to chat with, the others are', () => {
+  for (const name of [
+    'embeddinggemma',
+    'embeddinggemma:latest',
+    'nomic-embed-text:latest',
+    'mxbai-embed-large',
+    'bge-m3',
+    'all-minilm:22m'
+  ])
+    assert.equal(isEmbeddingModel(name), true, name)
+  for (const name of ['gemma4:26b-a4b-it-qat', 'qwen3.5:9b', 'qwen2.5-coder:14b', 'llama3.2:3b'])
+    assert.equal(isEmbeddingModel(name), false, name)
 })

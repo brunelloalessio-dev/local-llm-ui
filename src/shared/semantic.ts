@@ -7,6 +7,17 @@ import { SEMANTIC_CHAT_CHARS, SEMANTIC_DOC_CHARS, SEMANTIC_MIN_SCORE, SEMANTIC_R
 /** The model that makes the numbers: about 600 MB, understands Italian and many other languages. */
 export const EMBEDDING_MODEL = 'embeddinggemma'
 
+/**
+ * Whether a model only makes numbers for search and cannot hold a chat: it must not appear among the models to answer with.
+ *
+ * @param name - the model as the server lists it, such as `embeddinggemma:latest`
+ * @returns true for an embedding model
+ * @example isEmbeddingModel('nomic-embed-text:latest') // true
+ */
+export function isEmbeddingModel(name: string): boolean {
+  return /embed|(^|[/:])(bge|all-minilm|paraphrase-multilingual)\b/i.test(name)
+}
+
 /** The model is trained with these two openings: one for a question, one for what is searched. */
 export const QUERY_PREFIX = 'task: search result | query: '
 export const DOCUMENT_PREFIX = 'title: none | text: '

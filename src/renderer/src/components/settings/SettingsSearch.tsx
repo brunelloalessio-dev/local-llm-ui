@@ -24,7 +24,12 @@ export function SettingsSearch() {
         autoComplete="off"
         spellCheck={false}
         onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+        data-escape-clears=""
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.preventDefault()
+          // The sheet stays open while there is text (see `Modal`): the first Escape only empties the field.
+          if (event.key === 'Escape' && query) setQuery('')
+        }}
         className="field !pl-9"
       />
     </div>

@@ -12,6 +12,7 @@ import {
   CALENDAR_MAX_EVENTS
 } from '../shared/limits'
 import { ollamaKeepAlive } from '../shared/modelStay'
+import { isEmbeddingModel } from '../shared/semantic'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import { computerTexts } from './language'
 import { explainOllamaError, streamOllama } from './ollamaStream'
@@ -313,7 +314,8 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
     }
     /** A model's name: the API uses either field. */
     const nameOf = (m: { name?: string; model?: string }) => m.name || m.model || ''
-    const models = (tags.models || []).map(nameOf).filter(Boolean)
+    // A model that only makes numbers for search is not one to chat with.
+    const models = (tags.models || []).map(nameOf).filter((name) => name && !isEmbeddingModel(name))
     const remote = (tags.models || [])
       .filter((m) => m.remote_model || m.remote_host)
       .map(nameOf)
