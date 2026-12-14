@@ -4,12 +4,10 @@
  * ! On iPhone the sentence must be spoken inside the tap, without cancelling first.
  */
 import type { Lingua } from '../../shared/lingue/index'
+import { SPEECH_PIECE_MAX, SPEECH_PIECES_MAX } from '../../shared/limits'
 
 /** Longest piece spoken at once, in characters: browsers cut off or stall on long ones. */
 const LIMIT = 140
-
-/** Piper reads whole sentences well: longer pieces sound more natural. */
-const PIPER_LIMIT = 400
 
 // `turn` grows at every start or stop, so callbacks of an older reading know they are stale.
 // `activeId` is the message being read, `alive` holds on to the last utterances.
@@ -138,7 +136,7 @@ function splitForSpeech(text: string, limit = LIMIT): string[] {
     }
   }
   flush()
-  return out.slice(0, 80)
+  return out.slice(0, SPEECH_PIECES_MAX)
 }
 
 /**
@@ -284,7 +282,7 @@ export function readAloud(id: string, text: string, language: Lingua): void {
  * @param voice The window's bridge to Piper.
  */
 function readWithPiper(id: string, text: string, language: Lingua, voice: NonNullable<typeof window.lume.voce>): void {
-  const pieces = splitForSpeech(cleanForSpeech(text), PIPER_LIMIT)
+  const pieces = splitForSpeech(cleanForSpeech(text), SPEECH_PIECE_MAX)
   if (pieces.length === 0) return
   window.speechSynthesis?.cancel()
   turn += 1

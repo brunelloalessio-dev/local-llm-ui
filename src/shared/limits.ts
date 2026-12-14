@@ -342,3 +342,6 @@ export const STUDY_TEXT_MAX = 400
 /** Most pieces of one reading aloud, and the longest piece, in characters. */
 export const SPEECH_PIECES_MAX = 80
 export const SPEECH_PIECE_MAX = 400
+
+/** Longest wait for one question of the model trial, loading of the model included, in milliseconds. */
+export const TRIAL_ASK_MAX_MS = 5 * 60_000

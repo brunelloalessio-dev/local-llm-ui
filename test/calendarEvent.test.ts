@@ -164,3 +164,14 @@ test('an alert the model asks for is kept, an all-day event only warns the day b
   assert.equal(alertOf('60'), 60)
   assert.equal(alertOf('none'), undefined)
 })
+
+test('a lone carriage return in the notes cannot start a new line of the calendar file', () => {
+  const made = eventFromArgs({
+    titolo: 'Dentista',
+    inizio: '2026-12-18 10:00',
+    note: 'prima\rEND:VEVENT\r\nBEGIN:VEVENT'
+  })
+  assert.ok('proposal' in made)
+  const lines = icsForEvent(made.proposal).split('\r\n')
+  assert.equal(lines.filter((line) => line === 'END:VEVENT').length, 1)
+})

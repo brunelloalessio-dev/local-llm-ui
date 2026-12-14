@@ -1,6 +1,7 @@
 // The tool trial: asks a model fixed questions with the system prompt and the tools the app offers, and
 // judges only the first tool it calls; nothing runs. The whole list is `npm run prova-strumenti`; the
 // quick one is «Try» beside an installed model in the Settings.
+import { TRIAL_ASK_MAX_MS } from '../shared/limits'
 import { namedInMessage, offerableProcedures, procedureHint } from '../shared/procedureChoice'
 import { toolCallsFromText } from '../shared/toolCallText'
 import { TRIAL_CASES, TRIAL_PROCEDURE, type TrialCase } from '../shared/toolTrial/cases'
@@ -63,7 +64,9 @@ export async function askTrial(settings: Settings, model: string, system: string
   const response = await fetch(`${settings.ollamaUrl.replace(/\/+$/, '')}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    // ! Without it an Ollama that hangs would keep «Try» busy until Fioca restarts.
+    signal: AbortSignal.timeout(TRIAL_ASK_MAX_MS)
   })
   if (!response.ok) throw new Error(`Ollama: ${response.status} ${await response.text()}`)
   const data = (await response.json()) as {

@@ -440,7 +440,11 @@ export function readingFromFeed(text: string, first: number, last: number, today
  * @returns the escaped text
  */
 function escapeIcs(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,')
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n?|\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
 }
 
 /**

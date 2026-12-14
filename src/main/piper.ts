@@ -20,6 +20,9 @@ import { getSettings } from './store'
 /** The version installed: pinned, so a new release does not change what was tried. */
 const PIPER_VERSION = '1.9.1'
 
+/** The commit of the public list of voices that was tried: a later change of the list does not reach here. */
+const VOICES_COMMIT = '58a8b9408e89ae616f72cdef2df05ebce43aa58d'
+
 /** The voice of each language, as named in the public list of Piper voices. */
 const VOICES: Record<Lingua, { name: string; path: string }> = {
   it: { name: 'it_IT-paola-medium', path: 'it/it_IT/paola/medium' },
@@ -59,9 +62,12 @@ async function downloadVoice(language: Lingua): Promise<void> {
   for (const ending of ['.onnx', '.onnx.json']) {
     const target = join(folder(), 'voices', `${name}${ending}`)
     if (existsSync(target)) continue
-    const response = await fetch(`https://huggingface.co/rhasspy/piper-voices/resolve/main/${path}/${name}${ending}`, {
-      signal: AbortSignal.timeout(600_000)
-    })
+    const response = await fetch(
+      `https://huggingface.co/rhasspy/piper-voices/resolve/${VOICES_COMMIT}/${path}/${name}${ending}`,
+      {
+        signal: AbortSignal.timeout(600_000)
+      }
+    )
     if (!response.ok) throw new Error(`${response.status}`)
     writeFileSync(`${target}.part`, Buffer.from(await response.arrayBuffer()))
     renameSync(`${target}.part`, target)
@@ -180,7 +186,7 @@ export function stopPiper(): void {
  *
  * @param pieces - the text, already cleaned and cut by the screen
  * @param language - the voice to use
- * @returns true when the reading ended or was stopped, false when Piper is not there and the screen must use its own voice
+ * @returns true when the reading ended or was stopped, false when Piper is not there or wrote nothing, and the screen must use its own voice
  */
 export async function readWithPiper(pieces: string[], language: Lingua): Promise<boolean> {
   stopPiper()
@@ -215,9 +221,11 @@ export async function readWithPiper(pieces: string[], language: Lingua): Promise
     wake()
   })
   piper.stdin?.end(pieces.map((piece) => piece.replace(/\s+/g, ' ')).join('\n') + '\n')
+  let played = 0
   while (!mine.stopped) {
     const next = ready.shift()
     if (next) {
+      played += 1
       const { player, ended } = play(next)
       mine.player = player
       await ended
@@ -226,8 +234,10 @@ export async function readWithPiper(pieces: string[], language: Lingua): Promise
     if (written) break
     await new Promise<void>((resolve) => (wake = resolve))
   }
+  const stopped = mine.stopped
   if (reading === mine) stopPiper()
-  return true
+  // Piper wrote nothing (a broken voice, a crash): the screen reads with its own voice instead.
+  return stopped || played > 0
 }
 
 /**
