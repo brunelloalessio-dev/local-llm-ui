@@ -51,3 +51,20 @@ test('every right answer of the trial is a tool the app offers', () => {
   const offline = replyTools({ ...live, web: false }, getSettings()).map((tool) => tool.function.name)
   for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!offline.includes(name))
 })
+
+test('each example names a real tool, never repeats a question of the trial, and ends its description', async () => {
+  const { TOOL_EXAMPLES, withExample } = await import('../src/shared/toolExamples')
+  const request = { mode: 'chat', webSearch: true, model: 'm' } as ChatStart
+  const conversation = { id: 't2', messages: [], transcript: [] } as unknown as Conversation
+  const prepared = { draft: { traces: [] }, turn: { role: 'user', content: '' } } as unknown as PreparedTurn
+  const live = startLive(() => undefined, request, new AbortController(), conversation, prepared)
+  const tools = replyTools({ ...live, calendar: null, reminders: null, events: true }, getSettings())
+  const names = tools.map((tool) => tool.function.name)
+  for (const [name, example] of Object.entries(TOOL_EXAMPLES)) {
+    assert.ok(names.includes(name), `${name} is not offered`)
+    for (const item of TRIAL_CASES) assert.ok(!example.includes(item.question), `${name} repeats «${item.question}»`)
+  }
+  const sums = tools.find((tool) => tool.function.name === 'calcola')
+  assert.match(sums?.function.description ?? '', /Esempio: «Sconto del 30%.*calcola\(/)
+  assert.equal(withExample('nessuno', 'Testo.'), 'Testo.')
+})

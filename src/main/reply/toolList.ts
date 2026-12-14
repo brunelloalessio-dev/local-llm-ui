@@ -14,15 +14,30 @@ import { codingTools } from './codingTurn'
 import { EXACT_TOOL_DEFS } from './exactTools'
 import { ONLINE_TOOL_DEFS } from './onlineCall'
 import type { Live } from './live'
+import { withExample } from '../../shared/toolExamples'
 
 /**
- * Every tool offered to the model in this reply.
+ * Every tool offered to the model in this reply, each with its example call (`shared/toolExamples.ts`).
  *
  * @param live - the reply
  * @param settings - the settings of the reply
  * @returns the definitions
  */
 export function replyTools(live: Live, settings: Settings): ToolDef[] {
+  return offeredTools(live, settings).map((tool) => ({
+    ...tool,
+    function: { ...tool.function, description: withExample(tool.function.name, tool.function.description) }
+  }))
+}
+
+/**
+ * The tools of this reply, as each file defines them.
+ *
+ * @param live - the reply
+ * @param settings - the settings of the reply
+ * @returns the definitions, without the examples
+ */
+function offeredTools(live: Live, settings: Settings): ToolDef[] {
   return [
     ...toolsFor(
       settings.maxResults,
