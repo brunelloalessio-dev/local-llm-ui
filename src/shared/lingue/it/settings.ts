@@ -149,6 +149,15 @@ export const impostazioni = {
     troppoGrande: 'Troppo grande',
     usa: 'Usa',
     elimina: 'Elimina',
+    prova: 'Prova',
+    /** Tooltip of «Prova». */
+    provaNota: 'Dieci domande fisse: guarda se il modello sceglie lo strumento giusto. Lo carica in memoria.',
+    provando: 'Provo dieci domande, ci vuole un paio di minuti…',
+    /**
+     * @param giusti scelte giuste @param totale domande @param accettabili scelte accettabili @param secondi media
+     */
+    provaEsito: (giusti: number, totale: number, accettabili: number, secondi: string) =>
+      `Strumento giusto ${giusti} volte su ${totale}${accettabili ? `, accettabile ${accettabili}` : ''} · ${secondi} s a domanda`,
     eliminare: 'Eliminare?',
     si: 'Sì',
     no: 'No'

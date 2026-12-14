@@ -4,6 +4,8 @@ import type { ModelList } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useSettingsForm } from './settingsState'
 import { useModelAsk } from './modelAsk'
+import { useToolTrial } from './useToolTrial'
+import { Hint } from '../common/Hint'
 
 /** One model as the list of installed models reports it. */
 type ListedModel = ModelList['modelli'][number]
@@ -22,6 +24,7 @@ export function InstalledModelRow({ model, memory }: { model: ListedModel; memor
   const decimal = lingua === 'it' ? ',' : '.'
   const t = testi.impostazioni.modelli
   const { asking, setAsking, remove } = useModelAsk()
+  const trial = useToolTrial(model.nome)
   // In use in the form (not yet saved) or already saved: either way it must stay.
   const inUse = model.inUso || isInstalled([model.nome], form.defaultModel)
   // * Only a hint, never a block: online models take no memory here and are not judged.
@@ -33,6 +36,18 @@ export function InstalledModelRow({ model, memory }: { model: ListedModel; memor
       <span className="min-w-0 flex-1 break-all">{model.nome}</span>
       <span className="text-xs text-white/70">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
       {fitWord && <span className="text-xs text-white/70">{fitWord}</span>}
+      {!model.nuvola && trial.available && (
+        <Hint text={t.provaNota}>
+          <button
+            type="button"
+            disabled={trial.busy}
+            className="min-h-9 py-1 text-sm rounded-lg px-2 hover:bg-white/10 disabled:opacity-50"
+            onClick={() => void trial.start()}
+          >
+            {t.prova}
+          </button>
+        </Hint>
+      )}
       {inUse ? (
         <span className="text-xs text-white/70">{t.inUso}</span>
       ) : asking === model.nome ? (
@@ -71,6 +86,11 @@ export function InstalledModelRow({ model, memory }: { model: ListedModel; memor
           >
             {t.elimina}
           </button>
+        </span>
+      )}
+      {trial.line && (
+        <span className={`basis-full text-xs ${trial.failed ? 'text-red-300' : 'text-white/70'}`} role="status">
+          {trial.line}
         </span>
       )}
     </li>

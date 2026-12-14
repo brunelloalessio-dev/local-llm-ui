@@ -42,6 +42,9 @@ export type ModelList = {
 /** Result of the trial question to the model. */
 export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore?: string }
 
+/** How a model did in the quick tool trial: its first choices, and the average seconds per question. */
+export type ToolTrialResult = { right: number; acceptable: number; wrong: number; total: number; seconds: number }
+
 /** Setup calls, window only. ! Never add them to operations.ts. */
 export type SetupApi = {
   /** With `recheck`, Python is checked again too, which takes a few seconds. */
@@ -60,4 +63,6 @@ export type SetupApi = {
   modelli: () => Promise<ModelList>
   /** Deletes one; refuses the model in use. */
   eliminaModello: (name: string) => Promise<void>
+  /** The quick tool trial of an installed model: it loads the model. */
+  provaStrumenti: (name: string) => Promise<ToolTrialResult>
 }

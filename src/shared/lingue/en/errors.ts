@@ -11,6 +11,8 @@ export const errors: Testi['errors'] = {
   ollamaDown: 'Ollama is not running',
   ollamaOff: 'Ollama is not running.',
   ollamaNotAtAddress: 'Ollama is not running at this address.',
+  trialBusy: 'Fioca is already answering or trying a model: try again in a moment.',
+  trialOllamaOnly: 'The trial works with Ollama models.',
   ollamaCheckUrl: 'Ollama is not running. Open it and check the URL in Settings.',
   ollamaTimeout: 'Ollama does not answer in time.',
   ollamaTags: (status) => `Ollama answered ${status} on /api/tags.`,

@@ -1,4 +1,4 @@
-// Not a test file: how one answer of the tool trial is judged. Logic only, so the tests can check it.
+// How one answer of the tool trial is judged. Logic only, so the tests can check it.
 import type { TrialCase } from './cases'
 
 /** The first call of an answer, or none. */

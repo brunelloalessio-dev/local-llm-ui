@@ -2,6 +2,7 @@
  * What is needed to get started: Ollama, a model, the Python for web search.
  * ! Checked and fixed only from the window on the computer (see index.ts).
  */
+import { quickTrial } from './modelTrial'
 import { app } from 'electron'
 import { execFile } from 'child_process'
 import { existsSync, readdirSync } from 'fs'
@@ -381,5 +382,6 @@ export const SETUP: SetupApi = {
   sceltaFatta: async () => markChosen(),
   trovaServer: findLocalServers,
   modelli: listModels,
-  eliminaModello: deleteModel
+  eliminaModello: deleteModel,
+  provaStrumenti: (name) => quickTrial(String(name))
 }

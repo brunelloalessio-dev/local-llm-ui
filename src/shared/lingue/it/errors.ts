@@ -11,6 +11,8 @@ export const errors = {
   ollamaDown: 'Ollama non è attivo',
   ollamaOff: 'Ollama non è attivo.',
   ollamaNotAtAddress: 'Ollama non è attivo su questo indirizzo.',
+  trialBusy: 'Fioca sta già rispondendo o provando un modello: riprova tra poco.',
+  trialOllamaOnly: 'La prova si fa con i modelli di Ollama.',
   ollamaCheckUrl: "Ollama non è attivo. Aprilo e controlla l'URL nelle impostazioni.",
   ollamaTimeout: 'Ollama non risponde in tempo.',
   /** @param status HTTP status. */

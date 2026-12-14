@@ -145,6 +145,11 @@ export const impostazioni: Testi['impostazioni'] = {
     troppoGrande: 'Too big',
     usa: 'Use',
     elimina: 'Delete',
+    prova: 'Try',
+    provaNota: 'Ten fixed questions: checks whether the model picks the right tool. It loads the model into memory.',
+    provando: 'Trying ten questions, it takes a couple of minutes…',
+    provaEsito: (giusti, totale, accettabili, secondi) =>
+      `Right tool ${giusti} times out of ${totale}${accettabili ? `, acceptable ${accettabili}` : ''} · ${secondi} s per question`,
     eliminare: 'Delete?',
     si: 'Yes',
     no: 'No'

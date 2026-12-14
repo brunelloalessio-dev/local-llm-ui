@@ -6,8 +6,8 @@ import { startLive } from '../src/main/reply/live'
 import { replyTools } from '../src/main/reply/toolList'
 import type { PreparedTurn } from '../src/main/reply/prepare'
 import type { ChatStart, Conversation } from '../src/shared/types'
-import { TRIAL_CASES, TRIAL_PROCEDURE } from './toolTrial/cases'
-import { grade, totals } from './toolTrial/grade'
+import { TRIAL_CASES, TRIAL_PROCEDURE } from '../src/shared/toolTrial/cases'
+import { grade, totals } from '../src/shared/toolTrial/grade'
 
 const call = (name: string, args: unknown = {}) => ({ name, arguments: args })
 
