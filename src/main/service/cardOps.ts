@@ -1,6 +1,6 @@
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
-import { repeatOf } from '../../shared/calendarEvent'
+import { repeatOf, alertOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
@@ -35,7 +35,9 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
         body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
         automationsLocked(caller),
         onlyWithCode(),
-        body.repeat === undefined ? undefined : (repeatOf(body.repeat) ?? null)
+        body.repeat === undefined ? undefined : (repeatOf(body.repeat) ?? null),
+        // A page older than the alert sends none: the proposed one stays.
+        body.alert === undefined ? undefined : (alertOf(body.alert) ?? null)
       )
       return { ...result, state: snapshot(caller) }
     },

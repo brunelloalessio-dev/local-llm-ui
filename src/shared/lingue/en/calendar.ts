@@ -65,6 +65,14 @@ export const calendar: Testi['calendar'] = {
       yearly: 'Every year',
       days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
     },
+    alert: {
+      label: 'Alert',
+      none: 'No alert',
+      15: '15 minutes before',
+      60: '1 hour before',
+      1440: 'The day before',
+      addedWith: (when: string) => `Alert: ${when.toLowerCase()}.`
+    },
     reminder: {
       cardTitle: 'Add to Reminders?',
       added: 'Added to Reminders.',

@@ -4,7 +4,7 @@ import { parseCalendarReading, type CalendarReading } from '../shared/calendar'
 import { accessReport, type AccessReport } from '../shared/whyNot'
 import { openEventFile } from './calendarFile'
 import { parseRemindersReading, type RemindersFilter, type RemindersReading } from '../shared/reminders'
-import { parseCreation, type CreationResult, type EventProposal } from '../shared/calendarEvent'
+import { parseCreation, type CreationResult, type EventProposal, alertMinutes } from '../shared/calendarEvent'
 
 /** The helper may wait for the user to answer the permission dialog. */
 const HELPER_TIMEOUT_MS = 100_000
@@ -94,7 +94,9 @@ export function createCalendarEvent(event: EventProposal, signal: AbortSignal): 
         event.allDay ? '1' : '0',
         event.location ?? '',
         event.notes ?? '',
-        event.repeat ?? ''
+        event.repeat ?? '',
+        // * Only when there is one: a helper built before alerts existed knows only nine arguments.
+        ...(alertMinutes(event) ? [String(alertMinutes(event))] : [])
       ]
   return new Promise((resolve) => {
     const child = execFile(helper, args, { timeout: HELPER_TIMEOUT_MS, maxBuffer: 100_000, signal }, (error, stdout) =>

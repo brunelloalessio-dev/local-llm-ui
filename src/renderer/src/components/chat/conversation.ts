@@ -86,7 +86,7 @@ export type ChatCommands = {
   /** Answers the card of a proposed automation. Gives back what went wrong, empty if nothing. */
   onAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   /** Answers the card of a proposed Calendar event. Gives back what went wrong, empty if nothing. */
-  onEvent: (messageId: string, choice: 'aggiungi' | 'no', repeat?: string) => Promise<string>
+  onEvent: (messageId: string, choice: 'aggiungi' | 'no', repeat?: string, alert?: string) => Promise<string>
   /** Answers the card of a proposed script. Gives back what went wrong, empty if nothing. */
   onCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
   /** Answers the card of proposed changes to files. Gives back what went wrong, empty if nothing. */

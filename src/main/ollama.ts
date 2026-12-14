@@ -1,6 +1,6 @@
 import { MEMORY_TOOL_DEF } from '../shared/memoryChange'
 import { PROPOSAL_TOOL } from '../shared/automationProposal'
-import { EVENT_TOOL, REMINDER_TOOL, REPEAT_WORDS } from '../shared/calendarEvent'
+import { ALERT_WORDS, EVENT_TOOL, REMINDER_TOOL, REPEAT_WORDS } from '../shared/calendarEvent'
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
 import { REMINDERS_TOOL } from '../shared/reminders'
 import { externalService } from '../shared/modelLocation'
@@ -174,7 +174,13 @@ const EVENT_TOOL_DEF: ToolDef = {
         tutto_il_giorno: { type: 'boolean', description: 'true per un evento che dura tutto il giorno.' },
         luogo: { type: 'string', description: 'Dove, se l’utente lo ha detto.' },
         note: { type: 'string', description: 'Note, solo se l’utente le ha chieste.' },
-        ripeti: REPEAT_PARAMETER
+        ripeti: REPEAT_PARAMETER,
+        avviso: {
+          type: 'string',
+          enum: ALERT_WORDS,
+          description:
+            'Solo se l’utente chiede di essere avvisato prima, per esempio «ricordamelo il giorno prima»: il Calendario lo avvisa da solo. Per un evento di tutto il giorno solo giorno_prima.'
+        }
       },
       required: ['titolo', 'inizio']
     }

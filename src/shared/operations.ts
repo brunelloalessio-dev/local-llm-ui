@@ -104,7 +104,7 @@ export const OPERATIONS = {
   decidiEvento: {
     metodo: 'POST',
     percorso: '/api/conversations/evento',
-    corpo: fields('conversationId', 'messageId', 'scelta', 'repeat')
+    corpo: fields('conversationId', 'messageId', 'scelta', 'repeat', 'alert')
   },
   decidiRevisione: {
     metodo: 'POST',

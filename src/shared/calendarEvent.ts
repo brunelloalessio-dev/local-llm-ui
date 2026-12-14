@@ -27,6 +27,47 @@ const MODEL_REPEATS: Record<string, Repeat> = {
 /** The values the model may pass, for the tool's definition. */
 export const REPEAT_WORDS = Object.keys(MODEL_REPEATS)
 
+/** How long before an event the Calendar warns, in minutes. */
+export const ALERTS = [15, 60, 1440] as const
+
+export type Alert = (typeof ALERTS)[number]
+
+/** What the model writes in the field `avviso`, in the language of the prompts. */
+const MODEL_ALERTS: Record<string, Alert> = { '15_minuti': 15, '1_ora': 60, giorno_prima: 1440 }
+
+/** The values the model may pass for the alert, for the tool's definition. */
+export const ALERT_WORDS = Object.keys(MODEL_ALERTS)
+
+/**
+ * Reads an alert chosen on the card.
+ *
+ * @param value - not trusted: a number of minutes, as text or number
+ * @returns the alert, or undefined for none
+ * @example alertOf('60') // 60
+ */
+export const alertOf = (value: unknown): Alert | undefined => ALERTS.find((item) => String(item) === String(value))
+
+/**
+ * The alerts that fit an event: one for all day only warns the day before.
+ *
+ * @param allDay - whether the event lasts all day
+ * @returns the alerts to offer on the card
+ */
+export const alertsFor = (allDay: boolean): readonly Alert[] => (allDay ? [1440] : ALERTS)
+
+/**
+ * How many minutes before the start the alert sounds. An all-day event starts at midnight, so «the day
+ * before» is at nine in the morning of the day before, as the Calendar does by itself.
+ *
+ * @param event - the proposal
+ * @returns the minutes before the start, or null without an alert
+ * @example alertMinutes({ allDay: true, alert: 1440 }) // 900
+ */
+export function alertMinutes(event: Pick<EventProposal, 'allDay' | 'alert'>): number | null {
+  if (!event.alert) return null
+  return event.allDay ? 900 : event.alert
+}
+
 /**
  * Reads a repetition chosen on the card.
  *
@@ -39,6 +80,18 @@ export const repeatOf = (value: unknown): Repeat | undefined => REPEATS.find((it
 const repeatPart = (args: Record<string, unknown>): { repeat?: Repeat } => {
   const repeat = MODEL_REPEATS[trimmedText(args.ripeti, 20)]
   return repeat ? { repeat } : {}
+}
+
+/**
+ * The alert of a call of the model, as a part of the proposal; an all-day event only takes «the day before».
+ *
+ * @param args - the arguments of the call, not trusted
+ * @param allDay - whether the event lasts all day
+ * @returns the part to spread into the proposal
+ */
+const alertPart = (args: Record<string, unknown>, allDay: boolean): { alert?: Alert } => {
+  const alert = MODEL_ALERTS[trimmedText(args.avviso, 20)]
+  return alert && alertsFor(allDay).includes(alert) ? { alert } : {}
 }
 
 /** The event as it is saved on the message and shown on the card. Local time, no zone. */
@@ -54,6 +107,8 @@ export type EventProposal = {
   reminder?: boolean
   /** It comes back; the person can change it on the card before adding. */
   repeat?: Repeat
+  /** Minutes before the start at which the Calendar warns; events only, changeable on the card. */
+  alert?: Alert
   /**
    * The confirmation opens an `.ics` file instead of writing to the Mac's Calendar.
    * Set by the computer that is not a Mac, and only used to choose the words on the card.
@@ -132,7 +187,7 @@ export function eventFromArgs(args: Record<string, unknown>): { proposal: EventP
     const first = Math.floor(start.minutes / 1440) * 1440
     if (end < first) return { errore: 'La fine non può essere prima dell’inizio.' }
     const event = build(title, wallText(first, true), wallText(end, true), true, place, notes)
-    return { proposal: { ...event, ...repeatPart(args) } }
+    return { proposal: { ...event, ...repeatPart(args), ...alertPart(args, true) } }
   }
   if (args.fine !== undefined && args.fine !== null && args.fine !== '') {
     const last = wallClock(args.fine)
@@ -147,7 +202,7 @@ export function eventFromArgs(args: Record<string, unknown>): { proposal: EventP
   if (end - start.minutes > EVENT_MAX_MINUTES)
     return { errore: 'Un evento dura al massimo un giorno: per più giorni usa tutto_il_giorno.' }
   const event = build(title, wallText(start.minutes, false), wallText(end, false), false, place, notes)
-  return { proposal: { ...event, ...repeatPart(args) } }
+  return { proposal: { ...event, ...repeatPart(args), ...alertPart(args, false) } }
 }
 
 /**

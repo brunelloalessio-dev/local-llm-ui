@@ -2,7 +2,15 @@
 // and that nothing is written until the user presses «Add» (these tests never reach the real Calendar).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { eventFromArgs, parseCreation, reminderFromArgs, EVENT_TOOL, REMINDER_TOOL } from '../src/shared/calendarEvent'
+import {
+  alertMinutes,
+  alertOf,
+  eventFromArgs,
+  parseCreation,
+  reminderFromArgs,
+  EVENT_TOOL,
+  REMINDER_TOOL
+} from '../src/shared/calendarEvent'
 import { icsForEvent } from '../src/shared/ics'
 import { EVENT_TITLE_MAX } from '../src/shared/limits'
 import { toolsFor } from '../src/main/ollama'
@@ -132,4 +140,27 @@ test('a repetition the model asks for is kept, and the file carries it', () => {
   const once = eventFromArgs({ titolo: 'Dentista', inizio: '2026-12-14 09:00', ripeti: 'boh' })
   assert.ok('proposal' in once)
   assert.equal(once.proposal.repeat, undefined)
+})
+
+test('an alert the model asks for is kept, an all-day event only warns the day before, and the file carries it', () => {
+  const timed = eventFromArgs({ titolo: 'Dentista', inizio: '2026-12-18 10:00', avviso: 'giorno_prima' })
+  assert.ok('proposal' in timed)
+  assert.equal(timed.proposal.alert, 1440)
+  assert.equal(alertMinutes(timed.proposal), 1440)
+  assert.match(icsForEvent(timed.proposal), /BEGIN:VALARM[\s\S]*TRIGGER:-PT1440M[\s\S]*END:VALARM/)
+
+  const allDay = eventFromArgs({ titolo: 'Ferie', inizio: '2026-12-18', avviso: '15_minuti' })
+  assert.ok('proposal' in allDay)
+  assert.equal(allDay.proposal.alert, undefined)
+  const dayBefore = eventFromArgs({ titolo: 'Ferie', inizio: '2026-12-18', avviso: 'giorno_prima' })
+  assert.ok('proposal' in dayBefore)
+  // Nine in the morning of the day before, as the Calendar does by itself.
+  assert.equal(alertMinutes(dayBefore.proposal), 900)
+
+  const none = eventFromArgs({ titolo: 'Dentista', inizio: '2026-12-18 10:00', avviso: 'subito' })
+  assert.ok('proposal' in none)
+  assert.equal(none.proposal.alert, undefined)
+  assert.doesNotMatch(icsForEvent(none.proposal), /VALARM/)
+  assert.equal(alertOf('60'), 60)
+  assert.equal(alertOf('none'), undefined)
 })

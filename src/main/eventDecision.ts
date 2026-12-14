@@ -1,4 +1,4 @@
-import type { Repeat } from '../shared/calendarEvent'
+import type { Alert, Repeat } from '../shared/calendarEvent'
 import { computerTexts } from './language'
 import { createCalendarEvent } from './calendar'
 import { calendarWriteOn } from './reply/calendarCall'
@@ -27,7 +27,9 @@ export async function decideEvent(
   locked: boolean,
   lockedMessage: string,
   /** What was chosen on the card: a repetition, `null` for none, undefined to keep the proposed one. */
-  repeat?: Repeat | null
+  repeat?: Repeat | null,
+  /** The same for the alert. */
+  alert?: Alert | null
 ): Promise<{ ok: boolean; errore?: string }> {
   const words = computerTexts().calendar.event
   const conversation = getConversation(conversationId)
@@ -36,7 +38,8 @@ export async function decideEvent(
   if (!conversation || !message || !card) return { ok: false, errore: words.gone }
   // Answered already, maybe from another screen: nothing to write twice.
   if (card.state !== 'proposed') return { ok: true }
-  const proposal = repeat === undefined ? card.proposal : { ...card.proposal, repeat: repeat ?? undefined }
+  const chosen = repeat === undefined ? card.proposal : { ...card.proposal, repeat: repeat ?? undefined }
+  const proposal = alert === undefined || chosen.reminder ? chosen : { ...chosen, alert: alert ?? undefined }
   if (choice === 'aggiungi') {
     if (locked) return { ok: false, errore: lockedMessage }
     if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }

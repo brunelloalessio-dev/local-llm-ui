@@ -4,7 +4,7 @@
  */
 import { CALENDAR_MAX_EVENTS, CALENDAR_URL_MAX } from './limits'
 import type { CalendarEvent, CalendarReading } from './calendar'
-import type { EventProposal } from './calendarEvent'
+import { alertMinutes, type EventProposal } from './calendarEvent'
 import { oneLine, trimmedText } from './validate'
 import { countLeft, matches, parseRule, type Repeat } from './icsRule'
 
@@ -494,6 +494,15 @@ export function icsForEvent(event: EventProposal): string {
   if (event.location) lines.push(`LOCATION:${escapeIcs(event.location)}`)
   if (event.notes) lines.push(`DESCRIPTION:${escapeIcs(event.notes)}`)
   if (event.repeat) lines.push(`RRULE:FREQ=${event.repeat.toUpperCase()}`)
+  const before = alertMinutes(event)
+  if (before)
+    lines.push(
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${escapeIcs(event.title)}`,
+      `TRIGGER:-PT${before}M`,
+      'END:VALARM'
+    )
   lines.push('END:VEVENT', 'END:VCALENDAR')
   return `${lines.join('\r\n')}\r\n`
 }

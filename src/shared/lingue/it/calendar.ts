@@ -83,6 +83,16 @@ export const calendar = {
       yearly: 'Ogni anno',
       days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
     },
+    /** The menu that says when the Calendar warns before the event. */
+    alert: {
+      label: 'Avviso',
+      none: 'Nessun avviso',
+      15: '15 minuti prima',
+      60: '1 ora prima',
+      1440: 'Il giorno prima',
+      /** After «Added to the Calendar.» @param when the choice, as in the menu */
+      addedWith: (when: string) => `Avviso: ${when.toLowerCase()}.`
+    },
     /** The same card when the model proposes a reminder for the Reminders app. */
     reminder: {
       cardTitle: 'Aggiungere ai Promemoria?',

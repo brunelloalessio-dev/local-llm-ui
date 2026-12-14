@@ -3,7 +3,7 @@
 //        calendar-helper reminders <today|late|week>   (reminders not done yet: today = due today or late, late = due before today, week = due in the next 7 days or late)
 //        calendar-helper remind <title> <due> <dateOnly 0|1> <notes> <repeat>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
 //        calendar-helper status   (prints the Calendar and Reminders permission, and does not ask for it)
-//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes> <repeat>   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
+//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes> <repeat> [<alert minutes before>]   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
 // Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"items":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
 // ! `reminders` only reads: it never ticks off or changes a reminder. `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
@@ -176,6 +176,10 @@ func createEvent() -> Never {
     let notes = String(args[7].prefix(1000))
     if !notes.isEmpty { event.notes = notes }
     if let rule = recurrence(args[8]) { event.addRecurrenceRule(rule) }
+    // The alert is the tenth argument, only when there is one: minutes before the start.
+    if args.count == 10, let minutes = Int(args[9]), minutes > 0, minutes <= 10_080 {
+        event.addAlarm(EKAlarm(relativeOffset: TimeInterval(-minutes * 60)))
+    }
     do { try store.save(event, span: .thisEvent, commit: true) } catch { finish(["error": "internal"]) }
     finish(["ok": true, "calendar": clip(target.title)])
 }
@@ -196,7 +200,7 @@ if args.count == 2, args[1] == "status" {
     ])
 }
 
-if args.count == 9, args[1] == "create" { createEvent() }
+if args.count == 9 || args.count == 10, args[1] == "create" { createEvent() }
 
 guard args.count == 4, args[1] == "events", let first = Int(args[2]), let last = Int(args[3]), first <= last,
       last - first <= 400 else {

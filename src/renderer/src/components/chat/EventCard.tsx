@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { EventProposal, Repeat } from '../../../../shared/calendarEvent'
+import type { Alert, EventProposal, Repeat } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
+import { AlertRow } from './AlertRow'
 import { RepeatRow } from './RepeatRow'
 
 /**
@@ -33,6 +34,7 @@ export function EventCard({ message }: { message: UiMessage }) {
   const [waiting, setWaiting] = useState(false)
   // What the menu says; until it is touched, what the model proposed.
   const [picked, setPicked] = useState<Repeat | 'none'>()
+  const [warn, setWarn] = useState<Alert | 'none'>()
   const card = message.calendarEvent
   if (!card) return null
 
@@ -43,6 +45,7 @@ export function EventCard({ message }: { message: UiMessage }) {
   const dayOfWeek = new Date(year, month - 1, day).getDay()
   const weekday = words.weekdays[dayOfWeek]
   const repeat = picked ?? proposal.repeat ?? 'none'
+  const alert = warn ?? proposal.alert ?? 'none'
   if (card.state !== 'proposed') {
     const again = proposal.repeat
     const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
@@ -50,6 +53,7 @@ export function EventCard({ message }: { message: UiMessage }) {
       <p className="mt-3 text-xs text-white/70">
         {card.state === 'added' ? (reminder ? words.reminder.added : file ? words.opened : words.added) : words.dropped}
         {card.state === 'added' && often ? ` ${often}.` : ''}
+        {card.state === 'added' && proposal.alert ? ` ${words.alert.addedWith(words.alert[proposal.alert])}` : ''}
       </p>
     )
   }
@@ -61,7 +65,7 @@ export function EventCard({ message }: { message: UiMessage }) {
    */
   async function choose(choice: 'aggiungi' | 'no') {
     setWaiting(true)
-    setProblem(await onEvent(message.id, choice, repeat))
+    setProblem(await onEvent(message.id, choice, repeat, reminder ? undefined : String(alert)))
     setWaiting(false)
   }
 
@@ -96,6 +100,7 @@ export function EventCard({ message }: { message: UiMessage }) {
         <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposal.notes}</p>
       )}
       <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
+      {!reminder && <AlertRow value={alert} allDay={proposal.allDay} onChange={setWarn} />}
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
       <div className="mt-2 flex gap-2">
         <button

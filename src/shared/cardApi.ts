@@ -12,7 +12,9 @@ export type CardApi = {
     conversationId: string,
     messageId: string,
     scelta: 'aggiungi' | 'no',
-    repeat?: string
+    repeat?: string,
+    /** Minutes before the start, as on the card's menu; `none` for no alert. */
+    alert?: string
   ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
