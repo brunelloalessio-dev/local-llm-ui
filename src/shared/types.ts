@@ -350,6 +350,8 @@ export type OllamaStatus = {
   remoti?: string[]
   /** Bytes on disk of each model kept here, by name. */
   sizes?: Record<string, number>
+  /** Models kept here that see pictures, as far as Ollama says. */
+  seeing?: string[]
   /** Bytes the loaded models take in memory now. */
   inMemory?: number
   /** Bytes of memory of the computer that runs Ollama. */

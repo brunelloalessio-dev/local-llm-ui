@@ -6,6 +6,7 @@ import { isEmbeddingModel } from '../shared/semantic'
 import { isObject } from '../shared/validate'
 import type { OllamaStatus, Settings } from '../shared/types'
 import { computerTexts } from './language'
+import { modelsThatSee } from './modelVision'
 import { openAiStatus } from './openaiCompat'
 
 /** One model in Ollama's lists: the API uses either name field, and gives bytes. */
@@ -78,6 +79,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       remoti: remote,
       gestisceMemoria: true,
       sizes,
+      seeing: modelsThatSee(settings, Object.keys(sizes)),
       inMemory,
       // ! Only the memory of this computer is known: with Ollama elsewhere it would be the wrong one.
       ...(isLocalOllama(root) ? { memory: totalmem() } : {})

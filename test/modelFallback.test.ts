@@ -76,3 +76,10 @@ test('the status of Ollama carries the sizes, the memory in use and the computer
     fake.close()
   }
 })
+
+test('with photos, a smaller model that sees them comes first; without one, the usual choice', () => {
+  const seeing = { ...status, seeing: ['gemma4:e2b'] }
+  assert.equal(smallerModel(seeing, 'gemma4:26b', false, true), 'gemma4:e2b')
+  assert.equal(smallerModel(seeing, 'gemma4:26b', false, false), 'qwen3.5:9b')
+  assert.equal(smallerModel({ ...status, seeing: [] }, 'gemma4:26b', false, true), 'qwen3.5:9b')
+})

@@ -15,10 +15,16 @@ const SMALLER_SHARE = 0.8
  * @param status - what the server offers, with the sizes
  * @param current - the model that fails
  * @param coding - the chat works on a repository
+ * @param needsSight - the request that failed has photos: a model that sees them comes first
  * @returns the name, or null when there is none
  * @example smallerModel(status, 'gemma4:26b', false) // 'qwen3.5:9b'
  */
-export function smallerModel(status: OllamaStatus | null, current: string, coding: boolean): string | null {
+export function smallerModel(
+  status: OllamaStatus | null,
+  current: string,
+  coding: boolean,
+  needsSight = false
+): string | null {
   const sizes = status?.sizes
   if (!status?.online || status.gestisceMemoria === false || !sizes) return null
   const own = Object.entries(sizes).find(([name]) => isInstalled([name], current))?.[1]
@@ -28,7 +34,12 @@ export function smallerModel(status: OllamaStatus | null, current: string, codin
     .filter((name) => coding || !/coder|code\b/i.test(name))
     .filter((name) => (sizes[name] ?? Infinity) <= own * SMALLER_SHARE)
     .sort((a, b) => sizes[b] - sizes[a])
-  return candidates.find((name) => status.loaded.includes(name)) ?? candidates[0] ?? null
+  // A model that does not see would only get the text Vision reads: with photos, one that sees is better.
+  const pool =
+    needsSight && candidates.some((name) => status.seeing?.includes(name))
+      ? candidates.filter((name) => status.seeing?.includes(name))
+      : candidates
+  return pool.find((name) => status.loaded.includes(name)) ?? pool[0] ?? null
 }
 
 /**

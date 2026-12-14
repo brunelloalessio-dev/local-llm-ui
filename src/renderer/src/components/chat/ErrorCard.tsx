@@ -33,8 +33,8 @@ export function ErrorCard() {
   const model = conversation?.model ?? ''
   const struggling =
     live && kind !== 'offline' && failuresInARow(conversation?.messages ?? [], model) >= FAILURES_IN_A_ROW
-  const smaller = struggling ? smallerModel(status, model, Boolean(conversation?.repoId)) : null
   const sameKind = live ? sameKindFailedBefore(conversation?.messages ?? [], model) : null
+  const smaller = struggling ? smallerModel(status, model, Boolean(conversation?.repoId), sameKind === 'photo') : null
   const run: Record<ErrorAction, () => void> = {
     retry: () => commands.onRetryLast(),
     newChat: commands.onNew,

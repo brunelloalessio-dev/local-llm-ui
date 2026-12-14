@@ -104,8 +104,17 @@ async function main(): Promise<void> {
   console.log('| Domanda | Atteso | Scelto | Esito | Tempo |\n| --- | --- | --- | --- | --- |')
   const results: { question: string; verdict: Verdict; ms: number; said: string; args: unknown }[] = []
   for (const item of TRIAL_CASES) {
-    const { first, names, ms, said } = await ask(settings, model, system, live, item)
-    const verdict = grade(item, first, names)
+    // A 500 from Ollama (the model wrote a broken tool call) counts as a miss, not the end of the trial.
+    const { first, names, ms, said } = await ask(settings, model, system, live, item).catch((error: unknown) => ({
+      first: null,
+      names: [] as string[],
+      ms: 0,
+      said: String(error instanceof Error ? error.message : error).slice(0, 200)
+    }))
+    if (ms === 0 && said) console.log(`  ! Ollama: ${said}`)
+    // ! An error from Ollama is a miss even if the question expected no tool: the answer never came.
+    const graded = grade(item, first, names)
+    const verdict: Verdict = ms === 0 && said ? { ...graded, outcome: 'wrong' } : graded
     results.push({ question: item.question, verdict, ms, said, args: first?.arguments })
     console.log(row(item, verdict, ms))
   }
