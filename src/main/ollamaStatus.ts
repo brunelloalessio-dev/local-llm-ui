@@ -5,6 +5,7 @@ import { isLocalOllama } from '../shared/download'
 import { isEmbeddingModel } from '../shared/semantic'
 import { isObject } from '../shared/validate'
 import type { OllamaStatus, Settings } from '../shared/types'
+import { availableMemory } from './freeMemory'
 import { computerTexts } from './language'
 import { modelsThatSee } from './modelVision'
 import { openAiStatus } from './openaiCompat'
@@ -82,7 +83,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       seeing: modelsThatSee(settings, Object.keys(sizes)),
       inMemory,
       // ! Only the memory of this computer is known: with Ollama elsewhere it would be the wrong one.
-      ...(isLocalOllama(root) ? { memory: totalmem() } : {})
+      ...(isLocalOllama(root) ? { memory: totalmem(), available: await availableMemory() } : {})
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

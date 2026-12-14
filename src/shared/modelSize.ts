@@ -1,3 +1,5 @@
+import type { OllamaStatus } from './types'
+
 /**
  * Writes a size in bytes the way a person reads disk space: GB with one decimal, MB below that.
  *
@@ -24,6 +26,28 @@ export type ModelFit = 'fits' | 'tight' | 'tooBig'
  * @returns the verdict, or null when there is nothing to judge
  * @example modelFit(9e9, 16 * 1024 ** 3) // 'fits'
  */
+/** Room a model needs beyond its weight on disk: the context and what it works with. */
+const LOAD_MARGIN = 1.2
+
+/**
+ * Whether loading the model of the chat will find too little free memory: it is kept on this computer,
+ * it is not loaded yet, and the free memory plus what the loaded models would give back is not enough.
+ * Only a hint, to say before sending that the answer may be slow.
+ *
+ * @param status - what the model server says, with the memory of this computer
+ * @param model - the model of the chat
+ * @returns true when the memory looks too short
+ * @example shortOfMemory({ sizes: { m: 10e9 }, loaded: [], available: 6e9 }, 'm') // true
+ */
+export function shortOfMemory(
+  status: Pick<OllamaStatus, 'sizes' | 'loaded' | 'available' | 'inMemory'>,
+  model: string
+): boolean {
+  const size = status.sizes?.[model]
+  if (!size || status.available === undefined || status.loaded.includes(model)) return false
+  return status.available + (status.inMemory ?? 0) < size * LOAD_MARGIN
+}
+
 export function modelFit(bytes: number, memory: number | null | undefined): ModelFit | null {
   if (!memory || memory <= 0 || bytes <= 0) return null
   const share = bytes / memory

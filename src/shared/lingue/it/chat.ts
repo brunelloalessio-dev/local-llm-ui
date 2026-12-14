@@ -64,6 +64,12 @@ export const chat = {
    */
   modelStruggles: (model: string, count: number) =>
     `«${model}» ha dato errore ${count} volte di fila in questa chat. Prova Compatta, una chat nuova o un modello più piccolo.`,
+  /**
+   * Before sending: the model is not loaded and the computer has little free memory.
+   * @param model Name of the model.
+   */
+  lowMemory: (model: string) =>
+    `Il computer ha poca memoria libera per caricare «${model}»: la risposta potrebbe essere lenta. Chiudere qualche programma aiuta.`,
   /** How full the context is, from 0 to 100. */
   almostFull: (percent: number) =>
     `Contesto pieno al ${percent}%. Oltre il limite il modello perde i messaggi più vecchi.`,

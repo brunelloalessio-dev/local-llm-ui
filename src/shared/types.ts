@@ -356,6 +356,8 @@ export type OllamaStatus = {
   inMemory?: number
   /** Bytes of memory of the computer that runs Ollama. */
   memory?: number
+  /** Bytes of that memory free for a new model now; only when Ollama runs on this computer. */
+  available?: number
 }
 
 /** The request that starts an answer. */

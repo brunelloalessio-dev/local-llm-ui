@@ -55,6 +55,8 @@ export const chat: typeof model = {
   veryLong: 'This chat is very long.',
   modelStruggles: (model, count) =>
     `“${model}” failed ${count} times in a row in this chat. Try Compact, a new chat or a smaller model.`,
+  lowMemory: (model) =>
+    `The computer has little free memory to load “${model}”: the answer may be slow. Closing a few apps helps.`,
   almostFull: (percent) => `The context is ${percent}% full. Past the limit the model loses the oldest messages.`,
   compact: 'Compact',
   chatCopied: 'Chat copied.',

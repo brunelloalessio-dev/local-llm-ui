@@ -1,5 +1,6 @@
 import { FAILURES_IN_A_ROW, failuresInARow } from '../../../../shared/errorAdvice'
 import { offlineNotice } from '../../../../shared/offlineNotice'
+import { shortOfMemory } from '../../../../shared/modelSize'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import { FixLink } from './FixLink'
 import { computerLine } from './computerLine'
@@ -57,6 +58,11 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
             {labels.compact}
           </button>
         </div>
+      )}
+      {status?.online && model && !busy && shortOfMemory(status, model) && (
+        <p className="mb-2 px-3 text-xs leading-5 text-amber-100/80" role="status">
+          {labels.lowMemory(model)}
+        </p>
       )}
       {failures >= FAILURES_IN_A_ROW && !busy && (
         <p className="mb-2 px-3 text-xs leading-5 text-amber-100/90" role="status">
