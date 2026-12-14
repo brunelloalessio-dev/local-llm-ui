@@ -18,6 +18,10 @@ export const usage = {
   votesOf: (good: number, bad: number) => `${good} buoni · ${bad} da migliorare`,
   /** @param token media dei token @param percent quanto del contesto in uso */
   contextOf: (token: number, percent: number) => `${token} token (${percent}%)`,
+  /** @param now secondi di questa settimana @param before secondi della settimana prima */
+  weekOf: (now: number, before: number) => `Questa settimana ${now} s, la settimana prima ${before} s`,
+  slower: 'più lento',
+  faster: 'più veloce',
   reset: 'Azzera i numeri',
   resetDone: 'Numeri azzerati. I voti restano sulle risposte.'
 }

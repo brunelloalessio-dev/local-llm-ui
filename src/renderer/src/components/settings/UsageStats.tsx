@@ -3,6 +3,7 @@ import { FEEDBACK_REASONS } from '../../../../shared/feedback'
 import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
 import { UsageDays } from './UsageDays'
+import { WeekTimesLine } from './WeekTimesLine'
 import { useSettingsForm } from './settingsState'
 
 /**
@@ -58,6 +59,7 @@ export function UsageStats() {
                           ` · ${t.context}: ${t.contextOf(row.token, Math.round((row.token / form.numCtx) * 100))}`}
                       </span>
                     )}
+                    {row.week && <WeekTimesLine week={row.week} />}
                     {row.good + row.bad > 0 && (
                       <span className="block">
                         {t.votes}: {t.votesOf(row.good, row.bad)}

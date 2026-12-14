@@ -38,6 +38,9 @@ export const USAGE_KEEP_DAYS = 90
 /** Most answers kept in the usage log. */
 export const USAGE_LOG_MAX = 5000
 
+/** Answers a model needs in each of the two weeks before its times are compared. */
+export const USAGE_WEEK_MIN = 3
+
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
 /** Longest path of a folder an automation watches. */

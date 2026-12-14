@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { USAGE_LOG_MAX } from '../src/shared/limits'
-import { addUse, readUseLog, summarizeUse } from '../src/shared/usageStats'
+import { addUse, readUseLog, speedChange, summarizeUse } from '../src/shared/usageStats'
 
 const DAY = 86_400_000
 const now = 100 * DAY
@@ -61,4 +61,18 @@ test('the answers are counted per day, the last day last', () => {
   assert.equal(perDay.length, 30)
   assert.equal(perDay[29], 2)
   assert.equal(perDay[28], 1)
+})
+
+test('the seconds of this week are compared with the week before only with enough answers in both', () => {
+  const now = Date.UTC(2026, 11, 14)
+  const day = 86_400_000
+  const answers = (from: number, ms: number) =>
+    [0, 1, 2].map((index) => ({ at: now - from - index * day, model: 'm', ms, token: 0 }))
+  const log = [...answers(day, 14_000), ...answers(8 * day, 9_000)]
+  const row = summarizeUse(log, {}, now).rows[0]
+  assert.deepEqual(row.week, { now: 14, before: 9 })
+  assert.equal(speedChange(row.week!), 'slower')
+  assert.equal(speedChange({ now: 10, before: 11 }), null)
+  assert.equal(speedChange({ now: 5, before: 9 }), 'faster')
+  assert.equal(summarizeUse(answers(day, 14_000), {}, now).rows[0].week, undefined)
 })

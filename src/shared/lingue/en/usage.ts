@@ -14,6 +14,9 @@ export const usage = {
   votesNote: 'Votes count the answers whose chat is still here.',
   votesOf: (good: number, bad: number) => `${good} good · ${bad} to improve`,
   contextOf: (token: number, percent: number) => `${token} tokens (${percent}%)`,
+  weekOf: (now: number, before: number) => `This week ${now} s, the week before ${before} s`,
+  slower: 'slower',
+  faster: 'faster',
   reset: 'Reset the numbers',
   resetDone: 'Numbers reset. Votes stay on the answers.'
 }

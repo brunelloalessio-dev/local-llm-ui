@@ -2,7 +2,7 @@
  * What the computer remembers about how the models are used, to show a small summary in the Settings.
  * Only numbers: which model, when, how long it took and how full the context was. No text of any chat.
  */
-import { USAGE_DAYS, USAGE_KEEP_DAYS, USAGE_LOG_MAX } from './limits'
+import { USAGE_DAYS, USAGE_KEEP_DAYS, USAGE_LOG_MAX, USAGE_WEEK_MIN } from './limits'
 import type { FeedbackReason } from './feedback'
 import { isObject } from './validate'
 
@@ -35,6 +35,52 @@ type UseRow = {
   bad: number
   /** Why the answers marked `bad` were not good, when the person said it. */
   reasons: ReasonCount
+  /** Average seconds of the last seven days and of the seven before, when both have enough answers. */
+  week?: WeekTimes
+}
+
+/** The average seconds per answer of this week and of the week before. */
+export type WeekTimes = { now: number; before: number }
+
+/** A change of time smaller than this share is noise: a longer question takes longer. */
+const SPEED_CHANGE = 0.25
+
+/**
+ * Whether a model got noticeably slower or faster than the week before.
+ *
+ * @param week - the two averages
+ * @returns `slower`, `faster`, or null when the change is small
+ * @example speedChange({ now: 14, before: 9 }) // 'slower'
+ */
+export function speedChange(week: WeekTimes): 'slower' | 'faster' | null {
+  if (week.now > week.before * (1 + SPEED_CHANGE)) return 'slower'
+  if (week.now < week.before * (1 - SPEED_CHANGE)) return 'faster'
+  return null
+}
+
+/**
+ * The average seconds of one model in the last seven days and in the seven before.
+ *
+ * @param log - the entries, any order
+ * @param model - which model
+ * @param now - the current moment, in milliseconds
+ * @returns the two averages, or undefined when a week has fewer than `USAGE_WEEK_MIN` answers
+ */
+function weekTimes(log: UseEntry[], model: string, now: number): WeekTimes | undefined {
+  const weeks = [
+    { ms: 0, answers: 0 },
+    { ms: 0, answers: 0 }
+  ]
+  for (const entry of log) {
+    if (entry.model !== model) continue
+    const week = Math.floor((now - entry.at) / (7 * 86_400_000))
+    if (week !== 0 && week !== 1) continue
+    weeks[week].ms += entry.ms
+    weeks[week].answers += 1
+  }
+  if (weeks.some((week) => week.answers < USAGE_WEEK_MIN)) return undefined
+  const [current, before] = weeks.map((week) => Math.round(week.ms / week.answers / 100) / 10)
+  return { now: current, before }
 }
 
 /** What the screen shows. */
@@ -118,7 +164,8 @@ export function summarizeUse(log: UseEntry[], votes: ModelVotes, now: number): U
       token: sum?.counted ? Math.round(sum.token / sum.counted) : 0,
       good: votes[model]?.good ?? 0,
       bad: votes[model]?.bad ?? 0,
-      reasons: votes[model]?.reasons ?? {}
+      reasons: votes[model]?.reasons ?? {},
+      ...(sum ? { week: weekTimes(log, model, now) } : {})
     }
   })
   rows.sort((a, b) => b.answers - a.answers || a.model.localeCompare(b.model))
