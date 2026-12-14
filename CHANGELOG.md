@@ -2,6 +2,19 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.11.0 — 2026-12-14
+
+- **Schede di studio:** allega un documento e chiedi di ripassarlo o di farti un quiz: sotto la risposta arrivano domande e risposte, una alla volta, con «La sapevo» e «Da ripassare»; alla fine si ripassano solo quelle sbagliate.
+- **Avviso prima di un evento:** quando il modello propone un appuntamento per il Calendario, la scheda ha anche «Avviso» (15 minuti, un'ora o il giorno prima). Sul Mac sta nell'evento, su Windows nel file `.ics`.
+- **Voce naturale per «Leggi»:** in Impostazioni › Generali si può scaricare Piper (circa 300 MB, una volta sola), che legge le risposte sul computer con una voce più naturale, senza internet. Senza Piper resta la voce del sistema.
+- **Segnalibri in cima alla chat:** se la chat aperta ha messaggi con il segnalibro, una stella con il numero nella barra in alto li elenca e porta al messaggio.
+- **«Prova» accanto ai modelli installati:** dieci domande fisse dicono quante volte il modello sceglie lo strumento giusto e quanti secondi impiega.
+- **Tempi a confronto:** in «Come vanno i modelli» ogni modello dice i secondi di questa settimana e di quella prima, con «più lento» o «più veloce» quando cambia molto.
+- **Avviso di poca memoria:** prima di mandare, se il modello non è ancora caricato e il computer ha poca memoria libera, una riga lo dice.
+- **Automazioni puntuali:** il modello si carica due minuti prima di un'automazione, così la risposta parte all'ora giusta.
+- **Meno errori con gemma4:** quando Ollama non riesce a leggere una chiamata a uno strumento scritta dal modello, anche a metà risposta, Fioca riprova una volta e poi risponde senza strumenti, invece di mostrare un errore. Un indirizzo scritto nel messaggio si apre subito.
+- **«Riprova con» dopo errori con le foto** propone un modello più piccolo che vede le foto.
+
 ## 2.10.1 — 2026-12-14
 
 - **SearXNG:** se l'indirizzo scritto in Impostazioni › Modello non comincia con http:// o https://, un avviso dice che non verrà salvato.

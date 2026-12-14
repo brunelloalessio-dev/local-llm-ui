@@ -5,6 +5,24 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.11.0',
+      lines: [
+        { icon: 'steps', text: 'Attach a document and ask to review it: study cards come, one at a time.' },
+        {
+          icon: 'bell',
+          text: 'An event proposed for the Calendar can alert you before: 15 minutes, an hour or the day before.'
+        },
+        {
+          icon: 'quick',
+          text: '«Read aloud» under the answer, and a more natural voice to download in Settings › General.'
+        },
+        {
+          icon: 'search',
+          text: 'Bookmarks at the top of the chat, «Try» beside the models and this week’s times in «How the models are doing».'
+        }
+      ]
+    },
+    {
       v: '2.8.0',
       lines: [
         {
