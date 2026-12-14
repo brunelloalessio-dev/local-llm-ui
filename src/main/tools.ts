@@ -83,6 +83,7 @@ export class ToolError extends Error {
  * @param maxResults - cap on search results
  * @param signal - Stop kills the process
  * @param maxChars - cap on page text
+ * @param searxng - address of the person's SearXNG server, or '' for DuckDuckGo
  * @returns the tool's result
  * @throws {ToolError} on failure, timeout or abort
  */
@@ -92,7 +93,8 @@ export function runTool(
   args: Record<string, unknown>,
   maxResults: number,
   signal?: AbortSignal,
-  maxChars?: number
+  maxChars?: number,
+  searxng = ''
 ): Promise<ToolPayload> {
   if (signal?.aborted) return Promise.reject(new ToolError(computerTexts().errors.stopped, false))
   const script = scriptPath()
@@ -112,6 +114,7 @@ export function runTool(
       Math.max(1, Number.isFinite(requested) ? Math.round(requested) : maxResults)
     )
     payload.max_results = Math.min(payload.max_results as number, maxResults)
+    if (searxng) payload.searxng = searxng
     const timelimit = args.timelimit
     if (timelimit === 'd' || timelimit === 'w' || timelimit === 'm' || timelimit === 'y') {
       payload.timelimit = timelimit

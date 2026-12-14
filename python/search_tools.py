@@ -112,8 +112,64 @@ def article_date(value: Any) -> str:
     return ago.group(0) if ago else text[:40]
 
 
+def searxng_search(
+    base_url: str, query: str, n: int, timelimit: str | None, news: bool, language: str
+) -> list[dict[str, Any]]:
+    """Asks a SearXNG server of the person's own for results.
+
+    Args:
+        base_url: Address of the server, with no trailing slash (the app has already checked it).
+        query: Cleaned words to search for.
+        n: How many results to keep.
+        timelimit: "d", "w", "m" or "y", or None.
+        news: True to search the news category.
+        language: "it" or "en".
+
+    Returns:
+        Results in the same shape ddgs gives ("title", "href", "body", maybe "date" and "source"),
+        or an empty list if the server does not answer, so the caller can try DuckDuckGo.
+    """
+    import urllib.parse
+    import urllib.request
+
+    params = {"q": query, "format": "json", "language": language, "safesearch": "1"}
+    if news:
+        params["categories"] = "news"
+    ranges = {"d": "day", "w": "week", "m": "month", "y": "year"}
+    if timelimit in ranges:
+        params["time_range"] = ranges[timelimit]
+    request = urllib.request.Request(
+        f"{base_url}/search?{urllib.parse.urlencode(params)}", headers={"Accept": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            data = json.loads(response.read(2_000_000).decode("utf-8", "replace"))
+    # A server that is off or has JSON switched off must not stop the search: DuckDuckGo takes over.
+    except Exception:  # noqa: BLE001
+        return []
+    found = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(found, list):
+        return []
+    return [
+        {
+            "title": r.get("title"),
+            "href": r.get("url"),
+            "body": r.get("content"),
+            "date": r.get("publishedDate"),
+            "source": r.get("engine"),
+        }
+        for r in found[:n]
+        if isinstance(r, dict) and r.get("url")
+    ]
+
+
 def web_search(
-    query: str, max_results: int = 5, timelimit: str | None = None, news: bool = False, language: str = "it"
+    query: str,
+    max_results: int = 5,
+    timelimit: str | None = None,
+    news: bool = False,
+    language: str = "it",
+    searxng: str = "",
 ) -> dict[str, Any]:
     """Searches the web or the news with DuckDuckGo (ddgs).
 
@@ -123,13 +179,12 @@ def web_search(
         timelimit: "d", "w", "m" or "y" for the last day, week, month or year; None for any time.
         news: True to search the news first.
         language: "it" searches Italy first; anything else searches worldwide.
+        searxng: Address of the person's SearXNG server; "" to use DuckDuckGo only.
 
     Returns:
         {"query", "results"}, each result with "title", "url", "snippet" and, if known, "date" and
         "source". With no results there is also "nota", which tells the model what to try.
     """
-    from ddgs import DDGS
-
     n = max(1, min(int(max_results or 5), MAX_RESULTS_CAP))
     query = clean_query(query)
     if not query:
@@ -153,8 +208,13 @@ def web_search(
 
     results: list[dict[str, Any]] = []
     last_error = ""
+    if searxng:
+        results = searxng_search(searxng, query, n, timelimit, news, language)
     # Every news result has a date. If there is nothing there, search the web.
-    for engine in ("news", "text") if news else ("text",):
+    if not results:
+        # Only here: with a SearXNG server that answers, the ddgs library is not needed.
+        from ddgs import DDGS
+    for engine in () if results else ("news", "text") if news else ("text",):
         for index, attempt in enumerate(attempts):
             try:
                 results = list(getattr(DDGS(), engine)(**attempt) or [])
@@ -430,6 +490,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
             timelimit=request.get("timelimit"),
             news=request.get("notizie") is True,
             language=language,
+            searxng=str(request.get("searxng") or ""),
         )
     if cmd == "fetch_page":
         result = fetch_page(

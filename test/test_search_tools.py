@@ -200,5 +200,24 @@ class Redirects(unittest.TestCase):
         self.assertIsNotNone(search_tools.public_page_error("http://[::ffff:127.0.0.1]/"))
 
 
+class SearxngSearch(unittest.TestCase):
+    """The person's own SearXNG server goes first, and DuckDuckGo takes over if it is silent."""
+
+    def test_results_are_used_and_duckduckgo_is_left_alone(self):
+        body = b'{"results": [{"title": "T", "url": "https://a.example/", "content": "C", "engine": "x"}]}'
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = body
+        with mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            out = search_tools.web_search("gatti", searxng="http://casa:8080", news=True, timelimit="w")
+        self.assertEqual(out["results"][0]["url"], "https://a.example/")
+        url = opened.call_args[0][0].full_url
+        self.assertIn("categories=news", url)
+        self.assertIn("time_range=week", url)
+
+    def test_a_server_that_fails_gives_no_results_to_fall_back_on(self):
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("down")):
+            self.assertEqual(search_tools.searxng_search("http://casa:8080", "x", 3, None, False, "it"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

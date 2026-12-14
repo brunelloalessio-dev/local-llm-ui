@@ -131,6 +131,8 @@ export const CALENDAR_FREE_UNTIL = 20
 export const CALENDAR_FREE_MIN_MINUTES = 30
 /** Longest private calendar address. */
 export const CALENDAR_URL_MAX = 2000
+/** Longest SearXNG server address. */
+export const SEARXNG_URL_MAX = 2000
 
 /** Longest Telegram bot token kept (real ones are about 46 characters). */
 export const TELEGRAM_TOKEN_MAX = 200

@@ -176,7 +176,7 @@ export async function runToolCall(
     // A weak model rarely says what it reads the page for: the person's question stands in for it.
     const asked = [...conversation.messages].reverse().find((message) => message.role === 'user')?.content ?? ''
     const withFocus = name === 'fetch_page' && !args.cerca && asked ? { ...args, cerca: asked } : args
-    payload = await runTool(settings.pythonPath, name, withFocus, settings.maxResults, signal, pageLimit)
+    payload = await runTool(settings.pythonPath, name, withFocus, settings.maxResults, signal, pageLimit, settings.searxngUrl)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     payload = { error: message }

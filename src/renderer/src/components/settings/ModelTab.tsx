@@ -78,6 +78,15 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
               />
             </Field>
           )}
+          <Field label={t.server.searxng} hint={t.server.searxngNota}>
+            <input
+              value={form.searxngUrl || ''}
+              onChange={(event) => set('searxngUrl', event.target.value)}
+              className="field"
+              spellCheck={false}
+              placeholder="http://192.168.1.10:8080"
+            />
+          </Field>
         </SettingsGroup>
       ) : (
         <p className="px-1 text-xs leading-5 text-white/70">{t.server.soloComputer}</p>

@@ -119,6 +119,9 @@ export const impostazioni: Testi['impostazioni'] = {
     esce: 'This address is not your computer: your chats leave from here.',
     ollama: 'Ollama address',
     ollamaNota: 'Leave it as it is if Ollama is on this computer.',
+    searxng: 'SearXNG address',
+    searxngNota:
+      'Optional: your own SearXNG server (with the JSON format on) instead of DuckDuckGo. If it does not answer, DuckDuckGo is used.',
     soloComputer: 'Model address, key and Python can only be changed on the computer.'
   },
   stato: {

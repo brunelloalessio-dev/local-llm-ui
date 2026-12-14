@@ -117,6 +117,9 @@ export const impostazioni = {
     esce: 'Questo indirizzo non è il tuo computer: le chat escono da qui.',
     ollama: 'Indirizzo di Ollama',
     ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',
+    searxng: 'Indirizzo di SearXNG',
+    searxngNota:
+      'Facoltativo: un tuo server SearXNG (con il formato JSON acceso) al posto di DuckDuckGo. Se non risponde, si usa DuckDuckGo.',
     soloComputer: 'Indirizzo del modello, chiave e Python si cambiano solo sul computer.'
   },
   stato: {

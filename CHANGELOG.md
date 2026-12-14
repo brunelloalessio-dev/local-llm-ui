@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.9.0 — 2026-12-14
+
+- **Cerca con il tuo SearXNG:** in Impostazioni › Modello puoi scrivere l'indirizzo di un server SearXNG di casa (con il formato JSON acceso) e la ricerca web parte da lì invece che da DuckDuckGo. Se non risponde, si usa DuckDuckGo. L'indirizzo si cambia solo dal computer.
+
 ## 2.8.0 — 2026-12-14
 
 - **Meteo, cambi e Wikipedia con Web acceso:** il modello chiede il meteo a Open-Meteo, converte le valute con i tassi del giorno della BCE e legge l'inizio di una voce di Wikipedia, invece di andare a memoria. La fonte compare tra le fonti.

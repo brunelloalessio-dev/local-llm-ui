@@ -69,6 +69,8 @@ type Provider = 'ollama' | 'openai'
 /** The settings. ! Field names are stored on disk, and each needs its row in `CHECKS` (requests.ts). */
 export type Settings = {
   ollamaUrl: string
+  /** Address of the person's own SearXNG server; empty means DuckDuckGo. */
+  searxngUrl: string
   defaultModel: string
   numCtx: number
   temperature: number

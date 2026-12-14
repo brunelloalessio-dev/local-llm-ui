@@ -123,6 +123,41 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
 }
 
 /**
+ * Marking a reply: the vote, the version kept and the bookmark.
+ *
+ * @returns those handlers
+ */
+function replyMarkOps(): Partial<Record<OperationName, Handler>> {
+  return {
+    valutaRisposta: (body, caller) => {
+      const vote = body.vote === 'good' || body.vote === 'bad' ? body.vote : 'none'
+      const reason = FEEDBACK_REASONS.find((known) => known === body.reason)
+      rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote, reason)
+      return snapshot(caller)
+    },
+
+    tieniVersione: (body, caller) => {
+      // Only a whole number: anything else changes nothing.
+      // Not while the answer is being written: the swap would meet the text that is still coming in.
+      const chatId = boundedText(body.conversationId)
+      if (
+        typeof body.index === 'number' &&
+        Number.isInteger(body.index) &&
+        replyInProgress()?.conversationId !== chatId
+      )
+        keepVersion(chatId, boundedText(body.messageId), body.index)
+      return snapshot(caller)
+    },
+
+    segnaMessaggio: (body, caller) => {
+      // Only a real true: the string "false" must not count as a bookmark.
+      bookmarkMessage(boundedText(body.conversationId), boundedText(body.messageId), body.starred === true)
+      return snapshot(caller)
+    }
+  }
+}
+
+/**
  * Shortening a chat, deciding a proposal, and changing which chat is open or how it is answered.
  *
  * @returns those handlers
@@ -155,32 +190,6 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       if (chat?.repoId && caller.remoto && !getSettings().richiediCodice) return snapshot(caller)
       if (typeof body.tieni === 'boolean')
         decideMemory(boundedText(body.conversationId), boundedText(body.messageId), body.tieni)
-      return snapshot(caller)
-    },
-
-    valutaRisposta: (body, caller) => {
-      const vote = body.vote === 'good' || body.vote === 'bad' ? body.vote : 'none'
-      const reason = FEEDBACK_REASONS.find((known) => known === body.reason)
-      rateReply(boundedText(body.conversationId), boundedText(body.messageId), vote, reason)
-      return snapshot(caller)
-    },
-
-    tieniVersione: (body, caller) => {
-      // Only a whole number: anything else changes nothing.
-      // Not while the answer is being written: the swap would meet the text that is still coming in.
-      const chatId = boundedText(body.conversationId)
-      if (
-        typeof body.index === 'number' &&
-        Number.isInteger(body.index) &&
-        replyInProgress()?.conversationId !== chatId
-      )
-        keepVersion(chatId, boundedText(body.messageId), body.index)
-      return snapshot(caller)
-    },
-
-    segnaMessaggio: (body, caller) => {
-      // Only a real true: the string "false" must not count as a bookmark.
-      bookmarkMessage(boundedText(body.conversationId), boundedText(body.messageId), body.starred === true)
       return snapshot(caller)
     },
 
@@ -240,5 +249,5 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
  * @returns the handlers by operation name
  */
 export function chatOps(): Partial<Record<OperationName, Handler>> {
-  return { ...chatStoreOps(), ...chatAnswerOps(), ...projectOps(), ...cardOps() }
+  return { ...chatStoreOps(), ...chatAnswerOps(), ...replyMarkOps(), ...projectOps(), ...cardOps() }
 }

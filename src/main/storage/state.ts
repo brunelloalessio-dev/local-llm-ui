@@ -5,6 +5,7 @@ import { DEFAULT_MODEL, type PersistedState } from '../../shared/types'
 export let data: PersistedState = {
   settings: {
     ollamaUrl: 'http://127.0.0.1:11434',
+    searxngUrl: '',
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,

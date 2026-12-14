@@ -14,6 +14,7 @@ import {
   PROCEDURE_ID_MAX,
   AUTO_COPY_FOLDER_MAX,
   CALENDAR_URL_MAX,
+  SEARXNG_URL_MAX,
   TELEGRAM_TOKEN_MAX,
   TELEGRAM_USERS_MAX,
   MAX_ATTACHMENTS,
@@ -120,6 +121,7 @@ const isNotebookList: Check = (value) =>
 /** Every setting has its row: if a new one appears, the type check asks for it. */
 const CHECKS: Record<keyof Settings, Check> = {
   ollamaUrl: isString(2000),
+  searxngUrl: isString(SEARXNG_URL_MAX),
   defaultModel: isString(MODEL_NAME_MAX),
   numCtx: isNumber,
   temperature: isNumber,

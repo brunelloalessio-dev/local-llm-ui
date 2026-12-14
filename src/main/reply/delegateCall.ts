@@ -69,7 +69,7 @@ async function helperStep(call: OllamaToolCall, context: DelegateContext, pages:
   } else {
     try {
       const limit = pageChars(settings.numCtx, settings.provider === 'openai')
-      payload = await runTool(settings.pythonPath, name, args, settings.maxResults, signal, limit)
+      payload = await runTool(settings.pythonPath, name, args, settings.maxResults, signal, limit, settings.searxngUrl)
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       payload = { error: message }

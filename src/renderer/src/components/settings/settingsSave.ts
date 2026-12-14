@@ -52,6 +52,7 @@ export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFr
     ...rest,
     ...(digestOra === frame.digestAtOpen ? {} : { digestOra }),
     ollamaUrl: (form.ollamaUrl || '').trim(),
+    searxngUrl: (form.searxngUrl || '').trim(),
     openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
     apiKey: (form.apiKey || '').trim(),
     calendarUrl: (form.calendarUrl || '').trim(),

@@ -1,3 +1,4 @@
+import { searxngAddress } from '../../shared/searxng'
 import { feedUrl, savedCalendarUrl } from '../../shared/ics'
 import { linguaValida } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
@@ -39,6 +40,7 @@ export function acceptedPython(candidate: string, fallback: string): string {
 export function defaultSettings(): Settings {
   return {
     ollamaUrl: 'http://127.0.0.1:11434',
+    searxngUrl: '',
     defaultModel: DEFAULT_MODEL,
     numCtx: 16384,
     temperature: 0.4,
@@ -126,6 +128,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
   const calendarOn = process.platform === 'darwin' ? Boolean(src.calendarOn) : feedUrl(calendarUrl) !== null
   return {
     ollamaUrl: String(src.ollamaUrl || base.ollamaUrl).replace(/\/+$/, ''),
+    searxngUrl: searxngAddress(src.searxngUrl),
     defaultModel: String(src.defaultModel || base.defaultModel),
     numCtx: Number.isFinite(numCtx)
       ? Math.min(LIMITS.numCtxMax, Math.max(LIMITS.numCtxMin, Math.round(numCtx)))
