@@ -10,7 +10,7 @@ import { useAnswer } from './answerView'
 const STRONG = 'bg-white/10 text-white'
 
 /**
- * Under a finished answer: Copy and Retry stand out, then the three ways to redo the last one
+ * Under a finished answer: Copy and Retry stand out, Read aloud on the last one, then the three ways to redo the last one
  * (shorter, simpler, translated) and a menu with what is used less, grouped (share and export, vote, this chat).
  *
  * @returns the chips, or nothing while the answer is being written or it is empty
