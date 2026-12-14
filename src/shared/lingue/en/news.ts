@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.8.0',
+      lines: [
+        {
+          icon: 'cloud',
+          text: 'With Web on the model checks the weather, ECB exchange rates and Wikipedia instead of guessing.'
+        },
+        { icon: 'steps', text: 'Small models pick tools better: each one has an example to copy.' },
+        { icon: 'quick', text: 'After two errors in a row, “Try again with” a smaller model.' },
+        { icon: 'search', text: 'In Settings › Model you see how much memory the model takes, and free it.' }
+      ]
+    },
+    {
       v: '2.7.0',
       lines: [
         { icon: 'steps', text: 'The model picks one of your procedures by itself when the request matches it.' },

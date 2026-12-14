@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.8.0',
+      lines: [
+        {
+          icon: 'cloud',
+          text: 'Con Web acceso il modello guarda meteo, cambi della BCE e Wikipedia invece di andare a memoria.'
+        },
+        { icon: 'steps', text: 'I modelli piccoli scelgono meglio gli strumenti: ognuno ha un esempio da imitare.' },
+        { icon: 'quick', text: 'Dopo due errori di fila, «Riprova con» un modello più piccolo.' },
+        { icon: 'search', text: 'In Impostazioni › Modello vedi quanta memoria usa il modello, e la liberi.' }
+      ]
+    },
+    {
       v: '2.7.0',
       lines: [
         { icon: 'steps', text: 'Il modello sceglie da sé una tua procedura, se la richiesta le somiglia.' },

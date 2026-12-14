@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.8.0 — 2026-12-14
 
 - **Meteo, cambi e Wikipedia con Web acceso:** il modello chiede il meteo a Open-Meteo, converte le valute con i tassi del giorno della BCE e legge l'inizio di una voce di Wikipedia, invece di andare a memoria. La fonte compare tra le fonti.
 - **I modelli piccoli usano meglio gli strumenti:** ogni strumento ha un esempio di chiamata. Su una prova fissa di 28 domande, `qwen3.5:9b` ne azzecca 24 invece di 20.
