@@ -2,18 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.7.0 — 2026-12-14
 
-- **Modelli piccoli più affidabili con gli strumenti:** se scrivono la chiamata come testo invece di farla, Fioca la esegue lo stesso.
-- **Pagine lunghe lette meglio:** il modello riceve l'inizio e i paragrafi che parlano della domanda, non solo l'inizio.
-- **Calendario con indirizzo privato:** si leggono anche le ripetizioni come «l'ultimo venerdì del mese» o «l'ultimo giorno lavorativo», i giorni aggiunti a mano e gli spostamenti «da questo in poi».
-- **I modelli dicono se entrano:** in Impostazioni › Modello, accanto al peso, «Entra», «Al limite» o «Troppo grande» rispetto alla memoria del computer.
+- **Il modello sceglie da sé una procedura:** se la richiesta corrisponde a una delle tue procedure (quelle con la riga «a cosa serve»), la apre e la segue, e sopra la risposta lo dice.
+- **Il modello cerca nelle chat passate:** chiedi «cosa avevamo deciso per…?» e cerca nelle tue chat su questo computer, dicendo da quale viene. Solo con un modello che resta qui.
+- **Foto a un modello che non vede le immagini (Mac):** Fioca ne legge il testo sul computer e lo passa al modello, invece di un errore o di una risposta inventata.
 - **Le chat lunghe si riassumono da sole:** quando il contesto passa il 70%, finita la risposta Fioca riassume la parte vecchia e tiene intatti gli ultimi due scambi. Si spegne in Impostazioni › Modello.
 - **Avviso quando un modello sbaglia di fila:** dopo due errori di seguito nella stessa chat, un avviso suggerisce cosa provare.
-- **Foto a un modello che non vede le immagini (Mac):** Fioca ne legge il testo sul computer e lo passa al modello, invece di un errore o di una risposta inventata.
-- **Il modello cerca nelle chat passate:** chiedi «cosa avevamo deciso per…?» e cerca nelle tue chat su questo computer, dicendo da quale viene. Solo con un modello che resta qui.
-- **Il modello sceglie da sé una procedura:** se la richiesta corrisponde a una delle tue procedure (quelle con la riga «a cosa serve»), la apre e la segue, e sopra la risposta lo dice.
-- **Calendario con indirizzo privato:** un appuntamento ripetuto e poi spostato o annullato (per esempio una riunione settimanale spostata di un giorno) esce ora nel giorno giusto.
+- **I modelli dicono se entrano:** in Impostazioni › Modello, accanto al peso, «Entra», «Al limite» o «Troppo grande» rispetto alla memoria del computer.
+- **Modelli piccoli più affidabili con gli strumenti:** se scrivono la chiamata come testo invece di farla, Fioca la esegue lo stesso.
+- **Pagine lunghe lette meglio:** il modello riceve l'inizio e i paragrafi che parlano della domanda, non solo l'inizio.
+- **Calendario con indirizzo privato:** si leggono anche le ripetizioni come «l'ultimo venerdì del mese» o «l'ultimo giorno lavorativo», i giorni aggiunti a mano, gli spostamenti «da questo in poi» e un appuntamento ripetuto spostato o annullato (esce nel giorno giusto).
 - **Il menu dei modelli non mostra più quelli solo per la ricerca** (come `embeddinggemma`).
 - **Nelle Impostazioni**, Esc nel campo di ricerca prima lo svuota, poi chiude.
 
