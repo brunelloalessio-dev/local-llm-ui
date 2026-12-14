@@ -8,6 +8,8 @@ import type { ModelList } from '../shared/types'
 import { replyInProgress } from './chat'
 import { computerTexts } from './language'
 import { getSettings } from './store'
+import { videoMemory } from './setup'
+import { totalmem } from 'os'
 
 /**
  * Free space on the disk holding Ollama's models.
@@ -25,6 +27,17 @@ export async function spaceForModels(): Promise<number | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * The memory a model has to fit in: on a PC with an NVIDIA card its video memory, on a Mac (where
+ * memory is shared) and elsewhere the computer's.
+ *
+ * @returns bytes
+ */
+async function memoryForModels(): Promise<number> {
+  const videoGb = await videoMemory()
+  return videoGb ? videoGb * 1024 ** 3 : totalmem()
 }
 
 /**
@@ -55,7 +68,7 @@ export async function listModels(): Promise<ModelList> {
       }))
       .filter((entry) => entry.nome)
       .sort((a, b) => b.byte - a.byte)
-    return { locale: true, modelli, liberoByte: await spaceForModels() }
+    return { locale: true, modelli, liberoByte: await spaceForModels(), memoriaByte: await memoryForModels() }
   } catch {
     return { locale: true, modelli: [], liberoByte: null }
   }

@@ -31,7 +31,13 @@ export type SetupState = {
 type InstalledModel = { nome: string; byte: number; nuvola: boolean; inUso: boolean }
 
 /** What the settings show to manage models. `locale` is false when they are not on this disk. */
-export type ModelList = { locale: boolean; modelli: InstalledModel[]; liberoByte: number | null }
+export type ModelList = {
+  locale: boolean
+  modelli: InstalledModel[]
+  liberoByte: number | null
+  /** The memory a model must fit in: the video card's when it can be read, otherwise the computer's. */
+  memoriaByte?: number | null
+}
 
 /** Result of the trial question to the model. */
 export type TrialResult = { ok: boolean; secondi: number; testo?: string; errore?: string }

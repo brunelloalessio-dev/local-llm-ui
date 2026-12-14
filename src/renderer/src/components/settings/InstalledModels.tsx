@@ -52,7 +52,7 @@ export function InstalledModels() {
         </p>
         <ul className="mt-2 divide-y divide-white/10">
           {list.modelli.map((model) => (
-            <InstalledModelRow key={model.nome} model={model} />
+            <InstalledModelRow key={model.nome} model={model} memory={list.memoriaByte} />
           ))}
         </ul>
         {error && <p className="mt-1 text-xs text-red-300">{error}</p>}

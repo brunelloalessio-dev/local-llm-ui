@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **I modelli dicono se entrano:** in Impostazioni › Modello, accanto al peso, «Entra», «Al limite» o «Troppo grande» rispetto alla memoria del computer.
 - **Le chat lunghe si riassumono da sole:** quando il contesto passa il 70%, finita la risposta Fioca riassume la parte vecchia e tiene intatti gli ultimi due scambi. Si spegne in Impostazioni › Modello.
 - **Avviso quando un modello sbaglia di fila:** dopo due errori di seguito nella stessa chat, un avviso suggerisce cosa provare.
 - **Foto a un modello che non vede le immagini (Mac):** Fioca ne legge il testo sul computer e lo passa al modello, invece di un errore o di una risposta inventata.

@@ -52,7 +52,7 @@ let videoCard: Promise<number | null> | null = null
  *
  * @returns gigabytes, or null if unknown
  */
-function videoMemory(): Promise<number | null> {
+export function videoMemory(): Promise<number | null> {
   if (process.platform === 'darwin') return Promise.resolve(null)
   videoCard ??= run('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], 4000).then(
     (result) => {
