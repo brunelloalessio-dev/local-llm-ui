@@ -4,13 +4,26 @@
     "src/renderer/public/sw.js",
     "scripts/*.mjs",
     "test/*.test.ts",
-    "e2e/*.spec.ts"
+    "e2e/*.spec.ts",
+    "scripts/profileHook.js"
   ],
   "ignoreBinaries": [
     "swiftc",
     "openssl",
     "dns-sd",
-    "hdiutil"
+    "hdiutil",
+    "sips",
+    "iconutil",
+    "swift",
+    "afplay"
   ],
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "playwright"
+  ],
+  "ignoreIssues": {
+    "src/shared/operations.ts": [
+      "exports"
+    ]
+  }
 }

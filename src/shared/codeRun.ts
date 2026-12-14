@@ -23,9 +23,6 @@ export type CodeResult = {
   ms: number
 }
 
-/** The languages a card can run. Python is the one of the Settings; JavaScript runs inside Fioca. */
-export type CodeLanguage = 'python' | 'javascript'
-
 /** The card as it is saved on the answer that proposed the code. */
 export type CodeOnMessage = {
   code: string
