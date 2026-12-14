@@ -34,6 +34,9 @@ test('the arguments are checked only on a call', () => {
   assert.deepEqual(count, { right: 1, acceptable: 0, wrong: 1, badArgs: 1 })
 })
 
+/** Tools only a Mac offers, because the Reminders app is only there: GitHub runs this on Linux and Windows too. */
+const ELSEWHERE_MISSING = process.platform === 'darwin' ? [] : ['proponi_promemoria']
+
 test('every right answer of the trial is a tool the app offers', () => {
   savePrompt(TRIAL_PROCEDURE)
   const request = { mode: 'chat', webSearch: true, model: 'qwen3.5:9b' } as ChatStart
@@ -44,7 +47,8 @@ test('every right answer of the trial is a tool the app offers', () => {
     (tool) => tool.function.name
   )
   for (const item of TRIAL_CASES) {
-    for (const name of item.expect) if (name !== null) assert.ok(names.includes(name), `${name} is not offered`)
+    for (const name of item.expect)
+      if (name !== null && !ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
   }
   assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 30)
   // Weather, rates and Wikipedia go online: with Web off they are not offered.
@@ -61,7 +65,7 @@ test('each example names a real tool, never repeats a question of the trial, and
   const tools = replyTools({ ...live, calendar: null, reminders: null, events: true }, getSettings())
   const names = tools.map((tool) => tool.function.name)
   for (const [name, example] of Object.entries(TOOL_EXAMPLES)) {
-    assert.ok(names.includes(name), `${name} is not offered`)
+    if (!ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
     for (const item of TRIAL_CASES) assert.ok(!example.includes(item.question), `${name} repeats «${item.question}»`)
   }
   const sums = tools.find((tool) => tool.function.name === 'calcola')
