@@ -7,11 +7,10 @@ test('the chat speaks English: toolbar, answer, find and the empty chat', async 
   const { window, ollama } = fioca
   await expect(window.getByText('Una lente raccoglie la luce')).toBeVisible()
   await expect(window.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
-  for (const name of ['Copy', 'Retry', 'Rewrite', 'More']) {
+  for (const name of ['Copy', 'Read aloud', 'Retry', 'Rewrite', 'More']) {
     await expect(window.getByRole('button', { name, exact: true })).toBeVisible()
   }
   await window.getByRole('button', { name: 'More', exact: true }).click()
-  await expect(window.getByRole('menuitem', { name: 'Read aloud', exact: true })).toBeVisible()
   await window.getByRole('menuitem', { name: 'Share and export' }).click()
   for (const name of ['Share', 'Export .md', 'Export the chat (.md)', 'Export the chat (.pdf)']) {
     await expect(window.getByRole('menuitem', { name, exact: true })).toBeVisible()

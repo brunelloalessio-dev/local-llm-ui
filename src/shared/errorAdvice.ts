@@ -107,3 +107,56 @@ export function failuresInARow(messages: { role: string; error?: string; modello
   }
   return count
 }
+
+/** The kinds of request that can be told apart without reading them. */
+export type RequestKind = 'photo' | 'document' | 'long'
+
+/** A message this long is a long request: models fail on size first. */
+const LONG_REQUEST = 4000
+
+type Turn = {
+  role: string
+  content?: string
+  error?: string
+  modello?: string
+  images?: string[]
+  documento?: unknown
+  documenti?: unknown[]
+}
+
+/**
+ * What kind of request a message of the person is, when it is one that stands out.
+ *
+ * @param message - the message
+ * @returns the kind, or null for an ordinary text
+ */
+function kindOf(message: Turn | undefined): RequestKind | null {
+  if (!message || message.role !== 'user') return null
+  if (message.images?.length) return 'photo'
+  if (message.documento || message.documenti?.length) return 'document'
+  return (message.content?.length ?? 0) > LONG_REQUEST ? 'long' : null
+}
+
+/**
+ * The kind of request that failed on the last answer and had failed before in the same chat with the
+ * same model: the card then says the model struggles with that kind.
+ *
+ * @param messages - the messages of the chat
+ * @param model - the model of the chat now
+ * @returns the kind, or null when the last error is the first of its kind
+ * @example sameKindFailedBefore(messages, 'gemma4') // 'photo'
+ */
+export function sameKindFailedBefore(messages: Turn[], model: string): RequestKind | null {
+  const failed = (index: number): RequestKind | null => {
+    const answer = messages[index]
+    if (answer?.role !== 'assistant' || !answer.error || errorKind(answer.error) === 'offline') return null
+    if (answer.modello && answer.modello !== model) return null
+    return kindOf(messages[index - 1])
+  }
+  const last = failed(messages.length - 1)
+  if (!last) return null
+  for (let index = messages.length - 3; index >= 1; index--) {
+    if (failed(index) === last) return last
+  }
+  return null
+}

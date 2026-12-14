@@ -1,3 +1,4 @@
+import { readAloud } from '../../readAloud'
 import { copyText } from './share'
 import { moreItems } from './moreItems'
 import { RetryMenu } from './RetryMenu'
@@ -31,6 +32,11 @@ export function AnswerToolbar() {
       >
         {copied ? labels.copied : labels.copy}
       </button>
+      {canRetry && latest && 'speechSynthesis' in window && (
+        <button type="button" className={CHIP} onClick={() => readAloud(view.message.id, shown.content, view.language)}>
+          {view.reading ? labels.stop : labels.read}
+        </button>
+      )}
       {canRetry && <RetryMenu />}
       {canRetry && latest && <RewriteChips />}
       <ToolbarMenu label={shared ? labels.copied : labels.more} items={others} />

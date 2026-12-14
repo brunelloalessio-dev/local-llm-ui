@@ -3,6 +3,7 @@ import {
   errorActions,
   errorKind,
   failuresInARow,
+  sameKindFailedBefore,
   FAILURES_IN_A_ROW,
   type ErrorAction
 } from '../../../../shared/errorAdvice'
@@ -33,6 +34,7 @@ export function ErrorCard() {
   const struggling =
     live && kind !== 'offline' && failuresInARow(conversation?.messages ?? [], model) >= FAILURES_IN_A_ROW
   const smaller = struggling ? smallerModel(status, model, Boolean(conversation?.repoId)) : null
+  const sameKind = live ? sameKindFailedBefore(conversation?.messages ?? [], model) : null
   const run: Record<ErrorAction, () => void> = {
     retry: () => commands.onRetryLast(),
     newChat: commands.onNew,
@@ -50,6 +52,7 @@ export function ErrorCard() {
       {live && (
         <p className="mt-1 text-xs leading-5 text-white/70">
           <span className="text-white/70">{t.whatToDo}:</span> {t.advice[kind]}
+          {sameKind && <span className="block">{t.kindFailed[sameKind]}</span>}
         </p>
       )}
       {(actions.length > 0 || smaller) && (

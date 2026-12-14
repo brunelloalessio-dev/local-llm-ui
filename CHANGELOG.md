@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.10.0 — 2026-12-14
+
+- **Leggi ad alta voce con un tasto:** sotto l'ultima risposta c'è «Leggi» (poi «Stop»), con la voce del sistema, invece di cercarlo nel menu.
+- **Quando una richiesta dello stesso tipo era già fallita:** se con lo stesso modello era già fallita una richiesta con foto, con documento o un messaggio molto lungo, la scheda dell'errore lo dice.
+
 ## 2.9.1 — 2026-12-14
 
 - **Calendario privato:** un appuntamento annuale con solo il giorno del mese (per esempio «il 15») ora si ripete ogni mese, come dice lo standard, invece di restare nel mese d'inizio.

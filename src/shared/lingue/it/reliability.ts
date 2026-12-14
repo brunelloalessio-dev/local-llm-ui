@@ -19,6 +19,12 @@ export const reliability = {
   },
   /** @param model The smaller model the answer is redone with. */
   retrySmaller: (model: string) => `Riprova con ${model}`,
+  /** Said under an error when a request of this kind had already failed in the chat. */
+  kindFailed: {
+    photo: 'Anche una richiesta con una foto era già fallita con questo modello.',
+    document: 'Anche una richiesta con un documento era già fallita con questo modello.',
+    long: 'Anche un messaggio così lungo era già fallito con questo modello.'
+  },
   recheck: 'Ricontrolla',
   whyBad: 'Cosa non andava?',
   reasons: {

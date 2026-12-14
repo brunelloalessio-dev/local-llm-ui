@@ -1,6 +1,5 @@
 // The lines of the «More» menu under an answer: the frequent ones in sight, the rest in three groups.
 import { branchBlocked } from '../../../../shared/summary'
-import { readAloud } from '../../readAloud'
 import type { useAnswer } from './answerView'
 import { chatText } from './messages'
 import { DECISIONS_PANEL, READING_PREFIX } from './revisionOpen'
@@ -169,20 +168,12 @@ function chatItems(view: View): ToolbarItem[] {
  * @returns the first level, with its groups
  */
 export function moreItems(view: View, setShared: (text: 'Copiato') => void): ToolbarItem[] {
-  const { labels, message, canRetry, latest, reading, shown } = view
+  const { labels, message, canRetry, latest, shown } = view
   const again = canRetry && latest
   return [
     // * Only for an answer long enough to be worth a page of its own.
     ...(shown.content.length > READING_MIN
       ? [{ label: labels.readingMode, onPick: () => view.openPanel(READING_PREFIX + message.id) }]
-      : []),
-    ...(again
-      ? [
-          {
-            label: reading ? labels.stop : labels.read,
-            onPick: () => readAloud(message.id, shown.content, view.language)
-          }
-        ]
       : []),
     {
       label: message.starred ? labels.unbookmark : labels.bookmark,

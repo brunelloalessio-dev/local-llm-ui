@@ -47,3 +47,13 @@ test('errors in a row count only for the model of the chat, and stop at a good a
   assert.equal(failuresInARow([failed('altro'), user, failed('m')], 'm'), 1)
   assert.equal(failuresInARow([], 'm'), 0)
 })
+
+test('a kind of request that failed before with the same model is named', async () => {
+  const { sameKindFailedBefore } = await import('../src/shared/errorAdvice')
+  const photo = { role: 'user', images: ['x'] }
+  const fail = { role: 'assistant', error: 'timeout', modello: 'm' }
+  assert.equal(sameKindFailedBefore([photo, fail, photo, fail], 'm'), 'photo')
+  assert.equal(sameKindFailedBefore([photo, fail], 'm'), null)
+  assert.equal(sameKindFailedBefore([photo, fail, { role: 'user', content: 'ciao' }, fail], 'm'), null)
+  assert.equal(sameKindFailedBefore([photo, fail, photo, fail], 'altro'), null)
+})
