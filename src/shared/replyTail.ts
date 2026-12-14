@@ -1,6 +1,28 @@
 import { isObject } from './validate'
 
 /**
+ * The shape of the answer, given to Ollama as `format`: the model can then only write this JSON.
+ * The checks in {@link readReplyTail} stay, for servers that ignore it.
+ */
+export const REPLY_TAIL_SCHEMA = {
+  type: 'object',
+  properties: {
+    memoria: {
+      type: 'array',
+      maxItems: 2,
+      items: {
+        type: 'object',
+        properties: { frase: { type: 'string' }, fonte: { type: 'string' } },
+        required: ['frase', 'fonte']
+      }
+    },
+    seguiti: { type: 'array', maxItems: 3, items: { type: 'string' } },
+    titolo: { type: 'string' }
+  },
+  required: ['memoria', 'seguiti', 'titolo']
+}
+
+/**
  * Reads the JSON the model writes after an answer: facts to remember, follow-up
  * questions and the chat title.
  *

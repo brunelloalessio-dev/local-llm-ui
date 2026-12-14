@@ -2,7 +2,7 @@ import type { NoteCleanupResult } from '../shared/types'
 import { externalService } from '../shared/modelLocation'
 import { baseNotebook } from '../shared/notebooks'
 import { NOTE_TIDY_MIN_LINES } from '../shared/limits'
-import { noteLines, parseNoteChanges, NOTE_CHANGES_MAX } from '../shared/noteCleanup'
+import { noteLines, parseNoteChanges, NOTE_CHANGES_MAX, NOTE_CHANGES_SCHEMA } from '../shared/noteCleanup'
 import { computerTexts } from './language'
 import { askOnce } from './ollama'
 import { getSettings, updateSettings } from './store'
@@ -35,7 +35,8 @@ export async function proposeNoteCleanup(): Promise<NoteCleanupResult> {
       settings.defaultModel,
       CLEANUP_PROMPT,
       lines.map((line, index) => `${index + 1}. ${line}`).join('\n'),
-      AbortSignal.timeout(180_000)
+      AbortSignal.timeout(180_000),
+      NOTE_CHANGES_SCHEMA
     )
     // askOnce gives an empty text when the server answers with an error: that is not "nothing to tidy".
     if (!raw.trim()) return { ok: false, errore: computerTexts().errors.noteFailed }

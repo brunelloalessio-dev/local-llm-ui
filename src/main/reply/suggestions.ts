@@ -1,4 +1,4 @@
-import { readReplyTail } from '../../shared/replyTail'
+import { REPLY_TAIL_SCHEMA, readReplyTail } from '../../shared/replyTail'
 import { computerTexts } from '../language'
 import { notebookNote } from '../../shared/notebooks'
 import type { Conversation } from '../../shared/types'
@@ -47,7 +47,8 @@ export async function suggest(
       conversation.model,
       TAIL_PROMPT,
       `Nota già salvata:\n${note || '(vuota)'}\n\nMessaggio:\n${question.slice(0, 1000)}\n\nRisposta:\n${answer.slice(0, 2500)}`,
-      signal
+      signal,
+      REPLY_TAIL_SCHEMA
     )
     if (signal.aborted) return
     // Read the chat again: it may have moved on while the model was working.

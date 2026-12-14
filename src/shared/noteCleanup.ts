@@ -14,6 +14,20 @@ export const NOTE_CHANGES_MAX = 8
 const NOTE_LINE_MAX = 300
 
 /**
+ * The shape of the answer, given to Ollama as `format`. The checks in {@link parseNoteChanges} stay:
+ * a schema says the numbers are integers, not that the lines exist.
+ */
+export const NOTE_CHANGES_SCHEMA = {
+  type: 'array',
+  maxItems: NOTE_CHANGES_MAX,
+  items: {
+    type: 'object',
+    properties: { togli: { type: 'array', items: { type: 'integer' } }, scrivi: { type: 'string' } },
+    required: ['togli', 'scrivi']
+  }
+}
+
+/**
  * The lines of a note that count: trimmed, without the empty ones.
  *
  * @param note - the note as written

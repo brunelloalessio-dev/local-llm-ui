@@ -375,6 +375,8 @@ export async function unloadModel(settings: Settings, model: string): Promise<vo
  * @param system - instructions
  * @param user - the content
  * @param signal - aborts it
+ * @param format - a JSON schema the answer must follow, for the requests that read JSON. Only Ollama
+ *   gets it; a server that refuses it is asked again without, so the prompt alone still works.
  * @returns the reply text, empty if the server answers with an error
  */
 export async function askOnce(
@@ -382,27 +384,33 @@ export async function askOnce(
   model: string,
   system: string,
   user: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  format?: Record<string, unknown>
 ): Promise<string> {
   if (settings.provider === 'openai') return askOpenAi(settings, model, system, user, signal)
   const root = settings.ollamaUrl.replace(/\/+$/, '')
-  const response = await fetch(`${root}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      stream: false,
-      think: false,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user }
-      ],
-      // ! Same num_ctx as the chat: if it changes, Ollama reloads the model. keep_alive does not.
-      options: { temperature: 0.3, num_ctx: settings.numCtx },
-      keep_alive: ollamaKeepAlive(settings.modelStay)
-    }),
-    signal
-  })
+  const body = {
+    model,
+    stream: false,
+    think: false,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user }
+    ],
+    // ! Same num_ctx as the chat: if it changes, Ollama reloads the model. keep_alive and format do not.
+    options: { temperature: 0.3, num_ctx: settings.numCtx },
+    keep_alive: ollamaKeepAlive(settings.modelStay)
+  }
+  const post = (extra: object) =>
+    fetch(`${root}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...body, ...extra }),
+      signal
+    })
+  let response = await post(format ? { format } : {})
+  // * An older server, or a model it runs without grammars, may refuse the schema: the prompt still asks for JSON.
+  if (!response.ok && format) response = await post({})
   if (!response.ok) return ''
   const data = (await response.json()) as { message?: { content?: string } }
   return data.message?.content || ''

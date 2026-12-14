@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Titolo, seguiti e riordino della nota più sicuri con Ollama:** il modello non può più rispondere con un JSON rotto, che prima li faceva sparire senza dire niente.
+
 ## 2.7.0 — 2026-12-14
 
 - **Il modello sceglie da sé una procedura:** se la richiesta corrisponde a una delle tue procedure (quelle con la riga «a cosa serve»), la apre e la segue, e sopra la risposta lo dice.
