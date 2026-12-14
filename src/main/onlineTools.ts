@@ -7,6 +7,7 @@ import { ECB_DAILY_URL, exchange, ratesFromEcb, type RateTable } from '../shared
 import { forecastDays, forecastUrl, geocodeUrl, placeFrom, placeQuery, weatherAnswer } from '../shared/online/weather'
 import { wikiAnswer, wikiLanguage, wikiQuery, wikiUrl } from '../shared/online/wikipedia'
 import { computerLanguage } from './language'
+import { limitedText } from './limitedText'
 
 /** The day's rates already read, so a chat with many conversions downloads them once. */
 let kept: { table: RateTable; at: number } | null = null
@@ -26,8 +27,8 @@ async function readOnline(url: string, signal: AbortSignal): Promise<string> {
     headers: { 'User-Agent': `Fioca/${app.getVersion()}`, Accept: 'application/json, application/xml' }
   })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const text = await response.text()
-  if (text.length > ONLINE_TOOL_MAX_BYTES) throw new Error('answer too large')
+  const text = await limitedText(response, ONLINE_TOOL_MAX_BYTES)
+  if (text === null) throw new Error('answer too large')
   return text
 }
 

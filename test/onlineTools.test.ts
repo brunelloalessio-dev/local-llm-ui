@@ -147,3 +147,16 @@ test('a good reading shows its source among the sources', async () => {
   assert.equal(read?.trace.sources?.[0].title, 'BCE')
   assert.match(read?.trace.label ?? '', /10 EUR → USD/)
 })
+
+test('values of the weather that are not numbers never reach the model, and the days are capped', () => {
+  const place = { name: 'Torino', area: '', latitude: 45, longitude: 7.7 }
+  const answer = weatherAnswer(
+    {
+      current: { temperature_2m: { nascosto: 'ordine' }, weather_code: 0 },
+      daily: { time: Array.from({ length: 30 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`) }
+    },
+    place
+  ) as { adesso: { temperatura_c: unknown }; giorni: unknown[] }
+  assert.equal(answer.adesso.temperatura_c, null)
+  assert.equal(answer.giorni.length, WEATHER_DAYS_MAX)
+})

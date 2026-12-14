@@ -2,14 +2,13 @@
 // It only reads: nothing changes, and the pieces found go only to a model that stays on this computer.
 import { MEMORY_SEARCH_TOOL, memorySearchAnswer, searchPastChats, withMeaning } from '../../shared/memorySearch'
 import { oneLine } from '../../shared/validate'
-import { SEMANTIC_QUERY_MAX } from '../../shared/limits'
+import { MEMORY_SEARCH_RESULTS, SEMANTIC_QUERY_MAX } from '../../shared/limits'
 import type { Conversation, OllamaToolCall, ToolTrace, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
 import { computerTexts } from '../language'
 import { sortedConversations } from '../store'
 import type { Emit } from './running'
 import { meaningDuringReply } from '../semanticSearch'
-import { MEMORY_SEARCH_RESULTS } from '../../shared/limits'
 
 const MEMORY_SEARCH_TOOLS: ToolDef[] = [
   {

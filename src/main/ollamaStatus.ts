@@ -1,7 +1,9 @@
 // What the model server offers right now: installed and loaded models, their weight and the memory
 // of the computer, so a screen can say how full it is and which smaller model could take over.
 import { totalmem } from 'os'
+import { isLocalOllama } from '../shared/download'
 import { isEmbeddingModel } from '../shared/semantic'
+import { isObject } from '../shared/validate'
 import type { OllamaStatus, Settings } from '../shared/types'
 import { computerTexts } from './language'
 import { openAiStatus } from './openaiCompat'
@@ -11,6 +13,24 @@ type Listed = { name?: string; model?: string; size?: number; remote_model?: str
 
 /** A model's name: the API uses either field. */
 const nameOf = (model: Listed): string => model.name || model.model || ''
+
+/**
+ * The models of an answer of Ollama, keeping only the fields of the right type: the answer is not trusted.
+ *
+ * @param body - the JSON of `/api/tags` or `/api/ps`
+ * @returns the models, empty when the answer has another shape
+ */
+function listedOf(body: unknown): Listed[] {
+  const models = isObject(body) && Array.isArray(body.models) ? body.models.filter(isObject) : []
+  const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
+  return models.map((model) => ({
+    name: text(model.name),
+    model: text(model.model),
+    size: typeof model.size === 'number' && Number.isFinite(model.size) && model.size >= 0 ? model.size : undefined,
+    remote_model: text(model.remote_model),
+    remote_host: text(model.remote_host)
+  }))
+}
 
 /**
  * What the model server offers right now. Never throws: problems end up in `error`.
@@ -35,7 +55,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
         error: computerTexts().errors.ollamaTags(tagsRes.status)
       }
     }
-    const listed = ((await tagsRes.json()) as { models?: Listed[] }).models || []
+    const listed = listedOf(await tagsRes.json())
     // A model that only makes numbers for search is not one to chat with.
     const models = listed.map(nameOf).filter((name) => name && !isEmbeddingModel(name))
     const remote = listed
@@ -48,7 +68,7 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
         .filter((m) => typeof m.size === 'number' && !m.remote_model && !m.remote_host && nameOf(m))
         .map((m) => [nameOf(m), m.size as number])
     )
-    const running = psRes.ok ? ((await psRes.json()) as { models?: Listed[] }).models || [] : []
+    const running = psRes.ok ? listedOf(await psRes.json()) : []
     const loaded = running.flatMap((m) => [m.name, m.model].filter((v): v is string => Boolean(v)))
     const inMemory = running.reduce((sum, m) => sum + (typeof m.size === 'number' ? m.size : 0), 0)
     return {
@@ -59,7 +79,8 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       gestisceMemoria: true,
       sizes,
       inMemory,
-      memory: totalmem()
+      // ! Only the memory of this computer is known: with Ollama elsewhere it would be the wrong one.
+      ...(isLocalOllama(root) ? { memory: totalmem() } : {})
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

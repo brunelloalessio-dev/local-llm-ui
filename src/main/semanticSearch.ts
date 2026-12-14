@@ -6,6 +6,7 @@ import { join } from 'path'
 import { totalmem } from 'os'
 import { SEMANTIC_BATCH, SEMANTIC_QUERY_MAX } from '../shared/limits'
 import { externalService } from '../shared/modelLocation'
+import { isLocalOllama } from '../shared/download'
 import {
   chatEmbeddingText,
   DOCUMENT_PREFIX,
@@ -200,6 +201,8 @@ export async function meaningDuringReply(query: string): Promise<string[]> {
   const known = current()
   if (building || !Object.keys(known).length) return []
   const root = settings.ollamaUrl.replace(/\/+$/, '')
+  // ! The room is measured on this computer's memory: with Ollama elsewhere it cannot be known.
+  if (!isLocalOllama(root)) return []
   try {
     const { loaded, embedder } = await memoryNow(root)
     if (!roomBeside(loaded, embedder, totalmem())) return []

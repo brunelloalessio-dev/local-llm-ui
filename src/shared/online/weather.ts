@@ -136,7 +136,7 @@ const at = (list: unknown, index: number): number | null =>
 export function weatherAnswer(data: unknown, place: Place): Record<string, unknown> | null {
   if (!isObject(data) || !isObject(data.daily) || !Array.isArray(data.daily.time)) return null
   const daily = data.daily
-  const days = data.daily.time.filter((day): day is string => typeof day === 'string')
+  const days = data.daily.time.slice(0, WEATHER_DAYS_MAX).map((day) => oneLine(day, 20))
   const now = isObject(data.current) ? data.current : null
   return {
     luogo: [place.name, place.area].filter(Boolean).join(', '),
@@ -145,10 +145,10 @@ export function weatherAnswer(data: unknown, place: Place): Record<string, unkno
           adesso: {
             ora_locale: oneLine(now.time, 20),
             cielo: skyOf(now.weather_code),
-            temperatura_c: now.temperature_2m,
-            percepita_c: now.apparent_temperature,
-            umidita_percento: now.relative_humidity_2m,
-            vento_kmh: now.wind_speed_10m
+            temperatura_c: at([now.temperature_2m], 0),
+            percepita_c: at([now.apparent_temperature], 0),
+            umidita_percento: at([now.relative_humidity_2m], 0),
+            vento_kmh: at([now.wind_speed_10m], 0)
           }
         }
       : {}),
