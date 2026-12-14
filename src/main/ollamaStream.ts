@@ -258,6 +258,9 @@ export function brokenToolCall(refusal: string): boolean {
   return /invalid arguments in call to tool/i.test(refusal)
 }
 
+/** A tool call the model wrote that Ollama could not read, reported half way through the stream. */
+class BrokenCallError extends Error {}
+
 /**
  * Folds one line of the stream into the answer so far. A blank or broken line changes nothing.
  *
@@ -274,7 +277,10 @@ function consumeStreamLine(line: string, acc: StreamAccum, handlers: StreamHandl
   } catch {
     return
   }
-  if (obj.error) throw new Error(explainOllamaError(500, obj.error))
+  if (obj.error) {
+    const readable = explainOllamaError(500, obj.error)
+    throw brokenToolCall(obj.error) ? new BrokenCallError(readable) : new Error(readable)
+  }
   const delta = obj.message?.content || ''
   const thought = obj.message?.thinking || ''
   if (thought) {
@@ -347,6 +353,30 @@ export async function streamOllama(
   tools: ToolDef[] | null,
   handlers: StreamHandlers
 ): Promise<StreamResult> {
-  const stream = await openOllamaChat(settings, model, system, messages, tools, handlers.signal)
-  return readOllamaStream(stream, handlers)
+  let offered = tools
+  // The same error can also arrive inside the stream, after the request was accepted: it gets the same
+  // second try and then the answer without tools, as long as no word of the answer reached the screen.
+  for (let attempt = 0; ; attempt++) {
+    const stream = await openOllamaChat(settings, model, system, messages, offered, handlers.signal)
+    const seen = { content: false, thinking: false }
+    const watched: StreamHandlers = {
+      signal: handlers.signal,
+      onContent: (delta) => {
+        seen.content ||= delta.length > 0
+        handlers.onContent(delta)
+      },
+      onThinking: (delta) => {
+        seen.thinking ||= delta.length > 0
+        handlers.onThinking(delta)
+      }
+    }
+    try {
+      return await readOllamaStream(stream, watched)
+    } catch (error) {
+      if (!(error instanceof BrokenCallError) || seen.content || !offered?.length || attempt >= 2) throw error
+      // * The thinking of the try that failed stays on screen: the new one starts on its own paragraph.
+      if (seen.thinking) handlers.onThinking('\n\n')
+      if (attempt === 1) offered = null
+    }
+  }
 }

@@ -273,7 +273,7 @@ export function toolsFor(
       function: {
         name: 'fetch_page',
         description:
-          'Scarica una pagina e ne estrae il testo. Usala sulle 2-4 fonti più utili dopo la ricerca, non su tutte.',
+          'Scarica una pagina e ne estrae il testo. Se il messaggio contiene già un indirizzo, aprilo subito con questa, senza cercare prima. Dopo una ricerca, usala sulle 2-4 fonti più utili, non su tutte.',
         parameters: {
           type: 'object',
           properties: {

@@ -278,7 +278,7 @@ export function systemPrompt(
   const aboutUser = noteBlock(note)
   if (mode === 'chat') {
     const search = webSearch
-      ? `La ricerca web è attiva. Usala solo quando la risposta dipende da fatti, notizie, prezzi, leggi o dati che possono essere cambiati. Per riscritture, spiegazioni, codice, ricette di metodo e chiacchiere rispondi subito, senza strumenti. Per il meteo usa meteo, per i cambi di valuta cambio_valuta, per persone, luoghi e concetti stabili wikipedia. Per il resto: web_search e poi fetch_page sulle ${deepSearch ? '4-6' : '2-4'} pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l'utente non lo chieda.` +
+      ? `La ricerca web è attiva. Usala solo quando la risposta dipende da fatti, notizie, prezzi, leggi o dati che possono essere cambiati. Per riscritture, spiegazioni, codice, ricette di metodo e chiacchiere rispondi subito, senza strumenti. Per il meteo usa meteo, per i cambi di valuta cambio_valuta, per persone, luoghi e concetti stabili wikipedia. Se il messaggio contiene un indirizzo, aprilo subito con fetch_page. Per il resto: web_search e poi fetch_page sulle ${deepSearch ? '4-6' : '2-4'} pagine più utili. Non inventare link. Cita in Markdown solo gli URL che gli strumenti ti hanno restituito. Rispondi in modo diretto, senza forzare il formato lungo del report, a meno che l'utente non lo chieda.` +
         (deepSearch ? ` ${DEEP_SEARCH_HINT.trim()}` : '')
       : 'La ricerca web è disattivata: non puoi cercare in rete né aprire pagine. Rispondi con quello che sai e, se un fatto andrebbe verificato sul momento, dillo in una frase.'
     return [

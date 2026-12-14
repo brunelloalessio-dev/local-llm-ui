@@ -7,7 +7,7 @@ import { askOnce, streamChat } from '../src/main/ollama'
 import { defaultSettings } from '../src/main/store'
 
 // Bodies received by the fake Ollama.
-const requests: { options?: { num_ctx?: number }; stream?: boolean; format?: unknown }[] = []
+const requests: { options?: { num_ctx?: number }; stream?: boolean; format?: unknown; tools?: unknown[] }[] = []
 const fake = createServer((req, res) => {
   let body = ''
   req.on('data', (chunk) => (body += chunk))
@@ -18,6 +18,16 @@ const fake = createServer((req, res) => {
     if (request.format && request.model === 'no-format') {
       res.statusCode = 500
       res.end('{"error":"format not supported"}')
+      return
+    }
+    // A model that writes a broken tool call: Ollama says so inside the stream, after it began.
+    const broken = '{"error":"invalid arguments in call to tool \\"meteo\\""}\n'
+    if (request.model === 'broken-mid' && request.tools) {
+      res.end(JSON.stringify({ message: { thinking: 'penso' } }) + '\n' + broken)
+      return
+    }
+    if (request.model === 'broken-after-text') {
+      res.end(JSON.stringify({ message: { content: 'Ecco' } }) + '\n' + broken)
       return
     }
     res.end(JSON.stringify({ message: { content: 'ok' }, done: true }) + '\n')
@@ -71,4 +81,33 @@ test('a tool call Ollama cannot read is recognised, an ordinary refusal is not',
   assert.equal(brokenToolCall('{"error":"invalid arguments in call to tool \\"meteo\\": invalid character"}'), true)
   assert.equal(brokenToolCall('{"error":"model requires more system memory"}'), false)
   assert.equal(brokenToolCall(''), false)
+})
+
+test('a broken tool call inside the stream is tried again, then answered without tools', async () => {
+  requests.length = 0
+  const settings = { ...defaultSettings(), ollamaUrl: url }
+  const tool = { type: 'function' as const, function: { name: 'meteo', description: 'd', parameters: {} } }
+  let thinking = ''
+  const result = await streamChat(settings, 'broken-mid', 's', [{ role: 'user', content: 'ciao' }], [tool], {
+    signal: new AbortController().signal,
+    onContent: () => {},
+    onThinking: (delta) => (thinking += delta)
+  })
+  assert.equal(result.content, 'ok')
+  assert.deepEqual(
+    requests.map((r) => Boolean(r.tools)),
+    [true, true, false]
+  )
+  assert.equal(thinking, 'penso\n\npenso\n\n')
+})
+
+test('a broken tool call after words of the answer is not tried again: they are on screen already', async () => {
+  requests.length = 0
+  const settings = { ...defaultSettings(), ollamaUrl: url }
+  const tool = { type: 'function' as const, function: { name: 'meteo', description: 'd', parameters: {} } }
+  const handlers = { signal: new AbortController().signal, onContent: () => {}, onThinking: () => {} }
+  await assert.rejects(
+    streamChat(settings, 'broken-after-text', 's', [{ role: 'user', content: 'x' }], [tool], handlers)
+  )
+  assert.equal(requests.length, 1)
 })
