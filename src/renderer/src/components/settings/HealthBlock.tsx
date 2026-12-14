@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { healthText, sizeLabel, type HealthReport, type HealthSwitch } from '../../../../shared/health'
+import { healthText, memoryLabel, sizeLabel, type HealthReport, type HealthSwitch } from '../../../../shared/health'
 import { useLanguage } from '../../language'
 
 /** The form for a problem, empty: nothing about this computer is put in the address. */
@@ -49,6 +49,7 @@ export function HealthBlock() {
             {row(words.version, `${report.version} · ${words.systemName(report.platform)}`)}
             {row(words.model, report.modelOnline ? words.modelOn : words.modelOff)}
             {row(words.loaded, report.modelLoaded || words.none)}
+            {report.memory && row(words.memory, memoryLabel(report.memory))}
             {row(words.chats, String(report.chats))}
             {row(words.space, sizeLabel(report.dataBytes))}
             {(Object.keys(report.switches) as HealthSwitch[]).map((key) =>

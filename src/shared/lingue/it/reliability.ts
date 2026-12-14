@@ -17,6 +17,8 @@ export const reliability = {
     compact: 'Riassumi la chat',
     settings: 'Apri le impostazioni'
   },
+  /** @param model The smaller model the answer is redone with. */
+  retrySmaller: (model: string) => `Riprova con ${model}`,
   recheck: 'Ricontrolla',
   whyBad: 'Cosa non andava?',
   reasons: {

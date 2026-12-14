@@ -18,6 +18,7 @@ export const impostazioni = {
     nessuno: 'Nessuna impostazione trovata.'
   },
   titoli: {
+    memoriaModello: 'Memoria del modello',
     lingua: 'Lingua e avvio',
     mattino: 'Ogni mattina',
     primiPassi: 'Primi passi',
@@ -117,6 +118,20 @@ export const impostazioni = {
     ollama: 'Indirizzo di Ollama',
     ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',
     soloComputer: 'Indirizzo del modello, chiave e Python si cambiano solo sul computer.'
+  },
+  stato: {
+    risponde: 'Ollama risponde',
+    nonRisponde: 'Ollama non risponde',
+    /**
+     * @param models Names of the models in memory.
+     * @param used Memory they take.
+     * @param total Memory of the computer.
+     */
+    inMemoria: (models: string, used: string, total: string) => `In memoria: ${models} (${used} di ${total})`,
+    /** @param total Memory of the computer. */
+    nessuno: (total: string) => `Nessun modello in memoria. Il computer ha ${total}.`,
+    libera: 'Libera la memoria',
+    libero: 'Libero la memoria…'
   },
   modelli: {
     titolo: 'Modelli su questo computer',

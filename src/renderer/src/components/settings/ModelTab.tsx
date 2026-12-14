@@ -1,5 +1,6 @@
 import { Select } from '../common/Select'
 import { InstalledModels } from './InstalledModels'
+import { ModelMemoryRow } from './ModelMemoryRow'
 import { FoundServers } from './FoundServers'
 import { Field } from './Field'
 import { leavesComputer } from './leavesComputer'
@@ -27,6 +28,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
   const onServer = isOnServer()
   return (
     <TabPanel id="modello">
+      <ModelMemoryRow />
       {onServer ? (
         <SettingsGroup title={t.titoli.server}>
           <SettingRow name={t.server.nome} note={t.server.nota}>

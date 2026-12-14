@@ -6,6 +6,7 @@ import { filePath } from './storage/disk'
 import { getSettings, sortedConversations } from './store'
 import { savedServers } from './mcp/servers'
 import type { HealthReport } from '../shared/health'
+import { memoryUse } from '../shared/modelFallback'
 
 /**
  * Looks at how Fioca is doing: version, model, size of the data and what is switched on.
@@ -27,6 +28,7 @@ export async function healthReport(): Promise<HealthReport> {
     platform: process.platform,
     modelOnline: Boolean(status?.online),
     modelLoaded: status?.loaded[0] ?? '',
+    memory: memoryUse(status) ?? undefined,
     chats: sortedConversations().length,
     dataBytes,
     switches: {

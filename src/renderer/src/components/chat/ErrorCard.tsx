@@ -1,30 +1,49 @@
-import { errorActions, errorKind, type ErrorAction } from '../../../../shared/errorAdvice'
+import { Fragment } from 'react'
+import {
+  errorActions,
+  errorKind,
+  failuresInARow,
+  FAILURES_IN_A_ROW,
+  type ErrorAction
+} from '../../../../shared/errorAdvice'
+import { smallerModel } from '../../../../shared/modelFallback'
 import { useLanguage } from '../../language'
 import { useAnswer } from './answerView'
-import { useChatAlerts } from './conversation'
+import { useChatAlerts, useOpenChat } from './conversation'
 
 /**
  * Under an answer that ended with an error: what happened, in red, and for the last answer what can be
  * done about it, with one or two buttons (try again, new chat, summarise the chat, open the settings).
- * Reads the answer from its context.
+ * After the same model failed again and again, one more: try again with a smaller model kept here.
+ * Reads the answer and the chat from their contexts.
  *
  * @returns the card, or nothing when the answer has no error
  */
 export function ErrorCard() {
   const { shown, streaming, latest, canRetry, message, commands } = useAnswer()
   const { onFix } = useChatAlerts()
+  const { conversation, status } = useOpenChat()
   const t = useLanguage().testi.reliability
   if (!shown.error) return null
   // * Only the last answer can still be acted on: an old error just stays written.
   const live = !streaming && latest && canRetry
   const kind = errorKind(shown.error)
   const actions = live ? errorActions(kind, { canFix: Boolean(onFix), paused: message.paused === 'error' }) : []
+  const model = conversation?.model ?? ''
+  const struggling =
+    live && kind !== 'offline' && failuresInARow(conversation?.messages ?? [], model) >= FAILURES_IN_A_ROW
+  const smaller = struggling ? smallerModel(status, model, Boolean(conversation?.repoId)) : null
   const run: Record<ErrorAction, () => void> = {
     retry: () => commands.onRetryLast(),
     newChat: commands.onNew,
     compact: commands.onCompact,
     settings: () => onFix?.()
   }
+  const smallerButton = smaller && (
+    <button type="button" onClick={() => commands.onRetryLast(smaller)} className="btn btn-outline">
+      {t.retrySmaller(smaller)}
+    </button>
+  )
   return (
     <div className="mt-3 rounded-xl border border-white/10 bg-raised px-4 py-3">
       <p className="text-sm leading-6 text-red-300">{shown.error}</p>
@@ -33,18 +52,22 @@ export function ErrorCard() {
           <span className="text-white/70">{t.whatToDo}:</span> {t.advice[kind]}
         </p>
       )}
-      {actions.length > 0 && (
+      {(actions.length > 0 || smaller) && (
         <div className="mt-2 flex flex-wrap gap-2">
           {actions.map((action, index) => (
-            <button
-              key={action}
-              type="button"
-              onClick={run[action]}
-              className={`btn ${index === 0 ? 'btn-outline' : 'btn-ghost'}`}
-            >
-              {t.actions[action]}
-            </button>
+            <Fragment key={action}>
+              <button
+                type="button"
+                onClick={run[action]}
+                className={`btn ${index === 0 ? 'btn-outline' : 'btn-ghost'}`}
+              >
+                {t.actions[action]}
+              </button>
+              {/* The smaller model right after the first way out: it is the advice after errors in a row. */}
+              {index === 0 && smallerButton}
+            </Fragment>
           ))}
+          {actions.length === 0 && smallerButton}
         </div>
       )}
     </div>

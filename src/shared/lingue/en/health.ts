@@ -11,6 +11,7 @@ export const health = {
   model: 'Model',
   modelOn: 'Answering',
   modelOff: 'Not answering',
+  memory: 'Model memory',
   loaded: 'Loaded',
   none: 'None',
   chats: 'Chats',

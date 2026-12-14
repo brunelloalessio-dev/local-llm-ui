@@ -20,6 +20,7 @@ export const impostazioni: Testi['impostazioni'] = {
     nessuno: 'No settings found.'
   },
   titoli: {
+    memoriaModello: 'Model memory',
     lingua: 'Language and startup',
     mattino: 'Every morning',
     primiPassi: 'First steps',
@@ -119,6 +120,14 @@ export const impostazioni: Testi['impostazioni'] = {
     ollama: 'Ollama address',
     ollamaNota: 'Leave it as it is if Ollama is on this computer.',
     soloComputer: 'Model address, key and Python can only be changed on the computer.'
+  },
+  stato: {
+    risponde: 'Ollama is answering',
+    nonRisponde: 'Ollama is not answering',
+    inMemoria: (models, used, total) => `In memory: ${models} (${used} of ${total})`,
+    nessuno: (total) => `No model in memory. The computer has ${total}.`,
+    libera: 'Free the memory',
+    libero: 'Freeing the memory…'
   },
   modelli: {
     titolo: 'Models on this computer',

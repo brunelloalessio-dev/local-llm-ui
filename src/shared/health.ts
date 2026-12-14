@@ -1,5 +1,7 @@
 import type { ErrorEntry } from './errorLog'
 import type { Testi } from './lingue/index'
+import { formatSize } from './modelSize'
+import { totalLabel } from './modelFallback'
 
 /** The switches the «Health» page shows as on or off, in the order of the page. */
 export type HealthSwitch = 'telegram' | 'calendar' | 'reminders' | 'code' | 'files' | 'mcp' | 'homeNetwork'
@@ -12,6 +14,8 @@ export type HealthReport = {
   modelOnline: boolean
   /** The model loaded in memory, if one is. */
   modelLoaded: string
+  /** Bytes the loaded models take, and of the computer's memory; missing when the server does not say. */
+  memory?: { used: number; total: number }
   chats: number
   /** Size of the data file, in bytes. */
   dataBytes: number
@@ -34,6 +38,15 @@ export function sizeLabel(bytes: number): string {
 }
 
 /**
+ * The memory the models take, out of the computer's, in gigabytes.
+ *
+ * @param memory - bytes used and of the computer
+ * @returns for example `15,1 GB / 25,8 GB`
+ */
+export const memoryLabel = (memory: { used: number; total: number }): string =>
+  `${formatSize(memory.used, ',')} / ${totalLabel(memory.total, ',')}`
+
+/**
  * The report as plain text, to paste into a message or an issue.
  *
  * @param report the report
@@ -44,6 +57,7 @@ export function healthText(report: HealthReport, words: Testi['health']): string
   const lines = [
     `${words.version}: ${report.version} (${words.systemName(report.platform)})`,
     `${words.model}: ${report.modelOnline ? words.modelOn : words.modelOff}`,
+    ...(report.memory ? [`${words.memory}: ${memoryLabel(report.memory)}`] : []),
     `${words.chats}: ${report.chats}`,
     `${words.space}: ${sizeLabel(report.dataBytes)}`,
     ...(Object.keys(report.switches) as HealthSwitch[]).map(

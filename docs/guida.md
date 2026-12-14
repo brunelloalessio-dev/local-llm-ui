@@ -20,7 +20,7 @@ In cima alle Impostazioni c'è **Cerca nelle impostazioni**: scrivi una parola e
 
 Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
-Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. In Impostazioni › Modello, **Quanto resta acceso** lo scarica da solo dopo 5 minuti di silenzio, dopo 30 (com’è già) oppure lo tiene finché non usi **Libera la memoria**. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer.
+Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. In Impostazioni › Modello, **Quanto resta acceso** lo scarica da solo dopo 5 minuti di silenzio, dopo 30 (com’è già) oppure lo tiene finché non usi **Libera la memoria**. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer. In cima a Impostazioni › Modello, **Memoria del modello** dice quali modelli sono in memoria e quanto occupano rispetto alla memoria del computer, con lo stesso tasto.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama). Il modello scelto sotto il riquadro vale per quella chat e diventa quello delle chat nuove, automazioni comprese.
 
@@ -89,7 +89,7 @@ Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**,
 - **Cosa ho deciso finora**, in **Altro**: un pannello a lato raccoglie le decisioni, le cose da fare e i fatti della chat. La prima volta li scrive da solo; **Aggiorna** li riscrive, **Copia** li copia.
 - Dopo un **pollice in giù** sull'ultima risposta puoi dire **cosa non andava** (sbagliata, inventata, troppo lunga, senza strumenti): i motivi si contano in Impostazioni › Dati, **Come vanno i modelli**.
 
-Se una risposta si ferma per un errore, sotto compare una scheda che dice cosa è successo e **cosa puoi fare**, con i tasti giusti: riprovare, aprire le impostazioni, scegliere un altro modello o continuare da dove si era fermata.
+Se una risposta si ferma per un errore, sotto compare una scheda che dice cosa è successo e **cosa puoi fare**, con i tasti giusti: riprovare, aprire le impostazioni, scegliere un altro modello o continuare da dove si era fermata. Se lo stesso modello sbaglia due volte di fila, c'è anche **Riprova con** un modello più piccolo tra quelli installati (prima quello già in memoria): rifà la risposta con quello, e la chat lo tiene.
 - Fino a tre continuazioni da toccare, che arrivano un attimo dopo il testo.
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.

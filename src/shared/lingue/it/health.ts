@@ -11,6 +11,7 @@ export const health = {
   model: 'Modello',
   modelOn: 'Risponde',
   modelOff: 'Non risponde',
+  memory: 'Memoria dei modelli',
   loaded: 'Caricato',
   none: 'Nessuno',
   chats: 'Chat',

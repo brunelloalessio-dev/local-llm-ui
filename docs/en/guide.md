@@ -47,7 +47,7 @@ At the top of Settings there is a search field: type a word and only the setting
 
 Out of the box, Fioca talks to Ollama at `http://127.0.0.1:11434` and uses `gemma4:26b-a4b-it-qat` with a context of 16384 tokens. That is meant for a computer with 24 GB of memory: with less, choose a [smaller model](models.md).
 
-The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed. In Settings › Model, **Quanto resta acceso** (How long it stays loaded) unloads it after 5 minutes of silence, after 30 (as it already did) or keeps it until you use **Libera la memoria** (Free memory). With an Ollama Cloud model nothing is said about memory, because it is not loaded on the computer.
+The dot at the bottom left says whether Ollama is running and whether the model is loaded in memory: **Ollama attivo** (Ollama running), **Modello non caricato** (Model not loaded), **Ollama non attivo** (Ollama is not running). If it is not loaded, the first answer can take a minute. **Libera la memoria** (Free memory) takes the model out of memory when you are done: it stays installed. In Settings › Model, **Quanto resta acceso** (How long it stays loaded) unloads it after 5 minutes of silence, after 30 (as it already did) or keeps it until you use **Libera la memoria** (Free memory). With an Ollama Cloud model nothing is said about memory, because it is not loaded on the computer. At the top of Settings › Model, **Model memory** says which models are in memory and how much they take of the computer's memory, with the same button.
 
 You can choose the other models installed in Ollama, including Ollama Cloud models after `ollama signin` (the key stays in Ollama). The model you pick under the message box applies to that chat and becomes the model for new chats, automations included.
 
@@ -118,7 +118,7 @@ Under every answer there is **Copia** (Copy), (on the last one) **Rifai** (Redo)
 - **Cosa ho deciso finora** (What I decided so far), in **Altro**: a side panel gathers the decisions, the things to do and the facts of the chat. The first time it writes them on its own; **Aggiorna** (Update) writes them again, **Copia** (Copy) copies them.
 - After a **thumbs down** on the last answer you can say **what was wrong** (wrong, made up, too long, no tools): the reasons are counted in Settings › Data, **How the models are doing**.
 
-If an answer stops on an error, a card under it says what happened and **what you can do**, with the right buttons: try again, open the settings, pick another model or continue from where it stopped.
+If an answer stops on an error, a card under it says what happened and **what you can do**, with the right buttons: try again, open the settings, pick another model or continue from where it stopped. If the same model fails twice in a row, there is also **Try again with** a smaller model among those installed (one already in memory first): it redoes the answer with it, and the chat keeps it.
 - Up to three follow-up messages you can tap, which arrive a moment after the text.
 
 Your last message has **Modifica** (Edit): it goes back into the box and, when you send it again, the answer is replaced.

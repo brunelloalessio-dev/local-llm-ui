@@ -8,6 +8,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **I modelli piccoli usano meglio gli strumenti:** ogni strumento ha un esempio di chiamata. Su una prova fissa di 28 domande, `qwen3.5:9b` ne azzecca 24 invece di 20.
 - **Il calendario privato legge anche le ripetizioni più rare:** giorni e settimane dell'anno, «il ventesimo lunedì», «l'ultimo giorno lavorativo della settimana», giorni del mese in una ripetizione giornaliera, e un appuntamento spostato «da questo in poi» tiene il numero di volte che restavano.
 - **Le chat passate si trovano anche per significato:** quando il modello cerca nelle tue chat, oltre alle parole usa la ricerca per significato, se ne hai già fatta una dalla barra e il suo modello piccolo entra in memoria accanto a quello della chat.
+- **Dopo due errori di fila, «Riprova con» un modello più piccolo:** la scheda sotto la risposta propone il più adatto tra quelli installati, prima quello già in memoria.
+- **Quanta memoria usa il modello:** in cima a Impostazioni › Modello, quali modelli sono in memoria e quanto occupano del computer, con «Libera la memoria». Le stesse cifre in Salute di Fioca.
 - **Titolo, seguiti e riordino della nota più sicuri con Ollama:** il modello non può più rispondere con un JSON rotto, che prima li faceva sparire senza dire niente.
 
 ## 2.7.0 — 2026-12-14

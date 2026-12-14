@@ -18,6 +18,7 @@ export const reliability: typeof model = {
     compact: 'Summarise the chat',
     settings: 'Open Settings'
   },
+  retrySmaller: (model) => `Try again with ${model}`,
   recheck: 'Check again',
   whyBad: 'What was wrong?',
   reasons: {
