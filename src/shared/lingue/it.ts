@@ -11,6 +11,7 @@ import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { revision } from './it/revision'
 import { study } from './it/study'
+import { voice } from './it/voice'
 import { meeting } from './it/meeting'
 import { chat } from './it/chat'
 import { checklist } from './it/checklist'
@@ -57,6 +58,7 @@ export const it = {
   patch,
   revision,
   study,
+  voice,
   meeting,
   usage,
   chiEntra,

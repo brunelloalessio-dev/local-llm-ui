@@ -338,3 +338,7 @@ export const EXCHANGE_RATES_KEEP_MS = 6 * 60 * 60 * 1000
 /** Most study cards from one document, and the longest question or answer, in characters. */
 export const STUDY_CARDS_MAX = 30
 export const STUDY_TEXT_MAX = 400
+
+/** Most pieces of one reading aloud, and the longest piece, in characters. */
+export const SPEECH_PIECES_MAX = 80
+export const SPEECH_PIECE_MAX = 400

@@ -12,6 +12,7 @@ import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
 import { MacServiceRow } from './MacServiceRow'
 import { AppearanceSettings } from './AppearanceSettings'
+import { VoiceRow } from './VoiceRow'
 
 /**
  * The "general" tab: language, opening at login, reasoning, daily digest, how Fioca looks on this device, checklist and what is new.
@@ -52,6 +53,7 @@ export function GeneralTab() {
         <Toggle name={t.ragiona.nome} note={t.ragiona.nota}>
           <Switch checked={form.think} onChange={(on) => set('think', on)} />
         </Toggle>
+        {onServer && <VoiceRow />}
       </SettingsGroup>
       <SettingsGroup title={t.titoli.mattino}>
         <Toggle name={t.digest.nome} note={t.digest.nota}>

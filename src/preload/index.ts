@@ -143,6 +143,13 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp', 'setTool', id, tool, on),
     decide: (askId, choice) => ipcRenderer.invoke('mcp', 'decide', askId, choice)
   },
+  voce: {
+    stato: () => ipcRenderer.invoke('voce', 'stato'),
+    installa: () => ipcRenderer.invoke('voce', 'installa'),
+    togli: () => ipcRenderer.invoke('voce', 'togli'),
+    leggi: (pieces, language) => ipcRenderer.invoke('voce', 'leggi', pieces, language),
+    ferma: () => ipcRenderer.invoke('voce', 'ferma')
+  },
   preparazione: {
     stato: (recheck) => ipcRenderer.invoke('preparazione', 'stato', recheck),
     scarica: (name) => ipcRenderer.invoke('preparazione', 'scarica', name),

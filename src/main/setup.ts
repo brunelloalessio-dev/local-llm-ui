@@ -24,7 +24,7 @@ import { getSettings, getState, isFirstRun, saveConversation, markChosen, update
 import { computerTexts } from './language'
 
 /** Outcome of an external command. */
-type RunResult = { ok: boolean; uscita: string; errori: string }
+export type RunResult = { ok: boolean; uscita: string; errori: string }
 
 /**
  * Runs a command, never rejecting.
@@ -34,7 +34,7 @@ type RunResult = { ok: boolean; uscita: string; errori: string }
  * @param timeout - timeout in milliseconds
  * @returns success flag, stdout and stderr
  */
-function run(command: string, args: string[], timeout = 20_000): Promise<RunResult> {
+export function run(command: string, args: string[], timeout = 20_000): Promise<RunResult> {
   return new Promise((resolve) => {
     execFile(
       command,
@@ -110,7 +110,7 @@ function pythonCandidates(): [string, string[]][] {
  *
  * @returns command and arguments, or null
  */
-async function systemPython(): Promise<[string, string[]] | null> {
+export async function systemPython(): Promise<[string, string[]] | null> {
   for (const [command, prefix] of pythonCandidates()) {
     const result = await run(command, [...prefix, '-c', 'import sys; print("%d.%d" % sys.version_info[:2])'])
     if (result.ok && isVersionEnough(result.uscita)) return [command, prefix]

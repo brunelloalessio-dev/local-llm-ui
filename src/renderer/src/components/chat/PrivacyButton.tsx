@@ -17,7 +17,6 @@ export function PrivacyButton() {
   const { conversation } = useOpenChat()
   const { open, setOpen, box } = usePopover()
 
-
   const online = external !== null && !isHomeAddress(external)
   const model = !external ? words.stays : online ? words.goes(external) : words.home(external)
   const rows: [string, string, boolean][] = [

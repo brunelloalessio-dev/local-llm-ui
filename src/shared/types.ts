@@ -14,6 +14,7 @@ import type { ErrorEntry } from './errorLog'
 import type { HealthReport } from './health'
 import type { TrashedChat, TrashLine } from './trash'
 import type { SetupApi } from './setupTypes'
+import type { VoiceApi } from './voiceApi'
 import type { UsageSummary } from './usageStats'
 import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
@@ -426,6 +427,8 @@ export type LumeApi = CardApi &
     calendarPermission?: { adHoc: () => Promise<boolean>; openSettings: () => Promise<void> }
     /** Only in the computer's window: downloads and installs, not to be asked from outside. */
     preparazione?: SetupApi
+    /** Only in the computer's window: Piper, the more natural voice for «Read aloud». */
+    voce?: VoiceApi
     /** Only in the computer's window: external programs and the yes to their calls. */
     mcp?: McpApi
     /**

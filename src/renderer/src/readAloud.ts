@@ -1,11 +1,15 @@
 /**
- * Reads answers aloud with the speech synthesis of the browser.
+ * Reads answers aloud: in the computer's window with Piper when it is installed, otherwise with the
+ * speech synthesis of the browser.
  * ! On iPhone the sentence must be spoken inside the tap, without cancelling first.
  */
 import type { Lingua } from '../../shared/lingue/index'
 
 /** Longest piece spoken at once, in characters: browsers cut off or stall on long ones. */
 const LIMIT = 140
+
+/** Piper reads whole sentences well: longer pieces sound more natural. */
+const PIPER_LIMIT = 400
 
 // `turn` grows at every start or stop, so callbacks of an older reading know they are stale.
 // `activeId` is the message being read, `alive` holds on to the last utterances.
@@ -71,6 +75,7 @@ export function stopReading(): void {
   } catch {
     /* the browser has no speech synthesis */
   }
+  void window.lume?.voce?.ferma()
   notify()
 }
 
@@ -99,9 +104,10 @@ function cleanForSpeech(text: string): string {
  * Splits a text into pieces of at most `LIMITE` characters, breaking at punctuation where possible.
  *
  * @param text Plain text, already cleaned up.
+ * @param limit Longest piece, in characters.
  * @returns At most 80 pieces: the rest of a very long answer is not read.
  */
-function splitForSpeech(text: string): string[] {
+function splitForSpeech(text: string, limit = LIMIT): string[] {
   const parts = text.match(/[^.!?;:]+[.!?;:]?/g) || []
   const out: string[] = []
   let buf = ''
@@ -115,16 +121,16 @@ function splitForSpeech(text: string): string[] {
     const piece = part.trim()
     if (!piece) continue
     // A sentence too long by itself is sliced, even in the middle of a word.
-    if (piece.length > LIMIT) {
+    if (piece.length > limit) {
       flush()
-      for (let i = 0; i < piece.length; i += LIMIT) {
-        const slice = piece.slice(i, i + LIMIT).trim()
+      for (let i = 0; i < piece.length; i += limit) {
+        const slice = piece.slice(i, i + limit).trim()
         if (slice) out.push(slice)
       }
       continue
     }
     const joined = buf ? `${buf} ${piece}` : piece
-    if (buf && joined.length > LIMIT) {
+    if (buf && joined.length > limit) {
       flush()
       buf = piece
     } else {
@@ -257,12 +263,59 @@ function followUtterance(utterance: SpeechSynthesisUtterance, reading: Reading, 
  * @param language Language of the screen, which picks the voice.
  */
 export function readAloud(id: string, text: string, language: Lingua): void {
-  const synth = window.speechSynthesis
-  if (!synth) return
   if (activeId === id) {
     stopReading()
     return
   }
+  const voice = window.lume?.voce
+  if (voice) {
+    readWithPiper(id, text, language, voice)
+    return
+  }
+  readWithBrowser(id, text, language)
+}
+
+/**
+ * Reads with Piper on the computer; when Piper is not installed, with the browser's voice instead.
+ *
+ * @param id Message identifier.
+ * @param text Markdown of the message.
+ * @param language Language of the screen, which picks the voice.
+ * @param voice The window's bridge to Piper.
+ */
+function readWithPiper(id: string, text: string, language: Lingua, voice: NonNullable<typeof window.lume.voce>): void {
+  const pieces = splitForSpeech(cleanForSpeech(text), PIPER_LIMIT)
+  if (pieces.length === 0) return
+  window.speechSynthesis?.cancel()
+  turn += 1
+  const mine = turn
+  activeId = id
+  notify()
+  void voice
+    .leggi(pieces, language)
+    .catch(() => false)
+    .then((read) => {
+      if (turn !== mine) return
+      if (read) {
+        activeId = null
+        notify()
+        return
+      }
+      activeId = null
+      readWithBrowser(id, text, language)
+    })
+}
+
+/**
+ * Reads with the speech synthesis of the browser, one piece after another.
+ *
+ * @param id Message identifier.
+ * @param text Markdown of the message.
+ * @param language Language of the screen, which picks the voice.
+ */
+function readWithBrowser(id: string, text: string, language: Lingua): void {
+  const synth = window.speechSynthesis
+  if (!synth) return
   const pieces = splitForSpeech(cleanForSpeech(text))
   if (pieces.length === 0) return
   const wasReading = activeId !== null

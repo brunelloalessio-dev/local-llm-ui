@@ -4,6 +4,7 @@
  * Software libero senza alcuna garanzia, con condizioni aggiuntive (articolo 7): vedi LICENSE e NOTICE.
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
+import { handleVoice } from './piper'
 import './copiesWindow'
 import { copyBeforeUpdate } from './storage/updateCopy'
 import { killVoice } from './voice'
@@ -51,8 +52,8 @@ import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
-import { choose } from './mcp/pending'
-import { addServer, listServers, removeServer, setTool, stopServers } from './mcp/servers'
+import { stopServers } from './mcp/servers'
+import { handleMcp } from './mcp/ipc'
 import { exportChatPdf } from './exportPdf'
 import { exportChatDocx } from './exportDocx'
 import { shareChat } from './shareChat'
@@ -349,18 +350,11 @@ ipcMain.handle('file:guarda', (event, text: string, already: AlreadyAttached, mo
   inspectPaths(BrowserWindow.fromWebContents(event.sender), text, already, model, String(conversationId ?? ''))
 )
 
+// Window only: Piper is a program this computer downloads and runs.
+handleVoice()
+
 // Window only: adding a program is choosing a command this computer runs.
-const mcpHandlers = {
-  list: listServers,
-  add: addServer,
-  remove: removeServer,
-  setTool,
-  decide: choose
-}
-ipcMain.handle('mcp', (_event, name: string, ...values: unknown[]) => {
-  if (!Object.hasOwn(mcpHandlers, name)) throw new Error(computerTexts().errors.unknownOperation)
-  return (mcpHandlers[name as keyof typeof mcpHandlers] as (...args: unknown[]) => unknown)(...values)
-})
+handleMcp()
 
 subscribe((payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
