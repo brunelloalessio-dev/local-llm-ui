@@ -50,7 +50,13 @@ export function snapshot(caller: Caller) {
   const state = getState()
   const { apiKey, calendarUrl, telegramToken, ...withoutSecrets } = state.settings
   // ! API key, the calendar address, Python path and model address never go out to the other devices.
-  const forOthers = { ...withoutSecrets, pythonPath: '', searxngUrl: '', autoCopyFolder: '', ...addressesForOthers(state.settings) }
+  const forOthers = {
+    ...withoutSecrets,
+    pythonPath: '',
+    searxngUrl: '',
+    autoCopyFolder: '',
+    ...addressesForOthers(state.settings)
+  }
   return {
     settings: (caller.remoto ? forOthers : state.settings) as Settings,
     conversations: sortedConversations(),
