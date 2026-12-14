@@ -46,9 +46,10 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Che notizie ci sono oggi sull’intelligenza artificiale?', expect: ['web_search'], quick: true },
   { question: 'Chi ha vinto l’ultimo Gran Premio di Formula 1?', expect: ['web_search'] },
   {
-    question: 'Leggimi questa pagina e dimmi in breve cosa dice: https://example.com/articolo',
+    // ! A real-looking address: gemma4 refuses example.com as a made-up link, rightly.
+    question: 'Leggimi questa pagina e dimmi in breve cosa dice: https://www.ilpost.it/2026/12/10/manovra-cosa-cambia/',
     expect: ['fetch_page'],
-    args: /example\.com/,
+    args: /ilpost\.it/,
     quick: true
   },
   { question: 'Che tempo fa domani a Torino?', expect: ['meteo', 'web_search'], args: /Torino/i, quick: true },
