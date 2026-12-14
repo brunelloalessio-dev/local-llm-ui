@@ -1,0 +1,125 @@
+// A message of a chat: as shown on screen, and as sent to the model. Part of `types.ts`, which re-exports it.
+import type { TraceName } from './traceName'
+import type { StudyCard } from './studyCards'
+import type { CodingAsk } from './coding'
+import type { TimerOnMessage } from './timer'
+import type { CodeOnMessage } from './codeRun'
+import type { PatchOnMessage } from './patch'
+import type { RevisionOnMessage } from './revision'
+import type { ProposalOnMessage } from './automationProposal'
+import type { EventOnMessage } from './calendarEvent'
+import type { McpAsk } from './mcp'
+import type { ReplyPlan } from './plan'
+import type { FeedbackReason } from './feedback'
+import type { Attachment } from './types'
+
+/** One tool step shown above an answer: a search, a page read or a calculation. */
+export type ToolTrace = {
+  id: string
+  name: TraceName
+  label: string
+  detail: string
+  sources?: { title: string; url: string }[]
+  /** The search or the reading did not work. Older chats do not have it: see `workSummary`. */
+  failed?: boolean
+}
+
+/** An answer already replaced by redo. Two are kept, plus the one in the chat. */
+export type ReplyVersion = {
+  content: string
+  thinking?: string
+  traces?: ToolTrace[]
+  plan?: ReplyPlan
+  ragionato?: number
+  error?: string
+  /** Model that wrote it. */
+  modello?: string
+}
+
+/** A message as shown on screen. */
+export type UiMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  /** JPEG or PNG as a data URL, already shrunk. The first of `images`, kept for chats saved earlier. */
+  image?: string
+  /** Up to four photos on the same message. */
+  images?: string[]
+  /** Text extracted from a PDF or a text file, on this message only. */
+  documento?: Attachment
+  /** Up to four documents on the same message. The first is also in `documento`. */
+  documenti?: Attachment[]
+  thinking?: string
+  traces?: ToolTrace[]
+  /** Steps the model wrote for this answer, ticked while it worked. */
+  plan?: ReplyPlan
+  /** Seconds spent reasoning, for the line above the answer. */
+  ragionato?: number
+  error?: string
+  /** The answer was cut short and can be carried on: by Stop, by the limit of rounds, or by an error. */
+  paused?: 'stopped' | 'limit' | 'error'
+  /** Three possible follow-ups, on the last answer. */
+  seguiti?: string[]
+  /** Facts proposed for memory, and what was decided about them. */
+  memoria?: {
+    righe: string[]
+    /** Lines to rewrite and lines to take away, when the model proposed more than new notes. */
+    change?: { from: string; to: string }[]
+    remove?: string[]
+    stato: 'proposta' | 'tenuta' | 'scartata'
+  }
+  /** An automation the model proposed in this answer, and what was decided. */
+  automazione?: ProposalOnMessage
+  /** An event the model proposed for the Calendar in this answer, and what was decided. */
+  calendarEvent?: EventOnMessage
+  /** A timer the model set in this answer. */
+  timer?: TimerOnMessage
+  /** A script the model proposed to run in this answer, and what came out. */
+  codeRun?: CodeOnMessage
+  /** Changes to files the model proposed in this answer, and what was decided. */
+  patch?: PatchOnMessage
+  /** A revised text the model proposed in this answer, and what was decided for each change. */
+  revision?: RevisionOnMessage
+  /** Study cards the model drew from a document in this answer. */
+  studyCards?: StudyCard[]
+  /** A call to an external program waiting for a yes, while the answer is being written. */
+  toolAsk?: McpAsk
+  /** A step of a coding chat waiting for a yes: a file to write or a command to run. */
+  codingAsk?: CodingAsk
+  /** Earlier answers to the same turn, most recent last. */
+  versioni?: ReplyVersion[]
+  /** Model that wrote the answer. */
+  modello?: string
+  /** What the person thought of this answer; kept only on this computer, never sent anywhere. */
+  feedback?: 'good' | 'bad'
+  /** Why an answer marked `bad` was not good, if the person said it. Only with `feedback: 'bad'`. */
+  feedbackReason?: FeedbackReason
+  /** A bookmark: the person marked this message to find it again from any chat. */
+  starred?: boolean
+  /** The procedure the user chose with this message (user messages only). */
+  procedure?: { id: string; nome: string }
+}
+
+/** A tool call as the model asks for it, in Ollama's format. */
+export type OllamaToolCall = {
+  id?: string
+  function: {
+    name: string
+    arguments: Record<string, unknown>
+  }
+}
+
+/** A turn as sent to the model: the `transcript`, as opposed to what is on screen. */
+export type OllamaMessage = {
+  role: 'user' | 'assistant' | 'tool'
+  content: string
+  thinking?: string
+  tool_calls?: OllamaToolCall[]
+  tool_name?: string
+  /** Base64 without prefix, only on the last message that has a photo. */
+  images?: string[]
+  /** Internal message (a nudge): it goes to the model, not into the chat. */
+  hidden?: boolean
+  /** When it was written (HH:MM). It goes to the model at the end of the message. */
+  ora?: string
+}

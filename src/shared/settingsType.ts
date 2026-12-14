@@ -1,0 +1,93 @@
+// The settings as they are saved on disk and travel to the screens. Part of `types.ts`, which re-exports it.
+import type { Peer } from './peers'
+import type { SceltaLingua } from './lingue/index'
+import type { QuickShortcut } from './quickShortcut'
+import type { Notebook } from './types'
+
+/** The kind of model server. */
+export type Provider = 'ollama' | 'openai'
+
+/** The settings. ! Field names are stored on disk, and each needs its row in `CHECKS` (requests.ts). */
+export type Settings = {
+  ollamaUrl: string
+  /** Address of the person's own SearXNG server; empty means DuckDuckGo. */
+  searxngUrl: string
+  defaultModel: string
+  numCtx: number
+  temperature: number
+  /**
+   * How long Ollama keeps the model loaded after a request: `5m`, `30m` or `forever`.
+   * `30m` is what the requests already used. It does not change `numCtx`.
+   */
+  modelStay: '5m' | '30m' | 'forever'
+  pythonPath: string
+  maxResults: number
+  /** With Web on, the model searches again with other words and reads more pages before answering. */
+  deepSearch: boolean
+  /** When a chat fills most of the context, the old part is summarised after the answer. */
+  autoSummary: boolean
+  think: boolean
+  /** The model writes the plan first, and starts only after a yes. */
+  planFirst: boolean
+  /** Fioca opens by itself when the computer is switched on. */
+  apriAllAvvio: boolean
+  /** The keys that open the small window: one of a few fixed choices, or off. Only on this computer. */
+  quickShortcut: QuickShortcut
+  /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
+  calendarOn: boolean
+  /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
+  calendarWriteOn: boolean
+  /** The model may propose small Python scripts; each one runs only after a click on a card. Off to begin with, only on this computer, never with an online model. */
+  codeRunOn: boolean
+  /** The model may propose changes to the files named in the message; each needs a click on a card. Off to begin with, only on this computer. */
+  filesWriteOn: boolean
+  /** The model may read the reminders still to do in the Reminders app. Off to begin with, only on this computer, never with an online model. */
+  remindersOn: boolean
+  /** Off: port 8787 is on the home network. On: only this computer. */
+  soloMac: boolean
+  /** Off: other devices get in without a code. On: the link from the computer is needed. */
+  richiediCodice: boolean
+  /** ollama is the native API. openai is a /v1 server (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). */
+  provider: Provider
+  /** Base of the OpenAI server, usually with /v1. Empty while the provider is Ollama. */
+  openaiBaseUrl: string
+  /** Key of the OpenAI server. Empty for a local LM Studio. ! It never goes out to the phone. */
+  apiKey: string
+  /**
+   * Private calendar address (https, or webcal which is stored as https). Empty: not set.
+   * ! It never goes out to the phone. On a Mac the Calendar app is used instead.
+   */
+  calendarUrl: string
+  /** Telegram bot switch. Off by default. ! Only on this computer: the messages pass through Telegram's servers. */
+  telegramOn: boolean
+  /** Other computers with Fioca at home, for the phone to jump to. Written only from the computer. */
+  peers: Peer[]
+  /** The window locks and opens with Touch ID. Off to start with; only the computer changes it. */
+  lockOn: boolean
+  /** Minutes without use before it locks: one of `LOCK_MINUTES`, 0 is only at start. */
+  lockMinutes: number
+  /** It also locks when the Mac sleeps or the screen locks. Off to start with. */
+  lockOnSleep: boolean
+  /** Token of the Telegram bot. ! A secret like the API key: it never goes out to the phone. */
+  telegramToken: string
+  /** Telegram ids allowed to write to the bot, separated by commas. Anyone else is ignored. */
+  telegramUsers: string
+  /** 0 keeps every chat. Otherwise the older ones are removed at start. */
+  retentionDays: number
+  /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
+  autoCopyFolder: string
+  /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */
+  digestOra: string
+  /** Note of the active project. Kept in step with that project. */
+  nota: string
+  quaderni: Notebook[]
+  /** Project of new chats. */
+  quadernoId: string
+  /** Interface language. `auto` follows the device. */
+  lingua: SceltaLingua
+  /**
+   * When the monthly tidy of the base note was last offered, in milliseconds.
+   * Missing: never offered. A note that has just grown long enough is stamped, so it waits a month.
+   */
+  noteTidyAt?: number
+}

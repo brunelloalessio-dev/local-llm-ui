@@ -1,26 +1,14 @@
-import type { TraceName } from './traceName'
-import type { StudyCard } from './studyCards'
 import type { SecurityApi } from './securityApi'
 import type { ConversationPatch } from './conversationPatch'
-import type { Peer } from './peers'
 import type { SealedFile } from './encryption'
-import type { CodingAction, CodingAsk, CodingLevel } from './coding'
-import type { SceltaLingua } from './lingue/index'
-import type { QuickShortcut } from './quickShortcut'
-import type { TimerOnMessage } from './timer'
-import type { CodeOnMessage } from './codeRun'
-import type { PatchOnMessage } from './patch'
-import type { RevisionOnMessage } from './revision'
+import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
 import type { CodingApi } from './codingApi'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ListApi, RemoteInfo } from './listApi'
 import type { AlreadyAttached, InspectedFiles } from './listApi'
-import type { ProposalOnMessage } from './automationProposal'
-import type { EventOnMessage } from './calendarEvent'
-import type { McpApi, McpAsk } from './mcp'
-import type { ReplyPlan } from './plan'
+import type { McpApi } from './mcp'
 import type { RunOutcome } from './digest'
 import type { ErrorEntry } from './errorLog'
 import type { HealthReport } from './health'
@@ -29,6 +17,10 @@ import type { SetupApi } from './setupTypes'
 import type { UsageSummary } from './usageStats'
 import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
+export type { Settings } from './settingsType'
+export type { ToolTrace, ReplyVersion, UiMessage, OllamaToolCall, OllamaMessage } from './messageTypes'
+import type { Settings } from './settingsType'
+import type { UiMessage, OllamaMessage, ReplyVersion } from './messageTypes'
 
 /** What the chat is for: it changes the instructions given to the model. */
 export type Mode = 'chat' | 'digest' | 'recap' | 'analisi'
@@ -62,205 +54,6 @@ export type Attachment = {
   tagliato?: boolean
   /** Where the file was on the computer that serves Fioca. ! Never sent to other devices. */
   originalPath?: string
-}
-
-/** The kind of model server. */
-type Provider = 'ollama' | 'openai'
-
-/** The settings. ! Field names are stored on disk, and each needs its row in `CHECKS` (requests.ts). */
-export type Settings = {
-  ollamaUrl: string
-  /** Address of the person's own SearXNG server; empty means DuckDuckGo. */
-  searxngUrl: string
-  defaultModel: string
-  numCtx: number
-  temperature: number
-  /**
-   * How long Ollama keeps the model loaded after a request: `5m`, `30m` or `forever`.
-   * `30m` is what the requests already used. It does not change `numCtx`.
-   */
-  modelStay: '5m' | '30m' | 'forever'
-  pythonPath: string
-  maxResults: number
-  /** With Web on, the model searches again with other words and reads more pages before answering. */
-  deepSearch: boolean
-  /** When a chat fills most of the context, the old part is summarised after the answer. */
-  autoSummary: boolean
-  think: boolean
-  /** The model writes the plan first, and starts only after a yes. */
-  planFirst: boolean
-  /** Fioca opens by itself when the computer is switched on. */
-  apriAllAvvio: boolean
-  /** The keys that open the small window: one of a few fixed choices, or off. Only on this computer. */
-  quickShortcut: QuickShortcut
-  /** The model may read the Mac's Calendar. Off to begin with; only on this computer, and never with an online model. */
-  calendarOn: boolean
-  /** The model may propose events for the Calendar; each one needs a click on a card. Needs `calendarOn`. Off to begin with, only on this computer. */
-  calendarWriteOn: boolean
-  /** The model may propose small Python scripts; each one runs only after a click on a card. Off to begin with, only on this computer, never with an online model. */
-  codeRunOn: boolean
-  /** The model may propose changes to the files named in the message; each needs a click on a card. Off to begin with, only on this computer. */
-  filesWriteOn: boolean
-  /** The model may read the reminders still to do in the Reminders app. Off to begin with, only on this computer, never with an online model. */
-  remindersOn: boolean
-  /** Off: port 8787 is on the home network. On: only this computer. */
-  soloMac: boolean
-  /** Off: other devices get in without a code. On: the link from the computer is needed. */
-  richiediCodice: boolean
-  /** ollama is the native API. openai is a /v1 server (LM Studio, llama.cpp, vLLM, OpenAI, OpenRouter). */
-  provider: Provider
-  /** Base of the OpenAI server, usually with /v1. Empty while the provider is Ollama. */
-  openaiBaseUrl: string
-  /** Key of the OpenAI server. Empty for a local LM Studio. ! It never goes out to the phone. */
-  apiKey: string
-  /**
-   * Private calendar address (https, or webcal which is stored as https). Empty: not set.
-   * ! It never goes out to the phone. On a Mac the Calendar app is used instead.
-   */
-  calendarUrl: string
-  /** Telegram bot switch. Off by default. ! Only on this computer: the messages pass through Telegram's servers. */
-  telegramOn: boolean
-  /** Other computers with Fioca at home, for the phone to jump to. Written only from the computer. */
-  peers: Peer[]
-  /** The window locks and opens with Touch ID. Off to start with; only the computer changes it. */
-  lockOn: boolean
-  /** Minutes without use before it locks: one of `LOCK_MINUTES`, 0 is only at start. */
-  lockMinutes: number
-  /** It also locks when the Mac sleeps or the screen locks. Off to start with. */
-  lockOnSleep: boolean
-  /** Token of the Telegram bot. ! A secret like the API key: it never goes out to the phone. */
-  telegramToken: string
-  /** Telegram ids allowed to write to the bot, separated by commas. Anyone else is ignored. */
-  telegramUsers: string
-  /** 0 keeps every chat. Otherwise the older ones are removed at start. */
-  retentionDays: number
-  /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
-  autoCopyFolder: string
-  /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */
-  digestOra: string
-  /** Note of the active project. Kept in step with that project. */
-  nota: string
-  quaderni: Notebook[]
-  /** Project of new chats. */
-  quadernoId: string
-  /** Interface language. `auto` follows the device. */
-  lingua: SceltaLingua
-  /**
-   * When the monthly tidy of the base note was last offered, in milliseconds.
-   * Missing: never offered. A note that has just grown long enough is stamped, so it waits a month.
-   */
-  noteTidyAt?: number
-}
-
-/** One tool step shown above an answer: a search, a page read or a calculation. */
-export type ToolTrace = {
-  id: string
-  name: TraceName
-  label: string
-  detail: string
-  sources?: { title: string; url: string }[]
-  /** The search or the reading did not work. Older chats do not have it: see `workSummary`. */
-  failed?: boolean
-}
-
-/** An answer already replaced by redo. Two are kept, plus the one in the chat. */
-export type ReplyVersion = {
-  content: string
-  thinking?: string
-  traces?: ToolTrace[]
-  plan?: ReplyPlan
-  ragionato?: number
-  error?: string
-  /** Model that wrote it. */
-  modello?: string
-}
-
-/** A message as shown on screen. */
-export type UiMessage = {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  /** JPEG or PNG as a data URL, already shrunk. The first of `images`, kept for chats saved earlier. */
-  image?: string
-  /** Up to four photos on the same message. */
-  images?: string[]
-  /** Text extracted from a PDF or a text file, on this message only. */
-  documento?: Attachment
-  /** Up to four documents on the same message. The first is also in `documento`. */
-  documenti?: Attachment[]
-  thinking?: string
-  traces?: ToolTrace[]
-  /** Steps the model wrote for this answer, ticked while it worked. */
-  plan?: ReplyPlan
-  /** Seconds spent reasoning, for the line above the answer. */
-  ragionato?: number
-  error?: string
-  /** The answer was cut short and can be carried on: by Stop, by the limit of rounds, or by an error. */
-  paused?: 'stopped' | 'limit' | 'error'
-  /** Three possible follow-ups, on the last answer. */
-  seguiti?: string[]
-  /** Facts proposed for memory, and what was decided about them. */
-  memoria?: {
-    righe: string[]
-    /** Lines to rewrite and lines to take away, when the model proposed more than new notes. */
-    change?: { from: string; to: string }[]
-    remove?: string[]
-    stato: 'proposta' | 'tenuta' | 'scartata'
-  }
-  /** An automation the model proposed in this answer, and what was decided. */
-  automazione?: ProposalOnMessage
-  /** An event the model proposed for the Calendar in this answer, and what was decided. */
-  calendarEvent?: EventOnMessage
-  /** A timer the model set in this answer. */
-  timer?: TimerOnMessage
-  /** A script the model proposed to run in this answer, and what came out. */
-  codeRun?: CodeOnMessage
-  /** Changes to files the model proposed in this answer, and what was decided. */
-  patch?: PatchOnMessage
-  /** A revised text the model proposed in this answer, and what was decided for each change. */
-  revision?: RevisionOnMessage
-  /** Study cards the model drew from a document in this answer. */
-  studyCards?: StudyCard[]
-  /** A call to an external program waiting for a yes, while the answer is being written. */
-  toolAsk?: McpAsk
-  /** A step of a coding chat waiting for a yes: a file to write or a command to run. */
-  codingAsk?: CodingAsk
-  /** Earlier answers to the same turn, most recent last. */
-  versioni?: ReplyVersion[]
-  /** Model that wrote the answer. */
-  modello?: string
-  /** What the person thought of this answer; kept only on this computer, never sent anywhere. */
-  feedback?: 'good' | 'bad'
-  /** Why an answer marked `bad` was not good, if the person said it. Only with `feedback: 'bad'`. */
-  feedbackReason?: FeedbackReason
-  /** A bookmark: the person marked this message to find it again from any chat. */
-  starred?: boolean
-  /** The procedure the user chose with this message (user messages only). */
-  procedure?: { id: string; nome: string }
-}
-
-/** A tool call as the model asks for it, in Ollama's format. */
-export type OllamaToolCall = {
-  id?: string
-  function: {
-    name: string
-    arguments: Record<string, unknown>
-  }
-}
-
-/** A turn as sent to the model: the `transcript`, as opposed to what is on screen. */
-export type OllamaMessage = {
-  role: 'user' | 'assistant' | 'tool'
-  content: string
-  thinking?: string
-  tool_calls?: OllamaToolCall[]
-  tool_name?: string
-  /** Base64 without prefix, only on the last message that has a photo. */
-  images?: string[]
-  /** Internal message (a nudge): it goes to the model, not into the chat. */
-  hidden?: boolean
-  /** When it was written (HH:MM). It goes to the model at the end of the message. */
-  ora?: string
 }
 
 /** The origin of a chat that was continued from a point of a longer one. ! Stored on disk: the names do not change. */
