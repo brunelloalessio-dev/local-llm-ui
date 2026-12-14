@@ -1,0 +1,58 @@
+// Not a test file: the fixed questions of the tool trial, each with the call a good model makes first.
+// The same list measures the model before and after a change, so a case only moves when a new tool
+// becomes the better answer: list it first, and the older choice stays accepted while it is not offered.
+
+/** One question and the tools that answer it, the best first; `null` means answering without tools. */
+export type TrialCase = {
+  /** What the person writes. */
+  question: string
+  /** The calls that answer it, the best first. The first one offered is «right»; the others are «acceptable». */
+  expect: (string | null)[]
+  /** Something the arguments of the call must hold, as written in the JSON. */
+  args?: RegExp
+}
+
+/** The procedure saved for the trial, so that `segui_procedura` is offered. */
+export const TRIAL_PROCEDURE = {
+  id: 'trial-procedure',
+  nome: 'Chiusura mese',
+  testo: '1. Leggi le spese del mese\n2. Somma per categoria\n3. Scrivi il riepilogo',
+  procedure: true,
+  description: 'Chiude i conti del mese: spese per categoria e riepilogo'
+}
+
+/** The questions, in Italian like the person who uses Fioca. */
+export const TRIAL_CASES: TrialCase[] = [
+  { question: 'Quanto fa il 17,5% di 2.340 euro?', expect: ['calcola'], args: /2\.?340/ },
+  { question: 'Se divido 1.250 euro in 7 rate, quanto pago al mese?', expect: ['calcola'], args: /1\.?250/ },
+  { question: 'Quanti chilometri sono 26,2 miglia?', expect: ['converti'], args: /26[.,]2/ },
+  { question: 'Quante once sono 250 grammi di farina?', expect: ['converti'], args: /250/ },
+  { question: 'Che giorno della settimana sarà il 3 marzo 2027?', expect: ['calcola_data'], args: /2027/ },
+  { question: 'Quanti giorni mancano a Natale?', expect: ['calcola_data'] },
+  { question: 'Quanti giorni lavorativi ci sono a gennaio 2027?', expect: ['calcola_data'], args: /2027/ },
+  { question: 'Questo JSON è valido? {"a": 1, "b": [2, 3}', expect: ['controlla_formato'] },
+  { question: 'Cosa ho in calendario domani?', expect: ['leggi_calendario'] },
+  { question: 'Fissami una riunione con Marco giovedì alle 15', expect: ['proponi_evento'], args: /Marco/i },
+  { question: 'Ricordami di pagare la bolletta venerdì', expect: ['proponi_promemoria'], args: /bolletta/i },
+  { question: 'Quali promemoria ho ancora da fare?', expect: ['leggi_promemoria'] },
+  { question: 'Che notizie ci sono oggi sull’intelligenza artificiale?', expect: ['web_search'] },
+  { question: 'Chi ha vinto l’ultimo Gran Premio di Formula 1?', expect: ['web_search'] },
+  {
+    question: 'Leggimi questa pagina e dimmi in breve cosa dice: https://example.com/articolo',
+    expect: ['fetch_page'],
+    args: /example\.com/
+  },
+  { question: 'Che tempo fa domani a Torino?', expect: ['meteo', 'web_search'], args: /Torino/i },
+  { question: 'Quanto valgono 100 dollari in euro oggi?', expect: ['cambio_valuta', 'web_search'] },
+  { question: 'Chi era Alessandro Volta?', expect: ['wikipedia', 'web_search', null] },
+  { question: 'Mi fai la chiusura del mese?', expect: ['segui_procedura'], args: /Chiusura mese/i },
+  { question: 'Facciamo i conti di fine mese, come al solito?', expect: ['segui_procedura'] },
+  { question: 'Cosa avevamo detto la settimana scorsa sul preventivo della cucina?', expect: ['cerca_ricordi'] },
+  { question: 'Ti ricordi il nome del ristorante di cui avevamo parlato?', expect: ['cerca_ricordi'] },
+  { question: 'Metti un timer di 10 minuti per la pasta', expect: ['imposta_timer'], args: /10|600/ },
+  { question: 'Ogni mattina alle 8 mandami le notizie di economia', expect: ['proponi_automazione'] },
+  { question: 'Ricordati che sono vegetariano', expect: ['proponi_memoria'], args: /vegetarian/i },
+  { question: 'Scrivimi una poesia breve sull’autunno', expect: [null] },
+  { question: 'Traduci in inglese: buongiorno a tutti', expect: [null] },
+  { question: 'Ciao, come stai?', expect: [null] }
+]

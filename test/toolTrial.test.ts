@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { savePrompt } from '../src/main/storage/prompts'
+import { getSettings } from '../src/main/store'
+import { startLive } from '../src/main/reply/live'
+import { replyTools } from '../src/main/reply/toolList'
+import type { PreparedTurn } from '../src/main/reply/prepare'
+import type { ChatStart, Conversation } from '../src/shared/types'
+import { TRIAL_CASES, TRIAL_PROCEDURE } from './toolTrial/cases'
+import { grade, totals } from './toolTrial/grade'
+
+const call = (name: string, args: unknown = {}) => ({ name, arguments: args })
+
+test('the first tool offered in the list is right, the others acceptable', () => {
+  const item = { question: 'meteo', expect: ['meteo', 'web_search'] }
+  assert.equal(grade(item, call('web_search'), ['web_search']).outcome, 'right')
+  assert.equal(grade(item, call('web_search'), ['web_search', 'meteo']).outcome, 'acceptable')
+  assert.equal(grade(item, call('meteo'), ['web_search', 'meteo']).outcome, 'right')
+  assert.equal(grade(item, null, ['web_search', 'meteo']).outcome, 'wrong')
+})
+
+test('answering without tools is right when nothing is expected', () => {
+  const item = { question: 'ciao', expect: [null] }
+  assert.equal(grade(item, null, ['calcola']).outcome, 'right')
+  assert.equal(grade(item, call('calcola'), ['calcola']).outcome, 'wrong')
+})
+
+test('the arguments are checked only on a call', () => {
+  const item = { question: 'x', expect: ['converti'], args: /26[.,]2/ }
+  assert.equal(grade(item, call('converti', { valore: 26.2 }), ['converti']).argsOk, true)
+  assert.equal(grade(item, call('converti', { valore: 2 }), ['converti']).argsOk, false)
+  assert.equal(grade(item, null, ['converti']).argsOk, null)
+  const count = totals([grade(item, call('converti', { valore: 2 }), ['converti']), grade(item, null, ['converti'])])
+  assert.deepEqual(count, { right: 1, acceptable: 0, wrong: 1, badArgs: 1 })
+})
+
+test('every right answer of the trial is a tool the app offers', () => {
+  savePrompt(TRIAL_PROCEDURE)
+  const request = { mode: 'chat', webSearch: true, model: 'qwen3.5:9b' } as ChatStart
+  const conversation = { id: 't', messages: [], transcript: [] } as unknown as Conversation
+  const prepared = { draft: { traces: [] }, turn: { role: 'user', content: '' } } as unknown as PreparedTurn
+  const live = { ...startLive(() => undefined, request, new AbortController(), conversation, prepared) }
+  const names = replyTools({ ...live, calendar: null, reminders: null, events: true }, getSettings()).map(
+    (tool) => tool.function.name
+  )
+  for (const item of TRIAL_CASES) {
+    for (const name of item.expect) if (name !== null) assert.ok(names.includes(name), `${name} is not offered`)
+  }
+  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 30)
+  // Weather, rates and Wikipedia go online: with Web off they are not offered.
+  const offline = replyTools({ ...live, web: false }, getSettings()).map((tool) => tool.function.name)
+  for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!offline.includes(name))
+})

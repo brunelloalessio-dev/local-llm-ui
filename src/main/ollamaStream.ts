@@ -159,7 +159,7 @@ export function explainOllamaError(status: number, body: string): string {
  * @param tools - tools offered, or null
  * @returns the JSON body
  */
-function chatBody(
+export function chatBody(
   settings: Settings,
   model: string,
   system: string,

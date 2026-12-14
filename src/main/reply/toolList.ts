@@ -1,0 +1,57 @@
+// Which tools the model is offered in one reply. Kept apart so the tool trial (`test/toolTrial/`)
+// offers exactly the list the app does.
+import { externalService } from '../../shared/modelLocation'
+import type { Settings } from '../../shared/types'
+import { toolsFor, type ToolDef } from '../ollama'
+import { DELEGATE_TOOLS } from './delegateCall'
+import { TIMER_TOOLS } from './timerCall'
+import { cardTools } from './turnSetup'
+import { notesToolsFor } from './notesCall'
+import { memorySearchToolsFor } from './memorySearchCall'
+import { procedureToolsFor } from './procedureCall'
+import { PLAN_TOOLS } from './planCall'
+import { codingTools } from './codingTurn'
+import { EXACT_TOOL_DEFS } from './exactTools'
+import { ONLINE_TOOL_DEFS } from './onlineCall'
+import type { Live } from './live'
+
+/**
+ * Every tool offered to the model in this reply.
+ *
+ * @param live - the reply
+ * @param settings - the settings of the reply
+ * @returns the definitions
+ */
+export function replyTools(live: Live, settings: Settings): ToolDef[] {
+  return [
+    ...toolsFor(
+      settings.maxResults,
+      live.web,
+      live.canPropose,
+      live.calendar === null,
+      live.events,
+      live.reminders === null,
+      process.platform === 'darwin' && live.events
+    ),
+    ...EXACT_TOOL_DEFS,
+    // They go online: only with Web on, as the person chose for the search.
+    ...(live.web ? ONLINE_TOOL_DEFS : []),
+    ...live.external.map((offered) => offered.def),
+    ...notesToolsFor(live.conversation),
+    // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
+    ...(live.canPropose
+      ? [
+          ...PLAN_TOOLS,
+          ...procedureToolsFor(live.conversation),
+          ...memorySearchToolsFor(
+            live.conversation,
+            externalService(settings, live.request.model, live.status?.remoti) === null
+          ),
+          ...TIMER_TOOLS,
+          ...(live.web ? DELEGATE_TOOLS : [])
+        ]
+      : []),
+    ...cardTools(live),
+    ...codingTools(live)
+  ]
+}
