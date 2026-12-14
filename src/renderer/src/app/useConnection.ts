@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { ChatEvent, OllamaStatus, PersistedState } from '../../../shared/types'
-import { findServer, rememberServer } from '../remoteClient'
+import { rememberServer } from '../remoteClient'
+import { findServer } from '../remoteFind'
 
 /** What the screen does when the connection tells it something; a ref, because the listeners are attached once. */
 export type ConnectionHandlers = {
