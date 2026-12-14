@@ -120,6 +120,7 @@ export const impostazioni: Testi['impostazioni'] = {
     ollama: 'Ollama address',
     ollamaNota: 'Leave it as it is if Ollama is on this computer.',
     searxng: 'SearXNG address',
+    searxngStorto: 'This does not look like an address: it must start with http:// or https://. It will not be saved.',
     searxngNota:
       'Optional: your own SearXNG server (with the JSON format on) instead of DuckDuckGo. If it does not answer, DuckDuckGo is used.',
     soloComputer: 'Model address, key and Python can only be changed on the computer.'

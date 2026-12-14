@@ -1,3 +1,4 @@
+import { searxngAddress } from '../../../../shared/searxng'
 import { Select } from '../common/Select'
 import { InstalledModels } from './InstalledModels'
 import { ModelMemoryRow } from './ModelMemoryRow'
@@ -86,6 +87,9 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
               spellCheck={false}
               placeholder="http://192.168.1.10:8080"
             />
+            {form.searxngUrl?.trim() && !searxngAddress(form.searxngUrl) && (
+              <p className="px-4 pb-3 text-xs leading-5 text-amber-100/80">{t.server.searxngStorto}</p>
+            )}
           </Field>
         </SettingsGroup>
       ) : (

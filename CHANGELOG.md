@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.10.1 — 2026-12-14
+
+- **SearXNG:** se l'indirizzo scritto in Impostazioni › Modello non comincia con http:// o https://, un avviso dice che non verrà salvato.
+
 ## 2.10.0 — 2026-12-14
 
 - **Leggi ad alta voce con un tasto:** sotto l'ultima risposta c'è «Leggi» (poi «Stop»), con la voce del sistema, invece di cercarlo nel menu.

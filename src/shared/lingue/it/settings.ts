@@ -118,6 +118,7 @@ export const impostazioni = {
     ollama: 'Indirizzo di Ollama',
     ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',
     searxng: 'Indirizzo di SearXNG',
+    searxngStorto: 'Non sembra un indirizzo: deve cominciare con http:// o https://. Così non viene salvato.',
     searxngNota:
       'Facoltativo: un tuo server SearXNG (con il formato JSON acceso) al posto di DuckDuckGo. Se non risponde, si usa DuckDuckGo.',
     soloComputer: 'Indirizzo del modello, chiave e Python si cambiano solo sul computer.'
