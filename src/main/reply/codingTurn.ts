@@ -57,7 +57,7 @@ export function setUpCoding(live: Live, settings: Settings, status: OllamaStatus
   live.calendar = 'off'
   live.reminders = 'off'
   live.events = false
-  live.cards = { code: false, patch: false, revision: false }
+  live.cards = { code: false, patch: false, revision: false, study: false }
   live.external = []
   const repo = findRepo(repoId)
   if (!repo || externalService(settings, live.request.model, status.remoti) !== null) return

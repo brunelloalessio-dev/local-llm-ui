@@ -42,7 +42,7 @@ export type Live = {
   /** The model may propose an event for the Calendar in this reply. */
   events: boolean
   /** Which cards the model may draw in this reply: a script to run, changes to files. */
-  cards: { code: boolean; patch: boolean; revision: boolean }
+  cards: { code: boolean; patch: boolean; revision: boolean; study: boolean }
   /** The plan comes first: nothing else runs until the person says yes. */
   planOnly: boolean
   pythonBroken: boolean
@@ -105,7 +105,7 @@ export function startLive(
     calendar: 'off',
     reminders: 'off',
     events: false,
-    cards: { code: false, patch: false, revision: false },
+    cards: { code: false, patch: false, revision: false, study: false },
     planOnly: false,
     pythonBroken: false,
     toolsAllowed: Boolean(prepared.tools),

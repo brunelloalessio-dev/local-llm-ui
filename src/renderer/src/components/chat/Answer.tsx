@@ -8,6 +8,7 @@ import { TimerCard } from './TimerCard'
 import { CodeRunCard } from './CodeRunCard'
 import { PatchCard } from './PatchCard'
 import { RevisionCard } from './RevisionCard'
+import { StudyCardsCard } from './StudyCardsCard'
 import { BranchNote } from './BranchNote'
 import { CodingGo } from '../coding/CodingGo'
 import { ContinueReply } from './ContinueReply'
@@ -58,6 +59,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.codeRun && <CodeRunCard message={message} />}
         {!streaming && message.patch && <PatchCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
+        {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         <AnswerToolbar />
         <FeedbackReasons />
         <BranchNote />

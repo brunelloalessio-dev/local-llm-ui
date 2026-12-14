@@ -10,6 +10,7 @@ import { reading } from './it/reading'
 import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { revision } from './it/revision'
+import { study } from './it/study'
 import { meeting } from './it/meeting'
 import { chat } from './it/chat'
 import { checklist } from './it/checklist'
@@ -55,6 +56,7 @@ export const it = {
   reading,
   patch,
   revision,
+  study,
   meeting,
   usage,
   chiEntra,

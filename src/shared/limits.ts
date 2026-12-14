@@ -334,3 +334,7 @@ export const ONLINE_QUERY_MAX = 120
 export const WIKIPEDIA_TEXT_MAX = 4000
 /** How long the day's exchange rates are kept before they are read again. */
 export const EXCHANGE_RATES_KEEP_MS = 6 * 60 * 60 * 1000
+
+/** Most study cards from one document, and the longest question or answer, in characters. */
+export const STUDY_CARDS_MAX = 30
+export const STUDY_TEXT_MAX = 400

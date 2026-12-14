@@ -1,4 +1,5 @@
 import type { TraceName } from './traceName'
+import type { StudyCard } from './studyCards'
 import type { SecurityApi } from './securityApi'
 import type { ConversationPatch } from './conversationPatch'
 import type { Peer } from './peers'
@@ -218,6 +219,8 @@ export type UiMessage = {
   patch?: PatchOnMessage
   /** A revised text the model proposed in this answer, and what was decided for each change. */
   revision?: RevisionOnMessage
+  /** Study cards the model drew from a document in this answer. */
+  studyCards?: StudyCard[]
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
   /** A step of a coding chat waiting for a yes: a file to write or a command to run. */

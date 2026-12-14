@@ -9,6 +9,7 @@ import type { Live } from './modelTurn'
 import type { ToolDef } from '../ollama'
 import { CODE_TOOLS, codeRunOn, isCodeCall, runCodeCall } from './codeCall'
 import { REVISION_TOOLS, isRevisionCall, runRevisionCall, textToRevise } from './revisionCall'
+import { STUDY_TOOLS, hasDocumentToStudy, isStudyCall, runStudyCall } from './studyCall'
 import { codingPrompt } from './codingTurn'
 import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCall'
 
@@ -91,7 +92,9 @@ export function cardsOffered(live: Live, settings: Settings, status: OllamaStatu
       ask && !live.web && codeRunOn(settings) && externalService(settings, live.request.model, status.remoti) === null,
     patch: ask && filesWriteOn(settings),
     // Only when the person gave a text to work on, so the tool does not crowd the others.
-    revision: live.canPropose && !live.request.rewrite && textToRevise(live.conversation) !== null
+    revision: live.canPropose && !live.request.rewrite && textToRevise(live.conversation) !== null,
+    // Only with a document on the last message, like the revision.
+    study: live.canPropose && !live.request.rewrite && hasDocumentToStudy(live.conversation)
   }
 }
 
@@ -105,7 +108,8 @@ export function cardTools(live: Live): ToolDef[] {
   return [
     ...(live.cards.code ? CODE_TOOLS : []),
     ...(live.cards.patch ? PATCH_TOOLS : []),
-    ...(live.cards.revision ? REVISION_TOOLS : [])
+    ...(live.cards.revision ? REVISION_TOOLS : []),
+    ...(live.cards.study ? STUDY_TOOLS : [])
   ]
 }
 
@@ -125,6 +129,7 @@ export function runCardCall(
   if (live.cards.code && isCodeCall(call)) return Promise.resolve(runCodeCall(call, context))
   if (live.cards.patch && isPatchCall(call)) return runPatchCall(call, context)
   if (live.cards.revision && isRevisionCall(call)) return Promise.resolve(runRevisionCall(call, context))
+  if (live.cards.study && isStudyCall(call)) return Promise.resolve(runStudyCall(call, context))
   return null
 }
 
