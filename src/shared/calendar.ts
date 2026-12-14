@@ -169,6 +169,8 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
   return messages.map((message) =>
     message.tool_name === CALENDAR_TOOL ||
     message.tool_name === REMINDERS_TOOL ||
+    // Pieces of past chats may hold such readings too.
+    message.tool_name === 'cerca_ricordi' ||
     isMcpName(message.tool_name) ||
     isCodingName(message.tool_name)
       ? { ...message, content: note }

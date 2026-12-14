@@ -1,3 +1,4 @@
+import { FAILURES_IN_A_ROW, failuresInARow } from '../../../../shared/errorAdvice'
 import { offlineNotice } from '../../../../shared/offlineNotice'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import { FixLink } from './FixLink'
@@ -21,6 +22,7 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
   const { context, percent } = useContextUse()
   const labels = useLanguage().testi.chat
   const model = conversation?.model ?? ''
+  const failures = conversation && model ? failuresInARow(conversation.messages, model) : 0
   return (
     <>
       {status && !status.online && (
@@ -55,6 +57,11 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
             {labels.compact}
           </button>
         </div>
+      )}
+      {failures >= FAILURES_IN_A_ROW && !busy && (
+        <p className="mb-2 px-3 text-xs leading-5 text-amber-100/90" role="status">
+          {labels.modelStruggles(model, failures)}
+        </p>
       )}
       {compactError && <p className="mb-2 px-3 text-xs text-red-300">{computerLine(compactError, labels)}</p>}
       {shareNote === 'Copiato' && <p className="mb-2 px-3 text-xs text-white/70">{labels.chatCopied}</p>}

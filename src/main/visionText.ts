@@ -29,6 +29,32 @@ export async function readImageText(images: unknown): Promise<string[] | null> {
     if (!found) return null
     files.push(Buffer.from(found[1], 'base64'))
   }
+  return readTextOfFiles(helper, files)
+}
+
+/**
+ * Reads the text in the photos of a message, given as plain base64 like the model receives them.
+ *
+ * @param photos pictures in base64, without the `data:` part, up to `OCR_BATCH`
+ * @returns one text per picture, or null if the helper is missing or fails
+ */
+export async function readPhotoText(photos: string[]): Promise<string[] | null> {
+  const helper = nativeHelperPath('vision-helper')
+  if (!helper || photos.length < 1 || photos.length > OCR_BATCH) return null
+  return readTextOfFiles(
+    helper,
+    photos.map((photo) => Buffer.from(photo, 'base64'))
+  )
+}
+
+/**
+ * Hands the pictures to the helper through a temporary folder, removed at the end.
+ *
+ * @param helper path of `vision-helper`
+ * @param files the pictures
+ * @returns one text per picture, or null
+ */
+async function readTextOfFiles(helper: string, files: Buffer[]): Promise<string[] | null> {
   const dir = await mkdtemp(join(tmpdir(), 'fioca-ocr-'))
   try {
     const paths = files.map((_, index) => join(dir, `${index}.img`))

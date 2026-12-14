@@ -65,3 +65,30 @@ export function branchBlocked(
   if (!transcript.some(isSummary)) return false
   return [...messages].reverse().find((message) => message.role === 'assistant')?.id !== messageId
 }
+
+/** The latest exchanges a progressive summary leaves whole: the person's last requests and what followed. */
+export const KEPT_EXCHANGES = 2
+
+/**
+ * Where the recent part of a chat starts, for a progressive summary: the old part before it is
+ * summarised, the recent part stays word for word. It always starts on a message of the person, so
+ * a tool call is never cut from its answer.
+ *
+ * @param transcript What goes to the model.
+ * @param keep How many of the person's latest messages stay whole, with what followed them.
+ * @returns The index of the first turn kept, or null when the old part would hold nothing new.
+ * @example recentPartStart(turns, 2) // 6: turns 0–5 are summarised
+ */
+export function recentPartStart(transcript: OllamaMessage[], keep = KEPT_EXCHANGES): number | null {
+  let seen = 0
+  for (let index = transcript.length - 1; index >= 0; index--) {
+    const turn = transcript[index]
+    if (turn.role !== 'user' || turn.hidden || isSummary(turn, index)) continue
+    seen += 1
+    if (seen < keep) continue
+    // The earlier summary and its reply count as old already: something more must be there to summarise.
+    const already = isSummary(transcript[0] ?? { role: 'user', content: '' }, 0) ? 2 : 0
+    return index > already ? index : null
+  }
+  return null
+}

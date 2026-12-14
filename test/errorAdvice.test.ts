@@ -2,7 +2,7 @@
 // and the «check again» line the model reads.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { errorActions, errorKind } from '../src/shared/errorAdvice'
+import { errorActions, errorKind, failuresInARow } from '../src/shared/errorAdvice'
 import { TESTI } from '../src/shared/lingue/index'
 import { receivedRewrite, rewriteNote } from '../src/shared/rewrite'
 
@@ -36,4 +36,14 @@ test('«check again» is a known rewrite and asks for a closing line', () => {
   const note = rewriteNote({ kind: 'check', previous: 'Mancano 13 giorni.' })
   assert.match(note, /Mancano 13 giorni\./)
   assert.match(note, /Controllo:/)
+})
+
+test('errors in a row count only for the model of the chat, and stop at a good answer', () => {
+  const failed = (modello: string, error = 'Tempo scaduto') => ({ role: 'assistant', error, modello })
+  const fine = { role: 'assistant', modello: 'm' }
+  const user = { role: 'user' }
+  assert.equal(failuresInARow([fine, user, failed('m'), user, failed('m')], 'm'), 2)
+  assert.equal(failuresInARow([failed('m'), user, fine], 'm'), 0)
+  assert.equal(failuresInARow([failed('altro'), user, failed('m')], 'm'), 1)
+  assert.equal(failuresInARow([], 'm'), 0)
 })

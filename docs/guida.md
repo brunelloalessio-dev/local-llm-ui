@@ -104,6 +104,8 @@ Il computer scrive una risposta per volta. Quella in corso si vede, e si può fe
 
 Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di lavoro del modello occupa la chat. Dal 70% compare un avviso con **Compatta**: il modello riassume la conversazione, un pezzo per volta se è lunga, e da lì usa il riassunto. I messaggi restano visibili. Con un server in formato OpenAI la percentuale non c'è, perché il limite non si conosce; l'avviso compare solo per chat molto lunghe.
 
+**Riassunto da sola.** Con **Riassumi da sola le chat lunghe** acceso (Impostazioni › Modello, acceso di partenza), quando una chat passa il 70% Fioca non aspetta il tuo Compatta: finita la risposta, mentre leggi, riassume la parte vecchia e tiene parola per parola gli ultimi due scambi. Se scrivi prima che abbia finito, lascia perdere e risponde. Non vale con un modello online né nelle automazioni. Se lo stesso modello dà errore due volte di fila in una chat, sopra il campo compare un avviso che suggerisce Compatta, una chat nuova o un modello più piccolo.
+
 ## Il digest
 
 Per un digest al volo scegli **Digest** nella capsula sotto il riquadro e scrivi cosa ti interessa.
@@ -119,6 +121,8 @@ Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzi
 **Procedure.** Una procedura è un'istruzione che non si incolla: Fioca la *segue* per rispondere al messaggio che scrivi dopo. **Nuova procedura** chiede un nome, una riga su a cosa serve e i passi, uno per riga. Si sceglie dall'elenco di **/** (porta l'etichetta «procedura») o da **Usa**: sopra il campo compare «Procedura: nome», con la croce per toglierla. I passi vanno al modello insieme al messaggio; nella chat resta il tuo testo, con il nome della procedura sotto. **Esporta** salva la procedura in un file Markdown con intestazione (`name`, `description`), come un `SKILL.md`; **Importa un file** ne legge uno. Si legge solo il testo: gli script di una cartella di skill non si aprono e non si eseguono.
 
 Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la risposta e si spuntano mentre Fioca lavora, senza che il modello debba scriverlo; con il tasto **Piano** acceso resta il solito giro: prima il piano, poi il tuo «Vai». Una procedura si può anche legare a un **progetto** (campo «Procedura di partenza»: vale per il primo messaggio di ogni chat del progetto, se non ne scegli un'altra) e a un'**automazione** (campo «Procedura»: la richiesta la segue a ogni giro). I due campi compaiono solo se hai almeno una procedura. Con **Tiene un taccuino** una procedura si ricorda qualcosa da un uso all'altro: il modello lo riscrive alla fine, e lo leggi e cambi dal modulo.
+
+**Il modello sceglie da sé.** Se non scegli niente, il modello vede il nome e la riga «a cosa serve» delle tue procedure (fino a 20) e, quando la richiesta ne ricorda chiaramente una, la apre e la segue: sopra la risposta compare «Segue la procedura «nome»», e i passi numerati diventano il piano. Le procedure senza la riga su a cosa servono non le vede: si usano solo scegliendole tu. Non vale nelle automazioni, che seguono la loro.
 
 ## Automazioni
 
@@ -166,6 +170,7 @@ Con il tasto **Piano** (accanto a Web e Ragiona, solo in Chat) il modello scrive
 - **Aiuto per le ricerche lunghe.** Con il Web acceso, per un confronto o una rassegna che richiede di aprire più pagine il modello può affidare la ricerca a un aiuto: cerca e legge in un contesto a parte (al massimo 4 pagine) e restituisce solo un riassunto con le fonti, così la chat non si riempie. I passi dell'aiuto si vedono sopra la risposta. Non c'è niente da accendere.
 - **Diagrammi.** Un blocco di codice «mermaid» (flusso, sequenza, torta…) si vede disegnato; il tasto **codice** mostra il testo. Se il diagramma ha un errore resta il codice. Tutto sul computer.
 - **Memoria.** Oltre a proporre righe nuove, il modello può proporre di **riscrivere** o **togliere** una riga della nota «cose da ricordare», per esempio se dici che ti sei trasferito. Una scheda sotto la risposta mostra cosa cambia: la nota si cambia solo con **Tieni**.
+- **Cerca nelle chat passate.** Se chiedi di qualcosa detto prima («cosa avevamo deciso per il bagno?»), il modello può cercare per parole nelle tue chat su questo computer e rispondere citando da quale chat viene; sopra la risposta compare «Ho cercato nelle chat». Legge soltanto, salta le chat temporanee e non c'è con un modello online né nelle chat di coding.
 
 ## Testi da rivedere, modifiche ai file e programmi
 
@@ -273,7 +278,7 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 7 giorni: «ricordamelo domani»): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre (anche se stai guardando un'altra chat). I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un'ora precisa del giorno (alle 15) usa un promemoria o un evento.
 
-**Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già.
+**Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già. Se il modello della chat non vede le immagini (per esempio `qwen2.5-coder`), Fioca lo fa da sola: legge il testo delle foto e lo passa al modello al posto delle foto, che restano nella chat. Una foto senza scritte arriva come «nessun testo leggibile», e il modello lo dice.
 
 **Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer, e torna con le copie rimesse.
 

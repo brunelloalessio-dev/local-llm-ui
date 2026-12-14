@@ -2,7 +2,8 @@ import { powerSaveBlocker } from 'electron'
 import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
 import { withoutCalendar } from '../../shared/calendar'
 import { externalService } from '../../shared/modelLocation'
-import { isSummary, textToSummarize, turnsFromSummary } from '../../shared/summary'
+import { isSummary, recentPartStart, textToSummarize, turnsFromSummary } from '../../shared/summary'
+import { contextOf } from '../../shared/context'
 import type { OllamaMessage, Settings } from '../../shared/types'
 import { askOnce } from '../ollama'
 import { createConversation, getConversation, getSettings, saveConversation } from '../store'
@@ -114,6 +115,57 @@ export async function compactConversation(
   delete fresh.contestoToken
   saveConversation(fresh)
   return { ok: true }
+}
+
+/** True while the running summary is the automatic one: a new message stops it instead of waiting. */
+let automatic = false
+
+/** A new message is about to be answered: an automatic summary gives way to it. */
+export function stopAutomaticSummary(): void {
+  if (automatic) summarizing?.abort()
+}
+
+/**
+ * The progressive summary: once a chat fills most of the context, the old part becomes a summary and
+ * the latest exchanges stay word for word. It runs after an answer, while the person reads, only with
+ * a model that stays here (an online one has no known limit) and only with the switch on.
+ * ! It uses the same `num_ctx` as the answers: a different one would make Ollama reload the model.
+ *
+ * @param id - the chat just answered
+ * @returns true when the context was shortened
+ */
+export async function summarizeOlderPart(id: string): Promise<boolean> {
+  const conversation = getConversation(id)
+  const settings = getSettings()
+  if (!conversation || conversation.automatic || !settings.autoSummary || isWriting() || summarizing) return false
+  const model = conversation.model || settings.defaultModel
+  if (externalService(settings, model) !== null) return false
+  if (!contextOf(conversation, settings.numCtx, false).quasiPieno) return false
+  const turns = conversation.transcript
+  const start = recentPartStart(turns)
+  if (start === null) return false
+  const text = textToSummarize(turns.slice(0, start))
+  if (text.length < 40) return false
+  const controller = new AbortController()
+  summarizing = controller
+  automatic = true
+  let summary = ''
+  try {
+    summary = await summarize(settings, model, text, controller.signal, () => {})
+  } catch {
+    return false
+  } finally {
+    summarizing = null
+    automatic = false
+  }
+  const fresh = getConversation(id)
+  // A message that arrived meanwhile changed the chat: this summary is already old.
+  if (!fresh || fresh.transcript !== turns || fresh.transcript.length !== turns.length) return false
+  fresh.transcript = [...turnsFromSummary(summary), ...turns.slice(start)]
+  fresh.contestoCompatto = true
+  delete fresh.contestoToken
+  saveConversation(fresh)
+  return true
 }
 
 /**

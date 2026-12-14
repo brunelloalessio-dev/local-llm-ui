@@ -133,6 +133,8 @@ The computer writes one answer at a time. The one in progress can be seen, and s
 
 The «context» is the model's working memory. On a computer screen, under the message box, **contesto N%** shows how much of it the chat takes. From 70% a warning appears with **Compatta** (Compact): the model summarises the conversation, a piece at a time if it is long, and from then on uses the summary. The messages stay visible. With an OpenAI-format server there is no percentage, because the limit is not known; the warning appears only for very long chats.
 
+**Summary by itself.** With **Riassumi da sola le chat lunghe** (Summarise long chats by itself) on (Settings › Model, on to start with), when a chat passes 70% Fioca does not wait for your Compact: after the answer, while you read, it summarises the old part and keeps the latest two exchanges word for word. If you write before it is done, it drops it and answers. Not with an online model, nor in automations. If the same model fails twice in a row in a chat, a notice above the box suggests Compact, a new chat or a smaller model.
+
 ## The digest
 
 For a digest on the spot, choose **Digest** in the capsule under the message box and write what you are interested in.
@@ -148,6 +150,8 @@ Ready texts you use often, saved once. Open them from **Le mie istruzioni** (My 
 **Procedures.** A procedure is an instruction that is not pasted: Fioca *follows* it to answer the message you write next. **Nuova procedura** (New procedure) asks for a name, a line about what it is for, and the steps, one per line. Pick it from the **/** list (it carries a “procedura” tag) or with **Usa**: “Procedure: name” appears above the box, with a cross to remove it. The steps go to the model with your message; the chat keeps your own text, with the procedure’s name under it. **Esporta** (Export) saves it as a Markdown file with a header (`name`, `description`), like a `SKILL.md`; **Importa un file** (Import a file) reads one. Only the text is read: scripts in a skill folder are never opened or run.
 
 If the steps are **numbered** (`1.`, `2.`…), they become the **plan** above the answer and are ticked as Fioca works, without the model having to write it; with the **Plan** button on, the usual way stays: the plan first, then your «Go». A procedure can also be linked to a **project** (“Starting procedure” field: it applies to the first message of every chat in the project, unless you pick another) and to an **automation** (“Procedure” field: the request follows it at every run). Both fields only appear if you have at least one procedure. With **Keeps a notebook** a procedure remembers something from one use to the next: the model rewrites it at the end, and you read and change it in the form.
+
+**The model picks by itself.** When you pick nothing, the model sees the name and the “what it is for” line of your procedures (up to 20) and, when the request clearly matches one, opens it and follows it: “Following the procedure “name”” appears above the answer, and numbered steps become the plan. Procedures without the line are not shown to it: they are only used when you pick them. This does not apply to automations, which follow their own.
 
 ## Automations
 
@@ -198,6 +202,7 @@ With the **Plan** button (next to Web and Reasoning, in Chat only) the model wri
 - **A helper for long searches.** With Web on, for a comparison or a round-up that needs several pages, the model can hand the search to a helper: it searches and reads in a context of its own (at most 4 pages) and gives back only a summary with the sources, so the chat does not fill up. The helper's steps show above the answer. Nothing to switch on.
 - **Diagrams.** A «mermaid» code block (flow, sequence, pie…) is drawn as a picture; the **code** button shows the text. If the diagram has an error, the code stays. All on the computer.
 - **Memory.** Besides proposing new lines, the model can propose to **rewrite** or **remove** a line of the «things to remember» note, for example if you say you moved. A card under the answer shows what changes: the note changes only with **Tieni** (keep).
+- **Search past chats.** If you ask about something said before (“what did we decide for the bathroom?”), the model can search your chats on this computer by words and answer saying which chat it comes from; “I searched the chats” appears above the answer. It only reads, skips temporary chats, and is not there with an online model or in coding chats.
 
 ## Texts to revise, changes to files and programs
 
@@ -299,7 +304,7 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 
 The address `fioca://ask?text=…` opens Fioca with the question already written in an empty chat: **it does not send by itself**, you press Enter, so a link cannot make the model work for you. For example `fioca://ask?text=Summarise%20my%20notes`. Use it from Shortcuts (the **Open URL** action), a note or another app. It works on the installed app, on Mac and Windows.
 
-**Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there.
+**Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there. If the chat's model cannot see pictures (for example `qwen2.5-coder`), Fioca does it by itself: it reads the text of the photos and gives it to the model in their place; the photos stay in the chat. A photo without writing arrives as “no readable text”, and the model says so.
 
 **Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer, and comes back with a restored copy.
 

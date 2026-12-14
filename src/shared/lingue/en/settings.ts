@@ -141,6 +141,9 @@ export const impostazioni: Testi['impostazioni'] = {
     contestoNota:
       'How much text the model keeps in mind. 8192 with 8 GB of memory, 16384 from 16 GB up. If it doesn’t load, lower it.',
     contestoOpenAI: 'With an OpenAI-format server the server sets the limit: this value is not sent.',
+    riassunto: 'Summarise long chats by itself',
+    riassuntoNota:
+      'When a chat fills almost all the context, after the answer Fioca summarises the old part and keeps the latest exchanges whole. Every message stays on screen.',
     acceso: 'How long it stays loaded',
     accesoNota:
       'After the last answer Ollama unloads the model and the computer cools down. The next answer loads it again. Not used with an OpenAI server.',

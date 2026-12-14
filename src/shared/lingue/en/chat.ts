@@ -53,6 +53,8 @@ export const chat: typeof model = {
   modelNotInstalled: (model) => `The model “${model}” is not installed.`,
   modelNotOnComputer: (model) => `The model “${model}” is not installed on the computer.`,
   veryLong: 'This chat is very long.',
+  modelStruggles: (model, count) =>
+    `“${model}” failed ${count} times in a row in this chat. Try Compact, a new chat or a smaller model.`,
   almostFull: (percent) => `The context is ${percent}% full. Past the limit the model loses the oldest messages.`,
   compact: 'Compact',
   chatCopied: 'Chat copied.',

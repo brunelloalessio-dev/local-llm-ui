@@ -46,6 +46,7 @@ export function defaultSettings(): Settings {
     pythonPath: defaultPython(),
     maxResults: 5,
     deepSearch: false,
+    autoSummary: true,
     think: false,
     planFirst: false,
     apriAllAvvio: false,
@@ -136,6 +137,8 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       ? Math.min(LIMITS.maxResultsCap, Math.max(1, Math.round(maxResults)))
       : base.maxResults,
     deepSearch: Boolean(src.deepSearch),
+    // On for whoever had Fioca before the switch existed.
+    autoSummary: src.autoSummary !== false,
     think: Boolean(src.think),
     planFirst: Boolean(src.planFirst),
     apriAllAvvio: Boolean(src.apriAllAvvio),

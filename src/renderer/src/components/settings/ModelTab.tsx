@@ -108,6 +108,9 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
             className="field w-28"
           />
         </SettingRow>
+        <Toggle name={t.modello.riassunto} note={t.modello.riassuntoNota}>
+          <Switch checked={form.autoSummary} onChange={(on) => set('autoSummary', on)} />
+        </Toggle>
         {form.provider !== 'openai' && (
           <SettingRow name={t.modello.acceso} note={t.modello.accesoNota}>
             <Select

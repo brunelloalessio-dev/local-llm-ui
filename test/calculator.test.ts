@@ -113,7 +113,7 @@ async function ask(n: number) {
   return { events, saved, reply: saved.messages.at(-1)! }
 }
 
-test('with web off the model has only the calculator, the proposals of an automation and of a memory note, the plan and the timer, and the sum shows among the steps', async () => {
+test('with web off the model has only the calculator, the proposals of an automation and of a memory note, the plan, the search in past chats and the timer, and the sum shows among the steps', async () => {
   mode = 'conto'
   const { saved, reply } = await ask(1)
   assert.deepEqual(
@@ -127,6 +127,7 @@ test('with web off the model has only the calculator, the proposals of an automa
       'controlla_formato',
       'scrivi_piano',
       'passo_fatto',
+      'cerca_ricordi',
       'imposta_timer'
     ]
   )

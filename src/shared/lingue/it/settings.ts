@@ -139,6 +139,9 @@ export const impostazioni = {
     contestoNota:
       'Quanto testo il modello tiene a mente. 8192 con 8 GB di memoria, 16384 da 16 GB in su. Se non carica, abbassala.',
     contestoOpenAI: 'Con un server in formato OpenAI il limite lo decide il server: questo valore non viene inviato.',
+    riassunto: 'Riassumi da sola le chat lunghe',
+    riassuntoNota:
+      'Quando una chat riempie quasi tutto il contesto, finita la risposta Fioca riassume la parte vecchia e tiene intatti gli ultimi scambi. I messaggi restano tutti sullo schermo.',
     acceso: 'Quanto resta acceso',
     accesoNota:
       'Dopo l’ultima risposta Ollama scarica il modello e il computer si raffredda. La prossima risposta lo ricarica. Con un server OpenAI non si usa.',

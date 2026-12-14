@@ -29,6 +29,9 @@ import {
 } from './turnSetup'
 import { recordUse } from '../usageStats'
 import { notesToolsFor, isNotesCall, runNotesCall } from './notesCall'
+import { photosAsText } from './photoText'
+import { isMemorySearchCall, memorySearchToolsFor, runMemorySearchCall } from './memorySearchCall'
+import { isProcedureCall, procedureToolsFor, runProcedureCall } from './procedureCall'
 import { PLAN_TOOLS, finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
@@ -224,7 +227,18 @@ function streamIntoDraft(live: Live): Promise<StreamResult> {
       ...live.external.map((offered) => offered.def),
       ...notesToolsFor(live.conversation),
       // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
-      ...(live.canPropose ? [...PLAN_TOOLS, ...TIMER_TOOLS, ...(live.web ? DELEGATE_TOOLS : [])] : []),
+      ...(live.canPropose
+        ? [
+            ...PLAN_TOOLS,
+            ...procedureToolsFor(live.conversation),
+            ...memorySearchToolsFor(
+              live.conversation,
+              externalService(settings, live.request.model, live.status?.remoti) === null
+            ),
+            ...TIMER_TOOLS,
+            ...(live.web ? DELEGATE_TOOLS : [])
+          ]
+        : []),
       ...cardTools(live),
       ...codingTools(live)
     ],
@@ -292,6 +306,8 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   const { emit, conversation, draft } = live
   const context = { emit, conversation, draft, settings, signal: live.controller.signal }
   if (live.canPropose && isPlanCall(call)) return runPlanCall(call, context)
+  if (live.canPropose && isProcedureCall(call)) return runProcedureCall(call, context)
+  if (live.canPropose && isMemorySearchCall(call)) return runMemorySearchCall(call, context)
   if (live.planOnly) {
     const content = 'Non eseguito: scrivi prima il piano e aspetta il sì.'
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content })
@@ -503,6 +519,10 @@ export async function runModelTurn(
   try {
     const read = await readParts(live)
     if (!read) return
+    const activity = (text: string) => live.emit({ type: 'activity', conversationId: live.conversation.id, text })
+    if (live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity)))
+      saveConversation(live.conversation)
+    if (live.controller.signal.aborted) return
     preparePlan(live)
     await answerInRounds(live)
   } catch (error) {

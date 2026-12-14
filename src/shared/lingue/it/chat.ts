@@ -58,6 +58,12 @@ export const chat = {
   modelNotInstalled: (model: string) => `Il modello «${model}» non è installato.`,
   modelNotOnComputer: (model: string) => `Il modello «${model}» non è installato sul computer.`,
   veryLong: 'Questa chat è molto lunga.',
+  /**
+   * @param model Name of the model.
+   * @param count Errors in a row.
+   */
+  modelStruggles: (model: string, count: number) =>
+    `«${model}» ha dato errore ${count} volte di fila in questa chat. Prova Compatta, una chat nuova o un modello più piccolo.`,
   /** How full the context is, from 0 to 100. */
   almostFull: (percent: number) =>
     `Contesto pieno al ${percent}%. Oltre il limite il modello perde i messaggi più vecchi.`,

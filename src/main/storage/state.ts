@@ -12,6 +12,7 @@ export let data: PersistedState = {
     pythonPath: '',
     maxResults: 5,
     deepSearch: false,
+    autoSummary: true,
     think: false,
     planFirst: false,
     apriAllAvvio: false,

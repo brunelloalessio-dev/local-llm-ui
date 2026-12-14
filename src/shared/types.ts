@@ -80,6 +80,8 @@ export type Settings = {
   maxResults: number
   /** With Web on, the model searches again with other words and reads more pages before answering. */
   deepSearch: boolean
+  /** When a chat fills most of the context, the old part is summarised after the answer. */
+  autoSummary: boolean
   think: boolean
   /** The model writes the plan first, and starts only after a yes. */
   planFirst: boolean
@@ -162,6 +164,8 @@ export type ToolTrace = {
     | 'mcp'
     | 'delega'
     | 'coding'
+    | 'segui_procedura'
+    | 'cerca_ricordi'
   label: string
   detail: string
   sources?: { title: string; url: string }[]

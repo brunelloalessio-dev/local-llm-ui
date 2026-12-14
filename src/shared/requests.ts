@@ -127,6 +127,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   pythonPath: isString(4096),
   maxResults: isNumber,
   deepSearch: isBoolean,
+  autoSummary: isBoolean,
   think: isBoolean,
   planFirst: isBoolean,
   apriAllAvvio: isBoolean,

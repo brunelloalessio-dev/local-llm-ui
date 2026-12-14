@@ -5,7 +5,7 @@ import type { ChatStart } from '../shared/types'
 import { getConversation, setActive } from './store'
 import { type Emit, finishReply } from './reply/running'
 import { writeReply } from './reply/write'
-import { summarizing } from './reply/summary'
+import { stopAutomaticSummary, summarizeOlderPart, summarizing } from './reply/summary'
 import { computerTexts } from './language'
 
 export { replyInProgress } from './reply/running'
@@ -39,6 +39,7 @@ export async function startChat(
   { automatico: automatic = false, confronto: aside = '', tools = false } = {}
 ): Promise<void> {
   current?.abort()
+  stopAutomaticSummary()
   const controller = new AbortController()
   current = controller
   // A question sent from the phone must not stop halfway because the computer goes to sleep.
@@ -59,4 +60,9 @@ export async function startChat(
     if (current === controller) current = null
     if (keepAwake !== undefined) powerSaveBlocker.stop(keepAwake)
   }
+  // While the person reads, a chat that is nearly full gets its old part summarised.
+  if (!automatic && !controller.signal.aborted && current === null)
+    void summarizeOlderPart(request.conversationId).then((done) => {
+      if (done) emit({ type: 'cambiato' })
+    })
 }

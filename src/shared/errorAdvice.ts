@@ -85,3 +85,27 @@ export function errorActions(kind: ErrorKind, options: { canFix: boolean; paused
     (action) => !(action === 'settings' && !options.canFix) && !(action === 'retry' && options.paused)
   )
 }
+
+/** Errors in a row, with the same model, after which the chat suggests a change. */
+export const FAILURES_IN_A_ROW = 2
+
+/**
+ * How many of the latest answers of a chat ended in an error, one after the other, with the model
+ * the chat uses now. Errors of an offline server do not count: the model is not to blame.
+ *
+ * @param messages - the messages of the chat
+ * @param model - the model of the chat now
+ * @returns the errors in a row, 0 when the last answer went well
+ * @example failuresInARow([{ role: 'assistant', error: 'timeout', modello: 'm' }], 'm') // 1
+ */
+export function failuresInARow(messages: { role: string; error?: string; modello?: string }[], model: string): number {
+  let count = 0
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]
+    if (message.role !== 'assistant') continue
+    if (!message.error || (message.modello && message.modello !== model) || errorKind(message.error) === 'offline')
+      break
+    count += 1
+  }
+  return count
+}

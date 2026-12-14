@@ -14,6 +14,12 @@ export const activity = {
   checked: 'Controllo del formato',
   delegating: 'Un aiuto sta cercando e leggendo…',
   delegated: 'Ricerca affidata a un aiuto',
+  /** @param name Name of the procedure the model opened. */
+  followsProcedure: (name: string) => `Segue la procedura «${name}»`,
+  searchingMemory: 'Cerco nelle chat passate…',
+  readingPhotoText: 'Il modello non vede le foto: ne leggo il testo…',
+  /** @param query What was searched in the past chats. */
+  searchedMemory: (query: string) => `Ho cercato nelle chat: ${query}`,
   unknownTool: 'Strumento sconosciuto…',
   /** @param query What is being searched. */
   searching: (query: string) => `Cerco: ${query}`,

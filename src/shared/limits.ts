@@ -88,6 +88,8 @@ export const PROMPT_NAME_MAX = 80
 export const PROMPT_TEXT_MAX = 8000
 /** Longest one-line description of a procedure, as the «/» menu shows it. */
 export const PROCEDURE_DESCRIPTION_MAX = 160
+/** Most procedures the model is told about, to choose one by itself: the list sits in its tools. */
+export const PROCEDURES_OFFERED_MAX = 20
 /**
  * Characters a shortcut may send in one question.
  * Longer is refused, so the command can say so instead of asking about a cut passage.
@@ -169,6 +171,10 @@ export const REVISION_DIFF_CELLS_MAX = 4_000_000
 /** The model's proposals for the memory note: longest line, and most lines added, changed or removed at once. */
 export const MEMORY_LINE_MAX = 200
 export const MEMORY_CHANGES_MAX = 6
+/** Most past chats the memory search gives back to the model. */
+export const MEMORY_SEARCH_RESULTS = 5
+/** Characters of each piece of a past chat the memory search gives back. */
+export const MEMORY_EXCERPT_CHARS = 300
 /** How much of each attached document stands for the chat in the search by meaning. */
 export const SEMANTIC_DOC_CHARS = 600
 /** Search by meaning: characters of a chat that stand for it, how many results, and the lowest similarity that counts. */

@@ -80,6 +80,8 @@ export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
         'leggi_promemoria',
         'mcp',
         'delega',
+        'segui_procedura',
+        'cerca_ricordi',
         'converti',
         'calcola_data',
         'controlla_formato'
