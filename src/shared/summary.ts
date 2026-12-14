@@ -67,7 +67,7 @@ export function branchBlocked(
 }
 
 /** The latest exchanges a progressive summary leaves whole: the person's last requests and what followed. */
-export const KEPT_EXCHANGES = 2
+const KEPT_EXCHANGES = 2
 
 /**
  * Where the recent part of a chat starts, for a progressive summary: the old part before it is

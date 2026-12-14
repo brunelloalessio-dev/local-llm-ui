@@ -18,7 +18,7 @@ let pending: { seed: Uint8Array; check: [number, number] } | null = null
  *
  * @returns whether it can be used, whether it is on, and whether the chats wait for their phrase
  */
-export function encryptionStatus(): EncryptionStatus {
+function encryptionStatus(): EncryptionStatus {
   // ! Asked at every start. On Mac and Windows the key store is always there, and merely asking it makes macOS
   // want the password after each update: it is asked for real only when encryption is turned on.
   const available = process.platform === 'linux' ? encryptionAvailable() : true
@@ -58,7 +58,7 @@ export function confirmPhrase(answers: [string, string]): EncryptionResult {
  * @param text - the twelve words, as typed or pasted
  * @returns done, or why not
  */
-export function enterPhrase(text: string): EncryptionResult {
+function enterPhrase(text: string): EncryptionResult {
   const wasLocked = isLocked()
   const result = usePhrase(splitPhrase(String(text ?? '')))
   if (result.ok && wasLocked) loadStore()

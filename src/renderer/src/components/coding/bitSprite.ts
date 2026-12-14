@@ -82,7 +82,7 @@ const HEM = [
  * @param h - height
  * @returns the grid
  */
-export const blank = (w: number, h: number): Grid => Array.from({ length: h }, () => Array<string>(w).fill('.'))
+const blank = (w: number, h: number): Grid => Array.from({ length: h }, () => Array<string>(w).fill('.'))
 
 /**
  * Colours one pixel, if it is inside the grid.
@@ -92,7 +92,7 @@ export const blank = (w: number, h: number): Grid => Array.from({ length: h }, (
  * @param y - row
  * @param c - the colour letter
  */
-export function put(g: Grid, x: number, y: number, c: string): void {
+function put(g: Grid, x: number, y: number, c: string): void {
   const col = Math.round(x)
   const row = Math.round(y)
   if (row >= 0 && row < g.length && col >= 0 && col < g[0].length) g[row][col] = c
@@ -106,7 +106,7 @@ export function put(g: Grid, x: number, y: number, c: string): void {
  * @param y - top row
  * @param rows - the drawing
  */
-export function stamp(g: Grid, x: number, y: number, rows: string[]): void {
+function stamp(g: Grid, x: number, y: number, rows: string[]): void {
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) if (row[i] !== '.') put(g, x + i, y + j, row[i])
   })
@@ -122,7 +122,7 @@ export function stamp(g: Grid, x: number, y: number, rows: string[]): void {
  * @param h - height
  * @param c - the colour letter
  */
-export function fill(g: Grid, x: number, y: number, w: number, h: number, c: string): void {
+function fill(g: Grid, x: number, y: number, w: number, h: number, c: string): void {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(g, x + i, y + j, c)
 }
 

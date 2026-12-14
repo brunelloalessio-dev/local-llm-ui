@@ -15,7 +15,7 @@ GlobalWorkerOptions.workerSrc = workerUrl
 export class ScannedPdfError extends Error {}
 
 /** Audio files the Mac can turn into text. */
-export const AUDIO_EXTENSIONS = ['m4a', 'mp3', 'wav', 'aac', 'aif', 'aiff', 'caf', 'mp4']
+const AUDIO_EXTENSIONS = ['m4a', 'mp3', 'wav', 'aac', 'aif', 'aiff', 'caf', 'mp4']
 
 /**
  * Whether a file is a recording the Mac can transcribe.

@@ -2,7 +2,7 @@
 import { RECOVERY_WORDS } from './recoveryWords'
 
 /** How many words a phrase has, and how many of them carry the random part (the last one is a check). */
-export const PHRASE_WORDS = 12
+const PHRASE_WORDS = 12
 export const SEED_BYTES = PHRASE_WORDS - 1
 
 /**

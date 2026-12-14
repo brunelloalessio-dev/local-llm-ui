@@ -21,7 +21,7 @@ let locked = false
  *
  * @returns its full path, next to dati.json
  */
-export function keyFile(): string {
+function keyFile(): string {
   return join(app.getPath('userData'), 'chiave.bin')
 }
 

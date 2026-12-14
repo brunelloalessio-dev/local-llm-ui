@@ -14,7 +14,7 @@ let audio: AudioContext | null = null
 /**
  * Wakes the synthesiser up. To be called inside a click or a key press, or an iPhone stays silent.
  */
-export function primeChime() {
+function primeChime() {
   audio ??= new AudioContext()
   if (audio.state === 'suspended') void audio.resume()
 }

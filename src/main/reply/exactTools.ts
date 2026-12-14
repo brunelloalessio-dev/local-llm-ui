@@ -7,7 +7,7 @@ import { computerTexts } from '../language'
 import type { ToolDef } from '../ollama'
 
 /** Names of the exact tools: the program computes, the model only asks. */
-export const EXACT_TOOLS = ['converti', 'calcola_data', 'controlla_formato'] as const
+const EXACT_TOOLS = ['converti', 'calcola_data', 'controlla_formato'] as const
 
 /** True for the name of an exact tool. */
 export const isExactTool = (name: string): boolean => (EXACT_TOOLS as readonly string[]).includes(name)

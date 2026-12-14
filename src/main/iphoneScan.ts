@@ -20,7 +20,7 @@ const TYPES: Record<string, string> = {
 }
 
 /** One file that came from the iPhone. */
-export type ScannedFile = { name: string; type: string; data: Uint8Array }
+type ScannedFile = { name: string; type: string; data: Uint8Array }
 
 /**
  * Takes the file paths from the helper's last JSON line.
@@ -49,7 +49,7 @@ let waiting = false
  *
  * @returns the files, an empty list when the window was closed, or null when there is no helper (Windows, not built)
  */
-export async function scanFromIphone(): Promise<ScannedFile[] | null> {
+async function scanFromIphone(): Promise<ScannedFile[] | null> {
   const helper = nativeHelperPath('scan-helper')
   // A second click while the window is open must not open a second one.
   if (!helper || waiting) return null

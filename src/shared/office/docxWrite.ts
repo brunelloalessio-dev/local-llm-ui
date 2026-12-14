@@ -32,7 +32,7 @@ export function crc32(bytes: Uint8Array): number {
  * @param files - name and text of each file
  * @returns the bytes of the zip
  */
-export function storedZip(files: { name: string; text: string }[]): Uint8Array {
+function storedZip(files: { name: string; text: string }[]): Uint8Array {
   const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const directory: Uint8Array[] = []

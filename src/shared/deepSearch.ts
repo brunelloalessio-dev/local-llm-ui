@@ -12,7 +12,7 @@ export type SearchEffort = {
 export const DEEP_MIN_SEARCHES = 2
 export const DEEP_MIN_PAGES = 4
 /** The model is sent back at most this many times: a stubborn one still gets to answer. */
-export const DEEP_MAX_NUDGES = 2
+const DEEP_MAX_NUDGES = 2
 
 /**
  * Tells whether a model that wrote its answer should be sent back to search more.

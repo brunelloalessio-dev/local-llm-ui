@@ -223,7 +223,7 @@ export async function meaningDuringReply(query: string): Promise<string[]> {
  *
  * @returns false when the index is being made right now
  */
-export function forgetMeaningIndex(): boolean {
+function forgetMeaningIndex(): boolean {
   if (building) return false
   index = {}
   try {

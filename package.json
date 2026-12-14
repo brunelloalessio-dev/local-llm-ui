@@ -18,6 +18,7 @@
     "certificato": "node scripts/localCertificate.mjs",
     "prova": "node scripts/trial.mjs",
     "typecheck": "tsc -p tsconfig.node.json --noEmit --composite false --incremental false && tsc -p tsconfig.web.json --noEmit --composite false --incremental false",
+    "pulisci-release": "node scripts/cleanRelease.mjs",
     "guardrails": "node scripts/guardrails.mjs",
     "test": "node --import ./test/resolve.mjs --test \"test/*.test.ts\" \"test/*.test.mjs\" && node scripts/test-python.mjs",
     "formatta": "prettier --write .",

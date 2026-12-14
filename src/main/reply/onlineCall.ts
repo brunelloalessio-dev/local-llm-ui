@@ -8,7 +8,7 @@ import { readExchange, readWeather, readWikipedia } from '../onlineTools'
 import type { ToolDef } from '../ollama'
 
 /** Names of the tools that read online facts. */
-export const ONLINE_TOOLS = ['meteo', 'cambio_valuta', 'wikipedia'] as const
+const ONLINE_TOOLS = ['meteo', 'cambio_valuta', 'wikipedia'] as const
 type OnlineTool = (typeof ONLINE_TOOLS)[number]
 
 /** True for the name of one of these tools. */

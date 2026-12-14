@@ -28,7 +28,7 @@ export function showsNews(seen: string | null, used: boolean): boolean {
 }
 
 /** Most editions shown together: whoever skipped more finds the rest in the release page. */
-export const NEWS_MAX_EDITIONS = 5
+const NEWS_MAX_EDITIONS = 5
 
 /** The little picture beside a line of news; the screen maps each name to an icon. */
 export type NewsIcon =
@@ -47,7 +47,7 @@ export type NewsIcon =
   | 'search'
 
 /** One line of news. */
-export interface NewsLine {
+interface NewsLine {
   icon: NewsIcon
   text: string
 }

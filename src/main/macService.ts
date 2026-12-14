@@ -14,7 +14,7 @@ function bundlePath(): string {
  *
  * @returns true when the workflow is installed
  */
-export function macServiceInstalled(): boolean {
+function macServiceInstalled(): boolean {
   return process.platform === 'darwin' && existsSync(bundlePath())
 }
 
@@ -24,7 +24,7 @@ export function macServiceInstalled(): boolean {
  * @param on true to install, false to remove
  * @returns whether the action is installed afterwards
  */
-export function setMacService(on: unknown): boolean {
+function setMacService(on: unknown): boolean {
   if (process.platform !== 'darwin' || typeof on !== 'boolean') return macServiceInstalled()
   try {
     const dir = bundlePath()

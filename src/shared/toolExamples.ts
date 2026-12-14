@@ -31,7 +31,7 @@ export const TOOL_EXAMPLES: Record<string, string> = {
 
 /** A warning for the tools a small model pretends to use: after the trial, it said «done» without the call. */
 const CARD_NOTE = 'La scheda è la conferma: non chiedere conferma a parole, chiama lo strumento.'
-export const TOOL_NOTES: Record<string, string> = {
+const TOOL_NOTES: Record<string, string> = {
   imposta_timer:
     'Senza questa chiamata il timer non esiste: non scrivere mai di averlo impostato se non l’hai chiamata.',
   proponi_promemoria: CARD_NOTE,

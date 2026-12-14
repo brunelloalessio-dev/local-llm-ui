@@ -27,7 +27,7 @@ import { git } from './git'
  * @param text - the content
  * @returns hex sha256
  */
-export const hashOf = (text: string): string => createHash('sha256').update(text).digest('hex')
+const hashOf = (text: string): string => createHash('sha256').update(text).digest('hex')
 
 /**
  * The files of a repository, as git sees them: tracked and new ones, without the ignored.

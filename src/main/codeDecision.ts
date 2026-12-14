@@ -21,7 +21,7 @@ const running = new Set<string>()
  * @param choice - `esegui` runs the code, `no` drops the card
  * @returns whether it went well, and why not
  */
-export async function decideCode(
+async function decideCode(
   conversationId: string,
   messageId: string,
   choice: 'esegui' | 'no'

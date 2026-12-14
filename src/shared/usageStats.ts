@@ -21,10 +21,10 @@ export type UseEntry = {
 export type ModelVotes = Record<string, { good: number; bad: number; reasons?: ReasonCount }>
 
 /** How many answers were marked with each reason. */
-export type ReasonCount = Partial<Record<FeedbackReason, number>>
+type ReasonCount = Partial<Record<FeedbackReason, number>>
 
 /** One line of the summary: a model over the last days. */
-export type UseRow = {
+type UseRow = {
   model: string
   answers: number
   /** Average seconds per answer, 0 with no data. */

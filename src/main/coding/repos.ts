@@ -20,7 +20,7 @@ const file = (): string => join(app.getPath('userData'), 'coding.json')
  *
  * @returns the list; empty if the file is missing or unreadable
  */
-export function listRepos(): Repo[] {
+function listRepos(): Repo[] {
   if (repos) return repos
   repos = []
   try {
@@ -113,11 +113,6 @@ export async function repoViews(): Promise<RepoView[]> {
       }
     })
   )
-}
-
-/** Forgets the list in memory, for the tests that change data folder. */
-export function resetRepos(): void {
-  repos = null
 }
 
 /**

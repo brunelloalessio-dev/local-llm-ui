@@ -150,6 +150,7 @@ export const OPERATIONS = {
 export type OperationName = keyof typeof OPERATIONS
 
 /** The type check fails here if a row has no signature in LumeApi. */
+// ! Exported on purpose: the export is what stops the linter from calling it unused. Do not remove.
 export const OPERATIONS_DECLARED: OperationName extends keyof LumeApi ? true : never = true
 
 /** All the names, for those who build one function per operation. */

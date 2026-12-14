@@ -10,7 +10,7 @@ import { isObject, oneLine } from './validate'
 export type Peer = { name: string; address: string }
 
 /** The port Fioca listens on unless told otherwise. */
-export const DEFAULT_PORT = 8787
+const DEFAULT_PORT = 8787
 
 const LOCAL_NAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+local$/
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/

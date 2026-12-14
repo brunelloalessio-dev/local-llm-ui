@@ -55,7 +55,7 @@ async function leftovers(now: number): Promise<string[]> {
  *
  * @returns how many leftovers and how many bytes
  */
-export async function scanTemp(): Promise<TempReport> {
+async function scanTemp(): Promise<TempReport> {
   const paths = await leftovers(Date.now())
   let bytes = 0
   for (const path of paths) bytes += await sizeOf(path)
@@ -67,7 +67,7 @@ export async function scanTemp(): Promise<TempReport> {
  *
  * @returns how many were removed and the space freed
  */
-export async function cleanTemp(): Promise<TempReport> {
+async function cleanTemp(): Promise<TempReport> {
   const paths = await leftovers(Date.now())
   const freed: TempReport = { files: 0, bytes: 0 }
   for (const path of paths) {

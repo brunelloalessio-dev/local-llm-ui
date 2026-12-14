@@ -11,7 +11,7 @@ import type { Conversation } from '../../shared/types'
 import { fileOf, readTelegramFile, type ReadAttachment, type TelegramAttachments } from './telegramFiles'
 
 /** What of a Telegram update this bot reads: a private message, a text, a photo or a file. */
-export type TelegramMessage = TelegramAttachments & {
+type TelegramMessage = TelegramAttachments & {
   caption?: string
   date?: number
   text?: string

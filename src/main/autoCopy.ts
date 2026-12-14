@@ -94,7 +94,7 @@ export function startAutoCopy(): void {
  *
  * @returns its path, or null where iCloud Drive is not there
  */
-export function icloudCopyFolder(): string | null {
+function icloudCopyFolder(): string | null {
   if (process.platform !== 'darwin') return null
   const drive = join(homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs')
   if (!isFolder(drive)) return null

@@ -47,7 +47,7 @@ async function pruneBackups(folder: string): Promise<void> {
  * @param choice - `applica` writes, `annulla` restores what `applica` wrote, `no` drops the card
  * @returns whether it went well, and why not
  */
-export async function decidePatch(
+async function decidePatch(
   conversationId: string,
   messageId: string,
   choice: 'applica' | 'annulla' | 'no'

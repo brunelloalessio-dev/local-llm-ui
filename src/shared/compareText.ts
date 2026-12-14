@@ -9,7 +9,7 @@ import { COMPARE_CELLS_MAX, COMPARE_ROWS_MAX } from './limits'
  * @param text - the text of a document
  * @returns one sentence or short line per line, without empty ones
  */
-export function comparable(text: string): string {
+function comparable(text: string): string {
   return text
     .split('\n')
     .flatMap((line) => line.split(/(?<=[.;:!?])\s+/))

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/renderer/public/sw.js",
+    "scripts/*.mjs",
+    "test/*.test.ts",
+    "e2e/*.spec.ts"
+  ],
+  "ignoreBinaries": [
+    "swiftc",
+    "openssl",
+    "dns-sd",
+    "hdiutil"
+  ],
+  "ignoreExportsUsedInFile": true
+}

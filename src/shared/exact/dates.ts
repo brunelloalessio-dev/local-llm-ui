@@ -103,7 +103,7 @@ export function easter(year: number): Date {
  * @param year A year from 1583.
  * @returns Day and name, in order.
  */
-export function italianHolidays(year: number): { date: Date; name: string }[] {
+function italianHolidays(year: number): { date: Date; name: string }[] {
   const fixed: [number, number, string][] = [
     [0, 1, 'Capodanno'],
     [0, 6, 'Epifania'],

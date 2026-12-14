@@ -5,7 +5,7 @@
  */
 
 /** Files the folder may hold, in the order they are looked for. */
-export const WHISPER_PROGRAMS = ['whisper-cli.exe', 'whisper-cli', 'main.exe', 'main']
+const WHISPER_PROGRAMS = ['whisper-cli.exe', 'whisper-cli', 'main.exe', 'main']
 
 /**
  * The program and the model among the names found in the folder.

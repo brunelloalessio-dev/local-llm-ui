@@ -11,7 +11,7 @@ import { whisperArguments, whisperFiles } from '../shared/whisper'
 const WHISPER_TIMEOUT_MS = 30 * 60_000
 
 /** @returns the folder where the person puts the program and the model */
-export const whisperFolder = (): string => join(app.getPath('userData'), 'whisper')
+const whisperFolder = (): string => join(app.getPath('userData'), 'whisper')
 
 /**
  * Transcribes a WAV file with whisper.cpp, if the person has put the program and a model in the folder.

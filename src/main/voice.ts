@@ -22,7 +22,7 @@ let running: ChildProcess | null = null
  * @param locale - language code such as `it-IT`
  * @returns whether the dictation is running
  */
-export function startVoice(sender: WebContents, locale: unknown): Promise<boolean> {
+function startVoice(sender: WebContents, locale: unknown): Promise<boolean> {
   const helper = nativeHelperPath('dictation-helper')
   if (!helper || running || typeof locale !== 'string' || !/^[a-z]{2,3}-[A-Z]{2}$/.test(locale)) {
     return Promise.resolve(false)
@@ -81,7 +81,7 @@ export function startVoice(sender: WebContents, locale: unknown): Promise<boolea
 }
 
 /** Stops listening: the helper finishes the last words when its input closes. */
-export function stopVoice(): void {
+function stopVoice(): void {
   const child = running
   if (!child) return
   // Free at once: a new press right after Stop must start a new dictation, not the browser's.

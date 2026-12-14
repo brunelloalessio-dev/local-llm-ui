@@ -26,7 +26,7 @@ let onRang: ((rang: Rang) => void) | undefined
  *
  * @returns the count
  */
-export function runningTimers(): number {
+function runningTimers(): number {
   let total = 0
   for (const chat of getState().conversations)
     for (const message of chat.messages) if (message.timer?.state === 'running') total += 1

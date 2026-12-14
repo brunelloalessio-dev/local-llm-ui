@@ -6,7 +6,7 @@ import type { ToolDef } from '../ollama'
 import { getPrompts, recordNotes, recordProcedureNotes } from '../store'
 
 /** The function offered in the chats an automation writes. */
-export const NOTES_TOOLS: ToolDef[] = [
+const NOTES_TOOLS: ToolDef[] = [
   {
     type: 'function',
     function: {
