@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.14.0 — 2026-12-15
 
 - **Coding, errori di tipo dopo una modifica:** senza un comando di controllo, dopo aver cambiato un file TypeScript o Python il modello vede subito gli errori di quel file (e quanti ce ne sono altrove), senza dover lanciare lui il comando. Il comando si vede intero e chiede il sì come gli altri.
 - **Parole cambiate in Confronta:** quando una frase è stata sostituita da un'altra, nel confronto di due documenti le parole diverse sono evidenziate (più scure e sottolineate), così un prezzo cambiato si vede a colpo d'occhio.

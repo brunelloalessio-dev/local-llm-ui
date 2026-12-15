@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.14.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Dal menu di una chat, «Cancella tutto…»: sparisce anche dalle copie su questo computer.'
+        },
+        {
+          icon: 'search',
+          text: 'Scrivi «/esempi» nel messaggio: richieste ben fatte da usare con un modello piccolo.'
+        },
+        { icon: 'quick', text: 'In «Confronta» si vedono le parole cambiate, non solo le righe.' },
+        { icon: 'bell', text: 'Nel Coding, dopo una modifica il modello vede gli errori di tipo del file.' }
+      ]
+    },
+    {
       v: '2.13.0',
       lines: [
         { icon: 'search', text: 'Dal menu del modello, «Scarica un modello…»: l’elenco consigliato e l’avanzamento.' },
