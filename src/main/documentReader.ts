@@ -20,6 +20,8 @@ Se nel testo c'è [pagina N], negli appunti scrivi quel numero accanto al fatto.
  * @param budget - characters available for documents
  * @param signal - aborts the reading
  * @param onProgress - receives progress messages
+ * @param reason - read with the model reasoning first. Off: with gemma4 it found as many facts and took six
+ *   times longer (50 s against 280 s on a 120,000-character contract, 15/12/2026), so only the trial turns it on
  * @returns the text to give the model in place of the documents
  * @throws if aborted, or if the model writes nothing for a part
  */
@@ -30,7 +32,8 @@ export async function readInParts(
   documents: Attachment[],
   budget: number,
   signal: AbortSignal,
-  onProgress: (text: string) => void
+  onProgress: (text: string) => void,
+  reason = false
 ): Promise<string> {
   // A short document next to a long one stays whole.
   const keptWhole = (doc: Attachment) => documents.length > 1 && doc.testo.length <= budget * 0.3
@@ -60,7 +63,7 @@ export async function readInParts(
         `Richiesta dell'utente: ${requestText.slice(0, 1000)}\n\nParte ${index + 1} di ${parts.length} di «${doc.nome}»:\n${part}`,
         signal,
         undefined,
-        settings.think
+        reason
       )
       if (!note.trim()) throw new Error(computerTexts().errors.cannotReadInParts)
       notes.push(`[Parte ${index + 1}]\n${note.trim().slice(0, perPart)}`)

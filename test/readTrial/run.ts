@@ -29,13 +29,14 @@ async function main(): Promise<void> {
     for (const think of [false, true]) {
       const started = Date.now()
       const notes = await readInParts(
-        { ...base, think },
+        base,
         model,
         REQUEST,
         [{ nome: 'contratto.pdf', testo: text } as never],
         budget,
         new AbortController().signal,
-        () => undefined
+        () => undefined,
+        think
       )
       const result = found(notes)
       console.log(
