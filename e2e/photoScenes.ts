@@ -62,6 +62,13 @@ export const WINDOW_SCENES: Scene[] = [
     }
   },
   {
+    name: 'progetto',
+    open: async (page) => {
+      await page.getByRole('button', { name: 'Azioni del progetto Codice' }).click()
+      await page.getByRole('menuitem', { name: 'Istruzioni' }).click()
+    }
+  },
+  {
     name: 'automazione-mese',
     open: async (page) => {
       await automations(page)

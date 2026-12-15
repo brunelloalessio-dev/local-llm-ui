@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import type { Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
+import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
 import { Sheet } from '../common/Sheet'
 import { usePrompts } from '../prompts/promptsState'
+import { ProjectModelField } from './ProjectModelField'
 
 /** The fields of a project that this sheet edits. */
-export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti' | 'procedureId'>
+export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti' | 'procedureId' | 'model'>
 
 /**
  * The sheet with the instructions of a project.
@@ -28,6 +30,7 @@ export function ProjectSheet({
   const [notes, setNotes] = useState(project?.nota || '')
   const [sources, setSources] = useState(project?.fonti || '')
   const [procedureId, setProcedureId] = useState(project?.procedureId || '')
+  const [model, setModel] = useState(project?.model || '')
   const procedures = usePrompts().prompts.filter((prompt) => prompt.procedure)
   const [fileError, setFileError] = useState('')
 
@@ -48,7 +51,8 @@ export function ProjectSheet({
               consegna: instructions.trim(),
               nota: notes.trim(),
               fonti: sources.trim(),
-              procedureId: procedures.some((item) => item.id === procedureId) ? procedureId : undefined
+              procedureId: procedures.some((item) => item.id === procedureId) ? procedureId : undefined,
+              model: model || undefined
             })
         }}
       >
@@ -75,14 +79,20 @@ export function ProjectSheet({
             className="field min-h-28 resize-y"
           />
         </label>
+        <ProjectModelField value={model} onChange={setModel} />
         {procedures.length > 0 && (
           <div className="block">
             <span className="mb-1 block text-xs text-white/70">{texts.procedure}</span>
-            <Select
-              value={procedures.some((item) => item.id === procedureId) ? procedureId : ''}
-              onChange={setProcedureId}
-              options={[['', texts.procedureNone], ...procedures.map((item): [string, string] => [item.id, item.nome])]}
-            />
+            <ChoiceNameContext.Provider value={{ label: texts.procedure, wide: true }}>
+              <Select
+                value={procedures.some((item) => item.id === procedureId) ? procedureId : ''}
+                onChange={setProcedureId}
+                options={[
+                  ['', texts.procedureNone],
+                  ...procedures.map((item): [string, string] => [item.id, item.nome])
+                ]}
+              />
+            </ChoiceNameContext.Provider>
             <span className="mt-1 block text-xs text-white/70">{texts.procedureHint}</span>
           </div>
         )}

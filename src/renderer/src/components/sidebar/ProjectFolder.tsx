@@ -8,6 +8,7 @@ import { ProjectMenu } from './ProjectMenu'
 import { ProjectRename } from './ProjectRename'
 import { useChatList, useRowCommands, useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
+import { modelLabel } from '../composer/modelNames'
 
 /**
  * A project folder: its name, instructions, new chat button and, when open, its chats. A chat dragged
@@ -54,6 +55,11 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
             <Folder size={15} strokeWidth={1.75} className="shrink-0" />
           )}
           <span className="truncate">{project.nome}</span>
+          {project.model && (
+            <span className="ml-auto shrink-0 pl-1 text-xs text-white/70">
+              {modelLabel(project.model, [project.model])}
+            </span>
+          )}
           {!open && writing && (
             <span
               className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white"

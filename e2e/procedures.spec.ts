@@ -67,3 +67,11 @@ test('editing the message puts the procedure back, and the cross takes it off', 
   await window.getByRole('button', { name: 'Togli la procedura' }).click()
   await expect(window.getByRole('button', { name: 'Togli la procedura' })).toBeHidden()
 })
+
+test('the sheet of a project opens with a procedure saved, and offers it', async ({ fioca }) => {
+  const { window } = fioca
+  await saveProcedure(window)
+  await window.getByRole('button', { name: 'Nuovo progetto' }).click()
+  const sheet = window.getByRole('dialog')
+  await expect(sheet.getByRole('button', { name: /^Procedura di partenza/ })).toBeVisible()
+})

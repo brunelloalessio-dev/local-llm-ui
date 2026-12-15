@@ -36,7 +36,14 @@ test.skip(!process.env.E2E_FOTO, 'only with E2E_FOTO=1')
 test.use({
   extra: {
     // The notice of chats back from a copy shows above the chat (S1).
-    settings: { restoredFrom: '2026-12-14' },
+    settings: {
+      restoredFrom: '2026-12-14',
+      // A project with its own model (P2).
+      quaderni: [
+        { id: 'personale', nome: 'Personale', nota: '' },
+        { id: 'codice', nome: 'Codice', nota: '', model: 'altro:2b' }
+      ]
+    },
     chats: [
       { id: 'pane', title: 'Ricetta del pane', question: 'Come si fa il lievito madre?', daysAgo: 1 },
       { id: 'viaggio', title: 'Viaggio a Lisbona', question: 'Cosa vedere in tre giorni?', daysAgo: 4 },

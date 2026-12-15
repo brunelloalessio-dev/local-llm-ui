@@ -11,6 +11,10 @@ export const projects = {
   notesPlaceholder: 'Fatti, misure, nomi, scadenze.',
   sources: 'Siti da leggere per il digest',
   sourcesPlaceholder: 'Un sito o un feed per riga.',
+  model: 'Modello',
+  /** @param name The model of new chats in Settings. */
+  modelDefault: (name: string) => `Quello di sempre (${name})`,
+  modelHint: 'Le chat nuove di questo progetto partono con questo modello.',
   procedure: 'Procedura di partenza',
   procedureNone: 'Nessuna',
   procedureHint: 'Si applica al primo messaggio di ogni chat del progetto.',
