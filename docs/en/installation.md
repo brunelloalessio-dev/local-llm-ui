@@ -21,16 +21,16 @@ The first time, your Mac or PC stops you, because Fioca does not carry the paid 
 You need a Mac with Apple Silicon (M1 or later) and macOS 14 or newer. To see what you have: Apple menu › **About This Mac**.
 
 1. Download the `.dmg` file from the [releases page](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest).
-2. Open it and drag **Fioca** into the **Applications** folder.
-3. Open Fioca. A warning says Apple cannot verify it: press **Done**. Do **not** press «Move to Trash».
+2. Open it and drag **Fioca** into the **Applications** folder. *What you should see:* the Fioca icon inside Applications.
+3. Open Fioca. A warning says Apple cannot verify it: press **Done**. Do **not** press «Move to Trash». *What you should see:* the warning with the buttons **Done** and «Move to Trash».
 
    <!-- ![The Mac warning: press Done](../immagini/installazione/mac-1-warning.png) -->
 
-4. Open **System Settings › Privacy & Security** and scroll down to **Security**. On the line about Fioca press **Open Anyway**. The button stays for about an hour: if it is not there, try opening Fioca again and come back.
+4. Open **System Settings › Privacy & Security** and scroll down to **Security**. On the line about Fioca press **Open Anyway**. The button stays for about an hour: if it is not there, try opening Fioca again and come back. *What you should see:* the line about Fioca, with **Open Anyway**.
 
    <!-- ![Privacy & Security: the Open Anyway button](../immagini/installazione/mac-2-privacy-en.png) -->
 
-5. Confirm with **Open Anyway** and, if asked, with your Mac password or Touch ID.
+5. Confirm with **Open Anyway** and, if asked, with your Mac password or Touch ID. *What you should see:* Fioca opening, with its first question, **Chi può entrare?** (Who can get in?).
 
    <!-- ![The confirmation: Open Anyway](../immagini/installazione/mac-3-confirm.png) -->
 
@@ -52,7 +52,7 @@ You need Windows 10 (22H2) or 11, 64-bit. Button names may differ a little betwe
 
    <!-- ![Edge holds the file back: choose to keep it](../immagini/installazione/windows-1-download-en.png) -->
 
-2. Open it. If **Windows protected your PC** appears, press **More info**.
+2. Open it. *What you should see:* **Windows protected your PC**, if the PC asks. In that case press **More info**.
 
    <!-- ![Windows protected your PC: More info](../immagini/installazione/windows-2-protected.png) -->
 
@@ -60,7 +60,7 @@ You need Windows 10 (22H2) or 11, 64-bit. Button names may differ a little betwe
 
    <!-- ![The Run anyway button](../immagini/installazione/windows-3-run.png) -->
 
-4. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu.
+4. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu. *What you should see:* the Fioca window with its first question, **Chi può entrare?** (Who can get in?).
 5. If Windows asks to allow network access, choose **private networks**. You only need this to use Fioca from your phone.
 
 On some Windows 11 PCs it is **Smart App Control** that stops it: there is no button to continue and no exceptions. To install Fioca you would have to turn it off entirely, in **Windows Security › App & browser control**, which leaves the PC less protected against other programs too. It is your call; if in doubt, leave it on.
@@ -73,11 +73,11 @@ The menu bar at the top is hidden: press **Alt** to show it.
 
 The first time, Fioca asks two questions, who can get in and how long chats are kept, with one answer already selected. Then a list called **Prepariamo Fioca** (Let's set up Fioca) opens. Each line says whether it is fine and, if not, has a button to fix it.
 
-1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it. The line updates by itself.
-2. **Model.** Fioca looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
-3. **Test answer.** **Prova** (Try) sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded.
-4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder.
-5. **Phone** (optional). **Collega** (Connect) shows who is allowed in, the steps for iPhone and Android, and a **Mostra il QR** (Show the QR code) button, so you do not have to type the address.
+1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it. The line updates by itself and says «Ollama è acceso» (Ollama is on).
+2. **Model.** Fioca looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. When it finishes the line says «Modello pronto» (Model ready). If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
+3. **Test answer.** **Prova** (Try) sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded. When it works, «Prova riuscita» (Test passed) appears.
+4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder. When done the line says «Ricerca web pronta» (Web search ready).
+5. **Phone** (optional). **Collega** (Connect) shows who is allowed in, the steps for iPhone and Android, and a **Mostra il QR** (Show the QR code) button, so you do not have to type the address. When a phone connects, the line says «Un dispositivo si è collegato» (A device has connected).
 
 **Comincia a scrivere** (Start writing) closes the list. You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 

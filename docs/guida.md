@@ -4,6 +4,15 @@ Per installarla: [Installazione](installazione.md). Per scegliere il modello: [Q
 
 Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Windows.
 
+## La lingua
+
+Fioca si può usare in italiano e in inglese. La lingua dei testi si sceglie in **Impostazioni › Generali**, **Lingua · Language**. Non sono solo le schermate:
+
+- Fioca chiede al modello di rispondere nella lingua del tuo messaggio. Le sue istruzioni sono scritte in italiano e quanto i modelli le seguano non è stato provato: se una risposta arriva in una lingua diversa, chiedi la tua nel messaggio o in **Come rispondere**, nelle Impostazioni.
+- Con Fioca in italiano la ricerca web chiede prima i risultati italiani e, se non trova niente, prova in tutto il mondo; in inglese cerca in tutto il mondo.
+- **Leggi** usa la voce della lingua di Fioca. La dettatura ascolta nella lingua della casella, italiano o inglese.
+- Il digest già pronto chiede le notizie dall'Italia e dal mondo.
+
 ## La prima volta
 
 Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
@@ -20,7 +29,7 @@ In cima alle Impostazioni c'è **Cerca nelle impostazioni**: scrivi una parola e
 
 Di partenza Fioca parla con Ollama su `http://127.0.0.1:11434` e usa `gemma4:26b-a4b-it-qat` con un contesto di 16384 token. È il valore pensato per un MacBook Air M5 da 24 GB: con meno memoria scegli un [modello più piccolo](modelli.md).
 
-Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria. Se non lo è, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. In Impostazioni › Modello, **Quanto resta acceso** lo scarica da solo dopo 5 minuti di silenzio, dopo 30 (com’è già) oppure lo tiene finché non usi **Libera la memoria**. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer. In cima a Impostazioni › Modello, **Memoria del modello** dice quali modelli sono in memoria e quanto occupano rispetto alla memoria del computer, con lo stesso tasto.
+Il pallino in basso a sinistra dice se Ollama è attivo e se il modello è in memoria: **Ollama attivo**, **Modello non caricato** o **Ollama non attivo**. Se il modello non è in memoria, la prima risposta può richiedere un minuto. **Libera la memoria** lo toglie dalla memoria quando hai finito: resta installato. In Impostazioni › Modello, **Quanto resta acceso** lo scarica da solo dopo 5 minuti di silenzio, dopo 30 (com’è già) oppure lo tiene finché non usi **Libera la memoria**. Con un modello di Ollama Cloud di memoria non si parla, perché non si carica sul computer. In cima a Impostazioni › Modello, **Memoria del modello** dice quali modelli sono in memoria e quanto occupano rispetto alla memoria del computer, con lo stesso tasto.
 
 Si possono scegliere gli altri modelli installati in Ollama, compresi quelli di Ollama Cloud dopo `ollama signin` (la chiave resta in Ollama). Il modello scelto sotto il riquadro vale per quella chat e diventa quello delle chat nuove, automazioni comprese.
 
@@ -129,7 +138,7 @@ Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la ri
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
-- Sei sono **già pronte**, tratteggiate; oltre a queste due ci sono **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo). Le prime due: **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana. Se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni. Chi l'aveva già salvata tiene la richiesta di prima). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
+- Sei sono **già pronte**, tratteggiate. **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana; se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni; chi l'aveva già salvata tiene la richiesta di prima). Poi **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo). Tocca la candela per accenderla così com'è, o il resto per cambiarla prima. Se la elimini, torna tra le pronte.
 - **Una volta al mese:** sotto «In quali giorni», **Ogni mese** al posto dei giorni della settimana; il menu sceglie il giorno 1…31 (nei mesi più corti vale l'ultimo giorno), l'ultimo giorno del mese, il primo o l'ultimo giorno lavorativo (sabato e domenica si saltano, le feste no).
 - **Accendine una nuova** chiede nome, richiesta, ora, giorni, tipo di risposta, progetto (se ne hai) e se cercare in rete. Al massimo 20. Se un'automazione tiene occupato il modello più di 45 minuti (per esempio con tanti audio) viene fermata e quello che era già scritto resta.
 - **Cartella da guardare** (solo dalla finestra del computer): a ogni giro l'automazione legge i file nuovi di quella cartella, per esempio «ogni lunedì riassumi i file nuovi». È il permesso: lo dai scegliendo la cartella, lo togli con **Togli**. Il telefono la vede ma non la cambia. Legge un solo livello, solo file di testo, PDF, Word ed Excel; i file già letti non si rileggono, e se non ce ne sono di nuovi non parte nessuna chat. Con un modello che non resta sul computer non parte.
