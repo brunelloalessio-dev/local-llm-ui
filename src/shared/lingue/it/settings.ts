@@ -153,6 +153,8 @@ export const impostazioni = {
     /** Tooltip of «Prova». */
     provaNota: 'Dieci domande fisse: guarda se il modello sceglie lo strumento giusto. Lo carica in memoria.',
     provando: 'Provo dieci domande, ci vuole un paio di minuti…',
+    /** @param data Day and month of the last trial. The outcome is in «Come vanno i modelli». */
+    provatoIl: (data: string) => `provato il ${data}`,
     /**
      * @param giusti scelte giuste @param totale domande @param accettabili scelte accettabili @param secondi media
      */

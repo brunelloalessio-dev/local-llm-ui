@@ -1,6 +1,9 @@
 // The small summary of how the models were used, in the Data tab of the Settings.
 export const usage = {
   title: 'How the models are doing',
+  trials: 'Tool trials',
+  trialLine: (right: number, total: number, seconds: string, day: string) =>
+    `${right} of ${total} · ${seconds} s per question · ${day}`,
   note: 'Only numbers, on this computer: which model, how long it took and how full the context was. No chat text.',
   show: 'Show',
   empty: 'Nothing to show yet: the numbers start with the next answer.',

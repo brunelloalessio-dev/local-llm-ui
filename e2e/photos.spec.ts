@@ -88,6 +88,16 @@ test('photographs the screens in dark and light, in the window and on the phone'
   test.setTimeout(300_000)
   mkdirSync(FOLDER, { recursive: true })
   await fioca.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1000, 720))
+  // Two «Try» outcomes kept on this computer (M9).
+  await fioca.window.evaluate(() =>
+    localStorage.setItem(
+      'lume-prove-modelli',
+      JSON.stringify({
+        'finto:1b': { right: 9, acceptable: 1, wrong: 0, total: 10, seconds: 4.2, at: Date.now() },
+        'altro:2b': { right: 6, acceptable: 2, wrong: 2, total: 10, seconds: 1.8, at: Date.now() - 86_400_000 * 2 }
+      })
+    )
+  )
   await photograph(fioca.window, WINDOW_SCENES, 'finestra')
 
   const browser = await webkit.launch()

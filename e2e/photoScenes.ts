@@ -53,6 +53,13 @@ export const WINDOW_SCENES: Scene[] = [
   { name: 'chat', open: async () => {} },
   { name: 'impostazioni', open: (page) => settings(page) },
   { name: 'impostazioni-modello', open: (page) => settings(page, 'Modello') },
+  {
+    name: 'impostazioni-dati',
+    open: async (page) => {
+      await settings(page, 'Dati')
+      await page.getByText('Prove degli strumenti').scrollIntoViewIfNeeded()
+    }
+  },
   { name: 'automazioni', open: automations },
   {
     name: 'automazione-nuova',

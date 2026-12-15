@@ -1,6 +1,11 @@
 // The small summary of how the models were used, in the Data tab of the Settings.
 export const usage = {
   title: 'Come vanno i modelli',
+  /** The outcomes of «Prova» kept on this computer. */
+  trials: 'Prove degli strumenti',
+  /** @param right Right choices @param total Questions @param seconds Average @param day When */
+  trialLine: (right: number, total: number, seconds: string, day: string) =>
+    `${right} su ${total} · ${seconds} s a domanda · ${day}`,
   note: 'Solo numeri, sul computer: quale modello, quanto ci ha messo e quanto era pieno il contesto. Nessun testo delle chat.',
   show: 'Mostra',
   empty: 'Ancora niente da mostrare: i numeri partono dalla prossima risposta.',

@@ -36,6 +36,11 @@ export function InstalledModelRow({ model, memory }: { model: ListedModel; memor
       <span className="min-w-0 flex-1 break-all">{model.nome}</span>
       <span className="text-xs text-white/70">{model.nuvola ? t.nuvola : formatSize(model.byte, decimal)}</span>
       {fitWord && <span className="text-xs text-white/70">{fitWord}</span>}
+      {trial.triedAt > 0 && !trial.line && (
+        <span className="text-xs text-white/70">
+          {t.provatoIl(new Date(trial.triedAt).toLocaleDateString(lingua, { day: 'numeric', month: 'numeric' }))}
+        </span>
+      )}
       {!model.nuvola && trial.available && (
         <Hint text={t.provaNota}>
           <button

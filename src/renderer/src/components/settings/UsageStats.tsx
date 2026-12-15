@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TrialHistory } from './TrialHistory'
 import { FEEDBACK_REASONS } from '../../../../shared/feedback'
 import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
@@ -32,6 +33,7 @@ export function UsageStats() {
       <button type="button" onClick={() => void window.lume.leggiUso().then(setSummary)} className="btn btn-outline">
         {t.show}
       </button>
+      <TrialHistory />
       {summary && (
         <div className="mt-3">
           {summary.rows.length === 0 ? (
