@@ -47,14 +47,26 @@ export async function loadModel(settings: Settings, model: string, timeout: numb
  * @param model - the model of the chat
  * @returns true when the model is in memory at the end; false when it was not loaded
  */
-export async function warmModel(settings: Settings, model: string): Promise<boolean> {
+export function warmModel(settings: Settings, model: string): Promise<boolean> {
   const pending = running.get(model)
   if (pending) return pending
-  if (settings.provider === 'openai' || !model || replyInProgress()) return false
+  if (settings.provider === 'openai' || !model || replyInProgress()) return Promise.resolve(false)
+  // Kept before the first wait: the window and a phone asking together start one load, not two.
+  const load = warmNow(settings, model).finally(() => running.delete(model))
+  running.set(model, load)
+  return load
+}
+
+/**
+ * Asks Ollama how it is, then loads the model if it is worth it.
+ *
+ * @param settings - the server
+ * @param model - the model of the chat
+ * @returns true when the model is in memory at the end
+ */
+async function warmNow(settings: Settings, model: string): Promise<boolean> {
   const status = await ollamaStatus(settings)
   if (!status.online || !status.models.includes(model) || isCloudModel(model, status.remoti)) return false
   if (modelIsLoaded(status, model)) return true
-  const load = loadModel(settings, model, MODEL_WARM_TIMEOUT_MS).finally(() => running.delete(model))
-  running.set(model, load)
-  return load
+  return loadModel(settings, model, MODEL_WARM_TIMEOUT_MS)
 }
