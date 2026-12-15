@@ -288,6 +288,8 @@ export type LumeApi = CardApi &
     saveSettings: (settings: Partial<Settings>) => Promise<PersistedState>
     ollamaStatus: () => Promise<OllamaStatus>
     unloadModel: (model: string) => Promise<OllamaStatus>
+    /** Loads the model of a chat while its message is written. True once it is in memory. */
+    scaldaModello: (model: string) => Promise<{ loaded: boolean }>
     createConversation: (quadernoId?: string) => Promise<PersistedState>
     /** A chat that is not saved: it goes when another chat is opened or Fioca closes. */
     creaChatTemporanea: () => Promise<PersistedState>

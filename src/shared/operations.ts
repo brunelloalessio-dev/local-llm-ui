@@ -42,6 +42,7 @@ export const OPERATIONS = {
   getState: { metodo: 'GET', percorso: '/api/state', corpo: nothing },
   ollamaStatus: { metodo: 'GET', percorso: '/api/status', corpo: nothing },
   unloadModel: { metodo: 'POST', percorso: '/api/unload', corpo: fields('model') },
+  scaldaModello: { metodo: 'POST', percorso: '/api/warm', corpo: fields('model'), attesa: 200_000 },
   saveSettings: { metodo: 'POST', percorso: '/api/settings', corpo: asBody },
   createConversation: { metodo: 'POST', percorso: '/api/conversations', corpo: fields('quadernoId') },
   chiedi: { metodo: 'POST', percorso: '/api/chiedi', corpo: fields('text'), attesa: 900_000 },

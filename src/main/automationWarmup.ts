@@ -2,11 +2,11 @@
 // the model to come into memory (16 GB for the everyday one).
 import { nextDueRun, type Automation } from '../shared/automations'
 import { AUTOMATION_WARM_AHEAD_MS } from '../shared/limits'
-import { ollamaKeepAlive } from '../shared/modelStay'
 import type { OllamaStatus, Settings } from '../shared/types'
 import { replyInProgress } from './chat'
 import { ollamaStatus } from './ollama'
 import { getAutomations, getSettings } from './store'
+import { loadModel } from './modelWarm'
 
 /** The scheduled time already warmed for: one load per run, not one per minute. */
 let warmedFor = 0
@@ -39,8 +39,6 @@ export function warmTarget(
  * Loads the model of the next automation, when one is about to run. Errors are left out: the automation
  * itself will load the model anyway, and say what goes wrong.
  *
- * ! The same `num_ctx` and `keep_alive` as an answer: a different `num_ctx` would make Ollama load it again.
- *
  * @param now - the current moment
  */
 export async function warmForNextAutomation(now = new Date()): Promise<void> {
@@ -52,15 +50,5 @@ export async function warmForNextAutomation(now = new Date()): Promise<void> {
   const target = warmTarget(automations, settings, await ollamaStatus(settings), now)
   if (!target || target.planned === warmedFor) return
   warmedFor = target.planned
-  const root = settings.ollamaUrl.replace(/\/+$/, '')
-  await fetch(`${root}/api/generate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: target.model,
-      keep_alive: ollamaKeepAlive(settings.modelStay),
-      options: { num_ctx: settings.numCtx }
-    }),
-    signal: AbortSignal.timeout(AUTOMATION_WARM_AHEAD_MS)
-  }).catch(() => undefined)
+  await loadModel(settings, target.model, AUTOMATION_WARM_AHEAD_MS)
 }

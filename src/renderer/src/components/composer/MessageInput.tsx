@@ -7,6 +7,7 @@ import { useAttachments } from './useAttachments'
 import { SlashMenu } from './SlashMenu'
 import { useCanSend } from './useCanSend'
 import { useSlashMenu } from './useSlashMenu'
+import { useWarmWhileTyping } from './useWarmWhileTyping'
 
 /**
  * The text of the message. Enter sends, Shift+Enter goes to a new line, a pasted picture is attached.
@@ -22,6 +23,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
   const { addPhotos } = useAttachments(onProblem)
   const canSend = useCanSend()
   const slash = useSlashMenu(draft)
+  useWarmWhileTyping()
   const ref = useRef<HTMLTextAreaElement>(null)
   // Where the arrows have taken the user among the messages sent (-1: none), and the text they put in the box.
   const walk = useRef({ position: -1, shown: '' })

@@ -5,6 +5,7 @@ import { boundedText } from '../../shared/validate'
 import { setOpenAtLogin } from '../loginItem'
 import { languageMayHaveChanged } from '../language'
 import { ollamaStatus, unloadModel } from '../ollama'
+import { warmModel } from '../modelWarm'
 import { checkAutoCopy } from '../autoCopy'
 import { proposeNoteCleanup } from '../noteCleanup'
 import { getSettings, updateSettings } from '../store'
@@ -31,6 +32,11 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
         return { ...(await ollamaStatus(settings)), error: message }
       }
       return ollamaStatus(settings)
+    },
+
+    scaldaModello: async (body) => {
+      const settings = getSettings()
+      return { loaded: await warmModel(settings, boundedText(body.model, MODEL_NAME_MAX) || settings.defaultModel) }
     },
 
     propostePulizia: () => proposeNoteCleanup(),

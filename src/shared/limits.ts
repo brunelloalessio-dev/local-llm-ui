@@ -85,6 +85,8 @@ export const AUTOMATION_RUN_MAX_MS = 45 * 60_000
 
 /** How long before an automation its model is loaded, in milliseconds: the check runs once a minute. */
 export const AUTOMATION_WARM_AHEAD_MS = 2 * 60_000
+/** Longest wait for a model loaded while a message is written: a big one takes a minute or two. */
+export const MODEL_WARM_TIMEOUT_MS = 3 * 60_000
 
 /** Most characters of the notes an automation keeps from one run to the next. */
 export const AUTOMATION_NOTES_MAX = 2000
