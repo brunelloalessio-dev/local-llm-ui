@@ -1,0 +1,76 @@
+// The photo tour: with made-up chats it opens the screens, in dark and light, in the window at
+// 1000 px and on the phone page at 390 px, and saves the pictures in a folder git ignores.
+// It only runs on demand: `E2E_FOTO=1 npx playwright test photos` (folder: `E2E_FOTO_DIR`,
+// `foto-e2e` by default). It checks nothing: the pictures are for looking at.
+import { mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { devices, webkit, type Page } from '@playwright/test'
+import { APPEARANCE_KEY } from '../src/shared/appearance'
+import { expect, skipNews, test } from './app'
+import { PHONE_SCENES, WINDOW_SCENES, type Scene } from './photoScenes'
+
+const FOLDER = resolve(__dirname, '..', process.env.E2E_FOTO_DIR ?? 'foto-e2e')
+const SCHEMES = [
+  ['scuro', 'dark'],
+  ['chiaro', 'light']
+] as const
+
+test.skip(!process.env.E2E_FOTO, 'only with E2E_FOTO=1')
+
+test.use({
+  extra: {
+    // The notice of chats back from a copy shows above the chat (S1).
+    settings: { restoredFrom: '2026-12-14' },
+    chats: [
+      { id: 'pane', title: 'Ricetta del pane', question: 'Come si fa il lievito madre?', daysAgo: 1 },
+      { id: 'viaggio', title: 'Viaggio a Lisbona', question: 'Cosa vedere in tre giorni?', daysAgo: 4 }
+    ]
+  }
+})
+
+/**
+ * Opens each scene on a fresh page and photographs it in both colour schemes.
+ *
+ * @param page Window or phone page, already loaded.
+ * @param scenes What to open and how.
+ * @param where Name of the screen in the file name (`finestra`, `telefono`).
+ */
+async function photograph(page: Page, scenes: Scene[], where: string): Promise<void> {
+  for (const scene of scenes) {
+    for (const [name, scheme] of SCHEMES) {
+      // The theme is a choice of the device, dark unless changed: it is set as a person would.
+      await page.evaluate(
+        ([key, theme]) => localStorage.setItem(key, JSON.stringify({ theme })),
+        [APPEARANCE_KEY, scheme]
+      )
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+      await expect(page.locator('#messaggio')).toBeVisible()
+      await scene.open(page)
+      // Sheets fade in: a still page is what a person would look at.
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: `${FOLDER}/${scene.name}-${where}-${name}.png` })
+    }
+  }
+}
+
+test('photographs the screens in dark and light, in the window and on the phone', async ({ fioca }) => {
+  test.setTimeout(300_000)
+  mkdirSync(FOLDER, { recursive: true })
+  await fioca.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1000, 720))
+  await photograph(fioca.window, WINDOW_SCENES, 'finestra')
+
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({
+      ...devices['iPhone 15'],
+      viewport: { width: 390, height: 844 },
+      serviceWorkers: 'block'
+    })
+    await skipNews(phone)
+    await phone.goto(fioca.address)
+    await photograph(phone, PHONE_SCENES, 'telefono')
+  } finally {
+    await browser.close()
+  }
+})

@@ -16,3 +16,4 @@ __pycache__
 .claude/worktrees
 /piano/
 build/native/
+/foto-e2e/
