@@ -5,19 +5,34 @@ import { startRecording, type Recording } from '../../meetingRecorder'
 /** What the recording of a meeting is doing. */
 export type MeetingPhase = 'idle' | 'recording' | 'transcribing'
 
+/** Where the last choice of the meeting menu is kept, on this device. */
+const SOURCE_KEY = 'lume-meeting-computer'
+
+/** Whether the last meeting also recorded the computer's sound: the menu starts from it. */
+function lastChoice(): boolean {
+  try {
+    return localStorage.getItem(SOURCE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 /**
- * The state of the recording of a meeting from the microphone. When it stops, the recording goes to
+ * The state of the recording of a meeting, from the microphone and, if chosen, the computer's sound. When it stops, the recording goes to
  * `onFile`, which attaches it like any recording: the Mac turns it into text and the message gets
  * its summary request.
  *
  * @param onFile - takes the recorded file; may take time (it is the transcription)
  * @param onProblem - shows why it did not work
- * @returns the phase, the seconds recorded, and the commands
+ * @returns the phase, the seconds recorded, whether the computer's sound is in it, the last choice, and the commands
  */
 export function useMeeting(onFile: (file: File) => Promise<void>, onProblem: (problem: string) => void) {
   const words = useLanguage().testi.meeting
   const [phase, setPhase] = useState<MeetingPhase>('idle')
   const [seconds, setSeconds] = useState(0)
+  // What the recording in progress holds, and what the menu offers first next time.
+  const [computer, setComputer] = useState(false)
+  const [preferred, setPreferred] = useState(lastChoice)
   const recording = useRef<Recording | null>(null)
   const mounted = useRef(true)
   const starting = useRef(false)
@@ -55,16 +70,30 @@ export function useMeeting(onFile: (file: File) => Promise<void>, onProblem: (pr
     }
   }
 
-  /** Starts recording, or says why it cannot. */
-  async function start() {
+  /**
+   * Starts recording, or says why it cannot. Without the computer's sound it records the microphone alone.
+   *
+   * @param withComputer - also record what the computer plays
+   */
+  async function start(withComputer = false) {
     if (starting.current || recording.current) return
     starting.current = true
     onProblem('')
+    setPreferred(withComputer)
     try {
-      const started = await startRecording(() => void stop(words.tooLong))
+      localStorage.setItem(SOURCE_KEY, withComputer ? '1' : '0')
+    } catch {
+      // A page that cannot keep it starts from the microphone next time.
+    }
+    try {
+      const started = await startRecording(() => void stop(words.tooLong), withComputer)
       // The screen closed while the microphone was being asked for.
-      if (!mounted.current) return started.cancel()
-      recording.current = started
+      if (!mounted.current) return started.recording.cancel()
+      recording.current = started.recording
+      setComputer(started.computer === 'ok')
+      // * The meeting has begun: it goes on with the microphone, and the person learns why the call is missing.
+      if (started.computer === 'denied') onProblem(words.computerDenied)
+      else if (started.computer === 'unsupported' || started.computer === 'failed') onProblem(words.computerMissing)
       setSeconds(0)
       setPhase('recording')
     } catch (error) {
@@ -82,5 +111,5 @@ export function useMeeting(onFile: (file: File) => Promise<void>, onProblem: (pr
     setPhase('idle')
   }
 
-  return { phase, seconds, start, stop: () => void stop(), cancel }
+  return { phase, seconds, computer, preferred, start, stop: () => void stop(), cancel }
 }

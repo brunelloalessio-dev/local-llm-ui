@@ -137,6 +137,9 @@ export type PersistedState = {
   inCorso?: InProgress | null
 }
 
+/** Whether the computer's sound can join a meeting: `denied` when macOS refused, `unsupported` elsewhere. */
+export type ComputerAudioStatus = 'ok' | 'denied' | 'unsupported'
+
 /** How the model server is doing. */
 export type OllamaStatus = {
   online: boolean
@@ -370,6 +373,11 @@ export type LumeApi = CardApi &
       restore: (name: string) => Promise<{ ok: boolean; errore?: string; scadute?: number }>
     }
     scanFromIphone?: () => Promise<{ name: string; type: string; data: Uint8Array }[] | null>
+    /**
+     * Asks for the computer's own sound for the next recording of a meeting, and says whether it can come.
+     * Only the window, on the Mac and Windows.
+     */
+    computerAudio?: () => Promise<ComputerAudioStatus>
     /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
     transcribeAudio?: (
       data: Uint8Array,

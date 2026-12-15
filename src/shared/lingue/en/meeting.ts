@@ -1,9 +1,16 @@
-// Recording a meeting from the microphone: the button, the bar while it records and what can go wrong.
+// Recording a meeting from the microphone, and the computer's sound if chosen: the button, its menu, the bar
+// while it records and what can go wrong.
 import type { Testi } from '../it'
 
 export const meeting: Testi['meeting'] = {
   name: 'Record a meeting',
-  help: 'Records from the microphone, then transcribes on this computer and prepares the summary.',
+  help: 'Records the meeting, then transcribes on this computer and prepares the summary.',
+  microphoneOnly: 'Microphone only',
+  withComputer: 'Microphone and computer sound',
+  sources: { microphone: 'From the microphone', both: 'From the microphone and the computer sound' },
+  computerDenied:
+    'For the computer sound the Mac wants permission to record the screen and audio, in System Settings › Privacy & Security: Fioca keeps only the sound. Meanwhile I record the microphone.',
+  computerMissing: 'The computer sound is not coming through: I record the microphone only.',
   recording: (time) => `Recording · ${time}`,
   only: 'Stays on this computer',
   stop: 'Stop and transcribe',

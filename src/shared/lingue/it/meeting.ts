@@ -1,7 +1,16 @@
-// Recording a meeting from the microphone: the button, the bar while it records and what can go wrong.
+// Recording a meeting from the microphone, and the computer's sound if chosen: the button, its menu, the bar
+// while it records and what can go wrong.
 export const meeting = {
   name: 'Registra una riunione',
-  help: 'Registra dal microfono, poi trascrive sul computer e prepara il riassunto.',
+  help: 'Registra la riunione, poi trascrive sul computer e prepara il riassunto.',
+  /** The two lines of the button's menu. */
+  microphoneOnly: 'Solo microfono',
+  withComputer: 'Microfono e audio del computer',
+  /** What the bar says is being recorded, for the screen reader. */
+  sources: { microphone: 'Dal microfono', both: 'Dal microfono e dall’audio del computer' },
+  computerDenied:
+    'Per l’audio del computer il Mac vuole il permesso di registrare schermo e audio, in Impostazioni di Sistema › Privacy e sicurezza: Fioca tiene solo il suono. Intanto registro il microfono.',
+  computerMissing: 'L’audio del computer non arriva: registro solo il microfono.',
   /** @param time How long it has been recording, as `12:41`. */
   recording: (time: string) => `Registro · ${time}`,
   only: 'Resta sul computer',

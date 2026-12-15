@@ -25,7 +25,9 @@ test('the first proposal makes the card, the next ones of the same kind join it'
   setEvents(message, [...eventsOf(message), proposed('Palestra')])
   assert.equal(message.calendarEvent?.proposal.title, 'Dentista')
   assert.deepEqual(
-    message.moreEvents?.map((event) => event.proposal.title),
+    eventsOf(message)
+      .slice(1)
+      .map((event) => event.proposal.title),
     ['Palestra']
   )
   while (eventsOf(message).length < EVENTS_PER_CARD_MAX) setEvents(message, [...eventsOf(message), proposed('Altro')])
