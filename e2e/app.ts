@@ -12,7 +12,14 @@ import { FAKE_MODEL, startFakeOllama } from './fakeOllama'
 export const SEEDED_TITLE = 'Il faro'
 
 /** A second made-up chat, for the tests that need more than one. */
-type SeededChat = { id: string; title: string; question: string; daysAgo: number }
+type SeededChat = {
+  id: string
+  title: string
+  question: string
+  daysAgo: number
+  /** Fields of the answer, such as a card the model proposed. */
+  answer?: Record<string, unknown>
+}
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
 export type Extra = {
   chats?: SeededChat[]
@@ -87,7 +94,7 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
     const when = time - chat.daysAgo * 86_400_000
     const messages = [
       { role: 'user', content: chat.question },
-      { role: 'assistant', content: 'Va bene.' }
+      { role: 'assistant', content: 'Va bene.', ...chat.answer }
     ]
     return {
       id: chat.id,

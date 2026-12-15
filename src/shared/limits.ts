@@ -129,6 +129,10 @@ export const AUTO_COPY_FOLDER_MAX = 4096
 export const CALENDAR_MAX_DAYS = 60
 /** Most events one reading of the Calendar hands to the model (the helper stops at the same number). */
 export const CALENDAR_MAX_EVENTS = 60
+/** Most appointments named on an event card as overlapping it. */
+export const EVENT_OVERLAPS_MAX = 3
+/** Longest title of an overlapping appointment kept on the card. */
+export const EVENT_OVERLAP_TITLE_MAX = 80
 /** First hour of a day counted when looking for free time. Earlier stays out. */
 export const CALENDAR_FREE_FROM = 8
 /** Free time stops at this hour: 20 means until 20:00. */

@@ -67,6 +67,11 @@ export const calendar = {
     fileFailed: 'Il file non si è aperto.',
     dropped: 'Non aggiunto.',
     defaultCalendar: 'Calendario predefinito',
+    /**
+     * The appointments already there at the same time.
+     * @param items Each one as «title», from–to, already joined.
+     */
+    overlaps: (items: string) => `Alla stessa ora hai già ${items}.`,
     fileNote: 'Si apre un file da aggiungere al calendario',
     allDay: 'tutto il giorno',
     /** Short names, month 0 is January, weekday 0 is Sunday. */

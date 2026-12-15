@@ -8,6 +8,7 @@ import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
+import { overlapsFor } from '../eventOverlap'
 import { MEMORY_TOOL, memoryFromArgs } from '../../shared/memoryChange'
 import { notebookNote } from '../../shared/notebooks'
 import { traceFrom, runCalculation } from './traces'
@@ -137,9 +138,13 @@ export async function runToolCall(
     const second = draft.calendarEvent !== undefined
     const opensFile = process.platform !== 'darwin' && !reminder
     if ('proposal' in parsed && !second) {
+      // The same rules as reading: Web on does not matter, since what is read stays on the card.
+      const canRead = !reminder && (calendar === null || calendar === 'web')
+      const overlaps = canRead ? await overlapsFor(parsed.proposal, settings, signal) : []
       draft.calendarEvent = {
         proposal: opensFile ? { ...parsed.proposal, opensFile: true } : parsed.proposal,
-        state: 'proposed'
+        state: 'proposed',
+        ...(overlaps.length ? { overlaps } : {})
       }
     }
     const waiting = reminder

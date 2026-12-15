@@ -15,6 +15,16 @@ const SCHEMES = [
   ['chiaro', 'light']
 ] as const
 
+/** An event card with two appointments already at that time (C3). */
+const EVENT_CARD = {
+  proposal: { title: 'Dentista', start: '2026-12-17 10:00', end: '2026-12-17 11:00', allDay: false, alert: 60 },
+  state: 'proposed',
+  overlaps: [
+    { title: 'Riunione con il commercialista', from: '09:30', to: '10:30' },
+    { title: 'Pranzo', from: '10:45', to: '12:00' }
+  ]
+}
+
 test.skip(!process.env.E2E_FOTO, 'only with E2E_FOTO=1')
 
 test.use({
@@ -23,7 +33,14 @@ test.use({
     settings: { restoredFrom: '2026-12-14' },
     chats: [
       { id: 'pane', title: 'Ricetta del pane', question: 'Come si fa il lievito madre?', daysAgo: 1 },
-      { id: 'viaggio', title: 'Viaggio a Lisbona', question: 'Cosa vedere in tre giorni?', daysAgo: 4 }
+      { id: 'viaggio', title: 'Viaggio a Lisbona', question: 'Cosa vedere in tre giorni?', daysAgo: 4 },
+      {
+        id: 'dentista',
+        title: 'Dentista',
+        question: 'Mettimi il dentista giovedì alle 10',
+        daysAgo: 0,
+        answer: { calendarEvent: EVENT_CARD }
+      }
     ]
   }
 })

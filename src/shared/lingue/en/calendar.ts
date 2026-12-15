@@ -50,6 +50,7 @@ export const calendar: Testi['calendar'] = {
     fileFailed: 'The file could not be opened.',
     dropped: 'Not added.',
     defaultCalendar: 'Default calendar',
+    overlaps: (items: string) => `At the same time you already have ${items}.`,
     fileNote: 'A file opens, to add to the calendar',
     allDay: 'all day',
     months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],

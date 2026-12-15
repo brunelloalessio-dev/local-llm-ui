@@ -4,6 +4,7 @@
  */
 import { EVENT_MAX_MINUTES, EVENT_NOTES_MAX, EVENT_TITLE_MAX } from './limits'
 import { isObject, oneLine, trimmedText } from './validate'
+import type { Overlap } from './eventOverlap'
 
 /** The name of the tool the model calls. */
 export const EVENT_TOOL = 'proponi_evento'
@@ -120,6 +121,8 @@ export type EventProposal = {
 export type EventOnMessage = {
   proposal: EventProposal
   state: 'proposed' | 'added' | 'dropped'
+  /** Appointments already in the calendar at the same time, read when the card was made. */
+  overlaps?: Overlap[]
 }
 
 /** What the helper answers to a creation. */

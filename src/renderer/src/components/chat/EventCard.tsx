@@ -55,7 +55,8 @@ function answeredLine(card: EventOnMessage, words: EventWords, dayOfWeek: number
  * @returns the card, or nothing if the message has no proposal
  */
 export function EventCard({ message }: { message: UiMessage }) {
-  const words = useLanguage().testi.calendar.event
+  const { lingua, testi } = useLanguage()
+  const words = testi.calendar.event
   const { onEvent } = useChatCommands()
   const [problem, setProblem] = useState('')
   const [waiting, setWaiting] = useState(false)
@@ -117,6 +118,15 @@ export function EventCard({ message }: { message: UiMessage }) {
           </span>
         </div>
       </div>
+      {card.overlaps?.length ? (
+        <p className="mt-2 text-xs text-amber-100/80" role="note">
+          {words.overlaps(
+            new Intl.ListFormat(lingua, { type: 'conjunction' }).format(
+              card.overlaps.map((item) => `«${item.title}» ${item.from}–${item.to}`)
+            )
+          )}
+        </p>
+      ) : null}
       {proposal.notes && (
         <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposal.notes}</p>
       )}

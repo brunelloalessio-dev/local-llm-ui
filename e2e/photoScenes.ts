@@ -38,6 +38,16 @@ async function drawer(page: Page): Promise<void> {
   await page.locator('.phone-drawer[aria-hidden="false"]').waitFor()
 }
 
+/**
+ * Opens a seeded chat from the list.
+ *
+ * @param title Its title.
+ * @returns how to open it on a page
+ */
+const chat = (title: string) => async (page: Page) => {
+  await page.getByRole('button', { name: title }).first().click()
+}
+
 /** In the window, at 1000 px. */
 export const WINDOW_SCENES: Scene[] = [
   { name: 'chat', open: async () => {} },
@@ -50,7 +60,9 @@ export const WINDOW_SCENES: Scene[] = [
       await automations(page)
       await page.getByRole('dialog').getByRole('button', { name: 'Accendine una nuova' }).click()
     }
-  }
+  },
+  // ! Last: opening another chat makes it the open one, also for the phone that follows.
+  { name: 'evento', open: chat('Dentista') }
 ]
 
 /** On the phone page, at 390 px. */
