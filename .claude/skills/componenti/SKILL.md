@@ -28,8 +28,6 @@ In quest'ordine, fermandosi al primo sì:
 
 Chi aggiunge un pezzo comune aggiorna questa tabella.
 
-## Candidati già valutati
-
 
 ## Quando si tocca una parte scritta a mano
 
