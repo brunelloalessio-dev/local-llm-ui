@@ -1,5 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { AudioLines, Check, Mic, Volume2 } from 'lucide-react'
+import { AudioLines, Check, List, Mic, Volume2 } from 'lucide-react'
+import { showMeetings } from './meetingListStore'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { flagLook } from './flagLook'
@@ -23,23 +24,17 @@ export function MeetingButton() {
   if (window.lume.kind === 'remote' || !window.lume.transcribeAudio || !navigator.mediaDevices) return null
   const disabled = busy || phase !== 'idle'
   const icon = <AudioLines size={16} strokeWidth={1.75} />
-  if (!window.lume.computerAudio)
-    return (
-      <Hint text={words.help}>
-        <button {...flagLook(false, true)} aria-label={words.name} disabled={disabled} onClick={() => void start()}>
-          {icon}
-        </button>
-      </Hint>
-    )
-  const choices = [
-    { computer: false, label: words.microphoneOnly, Icon: Mic },
-    { computer: true, label: words.withComputer, Icon: Volume2 }
-  ]
+  const choices = window.lume.computerAudio
+    ? [
+        { computer: false, label: words.microphoneOnly, Icon: Mic },
+        { computer: true, label: words.withComputer, Icon: Volume2 }
+      ]
+    : [{ computer: false, label: words.microphoneOnly, Icon: Mic }]
   return (
     <DropdownMenu.Root>
       <Hint text={words.help}>
         <DropdownMenu.Trigger asChild>
-          <button {...flagLook(false, true)} aria-label={words.name} disabled={disabled}>
+          <button {...flagLook(false, true)} aria-label={words.name}>
             {icon}
           </button>
         </DropdownMenu.Trigger>
@@ -55,14 +50,23 @@ export function MeetingButton() {
           {choices.map(({ computer, label, Icon }) => (
             <DropdownMenu.Item
               key={label}
+              disabled={disabled}
               onSelect={() => void start(computer)}
-              className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10 data-[disabled]:opacity-40"
             >
               <Icon size={15} aria-hidden="true" />
               <span className="flex-1">{label}</span>
               {preferred === computer && <Check size={15} aria-hidden="true" />}
             </DropdownMenu.Item>
           ))}
+          <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
+          <DropdownMenu.Item
+            onSelect={() => showMeetings(true)}
+            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+          >
+            <List size={15} aria-hidden="true" />
+            <span className="flex-1">{words.list}</span>
+          </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

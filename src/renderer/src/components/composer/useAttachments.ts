@@ -42,8 +42,9 @@ export function useAttachments(onProblem: (problem: string) => void) {
    * Reads and attaches documents, up to the limit.
    *
    * @param files the chosen files
+   * @param savedPath the meeting file already written, so the message points at it
    */
-  async function addDocuments(files: File[]) {
+  async function addDocuments(files: File[], savedPath = '') {
     const next = [...documents]
     let photos = [...images]
     let problem = ''
@@ -53,7 +54,9 @@ export function useAttachments(onProblem: (problem: string) => void) {
         break
       }
       try {
-        next.push(await prepareDocument(picked, labels))
+        const document = await prepareDocument(picked, labels)
+        // A meeting already has its one file: the path points at it, and nothing is copied again.
+        next.push(savedPath && isAudioFile(picked) ? { ...document, originalPath: savedPath } : document)
       } catch (error) {
         try {
           if (!(error instanceof ScannedPdfError)) throw error

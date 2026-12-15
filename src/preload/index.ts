@@ -132,6 +132,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   week: {
     read: () => ipcRenderer.invoke('week:read')
   },
+  meetings: {
+    keep: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep', data),
+    read: (chatId: string, messageId: string, index: number) =>
+      ipcRenderer.invoke('meeting:read', chatId, messageId, index)
+  },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
     remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId),

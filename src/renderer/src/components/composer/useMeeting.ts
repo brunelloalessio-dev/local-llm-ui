@@ -26,7 +26,10 @@ function lastChoice(): boolean {
  * @param onProblem - shows why it did not work
  * @returns the phase, the seconds recorded, whether the computer's sound is in it, the last choice, and the commands
  */
-export function useMeeting(onFile: (file: File) => Promise<void>, onProblem: (problem: string) => void) {
+export function useMeeting(
+  onFile: (file: File, savedPath?: string) => Promise<void>,
+  onProblem: (problem: string) => void
+) {
   const words = useLanguage().testi.meeting
   const [phase, setPhase] = useState<MeetingPhase>('idle')
   const [seconds, setSeconds] = useState(0)
@@ -61,7 +64,10 @@ export function useMeeting(onFile: (file: File) => Promise<void>, onProblem: (pr
     setPhase('transcribing')
     const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.')
     try {
-      await onFile(new File([current.stop()], words.fileName(stamp), { type: 'audio/wav' }))
+      const blob = current.stop()
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      const saved = (await window.lume.meetings?.keep(bytes)) || ''
+      await onFile(new File([bytes], words.fileName(stamp), { type: 'audio/wav' }), saved)
       if (reason) onProblem(reason)
     } catch {
       onProblem(words.failed)

@@ -75,6 +75,7 @@ test('only Lume’s things run, and the openings that are needed stay', () => {
   // The public page towards the computer at home, and the PDF reader in the window.
   assert.ok(rule.get('connect-src')!.includes('http:'))
   assert.ok(rule.get('worker-src')!.includes('blob:'))
+  assert.deepEqual(rule.get('media-src'), ["'self'", 'blob:'])
 })
 
 // Folder where the page is built, removed at the end.

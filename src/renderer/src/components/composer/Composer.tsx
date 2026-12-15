@@ -33,7 +33,7 @@ export function Composer() {
   const [problem, setProblem] = useState('')
   const dictation = useDictation(setProblem)
   const { addDocuments } = useAttachments(setProblem)
-  const meeting = useMeeting((file) => addDocuments([file]), setProblem)
+  const meeting = useMeeting((file, savedPath) => addDocuments([file], savedPath), setProblem)
 
   /** Turns the microphone off and sends the draft. */
   function submit() {

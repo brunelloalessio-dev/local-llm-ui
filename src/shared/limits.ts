@@ -190,6 +190,9 @@ export const CODE_OUTPUT_MAX = 4000
 /** A meeting recorded from the microphone: the longest one in minutes, and the sample rate it is kept at (enough for speech). */
 export const MEETING_MAX_MINUTES = 90
 export const MEETING_SAMPLE_RATE = 16_000
+/** How many meetings the list shows, and how much of each text. */
+export const MEETINGS_LIST_MAX = 40
+export const MEETING_PREVIEW = 240
 /** Changes the model proposes to files: files and edits per proposal, and the longest text to find or to put in. */
 export const PATCH_FILES_MAX = 5
 export const PATCH_EDITS_MAX = 10

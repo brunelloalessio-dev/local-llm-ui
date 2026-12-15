@@ -295,7 +295,14 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
 export type LumeApi = CardApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */
-  { week?: { read: () => Promise<WeekAnswer> } } & ListApi &
+  {
+    week?: { read: () => Promise<WeekAnswer> }
+  } /** A meeting recording. Only the window keeps the file and can play it back. */ & {
+  meetings?: {
+    keep: (data: Uint8Array) => Promise<string | null>
+    read: (chatId: string, messageId: string, index: number) => Promise<Uint8Array | null>
+  }
+} & ListApi &
   CodingApi &
   SecurityApi & {
     getState: () => Promise<PersistedState>

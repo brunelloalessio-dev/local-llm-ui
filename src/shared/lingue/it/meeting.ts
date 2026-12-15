@@ -21,5 +21,14 @@ export const meeting = {
   failed: 'Non riesco a registrare.',
   tooLong: 'La registrazione si è fermata da sola: il limite è di 90 minuti.',
   /** @param stamp The date and time, as `2026-12-12 15.30`. */
-  fileName: (stamp: string) => `Riunione ${stamp}.wav`
+  fileName: (stamp: string) => `Riunione ${stamp}.wav`,
+  list: 'Riunioni',
+  listTitle: 'Riunioni',
+  listSubtitle: 'Quelle registrate da qui. Il file resta quello del messaggio.',
+  loading: 'Leggo le riunioni…',
+  empty: 'Nessuna riunione.',
+  play: 'Riascolta',
+  playing: 'In riproduzione',
+  missing: 'La registrazione non c’è più.',
+  replayFailed: 'Non riesco a riascoltarla.'
 }

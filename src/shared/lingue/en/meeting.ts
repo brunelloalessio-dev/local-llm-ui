@@ -19,5 +19,14 @@ export const meeting: Testi['meeting'] = {
   denied: 'The microphone is not allowed: switch it on in System Settings › Privacy & Security › Microphone.',
   failed: 'I cannot record.',
   tooLong: 'The recording stopped by itself: the limit is 90 minutes.',
-  fileName: (stamp) => `Meeting ${stamp}.wav`
+  fileName: (stamp) => `Meeting ${stamp}.wav`,
+  list: 'Meetings',
+  listTitle: 'Meetings',
+  listSubtitle: 'The ones recorded from here. The file stays the one on the message.',
+  loading: 'Reading the meetings…',
+  empty: 'No meetings.',
+  play: 'Play again',
+  playing: 'Playing',
+  missing: 'The recording is gone.',
+  replayFailed: 'I cannot play it again.'
 }
