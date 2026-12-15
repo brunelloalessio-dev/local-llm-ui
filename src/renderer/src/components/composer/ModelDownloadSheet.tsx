@@ -39,7 +39,11 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
     if (sheet.running && sheet.download) return setProblem(words.busy(sheet.download.nome))
     setProblem('')
     setStarted(name)
-    void sheet.start(name)
+    sheet
+      .start(name)
+      // The computer starts one download at a time: another one may have begun in the meantime.
+      .then((running) => running && running !== name && setProblem(words.busy(running)))
+      .catch((error: unknown) => setProblem(error instanceof Error ? error.message : String(error)))
   }
 
   return (

@@ -18,6 +18,7 @@ export function useModelDownload() {
   const read = useCallback(async () => {
     const next = await setup?.stato().catch(() => null)
     if (next) setState(next)
+    return next ?? null
   }, [setup])
   const download = state?.scaricamento ?? null
   const running = Boolean(download && !download.finito && !download.errore)
@@ -49,10 +50,14 @@ export function useModelDownload() {
     models,
     download,
     running,
-    /** Starts downloading a model, without making it the model of new chats. */
+    /**
+     * Starts downloading a model, without making it the model of new chats.
+     *
+     * @returns the name of the model downloading now: another one when that one was already running
+     */
     start: async (name: string) => {
       await setup?.scarica(name, true)
-      await read()
+      return (await read())?.scaricamento?.nome ?? ''
     },
     /** Stops the download in progress. */
     stop: async () => {
