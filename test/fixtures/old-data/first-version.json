@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "defaultModel": "gemma4:26b-a4b-it-qat",
+    "numCtx": 32768,
+    "temperature": 0.7,
+    "pythonPath": "python3",
+    "maxResults": 5,
+    "think": true
+  },
+  "conversations": [
+    {
+      "id": "c-lighthouse",
+      "title": "Come funziona un faro",
+      "mode": "chat",
+      "model": "gemma4:26b-a4b-it-qat",
+      "webSearch": true,
+      "createdAt": 1765100000000,
+      "updatedAt": 1765100060000,
+      "messages": [
+        { "id": "m1", "role": "user", "content": "Come funziona un faro?" },
+        {
+          "id": "m2",
+          "role": "assistant",
+          "content": "Una lente di Fresnel raccoglie la luce della lampada in un fascio che gira.",
+          "thinking": "Spiego la lente e la rotazione.",
+          "traces": [{ "id": "t1", "name": "web_search", "label": "Ricerca", "detail": "faro lente Fresnel" }]
+        }
+      ],
+      "transcript": [
+        { "role": "user", "content": "Come funziona un faro?" },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [{ "function": { "name": "web_search", "arguments": { "query": "faro lente Fresnel" } } }]
+        },
+        { "role": "tool", "tool_name": "web_search", "content": "[]" },
+        {
+          "role": "assistant",
+          "content": "Una lente di Fresnel raccoglie la luce della lampada in un fascio che gira."
+        }
+      ]
+    },
+    {
+      "id": "c-news",
+      "title": "Digest del mattino",
+      "mode": "digest",
+      "model": "gemma4:26b-a4b-it-qat",
+      "webSearch": true,
+      "createdAt": 1765090000000,
+      "updatedAt": 1765090000000,
+      "messages": [
+        { "id": "m3", "role": "user", "content": "Le notizie di oggi" },
+        { "id": "m4", "role": "assistant", "content": "", "error": "Ollama non risponde." }
+      ],
+      "transcript": [{ "role": "user", "content": "Le notizie di oggi" }]
+    }
+  ],
+  "activeId": "c-lighthouse"
+}

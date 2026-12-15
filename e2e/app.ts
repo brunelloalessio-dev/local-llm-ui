@@ -1,6 +1,6 @@
 // Opens a copy of Fioca for a test: made-up data in a temporary folder, its own port, a fake Ollama.
 // The real chats and the installed app are never touched.
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -37,6 +37,8 @@ export type Extra = {
   settings?: Record<string, unknown>
   /** The memory the computer says it has free, in bytes; with it, no model is loaded. */
   freeMemory?: number
+  /** Start from a data file of an old version, from test/fixtures/old-data, instead of the made-up chats. */
+  oldData?: string
 }
 
 /** What a test receives. */
@@ -71,6 +73,7 @@ async function freePort(): Promise<number> {
  * @param extra Chats and settings a test adds.
  */
 function seed(folder: string, ollamaUrl: string, extra: Extra): void {
+  if (extra.oldData) return seedOld(folder, ollamaUrl, extra.oldData)
   const time = Date.now()
   const turn = [
     { role: 'user', content: 'Come funziona un faro?' },
@@ -142,6 +145,25 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
   // Someone who has just installed: no chats yet and the two first questions still to answer.
   const fresh = { daScegliere: true, settings: data.settings, conversations: [] }
   writeFileSync(join(folder, 'dati.json'), JSON.stringify(extra.firstStart ? fresh : data))
+}
+
+/**
+ * Writes an old version's data file as it is, but pointed at the fake model and kept off the home network.
+ * Every chat is from the last hours, so the 30 days kept by old data do not send it to the bin.
+ *
+ * @param folder Empty folder that becomes the data folder.
+ * @param ollamaUrl Address of the fake Ollama.
+ * @param name A file in test/fixtures/old-data.
+ */
+function seedOld(folder: string, ollamaUrl: string, name: string): void {
+  const old = JSON.parse(readFileSync(resolve(__dirname, '..', 'test', 'fixtures', 'old-data', name), 'utf8'))
+  old.settings = { ...old.settings, ollamaUrl, defaultModel: FAKE_MODEL, soloMac: true }
+  old.conversations.forEach((chat: { model: string; createdAt: number; updatedAt: number }, place: number) => {
+    chat.model = FAKE_MODEL
+    chat.createdAt = Date.now() - (place + 1) * 3_600_000
+    chat.updatedAt = chat.createdAt
+  })
+  writeFileSync(join(folder, 'dati.json'), JSON.stringify(old))
 }
 
 /**

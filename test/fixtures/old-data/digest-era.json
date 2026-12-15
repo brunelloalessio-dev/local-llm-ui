@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "defaultModel": "gemma4:26b-a4b-it-qat",
+    "numCtx": 32768,
+    "temperature": 0.7,
+    "pythonPath": "python3",
+    "maxResults": 5,
+    "think": false,
+    "provider": "ollama",
+    "apiKey": "old-clear-key",
+    "digestOra": "07:30",
+    "nota": "Mi chiamo Ada e lavoro in biblioteca."
+  },
+  "digest": { "giorno": "2026-12-08", "tentativi": 1, "fatto": true, "quando": 1765175400000 },
+  "conversations": [
+    {
+      "id": "c-recipe",
+      "title": "Pane in cassetta",
+      "mode": "chat",
+      "model": "qwen3.5:9b",
+      "webSearch": false,
+      "fissata": true,
+      "createdAt": 1765180000000,
+      "updatedAt": 1765180300000,
+      "messages": [
+        { "id": "m1", "role": "user", "content": "Quanta acqua per 500 g di farina?" },
+        { "id": "m2", "role": "assistant", "content": "Circa 300 g, cioè il 60%." }
+      ],
+      "transcript": [
+        { "role": "user", "content": "Quanta acqua per 500 g di farina?" },
+        { "role": "assistant", "content": "Circa 300 g, cioè il 60%." }
+      ]
+    }
+  ],
+  "activeId": "c-missing"
+}
