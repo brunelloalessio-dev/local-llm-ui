@@ -2,7 +2,7 @@ import { WEEK_ORDER } from '../../../../shared/automations'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
- * The days on which the automation runs.
+ * The days of the week on which a weekly automation runs. Its label is the one of `AutomationRepeat`.
  *
  * @returns the seven buttons
  */
@@ -11,7 +11,6 @@ export function AutomationDays() {
   if (!draft) return null
   return (
     <div>
-      <span className="mb-1 block text-xs text-white/70">{texts.onDays}</span>
       <div className="flex gap-1.5">
         {WEEK_ORDER.map((day) => {
           const chosen = draft.giorni.includes(day)

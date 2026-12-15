@@ -4,7 +4,7 @@ import { Sheet } from '../common/Sheet'
 import { AutomationActions } from './AutomationActions'
 import { AutomationAlert } from './AutomationAlert'
 import { AutomationChoices } from './AutomationChoices'
-import { AutomationDays } from './AutomationDays'
+import { AutomationRepeat } from './AutomationRepeat'
 import { AutomationHistory } from './AutomationHistory'
 import { AutomationFields } from './AutomationFields'
 import { AutomationFolder } from './AutomationFolder'
@@ -36,7 +36,7 @@ export function AutomationForm() {
         <fieldset disabled={readOnly} className="space-y-3 disabled:opacity-60">
           <AutomationFields />
           <AutomationFolder />
-          <AutomationDays />
+          <AutomationRepeat />
           <AutomationChoices />
           <AutomationAlert />
           <AutomationNotes />

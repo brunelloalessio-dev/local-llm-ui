@@ -77,3 +77,23 @@ test('a ready-made automation is changed and tried, which opens its chat', async
   // The run is sent back once to write its notebook: the request is not the last question.
   expect(ollama.questions.join('\n')).toContain('Una notizia sola.')
 })
+
+test('a monthly automation is saved on its day of the month and opens again as it was', async ({ fioca }) => {
+  const { window } = fioca
+  const sheet = await openAutomations(window)
+  await sheet.getByRole('button', { name: 'Accendine una nuova' }).click()
+  await sheet.getByRole('textbox', { name: 'Nome' }).fill('Affitto')
+  await sheet.getByRole('textbox', { name: 'Cosa deve chiedere' }).fill('Ricordami l’affitto.')
+  await sheet.getByRole('button', { name: 'Ogni mese' }).click()
+  await expect(sheet.getByRole('button', { name: 'lunedì' })).toBeHidden()
+  await sheet.getByRole('button', { name: /^Giorno del mese/ }).click()
+  await window.getByRole('menuitemradio', { name: 'L’ultimo giorno lavorativo del mese' }).click()
+  await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
+
+  const row = sheet.getByRole('button', { name: /12:30 Affitto/ })
+  await expect(row).toContainText('l’ultimo giorno lavorativo del mese')
+  await row.click()
+  await expect(sheet.getByRole('button', { name: 'Ogni mese' })).toHaveAttribute('aria-pressed', 'true')
+  await sheet.getByRole('button', { name: 'Ogni settimana' }).click()
+  await expect(sheet.getByRole('button', { name: 'lunedì' })).toBeVisible()
+})

@@ -61,6 +61,18 @@ export const WINDOW_SCENES: Scene[] = [
       await page.getByRole('dialog').getByRole('button', { name: 'Accendine una nuova' }).click()
     }
   },
+  {
+    name: 'automazione-mese',
+    open: async (page) => {
+      await automations(page)
+      const sheet = page.getByRole('dialog')
+      await sheet.getByRole('button', { name: 'Accendine una nuova' }).click()
+      await sheet.getByRole('button', { name: 'Ogni mese' }).click()
+      await sheet.getByRole('button', { name: /^Giorno del mese/ }).click()
+      await page.getByRole('menuitemradio', { name: 'Il giorno 31' }).click()
+      await sheet.getByRole('button', { name: /^Giorno del mese/ }).scrollIntoViewIfNeeded()
+    }
+  },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
   { name: 'evento', open: chat('Dentista') }
 ]

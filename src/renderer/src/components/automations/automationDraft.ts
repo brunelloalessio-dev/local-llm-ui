@@ -4,7 +4,7 @@ import { newId } from '../../newId'
 /** The automation as it is being written in the sheet. */
 export type Draft = Pick<
   Automation,
-  'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'
+  'id' | 'nome' | 'richiesta' | 'ora' | 'giorni' | 'monthDay' | 'quadernoId' | 'webSearch' | 'mode' | 'attiva'
 > & { folder: string; procedureId: string; notes: string; onlyIfChanged: boolean }
 
 /**
@@ -38,7 +38,7 @@ export const newDraft = (): Draft => ({
  * @returns the draft
  */
 export const draftOf = (automation: Automation, texts: AutomationTexts): Draft => {
-  const { id, ora, giorni, quadernoId, webSearch, mode, attiva } = automation
+  const { id, ora, giorni, monthDay, quadernoId, webSearch, mode, attiva } = automation
   return {
     id,
     // The digest nobody has rewritten is shown, and saved, in the language of the screen.
@@ -46,6 +46,7 @@ export const draftOf = (automation: Automation, texts: AutomationTexts): Draft =
     richiesta: shownRequest(automation, texts),
     ora,
     giorni,
+    ...(monthDay !== undefined ? { monthDay } : {}),
     quadernoId,
     webSearch,
     mode,
@@ -69,5 +70,7 @@ export const draftOf = (automation: Automation, texts: AutomationTexts): Draft =
 export function draftChanged(draft: Draft, saved: Automation | undefined, texts: AutomationTexts): boolean {
   const shown = saved && draftOf(saved, texts)
   if (!shown) return true
-  return (Object.keys(draft) as (keyof Draft)[]).some((field) => String(draft[field]) !== String(shown[field]))
+  // Both sides' fields: a day of the month taken away is a change too.
+  const fields = new Set([...Object.keys(draft), ...Object.keys(shown)]) as Set<keyof Draft>
+  return [...fields].some((field) => String(draft[field]) !== String(shown[field]))
 }

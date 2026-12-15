@@ -103,11 +103,14 @@ async function saveDraft(
   setErrorText: (text: string) => void,
   ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
 ): Promise<boolean> {
-  if (!draft.nome.trim() || !draft.richiesta.trim() || !draft.ora || !draft.giorni.length) {
+  const monthly = draft.monthDay !== undefined
+  if (!draft.nome.trim() || !draft.richiesta.trim() || !draft.ora || (!monthly && !draft.giorni.length)) {
     setErrorText(texts.missing)
     return false
   }
-  return Boolean(await ask(() => window.lume.salvaAutomazione(draft)))
+  // A monthly one does not read the weekdays, but the computer wants at least one.
+  const sent = monthly && !draft.giorni.length ? { ...draft, giorni: [0, 1, 2, 3, 4, 5, 6] } : draft
+  return Boolean(await ask(() => window.lume.salvaAutomazione(sent)))
 }
 
 /**

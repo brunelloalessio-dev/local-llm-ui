@@ -38,6 +38,12 @@ export const automations = {
   notesPlaceholder: 'Vuoto: lo scrive il modello alla fine di un giro, se serve.',
   notesHelp: 'Quello che l’automazione si ricorda da una volta all’altra. Puoi leggerlo e cambiarlo.',
   onDays: 'In quali giorni',
+  weekly: 'Ogni settimana',
+  monthlyChoice: 'Ogni mese',
+  monthDay: 'Giorno del mese',
+  /** @param day Day of the month, 1 to 31. */
+  monthDayOption: (day: number) => `Il giorno ${day}`,
+  shortMonths: 'Nei mesi più corti vale l’ultimo giorno.',
   answerKind: 'Tipo di risposta',
   project: 'Progetto',
   noProject: 'Nessuno',
