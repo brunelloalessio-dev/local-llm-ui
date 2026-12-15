@@ -1,0 +1,34 @@
+{
+  "about": "Two questions in a row: the second request carries the first exchange, and a reply in many small pieces is joined whole.",
+  "turns": [
+    {
+      "user": "Come si chiama la lente dei fari?",
+      "rounds": [
+        [
+          { "message": { "role": "assistant", "content": "Si chiama " } },
+          { "message": { "role": "assistant", "content": "lente di " } },
+          { "message": { "role": "assistant", "content": "Fresnel" } },
+          { "message": { "role": "assistant", "content": ", dal fisico " } },
+          { "message": { "role": "assistant", "content": "francese." }, "done": true }
+        ]
+      ],
+      "expect": { "reply": "Si chiama lente di Fresnel, dal fisico francese.", "tools": [] }
+    },
+    {
+      "user": "E perché è fatta a gradini?",
+      "rounds": [
+        [
+          {
+            "message": { "role": "assistant", "content": "Per pesare meno di una lente piena con la stessa forza." },
+            "done": true
+          }
+        ]
+      ],
+      "expect": {
+        "reply": "Per pesare meno di una lente piena con la stessa forza.",
+        "tools": [],
+        "modelReads": ["Come si chiama la lente dei fari?", "Si chiama lente di Fresnel, dal fisico francese."]
+      }
+    }
+  ]
+}

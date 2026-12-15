@@ -164,21 +164,26 @@ export async function runToolCall(
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
     return { aborted: false, pythonBroken: false }
   }
-  const known = call.function.name === 'fetch_page' || call.function.name === 'web_search'
-  const name = call.function.name === 'fetch_page' ? 'fetch_page' : 'web_search'
+  if (call.function.name !== 'fetch_page' && call.function.name !== 'web_search') {
+    // * A tool that was never offered is no search: the model hears so under the name it used, and nothing
+    // * is drawn above the answer or counted among the search errors.
+    emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.unknownTool })
+    const refusal = { error: computerTexts().errors.unknownTool(call.function.name) }
+    conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: JSON.stringify(refusal) })
+    return { aborted: false, pythonBroken: false }
+  }
+  const name = call.function.name
   emit({
     type: 'activity',
     conversationId: conversation.id,
-    text: !known
-      ? computerTexts().activity.unknownTool
-      : name === 'web_search'
+    text:
+      name === 'web_search'
         ? computerTexts().activity.searching(String(args.query || ''))
         : computerTexts().activity.reading(siteOf(String(args.url || computerTexts().activity.thePage)))
   })
   let payload: ToolPayload
   let pythonBroken = false
   try {
-    if (!known) throw new ToolError(computerTexts().errors.unknownTool(call.function.name), false)
     // The model can ask for a search even when we did not offer it.
     if (!web) throw new ToolError(computerTexts().errors.searchOff, false)
     const pageLimit = pageChars(settings.numCtx, settings.provider === 'openai')

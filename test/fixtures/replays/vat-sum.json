@@ -1,0 +1,33 @@
+{
+  "about": "A sum asked in words: the model thinks, calls the calculator, then gives the result in pieces.",
+  "turns": [
+    {
+      "user": "Quanto è l'imponibile di 1.847,30 euro con IVA al 22%?",
+      "rounds": [
+        [
+          { "message": { "role": "assistant", "content": "", "thinking": "Devo togliere l'IVA: " } },
+          { "message": { "role": "assistant", "content": "", "thinking": "divido per 1,22." } },
+          {
+            "message": {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [{ "function": { "name": "calcola", "arguments": { "espressione": "1847.30/1.22" } } }]
+            }
+          },
+          { "message": { "role": "assistant", "content": "" }, "done": true }
+        ],
+        [
+          { "message": { "role": "assistant", "content": "L'imponibile è " } },
+          { "message": { "role": "assistant", "content": "**1.514,18 euro**; " } },
+          { "message": { "role": "assistant", "content": "l'IVA è 333,12 euro." }, "done": true }
+        ]
+      ],
+      "expect": {
+        "reply": "L'imponibile è **1.514,18 euro**; l'IVA è 333,12 euro.",
+        "thinking": "Devo togliere l'IVA: divido per 1,22.",
+        "tools": ["calcola"],
+        "modelReads": ["1514.18"]
+      }
+    }
+  ]
+}

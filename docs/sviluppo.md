@@ -94,6 +94,11 @@ Il dmg ha una firma «ad hoc» (`identity: "-"`): non toglie l'avviso di macOS, 
 
 `node --test` esegue i sorgenti TypeScript senza compilarli; `test/resolve.mjs` sostituisce Electron con `test/fake-electron.mjs`. Il Python usa `unittest`. Non serve né Ollama né la rete.
 
+Due raccolte di file fanno da prova di regressione senza modello:
+
+- `test/fixtures/replays/`: conversazioni registrate (inventate), con i pezzi che il modello manda giro per giro e cosa deve risultare nella chat. `test/replays.test.ts` le rigioca tutte nel giro vero di una risposta; una conversazione nuova è un file JSON in più.
+- `test/fixtures/old-data/`: `dati.json` con la forma delle versioni vecchie. `test/oldData.test.ts` li carica, e `e2e/old-data.spec.ts` apre la finestra su di loro. Non si aggiornano alla forma di oggi: servono proprio così.
+
 La logica che si può provare sta in `src/shared/`. L'interfaccia si prova con `npm run e2e` (`e2e/`, l'app costruita con chat e Ollama finti) e si guarda con `npm run prova`.
 
 Per contare quante volte l'interfaccia si ridisegna mentre arriva una risposta lunga: `node scripts/profileRenders.mjs` (con `--gia-costruita` se `out/profile` è già fresco). Costruisce l'interfaccia con `react-dom/profiling` in una cartella a parte, con 200 chat inventate, e `scripts/profileHook.js` ci mette il gancio di React che conta i componenti disegnati: non fa parte dell'app, e `knip` lo segnala perché lo copia lo script.

@@ -1,0 +1,31 @@
+{
+  "about": "A small model calls a tool it was never offered: the reply goes on and the model hears it does not exist.",
+  "turns": [
+    {
+      "user": "Scrivi a Marta che arrivo alle otto.",
+      "rounds": [
+        [
+          {
+            "message": {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [{ "function": { "name": "manda_email", "arguments": { "a": "Marta", "testo": "Arrivo alle otto." } } }]
+            },
+            "done": true
+          }
+        ],
+        [
+          {
+            "message": { "role": "assistant", "content": "Non posso mandare email: ecco il testo da copiare, «Arrivo alle otto»." },
+            "done": true
+          }
+        ]
+      ],
+      "expect": {
+        "reply": "Non posso mandare email: ecco il testo da copiare, «Arrivo alle otto».",
+        "tools": [],
+        "modelReads": ["\"tool_name\":\"manda_email\"", "Strumento sconosciuto: manda_email"]
+      }
+    }
+  ]
+}
