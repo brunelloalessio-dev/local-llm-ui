@@ -126,6 +126,9 @@ export function tagConversation(id: string, tag: ChatTag | undefined): void {
 /** Chats deleted since Fioca was opened: they serve «Annulla», even the empty ones, and keep work still running from bringing a chat back. */
 const deleted = new Map<string, Conversation>()
 
+/** Chats erased for good since Fioca was opened. Unlike `deleted` they cannot be restored: a reply that ends later must not write them back. */
+const erased = new Set<string>()
+
 /** Temporary chats already let go: work that ends later must not bring them back. */
 const droppedTemporary = new Set<string>()
 
@@ -450,7 +453,11 @@ export function saveConversation(conversation: Conversation): void {
   const index = data.conversations.findIndex((c) => c.id === conversation.id)
   conversation.updatedAt = Date.now()
   // Work finishing after «Elimina» must not make the chat reappear.
-  if (index === -1 && (deleted.has(conversation.id) || droppedTemporary.has(conversation.id))) return
+  if (
+    index === -1 &&
+    (deleted.has(conversation.id) || droppedTemporary.has(conversation.id) || erased.has(conversation.id))
+  )
+    return
   if (index === -1) data.conversations.unshift(conversation)
   else data.conversations[index] = conversation
   persist()
@@ -476,6 +483,8 @@ export function eraseFromTrash(id: string): void {
 export function eraseConversation(id: string): void {
   deleted.delete(id)
   droppedTemporary.delete(id)
+  // ! Remembered: a reply still running when «Cancella tutto» came would otherwise save the chat again.
+  erased.add(id)
   data.trash = data.trash?.filter((entry) => entry.chat.id !== id)
   data.conversations = data.conversations.filter((chat) => chat.id !== id)
   if (data.activeId === id) data.activeId = sortedConversations()[0]?.id ?? null

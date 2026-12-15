@@ -41,6 +41,10 @@ test('an erased chat is gone from the list, the bin and the copies, and the othe
   eraseFromCopies(binned.id)
 
   assert.equal(getConversation(secret.id), null)
+  // A reply that ends after «Cancella tutto» must not write the chat back.
+  saveConversation(secret)
+  assert.equal(getConversation(secret.id), null)
+  assert.equal(readFileSync(filePath(), 'utf8').includes('parola-da-cancellare'), false)
   assert.equal(getConversation(kept.id)?.id, kept.id)
   assert.equal(getState().trash?.some((item) => item.chat.id === binned.id) ?? false, false)
   assert.ok(result.cleaned >= 2, 'the copy before the update and the old daily one are cleaned')

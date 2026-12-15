@@ -1,5 +1,5 @@
 // «Cancella tutto di questa chat»: takes one chat out of the copies of the data that stay on disk.
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { copyNames } from '../../shared/autoCopy'
 import { isObject } from '../../shared/validate'
@@ -64,6 +64,8 @@ function cleanCopy(path: string, id: string): 'cleaned' | 'untouched' | 'skipped
     renameSync(`${path}.tmp`, path)
     return 'cleaned'
   } catch {
+    // A rename that failed leaves the cleaned text beside the copy: it must not stay there.
+    rmSync(`${path}.tmp`, { force: true })
     return 'skipped'
   }
 }

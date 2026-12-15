@@ -5,7 +5,7 @@ import { diffWords } from 'diff'
 export type RowPart = { text: string; changed: boolean }
 
 /** A row of `lineDiff` with its number: mark, number, text. */
-const ROW = /^([-+ ])(\d+)\t(.*)$/
+const ROW = /^([-+ ])(\d+)\t(.*)$/s
 
 /**
  * Splits two rows that stand for the same sentence into what stayed and what changed.

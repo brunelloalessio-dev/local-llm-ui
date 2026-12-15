@@ -39,7 +39,7 @@ export function DiffView({ diff, prose = false }: { diff: string; prose?: boolea
             </code>
           )
         }
-        const parts = /^([-+ ])(\d+)\t(.*)$/.exec(row)
+        const parts = /^([-+ ])(\d+)\t(.*)$/s.exec(row)
         // * A card written before the numbered diff: the line as it was, coloured by its first sign.
         const mark = parts?.[1] ?? (row.startsWith('+') ? '+' : row.startsWith('-') ? '-' : ' ')
         return (

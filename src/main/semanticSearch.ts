@@ -243,6 +243,12 @@ function forgetMeaningIndex(): boolean {
  * @param id - the chat that was erased
  */
 export function forgetChatMeaning(id: string): void {
+  // ! An index being made works on its own copy and would write the chat back: it is cleaned when it ends.
+  if (building)
+    void building.then(
+      () => forgetChatMeaning(id),
+      () => forgetChatMeaning(id)
+    )
   if (!(id in current())) return
   delete current()[id]
   save()
