@@ -405,3 +405,7 @@ export const TRIAL_ASK_MAX_MS = 5 * 60_000
 
 /** How long a meeting recording no chat names is left: it may still be waiting in the box to be sent. */
 export const MEETING_ORPHAN_AGE_MS = 24 * 60 * 60 * 1000
+
+/** Numbers and dates listed under an answer as not found in its document, and the longest of each. */
+export const UNCHECKED_FIGURES_MAX = 6
+export const UNCHECKED_FIGURE_CHARS = 40

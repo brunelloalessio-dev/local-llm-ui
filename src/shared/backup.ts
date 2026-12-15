@@ -1,4 +1,5 @@
 import { attachmentsOf } from './attachments'
+import { readUnchecked } from './answerCheck'
 import { readChatTag } from './chatTag'
 import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
@@ -74,7 +75,8 @@ function replyVersions(value: unknown): ReplyVersion[] | undefined {
       ragionato: seconds(row.ragionato),
       error,
       modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
-      unwritten: row.unwritten === true ? true : undefined
+      unwritten: row.unwritten === true ? true : undefined,
+      unchecked: readUnchecked(row.unchecked)
     })
     if (out.length === 2) break
   }
@@ -122,6 +124,7 @@ function uiMessage(value: unknown): UiMessage | null {
     versioni: replyVersions(row.versioni),
     modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
     unwritten: row.role === 'assistant' && row.unwritten === true ? true : undefined,
+    unchecked: row.role === 'assistant' ? readUnchecked(row.unchecked) : undefined,
     procedure: procedureOn(row.procedure),
     // Only an answer carries a vote, and only one of the two known marks.
     studyCards: studyCardsFrom(row.studyCards),

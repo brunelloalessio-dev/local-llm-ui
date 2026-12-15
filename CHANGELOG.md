@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Numeri da controllare:** sotto una risposta su un documento, una riga elenca i numeri e le date che nel documento (e in quello che hai scritto) non ci sono. Confronta la scrittura, non verifica i fatti: anche un totale fatto dal modello finisce lì.
+
 ## 2.17.0 — 2026-12-16
 
 - **Controllo delle copie:** Fioca riapre l’ultima copia settimanale e in Impostazioni › Dati dice quante chat contiene; se non si apre, lo dice con una notifica e non cancella quelle vecchie.

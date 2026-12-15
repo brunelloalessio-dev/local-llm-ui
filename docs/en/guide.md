@@ -156,6 +156,8 @@ Images that the model quotes from the web appear as links: they are not download
 
 **Comparing two documents.** Attach two files and tap **Confronta** (Compare): the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
 
+**Figures to check.** Under an answer about a document (attached, or searched among the project documents) a line “Not found in the document:” lists the numbers and dates that are neither there nor in what you wrote. It compares writing, not facts: a total the model worked out is listed too. With a photo in the chat the line does not appear.
+
 The computer writes one answer at a time. The one in progress can be seen, and stopped, from every device.
 
 ## Context

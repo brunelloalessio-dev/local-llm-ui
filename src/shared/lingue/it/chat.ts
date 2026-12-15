@@ -1,5 +1,7 @@
 // Texts of the chat screen.
 export const chat = {
+  /** @param list numeri e date, separati da un punto */
+  unchecked: (list: string) => `Non trovo nel documento: ${list}`,
   share: 'Condividi la chat',
   temporaryNote: 'Chat temporanea: non viene salvata e sparisce quando ne apri un’altra o chiudi Fioca.',
   temporaryTag: 'Temporanea',

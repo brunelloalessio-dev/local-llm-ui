@@ -154,6 +154,8 @@ Le immagini che il modello cita dalla rete compaiono come link: non si scaricano
 
 **Confrontare due documenti.** Allega due file e tocca **Confronta**: a lato compaiono le frasi tolte e aggiunte, con le frecce per passare da un cambio all’altro. Non usa il modello, è immediato ed esatto. Il primo allegato è il «prima».
 
+**Numeri da controllare.** Sotto una risposta su un documento (allegato, o cercato tra i documenti del progetto) una riga «Non trovo nel documento:» elenca i numeri e le date che lì, e in quello che hai scritto, non ci sono. Confronta come sono scritti, non verifica i fatti: un totale calcolato dal modello finisce nell’elenco. Con una foto nella chat la riga non compare.
+
 Il computer scrive una risposta per volta. Quella in corso si vede, e si può fermare, da tutti i dispositivi.
 
 ## Il contesto

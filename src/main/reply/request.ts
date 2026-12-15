@@ -1,4 +1,5 @@
 import { DOCUMENT_MAX } from '../../shared/documentParts'
+import { readUnchecked } from '../../shared/answerCheck'
 import { boundedText } from '../../shared/validate'
 import { isAbsolute } from 'node:path'
 import { ORIGINAL_PATH_MAX } from '../../shared/limits'
@@ -99,7 +100,8 @@ export function requestVersions(input: ReplyVersion[] | undefined): ReplyVersion
       error,
       modello: typeof item.modello === 'string' ? item.modello.slice(0, 120) : undefined,
       translatedTo: TRANSLATE_TARGETS.find((language) => language === item.translatedTo),
-      unwritten: item.unwritten === true ? true : undefined
+      unwritten: item.unwritten === true ? true : undefined,
+      unchecked: readUnchecked(item.unchecked)
     })
     if (out.length === 2) break
   }

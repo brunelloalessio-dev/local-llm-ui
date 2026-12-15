@@ -1,0 +1,123 @@
+/**
+ * The figures of an answer about a document that the document does not hold: numbers and dates that
+ * appear in no file, message or reading of the chat. A comparison of writing, not a check of facts:
+ * a sum the model worked out in its head is listed too, and that is the point of looking.
+ * Logic only, with no Electron and no DOM.
+ */
+import { UNCHECKED_FIGURE_CHARS, UNCHECKED_FIGURES_MAX } from './limits'
+import { MONTH_INDEX } from './monthClose'
+import { oneLine } from './validate'
+
+const MONTHS = Object.keys(MONTH_INDEX).join('|')
+
+/** The ways a date is written: «2027-03-15», «15/03/27», «15 marzo 2027», «March 15, 2027». */
+const DATE_FORMS = [
+  /\b(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})\b/g,
+  /\b(?<d>\d{1,2})[/.](?<m>\d{1,2})[/.](?<y>\d{4}|\d{2})\b/g,
+  new RegExp(`\\b(?<d>\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(?<n>${MONTHS})\\b(?:\\s+(?<y>\\d{4}))?`, 'gi'),
+  new RegExp(`\\b(?<n>${MONTHS})\\s+(?<d>\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(?<y>\\d{4}))?`, 'gi')
+]
+
+/** A number with what says it is money or a share: «€ 1.250», «1,200.50 euro», «22%». */
+const NUMBER = /(?<unit>[€$£]\s?)?(?<![\w.,])(?<n>\d+(?:[.,]\d+)*)(?<after>\s?(?:€|%|euro\b|EUR\b|\$|£))?/gi
+
+/** Text whose digits are not figures of a document: code, links and page marks. */
+const NOT_FIGURES = /```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|\[?\b(?:pagina|page|p\.)\s?\d+\]?/gi
+
+/** A date found in a text: as written, and as year, month and day. The year is null when not said. */
+type Day = { written: string; year: number | null; month: number; day: number }
+
+/**
+ * Takes the dates out of a text, so that their digits are not read again as numbers.
+ *
+ * @param text - any text
+ * @returns the dates, and the text without them
+ */
+function takeDates(text: string): { days: Day[]; rest: string } {
+  const days: Day[] = []
+  let rest = text
+  for (const form of DATE_FORMS) {
+    rest = rest.replace(form, (written, ...args) => {
+      const part = args.at(-1) as Record<string, string | undefined>
+      const month = part.n ? MONTH_INDEX[part.n.toLowerCase()] + 1 : Number(part.m)
+      const day = Number(part.d)
+      if (month < 1 || month > 12 || day < 1 || day > 31) return written
+      const year = part.y ? Number(part.y) + (part.y.length === 2 ? 2000 : 0) : null
+      days.push({ written, year, month, day })
+      return ' | '
+    })
+  }
+  return { days, rest }
+}
+
+/**
+ * What a written number can stand for. «1.250» is a thousand and more in Italian; «1,250» is one and a
+ * quarter in Italian and a thousand in English, so it stands for both.
+ *
+ * @param written - digits with dots and commas
+ * @returns the values
+ * @example valuesOf('1.847,30') // [1847.3]
+ */
+function valuesOf(written: string): number[] {
+  const parts = written.split(/[.,]/)
+  if (parts.length === 1) return [Number(written)]
+  const decimal = Number(`${parts.slice(0, -1).join('')}.${parts.at(-1)}`)
+  const thousands = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/.test(written) ? [Number(parts.join(''))] : []
+  const mixed = written.includes('.') && written.includes(',')
+  if (mixed) return [decimal]
+  return parts.length > 2 ? thousands : [...thousands, decimal]
+}
+
+/**
+ * Whether a number is worth looking for: money, a share, decimals, or three digits and more. A short
+ * count («3 cose») and a bare year are not.
+ */
+function worthChecking(written: string, marked: boolean): boolean {
+  if (marked) return true
+  if (/^(?:19|20)\d\d$/.test(written)) return false
+  return /[.,]\d/.test(written) || written.length >= 3
+}
+
+/**
+ * The figures of the answer that no source holds.
+ *
+ * @param answer - the answer on screen
+ * @param sources - everything the model was given: messages, documents, readings
+ * @returns at most `UNCHECKED_FIGURES_MAX` of them, as the answer writes them
+ * @example unfoundFigures('Paghi 1.250 €', ['Premio: 480 euro']) // ['1.250 €']
+ */
+export function unfoundFigures(answer: string, sources: string[]): string[] {
+  const known = takeDates(sources.join('\n'))
+  const values = new Set([...known.rest.matchAll(/\d+(?:[.,]\d+)*/g)].flatMap((match) => valuesOf(match[0])))
+  // «1 250» in a document is one number.
+  for (const match of known.rest.matchAll(/\b\d{1,3}(?: \d{3})+\b/g)) values.add(Number(match[0].replace(/ /g, '')))
+  const asked = takeDates(answer.replace(NOT_FIGURES, ' '))
+  const missing: string[] = []
+  for (const day of asked.days) {
+    const found = known.days.some(
+      (other) =>
+        other.day === day.day &&
+        other.month === day.month &&
+        (day.year === null || other.year === null || other.year === day.year)
+    )
+    if (!found) missing.push(day.written)
+  }
+  for (const match of asked.rest.matchAll(NUMBER)) {
+    const { unit, n, after } = match.groups as Record<string, string | undefined>
+    if (!n || !worthChecking(n, Boolean(unit || after))) continue
+    if (!valuesOf(n).some((value) => values.has(value))) missing.push(match[0].trim())
+  }
+  return [...new Set(missing)].slice(0, UNCHECKED_FIGURES_MAX)
+}
+
+/**
+ * The list as it comes back from disk or from a page.
+ *
+ * @param value - anything
+ * @returns the short lines of it, or undefined when there are none
+ */
+export function readUnchecked(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const list = value.map((item) => oneLine(item, UNCHECKED_FIGURE_CHARS)).filter(Boolean)
+  return list.length ? list.slice(0, UNCHECKED_FIGURES_MAX) : undefined
+}

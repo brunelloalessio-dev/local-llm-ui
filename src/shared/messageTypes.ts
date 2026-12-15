@@ -38,6 +38,8 @@ export type ReplyVersion = {
   translatedTo?: string
   /** The answer said a file was changed, and that turn wrote none. */
   unwritten?: true
+  /** Numbers and dates of the answer that its document does not hold. */
+  unchecked?: string[]
 }
 
 /** A message as shown on screen. */
@@ -106,6 +108,8 @@ export type UiMessage = {
   translatedTo?: string
   /** The answer said a file was changed, and this turn wrote none. Coding chats only. */
   unwritten?: true
+  /** Numbers and dates of the answer that its document does not hold. */
+  unchecked?: string[]
   /** Model that wrote the answer. */
   modello?: string
   /** What the person thought of this answer; kept only on this computer, never sent anywhere. */

@@ -40,7 +40,8 @@ const TOPIC_WORDS =
   'polizza fattura bolletta subscription payment renewal deadline due invoice'
 const TOPIC_STEMS = new Set(TOPIC_WORDS.split(' ').flatMap((word) => searchWords(word).map(stem)))
 
-const MONTH_INDEX: Record<string, number> = {
+/** Month names, Italian and English, with their number from 0. */
+export const MONTH_INDEX: Record<string, number> = {
   gennaio: 0,
   febbraio: 1,
   marzo: 2,
