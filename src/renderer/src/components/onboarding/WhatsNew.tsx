@@ -25,8 +25,11 @@ export function WhatsNew() {
   const editions = newsToShow(t.editions, seen)
   // Shown once: reopened from Settings in the same run, it tells the latest edition alone.
   useEffect(() => rememberNewsSeen(NEWS_EDITION), [])
-  // One running number gives each line its turn, across editions.
-  let turn = 0
+  // One running number gives each line its turn, across editions: an edition's label shares its first line's.
+  const starts = editions.map((_, index) =>
+    editions.slice(0, index).reduce((sum, edition) => sum + edition.lines.length, 0)
+  )
+  const last = editions.reduce((sum, edition) => sum + edition.lines.length, 0)
   // At the opening of the app the splash screen is still on top: the candle lights when it leaves.
   const [lightUp] = useState(() => splashLeft())
   /**
@@ -42,18 +45,18 @@ export function WhatsNew() {
           <Mark size={38} lit />
         </div>
         <ol className="novita-filo relative mt-4 space-y-4 pl-0">
-          {editions.map((edition) => (
+          {editions.map((edition, index) => (
             <li key={edition.v} className="space-y-4">
               {editions.length > 1 && (
-                <p className="novita pl-11 text-xs font-medium text-amber-100/80" style={after(turn)}>
+                <p className="novita pl-11 text-xs font-medium text-amber-100/80" style={after(starts[index])}>
                   {edition.v}
                 </p>
               )}
               <ul className="space-y-4">
-                {edition.lines.map((line) => (
+                {edition.lines.map((line, place) => (
                   <li
                     key={line.text}
-                    style={after(turn++)}
+                    style={after(starts[index] + place)}
                     className="novita relative min-h-8 pl-11 pt-1 text-sm leading-6 text-white"
                   >
                     <NewsMark icon={line.icon} />
@@ -65,7 +68,7 @@ export function WhatsNew() {
           ))}
         </ol>
         {newsCutOff(t.editions, seen) && (
-          <p style={after(turn)} className="novita relative mt-4 text-center text-xs text-white/70">
+          <p style={after(last)} className="novita relative mt-4 text-center text-xs text-white/70">
             <button
               type="button"
               onClick={() => void window.lume.openExternal(RELEASES_URL)}
@@ -75,7 +78,7 @@ export function WhatsNew() {
             </button>
           </p>
         )}
-        <div style={after(turn)} className="novita relative mt-5 flex justify-center pb-[env(safe-area-inset-bottom)]">
+        <div style={after(last)} className="novita relative mt-5 flex justify-center pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             autoFocus

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useLatest } from './useLatest'
 
 /**
  * The phone menu, which follows the finger from the left edge.
@@ -13,9 +14,8 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
   const [drag, setDrag] = useState<number | null>(null)
   const shell = useRef<HTMLDivElement>(null)
   // The listeners are attached once: they read the current values from refs.
-  const menuRef = useRef(menu)
+  const menuRef = useLatest(menu)
   const dragRef = useRef<number | null>(null)
-  menuRef.current = menu
 
   useEffect(() => {
     const el = shell.current

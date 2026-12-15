@@ -12,9 +12,9 @@
     "no-control-regex": "off",
     "react/set-state-in-effect": "error",
     "react/purity": "error",
-    // TODO: the two React Compiler rules left, both about the refs and handlers of the reply and the session.
-    "react/refs": "off",
-    "react/immutability": "off"
+    // A ref keeping the newest value is written after drawing: `useLatest` in the interface.
+    "react/refs": "error",
+    "react/immutability": "error"
   },
   "overrides": [
     // Outside the interface a function called `useSomething` is not a hook.

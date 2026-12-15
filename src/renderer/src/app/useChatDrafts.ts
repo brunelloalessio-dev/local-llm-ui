@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { draftOf, keepDraft } from '../chatDrafts'
+import { useLatest } from './useLatest'
 import type { useComposer } from './useComposer'
 
 /**
@@ -12,8 +13,7 @@ import type { useComposer } from './useComposer'
  */
 export function useChatDrafts(composer: ReturnType<typeof useComposer>, activeId: string | null, keep: boolean): void {
   const shown = useRef<string | null>(null)
-  const keeping = useRef(keep)
-  keeping.current = keep
+  const keeping = useLatest(keep)
   const { draft, setDraft } = composer
   useEffect(() => {
     const previous = shown.current
@@ -30,5 +30,5 @@ export function useChatDrafts(composer: ReturnType<typeof useComposer>, activeId
   useEffect(() => {
     // * A temporary chat leaves nothing behind, not even its unsent text.
     if (shown.current && keeping.current) keepDraft(shown.current, draft)
-  }, [draft])
+  }, [draft, keeping])
 }

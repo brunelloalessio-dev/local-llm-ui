@@ -4,6 +4,7 @@ import { NEWS_EDITION, NEWS_KEY, showsNews } from '../../../shared/whatsNew'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import type { Sheet } from './sheet'
 import { rememberNewsSeen } from './newsSeen'
+import { useLatest } from './useLatest'
 
 /**
  * What is open over the chat (settings, a sheet or a project) and the steps of the first start.
@@ -24,9 +25,8 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
   const [tidyOnOpen, setTidyOnOpen] = useState(false)
   const tidyOnOpenRef = useRef(false)
   const tidyStarted = useRef(false)
-  const settingsRef = useRef(settingsOpen)
   // True while anything is open over the chat: then Esc and swipes are not for the chat.
-  settingsRef.current = settingsOpen || sheet !== null || projectId !== null
+  const settingsRef = useLatest(settingsOpen || sheet !== null || projectId !== null)
   // The first-run check happens only once.
   const firstRunChecked = useRef(false)
 

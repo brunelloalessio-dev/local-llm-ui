@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { ScanText } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { appendLine } from '../../app/useComposer'
 import { Hint } from '../common/Hint'
+import { useLatest } from '../../app/useLatest'
 
 /**
  * The small «Aa» button next to an attached photo: reads the text in it with Apple's Vision and adds it to
@@ -17,8 +18,7 @@ export function PhotoTextButton({ photo }: { photo: string }) {
   const { draft, onDraft } = useMessageBox()
   const [state, setState] = useState<'idle' | 'busy' | 'none'>('idle')
   // The newest draft, read when the text arrives: whoever types meanwhile loses nothing.
-  const latest = useRef(draft)
-  latest.current = draft
+  const latest = useLatest(draft)
   const read = window.lume.readImageText
   // The reader exists only on the Mac: elsewhere the button would always say «no text».
   if (!read || !/Mac/.test(navigator.platform)) return null

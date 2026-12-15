@@ -1,4 +1,12 @@
-import { useCallback, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import {
+  useCallback,
+  useInsertionEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction
+} from 'react'
 import { chimeIfOn } from '../chime'
 import { setEntry, appendChunk } from '../../../shared/streamChunks'
 import { stayOn } from '../../../shared/keepActiveChat'
@@ -23,9 +31,9 @@ export function useReplyEvents({
   setState,
   composer,
   setDisconnected,
-  lastSent,
+  lastSent: lastSentRef,
   waitingRef,
-  resent
+  resent: resentRef
 }: {
   setState: Dispatch<SetStateAction<PersistedState | null>>
   composer: Composer
@@ -40,7 +48,10 @@ export function useReplyEvents({
   const pending = useRef<Pending | null>(null)
   const frame = useRef(0)
   const streamingRef = useRef(streaming)
-  streamingRef.current = streaming
+  // * After drawing, before any effect; `endReply` also clears it at once, without waiting for the screen.
+  useInsertionEffect(() => {
+    streamingRef.current = streaming
+  })
 
   /**
    * Takes a new state from the computer, keeping the screen's own copy of the chat being answered,
@@ -161,7 +172,7 @@ export function useReplyEvents({
   /** Clears everything that belongs to the answer in progress. */
   function endReply() {
     pending.current = null
-    resent.current = false
+    resentRef.current = false
     streamingRef.current = null
     setStreaming(null)
     setActivity('')
@@ -256,8 +267,8 @@ export function useReplyEvents({
   function applyFailure(event: Extract<ChatEvent, { type: 'error' }>) {
     if (event.occupato) {
       // The message did not get in: it goes back to the box, and the screen follows the answer in progress.
-      const sent = lastSent.current
-      lastSent.current = null
+      const sent = lastSentRef.current
+      lastSentRef.current = null
       endReply()
       if (sent) composer.fill(sent.text, sent.images, sent.documenti, sent.procedure ?? null)
       setNotice(event.message)
@@ -266,9 +277,9 @@ export function useReplyEvents({
     }
     if (isFollowed(event.conversationId)) endReply()
     // It never reached the computer: keep it and send it once reconnected.
-    if (event.perso && lastSent.current) {
-      const sent = lastSent.current
-      lastSent.current = null
+    if (event.perso && lastSentRef.current) {
+      const sent = lastSentRef.current
+      lastSentRef.current = null
       waitingRef.current = sent
       composer.setWaiting(true)
       composer.fill(sent.text, sent.images, sent.documenti, sent.procedure ?? null)
@@ -365,7 +376,7 @@ export function useReplyEvents({
     }
     if (event.type === 'done' || event.type === 'aborted') {
       if (isFollowed(event.conversation.id)) {
-        lastSent.current = null
+        lastSentRef.current = null
         endReply()
         if (event.type === 'done') chimeIfOn()
       }

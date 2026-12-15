@@ -1,3 +1,4 @@
+import { useInsertionEffect } from 'react'
 import { useChatDrafts } from './useChatDrafts'
 import type { Settings } from '../../../shared/types'
 import { useChatActions } from './useChatActions'
@@ -43,7 +44,8 @@ export function openSettings(core: Core): void {
  * @returns the actions the slices and the sheets call
  */
 export function useChatSession(core: Core, revealSettings: () => void) {
-  const { state, setState, status, setStatus, overlays, composer, reply, swipe, handlers, compactingRef } = core
+  const { state, setState, status, setStatus, overlays, composer, reply, swipe, compactingRef } = core
+  const handlersRef = core.handlers
   const active = state?.conversations.find((conversation) => conversation.id === state.activeId) ?? null
   useChatDrafts(composer, state?.activeId ?? null, !active?.temporary)
   const sent = useSend({
@@ -74,19 +76,22 @@ export function useChatSession(core: Core, revealSettings: () => void) {
     openSettings: revealSettings,
     mergeSnapshot: reply.mergeSnapshot
   })
-  compactingRef.current = model.compacting
-  handlers.current.newChat = () => {
-    void chats.newChat()
-  }
-  handlers.current.askText = (text) => {
-    void chats.askFromOutside(text)
-  }
-  // From a click on the notification of an automation.
-  handlers.current.openChat = (id) => {
-    swipe.setMenu(false)
-    void chats.mutate(() => window.lume.setActive(id), true)
-  }
-  useReconnected(handlers, {
+  // * Written after drawing, before any effect: the listeners set up once always find this render's actions.
+  useInsertionEffect(() => {
+    compactingRef.current = model.compacting
+    handlersRef.current.newChat = () => {
+      void chats.newChat()
+    }
+    handlersRef.current.askText = (text) => {
+      void chats.askFromOutside(text)
+    }
+    // From a click on the notification of an automation.
+    handlersRef.current.openChat = (id) => {
+      swipe.setMenu(false)
+      void chats.mutate(() => window.lume.setActive(id), true)
+    }
+  })
+  useReconnected(handlersRef, {
     waitingRef: core.waitingRef,
     resent: core.resent,
     streamingRef: reply.streamingRef,

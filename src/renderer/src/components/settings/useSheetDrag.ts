@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useLatest } from '../../app/useLatest'
 
 /**
  * Follows a finger on the sheet handle: the sheet moves down, and a long drag closes it.
@@ -15,15 +16,14 @@ export function useSheetDrag(onClose: () => void): {
   const [dragging, setDragging] = useState(false)
   const panel = useRef<HTMLFormElement>(null)
   // Kept in a ref so the touch listeners, added once, always call the latest onClose.
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
+  const closeRef = useLatest(onClose)
 
   // Native listeners: touchmove must not be passive, to stop the page from scrolling while dragging.
   useEffect(() => {
     const handle = panel.current?.querySelector('.sheet-handle')
     if (!handle) return
     return bindSheetDrag(handle, closeRef, setPull, setDragging)
-  }, [])
+  }, [closeRef])
 
   return { panel, pull, dragging }
 }

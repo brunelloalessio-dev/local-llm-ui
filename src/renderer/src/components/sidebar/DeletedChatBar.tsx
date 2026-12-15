@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatest } from '../../app/useLatest'
 
 /** Milliseconds: enough to notice that the wrong chat was deleted. */
 const DURATION = 8000
@@ -12,13 +13,12 @@ const DURATION = 8000
  */
 export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }) {
   // A ref, so that a new onExpire on each render does not restart the countdown.
-  const expire = useRef(onExpire)
-  expire.current = onExpire
+  const expire = useLatest(onExpire)
 
   useEffect(() => {
     const timer = window.setTimeout(() => expire.current(), DURATION)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [expire])
 
   return (
     // Above the phone drawer too, which is where chats get deleted.

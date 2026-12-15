@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { SavedPrompt } from '../../../../shared/prompts'
 import { sentTexts, stepHistory } from '../../../../shared/sentHistory'
 import { useLanguage } from '../../language'
@@ -25,11 +25,15 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
   const slash = useSlashMenu(draft)
   useWarmWhileTyping()
   const ref = useRef<HTMLTextAreaElement>(null)
-  // Where the arrows have taken the user among the messages sent (-1: none), and the text they put in the box.
-  const walk = useRef({ position: -1, shown: '' })
+  // Where the arrows have taken the user among the messages sent (-1: none), the text they put in the box
+  // and the chat it was in.
+  const [walk, setWalk] = useState({ position: -1, shown: '', chat: '' })
+  // * The walk ends by itself when the box holds anything but what the arrows put there (typed, sent,
+  // * dictated, a prompt) or another chat is open: nothing has to remember to stop it.
+  const walking = walk.position >= 0 && draft === walk.shown && walk.chat === (conversation?.id ?? '')
   const disabled = status?.online === false
   // A recalled message that starts with «/» is not a search in the prompts.
-  const menuOpen = slash.open && walk.current.position < 0
+  const menuOpen = slash.open && !walking
 
   /**
    * Uses a prompt from the «/» menu: its text goes in the box; a procedure is chosen and the slash is cleared.
@@ -55,7 +59,6 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
     if ((!up && event.key !== 'ArrowDown') || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey)
       return false
     const { selectionStart, selectionEnd, value } = event.currentTarget
-    const walking = walk.current.position >= 0
     // Only when the caret has no further line to go to, so moving inside a long message still works.
     // While walking, the caret sits at the end of the recalled text: the first line is enough to go further back.
     const edge = up
@@ -64,11 +67,12 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
         : selectionStart === 0 && selectionEnd === 0
       : walking && selectionStart === value.length
     if (!edge || (up && value !== '' && !walking)) return false
-    const step = stepHistory(sentTexts(conversation?.messages ?? []), walk.current.position, up ? 'up' : 'down')
-    if (step.position === walk.current.position) return walking
-    walk.current.position = step.position
-    walk.current.shown = step.text ?? ''
-    onDraft(walk.current.shown)
+    const from = walking ? walk.position : -1
+    const step = stepHistory(sentTexts(conversation?.messages ?? []), from, up ? 'up' : 'down')
+    if (step.position === from) return walking
+    const shown = step.text ?? ''
+    setWalk({ position: step.position, shown, chat: conversation?.id ?? '' })
+    onDraft(shown)
     event.preventDefault()
     return true
   }
@@ -88,11 +92,6 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
     event.preventDefault()
     void addPhotos(pictures)
   }
-
-  // The walk ends when the box holds anything but what the arrows put there (sent, dictated, a prompt, another chat).
-  useEffect(() => {
-    if (draft !== walk.current.shown) walk.current.position = -1
-  }, [draft, conversation?.id])
 
   // The box grows with the text up to a limit; resetting first lets it shrink too.
   useEffect(() => {
@@ -115,10 +114,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
         value={draft}
         disabled={disabled}
         placeholder={disabled ? labels.modelloMuto : labels.chiedi}
-        onChange={(event) => {
-          walk.current.position = -1
-          onDraft(event.target.value)
-        }}
+        onChange={(event) => onDraft(event.target.value)}
         onPaste={pasteImage}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return

@@ -1,5 +1,6 @@
 // What the sidebar and the expiry notices ask for, put in terms of what the app can do.
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
+import { useLatest } from './useLatest'
 import { expiryMark, type Expiring } from '../../../shared/retention'
 import type { PersistedState } from '../../../shared/types'
 import { saveSeenExpiries } from '../components/sidebar/seenExpiries'
@@ -107,22 +108,21 @@ function sidebarHandlers(
  * @returns what can be done to a chat, to the sidebar and to the expiring chats
  */
 export function useSidebarHandlers(app: App, hasAutomations: boolean, expiring: Expiring[]) {
-  const appRef = useRef(app)
-  appRef.current = app
+  const latestApp = useLatest(app)
   const stable = useMemo<App>(
     () => ({
-      setMenu: (open) => appRef.current.setMenu(open),
-      setSheet: (sheet) => appRef.current.setSheet(sheet),
-      setProjectId: (id) => appRef.current.setProjectId(id),
-      setPendingSearch: (value) => appRef.current.setPendingSearch(value),
-      setHint: (value) => appRef.current.setHint(value),
-      setSeenExpiries: (marks) => appRef.current.setSeenExpiries(marks),
-      newChat: (projectId) => appRef.current.newChat(projectId),
-      deleteChat: (id) => appRef.current.deleteChat(id),
-      mutate: (run, follow) => appRef.current.mutate(run, follow),
-      mergeSnapshot: (snapshot) => appRef.current.mergeSnapshot(snapshot)
+      setMenu: (open) => latestApp.current.setMenu(open),
+      setSheet: (sheet) => latestApp.current.setSheet(sheet),
+      setProjectId: (id) => latestApp.current.setProjectId(id),
+      setPendingSearch: (value) => latestApp.current.setPendingSearch(value),
+      setHint: (value) => latestApp.current.setHint(value),
+      setSeenExpiries: (marks) => latestApp.current.setSeenExpiries(marks),
+      newChat: (projectId) => latestApp.current.newChat(projectId),
+      deleteChat: (id) => latestApp.current.deleteChat(id),
+      mutate: (run, follow) => latestApp.current.mutate(run, follow),
+      mergeSnapshot: (snapshot) => latestApp.current.mergeSnapshot(snapshot)
     }),
-    []
+    [latestApp]
   )
   const expiryKey = expiring.map(({ chat }) => `${chat.id}:${chat.updatedAt}`).join('|')
   // expiryKey stands in for the list: the same chats at the same moments keep the same handlers.

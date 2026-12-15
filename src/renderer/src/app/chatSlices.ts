@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatest } from './useLatest'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
 import type { RevisionDecision } from '../../../shared/revision'
@@ -409,13 +410,12 @@ function alertsKey(input: SliceInput): string {
  * @returns the slices, or null while loading
  */
 export function useScreenSlices(input: SliceInput | null): ScreenSlices | null {
-  const live = useRef(input)
-  live.current = input
+  const live = useLatest(input)
   // One object for the whole life of the screen: the slices keep it, and it reads `live`.
-  const app = useMemo(() => liveActions(live), [])
-  const unload = useCallback(() => live.current?.unload(), [])
-  const openSettings = useCallback(() => live.current?.openSettings(), [])
-  const openTries = useCallback(() => live.current?.openTries(), [])
+  const app = useMemo(() => liveActions(live), [live])
+  const unload = useCallback(() => live.current?.unload(), [live])
+  const openSettings = useCallback(() => live.current?.openSettings(), [live])
+  const openTries = useCallback(() => live.current?.openTries(), [live])
   const list = useKept(input ? chatListKey(input.screen) : '', () => (input ? chatListSlice(input.screen) : null))
   const footer = useKept(input ? footerKey(input) : '', () =>
     input

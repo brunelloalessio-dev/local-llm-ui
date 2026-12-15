@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLatest } from '../../app/useLatest'
 import { remoteSignature, refreshCopy } from '../../../../shared/pageCopy'
 
 /**
@@ -104,8 +105,7 @@ async function reload(signature?: string): Promise<void> {
  */
 export function PageUpdater({ busy }: { busy: boolean }) {
   const [visible, setVisible] = useState(false)
-  const busyRef = useRef(busy)
-  busyRef.current = busy
+  const busyRef = useLatest(busy)
 
   useEffect(() => {
     // Only in the browser: there window.lume already exists, and it is the bridge to the computer.
@@ -157,7 +157,7 @@ export function PageUpdater({ busy }: { busy: boolean }) {
       window.removeEventListener('pageshow', check)
       window.removeEventListener('focus', check)
     }
-  }, [])
+  }, [busyRef])
 
   if (!visible) return null
 
