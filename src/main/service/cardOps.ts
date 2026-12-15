@@ -1,6 +1,6 @@
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
-import { repeatOf, alertOf } from '../../shared/calendarEvent'
+import { repeatOf, alertOf, cardKindOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
@@ -43,7 +43,9 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
           // Checked against the calendars on the card: a phone cannot name another one.
           calendarId: body.calendarId,
           // Checked against the events on the card, by place.
-          events: body.events
+          events: body.events,
+          // Taken only on a card that offers both.
+          kind: cardKindOf(body.kind)
         }
       )
       return { ...result, state: snapshot(caller) }

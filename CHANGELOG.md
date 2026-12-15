@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Scadenze in Calendario:** sotto la tabella della Chiusura del mese una scheda con le spunte aggiunge le scadenze da oggi in poi ai Promemoria o al Calendario. Serve «Proporre eventi» acceso; non entra niente senza «Aggiungi».
 - **Numeri da controllare:** sotto una risposta su un documento, una riga elenca i numeri e le date che nel documento (e in quello che hai scritto) non ci sono. Confronta la scrittura, non verifica i fatti: anche un totale fatto dal modello finisce lì.
 
 ## 2.17.0 — 2026-12-16

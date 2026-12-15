@@ -1,4 +1,11 @@
-import { alertsFor, type Alert, type EventOnMessage, type EventProposal, type Repeat } from '../shared/calendarEvent'
+import {
+  alertsFor,
+  type CardKind,
+  type Alert,
+  type EventOnMessage,
+  type EventProposal,
+  type Repeat
+} from '../shared/calendarEvent'
 import { eventPicksFrom, eventsOf, setEvents } from '../shared/eventList'
 import { pickedCalendar } from '../shared/calendarChoice'
 import { computerTexts } from './language'
@@ -19,6 +26,8 @@ type Picked = {
   calendarId?: unknown
   /** The ticked events of a list card, as `eventPicksText` writes them; missing on a card with one. */
   events?: unknown
+  /** Reminders or Calendar, on a card that offers both; undefined keeps the proposed kind. */
+  kind?: CardKind
 }
 
 /**
@@ -54,9 +63,11 @@ export async function decideEvent(
   const ticks: { index: number; repeat?: Repeat | null }[] = eventPicksFrom(picked.events, events.length) ?? [
     { index: 0, repeat: picked.repeat }
   ]
+  const cards = picked.kind && events[0].other ? events.map((event) => asKind(event, picked.kind!)) : events
+  const first = offeredBy(events[0], picked.kind)
   const chosen = ticks
     .filter(({ index }) => events[index].state === 'proposed')
-    .map(({ index, repeat }) => ({ index, proposal: finalProposal(events[index], events[0], repeat, picked) }))
+    .map(({ index, repeat }) => ({ index, proposal: finalProposal(cards[index], first, repeat, picked) }))
   if (choice === 'no') return save(conversationId, messageId, [], true)
   // ! «Add» with nothing ticked (a wrong request) writes nothing and drops nothing: the card stays.
   if (!chosen.length) return { ok: true }
@@ -76,6 +87,31 @@ export async function decideEvent(
     writing.delete(messageId)
   }
   return save(conversationId, messageId, added, true)
+}
+
+/**
+ * The event turned into the kind picked on the card. A day of the month-end card is all day either way.
+ *
+ * @param event - the event on the card
+ * @param kind - Reminders or Calendar
+ * @returns the event with its proposal of that kind
+ */
+function asKind(event: EventOnMessage, kind: CardKind): EventOnMessage {
+  const { reminder: _was, alert, ...proposal } = event.proposal
+  if (kind === 'reminder') return { ...event, proposal: { ...proposal, reminder: true } }
+  return { ...event, proposal: { ...proposal, ...(alert ? { alert } : {}) } }
+}
+
+/**
+ * The first event with the calendars of the kind picked: an id is taken only from that list.
+ *
+ * @param first - the first event of the card
+ * @param kind - the kind picked, if any
+ * @returns the event whose `calendars` are the ones on screen
+ */
+function offeredBy(first: EventOnMessage, kind: CardKind | undefined): EventOnMessage {
+  const proposed: CardKind = first.proposal.reminder ? 'reminder' : 'event'
+  return !kind || !first.other || kind === proposed ? first : { ...first, calendars: first.other.calendars }
 }
 
 /**

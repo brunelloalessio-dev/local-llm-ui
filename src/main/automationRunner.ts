@@ -174,7 +174,7 @@ export function runNow(automation: Automation, now = new Date()): string {
   // The table is the answer. The model, when it fits, only adds a comment under it.
   if (isMonthClose(automation)) {
     const table = tableFor(automation, now)
-    saveMonthClose(chat, automation, table)
+    saveMonthClose(chat, automation, table, now)
     void commentOnTable(chat.id, chat.model, table)
     return chat.id
   }
@@ -279,7 +279,7 @@ export async function checkAutomations(
 
     if (isMonthClose(automation)) {
       const table = tableFor(automation, now)
-      saveMonthClose(chat, automation, table)
+      saveMonthClose(chat, automation, table, now)
       await commentOnTable(chat.id, chat.model, table)
     } else await writeWithinTime(automation, chat, fresh?.text)
 

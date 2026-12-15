@@ -5,6 +5,7 @@ import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { AlertRow } from './AlertRow'
 import { CalendarRow } from './CalendarRow'
+import { KindRow } from './KindRow'
 import { useChatCommands } from './conversation'
 import { EventListRow } from './EventListRow'
 import { useEventListPicks } from './useEventListPicks'
@@ -26,7 +27,8 @@ export function EventListCard({ message }: { message: UiMessage }) {
   const list = useEventListPicks(events)
   const first = events[0]
   if (!first) return null
-  const reminder = first.proposal.reminder === true
+  const reminder = list.kind === 'reminder'
+  const either = first.other !== undefined
   const file = first.proposal.opensFile === true && !reminder
   const answered = !events.some((event) => event.state === 'proposed')
   const count = list.picks.length
@@ -37,8 +39,9 @@ export function EventListCard({ message }: { message: UiMessage }) {
     setProblem(
       await onEvent(message.id, choice, {
         alert: reminder ? undefined : String(list.alert),
-        calendarId: first.calendars ? list.calendarId : undefined,
-        events: eventPicksText(list.picks)
+        calendarId: list.calendars ? list.calendarId : undefined,
+        events: eventPicksText(list.picks),
+        kind: either ? list.kind : undefined
       })
     )
     setWaiting(false)
@@ -50,7 +53,7 @@ export function EventListCard({ message }: { message: UiMessage }) {
         {reminder ? <ListTodo size={14} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
         {reminder ? words.list.reminders(events.length) : words.list.events(events.length)}
       </p>
-      <ul className="mt-2">
+      <ul className="mt-2 max-h-80 overflow-y-auto">
         {events.map((event, index) => (
           <EventListRow key={index} event={event} index={index} list={list} />
         ))}
@@ -58,6 +61,7 @@ export function EventListCard({ message }: { message: UiMessage }) {
       {!answered && (
         <>
           <div className="mt-3 flex flex-wrap gap-2">
+            {either && <KindRow value={list.kind} onChange={list.setKind} />}
             {!reminder && (
               <AlertRow
                 value={list.alert}
@@ -65,7 +69,10 @@ export function EventListCard({ message }: { message: UiMessage }) {
                 onChange={list.setAlert}
               />
             )}
-            <CalendarRow card={first} picks={list} />
+            <CalendarRow
+              card={{ ...first, calendars: list.calendars, proposal: { ...first.proposal, reminder } }}
+              picks={list}
+            />
           </div>
           {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
           <div className="mt-3 flex gap-2">

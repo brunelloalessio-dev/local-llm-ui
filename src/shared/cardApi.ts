@@ -18,7 +18,9 @@ export type CardApi = {
     /** The calendar, or reminder list, picked on the card; missing for the default one. */
     calendarId?: string,
     /** On a card with more than one event, the ticked ones with their repetition (`eventPicksText`). */
-    events?: string
+    events?: string,
+    /** On a card that can go either way: `reminder` or `event`. */
+    kind?: string
   ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */

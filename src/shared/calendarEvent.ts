@@ -130,7 +130,24 @@ export type EventOnMessage = {
   overlaps?: Overlap[]
   /** The calendars, or lists, it can go into, when there is more than one. */
   calendars?: CalendarChoice[]
+  /**
+   * The card can also go as the other kind (a reminder as an event, or back), with these calendars or
+   * lists. Set on the first event only, by cards Fioca builds itself, such as the month-end deadlines.
+   */
+  other?: { calendars?: CalendarChoice[] }
 }
+
+/** The two kinds of card: Reminders or Calendar. */
+export type CardKind = 'reminder' | 'event'
+
+/**
+ * Reads a kind chosen on the card.
+ *
+ * @param value - not trusted
+ * @returns the kind, or undefined to keep the proposed one
+ */
+export const cardKindOf = (value: unknown): CardKind | undefined =>
+  value === 'reminder' || value === 'event' ? value : undefined
 
 /** What the helper answers to a creation. */
 export type CreationResult =

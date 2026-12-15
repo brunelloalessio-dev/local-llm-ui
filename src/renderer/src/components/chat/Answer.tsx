@@ -61,7 +61,11 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.automazione && <AutomationCard message={message} />}
         {!streaming &&
           message.calendarEvent &&
-          (message.moreEvents?.length ? <EventListCard message={message} /> : <EventCard message={message} />)}
+          (message.moreEvents?.length || message.calendarEvent.other ? (
+            <EventListCard message={message} />
+          ) : (
+            <EventCard message={message} />
+          ))}
         {message.timer && <TimerCard message={message} />}
         {!streaming && message.codeRun && <CodeRunCard message={message} />}
         {!streaming && message.patch && <PatchCard message={message} />}

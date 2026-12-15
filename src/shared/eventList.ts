@@ -2,7 +2,7 @@
  * An event card with more than one event: «metti dentista e palestra». The first event stays in
  * `calendarEvent`, the others are in `moreEvents`; the card adds the ticked ones together.
  */
-import { EVENTS_PER_CARD_MAX } from './limits'
+import { EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
 import { repeatOf, type EventOnMessage, type Repeat } from './calendarEvent'
 import type { UiMessage } from './messageTypes'
 
@@ -71,11 +71,13 @@ export function eventPicksText(picks: EventPick[]): string {
 export function eventPicksFrom(value: unknown, count: number): EventPick[] | undefined {
   if (typeof value !== 'string') return undefined
   const picks: EventPick[] = []
+  // A card of the model holds a few events, the month-end one as many as its table has rows.
+  const most = Math.max(EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX)
   // Each part is a few characters: a longer text is not a list of ticks.
   for (const part of value
-    .slice(0, 20 * EVENTS_PER_CARD_MAX)
+    .slice(0, 20 * most)
     .split(',')
-    .slice(0, EVENTS_PER_CARD_MAX)) {
+    .slice(0, most)) {
     const [place, repeat] = part.split(':')
     // ! Digits only: `Number('')` is 0, and an empty list would add the first event.
     if (!/^\d{1,2}$/.test(place)) continue

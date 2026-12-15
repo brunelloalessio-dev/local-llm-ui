@@ -83,7 +83,8 @@ export const calendar: Testi['calendar'] = {
       add: (count: number) => `Add ${count}`,
       openFiles: (count: number) => (count === 1 ? 'Open the file' : `Open ${count} files`),
       tick: (title: string) => `Add “${title}”`,
-      more: (title: string) => `Repeat “${title}”`
+      more: (title: string) => `Repeat “${title}”`,
+      kind: { label: 'Where to add', reminder: 'Reminders', event: 'Calendar' }
     },
     reminder: {
       cardTitle: 'Add to Reminders?',

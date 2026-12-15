@@ -116,7 +116,9 @@ export const calendar = {
       /** The tick of a row, for the screen reader. @param title The event. */
       tick: (title: string) => `Aggiungi «${title}»`,
       /** The button that opens the repetition of a row. @param title The event. */
-      more: (title: string) => `Ripeti «${title}»`
+      more: (title: string) => `Ripeti «${title}»`,
+      /** The menu that picks where the deadlines go. */
+      kind: { label: 'Dove aggiungere', reminder: 'Promemoria', event: 'Calendario' }
     },
     /** The same card when the model proposes a reminder for the Reminders app. */
     reminder: {

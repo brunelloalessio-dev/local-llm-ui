@@ -12,6 +12,8 @@ export type EventPicks = {
   calendarId?: string
   /** On a card with more than one event: the ticked ones with their repetition (`eventPicksText`). */
   events?: string
+  /** On a card that can go either way: `reminder` or `event`. */
+  kind?: string
 }
 
 /** One calendar or list: its id in the Mac's Calendar, its name, its colour (`#rrggbb`) and whether it is the default. */

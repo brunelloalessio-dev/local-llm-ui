@@ -4,7 +4,11 @@
  * Otherwise the table is the whole answer: a closing does not wait on a model that will not fit.
  */
 import { MONTH_CLOSE_ID, shownRequest, type Automation } from '../shared/automations'
-import { monthCloseText } from '../shared/monthClose'
+import { monthCloseRows, monthCloseText } from '../shared/monthClose'
+import { monthCloseEvents } from '../shared/monthCloseCard'
+import { setEvents } from '../shared/eventList'
+import { listCalendars } from './calendar'
+import { calendarWriteOn } from './reply/calendarCall'
 import { MODEL_CATALOG } from '../shared/modelCatalog'
 import { externalService } from '../shared/modelLocation'
 import { shortOfMemory } from '../shared/modelSize'
@@ -15,7 +19,7 @@ import { DOCUMENT_SEARCH_TOOL } from '../shared/projectDocuments'
 import { publish } from './eventStream'
 import { computerTexts } from './language'
 import { getConversation, getSettings, saveConversation } from './store'
-import type { Conversation } from '../shared/types'
+import type { Conversation, UiMessage as ChatMessage } from '../shared/types'
 
 /** Told to the model with the table. No date: the request must stay the same from one run to the next. */
 const COMMENT =
@@ -59,18 +63,52 @@ export function tableFor(automation: Automation, now: Date): string {
 }
 
 /**
+ * The card of the deadlines still to come, when Fioca may propose events.
+ *
+ * @param automation - the closing
+ * @param now - the day it runs
+ * @returns the events of the card, empty without permission or without deadlines
+ */
+function cardFor(automation: Automation, now: Date) {
+  if (!calendarWriteOn(getSettings())) return []
+  const { fallback } = computerTexts().automations.monthClose
+  const rows = monthCloseRows(projectDocuments(automation.quadernoId), now, fallback)
+  return monthCloseEvents(rows, now, process.platform === 'darwin')
+}
+
+/**
+ * Asks the Mac for the reminder lists and calendars, and puts them on the card just saved.
+ * Without them the card adds to the default one.
+ *
+ * @param chatId - the chat of the closing
+ */
+async function offerCalendars(chatId: string): Promise<void> {
+  const signal = new AbortController().signal
+  const [lists, calendars] = await Promise.all([listCalendars('reminder', signal), listCalendars('event', signal)])
+  if (lists.length < 2 && calendars.length < 2) return
+  const chat = getConversation(chatId)
+  const answer = chat?.messages.at(-1)
+  const first = answer?.calendarEvent
+  if (!chat || !first || first.state !== 'proposed') return
+  if (lists.length > 1) first.calendars = lists
+  if (calendars.length > 1) first.other = { calendars }
+  saveConversation(chat)
+  publish({ type: 'cambiato' })
+}
+
+/**
  * Saves the chat with the request and the table, so the screen can open it at once.
  *
  * @param chat - the chat just created, still empty
  * @param automation - the closing
  * @param table - the answer
  */
-export function saveMonthClose(chat: Conversation, automation: Automation, table: string): void {
+export function saveMonthClose(chat: Conversation, automation: Automation, table: string, now: Date): void {
   const request = shownRequest(automation, computerTexts().automations)
-  chat.messages.push(
-    { id: crypto.randomUUID(), role: 'user', content: request },
-    { id: crypto.randomUUID(), role: 'assistant', content: table, modello: chat.model }
-  )
+  const answer: ChatMessage = { id: crypto.randomUUID(), role: 'assistant', content: table, modello: chat.model }
+  const events = cardFor(automation, now)
+  if (events.length) setEvents(answer, events)
+  chat.messages.push({ id: crypto.randomUUID(), role: 'user', content: request }, answer)
   // ! The table is text of the project documents: marked like a search in them, so it never goes to an online model.
   chat.transcript.push(
     { role: 'user', content: request },
@@ -78,6 +116,7 @@ export function saveMonthClose(chat: Conversation, automation: Automation, table
   )
   chat.updatedAt = Date.now()
   saveConversation(chat)
+  if (events[0]?.other) void offerCalendars(chat.id)
 }
 
 /**
