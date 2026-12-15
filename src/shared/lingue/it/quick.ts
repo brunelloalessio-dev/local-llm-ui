@@ -4,6 +4,7 @@ export const quick = {
   hint: 'Invio manda · ⌘Invio apre la chat · Esc chiude',
   hintOther: 'Invio manda · Ctrl+Invio apre la chat · Esc chiude',
   waiting: 'Attendo il modello…',
+  copied: (text: string) => `Copiato: «${text}»`,
   stop: 'Ferma',
   // The /rapido page, made to sit on the Home screen of the phone.
   page: {

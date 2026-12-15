@@ -14,8 +14,8 @@ import { boundedText } from '../shared/validate'
 import {
   forwardToQuick,
   hideQuick,
+  registerQuickIpc,
   registerQuickShortcut,
-  resizeQuick,
   toggleQuick,
   unregisterQuickShortcut
 } from './quickWindow'
@@ -370,8 +370,7 @@ subscribe((payload) => {
 })
 
 registerOriginals()
-ipcMain.on('quick:close', hideQuick)
-ipcMain.on('quick:size', (_event, height: unknown) => resizeQuick(height))
+registerQuickIpc()
 ipcMain.on('quick:open', (_event, chatId: unknown) => {
   hideQuick()
   if (boundedText(chatId, 80) && getConversation(chatId as string)) sendCommand(`apri:${chatId}`)

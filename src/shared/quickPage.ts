@@ -1,3 +1,6 @@
+import { QUICK_CLIP_MAX } from './limits'
+import { cutText } from './validate'
+
 /**
  * What the three buttons of the /rapido page send. The model gets the instruction in Italian, as every
  * request of Fioca, and is asked to answer in the language of whoever wrote.
@@ -21,4 +24,17 @@ const QUICK_INSTRUCTION: Record<QuickKind, string> = {
  */
 export function quickMessage(kind: QuickKind, text: string): string {
   return QUICK_INSTRUCTION[kind] + text
+}
+
+/**
+ * The copied text the small window offers to work on.
+ * ! A password manager marks what it copies as concealed: that is never read back.
+ *
+ * @param text what is on the clipboard
+ * @param concealed whether it carries the «concealed» mark
+ * @returns the text to offer, or empty for none
+ * @example offeredCopy('  Gentile cliente… ', false) // 'Gentile cliente…'
+ */
+export function offeredCopy(text: string, concealed: boolean): string {
+  return concealed ? '' : cutText(text.trim(), QUICK_CLIP_MAX)
 }

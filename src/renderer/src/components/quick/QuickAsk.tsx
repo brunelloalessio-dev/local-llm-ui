@@ -1,6 +1,7 @@
 import { TESTI } from '../../../../shared/lingue/index'
 import { Candle } from '../automations/Candle'
 import { MarkdownView } from '../chat/MarkdownView'
+import { CopiedRow } from './CopiedRow'
 import { useQuickAsk } from './useQuickAsk'
 
 /**
@@ -40,6 +41,9 @@ export function QuickAsk() {
           }}
         />
       </div>
+      {ask.copied && (
+        <CopiedRow text={ask.copied} language={ask.language} onPick={(kind) => void ask.sendCopied(kind)} />
+      )}
       {(ask.answer || ask.phase === 'waiting' || ask.error) && (
         <div className="max-h-[300px] overflow-y-auto border-t border-white/[0.07] px-5 py-4 leading-6">
           {ask.phase === 'waiting' && <p className="text-white/70">{texts.waiting}</p>}

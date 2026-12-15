@@ -20,3 +20,22 @@ test('the small window asks, shows the answer and keeps it as a chat', async ({ 
   expect(ollama.questions.some((question) => question.includes('Ciao dalla barra'))).toBe(true)
   await quick.keyboard.press('Escape')
 })
+
+test('the small window offers to summarise the copied text', async ({ fioca }) => {
+  const { app, ollama, window: main } = fioca
+  await main.evaluate((model) => (globalThis as any).lume.saveSettings({ defaultModel: model }), FAKE_MODEL)
+  // The clipboard is the one of whoever runs the test: it is put back at the end.
+  const before = await app.evaluate(({ clipboard }) => clipboard.readText())
+  await app.evaluate(({ clipboard }) => clipboard.writeText('Gentile cliente, la sua fattura è pronta.'))
+  try {
+    await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca://rapida'], ''))
+    await expect.poll(() => app.windows().find((page) => page.url().includes('#rapida'))).toBeTruthy()
+    const quick = app.windows().find((page) => page.url().includes('#rapida'))!
+    await expect(quick.getByText('Copiato: «Gentile cliente, la sua fattura è pronta.»')).toBeVisible()
+    await quick.getByRole('button', { name: 'Riassumi' }).click()
+    await expect(quick.getByText(FAKE_REPLY)).toBeVisible()
+    expect(ollama.questions.some((question) => question.startsWith('Riassumi in poche righe'))).toBe(true)
+  } finally {
+    await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), before)
+  }
+})

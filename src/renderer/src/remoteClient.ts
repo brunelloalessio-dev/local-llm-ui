@@ -318,7 +318,14 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     stopChat: () => stopChat(session),
     onChatEvent: (callback) => onChatEvent(session, callback),
     onCommand: () => () => undefined,
-    quick: { start: () => undefined, open: () => undefined, close: () => undefined, size: () => undefined },
+    quick: {
+      start: () => undefined,
+      open: () => undefined,
+      close: () => undefined,
+      size: () => undefined,
+      // The phone has its own clipboard: there is no small window to offer it in.
+      copied: async () => ''
+    },
     salvaFile: saveArchive,
     exportMarkdown: saveMarkdown,
     // The PDF is printed by the window. The phone never shows the menu line.

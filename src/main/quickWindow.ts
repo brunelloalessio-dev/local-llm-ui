@@ -1,7 +1,8 @@
 // The small window that opens with a shortcut, over any app: one line to ask, the answer below.
-import { BrowserWindow, globalShortcut, screen } from 'electron'
+import { BrowserWindow, clipboard, globalShortcut, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import { isWindowLocked } from './lock'
+import { offeredCopy } from '../shared/quickPage'
 import { quickAccelerator, type QuickShortcut } from '../shared/quickShortcut'
 
 /** Width of the window and the height of the line alone, in pixels. */
@@ -126,4 +127,14 @@ export function registerQuickShortcut(choice: QuickShortcut): boolean {
 /** The shortcut to unregister when the app quits. */
 export function unregisterQuickShortcut(): void {
   globalShortcut.unregisterAll()
+}
+
+/** What the small window asks of its own window, and of the clipboard. */
+export function registerQuickIpc(): void {
+  ipcMain.on('quick:close', hideQuick)
+  ipcMain.on('quick:size', (_event, height: unknown) => resizeQuick(height))
+  // Read only for the small window, and only the moment it opens: nothing is sent without a click.
+  ipcMain.handle('quick:copied', async () =>
+    offeredCopy(await clipboard.readText(), await clipboard.has('org.nspasteboard.ConcealedType'))
+  )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { linguaDa, type Lingua } from '../../../../shared/lingue/index'
+import { quickMessage, type QuickKind } from '../../../../shared/quickPage'
 import { baseNotebook } from '../../../../shared/notebooks'
 import { newId } from '../../newId'
 
@@ -23,6 +24,7 @@ export function useQuickAsk() {
   const box = useRef<HTMLDivElement>(null)
   const typing = text.length > 0
   const [resets, setResets] = useState(0)
+  const [copied, setCopied] = useState('')
 
   useEffect(() => {
     field.current?.focus()
@@ -30,12 +32,16 @@ export function useQuickAsk() {
     const readLanguage = () =>
       void window.lume.getState().then((state) => setLanguage(linguaDa(state.settings.lingua, navigator.language)))
     readLanguage()
+    /** What was copied before the window came up. */
+    const readCopied = () => void window.lume.quick.copied().then(setCopied)
+    readCopied()
     // Whenever the window is brought forward, the cursor goes to the line.
     const focusLine = () => field.current?.focus()
     window.addEventListener('focus', focusLine)
     const offCommand = window.lume.onCommand((command) => {
       if (command !== 'quick-reset') return
       readLanguage()
+      readCopied()
       setResets((count) => count + 1)
       chatId.current = ''
       setText('')
@@ -66,11 +72,14 @@ export function useQuickAsk() {
   useEffect(() => {
     // Its own box plus the margin around it: the page itself is never shorter than the window. 24 is the margin for the shadow.
     if (box.current) window.lume.quick.size(box.current.offsetHeight + 24)
-  }, [answer, phase, error, resets, typing])
+  }, [answer, phase, error, resets, typing, copied])
 
-  /** Sends the text as the first message of a new chat. */
-  async function send() {
-    const question = text.trim()
+  /**
+   * Sends the first message of a new chat.
+   *
+   * @param question what to send: by default what was typed
+   */
+  async function send(question = text.trim()) {
     if (!question || phase === 'waiting' || phase === 'writing') return
     setAnswer('')
     setError('')
@@ -90,9 +99,13 @@ export function useQuickAsk() {
     answer,
     phase,
     error,
+    // Offered only before anything is typed or asked.
+    copied: !text && phase === 'idle' ? copied : '',
     field,
     box,
-    send,
+    send: () => send(),
+    /** Sends the copied text with a button's instruction. */
+    sendCopied: (kind: QuickKind) => send(quickMessage(kind, copied)),
     openChat: () => chatId.current && window.lume.quick.open(chatId.current),
     close: () => window.lume.quick.close(),
     stop: () => window.lume.stopChat()

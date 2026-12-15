@@ -372,6 +372,8 @@ export type LumeApi = CardApi &
       close: () => void
       /** Sets its height, in pixels, to fit the answer. */
       size: (height: number) => void
+      /** The text copied elsewhere, offered to summarise or translate; empty for none. */
+      copied: () => Promise<string>
     }
     exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
     /** Saves the whole chat as a Word file. Only the window. */
