@@ -18,9 +18,10 @@ export type Held = {
 /**
  * Starts the fake on a free port of this computer.
  *
+ * @param asleep With true no model is in memory, as after Ollama has unloaded it.
  * @returns its address, the questions received so far, how to choose or hold a reply and how to close it
  */
-export async function startFakeOllama() {
+export async function startFakeOllama(asleep = false) {
   const questions: string[] = []
   const replies: (string | { tool: string; args: Record<string, unknown> })[] = []
   const contexts: string[] = []
@@ -34,7 +35,8 @@ export async function startFakeOllama() {
   ]
   const server = createServer((req, res) => {
     if (req.url === '/api/tags' || req.url === '/api/ps') {
-      return void res.end(JSON.stringify({ models: installed }))
+      const asked = req.url === '/api/ps' && asleep ? [] : installed
+      return void res.end(JSON.stringify({ models: asked }))
     }
     let body = ''
     req.on('data', (chunk) => (body += chunk))

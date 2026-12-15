@@ -28,6 +28,8 @@ export type Extra = {
   reminders?: boolean
   /** Other settings to start with. */
   settings?: Record<string, unknown>
+  /** The memory the computer says it has free, in bytes; with it, no model is loaded. */
+  freeMemory?: number
 }
 
 /** What a test receives. */
@@ -140,10 +142,12 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
  *
  * @param folder Data folder of the copy.
  * @param port Port of its web page.
+ * @param freeMemory Free memory to report, in bytes, or nothing for the real one.
  * @returns the running app
  */
-function launch(folder: string, port: number): Promise<ElectronApplication> {
+function launch(folder: string, port: number, freeMemory?: number): Promise<ElectronApplication> {
   const env = { ...process.env, LUME_DATI: folder, LUME_PORTA: String(port) } as Record<string, string>
+  if (freeMemory) env.LUME_MEMORIA_LIBERA = String(freeMemory)
   // The window is never shown: a local run lets the person keep working.
   // `E2E_FOCUS=1` shows it again, to watch a test.
   if (!process.env.E2E_FOCUS) env.LUME_NO_FOCUS = '1'
@@ -192,10 +196,10 @@ export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
   extra: [{}, { option: true }],
   fioca: async ({ extra }, use, testInfo) => {
     const folder = mkdtempSync(join(tmpdir(), 'lume-e2e-'))
-    const ollama = await startFakeOllama()
+    const ollama = await startFakeOllama(Boolean(extra.freeMemory))
     const port = await freePort()
     seed(folder, ollama.url, extra)
-    const app = await launch(folder, port)
+    const app = await launch(folder, port, extra.freeMemory)
     const window = await app.firstWindow()
     await moveToSecondScreen(app)
     if (!extra.news && !extra.firstStart) {
