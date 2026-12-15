@@ -44,3 +44,22 @@ export function claimsFileChange(text: string): boolean {
 export function turnWroteFiles(steps: { kind: string; ok: boolean }[]): boolean {
   return steps.some((step) => step.ok && FILE_CHANGE.has(step.kind))
 }
+
+/**
+ * The steps recorded after this turn began.
+ *
+ * The log keeps only the newest entries. A length saved at the start points past the end once
+ * that cap is already full, so a write from this turn would look missing. The id of the last
+ * step at the start stays until older steps fall off the front. When that id is gone, every
+ * step still in the log was added during this turn.
+ *
+ * @param steps - the chat's coding log
+ * @param anchorId - id of the last step when the turn started; empty when the log was empty
+ * @returns the steps of this turn
+ * @example stepsSince([{ id: 'a' }, { id: 'b' }], 'a') // [{ id: 'b' }]
+ */
+export function stepsSince<T extends { id: string }>(steps: T[], anchorId: string): T[] {
+  if (!anchorId) return steps
+  const at = steps.findIndex((step) => step.id === anchorId)
+  return at < 0 ? steps : steps.slice(at + 1)
+}

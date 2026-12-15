@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { claimsFileChange, turnWroteFiles } from '../src/shared/codingClaim'
+import { claimsFileChange, stepsSince, turnWroteFiles } from '../src/shared/codingClaim'
 
 test('a finished file change is noticed, in Italian and in English', () => {
   for (const text of [
@@ -34,4 +34,13 @@ test('only a file step that succeeded counts as a write', () => {
   assert.equal(turnWroteFiles([{ kind: 'write', ok: false }]), false)
   assert.equal(turnWroteFiles([{ kind: 'command', ok: true }]), false)
   assert.equal(turnWroteFiles([]), false)
+})
+
+test('a write still counts after the log has dropped its oldest steps', () => {
+  const earlier = { id: 'old', kind: 'edit', ok: true }
+  const written = { id: 'now', kind: 'write', ok: true }
+  assert.equal(turnWroteFiles(stepsSince([earlier, written], 'old')), true)
+  assert.equal(turnWroteFiles(stepsSince([earlier], 'old')), false)
+  assert.equal(turnWroteFiles(stepsSince([written], 'gone')), true)
+  assert.equal(turnWroteFiles(stepsSince([earlier, written], '')), true)
 })
