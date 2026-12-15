@@ -75,6 +75,7 @@ export function patchFromArgs(args: Record<string, unknown>): { requests: PatchR
  * @example patchCounts([{ find: 'a\nb', replace: 'c' }]) // { added: 1, removed: 2 }
  */
 export function patchCounts(edits: PatchEdit[]): { added: number; removed: number } {
+  /** How many lines a text has. */
   const lines = (text: string) => (text ? text.split('\n').length : 0)
   return {
     added: edits.reduce((sum, edit) => sum + lines(edit.replace), 0),

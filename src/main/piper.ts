@@ -31,10 +31,12 @@ const VOICES: Record<Lingua, { name: string; path: string }> = {
 
 /** Where everything of Piper lives: removing this folder removes it. */
 const folder = (): string => join(app.getPath('userData'), 'piper')
+/** Path of the Python executable inside Piper's own environment. */
 const python = (): string =>
   process.platform === 'win32'
     ? join(folder(), 'venv', 'Scripts', 'python.exe')
     : join(folder(), 'venv', 'bin', 'python')
+/** Path of the voice file for a language. */
 const voiceFile = (language: Lingua): string => join(folder(), 'voices', `${VOICES[language].name}.onnx`)
 
 let installing = false
@@ -196,6 +198,7 @@ export async function readWithPiper(pieces: string[], language: Lingua): Promise
   const mine = { piper, player: null as ChildProcess | null, stopped: false, dir }
   reading = mine
   const ready: string[] = []
+  /** Wakes the queue loop; replaced while a loop is waiting. */
   let wake = () => {}
   let written = false
   // ! Piper says each file it wrote, in order: the names alone do not sort across seconds.

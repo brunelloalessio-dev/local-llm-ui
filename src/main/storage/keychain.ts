@@ -39,6 +39,7 @@ let cached: Buffer | null = null
  * @throws if the Keychain cannot be read or written
  */
 export function machineKey(run: SecurityTool = system, service = serviceName()): Buffer {
+  /** Reads the key stored in the Keychain. */
   const find = () => Buffer.from(run(['find-generic-password', '-s', service, '-a', ACCOUNT, '-w']).trim(), 'hex')
   let found: Buffer
   try {

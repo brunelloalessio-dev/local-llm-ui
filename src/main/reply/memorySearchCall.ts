@@ -67,6 +67,7 @@ export async function runMemorySearchCall(
   // By meaning too, when the words found few chats and the computer can look without harm.
   const ids = byWords.length < MEMORY_SEARCH_RESULTS ? await meaningDuringReply(query) : []
   const hits = withMeaning(byWords, ids, chats, conversation.id)
+  /** A day in the user's words, from a timestamp. */
   const day = (at: number) =>
     new Date(at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
   const trace: ToolTrace = {

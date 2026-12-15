@@ -63,6 +63,7 @@ export function startDictation(
   if (!apple) return startBrowserDictation(onText, onEnd, texts)
   // Apple's recognition first (Mac, offline); if it cannot start, the browser's takes over silently.
   let stopped = false
+  /** Stops the current dictation; replaced while one is running. */
   let stopNow: () => void = () => {
     stopped = true
   }

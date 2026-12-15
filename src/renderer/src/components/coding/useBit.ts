@@ -121,6 +121,7 @@ export function useBit(typing: string): {
       state.f += 1
       state.pointer.speed *= 0.55
       const parts = state.parts
+      /** Adds a particle to the scene. */
       const spawn = (x: number, y: number, kind: string, vx: number, vy: number, life: number) =>
         parts.push({ x, y, kind, vx, vy, life })
       const drawn = drawBit(frameState(state, box.current.getBoundingClientRect(), Date.now()), spawn)

@@ -38,6 +38,7 @@ function linesOf(text: string): string[] {
  * @returns the rows of the middle
  */
 function middleRows(a: string[], b: string[], start: number, startAfter: number, cells: number): Row[] {
+  /** Rows for the case where every old line was removed. */
   const removedAll = (): Row[] => [
     ...a.map((text, index): Row => ({ mark: '-', number: start + index, text })),
     ...b.map((text, index): Row => ({ mark: '+', number: startAfter + index, text }))
@@ -90,6 +91,7 @@ export function lineDiff(before: string, after: string, maxRows = 300, cells = C
   let tail = 0
   while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail])
     tail += 1
+  /** Rows for the lines that stayed the same between the two ends. */
   const same = (from: number, to: number, shift: number): Row[] =>
     b.slice(from, to).map((text, index): Row => ({ mark: ' ', number: from + index + 1 + shift, text }))
   const rows: Row[] = [

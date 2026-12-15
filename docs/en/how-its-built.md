@@ -125,6 +125,8 @@ The development copy and the trial copy have their own data folder and port. `np
 
 `npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. In the window it also tries stop, redo, edit, delete and undo, and find in chat. A window shows up for a moment. The first time, run `npx playwright install webkit` (about 85 MB).
 
+To count how often the interface redraws while a long reply arrives, run `node scripts/profileRenders.mjs` (add `--gia-costruita` when `out/profile` is fresh). It builds the interface with `react-dom/profiling` in a separate folder, with 200 made-up chats, and `scripts/profileHook.js` installs the React hook that counts the components drawn. It is not part of the app, and `knip` flags it because the script copies it.
+
 ### GitHub runs them again
 
 At every change to the main branch, and at every proposed change, GitHub runs the checks and the build again on [Linux, Windows and macOS](../../.github/workflows/controlli.yml). The [installers](../../.github/workflows/installer.yml) are built by GitHub too: with a version tag they go into a draft, published by itself once it holds both. The Mac one is also built beforehand on the developer’s Mac, for when GitHub has no free Mac runner.

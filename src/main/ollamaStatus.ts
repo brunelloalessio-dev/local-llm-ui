@@ -24,6 +24,7 @@ const nameOf = (model: Listed): string => model.name || model.model || ''
  */
 function listedOf(body: unknown): Listed[] {
   const models = isObject(body) && Array.isArray(body.models) ? body.models.filter(isObject) : []
+  /** The value when it is a string, otherwise undefined. */
   const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
   return models.map((model) => ({
     name: text(model.name),

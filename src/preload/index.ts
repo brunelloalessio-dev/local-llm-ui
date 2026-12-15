@@ -66,7 +66,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('audio:transcribe', data, extension, locale),
   voice: {
     start: async (locale, onText, onEnd) => {
+      /** Passes a piece of dictated text to the page. */
       const text = (_event: unknown, heard: string) => onText(heard)
+      /** Tells the page that dictation has ended and stops listening. */
       const end = () => {
         ipcRenderer.removeListener('voice:text', text)
         ipcRenderer.removeListener('voice:end', end)
@@ -100,6 +102,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     unlock: () => ipcRenderer.invoke('lock', 'unlock'),
     lockNow: () => ipcRenderer.invoke('lock', 'lockNow'),
     onChange: (callback: (locked: boolean) => void) => {
+      /** Passes the new value to the page callback. */
       const listener = (_event: unknown, value: boolean) => callback(value)
       ipcRenderer.on('lock:changed', listener)
       return () => ipcRenderer.removeListener('lock:changed', listener)

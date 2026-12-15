@@ -187,6 +187,7 @@ export async function runCode(python: string, code: string): Promise<CodeResult 
         // A child that outlived it may hold the pipes open: do not wait for them.
         setTimeout(() => finish(null), 500)
       }, CODE_TIMEOUT_MS)
+      /** Ends the run once, with the exit code of the program (null when it was stopped). */
       const finish = (exitCode: number | null) => {
         if (done) return
         done = true

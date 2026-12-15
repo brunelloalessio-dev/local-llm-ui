@@ -170,6 +170,7 @@ export class McpClient {
       'io.modelcontextprotocol/clientInfo': this.info()
     }
     return new Promise((resolve, reject) => {
+      /** Resolves the call once, whichever of reply, error or timeout comes first. */
       const done = () => {
         clearTimeout(timer)
         signal?.removeEventListener('abort', stop)
@@ -181,6 +182,7 @@ export class McpClient {
         this.send({ method: 'notifications/cancelled', params: { requestId: id } })
         reject(new Error(reason))
       }
+      /** Gives up the call because the user stopped the reply. */
       const stop = () => giveUp('stopped')
       const timer = setTimeout(() => giveUp('timeout'), timeoutMs)
       signal?.addEventListener('abort', stop, { once: true })

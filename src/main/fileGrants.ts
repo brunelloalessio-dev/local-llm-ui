@@ -12,6 +12,7 @@ import { GRANTED_PATHS_MAX } from '../shared/limits'
 /** What was allowed, by chat: a file allowed in one chat is not open to the others. */
 const granted = new Map<string, Map<string, 'file' | 'folder'>>()
 
+/** The paths allowed so far in this conversation, created on first use. */
 const grantsOf = (conversationId: string) => {
   let own = granted.get(conversationId)
   if (!own) granted.set(conversationId, (own = new Map()))

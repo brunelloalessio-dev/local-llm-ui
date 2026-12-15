@@ -54,6 +54,7 @@ export function memoryFromArgs(
   note: string
 ): { memory: MemoryChange } | { errore: string } {
   const lines = noteLines(note)
+  /** The first changes of a list from outside, or an empty list. */
   const list = (value: unknown): unknown[] => (Array.isArray(value) ? value.slice(0, MEMORY_CHANGES_MAX) : [])
   const add = list(args.aggiungi)
     .map((item) => oneLine(item, MEMORY_LINE_MAX))

@@ -27,7 +27,9 @@ export function TemporaryGhost({ size = 56 }: { size?: number }) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Where the pointer is, in the page; null until it moves, and again after it leaves the window.
     let pointer: { x: number; y: number } | null = null
+    /** Remembers where the pointer is. */
     const move = (event: PointerEvent) => (pointer = { x: event.clientX, y: event.clientY })
+    /** Forgets the pointer when it leaves the window. */
     const leave = () => (pointer = null)
     if (!still) {
       window.addEventListener('pointermove', move)

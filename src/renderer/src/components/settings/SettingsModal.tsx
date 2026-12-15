@@ -55,7 +55,9 @@ export function SettingsModal() {
   const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
   const [query, setQuery] = useState('')
+  /** Changes one setting in the form. */
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)
+  /** Changes the notebook being edited in the form. */
   const editNotebook = (patch: Partial<Notebook>) => editBaseNotebook(setForm, patch)
   return (
     <SettingsFormContext.Provider value={{ form, set, editNotebook }}>

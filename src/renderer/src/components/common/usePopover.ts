@@ -11,6 +11,7 @@ export function usePopover() {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
+    /** Closes the popover when the event happens outside of it. */
     const away = (event: Event) => {
       if (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.current?.contains(event.target as Node))
         setOpen(false)

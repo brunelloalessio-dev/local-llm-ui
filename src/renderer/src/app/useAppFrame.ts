@@ -12,7 +12,9 @@ import { useBoundScreen } from './useBoundScreen'
 export function useAppFrame() {
   const core = useAppCore()
   const tries = useFirstTries(core.state?.conversations, core.state?.settings.quaderni)
+  /** Opens Settings. */
   const revealSettings = () => openSettings(core)
+  /** Saves a settings change and merges the snapshot the server sends back. */
   const saveSettings = (patch: Parameters<typeof applySettings>[0]) => applySettings(patch, core.reply.mergeSnapshot)
   const session = useChatSession(core, revealSettings)
   const screen = useBoundScreen(core, session, { tries, openSettings: revealSettings, applySettings: saveSettings })

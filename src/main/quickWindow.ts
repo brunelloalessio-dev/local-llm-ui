@@ -71,6 +71,7 @@ export function toggleQuick(): void {
   window.focus()
   // ! The page must take the keyboard itself: the window being in front is not enough.
   window.webContents.focus()
+  /** Tells the quick window to clear what was typed in it. */
   const reset = () => window.webContents.send('command', 'quick-reset')
   // The first time the page may still be loading: the reset would be lost.
   if (window.webContents.isLoading()) window.webContents.once('did-finish-load', reset)

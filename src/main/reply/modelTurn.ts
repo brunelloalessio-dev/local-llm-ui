@@ -498,6 +498,7 @@ export async function runModelTurn(
   try {
     const read = await readParts(live)
     if (!read) return
+    /** Shows a short activity line under the answer while a tool works. */
     const activity = (text: string) => live.emit({ type: 'activity', conversationId: live.conversation.id, text })
     const photos = live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity))
     if (live.controller.signal.aborted) return

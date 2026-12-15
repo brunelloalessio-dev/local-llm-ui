@@ -33,6 +33,7 @@ const CONTEXT_WORDS = /context|contesto|too long|troppo lung|num_ctx/i
  */
 export function errorKind(error: string): ErrorKind {
   const text = error.trim()
+  /** True when the error starts with this sentence, in any language. */
   const said = (pick: (texts: (typeof TESTI)['it']['errors']) => string) =>
     LINGUE.some((language) => {
       const known = pick(TESTI[language].errors).replace(/\.$/, '')
@@ -147,6 +148,7 @@ function kindOf(message: Turn | undefined): RequestKind | null {
  * @example sameKindFailedBefore(messages, 'gemma4') // 'photo'
  */
 export function sameKindFailedBefore(messages: Turn[], model: string): RequestKind | null {
+  /** The kind of the request that failed at this position, if there is one. */
   const failed = (index: number): RequestKind | null => {
     const answer = messages[index]
     if (answer?.role !== 'assistant' || !answer.error || errorKind(answer.error) === 'offline') return null

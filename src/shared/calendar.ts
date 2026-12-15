@@ -34,6 +34,7 @@ export type CalendarReading =
  * @example calendarRange({ da_giorno: 1 }) // { first: 1, last: 1 }
  */
 export function calendarRange(args: Record<string, unknown>): { first: number; last: number } {
+  /** A day number from outside data, or the fallback. */
   const day = (value: unknown, fallback: number): number => {
     const number = Number(value)
     return Number.isFinite(number) ? Math.max(-366, Math.min(366, Math.round(number))) : fallback

@@ -14,6 +14,7 @@ type Running = { client: McpClient; tools: Promise<McpToolInfo[]> }
 
 const running = new Map<string, Running>()
 
+/** Path of the file holding the configured programs. */
 const file = () => join(app.getPath('userData'), 'mcp.json')
 
 /** The programs added, as saved. A missing or broken file means none. */

@@ -90,12 +90,14 @@ export function diffParts(original: string, revised: string): RevisionPart[] {
   const middleB = b.slice(start, endB)
   const common = commonPieces(middleA, middleB) ?? []
   const parts: RevisionPart[] = []
+  /** Adds an unchanged piece to the result. */
   const pushSame = (text: string) => {
     if (!text) return
     const last = parts[parts.length - 1]
     if (last?.kind === 'same') last.text += text
     else parts.push({ kind: 'same', text })
   }
+  /** Adds a piece that was removed and replaced. */
   const pushChange = (del: string, ins: string) => {
     if (del || ins) parts.push({ kind: 'change', index: 0, del, ins })
   }

@@ -67,6 +67,7 @@ export async function runPatchCall(
 ): Promise<true> {
   const { conversation, draft } = context
   const parsed = patchFromArgs(call.function.arguments || {})
+  /** Returns the result of the call as the text sent back to the model. */
   const done = (content: string) => {
     conversation.transcript.push({ role: 'tool', tool_name: PATCH_TOOL, content })
     return true as const

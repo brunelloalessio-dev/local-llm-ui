@@ -23,6 +23,7 @@ export async function readCalendarFeed(
   if (!url || signal.aborted) return { error: 'internal' }
   const timer = new AbortController()
   const timeout = setTimeout(() => timer.abort(), CALENDAR_FEED_TIMEOUT_MS)
+  /** Cancels the pending download when the caller gives up. */
   const stop = () => timer.abort()
   signal.addEventListener('abort', stop)
   try {

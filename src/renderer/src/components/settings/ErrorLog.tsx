@@ -14,6 +14,7 @@ export function ErrorLog() {
   const t = impostazioni.dati
   const [entries, setEntries] = useState<ErrorEntry[] | null>(null)
   const [done, setDone] = useState('')
+  /** The error log as plain text, to copy. */
   const text = () => errorLogText(entries ?? [])
 
   /** Copies the log to the clipboard. */

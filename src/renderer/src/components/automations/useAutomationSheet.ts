@@ -29,13 +29,16 @@ export function useAutomationSheet() {
     return () => window.clearInterval(timer)
   }, [])
 
+  /** Runs an automation operation and shows its error in the sheet. */
   const ask = (operation: () => Promise<AutomationResult>) => runAsk(operation, host.onState, setErrorText, texts)
+  /** Shows the sheet with this draft, or closes it with null. */
   const show = (next: Draft | null) => {
     setErrorText('')
     setDraft(next)
   }
   const saved = draft ? host.automations.find((automation) => automation.id === draft.id) : undefined
   const changed = draft ? draftChanged(draft, saved, texts) : false
+  /** Saves the draft being edited; resolves false when there is none. */
   const save = () => (draft ? saveDraft(draft, texts, setErrorText, ask) : Promise.resolve(false))
   return {
     ...host,

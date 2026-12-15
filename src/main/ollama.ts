@@ -358,6 +358,7 @@ export async function askOnce(
     options: { temperature: 0.3, num_ctx: settings.numCtx },
     keep_alive: ollamaKeepAlive(settings.modelStay)
   }
+  /** Sends one request with the shared options plus the extra fields. */
   const post = (extra: object) =>
     fetch(`${root}/api/chat`, {
       method: 'POST',

@@ -36,6 +36,7 @@ export function ShortcutsDialog() {
         setOpen(true)
       }
     }
+    /** Opens the dialog when asked from elsewhere. */
     const onAsk = () => setOpen(true)
     window.addEventListener('keydown', onKey)
     window.addEventListener(OPEN_SHORTCUTS_EVENT, onAsk)

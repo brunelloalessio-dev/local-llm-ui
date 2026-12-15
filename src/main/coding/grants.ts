@@ -91,12 +91,14 @@ export function waitForAnswer(
 ): Promise<CodingAnswer | null> {
   return new Promise((resolve) => {
     if (signal.aborted) return resolve(null)
+    /** Settles the pending question with the answer, or null when nobody answered. */
     const finish = (answer: CodingAnswer | null) => {
       clearTimeout(timer)
       signal.removeEventListener('abort', stop)
       waiting.delete(askId)
       resolve(answer)
     }
+    /** Settles the pending question as unanswered. */
     const stop = () => finish(null)
     const timer = setTimeout(() => finish({ choice: 'no', by: 'computer' }), MCP_ASK_MINUTES * 60_000)
     signal.addEventListener('abort', stop, { once: true })

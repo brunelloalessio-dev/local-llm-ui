@@ -11,6 +11,7 @@ import { setCodingView, useCodingView } from './codingState'
 export function SidebarModeTabs() {
   const words = useLanguage().testi.coding.sidebar
   const coding = useCodingView()
+  /** Class names of a tab, selected or not. */
   const tab = (on: boolean) =>
     `press flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-base md:py-1.5 md:text-sm ${
       coding === on ? 'bg-white/10 text-white' : 'text-white'

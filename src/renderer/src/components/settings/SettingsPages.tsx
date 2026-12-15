@@ -33,6 +33,7 @@ export function SettingsPages() {
   useEffect(() => {
     const root = body.current
     if (!root) return
+    /** Applies the search to the pages. */
     const run = () => setFound(applySearch(root, query))
     run()
     if (!query.trim()) return

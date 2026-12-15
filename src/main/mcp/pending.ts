@@ -14,12 +14,14 @@ const waiting = new Map<string, (choice: McpChoice) => void>()
 export function waitForChoice(askId: string, signal: AbortSignal): Promise<McpChoice | null> {
   return new Promise((resolve) => {
     if (signal.aborted) return resolve(null)
+    /** Settles the pending card with the choice, or null when it was dismissed. */
     const finish = (choice: McpChoice | null) => {
       clearTimeout(timer)
       signal.removeEventListener('abort', stop)
       waiting.delete(askId)
       resolve(choice)
     }
+    /** Settles the pending card as dismissed. */
     const stop = () => finish(null)
     const timer = setTimeout(() => finish('no'), MCP_ASK_MINUTES * 60_000)
     signal.addEventListener('abort', stop, { once: true })

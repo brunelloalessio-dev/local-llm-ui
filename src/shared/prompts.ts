@@ -108,6 +108,7 @@ export function normalizePrompts(value: unknown): SavedPrompt[] {
 export function filterPrompts(prompts: SavedPrompt[], query: string): SavedPrompt[] {
   const needle = query.trim().toLocaleLowerCase('it')
   if (!needle) return prompts
+  /** Sort key of a prompt: 0 when the name starts with the search, then the weaker matches. */
   const rank = (prompt: SavedPrompt): number => {
     const name = prompt.nome.toLocaleLowerCase('it')
     if (name.startsWith(needle)) return 0

@@ -110,6 +110,7 @@ function setLevel(body: Record<string, unknown>, caller: Caller): Done {
   const conversation = getConversation(boundedText(body.conversationId, 80))
   const wanted: CodingLevel = codingLevel(body.livello)
   if (!conversation?.repoId) return { ok: false, state: snapshot(caller) }
+  /** Position of a permission level in the order from strictest to loosest. */
   const rank = (level: CodingLevel | undefined) => CODING_LEVELS.indexOf(level ?? 'ask')
   if (caller.remoto && rank(wanted) > rank(conversation.codingLevel))
     return { ok: false, error: computerTexts().coding.header.levelPhone, state: snapshot(caller) }

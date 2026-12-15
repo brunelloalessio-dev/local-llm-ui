@@ -90,6 +90,7 @@ export function geocodeUrl(place: string, language: string): string {
 export function placeFrom(data: unknown, asked: string): Place | null {
   const results = isObject(data) && Array.isArray(data.results) ? data.results.filter(isObject) : []
   const hint = asked.split(',').slice(1).join(' ').trim().toLowerCase()
+  /** The place name of a geocoding result. */
   const areaOf = (item: Record<string, unknown>) =>
     [oneLine(item.admin1, 80), oneLine(item.country, 80)].filter(Boolean).join(', ')
   const chosen = (hint && results.find((item) => areaOf(item).toLowerCase().includes(hint))) || results[0]

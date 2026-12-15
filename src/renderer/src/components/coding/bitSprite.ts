@@ -230,6 +230,7 @@ export function drawBit(st: BitState, spawn: Spawn): { grid: Grid; opacity: numb
   fill(g, 12, BIT_H - 2, 10, 1, 'h')
   const { ox, oy } = placeOf(st)
   const view = st.age < 6 ? ['right', 'back', 'left', 'front', 'right', 'front'][st.age] : 'front'
+  /** Paints one pixel of the sprite, relative to its origin. */
   const at = (x: number, y: number, c: string) => put(g, ox + x, oy + y, c)
   stamp(g, ox, oy, GHOST)
   stamp(g, ox, oy + 12, HEM[Math.floor(st.f / 2) % 2])

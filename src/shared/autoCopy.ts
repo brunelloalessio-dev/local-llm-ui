@@ -35,6 +35,7 @@ function storedName(name: string): string {
  * @example copyFileName(new Date(2026, 11, 9)) // 'fioca-chat-2026-12-09.json'
  */
 export function copyFileName(when: Date): string {
+  /** Two digits, with a leading zero. */
   const pad = (n: number) => String(n).padStart(2, '0')
   return `fioca-chat-${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}.json`
 }

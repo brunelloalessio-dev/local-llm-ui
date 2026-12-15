@@ -70,6 +70,7 @@ export function parseDecisions(raw: string, now: number): ChatDecisions | null {
  */
 export function savedDecisions(value: unknown): ChatDecisions | undefined {
   if (!isObject(value) || typeof value.at !== 'number') return undefined
+  /** The items as a list, or an empty one when they are not a list. */
   const list = (items: unknown) =>
     Array.isArray(items)
       ? items

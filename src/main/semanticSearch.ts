@@ -174,13 +174,16 @@ export async function searchByMeaning(query: unknown): Promise<MeaningResult> {
  * @returns the two sizes
  */
 async function memoryNow(root: string): Promise<{ loaded: number; embedder: number }> {
+  /** Reads the list of one Ollama endpoint (`/api/ps`, `/api/tags`). */
   const read = async (path: string): Promise<unknown[]> => {
     const response = await fetch(`${root}${path}`, { signal: AbortSignal.timeout(2500) })
     const body: unknown = response.ok ? await response.json() : null
     return isObject(body) && Array.isArray(body.models) ? body.models : []
   }
   const [running, installed] = await Promise.all([read('/api/ps'), read('/api/tags')])
+  /** Name of a model entry, or an empty string. */
   const nameOf = (model: unknown) => (isObject(model) ? String(model.name ?? model.model ?? '') : '')
+  /** A numeric field of a model entry, or 0. */
   const sizeOf = (model: unknown, key: string) => (isObject(model) && typeof model[key] === 'number' ? model[key] : 0)
   const loaded = running.reduce<number>((sum, model) => sum + (sizeOf(model, 'size_vram') || sizeOf(model, 'size')), 0)
   const embedder = installed.find((model) => nameOf(model).startsWith(EMBEDDING_MODEL))

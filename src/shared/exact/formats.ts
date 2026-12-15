@@ -100,6 +100,7 @@ function checkCsv(text: string): FormatAnswer {
 /** Markdown table: header, separator line and the same number of cells on every row. */
 function checkMarkdownTable(text: string): FormatAnswer {
   const lines = text.split(/\r?\n/).filter((line) => line.trim())
+  /** The cells of a table row. */
   const cells = (line: string) =>
     line
       .trim()

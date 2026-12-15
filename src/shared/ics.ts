@@ -182,6 +182,7 @@ function zoneOffset(timeZone: string, utc: number): number | null {
       minute: '2-digit',
       second: '2-digit'
     }).formatToParts(new Date(utc))
+    /** The number of one date part. */
     const pick = (type: string): number => Number(parts.find((part) => part.type === type)?.value)
     const asUtc = Date.UTC(
       pick('year'),
@@ -247,6 +248,7 @@ function parseWhen(value: string, params: string): ParsedWhen | null {
     if (number === null) return null
     return { day: number, time: `${match[4]}:${match[5]}`, allDay: false }
   }
+  /** Two digits, with a leading zero. */
   const pad = (n: number): string => String(n).padStart(2, '0')
   return {
     day: localDay(moment),
@@ -492,6 +494,7 @@ export function icsForEvent(event: EventProposal): string {
   if (event.allDay) {
     lines.push(`DTSTART;VALUE=DATE:${compactDay(event.start)}`, `DTEND;VALUE=DATE:${nextCompactDay(event.end)}`)
   } else {
+    /** A local time as compact ICS text. */
     const clock = (value: string): string => `${compactDay(value)}T${value.slice(11, 16).replace(':', '')}00`
     lines.push(`DTSTART:${clock(event.start)}`, `DTEND:${clock(event.end)}`)
   }

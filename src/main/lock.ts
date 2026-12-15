@@ -66,11 +66,13 @@ async function unlock(): Promise<boolean> {
 
 /** Starts the checks: locked at start if the lock is on, then idle time, sleep and screen lock. */
 export function startLock(): void {
+  /** The lock rules from the current settings, read each time so changes apply at once. */
   const rules = () => getSettings()
   if (getSettings().lockOn && available()) locked = true
   setInterval(() => {
     if (!locked && available() && shouldLockForIdle(rules(), powerMonitor.getSystemIdleTime())) setLocked(true)
   }, CHECK_EVERY)
+  /** Locks when the computer goes to sleep, if the rules ask for it. */
   const onSleep = () => {
     if (available() && shouldLockOnSleep(rules())) setLocked(true)
   }
