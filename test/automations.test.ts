@@ -210,3 +210,21 @@ test('today’s digest becomes the first automation', () => {
     }
   }
 })
+
+test('the history of attempts is the computer’s: kept on save, cleaned on read', () => {
+  const base = normalizeAutomation({
+    id: 'a',
+    richiesta: 'x',
+    ora: '08:00',
+    giorni: [1],
+    attiva: true,
+    log: [
+      { at: 5, durationMs: 10, failed: true, preview: ' a\n b ' },
+      { at: 'x', durationMs: 1, failed: false, preview: '' }
+    ]
+  })!
+  assert.deepEqual(base.log, [{ at: 5, durationMs: 10, failed: true, preview: 'a b' }])
+  const saved = readyToSave({ ...base, log: [] }, base, at(7, 9))
+  assert.equal(saved.log?.length, 1)
+  assert.equal(readyToSave({ ...base, log: base.log }, undefined, at(7, 9)).log, undefined)
+})

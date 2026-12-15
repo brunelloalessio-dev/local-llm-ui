@@ -30,6 +30,7 @@ export {
   saveAutomation,
   recordOutcome,
   recordFolderSeen,
+  recordRun,
   recordSignature,
   recordNotes
 } from './storage/automations'

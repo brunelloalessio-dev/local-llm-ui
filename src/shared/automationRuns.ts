@@ -1,3 +1,5 @@
+import { RUN_PREVIEW_MAX, type RunRecord } from './automationLog'
+
 /** The little a chat needs to be listed as one run of an automation. */
 type RunSource = {
   id: string
@@ -9,7 +11,8 @@ type RunSource = {
 
 /** One run of an automation, as the history shows it. */
 export type RunLine = {
-  chatId: string
+  /** The chat to open. Missing when the attempt kept none, or it was deleted. */
+  chatId?: string
   /** When the run started. */
   at: number
   /** How long the answer took to write, in milliseconds. */
@@ -20,24 +23,28 @@ export type RunLine = {
   preview: string
 }
 
-/** How many characters of the answer the line keeps. */
-const PREVIEW = 110
-
 /**
- * The runs of an automation, newest first. They are read from the chats it wrote, so «Prova ora»
- * counts too; an attempt that failed and was retried leaves no chat and is not listed.
+ * The runs of an automation, newest first. They come from the history the computer keeps, so a
+ * failed attempt that was retried and a deleted chat still show. Chats written before the history
+ * existed, and runs made with «Prova ora», are added from the chats themselves.
  *
  * @param chats the chats on this computer
  * @param automationId which automation
+ * @param log the history kept with the automation
  * @param max how many runs to give back
  * @returns the runs, newest first
  * @example automationRuns([], 'digest') // []
  */
-export function automationRuns(chats: RunSource[], automationId: string, max = 10): RunLine[] {
-  return chats
-    .filter((chat) => chat.automationId === automationId)
-    .sort((left, right) => right.createdAt - left.createdAt)
-    .slice(0, max)
+export function automationRuns(chats: RunSource[], automationId: string, log: RunRecord[] = [], max = 10): RunLine[] {
+  const alive = new Set(chats.map((chat) => chat.id))
+  const known = new Set(log.map((record) => record.chatId))
+  const fromLog: RunLine[] = log.map((record) => ({
+    ...record,
+    // A deleted chat has nothing to open.
+    chatId: record.chatId && alive.has(record.chatId) ? record.chatId : undefined
+  }))
+  const fromChats: RunLine[] = chats
+    .filter((chat) => chat.automationId === automationId && !known.has(chat.id))
     .map((chat) => {
       const answer = [...chat.messages].reverse().find((message) => message.role === 'assistant')
       return {
@@ -45,9 +52,10 @@ export function automationRuns(chats: RunSource[], automationId: string, max = 1
         at: chat.createdAt,
         durationMs: Math.max(0, chat.updatedAt - chat.createdAt),
         failed: Boolean(answer?.error),
-        preview: (answer?.content ?? '').replace(/\s+/g, ' ').trim().slice(0, PREVIEW)
+        preview: (answer?.content ?? '').replace(/\s+/g, ' ').trim().slice(0, RUN_PREVIEW_MAX)
       }
     })
+  return [...fromLog, ...fromChats].sort((left, right) => right.at - left.at).slice(0, max)
 }
 
 /**

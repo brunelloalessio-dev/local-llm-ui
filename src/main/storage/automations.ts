@@ -8,6 +8,7 @@ import {
   digestTimeOf,
   type Automation
 } from '../../shared/automations'
+import { withRun, type RunRecord } from '../../shared/automationLog'
 import { data } from './state'
 import { persist } from './disk'
 import { MAX_AUTOMATIONS } from '../../shared/limits'
@@ -106,6 +107,17 @@ export function saveAutomation(value: unknown, now = new Date()): Automation | n
  */
 export function deleteAutomation(id: string): void {
   setAutomations(getAutomations().filter((item) => item.id !== id))
+  persist()
+}
+
+/**
+ * Adds one attempt to the history of an automation.
+ *
+ * @param id - which automation
+ * @param record - the attempt that just ended
+ */
+export function recordRun(id: string, record: RunRecord): void {
+  setAutomations(getAutomations().map((item) => (item.id === id ? { ...item, log: withRun(item.log, record) } : item)))
   persist()
 }
 

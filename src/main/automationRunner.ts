@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
 import { changeNote, runHistory } from '../shared/automationChange'
+import { RUN_PREVIEW_MAX } from '../shared/automationLog'
 import { notesNote } from '../shared/automationNotes'
 import {
   DIGEST_ID,
@@ -34,6 +35,7 @@ import {
   sortedConversations,
   saveConversation,
   recordOutcome,
+  recordRun,
   recordFolderSeen,
   noteExpiringChats
 } from './store'
@@ -200,6 +202,26 @@ function fingerprint(text: string): string {
 }
 
 /**
+ * Writes an attempt into the history of its automation, so it stays even if the chat is deleted
+ * or was never kept.
+ *
+ * @param automationId - which automation
+ * @param startedAt - when the attempt began, in milliseconds
+ * @param failed - it ended with an error
+ * @param chatId - the chat it wrote, if it stays in the list
+ * @param text - the answer, for the preview
+ */
+function logRun(automationId: string, startedAt: number, failed: boolean, chatId?: string, text = ''): void {
+  recordRun(automationId, {
+    at: startedAt,
+    durationMs: Math.max(0, Date.now() - startedAt),
+    failed,
+    ...(chatId ? { chatId } : {}),
+    preview: text.replace(/\s+/g, ' ').trim().slice(0, RUN_PREVIEW_MAX)
+  })
+}
+
+/**
  * Runs the automation that is waiting, if it is time and the model is free.
  * One at a time: the others get their turn in later rounds.
  *
@@ -225,6 +247,7 @@ export async function checkAutomations(
     const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal).catch((error) => {
       // Counted as an attempt, or the same error would come back every minute.
       recordOutcome(automation.id, newAttempt(automation, planned, now))
+      logRun(automation.id, Date.now(), true, undefined, error instanceof Error ? error.message : String(error))
       throw error
     })
     if (automation.folder && !fresh) {
@@ -240,11 +263,16 @@ export async function checkAutomations(
     saveConversation(chat)
     const attempt = newAttempt(automation, planned, now)
     recordOutcome(automation.id, attempt)
+    const startedAt = Date.now()
 
     await writeWithinTime(automation, chat, fresh?.text)
 
     const written = getConversation(chat.id)
     const answer = written?.messages.at(-1)
+    // A chat deleted while writing leaves no line: whoever removed it wanted it gone.
+    const retrying = Boolean(written && !(answer && !answer.error) && hasAttemptsLeft(attempt.tentativi))
+    if (written)
+      logRun(automation.id, startedAt, Boolean(answer?.error), retrying ? undefined : chat.id, answer?.content)
     // Deleted while writing: whoever removed it does not want it again in a quarter of an hour.
     if (!written || (answer && !answer.error)) {
       recordOutcome(automation.id, { ...attempt, fatto: true })

@@ -88,6 +88,9 @@ export const AUTOMATION_WARM_AHEAD_MS = 2 * 60_000
 /** Longest wait for a model loaded while a message is written: a big one takes a minute or two. */
 export const MODEL_WARM_TIMEOUT_MS = 3 * 60_000
 
+/** Most attempts an automation remembers in its history. */
+export const AUTOMATION_LOG_MAX = 30
+
 /** Most characters of the notes an automation keeps from one run to the next. */
 export const AUTOMATION_NOTES_MAX = 2000
 /** Longest name of a saved prompt. */

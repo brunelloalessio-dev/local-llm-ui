@@ -38,7 +38,31 @@ test('the runs of one automation come newest first, with duration, outcome and a
 test('only the most recent runs are kept, and a duration is short to read', () => {
   const many = Array.from({ length: 15 }, (_, index) => run(`r${index}`, 'x', index * 1000, 1000, 'ok'))
   assert.equal(automationRuns(many, 'x').length, 10)
-  assert.equal(automationRuns(many, 'x', 3)[0].chatId, 'r14')
+  assert.equal(automationRuns(many, 'x', [], 3)[0].chatId, 'r14')
   assert.equal(shortDuration(45_000), '45 s')
   assert.equal(shortDuration(200_000), '3 min')
+})
+
+test('the saved history keeps a failed attempt and a deleted chat, and adds chats it does not know', () => {
+  const log = [
+    { at: 1000, durationMs: 5000, failed: true, preview: 'retried' },
+    { at: 2000, durationMs: 9000, failed: false, chatId: 'gone', preview: 'deleted later' },
+    { at: 3000, durationMs: 4000, failed: false, chatId: 'kept', preview: 'fine' }
+  ]
+  const chats = [
+    { id: 'kept', automationId: 'x', createdAt: 3000, updatedAt: 7000, messages: [] },
+    { id: 'old', automationId: 'x', createdAt: 500, updatedAt: 900, messages: [] },
+    { id: 'other', automationId: 'y', createdAt: 4000, updatedAt: 4500, messages: [] }
+  ]
+  const lines = automationRuns(chats, 'x', log)
+  assert.deepEqual(
+    lines.map((line) => [line.at, line.chatId]),
+    [
+      [3000, 'kept'],
+      [2000, undefined],
+      [1000, undefined],
+      [500, 'old']
+    ]
+  )
+  assert.equal(lines[2].failed, true)
 })

@@ -13,6 +13,7 @@ import {
   PROCEDURE_ID_MAX
 } from './limits'
 import { oneLine, trimmedText } from './validate'
+import { readRunLog, type RunRecord } from './automationLog'
 import { isMonthDay, runsOn, type MonthDay } from './monthDay'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
@@ -53,6 +54,8 @@ export type Automation = {
    * the end of a run (tool `aggiorna_taccuino`); the person can read and change them in the sheet.
    */
   notes?: string
+  /** The last attempts, oldest first, kept by the computer: a failed attempt or a deleted chat stays here. */
+  log?: RunRecord[]
   /** The notes as they were before the last change, so that one step can be undone. Kept by the computer. */
   notesBefore?: string
 }
@@ -216,13 +219,15 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     String(previous.giorni) === String(next.giorni) &&
     previous.monthDay === next.monthDay
   const sameFolder = previous?.folder === next.folder
-  const { folderSeen: _writer, notesBefore: _before, answerSignature: _signature, ...rest } = next
+  const { folderSeen: _writer, notesBefore: _before, answerSignature: _signature, log: _log, ...rest } = next
   const notes = next.notes ?? ''
   const wasNotes = previous?.notes ?? ''
   return {
     ...rest,
     dal: sameSchedule ? previous.dal : now.getTime(),
     esito: previous?.esito,
+    // The history is the computer's: whoever writes the automation cannot change it.
+    ...(previous?.log?.length ? { log: previous.log } : {}),
     // The step back is the computer's: a change of the notes keeps what they said before.
     ...(notes !== wasNotes
       ? { notesBefore: wasNotes || previous?.notesBefore }
@@ -286,6 +291,7 @@ export function normalizeAutomation(value: unknown): Automation | null {
     esito: readOutcome(row.esito),
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
     ...(isMonthDay(row.monthDay) ? { monthDay: row.monthDay } : {}),
+    ...(readRunLog(row.log).length ? { log: readRunLog(row.log) } : {}),
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
