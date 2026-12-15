@@ -3,7 +3,7 @@
 // ! Only the window reaches this (IPC); it is not in `operations.ts`. The screen's picture is never kept:
 // ! the page stops the video track at once and keeps the sound, which stays in the page as the microphone does.
 import { release } from 'node:os'
-import { app, desktopCapturer, ipcMain, session, systemPreferences } from 'electron'
+import { app, BrowserWindow, desktopCapturer, ipcMain, session, systemPreferences, type WebFrameMain } from 'electron'
 import type { ComputerAudioStatus } from '../shared/types'
 
 /** How long a request from the window stays valid: enough for the page to ask the system. */
@@ -35,10 +35,24 @@ function armComputerAudio(): ComputerAudioStatus {
 
 ipcMain.handle('meeting:computer-audio', () => armComputerAudio())
 
+/**
+ * Whether a capture request comes from the page of one of Fioca's windows, not from anything else it shows.
+ *
+ * @param frame - the frame that asked
+ * @returns true for the main frame of a window
+ */
+function fromWindow(frame: WebFrameMain | null): boolean {
+  return BrowserWindow.getAllWindows().some(
+    (window) =>
+      window.webContents.mainFrame.processId === frame?.processId &&
+      window.webContents.mainFrame.routingId === frame?.routingId
+  )
+}
+
 void app.whenReady().then(() => {
-  session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
     // Without the window's request just before, nothing: no page may capture the screen by itself.
-    if (Date.now() > armedUntil) return callback({})
+    if (Date.now() > armedUntil || !fromWindow(request.frame)) return callback({})
     armedUntil = 0
     desktopCapturer
       .getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })

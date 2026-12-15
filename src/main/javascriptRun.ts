@@ -74,7 +74,8 @@ export async function runJavaScript(code: string, timeoutMs: number): Promise<Co
   runtime.setMemoryLimit(MEMORY_BYTES)
   runtime.setMaxStackSize(STACK_BYTES)
   // The engine asks this every so often: true stops the script, even inside an endless loop.
-  runtime.setInterruptHandler(() => Date.now() > deadline)
+  let interrupted = false
+  runtime.setInterruptHandler(() => (interrupted ||= Date.now() > deadline))
   const context = runtime.newContext()
   let out = ''
   let err = ''
@@ -103,7 +104,8 @@ export async function runJavaScript(code: string, timeoutMs: number): Promise<Co
   }
   context.dispose()
   runtime.dispose()
-  const timedOut = Date.now() > deadline
+  // * Stopped by the engine, not merely finished a little late.
+  const timedOut = interrupted
   return {
     output: cutOutput(out.trimEnd()),
     error: cutOutput(err.trimEnd()),

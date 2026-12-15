@@ -50,15 +50,35 @@ export async function startRecording(
   onLimit: () => void,
   withComputer = false
 ): Promise<{ recording: Recording; computer: ComputerSound }> {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    // Echo cancellation also keeps the speakers out of the microphone: the call is recorded once.
-    audio: { echoCancellation: true, noiseSuppression: true }
-  })
+  // ! The computer's sound first: the system grants a capture only right after the click.
   const extra = withComputer ? await computerSound() : null
-  const context = new AudioContext()
-  const sources = [stream, ...(extra && 'stream' in extra ? [extra.stream] : [])].map((one) =>
-    context.createMediaStreamSource(one)
-  )
+  /** Switches off what was opened when something after it fails. */
+  const stopExtra = () => {
+    if (extra && 'stream' in extra) extra.stream.getTracks().forEach((track) => track.stop())
+  }
+  let stream: MediaStream
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      // Echo cancellation also keeps the speakers out of the microphone: the call is recorded once.
+      audio: { echoCancellation: true, noiseSuppression: true }
+    })
+  } catch (error) {
+    stopExtra()
+    throw error
+  }
+  let context: AudioContext
+  let sources: MediaStreamAudioSourceNode[]
+  try {
+    context = new AudioContext()
+    const audio = context
+    sources = [stream, ...(extra && 'stream' in extra ? [extra.stream] : [])].map((one) =>
+      audio.createMediaStreamSource(one)
+    )
+  } catch (error) {
+    stream.getTracks().forEach((track) => track.stop())
+    stopExtra()
+    throw error
+  }
   // A script processor is old but needs no extra file, which the page's rules would not allow.
   const processor = context.createScriptProcessor(4096, 1, 1)
   const mute = context.createGain()
@@ -86,7 +106,7 @@ export async function startRecording(
     processor.disconnect()
     for (const source of sources) source.disconnect()
     stream.getTracks().forEach((track) => track.stop())
-    if (extra && 'stream' in extra) extra.stream.getTracks().forEach((track) => track.stop())
+    stopExtra()
     void context.close()
   }
   return {

@@ -58,6 +58,8 @@ export async function decideEvent(
     .filter(({ index }) => events[index].state === 'proposed')
     .map(({ index, repeat }) => ({ index, proposal: finalProposal(events[index], events[0], repeat, picked) }))
   if (choice === 'no') return save(conversationId, messageId, [], true)
+  // ! «Add» with nothing ticked (a wrong request) writes nothing and drops nothing: the card stays.
+  if (!chosen.length) return { ok: true }
   if (locked) return { ok: false, errore: lockedMessage }
   if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }
   if (writing.has(messageId)) return { ok: true }

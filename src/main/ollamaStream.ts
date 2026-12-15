@@ -228,7 +228,10 @@ function bodyAt(body: Record<string, unknown>, stage: CallStage): Record<string,
   if (stage === 0) return body
   if (stage === 1) return { ...body, think: true }
   const { tools: _dropped, ...rest } = body
-  const messages = [...(body.messages as unknown[]), { role: 'system', content: NO_TOOLS_NOTE }]
+  // ! At the end of the last message, as the time is: some templates refuse a system message after the first.
+  const messages = [...(body.messages as { role: string; content: string }[])]
+  const last = messages.at(-1)
+  if (last) messages[messages.length - 1] = { ...last, content: `${last.content}\n\n[${NO_TOOLS_NOTE}]` }
   return { ...rest, messages }
 }
 
