@@ -15,6 +15,8 @@ test('a figure the document does not hold is named under the answer', async ({ f
     mimeType: 'text/plain',
     buffer: Buffer.from('Premio annuo 480 euro, scadenza 15/03/2027.')
   })
+  // The file is read before it can go with the message.
+  await expect(window.getByRole('button', { name: 'Togli polizza.txt' })).toBeVisible()
   ollama.replies.push('Il premio è di 1.250 euro e scade il 15 marzo 2027.')
   await box.fill('Quanto pago?')
   await box.press('Enter')
