@@ -400,7 +400,8 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     ragionato: message.ragionato,
     error: message.error,
     modello: message.modello,
-    translatedTo: message.translatedTo
+    // Only on a translation: an answer that is not one keeps the shape it always had on disk.
+    ...(message.translatedTo ? { translatedTo: message.translatedTo } : {})
   }
   message.versioni = message.versioni.map((version, at) => (at === index ? current : version))
   Object.assign(message, {
