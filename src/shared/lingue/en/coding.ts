@@ -135,5 +135,6 @@ export const coding: typeof model = {
     planMode: 'You are in Plan mode: you cannot change anything. Write the plan and stop.',
     editArgs: 'percorso, trova and sostituisci are needed.',
     tooLong: 'The content is too long for one step.'
-  }
+  },
+  unwritten: 'No file was written this time, even though the reply says so.'
 }

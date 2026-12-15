@@ -66,6 +66,7 @@ export function messageView(message: UiMessage, view: number): UiMessage {
     error: picked.error,
     modello: picked.modello,
     translatedTo: picked.translatedTo,
+    unwritten: picked.unwritten,
     seguiti: undefined,
     memoria: undefined
   }

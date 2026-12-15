@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Ricerca per significato da sola:** l'indice delle chat si prepara quando Fioca non sta scrivendo e c'è posto in memoria, così una ricerca nelle chat passate trova anche per significato senza aver aperto prima «Per significato». Il modello piccolo non si scarica, e non parte mentre una risposta è in corso.
+- **Coding, se dice di aver scritto e non l'ha fatto:** sotto la risposta compare una riga quando parla di un file cambiato e in quel giro non ne è stato scritto nessuno.
 - **Coding, «Torna a qui» non spegne più la finestra:** confermare il ritorno lasciava la finestra nera; ora resta accesa e il registro mostra i passi annullati.
 - **Coding, istruzioni della repo:** quando aggiungi una repo che ha un `AGENTS.md`, un `CLAUDE.md` o un `.github/copilot-instructions.md`, Fioca te lo mostra e chiede se usarlo come note della repo; lo stesso da **Note e controllo…** con **Prendi da AGENTS.md**.
 - **Coding, «Torna a qui»:** nel registro delle azioni, accanto a un passo, rimette in un colpo com'erano i file cambiati dopo, dal più recente; dice prima quali file tornano e quali comandi non si annullano, e si ferma su un file che hai cambiato tu.

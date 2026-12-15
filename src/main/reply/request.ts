@@ -98,7 +98,8 @@ export function requestVersions(input: ReplyVersion[] | undefined): ReplyVersion
       ragionato: typeof item.ragionato === 'number' && item.ragionato > 0 ? Math.round(item.ragionato) : undefined,
       error,
       modello: typeof item.modello === 'string' ? item.modello.slice(0, 120) : undefined,
-      translatedTo: TRANSLATE_TARGETS.find((language) => language === item.translatedTo)
+      translatedTo: TRANSLATE_TARGETS.find((language) => language === item.translatedTo),
+      unwritten: item.unwritten === true ? true : undefined
     })
     if (out.length === 2) break
   }

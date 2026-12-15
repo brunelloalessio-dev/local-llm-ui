@@ -59,6 +59,8 @@ export type Live = {
   system: string
   /** The repository of a coding chat and what may happen in it, or null in an ordinary chat. */
   coding: Pick<CodingContext, 'repo' | 'fromWindow' | 'canChange' | 'plan'> | null
+  /** How many coding steps the chat had when this reply started. Later ones belong to this turn. */
+  logFrom: number
   /** Removes the abort listener. A no-op until the listener is attached. */
   detach: () => void
 }
@@ -117,6 +119,7 @@ export function startLive(
     status: null,
     system: '',
     coding: null,
+    logFrom: conversation.codingLog?.length ?? 0,
     detach: () => undefined
   }
 }

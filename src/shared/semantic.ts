@@ -118,3 +118,27 @@ export function roomBeside(loaded: number, embedder: number, total: number): boo
   if (!(embedder > 0) || !(total > 0) || !(loaded >= 0)) return false
   return loaded + embedder * 1.5 <= total * MEANING_MEMORY_SHARE
 }
+
+/** One chat as the index remembers it: its id and the moment the numbers were made from. */
+export type IndexStamp = { id: string; updatedAt: number }
+
+/**
+ * Which chats need new numbers, and which numbers belong to chats that are gone.
+ * A chat with nothing to say is left as it is: there is no text to turn into numbers.
+ *
+ * @param chats - the chats to keep, with the text that would be indexed
+ * @param known - what the index already holds
+ * @returns the ids to remake and the ids to forget
+ * @example meaningIndexWork([{ id: 'a', updatedAt: 2, text: 'x' }], [{ id: 'a', updatedAt: 1 }])
+ */
+export function meaningIndexWork(
+  chats: { id: string; updatedAt: number; text: string }[],
+  known: IndexStamp[]
+): { embed: string[]; drop: string[] } {
+  const live = new Set(chats.map((chat) => chat.id))
+  const knownAt = new Map(known.map((entry) => [entry.id, entry.updatedAt]))
+  return {
+    embed: chats.filter((chat) => chat.text && knownAt.get(chat.id) !== chat.updatedAt).map((chat) => chat.id),
+    drop: known.filter((entry) => !live.has(entry.id)).map((entry) => entry.id)
+  }
+}

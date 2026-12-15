@@ -72,7 +72,8 @@ function replyVersions(value: unknown): ReplyVersion[] | undefined {
       plan: cleanPlan(row.plan),
       ragionato: seconds(row.ragionato),
       error,
-      modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined
+      modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
+      unwritten: row.unwritten === true ? true : undefined
     })
     if (out.length === 2) break
   }
@@ -119,6 +120,7 @@ function uiMessage(value: unknown): UiMessage | null {
     memoria: row.memoria,
     versioni: replyVersions(row.versioni),
     modello: typeof row.modello === 'string' ? row.modello.slice(0, 120) : undefined,
+    unwritten: row.role === 'assistant' && row.unwritten === true ? true : undefined,
     procedure: procedureOn(row.procedure),
     // Only an answer carries a vote, and only one of the two known marks.
     starred: row.starred === true ? true : undefined,

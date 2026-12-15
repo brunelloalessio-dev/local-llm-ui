@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { claimsFileChange, turnWroteFiles } from '../src/shared/codingClaim'
+
+test('a finished file change is noticed, in Italian and in English', () => {
+  for (const text of [
+    'Ho aggiunto src/a.ts',
+    "I've added the helper.",
+    'I added a test',
+    'I have updated the map',
+    'Ho modificato il tipo e ho creato il file.',
+    'Ho aggiunto il file.\nNon ho toccato gli altri.'
+  ])
+    assert.equal(claimsFileChange(text), true, text)
+})
+
+test('a denial, a plan and an explanation are not a file change', () => {
+  for (const text of [
+    'Non ho aggiunto niente.',
+    "Non l'ho modificato.",
+    "I didn't change it, I only read the file.",
+    "I haven't updated it.",
+    'Potrei aggiungere un file.',
+    'Aggiungerei il controllo.',
+    'Ho letto il file e ho scritto una spiegazione.',
+    'I wrote an explanation of the function.',
+    '```\nho aggiunto src/a.ts\n```\nNiente da cambiare.'
+  ])
+    assert.equal(claimsFileChange(text), false, text)
+})
+
+test('only a file step that succeeded counts as a write', () => {
+  assert.equal(turnWroteFiles([{ kind: 'edit', ok: true }]), true)
+  assert.equal(turnWroteFiles([{ kind: 'write', ok: false }]), false)
+  assert.equal(turnWroteFiles([{ kind: 'command', ok: true }]), false)
+  assert.equal(turnWroteFiles([]), false)
+})

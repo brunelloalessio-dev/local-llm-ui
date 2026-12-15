@@ -25,6 +25,7 @@ import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
 import { CodingAskCard } from '../coding/CodingAskCard'
 import { useAnswerView } from './useAnswerView'
+import { UnwrittenNote } from './UnwrittenNote'
 import { WorkLog } from './WorkLog'
 
 /**
@@ -43,6 +44,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {shown.plan && <PlanList plan={shown.plan} running={streaming && latest} />}
         <WorkLog shown={shown} running={streaming && latest} />
         {shown.content && <AnswerText messageId={message.id} text={shown.content} streaming={streaming && latest} />}
+        <UnwrittenNote />
         {/* Sources show once the answer is over: before that they would move at every line. */}
         {!(streaming && latest) && <Sources message={shown} />}
         <ErrorCard />

@@ -36,6 +36,8 @@ export type ReplyVersion = {
   modello?: string
   /** The language it was translated into by «Traduci». ! Stored on disk and sent: the name does not change. */
   translatedTo?: string
+  /** The answer said a file was changed, and that turn wrote none. */
+  unwritten?: true
 }
 
 /** A message as shown on screen. */
@@ -97,6 +99,8 @@ export type UiMessage = {
   versioni?: ReplyVersion[]
   /** The language this answer was translated into by «Traduci»: it can be set beside the original. */
   translatedTo?: string
+  /** The answer said a file was changed, and this turn wrote none. Coding chats only. */
+  unwritten?: true
   /** Model that wrote the answer. */
   modello?: string
   /** What the person thought of this answer; kept only on this computer, never sent anywhere. */

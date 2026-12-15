@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chatEmbeddingText, cosine, isEmbeddingModel, rankByMeaning, readEmbeddings } from '../src/shared/semantic'
+import {
+  chatEmbeddingText,
+  cosine,
+  isEmbeddingModel,
+  meaningIndexWork,
+  rankByMeaning,
+  readEmbeddings
+} from '../src/shared/semantic'
 
 test('cosine is 1 for the same direction and 0 when it cannot be told', () => {
   assert.equal(Math.round(cosine([1, 2], [2, 4]) * 1000) / 1000, 1)
@@ -37,6 +44,25 @@ test('the name and the start of an attached document stand for the chat', () => 
     messages: [{ content: 'Guarda', documenti: [{ nome: 'contratto.pdf', testo: 'affitto   mensile di 700 euro' }] }]
   })
   assert.match(text, /contratto\.pdf: affitto mensile di 700 euro/)
+})
+
+test('the index is remade only for chats that changed and still have something to say', () => {
+  const work = meaningIndexWork(
+    [
+      { id: 'same', updatedAt: 1, text: 'resta' },
+      { id: 'moved', updatedAt: 3, text: 'nuovo' },
+      { id: 'empty', updatedAt: 4, text: '' },
+      { id: 'fresh', updatedAt: 5, text: 'prima volta' }
+    ],
+    [
+      { id: 'same', updatedAt: 1 },
+      { id: 'moved', updatedAt: 2 },
+      { id: 'gone', updatedAt: 1 },
+      { id: 'empty', updatedAt: 1 }
+    ]
+  )
+  assert.deepEqual(work.embed, ['moved', 'fresh'])
+  assert.deepEqual(work.drop, ['gone'])
 })
 
 test('search-only models are not offered to chat with, the others are', () => {

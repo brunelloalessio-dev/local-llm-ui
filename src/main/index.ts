@@ -44,6 +44,7 @@ import { savedBounds, saveBounds } from './windowBounds'
 import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
+import { startMeaningIndex } from './semanticIdle'
 import { recoverUnfinished, saveBeforeQuit } from './reply/unfinished'
 import { startAutomations, type Finished } from './automationRunner'
 import { startTelegram } from './bot/telegram'
@@ -305,6 +306,7 @@ app.whenReady().then(() => {
   startAutomations(notifyFinished)
   startTelegram()
   startAutoCopy()
+  startMeaningIndex()
   startTimers(notifyTimer)
   subscribe(notifyLongReply)
   quickChoice = getSettings().quickShortcut

@@ -160,5 +160,6 @@ export const coding = {
     planMode: 'Sei in modalità Piano: non puoi cambiare niente. Scrivi il piano e fermati.',
     editArgs: 'Servono percorso, trova e sostituisci.',
     tooLong: 'Il contenuto è troppo lungo per un solo passo.'
-  }
+  },
+  unwritten: 'Nessun file è stato scritto in questo giro, anche se la risposta dice di sì.'
 }

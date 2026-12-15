@@ -33,6 +33,7 @@ import { finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './pl
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
+import { markUnwrittenClaim } from './unwrittenClaim'
 import { finishError, aborted, markStopped } from './outcome'
 import { computerTexts } from '../language'
 import { recordError } from '../errorLog'
@@ -374,6 +375,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
   if (!live.draft.paused) finishPlan(live.draft)
   live.draft.content = withoutPlanText(live.draft.content)
+  markUnwrittenClaim(live)
   live.conversation.transcript.push({
     role: 'assistant',
     content: withoutPlanText(result.content),
@@ -474,6 +476,7 @@ async function closeFromScreen(live: Live): Promise<void> {
   }
   live.detach()
   if (!visible.paused) finishPlan(visible)
+  markUnwrittenClaim(live)
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })

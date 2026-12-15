@@ -233,6 +233,12 @@ export const SEMANTIC_QUERY_MAX = 300
  * by meaning during a reply: above it, loading the small model could push the chat model out.
  */
 export const MEANING_MEMORY_SHARE = 0.7
+/**
+ * How long after Fioca opens before the search-by-meaning index is prepared, so startup stays quiet.
+ * Then how often it is brought up to date, and only while nothing is being written.
+ */
+export const SEMANTIC_IDLE_DELAY_MS = 3 * 60_000
+export const SEMANTIC_IDLE_EVERY_MS = 15 * 60_000
 /** Largest audio file the window may send to be transcribed. */
 export const AUDIO_MAX = 200 * 1024 * 1024
 /** Audio files transcribed in one pass over a folder; the others wait for the next pass. */

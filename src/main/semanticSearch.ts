@@ -11,6 +11,7 @@ import {
   chatEmbeddingText,
   DOCUMENT_PREFIX,
   EMBEDDING_MODEL,
+  meaningIndexWork,
   QUERY_PREFIX,
   rankByMeaning,
   readEmbeddings,
@@ -19,7 +20,7 @@ import {
 import { boundedText, isObject } from '../shared/validate'
 import { replyInProgress } from './chat'
 import { getSettings, sortedConversations } from './store'
-import { currentKey, fileText } from './storage/dataKey'
+import { currentKey, fileText, isLocked } from './storage/dataKey'
 import { openJson } from './storage/sealing'
 
 /** What the window gets back: the ids of the chats, or why there is nothing. */
@@ -108,6 +109,11 @@ async function bringIndexUpToDate(root: string): Promise<boolean> {
     .map((chat) => ({ chat, text: chatEmbeddingText(chat) }))
     .filter((item) => item.text)
   for (let from = 0; from < stale.length; from += SEMANTIC_BATCH) {
+    // A reply started: keep what is already done and stop, so the chat model is not pushed out.
+    if (replyInProgress()) {
+      save()
+      return false
+    }
     const batch = stale.slice(from, from + SEMANTIC_BATCH)
     const vectors = await embed(
       root,
@@ -221,8 +227,8 @@ export async function meaningDuringReply(query: string): Promise<string[]> {
 }
 
 /**
- * Forgets every number, so the next search by meaning makes them again, with the documents attached
- * to old chats too. Nothing is asked of the model now: it happens at the next search.
+ * Forgets every number, so they are made again, with the documents attached to old chats too.
+ * Nothing is asked of the model now: the next search, or the idle refresh, makes them.
  *
  * @returns false when the index is being made right now
  */
@@ -252,6 +258,42 @@ export function forgetChatMeaning(id: string): void {
   if (!(id in current())) return
   delete current()[id]
   save()
+}
+
+/**
+ * Brings the index up to date while nothing is being written. It does not download the small model,
+ * and it does not start when that model would not fit beside what is already in memory. With the
+ * phrase missing nothing is written. Ollama on another computer is left alone: its free memory
+ * cannot be known from here.
+ *
+ * @returns nothing
+ */
+export async function refreshMeaningIndex(): Promise<void> {
+  if (replyInProgress() || isLocked() || building) return
+  const settings = getSettings()
+  if (settings.provider === 'openai' || externalService(settings, EMBEDDING_MODEL)) return
+  const root = settings.ollamaUrl.replace(/\/+$/, '')
+  if (!isLocalOllama(root)) return
+  const chats = sortedConversations().filter((chat) => !chat.temporary)
+  const known = current()
+  const work = meaningIndexWork(
+    chats.map((chat) => ({ id: chat.id, updatedAt: chat.updatedAt, text: chatEmbeddingText(chat) })),
+    Object.entries(known).map(([id, entry]) => ({ id, updatedAt: entry.updatedAt }))
+  )
+  if (!work.embed.length && !work.drop.length) return
+  if (work.embed.length) {
+    try {
+      const { loaded, embedder } = await memoryNow(root)
+      if (replyInProgress() || !roomBeside(loaded, embedder, totalmem())) return
+    } catch {
+      return
+    }
+  }
+  // A search started in the meantime shares this pass: one build at a time.
+  building ??= bringIndexUpToDate(root).finally(() => {
+    building = null
+  })
+  await building
 }
 
 // ! Window only: it deletes a file of this computer, so it is not in `operations.ts`.
