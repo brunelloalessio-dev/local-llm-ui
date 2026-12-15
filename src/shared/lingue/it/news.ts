@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.13.0',
+      lines: [
+        { icon: 'search', text: 'Dal menu del modello, «Scarica un modello…»: l’elenco consigliato e l’avanzamento.' },
+        {
+          icon: 'bell',
+          text: '«Metti dentista e palestra»: più eventi nella stessa scheda, ognuno con la sua spunta.'
+        },
+        { icon: 'quick', text: 'Le riunioni online si registrano con l’audio del computer, non solo il microfono.' },
+        { icon: 'steps', text: '«Esegui» anche per JavaScript, chiuso dentro Fioca senza rete né file.' }
+      ]
+    },
+    {
       v: '2.12.0',
       lines: [
         {

@@ -5,6 +5,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.13.0',
+      lines: [
+        { icon: 'search', text: 'From the model menu, «Download a model…»: the suggested list and the progress.' },
+        { icon: 'bell', text: '«Add dentist and gym»: more events on the same card, each with its own tick.' },
+        { icon: 'quick', text: 'Online meetings are recorded with the computer sound, not only the microphone.' },
+        { icon: 'steps', text: '«Run» works for JavaScript too, closed inside Fioca with no network or files.' }
+      ]
+    },
+    {
       v: '2.12.0',
       lines: [
         { icon: 'timer', text: 'Automations once a month: on the 5th, on the last day or on the first working day.' },

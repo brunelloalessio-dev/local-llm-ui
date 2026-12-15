@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## 2.13.0 — in preparazione
+## 2.13.0 — 2026-12-15
 
 - **Pagina `/rapido` per la schermata Home:** su iPhone, un campo con tre tasti: **Chiedi**, **Riassumi** e **Traduci**; la risposta compare sulla pagina e **Apri la chat** la porta in Fioca.
 - **Citazioni cliccabili:** in un PDF la pagina citata («[pagina 2]») diventa un chip «p. 2»; un clic apre il PDF a quella pagina (solo nella finestra del computer).
