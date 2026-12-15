@@ -1,10 +1,13 @@
-import { memo, useMemo } from 'react'
+import { memo, useContext, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CodeBlock } from './CodeBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
+import { CitationChip } from './CitationChip'
+import { CitationContext } from './citations'
+import { linkPageCitations, pageOfHref } from '../../../../shared/pageCitations'
 
 // A node of the HTML tree handed over by rehype, reduced to what is read here.
 type HastNode = {
@@ -54,6 +57,7 @@ function wordByWord() {
 
 /**
  * An answer written in Markdown. Links open outside the app and remote images are not loaded.
+ * «[pagina N]» is a button when a `CitationContext` can open that page.
  * Thanks to `memo`, each arriving word redraws only the answer in progress, not the whole chat.
  *
  * @param props.text the Markdown
@@ -62,6 +66,7 @@ function wordByWord() {
  */
 export const MarkdownView = memo(function MarkdownView({ text, streaming }: { text: string; streaming?: boolean }) {
   const labels = useLanguage().testi.chat
+  const cite = useContext(CitationContext)
   // ! These are used as component types: new ones at every word would build the tables and
   // ! blocks again from scratch, losing their scroll and replaying the fade.
   const components = useMemo<Components>(
@@ -115,6 +120,9 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
         )
       },
       a({ href, children }) {
+        const page = pageOfHref(href)
+        // Without a file to open the citation is never turned into a link: it stays as written.
+        if (page !== null && cite) return <CitationChip page={page} onOpen={cite} />
         return (
           <a
             href={href}
@@ -128,14 +136,15 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
         )
       }
     }),
-    [streaming, labels]
+    [streaming, labels, cite]
   )
+  const linked = useMemo(() => (cite ? linkPageCitations(text) : text), [cite, text])
   return (
     <div
       className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}
     >
       <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={streaming ? [wordByWord] : []} components={components}>
-        {text}
+        {linked}
       </ReactMarkdown>
     </div>
   )

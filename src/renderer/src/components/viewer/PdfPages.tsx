@@ -14,11 +14,12 @@ const PAGE_SIDE = 2200
  * The pages of a PDF, one at a time.
  *
  * @param props.data the bytes of the file
+ * @param props.startPage the page to open at (1 when missing; the last one if the file is shorter)
  * @returns the page with the arrows to turn it
  */
-export function PdfPages({ data }: { data: Uint8Array }) {
+export function PdfPages({ data, startPage }: { data: Uint8Array; startPage?: number }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(startPage ?? 1)
   const [broken, setBroken] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const labels = useLanguage().testi.chat.viewer
@@ -26,7 +27,14 @@ export function PdfPages({ data }: { data: Uint8Array }) {
   useEffect(() => {
     // pdf.js takes the buffer for itself: it gets a copy.
     const loading = getDocument({ data: data.slice() })
-    loading.promise.then(setPdf, () => setBroken(true))
+    loading.promise.then(
+      (loaded) => {
+        setPdf(loaded)
+        // A citation may name a page the file does not have: the last one is the nearest.
+        setPage((current) => Math.min(current, loaded.numPages))
+      },
+      () => setBroken(true)
+    )
     return () => void loading.destroy()
   }, [data])
 

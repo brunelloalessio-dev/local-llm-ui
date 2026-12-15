@@ -183,7 +183,11 @@ export const chat = {
     show: 'Mostra nella cartella',
     gone: 'Il file non è più dov’era.',
     textOnly: 'Questo è il testo che Fioca ha letto dal file.',
-    broken: 'Non riesco a disegnare questo PDF.'
+    broken: 'Non riesco a disegnare questo PDF.',
+    /** @param page The page a citation names. */
+    pageShort: (page: number) => `p. ${page}`,
+    /** @param page The page a citation names. */
+    openAtPage: (page: number) => `Apri il PDF a pagina ${page}`
   },
   picture: 'Immagine',
   sources: 'Fonti',

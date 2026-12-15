@@ -15,7 +15,7 @@ import { ContinueReply } from './ContinueReply'
 import { ErrorCard } from './ErrorCard'
 import { FeedbackReasons } from './FeedbackReasons'
 import { FollowUps } from './FollowUps'
-import { MarkdownView } from './MarkdownView'
+import { AnswerText } from './AnswerText'
 import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
@@ -41,7 +41,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
       <article data-risposta className="msg-in text-base leading-8 md:text-ui">
         {shown.plan && <PlanList plan={shown.plan} running={streaming && latest} />}
         <WorkLog shown={shown} running={streaming && latest} />
-        {shown.content && <MarkdownView text={shown.content} streaming={streaming && latest} />}
+        {shown.content && <AnswerText messageId={message.id} text={shown.content} streaming={streaming && latest} />}
         {/* Sources show once the answer is over: before that they would move at every line. */}
         {!(streaming && latest) && <Sources message={shown} />}
         <ErrorCard />

@@ -7,7 +7,7 @@ import { PdfPages } from './PdfPages'
 import { ViewerFrame } from './ViewerFrame'
 
 /** Which attachment of which message. */
-export type AttachmentPlace = { messageId: string; index: number; doc: Attachment }
+export type AttachmentPlace = { messageId: string; index: number; doc: Attachment; page?: number }
 
 /**
  * One document of a message: the pages of a PDF still on the computer, otherwise the text Fioca read.
@@ -54,7 +54,7 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
         </div>
       )}
       {pages ? (
-        <PdfPages data={pages} />
+        <PdfPages data={pages} startPage={place.page} />
       ) : (
         pages === null && (
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">

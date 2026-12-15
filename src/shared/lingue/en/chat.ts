@@ -162,7 +162,11 @@ export const chat: typeof model = {
     show: 'Show in folder',
     gone: 'The file is no longer where it was.',
     textOnly: 'This is the text Fioca read from the file.',
-    broken: 'I cannot draw this PDF.'
+    broken: 'I cannot draw this PDF.',
+    /** @param page The page a citation names. */
+    pageShort: (page: number) => `p. ${page}`,
+    /** @param page The page a citation names. */
+    openAtPage: (page: number) => `Open the PDF at page ${page}`
   },
   picture: 'Picture',
   sources: 'Sources',
