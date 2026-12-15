@@ -1,6 +1,7 @@
 // The outcome of «Try» for each model, kept on this computer only (the window's storage): a trial
 // warms the Mac for a couple of minutes, so it is not repeated just to see the result again.
 import type { ToolTrialResult } from '../../../../shared/setupTypes'
+import { isObject } from '../../../../shared/validate'
 
 /** One kept trial: the outcome and when it ran, in milliseconds. */
 export type SavedTrial = ToolTrialResult & { at: number }
@@ -19,7 +20,7 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>
 export function readTrials(store: Store = localStorage): Record<string, SavedTrial> {
   try {
     const raw: unknown = JSON.parse(store.getItem(KEY) ?? '{}')
-    if (!raw || typeof raw !== 'object') return {}
+    if (!isObject(raw)) return {}
     const kept: Record<string, SavedTrial> = {}
     for (const [model, value] of Object.entries(raw as Record<string, Partial<SavedTrial>>)) {
       const numbers = [value?.right, value?.acceptable, value?.wrong, value?.total, value?.seconds, value?.at]
