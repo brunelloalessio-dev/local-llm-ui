@@ -121,9 +121,9 @@ The development copy and the trial copy have their own data folder and port. `np
 
 ### Checks before every commit
 
-`npm run formatta` formats the code and CSS with Prettier: run it before every commit and push. `npm run controlla` checks the formatting and the types, lints the code and runs more than a hundred tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
+`npm run formatta` formats the code and CSS with Prettier: run it before every commit and push. `npm run controlla` checks the formatting and the types, lints the code and runs hundreds of tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
 
-`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. In the window it also tries stop, redo, edit, delete and undo, and find in chat. A window shows up for a moment. The first time, run `npx playwright install webkit` (about 85 MB).
+`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. In the window it also tries stop, redo, edit, delete and undo, and find in chat. The test window is not shown (set `E2E_FOCUS=1` to see it), so it does not get in the way of whoever is working. The first time, run `npx playwright install webkit` (about 85 MB).
 
 To count how often the interface redraws while a long reply arrives, run `node scripts/profileRenders.mjs` (add `--gia-costruita` when `out/profile` is fresh). It builds the interface with `react-dom/profiling` in a separate folder, with 200 made-up chats, and `scripts/profileHook.js` installs the React hook that counts the components drawn. It is not part of the app, and `knip` flags it because the script copies it.
 
