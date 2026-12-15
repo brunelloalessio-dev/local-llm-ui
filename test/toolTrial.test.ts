@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { savePrompt } from '../src/main/storage/prompts'
 import { getSettings } from '../src/main/store'
+import { saveProjectDocuments } from '../src/main/projectDocuments'
 import { startLive } from '../src/main/reply/live'
 import { replyTools } from '../src/main/reply/toolList'
 import type { PreparedTurn } from '../src/main/reply/prepare'
@@ -59,10 +60,27 @@ test('every right answer of the trial is a tool the app offers', () => {
 test('each example names a real tool, never repeats a question of the trial, and ends its description', async () => {
   const { TOOL_EXAMPLES, withExample } = await import('../src/shared/toolExamples')
   const request = { mode: 'chat', webSearch: true, model: 'm' } as ChatStart
-  const conversation = { id: 't2', messages: [], transcript: [] } as unknown as Conversation
-  const prepared = { draft: { traces: [] }, turn: { role: 'user', content: '' } } as unknown as PreparedTurn
+  // In a project with a document, sent from the window: the document search is offered too.
+  saveProjectDocuments('esempi', [{ id: 'd', name: 'Polizza.pdf', text: 'Franchigia 250 euro', addedAt: 1 }])
+  const conversation = { id: 't2', messages: [], transcript: [], quadernoId: 'esempi' } as unknown as Conversation
+  const prepared = {
+    draft: { traces: [] },
+    turn: { role: 'user', content: '' },
+    tools: true
+  } as unknown as PreparedTurn
   const live = startLive(() => undefined, request, new AbortController(), conversation, prepared)
   const tools = replyTools({ ...live, calendar: null, reminders: null, events: true }, getSettings())
+  // From another device with Web on no card can ask first: the documents stay closed.
+  const fromPhone = startLive(() => undefined, request, new AbortController(), conversation, {
+    ...prepared,
+    tools: false
+  } as unknown as PreparedTurn)
+  const phoneNames = replyTools({ ...fromPhone, calendar: null, reminders: null }, getSettings()).map(
+    (tool) => tool.function.name
+  )
+  assert.ok(!phoneNames.includes('cerca_documenti'))
+  assert.ok(phoneNames.length > 0)
+  saveProjectDocuments('esempi', [])
   const names = tools.map((tool) => tool.function.name)
   for (const [name, example] of Object.entries(TOOL_EXAMPLES)) {
     if (!ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)

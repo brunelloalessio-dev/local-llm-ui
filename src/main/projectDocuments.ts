@@ -4,6 +4,7 @@
 import { app } from 'electron'
 import { createHash } from 'crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { replaceFile } from './storage/disk'
 import { join } from 'path'
 import {
   buildDocumentIndex,
@@ -16,8 +17,11 @@ import {
 import { currentKey, fileText, isLocked } from './storage/dataKey'
 import { openJson } from './storage/sealing'
 
-/** What is known of one project: its documents, and their index once a search needed it. */
-type Entry = { documents: ProjectDocument[]; index: DocumentIndex | null }
+/**
+ * What is known of one project: its documents, their index once a search needed it, and whether its
+ * file was there but could not be opened (another key, damaged).
+ */
+type Entry = { documents: ProjectDocument[]; index: DocumentIndex | null; broken?: boolean }
 
 /** The projects read so far. */
 const cache = new Map<string, Entry>()
@@ -47,16 +51,18 @@ function entry(projectId: string): Entry {
   const known = cache.get(projectId)
   if (known) return known
   let documents: ProjectDocument[] = []
+  let broken = false
   try {
     const path = fileOf(projectId)
     if (existsSync(path)) {
       const opened = openJson(readFileSync(path, 'utf8'), currentKey())
       if (opened.ok) documents = readProjectDocuments(opened.value)
+      else broken = true
     }
   } catch {
-    /* An unreadable file counts as no documents: it is not overwritten until something is added. */
+    broken = true
   }
-  const fresh = { documents, index: null }
+  const fresh = { documents, index: null, broken }
   cache.set(projectId, fresh)
   return fresh
 }
@@ -91,12 +97,15 @@ export function documentIndex(projectId: string): DocumentIndex {
 export function saveProjectDocuments(projectId: string, documents: ProjectDocument[]): void {
   if (isLocked()) throw new Error('Locked')
   const path = fileOf(projectId)
+  // ! A file that could not be opened is set aside, never written over: it may come back with its key.
+  if (cache.get(projectId)?.broken && existsSync(path)) renameSync(path, `${path}.broken-${Date.now()}`)
   if (!documents.length) {
     if (existsSync(path)) unlinkSync(path)
   } else {
     mkdirSync(documentsFolder(), { recursive: true })
     writeFileSync(`${path}.tmp`, fileText({ documents }))
-    renameSync(`${path}.tmp`, path)
+    // Retried on Windows, where an indexer or an antivirus may hold the old file for a moment.
+    replaceFile(`${path}.tmp`, path)
   }
   cache.set(projectId, { documents, index: null })
 }
@@ -122,6 +131,8 @@ export function documentListsOf(projectIds: string[]): Record<string, ProjectDoc
  * @param projectIds - the projects there are
  */
 export function dropDocumentsOfGoneProjects(projectIds: string[]): void {
+  // ! Without the key the projects in memory may not be the real ones: nothing is deleted then.
+  if (isLocked() || !projectIds.length) return
   const kept = new Set(projectIds.map((id) => fileOf(id)))
   let files: string[] = []
   try {

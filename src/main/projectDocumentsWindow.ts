@@ -41,33 +41,30 @@ function knownProject(value: unknown): string {
  */
 async function addFiles(projectId: string, paths: string[]): Promise<AddResult> {
   const texts = computerTexts().projectDocuments
-  const documents = [...projectDocuments(projectId)]
   const notes: string[] = []
+  // Every file is read first; the list is taken only afterwards, with no wait before saving, so a
+  // document removed meanwhile does not come back.
+  const read: ProjectDocument[] = []
   for (const path of paths) {
     const name = basename(path)
-    const at = documents.findIndex((doc) => doc.name === name)
-    if (at < 0 && documents.length >= PROJECT_DOCUMENTS_MAX) {
+    const text = await readOneFile(path)
+    if (text === 'error') notes.push(texts.unreadable(name))
+    else if (!text.trim()) notes.push(texts.noText(name))
+    else {
+      if (text.length > PROJECT_DOCUMENT_CHARS) notes.push(texts.tooLong(name))
+      read.push({ id: randomUUID(), name, text: text.slice(0, PROJECT_DOCUMENT_CHARS), addedAt: Date.now() })
+    }
+  }
+  if (isLocked()) return { ok: false, notes: [texts.locked] }
+  const documents = [...projectDocuments(projectId)]
+  for (const doc of read) {
+    const at = documents.findIndex((item) => item.name === doc.name)
+    if (at >= 0) documents[at] = { ...doc, id: documents[at].id }
+    else if (documents.length < PROJECT_DOCUMENTS_MAX) documents.push(doc)
+    else {
       notes.push(texts.full(PROJECT_DOCUMENTS_MAX))
       break
     }
-    const text = await readOneFile(path)
-    if (text === 'error') {
-      notes.push(texts.unreadable(name))
-      continue
-    }
-    if (!text.trim()) {
-      notes.push(texts.noText(name))
-      continue
-    }
-    if (text.length > PROJECT_DOCUMENT_CHARS) notes.push(texts.tooLong(name))
-    const doc: ProjectDocument = {
-      id: at < 0 ? randomUUID() : documents[at].id,
-      name,
-      text: text.slice(0, PROJECT_DOCUMENT_CHARS),
-      addedAt: Date.now()
-    }
-    if (at < 0) documents.push(doc)
-    else documents[at] = doc
   }
   saveProjectDocuments(projectId, documents)
   return { ok: true, notes }

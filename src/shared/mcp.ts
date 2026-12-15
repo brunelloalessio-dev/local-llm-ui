@@ -37,7 +37,7 @@ export type McpAsk = {
   /** Web search is on: what is about to be read could go out. The card offers to switch it off. */
   web?: boolean
   /** Not a program: a reading from the computer's own apps. */
-  reads?: 'calendar' | 'reminders'
+  reads?: 'calendar' | 'reminders' | 'documents'
 }
 
 /** What the user can answer to a waiting call. `offline` switches Web off first. */

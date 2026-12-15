@@ -1,7 +1,8 @@
 // The project documents on disk: one file per project, encrypted with the chats, gone with the project.
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import {
@@ -12,7 +13,7 @@ import {
   projectDocuments,
   saveProjectDocuments
 } from '../src/main/projectDocuments'
-import { useSeed } from '../src/main/storage/dataKey'
+import { setLocked, useSeed } from '../src/main/storage/dataKey'
 import { searchDocuments } from '../src/shared/projectDocuments'
 
 /** The files in the documents folder. */
@@ -45,4 +46,26 @@ test('with encryption on the text is not readable on disk', () => {
     saveProjectDocuments('segreto', [])
     useSeed(null)
   }
+})
+
+test('with the chats locked nothing is deleted, and an unreadable file is set aside, not written over', () => {
+  saveProjectDocuments('tenuto', [{ id: 'd', name: 'Polizza.pdf', text: 'testo', addedAt: 1 }])
+  setLocked(true)
+  try {
+    dropDocumentsOfGoneProjects(['personale'])
+  } finally {
+    setLocked(false)
+  }
+  assert.equal(files().length, 1)
+  saveProjectDocuments('tenuto', [])
+
+  mkdirSync(documentsFolder(), { recursive: true })
+  const name = `${createHash('sha256').update('rotto').digest('hex').slice(0, 32)}.json`
+  writeFileSync(join(documentsFolder(), name), '{ non si apre')
+  assert.deepEqual(projectDocuments('rotto'), [])
+  saveProjectDocuments('rotto', [{ id: 'n', name: 'Nuovo.pdf', text: 'nuovo', addedAt: 2 }])
+  const aside = readdirSync(documentsFolder()).filter((file) => file.startsWith(`${name}.broken-`))
+  assert.equal(aside.length, 1)
+  assert.equal(readFileSync(join(documentsFolder(), aside[0]), 'utf8'), '{ non si apre')
+  saveProjectDocuments('rotto', [])
 })

@@ -58,7 +58,7 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
     const name = oneLine(item.name, DOCUMENT_NAME_MAX)
     const text = boundedText(item.text, PROJECT_DOCUMENT_CHARS)
     if (!id || !name || !text.trim()) continue
-    out.push({ id, name, text, addedAt: typeof item.addedAt === 'number' ? item.addedAt : 0 })
+    out.push({ id, name, text, addedAt: Number.isFinite(item.addedAt) ? (item.addedAt as number) : 0 })
     if (out.length === PROJECT_DOCUMENTS_MAX) break
   }
   return out

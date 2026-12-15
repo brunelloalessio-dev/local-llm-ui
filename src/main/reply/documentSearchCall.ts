@@ -3,13 +3,14 @@
 import { SEMANTIC_QUERY_MAX } from '../../shared/limits'
 import { DOCUMENT_SEARCH_TOOL, documentSearchAnswer, searchDocuments } from '../../shared/projectDocuments'
 import { externalService } from '../../shared/modelLocation'
-import type { Conversation, OllamaToolCall, Settings, ToolTrace, UiMessage } from '../../shared/types'
+import type { OllamaToolCall, Settings, ToolTrace } from '../../shared/types'
 import { oneLine } from '../../shared/validate'
 import type { ToolDef } from '../ollama'
 import { computerTexts } from '../language'
 import { documentIndex, projectDocuments } from '../projectDocuments'
 import type { Live } from './live'
-import type { Emit } from './running'
+import { canAsk } from './turnSetup'
+import { askBeforeReading } from './webChoice'
 
 const DOCUMENT_SEARCH_TOOLS: ToolDef[] = [
   {
@@ -36,6 +37,8 @@ const DOCUMENT_SEARCH_TOOLS: ToolDef[] = [
 /**
  * Whether this reply may search its project's documents: a project with documents, a model that
  * stays here, and not a coding chat or a Telegram chat. Automations of the project may: it only reads.
+ * ! With Web on only where a card can ask first (`canAsk`), as for the Calendar: a page read later
+ * could make the model put a contract into a search.
  *
  * @param live - the reply
  * @param settings - the settings of the reply
@@ -45,6 +48,7 @@ export function offersDocuments(live: Live, settings: Settings): boolean {
   const { conversation } = live
   if (!conversation.quadernoId || conversation.repoId || conversation.telegramId) return false
   if (externalService(settings, live.request.model, live.status?.remoti) !== null) return false
+  if (live.web && !canAsk(live)) return false
   return projectDocuments(conversation.quadernoId).length > 0
 }
 
@@ -77,16 +81,16 @@ export const isDocumentSearchCall = (call: OllamaToolCall): boolean => call.func
 
 /**
  * Searches the project's documents, shows the step above the answer and gives the pieces found to the model.
+ * With Web on it asks first on the answer, as for the Calendar.
  *
+ * @param live - the reply
  * @param call - the call of the model
- * @param context - where to send events, the chat and its answer
- * @returns true, so that the caller goes on with the next call
+ * @returns false when Stop arrived, so the caller ends the reply; true to go on
  */
-export function runDocumentSearchCall(
-  call: OllamaToolCall,
-  context: { emit: Emit; conversation: Conversation; draft: UiMessage }
-): true {
-  const { emit, conversation, draft } = context
+export async function runDocumentSearchCall(live: Live, call: OllamaToolCall): Promise<boolean> {
+  const asked = await askBeforeReading(live, call)
+  if (asked !== 'run') return asked === 'refused'
+  const { emit, conversation, draft } = live
   const words = computerTexts()
   const query = oneLine(call.function.arguments?.query, SEMANTIC_QUERY_MAX)
   emit({ type: 'activity', conversationId: conversation.id, text: words.projectDocuments.searching })

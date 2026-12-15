@@ -306,7 +306,7 @@ Per le chat fuori dai progetti le stesse tre cose stanno in **Impostazioni › M
 
 - Fioca tiene solo il **testo** dei documenti, su questo computer, cifrato se le chat lo sono. Un PDF scansionato (fatto di immagini) non ha testo e viene rifiutato.
 - I documenti **non entrano nelle copie** (del giorno, settimanali, «Scarica una copia»): tieni gli originali. Entrano invece in **Esporta i miei dati**.
-- Il modello li cerca **solo se resta su questo computer**: con un modello online i documenti non escono.
+- Il modello li cerca **solo se resta su questo computer**: con un modello online i documenti non escono. Con **Web** acceso, prima di cercarci dentro chiede sopra la risposta, come per il Calendario (dal telefono e nelle automazioni con Web acceso non li cerca).
 - Dal telefono si vede l'elenco e si può chiedere; aggiungere e togliere si fa dal computer.
 - Eliminando il progetto si cancellano anche i suoi documenti.
 

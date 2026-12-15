@@ -1,6 +1,7 @@
 // What happens with Web on before something local is used: the question, and switching Web off.
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
+import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
 import { saveConversation } from '../store'
 import { askOnAnswer } from './askCard'
@@ -31,7 +32,7 @@ export function goOffline(live: Pick<WebReply, 'web' | 'conversation' | 'emit'>)
 }
 
 /**
- * With Web on, asks before reading the Calendar or the reminders.
+ * With Web on, asks before reading the Calendar, the reminders or the project documents.
  *
  * @param live - the reply
  * @param call - the call, whatever tool it names
@@ -39,8 +40,17 @@ export function goOffline(live: Pick<WebReply, 'web' | 'conversation' | 'emit'>)
  */
 export async function askBeforeReading(live: WebReply, call: OllamaToolCall): Promise<'run' | 'refused' | 'stop'> {
   const name = call.function.name
-  const reads = name === CALENDAR_TOOL ? 'calendar' : name === REMINDERS_TOOL ? 'reminders' : null
-  const open = reads === 'calendar' ? live.calendar === null : reads === 'reminders' && live.reminders === null
+  const reads =
+    name === CALENDAR_TOOL
+      ? 'calendar'
+      : name === REMINDERS_TOOL
+        ? 'reminders'
+        : name === DOCUMENT_SEARCH_TOOL
+          ? 'documents'
+          : null
+  // The documents are offered only where they may be read (`offersDocuments`): no block to check.
+  const open =
+    reads === 'calendar' ? live.calendar === null : reads === 'reminders' ? live.reminders === null : reads !== null
   if (!reads || !open || !live.web) return 'run'
   const { emit, conversation, draft } = live
   const context = { emit, conversation, draft, signal: live.controller.signal }

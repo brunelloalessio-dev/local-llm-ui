@@ -311,7 +311,7 @@ For chats outside projects, the same three things are in the settings, under **M
 
 - Fioca keeps only the **text** of the documents, on this computer, encrypted if the chats are. A scanned PDF (made of images) has no text and is refused.
 - The documents are **not in the copies** (daily, weekly, «Scarica una copia»): keep the originals. They are in **Export my data**.
-- The model searches them **only when it stays on this computer**: with an online model the documents do not leave.
+- The model searches them **only when it stays on this computer**: with an online model the documents do not leave. With **Web** on, it asks above the answer before searching them, as for the Calendar (from the phone and in automations with Web on it does not search them).
 - From the phone you see the list and can ask; adding and removing happens on the computer.
 - Deleting the project deletes its documents too.
 

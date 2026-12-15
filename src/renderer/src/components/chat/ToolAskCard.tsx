@@ -29,7 +29,9 @@ export function ToolAskCard({ message }: { message: UiMessage }) {
           ? words.askCalendar
           : ask.reads === 'reminders'
             ? words.askReminders
-            : words.ask(ask.tool, ask.server)}
+            : ask.reads === 'documents'
+              ? words.askDocuments
+              : words.ask(ask.tool, ask.server)}
       </p>
       {ask.detail && (
         <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-xs text-white/70">
