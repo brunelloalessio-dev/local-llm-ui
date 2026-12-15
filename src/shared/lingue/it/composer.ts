@@ -74,7 +74,16 @@ export const casella = {
   contesto: (percento: number) => `contesto ${percento}%`,
   comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo',
   /** The same line in a coding chat, which never searches the web. */
-  comeSiScriveCodice: 'Invio invia, Maiusc+Invio va a capo'
+  comeSiScriveCodice: 'Invio invia, Maiusc+Invio va a capo',
+  /** The button under an attached document, and the request it sends. */
+  documentAction: {
+    sum: { button: 'Somma', request: 'Somma gli importi di questo documento e dimmi il totale.' },
+    dates: {
+      button: 'Scadenze',
+      request: 'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date.'
+    },
+    todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' }
+  }
 }
 
 export const allegati = {

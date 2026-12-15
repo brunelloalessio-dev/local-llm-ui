@@ -74,7 +74,15 @@ export const casella: Testi['casella'] = {
    */
   contesto: (percento: number) => `context ${percento}%`,
   comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line',
-  comeSiScriveCodice: 'Enter sends, Shift+Enter for a new line'
+  comeSiScriveCodice: 'Enter sends, Shift+Enter for a new line',
+  documentAction: {
+    sum: { button: 'Add up', request: 'Add up the amounts in this document and tell me the total.' },
+    dates: {
+      button: 'Deadlines',
+      request: 'What deadlines, renewals and notice periods are in this document? Give me the dates.'
+    },
+    todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' }
+  }
 }
 
 export const allegati: Testi['allegati'] = {

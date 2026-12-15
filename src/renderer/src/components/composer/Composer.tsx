@@ -7,6 +7,7 @@ import { AttachedPhoto } from './AttachedPhoto'
 import { AttachMenu } from './AttachMenu'
 import { CalendarWebNotice } from './CalendarWebNotice'
 import { ChoicePair } from './ChoicePair'
+import { DocumentActionChip } from './DocumentActionChip'
 import { DictationButton } from './DictationButton'
 import { MeetingBar } from './MeetingBar'
 import { MeetingButton } from './MeetingButton'
@@ -53,6 +54,7 @@ export function Composer() {
         <MeetingBar />
         <AttachedPhoto />
         <AttachedDocuments />
+        <DocumentActionChip />
         <ProcedureChip />
         {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
         <CalendarWebNotice />

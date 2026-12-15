@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Un tasto sotto l’allegato:** su uno scontrino «Somma», su un contratto «Scadenze», su una lettera «Cosa devo fare?». Manda la domanda con il documento.
 - **Testo copiato nella finestrella:** se negli appunti c’è del testo, la finestra rapida ne mostra l’inizio con «Riassumi» e «Traduci». Non manda niente senza il clic, e non legge ciò che un gestore di password segna come nascosto.
 - **Somme esatte su Excel e CSV:** a una domanda come «quanto ho speso di gasolio?» i conti li fa Fioca sulla colonna; il modello sceglie solo quale colonna e quali righe. Dice quante righe ha contato e quante ha lasciato fuori.
 - **Scadenze in Calendario:** sotto la tabella della Chiusura del mese una scheda con le spunte aggiunge le scadenze da oggi in poi ai Promemoria o al Calendario. Serve «Proporre eventi» acceso; non entra niente senza «Aggiungi».

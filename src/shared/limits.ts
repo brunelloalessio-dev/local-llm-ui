@@ -146,6 +146,8 @@ export const CALENDAR_MAX_EVENTS = 60
 export const EVENT_OVERLAPS_MAX = 3
 /** Most events, or reminders, one answer can propose on its card: «dentist and gym» fits, a whole agenda does not. */
 export const EVENTS_PER_CARD_MAX = 5
+/** How much of an attached document is read to guess what it is. */
+export const DOCUMENT_KIND_CHARS = 2000
 /** Most characters of copied text the small window offers to summarise or translate. */
 export const QUICK_CLIP_MAX = 20_000
 /** Most column names of one sheet listed to the model when it asks for a column that is not there. */
