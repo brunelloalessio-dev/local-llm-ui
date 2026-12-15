@@ -5,6 +5,7 @@
 import { EVENT_MAX_MINUTES, EVENT_NOTES_MAX, EVENT_TITLE_MAX } from './limits'
 import { isObject, oneLine, trimmedText } from './validate'
 import type { Overlap } from './eventOverlap'
+import type { CalendarChoice } from './calendarChoice'
 
 /** The name of the tool the model calls. */
 export const EVENT_TOOL = 'proponi_evento'
@@ -110,6 +111,10 @@ export type EventProposal = {
   repeat?: Repeat
   /** Minutes before the start at which the Calendar warns; events only, changeable on the card. */
   alert?: Alert
+  /** The calendar (or reminder list) picked on the card; missing: the default one. */
+  calendarId?: string
+  /** Its name, to say where it went. */
+  calendarTitle?: string
   /**
    * The confirmation opens an `.ics` file instead of writing to the Mac's Calendar.
    * Set by the computer that is not a Mac, and only used to choose the words on the card.
@@ -123,6 +128,8 @@ export type EventOnMessage = {
   state: 'proposed' | 'added' | 'dropped'
   /** Appointments already in the calendar at the same time, read when the card was made. */
   overlaps?: Overlap[]
+  /** The calendars, or lists, it can go into, when there is more than one. */
+  calendars?: CalendarChoice[]
 }
 
 /** What the helper answers to a creation. */

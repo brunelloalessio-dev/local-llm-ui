@@ -35,9 +35,13 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
         body.scelta === 'aggiungi' ? 'aggiungi' : 'no',
         automationsLocked(caller),
         onlyWithCode(),
-        body.repeat === undefined ? undefined : (repeatOf(body.repeat) ?? null),
-        // A page older than the alert sends none: the proposed one stays.
-        body.alert === undefined ? undefined : (alertOf(body.alert) ?? null)
+        {
+          repeat: body.repeat === undefined ? undefined : (repeatOf(body.repeat) ?? null),
+          // A page older than the alert sends none: the proposed one stays.
+          alert: body.alert === undefined ? undefined : (alertOf(body.alert) ?? null),
+          // Checked against the calendars on the card: a phone cannot name another one.
+          calendarId: body.calendarId
+        }
       )
       return { ...result, state: snapshot(caller) }
     },

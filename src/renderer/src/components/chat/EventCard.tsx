@@ -1,28 +1,16 @@
 import { useState } from 'react'
 import { CalendarPlus, ListTodo } from 'lucide-react'
-import type { Alert, EventOnMessage, EventProposal, Repeat } from '../../../../shared/calendarEvent'
+import type { EventOnMessage } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
-import { AlertRow } from './AlertRow'
-import { RepeatRow } from './RepeatRow'
+import { EventMenus } from './EventMenus'
 import { OverlapLine } from './OverlapLine'
+import { useEventPicks } from './useEventPicks'
+import { EventSummary, weekdayOf } from './EventSummary'
 
 /** The texts of the event card. */
 type EventWords = ReturnType<typeof useLanguage>['testi']['calendar']['event']
-
-/**
- * The time of an event as one line: `09:30–10:30`, or «all day» (with the last day if it lasts more).
- *
- * @param event the proposal
- * @param allDay the words for an all-day event
- * @returns the line
- */
-function timeLine(event: EventProposal, allDay: string): string {
-  if (!event.allDay)
-    return `${event.start.slice(11)}–${event.end.slice(event.end.startsWith(event.start.slice(0, 10)) ? 11 : 0)}`
-  return event.end === event.start ? allDay : `${allDay} · ${event.start} – ${event.end}`
-}
 
 /**
  * What an answered card says: added or not, and how often it comes back and when it warns.
@@ -40,6 +28,7 @@ function answeredLine(card: EventOnMessage, words: EventWords, dayOfWeek: number
   const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
   return [
     reminder ? words.reminder.added : proposal.opensFile ? words.opened : words.added,
+    proposal.calendarTitle ? words.addedTo(proposal.calendarTitle) : '',
     often ? `${often}.` : '',
     proposal.alert && !reminder ? words.alert.addedWith(words.alert[proposal.alert]) : ''
   ]
@@ -60,20 +49,13 @@ export function EventCard({ message }: { message: UiMessage }) {
   const { onEvent } = useChatCommands()
   const [problem, setProblem] = useState('')
   const [waiting, setWaiting] = useState(false)
-  // What the menu says; until it is touched, what the model proposed.
-  const [picked, setPicked] = useState<Repeat | 'none'>()
-  const [warn, setWarn] = useState<Alert | 'none'>()
   const card = message.calendarEvent
+  const picks = useEventPicks(card)
   if (!card) return null
 
   const reminder = card.proposal.reminder === true
   const file = card.proposal.opensFile === true && !reminder
-  const { proposal } = card
-  const [year, month, day] = proposal.start.slice(0, 10).split('-').map(Number)
-  const dayOfWeek = new Date(year, month - 1, day).getDay()
-  const weekday = words.weekdays[dayOfWeek]
-  const repeat = picked ?? proposal.repeat ?? 'none'
-  const alert = warn ?? proposal.alert ?? 'none'
+  const dayOfWeek = weekdayOf(card.proposal)
   if (card.state !== 'proposed')
     return <p className="mt-3 text-xs text-white/70">{answeredLine(card, words, dayOfWeek)}</p>
 
@@ -84,7 +66,14 @@ export function EventCard({ message }: { message: UiMessage }) {
    */
   async function choose(choice: 'aggiungi' | 'no') {
     setWaiting(true)
-    setProblem(await onEvent(message.id, choice, repeat, reminder ? undefined : String(alert)))
+    const { repeat, alert, calendarId } = picks
+    setProblem(
+      await onEvent(message.id, choice, {
+        repeat,
+        alert: reminder ? undefined : String(alert),
+        calendarId: card?.calendars ? calendarId : undefined
+      })
+    )
     setWaiting(false)
   }
 
@@ -94,38 +83,12 @@ export function EventCard({ message }: { message: UiMessage }) {
         {reminder ? <ListTodo size={14} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
         {reminder ? words.reminder.cardTitle : words.cardTitle}
       </p>
-      <div className="mt-2 flex items-center gap-3">
-        {reminder ? (
-          // An empty circle, like the one that is ticked in the Reminders app.
-          <span className="ml-3 mr-2 size-6 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
-        ) : (
-          <div className="w-12 shrink-0 rounded-xl bg-white/10 py-1 text-center" aria-hidden="true">
-            <span className="block text-micro leading-3 tracking-wider text-white/70">{words.months[month - 1]}</span>
-            <span className="block text-2xl leading-7 tabular-nums">{day}</span>
-            <span className="block text-micro leading-3 text-white/70">{weekday}</span>
-          </div>
-        )}
-        <div className="min-w-0">
-          <span className="block break-words text-sm font-medium">{proposal.title}</span>
-          <span className="block text-xs text-white/70">
-            {reminder
-              ? `${weekday} ${day} ${words.months[month - 1].toLowerCase()}${proposal.allDay ? '' : ` · ${proposal.start.slice(11)}`}`
-              : timeLine(proposal, words.allDay)}
-            {proposal.location ? ` · ${proposal.location}` : ''}
-          </span>
-          <span className="block text-xs text-white/70">
-            {reminder ? words.reminder.defaultList : file ? words.fileNote : words.defaultCalendar}
-          </span>
-        </div>
-      </div>
+      <EventSummary card={card} />
       <OverlapLine overlaps={card.overlaps} />
-      {proposal.notes && (
-        <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{proposal.notes}</p>
+      {card.proposal.notes && (
+        <p className="mt-2 max-h-24 overflow-y-auto whitespace-pre-wrap text-xs text-white/70">{card.proposal.notes}</p>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <RepeatRow value={repeat} weekday={dayOfWeek} onChange={setPicked} />
-        {!reminder && <AlertRow value={alert} allDay={proposal.allDay} onChange={setWarn} />}
-      </div>
+      <EventMenus card={card} picks={picks} weekday={dayOfWeek} />
       {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
       <div className="mt-3 flex gap-2">
         <button

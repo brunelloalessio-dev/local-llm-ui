@@ -1,9 +1,10 @@
 // Reads events from the Mac's Calendar, reads the reminders still to do, or adds an event or a reminder, through EventKit. It never changes or deletes anything that exists.
 // Usage: calendar-helper events <first day> <last day>   (days counted from today: 0 today, 1 tomorrow, -1 yesterday)
 //        calendar-helper reminders <today|late|week>   (reminders not done yet: today = due today or late, late = due before today, week = due in the next 7 days or late)
-//        calendar-helper remind <title> <due> <dateOnly 0|1> <notes> <repeat>   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
+//        calendar-helper remind <title> <due> <dateOnly 0|1> <notes> <repeat> [<list id>]   (due: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when dateOnly)
+//        calendar-helper calendars <event|reminder>   (the calendars or lists one can add to; empty without the permission, which it never asks)
 //        calendar-helper status   (prints the Calendar and Reminders permission, and does not ask for it)
-//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes> <repeat> [<alert minutes before>]   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
+//        calendar-helper create <title> <start> <end> <allDay 0|1> <place> <notes> <repeat> [<alert minutes before, 0 for none> [<calendar id>]]   (start, end: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" when all day)
 // Prints one JSON object on stdout: {"events":[…],"total":N,"cut":bool}, {"items":[…],"total":N,"cut":bool}, {"ok":true,"calendar":"…"} or {"error":"denied"|"restricted"|"timeout"|"bad-args"|"no-calendar"}.
 // ! `reminders` only reads: it never ticks off or changes a reminder. `create` and `remind` are started only after the user pressed «Add» on a card: the model never writes by itself.
 // ! The permission belongs to Fioca.app, which launches this program. The usage text is in Fioca's Info.plist.
@@ -86,7 +87,49 @@ func recurrence(_ word: String) -> EKRecurrenceRule? {
     return EKRecurrenceRule(recurrenceWith: frequency, interval: 1, end: nil)
 }
 
-/// Adds one reminder to the default list of the Reminders app and stops.
+/// The calendar to write in: the one with this id, when given and writable; otherwise the default one.
+/// ! A chosen calendar that is gone or read-only stops with `no-calendar`: the event must not land somewhere else.
+func target(_ id: String?, kind: EKEntityType, fallback: EKCalendar?) -> EKCalendar {
+    if let id, !id.isEmpty {
+        guard let chosen = store.calendar(withIdentifier: id), chosen.allowsContentModifications,
+              chosen.allowedEntityTypes.contains(kind == .event ? .event : .reminder) else { finish(["error": "no-calendar"]) }
+        return chosen
+    }
+    guard let fallback, fallback.allowsContentModifications else { finish(["error": "no-calendar"]) }
+    return fallback
+}
+
+/// A colour as `#rrggbb`, for the dot next to a calendar's name.
+func hex(_ color: CGColor?) -> String {
+    guard let rgb = color?.converted(to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil),
+          let parts = rgb.components, parts.count >= 3 else { return "" }
+    return String(format: "#%02x%02x%02x", Int(parts[0] * 255), Int(parts[1] * 255), Int(parts[2] * 255))
+}
+
+/// Prints the calendars (or the reminder lists) one can add to, the default first, and stops.
+/// ! Only looks: without the permission it prints an empty list instead of asking.
+func listCalendars(_ kind: EKEntityType) -> Never {
+    guard EKEventStore.authorizationStatus(for: kind) == .fullAccess else { finish(["calendars": []]) }
+    let fallback = kind == .event ? store.defaultCalendarForNewEvents : store.defaultCalendarForNewReminders()
+    let writable = store.calendars(for: kind).filter { $0.allowsContentModifications }
+    let isDefault = { (calendar: EKCalendar) in calendar.calendarIdentifier == fallback?.calendarIdentifier }
+    let sorted = writable.filter(isDefault) + writable.filter { !isDefault($0) }
+    let items: [[String: Any]] = sorted.prefix(maxEvents).map { calendar in
+        [
+            "id": calendar.calendarIdentifier,
+            "title": clip(calendar.title, 80),
+            "color": hex(calendar.cgColor),
+            "default": isDefault(calendar)
+        ]
+    }
+    finish(["calendars": items])
+}
+
+if args.count == 3, args[1] == "calendars", ["event", "reminder"].contains(args[2]) {
+    listCalendars(args[2] == "event" ? .event : .reminder)
+}
+
+/// Adds one reminder to the chosen list, or the default list, of the Reminders app and stops.
 /// A reminder with a time also gets an alert at that time; one with only a day is due that day.
 func createReminder() -> Never {
     // The last argument says how often it comes back; empty for once.
@@ -97,9 +140,7 @@ func createReminder() -> Never {
     parser.dateFormat = dateOnly ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"
     guard let due = parser.date(from: args[3]), !clip(args[2], 160).isEmpty else { finish(["error": "bad-args"]) }
     requireReminderAccess()
-    guard let list = store.defaultCalendarForNewReminders(), list.allowsContentModifications else {
-        finish(["error": "no-calendar"])
-    }
+    let list = target(args.count == 8 ? args[7] : nil, kind: .reminder, fallback: store.defaultCalendarForNewReminders())
     let reminder = EKReminder(eventStore: store)
     reminder.calendar = list
     reminder.title = clip(args[2], 160)
@@ -113,7 +154,7 @@ func createReminder() -> Never {
     finish(["ok": true, "calendar": clip(list.title)])
 }
 
-if args.count == 7, args[1] == "remind" { createReminder() }
+if args.count == 7 || args.count == 8, args[1] == "remind" { createReminder() }
 
 /// Prints the reminders not done yet, oldest first, and stops. Reads only.
 /// ! Keep maxEvents equal to REMINDERS_MAX_ITEMS in src/shared/limits.ts.
@@ -153,7 +194,7 @@ func readReminders(_ filter: String) -> Never {
 
 if args.count == 3, args[1] == "reminders", ["today", "late", "week"].contains(args[2]) { readReminders(args[2]) }
 
-/// Adds one event to the default calendar of the Mac and stops.
+/// Adds one event to the chosen calendar, or the default calendar of the Mac, and stops.
 func createEvent() -> Never {
     let allDay = args[5] == "1"
     let parser = DateFormatter()
@@ -162,11 +203,9 @@ func createEvent() -> Never {
     guard let begin = parser.date(from: args[3]), let end = parser.date(from: args[4]), end >= begin,
           !clip(args[2], 160).isEmpty else { finish(["error": "bad-args"]) }
     requireAccess()
-    guard let target = store.defaultCalendarForNewEvents, target.allowsContentModifications else {
-        finish(["error": "no-calendar"])
-    }
+    let chosen = target(args.count == 11 ? args[10] : nil, kind: .event, fallback: store.defaultCalendarForNewEvents)
     let event = EKEvent(eventStore: store)
-    event.calendar = target
+    event.calendar = chosen
     event.title = clip(args[2], 160)
     event.isAllDay = allDay
     event.startDate = begin
@@ -177,11 +216,11 @@ func createEvent() -> Never {
     if !notes.isEmpty { event.notes = notes }
     if let rule = recurrence(args[8]) { event.addRecurrenceRule(rule) }
     // The alert is the tenth argument, only when there is one: minutes before the start.
-    if args.count == 10, let minutes = Int(args[9]), minutes > 0, minutes <= 10_080 {
+    if args.count >= 10, let minutes = Int(args[9]), minutes > 0, minutes <= 10_080 {
         event.addAlarm(EKAlarm(relativeOffset: TimeInterval(-minutes * 60)))
     }
     do { try store.save(event, span: .thisEvent, commit: true) } catch { finish(["error": "internal"]) }
-    finish(["ok": true, "calendar": clip(target.title)])
+    finish(["ok": true, "calendar": clip(chosen.title)])
 }
 
 /// The permission as Fioca shows it. Asking is a different command: this one only looks.
@@ -200,7 +239,7 @@ if args.count == 2, args[1] == "status" {
     ])
 }
 
-if args.count == 9 || args.count == 10, args[1] == "create" { createEvent() }
+if (9...11).contains(args.count), args[1] == "create" { createEvent() }
 
 guard args.count == 4, args[1] == "events", let first = Int(args[2]), let last = Int(args[3]), first <= last,
       last - first <= 400 else {

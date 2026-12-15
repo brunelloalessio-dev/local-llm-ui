@@ -66,6 +66,9 @@ export const calendar: Testi['calendar'] = {
       yearly: 'Every year',
       days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
     },
+    calendarLabel: 'Calendar',
+    listLabel: 'List',
+    addedTo: (name: string) => `In «${name}».`,
     alert: {
       label: 'Alert',
       none: 'No alert',

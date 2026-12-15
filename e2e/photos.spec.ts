@@ -15,13 +15,19 @@ const SCHEMES = [
   ['chiaro', 'light']
 ] as const
 
-/** An event card with two appointments already at that time (C3). */
+/** An event card with two appointments already at that time (C3) and three calendars (C1). */
 const EVENT_CARD = {
   proposal: { title: 'Dentista', start: '2026-12-17 10:00', end: '2026-12-17 11:00', allDay: false, alert: 60 },
   state: 'proposed',
   overlaps: [
     { title: 'Riunione con il commercialista', from: '09:30', to: '10:30' },
     { title: 'Pranzo', from: '10:45', to: '12:00' }
+  ],
+  // The calendars the Mac offers (C1): the default first.
+  calendars: [
+    { id: 'casa', title: 'Casa', color: '#1badf8', default: true },
+    { id: 'lavoro', title: 'Lavoro', color: '#cc73e1', default: false },
+    { id: 'famiglia', title: 'Famiglia', color: '#63da38', default: false }
   ]
 }
 

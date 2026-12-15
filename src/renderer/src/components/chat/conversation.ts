@@ -3,6 +3,7 @@
 import { createContext, useContext, type Context } from 'react'
 import type { RevisionDecision } from '../../../../shared/revision'
 import type { Attachment, Conversation, OllamaStatus, Rewrite, UiMessage } from '../../../../shared/types'
+import type { EventPicks } from '../../../../shared/calendarChoice'
 
 /** The open chat and what the model is doing in it. */
 export type OpenChat = {
@@ -86,7 +87,7 @@ export type ChatCommands = {
   /** Answers the card of a proposed automation. Gives back what went wrong, empty if nothing. */
   onAutomation: (messageId: string, choice: 'crea' | 'no' | 'cambia') => Promise<string>
   /** Answers the card of a proposed Calendar event. Gives back what went wrong, empty if nothing. */
-  onEvent: (messageId: string, choice: 'aggiungi' | 'no', repeat?: string, alert?: string) => Promise<string>
+  onEvent: (messageId: string, choice: 'aggiungi' | 'no', picked: EventPicks) => Promise<string>
   /** Answers the card of a proposed script. Gives back what went wrong, empty if nothing. */
   onCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
   /** Answers the card of proposed changes to files. Gives back what went wrong, empty if nothing. */

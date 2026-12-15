@@ -14,7 +14,9 @@ export type CardApi = {
     scelta: 'aggiungi' | 'no',
     repeat?: string,
     /** Minutes before the start, as on the card's menu; `none` for no alert. */
-    alert?: string
+    alert?: string,
+    /** The calendar, or reminder list, picked on the card; missing for the default one. */
+    calendarId?: string
   ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */

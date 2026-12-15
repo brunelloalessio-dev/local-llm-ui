@@ -89,6 +89,11 @@ export const calendar = {
       days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
     },
     /** The menu that says when the Calendar warns before the event. */
+    /** The menu of the calendar, or of the reminder list, the event goes into. */
+    calendarLabel: 'Calendario',
+    listLabel: 'Lista',
+    /** @param name The calendar or list it went into. */
+    addedTo: (name: string) => `In «${name}».`,
     alert: {
       label: 'Avviso',
       none: 'Nessun avviso',

@@ -6,6 +6,7 @@ import type { RevisionDecision } from '../../../shared/revision'
 import type { Conversation, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
 import { newId } from '../newId'
+import type { EventPicks } from '../../../shared/calendarChoice'
 
 /**
  * What can be done to chats and projects from the sidebar, the chat and the sheets.
@@ -176,15 +177,11 @@ export function useChatActions({
    * @param alert Minutes before the start from the card's menu, `none` for no alert; undefined for a reminder.
    * @returns What went wrong, empty if it went well.
    */
-  async function decideEvent(
-    messageId: string,
-    choice: 'aggiungi' | 'no',
-    repeat?: string,
-    alert?: string
-  ): Promise<string> {
+  async function decideEvent(messageId: string, choice: 'aggiungi' | 'no', picked: EventPicks): Promise<string> {
     if (!active) return ''
     try {
-      const result = await window.lume.decidiEvento(active.id, messageId, choice, repeat, alert)
+      const { repeat, alert, calendarId } = picked
+      const result = await window.lume.decidiEvento(active.id, messageId, choice, repeat, alert, calendarId)
       mergeSnapshot(result.state)
       return result.ok ? '' : result.errore || ''
     } catch (error) {

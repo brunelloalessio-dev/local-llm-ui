@@ -133,7 +133,11 @@ export const CALENDAR_MAX_DAYS = 60
 export const CALENDAR_MAX_EVENTS = 60
 /** Most appointments named on an event card as overlapping it. */
 export const EVENT_OVERLAPS_MAX = 3
-/** Longest title of an overlapping appointment kept on the card. */
+/** Most calendars, or reminder lists, offered on an event card. */
+export const CALENDAR_CHOICES_MAX = 60
+/** Longest id of a calendar of the Mac. */
+export const CALENDAR_ID_MAX = 200
+/** Longest title of an overlapping appointment, or of a calendar, kept on the card. */
 export const EVENT_OVERLAP_TITLE_MAX = 80
 /** First hour of a day counted when looking for free time. Earlier stays out. */
 export const CALENDAR_FREE_FROM = 8

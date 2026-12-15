@@ -1,4 +1,5 @@
 import type { Alert, Repeat } from '../shared/calendarEvent'
+import { pickedCalendar } from '../shared/calendarChoice'
 import { computerTexts } from './language'
 import { createCalendarEvent } from './calendar'
 import { calendarWriteOn } from './reply/calendarCall'
@@ -18,6 +19,8 @@ const writing = new Set<string>()
  * @param choice - `aggiungi` writes the event, `no` drops the card
  * @param locked - true when this device may not change things (a phone without the code)
  * @param lockedMessage - what to tell, if so
+ * @param picked - what was chosen on the card: a repetition or an alert (`null` for none, undefined
+ *   to keep the proposed one) and the id of a calendar, which counts only if the card offered it
  * @returns whether it went well, and why not
  */
 export async function decideEvent(
@@ -26,11 +29,9 @@ export async function decideEvent(
   choice: 'aggiungi' | 'no',
   locked: boolean,
   lockedMessage: string,
-  /** What was chosen on the card: a repetition, `null` for none, undefined to keep the proposed one. */
-  repeat?: Repeat | null,
-  /** The same for the alert. */
-  alert?: Alert | null
+  picked: { repeat?: Repeat | null; alert?: Alert | null; calendarId?: unknown } = {}
 ): Promise<{ ok: boolean; errore?: string }> {
+  const { repeat, alert } = picked
   const words = computerTexts().calendar.event
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
@@ -39,7 +40,9 @@ export async function decideEvent(
   // Answered already, maybe from another screen: nothing to write twice.
   if (card.state !== 'proposed') return { ok: true }
   const chosen = repeat === undefined ? card.proposal : { ...card.proposal, repeat: repeat ?? undefined }
-  const proposal = alert === undefined || chosen.reminder ? chosen : { ...chosen, alert: alert ?? undefined }
+  const warned = alert === undefined || chosen.reminder ? chosen : { ...chosen, alert: alert ?? undefined }
+  const calendar = pickedCalendar(picked.calendarId, card.calendars)
+  const proposal = calendar ? { ...warned, calendarId: calendar.id, calendarTitle: calendar.title } : warned
   if (choice === 'aggiungi') {
     if (locked) return { ok: false, errore: lockedMessage }
     if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }

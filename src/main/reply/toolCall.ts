@@ -9,6 +9,7 @@ import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
 import { overlapsFor } from '../eventOverlap'
+import { listCalendars } from '../calendar'
 import { MEMORY_TOOL, memoryFromArgs } from '../../shared/memoryChange'
 import { notebookNote } from '../../shared/notebooks'
 import { traceFrom, runCalculation } from './traces'
@@ -141,10 +142,13 @@ export async function runToolCall(
       // The same rules as reading: Web on does not matter, since what is read stays on the card.
       const canRead = !reminder && (calendar === null || calendar === 'web')
       const overlaps = canRead ? await overlapsFor(parsed.proposal, settings, signal) : []
+      // Only names: where it can go. The menu shows only when there is a choice to make.
+      const calendars = opensFile ? [] : await listCalendars(reminder ? 'reminder' : 'event', signal)
       draft.calendarEvent = {
         proposal: opensFile ? { ...parsed.proposal, opensFile: true } : parsed.proposal,
         state: 'proposed',
-        ...(overlaps.length ? { overlaps } : {})
+        ...(overlaps.length ? { overlaps } : {}),
+        ...(calendars.length > 1 ? { calendars } : {})
       }
     }
     const waiting = reminder

@@ -5,9 +5,12 @@ import { accessReport, type AccessReport } from '../shared/whyNot'
 import { openEventFile } from './calendarFile'
 import { parseRemindersReading, type RemindersFilter, type RemindersReading } from '../shared/reminders'
 import { parseCreation, type CreationResult, type EventProposal, alertMinutes } from '../shared/calendarEvent'
+import { parseCalendarList, type CalendarChoice } from '../shared/calendarChoice'
 
 /** The helper may wait for the user to answer the permission dialog. */
 const HELPER_TIMEOUT_MS = 100_000
+/** Listing the calendars never waits for a dialog: a few seconds are plenty. */
+const LIST_TIMEOUT_MS = 10_000
 
 /**
  * Where the helper that reads the Calendar is: in the app's resources, or built from `native/`.
@@ -70,6 +73,28 @@ export function readReminders(filter: RemindersFilter, signal: AbortSignal): Pro
 }
 
 /**
+ * The calendars, or the reminder lists, one can add to on this Mac. Never asks for the permission:
+ * without it, or anywhere else, the list is empty and the card keeps the default.
+ *
+ * @param kind - `event` for the Calendar, `reminder` for Reminders
+ * @param signal - Stop ends the helper
+ * @returns the calendars, the default first
+ */
+export function listCalendars(kind: 'event' | 'reminder', signal: AbortSignal): Promise<CalendarChoice[]> {
+  const helper = process.platform === 'darwin' ? calendarHelperPath() : null
+  if (!helper) return Promise.resolve([])
+  return new Promise((resolve) => {
+    const child = execFile(
+      helper,
+      ['calendars', kind],
+      { timeout: LIST_TIMEOUT_MS, maxBuffer: 200_000, signal },
+      (error, stdout) => resolve(error && !stdout ? [] : parseCalendarList(stdout))
+    )
+    child.stdin?.end()
+  })
+}
+
+/**
  * Adds one event the user confirmed. On a Mac it goes into the Calendar, or into Reminders when
  * `event.reminder` is set, through the helper. Elsewhere it opens a file, and a reminder is refused.
  * ! Called only from the click on a card (`decideEvent`): the model never reaches it.
@@ -84,8 +109,9 @@ export function createCalendarEvent(event: EventProposal, signal: AbortSignal): 
   const helper = calendarHelperPath()
   if (!helper) return Promise.resolve('no-helper')
   // A reminder goes to the Reminders app: its own command, its own permission.
+  const chosen = event.calendarId ? [event.calendarId] : []
   const args = event.reminder
-    ? ['remind', event.title, event.start, event.allDay ? '1' : '0', event.notes ?? '', event.repeat ?? '']
+    ? ['remind', event.title, event.start, event.allDay ? '1' : '0', event.notes ?? '', event.repeat ?? '', ...chosen]
     : [
         'create',
         event.title,
@@ -96,7 +122,9 @@ export function createCalendarEvent(event: EventProposal, signal: AbortSignal): 
         event.notes ?? '',
         event.repeat ?? '',
         // * Only when there is one: a helper built before alerts existed knows only nine arguments.
-        ...(alertMinutes(event) ? [String(alertMinutes(event))] : [])
+        // A chosen calendar comes after the alert, which is then 0 when there is none.
+        ...(alertMinutes(event) || chosen.length ? [String(alertMinutes(event) ?? 0)] : []),
+        ...chosen
       ]
   return new Promise((resolve) => {
     const child = execFile(helper, args, { timeout: HELPER_TIMEOUT_MS, maxBuffer: 100_000, signal }, (error, stdout) =>
