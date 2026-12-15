@@ -83,6 +83,7 @@ export const automations: Testi['automations'] = {
     document: 'Document',
     page: 'Page',
     missing: 'missing',
+    cancelBy: (notice: string, expiry: string) => `Last day to cancel (ends ${expiry}, ${notice} notice)`,
     fallback: 'Deadline',
     none: 'The documents have no deadlines this month or next.',
     more: (count: number, from: string) =>

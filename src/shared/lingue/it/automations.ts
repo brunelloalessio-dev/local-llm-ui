@@ -69,6 +69,7 @@ export const automations = {
     document: 'Documento',
     page: 'Pagina',
     missing: 'manca',
+    cancelBy: (notice: string, expiry: string) => `Ultimo giorno per disdire (scade ${expiry}, preavviso ${notice})`,
     fallback: 'Scadenza',
     none: 'Nei documenti non ci sono scadenze di questo mese o del prossimo.',
     more: (count: number, from: string) =>

@@ -4,6 +4,7 @@
  * when it falls this month or next. Nothing is filled in that the text does not say.
  */
 import { MONTH_CLOSE_LABEL_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
+import { cancelRows } from './cancelBy'
 import { searchWords } from './memorySearch'
 import { documentPieces, stem, terms, type DocumentHit, type ProjectDocument } from './projectDocuments'
 import { oneLine } from './validate'
@@ -19,6 +20,8 @@ export type MonthCloseLabels = {
   missing: string
   fallback: string
   none: string
+  /** The row worked out from a notice period. @param notice «60 giorni» @param expiry the date as dd/mm/yyyy */
+  cancelBy: (notice: string, expiry: string) => string
   /** Said under the table when rows were left out: how many, and the date of the first one. */
   more: (count: number, from: string) => string
 }
@@ -32,6 +35,8 @@ export type MonthCloseRow = {
   page: number | null
   /** Year, month and day packed, so the rows can be ordered. Not shown. */
   order: number
+  /** A day to act by, not a payment: there is no sum to be missing. */
+  noSum?: true
 }
 
 /** A document with none of these words, in its name or text, is not about money or deadlines. */
@@ -71,7 +76,7 @@ export const MONTH_INDEX: Record<string, number> = {
 const MONTH_NAMES = Object.keys(MONTH_INDEX).join('|')
 
 /** A day named in a piece, and where in the text it was. */
-type FoundDate = { year: number; month: number; day: number; at: number; length: number; label: string }
+export type FoundDate = { year: number; month: number; day: number; at: number; length: number; label: string }
 
 /** A sum of money named in a piece. */
 type FoundAmount = { label: string; at: number }
@@ -84,7 +89,7 @@ type FoundAmount = { label: string; at: number }
  * @param now - the day the closing is for
  * @returns true for this month and the next
  */
-function inWindow(year: number, month: number, now: Date): boolean {
+export function inWindow(year: number, month: number, now: Date): boolean {
   const thisMonth = now.getMonth()
   const nextMonth = (thisMonth + 1) % 12
   const nextYear = thisMonth === 11 ? now.getFullYear() + 1 : now.getFullYear()
@@ -98,7 +103,16 @@ function inWindow(year: number, month: number, now: Date): boolean {
  * @param now - the day the closing is for
  * @returns the dates, in the order they were written
  */
-function datesIn(text: string, now: Date): FoundDate[] {
+const datesIn = (text: string, now: Date): FoundDate[] =>
+  datesWritten(text).filter((date) => inWindow(date.year, date.month, now))
+
+/**
+ * Every date written in a text, of any year.
+ *
+ * @param text - any text
+ * @returns the dates, in the order they were written
+ */
+export function datesWritten(text: string): FoundDate[] {
   const found: FoundDate[] = []
   // «1° gennaio» and «1st January» are the same day as «1 gennaio».
   const named = new RegExp(`(\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(${MONTH_NAMES})\\s+(\\d{4})`, 'gi')
@@ -106,13 +120,13 @@ function datesIn(text: string, now: Date): FoundDate[] {
     const month = MONTH_INDEX[match[2].toLowerCase()]
     const day = Number(match[1])
     const year = Number(match[3])
-    if (day < 1 || day > 31 || !inWindow(year, month, now)) continue
+    if (day < 1 || day > 31) continue
     found.push({ year, month, day, at: match.index ?? 0, length: match[0].length, label: match[0] })
   }
-  /** Adds a date written in figures, unless it is not a day of the window or overlaps one already found. */
+  /** Adds a date written in figures, unless it is not a day or overlaps one already found. */
   const add = (match: RegExpExecArray, day: number, month: number, year: number) => {
     const at = match.index
-    if (month < 0 || month > 11 || day < 1 || day > 31 || !inWindow(year, month, now)) return
+    if (month < 0 || month > 11 || day < 1 || day > 31) return
     if (found.some((date) => at < date.at + date.length && at + match[0].length > date.at)) return
     found.push({ year, month, day, at, length: match[0].length, label: match[0] })
   }
@@ -280,8 +294,15 @@ function piecesOf(documents: ProjectDocument[]): DocumentHit[] {
  * @param fallback - the label when a sentence is only a date and a sum
  * @returns the rows
  */
-export function monthCloseRows(documents: ProjectDocument[], now: Date, fallback: string): MonthCloseRow[] {
-  const rows = piecesOf(documents).flatMap((hit) => rowsOf(hit, now, fallback))
+export function monthCloseRows(
+  documents: ProjectDocument[],
+  now: Date,
+  labels: Pick<MonthCloseLabels, 'fallback' | 'cancelBy'>
+): MonthCloseRow[] {
+  const rows = [
+    ...piecesOf(documents).flatMap((hit) => rowsOf(hit, now, labels.fallback)),
+    ...cancelRows(documents, now, labels.cancelBy)
+  ]
   const unique = new Map(rows.map((row) => [JSON.stringify(row), row]))
   return [...unique.values()].sort((a, b) => a.order - b.order || a.document.localeCompare(b.document, 'it'))
 }
@@ -299,7 +320,7 @@ const cell = (value: string): string => value.replace(/\|/g, '/').replace(/\s+/g
  * @returns the text of the answer
  */
 export function monthCloseText(documents: ProjectDocument[], now: Date, labels: MonthCloseLabels): string {
-  const all = monthCloseRows(documents, now, labels.fallback)
+  const all = monthCloseRows(documents, now, labels)
   const rows = all.slice(0, MONTH_CLOSE_ROWS_MAX)
   const left = all.slice(MONTH_CLOSE_ROWS_MAX)
   if (!rows.length) return `${labels.intro}\n\n${labels.none}`
@@ -309,7 +330,7 @@ export function monthCloseText(documents: ProjectDocument[], now: Date, labels: 
     `| ${head.map(() => '---').join(' | ')} |`,
     ...rows.map(
       (row) =>
-        `| ${cell(row.what)} | ${cell(row.amount ?? labels.missing)} | ${cell(row.due)} | ${cell(row.document)} | ${row.page ?? labels.missing} |`
+        `| ${cell(row.what)} | ${cell(row.amount ?? (row.noSum ? '—' : labels.missing))} | ${cell(row.due)} | ${cell(row.document)} | ${row.page ?? labels.missing} |`
     )
   ]
   const table = `${labels.intro}\n\n${lines.join('\n')}`

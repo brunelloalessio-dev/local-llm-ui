@@ -79,7 +79,8 @@ export const casella: Testi['casella'] = {
     sum: { button: 'Add up', request: 'Add up the amounts in this document and tell me the total.' },
     dates: {
       button: 'Deadlines',
-      request: 'What deadlines, renewals and notice periods are in this document? Give me the dates.'
+      request:
+        'What deadlines, renewals and notice periods are in this document? Give me the dates. If there is a notice period, work out the last day to cancel and propose the reminder.'
     },
     todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' }
   }

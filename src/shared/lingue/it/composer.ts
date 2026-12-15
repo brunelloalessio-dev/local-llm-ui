@@ -80,7 +80,8 @@ export const casella = {
     sum: { button: 'Somma', request: 'Somma gli importi di questo documento e dimmi il totale.' },
     dates: {
       button: 'Scadenze',
-      request: 'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date.'
+      request:
+        'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date. Se c’è un preavviso di disdetta, calcola l’ultimo giorno utile e proponi il promemoria.'
     },
     todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' }
   }

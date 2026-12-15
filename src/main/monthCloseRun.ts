@@ -71,8 +71,7 @@ export function tableFor(automation: Automation, now: Date): string {
  */
 function cardFor(automation: Automation, now: Date) {
   if (!calendarWriteOn(getSettings())) return []
-  const { fallback } = computerTexts().automations.monthClose
-  const rows = monthCloseRows(projectDocuments(automation.quadernoId), now, fallback)
+  const rows = monthCloseRows(projectDocuments(automation.quadernoId), now, computerTexts().automations.monthClose)
   return monthCloseEvents(rows, now, process.platform === 'darwin')
 }
 

@@ -18,7 +18,7 @@ const documents = [
 ]
 
 test('the closing keeps this month and the next, with the sums the documents name', () => {
-  const rows = monthCloseRows(documents, now, 'Scadenza')
+  const rows = monthCloseRows(documents, now, TESTI.it.automations.monthClose)
   const amounts = rows.map((row) => row.amount).join(' ')
   assert.match(amounts, /480 euro/)
   assert.match(amounts, /320 euro/)
@@ -50,7 +50,7 @@ test('two dates in one sentence do not share a sum', () => {
   const rows = monthCloseRows(
     [doc('Due.pdf', '[pagina 1]\nScadenza 15 dicembre 2026 e 5 gennaio 2027, premio 480 euro.')],
     now,
-    'Scadenza'
+    TESTI.it.automations.monthClose
   )
   assert.equal(rows.length, 2)
   assert.equal(
@@ -70,7 +70,7 @@ test('reads the dates of an Excel sheet, the first of the month and a short year
   const rows = monthCloseRows(
     [doc('Spese.xlsx', sheet), doc('Bollo.pdf', 'Pagamento entro il 1° gennaio 2027.\nRata del 20/12/26.')],
     now,
-    'Scadenza'
+    TESTI.it.automations.monthClose
   )
   assert.deepEqual(
     rows.map((row) => row.due),
@@ -85,17 +85,25 @@ test('a long sheet gives every line, and the table says how many rows it leaves 
     (_, at) => `Fornitore numero ${at}\t2026-12-${String((at % 28) + 1).padStart(2, '0')}`
   )
   const documents = [doc('Scadenze.xlsx', lines.join('\n'))]
-  assert.equal(monthCloseRows(documents, now, 'Scadenza').length, 200)
+  assert.equal(monthCloseRows(documents, now, TESTI.it.automations.monthClose).length, 200)
   const text = monthCloseText(documents, now, TESTI.it.automations.monthClose)
   assert.match(text, /Righe che non stanno nella tabella: 170, la prima con scadenza 2026-12-/)
 })
 
 test('a document that never talks about money or deadlines is left alone', () => {
-  assert.deepEqual(monthCloseRows([doc('Diario.txt', 'Il 15 dicembre 2026 siamo andati al lago.')], now, 'x'), [])
+  assert.deepEqual(
+    monthCloseRows(
+      [doc('Diario.txt', 'Il 15 dicembre 2026 siamo andati al lago.')],
+      now,
+      TESTI.it.automations.monthClose
+    ),
+    []
+  )
 })
 
 test('the digits of a date are not money, and a symbol between two numbers leaves the sum out', () => {
-  const sum = (text: string) => monthCloseRows([doc('Scadenze.txt', text)], now, 'x')[0]?.amount
+  const sum = (text: string) =>
+    monthCloseRows([doc('Scadenze.txt', text)], now, TESTI.it.automations.monthClose)[0]?.amount
   assert.equal(sum('15/12/2026 € 480'), '€ 480')
   assert.equal(sum('2026-12-15\t€ 480'), '€ 480')
   assert.equal(sum('15/12/2026 euro 480'), 'euro 480')
@@ -108,5 +116,5 @@ test('the digits of a date are not money, and a symbol between two numbers leave
 
 test('«scade», «da pagare entro» and a bill are deadlines too', () => {
   for (const text of ['La polizza scade il 31/12/2026.', 'Fattura, da pagare entro il 20/12/2026.'])
-    assert.equal(monthCloseRows([doc('Foglio.pdf', text)], now, 'x').length, 1, text)
+    assert.equal(monthCloseRows([doc('Foglio.pdf', text)], now, TESTI.it.automations.monthClose).length, 1, text)
 })
