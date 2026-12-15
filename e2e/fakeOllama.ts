@@ -50,6 +50,14 @@ export async function startFakeOllama(asleep = false) {
           res.end('{}')
         }, 1500)
       }
+      // A download of a few kilobytes in three steps; then the model is installed.
+      if (req.url === '/api/pull') {
+        const total = 3000
+        for (const completed of [1000, 2000, 3000])
+          res.write(JSON.stringify({ status: 'pulling', digest: 'sha256:finto', total, completed }) + '\n')
+        installed.push({ name: String(request.model ?? request.name), size: total })
+        return void res.end(JSON.stringify({ status: 'success' }) + '\n')
+      }
       if (req.url === '/api/delete') {
         installed.splice(0, installed.length, ...installed.filter((m) => m.name !== request.model))
         return void res.end('{}')

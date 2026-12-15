@@ -14,6 +14,7 @@ import { revision } from './en/revision'
 import { study } from './en/study'
 import { voice } from './en/voice'
 import { meeting } from './en/meeting'
+import { modelDownload } from './en/modelDownload'
 import { chat } from './en/chat'
 import { checklist } from './en/checklist'
 import { computer } from './en/computer'
@@ -62,6 +63,7 @@ export const en: Testi = {
   study,
   voice,
   meeting,
+  modelDownload,
   usage,
   chiEntra,
   primeScelte: {

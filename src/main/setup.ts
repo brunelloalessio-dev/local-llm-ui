@@ -13,6 +13,7 @@ import { deleteModel, listModels, spaceForModels } from './modelList'
 import { isInstalled, recommendedModel } from '../shared/recommendedModel'
 import { isVersionEnough } from '../shared/python'
 import { readPullLine, missingSpace, isLocalOllama, sumLayers, type Layers } from '../shared/download'
+import { validModelName } from '../shared/modelCatalog'
 import type { TrialResult, SetupState, SetupApi, SearchSetup, DownloadProgress } from '../shared/types'
 import { replyInProgress } from './chat'
 import { publish } from './eventStream'
@@ -277,17 +278,18 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
  * Starts a download in the background, unless one is already running or the name is invalid.
  *
  * @param name - the model to download
+ * @param solo - only download it: the model of new chats stays the same (the model menu's «Download»)
  */
-function startDownload(name: string): void {
+function startDownload(name: string, solo = false): void {
   if (download && !download.finito && !download.errore) return
-  if (!/^[\w.:/-]{1,120}$/.test(name)) return
+  if (!validModelName(name)) return
   const progress: DownloadProgress = { nome: name, fatto: 0, totale: 0 }
   const controller = new AbortController()
   download = progress
   downloadAbort = controller
   void pullFromOllama(progress, controller.signal)
     .then(async () => {
-      await useModel(name)
+      if (!solo) await useModel(name)
       progress.finito = true
     })
     .catch((error: unknown) => {
@@ -373,7 +375,7 @@ async function setupState(recheck = false): Promise<SetupState> {
 /** The operations the window can call over IPC; they are not in `operations.ts` on purpose. */
 export const SETUP: SetupApi = {
   stato: setupState,
-  scarica: async (name) => startDownload(String(name)),
+  scarica: async (name, solo) => startDownload(String(name), solo === true),
   ferma: async () => stopDownload(),
   usa: (name) => useModel(String(name)),
   prova: tryModel,

@@ -11,6 +11,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Salva come procedura:** dal menu «Altro › Questa chat» le tue richieste di una chat diventano i passi di una procedura.
 - **Pausa per le ferie:** in cima alle Automazioni, «Ferma fino al…» le ferma tutte fino a un giorno; poi ripartono da sole e quello che è saltato non si recupera. «Riprendi ora» le riaccende subito.
 - **Guida:** una pagina breve su come chiedere bene a un modello piccolo.
+- **Scarica un modello dal menu:** in fondo al menu del modello, **Scarica un modello…** apre un elenco di modelli adatti a Fioca (prima quello giusto per questo computer, con peso e se entra in memoria) e un campo per qualunque altro modello di Ollama. Si vede l'avanzamento, e alla fine **Usalo in questa chat**. Solo dalla finestra del computer.
 - **Riunioni online:** il tasto delle riunioni ha un menu, **Solo microfono** o **Microfono e audio del computer**, così si registrano anche le voci che escono dalle casse (Mac con macOS 13 o più nuovo, e Windows). Il suono resta sul computer.
 - **Più eventi in una scheda:** «metti dentista e palestra» propone tutti e due nella stessa scheda, una riga per evento con la sua spunta; **Aggiungi i 2** li mette nel Calendario insieme. Lo stesso per più promemoria (fino a 5).
 - **Esegui anche JavaScript:** il modello può proporre un programma JavaScript oltre che Python. Gira dentro Fioca, su Mac e Windows, senza rete, senza file e senza altri programmi; serve sempre il clic su **Esegui**.

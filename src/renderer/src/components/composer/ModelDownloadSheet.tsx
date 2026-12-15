@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { catalogFor, validModelName } from '../../../../shared/modelCatalog'
+import { formatSize, modelFit } from '../../../../shared/modelSize'
+import { useLanguage } from '../../language'
+import { useChatChoices } from '../chat/conversation'
+import { CloseSheetContext } from '../common/closeSheet'
+import { Sheet } from '../common/Sheet'
+import { ModelDownloadProgress } from './ModelDownloadProgress'
+import { ModelDownloadRow } from './ModelDownloadRow'
+import { useModelDownload } from './useModelDownload'
+
+/**
+ * «Download a model», opened from the model menu: the models suggested for Fioca that are not on this
+ * computer yet, the one right for its memory first, and a field for any other Ollama model. A click
+ * downloads it here, with its progress; the model of new chats does not change.
+ *
+ * ! Window only: downloading goes through the setup's IPC, never through `operations.ts`.
+ *
+ * @param props.onClose closes the sheet
+ * @returns the sheet
+ */
+export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
+  const { lingua, testi } = useLanguage()
+  const words = testi.modelDownload
+  const { onModel } = useChatChoices()
+  const sheet = useModelDownload()
+  const [other, setOther] = useState('')
+  const [problem, setProblem] = useState('')
+  // Only a download started here shows its progress: an older one of the first start stays out.
+  const [started, setStarted] = useState('')
+  const suggested = sheet.state?.consigliato.nome ?? ''
+  const list = sheet.state ? catalogFor(suggested, sheet.state.status.models) : []
+  const memory = sheet.models?.memoriaByte
+  const free = sheet.models?.liberoByte
+  const shown = sheet.download && sheet.download.nome === started ? sheet.download : null
+
+  /** Starts a download, unless another one is running. */
+  function begin(name: string) {
+    if (sheet.running && sheet.download) return setProblem(words.busy(sheet.download.nome))
+    setProblem('')
+    setStarted(name)
+    void sheet.start(name)
+  }
+
+  return (
+    <CloseSheetContext.Provider value={onClose}>
+      <Sheet title={words.title} subtitle={words.subtitle}>
+        <div className="space-y-4">
+          {shown && (
+            <ModelDownloadProgress
+              download={shown}
+              onStop={() => void sheet.stop()}
+              onUse={() => {
+                onModel(shown.nome)
+                onClose()
+              }}
+            />
+          )}
+          {list.length === 0 && sheet.state && <p className="text-sm text-white/70">{words.allThere}</p>}
+          {list.length > 0 && (
+            <div className="space-y-2">
+              {list[0].name === suggested && <p className="text-xs text-white/70">{words.suggested}</p>}
+              <ul className="space-y-2">
+                {list.map((model) => (
+                  <ModelDownloadRow
+                    key={model.name}
+                    model={model}
+                    fit={modelFit(model.bytes, memory)}
+                    onDownload={sheet.running ? null : () => begin(model.name)}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+          {typeof free === 'number' && (
+            <p className="text-xs text-white/70">{words.free(formatSize(free, lingua === 'it' ? ',' : '.'))}</p>
+          )}
+          <form
+            className="space-y-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const name = other.trim()
+              if (!validModelName(name)) return setProblem(words.badName)
+              begin(name)
+            }}
+          >
+            <label className="block text-sm text-white" htmlFor="altro-modello">
+              {words.otherLabel}
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="altro-modello"
+                value={other}
+                onChange={(event) => setOther(event.target.value)}
+                placeholder={words.otherPlaceholder}
+                className="field min-w-0 flex-1"
+              />
+              <button type="submit" disabled={sheet.running || !other.trim()} className="btn btn-outline">
+                {words.download}
+              </button>
+            </div>
+          </form>
+          {problem && <p className="text-xs text-red-300">{problem}</p>}
+        </div>
+      </Sheet>
+    </CloseSheetContext.Provider>
+  )
+}

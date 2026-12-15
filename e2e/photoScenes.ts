@@ -87,6 +87,14 @@ export const WINDOW_SCENES: Scene[] = [
       await sheet.getByRole('button', { name: /^Giorno del mese/ }).scrollIntoViewIfNeeded()
     }
   },
+  {
+    name: 'scarica-modello',
+    open: async (page) => {
+      await page.getByRole('button', { name: 'Modello' }).click()
+      await page.getByRole('menuitem', { name: 'Scarica un modello…' }).click()
+      await page.getByRole('dialog').waitFor()
+    }
+  },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
   { name: 'evento', open: chat('Dentista') },
   { name: 'eventi', open: chat('Agenda della settimana') }

@@ -13,6 +13,7 @@ import { revision } from './it/revision'
 import { study } from './it/study'
 import { voice } from './it/voice'
 import { meeting } from './it/meeting'
+import { modelDownload } from './it/modelDownload'
 import { chat } from './it/chat'
 import { checklist } from './it/checklist'
 import { computer } from './it/computer'
@@ -61,6 +62,7 @@ export const it = {
   study,
   voice,
   meeting,
+  modelDownload,
   usage,
   chiEntra,
   primeScelte: {

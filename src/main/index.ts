@@ -340,9 +340,9 @@ ipcMain.handle('operazione', (_event, name: OperationName, body: Body) => {
 ipcMain.handle('remote:info', () => remoteInfo())
 
 // Window only: downloading models and installing libraries does not go through the network.
-ipcMain.handle('preparazione', (_event, name: string, value?: unknown) => {
+ipcMain.handle('preparazione', (_event, name: string, value?: unknown, second?: unknown) => {
   if (!Object.hasOwn(SETUP, name)) throw new Error(computerTexts().errors.unknownOperation)
-  return (SETUP[name as keyof SetupApi] as (value: unknown) => unknown)(value)
+  return (SETUP[name as keyof SetupApi] as (value: unknown, second: unknown) => unknown)(value, second)
 })
 
 // Window only, as above: nobody on the network must be able to ask for a file.

@@ -49,7 +49,8 @@ export type ToolTrialResult = { right: number; acceptable: number; wrong: number
 export type SetupApi = {
   /** With `recheck`, Python is checked again too, which takes a few seconds. */
   stato: (recheck?: boolean) => Promise<SetupState>
-  scarica: (name: string) => Promise<void>
+  /** Starts a download; with `solo` the model is only downloaded, without becoming the one of new chats. */
+  scarica: (name: string, solo?: boolean) => Promise<void>
   ferma: () => Promise<void>
   usa: (name: string) => Promise<void>
   prova: () => Promise<TrialResult>
