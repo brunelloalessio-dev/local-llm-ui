@@ -1,5 +1,13 @@
-import type { Notebook } from './types'
-import { INSTRUCTIONS_MAX, PROCEDURE_ID_MAX, MAX_PROJECTS, NAME_MAX, NOTE_MAX, SOURCES_MAX } from './limits'
+import type { Notebook, Settings } from './types'
+import {
+  INSTRUCTIONS_MAX,
+  MODEL_NAME_MAX,
+  PROCEDURE_ID_MAX,
+  MAX_PROJECTS,
+  NAME_MAX,
+  NOTE_MAX,
+  SOURCES_MAX
+} from './limits'
 import { trimmedText } from './validate'
 
 // Longest note, instructions, sources and name of a project, in characters.
@@ -30,6 +38,7 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
       consegna?: unknown
       fonti?: unknown
       procedureId?: unknown
+      model?: unknown
     }
     const id = String(row.id || '')
       .trim()
@@ -47,13 +56,15 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
     const instructions = trimmedText(row.consegna, INSTRUCTIONS_MAX)
     const sources = trimmedText(row.fonti, SOURCES_MAX)
     const procedureId = trimmedText(row.procedureId, PROCEDURE_ID_MAX)
+    const model = trimmedText(row.model, MODEL_NAME_MAX)
     notebooks.push({
       id,
       nome: name,
       nota: note,
       consegna: instructions || undefined,
       fonti: sources || undefined,
-      procedureId: procedureId || undefined
+      procedureId: procedureId || undefined,
+      model: model || undefined
     })
     if (notebooks.length === MAX) break
   }
@@ -68,6 +79,17 @@ export function normalizeNotebooks(input: { quaderni?: unknown; quadernoId?: unk
 /** The project of chats outside projects. All the others are projects, shown as folders. */
 export function baseNotebook(notebooks: Notebook[]): Notebook {
   return notebooks.find((notebook) => notebook.id === 'personale') ?? notebooks[0]
+}
+
+/**
+ * The model a new chat starts with: the project's own, when it has one, or the one of new chats.
+ *
+ * @param settings - the projects and the model of new chats
+ * @param projectId - the project the chat is born in
+ * @returns the model name
+ */
+export function projectModel(settings: Pick<Settings, 'quaderni' | 'defaultModel'>, projectId: string): string {
+  return settings.quaderni.find((notebook) => notebook.id === projectId)?.model || settings.defaultModel
 }
 
 /** The projects shown as folders: all but the base one. */

@@ -46,6 +46,8 @@ export type Notebook = {
   fonti?: string
   /** Id of a procedure that starts the first message of every chat in this project. */
   procedureId?: string
+  /** The model new chats of this project start with. Missing: the model of new chats in Settings. */
+  model?: string
 }
 
 /** An attached document, already reduced to text; `tagliato` says it was cut. */

@@ -5,7 +5,7 @@ import { purgedTrash } from '../../shared/trash'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { canJoin, closeCards, mergedChat } from '../../shared/mergeChats'
-import { baseNotebook } from '../../shared/notebooks'
+import { baseNotebook, projectModel } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
 import type { Conversation, ReplyVersion } from '../../shared/types'
 import type { FeedbackReason } from '../../shared/feedback'
@@ -46,16 +46,18 @@ export function createConversation({
   temporary = false
 } = {}): Conversation {
   const now = Date.now()
+  // Without a choice the saved one applies: older pages on the phone rely on this.
+  const project = data.settings.quaderni.some((notebook) => notebook.id === quadernoId)
+    ? quadernoId
+    : data.settings.quadernoId
   const conversation: Conversation = {
     id: crypto.randomUUID(),
     title: 'Nuova chat',
     mode: 'chat',
-    model: data.settings.defaultModel,
+    // ! Only the model changes, never num_ctx: the project's model is loaded with the same context.
+    model: projectModel(data.settings, project),
     webSearch: true,
-    // Without a choice the saved one applies: older pages on the phone rely on this.
-    quadernoId: data.settings.quaderni.some((notebook) => notebook.id === quadernoId)
-      ? quadernoId
-      : data.settings.quadernoId,
+    quadernoId: project,
     createdAt: now,
     updatedAt: now,
     messages: [],

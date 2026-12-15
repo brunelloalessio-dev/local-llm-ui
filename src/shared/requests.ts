@@ -113,7 +113,7 @@ const isNotebookList: Check = (value) =>
   value.length > 0 &&
   value.every((row: Record<string, unknown> | null) => {
     if (!row || typeof row !== 'object' || !boundedText(row.id, 80).trim()) return false
-    return ['nome', 'nota', 'consegna', 'fonti', 'procedureId'].every(
+    return ['nome', 'nota', 'consegna', 'fonti', 'procedureId', 'model'].every(
       (field) => row[field] == null || typeof row[field] === 'string'
     )
   })

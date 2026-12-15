@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
-import { baseNotebook } from '../../../shared/notebooks'
+import { baseNotebook, projectModel } from '../../../shared/notebooks'
 import type { RevisionDecision } from '../../../shared/revision'
 import type { Conversation, PersistedState } from '../../../shared/types'
 import type { ProjectData } from '../components/sidebar/ProjectSheet'
@@ -59,7 +59,10 @@ export function useChatActions({
     setMenu(false)
     if (current && current.messages.length === 0) {
       if (current.quadernoId !== target)
-        await mutate(() => window.lume.patchConversation(current.id, { quadernoId: target }))
+        // An empty chat takes the model of the project it moves to, as a new one there would.
+        await mutate(() =>
+          window.lume.patchConversation(current.id, { quadernoId: target, model: projectModel(state.settings, target) })
+        )
       return
     }
     await mutate(() => window.lume.createConversation(target), true)
