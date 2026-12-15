@@ -101,5 +101,12 @@ export const PHONE_SCENES: Scene[] = [
       await drawer(page)
       await settings(page)
     }
+  },
+  {
+    name: 'rapido',
+    open: async (page) => {
+      await page.goto(new URL('/rapido', page.url()).href)
+      await page.getByPlaceholder('Scrivi o incolla qui…').fill('Una lente raccoglie la luce.')
+    }
   }
 ]

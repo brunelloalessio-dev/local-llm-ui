@@ -4,5 +4,14 @@ export const quick = {
   hint: 'Enter sends · ⌘Enter opens the chat · Esc closes',
   hintOther: 'Enter sends · Ctrl+Enter opens the chat · Esc closes',
   waiting: 'Waiting for the model…',
-  stop: 'Stop'
+  stop: 'Stop',
+  // The /rapido page, made to sit on the Home screen of the phone.
+  page: {
+    title: 'Ask Fioca',
+    placeholder: 'Type or paste here…',
+    ask: 'Ask',
+    summarize: 'Summarize',
+    translate: 'Translate',
+    open: 'Open the chat'
+  }
 }

@@ -74,7 +74,9 @@ async function photograph(page: Page, scenes: Scene[], where: string): Promise<v
         [APPEARANCE_KEY, scheme]
       )
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.reload()
+      // A scene may have left the page on its own address (/rapido): the next one starts from the home.
+      if (page.url().endsWith('/rapido')) await page.goto(new URL('/', page.url()).href)
+      else await page.reload()
       await expect(page.locator('#messaggio')).toBeVisible()
       await scene.open(page)
       // Sheets fade in: a still page is what a person would look at.
