@@ -30,7 +30,6 @@ Chi aggiunge un pezzo comune aggiorna questa tabella.
 
 ## Candidati già valutati
 
-L'analisi del 13/12/2026 (pacchetti, pesi, scartati e perché) sta nel piano privato, `piano/25-componenti-open-source.md`: si guarda prima di rifare la ricerca.
 
 ## Quando si tocca una parte scritta a mano
 
