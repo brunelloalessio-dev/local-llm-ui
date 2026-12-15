@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Coding, la riga sopra la risposta** dice cosa ha fatto, non più «Ho fatto i conti» dopo una scrittura o un comando.
 - **Coding, rivedi le modifiche:** un tasto in alto apre tutti i file cambiati dalla chat, ognuno con il diff rispetto a prima e **Annulla**.
 - **Un tasto sotto l’allegato:** su uno scontrino «Somma», su un contratto «Scadenze», su una lettera «Cosa devo fare?». Manda la domanda con il documento.
 - **Testo copiato nella finestrella:** se negli appunti c’è del testo, la finestra rapida ne mostra l’inizio con «Riassumi» e «Traduci». Non manda niente senza il clic, e non legge ciò che un gestore di password segna come nascosto.
