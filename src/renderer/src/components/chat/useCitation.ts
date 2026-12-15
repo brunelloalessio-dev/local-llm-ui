@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import type { AttachmentPlace } from '../viewer/DocumentViewer'
 import { useOpenChat } from './conversation'
@@ -12,7 +12,8 @@ import { useOpenChat } from './conversation'
 export function useCitation(messageId: string) {
   const messages = useOpenChat().conversation?.messages
   const [opened, setOpened] = useState<AttachmentPlace | null>(null)
-  const target = useMemo(() => {
+  // Plain computation: the React compiler memoizes it, a manual useMemo here broke the lint.
+  const target = (() => {
     if (!messages || !window.lume.originals) return null
     const end = messages.findIndex((message) => message.id === messageId)
     for (let at = end < 0 ? messages.length - 1 : end; at >= 0; at--) {
@@ -22,7 +23,7 @@ export function useCitation(messageId: string) {
       if (index >= 0) return { messageId: message.id, index, doc: attachmentsOf(message)[index] }
     }
     return null
-  }, [messages, messageId])
-  const open = useCallback((page: number) => target && setOpened({ ...target, page }), [target])
+  })()
+  const open = (page: number) => target && setOpened({ ...target, page })
   return { open: target ? open : null, opened, close: () => setOpened(null) }
 }
