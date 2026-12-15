@@ -78,6 +78,10 @@
         "to": "NOTICE.txt"
       },
       {
+        "from": "node_modules/@jitl/quickjs-singlefile-cjs-release-sync/LICENSE",
+        "to": "LICENZA-QUICKJS.txt"
+      },
+      {
         "from": "out/web/third-party-licenses.txt",
         "to": "LICENZE-LIBRERIE.txt"
       }
