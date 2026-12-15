@@ -1,7 +1,7 @@
 // Not a test file: the tool trial. Asks a real model the fixed questions of `cases.ts` with the system
 // prompt and the tools the app offers (Web on, Calendar and Reminders open, one procedure saved), and
 // says which tool it calls first. Nothing runs: only the first choice is judged.
-// ! It turns the model on: ask before running it. `npm run prova-strumenti -- <model> [--out file.json]`
+// ! It turns the model on: ask before running it. `npm run prova-strumenti -- <model> [--think] [--out file.json]`
 import { writeFileSync } from 'node:fs'
 import { unloadModel } from '../../src/main/ollama'
 import { getSettings } from '../../src/main/store'
@@ -29,11 +29,13 @@ async function main(): Promise<void> {
   const [model = 'qwen3.5:9b-mlx', ...rest] = process.argv.slice(2)
   const outAt = rest.indexOf('--out')
   const out = outAt >= 0 ? rest[outAt + 1] : undefined
-  const settings = { ...getSettings(), ollamaUrl: process.env.OLLAMA_URL ?? getSettings().ollamaUrl }
+  // --think asks with «Ragiona» on, as the button in the message box does.
+  const think = rest.includes('--think')
+  const settings = { ...getSettings(), think, ollamaUrl: process.env.OLLAMA_URL ?? getSettings().ollamaUrl }
   savePrompt(TRIAL_PROCEDURE)
   const live = trialLive(model)
   const system = trialSystem(settings)
-  console.log(`Prova degli strumenti con ${model}, ${TRIAL_CASES.length} domande\n`)
+  console.log(`Prova degli strumenti con ${model}${think ? ', Ragiona acceso' : ''}, ${TRIAL_CASES.length} domande\n`)
   console.log('| Domanda | Atteso | Scelto | Esito | Tempo |\n| --- | --- | --- | --- | --- |')
   const results: { question: string; verdict: Verdict; ms: number; said: string; args: unknown }[] = []
   for (const item of TRIAL_CASES) {

@@ -207,8 +207,34 @@ async function postChat(root: string, body: Record<string, unknown>, signal: Abo
 }
 
 /**
- * Opens the stream. If the model refuses the only tool offered, the calculator, it asks again
- * without tools.
+ * How a request is asked again after the model wrote a tool call Ollama could not read: first with
+ * «Ragiona» on, then without tools at all.
+ * * Measured on 15/12/2026 with gemma4: 5 broken calls in 28 questions without «Ragiona», none with it.
+ */
+type CallStage = 0 | 1 | 2
+
+/** Said to the model, last, when it answers without tools: so it does not tell of things it never did. */
+const NO_TOOLS_NOTE =
+  'In questa risposta non puoi usare strumenti. Non dire di aver fatto, impostato, aggiunto, salvato o cercato qualcosa: se serviva uno strumento, dillo e spiega cosa può fare l’utente.'
+
+/**
+ * The body of a request at one stage of its tries.
+ *
+ * @param body - the body of the first try, not changed
+ * @param stage - 0 as it is, 1 with «Ragiona» on, 2 without tools and with the note
+ * @returns the body to send
+ */
+function bodyAt(body: Record<string, unknown>, stage: CallStage): Record<string, unknown> {
+  if (stage === 0) return body
+  if (stage === 1) return { ...body, think: true }
+  const { tools: _dropped, ...rest } = body
+  const messages = [...(body.messages as unknown[]), { role: 'system', content: NO_TOOLS_NOTE }]
+  return { ...rest, messages }
+}
+
+/**
+ * Opens a streaming chat with Ollama. If the model has no calculator support it retries without
+ * tools; if it wrote a tool call Ollama cannot read, it retries as `bodyAt` says.
  *
  * @param settings - the server and options
  * @param model - the model
@@ -216,6 +242,7 @@ async function postChat(root: string, body: Record<string, unknown>, signal: Abo
  * @param messages - the chat context
  * @param tools - tools offered, or null
  * @param signal - aborts it
+ * @param from - the stage to start from: later than 0 after a broken call inside a stream
  * @returns the response body
  * @throws a readable error, or the abort
  */
@@ -225,10 +252,12 @@ async function openOllamaChat(
   system: string,
   messages: OllamaMessage[],
   tools: ToolDef[] | null,
-  signal: AbortSignal
+  signal: AbortSignal,
+  from: CallStage = 0
 ): Promise<ReadableStream<Uint8Array>> {
   const root = settings.ollamaUrl.replace(/\/+$/, '')
-  const body = chatBody(settings, model, system, messages, tools)
+  const first = chatBody(settings, model, system, messages, tools)
+  let body = bodyAt(first, first.tools ? from : 0)
   let response = await postChat(root, body, signal)
   let refusal = response.ok ? '' : await response.text().catch(() => '')
   if (refusesCalculator(tools, refusal)) {
@@ -236,15 +265,27 @@ async function openOllamaChat(
     response = await postChat(root, body, signal)
     refusal = response.ok ? '' : await response.text().catch(() => '')
   }
-  // A model that writes a tool call Ollama cannot read (gemma4, now and then) gets a second try, which
-  // samples differently, and then answers without tools: better a plain answer than an error card.
-  for (let attempt = 0; attempt < 2 && body.tools && brokenToolCall(refusal); attempt++) {
-    if (attempt === 1) delete body.tools
+  // A model that writes a tool call Ollama cannot read (gemma4, now and then) tries again with «Ragiona»,
+  // and then answers without tools: better a plain answer than an error card.
+  for (let stage = from; stage < 2 && body.tools && retries(refusal, stage); stage++) {
+    // A model without «Ragiona» refuses the first of the two: it goes straight to the answer without tools.
+    body = bodyAt(first, (stage + 1) as CallStage)
     response = await postChat(root, body, signal)
     refusal = response.ok ? '' : await response.text().catch(() => '')
   }
   if (!response.ok || !response.body) throw new Error(explainOllamaError(response.status, refusal))
   return response.body
+}
+
+/**
+ * Whether a refusal moves the request to its next stage.
+ *
+ * @param refusal - the text of the error answer
+ * @param stage - the stage that was refused
+ * @returns true for a broken tool call, and at the «Ragiona» stage also for a model that cannot reason
+ */
+function retries(refusal: string, stage: CallStage): boolean {
+  return brokenToolCall(refusal) || (stage === 1 && /think/i.test(refusal))
 }
 
 /**
@@ -353,11 +394,11 @@ export async function streamOllama(
   tools: ToolDef[] | null,
   handlers: StreamHandlers
 ): Promise<StreamResult> {
-  let offered = tools
   // The same error can also arrive inside the stream, after the request was accepted: it gets the same
   // second try and then the answer without tools, as long as no word of the answer reached the screen.
   for (let attempt = 0; ; attempt++) {
-    const stream = await openOllamaChat(settings, model, system, messages, offered, handlers.signal)
+    const stage = Math.min(attempt, 2) as CallStage
+    const stream = await openOllamaChat(settings, model, system, messages, tools, handlers.signal, stage)
     const seen = { content: false, thinking: false }
     const watched: StreamHandlers = {
       signal: handlers.signal,
@@ -373,10 +414,9 @@ export async function streamOllama(
     try {
       return await readOllamaStream(stream, watched)
     } catch (error) {
-      if (!(error instanceof BrokenCallError) || seen.content || !offered?.length || attempt >= 2) throw error
+      if (!(error instanceof BrokenCallError) || seen.content || !tools?.length || attempt >= 2) throw error
       // * The thinking of the try that failed stays on screen: the new one starts on its own paragraph.
       if (seen.thinking) handlers.onThinking('\n\n')
-      if (attempt === 1) offered = null
     }
   }
 }

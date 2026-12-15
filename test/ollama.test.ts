@@ -7,7 +7,14 @@ import { askOnce, streamChat } from '../src/main/ollama'
 import { defaultSettings } from '../src/main/store'
 
 // Bodies received by the fake Ollama.
-const requests: { options?: { num_ctx?: number }; stream?: boolean; format?: unknown; tools?: unknown[] }[] = []
+const requests: {
+  options?: { num_ctx?: number }
+  stream?: boolean
+  format?: unknown
+  tools?: unknown[]
+  think?: boolean
+  messages?: { role: string; content: string }[]
+}[] = []
 const fake = createServer((req, res) => {
   let body = ''
   req.on('data', (chunk) => (body += chunk))
@@ -24,6 +31,12 @@ const fake = createServer((req, res) => {
     const broken = '{"error":"invalid arguments in call to tool \\"meteo\\""}\n'
     if (request.model === 'broken-mid' && request.tools) {
       res.end(JSON.stringify({ message: { thinking: 'penso' } }) + '\n' + broken)
+      return
+    }
+    // Refused before the stream: a broken call while tools are offered; this model also cannot reason.
+    if (request.model === 'broken-refused' && request.tools) {
+      res.statusCode = request.think ? 400 : 500
+      res.end(request.think ? '{"error":"model does not support thinking"}' : broken)
       return
     }
     if (request.model === 'broken-after-text') {
@@ -99,6 +112,30 @@ test('a broken tool call inside the stream is tried again, then answered without
     [true, true, false]
   )
   assert.equal(thinking, 'penso\n\npenso\n\n')
+  // * The second try reasons; the answer without tools is told not to claim what it did not do.
+  assert.deepEqual(
+    requests.map((r) => r.think),
+    [false, true, false]
+  )
+  assert.match(requests[2].messages?.at(-1)?.content ?? '', /non puoi usare strumenti/)
+  assert.doesNotMatch(requests[0].messages?.at(-1)?.content ?? '', /non puoi usare strumenti/)
+})
+
+test('a model that cannot reason goes from the broken call straight to the answer without tools', async () => {
+  requests.length = 0
+  const settings = { ...defaultSettings(), ollamaUrl: url }
+  const tool = { type: 'function' as const, function: { name: 'meteo', description: 'd', parameters: {} } }
+  const handlers = { signal: new AbortController().signal, onContent: () => {}, onThinking: () => {} }
+  const result = await streamChat(settings, 'broken-refused', 's', [{ role: 'user', content: 'x' }], [tool], handlers)
+  assert.equal(result.content, 'ok')
+  assert.deepEqual(
+    requests.map((r) => [Boolean(r.tools), r.think]),
+    [
+      [true, false],
+      [true, true],
+      [false, false]
+    ]
+  )
 })
 
 test('a broken tool call after words of the answer is not tried again: they are on screen already', async () => {

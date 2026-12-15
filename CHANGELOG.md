@@ -14,6 +14,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Riunioni online:** il tasto delle riunioni ha un menu, **Solo microfono** o **Microfono e audio del computer**, così si registrano anche le voci che escono dalle casse (Mac con macOS 13 o più nuovo, e Windows). Il suono resta sul computer.
 - **Più eventi in una scheda:** «metti dentista e palestra» propone tutti e due nella stessa scheda, una riga per evento con la sua spunta; **Aggiungi i 2** li mette nel Calendario insieme. Lo stesso per più promemoria (fino a 5).
 - **Esegui anche JavaScript:** il modello può proporre un programma JavaScript oltre che Python. Gira dentro Fioca, su Mac e Windows, senza rete, senza file e senza altri programmi; serve sempre il clic su **Esegui**.
+- **Strumenti più affidabili:** quando il modello scrive male la chiamata a uno strumento, il secondo tentativo ragiona prima di rispondere (con gemma4 nelle nostre prove sono andate a buon fine tutte e 28); se non basta, risponde senza strumenti e non dice di aver fatto cose che non ha fatto.
 - **Correzione:** se il modello prova a usare uno strumento che non esiste, sopra la risposta non compare più una «Ricerca» fallita e in Salute non conta come errore della ricerca.
 
 ## 2.12.0 — 2026-12-15
