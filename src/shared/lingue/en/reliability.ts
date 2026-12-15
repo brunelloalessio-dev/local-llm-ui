@@ -22,7 +22,8 @@ export const reliability: typeof model = {
   kindFailed: {
     photo: 'A request with a photo had already failed with this model too.',
     document: 'A request with a document had already failed with this model too.',
-    long: 'A message this long had already failed with this model too.'
+    long: 'A message this long had already failed with this model too.',
+    web: 'A request with a web search had already failed with this model too.'
   },
   recheck: 'Check again',
   whyBad: 'What was wrong?',

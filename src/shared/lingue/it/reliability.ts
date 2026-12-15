@@ -23,7 +23,8 @@ export const reliability = {
   kindFailed: {
     photo: 'Anche una richiesta con una foto era già fallita con questo modello.',
     document: 'Anche una richiesta con un documento era già fallita con questo modello.',
-    long: 'Anche un messaggio così lungo era già fallito con questo modello.'
+    long: 'Anche un messaggio così lungo era già fallito con questo modello.',
+    web: 'Anche una richiesta con la ricerca sul web era già fallita con questo modello.'
   },
   recheck: 'Ricontrolla',
   whyBad: 'Cosa non andava?',

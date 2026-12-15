@@ -110,7 +110,7 @@ export function failuresInARow(messages: { role: string; error?: string; modello
 }
 
 /** The kinds of request that can be told apart without reading them. */
-export type RequestKind = 'photo' | 'document' | 'long'
+export type RequestKind = 'photo' | 'document' | 'long' | 'web'
 
 /** A message this long is a long request: models fail on size first. */
 const LONG_REQUEST = 4000
@@ -123,7 +123,12 @@ type Turn = {
   images?: string[]
   documento?: unknown
   documenti?: unknown[]
+  /** The steps shown above an answer: a search or a page read says the request used the web. */
+  traces?: { name?: string }[]
 }
+
+/** Whether a step above an answer is a web search or the reading of a page. */
+const isWebStep = (trace: { name?: string }): boolean => trace.name === 'web_search' || trace.name === 'fetch_page'
 
 /**
  * What kind of request a message of the person is, when it is one that stands out.
@@ -153,7 +158,8 @@ export function sameKindFailedBefore(messages: Turn[], model: string): RequestKi
     const answer = messages[index]
     if (answer?.role !== 'assistant' || !answer.error || errorKind(answer.error) === 'offline') return null
     if (answer.modello && answer.modello !== model) return null
-    return kindOf(messages[index - 1])
+    // * An ordinary text that went to the web is its own kind: tools fail where plain chat does not.
+    return kindOf(messages[index - 1]) ?? (answer.traces?.some(isWebStep) ? 'web' : null)
   }
   const last = failed(messages.length - 1)
   if (!last) return null

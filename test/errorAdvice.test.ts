@@ -56,4 +56,9 @@ test('a kind of request that failed before with the same model is named', async 
   assert.equal(sameKindFailedBefore([photo, fail], 'm'), null)
   assert.equal(sameKindFailedBefore([photo, fail, { role: 'user', content: 'ciao' }, fail], 'm'), null)
   assert.equal(sameKindFailedBefore([photo, fail, photo, fail], 'altro'), null)
+  // A plain text that went to the web is a kind of its own.
+  const onWeb = { ...fail, traces: [{ name: 'web_search' }] }
+  const text = { role: 'user', content: 'ciao' }
+  assert.equal(sameKindFailedBefore([text, onWeb, text, onWeb], 'm'), 'web')
+  assert.equal(sameKindFailedBefore([text, fail, text, onWeb], 'm'), null)
 })
