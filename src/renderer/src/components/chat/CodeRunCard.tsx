@@ -34,14 +34,15 @@ export function CodeRunCard({ message }: { message: UiMessage }) {
   }
 
   const { result } = card
-  const mac = navigator.userAgent.includes('Mac')
+  const javascript = card.language === 'javascript'
+  const safe = javascript ? words.safeJs : navigator.userAgent.includes('Mac') ? words.safeMac : words.safeOther
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       {card.state === 'proposed' && <p className="text-xs text-white/70">{words.cardTitle}</p>}
-      <CodeBlock code={card.code} lang="python" />
+      <CodeBlock code={card.code} lang={javascript ? 'javascript' : 'python'} />
       {card.state === 'proposed' && (
         <>
-          <p className="text-xs text-white/70">{mac ? words.safeMac : words.safeOther}</p>
+          <p className="text-xs text-white/70">{safe}</p>
           {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
           {window.lume.runCode && (
             <div className="mt-2 flex gap-2">

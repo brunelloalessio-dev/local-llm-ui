@@ -1,9 +1,10 @@
 /**
- * A small piece of Python the model proposes to run («how many days between…», «sort these lines»).
+ * A small piece of Python or JavaScript the model proposes to run («how many days between…», «sort these lines»).
  * The model only draws a card with the code; nothing runs until the person presses «Run», and
  * what came out is shown in the same card and told to the model with the next message.
  */
 import { CODE_MAX_CHARS, CODE_OUTPUT_MAX } from './limits'
+import { oneLine } from './validate'
 
 /** The name of the tool the model calls. */
 export const CODE_TOOL = 'esegui_codice'
@@ -22,9 +23,14 @@ export type CodeResult = {
   ms: number
 }
 
+/** The languages a card can run. Python is the one of the Settings; JavaScript runs inside Fioca. */
+export type CodeLanguage = 'python' | 'javascript'
+
 /** The card as it is saved on the answer that proposed the code. */
 export type CodeOnMessage = {
   code: string
+  /** Missing on Python cards, which came first and stay as they are on disk. */
+  language?: 'javascript'
   /** `proposed` until the person answers; `running` while the script works. */
   state: 'proposed' | 'running' | 'done' | 'dropped'
   result?: CodeResult
@@ -36,14 +42,19 @@ export type CodeOnMessage = {
  * Reads what the model asked for, which is not trusted.
  *
  * @param args - the arguments of the call
- * @returns the code, or why it was refused
+ * @returns the code, with `language` only for JavaScript, or why it was refused
  * @example codeFromArgs({ codice: 'print(2**10)' }) // { code: 'print(2**10)' }
+ * @example codeFromArgs({ codice: 'console.log(1)', linguaggio: 'javascript' }) // { code: …, language: 'javascript' }
  */
-export function codeFromArgs(args: Record<string, unknown>): { code: string } | { errore: string } {
+export function codeFromArgs(
+  args: Record<string, unknown>
+): { code: string; language?: 'javascript' } | { errore: string } {
   const code = typeof args.codice === 'string' ? args.codice.replace(/\s+$/, '') : ''
   if (!code.trim()) return { errore: 'codice è vuoto' }
   if (code.length > CODE_MAX_CHARS) return { errore: `codice è troppo lungo: al massimo ${CODE_MAX_CHARS} caratteri` }
-  return { code }
+  // * Anything but a clear «javascript» is Python, the language the tool had before.
+  const language = oneLine(args.linguaggio, 20).toLowerCase()
+  return language === 'javascript' || language === 'js' ? { code, language: 'javascript' } : { code }
 }
 
 /**

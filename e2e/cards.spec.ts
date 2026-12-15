@@ -49,6 +49,23 @@ test.describe('a script', () => {
   })
 })
 
+test.describe('a JavaScript script', () => {
+  // No Python here: JavaScript runs inside Fioca, so this test runs on every computer.
+  test.use({ extra: { settings: { codeRunOn: true, pythonPath: '' } } })
+
+  test('runs inside Fioca only after «Esegui», with no network', async ({ fioca }) => {
+    const { window, ollama } = fioca
+    const code = 'console.log(typeof fetch, [3, 1, 2].sort().join("-"))'
+    ollama.replies.push({ tool: 'esegui_codice', args: { codice: code, linguaggio: 'javascript' } }, 'Ecco.')
+    const box = window.getByRole('textbox', { name: 'Messaggio' })
+    await box.fill('Ordina 3, 1, 2')
+    await box.press('Enter')
+    await expect(window.getByText('Gira dentro Fioca, senza rete')).toBeVisible()
+    await window.getByRole('button', { name: 'Esegui', exact: true }).click()
+    await expect(window.getByText('undefined 1-2-3', { exact: true })).toBeVisible()
+  })
+})
+
 test.describe('changes to a file', () => {
   test.use({ extra: { settings: { filesWriteOn: true } } })
 

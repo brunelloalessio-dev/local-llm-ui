@@ -14,6 +14,7 @@ export const code: Testi['code'] = {
   dropped: 'Not run.',
   safeMac: 'It runs on your computer, with no network and no writing outside a temporary folder.',
   safeOther: 'It runs on your computer, in a temporary folder, and stops after a few seconds. Read the code carefully.',
+  safeJs: 'It runs inside Fioca, with no network, no files and no other programs, and stops after a few seconds.',
   output: 'Output',
   errors: 'Errors',
   nothing: '(nothing)',
@@ -22,6 +23,6 @@ export const code: Testi['code'] = {
   failed: (code) => `Finished with an error (code ${code ?? '?'}).`,
   settings: {
     title: 'Programs proposed by the model',
-    text: 'The model may propose a small Python program for an exact calculation. You see it and start it with «Run»: it never starts by itself. On the Mac it uses no network and writes nowhere but a temporary folder; on Windows it only has the temporary folder and a time limit. Only with a model that stays on the computer, and only from the window.'
+    text: 'The model may propose a small Python or JavaScript program for an exact calculation. You see it and start it with «Run»: it never starts by itself. Python on the Mac uses no network and writes nowhere but a temporary folder; on Windows it only has the temporary folder and a time limit. JavaScript runs inside Fioca, with no network and no files, on every computer. Only with a model that stays on the computer, and only from the window.'
   }
 }

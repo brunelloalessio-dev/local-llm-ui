@@ -11,13 +11,18 @@ export const CODE_TOOLS: ToolDef[] = [
     function: {
       name: CODE_TOOL,
       description:
-        'Propone un piccolo programma Python da eseguire sul computer dell’utente, che lo vede e decide se lanciarlo. Per calcoli, conteggi, ordinare o ripulire dati: cose in cui un risultato esatto conta più di una stima. Nessuna rete, nessun file fuori da una cartella temporanea, nessuna libreria da installare (solo quelle di Python), niente input. Il risultato ti arriva con il messaggio dopo: non inventarlo.',
+        'Propone un piccolo programma Python o JavaScript da eseguire sul computer dell’utente, che lo vede e decide se lanciarlo. Per calcoli, conteggi, date, conversioni, ordinare o ripulire dati: cose in cui un risultato esatto conta più di una stima. Nessuna rete, nessun file fuori da una cartella temporanea, nessuna libreria da installare (solo quelle di Python), niente input. JavaScript non ha né file né Intl né fetch: solo il linguaggio e console.log. Il risultato ti arriva con il messaggio dopo: non inventarlo.',
       parameters: {
         type: 'object',
         properties: {
           codice: {
             type: 'string',
-            description: `Il programma Python 3 completo, che scrive il risultato con print(). Al massimo ${CODE_MAX_CHARS} caratteri e ${CODE_TIMEOUT_MS / 1000} secondi di esecuzione.`
+            description: `Il programma completo, che scrive il risultato con print() in Python o console.log() in JavaScript. Al massimo ${CODE_MAX_CHARS} caratteri e ${CODE_TIMEOUT_MS / 1000} secondi di esecuzione.`
+          },
+          linguaggio: {
+            type: 'string',
+            enum: ['python', 'javascript'],
+            description: 'Il linguaggio del programma. Se manca, Python.'
           }
         },
         required: ['codice']
@@ -55,7 +60,7 @@ export function runCodeCall(call: OllamaToolCall, context: { conversation: Conve
   if (draft.codeRun) answer = 'C’è già un programma in questa risposta: ne propone uno alla volta. Dillo all’utente.'
   else if ('errore' in parsed) answer = `Non riuscito: ${parsed.errore}`
   else {
-    draft.codeRun = { code: parsed.code, state: 'proposed' }
+    draft.codeRun = { code: parsed.code, state: 'proposed', ...(parsed.language ? { language: parsed.language } : {}) }
     answer =
       'Scheda mostrata all’utente: aspetta il suo click su «Esegui». Il programma non è ancora stato eseguito e non conosci il risultato: dillo, non inventarlo. Il risultato ti arriverà con il suo prossimo messaggio.'
   }

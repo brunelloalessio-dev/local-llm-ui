@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["node"],
+    "types": ["node", "electron-vite/node"],
     "outDir": "./dist-types/node"
   },
   "include": [

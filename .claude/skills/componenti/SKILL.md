@@ -8,7 +8,7 @@ description: Cosa c'è già di pronto in Fioca e quando prendere un pacchetto op
 In quest'ordine, fermandosi al primo sì:
 
 1. **C'è già nel progetto?** Guarda la tabella qui sotto, poi `components/common/`, `app/` e `src/shared/`.
-2. **Lo fa una libreria già installata?** `package.json`: i pacchetti Radix, `pdfjs-dist`, `highlight.js`, `react-markdown`, `mermaid`, `qrcode-generator`, `lucide-react`. E il browser o Electron stessi (`Intl`, `<details>`, API di sistema).
+2. **Lo fa una libreria già installata?** `package.json`: i pacchetti Radix, `pdfjs-dist`, `highlight.js`, `react-markdown`, `mermaid`, `qrcode-generator`, `lucide-react`, `quickjs-emscripten-core` (JavaScript isolato, nel processo principale). E il browser o Electron stessi (`Intl`, `<details>`, API di sistema).
 3. **C'è un pacchetto fatto apposta?** Si cerca in rete, non a memoria: licenza MIT, BSD, ISC o Apache, ultimo rilascio, peso con le dipendenze. Si **propone** in due righe con il parere («lo uso» / «meglio scriverlo») e si aspetta il sì.
 4. **Si scrive**, piccolo, e se servirà ad altri va in `common/` o `shared/`.
 

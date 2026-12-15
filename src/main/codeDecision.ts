@@ -3,6 +3,7 @@ import type { CodeOnMessage } from '../shared/codeRun'
 import { codeRunOn } from './reply/codeCall'
 import { computerTexts } from './language'
 import { runCode } from './codeRunner'
+import { runJavaScriptCard } from './javascriptRunner'
 import { snapshot } from './service/common'
 import { getConversation, getSettings, saveConversation } from './store'
 
@@ -12,7 +13,7 @@ const running = new Set<string>()
 /**
  * Applies the answer to the card of a proposed script: runs it, or drops the card.
  *
- * ! This is the only place that runs the model's code, and only on a click on the card in the
+ * ! This is the only place that runs the model's code (Python, or JavaScript inside QuickJS), and only on a click on the card in the
  * computer's window. The model's call never gets here: it only draws the card. It is not in
  * `operations.ts`, so no other device can ask this computer to run anything.
  *
@@ -37,7 +38,8 @@ async function decideCode(
   if (choice === 'esegui') {
     if (!codeRunOn(settings)) return { ok: false, errore: words.off }
     running.add(messageId)
-    const result = await runCode(settings.pythonPath, card.code).finally(() => running.delete(messageId))
+    const run = card.language === 'javascript' ? runJavaScriptCard(card.code) : runCode(settings.pythonPath, card.code)
+    const result = await run.finally(() => running.delete(messageId))
     if (typeof result === 'string') {
       return {
         ok: false,
