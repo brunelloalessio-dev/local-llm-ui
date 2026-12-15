@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { alignParagraphs } from '../../../../shared/alignParagraphs'
 import { Modal } from '../common/Modal'
 import { MarkdownView } from './MarkdownView'
 import { useAnswer } from './answerView'
@@ -20,6 +21,8 @@ export function AnswerCompare({ older, onClose }: { older: number; onClose: () =
     { key: 'older', shown: left, keep: labels.keepVersion, pick: true },
     { key: 'current', shown: message, keep: labels.keepCurrent, pick: false }
   ]
+  // Same number of paragraphs on both sides: show them row by row, so a translation sits by its original.
+  const rows = alignParagraphs(left.content, message.content)
   return createPortal(
     <div className="sheet-shade fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6">
       <Modal label={labels.compareTitle} onClose={onClose}>
@@ -27,29 +30,43 @@ export function AnswerCompare({ older, onClose }: { older: number; onClose: () =
           <h2 className="border-b border-white/[0.07] px-4 py-3 text-base font-medium text-white">
             {labels.compareTitle}
           </h2>
-          <div className="grid min-h-0 flex-1 gap-px overflow-y-auto bg-white/[0.07] md:grid-cols-2">
-            {columns.map(({ key, shown, keep, pick }) => (
-              <section key={key} className="flex min-w-0 flex-col gap-3 bg-raised p-4">
-                <p className="text-xs text-white/70">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-white/[0.07]">
+            <div className="grid gap-px md:grid-cols-2">
+              {columns.map(({ key, shown }) => (
+                <p key={key} className="bg-raised px-4 pt-4 text-xs text-white/70">
                   {key === 'older' ? labels.compareEarlier : labels.compareNow}
                   {shown.modello ? ` · ${shown.modello}` : ''}
                 </p>
-                <div className="min-h-0 flex-1 text-sm">
-                  <MarkdownView text={shown.content} />
+              ))}
+              {rows
+                ? rows.flatMap((row, at) =>
+                    row.map((text, column) => (
+                      <div key={`${at}-${column}`} className="min-w-0 bg-raised px-4 py-2 text-sm">
+                        <MarkdownView text={text} />
+                      </div>
+                    ))
+                  )
+                : columns.map(({ key, shown }) => (
+                    <div key={key} className="min-w-0 bg-raised px-4 py-2 text-sm">
+                      <MarkdownView text={shown.content} />
+                    </div>
+                  ))}
+              {columns.map(({ key, keep, pick }) => (
+                <div key={key} className="bg-raised p-4">
+                  <button
+                    type="button"
+                    autoFocus={!pick}
+                    onClick={() => {
+                      if (pick && conversation) void window.lume.tieniVersione(conversation.id, message.id, older)
+                      onClose()
+                    }}
+                    className={`btn btn-lg press ${pick ? '' : 'btn-solid'}`}
+                  >
+                    {keep}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  autoFocus={!pick}
-                  onClick={() => {
-                    if (pick && conversation) void window.lume.tieniVersione(conversation.id, message.id, older)
-                    onClose()
-                  }}
-                  className={`btn btn-lg press ${pick ? '' : 'btn-solid'}`}
-                >
-                  {keep}
-                </button>
-              </section>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </Modal>
