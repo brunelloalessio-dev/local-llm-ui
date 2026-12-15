@@ -146,6 +146,10 @@ export const CALENDAR_MAX_EVENTS = 60
 export const EVENT_OVERLAPS_MAX = 3
 /** Most events, or reminders, one answer can propose on its card: «dentist and gym» fits, a whole agenda does not. */
 export const EVENTS_PER_CARD_MAX = 5
+/** Most column names of one sheet listed to the model when it asks for a column that is not there. */
+export const SHEET_HEADERS_MAX = 30
+/** Longest column name, and words to filter rows by, the model may give for a sum. */
+export const SHEET_COLUMN_MAX = 100
 /** Most calendars, or reminder lists, offered on an event card. */
 export const CALENDAR_CHOICES_MAX = 60
 /** Longest id of a calendar of the Mac. */

@@ -26,6 +26,8 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   wikipedia: '«Chi ha scritto I promessi sposi?» → wikipedia({"voce": "I promessi sposi"})',
   cerca_ricordi: '«Che regalo avevamo scelto per Anna?» → cerca_ricordi({"query": "regalo Anna"})',
   cerca_documenti: '«Quanto è la franchigia per il furto?» → cerca_documenti({"query": "franchigia furto"})',
+  somma_colonne:
+    '«Quanto ho speso di gasolio?» → somma_colonne({"colonna": "Importo", "operazione": "somma", "contiene": "gasolio"})',
   segui_procedura:
     'una richiesta con parole diverse dal nome vale lo stesso: «sistemiamo le fatture» corrisponde a una procedura «Registro fatture».'
 }

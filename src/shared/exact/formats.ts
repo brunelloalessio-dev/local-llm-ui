@@ -44,7 +44,7 @@ function checkJson(text: string): FormatAnswer {
 }
 
 /** Splits CSV text into rows of cells, with quotes and doubled quotes. */
-function parseCsv(text: string, delimiter: string): { rows: string[][]; open: boolean } {
+export function parseCsv(text: string, delimiter: string): { rows: string[][]; open: boolean } {
   const rows: string[][] = []
   let row: string[] = []
   let cell = ''

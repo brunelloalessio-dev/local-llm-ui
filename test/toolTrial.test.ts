@@ -61,7 +61,11 @@ test('each example names a real tool, never repeats a question of the trial, and
   const { TOOL_EXAMPLES, withExample } = await import('../src/shared/toolExamples')
   const request = { mode: 'chat', webSearch: true, model: 'm' } as ChatStart
   // In a project with a document, sent from the window: the document search is offered too.
-  saveProjectDocuments('esempi', [{ id: 'd', name: 'Polizza.pdf', text: 'Franchigia 250 euro', addedAt: 1 }])
+  // A spreadsheet among them, so the exact sums are offered as well.
+  saveProjectDocuments('esempi', [
+    { id: 'd', name: 'Polizza.pdf', text: 'Franchigia 250 euro', addedAt: 1 },
+    { id: 's', name: 'Spese.csv', text: 'Voce;Importo\nGasolio;80', addedAt: 1 }
+  ])
   const conversation = { id: 't2', messages: [], transcript: [], quadernoId: 'esempi' } as unknown as Conversation
   const prepared = {
     draft: { traces: [] },

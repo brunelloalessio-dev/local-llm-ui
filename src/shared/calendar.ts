@@ -174,6 +174,8 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
     message.tool_name === 'cerca_ricordi' ||
     // The pieces of the project documents never go online either.
     message.tool_name === 'cerca_documenti' ||
+    // A sum on a project document is a reading of it.
+    message.tool_name === 'somma_colonne' ||
     isMcpName(message.tool_name) ||
     isCodingName(message.tool_name)
       ? { ...message, content: note }

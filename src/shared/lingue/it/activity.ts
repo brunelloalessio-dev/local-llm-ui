@@ -54,6 +54,8 @@ export const activity = {
   wrongSum: (sum: string) => `Conto da rifare: ${sum}`,
   /** @param sum The expression. */
   calculated: (sum: string) => `Ho calcolato: ${sum}`,
+  /** @param what The column and the words of the rows. */
+  columns: (what: string) => `Ho fatto i conti sulla colonna: ${what}`,
   /** @param place Where the weather is for. */
   weather: (place: string) => `Meteo: ${place}`,
   exchangeRates: 'Guardo il cambio della BCE…',

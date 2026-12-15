@@ -1,0 +1,198 @@
+/**
+ * Exact sums on the columns of a spreadsheet. The model only says which column, which rows and
+ * what to compute; the numbers are read and added here, from the text of the file.
+ */
+import { parseCsv } from './exact/formats'
+import { SHEET_HEADERS_MAX } from './limits'
+
+/** A spreadsheet the model may ask about: an Excel file as `officeText` writes it, or a CSV. */
+export type SheetFile = { name: string; text: string; cut: boolean }
+
+/** What can be computed. */
+export const SHEET_OPERATIONS = ['somma', 'conta', 'media', 'minimo', 'massimo'] as const
+
+export type SheetOperation = (typeof SHEET_OPERATIONS)[number]
+
+/** What the model asked for, already checked as text. */
+export type SheetQuestion = { column: string; operation: SheetOperation; contains: string }
+
+/** The result on one sheet: the number, or null when no cell of the column held one. */
+export type SheetResult = {
+  file: string
+  /** The name of the sheet, empty for a CSV. */
+  sheet: string
+  value: number | null
+  /** Rows counted, rows left out because the cell is not a number, and total rows left out. */
+  rows: number
+  skipped: number
+  totals: number
+  cut: boolean
+}
+
+/** Whether a file is read as a spreadsheet: by its name, or because its text starts as a workbook's. */
+export const isSheetFile = (name: string, text: string): boolean =>
+  /\.(xlsx|csv)$/i.test(name) || text.startsWith('Foglio «')
+
+/** Lower case, no accents, one space. */
+const plain = (value: string): string =>
+  value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+
+/** A sheet as rows of cells. `italian` says how «1.500» is read: 1500 in a CSV, 1.5 in an Excel cell. */
+type Sheet = { name: string; rows: string[][]; italian: boolean }
+
+/**
+ * The sheets of a file. Hidden sheets, notes on cells and charts are left out.
+ *
+ * @param file - the spreadsheet
+ * @returns its sheets
+ */
+function sheetsOf(file: SheetFile): Sheet[] {
+  if (!file.text.startsWith('Foglio ')) {
+    const first = file.text.slice(0, file.text.indexOf('\n') + 1) || file.text
+    const separator = first.includes(';') ? ';' : first.includes('\t') ? '\t' : ','
+    return [{ name: '', rows: parseCsv(file.text, separator).rows, italian: true }]
+  }
+  const sheets: Sheet[] = []
+  let current: Sheet | null = null
+  for (const line of file.text.split('\n')) {
+    const title = /^Foglio( nascosto)? «(.*)»$/.exec(line)
+    if (title) {
+      current = title[1] ? null : { name: title[2], rows: [], italian: false }
+      if (current) sheets.push(current)
+    } else if (line === 'Commenti del foglio:' || line === '— Grafici —') current = null
+    else if (current && line.trim()) current.rows.push(line.split('\t'))
+  }
+  return sheets
+}
+
+/**
+ * The number written in a cell.
+ *
+ * @param cell - its text: «1847.3», «1.847,30 €», «€ 12»
+ * @param italian - «1.500» is fifteen hundred, as typed by hand; an Excel number is read as stored
+ * @returns the number, or null for a word, a date, a percentage or an empty cell
+ */
+export function cellNumber(cell: string, italian: boolean): number | null {
+  const text = cell.replace(/€|\$|£|\bEUR\b|\beuro\b/gi, '').replace(/\s/g, '')
+  if (!italian && /^-?\d+(\.\d+)?(e-?\d+)?$/i.test(text)) return Number(text)
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(text) || /^-?\d+,\d+$/.test(text))
+    return Number(text.replace(/\./g, '').replace(',', '.'))
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) return Number(text.replace(/,/g, ''))
+  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null
+}
+
+/**
+ * Where the column is: the first row with a cell of that name, or else holding it.
+ *
+ * @param rows - the sheet
+ * @param column - the name asked for
+ * @returns the header row and the column, or null
+ */
+function findColumn(rows: string[][], column: string): { row: number; at: number } | null {
+  const wanted = plain(column)
+  if (!wanted) return null
+  for (const matches of [(cell: string) => cell === wanted, (cell: string) => cell.includes(wanted)])
+    for (const [row, cells] of rows.entries()) {
+      const at = cells.findIndex((cell) => matches(plain(cell)))
+      if (at >= 0) return { row, at }
+    }
+  return null
+}
+
+/** A row that sums the others: counting it would double the result. */
+const isTotal = (cells: string[]): boolean => cells.some((cell) => /^(sub)?totale?\b/i.test(cell.trim()))
+
+/**
+ * Puts the numbers together.
+ *
+ * @param values - the numbers of the rows, at least one
+ * @param operation - what to compute
+ * @returns the result, without the leftovers of binary fractions
+ */
+function compute(values: number[], operation: SheetOperation): number {
+  const sum = values.reduce((total, value) => total + value, 0)
+  const result =
+    operation === 'somma'
+      ? sum
+      : operation === 'media'
+        ? sum / values.length
+        : operation === 'minimo'
+          ? values.reduce((low, value) => Math.min(low, value))
+          : operation === 'massimo'
+            ? values.reduce((high, value) => Math.max(high, value))
+            : values.length
+  return Number(result.toFixed(6))
+}
+
+/**
+ * The result on one sheet.
+ *
+ * @param sheet - its rows
+ * @param question - what was asked
+ * @returns the numbers of the result, or null when the sheet has no such column
+ */
+function onSheet(sheet: Sheet, question: SheetQuestion) {
+  const found = findColumn(sheet.rows, question.column)
+  if (!found) return null
+  const words = plain(question.contains).split(' ').filter(Boolean)
+  const values: number[] = []
+  let rows = 0
+  let skipped = 0
+  let totals = 0
+  for (const cells of sheet.rows.slice(found.row + 1)) {
+    const line = plain(cells.join(' '))
+    if (!words.every((word) => line.includes(word))) continue
+    if (isTotal(cells)) {
+      totals++
+      continue
+    }
+    const cell = cells[found.at]?.trim() ?? ''
+    // Counting counts every written cell, a word included.
+    if (question.operation === 'conta') {
+      if (cell) rows++
+      continue
+    }
+    const value = cellNumber(cell, sheet.italian)
+    if (value === null) skipped++
+    else values.push(value)
+  }
+  if (question.operation === 'conta') return { value: rows, rows, skipped, totals }
+  const value = values.length ? compute(values, question.operation) : null
+  return { value, rows: values.length, skipped, totals }
+}
+
+/**
+ * The result on every sheet that has the column, one by one: a summary sheet added to its
+ * details would count everything twice.
+ *
+ * @param files - the spreadsheets to look in
+ * @param question - what was asked
+ * @returns one result per sheet with the column, empty when none has it
+ */
+export function sheetResults(files: SheetFile[], question: SheetQuestion): SheetResult[] {
+  return files.flatMap((file) =>
+    sheetsOf(file).flatMap((sheet) => {
+      const result = onSheet(sheet, question)
+      return result ? [{ file: file.name, sheet: sheet.name, cut: file.cut, ...result }] : []
+    })
+  )
+}
+
+/**
+ * The likely header rows, to tell the model which columns there are.
+ *
+ * @param files - the spreadsheets
+ * @returns one line per sheet, such as `«spese.xlsx», foglio «2026»: Data | Voce | Importo`
+ */
+export function sheetColumns(files: SheetFile[]): string {
+  return files
+    .flatMap((file) =>
+      sheetsOf(file).map((sheet) => {
+        // The first row with more than one word in it: titles above the table have one cell.
+        const header = sheet.rows.find((cells) => cells.filter((cell) => cell.trim()).length > 1) ?? sheet.rows[0] ?? []
+        const where = sheet.name ? `, foglio «${sheet.name}»` : ''
+        return `«${file.name}»${where}: ${header.filter(Boolean).slice(0, SHEET_HEADERS_MAX).join(' | ')}`
+      })
+    )
+    .join('\n')
+}

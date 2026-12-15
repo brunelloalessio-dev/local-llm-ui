@@ -28,6 +28,7 @@ import { photosAsText } from './photoText'
 import { toolCallsFromText } from '../../shared/toolCallText'
 import { isMemorySearchCall, runMemorySearchCall } from './memorySearchCall'
 import { isDocumentSearchCall, offersDocuments, runDocumentSearchCall } from './documentSearchCall'
+import { isSheetCall, runSheetCall } from './sheetCall'
 import { isProcedureCall, runProcedureCall } from './procedureCall'
 import { finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { suggest } from './suggestions'
@@ -298,6 +299,7 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   if (live.canPropose && isProcedureCall(call)) return runProcedureCall(call, context)
   if (live.canPropose && isMemorySearchCall(call)) return runMemorySearchCall(call, context)
   if (isDocumentSearchCall(call) && offersDocuments(live, settings)) return runDocumentSearchCall(live, call)
+  if (!live.coding && isSheetCall(call)) return runSheetCall(live, call, settings)
   if (live.planOnly) {
     const content = 'Non eseguito: scrivi prima il piano e aspetta il sì.'
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content })
