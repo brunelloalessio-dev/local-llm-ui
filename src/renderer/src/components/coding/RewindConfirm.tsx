@@ -25,7 +25,11 @@ export function RewindConfirm({
   const box = useRef<HTMLDivElement>(null)
   const inWindow = Boolean(window.lume.repoFolder)
   // The log scrolls: the box would open out of sight under a long list.
-  useEffect(() => box.current?.scrollIntoView({ block: 'nearest' }), [label])
+  // ! scrollIntoView returns a promise in this Chromium. An effect that returns it is later
+  // called as its cleanup, throws, and takes the whole window down (the black window of «Back to here»).
+  useEffect(() => {
+    void box.current?.scrollIntoView({ block: 'nearest' })
+  }, [label])
 
   return (
     <div ref={box} className="mt-2 rounded-xl border border-white/10 bg-raised p-3 text-xs leading-5 text-white">
