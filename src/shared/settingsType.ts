@@ -90,4 +90,9 @@ export type Settings = {
    * Missing: never offered. A note that has just grown long enough is stamped, so it waits a month.
    */
   noteTidyAt?: number
+  /**
+   * Set at startup when dati.json was damaged: the day of the copy the chats came back from
+   * (`YYYY-MM-DD`), or `none` if no copy could be read. Missing once the notice is dismissed.
+   */
+  restoredFrom?: string
 }

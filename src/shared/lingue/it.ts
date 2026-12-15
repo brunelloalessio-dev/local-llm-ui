@@ -19,6 +19,7 @@ import { computer } from './it/computer'
 import { errors } from './it/errors'
 import { expiry } from './it/expiry'
 import { noteTidy } from './it/noteTidy'
+import { restored } from './it/restored'
 import { projects } from './it/projects'
 import { quick } from './it/quick'
 import { telegram } from './it/telegram'
@@ -127,7 +128,8 @@ export const it = {
   tools,
   checklist,
   expiry,
-  noteTidy
+  noteTidy,
+  restored
 }
 
 /** Shape of the texts of a language. */

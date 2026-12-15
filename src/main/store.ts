@@ -109,7 +109,10 @@ export function loadStore(): PersistedState {
     } catch {
       /* if it cannot be renamed, a clean state overwrites it anyway */
     }
-    setData(lastGoodCopy() ?? { settings: defaultSettings(), conversations: [], activeId: null })
+    const copy = lastGoodCopy()
+    setData(copy?.state ?? { settings: defaultSettings(), conversations: [], activeId: null })
+    // * Said above the chat until dismissed: the last part may be missing, or everything.
+    data.settings.restoredFrom = copy?.day ?? 'none'
     syncNotebooks()
     tidyAutomations()
     persist()

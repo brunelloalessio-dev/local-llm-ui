@@ -7,6 +7,7 @@ import { useFileDrop } from './useFileDrop'
 import { stopReading } from '../../readAloud'
 import { HomeScreenHint } from './HomeScreenHint'
 import { NoteTidyNotice } from './NoteTidyNotice'
+import { RestoredNotice } from './RestoredNotice'
 import { useMessageBox, useOpenChat } from './conversation'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
@@ -83,6 +84,7 @@ export function ChatPane({
           <ChatToolbar onShare={shareChat} />
           <HomeScreenHint />
           {expiryNotice}
+          <RestoredNotice />
           <NoteTidyNotice />
           <ContinuedNote />
           <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />

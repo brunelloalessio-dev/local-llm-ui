@@ -111,6 +111,17 @@ function keptTidyAt(value: unknown, now = Date.now()): { noteTidyAt?: number } {
 }
 
 /**
+ * Keeps the note of a restore from a copy, until it is dismissed.
+ *
+ * @param value - what was stored or sent
+ * @returns the field to copy, or nothing when there is no restore to tell
+ */
+function keptRestore(value: unknown): { restoredFrom?: string } {
+  const valid = value === 'none' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+  return valid ? { restoredFrom: value } : {}
+}
+
+/**
  * Forces any input into valid settings: types, ranges, defaults.
  *
  * @param input - settings from disk or from a client
@@ -175,6 +186,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     digestOra: VALID_TIME.test(String(src.digestOra || '')) ? String(src.digestOra) : '',
     lingua: linguaValida(src.lingua) ? src.lingua : base.lingua,
     ...keptTidyAt(src.noteTidyAt),
+    ...keptRestore(src.restoredFrom),
     ...normalizeNotebooks({ quaderni: src.quaderni, quadernoId: src.quadernoId, nota: src.nota })
   }
 }

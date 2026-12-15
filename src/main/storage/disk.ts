@@ -94,12 +94,12 @@ export function copyOfTheDay(): void {
 /**
  * The most recent readable copy, for when dati.json is damaged.
  *
- * @returns its content, or null if no copy can be read
+ * @returns its content and its day (`YYYY-MM-DD`), or null if no copy can be read
  */
-export function lastGoodCopy(): PersistedState | null {
+export function lastGoodCopy(): { state: PersistedState; day: string } | null {
   for (const name of dailyCopies().reverse()) {
     const state = readData(join(copiesFolder(), name))
-    if (state) return state
+    if (state) return { state, day: name.slice('dati-'.length, -'.json'.length) }
   }
   return null
 }

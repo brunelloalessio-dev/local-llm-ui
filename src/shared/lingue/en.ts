@@ -20,6 +20,7 @@ import { computer } from './en/computer'
 import { errors } from './en/errors'
 import { expiry } from './en/expiry'
 import { noteTidy } from './en/noteTidy'
+import { restored } from './en/restored'
 import { projects } from './en/projects'
 import { quick } from './en/quick'
 import { telegram } from './en/telegram'
@@ -128,5 +129,6 @@ export const en: Testi = {
   tools,
   checklist,
   expiry,
-  noteTidy
+  noteTidy,
+  restored
 }

@@ -14,6 +14,7 @@ import {
   renameConversation,
   updateSettings
 } from '../src/main/store'
+import { receivedSettings } from '../src/shared/requests'
 
 /** Path of the data file, inside the temporary data. */
 const dataFile = () => join(app.getPath('userData'), 'dati.json')
@@ -36,6 +37,17 @@ test('if dati.json breaks, it starts again from the last copy', () => {
   loadStore()
   assert.equal(getState().conversations[0].title, 'Prima')
   assert.ok(readdirSync(app.getPath('userData')).some((file) => file.includes('corrotto')))
+  // The notice says which copy, survives a restart, and only goes when dismissed.
+  assert.equal(getSettings().restoredFrom, name.slice(5, -5))
+  loadStore()
+  assert.equal(getSettings().restoredFrom, name.slice(5, -5))
+  updateSettings({ restoredFrom: '' })
+  assert.equal(getSettings().restoredFrom, undefined)
+})
+
+test('a client can dismiss the restore notice but never write one', () => {
+  assert.deepEqual(receivedSettings({ restoredFrom: '' }), { restoredFrom: '' })
+  assert.deepEqual(receivedSettings({ restoredFrom: '2026-01-01' }), {})
 })
 
 test('the server key does not stay in clear text on disk and is read back', () => {

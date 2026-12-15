@@ -159,7 +159,9 @@ const CHECKS: Record<keyof Settings, Check> = {
   quaderni: isNotebookList,
   quadernoId: isString(80),
   lingua: linguaValida,
-  noteTidyAt: (value) => isNumber(value) && (value as number) > 0
+  noteTidyAt: (value) => isNumber(value) && (value as number) > 0,
+  // A client can only dismiss the notice of a restore, never write one.
+  restoredFrom: (value) => value === ''
 }
 
 /**
