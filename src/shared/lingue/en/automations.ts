@@ -75,6 +75,17 @@ export const automations: Testi['automations'] = {
   save: 'Save',
   saveAndTry: 'Save and try',
   tryNow: 'Try now',
+  monthClose: {
+    intro: 'Month-end closing, from the documents.',
+    what: 'What',
+    amount: 'Amount',
+    due: 'Due',
+    document: 'Document',
+    page: 'Page',
+    missing: 'missing',
+    fallback: 'Deadline',
+    none: 'The documents have no deadlines this month or next.'
+  },
   waitForReply: 'Wait for the answer to finish.',
   remove: 'Delete',
   confirmRemove: (name: string) => `Delete “${name}”? The chats it already made stay.`,

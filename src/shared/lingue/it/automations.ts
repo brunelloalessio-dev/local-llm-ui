@@ -60,6 +60,17 @@ export const automations = {
   save: 'Salva',
   saveAndTry: 'Salva e prova',
   tryNow: 'Prova ora',
+  monthClose: {
+    intro: 'Chiusura del mese, dai documenti.',
+    what: 'Cosa',
+    amount: 'Importo',
+    due: 'Scadenza',
+    document: 'Documento',
+    page: 'Pagina',
+    missing: 'manca',
+    fallback: 'Scadenza',
+    none: 'Nei documenti non ci sono scadenze di questo mese o del prossimo.'
+  },
   waitForReply: 'Aspetta che finisca la risposta.',
   remove: 'Elimina',
   /**

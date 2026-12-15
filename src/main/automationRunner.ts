@@ -41,6 +41,7 @@ import {
   noteExpiringChats
 } from './store'
 import { computerTexts } from './language'
+import { commentOnTable, isMonthClose, saveMonthClose, tableFor } from './monthCloseRun'
 
 /** The automation just prepared, for whoever has to notify. */
 export type Finished = { automazione: Automation; chatId: string }
@@ -170,6 +171,13 @@ function folderDocument(folder: string, text: string): Attachment {
  */
 export function runNow(automation: Automation, now = new Date()): string {
   const chat = prepareChat(automation, now)
+  // The table is the answer. The model, when it fits, only adds a comment under it.
+  if (isMonthClose(automation)) {
+    const table = tableFor(automation, now)
+    saveMonthClose(chat, automation, table)
+    void commentOnTable(chat.id, chat.model, table)
+    return chat.id
+  }
   saveConversation(chat)
   // Without a folder the reply starts at once, so `replyInProgress` is true as soon as this returns.
   if (!automation.folder) void writeWithinTime(automation, chat)
@@ -269,7 +277,11 @@ export async function checkAutomations(
     recordOutcome(automation.id, attempt)
     const startedAt = Date.now()
 
-    await writeWithinTime(automation, chat, fresh?.text)
+    if (isMonthClose(automation)) {
+      const table = tableFor(automation, now)
+      saveMonthClose(chat, automation, table)
+      await commentOnTable(chat.id, chat.model, table)
+    } else await writeWithinTime(automation, chat, fresh?.text)
 
     const written = getConversation(chat.id)
     const answer = written?.messages.at(-1)
