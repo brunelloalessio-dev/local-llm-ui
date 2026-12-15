@@ -58,7 +58,9 @@ export async function readInParts(
         model,
         `${NOTES_PROMPT}\nMassimo ${perPart} caratteri.`,
         `Richiesta dell'utente: ${requestText.slice(0, 1000)}\n\nParte ${index + 1} di ${parts.length} di «${doc.nome}»:\n${part}`,
-        signal
+        signal,
+        undefined,
+        settings.think
       )
       if (!note.trim()) throw new Error(computerTexts().errors.cannotReadInParts)
       notes.push(`[Parte ${index + 1}]\n${note.trim().slice(0, perPart)}`)

@@ -335,6 +335,7 @@ export async function unloadModel(settings: Settings, model: string): Promise<vo
  * @param signal - aborts it
  * @param format - a JSON schema the answer must follow, for the requests that read JSON. Only Ollama
  *   gets it; a server that refuses it is asked again without, so the prompt alone still works.
+ * @param think - whether the model reasons before it answers («Ragiona»); off for the small chores
  * @returns the reply text, empty if the server answers with an error
  */
 export async function askOnce(
@@ -343,14 +344,15 @@ export async function askOnce(
   system: string,
   user: string,
   signal: AbortSignal,
-  format?: Record<string, unknown>
+  format?: Record<string, unknown>,
+  think = false
 ): Promise<string> {
   if (settings.provider === 'openai') return askOpenAi(settings, model, system, user, signal)
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const body = {
     model,
     stream: false,
-    think: false,
+    think,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user }
