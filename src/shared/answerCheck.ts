@@ -10,19 +10,33 @@ import { oneLine } from './validate'
 
 const MONTHS = Object.keys(MONTH_INDEX).join('|')
 
-/** The ways a date is written: «2027-03-15», «15/03/27», «15 marzo 2027», «March 15, 2027». */
+/** The ways a date is written: «2027-03-15», «15-03-27», «15 marzo 2027», «March 15, 2027». */
 const DATE_FORMS = [
   /\b(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})\b/g,
-  /\b(?<d>\d{1,2})[/.](?<m>\d{1,2})[/.](?<y>\d{4}|\d{2})\b/g,
-  new RegExp(`\\b(?<d>\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(?<n>${MONTHS})\\b(?:\\s+(?<y>\\d{4}))?`, 'gi'),
-  new RegExp(`\\b(?<n>${MONTHS})\\s+(?<d>\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(?<y>\\d{4}))?`, 'gi')
+  /\b(?<d>\d{1,2})(?<s>[/.-])(?<m>\d{1,2})\k<s>(?<y>\d{4}|\d{2})\b/g,
+  // The first day of «dal 15 al 20 marzo»: the month is said once for both.
+  new RegExp(
+    `(?<!\\d[.,])\\b(?<d>\\d{1,2})(?=\\s*(?:al|e|to|and|-|–)\\s*\\d{1,2}\\s+(?<n>${MONTHS})\\b(?:\\s+(?<y>\\d{4}))?)`,
+    'gi'
+  ),
+  // ! «12,50 marzo» and «marzo 12,50» are a sum next to a month, not a day.
+  new RegExp(`(?<!\\d[.,])\\b(?<d>\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(?<n>${MONTHS})\\b(?:\\s+(?<y>\\d{4}))?`, 'gi'),
+  new RegExp(`\\b(?<n>${MONTHS})\\s+(?<d>\\d{1,2})(?![.,]?\\d)(?:st|nd|rd|th)?\\b(?:,?\\s+(?<y>\\d{4}))?`, 'gi')
 ]
 
 /** A number with what says it is money or a share: «€ 1.250», «1,200.50 euro», «22%». */
 const NUMBER = /(?<unit>[€$£]\s?)?(?<![\w.,])(?<n>\d+(?:[.,]\d+)*)(?<after>\s?(?:€|%|euro\b|EUR\b|\$|£))?/gi
 
-/** Text whose digits are not figures of a document: code, links and page marks. */
-const NOT_FIGURES = /```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|\[?\b(?:pagina|page|p\.)\s?\d+\]?/gi
+/**
+ * Digits of an answer that are not figures of a document: code, links, page marks, times of day, the
+ * numbering of titles and lists, and telephone numbers written in groups.
+ */
+const NOT_FIGURES = [
+  /```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|\[?\b(?:pagina|page|p\.)\s?\d+\]?/gi,
+  /\b\d{1,2}:\d{2}\b|\b(?:alle|ore|dalle|at)\s+\d{1,2}\.\d{2}\b/gi,
+  /^[ \t#>*-]*(?:\d{1,2}(?:\.\d{1,2})+[.)]?|\d{1,2}[.)])(?=[ \t]+\**\p{Lu})/gmu,
+  /\+?\b\d{2,4}(?: \d{2,4}){2,}\b/g
+]
 
 /** A date found in a text: as written, and as year, month and day. The year is null when not said. */
 type Day = { written: string; year: number | null; month: number; day: number }
@@ -89,9 +103,14 @@ function worthChecking(written: string, marked: boolean): boolean {
 export function unfoundFigures(answer: string, sources: string[]): string[] {
   const known = takeDates(sources.join('\n'))
   const values = new Set([...known.rest.matchAll(/\d+(?:[.,]\d+)*/g)].flatMap((match) => valuesOf(match[0])))
+  // «1200,350» in a CSV file is two numbers, not one with decimals.
+  for (const match of known.rest.matchAll(/\d+(?:,\d+)+/g)) {
+    const parts = match[0].split(',')
+    if (parts.length > 2 || parts[1].length > 2) for (const part of parts) values.add(Number(part))
+  }
   // «1 250» in a document is one number.
   for (const match of known.rest.matchAll(/\b\d{1,3}(?: \d{3})+\b/g)) values.add(Number(match[0].replace(/ /g, '')))
-  const asked = takeDates(answer.replace(NOT_FIGURES, ' '))
+  const asked = takeDates(NOT_FIGURES.reduce((text, form) => text.replace(form, ' '), answer))
   const missing: string[] = []
   for (const day of asked.days) {
     const found = known.days.some(

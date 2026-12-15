@@ -28,3 +28,15 @@ test('a list read back keeps only short lines', () => {
   assert.deepEqual(readUnchecked(['12 €', 3, '']), ['12 €'])
   assert.equal(readUnchecked('12'), undefined)
 })
+
+test('a CSV row, dashed dates, ranges and a sum next to a month are read as written', () => {
+  const source = 'Rossi,1200,350\nCanone marzo 12,50 €, dal 15 al 20 marzo, entro il 15-03-2027.'
+  const answer = 'Sono 1200 € e 350 €, il canone è 12,50 €, dal 15 marzo al 20 marzo, entro il 15/03/2027.'
+  assert.deepEqual(unfoundFigures(answer, [source]), [])
+})
+
+test('times, numbered titles and telephone numbers are not figures', () => {
+  const answer = '### 2.1 Franchigia\n3.2) Orari\nAlle 14.30 chiama il 333 123 4567.'
+  assert.deepEqual(unfoundFigures(answer, ['Franchigia e orari.']), [])
+  assert.deepEqual(unfoundFigures('1.250 € è il premio.', ['480 euro']), ['1.250 €'])
+})

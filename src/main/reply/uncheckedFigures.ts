@@ -25,7 +25,9 @@ export function markUncheckedFigures(live: Live): void {
     `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
     ...attached.map((doc) => `${doc.nome}\n${doc.testo}`),
     ...sent.map((message) => message.content),
-    ...conversation.transcript.filter((turn) => turn.role !== 'assistant').map((turn) => turn.content)
+    ...conversation.transcript.filter((turn) => turn.role !== 'assistant').map((turn) => turn.content),
+    // The instructions of the project and the memory hold figures too.
+    live.system
   ]
   const missing = unfoundFigures(draft.content, sources)
   if (missing.length) draft.unchecked = missing
