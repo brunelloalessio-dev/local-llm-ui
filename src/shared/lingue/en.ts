@@ -12,6 +12,7 @@ import { coding } from './en/coding'
 import { patch } from './en/patch'
 import { revision } from './en/revision'
 import { study } from './en/study'
+import { week } from './en/week'
 import { voice } from './en/voice'
 import { meeting } from './en/meeting'
 import { modelDownload } from './en/modelDownload'
@@ -62,6 +63,7 @@ export const en: Testi = {
   patch,
   revision,
   study,
+  week,
   voice,
   meeting,
   modelDownload,

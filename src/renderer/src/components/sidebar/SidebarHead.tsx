@@ -9,6 +9,7 @@ import { SidebarModeTabs } from '../coding/SidebarModeTabs'
 import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
+import { WeekButton } from './WeekButton'
 
 /**
  * The top of the sidebar: the name, a new chat, automations, prompts and the search.
@@ -63,6 +64,7 @@ export function SidebarHead() {
                 {labels.automazioni}
               </button>
             )}
+            <WeekButton />
             <button
               type="button"
               onClick={onPrompts}

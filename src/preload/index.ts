@@ -129,6 +129,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     instructions: (repoId: string) => ipcRenderer.invoke('coding:instructions', repoId),
     useInstructions: (repoId: string) => ipcRenderer.invoke('coding:use-instructions', repoId)
   },
+  week: {
+    read: () => ipcRenderer.invoke('week:read')
+  },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
     remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId),

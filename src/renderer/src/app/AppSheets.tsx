@@ -13,6 +13,7 @@ import { ProjectDocumentsOverlay } from './ProjectDocumentsOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
 import { TriesOverlay } from './TriesOverlay'
+import { WeekOverlay } from './WeekOverlay'
 
 /**
  * Everything that opens over the chat: sheets, settings and the «deleted» notice.
@@ -31,6 +32,7 @@ export function AppSheets() {
       <SettingsOverlay />
       <ProjectOverlay />
       <ProjectDocumentsOverlay />
+      <WeekOverlay />
       {sheet === 'scadenze' && <ExpiringChats />}
       {sheet === 'automazioni' && <AutomationsOverlay />}
       {sheet === 'prompt' && (

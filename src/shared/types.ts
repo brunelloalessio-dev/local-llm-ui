@@ -5,6 +5,7 @@ import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
 import type { CodingApi } from './codingApi'
 import type { ProjectDocumentsApi } from './projectDocuments'
+import type { WeekAnswer } from './week'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ListApi, RemoteInfo } from './listApi'
@@ -293,7 +294,8 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  */
 export type LumeApi = CardApi &
   ProjectDocumentsApi &
-  ListApi &
+  /** The week sheet. Only the computer's window has it: the phone is not given the week. */
+  { week?: { read: () => Promise<WeekAnswer> } } & ListApi &
   CodingApi &
   SecurityApi & {
     getState: () => Promise<PersistedState>

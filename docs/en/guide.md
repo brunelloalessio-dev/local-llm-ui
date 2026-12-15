@@ -418,7 +418,7 @@ With the **code** on: in Settings › Phone, copy the link. In the shortcut add 
 | **Summarise my notes** | `Summarise in five lines the notes I give you.` + **Clipboard** | Share Sheet, Mac |
 | **Quick digest** | `Give me a digest of today’s news on my topics.` | Siri, Home Screen |
 
-“What do I have today?” reads the Calendar only if it is on in Settings and the chat is not using the Web. On an iPhone the shortcut stops waiting after a while: for the digest, open Fioca, the chat is there anyway. On the Mac you can also use the **Open URL** action with `fioca://ask?text=…`, which writes the question without sending it.
+In the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders: Fioca only reads, without the model. Elsewhere the sheet says it is not there. “What do I have today?” reads the Calendar only if it is on in Settings and the chat is not using the Web. On an iPhone the shortcut stops waiting after a while: for the digest, open Fioca, the chat is there anyway. On the Mac you can also use the **Open URL** action with `fioca://ask?text=…`, which writes the question without sending it.
 
 **A page for the Home Screen.** If you only want to ask, summarise or translate a text, open `http://lume.local:8787/rapido` in Safari and choose **Share** › **Add to Home Screen**. The icon opens on a box with three buttons: **Chiedi** (Ask) sends the text as it is, **Riassumi** (Summarise) summarises it, **Traduci** (Translate) turns it into Italian (into English, if it is already Italian). The answer appears on the page and **Apri la chat** (Open the chat) takes it into Fioca. Fioca must be open on the computer and **Solo questo computer** (This computer only) off. It is not yet tested on a real iPhone.
 

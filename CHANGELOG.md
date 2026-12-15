@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Questa settimana:** nella barra, accanto alle automazioni, un foglio con gli eventi e i promemoria da lunedì a domenica. Fioca legge soltanto, senza il modello. Altrove dice che lì non c’è.
 - **Schede di studio che si riaprono:** nel menu della chat, «Schede di studio» riapre l’ultimo mazzo e «Ripassa le sbagliate» solo quelle. Si ricordano nella chat, anche un altro giorno, e restano nelle copie.
 - **Chiusura del mese:** «Prova ora» scrive la tabella dalle scadenze e dagli importi trovati nei documenti, anche se il modello non entra. Il modello, solo se c’è posto in memoria, aggiunge un commento e non inventa righe.
 - **Cercare nei documenti del progetto:** nel foglio, sotto l'elenco, un campo cerca senza svegliare il modello e mostra i pezzi con il file e la pagina. Solo dalla finestra del computer.

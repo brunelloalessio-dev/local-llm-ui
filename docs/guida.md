@@ -413,7 +413,7 @@ Con il **codice** acceso: in Impostazioni › Telefono copia il link. Nel comand
 | **Riassumi gli appunti** | `Riassumi in cinque righe gli appunti che ti do.` + **Appunti** (la clipboard) | Foglio di condivisione, Mac |
 | **Digest al volo** | `Fammi un digest delle notizie di oggi sui miei argomenti.` | Siri, Home |
 
-«Cosa ho oggi?» legge il Calendario solo se è acceso in Impostazioni e la chat non usa il Web. Su un iPhone il comando smette di aspettare dopo un po': per il digest apri Fioca, la chat c’è lo stesso. Dal Mac puoi anche usare l’azione **Apri URL** con `fioca://chiedi?testo=…`, che scrive la domanda senza mandarla.
+Nella barra, **Questa settimana** apre i sette giorni, da lunedì a domenica, con gli eventi e i promemoria del Mac: Fioca legge soltanto, senza il modello. Altrove il foglio dice che lì non c’è. «Cosa ho oggi?» legge il Calendario solo se è acceso in Impostazioni e la chat non usa il Web. Su un iPhone il comando smette di aspettare dopo un po': per il digest apri Fioca, la chat c’è lo stesso. Dal Mac puoi anche usare l’azione **Apri URL** con `fioca://chiedi?testo=…`, che scrive la domanda senza mandarla.
 
 **Una pagina per la schermata Home.** Se vuoi solo chiedere, riassumere o tradurre un testo, apri in Safari `http://lume.local:8787/rapido` e scegli **Condividi** › **Aggiungi a Home**. L'icona si apre su un campo con tre tasti: **Chiedi** manda il testo com'è, **Riassumi** lo riassume, **Traduci** lo porta in italiano (in inglese, se è già italiano). La risposta compare sulla pagina e **Apri la chat** la porta in Fioca. Serve Fioca aperta sul computer e **Solo questo computer** spento. Non è ancora provata su un iPhone vero.
 
