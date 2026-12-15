@@ -17,9 +17,9 @@ Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (grat
 
 ## Perché «Fioca»
 
-> *Una luce fioca è meglio del buio.*
+> *Una luce fioca è meglio del buio.* (*A dim light beats the dark.*)
 
-In italiano *fioca* è la luce di una candela lontana, o una voce che si sente appena. È un nome onesto: un modello che gira sul tuo computer è più debole dei grandi modelli online, e non finge il contrario. Ma è sempre lì: non costa niente, non ha limiti, non si spegne se cade la rete.
+In italiano *fioca* vuol dire **debole** (in inglese *faint* o *dim*): la luce di una candela lontana, o una voce che si sente appena. È un nome onesto: un modello che gira sul tuo computer è più debole dei grandi modelli online, e non finge il contrario. Ma è sempre lì: non costa niente, non ha limiti, non si spegne se cade la rete.
 
 Un giorno, se i modelli locali cresceranno abbastanza, potrà chiamarsi *Ardente*. Per ora resta accesa.
 
