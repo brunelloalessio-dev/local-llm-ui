@@ -155,6 +155,8 @@ export const chat = {
   branchShort: 'Dirama',
   /** @param title Title of the chat it continues. */
   continuedTitle: (title: string) => `${title} · continua`,
+  saveAsProcedure: 'Salva come procedura',
+  procedureSaved: 'Procedura salvata',
   continueShort: 'Continua da qui con un riassunto',
   continuedRegion: 'Chat continuata da un’altra',
   /** @param title Title of the chat it comes from. */

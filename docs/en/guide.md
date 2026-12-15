@@ -8,6 +8,7 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 - [The first time](#the-first-time)
 - [The model](#the-model)
 - [Writing](#writing)
+- [Asking well with a small model](#asking-well-with-a-small-model)
 - [Attachments](#attachments)
 - [Answers](#answers)
 - [Context](#context)
@@ -87,6 +88,18 @@ In the settings you can switch **Server del modello** (Model server) to a server
 - The microphone, next to **Ragiona**, takes dictation in the language of the message box (Italian or English). **On a Mac with macOS 26 or newer**, in Fioca's own window it uses Apple's speech recognition, entirely on the computer; macOS asks for the microphone the first time, and the speech model for the language must be installed (System Settings › Keyboard › Dictation: Fioca does not download it). Where that is missing, the browser's recognition is tried, and your voice may leave the computer. In the window on Windows, or without Apple's, use your system's dictation: Windows key + H, or System Settings › Keyboard › Dictation on a Mac. **From the phone** the button says «not enabled yet»: it needs an https address; for now use the keyboard's microphone.
 
 The model always receives today's date and the time of each message, in the time zone of the computer Fioca is installed on.
+
+## Asking well with a small model
+
+A model running on your computer is smaller than the online ones: it does better with narrow requests.
+
+- **One thing at a time.** «Summarise this text», then «now make it three points for an email» works better than one message with four requests.
+- **Say what the answer should look like.** «In five lines», «as a list», «as a table with three columns»: the model should not have to guess.
+- **Put the text in the message, or attach it.** It does not know your files or your work until you give them.
+- **An example beats an explanation.** Write one line the way you want it and ask «do the same for these».
+- **For sums, dates and units, let the tools do it:** ask «how many working days between the 3rd and the 28th?» and read the step above the answer.
+- **If the answer drifts, correct it and try again** with a short message («shorter», «in English»), or use **Retry with…**.
+- **A request you repeat often** becomes a procedure (menu **More › This chat › Save as a procedure**, or **My instructions**).
 
 ## Attachments
 

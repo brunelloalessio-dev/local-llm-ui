@@ -8,6 +8,7 @@ Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Wi
 - [La prima volta](#la-prima-volta)
 - [Il modello](#il-modello)
 - [Scrivere](#scrivere)
+- [Chiedere bene a un modello piccolo](#chiedere-bene-a-un-modello-piccolo)
 - [Allegati](#allegati)
 - [Le risposte](#le-risposte)
 - [Il contesto](#il-contesto)
@@ -85,6 +86,18 @@ In Impostazioni si può passare a un server in formato OpenAI (`/v1`). Se LM Stu
 - Il microfono, accanto a **Ragiona**, detta nella lingua della casella (italiano o inglese). **Sul Mac con macOS 26 o più nuovo**, nella finestra di Fioca usa il riconoscimento vocale di Apple, tutto sul computer; al primo uso macOS chiede il permesso del microfono, e serve il modello vocale della lingua (si scarica da Impostazioni di Sistema › Tastiera › Dettatura: Fioca non lo scarica da sola). Dove non c'è, si prova il riconoscimento del browser, e la voce può uscire dal computer. Nella finestra su Windows, o senza Apple, si usa la dettatura del sistema: tasto Windows + H, oppure Impostazioni di Sistema › Tastiera › Dettatura sul Mac. **Dal telefono** il tasto risponde «non ancora abilitato»: serve un indirizzo https; per ora usa il microfono della tastiera.
 
 Il modello riceve sempre la data di oggi e l'ora di ogni messaggio, con il fuso orario del computer su cui è installata Fioca.
+
+## Chiedere bene a un modello piccolo
+
+Un modello che gira sul tuo computer è più piccolo di quelli online: va meglio con richieste strette.
+
+- **Una cosa per volta.** «Riassumi questo testo», poi «ora fanne tre punti per una mail» funziona meglio di un messaggio solo con quattro richieste.
+- **Dì com'è fatta la risposta.** «In cinque righe», «come elenco», «in una tabella con tre colonne»: il modello non deve indovinare.
+- **Metti il testo dentro il messaggio o allegalo.** Non conosce i tuoi file né il tuo lavoro finché non glieli dai.
+- **Un esempio vale più di una spiegazione.** Scrivi una riga come la vuoi e chiedi «fai lo stesso per queste».
+- **Per i conti, le date e le unità lascia fare agli strumenti:** chiedi «quanti giorni lavorativi tra il 3 e il 28?» e leggi il passo sopra la risposta.
+- **Se la risposta devia, correggi e riprova** con un messaggio breve («più corta», «in italiano»), o usa **Rifai con…**.
+- **Una richiesta che ripeti spesso** diventa una procedura (menu **Altro › Questa chat › Salva come procedura**, o **Le mie istruzioni**).
 
 ## Allegati
 

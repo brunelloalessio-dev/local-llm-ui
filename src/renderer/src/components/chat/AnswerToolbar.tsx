@@ -39,7 +39,7 @@ export function AnswerToolbar() {
       )}
       {canRetry && <RetryMenu />}
       {canRetry && latest && <RewriteChips />}
-      <ToolbarMenu label={shared ? labels.copied : labels.more} items={others} />
+      <ToolbarMenu label={shared || labels.more} items={others} />
     </div>
   )
 }

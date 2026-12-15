@@ -1,5 +1,7 @@
 // The lines of the «More» menu under an answer: the frequent ones in sight, the rest in three groups.
+import { chatProcedure } from '../../../../shared/chatProcedure'
 import { branchBlocked } from '../../../../shared/summary'
+import { newId } from '../../newId'
 import type { useAnswer } from './answerView'
 import { chatText } from './messages'
 import { DECISIONS_PANEL, READING_PREFIX } from './revisionOpen'
@@ -76,7 +78,7 @@ function chatExport(view: View): ToolbarItem[] {
  * @param setShared says that the answer was copied
  * @returns the lines of the group
  */
-function exportItems(view: View, setShared: (text: 'Copiato') => void): ToolbarItem[] {
+function exportItems(view: View, setShared: (text: string) => void): ToolbarItem[] {
   const { labels, shown } = view
   const local = window.lume.kind !== 'remote'
   return [
@@ -84,7 +86,7 @@ function exportItems(view: View, setShared: (text: 'Copiato') => void): ToolbarI
       label: labels.shareAnswer,
       onPick: () => {
         void shareText(shown.content).then((result) => {
-          if (result === 'copiato') setShared('Copiato')
+          if (result === 'copiato') setShared(labels.copied)
         })
       }
     },
@@ -139,13 +141,26 @@ function voteItems(view: View): ToolbarItem[] {
  * @param view the answer on screen
  * @returns the lines of the group
  */
-function chatItems(view: View): ToolbarItem[] {
+function chatItems(view: View, setShared: (text: string) => void): ToolbarItem[] {
   const { labels, message } = view
+  /** Saves the requests of this chat as a procedure, and says so on the «More» button. */
+  const saveProcedure = () => {
+    const conversation = view.conversation
+    const made = conversation && chatProcedure(conversation.title, conversation.messages, labels.chatName)
+    if (!made) return
+    void window.lume
+      .salvaPrompt({ id: newId(), nome: made.nome, testo: made.testo, procedure: true })
+      .then((result) => setShared(result.ok ? labels.procedureSaved : result.errore || ''))
+  }
   return [
     { label: view.reliability.decisions.title, onPick: () => view.openPanel(DECISIONS_PANEL) },
     // * Needs something before it to summarise: not offered on the very first answer of a short chat.
     ...(view.conversation && view.conversation.messages.length > 2
       ? [{ label: labels.continueShort, onPick: () => view.commands.onContinue(message.id) }]
+      : []),
+    // * Not on a phone: procedures are made and kept on the computer's screens.
+    ...(window.lume.kind !== 'remote' && view.conversation?.messages.some((item) => item.role === 'user')
+      ? [{ label: labels.saveAsProcedure, onPick: saveProcedure }]
       : []),
     {
       label: labels.branchShort,
@@ -167,7 +182,7 @@ function chatItems(view: View): ToolbarItem[] {
  * @param setShared says that the answer was copied
  * @returns the first level, with its groups
  */
-export function moreItems(view: View, setShared: (text: 'Copiato') => void): ToolbarItem[] {
+export function moreItems(view: View, setShared: (text: string) => void): ToolbarItem[] {
   const { labels, message, canRetry, latest, shown } = view
   const again = canRetry && latest
   return [
@@ -183,6 +198,6 @@ export function moreItems(view: View, setShared: (text: 'Copiato') => void): Too
     ...(again ? [{ label: view.reliability.recheck, onPick: () => view.commands.onRewriteLast('check') }] : []),
     { label: labels.menuExport, items: exportItems(view, setShared) },
     { label: labels.menuVote, items: voteItems(view) },
-    { label: labels.menuThisChat, items: chatItems(view) }
+    { label: labels.menuThisChat, items: chatItems(view, setShared) }
   ]
 }
