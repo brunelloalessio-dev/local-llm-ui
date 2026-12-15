@@ -146,6 +146,11 @@ export const automations: Testi['automations'] = {
       richiesta:
         'Give me the digest of the week: the most important facts of the last seven days, in my country and in the world, grouped by topic, a few lines each. Search the web, read the useful pages and cite the sources. Do not make anything up: if a fact is not certain, leave it out.'
     },
+    'pronta-chiusura-mese': {
+      nome: 'Month-end closing',
+      richiesta:
+        'Prepare this month’s closing. Search the project documents for the deadlines, payments, renewals and cancellations that fall this month or next (policies, contracts, instalments, subscriptions) and put them in a table with: what, amount, due date, document and page. Below it, a short list of what to do before closing the month. Use only what you find in the documents: if a figure is missing, say it is missing.'
+    },
     'pronta-pagina': {
       nome: 'Watch a page',
       richiesta:

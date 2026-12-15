@@ -13,7 +13,8 @@ import {
   normalizeAutomation,
   readyToShow,
   readyLine,
-  needsInput
+  needsInput,
+  MONTH_CLOSE_ID
 } from '../src/shared/automations'
 
 loadStore()
@@ -34,7 +35,8 @@ test('the two ready ones are saved as they are, off until someone touches them',
       { nome: 'Novità che mi interessano', ora: '08:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false },
       { nome: 'Offerte della settimana', ora: '09:00', giorni: [6], webSearch: true, attiva: false },
       { nome: 'Digest della settimana', ora: '18:00', giorni: [0], webSearch: true, attiva: false },
-      { nome: 'Controllo di una pagina', ora: '09:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false }
+      { nome: 'Controllo di una pagina', ora: '09:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false },
+      { nome: 'Chiusura del mese', ora: '09:00', giorni: [1, 2, 3, 4, 5], webSearch: false, attiva: false }
     ]
   )
   // Nothing is lost going through the checks: no name too long and no field written wrong.
@@ -45,10 +47,10 @@ test('the two ready ones are saved as they are, off until someone touches them',
   assert.match(week.richiesta, /promemoria/)
   assert.match(week.richiesta, /non inventare mai impegni/)
   assert.equal(novelty.onlyIfChanged, true)
-  // Only the page check has a blank to fill in: its candle opens the sheet.
+  // The page check has a blank to fill in, the month's closing a project to check: their candle opens the sheet.
   assert.deepEqual(
     READY_AUTOMATIONS.filter(needsInput).map((ready) => ready.id),
-    [page.id]
+    [page.id, MONTH_CLOSE_ID]
   )
   assert.equal(readyLine(news, words), 'Pronta: tocca la candela')
   assert.equal(readyLine(week, words), 'Pronta · ogni lunedì')
@@ -101,4 +103,13 @@ test('the page check cannot be saved while its blank is still there', () => {
   const filled = { ...page, richiesta: 'Leggi la pagina https://example.com e dimmi cosa dice.', attiva: true }
   assert.equal((service.salvaAutomazione(filled, { remoto: false }) as { ok: boolean }).ok, true)
   deleteAutomation(page.id)
+})
+
+test('the month’s closing is offered only with a project that has documents, and starts there', () => {
+  assert.ok(!readyToShow([], words).some((ready) => ready.id === MONTH_CLOSE_ID))
+  const close = readyToShow([], words, ['casa', 'lavoro']).find((ready) => ready.id === MONTH_CLOSE_ID)
+  assert.equal(close?.quadernoId, 'casa')
+  assert.equal(close?.monthDay, 'lastWorkday')
+  assert.match(close?.richiesta ?? '', /documenti del progetto/)
+  assert.equal(readyLine(close!, words), 'Pronta · l’ultimo giorno lavorativo del mese')
 })

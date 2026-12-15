@@ -4,6 +4,7 @@ import { AutomationPause } from './AutomationPause'
 import { AutomationRow } from './AutomationRow'
 import { draftOf, newDraft } from './automationDraft'
 import { useAutomationSheetState } from './automationSheet'
+import { useProjectDocuments } from '../sidebar/projectDocsStore'
 
 /**
  * The list of automations: one candle each, lit or unlit. The ready-made ones
@@ -15,7 +16,9 @@ export function AutomationList() {
   const sheet = useAutomationSheetState()
   const { automations, readOnly, texts, errorText, show, toggleCandle, browsing, setBrowsing } = sheet
   // Whoever can only look could not switch them on.
-  const ready = readOnly ? [] : readyToShow(automations, texts)
+  // Read here too: on a phone the sidebar that keeps them fresh may not be open.
+  const documents = useProjectDocuments(automations.length)
+  const ready = readOnly ? [] : readyToShow(automations, texts, Object.keys(documents))
   const presets = browsing ? ready : []
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
@@ -37,10 +40,17 @@ export function AutomationList() {
               <AutomationRow
                 key={preset.id}
                 automation={preset}
-                // One with a blank to fill in (a page address) opens the sheet instead of starting empty.
+                // One with a blank to fill in (a page address) or a project to check opens the sheet instead.
                 onToggle={() =>
                   needsInput(preset)
-                    ? show({ ...preset, attiva: true, folder: '', procedureId: '', notes: '', onlyIfChanged: true })
+                    ? show({
+                        ...preset,
+                        attiva: true,
+                        folder: '',
+                        procedureId: '',
+                        notes: '',
+                        onlyIfChanged: preset.onlyIfChanged === true
+                      })
                     : toggleCandle(preset)
                 }
                 // Saved from the sheet it starts switched on, like every new automation.

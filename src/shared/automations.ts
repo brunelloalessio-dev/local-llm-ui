@@ -380,6 +380,9 @@ export function digestTimeOf(automations: Automation[]): string {
   return digest?.attiva ? digest.ora : ''
 }
 
+/** The ready-made automation that prepares the month's closing from a project's documents. */
+export const MONTH_CLOSE_ID = 'pronta-chiusura-mese'
+
 /**
  * The proposals shown switched off in the list. The id is fixed: once saved, a proposal
  * is not offered again even if renamed, and it comes back when deleted.
@@ -449,6 +452,20 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
     mode: 'chat',
     attiva: false,
     onlyIfChanged: true
+  },
+  {
+    id: MONTH_CLOSE_ID,
+    ...ITALIAN.presets[MONTH_CLOSE_ID],
+    ora: '09:00',
+    giorni: [1, 2, 3, 4, 5],
+    // The last working day: the list arrives while there is still time to act on it.
+    monthDay: 'lastWorkday',
+    // Shown only with a project that has documents: `readyToShow` puts the first one here.
+    quadernoId: '',
+    // Policies and contracts must not end up in a web search.
+    webSearch: false,
+    mode: 'chat',
+    attiva: false
   }
 ]
 
@@ -456,13 +473,14 @@ export const READY_AUTOMATIONS: ReadyAutomation[] = [
 const BLANK_MARK = /\[[^\]]*\]/
 
 /**
- * Whether a ready-made automation has a blank to fill in (the page to watch) before it can be switched on.
+ * Whether a ready-made automation wants something before it can be switched on: a blank to fill in (the
+ * page to watch), or the project whose documents it reads.
  *
  * @param ready the proposal
- * @returns true when its request still holds a `[…]` to replace
+ * @returns true when its request still holds a `[…]` to replace, or it is the month's closing
  */
-export function needsInput(ready: Pick<ReadyAutomation, 'richiesta'>): boolean {
-  return BLANK_MARK.test(ready.richiesta)
+export function needsInput(ready: Pick<ReadyAutomation, 'richiesta'> & { id?: string }): boolean {
+  return BLANK_MARK.test(ready.richiesta) || ready.id === MONTH_CLOSE_ID
 }
 
 /**
@@ -470,12 +488,22 @@ export function needsInput(ready: Pick<ReadyAutomation, 'richiesta'>): boolean {
  *
  * @param automations The saved ones.
  * @param texts Words of the language: name and request are written in it.
+ * @param documentProjects The projects that have documents: the month's closing is offered only with one,
+ *   and starts in the first.
  * @returns The proposals still to offer.
  */
-export function readyToShow(automations: Automation[], texts: AutomationTexts): ReadyAutomation[] {
-  return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id)).map(
-    (ready) => ({ ...ready, ...texts.presets[ready.id as keyof AutomationTexts['presets']] })
-  )
+export function readyToShow(
+  automations: Automation[],
+  texts: AutomationTexts,
+  documentProjects: string[] = []
+): ReadyAutomation[] {
+  return READY_AUTOMATIONS.filter((ready) => !automations.some((automation) => automation.id === ready.id))
+    .filter((ready) => ready.id !== MONTH_CLOSE_ID || documentProjects.length > 0)
+    .map((ready) => ({
+      ...ready,
+      ...texts.presets[ready.id as keyof AutomationTexts['presets']],
+      ...(ready.id === MONTH_CLOSE_ID ? { quadernoId: documentProjects[0] } : {})
+    }))
 }
 
 /**

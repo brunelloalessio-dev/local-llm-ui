@@ -183,6 +183,11 @@ export const automations = {
       richiesta:
         'Fammi il digest della settimana: i fatti più importanti degli ultimi sette giorni, in Italia e nel mondo, raggruppati per tema, in poche righe ciascuno. Cerca in rete, leggi le pagine utili e cita le fonti. Non inventare niente: se un fatto non è sicuro, lascialo fuori.'
     },
+    'pronta-chiusura-mese': {
+      nome: 'Chiusura del mese',
+      richiesta:
+        'Prepara la chiusura di questo mese. Cerca nei documenti del progetto le scadenze, i pagamenti, i rinnovi e le disdette che cadono in questo mese o nel prossimo (polizze, contratti, rate, abbonamenti) e mettili in una tabella con: cosa, importo, scadenza, documento e pagina. Sotto, una lista breve delle cose da fare prima di chiudere il mese. Usa solo quello che trovi nei documenti: se un dato manca, scrivi che manca.'
+    },
     'pronta-pagina': {
       nome: 'Controllo di una pagina',
       richiesta:

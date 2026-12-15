@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Non ancora uscito
 
 - **Documenti del progetto:** polizze, contratti e listini restano nel progetto (**Documenti…** dai puntini del progetto, fino a 30) e il modello ci cerca dentro quando una domanda lo richiede, dicendo da quale documento e pagina viene la risposta. Solo il testo, su questo computer, cifrato con le chat; non entrano nelle copie.
+- **Chiusura del mese:** con un progetto che ha dei documenti, tra le automazioni pronte compare **Chiusura del mese**: l'ultimo giorno lavorativo mette in una tabella scadenze, pagamenti e rinnovi del mese presi dai documenti, con le cose da fare.
 
 ## 2.14.0 — 2026-12-15
 
