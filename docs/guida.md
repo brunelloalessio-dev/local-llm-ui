@@ -305,7 +305,7 @@ Per le chat fuori dai progetti le stesse tre cose stanno in **Impostazioni › M
 
 **Documenti del progetto.** Polizze, contratti, listini che servono sempre in quel progetto non vanno più allegati ogni volta. Dai puntini del progetto, **Documenti…** apre il loro foglio; **Aggiungi documenti…** (solo dalla finestra del computer) prende PDF, Word, Excel e file di testo, fino a 30 per progetto. Quando una domanda lo richiede, il modello ci cerca dentro (sopra la risposta compare «Ho cercato nei documenti», con i file e le pagine) e dice da quale documento viene quello che usa. Nella cartella del progetto compare la riga **Documenti · 3**.
 
-- Fioca tiene solo il **testo** dei documenti, su questo computer, cifrato se le chat lo sono. Un PDF scansionato (fatto di immagini) non ha testo e viene rifiutato.
+- Fioca tiene solo il **testo** dei documenti, su questo computer, cifrato se le chat lo sono. Sul Mac un PDF scansionato (fatto di immagini) viene letto con il riconoscimento del testo del Mac, lo stesso delle foto, e un PDF che ha già un testo tiene quello. Su Windows una scansione non ha testo e viene rifiutata.
 - I documenti **non entrano nelle copie** (del giorno, settimanali, «Scarica una copia»): tieni gli originali. Entrano invece in **Esporta i miei dati**.
 - Il modello li cerca **solo se resta su questo computer**: con un modello online i documenti non escono. Con **Web** acceso, prima di cercarci dentro chiede sopra la risposta, come per il Calendario (dal telefono e nelle automazioni con Web acceso non li cerca).
 - Dal telefono si vede l'elenco e si può chiedere; aggiungere e togliere si fa dal computer.

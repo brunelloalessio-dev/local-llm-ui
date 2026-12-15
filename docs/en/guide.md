@@ -310,7 +310,7 @@ For chats outside projects, the same three things are in the settings, under **M
 
 **Project documents.** Policies, contracts and price lists that a project always needs no longer have to be attached every time. From the project's dots, **Documenti…** (Documents…) opens their sheet; **Aggiungi documenti…** (Add documents…, only from the computer's window) takes PDF, Word, Excel and text files, up to 30 per project. When a question needs it, the model searches them (above the answer, «Ho cercato nei documenti» shows the files and pages) and says which document it used. The project folder shows a **Documenti · 3** row.
 
-- Fioca keeps only the **text** of the documents, on this computer, encrypted if the chats are. A scanned PDF (made of images) has no text and is refused.
+- Fioca keeps only the **text** of the documents, on this computer, encrypted if the chats are. On the Mac a scanned PDF (made of images) is read with the Mac’s text recognition, the same one used for photos, and a PDF that already has text keeps that text. On Windows a scan has no text and is refused.
 - The documents are **not in the copies** (daily, weekly, «Scarica una copia»): keep the originals. They are in **Export my data**.
 - The model searches them **only when it stays on this computer**: with an online model the documents do not leave. With **Web** on, it asks above the answer before searching them, as for the Calendar (from the phone and in automations with Web on it does not search them).
 - From the phone you see the list and can ask; adding and removing happens on the computer.

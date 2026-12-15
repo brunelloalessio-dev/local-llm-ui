@@ -10,7 +10,9 @@ import { boundedText } from '../shared/validate'
 import { publish } from './eventStream'
 import { readOneFile } from './folderRead'
 import { computerTexts } from './language'
+import { textOfAddedFile } from './projectDocumentText'
 import { projectDocuments, saveProjectDocuments } from './projectDocuments'
+import { readScannedPdf } from './scannedPdfText'
 import { isLocked } from './storage/dataKey'
 import { getSettings } from './store'
 
@@ -47,7 +49,9 @@ async function addFiles(projectId: string, paths: string[]): Promise<AddResult> 
   const read: ProjectDocument[] = []
   for (const path of paths) {
     const name = basename(path)
-    const text = await readOneFile(path)
+    // A PDF that already has text keeps it. One with none is read from the pictures, on the Mac;
+    // on Windows `readScannedPdf` does nothing and the file is refused, as before.
+    const text = await textOfAddedFile(name, await readOneFile(path), readScannedPdf, path)
     if (text === 'error') notes.push(texts.unreadable(name))
     else if (!text.trim()) notes.push(texts.noText(name))
     else {
