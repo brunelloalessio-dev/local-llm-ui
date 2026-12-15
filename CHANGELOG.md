@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Documenti del progetto:** polizze, contratti e listini restano nel progetto (**Documenti…** dai puntini del progetto, fino a 30) e il modello ci cerca dentro quando una domanda lo richiede, dicendo da quale documento e pagina viene la risposta. Solo il testo, su questo computer, cifrato con le chat; non entrano nelle copie.
+
 ## 2.14.0 — 2026-12-15
 
 - **Coding, errori di tipo dopo una modifica:** senza un comando di controllo, dopo aver cambiato un file TypeScript o Python il modello vede subito gli errori di quel file (e quanti ce ne sono altrove), senza dover lanciare lui il comando. Il comando si vede intero e chiede il sì come gli altri.

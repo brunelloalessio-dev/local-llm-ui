@@ -11,7 +11,7 @@ export const dataExport = {
   files: {
     you: 'Tu',
     readme:
-      '# I miei dati di Fioca\n\nQuesta cartella è stata scritta da Fioca. Ogni chat è una pagina Markdown nella cartella «chat»; i progetti con le loro note in «progetti»; le istruzioni salvate in «istruzioni»; le automazioni e le impostazioni nei file qui accanto. Chiavi API e token non ci sono.\n',
+      '# I miei dati di Fioca\n\nQuesta cartella è stata scritta da Fioca. Ogni chat è una pagina Markdown nella cartella «chat»; i progetti con le loro note in «progetti», e accanto il testo dei loro documenti; le istruzioni salvate in «istruzioni»; le automazioni e le impostazioni nei file qui accanto. Chiavi API e token non ci sono.\n',
     instructions: 'Istruzioni',
     note: 'Nota',
     automationsTitle: 'Automazioni',
@@ -29,7 +29,8 @@ export const dataExport = {
       projects: 'progetti',
       prompts: 'istruzioni',
       automations: 'automazioni',
-      settings: 'impostazioni'
+      settings: 'impostazioni',
+      documents: 'documenti'
     }
   }
 }

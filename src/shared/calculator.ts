@@ -192,6 +192,7 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
           tool.function.name === 'delega' ||
           tool.function.name === 'segui_procedura' ||
           tool.function.name === 'cerca_ricordi' ||
+          tool.function.name === 'cerca_documenti' ||
           tool.function.name === 'proponi_memoria'
       )
     ) && /tool/i.test(refusal)

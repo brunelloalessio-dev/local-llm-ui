@@ -60,3 +60,15 @@ test('chats become pages, empty and temporary ones are left out, secrets never l
   assert.doesNotMatch(settings, /segreto|token|privato|quaderni/)
   assert.match(settings, /"defaultModel": "qwen"/)
 })
+
+test('the text of a project’s documents goes next to its page', () => {
+  const state = {
+    settings: { defaultModel: 'qwen', quaderni: [{ id: 'p', nome: 'Casa', nota: '' }] },
+    activeId: null,
+    conversations: []
+  } as unknown as PersistedState
+  const documents = { p: [{ id: 'd', name: 'Polizza: casa.pdf', text: 'Franchigia 250 euro', addedAt: 1 }] }
+  const file = exportFiles(state, words, documents).find((item) => item.path.endsWith('.txt'))
+  assert.equal(file?.path, 'progetti/Casa - documenti/Polizza casa.pdf.txt')
+  assert.equal(file?.text, 'Franchigia 250 euro')
+})

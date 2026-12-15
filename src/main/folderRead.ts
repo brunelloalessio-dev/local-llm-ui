@@ -5,7 +5,7 @@
  */
 import { lstatSync, readdirSync, readFileSync, statSync } from 'fs'
 import { app } from 'electron'
-import { extname, join, sep } from 'path'
+import { basename, extname, join, sep } from 'path'
 import {
   AUDIO_MAX,
   FILE_MAX,
@@ -95,6 +95,22 @@ async function knownText(file: Entry): Promise<string | 'error'> {
     // Code, notes, logs: without a zero byte in the head it is text, as for a file named on its own.
     if (data.subarray(0, 8000).includes(0)) return ''
     return data.toString('utf8').trim()
+  } catch {
+    return 'error'
+  }
+}
+
+/**
+ * The text of one file picked on its own, with the readers of a folder (PDF, Word, Excel, text).
+ *
+ * @param path - the file
+ * @returns the text, an empty string when there is none (a scanned PDF, a photo), or `'error'`
+ */
+export async function readOneFile(path: string): Promise<string | 'error'> {
+  try {
+    const stat = statSync(path)
+    if (!stat.isFile()) return 'error'
+    return await knownText({ name: basename(path), path, directory: false, size: stat.size, modified: stat.mtimeMs })
   } catch {
     return 'error'
   }

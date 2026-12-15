@@ -8,6 +8,7 @@ import { TIMER_TOOLS } from './timerCall'
 import { cardTools } from './turnSetup'
 import { notesToolsFor } from './notesCall'
 import { memorySearchToolsFor } from './memorySearchCall'
+import { documentSearchToolsFor } from './documentSearchCall'
 import { procedureToolsFor } from './procedureCall'
 import { PLAN_TOOLS } from './planCall'
 import { codingTools } from './codingTurn'
@@ -38,6 +39,7 @@ export function replyTools(live: Live, settings: Settings): ToolDef[] {
  * @returns the definitions, without the examples
  */
 function offeredTools(live: Live, settings: Settings): ToolDef[] {
+  const stays = externalService(settings, live.request.model, live.status?.remoti) === null
   return [
     ...toolsFor(
       settings.maxResults,
@@ -53,15 +55,14 @@ function offeredTools(live: Live, settings: Settings): ToolDef[] {
     ...(live.web ? ONLINE_TOOL_DEFS : []),
     ...live.external.map((offered) => offered.def),
     ...notesToolsFor(live.conversation),
+    // It only reads files the person added to the project: automations of the project use it too.
+    ...documentSearchToolsFor(live, settings),
     // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
     ...(live.canPropose
       ? [
           ...PLAN_TOOLS,
           ...procedureToolsFor(live.conversation),
-          ...memorySearchToolsFor(
-            live.conversation,
-            externalService(settings, live.request.model, live.status?.remoti) === null
-          ),
+          ...memorySearchToolsFor(live.conversation, stays),
           ...TIMER_TOOLS,
           ...(live.web ? DELEGATE_TOOLS : [])
         ]

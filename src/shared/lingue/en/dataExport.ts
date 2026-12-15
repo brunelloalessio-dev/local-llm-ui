@@ -12,7 +12,7 @@ export const dataExport: typeof model = {
   files: {
     you: 'You',
     readme:
-      '# My Fioca data\n\nFioca wrote this folder. Each chat is a Markdown page in the «chats» folder; the projects with their notes in «projects»; the saved prompts in «prompts»; the automations and the settings in the files next to them. API keys and tokens are not here.\n',
+      '# My Fioca data\n\nFioca wrote this folder. Each chat is a Markdown page in the «chats» folder; the projects with their notes in «projects», with the text of their documents next to them; the saved prompts in «prompts»; the automations and the settings in the files next to them. API keys and tokens are not here.\n',
     instructions: 'Instructions',
     note: 'Note',
     automationsTitle: 'Automations',
@@ -26,7 +26,8 @@ export const dataExport: typeof model = {
       projects: 'projects',
       prompts: 'prompts',
       automations: 'automations',
-      settings: 'settings'
+      settings: 'settings',
+      documents: 'documents'
     }
   }
 }

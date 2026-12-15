@@ -6,7 +6,8 @@ import { computerTexts, languageMayHaveChanged } from '../language'
 import { recentErrors } from '../errorLog'
 import { healthReport } from '../health'
 import { clearUsage, usageSummary } from '../usageStats'
-import { exportArchiveForCopy, importArchive, notebookFile } from '../store'
+import { exportArchiveForCopy, getSettings, importArchive, notebookFile } from '../store'
+import { documentListsOf } from '../projectDocuments'
 import { searchByMeaning } from '../semanticSearch'
 import { snapshot, type Handler } from './common'
 
@@ -22,6 +23,8 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
     leggiSalute: () => healthReport(),
     leggiUso: () => usageSummary(),
     cercaPerSignificato: (body) => searchByMeaning(body.query),
+    // Names and lengths only: the texts never leave the computer this way.
+    documentiProgetti: () => documentListsOf(getSettings().quaderni.map((project) => project.id)),
     // Only the window forgets the numbers, like the restore of a copy.
     azzeraUso: (_body, caller) => (caller.remoto ? usageSummary() : clearUsage()),
 

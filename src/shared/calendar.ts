@@ -172,6 +172,8 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
     message.tool_name === REMINDERS_TOOL ||
     // Pieces of past chats may hold such readings too.
     message.tool_name === 'cerca_ricordi' ||
+    // The pieces of the project documents never go online either.
+    message.tool_name === 'cerca_documenti' ||
     isMcpName(message.tool_name) ||
     isCodingName(message.tool_name)
       ? { ...message, content: note }

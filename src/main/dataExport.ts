@@ -7,6 +7,7 @@ import { repeatLabel } from '../shared/automations'
 import { exportFiles } from '../shared/dataExport'
 import { computerTexts } from './language'
 import { getState } from './store'
+import { projectDocuments } from './projectDocuments'
 
 ipcMain.handle('data:export', async (event): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => {
   const texts = computerTexts().dataExport
@@ -28,7 +29,11 @@ ipcMain.handle('data:export', async (event): Promise<{ ok: boolean; path?: strin
   let folder = base
   for (let count = 2; existsSync(folder); count += 1) folder = `${base} (${count})`
   try {
-    for (const file of exportFiles(getState(), words)) {
+    const state = getState()
+    const documents = Object.fromEntries(
+      state.settings.quaderni.map((project) => [project.id, projectDocuments(project.id)])
+    )
+    for (const file of exportFiles(state, words, documents)) {
       const path = join(folder, file.path)
       mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
       writeFileSync(path, file.text, { encoding: 'utf8', mode: 0o600 })

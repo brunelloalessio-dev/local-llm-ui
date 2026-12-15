@@ -22,6 +22,7 @@ import { expiry } from './it/expiry'
 import { noteTidy } from './it/noteTidy'
 import { restored } from './it/restored'
 import { projects } from './it/projects'
+import { projectDocuments } from './it/projectDocuments'
 import { quick } from './it/quick'
 import { telegram } from './it/telegram'
 import { health } from './it/health'
@@ -124,6 +125,7 @@ export const it = {
   dettatura,
   automations,
   projects,
+  projectDocuments,
   computer,
   errors,
   activity,

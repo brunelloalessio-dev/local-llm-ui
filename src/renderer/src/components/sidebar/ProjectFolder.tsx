@@ -9,6 +9,7 @@ import { ProjectRename } from './ProjectRename'
 import { useChatList, useRowCommands, useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
 import { modelLabel } from '../composer/modelNames'
+import { ProjectDocumentsRow } from './ProjectDocumentsRow'
 
 /**
  * A project folder: its name, instructions, new chat button and, when open, its chats. A chat dragged
@@ -89,6 +90,7 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
             <ChatRow key={conversation.id} conversation={conversation} />
           ))}
           {inside.length === 0 && <li className="px-2.5 py-1 text-xs text-white/70">{labels.premiPiu}</li>}
+          <ProjectDocumentsRow projectId={project.id} />
         </ul>
       )}
     </li>

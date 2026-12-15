@@ -200,6 +200,14 @@ export const MEMORY_CHANGES_MAX = 6
 export const MEMORY_SEARCH_RESULTS = 5
 /** Characters of each piece of a past chat the memory search gives back. */
 export const MEMORY_EXCERPT_CHARS = 300
+/** Documents kept in one project, and the longest text of each (about 150 pages). */
+export const PROJECT_DOCUMENTS_MAX = 30
+export const PROJECT_DOCUMENT_CHARS = 400_000
+/** Characters of each piece a project document is searched in, and how many pieces one search gives back. */
+export const DOCUMENT_PIECE_CHARS = 1500
+export const DOCUMENT_SEARCH_RESULTS = 5
+/** Longest name of a project document. */
+export const DOCUMENT_NAME_MAX = 200
 /** Characters of what a page is read for, so a long page gives the parts that talk about it. */
 export const PAGE_FOCUS_MAX = 300
 /** Errors in a row, with the same model, after which the chat suggests a change. */

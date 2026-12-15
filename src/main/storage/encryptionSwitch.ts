@@ -6,6 +6,7 @@ import { app } from 'electron'
 import { seedFromPhrase } from '../../shared/recoveryPhrase'
 import type { EncryptionResult } from '../../shared/encryption'
 import { computerTexts } from '../language'
+import { documentsFolder } from '../projectDocuments'
 import { clearDiskText, copiesFolder, filePath, persist, readDataFile, replaceFile } from './disk'
 import {
   currentKey,
@@ -45,7 +46,7 @@ function filesIn(folder: string, name: RegExp): string[] {
 
 /**
  * Every file next to the chats that holds them or something made from them, dati.json aside.
- * ! The daily copies, the copies before a restore, a set-aside damaged file and the search index.
+ * ! The daily copies, the copies before a restore, a set-aside damaged file, the search index and the project documents.
  *
  * @returns their full paths, those that exist
  */
@@ -54,7 +55,9 @@ function sideFiles(): string[] {
   return [
     ...filesIn(copiesFolder(), /\.json$/),
     ...filesIn(folder, /^dati\.corrotto-\d+\.json$/),
-    join(folder, 'embeddings.json')
+    join(folder, 'embeddings.json'),
+    // The text of the project documents: policies and contracts say at least as much as the chats.
+    ...filesIn(documentsFolder(), /\.json$/)
   ].filter((path) => existsSync(path))
 }
 

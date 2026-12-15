@@ -141,6 +141,7 @@ export const OPERATIONS = {
   leggiArchivio: { metodo: 'GET', percorso: '/api/archivio', corpo: nothing },
   importaArchivio: { metodo: 'POST', percorso: '/api/archivio', corpo: asBody },
   apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: fields('id') },
+  documentiProgetti: { metodo: 'GET', percorso: '/api/project-documents', corpo: nothing },
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },

@@ -4,6 +4,7 @@ import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
 import type { CodingApi } from './codingApi'
+import type { ProjectDocumentsApi } from './projectDocuments'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
 import type { ListApi, RemoteInfo } from './listApi'
@@ -286,6 +287,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}`
  * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = CardApi &
+  ProjectDocumentsApi &
   ListApi &
   CodingApi &
   SecurityApi & {

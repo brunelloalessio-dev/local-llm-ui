@@ -126,6 +126,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     saveSettings: (repoId: string, notes: string, check: string) =>
       ipcRenderer.invoke('coding:save-settings', repoId, notes, check)
   },
+  projectDocs: {
+    add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
+    remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId)
+  },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   exportMyData: (): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => ipcRenderer.invoke('data:export'),
   cleanTemp: {

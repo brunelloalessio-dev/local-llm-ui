@@ -3,6 +3,7 @@
 // without the secrets. The copy for Fioca (`.json`) stays a separate thing.
 import type { Automation } from './automations'
 import type { MonthDay } from './monthDay'
+import type { ProjectDocument } from './projectDocuments'
 import type { PersistedState } from './types'
 
 /** One file of the folder: where, relative to it, and its text. */
@@ -24,7 +25,16 @@ export type ExportWords = {
   /** How a monthly automation repeats, in the middle of a sentence. Missing: only the weekdays are written. */
   monthDay?: (monthDay: MonthDay) => string
   /** Names of the files and folders. */
-  names: { readme: string; chats: string; projects: string; prompts: string; automations: string; settings: string }
+  names: {
+    readme: string
+    chats: string
+    projects: string
+    prompts: string
+    automations: string
+    settings: string
+    /** Folder of a project's documents, next to its page. Missing: the documents are not written. */
+    documents?: string
+  }
 }
 
 /** Settings that are secrets: never written into the folder. */
@@ -69,9 +79,14 @@ function uniqueNames(): (name: string) => string {
  *
  * @param state - the chats, settings, prompts and automations as saved
  * @param words - the words in the language of the screen
+ * @param documents - the documents of each project, by project id: their text goes next to the project's page
  * @returns the files, the read-me first
  */
-export function exportFiles(state: PersistedState, words: ExportWords): ExportFile[] {
+export function exportFiles(
+  state: PersistedState,
+  words: ExportWords,
+  documents: Record<string, ProjectDocument[]> = {}
+): ExportFile[] {
   const names = words.names
   const files: ExportFile[] = [{ path: `${names.readme}.md`, text: words.readme }]
   const chatName = uniqueNames()
@@ -92,10 +107,14 @@ export function exportFiles(state: PersistedState, words: ExportWords): ExportFi
   for (const project of state.settings.quaderni) {
     const text = [`# ${project.nome}`, '', `## ${words.note}`, '', project.nota.trim()]
     if (project.consegna?.trim()) text.push('', `## ${words.instructions}`, '', project.consegna.trim())
-    files.push({
-      path: `${names.projects}/${projectName(safeName(project.nome, names.projects))}.md`,
-      text: text.join('\n')
-    })
+    const name = projectName(safeName(project.nome, names.projects))
+    files.push({ path: `${names.projects}/${name}.md`, text: text.join('\n') })
+    const documentName = uniqueNames()
+    for (const doc of names.documents ? (documents[project.id] ?? []) : [])
+      files.push({
+        path: `${names.projects}/${name} - ${names.documents}/${documentName(safeName(doc.name, names.documents ?? ''))}.txt`,
+        text: doc.text
+      })
   }
   const promptName = uniqueNames()
   for (const prompt of state.prompts ?? [])

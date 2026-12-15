@@ -9,6 +9,7 @@ import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { AutomationsOverlay } from './AutomationsOverlay'
 import { PromptsSheet } from '../components/prompts/PromptsSheet'
 import { ProjectOverlay } from './ProjectOverlay'
+import { ProjectDocumentsOverlay } from './ProjectDocumentsOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
 import { TriesOverlay } from './TriesOverlay'
@@ -29,6 +30,7 @@ export function AppSheets() {
       )}
       <SettingsOverlay />
       <ProjectOverlay />
+      <ProjectDocumentsOverlay />
       {sheet === 'scadenze' && <ExpiringChats />}
       {sheet === 'automazioni' && <AutomationsOverlay />}
       {sheet === 'prompt' && (

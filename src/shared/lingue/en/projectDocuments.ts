@@ -1,0 +1,28 @@
+import type { Testi } from '../it'
+
+export const projectDocuments: Testi['projectDocuments'] = {
+  title: (name) => `Documents of ${name}`,
+  subtitle: 'Policies, contracts, price lists: the model searches them when a question needs it.',
+  row: (count) => `Documents · ${count}`,
+  menu: 'Documents…',
+  empty: 'No documents yet. Add PDF, Word, Excel or text files.',
+  add: 'Add documents…',
+  adding: 'Reading the documents…',
+  addFromComputer: 'Documents are added from the computer that runs Fioca.',
+  remove: (name) => `Remove “${name}”`,
+  confirmRemove: (name) => `Remove “${name}” from the project documents?`,
+  size: (chars, day) => `${chars.toLocaleString('en-GB')} characters · ${day}`,
+  notInCopies:
+    'Fioca keeps only the text, on this computer, encrypted if the chats are. It is not in the copies: keep the originals.',
+  onlineModel: 'This project’s model is online: there it does not search the documents, which stay on the computer.',
+  pickTitle: 'Documents for the project',
+  pickFilter: 'Documents',
+  noText: (name) => `“${name}” has no text to read (is it a scan?).`,
+  unreadable: (name) => `“${name}” cannot be opened.`,
+  tooLong: (name) => `“${name}” is too long: I keep its beginning.`,
+  full: (max) => `The project already has ${max} documents: remove some first.`,
+  locked: 'The chats are locked: open them with the phrase first.',
+  searching: 'Searching the project documents…',
+  searched: (query) => `I searched the documents: ${query}`,
+  goWithProject: (count) => (count === 1 ? ' Its document is deleted too.' : ` Its ${count} documents are deleted too.`)
+}

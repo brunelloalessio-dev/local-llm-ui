@@ -23,6 +23,7 @@ import { expiry } from './en/expiry'
 import { noteTidy } from './en/noteTidy'
 import { restored } from './en/restored'
 import { projects } from './en/projects'
+import { projectDocuments } from './en/projectDocuments'
 import { quick } from './en/quick'
 import { telegram } from './en/telegram'
 import { health } from './en/health'
@@ -125,6 +126,7 @@ export const en: Testi = {
   dettatura,
   automations,
   projects,
+  projectDocuments,
   computer,
   errors,
   activity,

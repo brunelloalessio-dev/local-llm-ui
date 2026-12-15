@@ -6,6 +6,7 @@ import { Select } from '../common/Select'
 import { Sheet } from '../common/Sheet'
 import { usePrompts } from '../prompts/promptsState'
 import { ProjectModelField } from './ProjectModelField'
+import { useDocumentLists } from './projectDocsStore'
 
 /** The fields of a project that this sheet edits. */
 export type ProjectData = Pick<Notebook, 'nome' | 'nota' | 'consegna' | 'fonti' | 'procedureId' | 'model'>
@@ -24,7 +25,9 @@ export function ProjectSheet({
   project: Notebook | null
   onDone: (data: ProjectData | null) => void
 }) {
-  const texts = useLanguage().testi.projects
+  const { testi } = useLanguage()
+  const texts = testi.projects
+  const documents = useDocumentLists()[project?.id ?? '']?.length ?? 0
   const [name, setName] = useState(project?.nome || '')
   const [instructions, setInstructions] = useState(project?.consegna || '')
   const [notes, setNotes] = useState(project?.nota || '')
@@ -36,7 +39,9 @@ export function ProjectSheet({
 
   /** Asks for confirmation, saying what is lost, then deletes the project. */
   function confirmDelete() {
-    if (window.confirm(texts.confirmRemove(project?.nome ?? ''))) onDone(null)
+    const question =
+      texts.confirmRemove(project?.nome ?? '') + (documents ? testi.projectDocuments.goWithProject(documents) : '')
+    if (window.confirm(question)) onDone(null)
   }
 
   return (

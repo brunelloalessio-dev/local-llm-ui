@@ -1,11 +1,12 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Pencil, TextCursorInput, Trash2 } from 'lucide-react'
+import { MoreHorizontal, Paperclip, Pencil, TextCursorInput, Trash2 } from 'lucide-react'
 import type { Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
 import { useChatList, useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
+import { showProjectDocuments, useDocumentLists } from './projectDocsStore'
 
 /**
  * The three dots of a project folder: instructions, rename, and delete with its chats (after a confirmation).
@@ -14,15 +15,20 @@ import { Hint } from '../common/Hint'
  * @returns the menu button
  */
 export function ProjectMenu({ project }: { project: Notebook }) {
-  const labels = useLanguage().testi.barra
-  const { onProject, onDeleteProject } = useSidebarCommands()
+  const { testi } = useLanguage()
+  const labels = testi.barra
+  const { onProject, onDeleteProject, onClose } = useSidebarCommands()
+  const documents = useDocumentLists()[project.id]?.length ?? 0
   const { setRenaming } = useListView()
   // Every chat that goes: pinned ones too, and not only the ones a search leaves visible. Coding chats stay.
   const chatCount = useChatList().conversations.filter((chat) => chat.quadernoId === project.id && !chat.repoId).length
 
   /** Says how many chats go and that they stay seven days in the bin, then deletes on a yes. */
   function removeWithChats() {
-    if (window.confirm(labels.confermaEliminaConChat(project.nome, chatCount))) onDeleteProject(project.id, true)
+    const question =
+      labels.confermaEliminaConChat(project.nome, chatCount) +
+      (documents ? testi.projectDocuments.goWithProject(documents) : '')
+    if (window.confirm(question)) onDeleteProject(project.id, true)
   }
 
   return (
@@ -39,6 +45,16 @@ export function ProjectMenu({ project }: { project: Notebook }) {
           <DropdownMenu.Item className={MENU_ITEM} onSelect={() => onProject(project.id)}>
             <Pencil size={14} />
             {labels.istruzioni}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            className={MENU_ITEM}
+            onSelect={() => {
+              onClose()
+              showProjectDocuments(project.id)
+            }}
+          >
+            <Paperclip size={14} />
+            {testi.projectDocuments.menu}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             className={MENU_ITEM}

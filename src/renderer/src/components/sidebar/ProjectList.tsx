@@ -6,6 +6,7 @@ import { ProjectFolder } from './ProjectFolder'
 import { useChatList, useSidebarCommands } from './sidebarState'
 import { MAX_PROJECTS } from '../../../../shared/limits'
 import { Hint } from '../common/Hint'
+import { useProjectDocuments } from './projectDocsStore'
 
 /**
  * The «Projects» heading with the button for a new one, and the folders.
@@ -17,6 +18,8 @@ export function ProjectList({ visible }: { visible: Conversation[] }) {
   const labels = useLanguage().testi.barra
   const projects = projectsOf(useChatList().notebooks)
   const { onProject } = useSidebarCommands()
+  // The one place that keeps the document lists fresh; the folders only read them.
+  useProjectDocuments(projects.length)
   return (
     <div>
       <div className="flex items-center justify-between pb-1 pl-2.5 pr-1">
