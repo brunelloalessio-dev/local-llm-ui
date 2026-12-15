@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { BranchMenu } from './BranchMenu'
+import { ChangesButton } from './ChangesButton'
 import { CodingActions } from './CodingActions'
 import { CommitToggle } from './CommitToggle'
 import { LevelSwitch } from './LevelSwitch'
@@ -31,6 +32,7 @@ export function CodingBar() {
       {window.lume.kind !== 'remote' && (
         <CommitToggle conversationId={conversation.id} on={conversation.codingCommit ?? false} onProblem={setProblem} />
       )}
+      <ChangesButton conversationId={conversation.id} log={conversation.codingLog ?? []} />
       <CodingActions conversationId={conversation.id} log={conversation.codingLog ?? []} />
       {problem && <p className="w-full text-xs text-red-300">{problem}</p>}
     </div>

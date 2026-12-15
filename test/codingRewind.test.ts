@@ -10,6 +10,7 @@ import type { CodingAction } from '../src/shared/coding'
 import { rewindPlan } from '../src/shared/codingRewind'
 import { changeFile } from '../src/main/coding/files'
 import { rewindTo } from '../src/main/coding/rewind'
+import { codingChanges, undoFile } from '../src/main/coding/changes'
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'lume-rewind-')))
 after(() => rmSync(root, { recursive: true, force: true }))
@@ -154,4 +155,40 @@ test('a copy that cannot be read stops the rewind, and what was put back stays m
     log.map((action) => Boolean(action.undone)),
     [false, false, true]
   )
+})
+
+test('the review shows each file once against how it was before the chat, and undoes it alone', () => {
+  const repo = makeRepo('review')
+  const log = [
+    step('review', repo, 'src/a.ts', 'a1\n'),
+    step('review', repo, 'c.md', 'c1\n'),
+    step('review', repo, 'src/a.ts', 'a2\n'),
+    step('review', repo, 'new.txt', 'n\n')
+  ]
+  const changes = codingChanges('review', repo, log)
+  assert.deepEqual(
+    changes.map((change) => [change.path, change.added, change.removed, change.problem]),
+    [
+      ['c.md', 1, 1, undefined],
+      ['src/a.ts', 1, 1, undefined],
+      ['new.txt', 1, 0, undefined]
+    ]
+  )
+  assert.match(changes[1].diff, /-1\ta0\n\+1\ta2/)
+  assert.equal(undoFile('review', repo, log, 'src/a.ts'), 'ok')
+  assert.deepEqual([text(repo, 'src/a.ts'), text(repo, 'c.md')], ['a0\n', 'c1\n'])
+  assert.deepEqual(
+    codingChanges('review', repo, log).map((change) => change.path),
+    ['c.md', 'new.txt']
+  )
+})
+
+test('a file changed by someone else is marked and not touched, and only recorded files are undone', () => {
+  const repo = makeRepo('foreign')
+  const log = [step('foreign', repo, 'c.md', 'c1\n')]
+  writeFileSync(join(repo, 'c.md'), 'mine\n')
+  assert.equal(codingChanges('foreign', repo, log)[0].problem, 'changed')
+  assert.equal(undoFile('foreign', repo, log, 'c.md'), 'changed')
+  assert.equal(undoFile('foreign', repo, log, 'src/a.ts'), 'path')
+  assert.equal(text(repo, 'c.md'), 'mine\n')
 })

@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
+import type { CodingChange } from './codingRewind'
 import type { CodingChoice, CodingLevel, RepoInstructions, RepoSettings, RepoView } from './coding'
 import type { PersistedState } from './types'
 
@@ -27,6 +28,10 @@ export type CodingApi = {
   annullaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
   /** Puts back, from the most recent, the files changed after a step; commands run stay done. */
   tornaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
+  /** Every file the chat changed, from how it was before the chat to how it is now. */
+  modificheCoding: (conversationId: string) => Promise<{ files: CodingChange[] }>
+  /** Puts one of those files back as it was before the chat. */
+  annullaFileCoding: (conversationId: string, path: string) => Promise<CodingResult>
   /** Only in the window: picks a folder with the dialog, or forgets a repository. */
   repoFolder?: {
     add: () => Promise<{ ok: boolean; id?: string; error?: string }>

@@ -27,7 +27,7 @@ import { git } from './git'
  * @param text - the content
  * @returns hex sha256
  */
-const hashOf = (text: string): string => createHash('sha256').update(text).digest('hex')
+export const hashOf = (text: string): string => createHash('sha256').update(text).digest('hex')
 
 /**
  * The files of a repository, as git sees them: tracked and new ones, without the ignored.
@@ -179,6 +179,22 @@ export function changeFile(
   if (before !== null) chmodSync(temporary, statSync(full).mode & 0o7777)
   renameSync(temporary, full)
   return { backup, after: hashOf(text) }
+}
+
+/**
+ * What a file held before a step, from the copy kept then.
+ *
+ * @param conversationId - the chat
+ * @param backup - the name of the copy
+ * @returns whether it existed and its text, or null if the copy is gone or broken
+ */
+export function savedBefore(conversationId: string, backup: string): { existed: boolean; text: string } | null {
+  const copy = join(backupsFolder(conversationId), backup.replace(/[^\w-]/g, ''))
+  try {
+    return JSON.parse(readFileSync(copy, 'utf8')) as { existed: boolean; text: string }
+  } catch {
+    return null
+  }
 }
 
 /**

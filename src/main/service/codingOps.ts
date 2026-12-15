@@ -10,6 +10,7 @@ import { addWorktree, checkout, newBranch, removeWorktree } from '../coding/git'
 import { forgetSession, answerCard } from '../coding/grants'
 import { addRepo, findRepo, forgetRepo, repoViews } from '../coding/repos'
 import { rewindTo } from '../coding/rewind'
+import { codingChanges, undoFile } from '../coding/changes'
 import { isWriting } from '../reply/running'
 import { computerTexts } from '../language'
 import { createConversation, getConversation, saveConversation } from '../store'
@@ -180,6 +181,43 @@ function rewindStep(body: Record<string, unknown>, caller: Caller): Done {
 }
 
 /**
+ * Puts one file of the chat back as it was before it.
+ *
+ * @param body - `conversationId` and `path`
+ * @param caller - who asks; another device needs the code
+ * @returns ok, or the error, with the state
+ */
+function undoFileStep(body: Record<string, unknown>, caller: Caller): Done {
+  const texts = computerTexts().coding
+  const refused = changeRefused(caller)
+  const conversation = getConversation(boundedText(body.conversationId, 80))
+  const repo = findRepo(conversation?.repoId)
+  if (refused || !conversation?.codingLog || !repo)
+    return { ok: false, error: refused ?? texts.errors.noRepo, state: snapshot(caller) }
+  // The model may be writing the very file that would be put back.
+  if (isWriting()) return { ok: false, error: computerTexts().errors.waitForReply, state: snapshot(caller) }
+  const result = undoFile(conversation.id, repo.path, conversation.codingLog, boundedText(body.path, 1000))
+  // Even when it stops halfway, what was put back is marked in the record.
+  saveConversation(conversation)
+  if (result === 'ok') return { ok: true, state: snapshot(caller) }
+  const error = result === 'path' ? texts.errors.path : texts.log[result]
+  return { ok: false, error, state: snapshot(caller) }
+}
+
+/**
+ * The files the chat changed, for the review sheet.
+ *
+ * @param body - `conversationId`
+ * @returns one entry per file, none for a chat without a repository
+ */
+function chatChanges(body: Record<string, unknown>) {
+  const conversation = getConversation(boundedText(body.conversationId, 80))
+  const repo = findRepo(conversation?.repoId)
+  if (!conversation?.codingLog || !repo) return { files: [] }
+  return { files: codingChanges(conversation.id, repo.path, conversation.codingLog) }
+}
+
+/**
  * The Coding operations.
  *
  * @returns those handlers
@@ -230,6 +268,10 @@ export function codingOps(): Partial<Record<OperationName, Handler>> {
 
     annullaCoding: (body, caller) => undoStep(body, caller),
 
-    tornaCoding: (body, caller) => rewindStep(body, caller)
+    tornaCoding: (body, caller) => rewindStep(body, caller),
+
+    modificheCoding: (body) => chatChanges(body),
+
+    annullaFileCoding: (body, caller) => undoFileStep(body, caller)
   }
 }

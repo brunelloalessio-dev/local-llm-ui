@@ -106,6 +106,15 @@ export const coding: typeof model = {
     ideas: ['Explain how this repo is made', 'Run the tests and tell me what is wrong', 'Suggest a small improvement'],
     local: 'Only with a model that stays on this computer: the code does not go online.'
   },
+  changes: {
+    title: 'Changes of this chat',
+    empty: 'This chat has changed no file.',
+    loading: 'Reading the files…',
+    undo: 'Undo',
+    undoFile: (path: string) => `Undo the changes to ${path}`,
+    changed: 'Changed since by someone else: left as it is.',
+    gone: 'The copy of before is gone.'
+  },
   log: {
     title: 'Action log',
     empty: 'No actions yet in this chat.',

@@ -132,6 +132,8 @@ export const OPERATIONS = {
   livelloCoding: { metodo: 'POST', percorso: '/api/coding/livello', corpo: fields('conversationId', 'livello') },
   annullaCoding: { metodo: 'POST', percorso: '/api/coding/annulla', corpo: fields('conversationId', 'actionId') },
   tornaCoding: { metodo: 'POST', percorso: '/api/coding/torna', corpo: fields('conversationId', 'actionId') },
+  modificheCoding: { metodo: 'POST', percorso: '/api/coding/modifiche', corpo: fields('conversationId') },
+  annullaFileCoding: { metodo: 'POST', percorso: '/api/coding/annulla-file', corpo: fields('conversationId', 'path') },
   creaChatTemporanea: { metodo: 'POST', percorso: '/api/conversations/temporanea', corpo: nothing },
   setActive: { metodo: 'POST', percorso: '/api/conversations/active', corpo: fields('id') },
   patchConversation: {

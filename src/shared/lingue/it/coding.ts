@@ -126,6 +126,17 @@ export const coding = {
     ],
     local: 'Solo con un modello che resta su questo computer: il codice non va online.'
   },
+  /** Every file the chat changed, in one sheet. */
+  changes: {
+    title: 'Modifiche di questa chat',
+    empty: 'Nessun file cambiato da questa chat.',
+    loading: 'Leggo i file…',
+    undo: 'Annulla',
+    /** The name of the button for the screen reader. @param path The file. */
+    undoFile: (path: string) => `Annulla le modifiche a ${path}`,
+    changed: 'Cambiato dopo da altri: non lo tocco.',
+    gone: 'La copia di prima non c’è più.'
+  },
   log: {
     title: 'Registro delle azioni',
     empty: 'Nessuna azione ancora in questa chat.',

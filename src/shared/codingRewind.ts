@@ -33,3 +33,32 @@ export function rewindPlan(log: CodingAction[], actionId: string): RewindPlan | 
     commands: [...new Set(commands)]
   }
 }
+
+/** One file as a coding chat left it, against how it was before the chat. */
+export type CodingChange = {
+  /** The file, relative to the repository. */
+  path: string
+  /** Rows made by `lineDiff`. */
+  diff: string
+  added: number
+  removed: number
+  /** `changed` by someone else since, or the copy of before is `gone`: then «Undo» is off. */
+  problem?: 'changed' | 'gone'
+}
+
+/**
+ * The steps not undone on each file, newest first, the files in the order they were last written.
+ *
+ * @param log - the chat's record, oldest first
+ * @returns the steps by file
+ */
+export function fileSteps(log: CodingAction[]): Map<string, CodingAction[]> {
+  const files = new Map<string, CodingAction[]>()
+  for (const action of log) {
+    if (action.kind === 'command' || !action.backup || action.undone) continue
+    const steps = files.get(action.target) ?? []
+    files.delete(action.target)
+    files.set(action.target, [action, ...steps])
+  }
+  return files
+}

@@ -73,6 +73,13 @@ test('a coding chat writes a file only after «Applica», and the record undoes 
     expect(ollama.systems.at(-1)).toContain('repository «demo»')
     await expect(window.getByRole('button', { name: /main · 1 modifica/ }).first()).toBeVisible()
 
+    await window.getByRole('button', { name: 'Modifiche di questa chat' }).click()
+    const review = window.getByRole('dialog', { name: 'Modifiche di questa chat' })
+    await review.getByRole('button', { name: /nota\.txt \+1/ }).click()
+    await expect(review.getByText('ciao')).toBeVisible()
+    await window.screenshot({ path: process.env.FIOCA_SHOT ?? 'test-results/changes.png' })
+    await review.getByRole('button', { name: 'Chiudi' }).click()
+
     await window.getByRole('button', { name: 'Registro delle azioni' }).click()
     await window.getByRole('button', { name: 'Annulla' }).click()
     await expect.poll(() => existsSync(join(repo, 'nota.txt'))).toBe(false)
