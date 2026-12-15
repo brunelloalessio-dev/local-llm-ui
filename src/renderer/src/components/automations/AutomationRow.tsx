@@ -1,4 +1,11 @@
-import { nextRunLabel, readyLine, repeatLabel, shownName, type ReadyAutomation } from '../../../../shared/automations'
+import {
+  heldUntil,
+  nextRunLabel,
+  readyLine,
+  repeatLabel,
+  shownName,
+  type ReadyAutomation
+} from '../../../../shared/automations'
 import { useLanguage } from '../../language'
 import { useNow } from '../common/useNow'
 import { useAutomations } from './automationsState'
@@ -23,7 +30,7 @@ export function AutomationRow({
   onToggle: () => void
   onOpen: () => void
 }) {
-  const { automations, readOnly } = useAutomations()
+  const { automations, readOnly, pausedUntil } = useAutomations()
   const texts = useLanguage().testi.automations
   const { ora, attiva } = automation
   const now = new Date(useNow(5_000))
@@ -33,7 +40,7 @@ export function AutomationRow({
   const caption = !saved
     ? readyLine(automation, texts)
     : saved.attiva
-      ? `${nextRunLabel(saved, now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
+      ? `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
       : texts.off
   return (
     <li

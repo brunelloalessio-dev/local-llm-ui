@@ -14,6 +14,13 @@ export const automations = {
   none: 'Nessuna automazione, per ora.',
   readOnlyNote: 'Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.',
   lightNew: 'Accendine una nuova',
+  pauseAsk: 'Ferme per le ferie?',
+  pauseButton: 'Ferma fino al…',
+  pauseDate: 'Riprendono il',
+  pauseResume: 'Riprendi ora',
+  /** @param when The day they start again. */
+  pausedUntil: (when: Date) =>
+    `In pausa fino al ${when.toLocaleDateString('it', { day: 'numeric', month: 'long' })}. Quello che salta non si recupera.`,
   /** @param count How many ready-made automations are still off. */
   showReady: (count: number) => `Aggiungine una pronta (${count})`,
   hideReady: 'Nascondi quelle pronte',

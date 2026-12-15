@@ -1,5 +1,6 @@
 import { needsInput, readyToShow } from '../../../../shared/automations'
 import { Sheet } from '../common/Sheet'
+import { AutomationPause } from './AutomationPause'
 import { AutomationRow } from './AutomationRow'
 import { draftOf, newDraft } from './automationDraft'
 import { useAutomationSheetState } from './automationSheet'
@@ -19,6 +20,7 @@ export function AutomationList() {
   return (
     <Sheet title={texts.title} subtitle={texts.subtitle}>
       <div className="space-y-2 text-sm">
+        <AutomationPause />
         {!automations.length && <p className="py-3 text-white/70">{texts.none}</p>}
         <ul className="space-y-2">
           {/* A single list: so a ready-made one, once switched on, stays the same row. */}

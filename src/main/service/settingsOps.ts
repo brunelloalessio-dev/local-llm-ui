@@ -45,7 +45,10 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
       const partial = receivedSettings(body)
       if (caller.remoto) for (const field of SERVER_ONLY_FIELDS) delete partial[field]
       // The digest time is an automation: the same rule applies.
-      if (automationsLocked(caller)) delete partial.digestOra
+      if (automationsLocked(caller)) {
+        delete partial.digestOra
+        delete partial.automationsPausedUntil
+      }
       const before = getSettings().apriAllAvvio
       updateSettings(partial)
       if (getSettings().apriAllAvvio !== before) setOpenAtLogin(getSettings().apriAllAvvio)

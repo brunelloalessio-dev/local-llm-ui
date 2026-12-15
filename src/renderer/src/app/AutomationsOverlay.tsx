@@ -21,6 +21,8 @@ export function AutomationsOverlay() {
     notebooks: settings.quaderni,
     readOnly: window.lume.kind === 'remote' && !settings.richiediCodice,
     busy,
+    pausedUntil: settings.automationsPausedUntil,
+    onPause: (until) => void mutate(() => window.lume.saveSettings({ automationsPausedUntil: until }), true),
     chats: state.conversations,
     onOpenRun: (chatId) => value.onOpenChat(chatId, state),
     onState: mergeSnapshot,

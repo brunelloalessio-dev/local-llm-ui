@@ -7,6 +7,7 @@ import { notesNote } from '../shared/automationNotes'
 import {
   DIGEST_ID,
   newAttempt,
+  heldUntil,
   nextDueRun,
   chatTitle,
   shouldAnnounce,
@@ -221,6 +222,9 @@ function logRun(automationId: string, startedAt: number, failed: boolean, chatId
   })
 }
 
+/** The automations as the schedule sees them: held back while a pause lasts. */
+const scheduled = () => heldUntil(getAutomations(), getSettings().automationsPausedUntil)
+
 /**
  * Runs the automation that is waiting, if it is time and the model is free.
  * One at a time: the others get their turn in later rounds.
@@ -232,14 +236,14 @@ export async function checkAutomations(
   now = new Date(),
   onFinished: (finished: Finished) => void = () => {}
 ): Promise<void> {
-  if (working || replyInProgress() || !nextDueRun(getAutomations(), now)) return
+  if (working || replyInProgress() || !nextDueRun(scheduled(), now)) return
   working = true
   let keepAwake: number | undefined
   try {
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.
-    const due = nextDueRun(getAutomations(), now)
+    const due = nextDueRun(scheduled(), now)
     if (!due) return
     const { automazione: automation, previsto: planned } = due
     keepAwake = powerSaveBlocker?.start('prevent-app-suspension')

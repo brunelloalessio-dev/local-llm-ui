@@ -30,6 +30,12 @@ export const automations: Testi['automations'] = {
   none: 'No automations yet.',
   readOnlyNote: 'To change them from here, turn on the access code in the computer’s Settings.',
   lightNew: 'Light a new one',
+  pauseAsk: 'Away for a while?',
+  pauseButton: 'Pause until…',
+  pauseDate: 'They start again on',
+  pauseResume: 'Resume now',
+  pausedUntil: (when: Date) =>
+    `Paused until ${when.toLocaleDateString('en', { day: 'numeric', month: 'long' })}. What is skipped is not made up for.`,
   /** @param count How many ready-made automations are still off. */
   showReady: (count: number) => `Add a ready-made one (${count})`,
   hideReady: 'Hide the ready-made ones',

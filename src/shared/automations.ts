@@ -99,6 +99,20 @@ export function dueTime(automation: Automation, now: Date): Date | null {
 /** Order in which the days are shown: the week starts on Monday. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
+/**
+ * The automations as the schedule must see them during a pause: nothing before `pausedUntil`
+ * starts, and what was missed meanwhile is not made up for.
+ *
+ * @param automations All the automations.
+ * @param pausedUntil End of the pause in milliseconds; 0: no pause.
+ * @returns The same automations, or copies whose `dal` is moved to the end of the pause.
+ */
+export function heldUntil(automations: Automation[], pausedUntil: number): Automation[] {
+  // Also once the pause is over: the catch-up window of a run would otherwise take the slots just before its end.
+  if (!(pausedUntil > 0)) return automations
+  return automations.map((automation) => ({ ...automation, dal: Math.max(automation.dal, pausedUntil) }))
+}
+
 /** The text with its first letter in upper case. */
 const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -148,6 +162,8 @@ export function nextRunLabel(automation: Automation, now: Date, texts: Automatio
     day.setDate(day.getDate() + ahead)
     const scheduled = atTime(day, time)
     if (scheduled <= now || !runsOn(scheduled, days, monthDay)) continue
+    // Held back by a pause: its `dal` is the end of the pause.
+    if (scheduled.getTime() + 60_000 <= automation.dal) continue
     // Once a day: if today's one is done, moving the time does not start another.
     if (outcome?.giorno === localDay(scheduled) && (outcome.fatto || !hasAttemptsLeft(outcome.tentativi))) continue
     if (ahead > 7) return texts.onDate(scheduled)

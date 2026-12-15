@@ -9,6 +9,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Traduzione affiancata:** nel confronto delle versioni di una risposta i paragrafi si allineano riga per riga, così una traduzione sta accanto al suo originale.
 - **Cronologia delle automazioni più fedele:** un tentativo fallito e riprovato, o una chat cancellata, restano nella cronologia dell'automazione.
 - **Salva come procedura:** dal menu «Altro › Questa chat» le tue richieste di una chat diventano i passi di una procedura.
+- **Pausa per le ferie:** in cima alle Automazioni, «Ferma fino al…» le ferma tutte fino a un giorno; poi ripartono da sole e quello che è saltato non si recupera. «Riprendi ora» le riaccende subito.
 - **Guida:** una pagina breve su come chiedere bene a un modello piccolo.
 
 ## 2.12.0 — 2026-12-15

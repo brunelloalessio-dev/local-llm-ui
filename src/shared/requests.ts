@@ -19,7 +19,8 @@ import {
   TELEGRAM_USERS_MAX,
   MAX_ATTACHMENTS,
   MAX_PHOTOS,
-  MODEL_NAME_MAX
+  MODEL_NAME_MAX,
+  AUTOMATION_PAUSE_MAX_MS
 } from './limits'
 import { receivedRewrite } from './rewrite'
 import { isModelStay } from './modelStay'
@@ -152,6 +153,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   lockOnSleep: isBoolean,
   telegramToken: isString(TELEGRAM_TOKEN_MAX),
   telegramUsers: isString(TELEGRAM_USERS_MAX),
+  automationsPausedUntil: (value) => isNumber(value) && (value as number) <= Date.now() + AUTOMATION_PAUSE_MAX_MS,
   retentionDays: isNumber,
   autoCopyFolder: isString(AUTO_COPY_FOLDER_MAX),
   digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),

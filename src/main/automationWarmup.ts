@@ -1,6 +1,6 @@
 // Loads the model a little before an automation, so its answer starts on time instead of waiting for
 // the model to come into memory (16 GB for the everyday one).
-import { nextDueRun, type Automation } from '../shared/automations'
+import { heldUntil, nextDueRun, type Automation } from '../shared/automations'
 import { AUTOMATION_WARM_AHEAD_MS } from '../shared/limits'
 import type { OllamaStatus, Settings } from '../shared/types'
 import { replyInProgress } from './chat'
@@ -44,7 +44,7 @@ export function warmTarget(
 export async function warmForNextAutomation(now = new Date()): Promise<void> {
   if (replyInProgress()) return
   const settings = getSettings()
-  const automations = getAutomations()
+  const automations = heldUntil(getAutomations(), settings.automationsPausedUntil)
   // Nothing about to run: no need to ask Ollama.
   if (!nextDueRun(automations, new Date(now.getTime() + AUTOMATION_WARM_AHEAD_MS))) return
   const target = warmTarget(automations, settings, await ollamaStatus(settings), now)

@@ -21,6 +21,10 @@ export type AutomationsState = {
   chats: Conversation[]
   /** Opens the chat of an earlier run. */
   onOpenRun: (chatId: string) => void
+  /** Until when the automations are paused, in milliseconds; 0 or past: not paused. */
+  pausedUntil: number
+  /** Pauses them until this moment, or resumes them with 0. */
+  onPause: (until: number) => void
   /** Receives the new state after each operation. */
   onState: (state: PersistedState) => void
   /** Opens the chat where the test run is writing. */

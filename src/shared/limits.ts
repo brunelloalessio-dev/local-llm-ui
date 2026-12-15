@@ -16,6 +16,8 @@ export const PATHS_AT_ONCE = MAX_ATTACHMENTS + 1
 export const MAX_PROJECTS = 19
 /** How many automations can exist. */
 export const MAX_AUTOMATIONS = 20
+/** The longest pause of the automations, in milliseconds from now: a year. */
+export const AUTOMATION_PAUSE_MAX_MS = 365 * 24 * 3600_000
 /** How many saved prompts are kept at most. */
 export const MAX_PROMPTS = 100
 /** Longest address, title and search text kept when an old web reading is shortened. */

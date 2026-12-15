@@ -7,7 +7,12 @@ import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
 import { isQuickShortcut } from '../../shared/quickShortcut'
-import { AUTO_COPY_FOLDER_MAX, LOCK_MINUTES_DEFAULT, TELEGRAM_TOKEN_MAX } from '../../shared/limits'
+import {
+  AUTO_COPY_FOLDER_MAX,
+  AUTOMATION_PAUSE_MAX_MS,
+  LOCK_MINUTES_DEFAULT,
+  TELEGRAM_TOKEN_MAX
+} from '../../shared/limits'
 import { normalizePeers } from '../../shared/peers'
 import { normalLockMinutes } from '../../shared/lock'
 import { telegramIds } from '../../shared/telegram'
@@ -71,6 +76,7 @@ export function defaultSettings(): Settings {
     lockOnSleep: false,
     telegramToken: '',
     telegramUsers: '',
+    automationsPausedUntil: 0,
     retentionDays: 30,
     autoCopyFolder: '',
     digestOra: '',
@@ -177,6 +183,9 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
       .trim()
       .slice(0, TELEGRAM_TOKEN_MAX),
     telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
+    automationsPausedUntil: Number.isFinite(src.automationsPausedUntil)
+      ? Math.min(Date.now() + AUTOMATION_PAUSE_MAX_MS, Math.max(0, Math.round(Number(src.automationsPausedUntil))))
+      : 0,
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,

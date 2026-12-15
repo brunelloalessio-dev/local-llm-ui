@@ -72,6 +72,8 @@ export type Settings = {
   telegramToken: string
   /** Telegram ids allowed to write to the bot, separated by commas. Anyone else is ignored. */
   telegramUsers: string
+  /** Automations do not start before this moment (ms since 1970); the ones missed meanwhile are not made up for. 0: not paused. */
+  automationsPausedUntil: number
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
   /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
