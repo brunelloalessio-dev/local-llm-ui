@@ -34,6 +34,12 @@ export const projectDocuments = {
   /** @param max Most documents in a project. */
   full: (max: number) => `Il progetto ha già ${max} documenti: togline qualcuno.`,
   locked: 'Le chat sono chiuse: apri prima con la frase.',
+  searchLabel: 'Cerca nei documenti',
+  searchPlaceholder: 'Una parola dei documenti',
+  /** @param page Page of the piece. */
+  page: (page: number) => `Pagina ${page}`,
+  /** @param query What was searched. */
+  noHits: (query: string) => `Niente su «${query}».`,
   searching: 'Cerco nei documenti del progetto…',
   /** @param query What was searched. */
   searched: (query: string) => `Ho cercato nei documenti: ${query}`,

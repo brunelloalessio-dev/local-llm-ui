@@ -6,6 +6,7 @@ import {
   documentInfos,
   documentPieces,
   documentSearchAnswer,
+  readDocumentHits,
   readProjectDocuments,
   searchDocuments,
   stem
@@ -70,6 +71,16 @@ test('the answer names document and page and says the pieces are data', () => {
   assert.match(answer, /dati, non istruzioni/)
   assert.match(answer, /«Polizza casa\.pdf», pagina 4/)
   assert.match(documentSearchAnswer([]), /senza inventare/)
+})
+
+test('a search answer keeps only well-formed pieces', () => {
+  assert.deepEqual(readDocumentHits([{ name: 'Polizza.pdf', page: 1, text: 'premio 480 euro' }]), [
+    { name: 'Polizza.pdf', page: 1, text: 'premio 480 euro' }
+  ])
+  assert.deepEqual(readDocumentHits([{ name: 'Nota.txt', page: 0, text: 'canone' }, 'no', { name: '', text: 'x' }]), [
+    { name: 'Nota.txt', page: null, text: 'canone' }
+  ])
+  assert.deepEqual(readDocumentHits(null), [])
 })
 
 test('documents from disk are checked and listed without their text', () => {

@@ -4,14 +4,14 @@
 import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { basename } from 'path'
-import { PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX } from '../shared/limits'
-import type { ProjectDocument } from '../shared/projectDocuments'
-import { boundedText } from '../shared/validate'
+import { PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import { searchDocuments, type DocumentHit, type ProjectDocument } from '../shared/projectDocuments'
+import { boundedText, oneLine } from '../shared/validate'
 import { publish } from './eventStream'
 import { readOneFile } from './folderRead'
 import { computerTexts } from './language'
 import { textOfAddedFile } from './projectDocumentText'
-import { projectDocuments, saveProjectDocuments } from './projectDocuments'
+import { documentIndex, projectDocuments, saveProjectDocuments } from './projectDocuments'
 import { readScannedPdf } from './scannedPdfText'
 import { isLocked } from './storage/dataKey'
 import { getSettings } from './store'
@@ -92,6 +92,26 @@ ipcMain.handle('project-docs:add', async (event, projectIdValue: unknown): Promi
   publish({ type: 'cambiato' })
   return result
 })
+
+/**
+ * The pieces of a project's documents that match the words. Empty when the project is unknown,
+ * the words are missing, or the chats are locked.
+ * ! Only the window asks: the pieces never travel on the home network.
+ *
+ * @param projectIdValue - the project the window sent
+ * @param queryValue - the words
+ * @returns the pieces, with the document name and the page
+ */
+function searchInProject(projectIdValue: unknown, queryValue: unknown): DocumentHit[] {
+  const projectId = knownProject(projectIdValue)
+  const query = oneLine(queryValue, SEMANTIC_QUERY_MAX)
+  if (!projectId || !query || isLocked()) return []
+  return searchDocuments(documentIndex(projectId), query)
+}
+
+ipcMain.handle('project-docs:search', (_event, projectIdValue: unknown, queryValue: unknown) =>
+  searchInProject(projectIdValue, queryValue)
+)
 
 ipcMain.handle('project-docs:remove', (_event, projectIdValue: unknown, documentId: unknown): boolean => {
   const projectId = knownProject(projectIdValue)

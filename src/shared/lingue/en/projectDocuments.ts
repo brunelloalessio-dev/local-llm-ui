@@ -22,6 +22,10 @@ export const projectDocuments: Testi['projectDocuments'] = {
   tooLong: (name) => `“${name}” is too long: I keep its beginning.`,
   full: (max) => `The project already has ${max} documents: remove some first.`,
   locked: 'The chats are locked: open them with the phrase first.',
+  searchLabel: 'Search the documents',
+  searchPlaceholder: 'A word from the documents',
+  page: (page) => `Page ${page}`,
+  noHits: (query) => `Nothing about “${query}”.`,
   searching: 'Searching the project documents…',
   searched: (query) => `I searched the documents: ${query}`,
   goWithProject: (count) => (count === 1 ? ' Its document is deleted too.' : ` Its ${count} documents are deleted too.`)

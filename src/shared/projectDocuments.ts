@@ -33,6 +33,28 @@ export type ProjectDocumentInfo = { id: string; name: string; chars: number; add
 /** A piece of a document found by the search. */
 export type DocumentHit = { name: string; page: number | null; text: string }
 
+/**
+ * The pieces a search answer claims to have found. Anything of the wrong shape is left out.
+ *
+ * @param value - what came back, not trusted
+ * @returns at most `DOCUMENT_SEARCH_RESULTS` pieces
+ * @example readDocumentHits([{ name: 'Polizza.pdf', page: 1, text: '480 euro' }])
+ */
+export function readDocumentHits(value: unknown): DocumentHit[] {
+  if (!Array.isArray(value)) return []
+  const hits: DocumentHit[] = []
+  for (const item of value) {
+    if (!isObject(item)) continue
+    const name = oneLine(item.name, DOCUMENT_NAME_MAX)
+    const text = boundedText(item.text, DOCUMENT_PIECE_CHARS)
+    if (!name || !text.trim()) continue
+    const page = typeof item.page === 'number' && Number.isInteger(item.page) && item.page > 0 ? item.page : null
+    hits.push({ name, page, text })
+    if (hits.length === DOCUMENT_SEARCH_RESULTS) break
+  }
+  return hits
+}
+
 /** A piece of a document, with its words already counted. */
 type Piece = DocumentHit & { terms: Map<string, number>; length: number }
 
@@ -215,5 +237,7 @@ export type ProjectDocumentsApi = {
   projectDocs?: {
     add: (projectId: string) => Promise<{ ok: boolean; notes: string[] }>
     remove: (projectId: string, documentId: string) => Promise<boolean>
+    /** The pieces that match the words. Their text stays in the window: it is not an operation. */
+    search: (projectId: string, query: string) => Promise<DocumentHit[]>
   }
 }

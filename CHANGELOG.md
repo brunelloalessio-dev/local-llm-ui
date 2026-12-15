@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Cercare nei documenti del progetto:** nel foglio, sotto l'elenco, un campo cerca senza svegliare il modello e mostra i pezzi con il file e la pagina. Solo dalla finestra del computer.
 - **Scansioni nei documenti del progetto:** sul Mac un PDF fatto di immagini viene letto con il riconoscimento del testo del Mac e entra nei documenti; un PDF che ha già un testo tiene quello. Su Windows una scansione resta rifiutata.
 - **Ricerca per significato da sola:** l'indice delle chat si prepara quando Fioca non sta scrivendo e c'è posto in memoria, così una ricerca nelle chat passate trova anche per significato senza aver aperto prima «Per significato». Il modello piccolo non si scarica, e non parte mentre una risposta è in corso.
 - **Coding, se dice di aver scritto e non l'ha fatto:** sotto la risposta compare una riga quando parla di un file cambiato e in quel giro non ne è stato scritto nessuno.

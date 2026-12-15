@@ -5,6 +5,7 @@ import { useSheetData } from '../../app/sheetState'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { ProjectDocumentRow } from './ProjectDocumentRow'
+import { ProjectDocumentSearch } from './ProjectDocumentSearch'
 import { refreshProjectDocuments, useProjectDocuments } from './projectDocsStore'
 
 /**
@@ -67,6 +68,7 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
         ) : (
           <p className="text-white/70">{texts.empty}</p>
         )}
+        {picker && documents.length > 0 && <ProjectDocumentSearch projectId={project.id} />}
         {notes.length > 0 && (
           <ul className="space-y-1 text-xs text-amber-100/80">
             {notes.map((note) => (
