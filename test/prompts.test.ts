@@ -2,7 +2,14 @@ import { MAX_PROMPTS, PROMPT_TEXT_MAX } from '../src/shared/limits'
 // Checks the library of prompts: what is accepted, how it is filtered and when the «/» menu opens.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { asksForExamples, filterPrompts, normalizePrompt, normalizePrompts, procedureNote, slashQuery } from '../src/shared/prompts'
+import {
+  asksForExamples,
+  filterPrompts,
+  normalizePrompt,
+  normalizePrompts,
+  procedureNote,
+  slashQuery
+} from '../src/shared/prompts'
 import { readProcedureFile, writeProcedureFile } from '../src/shared/procedureFile'
 
 test('a prompt needs an id and a text; without a name the first words name it', () => {
