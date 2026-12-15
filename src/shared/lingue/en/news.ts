@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.12.0',
+      lines: [
+        { icon: 'timer', text: 'Automations once a month: on the 5th, on the last day or on the first working day.' },
+        {
+          icon: 'bell',
+          text: 'On an event card you choose the calendar, and it tells you if you are already busy at that time.'
+        },
+        { icon: 'steps', text: 'Each project can have its own model, in the project sheet.' },
+        { icon: 'quick', text: 'The model starts loading while you write: the first answer comes sooner.' }
+      ]
+    },
+    {
       v: '2.11.0',
       lines: [
         { icon: 'steps', text: 'Attach a document and ask to review it: study cards come, one at a time.' },

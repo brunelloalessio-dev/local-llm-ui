@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.12.0',
+      lines: [
+        {
+          icon: 'timer',
+          text: 'Automazioni una volta al mese: il giorno 5, l’ultimo giorno o il primo giorno lavorativo.'
+        },
+        {
+          icon: 'bell',
+          text: 'Sulla scheda di un evento scegli il calendario, e se a quell’ora hai già un impegno te lo dice.'
+        },
+        { icon: 'steps', text: 'Ogni progetto può avere il suo modello, nel foglio del progetto.' },
+        { icon: 'quick', text: 'Il modello comincia a caricarsi mentre scrivi: la prima risposta arriva prima.' }
+      ]
+    },
+    {
       v: '2.11.0',
       lines: [
         {

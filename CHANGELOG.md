@@ -2,6 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.12.0 — 2026-12-15
+
+- **Automazioni una volta al mese:** nel foglio dell'automazione, **Ogni mese** al posto dei giorni della settimana: il giorno 1…31 (nei mesi più corti vale l'ultimo), l'ultimo giorno del mese, il primo o l'ultimo giorno lavorativo. Anche il modello può proporla («ricordami l'affitto il 5 di ogni mese»).
+- **Scegli il calendario e la lista:** sulla scheda di un evento proposto c'è il menu del calendario (con il suo colore), su quella di un promemoria la lista dei Promemoria. Senza scelta resta il predefinito del Mac.
+- **Avviso di sovrapposizione:** se l'evento proposto cade mentre hai già un appuntamento, la scheda lo dice prima di **Aggiungi**. Solo dove il Calendario si legge.
+- **Un modello per ogni progetto:** nel foglio del progetto, **Modello**: le chat nuove di quel progetto partono con lui, e il nome corto compare accanto alla cartella.
+- **Il modello si carica mentre scrivi:** al primo tasto nel campo, se il modello non è in memoria, Fioca comincia a caricarlo; sotto il campo una candela fioca dice «Carico…». Durante la risposta, finché il modello non è pronto, la fiamma resta piccola.
+- **Le prove dei modelli restano:** l'esito di **Prova** si ricorda, con la data, in «Come vanno i modelli» (solo sul computer).
+- **Chat tornate da una copia:** se all'avvio il file delle chat è rovinato e Fioca riparte dall'ultima copia buona, ora lo dice sopra la chat.
+- **Correzione:** il foglio di un progetto non si apriva più se c'era una procedura salvata.
+
 ## 2.11.0 — 2026-12-14
 
 - **Schede di studio:** allega un documento e chiedi di ripassarlo o di farti un quiz: sotto la risposta arrivano domande e risposte, una alla volta, con «La sapevo» e «Da ripassare»; alla fine si ripassano solo quelle sbagliate.
