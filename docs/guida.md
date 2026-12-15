@@ -4,6 +4,34 @@ Per installarla: [Installazione](installazione.md). Per scegliere il modello: [Q
 
 Dove qui si legge «il computer» è quello su cui è installata Fioca, Mac o Windows.
 
+- [La lingua](#la-lingua)
+- [La prima volta](#la-prima-volta)
+- [Il modello](#il-modello)
+- [Scrivere](#scrivere)
+- [Allegati](#allegati)
+- [Le risposte](#le-risposte)
+- [Il contesto](#il-contesto)
+- [Il digest](#il-digest)
+- [Le mie istruzioni](#le-mie-istruzioni)
+- [Automazioni](#automazioni)
+- [Il Calendario](#il-calendario)
+- [Il piano](#il-piano)
+- [Ricerche lunghe, diagrammi e memoria](#ricerche-lunghe-diagrammi-e-memoria)
+- [Testi da rivedere, modifiche ai file e programmi](#testi-da-rivedere-modifiche-ai-file-e-programmi)
+- [Coding: lavorare su una repo](#coding-lavorare-su-una-repo)
+- [Strumenti esterni](#strumenti-esterni)
+- [Web e letture dal computer](#web-e-letture-dal-computer)
+- [Storico e progetti](#storico-e-progetti)
+- [Dove stanno i dati](#dove-stanno-i-dati)
+- [Scrivere a Fioca da Telegram](#scrivere-a-fioca-da-telegram)
+- [Chiedere da altre app, sul computer](#chiedere-da-altre-app-sul-computer)
+- [Strumenti e ricerca del modello](#strumenti-e-ricerca-del-modello)
+- [Foto, voti e condivisione](#foto-voti-e-condivisione)
+- [Dagli altri dispositivi](#dagli-altri-dispositivi)
+- [Chi l'ha fatta e la licenza](#chi-lha-fatta-e-la-licenza)
+- [Aggiornamenti](#aggiornamenti)
+- [Problemi comuni](#problemi-comuni)
+
 ## La lingua
 
 Fioca si può usare in italiano e in inglese. La lingua dei testi si sceglie in **Impostazioni › Generali**, **Lingua · Language**. Non sono solo le schermate:
@@ -107,6 +135,10 @@ Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo,
 Selezionando un passaggio compaiono **Traduci** (italiano ↔ inglese, o verso l'italiano; con Fioca in inglese, le altre lingue vanno verso l'inglese) e **Chiedi su questo**. L'icona accanto alla lente condivide la chat intera; la lente cerca dentro la chat aperta.
 
 Le immagini che il modello cita dalla rete compaiono come link: non si scaricano da sole.
+
+**Modalità lettura.** Su una risposta lunga, **Altro › Modalità lettura** la apre a tutto schermo, con il testo più grande e, se ha dei titoli, un indice per saltare da uno all’altro. Si chiude con **Chiudi** o Esc.
+
+**Confrontare due documenti.** Allega due file e tocca **Confronta**: a lato compaiono le frasi tolte e aggiunte, con le frecce per passare da un cambio all’altro. Non usa il modello, è immediato ed esatto. Il primo allegato è il «prima».
 
 Il computer scrive una risposta per volta. Quella in corso si vede, e si può fermare, da tutti i dispositivi.
 
@@ -267,16 +299,13 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - **Salute di Fioca** (Impostazioni › Dati, «Mostra») riassume versione, modello, spazio dei dati, cosa è acceso e l'ultimo errore, e si copia come testo: niente testi delle chat, percorsi o indirizzi.
 - Il **lucchetto** in alto nella chat dice, per quella chat, dove va il modello, se la ricerca web è accesa, se passa da Telegram e (nella finestra) se il Calendario è attivo.
 - **Cifrare le chat.** In Impostazioni › Sicurezza, **Cifra le chat…** (solo dal computer, spento di partenza) cifra le chat, le copie del giorno e settimanali, anche in iCloud Drive, e l'indice della ricerca per significato. Chi prende il disco o il computer spento non le legge; non protegge da chi usa il computer acceso con la tua sessione aperta. La chiave sta nel Portachiavi del Mac (su Windows nella protezione dell'utente). Sul Mac la legge il comando di sistema `security`, così non viene chiesta la password a ogni aggiornamento; in cambio anche un altro programma avviato con il tuo utente potrebbe leggerla. Una **frase di 12 parole** la rifà su un altro computer: va scritta e verificata (due parole da riscrivere) prima che si cifri, e **Salva in Password** la copia nel gestore. **Chi perde la frase e anche il computer perde le chat cifrate: nessuno può recuperarle, nemmeno Fioca.** Prima di cifrare Fioca tiene una copia in chiaro, rilegge tutto e, se un passo non va, torna com'era. Se la chiave manca (cartella arrivata da un altro computer) Fioca non scrive niente e chiede la frase. **Ho già una frase** riapre chat e copie cifrate altrove. Il telefono funziona come prima. Restano in chiaro le impostazioni degli strumenti esterni, l'elenco delle repo, le copie dei file cambiati e le note dei progetti.
+### Copie e ripristino
+
 - Chat e impostazioni: sempre sul computer. Sul Mac in `~/Library/Application Support/Lume/dati.json`, su Windows in `%APPDATA%\Lume\dati.json`. Senza la cifratura (sopra) sono file normali.
-- Una copia al giorno in `backup/`, accanto; restano le ultime sette. Se il file si rovina, Fioca riparte dalla più recente.
+- **Copie sul computer.** Una copia al giorno in `backup/`, accanto (restano le ultime sette) e una prima di ogni versione nuova (le ultime tre). In **Impostazioni › Dati**, dalla finestra, **Ripristina** rimette chat e progetti di quella copia, dopo averne fatta una di quelle di adesso. Se all'avvio il file delle chat è rovinato, Fioca riparte da sola dall'ultima copia buona e lo dice sopra la chat: quello che hai scritto da quel giorno in poi può mancare. Il file rovinato resta nella cartella dei dati.
 - In Impostazioni › Dati, **Copia ogni settimana**: scegli una cartella (meglio un disco esterno) e Fioca ci salva da sola chat e progetti una volta a settimana, in file `fioca-chat-AAAA-MM-GG.json`; restano gli ultimi quattro, gli altri file della cartella non si toccano. La cartella non viene mai creata da Fioca: se manca (disco scollegato) lo dice. Si sceglie solo dal computer. Si rimette con **Rimetti una copia**.
+- **Copia in iCloud Drive (Mac).** In Impostazioni › Dati, accanto alla copia settimanale, **Usa iCloud Drive** sceglie la cartella «Fioca» dentro iCloud Drive. La copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.
 - In Impostazioni, **Scarica una copia** salva chat e progetti; **Rimetti una copia**, solo dal computer, li sostituisce. Prima salva quelli di adesso in `backup/` (restano le ultime tre di queste copie) e dice se qualche chat resta fuori. Indirizzo del modello, chiave e Python restano quelli del computer.
-
-**Modalità lettura.** Su una risposta lunga, **Altro › Modalità lettura** la apre a tutto schermo, con il testo più grande e, se ha dei titoli, un indice per saltare da uno all’altro. Si chiude con **Chiudi** o Esc.
-
-**Confrontare due documenti.** Allega due file e tocca **Confronta**: a lato compaiono le frasi tolte e aggiunte, con le frecce per passare da un cambio all’altro. Non usa il modello, è immediato ed esatto. Il primo allegato è il «prima».
-
-**Copie su questo computer.** In **Impostazioni › Dati**, dalla finestra: una copia al giorno (le ultime sette) e una prima di ogni versione nuova (le ultime tre). **Ripristina** rimette chat e progetti di quella copia, dopo averne fatta una di quelle di adesso. Se all'avvio il file delle chat è rovinato, Fioca riparte da sola dall'ultima copia buona e lo dice sopra la chat: quello che hai scritto da quel giorno in poi può mancare. Il file rovinato resta nella cartella dei dati.
 - In Impostazioni › Dati, **Libera spazio** toglie i file che Fioca ha lasciato nella cartella temporanea del computer (programmi provati, scansioni, installer scaricati, se più vecchi di dieci minuti) e dice quanto spazio torna. **Rifai l'indice di ricerca** fa dimenticare i numeri della ricerca per significato: alla ricerca dopo si rifanno per tutte le chat, anche per i documenti allegati a quelle vecchie (la prima volta è lenta).
 - In Impostazioni › Dati, **Esporta i miei dati** scrive una cartella che si apre anche senza Fioca: una pagina per ogni chat, più progetti, istruzioni, automazioni e impostazioni. Chiavi, token e indirizzi segreti restano fuori; la cartella è in chiaro anche con le chat cifrate. Non serve per rimettere le chat: per quello c'è la copia.
 
@@ -288,11 +317,15 @@ In **Impostazioni › Strumenti › Bot Telegram**, spento di partenza e solo da
 
 L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in una chat vuota: **non parte da sola**, la mandi tu con Invio, così un link non fa lavorare il modello al posto tuo. Per esempio `fioca://chiedi?testo=Riassumi%20gli%20appunti`. Lo puoi usare da Comandi Rapidi (azione **Apri URL**), da una nota o da un'altra app. Funziona sull'app installata, su Mac e su Windows.
 
+**Chiedere su un testo selezionato (Mac).** In Impostazioni › Generali accendi **«Chiedi a Fioca» nel menu Servizi**. Poi, in qualsiasi app, selezioni del testo, tasto destro › Servizi › **Chiedi a Fioca**: Fioca si apre con il testo scritto, da mandare tu. Spegnendo l'interruttore la voce sparisce.
+
+**La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Puoi cambiare i tasti in Impostazioni › Generali (**Scorciatoia della finestra rapida**, anche «Nessuna»). Se un'altra app usa già gli stessi tasti, Fioca li lascia a lei: scegline altri.
+
+Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la finestra non è in primo piano, arriva una notifica: toccandola si apre la chat. Dal telefono e dalle automazioni non arriva (le automazioni hanno già la loro).
+
+## Strumenti e ricerca del modello
+
 **Timer.** Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 7 giorni: «ricordamelo domani»): sotto la risposta compare una scheda con i minuti che mancano, e **Annulla** per fermarlo. Allo scadere la stessa chat riceve un messaggio e, se la finestra non è in primo piano, arriva una notifica che la apre (anche se stai guardando un'altra chat). I timer restano anche se chiudi Fioca: suonano alla riapertura. Fino a dieci insieme. Per un'ora precisa del giorno (alle 15) usa un promemoria o un evento.
-
-**Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già. Se il modello della chat non vede le immagini (per esempio `qwen2.5-coder`), Fioca lo fa da sola: legge il testo delle foto e lo passa al modello al posto delle foto, che restano nella chat. Una foto senza scritte arriva come «nessun testo leggibile», e il modello lo dice.
-
-**Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer, e torna con le copie rimesse.
 
 **Ricerca web approfondita.** In Impostazioni › Modello, con Web acceso il modello fa almeno due ricerche con parole diverse, legge 4-6 pagine e dice dove le fonti non concordano. Se ha cercato ma letto poche pagine, Fioca gli indica quali aprire tra quelle trovate. Più completa, più lenta.
 
@@ -306,17 +339,15 @@ L'indirizzo `fioca://chiedi?testo=…` apre Fioca con la domanda già scritta in
 
 **Pagine lette e spazio nella chat.** Il testo delle pagine lette dal web resta per la risposta che le ha lette e per il messaggio dopo; poi al modello restano solo titolo e indirizzo, così la chat ha spazio per continuare. Se ti serve di nuovo un dettaglio, con Web acceso il modello può riaprire la pagina.
 
-**Copia in iCloud Drive (Mac).** In Impostazioni › Dati, accanto alla copia settimanale, **Usa iCloud Drive** sceglie la cartella «Fioca» dentro iCloud Drive. La copia non è cifrata: chi entra nel tuo account Apple può leggere le chat.
+## Foto, voti e condivisione
 
-**Chiedere su un testo selezionato (Mac).** In Impostazioni › Generali accendi **«Chiedi a Fioca» nel menu Servizi**. Poi, in qualsiasi app, selezioni del testo, tasto destro › Servizi › **Chiedi a Fioca**: Fioca si apre con il testo scritto, da mandare tu. Spegnendo l'interruttore la voce sparisce.
+**Testo da una foto (Mac).** Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già. Se il modello della chat non vede le immagini (per esempio `qwen2.5-coder`), Fioca lo fa da sola: legge il testo delle foto e lo passa al modello al posto delle foto, che restano nella chat. Una foto senza scritte arriva come «nessun testo leggibile», e il modello lo dice.
 
 **PDF scansionati (Mac).** Un PDF fatto di sole immagini viene letto da Fioca con il riconoscimento del testo di Apple, sul computer: entra come documento di testo (fino a 30 pagine) e va bene anche a un modello che non vede le immagini. Sul telefono e su Windows le pagine entrano ancora come foto.
 
+**Risposte buone o da migliorare.** Dal menu **Altro** sotto una risposta, «Risposta buona» o «Risposta da migliorare»; riscegliere la stessa voce toglie il segno. Resta solo sul computer, e torna con le copie rimesse.
+
 **Condividere una chat dal Mac.** Nel menu sotto una risposta, **Manda con AirDrop…** apre la condivisione del Mac con la chat in PDF.
-
-**La finestra rapida.** Con **⌥Spazio** (su Windows **Ctrl+Alt+Spazio**), da qualsiasi app, compare una barra al centro dello schermo: scrivi, Invio manda, e la risposta scorre sotto. **⌘Invio** apre quella chat nella finestra grande, **Esc** chiude, e anche un click fuori la mette via. La domanda diventa una chat nuova, nel progetto di base. Si apre anche con `fioca://rapida`. Sul Mac c'è anche l'icona nella barra dei menu, con «Chiedi a Fioca» e «Nuova chat». Puoi cambiare i tasti in Impostazioni › Generali (**Scorciatoia della finestra rapida**, anche «Nessuna»). Se un'altra app usa già gli stessi tasti, Fioca li lascia a lei: scegline altri.
-
-Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la finestra non è in primo piano, arriva una notifica: toccandola si apre la chat. Dal telefono e dalle automazioni non arriva (le automazioni hanno già la loro).
 
 ## Dagli altri dispositivi
 

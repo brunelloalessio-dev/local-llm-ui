@@ -12,9 +12,21 @@ Here «the computer» means the one Fioca is installed on, Mac or Windows.
 - [Answers](#answers)
 - [Context](#context)
 - [The digest](#the-digest)
+- [My instructions](#my-instructions)
 - [Automations](#automations)
+- [The Calendar](#the-calendar)
+- [The plan](#the-plan)
+- [Long searches, diagrams and memory](#long-searches-diagrams-and-memory)
+- [Texts to revise, changes to files and programs](#texts-to-revise-changes-to-files-and-programs)
+- [Coding: working on a repo](#coding-working-on-a-repo)
+- [External tools](#external-tools)
+- [Web and what is read on the computer](#web-and-what-is-read-on-the-computer)
 - [History and projects](#history-and-projects)
 - [Where your data is](#where-your-data-is)
+- [Asking from other apps, on the computer](#asking-from-other-apps-on-the-computer)
+- [The model's tools and web search](#the-models-tools-and-web-search)
+- [Photos, ratings and sharing](#photos-ratings-and-sharing)
+- [Writing to Fioca from Telegram](#writing-to-fioca-from-telegram)
 - [From other devices](#from-other-devices)
 - [Who made it, and the license](#who-made-it-and-the-license)
 - [Updates](#updates)
@@ -125,6 +137,10 @@ Your last message has **Modifica** (Edit): it goes back into the box and, when y
 Select a passage in an answer and two buttons appear: **Traduci** (Translate: with Fioca in English, English into Italian and any other language into English) and **Chiedi su questo** (Ask about this). At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
 
 Images that the model quotes from the web appear as links: they are not downloaded by themselves.
+
+**Reading mode.** On a long answer, **Altro › Modalità lettura** (More › Reading mode) opens it on the whole screen, with bigger text and, if it has headings, an index to jump between them. **Chiudi** (Close) or Esc closes it.
+
+**Comparing two documents.** Attach two files and tap **Confronta** (Compare): the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
 
 The computer writes one answer at a time. The one in progress can be seen, and stopped, from every device.
 
@@ -288,16 +304,13 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 - **Fioca health** (Settings › Data, «Show») sums up version, model, size of the data, what is on and the last error, and can be copied as text: no chat text, paths or addresses.
 - The **lock** at the top of the chat says, for that chat, where the model goes, whether web search is on, whether it passes through Telegram and (in the window) whether the Calendar is on.
 - **Encrypting the chats.** In Settings › Security, **Encrypt the chats…** (computer only, off by default) encrypts the chats, the daily and weekly copies, also in iCloud Drive, and the meaning-search index. Whoever takes the disk or the switched-off computer cannot read them; it does not protect against someone using the computer while it is on and your session is open. The key lives in the Mac's Keychain (on Windows, in the user's protection). On the Mac the system's `security` command reads it, so the password is not asked after every update; in exchange another program run by your user could read it too. A **12-word phrase** rebuilds it on another computer: it must be written down and checked (two words to retype) before anything is encrypted, and **Save in Passwords** copies it to your password manager. **Whoever loses the phrase and the computer loses the encrypted chats: nobody can recover them, not even Fioca.** Before encrypting, Fioca keeps a clear copy, reads everything back and, if a step fails, goes back to how it was. If the key is missing (a folder that came from another computer) Fioca writes nothing and asks for the phrase. **I already have a phrase** opens chats and copies encrypted elsewhere. The phone works as before. Left in clear: the external tools' settings, the repo list, the copies of changed files and the project notes.
+### Copies and restoring
+
 - Chats and settings: always on the computer. On Mac in `~/Library/Application Support/Lume/dati.json`, on Windows in `%APPDATA%\Lume\dati.json`. Unless you turn on encryption (above), these are ordinary files.
-- One copy a day in `backup/`, next to it; the last seven are kept. If the file gets damaged, Fioca starts again from the most recent copy.
+- **Copies on this computer.** One copy a day in `backup/`, next to the data (the last seven are kept) and one before every new version (the last three). In **Settings › Data**, from the window, **Ripristina** (Restore) puts back the chats and projects of that copy, after copying the current ones. If at startup the chats file is damaged, Fioca starts again by itself from the last good copy and says so above the chat: what you wrote from that day on may be missing. The damaged file stays in the data folder.
 - In Settings › Data, **Copy every week** (*Copia ogni settimana*): pick a folder (an external drive is best) and Fioca saves chats and projects there by itself once a week, as `fioca-chat-YYYY-MM-DD.json`; the last four stay and other files in the folder are never touched. Fioca never creates the folder: if it is missing (drive unplugged) it says so. It is chosen on the computer only. Restore with **Rimetti una copia**.
+- **Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.
 - In the settings, **Scarica una copia** (Download a copy) saves chats and projects; **Rimetti una copia** (Restore a copy), on the computer only, replaces them. It first saves the current ones in `backup/` (the last three of these are kept) and tells you if any chat is left out. Model address, key and Python stay those of the computer.
-
-**Reading mode.** On a long answer, **Altro › Modalità lettura** (More › Reading mode) opens it on the whole screen, with bigger text and, if it has headings, an index to jump between them. **Chiudi** (Close) or Esc closes it.
-
-**Comparing two documents.** Attach two files and tap **Confronta** (Compare): the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
-
-**Copies on this computer.** In **Settings › Data**, from the window: one copy a day (the last seven) and one before every new version (the last three). **Ripristina** (Restore) puts back the chats and projects of that copy, after copying the current ones. If at startup the chats file is damaged, Fioca starts again by itself from the last good copy and says so above the chat: what you wrote from that day on may be missing. The damaged file stays in the data folder.
 - In Settings › Data, **Libera spazio** (Free up space) removes the files Fioca left in the computer's temporary folder (tried programs, scans, downloaded installers, when older than ten minutes) and says how much space came back. **Rifai l'indice di ricerca** (Rebuild the search index) makes the search by meaning forget its numbers: at the next search they are made again for every chat, including documents attached to old ones (the first time is slow).
 - In Settings › Data, **Esporta i miei dati** (Export my data) writes a folder that opens without Fioca too: one page per chat, plus projects, instructions, automations and settings. Keys, tokens and secret addresses are left out; the folder is not encrypted, even when your chats are. It is not for restoring chats: the copy is for that.
 
@@ -305,9 +318,15 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 
 The address `fioca://ask?text=…` opens Fioca with the question already written in an empty chat: **it does not send by itself**, you press Enter, so a link cannot make the model work for you. For example `fioca://ask?text=Summarise%20my%20notes`. Use it from Shortcuts (the **Open URL** action), a note or another app. It works on the installed app, on Mac and Windows.
 
-**Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there. If the chat's model cannot see pictures (for example `qwen2.5-coder`), Fioca does it by itself: it reads the text of the photos and gives it to the model in their place; the photos stay in the chat. A photo without writing arrives as “no readable text”, and the model says so.
+**Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
 
-**Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer, and comes back with a restored copy.
+**The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. You can change the keys in Settings › General (**Quick window shortcut**, or “None”). If another app already uses the same keys, Fioca leaves them to that app: pick others.
+
+When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).
+
+## The model's tools and web search
+
+**Timers.** Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomorrow”): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it (even if you are looking at another chat). Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise hour of the day (at 3 pm) use a reminder or an event.
 
 **Deeper web search.** In Settings › Model, with Web on, the model makes at least two searches with different words, reads 4-6 pages and says where the sources disagree. If it searched but read few pages, Fioca tells it which of the pages it found to open. More complete, slower.
 
@@ -321,19 +340,15 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Pages read and room in the chat.** The text of pages read on the web stays for the answer that read them and for the next message; after that the model keeps only their title and address, so the chat has room to go on. If you need a detail again, with Web on the model can open the page again.
 
-**Copy to iCloud Drive (Mac).** In Settings › Data, next to the weekly copy, **Use iCloud Drive** picks the “Fioca” folder inside iCloud Drive. The copy is not encrypted: anyone who gets into your Apple account can read the chats.
+## Photos, ratings and sharing
 
-**Timers.** Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomorrow”): a card appears under the answer with the minutes left, and **Cancel** to stop it. When it runs out the same chat gets a message and, if the window is not in front, a notification that opens it (even if you are looking at another chat). Timers survive closing Fioca: they ring when it is reopened. Up to ten at once. For a precise hour of the day (at 3 pm) use a reminder or an event.
-
-**Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
+**Text from a photo (Mac).** On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there. If the chat's model cannot see pictures (for example `qwen2.5-coder`), Fioca does it by itself: it reads the text of the photos and gives it to the model in their place; the photos stay in the chat. A photo without writing arrives as “no readable text”, and the model says so.
 
 **Scanned PDFs (Mac).** A PDF made only of pictures is read by Fioca with Apple's text recognition, on the computer: it comes in as a text document (up to 30 pages) and works with a model that cannot see images. On the phone and on Windows the pages still go in as photos.
 
+**Good or to-improve answers.** From the **More** menu under an answer, “Good answer” or “Answer to improve”; picking the same line again clears the mark. It stays on the computer, and comes back with a restored copy.
+
 **Sharing a chat from the Mac.** In the menu under an answer, **Send with AirDrop…** opens the Mac's share menu with the chat as a PDF.
-
-**The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. You can change the keys in Settings › General (**Quick window shortcut**, or “None”). If another app already uses the same keys, Fioca leaves them to that app: pick others.
-
-When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).
 
 ## Writing to Fioca from Telegram
 
