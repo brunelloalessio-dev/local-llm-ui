@@ -1,6 +1,7 @@
 /**
  * Study cards: questions and answers the model draws from an attached document, studied one at a
- * time under the answer. Nothing leaves the chat; how the person did is not saved.
+ * time under the answer. Nothing leaves the chat. Which ones were missed stays on the message,
+ * so a later day can offer those again, and the copies keep them.
  */
 import { STUDY_CARDS_MAX, STUDY_TEXT_MAX } from './limits'
 import { isObject, oneLine, trimmedText } from './validate'
@@ -35,4 +36,42 @@ export function studyFromArgs(args: Record<string, unknown>): { cards: StudyCard
   if (cards.length < STUDY_CARDS_MIN)
     return { errore: `Servono almeno ${STUDY_CARDS_MIN} schede, ognuna con domanda e risposta.` }
   return { cards }
+}
+
+/**
+ * The cards saved on a message. Empty sides are dropped.
+ *
+ * @param value - what was stored, not trusted
+ * @returns the cards, or nothing when there is no deck
+ */
+export function studyCardsFrom(value: unknown): StudyCard[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const cards = value
+    .filter(isObject)
+    .map((item) => ({
+      question: oneLine(item.question, STUDY_TEXT_MAX),
+      answer: trimmedText(item.answer, STUDY_TEXT_MAX)
+    }))
+    .filter((card) => card.question && card.answer)
+    .slice(0, STUDY_CARDS_MAX)
+  return cards.length ? cards : undefined
+}
+
+/**
+ * Which cards were missed, as indexes into the deck. A number that is not a card is left out.
+ *
+ * @param value - a list, or the text `1,4` the window sends
+ * @param count - how many cards the message has
+ * @returns the indexes, or nothing when none were missed
+ */
+export function studyMissedFrom(value: unknown, count: number): number[] | undefined {
+  const list = typeof value === 'string' ? value.split(',') : Array.isArray(value) ? value : []
+  const indexes = [
+    ...new Set(
+      list
+        .map((item) => (typeof item === 'number' ? item : typeof item === 'string' && item.trim() ? Number(item) : NaN))
+        .filter((index) => Number.isInteger(index) && index >= 0 && index < count)
+    )
+  ].slice(0, STUDY_CARDS_MAX)
+  return indexes.length ? indexes : undefined
 }

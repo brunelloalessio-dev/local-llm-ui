@@ -113,6 +113,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/revisione',
     corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
   },
+  segnaStudio: {
+    metodo: 'POST',
+    percorso: '/api/conversations/studio',
+    corpo: fields('conversationId', 'messageId', 'mancate')
+  },
   leggiRepo: { metodo: 'GET', percorso: '/api/coding/repo', corpo: nothing },
   creaChatCoding: { metodo: 'POST', percorso: '/api/coding/chat', corpo: fields('repoId') },
   cambiaRamo: { metodo: 'POST', percorso: '/api/coding/ramo', corpo: fields('repoId', 'ramo') },

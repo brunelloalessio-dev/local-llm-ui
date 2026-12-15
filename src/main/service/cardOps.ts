@@ -4,6 +4,7 @@ import { repeatOf, alertOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
+import { markStudy } from '../studyDecision'
 import { cancelTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
@@ -46,6 +47,11 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
         }
       )
       return { ...result, state: snapshot(caller) }
+    },
+
+    segnaStudio: (body, caller) => {
+      const ok = markStudy(boundedText(body.conversationId, 80), boundedText(body.messageId, 80), body.mancate)
+      return { ok, state: snapshot(caller) }
     },
 
     decidiRevisione: (body, caller) => {

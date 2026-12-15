@@ -6,6 +6,7 @@ import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { MENU_ITEM } from './menuStyles'
+import { StudyMenu } from './StudyMenu'
 import { TagRow } from './TagRow'
 import { useChatList, useRowCommands } from './sidebarState'
 
@@ -43,6 +44,7 @@ export function ChatMenuItems({ conversation, open }: { conversation: Conversati
         <Pencil size={14} />
         {labels.rinomina}
       </DropdownMenu.Item>
+      <StudyMenu conversation={conversation} />
       <TagRow conversation={conversation} />
       {projects.length > 0 && (
         <DropdownMenu.Item

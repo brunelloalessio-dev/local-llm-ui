@@ -22,6 +22,8 @@ export type CardApi = {
   ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
+  /** Remembers which study cards were missed. The text is their indexes, as `1,4`. */
+  segnaStudio: (conversationId: string, messageId: string, mancate: string) => Promise<AutomationResult>
   decidiRevisione: (
     conversationId: string,
     messageId: string,

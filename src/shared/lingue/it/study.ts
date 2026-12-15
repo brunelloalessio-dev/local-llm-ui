@@ -10,5 +10,6 @@ export const study = {
   done: (known: number, total: number) => `Fatto: ne sapevi ${known} su ${total}.`,
   /** @param count quante da ripassare */
   review: (count: number) => (count === 1 ? 'Ripassa quella sbagliata' : `Ripassa le ${count} sbagliate`),
-  restart: 'Ricomincia'
+  restart: 'Ricomincia',
+  reviewMenu: 'Ripassa le sbagliate'
 }

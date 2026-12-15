@@ -9,5 +9,6 @@ export const study: Testi['study'] = {
   again: 'Review again',
   done: (known, total) => `Done: you knew ${known} of ${total}.`,
   review: (count) => (count === 1 ? 'Review the missed one' : `Review the ${count} missed`),
-  restart: 'Start over'
+  restart: 'Start over',
+  reviewMenu: 'Review the missed ones'
 }

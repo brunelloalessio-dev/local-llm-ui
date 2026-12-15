@@ -91,6 +91,11 @@ export type UiMessage = {
   revision?: RevisionOnMessage
   /** Study cards the model drew from a document in this answer. */
   studyCards?: StudyCard[]
+  /**
+   * Indexes of the cards marked «review again». Saved on the message, so they come back with the
+   * chat and with its copies.
+   */
+  studyMissed?: number[]
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
   /** A step of a coding chat waiting for a yes: a file to write or a command to run. */
