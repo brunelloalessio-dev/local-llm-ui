@@ -102,7 +102,9 @@ export function prepareTurn(
     content: '',
     traces: [],
     modello: request.model,
-    versioni: requestVersions(request.versioni)
+    versioni: requestVersions(request.versioni),
+    // The rewrite was checked on arrival: the language is one of the listed ones.
+    translatedTo: request.rewrite?.kind === 'translate' ? request.rewrite.language : undefined
   }
   conversation.messages.push(userMessage, draft)
   // Only the latest photos go to the model: older ones are dropped from its context.

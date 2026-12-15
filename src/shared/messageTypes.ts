@@ -34,6 +34,8 @@ export type ReplyVersion = {
   error?: string
   /** Model that wrote it. */
   modello?: string
+  /** The language it was translated into by «Traduci». ! Stored on disk and sent: the name does not change. */
+  translatedTo?: string
 }
 
 /** A message as shown on screen. */
@@ -93,6 +95,8 @@ export type UiMessage = {
   codingAsk?: CodingAsk
   /** Earlier answers to the same turn, most recent last. */
   versioni?: ReplyVersion[]
+  /** The language this answer was translated into by «Traduci»: it can be set beside the original. */
+  translatedTo?: string
   /** Model that wrote the answer. */
   modello?: string
   /** What the person thought of this answer; kept only on this computer, never sent anywhere. */

@@ -399,7 +399,8 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     plan: message.plan,
     ragionato: message.ragionato,
     error: message.error,
-    modello: message.modello
+    modello: message.modello,
+    translatedTo: message.translatedTo
   }
   message.versioni = message.versioni.map((version, at) => (at === index ? current : version))
   Object.assign(message, {
@@ -410,6 +411,7 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     ragionato: picked.ragionato,
     error: picked.error,
     modello: picked.modello,
+    translatedTo: picked.translatedTo,
     // What followed the old answer does not belong to the other one.
     seguiti: undefined,
     memoria: undefined

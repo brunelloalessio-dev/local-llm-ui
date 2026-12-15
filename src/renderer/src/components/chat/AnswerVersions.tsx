@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Columns2 } from 'lucide-react'
 import { AnswerCompare } from './AnswerCompare'
 import { useAnswer } from './answerView'
 import { Hint } from '../common/Hint'
+import { CHIP } from './ToolbarMenu'
 
 /**
  * The arrows that move between the versions of a redone answer.
@@ -11,6 +12,8 @@ import { Hint } from '../common/Hint'
  */
 export function AnswerVersions() {
   const { canRetry, streaming, previous, view, setView, shown, labels } = useAnswer()
+  // A translation on screen, with the version it came from just before: it can sit beside it.
+  const translation = view === previous && shown.translatedTo ? shown.translatedTo : ''
   const [comparing, setComparing] = useState(false)
   if (!canRetry || streaming || previous <= 0) return null
   return (
@@ -52,6 +55,11 @@ export function AnswerVersions() {
           <Columns2 size={16} />
         </button>
       </Hint>
+      {translation && (
+        <button type="button" onClick={() => setComparing(true)} className={`${CHIP} ml-1`}>
+          {labels.besideOriginal}
+        </button>
+      )}
       {comparing && (
         // The earlier version on screen, or the one just before the latest when the latest is shown.
         <AnswerCompare older={Math.min(view, previous - 1)} onClose={() => setComparing(false)} />

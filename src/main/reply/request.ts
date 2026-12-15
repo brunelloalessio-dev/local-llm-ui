@@ -3,6 +3,7 @@ import { boundedText } from '../../shared/validate'
 import { isAbsolute } from 'node:path'
 import { ORIGINAL_PATH_MAX } from '../../shared/limits'
 import { cleanPlan } from '../../shared/plan'
+import { TRANSLATE_TARGETS } from '../../shared/rewrite'
 import { MAX_ATTACHMENTS } from '../../shared/limits'
 import type { ChatStart, Conversation, Attachment, UiMessage, ReplyVersion } from '../../shared/types'
 
@@ -96,7 +97,8 @@ export function requestVersions(input: ReplyVersion[] | undefined): ReplyVersion
       plan: cleanPlan(item.plan),
       ragionato: typeof item.ragionato === 'number' && item.ragionato > 0 ? Math.round(item.ragionato) : undefined,
       error,
-      modello: typeof item.modello === 'string' ? item.modello.slice(0, 120) : undefined
+      modello: typeof item.modello === 'string' ? item.modello.slice(0, 120) : undefined,
+      translatedTo: TRANSLATE_TARGETS.find((language) => language === item.translatedTo)
     })
     if (out.length === 2) break
   }

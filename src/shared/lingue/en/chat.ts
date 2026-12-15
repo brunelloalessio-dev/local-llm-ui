@@ -72,6 +72,7 @@ export const chat: typeof model = {
   nextAnswer: 'Next answer',
   compare: 'Compare the versions',
   compareTitle: 'Comparing two versions',
+  besideOriginal: 'Beside the original',
   compareEarlier: 'Earlier version',
   compareNow: 'Version in the chat',
   keepVersion: 'Keep this one',

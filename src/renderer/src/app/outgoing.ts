@@ -147,7 +147,8 @@ export function keptReplies(messages: UiMessage[]): ReplyVersion[] {
           plan: lastReply.plan,
           ragionato: lastReply.ragionato,
           error: lastReply.error,
-          modello: lastReply.modello
+          modello: lastReply.modello,
+          translatedTo: lastReply.translatedTo
         }
       : null
   ]

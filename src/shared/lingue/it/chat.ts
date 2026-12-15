@@ -88,6 +88,7 @@ export const chat = {
   nextAnswer: 'Risposta successiva',
   compare: 'Confronta le versioni',
   compareTitle: 'Confronto tra due versioni',
+  besideOriginal: 'Accanto all’originale',
   compareEarlier: 'Versione precedente',
   compareNow: 'Versione nella chat',
   keepVersion: 'Tieni questa',
