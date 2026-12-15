@@ -240,3 +240,19 @@
     transform: scale(0.6);
   }
 }
+
+/* While the model comes into memory the flame is faint: smaller, without its halo, breathing slowly.
+   When the model is ready the class goes and the flame rises to its full size. */
+.candela {
+  transform-origin: 50% 88%;
+  transition: transform 200ms ease-out;
+}
+
+.candela-fioca .candela {
+  transform: scale(0.62);
+}
+
+.candela-fioca .candela-alone {
+  animation: none;
+  opacity: 0;
+}

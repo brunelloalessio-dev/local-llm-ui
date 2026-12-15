@@ -55,6 +55,8 @@ export const casella = {
   interrompi: 'Interrompi',
   invia: 'Invia',
   restaQui: 'Resta su questo computer',
+  /** @param model The model coming into memory while the message is written. */
+  loadingModel: (model: string) => `Carico «${model}»…`,
   restaACasa: 'Resta sul computer di casa',
   /**
    * Says the questions leave the computer.

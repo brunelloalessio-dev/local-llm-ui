@@ -8,6 +8,7 @@ import { ActivityLine } from './ActivityLine'
 import { ThoughtTail } from './ThoughtTail'
 import { Trace } from './Trace'
 import { useOpenChat } from './conversation'
+import { worthWarming } from '../../../../shared/modelWarm'
 
 /**
  * Above the answer: while working, the candle, the scrolling reasoning and the sites as they appear;
@@ -26,6 +27,8 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
   const traces = shown.traces || []
   const thinking = shown.thinking || ''
   const written = Boolean(shown.content)
+  // Not in memory yet: the flame stays faint until the status says it is loaded.
+  const loading = running && !written && worthWarming(chat.status, chat.conversation?.model ?? '')
   // Remembers that this block was shown while working, so it can fold with its animation
   // instead of vanishing when the answer ends.
   const [seenRunning] = useState(running)
@@ -45,7 +48,7 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
             <>
               <ActivityLine
                 text={text}
-                phase={written ? 'writing' : isThinking ? 'thinking' : 'working'}
+                phase={loading ? 'loading' : written ? 'writing' : isThinking ? 'thinking' : 'working'}
                 messageId={shown.id}
               />
               {!written && thinking && <ThoughtTail text={thinking} />}

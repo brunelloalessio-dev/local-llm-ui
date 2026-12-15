@@ -43,6 +43,13 @@ export async function startFakeOllama(asleep = false) {
     req.on('end', () => {
       const request = body ? JSON.parse(body) : {}
       // Titles and follow-up suggestions are asked in one piece: an empty object skips them.
+      // Loading takes a moment, then the model is in memory, as with the real one.
+      if (req.url === '/api/generate' && request.keep_alive !== 0 && asleep) {
+        return void setTimeout(() => {
+          asleep = false
+          res.end('{}')
+        }, 1500)
+      }
       if (req.url === '/api/delete') {
         installed.splice(0, installed.length, ...installed.filter((m) => m.name !== request.model))
         return void res.end('{}')

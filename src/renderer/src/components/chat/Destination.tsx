@@ -1,7 +1,10 @@
+import type { CSSProperties } from 'react'
 import { Globe, House, Laptop } from 'lucide-react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { useOpenChat } from './conversation'
+import { useModelWarming } from '../../app/modelWarming'
+import { Mark } from '../common/Mark'
 
 /**
  * Always visible under the composer, on the phone too: whether the chat stays here, stays on the home
@@ -32,13 +35,23 @@ export function Destination({
   const online = external !== null && !home
   const Icon = online ? Globe : home ? House : Laptop
   const text = !external ? staysLabel : home ? labels.staysAtHome(external) : labels.vaOnline(external)
+  // While the message is written the model may be coming into memory: a faint candle says so.
+  const warming = useModelWarming()
+  const loading = Boolean(warming && warming === open?.model)
   return (
     <p
       lang={language}
       className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/70 sm:pb-0 sm:pt-2"
     >
-      <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
-      <span className="min-w-0">
+      {loading ? (
+        <span className="candela-attesa candela-fioca shrink-0" style={{ '--passo': '2.6s' } as CSSProperties}>
+          <Mark size={14} lit />
+        </span>
+      ) : (
+        <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
+      )}
+      <span className="min-w-0" role={loading ? 'status' : undefined}>
+        {loading && <span>{labels.loadingModel(warming ?? '')} · </span>}
         {temporary && <span className="text-ghost">{labels.temporanea} · </span>}
         <span className={online ? 'text-accent' : undefined}>{text}</span>
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
