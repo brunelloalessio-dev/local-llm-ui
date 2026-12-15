@@ -33,7 +33,7 @@ export function AutomationRow({
   const caption = !saved
     ? readyLine(automation, texts)
     : saved.attiva
-      ? `${nextRunLabel(saved, now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts))}`
+      ? `${nextRunLabel(saved, now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
       : texts.off
   return (
     <li

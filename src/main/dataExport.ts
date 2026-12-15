@@ -3,12 +3,18 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { existsSync, mkdirSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
+import { repeatLabel } from '../shared/automations'
 import { exportFiles } from '../shared/dataExport'
 import { computerTexts } from './language'
 import { getState } from './store'
 
 ipcMain.handle('data:export', async (event): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => {
   const texts = computerTexts().dataExport
+  const repeat = computerTexts().automations
+  const words = {
+    ...texts.files,
+    monthDay: (day: Parameters<typeof repeatLabel>[2]) => repeat.midSentence(repeatLabel([], repeat, day))
+  }
   const win = BrowserWindow.fromWebContents(event.sender)
   const options = {
     title: texts.pick,
@@ -22,7 +28,7 @@ ipcMain.handle('data:export', async (event): Promise<{ ok: boolean; path?: strin
   let folder = base
   for (let count = 2; existsSync(folder); count += 1) folder = `${base} (${count})`
   try {
-    for (const file of exportFiles(getState(), texts.files)) {
+    for (const file of exportFiles(getState(), words)) {
       const path = join(folder, file.path)
       mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
       writeFileSync(path, file.text, { encoding: 'utf8', mode: 0o600 })

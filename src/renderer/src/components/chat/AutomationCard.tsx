@@ -46,7 +46,7 @@ export function AutomationCard({ message }: { message: UiMessage }) {
         <div className="min-w-0">
           <span className="block text-2xl leading-7 tabular-nums">{proposta.ora}</span>
           <span className="block truncate text-sm">{proposta.nome}</span>
-          <span className="block text-xs text-white/70">{repeatLabel(proposta.giorni, texts)}</span>
+          <span className="block text-xs text-white/70">{repeatLabel(proposta.giorni, texts, proposta.monthDay)}</span>
         </div>
       </div>
       {/* The whole request, scrolling if long: whoever confirms must be able to read all of it. */}

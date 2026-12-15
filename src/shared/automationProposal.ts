@@ -5,6 +5,7 @@
 import { VALID_TIME } from './digest'
 import { AUTOMATION_PROMPT_MAX, NAME_MAX } from './limits'
 import { oneLine, trimmedText } from './validate'
+import { isMonthDay, type MonthDay } from './monthDay'
 
 /** The proposal as it is saved on the message and shown on the card. */
 export type AutomationProposal = {
@@ -14,6 +15,8 @@ export type AutomationProposal = {
   ora: string
   /** Days as in Date.getDay(): 0 is Sunday. */
   giorni: number[]
+  /** Once a month on this day, instead of the weekdays. */
+  monthDay?: MonthDay
   webSearch: boolean
 }
 
@@ -44,6 +47,25 @@ function dayOf(value: unknown): number | null {
   return word in DAY_WORDS ? DAY_WORDS[word] : null
 }
 
+/** The named days of the month as the model writes them. */
+const MONTH_WORDS: Record<string, MonthDay> = {
+  ultimo: 'last',
+  primo_lavorativo: 'firstWorkday',
+  ultimo_lavorativo: 'lastWorkday'
+}
+
+/**
+ * The day of the month as the model may write it: a number from 1 to 31 or one of `MONTH_WORDS`.
+ *
+ * @param value Anything.
+ * @returns The day, or undefined when there is none or it is not valid.
+ */
+function monthDayOf(value: unknown): MonthDay | undefined {
+  const asNumber = typeof value === 'string' && /^\d{1,2}$/.test(value.trim()) ? Number(value) : value
+  if (isMonthDay(asNumber)) return asNumber
+  return typeof value === 'string' ? MONTH_WORDS[value.trim().toLowerCase()] : undefined
+}
+
 /**
  * Reads what the model passed to the tool.
  *
@@ -61,12 +83,14 @@ export function proposalFromArgs(args: Record<string, unknown>): { proposta: Aut
   const days = ALL_DAYS.filter((day) => asked.some((item) => dayOf(item) === day))
   // No days named means every day, as in the sheet of the automations.
   const named = oneLine(args.nome, NAME_MAX)
+  const monthDay = monthDayOf(args.giorno_del_mese)
   return {
     proposta: {
       nome: named || request.replace(/\s+/g, ' ').slice(0, NAME_MAX),
       richiesta: request,
       ora: time,
       giorni: days.length ? days : ALL_DAYS,
+      ...(monthDay !== undefined ? { monthDay } : {}),
       webSearch: args.cerca_in_rete !== false
     }
   }

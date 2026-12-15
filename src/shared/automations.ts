@@ -13,6 +13,7 @@ import {
   PROCEDURE_ID_MAX
 } from './limits'
 import { oneLine, trimmedText } from './validate'
+import { isMonthDay, runsOn, type MonthDay } from './monthDay'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
 export type Automation = {
@@ -21,8 +22,10 @@ export type Automation = {
   richiesta: string
   /** HH:MM. */
   ora: string
-  /** Days of the week as in Date.getDay(): 0 is Sunday, 1 Monday. */
+  /** Days of the week as in Date.getDay(): 0 is Sunday, 1 Monday. Not read when `monthDay` is set. */
   giorni: number[]
+  /** Once a month, on this day, instead of the days of the week. Missing: weekly. */
+  monthDay?: MonthDay
   /** Project the chat is created in. Empty: outside the projects. */
   quadernoId: string
   webSearch: boolean
@@ -75,7 +78,7 @@ const DIGEST_NAME = 'Digest del mattino'
  * @returns The scheduled time still to be honoured, or null.
  */
 export function dueTime(automation: Automation, now: Date): Date | null {
-  const { attiva: active, ora: time, giorni: days, dal: since, esito: outcome } = automation
+  const { attiva: active, ora: time, giorni: days, dal: since, esito: outcome, monthDay } = automation
   if (!active || !VALID_TIME.test(time)) return null
   // Yesterday is checked too: the 23:00 one can still run after midnight.
   for (const back of [0, 1]) {
@@ -85,7 +88,7 @@ export function dueTime(automation: Automation, now: Date): Date | null {
     const scheduled = atTime(day, time)
     // Picking the time of the current minute makes it start; a past time waits for the next round.
     if (scheduled.getTime() + 60_000 <= since) continue
-    if (days.includes(scheduled.getDay()) && isDue(scheduled, now, outcome)) return scheduled
+    if (runsOn(scheduled, days, monthDay) && isDue(scheduled, now, outcome)) return scheduled
   }
   return null
 }
@@ -101,10 +104,14 @@ const capitalized = (text: string): string => text.charAt(0).toUpperCase() + tex
  *
  * @param days Weekdays as in Date.getDay().
  * @param texts Words of the language.
+ * @param monthDay The day of a monthly automation, which takes the place of the weekdays.
  * @returns The line to show, capitalised.
  * @example repeatLabel([1, 2, 3, 4, 5], italian) // 'Dal lunedì al venerdì'
+ * @example repeatLabel([], italian, 'last') // 'L’ultimo giorno del mese'
  */
-export function repeatLabel(days: number[], texts: AutomationTexts): string {
+export function repeatLabel(days: number[], texts: AutomationTexts, monthDay?: MonthDay): string {
+  if (typeof monthDay === 'number') return texts.monthly(monthDay)
+  if (monthDay) return texts.monthDays[monthDay]
   /** True if the chosen days are exactly the expected ones. */
   const matches = (...expected: number[]) =>
     days.length === expected.length && expected.every((day) => days.includes(day))
@@ -128,16 +135,19 @@ export function repeatLabel(days: number[], texts: AutomationTexts): string {
  * @returns Off, today, tomorrow, a weekday name, or '' if no day is found.
  */
 export function nextRunLabel(automation: Automation, now: Date, texts: AutomationTexts): string {
-  const { attiva: active, ora: time, giorni: days, esito: outcome } = automation
+  const { attiva: active, ora: time, giorni: days, esito: outcome, monthDay } = automation
   if (!active) return texts.off
   if (dueTime(automation, now)) return texts.asap
-  for (let ahead = 0; ahead <= 7; ahead += 1) {
+  // A monthly one may be up to two months away: today's one done, next month's day still to come.
+  const horizon = monthDay === undefined ? 7 : 62
+  for (let ahead = 0; ahead <= horizon; ahead += 1) {
     const day = new Date(now)
     day.setDate(day.getDate() + ahead)
     const scheduled = atTime(day, time)
-    if (scheduled <= now || !days.includes(scheduled.getDay())) continue
+    if (scheduled <= now || !runsOn(scheduled, days, monthDay)) continue
     // Once a day: if today's one is done, moving the time does not start another.
     if (outcome?.giorno === localDay(scheduled) && (outcome.fatto || !hasAttemptsLeft(outcome.tentativi))) continue
+    if (ahead > 7) return texts.onDate(scheduled)
     return ahead === 0 ? texts.today : ahead === 1 ? texts.tomorrow : capitalized(texts.dayNames[scheduled.getDay()])
   }
   return ''
@@ -203,7 +213,8 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     previous &&
     (previous.attiva || !next.attiva) &&
     previous.ora === next.ora &&
-    String(previous.giorni) === String(next.giorni)
+    String(previous.giorni) === String(next.giorni) &&
+    previous.monthDay === next.monthDay
   const sameFolder = previous?.folder === next.folder
   const { folderSeen: _writer, notesBefore: _before, answerSignature: _signature, ...rest } = next
   const notes = next.notes ?? ''
@@ -274,6 +285,7 @@ export function normalizeAutomation(value: unknown): Automation | null {
     dal: Number.isFinite(row.dal) ? (row.dal as number) : 0,
     esito: readOutcome(row.esito),
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
+    ...(isMonthDay(row.monthDay) ? { monthDay: row.monthDay } : {}),
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
@@ -449,8 +461,10 @@ export function readyToShow(automations: Automation[], texts: AutomationTexts): 
  *
  * @returns The line to show.
  */
-export function readyLine({ giorni: days }: ReadyAutomation, texts: AutomationTexts): string {
-  return days.length === 7 ? texts.readyHint : texts.readyOn(texts.midSentence(repeatLabel(days, texts)))
+export function readyLine({ giorni: days, monthDay }: ReadyAutomation, texts: AutomationTexts): string {
+  return days.length === 7 && monthDay === undefined
+    ? texts.readyHint
+    : texts.readyOn(texts.midSentence(repeatLabel(days, texts, monthDay)))
 }
 
 /** The digest, as long as it keeps its name in one of the languages, keeps its usual wording. */

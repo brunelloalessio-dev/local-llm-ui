@@ -2,6 +2,7 @@
 // file per chat, the projects with their notes, the saved prompts, the automations and the settings
 // without the secrets. The copy for Fioca (`.json`) stays a separate thing.
 import type { Automation } from './automations'
+import type { MonthDay } from './monthDay'
 import type { PersistedState } from './types'
 
 /** One file of the folder: where, relative to it, and its text. */
@@ -20,6 +21,8 @@ export type ExportWords = {
   off: string
   /** Names of the days, Sunday first as in `Date.getDay()`. */
   days: string[]
+  /** How a monthly automation repeats, in the middle of a sentence. Missing: only the weekdays are written. */
+  monthDay?: (monthDay: MonthDay) => string
   /** Names of the files and folders. */
   names: { readme: string; chats: string; projects: string; prompts: string; automations: string; settings: string }
 }
@@ -119,7 +122,10 @@ export function exportFiles(state: PersistedState, words: ExportWords): ExportFi
 function automationsText(automations: Automation[], words: ExportWords): string {
   const lines = [`# ${words.automationsTitle}`, '']
   for (const automation of automations) {
-    const days = automation.giorni.map((day) => words.days[day] ?? '').join(', ')
+    const days =
+      automation.monthDay !== undefined && words.monthDay
+        ? words.monthDay(automation.monthDay)
+        : automation.giorni.map((day) => words.days[day] ?? '').join(', ')
     lines.push(
       `## ${automation.nome}`,
       '',

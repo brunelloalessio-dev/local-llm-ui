@@ -82,6 +82,22 @@ export const automations = {
    */
   every: (day: string) => `Ogni ${day}`,
   /**
+   * An automation running once a month on a numbered day.
+   * @param day Day of the month, 1 to 31.
+   */
+  monthly: (day: number) => `Ogni mese, il giorno ${day}`,
+  /** The named days of a monthly automation. */
+  monthDays: {
+    last: 'L’ultimo giorno del mese',
+    firstWorkday: 'Il primo giorno lavorativo del mese',
+    lastWorkday: 'L’ultimo giorno lavorativo del mese'
+  },
+  /**
+   * A next run more than a week away.
+   * @param when Its day.
+   */
+  onDate: (when: Date) => `Il ${when.toLocaleDateString('it', { day: 'numeric', month: 'long' })}`,
+  /**
    * How a repetition reads after something else on the same line.
    * @param repetition For example «Ogni giorno».
    */

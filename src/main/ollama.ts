@@ -84,6 +84,11 @@ const PROPOSAL_TOOL_DEF: ToolDef = {
           items: { type: 'integer' },
           description: 'Giorni della settimana, 0 domenica, 1 lunedì … 6 sabato. Vuoto: ogni giorno.'
         },
+        giorno_del_mese: {
+          type: 'string',
+          description:
+            'Solo per una richiesta una volta al mese, al posto di giorni: il numero del giorno (da 1 a 31; nei mesi più corti vale l’ultimo), oppure ultimo, primo_lavorativo, ultimo_lavorativo.'
+        },
         nome: { type: 'string', description: 'Nome breve, al massimo 40 caratteri.' },
         cerca_in_rete: { type: 'boolean', description: 'true se la richiesta ha bisogno di notizie o dati di oggi.' }
       },

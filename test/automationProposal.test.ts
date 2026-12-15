@@ -36,6 +36,22 @@ test('days may be numbers or Italian names, and the name is cut to 40 characters
   assert.equal(result.proposta.webSearch, false)
 })
 
+test('a day of the month makes it monthly; a wrong one is left out', () => {
+  const on = (giorno_del_mese: unknown) =>
+    'proposta' in proposalFromArgs({ richiesta: 'x', ora: '09:00', giorno_del_mese })
+      ? (proposalFromArgs({ richiesta: 'x', ora: '09:00', giorno_del_mese }) as { proposta: { monthDay?: unknown } })
+          .proposta.monthDay
+      : null
+  assert.equal(on(5), 5)
+  assert.equal(on('31'), 31)
+  assert.equal(on('ultimo'), 'last')
+  assert.equal(on('primo_lavorativo'), 'firstWorkday')
+  assert.equal(on('Ultimo_lavorativo'), 'lastWorkday')
+  assert.equal(on(0), undefined)
+  assert.equal(on('32'), undefined)
+  assert.equal(on('metà'), undefined)
+})
+
 test('without a request or with a wrong time the model is told why', () => {
   assert.ok('errore' in proposalFromArgs({ ora: '08:00' }))
   assert.ok('errore' in proposalFromArgs({ richiesta: 'x', ora: '25:00' }))

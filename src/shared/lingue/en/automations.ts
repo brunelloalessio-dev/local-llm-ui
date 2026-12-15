@@ -5,6 +5,18 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** Two digits, with a leading zero. */
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/**
+ * A day of the month as English says it.
+ *
+ * @param day 1 to 31.
+ * @returns For example 1st, 2nd, 11th, 23rd.
+ */
+function ordinal(day: number): string {
+  const teen = day % 100 >= 11 && day % 100 <= 13
+  const suffix = teen ? 'th' : (({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[day % 10] ?? 'th')
+  return `${day}${suffix}`
+}
+
 export const automations: Testi['automations'] = {
   cardTitle: 'I suggest this automation',
   cardCreate: 'Create',
@@ -69,8 +81,15 @@ export const automations: Testi['automations'] = {
   mondayToFriday: 'Monday to Friday',
   weekend: 'Weekends',
   every: (day: string) => `Every ${day}`,
+  monthly: (day: number) => `Every month on the ${ordinal(day)}`,
+  monthDays: {
+    last: 'The last day of the month',
+    firstWorkday: 'The first working day of the month',
+    lastWorkday: 'The last working day of the month'
+  },
+  onDate: (when: Date) => `On ${when.toLocaleDateString('en', { day: 'numeric', month: 'long' })}`,
   // Names of days keep their capital letter.
-  midSentence: (repetition: string) => repetition.replace(/^(Every|Weekends)/, (word) => word.toLowerCase()),
+  midSentence: (repetition: string) => repetition.replace(/^(Every|Weekends|The)/, (word) => word.toLowerCase()),
   asap: 'Runs as soon as it can',
   today: 'Today',
   tomorrow: 'Tomorrow',
