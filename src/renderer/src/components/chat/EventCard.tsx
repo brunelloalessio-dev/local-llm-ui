@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { CalendarPlus, ListTodo } from 'lucide-react'
-import type { EventOnMessage } from '../../../../shared/calendarEvent'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
@@ -8,33 +7,7 @@ import { EventMenus } from './EventMenus'
 import { OverlapLine } from './OverlapLine'
 import { useEventPicks } from './useEventPicks'
 import { EventSummary, weekdayOf } from './EventSummary'
-
-/** The texts of the event card. */
-type EventWords = ReturnType<typeof useLanguage>['testi']['calendar']['event']
-
-/**
- * What an answered card says: added or not, and how often it comes back and when it warns.
- *
- * @param card the proposal and what was decided
- * @param words the texts of the card
- * @param dayOfWeek the weekday of the first time, 0 is Sunday
- * @returns the line
- */
-function answeredLine(card: EventOnMessage, words: EventWords, dayOfWeek: number): string {
-  const { proposal } = card
-  if (card.state !== 'added') return words.dropped
-  const reminder = proposal.reminder === true
-  const again = proposal.repeat
-  const often = again === 'weekly' ? words.repeat.weekly(words.repeat.days[dayOfWeek]) : again && words.repeat[again]
-  return [
-    reminder ? words.reminder.added : proposal.opensFile ? words.opened : words.added,
-    proposal.calendarTitle ? words.addedTo(proposal.calendarTitle) : '',
-    often ? `${often}.` : '',
-    proposal.alert && !reminder ? words.alert.addedWith(words.alert[proposal.alert]) : ''
-  ]
-    .filter(Boolean)
-    .join(' ')
-}
+import { answeredLine } from './eventLines'
 
 /**
  * The card under an answer in which the model proposed an event for the Calendar: the day big on

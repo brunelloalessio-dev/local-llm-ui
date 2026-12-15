@@ -6,7 +6,13 @@ import { CALENDAR_CHOICES_MAX, CALENDAR_ID_MAX, EVENT_OVERLAP_TITLE_MAX } from '
 import { isObject, oneLine, trimmedText } from './validate'
 
 /** What was chosen on an event card before «Add»: the repetition, the alert and the calendar. */
-export type EventPicks = { repeat?: string; alert?: string; calendarId?: string }
+export type EventPicks = {
+  repeat?: string
+  alert?: string
+  calendarId?: string
+  /** On a card with more than one event: the ticked ones with their repetition (`eventPicksText`). */
+  events?: string
+}
 
 /** One calendar or list: its id in the Mac's Calendar, its name, its colour (`#rrggbb`) and whether it is the default. */
 export type CalendarChoice = { id: string; title: string; color: string; default: boolean }

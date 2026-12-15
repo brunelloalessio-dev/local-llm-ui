@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { CalendarPlus, ListTodo } from 'lucide-react'
+import { eventPicksText, eventsOf } from '../../../../shared/eventList'
+import type { UiMessage } from '../../../../shared/types'
+import { useLanguage } from '../../language'
+import { AlertRow } from './AlertRow'
+import { CalendarRow } from './CalendarRow'
+import { useChatCommands } from './conversation'
+import { EventListRow } from './EventListRow'
+import { useEventListPicks } from './useEventListPicks'
+
+/**
+ * The card under an answer that proposed more than one event, or more than one reminder: a row each,
+ * all ticked, with the alert and the calendar common to all. «Add» writes the ticked ones and drops
+ * the others; nothing is written before.
+ *
+ * @param props.message the answer carrying the events
+ * @returns the card
+ */
+export function EventListCard({ message }: { message: UiMessage }) {
+  const words = useLanguage().testi.calendar.event
+  const { onEvent } = useChatCommands()
+  const [problem, setProblem] = useState('')
+  const [waiting, setWaiting] = useState(false)
+  const events = eventsOf(message)
+  const list = useEventListPicks(events)
+  const first = events[0]
+  if (!first) return null
+  const reminder = first.proposal.reminder === true
+  const file = first.proposal.opensFile === true && !reminder
+  const answered = !events.some((event) => event.state === 'proposed')
+  const count = list.picks.length
+
+  /** Sends the choice, with the ticked rows and the common menus. */
+  async function choose(choice: 'aggiungi' | 'no') {
+    setWaiting(true)
+    setProblem(
+      await onEvent(message.id, choice, {
+        alert: reminder ? undefined : String(list.alert),
+        calendarId: first.calendars ? list.calendarId : undefined,
+        events: eventPicksText(list.picks)
+      })
+    )
+    setWaiting(false)
+  }
+
+  return (
+    <div className="answer-card">
+      <p className="card-head">
+        {reminder ? <ListTodo size={14} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
+        {reminder ? words.list.reminders(events.length) : words.list.events(events.length)}
+      </p>
+      <ul className="mt-2">
+        {events.map((event, index) => (
+          <EventListRow key={index} event={event} index={index} list={list} />
+        ))}
+      </ul>
+      {!answered && (
+        <>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {!reminder && (
+              <AlertRow
+                value={list.alert}
+                allDay={events.every((event) => event.proposal.allDay)}
+                onChange={list.setAlert}
+              />
+            )}
+            <CalendarRow card={first} picks={list} />
+          </div>
+          {problem && <p className="mt-2 text-xs text-red-300">{problem}</p>}
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={waiting || count === 0}
+              onClick={() => void choose('aggiungi')}
+              className="btn btn-solid disabled:opacity-50"
+            >
+              {file ? words.list.openFiles(count) : words.list.add(count)}
+            </button>
+            <button
+              type="button"
+              disabled={waiting}
+              onClick={() => void choose('no')}
+              className="btn btn-ghost disabled:opacity-50"
+            >
+              {words.no}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

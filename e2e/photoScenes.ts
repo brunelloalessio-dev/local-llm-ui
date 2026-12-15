@@ -88,7 +88,8 @@ export const WINDOW_SCENES: Scene[] = [
     }
   },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
-  { name: 'evento', open: chat('Dentista') }
+  { name: 'evento', open: chat('Dentista') },
+  { name: 'eventi', open: chat('Agenda della settimana') }
 ]
 
 /** On the phone page, at 390 px. */

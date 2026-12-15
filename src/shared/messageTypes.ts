@@ -72,6 +72,11 @@ export type UiMessage = {
   automazione?: ProposalOnMessage
   /** An event the model proposed for the Calendar in this answer, and what was decided. */
   calendarEvent?: EventOnMessage
+  /**
+   * The events after the first, when the answer proposed more than one, all of the same kind (events or
+   * reminders). The first stays in `calendarEvent`, so a page older than the list still shows it.
+   */
+  moreEvents?: EventOnMessage[]
   /** A timer the model set in this answer. */
   timer?: TimerOnMessage
   /** A script the model proposed to run in this answer, and what came out. */

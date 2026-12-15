@@ -1,4 +1,5 @@
-import type { Alert, Repeat } from '../shared/calendarEvent'
+import { alertsFor, type Alert, type EventOnMessage, type EventProposal, type Repeat } from '../shared/calendarEvent'
+import { eventPicksFrom, eventsOf, setEvents } from '../shared/eventList'
 import { pickedCalendar } from '../shared/calendarChoice'
 import { computerTexts } from './language'
 import { createCalendarEvent } from './calendar'
@@ -8,19 +9,30 @@ import { getConversation, getSettings, saveConversation } from './store'
 /** Events being written right now, by message: a second click on the same card waits for the first. */
 const writing = new Set<string>()
 
+/** What was chosen on the card: the common menus, and the ticked events of a card with more than one. */
+type Picked = {
+  /** The repetition of a card with one event: `null` for none, undefined to keep the proposed one. */
+  repeat?: Repeat | null
+  /** The alert, for every event of the card: `null` for none, undefined to keep the proposed one. */
+  alert?: Alert | null
+  /** The calendar or list, for every event; it counts only if the card offered it. */
+  calendarId?: unknown
+  /** The ticked events of a list card, as `eventPicksText` writes them; missing on a card with one. */
+  events?: unknown
+}
+
 /**
- * Applies the answer to the card of a proposed event: adds it to the Calendar, or drops it.
+ * Applies the answer to the card of proposed events: adds the ticked ones to the Calendar, or drops them all.
  *
  * ! This is the only place that writes to the Calendar, and only on a click on the card. The
  * model's call never gets here: it only draws the card.
  *
  * @param conversationId - the chat
  * @param messageId - the answer carrying the card
- * @param choice - `aggiungi` writes the event, `no` drops the card
+ * @param choice - `aggiungi` writes the ticked events and drops the others, `no` drops them all
  * @param locked - true when this device may not change things (a phone without the code)
  * @param lockedMessage - what to tell, if so
- * @param picked - what was chosen on the card: a repetition or an alert (`null` for none, undefined
- *   to keep the proposed one) and the id of a calendar, which counts only if the card offered it
+ * @param picked - what was chosen on the card
  * @returns whether it went well, and why not
  */
 export async function decideEvent(
@@ -29,45 +41,108 @@ export async function decideEvent(
   choice: 'aggiungi' | 'no',
   locked: boolean,
   lockedMessage: string,
-  picked: { repeat?: Repeat | null; alert?: Alert | null; calendarId?: unknown } = {}
+  picked: Picked = {}
 ): Promise<{ ok: boolean; errore?: string }> {
-  const { repeat, alert } = picked
   const words = computerTexts().calendar.event
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
-  const card = message?.calendarEvent
-  if (!conversation || !message || !card) return { ok: false, errore: words.gone }
+  const events = message ? eventsOf(message) : []
+  if (!conversation || !message || !events.length) return { ok: false, errore: words.gone }
   // Answered already, maybe from another screen: nothing to write twice.
-  if (card.state !== 'proposed') return { ok: true }
-  const chosen = repeat === undefined ? card.proposal : { ...card.proposal, repeat: repeat ?? undefined }
-  const warned = alert === undefined || chosen.reminder ? chosen : { ...chosen, alert: alert ?? undefined }
-  const calendar = pickedCalendar(picked.calendarId, card.calendars)
-  const proposal = calendar ? { ...warned, calendarId: calendar.id, calendarTitle: calendar.title } : warned
-  if (choice === 'aggiungi') {
-    if (locked) return { ok: false, errore: lockedMessage }
-    if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }
-    if (writing.has(messageId)) return { ok: true }
-    writing.add(messageId)
-    try {
-      const result = await createCalendarEvent(proposal, new AbortController().signal)
-      const reminder = card.proposal.reminder === true
-      const asked = computerTexts().calendar
-      if (result === 'no-helper')
-        return { ok: false, errore: reminder ? asked.event.reminder.noHelper : words.noHelper }
-      if ('error' in result) {
-        if (!reminder && process.platform !== 'darwin') return { ok: false, errore: words.fileFailed }
-        const key = eventError(result.error)
-        return { ok: false, errore: reminder ? asked.event.reminder[key] : asked.errors[key] }
-      }
-    } finally {
-      writing.delete(messageId)
+  if (!events.some((event) => event.state === 'proposed')) return { ok: true }
+  // A card with one event, or a page older than the list, sends no ticks: the first event, with its menu.
+  const ticks: { index: number; repeat?: Repeat | null }[] = eventPicksFrom(picked.events, events.length) ?? [
+    { index: 0, repeat: picked.repeat }
+  ]
+  const chosen = ticks
+    .filter(({ index }) => events[index].state === 'proposed')
+    .map(({ index, repeat }) => ({ index, proposal: finalProposal(events[index], events[0], repeat, picked) }))
+  if (choice === 'no') return save(conversationId, messageId, [], true)
+  if (locked) return { ok: false, errore: lockedMessage }
+  if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.off }
+  if (writing.has(messageId)) return { ok: true }
+  writing.add(messageId)
+  const added: typeof chosen = []
+  try {
+    for (const item of chosen) {
+      const problem = await write(item.proposal)
+      // ! What is already in the Calendar is marked, so «Add» again never writes it twice.
+      if (problem) return { ...save(conversationId, messageId, added, false), ok: false, errore: problem }
+      added.push(item)
     }
+  } finally {
+    writing.delete(messageId)
   }
-  // The chat may have changed while the Calendar answered: read it again before saving.
+  return save(conversationId, messageId, added, true)
+}
+
+/**
+ * The event as it will be written: its own repetition, and the alert and calendar common to the card.
+ *
+ * @param event - the event on the card
+ * @param first - the first event, which holds the calendars offered
+ * @param repeat - the repetition chosen on its row: `null` for none, undefined to keep the proposed one
+ * @param picked - the common menus
+ * @returns the proposal to write
+ */
+function finalProposal(
+  event: EventOnMessage,
+  first: EventOnMessage,
+  repeat: Repeat | null | undefined,
+  picked: Picked
+): EventProposal {
+  const { alert } = picked
+  const repeated = repeat === undefined ? event.proposal : { ...event.proposal, repeat: repeat ?? undefined }
+  // ! The alert is common to the card: one an all-day event cannot have («15 minutes before») leaves it as proposed.
+  const fits = alert === undefined || alert === null || alertsFor(repeated.allDay).includes(alert)
+  const warned =
+    !fits || alert === undefined || repeated.reminder ? repeated : { ...repeated, alert: alert ?? undefined }
+  const calendar = pickedCalendar(picked.calendarId, first.calendars)
+  return calendar ? { ...warned, calendarId: calendar.id, calendarTitle: calendar.title } : warned
+}
+
+/**
+ * Writes one event, or one reminder.
+ *
+ * @param proposal - what to write
+ * @returns why it failed, or empty if it went well
+ */
+async function write(proposal: EventProposal): Promise<string> {
+  const words = computerTexts().calendar
+  const result = await createCalendarEvent(proposal, new AbortController().signal)
+  const reminder = proposal.reminder === true
+  if (result === 'no-helper') return reminder ? words.event.reminder.noHelper : words.event.noHelper
+  if (!('error' in result)) return ''
+  if (!reminder && process.platform !== 'darwin') return words.event.fileFailed
+  const key = eventError(result.error)
+  return reminder ? words.event.reminder[key] : words.errors[key]
+}
+
+/**
+ * Marks the events on the card. The chat may have changed while the Calendar answered: it is read again.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the answer carrying the card
+ * @param added - the events written, with what was written
+ * @param closeRest - true to drop every other event still proposed; false leaves them to decide again
+ * @returns success, for the caller to pass on
+ */
+function save(
+  conversationId: string,
+  messageId: string,
+  added: { index: number; proposal: EventProposal }[],
+  closeRest: boolean
+): { ok: boolean } {
   const fresh = getConversation(conversationId)
   const target = fresh?.messages.find((item) => item.id === messageId)
-  if (!fresh || !target?.calendarEvent) return { ok: true }
-  target.calendarEvent = { ...target.calendarEvent, proposal, state: choice === 'aggiungi' ? 'added' : 'dropped' }
+  if (!fresh || !target) return { ok: true }
+  const events = eventsOf(target).map((event, index): EventOnMessage => {
+    const done = added.find((item) => item.index === index)
+    if (done) return { ...event, proposal: done.proposal, state: 'added' }
+    return closeRest && event.state === 'proposed' ? { ...event, state: 'dropped' } : event
+  })
+  if (!events.length) return { ok: true }
+  setEvents(target, events)
   saveConversation(fresh)
   return { ok: true }
 }

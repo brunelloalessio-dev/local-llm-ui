@@ -13,7 +13,13 @@ import type { useEventPicks } from './useEventPicks'
  * @param props.picks what is chosen so far, from `useEventPicks`
  * @returns the menu, with its icon in place of a written name, or nothing
  */
-export function CalendarRow({ card, picks }: { card: EventOnMessage; picks: ReturnType<typeof useEventPicks> }) {
+export function CalendarRow({
+  card,
+  picks
+}: {
+  card: EventOnMessage
+  picks: Pick<ReturnType<typeof useEventPicks>, 'calendarId' | 'setCalendar'>
+}) {
   const words = useLanguage().testi.calendar.event
   const calendars = card.calendars ?? []
   if (calendars.length < 2) return null

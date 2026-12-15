@@ -183,8 +183,8 @@ export function useChatActions({
   async function decideEvent(messageId: string, choice: 'aggiungi' | 'no', picked: EventPicks): Promise<string> {
     if (!active) return ''
     try {
-      const { repeat, alert, calendarId } = picked
-      const result = await window.lume.decidiEvento(active.id, messageId, choice, repeat, alert, calendarId)
+      const { repeat, alert, calendarId, events } = picked
+      const result = await window.lume.decidiEvento(active.id, messageId, choice, repeat, alert, calendarId, events)
       mergeSnapshot(result.state)
       return result.ok ? '' : result.errore || ''
     } catch (error) {

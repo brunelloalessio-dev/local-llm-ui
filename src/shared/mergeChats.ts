@@ -5,6 +5,7 @@
  * Free software, no warranty; additional terms under section 7 apply: see LICENSE and NOTICE.
  */
 // Putting one chat at the end of another. Pure logic: the storage only saves the result.
+import { eventsOf, setEvents } from './eventList'
 import { isSummary } from './summary'
 import type { UiMessage, Conversation } from './types'
 
@@ -18,7 +19,11 @@ export function closeCards(messages: UiMessage[]): void {
   for (const item of messages) {
     if (item.memoria?.stato === 'proposta') item.memoria = { ...item.memoria, stato: 'scartata' }
     if (item.automazione?.stato === 'proposta') item.automazione = { ...item.automazione, stato: 'scartata' }
-    if (item.calendarEvent?.state === 'proposed') item.calendarEvent = { ...item.calendarEvent, state: 'dropped' }
+    if (item.calendarEvent)
+      setEvents(
+        item,
+        eventsOf(item).map((event) => (event.state === 'proposed' ? { ...event, state: 'dropped' as const } : event))
+      )
     if (item.codeRun?.state === 'proposed') item.codeRun = { ...item.codeRun, state: 'dropped' }
     // «Undo» of an applied change stays with the original.
     if (item.patch?.state === 'proposed') item.patch = { ...item.patch, state: 'dropped' }

@@ -11,6 +11,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Salva come procedura:** dal menu «Altro › Questa chat» le tue richieste di una chat diventano i passi di una procedura.
 - **Pausa per le ferie:** in cima alle Automazioni, «Ferma fino al…» le ferma tutte fino a un giorno; poi ripartono da sole e quello che è saltato non si recupera. «Riprendi ora» le riaccende subito.
 - **Guida:** una pagina breve su come chiedere bene a un modello piccolo.
+- **Più eventi in una scheda:** «metti dentista e palestra» propone tutti e due nella stessa scheda, una riga per evento con la sua spunta; **Aggiungi i 2** li mette nel Calendario insieme. Lo stesso per più promemoria (fino a 5).
 - **Esegui anche JavaScript:** il modello può proporre un programma JavaScript oltre che Python. Gira dentro Fioca, su Mac e Windows, senza rete, senza file e senza altri programmi; serve sempre il clic su **Esegui**.
 - **Correzione:** se il modello prova a usare uno strumento che non esiste, sopra la risposta non compare più una «Ricerca» fallita e in Salute non conta come errore della ricerca.
 

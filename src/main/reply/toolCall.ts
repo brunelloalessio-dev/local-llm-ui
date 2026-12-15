@@ -8,6 +8,8 @@ import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
+import { eventsOf, joinCard, setEvents } from '../../shared/eventList'
+import { EVENTS_PER_CARD_MAX } from '../../shared/limits'
 import { overlapsFor } from '../eventOverlap'
 import { listCalendars } from '../calendar'
 import { MEMORY_TOOL, memoryFromArgs } from '../../shared/memoryChange'
@@ -135,32 +137,40 @@ export async function runToolCall(
     // Only a card under the answer: the user decides, nothing is written here.
     const reminder = call.function.name === REMINDER_TOOL
     const parsed = reminder ? reminderFromArgs(args) : eventFromArgs(args)
-    // One card per answer: a second call is refused, so the user never has two to confirm.
-    const second = draft.calendarEvent !== undefined
+    // One card per answer: a second event joins its list, so the user still confirms once.
+    const join = joinCard(draft, reminder)
+    const fits = join === 'new' || join === 'joins'
     const opensFile = process.platform !== 'darwin' && !reminder
-    if ('proposal' in parsed && !second) {
+    if ('proposal' in parsed && fits) {
       // The same rules as reading: Web on does not matter, since what is read stays on the card.
       const canRead = !reminder && (calendar === null || calendar === 'web')
       const overlaps = canRead ? await overlapsFor(parsed.proposal, settings, signal) : []
       // Only names: where it can go. The menu shows only when there is a choice to make.
       const calendars = opensFile ? [] : await listCalendars(reminder ? 'reminder' : 'event', signal)
-      draft.calendarEvent = {
+      const card = {
         proposal: opensFile ? { ...parsed.proposal, opensFile: true } : parsed.proposal,
-        state: 'proposed',
+        state: 'proposed' as const,
         ...(overlaps.length ? { overlaps } : {}),
         ...(calendars.length > 1 ? { calendars } : {})
       }
+      setEvents(draft, [...eventsOf(draft), card])
     }
     const waiting = reminder
       ? 'Il promemoria non è ancora in Promemoria.'
       : opensFile
         ? 'Il file non è ancora stato aperto.'
         : 'L’evento non è ancora nel Calendario.'
-    const answer = second
-      ? 'C’è già una scheda in questa risposta: ne propone una alla volta. Dillo all’utente.'
-      : 'proposal' in parsed
-        ? `Scheda mostrata all’utente: aspetta la sua conferma. ${waiting}`
-        : `Non riuscito: ${parsed.errore}`
+    const count = eventsOf(draft).length
+    const answer =
+      join === 'other-kind'
+        ? 'Nella scheda di questa risposta c’è già un altro tipo (eventi e promemoria vanno in risposte diverse). Dillo all’utente.'
+        : join === 'full'
+          ? `La scheda di questa risposta ne ha già ${EVENTS_PER_CARD_MAX}: gli altri in un’altra risposta. Dillo all’utente.`
+          : !('proposal' in parsed)
+            ? `Non riuscito: ${parsed.errore}`
+            : count > 1
+              ? `Aggiunto alla stessa scheda, che ora ne propone ${count}: aspetta la conferma dell’utente. ${waiting}`
+              : `Scheda mostrata all’utente: aspetta la sua conferma. ${waiting}`
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
     return { aborted: false, pythonBroken: false }
   }

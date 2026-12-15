@@ -9,7 +9,8 @@ import {
   CALENDAR_FREE_MIN_MINUTES,
   CALENDAR_FREE_UNTIL,
   CALENDAR_MAX_DAYS,
-  CALENDAR_MAX_EVENTS
+  CALENDAR_MAX_EVENTS,
+  EVENTS_PER_CARD_MAX
 } from '../shared/limits'
 import { ollamaKeepAlive } from '../shared/modelStay'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
@@ -164,7 +165,7 @@ const EVENT_TOOL_DEF: ToolDef = {
     name: EVENT_TOOL,
     description:
       "Propone all'utente un appuntamento (per esempio «aggiungi il dentista giovedì alle 9:30»). " +
-      "Non scrive niente e non legge il Calendario: l'utente vede una scheda e conferma lui. Sul Mac la conferma lo mette nel Calendario; su un altro computer apre un file da aggiungere al suo calendario. Usalo solo se chiede di aggiungere un appuntamento; una scheda per risposta. " +
+      `Non scrive niente e non legge il Calendario: l'utente vede una scheda e conferma lui. Sul Mac la conferma lo mette nel Calendario; su un altro computer apre un file da aggiungere al suo calendario. Usalo solo se chiede di aggiungere un appuntamento. Per più appuntamenti chiamalo una volta per ognuno, fino a ${EVENTS_PER_CARD_MAX}: finiscono nella stessa scheda. ` +
       'Le date sono quelle del suo giorno e della sua ora, calcolate da quella di oggi che trovi in fondo al messaggio.',
     parameters: {
       type: 'object',
@@ -199,7 +200,7 @@ const REMINDER_TOOL_DEF: ToolDef = {
     name: REMINDER_TOOL,
     description:
       "Propone all'utente un promemoria per l'app Promemoria del Mac (per esempio «ricordami di chiamare Marco domani alle 15»). " +
-      "Non scrive niente: l'utente vede una scheda e conferma lui. Usalo per un «ricordami di…» senza durata né luogo; per un appuntamento da calendario usa proponi_evento. Una scheda per risposta. " +
+      `Non scrive niente: l'utente vede una scheda e conferma lui. Usalo per un «ricordami di…» senza durata né luogo; per un appuntamento da calendario usa proponi_evento. Per più promemoria chiamalo una volta per ognuno, fino a ${EVENTS_PER_CARD_MAX}: finiscono nella stessa scheda. ` +
       'Le date sono quelle del suo giorno e della sua ora, calcolate da quella di oggi che trovi in fondo al messaggio.',
     parameters: {
       type: 'object',

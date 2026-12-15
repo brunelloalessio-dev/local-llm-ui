@@ -3,6 +3,7 @@ import { AnswerToolbar } from './AnswerToolbar'
 import { AnswerVersions } from './AnswerVersions'
 import { AnswerViewContext } from './answerView'
 import { AutomationCard } from './AutomationCard'
+import { EventListCard } from './EventListCard'
 import { EventCard } from './EventCard'
 import { TimerCard } from './TimerCard'
 import { CodeRunCard } from './CodeRunCard'
@@ -54,7 +55,9 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {streaming && latest && <ToolAskCard message={message} />}
         {streaming && latest && <CodingAskCard message={message} />}
         {!streaming && message.automazione && <AutomationCard message={message} />}
-        {!streaming && message.calendarEvent && <EventCard message={message} />}
+        {!streaming &&
+          message.calendarEvent &&
+          (message.moreEvents?.length ? <EventListCard message={message} /> : <EventCard message={message} />)}
         {message.timer && <TimerCard message={message} />}
         {!streaming && message.codeRun && <CodeRunCard message={message} />}
         {!streaming && message.patch && <PatchCard message={message} />}

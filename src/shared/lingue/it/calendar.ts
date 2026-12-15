@@ -103,6 +103,21 @@ export const calendar = {
       /** After «Added to the Calendar.» @param when the choice, as in the menu */
       addedWith: (when: string) => `Avviso: ${when.toLowerCase()}.`
     },
+    /** The card with more than one event or reminder, one row each. */
+    list: {
+      /** @param count How many the card proposes. */
+      events: (count: number) => `${count} eventi da aggiungere`,
+      /** @param count How many the card proposes. */
+      reminders: (count: number) => `${count} promemoria da aggiungere`,
+      /** @param count How many are ticked. */
+      add: (count: number) => (count === 1 ? 'Aggiungi 1' : `Aggiungi i ${count}`),
+      /** @param count How many are ticked. */
+      openFiles: (count: number) => (count === 1 ? 'Apri il file' : `Apri i ${count} file`),
+      /** The tick of a row, for the screen reader. @param title The event. */
+      tick: (title: string) => `Aggiungi «${title}»`,
+      /** The button that opens the repetition of a row. @param title The event. */
+      more: (title: string) => `Ripeti «${title}»`
+    },
     /** The same card when the model proposes a reminder for the Reminders app. */
     reminder: {
       cardTitle: 'Aggiungere ai Promemoria?',

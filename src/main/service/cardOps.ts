@@ -40,7 +40,9 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
           // A page older than the alert sends none: the proposed one stays.
           alert: body.alert === undefined ? undefined : (alertOf(body.alert) ?? null),
           // Checked against the calendars on the card: a phone cannot name another one.
-          calendarId: body.calendarId
+          calendarId: body.calendarId,
+          // Checked against the events on the card, by place.
+          events: body.events
         }
       )
       return { ...result, state: snapshot(caller) }

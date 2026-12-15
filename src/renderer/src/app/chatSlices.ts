@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useLatest } from './useLatest'
+import { eventsOf } from '../../../shared/eventList'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
 import type { RevisionDecision } from '../../../shared/revision'
@@ -387,7 +388,9 @@ function commandsKey(input: SliceInput): string {
   let key = `${active?.id ?? ''}\0${streaming ? 1 : 0}\0`
   for (const message of active?.messages ?? []) {
     const proposal = message.automazione
-    key += `${message.id}\t${proposal?.stato ?? ''}\t${message.calendarEvent?.state ?? ''}\t${message.timer?.state ?? ''}\t${message.memoria?.stato ?? ''}\t${message.seguiti?.length ?? 0}\n`
+    key += `${message.id}\t${proposal?.stato ?? ''}\t${eventsOf(message)
+      .map((event) => event.state)
+      .join(',')}\t${message.timer?.state ?? ''}\t${message.memoria?.stato ?? ''}\t${message.seguiti?.length ?? 0}\n`
   }
   return key
 }

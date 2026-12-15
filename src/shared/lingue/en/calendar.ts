@@ -77,6 +77,14 @@ export const calendar: Testi['calendar'] = {
       1440: 'The day before',
       addedWith: (when: string) => `Alert: ${when.toLowerCase()}.`
     },
+    list: {
+      events: (count: number) => `${count} events to add`,
+      reminders: (count: number) => `${count} reminders to add`,
+      add: (count: number) => `Add ${count}`,
+      openFiles: (count: number) => (count === 1 ? 'Open the file' : `Open ${count} files`),
+      tick: (title: string) => `Add “${title}”`,
+      more: (title: string) => `Repeat “${title}”`
+    },
     reminder: {
       cardTitle: 'Add to Reminders?',
       added: 'Added to Reminders.',

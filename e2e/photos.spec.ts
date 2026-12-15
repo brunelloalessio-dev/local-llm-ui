@@ -31,6 +31,19 @@ const EVENT_CARD = {
   ]
 }
 
+/** A card with three events (C4): one row with an overlap, the calendars of the first. */
+const EVENT_LIST = [
+  EVENT_CARD,
+  {
+    proposal: { title: 'Palestra con Marta', start: '2026-12-18 18:30', end: '2026-12-18 19:30', allDay: false },
+    state: 'proposed'
+  },
+  {
+    proposal: { title: 'Compleanno della nonna', start: '2026-12-20', end: '2026-12-20', allDay: true },
+    state: 'proposed'
+  }
+]
+
 test.skip(!process.env.E2E_FOTO, 'only with E2E_FOTO=1')
 
 test.use({
@@ -53,6 +66,13 @@ test.use({
         question: 'Mettimi il dentista giovedì alle 10',
         daysAgo: 0,
         answer: { calendarEvent: EVENT_CARD }
+      },
+      {
+        id: 'agenda',
+        title: 'Agenda della settimana',
+        question: 'Metti dentista, palestra e il compleanno della nonna',
+        daysAgo: 0,
+        answer: { calendarEvent: EVENT_LIST[0], moreEvents: EVENT_LIST.slice(1) }
       }
     ]
   }
