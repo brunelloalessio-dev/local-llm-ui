@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.13.0 — in preparazione
+
+- **Pagina `/rapido` per la schermata Home:** su iPhone, un campo con tre tasti: **Chiedi**, **Riassumi** e **Traduci**; la risposta compare sulla pagina e **Apri la chat** la porta in Fioca.
+- **Citazioni cliccabili:** in un PDF la pagina citata («[pagina 2]») diventa un chip «p. 2»; un clic apre il PDF a quella pagina (solo nella finestra del computer).
+- **Traduzione affiancata:** nel confronto delle versioni di una risposta i paragrafi si allineano riga per riga, così una traduzione sta accanto al suo originale.
+
 ## 2.12.0 — 2026-12-15
 
 - **Automazioni una volta al mese:** nel foglio dell'automazione, **Ogni mese** al posto dei giorni della settimana: il giorno 1…31 (nei mesi più corti vale l'ultimo), l'ultimo giorno del mese, il primo o l'ultimo giorno lavorativo. Anche il modello può proporla («ricordami l'affitto il 5 di ogni mese»).
