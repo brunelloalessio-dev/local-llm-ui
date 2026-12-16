@@ -54,7 +54,6 @@ export function SidebarFooter() {
         <ModelDot online={online} loaded={loaded} />
         <span className="truncate">{statusText}</span>
       </div>
-      {!online && status?.error && <p className="px-2 text-xs leading-4 text-red-300">{status.error}</p>}
       <div className={`space-y-1 ${open ? '' : 'max-md:hidden'}`}>
         {online && managesMemory && !loaded && model && (
           <p className="px-2 text-xs leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../../language'
-import { useMessageBox } from '../chat/conversation'
+import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { isReading } from './attachmentReading'
 import { AnswerFlags } from './AnswerFlags'
 import { AttachedDocuments } from './AttachedDocuments'
@@ -22,6 +22,7 @@ import { SendButton } from './SendButton'
 import { useAttachments } from './useAttachments'
 import { useDictation } from './useDictation'
 import { useMeeting } from './useMeeting'
+import { useQueuedSend } from './useQueuedSend'
 
 /**
  * The box where the message is written: attachments, text, mode and model, Web, reasoning,
@@ -47,6 +48,10 @@ export function Composer() {
     onSend()
   }
 
+  const queued = useQueuedSend(submit)
+  const { status } = useOpenChat()
+  const labels = useLanguage().testi.casella
+
   return (
     <MeetingContext.Provider value={meeting}>
       <div
@@ -62,7 +67,15 @@ export function Composer() {
         {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
         <CalendarWebNotice />
         <MemoryNotice />
-        <MessageInput onSubmit={submit} onProblem={setProblem} />
+        {queued.waiting && (
+          <p className="flex flex-wrap items-center gap-2 px-3 pt-2 text-xs text-amber-100/80" role="status">
+            {status?.gestisceMemoria === false ? labels.inAttesaServer : labels.inAttesa}
+            <button type="button" onClick={queued.cancel} className="btn btn-ghost">
+              {labels.annullaAttesa}
+            </button>
+          </p>
+        )}
+        <MessageInput onSubmit={queued.send} onProblem={setProblem} />
         {/* * It wraps when a panel beside the chat leaves it narrow, instead of piling the choices up. */}
         <div className="flex flex-wrap items-center gap-1 md:px-1">
           <AttachMenu onProblem={setProblem} />
@@ -82,7 +95,7 @@ export function Composer() {
               <MeetingButton />
             </div>
             <div className="ml-auto md:ml-1">
-              <SendButton onSubmit={submit} />
+              <SendButton onSubmit={queued.send} />
             </div>
           </div>
         </div>

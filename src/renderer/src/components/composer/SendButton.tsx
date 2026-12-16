@@ -1,7 +1,7 @@
 import { ArrowUp, Square } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
-import { useCanSend } from './useCanSend'
+import { useReadyToSend } from './useCanSend'
 import { Hint } from '../common/Hint'
 
 /**
@@ -14,7 +14,7 @@ export function SendButton({ onSubmit }: { onSubmit: () => void }) {
   const { casella: labels } = useLanguage().testi
   const { busy } = useOpenChat()
   const { onStop } = useMessageBox()
-  const canSend = useCanSend()
+  const canSend = useReadyToSend()
   return busy ? (
     <Hint text={labels.interrompi}>
       <button

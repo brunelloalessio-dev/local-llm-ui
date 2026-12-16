@@ -6,12 +6,12 @@ import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
 import { ExamplesMenu } from './ExamplesMenu'
 import { SlashMenu } from './SlashMenu'
-import { useCanSend } from './useCanSend'
+import { useReadyToSend } from './useCanSend'
 import { useSlashMenu } from './useSlashMenu'
 import { useWarmWhileTyping } from './useWarmWhileTyping'
 
 /**
- * The text of the message. Enter sends, Shift+Enter goes to a new line, a pasted picture is attached.
+ * The text of the message, always writable: with the server off, Enter leaves it waiting. Enter sends, Shift+Enter goes to a new line, a pasted picture is attached.
  *
  * @param props.onSubmit sends the message
  * @param props.onProblem shows why a pasted picture was refused
@@ -20,9 +20,9 @@ import { useWarmWhileTyping } from './useWarmWhileTyping'
 export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; onProblem: (problem: string) => void }) {
   const { casella: labels } = useLanguage().testi
   const { draft, onDraft, onProcedure } = useMessageBox()
-  const { conversation, status, busy } = useOpenChat()
+  const { conversation, busy } = useOpenChat()
   const { addPhotos } = useAttachments(onProblem)
-  const canSend = useCanSend()
+  const canSend = useReadyToSend()
   const slash = useSlashMenu(draft)
   useWarmWhileTyping()
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -32,7 +32,6 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
   // * The walk ends by itself when the box holds anything but what the arrows put there (typed, sent,
   // * dictated, a prompt) or another chat is open: nothing has to remember to stop it.
   const walking = walk.position >= 0 && draft === walk.shown && walk.chat === (conversation?.id ?? '')
-  const disabled = status?.online === false
   // A recalled message that starts with «/» is not a search in the prompts.
   const menuOpen = slash.open && !walking
 
@@ -118,8 +117,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
         ref={ref}
         rows={1}
         value={draft}
-        disabled={disabled}
-        placeholder={disabled ? labels.modelloMuto : labels.chiedi}
+        placeholder={labels.chiedi}
         onChange={(event) => onDraft(event.target.value)}
         onPaste={pasteImage}
         onKeyDown={(event) => {
@@ -150,7 +148,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
             onSubmit()
           }
         }}
-        className="max-h-44 w-full resize-none bg-transparent px-3 py-3 text-base leading-7 text-white outline-none placeholder:text-white/50 disabled:opacity-50 md:text-ui"
+        className="max-h-44 w-full resize-none bg-transparent px-3 py-3 text-base leading-7 text-white outline-none placeholder:text-white/50 md:text-ui"
       />
     </>
   )
