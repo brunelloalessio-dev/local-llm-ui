@@ -64,3 +64,32 @@ test('no deadline this month or next says so, instead of an empty table', () => 
   assert.match(text, /non ci sono scadenze/)
   assert.equal(text.includes('| --- |'), false)
 })
+
+test('reads the dates of an Excel sheet, the first of the month and a short year', () => {
+  const sheet = 'Foglio «Scadenze»\nVoce\tData\nAffitto\t2026-12-15\nLuce\t2026-12-15\nGas\t2027-01-09 08:30'
+  const rows = monthCloseRows(
+    [doc('Spese.xlsx', sheet), doc('Bollo.pdf', 'Pagamento entro il 1° gennaio 2027.\nRata del 20/12/26.')],
+    now,
+    'Scadenza'
+  )
+  assert.deepEqual(
+    rows.map((row) => row.due),
+    ['2026-12-15', '2026-12-15', '20/12/26', '1° gennaio 2027', '2027-01-09']
+  )
+  assert.equal(rows[1].what, 'Luce')
+})
+
+test('a long sheet gives every line, and the table says how many rows it leaves out', () => {
+  const lines = Array.from(
+    { length: 200 },
+    (_, at) => `Fornitore numero ${at}\t2026-12-${String((at % 28) + 1).padStart(2, '0')}`
+  )
+  const documents = [doc('Scadenze.xlsx', lines.join('\n'))]
+  assert.equal(monthCloseRows(documents, now, 'Scadenza').length, 200)
+  const text = monthCloseText(documents, now, TESTI.it.automations.monthClose)
+  assert.match(text, /Righe che non stanno nella tabella: 170, la prima con scadenza 2026-12-/)
+})
+
+test('a document that never talks about money or deadlines is left alone', () => {
+  assert.deepEqual(monthCloseRows([doc('Diario.txt', 'Il 15 dicembre 2026 siamo andati al lago.')], now, 'x'), [])
+})

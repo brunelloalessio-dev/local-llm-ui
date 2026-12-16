@@ -218,7 +218,7 @@ export const DOCUMENT_SEARCH_RESULTS = 5
 /** Longest name of a project document. */
 export const DOCUMENT_NAME_MAX = 200
 /** Rows of a month-end table, and the longest label of one row. */
-export const MONTH_CLOSE_ROWS_MAX = 12
+export const MONTH_CLOSE_ROWS_MAX = 30
 export const MONTH_CLOSE_LABEL_MAX = 80
 /** Characters of what a page is read for, so a long page gives the parts that talk about it. */
 export const PAGE_FOCUS_MAX = 300

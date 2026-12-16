@@ -84,7 +84,9 @@ export const automations: Testi['automations'] = {
     page: 'Page',
     missing: 'missing',
     fallback: 'Deadline',
-    none: 'The documents have no deadlines this month or next.'
+    none: 'The documents have no deadlines this month or next.',
+    more: (count: number, from: string) =>
+      `Rows that do not fit in the table: ${count}, the first one due ${from}. Check the documents.`
   },
   waitForReply: 'Wait for the answer to finish.',
   remove: 'Delete',

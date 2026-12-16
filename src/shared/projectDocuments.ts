@@ -113,7 +113,7 @@ export function stem(word: string): string {
  * @param text - any text
  * @returns the roots, in order, repeated as often as they appear
  */
-function terms(text: string): string[] {
+export function terms(text: string): string[] {
   return fold(text)
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length >= 3)

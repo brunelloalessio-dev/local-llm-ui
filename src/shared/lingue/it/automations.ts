@@ -69,7 +69,9 @@ export const automations = {
     page: 'Pagina',
     missing: 'manca',
     fallback: 'Scadenza',
-    none: 'Nei documenti non ci sono scadenze di questo mese o del prossimo.'
+    none: 'Nei documenti non ci sono scadenze di questo mese o del prossimo.',
+    more: (count: number, from: string) =>
+      `Righe che non stanno nella tabella: ${count}, la prima con scadenza ${from}. Controlla i documenti.`
   },
   waitForReply: 'Aspetta che finisca la risposta.',
   remove: 'Elimina',

@@ -1,10 +1,11 @@
 /**
  * The month-end table, built from the project documents without a model.
- * Dates and amounts are taken only from the pieces the word search finds, and only when the
- * date falls this month or next. Nothing is filled in that the text does not say.
+ * Every piece of a document that talks about deadlines or payments is read, and a date counts only
+ * when it falls this month or next. Nothing is filled in that the text does not say.
  */
 import { MONTH_CLOSE_LABEL_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
-import { buildDocumentIndex, searchDocuments, type DocumentHit, type ProjectDocument } from './projectDocuments'
+import { searchWords } from './memorySearch'
+import { documentPieces, stem, terms, type DocumentHit, type ProjectDocument } from './projectDocuments'
 import { oneLine } from './validate'
 
 /** The words of the table, in the language of the screen. */
@@ -18,6 +19,8 @@ export type MonthCloseLabels = {
   missing: string
   fallback: string
   none: string
+  /** Said under the table when rows were left out: how many, and the date of the first one. */
+  more: (count: number, from: string) => string
 }
 
 /** One line of the table. `amount` is null when the piece names a deadline and no sum. */
@@ -31,8 +34,10 @@ export type MonthCloseRow = {
   order: number
 }
 
-/** Words the search looks for. The same search the sheet uses, a few times. */
-const QUERIES = ['scadenza pagamento', 'rinnovo disdetta', 'premio rata canone', 'abbonamento subscription']
+/** A document with none of these words, in its name or text, is not about money or deadlines. */
+const TOPIC_WORDS =
+  'scadenza pagamento rinnovo disdetta premio rata canone abbonamento subscription payment renewal deadline'
+const TOPIC_STEMS = new Set(TOPIC_WORDS.split(' ').flatMap((word) => searchWords(word).map(stem)))
 
 const MONTH_INDEX: Record<string, number> = {
   gennaio: 0,
@@ -93,7 +98,8 @@ function inWindow(year: number, month: number, now: Date): boolean {
  */
 function datesIn(text: string, now: Date): FoundDate[] {
   const found: FoundDate[] = []
-  const named = new RegExp(`(\\d{1,2})\\s+(${MONTH_NAMES})\\s+(\\d{4})`, 'gi')
+  // «1° gennaio» and «1st January» are the same day as «1 gennaio».
+  const named = new RegExp(`(\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(${MONTH_NAMES})\\s+(\\d{4})`, 'gi')
   for (const match of text.matchAll(named)) {
     const month = MONTH_INDEX[match[2].toLowerCase()]
     const day = Number(match[1])
@@ -101,16 +107,21 @@ function datesIn(text: string, now: Date): FoundDate[] {
     if (day < 1 || day > 31 || !inWindow(year, month, now)) continue
     found.push({ year, month, day, at: match.index ?? 0, length: match[0].length, label: match[0] })
   }
-  const numeric = /\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b/g
-  for (const match of text.matchAll(numeric)) {
-    const day = Number(match[1])
-    const month = Number(match[2]) - 1
-    const year = Number(match[3])
-    const at = match.index ?? 0
-    if (month < 0 || month > 11 || day < 1 || day > 31 || !inWindow(year, month, now)) continue
-    if (found.some((date) => at < date.at + date.length && at + match[0].length > date.at)) continue
+  /** Adds a date written in figures, unless it is not a day of the window or overlaps one already found. */
+  const add = (match: RegExpExecArray, day: number, month: number, year: number) => {
+    const at = match.index
+    if (month < 0 || month > 11 || day < 1 || day > 31 || !inWindow(year, month, now)) return
+    if (found.some((date) => at < date.at + date.length && at + match[0].length > date.at)) return
     found.push({ year, month, day, at, length: match[0].length, label: match[0] })
   }
+  // «15/12/2026», and «15/12/26» for a year of this century.
+  for (const match of text.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d{2})\b/g)) {
+    const year = Number(match[3])
+    add(match, Number(match[1]), Number(match[2]) - 1, match[3].length === 2 ? 2000 + year : year)
+  }
+  // «2026-12-15»: how the date cells of an Excel sheet are read.
+  for (const match of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g))
+    add(match, Number(match[3]), Number(match[2]) - 1, Number(match[1]))
   return found.sort((a, b) => a.at - b.at)
 }
 
@@ -202,13 +213,13 @@ function rowsOf(hit: DocumentHit, now: Date, fallback: string): MonthCloseRow[] 
   // The date itself, not its index: a sentence and the whole piece count the same day from different places.
   const seen = new Set<string>()
   const key = (due: FoundDate) => `${due.year}-${due.month}-${due.day}-${due.label}`
+  // Two lines of a sheet can fall on the same day: each sentence gives its own rows.
   for (const sentence of sentences(hit.text)) {
     const dues = datesIn(sentence, now)
     const sums = amountsIn(sentence)
     // One sum can name one day. Two dates, or two sums, leave the amount out rather than guess.
     const amount = dues.length === 1 && sums.length === 1 ? sums[0].label : null
     for (const due of dues) {
-      if (seen.has(key(due))) continue
       seen.add(key(due))
       rows.push(rowFrom(sentence, due, amount, hit, fallback))
     }
@@ -222,28 +233,20 @@ function rowsOf(hit: DocumentHit, now: Date, fallback: string): MonthCloseRow[] 
 }
 
 /**
- * The pieces the word search finds in the documents, each one once.
+ * Every piece of the documents that are about deadlines or payments. Not the best pieces of a
+ * search: a long sheet names «scadenza» only in its header, and its other lines count too.
  *
  * @param documents - the project's documents
- * @returns the pieces
+ * @returns the pieces, with their document and page
  */
 function piecesOf(documents: ProjectDocument[]): DocumentHit[] {
-  const index = buildDocumentIndex(documents)
-  const seen = new Set<string>()
-  const pieces: DocumentHit[] = []
-  for (const query of QUERIES) {
-    for (const hit of searchDocuments(index, query)) {
-      const key = `${hit.name}\0${hit.page ?? ''}\0${hit.text}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      pieces.push(hit)
-    }
-  }
-  return pieces
+  return documents
+    .filter((doc) => terms(`${doc.name}\n${doc.text}`).some((word) => TOPIC_STEMS.has(word)))
+    .flatMap((doc) => documentPieces(doc.text).map((piece) => ({ name: doc.name, ...piece })))
 }
 
 /**
- * The rows of the closing, earliest date first. At most `MONTH_CLOSE_ROWS_MAX`.
+ * All the rows of the closing, earliest date first. A line written twice is one row.
  *
  * @param documents - the project's documents
  * @param now - the day the closing is for
@@ -252,9 +255,8 @@ function piecesOf(documents: ProjectDocument[]): DocumentHit[] {
  */
 export function monthCloseRows(documents: ProjectDocument[], now: Date, fallback: string): MonthCloseRow[] {
   const rows = piecesOf(documents).flatMap((hit) => rowsOf(hit, now, fallback))
-  return rows
-    .sort((a, b) => a.order - b.order || a.document.localeCompare(b.document, 'it'))
-    .slice(0, MONTH_CLOSE_ROWS_MAX)
+  const unique = new Map(rows.map((row) => [JSON.stringify(row), row]))
+  return [...unique.values()].sort((a, b) => a.order - b.order || a.document.localeCompare(b.document, 'it'))
 }
 
 /** A table cell: the pipe would break the row. */
@@ -262,6 +264,7 @@ const cell = (value: string): string => value.replace(/\|/g, '/').replace(/\s+/g
 
 /**
  * The closing as a markdown table, or a line when the documents name no deadline this month or next.
+ * At most `MONTH_CLOSE_ROWS_MAX` rows, and a line under the table says how many were left out.
  *
  * @param documents - the project's documents
  * @param now - the day the closing is for
@@ -269,7 +272,9 @@ const cell = (value: string): string => value.replace(/\|/g, '/').replace(/\s+/g
  * @returns the text of the answer
  */
 export function monthCloseText(documents: ProjectDocument[], now: Date, labels: MonthCloseLabels): string {
-  const rows = monthCloseRows(documents, now, labels.fallback)
+  const all = monthCloseRows(documents, now, labels.fallback)
+  const rows = all.slice(0, MONTH_CLOSE_ROWS_MAX)
+  const left = all.slice(MONTH_CLOSE_ROWS_MAX)
   if (!rows.length) return `${labels.intro}\n\n${labels.none}`
   const head = [labels.what, labels.amount, labels.due, labels.document, labels.page]
   const lines = [
@@ -280,5 +285,6 @@ export function monthCloseText(documents: ProjectDocument[], now: Date, labels: 
         `| ${cell(row.what)} | ${cell(row.amount ?? labels.missing)} | ${cell(row.due)} | ${cell(row.document)} | ${row.page ?? labels.missing} |`
     )
   ]
-  return `${labels.intro}\n\n${lines.join('\n')}`
+  const table = `${labels.intro}\n\n${lines.join('\n')}`
+  return left.length ? `${table}\n\n${labels.more(left.length, left[0].due)}` : table
 }
