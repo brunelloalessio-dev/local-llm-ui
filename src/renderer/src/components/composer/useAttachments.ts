@@ -1,3 +1,4 @@
+import { whileReading } from './attachmentReading'
 import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
@@ -75,5 +76,8 @@ export function useAttachments(onProblem: (problem: string) => void) {
     if (next.length !== documents.length) onDocuments(next)
   }
 
-  return { addPhotos, addDocuments }
+  return {
+    addPhotos: (files: File[]) => whileReading(() => addPhotos(files)),
+    addDocuments: (files: File[], savedPath?: string) => whileReading(() => addDocuments(files, savedPath))
+  }
 }

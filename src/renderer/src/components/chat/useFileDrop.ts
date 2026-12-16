@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { Attachment } from '../../../../shared/types'
+import { whileReading } from '../composer/attachmentReading'
 import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
@@ -128,5 +129,12 @@ export function useFileDrop({
     setFileError(problem)
   }
 
-  return { dragOver, fileError, enterFile, moveFile, leaveFile, dropFile }
+  return {
+    dragOver,
+    fileError,
+    enterFile,
+    moveFile,
+    leaveFile,
+    dropFile: (event: DragEvent) => whileReading(() => dropFile(event))
+  }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
+import { isReading } from './attachmentReading'
 import { AnswerFlags } from './AnswerFlags'
 import { AttachedDocuments } from './AttachedDocuments'
 import { AttachedPhoto } from './AttachedPhoto'
@@ -38,6 +39,8 @@ export function Composer() {
 
   /** Turns the microphone off and sends the draft. */
   function submit() {
+    // ! A file still being read would stay behind in the box.
+    if (isReading()) return
     dictation.stop()
     onSend()
   }

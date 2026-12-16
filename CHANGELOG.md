@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Invio mentre un allegato si legge:** il messaggio aspetta il file invece di partire senza.
 - **Menu «/»:** un’istruzione chiamata proprio «esempi» ora si raggiunge, sopra gli esempi.
 - **Chiusura del mese da Excel:** gli importi di una colonna «Importo», «Totale», «Premio» e simili si leggono anche quando la cella è solo un numero.
 - **Riunioni dal telefono:** «Riprova» o «Modifica» su una riunione non toglie più il tasto per riascoltarla.
