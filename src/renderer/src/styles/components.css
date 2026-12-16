@@ -54,3 +54,11 @@
     }
   }
 }
+
+/* The tabs of Settings on a phone: a fade on the right says that more of them are off screen. */
+@media (max-width: 639px) {
+  .tabs-row-more {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+}
