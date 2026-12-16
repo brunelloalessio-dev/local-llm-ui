@@ -92,6 +92,8 @@ export const en: Testi = {
   perche: {
     titolo: 'Why Fioca',
     motto: 'A dim light beats the dark.',
+    breve: 'A model on your own computer is weaker than the online ones, but it’s always there, even offline.',
+    apri: 'Why?',
     significato:
       '“Fioca” is Italian for faint: like the light of a candle, or a voice you can barely hear. A model running on your own computer is weaker than the big online ones, and doesn’t pretend otherwise. But it’s always there: free, unlimited, and still on when the network drops.',
     ardente: 'One day, if local models grow strong enough, it might be called Ardente (“burning”).'
@@ -110,8 +112,7 @@ export const en: Testi = {
   qr,
   lingua: {
     automatica: 'Automatic',
-    spiegazione:
-      'Automatic follows the device; errors and activity lines follow the computer. The model answers in the language of your message.'
+    spiegazione: 'Automatic follows the device. The model answers in the language of your message.'
   },
   news,
   chat,
