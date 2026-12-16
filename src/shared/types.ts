@@ -409,6 +409,8 @@ export type LumeApi = CardApi &
     leggiArchivio: () => Promise<BackupFile | SealedFile>
     /** The latest errors of the model, the search and the automations, without personal data. */
     leggiRegistroErrori: () => Promise<ErrorEntry[]>
+    /** Forgets the errors kept on the computer. Only the window does it; from the phone the log stays. */
+    svuotaRegistroErrori: () => Promise<ErrorEntry[]>
     /** How Fioca is doing: version, model, size of the data, what is on. No chat text. */
     leggiSalute: () => Promise<HealthReport>
     /** The summary of how the models were used in the last days: only numbers. */

@@ -5,6 +5,7 @@ export const errors = {
   conversationNotFound: 'Conversazione non trovata.',
   emptyMessage: 'Scrivi un messaggio, oppure allega una foto o un documento.',
   tooLong: 'Il testo è troppo lungo.',
+  closedWhileWriting: 'Fioca si è chiusa mentre scriveva.',
   noReply: 'Il modello ha chiuso senza scrivere la risposta. Riprova, oppure spegni «Ragiona», se è acceso.',
   cannotReadInParts: 'Non riesco a leggere il documento a parti. Controlla che il modello risponda e riprova.',
   // Ollama. ! `ollamaDown` is the start of other lines: `offlineNotice` recognises it.

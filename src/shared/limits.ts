@@ -283,6 +283,8 @@ export const PLAN_STEP_MAX = 120
 
 /** An answer written from the window that takes at least this long, in seconds, is announced when the window is behind. */
 export const LONG_REPLY_SECONDS = 20
+/** How often an answer being written is saved, so that a crash or a closed Fioca keeps what was written. */
+export const REPLY_SAVE_EVERY_MS = 15_000
 
 /** Longest id of a saved procedure, as kept on a project or an automation. */
 export const PROCEDURE_ID_MAX = 80

@@ -1,7 +1,13 @@
-/** Where an error came from. */
+import { ERROR_LOG_MAX } from './limits'
+import { isObject } from './validate'
+
+/** Where an error came from. ! Stored on disk: the names do not change. */
 export type ErrorSource = 'modello' | 'ricerca' | 'automazione' | 'strumento' | 'telegram'
 
-/** One line of the error log. */
+/** Every source, to check what is read back from the disk. */
+const SOURCES: ErrorSource[] = ['modello', 'ricerca', 'automazione', 'strumento', 'telegram']
+
+/** One line of the error log. ! Stored on disk (`error-log.json`): the names do not change. */
 export type ErrorEntry = {
   /** ISO time. */
   quando: string
@@ -35,6 +41,26 @@ export function cleanErrorText(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 300)
+}
+
+/**
+ * Reads the stored log, checking its shape. A damaged line is dropped, not the whole log, and every text
+ * is cleaned again: the file could have been written by hand.
+ *
+ * @param value anything read from the file
+ * @returns the entries that make sense, at most `ERROR_LOG_MAX`, newest first
+ */
+export function readErrorLog(value: unknown): ErrorEntry[] {
+  if (!Array.isArray(value)) return []
+  const entries: ErrorEntry[] = []
+  for (const item of value) {
+    if (!isObject(item) || typeof item.quando !== 'string' || Number.isNaN(Date.parse(item.quando))) continue
+    if (!SOURCES.includes(item.fonte as ErrorSource) || typeof item.testo !== 'string') continue
+    const testo = cleanErrorText(item.testo)
+    if (testo) entries.push({ quando: item.quando.slice(0, 40), fonte: item.fonte as ErrorSource, testo })
+    if (entries.length >= ERROR_LOG_MAX) break
+  }
+  return entries
 }
 
 /**

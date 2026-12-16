@@ -44,6 +44,7 @@ import { savedBounds, saveBounds } from './windowBounds'
 import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
+import { recoverUnfinished, saveBeforeQuit } from './reply/unfinished'
 import { startAutomations, type Finished } from './automationRunner'
 import { startTelegram } from './bot/telegram'
 import { dockIcon } from './dockIcon'
@@ -292,6 +293,8 @@ app.whenReady().then(() => {
   // ! Before the store is read: it may rewrite the file the previous version left.
   copyBeforeUpdate()
   loadStore()
+  // An answer the last launch left half written (a crash, a forced quit) is closed with «Continue».
+  recoverUnfinished()
   renewLoginItem(getSettings().apriAllAvvio)
   app.setAboutPanelOptions({ applicationName: 'Fioca' })
   startLock()
@@ -321,6 +324,7 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  saveBeforeQuit()
   killVoice()
   stopRemote()
   stopServers()

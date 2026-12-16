@@ -6,6 +6,7 @@ export const errors: Testi['errors'] = {
   conversationNotFound: 'Chat not found.',
   emptyMessage: 'Write a message, or attach a photo or a document.',
   tooLong: 'The text is too long.',
+  closedWhileWriting: 'Fioca closed while it was writing.',
   noReply: 'The model finished without writing an answer. Try again, or turn off “Reason” if it is on.',
   cannotReadInParts: 'I cannot read the document in parts. Check that the model answers and try again.',
   ollamaDown: 'Ollama is not running',

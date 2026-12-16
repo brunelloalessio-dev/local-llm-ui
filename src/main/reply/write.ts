@@ -3,6 +3,7 @@ import { getConversation } from '../store'
 import { type Emit, setWriting } from './running'
 import { prepareTurn } from './prepare'
 import { runModelTurn } from './modelTurn'
+import { markUnfinished } from './unfinished'
 import { computerTexts } from '../language'
 
 /**
@@ -46,5 +47,6 @@ export async function writeReply(
   }
   // Before any event of this reply: Stop and the screen both look at what is being written.
   setWriting({ conversationId: conversation.id, messageId: prepared.draft.id, controller })
+  markUnfinished({ conversationId: conversation.id, messageId: prepared.draft.id, roundStart: 0, openRound: null })
   await runModelTurn(emit, request, controller, conversation, { ...prepared, tools })
 }

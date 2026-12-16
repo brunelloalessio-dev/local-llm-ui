@@ -10,7 +10,8 @@ import type { ChatStart, Conversation, OllamaToolCall, Settings } from '../../sh
 import { streamChat, type StreamResult } from '../ollama'
 import { NO_SEARCH_NOTICE, NUDGE, NUDGE_NO_WEB } from '../prompts'
 import { syncNotebooks, saveConversation } from '../store'
-import { type Emit, finishReply } from './running'
+import { type Emit, finishReply, writing } from './running'
+import { progressDue, saveProgress } from './unfinished'
 import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
@@ -256,6 +257,7 @@ function appendContent(live: Live, delta: string): void {
   const from = live.draft.content.length
   live.draft.content += delta
   live.emit({ type: 'token', conversationId: live.conversation.id, messageId: live.draft.id, delta, da: from })
+  if (progressDue()) saveProgress(live)
 }
 
 /**
@@ -513,6 +515,7 @@ export async function runModelTurn(
 ): Promise<void> {
   const live = startLive(emit, request, controller, conversation, prepared)
   live.detach = attachAbort(live)
+  if (writing?.controller === controller) writing.save = () => saveProgress(live)
   const open = await openAndCheck(live)
   if (!open) return
   try {

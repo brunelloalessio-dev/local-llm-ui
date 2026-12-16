@@ -134,6 +134,7 @@ export const OPERATIONS = {
     corpo: (id: unknown, patch: unknown) => ({ ...asBody(patch), id })
   },
   leggiRegistroErrori: { metodo: 'GET', percorso: '/api/errori', corpo: nothing },
+  svuotaRegistroErrori: { metodo: 'POST', percorso: '/api/errori/svuota', corpo: nothing },
   cercaPerSignificato: { metodo: 'POST', percorso: '/api/cerca-significato', corpo: fields('query'), attesa: 120_000 },
   leggiSalute: { metodo: 'GET', percorso: '/api/salute', corpo: nothing },
   leggiUso: { metodo: 'GET', percorso: '/api/uso', corpo: nothing },

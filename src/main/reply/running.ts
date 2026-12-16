@@ -1,10 +1,14 @@
 import type { ChatEvent, InProgress } from '../../shared/types'
+import { clearUnfinished } from './unfinished'
 
 /** Sends one event of a reply to the clients. */
 export type Emit = (event: ChatEvent) => void
 
-/** The reply being written. Later, while suggestions are prepared, it is already null. */
-export let writing: (InProgress & { controller: AbortController }) | null = null
+/**
+ * The reply being written. Later, while suggestions are prepared, it is already null. `save` writes it to
+ * disk as it stands, for a Fioca that quits in the middle.
+ */
+export let writing: (InProgress & { controller: AbortController; save?: () => void }) | null = null
 
 /**
  * Which reply is being written right now.
@@ -31,7 +35,10 @@ export function isWriting(): boolean {
  * @param controller - the one that started the reply being closed
  */
 export function finishReply(controller: AbortController): void {
-  if (writing?.controller === controller) writing = null
+  if (writing?.controller !== controller) return
+  writing = null
+  // * The answer is closed and saved: a crash from now on must not mark it as cut.
+  clearUnfinished()
 }
 
 /**

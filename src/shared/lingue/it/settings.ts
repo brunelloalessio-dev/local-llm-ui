@@ -230,13 +230,15 @@ export const impostazioni = {
   dati: {
     errori: 'Registro degli errori',
     erroriNota:
-      'Gli ultimi errori del modello, della ricerca e delle automazioni. Niente indirizzi, percorsi o chiavi.',
+      'Gli ultimi 50 errori del modello, della ricerca e delle automazioni, anche dopo un riavvio. Restano su questo computer, senza indirizzi, percorsi o chiavi.',
     erroriMostra: 'Mostra',
-    erroriVuoto: 'Nessun errore da quando Fioca è aperta.',
+    erroriVuoto: 'Nessun errore registrato.',
     erroriCopia: 'Copia',
     erroriSalva: 'Salva',
     erroriCopiato: 'Copiato.',
     erroriSalvato: 'Salvato.',
+    erroriSvuota: 'Svuota',
+    erroriSvuotato: 'Registro svuotato.',
     erroriFonti: {
       modello: 'Modello',
       ricerca: 'Ricerca',

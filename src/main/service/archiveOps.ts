@@ -3,7 +3,7 @@ import { shell } from 'electron'
 import { boundedText } from '../../shared/validate'
 import { replyInProgress } from '../chat'
 import { computerTexts, languageMayHaveChanged } from '../language'
-import { recentErrors } from '../errorLog'
+import { clearErrors, recentErrors } from '../errorLog'
 import { healthReport } from '../health'
 import { clearUsage, usageSummary } from '../usageStats'
 import { exportArchiveForCopy, getSettings, importArchive, notebookFile } from '../store'
@@ -20,6 +20,8 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
   return {
     leggiArchivio: () => exportArchiveForCopy(),
     leggiRegistroErrori: () => recentErrors(),
+    // Only the window forgets the errors, like the numbers of the models.
+    svuotaRegistroErrori: (_body, caller) => (caller.remoto ? recentErrors() : clearErrors()),
     leggiSalute: () => healthReport(),
     leggiUso: () => usageSummary(),
     cercaPerSignificato: (body) => searchByMeaning(body.query),

@@ -220,13 +220,16 @@ export const impostazioni: Testi['impostazioni'] = {
   },
   dati: {
     errori: 'Error log',
-    erroriNota: 'The latest errors from the model, the search and the automations. No addresses, paths or keys.',
+    erroriNota:
+      'The latest 50 errors from the model, the search and the automations, kept after a restart. They stay on this computer, with no addresses, paths or keys.',
     erroriMostra: 'Show',
-    erroriVuoto: 'No errors since Fioca was opened.',
+    erroriVuoto: 'No errors recorded.',
     erroriCopia: 'Copy',
     erroriSalva: 'Save',
     erroriCopiato: 'Copied.',
     erroriSalvato: 'Saved.',
+    erroriSvuota: 'Clear',
+    erroriSvuotato: 'Log cleared.',
     erroriFonti: {
       modello: 'Model',
       ricerca: 'Search',

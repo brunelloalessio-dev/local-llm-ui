@@ -7,6 +7,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Errori per tipo di richiesta:** in **Come vanno i modelli** (Impostazioni › Dati) una riga dice quante risposte di un modello sono finite in errore e con che tipo di richiesta (foto, documento, messaggio lungo, Web, Coding); **Riprova con** lascia fuori i modelli che sbagliano spesso proprio su quel tipo e, con foto o Web, preferisce quelli che vedono le immagini o usano gli strumenti.
 - **Word ed Excel letti per intero:** di un Word arrivano al modello anche intestazioni, piè di pagina, note, commenti (con chi li ha scritti e le parole commentate), riquadri e grafici; di un Excel anche i fogli nascosti, i commenti delle celle, i grafici e le celle unite. I vecchi **.doc** e **.xls** ora si leggono, dalla finestra del computer.
 - **Coding, errori anche in JavaScript:** dopo una modifica a un file JavaScript il modello vede gli errori di quel file, con il `tsc` della repo se la sua configurazione controlla JavaScript, altrimenti con il suo `eslint`. Il comando si vede intero e chiede il sì come gli altri; Fioca non installa niente nella repo.
+- **Una risposta non si perde più:** se Fioca si chiude o si blocca mentre scrive, o il computer si spegne, alla riapertura il pezzo già scritto c'è, con «Fioca si è chiusa mentre scriveva.» e **Continua**.
+- **Registro degli errori che resta:** in Impostazioni › Dati gli ultimi 50 errori restano anche dopo un riavvio, con il giorno accanto all'ora, e **Svuota** li cancella.
 - **Dove va la chat, subito giusto:** con un Ollama di casa, la riga sotto il campo non dice più «di casa» per un attimo per un modello che in realtà risponde da Ollama Cloud.
 
 ## 2.15.0 — 2026-12-16

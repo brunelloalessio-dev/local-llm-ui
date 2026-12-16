@@ -2,6 +2,7 @@ import type { Conversation, UiMessage } from '../../shared/types'
 import { saveConversation } from '../store'
 import type { Emit } from './running'
 import { assistantMessage } from './request'
+import { clearUnfinished } from './unfinished'
 
 /**
  * Ends a reply with an error: stores it on the assistant message and tells the clients.
@@ -17,6 +18,7 @@ export function finishError(emit: Emit, conversation: Conversation, messageId: s
   // Half an answer survives an error (crash, timeout, memory): it can be carried on.
   if (visible.content.trim()) visible.paused = 'error'
   saveConversation(conversation)
+  clearUnfinished()
   emit({
     type: 'error',
     conversationId: conversation.id,
@@ -36,6 +38,7 @@ export function finishError(emit: Emit, conversation: Conversation, messageId: s
 export function aborted(emit: Emit, conversation: Conversation): void {
   try {
     saveConversation(conversation)
+    clearUnfinished()
   } catch (error) {
     console.error('Chat interrotta non salvata:', error instanceof Error ? error.message : error)
   }

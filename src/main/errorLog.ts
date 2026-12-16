@@ -1,8 +1,37 @@
-import { cleanErrorText, type ErrorEntry, type ErrorSource } from '../shared/errorLog'
+// The latest errors, kept in a small file next to the chats so they are still there after a restart. The
+// texts are cleaned before they are stored (`cleanErrorText`): no addresses, paths, e-mails or keys.
+import { app } from 'electron'
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
+import { join } from 'path'
+import { cleanErrorText, readErrorLog, type ErrorEntry, type ErrorSource } from '../shared/errorLog'
 import { ERROR_LOG_MAX } from '../shared/limits'
 
-/** The latest errors, newest first. Kept in memory: it starts empty at each launch. */
-const entries: ErrorEntry[] = []
+/** The latest errors, newest first; read from disk the first time they are needed. */
+let entries: ErrorEntry[] | null = null
+
+/** @returns the file next to the chats; a test copy has its own folder, so its own log */
+const logFile = (): string => join(app.getPath('userData'), 'error-log.json')
+
+/** @returns the log in memory, read from disk once; an unreadable file counts as empty */
+function current(): ErrorEntry[] {
+  if (entries) return entries
+  try {
+    entries = readErrorLog(JSON.parse(readFileSync(logFile(), 'utf8')))
+  } catch {
+    entries = []
+  }
+  return entries
+}
+
+/** Writes the log through a temporary file. A failure costs only the log, never the work that failed. */
+function save(): void {
+  try {
+    writeFileSync(`${logFile()}.tmp`, JSON.stringify(current()))
+    renameSync(`${logFile()}.tmp`, logFile())
+  } catch {
+    // The errors stay in memory until Fioca closes.
+  }
+}
 
 /**
  * Remembers one error. The text is cleaned here, so nothing personal is ever stored.
@@ -13,8 +42,10 @@ const entries: ErrorEntry[] = []
 export function recordError(source: ErrorSource, raw: string): void {
   const testo = cleanErrorText(raw)
   if (!testo) return
-  entries.unshift({ quando: new Date().toISOString(), fonte: source, testo })
-  if (entries.length > ERROR_LOG_MAX) entries.length = ERROR_LOG_MAX
+  const list = current()
+  list.unshift({ quando: new Date().toISOString(), fonte: source, testo })
+  if (list.length > ERROR_LOG_MAX) list.length = ERROR_LOG_MAX
+  save()
 }
 
 /**
@@ -23,5 +54,16 @@ export function recordError(source: ErrorSource, raw: string): void {
  * @returns a copy, newest first
  */
 export function recentErrors(): ErrorEntry[] {
-  return entries.map((entry) => ({ ...entry }))
+  return current().map((entry) => ({ ...entry }))
+}
+
+/**
+ * Forgets every error, on disk too.
+ *
+ * @returns the log, now empty
+ */
+export function clearErrors(): ErrorEntry[] {
+  entries = []
+  rmSync(logFile(), { force: true })
+  return []
 }
