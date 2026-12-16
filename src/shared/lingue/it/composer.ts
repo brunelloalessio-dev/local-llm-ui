@@ -88,6 +88,18 @@ export const casella = {
 }
 
 export const allegati = {
+  /** The lines written from an e-invoice. */
+  invoice: {
+    title: (number: string, date: string) => `Fattura elettronica n. ${number} del ${date}`,
+    supplier: 'Fornitore',
+    customer: 'Cliente',
+    vatNumber: 'P.IVA',
+    lines: 'Righe',
+    taxable: 'Imponibile',
+    vat: 'IVA',
+    total: 'Totale',
+    due: 'Da pagare entro il'
+  },
   soloQuattro: 'Puoi allegare quattro documenti.',
   unaFoto: 'Puoi allegare al massimo 4 foto.',
   documentoIlleggibile: 'Questo documento non si legge.',

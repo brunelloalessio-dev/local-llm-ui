@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Fatture elettroniche:** allega l’XML (anche firmato, `.p7m`) e nel documento ci sono fornitore, righe, imponibile, IVA, totale e scadenza, con i numeri del file. La firma non viene verificata.
 - **Ultimo giorno per disdire:** se un documento del progetto dice una scadenza e un preavviso («disdetta con 60 giorni»), la Chiusura del mese calcola l’ultimo giorno utile e lo mette nella tabella e nella scheda dei promemoria. Con più scadenze o più preavvisi nello stesso documento non indovina.
 - **Coding, la riga sopra la risposta** dice cosa ha fatto, non più «Ho fatto i conti» dopo una scrittura o un comando.
 - **Coding, rivedi le modifiche:** un tasto in alto apre tutti i file cambiati dalla chat, ognuno con il diff rispetto a prima e **Annulla**.

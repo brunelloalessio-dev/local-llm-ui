@@ -18,6 +18,7 @@ import {
 import { officeText } from '../shared/office/officeText'
 import { oldOfficeText } from './oldOffice'
 import { transcribeAudio } from './audioText'
+import { invoiceText } from '../shared/invoice'
 import { computerTexts } from './language'
 import { pdfPlainText } from './pdfText'
 
@@ -94,6 +95,12 @@ async function knownText(file: Entry): Promise<string | 'error'> {
     if (ext === '.pdf') return (await pdfPlainText(data)).trim()
     if (ext === '.doc' || ext === '.xls') return (await oldOfficeText(data, ext.slice(1))).trim()
     if (OFFICE.has(ext)) return (await officeText(data, ext.slice(1))).trim()
+    // An e-invoice, plain or signed, is written out as its lines; any other XML stays as it is.
+    if (ext === '.xml' || ext === '.p7m') {
+      const invoice = invoiceText(data, ext === '.p7m', computerTexts().allegati.invoice)
+      if (invoice !== null) return invoice
+      if (ext === '.p7m') return ''
+    }
     // Code, notes, logs: without a zero byte in the head it is text, as for a file named on its own.
     if (data.subarray(0, 8000).includes(0)) return ''
     return data.toString('utf8').trim()

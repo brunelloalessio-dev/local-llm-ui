@@ -5,6 +5,7 @@ import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { AUDIO_MAX, FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
+import { invoiceText } from '../../shared/invoice'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 import { scannedPdfText } from './scannedPdf'
 
@@ -108,6 +109,13 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
   const ext = name.split('.').pop()?.toLowerCase() || ''
   if (isAudioFile(file)) return trimDocument(name, await audioText(file, ext, texts), texts)
   if (file.size > FILE_MAX) throw new Error(texts.documentoPesante)
+  if (ext === 'xml' || ext === 'p7m') {
+    // An e-invoice is written out as a few lines; any other XML stays as it is.
+    const invoice = invoiceText(new Uint8Array(await file.arrayBuffer()), ext === 'p7m', texts.invoice)
+    if (invoice !== null) return trimDocument(name, invoice, texts)
+    if (ext === 'p7m') throw new Error(texts.soloTesto)
+    return trimDocument(name, await file.text(), texts)
+  }
   const plainText = file.type.startsWith('text/') || ['txt', 'md', 'markdown', 'csv', 'json'].includes(ext)
   if (file.type === 'application/pdf' || ext === 'pdf') {
     try {

@@ -87,6 +87,17 @@ export const casella: Testi['casella'] = {
 }
 
 export const allegati: Testi['allegati'] = {
+  invoice: {
+    title: (number: string, date: string) => `E-invoice no. ${number} of ${date}`,
+    supplier: 'Supplier',
+    customer: 'Customer',
+    vatNumber: 'VAT no.',
+    lines: 'Lines',
+    taxable: 'Taxable amount',
+    vat: 'VAT',
+    total: 'Total',
+    due: 'To pay by'
+  },
   soloQuattro: 'You can attach four documents.',
   unaFoto: 'You can attach up to 4 photos.',
   documentoIlleggibile: 'This document can’t be read.',
