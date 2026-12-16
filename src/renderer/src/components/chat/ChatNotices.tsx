@@ -28,7 +28,7 @@ export function ChatNotices({ shareNote, fileError }: { shareNote: string; fileE
     <>
       {status && !status.online && (
         <p className="mb-2 px-3 text-sm text-red-300">
-          {offlineNotice(status, labels)}
+          {offlineNotice(status, labels, window.lume.kind === 'remote')}
           {onFix && <FixLink onClick={onFix} />}
         </p>
       )}

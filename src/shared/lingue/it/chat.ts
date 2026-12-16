@@ -234,5 +234,8 @@ export const chat = {
   ollamaOffReason: (reason: string) => reason,
   ollamaOff: (reason: string) => `Ollama non è attivo${reason}. Avvialo e controlla l'URL nelle impostazioni.`,
   serverOff: (reason: string) => `Il server non risponde${reason}. Controlla l'URL nelle impostazioni.`,
-  startAndCheck: "Avvialo e controlla l'URL nelle impostazioni."
+  startAndCheck: "Avvialo e controlla l'URL nelle impostazioni.",
+  /** The same, said on a phone or another computer: the address can only be changed on the home computer. */
+  ollamaOffRemote: 'Ollama non è attivo sul computer di casa. Aprilo lì e riprova.',
+  serverOffRemote: 'Il server del modello non risponde. Controllalo sul computer di casa e riprova.'
 }

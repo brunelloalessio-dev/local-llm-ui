@@ -208,5 +208,7 @@ export const chat: typeof model = {
   ollamaOffReason: () => 'Ollama is not running',
   ollamaOff: (reason) => `Ollama is not running${reason}. Start it and check the URL in Settings.`,
   serverOff: (reason) => `The server does not answer${reason}. Check the URL in Settings.`,
-  startAndCheck: 'Start it and check the URL in Settings.'
+  startAndCheck: 'Start it and check the URL in Settings.',
+  ollamaOffRemote: 'Ollama is not running on the home computer. Open it there and try again.',
+  serverOffRemote: 'The model server does not answer. Check it on the home computer and try again.'
 }

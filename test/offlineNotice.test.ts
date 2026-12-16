@@ -19,3 +19,16 @@ test('the notice for a server that is off has a single full stop', () => {
     "Il server non risponde: Il server ha risposto con un errore (500): guasto. Controlla l'URL nelle impostazioni."
   )
 })
+
+test('on a phone the line sends to the home computer and keeps the technical reason out', () => {
+  assert.equal(
+    offlineNotice({ error: 'Ollama non è attivo su questo indirizzo.' }, TESTI.it.chat, true),
+    'Ollama non è attivo sul computer di casa. Aprilo lì e riprova.'
+  )
+  assert.doesNotMatch(offlineNotice({}, TESTI.it.chat, true), /URL|impostazioni/)
+  assert.equal(
+    offlineNotice({ gestisceMemoria: false }, TESTI.en.chat, true),
+    'The model server does not answer. Check it on the home computer and try again.'
+  )
+  assert.match(offlineNotice({}, TESTI.it.chat), /URL/)
+})
