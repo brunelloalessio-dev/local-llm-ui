@@ -52,14 +52,17 @@ export function PhoneControls() {
             <button
               key={id}
               type="button"
-              aria-label={texts.nome}
+              aria-label={texts.corto}
               aria-pressed={active}
               disabled={busy}
               onClick={() => set(!active)}
               className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-sm text-white hover:bg-white/10 disabled:opacity-50"
             >
               <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">{texts.nome}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{texts.corto}</span>
+                <span className="block text-xs leading-4 text-white/70">{texts.aiuto}</span>
+              </span>
               <span
                 aria-hidden="true"
                 className={`h-5 w-9 shrink-0 rounded-full p-0.5 ${active ? 'bg-cream' : 'bg-white/20'}`}

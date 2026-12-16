@@ -78,7 +78,7 @@ test('on the phone one button opens the switches, and they show what is on', asy
     await phone.goto(fioca.address)
     await expect(phone.locator('#messaggio')).toBeEnabled()
     await phone.getByRole('button', { name: 'Come mandare il messaggio' }).tap()
-    const web = phone.getByRole('button', { name: 'Ricerca web' })
+    const web = phone.getByRole('button', { name: 'Web', exact: true })
     await expect(web).toHaveAttribute('aria-pressed', 'false')
 
     await web.tap()

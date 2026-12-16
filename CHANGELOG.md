@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Sul telefono gli interruttori hanno gli stessi nomi del computer** («Web», «Ragiona», «Piano», con la spiegazione sotto) **e le tre icone della barra laterale hanno il nome sotto** (Automazioni, Questa settimana, Le mie istruzioni).
 - **Si può scrivere anche con Ollama spento:** il campo resta aperto; Invio mette il messaggio «in attesa» (con «Annulla») e parte da solo appena Ollama risponde. In basso a sinistra resta solo il pallino, l'errore è una riga sola sopra il campo.
 - **Dal telefono, con Ollama spento:** la riga sopra il campo non chiede più di «controllare l’URL nelle impostazioni» (da lì non si può): dice che Ollama va aperto sul computer di casa.
 - **Il modello legge meno prima di rispondere:** calendario, eventi, promemoria e automazioni non sono più spiegati due volte; le istruzioni e gli strumenti pesano circa il 3% in meno, nonostante le operazioni nuove. Il testo cambia una volta sola, uguale in tutte le chat.
