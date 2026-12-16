@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Errori per tipo di richiesta:** in **Come vanno i modelli** (Impostazioni › Dati) una riga dice quante risposte di un modello sono finite in errore e con che tipo di richiesta (foto, documento, messaggio lungo, Web, Coding); **Riprova con** lascia fuori i modelli che sbagliano spesso proprio su quel tipo e, con foto o Web, preferisce quelli che vedono le immagini o usano gli strumenti.
+- **Dove va la chat, subito giusto:** con un Ollama di casa, la riga sotto il campo non dice più «di casa» per un attimo per un modello che in realtà risponde da Ollama Cloud.
+
 ## 2.15.0 — 2026-12-16
 
 - **Documenti del progetto:** polizze, contratti e listini restano nel progetto (**Documenti…** dai puntini del progetto, fino a 30) e il modello ci cerca dentro quando una domanda lo richiede, dicendo da quale documento e pagina viene la risposta. Solo il testo, su questo computer, cifrato con le chat; non entrano nelle copie.

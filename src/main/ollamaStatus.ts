@@ -7,7 +7,8 @@ import { isObject } from '../shared/validate'
 import type { OllamaStatus, Settings } from '../shared/types'
 import { availableMemory } from './freeMemory'
 import { computerTexts } from './language'
-import { modelsThatSee } from './modelVision'
+import { modelsThatCan } from './modelVision'
+import { weakModels } from './usageStats'
 import { openAiStatus } from './openaiCompat'
 
 /** One model in Ollama's lists: the API uses either name field, and gives bytes. */
@@ -81,7 +82,9 @@ export async function ollamaStatus(settings: Settings): Promise<OllamaStatus> {
       remoti: remote,
       gestisceMemoria: true,
       sizes,
-      seeing: modelsThatSee(settings, Object.keys(sizes)),
+      seeing: modelsThatCan(settings, Object.keys(sizes), 'vision'),
+      tooling: modelsThatCan(settings, Object.keys(sizes), 'tools'),
+      weakAt: weakModels(),
       inMemory,
       // ! Only the memory of this computer is known: with Ollama elsewhere it would be the wrong one.
       ...(isLocalOllama(root) ? { memory: totalmem(), available: await availableMemory() } : {})

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { modelSeesImages, photoTextNote } from '../src/shared/visionText'
+import { modelCapabilities, photoTextNote } from '../src/shared/visionText'
 
-test('a model sees pictures only when Ollama lists vision', () => {
-  assert.equal(modelSeesImages({ capabilities: ['completion', 'vision', 'tools'] }), true)
-  assert.equal(modelSeesImages({ capabilities: ['completion', 'tools'] }), false)
+test('the capabilities are the ones Ollama lists, vision and tools', () => {
+  assert.deepEqual(modelCapabilities({ capabilities: ['completion', 'vision', 'tools'] }), ['vision', 'tools'])
+  assert.deepEqual(modelCapabilities({ capabilities: ['completion', 'tools'] }), ['tools'])
 })
 
 test('without a list it cannot be known', () => {
-  assert.equal(modelSeesImages({}), null)
-  assert.equal(modelSeesImages('nope'), null)
+  assert.equal(modelCapabilities({}), null)
+  assert.equal(modelCapabilities('nope'), null)
 })
 
 test('the note gives the text of each photo and says it is data', () => {

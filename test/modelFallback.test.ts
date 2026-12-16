@@ -79,7 +79,16 @@ test('the status of Ollama carries the sizes, the memory in use and the computer
 
 test('with photos, a smaller model that sees them comes first; without one, the usual choice', () => {
   const seeing = { ...status, seeing: ['gemma4:e2b'] }
-  assert.equal(smallerModel(seeing, 'gemma4:26b', false, true), 'gemma4:e2b')
-  assert.equal(smallerModel(seeing, 'gemma4:26b', false, false), 'qwen3.5:9b')
-  assert.equal(smallerModel({ ...status, seeing: [] }, 'gemma4:26b', false, true), 'qwen3.5:9b')
+  assert.equal(smallerModel(seeing, 'gemma4:26b', false, 'photo'), 'gemma4:e2b')
+  assert.equal(smallerModel(seeing, 'gemma4:26b', false, null), 'qwen3.5:9b')
+  assert.equal(smallerModel({ ...status, seeing: [] }, 'gemma4:26b', false, 'photo'), 'qwen3.5:9b')
+})
+
+test('a model that kept failing on the same kind is left out, and for the web one that calls tools comes first', () => {
+  const weak: OllamaStatus = { ...status, weakAt: { document: ['qwen3.5:9b'] } }
+  assert.equal(smallerModel(weak, 'gemma4:26b', false, 'document'), 'gemma4:e2b')
+  // Another kind is not touched by those numbers.
+  assert.equal(smallerModel(weak, 'gemma4:26b', false, 'photo'), 'qwen3.5:9b')
+  assert.equal(smallerModel({ ...status, tooling: ['gemma4:e2b'] }, 'gemma4:26b', false, 'web'), 'gemma4:e2b')
+  assert.equal(smallerModel({ ...status, tooling: [] }, 'gemma4:26b', false, 'web'), 'qwen3.5:9b')
 })

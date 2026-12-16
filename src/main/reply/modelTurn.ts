@@ -19,7 +19,9 @@ import { askBeforeReading, goOffline } from './webChoice'
 import { isDelegateCall, runDelegateCall } from './delegateCall'
 import { isTimerCall, runTimerCall } from './timerCall'
 import { canAsk, dropCodeNoteIfOnline, cardsOffered, externalTools, runCardCall, systemOf } from './turnSetup'
-import { recordUse } from '../usageStats'
+import { recordFailure, recordUse } from '../usageStats'
+import { errorKind, requestKind } from '../../shared/errorAdvice'
+import type { UseKind } from '../../shared/usageStats'
 import { isNotesCall, runNotesCall } from './notesCall'
 import { photosAsText } from './photoText'
 import { toolCallsFromText } from '../../shared/toolCallText'
@@ -97,6 +99,20 @@ function attachAbort(live: Live): () => void {
 }
 
 /**
+ * The kind of request this reply answers, for the usage numbers.
+ *
+ * @param live - the reply
+ * @returns the kind, or null for plain text
+ */
+function kindOfRequest(live: Live): UseKind | null {
+  return requestKind(live.userTurn, {
+    coding: Boolean(live.conversation.repoId),
+    web: live.web,
+    traces: live.draft.traces
+  })
+}
+
+/**
  * Closes the reply with an error.
  *
  * @param live - the reply
@@ -106,6 +122,8 @@ function attachAbort(live: Live): () => void {
 function fail(live: Live, message: string): void {
   live.detach()
   recordError('modello', message)
+  // * A server that cannot be reached is not the model's fault: it does not count against it.
+  if (errorKind(message) !== 'offline') recordFailure(live.request.model, kindOfRequest(live))
   finishError(live.emit, live.conversation, live.draft.id, message)
 }
 
@@ -365,7 +383,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.conversation.contestoToken = result.token
     ? Math.max(1, result.token - tokensFrom(fullChars - charCount(live.conversation.transcript)))
     : undefined
-  if (result.ms) recordUse(live.request.model, result.ms, result.token)
+  if (result.ms) recordUse(live.request.model, result.ms, result.token, kindOfRequest(live))
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })

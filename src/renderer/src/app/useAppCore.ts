@@ -9,6 +9,7 @@ import { useOverlays } from './useOverlays'
 import { useReplyEvents } from './useReplyEvents'
 import { useSwipeMenu } from './useSwipeMenu'
 import { useEscapeToStop } from './windowEffects'
+import { rememberRemoteModels } from './knownRemoteModels'
 
 /**
  * The state the screen starts from: what is saved, the message being written, and the connection.
@@ -53,6 +54,9 @@ export function useAppCore() {
   useEffect(() => {
     if (pageReady || disconnected) closeSplash()
   }, [pageReady, disconnected])
+  useEffect(() => {
+    if (status?.online) rememberRemoteModels(status.remoti ?? [])
+  }, [status])
   return {
     state,
     setState,

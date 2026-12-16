@@ -2,7 +2,7 @@
 // and the «check again» line the model reads.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { errorActions, errorKind, failuresInARow } from '../src/shared/errorAdvice'
+import { errorActions, errorKind, failuresInARow, lastRequestKind, requestKind } from '../src/shared/errorAdvice'
 import { TESTI } from '../src/shared/lingue/index'
 import { receivedRewrite, rewriteNote } from '../src/shared/rewrite'
 
@@ -61,4 +61,24 @@ test('a kind of request that failed before with the same model is named', async 
   const text = { role: 'user', content: 'ciao' }
   assert.equal(sameKindFailedBefore([text, onWeb, text, onWeb], 'm'), 'web')
   assert.equal(sameKindFailedBefore([text, fail, text, onWeb], 'm'), null)
+})
+
+test('the kind of a request: Coding first, then photos, documents, long texts, then the web', () => {
+  const plain = { coding: false, web: false }
+  assert.equal(requestKind({ role: 'user', images: ['x'] }, { coding: true, web: true }), 'coding')
+  assert.equal(requestKind({ role: 'user', images: ['x'] }, { coding: false, web: true }), 'photo')
+  assert.equal(requestKind({ role: 'user', documenti: [{}] }, plain), 'document')
+  assert.equal(requestKind({ role: 'user', content: 'x'.repeat(5000) }, plain), 'long')
+  assert.equal(requestKind({ role: 'user', content: 'ciao' }, { coding: false, web: true }), 'web')
+  assert.equal(requestKind({ role: 'user', content: 'ciao' }, { ...plain, traces: [{ name: 'fetch_page' }] }), 'web')
+  assert.equal(requestKind({ role: 'user', content: 'ciao' }, plain), null)
+})
+
+test('the kind of the request the last answer replied to', () => {
+  const messages = [
+    { role: 'user', images: ['x'] },
+    { role: 'assistant', error: 'boom' }
+  ]
+  assert.equal(lastRequestKind(messages, { coding: false, web: false }), 'photo')
+  assert.equal(lastRequestKind([{ role: 'user', content: 'ciao' }], { coding: false, web: false }), null)
 })

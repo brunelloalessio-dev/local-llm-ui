@@ -25,16 +25,19 @@ export function parseVisionPages(stdout: string, count: number): string[] | null
   return data.pages.map((page) => cutText(page, PAGE_TEXT_MAX))
 }
 
+/** The capabilities Fioca looks at, as Ollama names them in `/api/show`. */
+export type Capability = 'vision' | 'tools'
+
 /**
- * Whether a model sees pictures, from the answer of Ollama's `/api/show`.
+ * Reads what a model can do out of an answer of Ollama's `/api/show`.
  *
  * @param show the answer, not trusted
- * @returns true or false when the model says, null when the answer has no list (older Ollama)
- * @example modelSeesImages({ capabilities: ['completion', 'vision'] }) // true
+ * @returns the capabilities Fioca uses, or null when the answer has no list (older Ollama)
+ * @example modelCapabilities({ capabilities: ['completion', 'vision'] }) // ['vision']
  */
-export function modelSeesImages(show: unknown): boolean | null {
+export function modelCapabilities(show: unknown): Capability[] | null {
   if (!isObject(show) || !Array.isArray(show.capabilities)) return null
-  return show.capabilities.includes('vision')
+  return show.capabilities.filter((item): item is Capability => item === 'vision' || item === 'tools')
 }
 
 /**

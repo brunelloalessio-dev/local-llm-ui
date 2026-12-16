@@ -12,6 +12,7 @@ import type { AlreadyAttached, InspectedFiles } from './listApi'
 import type { McpApi } from './mcp'
 import type { RunOutcome } from './digest'
 import type { ErrorEntry } from './errorLog'
+import type { UseKind } from './usageStats'
 import type { HealthReport } from './health'
 import type { TrashedChat, TrashLine } from './trash'
 import type { SetupApi } from './setupTypes'
@@ -155,6 +156,10 @@ export type OllamaStatus = {
   sizes?: Record<string, number>
   /** Models kept here that see pictures, as far as Ollama says. */
   seeing?: string[]
+  /** Models kept here that can call tools, as far as Ollama says. */
+  tooling?: string[]
+  /** For each kind of request, the models that kept failing on it here lately (`weakAt`). */
+  weakAt?: Partial<Record<UseKind, string[]>>
   /** Bytes the loaded models take in memory now. */
   inMemory?: number
   /** Bytes of memory of the computer that runs Ollama. */

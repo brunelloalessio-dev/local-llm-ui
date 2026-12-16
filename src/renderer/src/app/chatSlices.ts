@@ -11,6 +11,7 @@ import { choiceHandlers, unsavedChat } from './chatChoices'
 import type { Composer } from './useComposer'
 import type { Sheet } from './sheet'
 import type { EventPicks } from '../../../shared/calendarChoice'
+import { lastRemoteModels } from './knownRemoteModels'
 
 /** The reply being written, if any. */
 type Streaming = { conversationId: string; messageId: string } | null
@@ -160,7 +161,8 @@ function choicesSlice({ active, settings, status, composer }: Screen, app: Actio
     numCtx: settings.numCtx,
     calendarOn: settings.calendarOn,
     remindersOn: settings.remindersOn,
-    external: externalService(settings, model, status?.remoti)
+    // * Before the first status of this launch, the remote models seen last time stand in.
+    external: externalService(settings, model, status ? status.remoti : lastRemoteModels())
   }
 }
 

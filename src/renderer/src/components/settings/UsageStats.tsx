@@ -5,6 +5,7 @@ import type { UsageSummary } from '../../../../shared/usageStats'
 import { useLanguage } from '../../language'
 import { UsageDays } from './UsageDays'
 import { WeekTimesLine } from './WeekTimesLine'
+import { FailuresLine } from './FailuresLine'
 import { useSettingsForm } from './settingsState'
 
 /**
@@ -62,6 +63,7 @@ export function UsageStats() {
                       </span>
                     )}
                     {row.week && <WeekTimesLine week={row.week} />}
+                    {row.failures && <FailuresLine failures={row.failures} />}
                     {row.good + row.bad > 0 && (
                       <span className="block">
                         {t.votes}: {t.votesOf(row.good, row.bad)}

@@ -6,7 +6,7 @@ export const usage = {
   /** @param right Right choices @param total Questions @param seconds Average @param day When */
   trialLine: (right: number, total: number, seconds: string, day: string) =>
     `${right} su ${total} · ${seconds} s a domanda · ${day}`,
-  note: 'Solo numeri, sul computer: quale modello, quanto ci ha messo e quanto era pieno il contesto. Nessun testo delle chat.',
+  note: 'Solo numeri, sul computer: quale modello, quanto ci ha messo, quanto era pieno il contesto e con che tipo di richiesta ha sbagliato. Nessun testo delle chat.',
   show: 'Mostra',
   empty: 'Ancora niente da mostrare: i numeri partono dalla prossima risposta.',
   /** @param days quanti giorni */
@@ -18,6 +18,15 @@ export const usage = {
   /** @param count risposte nel giorno più pieno */
   busiestDay: (count: number) => `Il giorno più pieno: ${count}`,
   votes: 'Voti',
+  errors: 'Errori',
+  /** The kinds of request in the line of errors. */
+  failedKinds: {
+    photo: 'con foto',
+    document: 'con documento',
+    long: 'messaggio lungo',
+    web: 'con il Web',
+    coding: 'in Coding'
+  },
   votesNote: 'I voti contano le risposte che hanno ancora una chat.',
   /** @param good voti buoni @param bad voti da migliorare */
   votesOf: (good: number, bad: number) => `${good} buoni · ${bad} da migliorare`,

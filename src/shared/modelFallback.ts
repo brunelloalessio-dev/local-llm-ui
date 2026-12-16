@@ -3,6 +3,7 @@
 import { formatSize } from './modelSize'
 import { isInstalled } from './recommendedModel'
 import type { OllamaStatus } from './types'
+import type { UseKind } from './usageStats'
 
 /** A smaller model must weigh at most this share of the one that fails, or it would fail the same way. */
 const SMALLER_SHARE = 0.8
@@ -10,34 +11,39 @@ const SMALLER_SHARE = 0.8
 /**
  * The model to suggest when the chat's model keeps failing: one kept here and smaller, the one already in
  * memory first (no wait to load it), otherwise the largest of the smaller ones, which answers best.
- * Coding models are left out of ordinary chats: they write code better than they chat.
+ * Coding models are left out of ordinary chats: they write code better than they chat. With the kind of the
+ * request that failed, the choice is narrower: models that failed on that kind here lately are left out, and
+ * for photos or the web the ones Ollama says can see or call tools come first.
  *
- * @param status - what the server offers, with the sizes
+ * @param status - what the server offers, with the sizes, the capabilities and the recent failures
  * @param current - the model that fails
  * @param coding - the chat works on a repository
- * @param needsSight - the request that failed has photos: a model that sees them comes first
+ * @param need - the kind of request that failed, null for plain text
  * @returns the name, or null when there is none
- * @example smallerModel(status, 'gemma4:26b', false) // 'qwen3.5:9b'
+ * @example smallerModel(status, 'gemma4:26b', false, null) // 'qwen3.5:9b'
  */
 export function smallerModel(
   status: OllamaStatus | null,
   current: string,
   coding: boolean,
-  needsSight = false
+  need: UseKind | null = null
 ): string | null {
   const sizes = status?.sizes
   if (!status?.online || status.gestisceMemoria === false || !sizes) return null
   const own = Object.entries(sizes).find(([name]) => isInstalled([name], current))?.[1]
   if (!own) return null
+  const weak = (need && status.weakAt?.[need]) || []
   const candidates = status.models
     .filter((name) => !isInstalled([name], current) && !status.remoti?.includes(name))
     .filter((name) => coding || !/coder|code\b/i.test(name))
     .filter((name) => (sizes[name] ?? Infinity) <= own * SMALLER_SHARE)
+    .filter((name) => !isInstalled(weak, name))
     .sort((a, b) => sizes[b] - sizes[a])
-  // A model that does not see would only get the text Vision reads: with photos, one that sees is better.
+  // A model that does not see would only get the text Vision reads; one that does not call tools cannot search.
+  const able = need === 'photo' ? status.seeing : need === 'web' ? status.tooling : undefined
   const pool =
-    needsSight && candidates.some((name) => status.seeing?.includes(name))
-      ? candidates.filter((name) => status.seeing?.includes(name))
+    able && candidates.some((name) => able.includes(name))
+      ? candidates.filter((name) => able.includes(name))
       : candidates
   return pool.find((name) => status.loaded.includes(name)) ?? pool[0] ?? null
 }

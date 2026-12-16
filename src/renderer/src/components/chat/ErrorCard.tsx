@@ -3,6 +3,7 @@ import {
   errorActions,
   errorKind,
   failuresInARow,
+  lastRequestKind,
   sameKindFailedBefore,
   FAILURES_IN_A_ROW,
   type ErrorAction
@@ -34,7 +35,9 @@ export function ErrorCard() {
   const struggling =
     live && kind !== 'offline' && failuresInARow(conversation?.messages ?? [], model) >= FAILURES_IN_A_ROW
   const sameKind = live ? sameKindFailedBefore(conversation?.messages ?? [], model) : null
-  const smaller = struggling ? smallerModel(status, model, Boolean(conversation?.repoId), sameKind === 'photo') : null
+  const coding = Boolean(conversation?.repoId)
+  const need = lastRequestKind(conversation?.messages ?? [], { coding, web: Boolean(conversation?.webSearch) })
+  const smaller = struggling ? smallerModel(status, model, coding, need) : null
   const run: Record<ErrorAction, () => void> = {
     retry: () => commands.onRetryLast(),
     newChat: commands.onNew,

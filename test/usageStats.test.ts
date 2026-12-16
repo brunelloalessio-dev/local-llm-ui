@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { USAGE_LOG_MAX } from '../src/shared/limits'
-import { addUse, readUseLog, speedChange, summarizeUse } from '../src/shared/usageStats'
+import { addUse, readUseLog, speedChange, summarizeUse, weakAt } from '../src/shared/usageStats'
 
 const DAY = 86_400_000
 const now = 100 * DAY
@@ -75,4 +75,64 @@ test('the seconds of this week are compared with the week before only with enoug
   assert.equal(speedChange({ now: 10, before: 11 }), null)
   assert.equal(speedChange({ now: 5, before: 9 }), 'faster')
   assert.equal(summarizeUse(answers(day, 14_000), {}, now).rows[0].week, undefined)
+})
+
+test('the failures are counted apart from the answers, by kind', () => {
+  const log = [
+    { at: now - DAY, model: 'a', ms: 2000, token: 100, kind: 'photo' as const },
+    { at: now - DAY, model: 'a', ms: 0, token: 0, kind: 'photo' as const, failed: true as const },
+    { at: now - DAY, model: 'a', ms: 0, token: 0, failed: true as const },
+    { at: now - DAY, model: 'b', ms: 0, token: 0, kind: 'web' as const, failed: true as const }
+  ]
+  const { rows, perDay } = summarizeUse(log, {}, now)
+  const a = rows.find((row) => row.model === 'a')
+  assert.equal(a?.answers, 1)
+  assert.equal(a?.seconds, 2)
+  assert.deepEqual(a?.failures, { total: 2, kinds: { photo: 1 } })
+  // A model that only failed still shows, so its errors are not hidden.
+  assert.deepEqual(rows.find((row) => row.model === 'b')?.failures, { total: 1, kinds: { web: 1 } })
+  assert.equal(
+    perDay.reduce((sum, count) => sum + count, 0),
+    1
+  )
+})
+
+test('a model is weak at a kind after repeated failures that outnumber its good answers', () => {
+  const entry = (model: string, failed: boolean, kind: 'photo' | 'web' = 'photo') => ({
+    at: now - DAY,
+    model,
+    ms: 0,
+    token: 0,
+    kind,
+    ...(failed ? { failed: true as const } : {})
+  })
+  const log = [
+    entry('a', true),
+    entry('a', true),
+    entry('b', true),
+    entry('b', true),
+    entry('b', false),
+    entry('b', false)
+  ]
+  assert.deepEqual(weakAt(log, now), { photo: ['a'] })
+  assert.deepEqual(weakAt([entry('a', true)], now), {})
+  // Old failures are forgotten.
+  assert.deepEqual(
+    weakAt(
+      log.map((item) => ({ ...item, at: now - 60 * DAY })),
+      now
+    ),
+    {}
+  )
+})
+
+test('the kind and the failure survive the reading, a strange kind does not', () => {
+  const read = readUseLog([
+    { at: 1, model: 'a', ms: 2, token: 0, kind: 'photo', failed: true },
+    { at: 1, model: 'a', ms: 2, token: 0, kind: 'nonsense', failed: 'yes' }
+  ])
+  assert.deepEqual(read, [
+    { at: 1, model: 'a', ms: 2, token: 0, kind: 'photo', failed: true },
+    { at: 1, model: 'a', ms: 2, token: 0 }
+  ])
 })

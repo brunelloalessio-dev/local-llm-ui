@@ -7,7 +7,9 @@ import {
   summarizeUse,
   type ModelVotes,
   type UsageSummary,
-  type UseEntry
+  type UseEntry,
+  type UseKind,
+  weakAt
 } from '../shared/usageStats'
 import { sortedConversations } from './store'
 
@@ -43,17 +45,36 @@ function save(): void {
 }
 
 /**
- * Remembers one finished answer: which model, how long it took, how full the context was.
- * No text is kept.
+ * Remembers one finished answer: which model, how long it took, how full the context was, and the kind of
+ * request. No text is kept.
  *
  * @param model - the model that wrote it
  * @param ms - how long the model took, in milliseconds
  * @param token - tokens of the chat when the answer ended, if the server counts them
+ * @param kind - the kind of request, when it is not plain text
  */
-export function recordUse(model: string, ms: number, token: number | undefined): void {
-  log = addUse(current(), { at: Date.now(), model, ms: Math.max(0, Math.round(ms)), token: token ?? 0 })
+export function recordUse(model: string, ms: number, token: number | undefined, kind: UseKind | null): void {
+  const entry: UseEntry = { at: Date.now(), model, ms: Math.max(0, Math.round(ms)), token: token ?? 0 }
+  log = addUse(current(), kind ? { ...entry, kind } : entry)
   save()
 }
+
+/**
+ * Remembers one answer that ended in an error, with the kind of request, so «How the models are doing» and
+ * «Retry with» can tell which kinds a model struggles with. No text is kept, not even the error's.
+ *
+ * @param model - the model that failed
+ * @param kind - the kind of request, when it is not plain text
+ */
+export function recordFailure(model: string, kind: UseKind | null): void {
+  // * The time is not counted for an error: it says how long until it broke, not how fast the model is.
+  const entry: UseEntry = { at: Date.now(), model, ms: 0, token: 0, failed: true }
+  log = addUse(current(), kind ? { ...entry, kind } : entry)
+  save()
+}
+
+/** @returns for each kind of request, the models that kept failing on it lately */
+export const weakModels = (): Partial<Record<UseKind, string[]>> => weakAt(current(), Date.now())
 
 /**
  * The votes on the answers still in the chats, by model.

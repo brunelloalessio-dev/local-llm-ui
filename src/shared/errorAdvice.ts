@@ -2,6 +2,7 @@
 // writes its errors in its own language, which may not be the one of the screen: every language is
 // recognised, the advice is then said in the screen's.
 import { LINGUE, TESTI } from './lingue/index'
+import type { UseKind } from './usageStats'
 export { FAILURES_IN_A_ROW } from './limits'
 
 /** The families of errors that have different remedies. */
@@ -144,6 +145,25 @@ function kindOf(message: Turn | undefined): RequestKind | null {
 }
 
 /**
+ * The kind of a request, as the usage numbers count it: Coding first (the whole chat is), then what the
+ * message carries, then the web (Web on, or a search or a page read above the answer).
+ *
+ * @param message - the person's message
+ * @param context.coding - the chat works on a repository
+ * @param context.web - Web was on for this request
+ * @param context.traces - the steps above the answer, when there is one
+ * @returns the kind, or null for plain text
+ * @example requestKind({ role: 'user', images: ['x'] }, { coding: false, web: true }) // 'photo'
+ */
+export function requestKind(
+  message: Turn | undefined,
+  context: { coding: boolean; web: boolean; traces?: { name?: string }[] }
+): UseKind | null {
+  if (context.coding) return 'coding'
+  return kindOf(message) ?? (context.web || context.traces?.some(isWebStep) ? 'web' : null)
+}
+
+/**
  * The kind of request that failed on the last answer and had failed before in the same chat with the
  * same model: the card then says the model struggles with that kind.
  *
@@ -167,4 +187,19 @@ export function sameKindFailedBefore(messages: Turn[], model: string): RequestKi
     if (failed(index) === last) return last
   }
   return null
+}
+
+/**
+ * The kind of the request the last answer of a chat replied to, so «Retry with» can pick a model that does
+ * not struggle with it.
+ *
+ * @param messages - the messages of the chat
+ * @param context.coding - the chat works on a repository
+ * @param context.web - Web is on in the chat
+ * @returns the kind, or null for plain text or a chat without answers
+ */
+export function lastRequestKind(messages: Turn[], context: { coding: boolean; web: boolean }): UseKind | null {
+  const answer = messages[messages.length - 1]
+  if (answer?.role !== 'assistant') return null
+  return requestKind(messages[messages.length - 2], { ...context, traces: answer.traces })
 }
