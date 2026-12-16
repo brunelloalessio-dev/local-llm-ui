@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.16.0',
+      lines: [
+        { icon: 'search', text: 'Di Word ed Excel si leggono anche note, commenti e grafici, e i vecchi .doc e .xls.' },
+        { icon: 'quick', text: 'Se Fioca si chiude mentre scrive, la risposta resta e «Continua» la riprende.' },
+        { icon: 'steps', text: 'In «Come vanno i modelli» gli errori per tipo: foto, documenti, Web, Coding.' },
+        { icon: 'bell', text: 'Nel Coding il modello vede gli errori anche dei file JavaScript.' }
+      ]
+    },
+    {
       v: '2.15.0',
       lines: [
         {

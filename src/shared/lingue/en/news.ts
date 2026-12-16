@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.16.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Word and Excel files bring their notes, comments and charts, and old .doc and .xls open.'
+        },
+        { icon: 'quick', text: 'If Fioca closes while writing, the answer stays and «Continue» carries it on.' },
+        { icon: 'steps', text: 'In «How the models are doing», the errors by kind: photos, documents, web, Coding.' },
+        { icon: 'bell', text: 'In Coding the model sees the errors of JavaScript files too.' }
+      ]
+    },
+    {
       v: '2.15.0',
       lines: [
         {
