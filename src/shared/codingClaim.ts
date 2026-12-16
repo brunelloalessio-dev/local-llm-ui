@@ -1,10 +1,7 @@
 // Notices when a coding answer says a file was changed and the log of that turn has no write.
 // The words are recognised in Italian and English: the model answers in the language of the person.
 
-/**
- * Verbs that mean a file was added, changed or removed. "I wrote" and "ho scritto" are left out:
- * an answer uses them for its own explanation, not only for a file.
- */
+/** Verbs that mean a file was added, changed or removed. */
 const VERB =
   'aggiunt[oaie]|modificat[oaie]|cambiat[oaie]|creat[oaie]|aggiornat[oaie]|inserit[oaie]|rimoss[oaie]|cancellat[oaie]|eliminat[oaie]|tolt[oaie]|applicat[oaie]|rinominat[oaie]|added|updated|changed|created|modified|removed|deleted|edited|renamed'
 
@@ -14,8 +11,25 @@ const NEGATED = new RegExp(
   'giu'
 )
 
+/** What an answer adds for the reader and not to a file: «ho aggiunto una spiegazione». */
+const FOR_THE_READER =
+  "(?!\\s+(?:(?:una?|qualche|alcun[ei]|a|an|some)\\s+|un['’])?(?:spiegazion|chiarimento|riassunto|riepilogo|explanation|clarification|summary))"
+
 /** A claim that the change is already done: "ho aggiunto", "I added", "I've updated". */
-const CLAIM = new RegExp(`\\b(?:ho|i(?:\\s+have|'ve|’ve)?)\\s+(?:${VERB})\\b`, 'iu')
+const CLAIM = new RegExp(`\\b(?:ho|i(?:\\s+have|'ve|’ve)?)\\s+(?:${VERB})\\b${FOR_THE_READER}`, 'iu')
+
+/** A file, named as one or by its name. */
+const FILE =
+  '(?:(?:il|lo|the|un|a)\\s+)?(?:(?:nuovo|new)\\s+)?(?:file\\b|`?[\\w./-]+\\.(?:[cm]?[jt]sx?|py|md|json|css|html|sh|ya?ml|toml|rs|go|java|swift|txt)\\b)'
+
+/** «Ho scritto» and «I wrote» say it only with a file: an explanation is written too. */
+const WROTE = new RegExp(`\\b(?:ho\\s+scritto|i(?:\\s+have|'ve|’ve)?\\s+(?:wrote|written))\\s+${FILE}`, 'iu')
+
+/** «Il file è stato modificato»: the same claim without saying who. A denial has other words in between. */
+const PASSIVE = new RegExp(
+  `\\b(?:file|\\.[cm]?[jt]sx?|\\.py|\\.md|\\.json)\\b\`?\\s+(?:è\\s+stato|sono\\s+stati|has\\s+been|have\\s+been)\\s+(?:${VERB}|scritt[oi]|written)`,
+  'iu'
+)
 
 /** File steps in the coding log. A command is not one: it may not have touched a file. */
 const FILE_CHANGE = new Set(['write', 'edit', 'delete'])
@@ -31,7 +45,8 @@ const FILE_CHANGE = new Set(['write', 'edit', 'delete'])
  */
 export function claimsFileChange(text: string): boolean {
   const prose = text.replace(/```[\s\S]*?```/g, ' ')
-  return CLAIM.test(prose.replace(NEGATED, ' '))
+  const said = prose.replace(NEGATED, ' ')
+  return [CLAIM, WROTE, PASSIVE].some((claim) => claim.test(said))
 }
 
 /**

@@ -9,6 +9,12 @@ test('a finished file change is noticed, in Italian and in English', () => {
     'I added a test',
     'I have updated the map',
     'Ho modificato il tipo e ho creato il file.',
+    'Ho scritto il file come richiesto.',
+    'Ho scritto `src/a.ts`.',
+    'I wrote the new file.',
+    'Il file è stato modificato.',
+    'Il file src/a.ts è stato aggiornato.',
+    'The file has been updated.',
     'Ho aggiunto il file.\nNon ho toccato gli altri.'
   ])
     assert.equal(claimsFileChange(text), true, text)
@@ -21,6 +27,10 @@ test('a denial, a plan and an explanation are not a file change', () => {
     "I didn't change it, I only read the file.",
     "I haven't updated it.",
     'Potrei aggiungere un file.',
+    'Ho aggiunto una spiegazione qui sotto.',
+    "I've added an explanation.",
+    'Il file non è stato modificato.',
+    'The file has not been changed.',
     'Aggiungerei il controllo.',
     'Ho letto il file e ho scritto una spiegazione.',
     'I wrote an explanation of the function.',

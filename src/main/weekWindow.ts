@@ -12,11 +12,6 @@ import { isTestCopy } from './paths'
 import { getSettings } from './store'
 
 /**
- * Events and reminders from Monday to Sunday. Reads only: nothing is created or changed.
- *
- * @returns the week, or `here: false` away from the Mac
- */
-/**
  * Whether a reading was refused, failed, or stopped at the cap.
  * A permission refusal is not a failure: the sheet names it on its own.
  *
@@ -30,6 +25,11 @@ function readingFlags(error: string | null, cut: boolean): { denied: boolean; fa
   return { denied, failed: !denied, cut: false }
 }
 
+/**
+ * Events and reminders from Monday to Sunday. Reads only: nothing is created or changed.
+ *
+ * @returns the week, or `here: false` away from the Mac
+ */
 async function readWeek(): Promise<WeekAnswer> {
   const now = new Date()
   const span = weekSpan(now)

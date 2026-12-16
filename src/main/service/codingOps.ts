@@ -10,6 +10,7 @@ import { addWorktree, checkout, newBranch, removeWorktree } from '../coding/git'
 import { forgetSession, answerCard } from '../coding/grants'
 import { addRepo, findRepo, forgetRepo, repoViews } from '../coding/repos'
 import { rewindTo } from '../coding/rewind'
+import { isWriting } from '../reply/running'
 import { computerTexts } from '../language'
 import { createConversation, getConversation, saveConversation } from '../store'
 import { automationsLocked, snapshot, type Caller, type Handler } from './common'
@@ -163,6 +164,8 @@ function rewindStep(body: Record<string, unknown>, caller: Caller): Done {
   const repo = findRepo(conversation?.repoId)
   if (refused || !conversation?.codingLog || !repo)
     return { ok: false, error: refused ?? texts.errors.noRepo, state: snapshot(caller) }
+  // The model may be writing the very files that would be put back.
+  if (isWriting()) return { ok: false, error: computerTexts().errors.waitForReply, state: snapshot(caller) }
   const result = rewindTo(conversation.id, repo.path, conversation.codingLog, boundedText(body.actionId, 80))
   // Even when it stops halfway, what was put back is marked in the record.
   saveConversation(conversation)

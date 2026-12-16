@@ -6,13 +6,6 @@ import { Sheet } from '../common/Sheet'
 const NONE: WeekAnswer = { here: false, off: false, denied: false, failed: false, cut: false, keys: [], items: [] }
 
 /**
- * The notes above the days: missing, off, refused, failed, or cut.
- *
- * @param answer - what the window returned, or null while it is still reading
- * @param texts - the week strings
- * @returns the lines to show
- */
-/**
  * The clock in front of a line. «All day» is only an all-day event.
  * A timed event on a middle day, and a reminder without a time, have no clock.
  *
@@ -26,6 +19,13 @@ function lineClock(item: WeekItem, allDay: string): string {
   return ''
 }
 
+/**
+ * The notes above the days: missing, off, refused, failed, or cut.
+ *
+ * @param answer - what the window returned, or null while it is still reading
+ * @param texts - the week strings
+ * @returns the lines to show
+ */
 function weekNotes(
   answer: WeekAnswer | null,
   texts: { loading: string; absent: string; off: string; denied: string; failed: string; cut: string }
