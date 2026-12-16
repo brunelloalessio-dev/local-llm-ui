@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.18.0 — 2026-12-16
 
 - **Barra laterale sul telefono:** la chat si allontana e lascia vedere il menu; segue il dito e basta un colpetto veloce per aprire o chiudere.
 - **Telefono più arioso:** un solo tasto per modo, modello, Web, ragionamento e piano; «Leggi» e «Riscrivi» dentro «Altro»; i suggerimenti della chat nuova su una riga; nella barra laterale automazioni, settimana e istruzioni come icone, e lo stato in fondo su una riga.

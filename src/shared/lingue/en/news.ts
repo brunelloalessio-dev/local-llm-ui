@@ -5,6 +5,21 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.18.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'On the phone the side bar follows your finger; search, share and Coding are in the ⋯ menu.'
+        },
+        { icon: 'search', text: 'Italian e-invoices are read, and Fioca does the sums on Excel and CSV files.' },
+        {
+          icon: 'bell',
+          text: '«Today» sits under a new chat, and the month’s deadlines go to Calendar in one click (Mac).'
+        },
+        { icon: 'steps', text: 'In Coding you can review every changed file, each with «Undo».' }
+      ]
+    },
+    {
       v: '2.17.0',
       lines: [
         { icon: 'bell', text: '«This week»: beside the automations, the events and reminders of the seven days.' },
