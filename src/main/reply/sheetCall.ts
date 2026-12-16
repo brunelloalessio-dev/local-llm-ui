@@ -142,8 +142,12 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
       function: { ...call.function, name: DOCUMENT_SEARCH_TOOL }
     })
     if (asked === 'stop') return false
-    if (asked === 'refused') project = []
-    if (asked === 'refused' && !attached.length) return true
+    if (asked === 'refused') {
+      project = []
+      if (!attached.length) return true
+      // ! One tool message per call: the refusal just written gives way to the answer on the attached files.
+      live.conversation.transcript.pop()
+    }
   }
   const { emit, conversation, draft } = live
   const words = computerTexts().activity
@@ -158,6 +162,9 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
-  conversation.transcript.push({ role: 'tool', tool_name: SHEET_TOOL, content: answer })
+  // ! A sum that may read the project's documents is marked as a search in them: it never goes to an online
+  // ! model. One on attached files only stays, since the model already has the file.
+  const marked = project.length ? DOCUMENT_SEARCH_TOOL : SHEET_TOOL
+  conversation.transcript.push({ role: 'tool', tool_name: marked, content: answer })
   return true
 }

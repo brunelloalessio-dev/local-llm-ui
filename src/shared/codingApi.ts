@@ -29,7 +29,7 @@ export type CodingApi = {
   /** Puts back, from the most recent, the files changed after a step; commands run stay done. */
   tornaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
   /** Every file the chat changed, from how it was before the chat to how it is now. */
-  modificheCoding: (conversationId: string) => Promise<{ files: CodingChange[] }>
+  modificheCoding: (conversationId: string) => Promise<{ files: CodingChange[]; error?: string }>
   /** Puts one of those files back as it was before the chat. */
   annullaFileCoding: (conversationId: string, path: string) => Promise<CodingResult>
   /** Only in the window: picks a folder with the dialog, or forgets a repository. */

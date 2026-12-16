@@ -9,6 +9,7 @@ export const chat: typeof model = {
   temporaryNote: 'Temporary chat: it is not saved and goes when you open another one or close Fioca.',
   temporaryTag: 'Temporary',
   privacy: {
+    telegramResults: 'The result of this automation also goes to your bot',
     saving: 'Saving',
     savingTemporary: 'Not saved: it goes when you leave',
     savingNormal: 'Stays in your chats',

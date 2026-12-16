@@ -129,12 +129,20 @@ export function unregisterQuickShortcut(): void {
   globalShortcut.unregisterAll()
 }
 
+/** How password managers mark a secret on the clipboard: the Mac's way, then the two of Windows. */
+const SECRET_MARKS = [
+  'org.nspasteboard.ConcealedType',
+  'ExcludeClipboardContentFromMonitorProcessing',
+  'CanIncludeInClipboardHistory'
+]
+
 /** What the small window asks of its own window, and of the clipboard. */
 export function registerQuickIpc(): void {
   ipcMain.on('quick:close', hideQuick)
   ipcMain.on('quick:size', (_event, height: unknown) => resizeQuick(height))
   // Read only for the small window, and only the moment it opens: nothing is sent without a click.
-  ipcMain.handle('quick:copied', async () =>
-    offeredCopy(await clipboard.readText(), await clipboard.has('org.nspasteboard.ConcealedType'))
-  )
+  ipcMain.handle('quick:copied', async () => {
+    const marks = await Promise.all(SECRET_MARKS.map(async (mark) => clipboard.has(mark)))
+    return offeredCopy(await clipboard.readText(), marks.some(Boolean))
+  })
 }

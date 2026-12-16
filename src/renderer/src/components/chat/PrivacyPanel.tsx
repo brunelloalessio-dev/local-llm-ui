@@ -11,7 +11,7 @@ import { useChatChoices, useOpenChat } from './conversation'
 export function PrivacyPanel() {
   const words = useLanguage().testi.chat.privacy
   const { external, calendarOn } = useChatChoices()
-  const { conversation } = useOpenChat()
+  const { conversation, toTelegram } = useOpenChat()
 
   const online = external !== null && !isHomeAddress(external)
   const model = !external ? words.stays : online ? words.goes(external) : words.home(external)
@@ -25,6 +25,7 @@ export function PrivacyPanel() {
     [words.web, conversation?.webSearch ? words.webOn : words.webOff, Boolean(conversation?.webSearch)]
   ]
   if (conversation?.telegramId) rows.push([words.telegram, words.telegramOn, true])
+  else if (toTelegram) rows.push([words.telegram, words.telegramResults, true])
   // The phone never learns whether the Calendar is on: the row is shown only in the window.
   if (window.lume.kind !== 'remote')
     rows.push([words.calendar, calendarOn ? words.calendarOn : words.calendarOff, false])

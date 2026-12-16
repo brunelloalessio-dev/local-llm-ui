@@ -55,3 +55,10 @@ test('a signed invoice is taken out of its envelope, in one piece or many, binar
     assert.equal(new TextDecoder().decode(p7mContent(envelope) ?? new Uint8Array()), xml)
   assert.equal(p7mContent(new TextEncoder().encode('not a signed file')), null)
 })
+
+test('a credit note is named as one, with nothing to pay', () => {
+  const note = new TextEncoder().encode(xml.replace('<Data>', '<TipoDocumento>TD04</TipoDocumento><Data>'))
+  const text = invoiceText(note, false, TESTI.it.allegati.invoice) ?? ''
+  assert.match(text, /Nota di credito/)
+  assert.doesNotMatch(text, /Da pagare/)
+})

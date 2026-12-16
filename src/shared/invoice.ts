@@ -9,6 +9,7 @@ import { xmlPieces } from './office/xml'
 /** The words of the summary, in the language of the screen. */
 export type InvoiceWords = {
   title: (number: string, date: string) => string
+  creditNote: (number: string, date: string) => string
   supplier: string
   customer: string
   vatNumber: string
@@ -93,14 +94,17 @@ function invoiceLines(body: Node, parties: string[], words: InvoiceWords): strin
   const taxable = sum('ImponibileImporto')
   const vat = sum('Imposta')
   const total = one(body, ...document, 'ImportoTotaleDocumento') || (rates.length ? (taxable + vat).toFixed(2) : '')
+  // TD04 is money coming back: nothing to pay, and it must not read as a cost.
+  const credit = one(body, ...document, 'TipoDocumento') === 'TD04'
+  const title = credit ? words.creditNote : words.title
   return [
-    words.title(one(body, ...document, 'Numero'), one(body, ...document, 'Data')),
+    title(one(body, ...document, 'Numero'), one(body, ...document, 'Data')),
     ...parties,
     ...(rows.length ? [`${words.lines}:`, ...rows] : []),
     `${words.taxable}: ${euro(rates.length ? taxable.toFixed(2) : '')}`,
     ...rates.map((rate) => `${words.vat} ${Number(one(rate, 'AliquotaIVA'))}%: ${euro(one(rate, 'Imposta'))}`),
     `${words.total}: ${euro(total)}`,
-    ...all(body, 'DatiPagamento', 'DettaglioPagamento').flatMap((payment) => {
+    ...(credit ? [] : all(body, 'DatiPagamento', 'DettaglioPagamento')).flatMap((payment) => {
       const date = one(payment, 'DataScadenzaPagamento')
       return date ? [`${words.due} ${date}: ${euro(one(payment, 'ImportoPagamento'))}`] : []
     })

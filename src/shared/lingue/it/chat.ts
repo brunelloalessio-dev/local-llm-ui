@@ -10,6 +10,7 @@ export const chat = {
   temporaryNote: 'Chat temporanea: non viene salvata e sparisce quando ne apri un’altra o chiudi Fioca.',
   temporaryTag: 'Temporanea',
   privacy: {
+    telegramResults: 'Il risultato di questa automazione va anche al tuo bot',
     saving: 'Salvataggio',
     savingTemporary: 'Non viene salvata: sparisce quando esci',
     savingNormal: 'Resta tra le tue chat',

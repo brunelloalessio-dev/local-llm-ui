@@ -166,8 +166,6 @@ export const isPrivateReading = (name: string | undefined): boolean =>
   name === 'cerca_ricordi' ||
   // The pieces of the project documents never go online either.
   name === 'cerca_documenti' ||
-  // A sum on a project document is a reading of it.
-  name === 'somma_colonne' ||
   isMcpName(name) ||
   isCodingName(name)
 

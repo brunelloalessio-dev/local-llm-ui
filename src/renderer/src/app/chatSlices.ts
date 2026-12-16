@@ -89,6 +89,7 @@ function openChatSlice(
     conversation: active
       ? { ...active, model: active.model || state.settings.defaultModel }
       : unsavedChat(composer.idleMode, settings.defaultModel, composer.idleSearch),
+    toTelegram: Boolean(active?.automationId && state.settings.telegramOn && state.settings.telegramAutomations),
     results: todayResults(state.conversations, new Date(), streaming?.conversationId),
     status,
     busy: streaming !== null || compacting,

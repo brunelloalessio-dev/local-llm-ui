@@ -1,6 +1,7 @@
 import { documentActionOf } from '../../../../shared/documentAction'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
+import { useCanSend } from './useCanSend'
 
 /**
  * The button under an attached document that writes and sends the usual request about it: add up a
@@ -11,13 +12,19 @@ import { useMessageBox } from '../chat/conversation'
 export function DocumentActionChip() {
   const { casella: labels } = useLanguage().testi
   const { draft, documents, onSend } = useMessageBox()
+  const canSend = useCanSend()
   const [first] = documents
   const action = first && documents.length === 1 ? documentActionOf(first.nome, first.testo) : null
   if (!action || draft.trim()) return null
   const words = labels.documentAction[action]
   return (
     <div className="px-3 pt-2">
-      <button type="button" onClick={() => onSend(words.request)} className="btn btn-outline">
+      <button
+        type="button"
+        disabled={!canSend}
+        onClick={() => onSend(words.request)}
+        className="btn btn-outline disabled:opacity-50"
+      >
         {words.button}
       </button>
     </div>

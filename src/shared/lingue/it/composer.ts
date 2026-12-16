@@ -91,6 +91,7 @@ export const allegati = {
   /** The lines written from an e-invoice. */
   invoice: {
     title: (number: string, date: string) => `Fattura elettronica n. ${number} del ${date}`,
+    creditNote: (number: string, date: string) => `Nota di credito (soldi a tuo favore) n. ${number} del ${date}`,
     supplier: 'Fornitore',
     customer: 'Cliente',
     vatNumber: 'P.IVA',

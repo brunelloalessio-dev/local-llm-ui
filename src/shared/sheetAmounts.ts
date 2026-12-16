@@ -6,6 +6,9 @@
 /** Headers of a column that holds money. */
 const MONEY_HEADER = /\b(importo|importi|totale|premio|canone|rata|costo|prezzo|euro|amount|total|price|cost|fee)\b|€/i
 
+/** A date, as Excel cells are written out or typed by hand. */
+const DATE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})/
+
 /** A cell as Excel stores a number. */
 const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/
 
@@ -24,10 +27,10 @@ export function markSheetAmounts(text: string): string {
     .map((line) => {
       if (line.startsWith('Foglio ')) money = []
       const cells = line.split('\t')
-      // A header: more than one cell, none a number, at least one that speaks of money.
+      // A header: more than one cell, no number or date, at least one that speaks of money.
       if (
         cells.length > 1 &&
-        !cells.some((cell) => PLAIN_NUMBER.test(cell)) &&
+        !cells.some((cell) => PLAIN_NUMBER.test(cell) || DATE.test(cell)) &&
         cells.some((c) => MONEY_HEADER.test(c))
       ) {
         money = cells.flatMap((cell, index) => (MONEY_HEADER.test(cell) ? [index] : []))

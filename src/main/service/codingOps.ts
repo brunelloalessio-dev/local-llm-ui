@@ -208,9 +208,13 @@ function undoFileStep(body: Record<string, unknown>, caller: Caller): Done {
  * The files the chat changed, for the review sheet.
  *
  * @param body - `conversationId`
+ * @param caller - who asks; another device needs the code
  * @returns one entry per file, none for a chat without a repository
  */
-function chatChanges(body: Record<string, unknown>) {
+function chatChanges(body: Record<string, unknown>, caller: Caller) {
+  // ! It shows what the files hold now, edits made by hand included: not for a device without the code.
+  const refused = changeRefused(caller)
+  if (refused) return { files: [], error: refused }
   const conversation = getConversation(boundedText(body.conversationId, 80))
   const repo = findRepo(conversation?.repoId)
   if (!conversation?.codingLog || !repo) return { files: [] }
@@ -270,7 +274,7 @@ export function codingOps(): Partial<Record<OperationName, Handler>> {
 
     tornaCoding: (body, caller) => rewindStep(body, caller),
 
-    modificheCoding: (body) => chatChanges(body),
+    modificheCoding: (body, caller) => chatChanges(body, caller),
 
     annullaFileCoding: (body, caller) => undoFileStep(body, caller)
   }

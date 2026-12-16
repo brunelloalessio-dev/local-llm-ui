@@ -23,3 +23,7 @@ test('nothing is guessed: two ends, two notices, a past day or one too far give 
   assert.deepEqual(due('Scadenza 15/09/2027. Preavviso di 60 giorni.'), [])
   assert.deepEqual(due('Preavviso di 60 giorni.'), [])
 })
+
+test('a right of withdrawal from the signature is no notice', () => {
+  assert.deepEqual(due('Scadenza 15/03/2027. Diritto di recesso entro 14 giorni dalla firma.'), [])
+})

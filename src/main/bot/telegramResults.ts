@@ -2,7 +2,7 @@
 import { externalDestination } from '../computerFiles'
 import { recordError } from '../errorLog'
 import { computerTexts } from '../language'
-import { getConversation, getSettings } from '../store'
+import { getConversation, getSettings, sortedConversations } from '../store'
 import { isPrivateReading } from '../../shared/calendar'
 import { splitReply, telegramIds } from '../../shared/telegram'
 import type { Automation } from '../../shared/automations'
@@ -30,7 +30,12 @@ export async function sendAutomationResult(automation: Automation, chatId: strin
   const answer = chat?.messages.at(-1)
   if (!ids.length || !chat || answer?.role !== 'assistant' || !answer.content.trim()) return
   if (await externalDestination(chat.model)) return
-  const hidden = Boolean(automation.folder) || chat.transcript.some((message) => isPrivateReading(message.tool_name))
+  // ! The earlier runs count too: their answers and notes travel into the next one.
+  const hidden =
+    Boolean(automation.folder) ||
+    [chat, ...sortedConversations().filter((other) => other.automationId && other.automationId === chat.automationId)]
+      .flatMap((run) => run.transcript)
+      .some((message) => isPrivateReading(message.tool_name))
   const words = computerTexts().telegram
   const text = hidden ? words.ready(chat.title) : `${chat.title}\n\n${answer.content}`
   const bot = api ?? telegramApi(settings.telegramToken)

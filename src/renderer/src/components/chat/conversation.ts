@@ -10,6 +10,8 @@ import type { EventPicks } from '../../../../shared/calendarChoice'
 export type OpenChat = {
   /** The open chat; before the first message the app passes an empty one with no id. */
   conversation: Conversation | null
+  /** The open chat is an automation's, and its result goes to the Telegram bot. */
+  toTelegram: boolean
   /** What the automations wrote today, for the new chat. */
   results: TodayResult[]
   /** State of the model server, null while unknown. */

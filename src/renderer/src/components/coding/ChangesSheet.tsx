@@ -22,7 +22,11 @@ export function ChangesSheet({ conversationId, onClose }: { conversationId: stri
   useEffect(() => {
     let live = true
     window.lume.modificheCoding(conversationId).then(
-      (result) => live && setFiles(result.files),
+      (result) => {
+        if (!live) return
+        if (result.error) setProblem(result.error)
+        else setFiles(result.files)
+      },
       (error: unknown) => live && setProblem(error instanceof Error ? error.message : String(error))
     )
     return () => {

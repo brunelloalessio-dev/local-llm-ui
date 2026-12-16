@@ -140,7 +140,12 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   let skipped = 0
   let totals = 0
   for (const cells of sheet.rows.slice(found.row + 1)) {
-    const line = plain(cells.join(' '))
+    // «2026-11» must find «15/11/2026», as a bank's CSV writes it.
+    const text = cells.join(' ')
+    const iso = [...text.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b/g)].map(
+      (date) => `${date[3]}-${date[2].padStart(2, '0')}-${date[1].padStart(2, '0')}`
+    )
+    const line = plain([text, ...iso].join(' '))
     if (!words.every((word) => line.includes(word))) continue
     if (isTotal(cells)) {
       totals++

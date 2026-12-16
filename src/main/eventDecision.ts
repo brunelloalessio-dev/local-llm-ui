@@ -180,6 +180,10 @@ function save(
     return closeRest && event.state === 'proposed' ? { ...event, state: 'dropped' } : event
   })
   if (!events.length) return { ok: true }
+  // ! The first event tells the card its kind: written as the other one, its lists swap with it.
+  const [first] = events
+  if (first.other && first.proposal.reminder !== target.calendarEvent?.proposal.reminder)
+    events[0] = { ...first, calendars: first.other.calendars, other: { calendars: first.calendars } }
   setEvents(target, events)
   saveConversation(fresh)
   return { ok: true }

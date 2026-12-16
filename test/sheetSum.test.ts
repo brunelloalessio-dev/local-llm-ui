@@ -50,3 +50,9 @@ test('hidden sheets and comments are not counted, and unknown columns list the o
   assert.equal(sheetColumns([file]), '«a.xlsx», foglio «A»: Voce | Importo')
   assert.equal(isSheetFile('contratto.pdf', 'testo'), false)
 })
+
+test('a month finds the dates of a bank CSV too', () => {
+  const file = { name: 'banca.csv', cut: false, text: 'Data;Importo\n15/11/2026;10\n02/12/2026;5\n' }
+  const [result] = sheetResults([file], { column: 'importo', operation: 'somma', contains: '2026-11' })
+  assert.equal(result.value, 10)
+})

@@ -89,6 +89,7 @@ export const casella: Testi['casella'] = {
 export const allegati: Testi['allegati'] = {
   invoice: {
     title: (number: string, date: string) => `E-invoice no. ${number} of ${date}`,
+    creditNote: (number: string, date: string) => `Credit note (money owed to you) no. ${number} of ${date}`,
     supplier: 'Supplier',
     customer: 'Customer',
     vatNumber: 'VAT no.',

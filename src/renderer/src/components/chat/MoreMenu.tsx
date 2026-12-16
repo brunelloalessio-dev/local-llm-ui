@@ -13,7 +13,7 @@ import { useFind } from './useFindInChat'
 /**
  * The «⋯» of the bar above a chat, with the actions that are not needed every day: share, temporary
  * chat, what stays on the computer. On the phone it also holds the search, on the computer the
- * Coding half of the sidebar. A dot says that something of this chat leaves for the internet.
+ * Coding half of the sidebar. A dot says that something of this chat leaves for the internet: the model, or an automation's result.
  *
  * @param props.onShare shares the whole chat
  * @param props.phone true in the phone's bar
@@ -22,13 +22,13 @@ import { useFind } from './useFindInChat'
 export function MoreMenu({ onShare, phone = false }: { onShare: () => void; phone?: boolean }) {
   const all = useLanguage().testi
   const labels = all.chat
-  const { conversation, busy } = useOpenChat()
+  const { conversation, busy, toTelegram } = useOpenChat()
   const { external } = useChatChoices()
   const { onNewTemporary } = useChatCommands()
   const { setOpen: setFindOpen } = useFind()
   const coding = useCodingView()
   const { open, setOpen, box } = usePopover()
-  const online = external !== null && !isHomeAddress(external)
+  const online = (external !== null && !isHomeAddress(external)) || toTelegram
   return (
     <div ref={box} className="app-no-drag relative">
       <DropdownMenu.Root>

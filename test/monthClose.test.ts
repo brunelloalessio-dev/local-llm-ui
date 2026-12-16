@@ -124,3 +124,9 @@ test('the bare numbers of a money column in Excel are sums', () => {
   const [row] = monthCloseRows([sheet], now, TESTI.it.automations.monthClose)
   assert.equal(row.amount, '€ 84.30')
 })
+
+test('a row with a date and no number is not taken for a new header', () => {
+  const text = 'Foglio «A»\nVoce\tImporto\tScadenza\nRata mutuo\t\t2026-12-15\nLuce\t84.3\t2026-12-20'
+  const rows = monthCloseRows([doc('Spese.xlsx', text)], now, TESTI.it.automations.monthClose)
+  assert.equal(rows.at(-1)?.amount, '€ 84.30')
+})

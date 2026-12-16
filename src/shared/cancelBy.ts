@@ -37,6 +37,10 @@ const NOTICE_FORMS = [
   new RegExp(`\\b${COUNT}[\\s-]+${UNIT}['’]?\\s+(?:written )?notice\\b`, 'gi')
 ]
 
+/** «entro 14 giorni dalla firma» is a right of withdrawal from the start, not a notice before the end. */
+const FROM_START =
+  /^[^.\n]{0,30}?\b(?:dalla (?:firma|sottoscrizione|consegna|stipula|conclusione|ricezione|data (?:di acquisto|del contratto))|dall['’]acquisto|(?:from|of|after) (?:signing|signature|delivery|purchase|receipt))\b/i
+
 /** A sentence with one of these says when the contract ends. */
 const END_WORDS = /\b(scadenza|scade|scadr[àa]|termina|rinnovo|expires?|expiry|ends|renewal)\b/i
 
@@ -54,6 +58,7 @@ function noticesIn(text: string): Notice[] {
   for (const form of NOTICE_FORMS)
     for (const match of text.matchAll(form)) {
       const count = WORDS[match[1].toLowerCase()] ?? Number(match[1])
+      if (FROM_START.test(text.slice((match.index ?? 0) + match[0].length))) continue
       const months = /^(mes|month)/i.test(match[2])
       if (count > 0) found.set(`${count}-${months}`, { count, months, label: `${count} ${match[2]}` })
     }
