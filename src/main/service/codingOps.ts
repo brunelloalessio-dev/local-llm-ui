@@ -167,7 +167,12 @@ function rewindStep(body: Record<string, unknown>, caller: Caller): Done {
   // Even when it stops halfway, what was put back is marked in the record.
   saveConversation(conversation)
   if (result.ok) return { ok: true, state: snapshot(caller) }
-  const error = result.why === 'nothing' ? texts.log.nothingLater : texts.log.stopped(result.at, result.left)
+  const error =
+    result.why === 'nothing'
+      ? texts.log.nothingLater
+      : result.why === 'path'
+        ? texts.errors.path
+        : texts.log.stopped(result.at, result.left)
   return { ok: false, error, state: snapshot(caller) }
 }
 

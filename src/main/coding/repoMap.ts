@@ -1,6 +1,7 @@
 // Builds the repository map for `mappa_repo` and keeps it per repository until git says something changed.
 import { createHash } from 'crypto'
-import { lstatSync, readFileSync, statSync } from 'fs'
+import { lstatSync, statSync } from 'fs'
+import { readFile } from 'fs/promises'
 import { join } from 'path'
 import {
   REPO_MAP_CACHE_MAX,
@@ -71,7 +72,8 @@ async function readRepo(repo: string): Promise<RankedSymbol[]> {
       const info = lstatSync(full)
       if (!info.isFile() || info.size > REPO_MAP_FILE_BYTES_MAX) continue
       if ((total += info.size) > REPO_MAP_TOTAL_BYTES_MAX) break
-      const text = readFileSync(full, 'utf8')
+      // Read without blocking: the same process serves the phone and the other replies.
+      const text = await readFile(full, 'utf8')
       symbols.push(...symbolsOf(file, text))
       names.set(file, identifiersOf(text))
     } catch {

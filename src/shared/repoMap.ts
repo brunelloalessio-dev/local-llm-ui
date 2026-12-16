@@ -21,6 +21,8 @@ export type RepoSymbol = {
 /** A declaration with the number of other files that name it. */
 export type RankedSymbol = RepoSymbol & { refs: number }
 
+/** Characters of a line the patterns look at. */
+const LINE_MAX = 500
 /** Longest signature kept, in characters. */
 const SIGNATURE_MAX = 160
 /** Shorter names are too common to count as a use of that declaration. */
@@ -74,7 +76,9 @@ export function symbolsOf(file: string, text: string): RepoSymbol[] {
   let inClass = false
   let classExported = false
   let indent: string | null = null
-  for (const [index, line] of text.split('\n').entries()) {
+  // * A line is cut before the patterns: a very long one (generated code) cannot slow them down.
+  for (const [index, whole] of text.split('\n').entries()) {
+    const line = whole.slice(0, LINE_MAX)
     const add = (name: string, member: boolean, exported: boolean) =>
       found.push({ file, name, line: index + 1, signature: signatureOf(line), member, exported })
     if (script ? line.startsWith('}') : /^\S/.test(line)) inClass = false

@@ -50,7 +50,8 @@ ipcMain.handle('coding:instructions', (_event, id: unknown) => {
 // ! The file is read again here: the notes are what is on disk, never a text sent by the page.
 ipcMain.handle('coding:use-instructions', (_event, id: unknown) => {
   const repo = findRepo(id)
-  const found = repo && readRepoInstructions(repo.path)
+  // ! Only over empty notes, as the sheet offers it: notes the person wrote are never replaced from here.
+  const found = repo && !repo.notes && readRepoInstructions(repo.path)
   if (!repo || !found || !setRepoSettings(repo.id, { notes: found.text, check: repo.check ?? '' })) return false
   publish({ type: 'cambiato' })
   return true

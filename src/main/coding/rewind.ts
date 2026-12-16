@@ -27,6 +27,23 @@ function confined(repoPath: string, target: string): { full: string } | null {
 }
 
 /**
+ * Undoes one step, turning a copy that cannot be read or a file that cannot be written into «gone», so
+ * the steps already put back are still marked and saved.
+ *
+ * @param conversationId - the chat, for the copies
+ * @param full - the confined path
+ * @param step - the step to undo
+ * @returns what `undoChange` says, or `gone` when it failed
+ */
+function safeUndo(conversationId: string, full: string, step: CodingAction): 'ok' | 'changed' | 'gone' {
+  try {
+    return undoChange(conversationId, full, step.backup ?? '', step.after ?? '')
+  } catch {
+    return 'gone'
+  }
+}
+
+/**
  * Undoes, from the most recent, every file step after the chosen one. It stops at the first file that
  * cannot be put back, so nothing older is undone over a file someone changed since.
  * The steps undone are marked `undone` in the record; the caller saves the chat.
@@ -48,7 +65,7 @@ export function rewindTo(
   for (const [index, step] of plan.steps.entries()) {
     // ! The path is confined again: the record names a file, never where to write.
     const place = confined(repoPath, step.target)
-    const result = place ? undoChange(conversationId, place.full, step.backup ?? '', step.after ?? '') : 'path'
+    const result = place ? safeUndo(conversationId, place.full, step) : 'path'
     if (result !== 'ok') {
       const left = [...new Set(plan.steps.slice(index).map((item) => item.target))]
       return { ok: false, why: result, at: step.target, left }

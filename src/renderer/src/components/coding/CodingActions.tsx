@@ -6,7 +6,8 @@ import { rewindPlan } from '../../../../shared/codingRewind'
 import { useLanguage } from '../../language'
 import { useCoding } from './codingState'
 import { Hint } from '../common/Hint'
-import { CodingLogRow, stepLine } from './CodingLogRow'
+import { CodingLogRow } from './CodingLogRow'
+import { stepLine } from './stepLine'
 import { RewindConfirm } from './RewindConfirm'
 
 /**
@@ -37,7 +38,6 @@ export function CodingActions({ conversationId, log }: { conversationId: string;
           <button
             type="button"
             aria-label={words.log.title}
-
             className="app-no-drag press grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/10"
           >
             <History size={17} />

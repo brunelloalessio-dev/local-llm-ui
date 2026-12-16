@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
+import { app } from 'electron'
 import type { CodingAction } from '../src/shared/coding'
 import { rewindPlan } from '../src/shared/codingRewind'
 import { changeFile } from '../src/main/coding/files'
@@ -139,4 +140,18 @@ test('a record that points outside the repository is not followed', () => {
   const result = rewindTo('outside', repo, [first, later], first.id)
   assert.deepEqual(result, { ok: false, why: 'path', at: '../elsewhere.txt', left: ['../elsewhere.txt'] })
   assert.equal(rewindTo('outside', join(root, 'gone'), [first, later], first.id).ok, false)
+})
+
+test('a copy that cannot be read stops the rewind, and what was put back stays marked', () => {
+  const repo = makeRepo('broken')
+  const first = step('broken', repo, 'c.md', 'c1\n')
+  const log = [first, step('broken', repo, 'src/a.ts', 'a1\n'), step('broken', repo, 'src/b.ts', 'b1\n')]
+  writeFileSync(join(app.getPath('userData'), 'coding-backups', 'broken', log[1].backup ?? ''), '{not json')
+  const result = rewindTo('broken', repo, log, first.id)
+  assert.deepEqual(result, { ok: false, why: 'gone', at: 'src/a.ts', left: ['src/a.ts'] })
+  assert.equal(text(repo, 'src/b.ts'), 'b0\n')
+  assert.deepEqual(
+    log.map((action) => Boolean(action.undone)),
+    [false, false, true]
+  )
 })

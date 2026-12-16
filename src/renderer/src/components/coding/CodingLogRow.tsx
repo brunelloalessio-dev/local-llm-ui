@@ -3,22 +3,7 @@ import type { CodingAction } from '../../../../shared/coding'
 import { rewindPlan } from '../../../../shared/codingRewind'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
-
-/**
- * The line of one step of the record, as the log shows it.
- *
- * @param steps - the words of the steps
- * @param action - the step
- * @returns for example «Edited src/a.ts»
- */
-export function stepLine(
-  steps: ReturnType<typeof useLanguage>['testi']['coding']['steps'],
-  action: CodingAction
-): string {
-  if (action.kind === 'command') return action.ok ? steps.command(action.target) : steps.failed(action.target)
-  if (action.kind === 'delete') return steps.delete(action.target)
-  return action.kind === 'edit' ? steps.edit(action.target) : steps.write(action.target)
-}
+import { stepLine } from './stepLine'
 
 /**
  * One step of the coding log: what it did, when and from where, «Undo» for a file step that can be put
