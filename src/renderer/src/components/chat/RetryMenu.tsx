@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { TOOL } from './ToolbarMenu'
 import { usePopover } from '../common/usePopover'
 
 /**
@@ -16,14 +17,9 @@ export function RetryMenu() {
   const { open, setOpen, box } = usePopover()
   const models = status?.models ?? []
   const others = models.filter((name) => name !== conversation?.model)
-  const button = 'border border-white/20 bg-white/10 min-h-9 px-3 text-sm text-white hover:bg-white/15'
   return (
     <div ref={box} className="relative flex">
-      <button
-        type="button"
-        onClick={() => onRetryLast()}
-        className={`${button} ${others.length ? 'rounded-l-full border-r-0' : 'rounded-full'}`}
-      >
+      <button type="button" onClick={() => onRetryLast()} className={TOOL}>
         {labels.retry}
       </button>
       {others.length > 0 && (
@@ -33,7 +29,7 @@ export function RetryMenu() {
             aria-label={labels.retryWith}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
-            className={`${button} rounded-r-full px-2`}
+            className={`${TOOL} -ml-1.5 px-2`}
           >
             <ChevronDown size={14} />
           </button>

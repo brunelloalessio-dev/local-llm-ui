@@ -3,16 +3,20 @@ import { copyText } from './share'
 import { moreItems } from './moreItems'
 import { RetryMenu } from './RetryMenu'
 import { RewriteChips } from './RewriteChips'
-import { CHIP, ToolbarMenu } from './ToolbarMenu'
+import { TOOL, ToolbarMenu } from './ToolbarMenu'
 import { useAnswer } from './answerView'
 import { useChatCommands } from './conversation'
 import { rewriteItems } from './rewriteItems'
 
-/** The most used chips stand out from the others. */
-const STRONG = 'bg-white/10 text-white'
+/**
+ * On a computer the buttons of an old answer show when the pointer is over it or the focus is
+ * inside; the last answer of the chat keeps them, and a phone always shows them (it has no pointer to hover).
+ */
+const HIDDEN_UNTIL_HOVER =
+  '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/answer:opacity-100 focus-within:opacity-100'
 
 /**
- * Under a finished answer: Copy and Retry stand out, Read aloud on the last one, then the three ways to redo the last one
+ * Under a finished answer: Copy, Read aloud on the last one, then the three ways to redo the last one
  * (shorter, simpler, translated) and a menu with what is used less, grouped (share and export, vote, this chat).
  *
  * @returns the chips, or nothing while the answer is being written or it is empty
@@ -32,10 +36,12 @@ export function AnswerToolbar() {
   if (phone && canRetry && latest) others.unshift({ label: labels.rewrite, items: rewriteItems(labels, onRewriteLast) })
   if (phone && canRead) others.unshift({ label: readLabel, onPick: read })
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+    <div
+      className={`mt-2 flex flex-wrap items-center gap-1.5 transition-opacity ${canRetry ? '' : HIDDEN_UNTIL_HOVER}`}
+    >
       <button
         type="button"
-        className={`${CHIP} ${STRONG}`}
+        className={TOOL}
         onClick={() => {
           if (!copyText(shown.content)) return
           setCopied(true)
@@ -44,7 +50,7 @@ export function AnswerToolbar() {
         {copied ? labels.copied : labels.copy}
       </button>
       {!phone && canRead && (
-        <button type="button" className={CHIP} onClick={read}>
+        <button type="button" className={TOOL} onClick={read}>
           {readLabel}
         </button>
       )}

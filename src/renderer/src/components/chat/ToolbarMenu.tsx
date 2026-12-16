@@ -15,6 +15,9 @@ export type ToolbarItem =
 /** The look of the round chips of the toolbar. */
 export const CHIP = 'btn btn-outline'
 
+/** The look of the buttons under an answer: all alike, quiet, with no frame. */
+export const TOOL = 'btn btn-ghost'
+
 /** Height of one line of the menu, and the room kept for the bar at the top of the window. */
 const LINE_PX = 36
 const TOP_BAR_PX = 64
@@ -56,7 +59,7 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
           setPath([])
           setOpen((value) => !value)
         }}
-        className={`${CHIP} flex items-center gap-1`}
+        className={`${TOOL} flex items-center gap-1`}
       >
         {label}
         <ChevronDown size={12} aria-hidden="true" />
