@@ -166,8 +166,9 @@ export function diagnosticFor(repo: string, file: string, python: string): Diagn
     // ! --incremental false: no .tsbuildinfo is written into the repository by a check the user did not ask for.
     if (tsc && config) return { command: `${tsc} --noEmit --pretty false --incremental false -p ${config}`, file: path }
     const eslint = javascript && usesEslint(repo) ? ownTool(repo, 'eslint') : null
-    // * `unix` writes one `path:line:column: message` per problem, which `onlyFile` reads like `tsc`'s.
-    return eslint ? { command: `${eslint} --no-color --format unix ${path}`, file: path } : null
+    // ! `stylish`, the one formatter every eslint since 7 still has (9 dropped `unix` and `compact`):
+    // ! the full path on a line, then one indented `line:column  error  message` per problem.
+    return eslint ? { command: `${eslint} --no-color --format stylish ${path}`, file: path } : null
   }
   if (path.endsWith('.py') && /^[\w@+./\\: -]+$/.test(python)) {
     if (usesMypy(repo))
@@ -193,6 +194,14 @@ export function onlyFile(output: string, file: string): string {
   let others = 0
   let inMine = false
   for (const line of lines) {
+    // eslint's `stylish` names a file on a line of its own and lists its problems indented under it.
+    const heading = /^(\S.*\.[cm]?[jt]sx?)$/.exec(line.trimEnd())
+    if (heading) {
+      const name = heading[1].replace(/\\/g, '/')
+      inMine = name === file || name.endsWith(`/${file}`)
+      if (inMine) mine.push(line)
+      continue
+    }
     const start = /^(\S[^\s:(]*)(?:\(\d+,\d+\)|:\d+)/.exec(line)
     if (start) {
       // `eslint` writes the full path, `tsc` the one from the root.
@@ -201,7 +210,8 @@ export function onlyFile(output: string, file: string): string {
       if (inMine) mine.push(line)
       else others += 1
     } else if (inMine && /^\s/.test(line)) mine.push(line)
-    else if (!start && !/^\s/.test(line)) inMine = false
+    else if (/^\s+\d+:\d+\s/.test(line)) others += 1
+    else if (!/^\s/.test(line)) inMine = false
   }
   const rest = others
     ? `\n${others} errori in altri file: se hai cambiato una firma, controllali con il comando del progetto.`

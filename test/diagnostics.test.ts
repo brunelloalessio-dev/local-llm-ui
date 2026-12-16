@@ -85,7 +85,7 @@ test('JavaScript: the repository’s tsc when its config checks it, otherwise it
     writeFileSync(bin('eslint'), '')
     assert.match(
       diagnosticFor(root, 'src/a.js', 'python3')!.command,
-      /eslint(\.cmd)? --no-color --format unix src\/a\.js$/
+      /eslint(\.cmd)? --no-color --format stylish src\/a\.js$/
     )
     writeFileSync(join(root, 'jsconfig.json'), '{ "compilerOptions": { "checkJs": true } }')
     assert.match(diagnosticFor(root, 'src/a.js', 'python3')!.command, /tsc(\.cmd)? .* -p jsconfig\.json$/)
@@ -94,6 +94,33 @@ test('JavaScript: the repository’s tsc when its config checks it, otherwise it
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('eslint’s stylish output: the problems under the changed file, the others counted', () => {
+  const output = [
+    '',
+    '/home/me/my app/src/a.js',
+    "  3:7  error  'x' is assigned a value but never used  no-unused-vars",
+    '  5:1  error  Unexpected var                          no-var',
+    '',
+    'C:\\work\\app\\src\\b.js',
+    '  1:1  error  Unexpected var  no-var',
+    '',
+    '✖ 3 problems (3 errors, 0 warnings)'
+  ].join('\n')
+  assert.equal(
+    onlyFile(output, 'src/a.js'),
+    [
+      '/home/me/my app/src/a.js',
+      "  3:7  error  'x' is assigned a value but never used  no-unused-vars",
+      '  5:1  error  Unexpected var                          no-var',
+      '1 errori in altri file: se hai cambiato una firma, controllali con il comando del progetto.'
+    ].join('\n')
+  )
+  assert.match(
+    onlyFile(output, 'src/b.js'),
+    /^C:.*b\.js\n {2}1:1 {2}error {2}Unexpected var {2}no-var\n2 errori in altri file/
+  )
 })
 
 test('the errors eslint writes with the full path count as the changed file', () => {

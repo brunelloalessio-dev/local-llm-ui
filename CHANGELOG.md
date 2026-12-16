@@ -8,6 +8,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Coding, «Torna a qui»:** nel registro delle azioni, accanto a un passo, rimette in un colpo com'erano i file cambiati dopo, dal più recente; dice prima quali file tornano e quali comandi non si annullano, e si ferma su un file che hai cambiato tu.
 - **Coding, mappa della repo:** il modello può chiedere una mappa corta della repo, con le funzioni e le classi più usate dei file TypeScript, JavaScript e Python, così apre meno file per capire dove guardare.
 - **Fioca in inglese:** la scritta sotto il nome nella schermata di avvio della finestra e il primo progetto di un'installazione nuova («Personal») ora sono in inglese.
+- **Coding, errori JavaScript con ESLint 9:** il controllo dopo una modifica funziona anche con l'ESLint di oggi; prima falliva sempre, perché chiedeva un formato che ESLint 9 non ha più.
 
 ## 2.16.0 — 2026-12-16
 
