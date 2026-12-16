@@ -153,8 +153,10 @@ const stamp = (wall: Wall): string =>
  * @returns Minutes since midnight; 24:00 is 1440.
  * @throws InvalidDate If it is not a time.
  */
-function parseTime(value: unknown, name: string): number {
-  const match = /^(\d{1,2})(?:[:.hH](\d{2}))?$/.exec(String(value ?? '').trim())
+function parseTime(value: unknown, name: string, dot = true): number {
+  const match = (dot ? /^(\d{1,2})(?:[:.hH](\d{2}))?$/ : /^(\d{1,2})(?:[:hH](\d{2}))?$/).exec(
+    String(value ?? '').trim()
+  )
   const hours = Number(match?.[1])
   const minutes = Number(match?.[2] ?? 0)
   if (!match || minutes > 59 || hours > 24 || (hours === 24 && minutes > 0))
@@ -186,6 +188,7 @@ function zoneConversion(args: Record<string, unknown>, now: Date, home: string):
   let note = ''
   if (args.ora !== undefined && args.ora !== null && args.ora !== '') {
     const minutes = parseTime(args.ora, 'ora')
+    if (minutes >= 24 * 60) throw new InvalidDate('«ora» va da 00:00 a 23:59.')
     // Without a day, «today» is the day it is now in the zone the time is given in.
     const here = wallAt(from, now.getTime())
     const day =
@@ -233,7 +236,7 @@ function hours(args: Record<string, unknown>, now: Date): DateAnswer {
     const total = args.durate.reduce<number>((sum, item) => {
       // A plain number is hours; 1:45 and 1h45 are hours and minutes.
       const text = String(item ?? '').trim()
-      return sum + (/^\d+$/.test(text) ? Number(text) * 60 : parseTime(text, 'durate'))
+      return sum + (/^\d+$/.test(text) ? Number(text) * 60 : parseTime(text, 'durate', false))
     }, 0)
     return { ...span(total), voci: args.durate.length }
   }
@@ -242,7 +245,7 @@ function hours(args: Record<string, unknown>, now: Date): DateAnswer {
   const end = parseTime(args.a, 'a')
   const pause = args.pausa_minuti === undefined ? 0 : Number(args.pausa_minuti)
   if (!Number.isInteger(pause) || pause < 0 || pause > EXACT_PAUSE_MINUTES_MAX)
-    throw new InvalidDate('«pausa_minuti» deve essere un numero intero di minuti, da 0 a 1440.')
+    throw new InvalidDate(`«pausa_minuti» deve essere un numero intero di minuti, da 0 a ${EXACT_PAUSE_MINUTES_MAX}.`)
   const overnight = end < start
   const total = end - start + (overnight ? 24 * 60 : 0) - pause
   if (total < 0) throw new InvalidDate('La pausa è più lunga del tempo tra i due orari.')

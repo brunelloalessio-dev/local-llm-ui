@@ -35,7 +35,7 @@ test('English numbers: hyphens and «and» after the hundreds', () => {
   assert.equal(englishWords(21), 'twenty-one')
   assert.equal(englishWords(100), 'one hundred')
   assert.equal(englishWords(1234), 'one thousand two hundred and thirty-four')
-  assert.equal(englishWords(1_000_005), 'one million five')
+  assert.equal(englishWords(1_000_005), 'one million and five')
   assert.equal(englishWords(2_500_000_000), 'two billion five hundred million')
 })
 
@@ -124,4 +124,13 @@ test('a tool call writes a number in letters for the model and the screen', () =
   assert.match(JSON.parse(run.risposta).lettere, /duecentocinquanta euro/)
   assert.equal(run.trace.failed, undefined)
   assert.equal(runExactTool('controlla_formato', { tipo: 'numero_in_lettere', testo: 'x' }, today).trace.failed, true)
+})
+
+test('thousands ending in three, a decimal starting with zero, and «and» before the last digits', () => {
+  assert.equal(italianWords(23000), 'ventitremila')
+  assert.equal(italianWords(123000), 'centoventitremila')
+  assert.equal(italianWords(23003), 'ventitremilatre')
+  assert.equal(letters('0,500'), 'zero virgola cinquecento')
+  assert.equal(englishWords(1050), 'one thousand and fifty')
+  assert.equal(englishWords(1234), 'one thousand two hundred and thirty-four')
 })

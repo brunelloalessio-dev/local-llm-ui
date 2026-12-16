@@ -93,3 +93,9 @@ test('the old operations still go through the same entry point, and a tool call 
   assert.equal(JSON.parse(run.risposta).ore_e_minuti, '4 ore e 30 minuti')
   assert.match(run.trace.label, /ore/)
 })
+
+test('24:00 is the end of a day for hours but not a time of the day, and a decimal point is not a duration', () => {
+  assert.equal(ask({ operazione: 'ore', da: '9:00', a: '24:00' }).ore_e_minuti, '15 ore')
+  assert.ok('errore' in ask({ operazione: 'fuso', ora: '24:00', da_fuso: 'Europe/London' }))
+  assert.ok('errore' in ask({ operazione: 'ore', durate: ['1.50'] }))
+})

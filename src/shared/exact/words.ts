@@ -94,7 +94,7 @@ export function italianWords(n: number): string {
   if (billions) parts.push(billions === 1 ? 'un miliardo' : `${italianWords(billions)} miliardi`)
   if (millions) parts.push(millions === 1 ? 'un milione' : `${italianWords(millions)} milioni`)
   const small =
-    (thousands === 0 ? '' : thousands === 1 ? 'mille' : `${italianBelow1000(thousands)}mila`) +
+    (thousands === 0 ? '' : thousands === 1 ? 'mille' : `${italianBelow1000(thousands).replace(/tré$/, 'tre')}mila`) +
     (rest ? italianBelow1000(rest) : '')
   if (small) parts.push(small)
   return parts.join(' ')
@@ -133,7 +133,9 @@ export function englishWords(n: number): string {
     const rest = left % 100
     const head = hundreds ? `${EN_UNITS[hundreds]} hundred` : ''
     const tail = rest ? englishBelow100(rest) : ''
-    parts.push(head && tail ? `${head} and ${tail}` : head || tail)
+    // «and» also joins a last two digits to the thousands before them: «one thousand and fifty».
+    const joined = head && tail ? `${head} and ${tail}` : head || (parts.length && tail ? `and ${tail}` : tail)
+    parts.push(joined)
   }
   return parts.join(' ')
 }
@@ -153,8 +155,10 @@ function parseNumber(text: string): Parsed | { error: string } {
   const match = /^([-−+]?)(\d[\d.,]*)$/.exec(source)
   if (!match) return { error: 'Scrivi il numero con le sole cifre, per esempio 1234.56 oppure 1.234,56.' }
   const [, sign, body] = match
-  const italian = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(body)
-  const english = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(body)
+  // «0,500» and «0.500» are a decimal, not 500.
+  const zeroStart = /^0[.,]\d+$/.test(body)
+  const italian = !zeroStart && /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(body)
+  const english = !zeroStart && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(body)
   const plain = /^\d+([.,]\d+)?$/.exec(body)
   let integer: string
   let decimals = ''
@@ -207,8 +211,7 @@ export function numberInWords(value: unknown, language: unknown, euro: unknown):
     return { errore: '«lingua» deve essere it o en.' }
   const parsed = parseNumber(isText(value) ? value : typeof value === 'number' ? String(value) : '')
   if ('error' in parsed) return { errore: parsed.error }
-  if (parsed.integer.length > 12 || Number(parsed.integer) > EXACT_WORDS_MAX)
-    return { errore: 'Numero troppo grande: arrivo a 999 miliardi.' }
+  if (Number(parsed.integer) > EXACT_WORDS_MAX) return { errore: 'Numero troppo grande: arrivo a 999 miliardi.' }
   const asMoney = euro === true || euro === 'true'
   const sign = parsed.negative ? (english ? 'minus ' : 'meno ') : ''
   const answer: WordsAnswer = {
