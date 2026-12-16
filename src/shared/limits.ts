@@ -146,6 +146,8 @@ export const CALENDAR_MAX_EVENTS = 60
 export const EVENT_OVERLAPS_MAX = 3
 /** Most events, or reminders, one answer can propose on its card: «dentist and gym» fits, a whole agenda does not. */
 export const EVENTS_PER_CARD_MAX = 5
+/** Lines of «Today» shown before «and N more». */
+export const TODAY_LINES_SHOWN = 5
 /** Most lines of an e-invoice written out, and how deep a signed envelope is read. */
 export const INVOICE_LINES_MAX = 200
 export const P7M_DEPTH_MAX = 40

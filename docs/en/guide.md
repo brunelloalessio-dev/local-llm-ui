@@ -348,6 +348,8 @@ The address `fioca://ask?text=…` opens Fioca with the question already written
 
 **Asking about selected text (Mac).** In Settings › General turn on **“Ask Fioca” in the Services menu**. Then, in any app, select some text, right-click › Services › **Chiedi a Fioca**: Fioca opens with the text written, for you to send. Turning the switch off removes the entry.
 
+**Today.** A new chat shows today’s appointments and reminders (on the Mac, with Calendar or Reminders on) and what the automations wrote today: a click opens their chat. On the phone only the automations appear. No model is involved.
+
 **The quick window.** With **⌥Space** (on Windows **Ctrl+Alt+Space**), from any app, a bar appears in the middle of the screen: type, Enter sends, and the answer scrolls below. **⌘Enter** opens that chat in the big window, **Esc** closes, and a click outside puts it away too. The question becomes a new chat, in the base project. It also opens with `fioca://rapida`. On the Mac there is an icon in the menu bar too, with “Ask Fioca” and “New chat”. You can change the keys in Settings › General (**Quick window shortcut**, or “None”). If another app already uses the same keys, Fioca leaves them to that app: pick others. If you have copied some text, its beginning shows under the field with **Summarize** and **Translate**; typing hides the row.
 
 When an answer written from the window takes **more than 20 seconds** and the window is not in front, a notification arrives: tap it to open the chat. It does not arrive from the phone or for automations (those have their own).

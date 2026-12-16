@@ -2,6 +2,7 @@
 import type { chat as model } from '../it/chat'
 
 export const chat: typeof model = {
+  today: { title: 'Today', more: (count: number) => `and ${count} more` },
   unchecked: (list) => `Not found in the document: ${list}`,
   temporaryNote: 'Temporary chat: it is not saved and goes when you open another one or close Fioca.',
   temporaryTag: 'Temporary',

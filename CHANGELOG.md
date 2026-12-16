@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **La pagina «Oggi»:** sotto la chat nuova, gli appuntamenti e i promemoria di oggi (con il Calendario acceso, sul Mac) e le risposte delle automazioni di oggi, che si aprono con un clic. Senza modello.
 - **Fatture elettroniche:** allega l’XML (anche firmato, `.p7m`) e nel documento ci sono fornitore, righe, imponibile, IVA, totale e scadenza, con i numeri del file. La firma non viene verificata.
 - **Ultimo giorno per disdire:** se un documento del progetto dice una scadenza e un preavviso («disdetta con 60 giorni»), la Chiusura del mese calcola l’ultimo giorno utile e lo mette nella tabella e nella scheda dei promemoria. Con più scadenze o più preavvisi nello stesso documento non indovina.
 - **Coding, la riga sopra la risposta** dice cosa ha fatto, non più «Ho fatto i conti» dopo una scrittura o un comando.

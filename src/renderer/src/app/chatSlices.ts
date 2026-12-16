@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { todayResults } from '../../../shared/today'
 import { useLatest } from './useLatest'
 import { eventsOf } from '../../../shared/eventList'
 import type { AutomationProposal } from '../../../shared/automationProposal'
@@ -88,6 +89,7 @@ function openChatSlice(
     conversation: active
       ? { ...active, model: active.model || state.settings.defaultModel }
       : unsavedChat(composer.idleMode, settings.defaultModel, composer.idleSearch),
+    results: todayResults(state.conversations, new Date(), streaming?.conversationId),
     status,
     busy: streaming !== null || compacting,
     activity: compacting || (streaming && streaming.conversationId === (active?.id ?? '')) ? activity : '',
@@ -184,6 +186,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onBranch: (messageId) => {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
+    onOpenChat: (id) => void app.mutate(() => window.lume.setActive(id), true),
     onContinue: (messageId) => void app.continueFrom(messageId),
     onFollowUp: (text) => void app.send(text, undefined, [], null),
     onQuote: (text) => void app.send(text, undefined, [], null),

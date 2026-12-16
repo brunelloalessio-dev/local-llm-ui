@@ -3,12 +3,15 @@
 import { createContext, useContext, type Context } from 'react'
 import type { RevisionDecision } from '../../../../shared/revision'
 import type { Attachment, Conversation, OllamaStatus, Rewrite, UiMessage } from '../../../../shared/types'
+import type { TodayResult } from '../../../../shared/today'
 import type { EventPicks } from '../../../../shared/calendarChoice'
 
 /** The open chat and what the model is doing in it. */
 export type OpenChat = {
   /** The open chat; before the first message the app passes an empty one with no id. */
   conversation: Conversation | null
+  /** What the automations wrote today, for the new chat. */
+  results: TodayResult[]
   /** State of the model server, null while unknown. */
   status: OllamaStatus | null
   /** True while the model is working. */
@@ -78,6 +81,8 @@ export type ChatCommands = {
   onBranch: (messageId: string) => void
   /** Summarises the chat up to the given message and opens a new chat that starts from the summary. */
   onContinue: (messageId: string) => void
+  /** Opens another chat. */
+  onOpenChat: (id: string) => void
   /** Sends a suggested follow-up. */
   onFollowUp: (text: string) => void
   /** Sends a question about a selected passage. */

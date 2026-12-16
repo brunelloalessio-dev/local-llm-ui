@@ -4,6 +4,7 @@ import { Mark } from '../common/Mark'
 import { TemporaryGhost } from './TemporaryGhost'
 import { useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
+import { Today } from './Today'
 
 /**
  * The new chat: the flame, the question and a ready-made idea to tap.
@@ -69,6 +70,7 @@ export function Empty({
           </button>
         ))}
       </div>
+      {!temporary && <Today />}
     </div>
   )
 }

@@ -19,6 +19,8 @@ type SeededChat = {
   daysAgo: number
   /** Fields of the answer, such as a card the model proposed. */
   answer?: Record<string, unknown>
+  /** Fields of the chat itself, such as the automation that wrote it. */
+  fields?: Record<string, unknown>
 }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
 export type Extra = {
@@ -109,7 +111,8 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       updatedAt: when,
       quadernoId: 'personale',
       messages: messages.map((message, i) => ({ id: `${chat.id}-${i}`, ...message })),
-      transcript: messages
+      transcript: messages,
+      ...chat.fields
     }
   })
   const data = {
