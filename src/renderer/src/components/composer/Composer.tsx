@@ -33,7 +33,7 @@ import { useQueuedSend } from './useQueuedSend'
  * @returns the composer
  */
 export function Composer() {
-  const { lingua: language } = useLanguage()
+  const { lingua: language, testi } = useLanguage()
   const { onSend } = useMessageBox()
   const [problem, setProblem] = useState('')
   const dictation = useDictation(setProblem)
@@ -49,8 +49,8 @@ export function Composer() {
   }
 
   const queued = useQueuedSend(submit)
+  const labels = testi.casella
   const { status } = useOpenChat()
-  const labels = useLanguage().testi.casella
 
   return (
     <MeetingContext.Provider value={meeting}>
@@ -69,7 +69,11 @@ export function Composer() {
         <MemoryNotice />
         {queued.waiting && (
           <p className="flex flex-wrap items-center gap-2 px-3 pt-2 text-xs text-amber-100/80" role="status">
-            {status?.gestisceMemoria === false ? labels.inAttesaServer : labels.inAttesa}
+            {window.lume.kind === 'remote'
+              ? labels.inAttesaRemoto
+              : status?.gestisceMemoria === false
+                ? labels.inAttesaServer
+                : labels.inAttesa}
             <button type="button" onClick={queued.cancel} className="btn btn-ghost">
               {labels.annullaAttesa}
             </button>

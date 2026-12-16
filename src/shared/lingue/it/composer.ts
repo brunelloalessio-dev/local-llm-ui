@@ -5,6 +5,7 @@ export const casella = {
   chiedi: 'Chiedi qualcosa',
   inAttesa: 'In attesa di Ollama: il messaggio parte da solo appena risponde.',
   inAttesaServer: 'In attesa del server: il messaggio parte da solo appena risponde.',
+  inAttesaRemoto: 'In attesa del computer di casa: tieni aperta questa pagina, il messaggio parte da solo.',
   annullaAttesa: 'Annulla',
   fotoAllegata: 'Foto allegata',
   togliFoto: 'Togli la foto',

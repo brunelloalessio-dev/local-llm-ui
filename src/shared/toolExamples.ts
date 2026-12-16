@@ -44,9 +44,9 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   delega:
     '«Confronta i piani dati dei quattro operatori» → chiama delega con {"compito": "Confronta prezzi e giga dei piani dati dei quattro principali operatori italiani"}',
   schede_di_studio:
-    '«Fammi un quiz sul capitolo allegato» → chiama schede_di_studio con {"schede": [{"domanda": "Chi firmò il trattato?", "risposta": "Il re."}]}',
+    '«Fammi un quiz sul capitolo allegato» → chiama schede_di_studio con {"schede": [{"domanda": "Chi firmò?", "risposta": "Il re."}, {"domanda": "Dove?", "risposta": "A Münster."}]}',
   esegui_codice:
-    "«Ordina e togli i doppioni da questa lista di sigle» → chiama esegui_codice con {\"codice\": \"print(sorted(set(['B2', 'A1', 'B2'])))\"}",
+    "«Mettimi in ordine di lunghezza queste 40 parole» → chiama esegui_codice con {\"codice\": \"print(sorted(['casa', 'sole', 'albero'], key=len))\"}",
   segui_procedura:
     'una richiesta con parole diverse dal nome vale lo stesso: «sistemiamo le fatture» corrisponde a una procedura «Registro fatture».'
 }

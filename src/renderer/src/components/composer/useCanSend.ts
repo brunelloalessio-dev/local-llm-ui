@@ -8,11 +8,20 @@ import { useMessageBox, useOpenChat } from '../chat/conversation'
  * @returns true if it can be sent now or put in waiting
  */
 export function useReadyToSend(): boolean {
+  const reading = useReading()
+  const content = useHasContent()
+  return !reading && content
+}
+
+/**
+ * Whether the box holds something to send and the chat has a model, a file still being read apart.
+ *
+ * @returns true if there is something to send
+ */
+export function useHasContent(): boolean {
   const { draft, images, documents } = useMessageBox()
   const { conversation } = useOpenChat()
-  const reading = useReading()
-  const hasContent = Boolean(draft.trim() || images.length || documents.length)
-  return !reading && hasContent && Boolean(conversation?.model)
+  return Boolean(draft.trim() || images.length || documents.length) && Boolean(conversation?.model)
 }
 
 /**
