@@ -128,6 +128,19 @@ export const coding = {
     title: 'Registro delle azioni',
     empty: 'Nessuna azione ancora in questa chat.',
     undo: 'Annulla',
+    back: 'Torna a qui',
+    /** @param step The line of the step gone back to. */
+    backTo: (step: string) => `Torno a dopo «${step}».`,
+    /** @param files The files put back. */
+    backFiles: (files: string) => `Tornano com’erano: ${files}`,
+    /** @param commands The commands that stay done. */
+    backCommands: (commands: string) => `Non si annullano: ${commands}`,
+    keep: 'Lascia stare',
+    holdBack: 'Tieni premuto per tornare',
+    nothingLater: 'Dopo questo passo non c’è niente da rimettere.',
+    /** @param at Where it stopped. @param left Files not put back. */
+    stopped: (at: string, left: string[]) =>
+      `Mi sono fermato a ${at}: è cambiato dopo, o la copia di prima non c’è più. Non rimessi: ${left.join(', ')}.`,
     undone: 'Annullato',
     changed: 'Il file è cambiato dopo: non lo tocco.',
     gone: 'La copia di prima non c’è più.',

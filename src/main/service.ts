@@ -48,7 +48,8 @@ const MUTATING: OperationName[] = [
   'creaWorktree',
   'rimuoviWorktree',
   'livelloCoding',
-  'annullaCoding'
+  'annullaCoding',
+  'tornaCoding'
 ]
 
 /**

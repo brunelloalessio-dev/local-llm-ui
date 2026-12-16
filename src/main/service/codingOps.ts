@@ -1,5 +1,5 @@
 // The Coding operations the window and the phone share: the repositories, branches and worktrees,
-// the cards of a coding chat, its level and the undo of a step.
+// the cards of a coding chat, its level, the undo of a step and «back to here».
 // ! Adding or forgetting a repository is not here: it needs the folder dialog, so only the window does it (IPC `coding`).
 import { CODING_LEVELS, codingLevel, validBranch, type CodingLevel } from '../../shared/coding'
 import type { OperationName } from '../../shared/operations'
@@ -9,6 +9,7 @@ import { undoChange } from '../coding/files'
 import { addWorktree, checkout, newBranch, removeWorktree } from '../coding/git'
 import { forgetSession, answerCard } from '../coding/grants'
 import { addRepo, findRepo, forgetRepo, repoViews } from '../coding/repos'
+import { rewindTo } from '../coding/rewind'
 import { computerTexts } from '../language'
 import { createConversation, getConversation, saveConversation } from '../store'
 import { automationsLocked, snapshot, type Caller, type Handler } from './common'
@@ -148,6 +149,29 @@ function undoStep(body: Record<string, unknown>, caller: Caller): Done {
 }
 
 /**
+ * Goes back to just after a step of the chat: puts back, from the most recent, the files changed later.
+ * It stops at the first one changed since and says which are left; the chat itself stays.
+ *
+ * @param body - `conversationId` and `actionId`
+ * @param caller - who asks; another device needs the code
+ * @returns ok, or the error, with the state
+ */
+function rewindStep(body: Record<string, unknown>, caller: Caller): Done {
+  const texts = computerTexts().coding
+  const refused = changeRefused(caller)
+  const conversation = getConversation(boundedText(body.conversationId, 80))
+  const repo = findRepo(conversation?.repoId)
+  if (refused || !conversation?.codingLog || !repo)
+    return { ok: false, error: refused ?? texts.errors.noRepo, state: snapshot(caller) }
+  const result = rewindTo(conversation.id, repo.path, conversation.codingLog, boundedText(body.actionId, 80))
+  // Even when it stops halfway, what was put back is marked in the record.
+  saveConversation(conversation)
+  if (result.ok) return { ok: true, state: snapshot(caller) }
+  const error = result.why === 'nothing' ? texts.log.nothingLater : texts.log.stopped(result.at, result.left)
+  return { ok: false, error, state: snapshot(caller) }
+}
+
+/**
  * The Coding operations.
  *
  * @returns those handlers
@@ -196,6 +220,8 @@ export function codingOps(): Partial<Record<OperationName, Handler>> {
 
     livelloCoding: (body, caller) => setLevel(body, caller),
 
-    annullaCoding: (body, caller) => undoStep(body, caller)
+    annullaCoding: (body, caller) => undoStep(body, caller),
+
+    tornaCoding: (body, caller) => rewindStep(body, caller)
   }
 }

@@ -25,6 +25,8 @@ export type CodingApi = {
   livelloCoding: (conversationId: string, livello: CodingLevel) => Promise<CodingResult>
   /** Puts a file back as it was before a step. */
   annullaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
+  /** Puts back, from the most recent, the files changed after a step; commands run stay done. */
+  tornaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
   /** Only in the window: picks a folder with the dialog, or forgets a repository. */
   repoFolder?: {
     add: () => Promise<{ ok: boolean; id?: string; error?: string }>

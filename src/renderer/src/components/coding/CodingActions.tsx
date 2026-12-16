@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { History, Undo2 } from 'lucide-react'
+import { History } from 'lucide-react'
 import type { CodingAction } from '../../../../shared/coding'
+import { rewindPlan } from '../../../../shared/codingRewind'
 import { useLanguage } from '../../language'
 import { useCoding } from './codingState'
 import { Hint } from '../common/Hint'
+import { CodingLogRow, stepLine } from './CodingLogRow'
+import { RewindConfirm } from './RewindConfirm'
 
 /**
- * The record of what a coding chat wrote, deleted or ran: when, from which device, and «Undo» for a
- * file that has not changed since. A clock button in the header opens it.
+ * The record of what a coding chat wrote, deleted or ran: when, from which device, «Undo» for a
+ * file that has not changed since, and «Back to here» on a step with file changes after it, which
+ * asks first at the bottom of the list. A clock button in the header opens it.
  *
  * @param props.conversationId the coding chat
  * @param props.log its steps, oldest first
@@ -18,22 +22,16 @@ export function CodingActions({ conversationId, log }: { conversationId: string;
   const words = useLanguage().testi.coding
   const { run } = useCoding()
   const [problem, setProblem] = useState('')
-  const steps = words.steps
-
-  /** The line of one step. @param action the step */
-  const line = (action: CodingAction) =>
-    action.kind === 'command'
-      ? action.ok
-        ? steps.command(action.target)
-        : steps.failed(action.target)
-      : action.kind === 'delete'
-        ? steps.delete(action.target)
-        : action.kind === 'edit'
-          ? steps.edit(action.target)
-          : steps.write(action.target)
+  const [going, setGoing] = useState<CodingAction | null>(null)
+  const plan = going && rewindPlan(log, going.id)
 
   return (
-    <DropdownMenu.Root onOpenChange={() => setProblem('')}>
+    <DropdownMenu.Root
+      onOpenChange={() => {
+        setProblem('')
+        setGoing(null)
+      }}
+    >
       <Hint text={words.log.title}>
         <DropdownMenu.Trigger asChild>
           <button
@@ -55,33 +53,28 @@ export function CodingActions({ conversationId, log }: { conversationId: string;
           <p className="px-1 pb-1 text-micro uppercase tracking-wide text-white/70">{words.log.title}</p>
           {log.length === 0 && <p className="px-1 py-2 text-white/70">{words.log.empty}</p>}
           {[...log].reverse().map((action) => (
-            <div key={action.id} className="flex items-start gap-2 rounded-lg px-1 py-1.5">
-              <div className="min-w-0 flex-1">
-                <p
-                  className={`break-words font-mono text-xs ${action.undone ? 'text-white/70 line-through' : 'text-white'}`}
-                >
-                  {line(action)}
-                </p>
-                <p className="text-micro text-white/70">
-                  {new Date(action.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ·{' '}
-                  {words.log.by(action.by)}
-                  {action.undone ? ` · ${words.log.undone}` : ''}
-                </p>
-              </div>
-              {action.backup && !action.undone && (
-                <button
-                  type="button"
-                  onClick={async () =>
-                    setProblem(await run(() => window.lume.annullaCoding(conversationId, action.id)))
-                  }
-                  className="btn btn-ghost shrink-0"
-                >
-                  <Undo2 size={13} aria-hidden="true" />
-                  {words.log.undo}
-                </button>
-              )}
-            </div>
+            <CodingLogRow
+              key={action.id}
+              action={action}
+              log={log}
+              onPick={async (what) => {
+                setProblem('')
+                if (what === 'back') return setGoing(action)
+                setGoing(null)
+                setProblem(await run(() => window.lume.annullaCoding(conversationId, action.id)))
+              }}
+            />
           ))}
+          {going && plan && (
+            <RewindConfirm
+              label={stepLine(words.steps, going)}
+              plan={plan}
+              onEnd={async (go) => {
+                setGoing(null)
+                if (go) setProblem(await run(() => window.lume.tornaCoding(conversationId, going.id)))
+              }}
+            />
+          )}
           {problem && <p className="px-1 pt-1 text-xs text-red-300">{problem}</p>}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

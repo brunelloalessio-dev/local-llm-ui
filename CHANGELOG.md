@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Non ancora uscito
 
 - **Coding, istruzioni della repo:** quando aggiungi una repo che ha un `AGENTS.md`, un `CLAUDE.md` o un `.github/copilot-instructions.md`, Fioca te lo mostra e chiede se usarlo come note della repo; lo stesso da **Note e controllo…** con **Prendi da AGENTS.md**.
+- **Coding, «Torna a qui»:** nel registro delle azioni, accanto a un passo, rimette in un colpo com'erano i file cambiati dopo, dal più recente; dice prima quali file tornano e quali comandi non si annullano, e si ferma su un file che hai cambiato tu.
 
 ## 2.16.0 — 2026-12-16
 
