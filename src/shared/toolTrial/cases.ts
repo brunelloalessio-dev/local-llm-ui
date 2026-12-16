@@ -32,6 +32,16 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Quante once sono 250 grammi di farina?', expect: ['converti'], args: /250/ },
   { question: 'Che giorno della settimana sarà il 3 marzo 2027?', expect: ['calcola_data'], args: /2027/, quick: true },
   { question: 'Quanti giorni mancano a Natale?', expect: ['calcola_data'] },
+  {
+    question: 'Che ore sono adesso a New York?',
+    expect: ['calcola_data'],
+    args: /New[ _]York/i
+  },
+  {
+    question: 'Quante ore ho lavorato dalle 8:45 alle 17:20 con un’ora di pausa?',
+    expect: ['calcola_data'],
+    args: /8[:.]45/
+  },
   { question: 'Quanti giorni lavorativi ci sono a gennaio 2027?', expect: ['calcola_data'], args: /2027/ },
   { question: 'Questo JSON è valido? {"a": 1, "b": [2, 3}', expect: ['controlla_formato'] },
   {

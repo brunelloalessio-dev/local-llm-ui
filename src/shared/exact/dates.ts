@@ -26,7 +26,7 @@ const MONTHS = [
 const DAY_MS = 86_400_000
 
 /** A mistake in what the model passed, as opposed to a bug of ours. */
-class InvalidDate extends Error {}
+export class InvalidDate extends Error {}
 
 /** A day as a UTC midnight: the only form dates take inside this file. */
 const utc = (year: number, month: number, day: number): Date => new Date(Date.UTC(year, month, day))
@@ -44,7 +44,7 @@ function isReal(date: Date, year: number, month: number, day: number): boolean {
  * @returns The day.
  * @throws InvalidDate If it is not a real day.
  */
-function parseDay(value: unknown, today: Date): Date {
+export function parseDay(value: unknown, today: Date): Date {
   const text = typeof value === 'string' ? value.trim().toLowerCase() : ''
   const base = utc(today.getFullYear(), today.getMonth(), today.getDate())
   if (text === 'oggi' || text === 'today') return base
@@ -273,7 +273,7 @@ export function dateTool(args: Record<string, unknown>, today: Date): DateAnswer
         }
       }
       default:
-        return { errore: '«operazione» deve essere differenza, aggiungi, giorno, prossimo o festivita.' }
+        return { errore: '«operazione» deve essere differenza, aggiungi, giorno, prossimo, festivita, fuso o ore.' }
     }
   } catch (error) {
     if (error instanceof InvalidDate) return { errore: error.message }

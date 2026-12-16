@@ -1,5 +1,5 @@
 import { convertUnit } from '../../shared/exact/units'
-import { dateTool } from '../../shared/exact/dates'
+import { dateOrTimeTool } from '../../shared/exact/times'
 import { checkFormat } from '../../shared/exact/formats'
 import { oneLine } from '../../shared/validate'
 import type { ToolTrace } from '../../shared/types'
@@ -39,15 +39,20 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
       description:
         'Calcoli esatti con le date, nel calendario italiano. operazione: differenza (da, a: giorni, mesi, giorni lavorativi), ' +
         'aggiungi (data più giorni, settimane, mesi, anni o giorni_lavorativi), giorno (che giorno della settimana è, settimana, festivo), ' +
-        'prossimo (la prossima data di un giorno_settimana), festivita (feste nazionali di un anno, Pasqua compresa). ' +
+        'prossimo (la prossima data di un giorno_settimana), festivita (feste nazionali di un anno, Pasqua compresa), ' +
+        'fuso (che ora è in un altro fuso orario, con l’ora legale: da_fuso e a_fuso, ora; senza ora vale adesso, senza fuso vale questo computer), ' +
+        'ore (le ore tra due orari da e a, meno pausa_minuti; oppure la somma di una lista di durate). ' +
         'Le date si scrivono 2026-12-25 oppure oggi, domani, ieri.',
       parameters: {
         type: 'object',
         properties: {
-          operazione: { type: 'string', enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita'] },
+          operazione: {
+            type: 'string',
+            enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita', 'fuso', 'ore']
+          },
           data: { type: 'string', description: 'Giorno di partenza. Se manca vale oggi.' },
-          da: { type: 'string', description: 'Per differenza: primo giorno.' },
-          a: { type: 'string', description: 'Per differenza: secondo giorno.' },
+          da: { type: 'string', description: 'Per differenza: primo giorno. Per ore: orario di inizio, 8:45.' },
+          a: { type: 'string', description: 'Per differenza: secondo giorno. Per ore: orario di fine, 17:20.' },
           giorni: { type: 'integer', description: 'Per aggiungi: giorni, anche negativi.' },
           settimane: { type: 'integer' },
           mesi: { type: 'integer' },
@@ -57,7 +62,12 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
             description: 'Per aggiungi: giorni lavorativi (senza sabato, domenica e feste).'
           },
           giorno_settimana: { type: 'string', description: 'Per prossimo: lunedì … domenica.' },
-          anno: { type: 'integer', description: 'Per festivita.' }
+          anno: { type: 'integer', description: 'Per festivita.' },
+          ora: { type: 'string', description: 'Per fuso: l’orario nel fuso da_fuso, 15:00.' },
+          da_fuso: { type: 'string', description: 'Per fuso: il fuso di partenza, Europe/London o una città.' },
+          a_fuso: { type: 'string', description: 'Per fuso: il fuso di arrivo, America/New_York o una città.' },
+          pausa_minuti: { type: 'integer', description: 'Per ore: minuti di pausa da togliere.' },
+          durate: { type: 'array', items: { type: 'string' }, description: 'Per ore: durate da sommare, 2:30.' }
         },
         required: ['operazione']
       }
@@ -116,7 +126,7 @@ export function runExactTool(
     name === 'converti'
       ? convertUnit(args.valore, args.da, args.a)
       : name === 'calcola_data'
-        ? dateTool(args, today)
+        ? dateOrTimeTool(args, today)
         : checkFormat(args.tipo, args.testo, { lingua: args.lingua, euro: args.euro, today })
   const failed = 'errore' in answer || answer.valido === false
   const asked =
