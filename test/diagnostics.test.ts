@@ -73,3 +73,38 @@ test('keeps the errors of the changed file with their lines, and only counts the
     /SyntaxError/
   )
 })
+
+test('JavaScript: the repository’s tsc when its config checks it, otherwise its own eslint, otherwise nothing', () => {
+  const root = repo({ 'tsconfig.json': '{ "include": ["src/**/*"] }', 'src/a.js': '' })
+  const bin = (name: string) => join(root, 'node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name)
+  try {
+    // A tsconfig that does not check JavaScript, and no eslint: nothing to run.
+    assert.equal(diagnosticFor(root, 'src/a.js', 'python3'), null)
+    writeFileSync(join(root, 'eslint.config.js'), 'export default []')
+    assert.equal(diagnosticFor(root, 'src/a.js', 'python3'), null, 'eslint not installed in the repository')
+    writeFileSync(bin('eslint'), '')
+    assert.match(
+      diagnosticFor(root, 'src/a.js', 'python3')!.command,
+      /eslint(\.cmd)? --no-color --format unix src\/a\.js$/
+    )
+    writeFileSync(join(root, 'jsconfig.json'), '{ "compilerOptions": { "checkJs": true } }')
+    assert.match(diagnosticFor(root, 'src/a.js', 'python3')!.command, /tsc(\.cmd)? .* -p jsconfig\.json$/)
+    writeFileSync(join(root, 'tsconfig.json'), '{ "compilerOptions": { "allowJs": true }, "include": ["src/**/*"] }')
+    assert.match(diagnosticFor(root, 'src/a.mjs', 'python3')!.command, /-p tsconfig\.json$/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('the errors eslint writes with the full path count as the changed file', () => {
+  const output = [
+    "/home/me/app/src/a.js:3:7: 'x' is assigned a value but never used. [Error/no-unused-vars]",
+    '/home/me/app/src/b.js:1:1: Unexpected var. [Error/no-var]',
+    '',
+    '2 problems'
+  ].join('\n')
+  assert.equal(
+    onlyFile(output, 'src/a.js'),
+    "/home/me/app/src/a.js:3:7: 'x' is assigned a value but never used. [Error/no-unused-vars]\n1 errori in altri file: se hai cambiato una firma, controllali con il comando del progetto."
+  )
+})

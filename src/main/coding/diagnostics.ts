@@ -1,5 +1,7 @@
-// The type errors of a file the model has just changed, found without the model having to ask: the command
-// is the repository's own `tsc` (TypeScript) or a syntax check (Python, with `mypy` if the repository uses it).
+// The errors of a file the model has just changed, found without the model having to ask: the command is the
+// repository's own `tsc` (TypeScript, and JavaScript when its config checks it), its own `eslint` (JavaScript
+// otherwise, when the repository uses it), or a syntax check (Python, with `mypy` if the repository uses it).
+// ! Only what the repository already has in `node_modules`: nothing is installed in someone's repository.
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 
@@ -11,6 +13,24 @@ const SAFE_PATH = /^[\w@+./-]+$/
 
 /** The files `tsc` checks. */
 const TYPESCRIPT = /\.(?:[cm]?ts|tsx)$/
+/** The JavaScript files: `tsc` checks them only when the config says so, `eslint` otherwise. */
+const JAVASCRIPT = /\.(?:[cm]?js|jsx)$/
+/** The names an `eslint` config can have at the root of a repository. */
+const ESLINT_CONFIGS = [
+  'eslint.config.js',
+  'eslint.config.mjs',
+  'eslint.config.cjs',
+  'eslint.config.ts',
+  '.eslintrc',
+  '.eslintrc.js',
+  '.eslintrc.cjs',
+  '.eslintrc.json',
+  '.eslintrc.yml',
+  '.eslintrc.yaml'
+]
+
+/** What Fioca reads of a `tsconfig` or `jsconfig`. */
+type Config = { include?: string[]; files?: string[]; exclude?: string[]; refs: string[]; checksJs: boolean }
 
 /**
  * Reads a `tsconfig` that may hold comments and trailing commas.
@@ -18,7 +38,7 @@ const TYPESCRIPT = /\.(?:[cm]?ts|tsx)$/
  * @param path - the file
  * @returns its content, or null if it cannot be read
  */
-function readConfig(path: string): { include?: string[]; files?: string[]; exclude?: string[]; refs: string[] } | null {
+function readConfig(path: string): Config | null {
   try {
     const text = readFileSync(path, 'utf8')
     const clean = text
@@ -29,9 +49,13 @@ function readConfig(path: string): { include?: string[]; files?: string[]; exclu
       files?: string[]
       exclude?: string[]
       references?: { path?: string }[]
+      compilerOptions?: { checkJs?: boolean; allowJs?: boolean }
     }
     const refs = (json.references ?? []).flatMap((ref) => (typeof ref.path === 'string' ? [ref.path] : []))
-    return { include: json.include, files: json.files, exclude: json.exclude, refs }
+    // A `jsconfig` is about JavaScript by its nature; a `tsconfig` only when it says so.
+    const options = json.compilerOptions ?? {}
+    const checksJs = path.endsWith('jsconfig.json') || options.checkJs === true || options.allowJs === true
+    return { include: json.include, files: json.files, exclude: json.exclude, refs, checksJs }
   } catch {
     return null
   }
@@ -52,24 +76,57 @@ function covers(glob: string, file: string): boolean {
 }
 
 /**
- * The `tsconfig` that holds a file: the root one, or one it points to, or another at the root.
+ * The config that holds a file: the root `tsconfig`, or one it points to, or, for JavaScript, a `jsconfig`.
+ * For a JavaScript file only a config that checks JavaScript counts.
  *
  * @param repo - the repository
  * @param file - the path from its root
+ * @param javascript - the file is JavaScript
  * @returns the name of the config, or null when none covers the file
  */
-function configFor(repo: string, file: string): string | null {
+function configFor(repo: string, file: string, javascript = false): string | null {
   const root = readConfig(join(repo, 'tsconfig.json'))
-  const candidates = ['tsconfig.json', ...(root?.refs ?? []).map((ref) => ref.replace(/^\.\//, ''))]
+  const candidates = [
+    'tsconfig.json',
+    ...(root?.refs ?? []).map((ref) => ref.replace(/^\.\//, '')),
+    ...(javascript ? ['jsconfig.json'] : [])
+  ]
   for (const name of candidates) {
     const path = name.endsWith('.json') ? name : join(name, 'tsconfig.json')
     const config = readConfig(join(repo, path))
-    if (!config) continue
+    if (!config || (javascript && !config.checksJs)) continue
     const globs = [...(config.include ?? (config.files ? [] : ['**/*'])), ...(config.files ?? [])]
     const excluded = (config.exclude ?? ['node_modules']).some((glob) => covers(glob, file))
     if (!excluded && globs.some((glob) => covers(glob, file))) return path
   }
   return null
+}
+
+/**
+ * Whether the repository uses `eslint`: a config of its own, at the root or in `package.json`.
+ *
+ * @param repo - the repository
+ * @returns true when there is one
+ */
+function usesEslint(repo: string): boolean {
+  if (ESLINT_CONFIGS.some((name) => existsSync(join(repo, name)))) return true
+  try {
+    return /"eslintConfig"\s*:/.test(readFileSync(join(repo, 'package.json'), 'utf8'))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A program of the repository's own `node_modules/.bin`, if it is there.
+ *
+ * @param repo - the repository
+ * @param name - `tsc` or `eslint`
+ * @returns its path from the root, or null
+ */
+function ownTool(repo: string, name: string): string | null {
+  const path = join('node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name)
+  return existsSync(join(repo, path)) ? path : null
 }
 
 /**
@@ -102,11 +159,15 @@ function usesMypy(repo: string): boolean {
 export function diagnosticFor(repo: string, file: string, python: string): Diagnostic | null {
   const path = file.replace(/\\/g, '/')
   if (!SAFE_PATH.test(path)) return null
-  if (TYPESCRIPT.test(path)) {
-    const tsc = join('node_modules', '.bin', process.platform === 'win32' ? 'tsc.cmd' : 'tsc')
-    const config = existsSync(join(repo, tsc)) ? configFor(repo, path) : null
+  const javascript = JAVASCRIPT.test(path)
+  if (TYPESCRIPT.test(path) || javascript) {
+    const tsc = ownTool(repo, 'tsc')
+    const config = tsc ? configFor(repo, path, javascript) : null
     // ! --incremental false: no .tsbuildinfo is written into the repository by a check the user did not ask for.
-    return config ? { command: `${tsc} --noEmit --pretty false --incremental false -p ${config}`, file: path } : null
+    if (tsc && config) return { command: `${tsc} --noEmit --pretty false --incremental false -p ${config}`, file: path }
+    const eslint = javascript && usesEslint(repo) ? ownTool(repo, 'eslint') : null
+    // * `unix` writes one `path:line:column: message` per problem, which `onlyFile` reads like `tsc`'s.
+    return eslint ? { command: `${eslint} --no-color --format unix ${path}`, file: path } : null
   }
   if (path.endsWith('.py') && /^[\w@+./\\: -]+$/.test(python)) {
     if (usesMypy(repo))
@@ -134,7 +195,9 @@ export function onlyFile(output: string, file: string): string {
   for (const line of lines) {
     const start = /^(\S[^\s:(]*)(?:\(\d+,\d+\)|:\d+)/.exec(line)
     if (start) {
-      inMine = start[1].replace(/\\/g, '/') === file
+      // `eslint` writes the full path, `tsc` the one from the root.
+      const name = start[1].replace(/\\/g, '/')
+      inMine = name === file || name.endsWith(`/${file}`)
       if (inMine) mine.push(line)
       else others += 1
     } else if (inMine && /^\s/.test(line)) mine.push(line)
