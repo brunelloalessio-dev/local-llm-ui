@@ -13,7 +13,7 @@ import { rewriteItems } from './rewriteItems'
  * inside; the last answer of the chat keeps them, and a phone always shows them (it has no pointer to hover).
  */
 const HIDDEN_UNTIL_HOVER =
-  '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/answer:opacity-100 focus-within:opacity-100'
+  '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/answer:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100'
 
 /**
  * Under a finished answer: Copy, Read aloud on the last one, then the three ways to redo the last one
