@@ -8,7 +8,16 @@ import { after, test } from 'node:test'
 import { app } from 'electron'
 import { phraseFromSeed, seedFromPhrase, splitPhrase, wordsToCheck } from '../src/shared/recoveryPhrase'
 import { RECOVERY_WORDS } from '../src/shared/recoveryWords'
-import { keyFromSeed, looksSealed, openJson, seal, unseal } from '../src/main/storage/sealing'
+import {
+  keyFromSeed,
+  looksSealed,
+  openJson,
+  seal,
+  unseal,
+  areSealedBytes,
+  sealBytes,
+  unsealBytes
+} from '../src/main/storage/sealing'
 import { getState, importArchive, loadStore, exportArchiveForCopy } from '../src/main/store'
 import { turnOff, turnOn, usePhrase } from '../src/main/storage/encryptionSwitch'
 import { isLocked, writeSeed } from '../src/main/storage/dataKey'
@@ -197,4 +206,15 @@ test('the sheet turns encryption on only when the two words match', () => {
   assert.equal(confirmPhrase(answers).ok, true)
   assert.equal(confirmPhrase(answers).ok, false, 'the phrase is used once')
   assert.equal(turnOff().ok, true)
+})
+
+test('a recording encrypted as bytes opens only with its key, and whole', () => {
+  const key = Buffer.alloc(32, 1)
+  const clear = Buffer.from('RIFF and some sound')
+  const sealed = sealBytes(clear, key)
+  assert.equal(areSealedBytes(sealed), true)
+  assert.equal(sealed.includes('some sound'), false)
+  assert.deepEqual(unsealBytes(sealed, key), clear)
+  assert.equal(unsealBytes(sealed, Buffer.alloc(32, 2)), null)
+  assert.equal(unsealBytes(sealed.subarray(0, sealed.length - 1), key), null)
 })

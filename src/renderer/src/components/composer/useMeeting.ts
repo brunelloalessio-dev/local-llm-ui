@@ -67,7 +67,8 @@ export function useMeeting(
     try {
       const blob = current.stop()
       const bytes = new Uint8Array(await blob.arrayBuffer())
-      const saved = (await window.lume.meetings?.keep(bytes)) || ''
+      // A recording that cannot be kept (full disk) must not lose the meeting: its words still arrive.
+      const saved = (await window.lume.meetings?.keep(bytes).catch(() => '')) || ''
       await onFile(new File([bytes], words.fileName(stamp), { type: 'audio/wav' }), saved)
       if (reason) onProblem(reason)
     } catch {

@@ -54,6 +54,22 @@ export function isMeetingName(name: string): boolean {
 }
 
 /**
+ * The recordings no chat names any more, old enough that none is still waiting to be sent.
+ *
+ * @param files - the recordings on disk, with when each was written
+ * @param named - the file names the chats and the bin still point to
+ * @param before - only files written before this moment
+ * @returns the names to delete
+ */
+export function orphanRecordings(
+  files: { name: string; written: number }[],
+  named: Set<string>,
+  before: number
+): string[] {
+  return files.filter((file) => !named.has(file.name) && file.written < before).map((file) => file.name)
+}
+
+/**
  * The meetings in these chats, newest first. Anything that is not a meeting recording is left out.
  *
  * @param chats - the chats to look through
@@ -78,4 +94,27 @@ export function meetingsFrom(chats: Chat[]): MeetingLine[] {
     }
   }
   return lines.sort((a, b) => b.at.localeCompare(a.at) || a.chat.localeCompare(b.chat)).slice(0, MEETINGS_LIST_MAX)
+}
+
+/**
+ * Gives the chats coming back from a copy the recordings their messages had here: a copy never holds
+ * where a file was, and without this the recording would be left with no message, then deleted.
+ *
+ * @param before - the chats now on this computer
+ * @param after - the chats of the copy, changed in place
+ */
+export function keepRecordingLinks(before: Chat[], after: Chat[]): void {
+  const paths = new Map<string, string>()
+  /** Every meeting attachment of these chats, with what tells it apart from the others. */
+  const each = (chats: Chat[], visit: (key: string, doc: Attachment) => void) => {
+    for (const chat of chats)
+      for (const message of chat.messages)
+        for (const doc of attachmentsOf(message))
+          if (isMeetingName(doc.nome)) visit(`${chat.id}/${message.id}/${doc.nome}`, doc)
+  }
+  each(before, (key, doc) => doc.originalPath && paths.set(key, doc.originalPath))
+  each(after, (key, doc) => {
+    const path = paths.get(key)
+    if (path) doc.originalPath = path
+  })
 }

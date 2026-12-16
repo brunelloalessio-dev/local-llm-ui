@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { purgedTrash } from '../../shared/trash'
+import { keepRecordingLinks } from '../../shared/meetings'
 import { compactPages, retainChats, compareChats, markExpiring, isPastRetention } from '../../shared/retention'
 import { asBackup, readBackup } from '../../shared/backup'
 import { writeNotebooks } from '../notebookFiles'
@@ -162,6 +163,7 @@ export function importArchive(
   })
   // A temporary chat open now does not survive the replacement, and late work must not bring it back.
   dropTemporary(null)
+  keepRecordingLinks(data.conversations, backup.file.conversations)
   data.conversations = backup.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
   // Chats older than the retention period do not come back: the user has to be told.

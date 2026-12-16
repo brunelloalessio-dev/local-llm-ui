@@ -19,6 +19,7 @@ import {
   writeSeed
 } from './dataKey'
 import { isSealed, keyFromSeed, keyName, looksSealed, seal, unseal } from './sealing'
+import { openRecording, recordingPaths, sealRecording } from './recordings'
 import { data } from './state'
 
 /** The clear copy of dati.json kept only while the move is under way. */
@@ -163,6 +164,7 @@ export function turnOn(seed: Uint8Array): EncryptionResult {
       return back.ok && back.text === expected
     })
     for (const path of sideFiles()) sealFile(path, key)
+    for (const path of recordingPaths()) sealRecording(path, key)
     const reread = readDataFile(filePath())
     const before = readDataFile(safetyCopy())
     if (!('state' in reread) || !('state' in before) || JSON.stringify(reread.state) !== JSON.stringify(before.state))
@@ -185,6 +187,7 @@ export function turnOn(seed: Uint8Array): EncryptionResult {
  */
 function goBackToClear(key: Buffer): void {
   eachFile(sideFiles(), (path) => openFile(path, key))
+  eachFile(recordingPaths(), (path) => openRecording(path, key))
   if (existsSync(safetyCopy())) {
     // Only a copy that reads back goes over dati.json: a broken one would replace a file that may be fine.
     if ('state' in readDataFile(safetyCopy())) copyFileSync(safetyCopy(), filePath())
@@ -212,6 +215,8 @@ export function turnOff(): EncryptionResult {
     // A copy that cannot be opened (damaged) must not keep encryption on for ever: it stays as it is.
     if (eachFile(sideFiles(), (path) => openFile(path, key)) > 0)
       console.error('Encryption off: some copies could not be opened and stay encrypted')
+    if (eachFile(recordingPaths(), (path) => openRecording(path, key)) > 0)
+      console.error('Encryption off: some recordings could not be opened and stay encrypted')
     useSeed(null)
     persist()
     const raw = readFileSync(filePath(), 'utf8')
@@ -221,6 +226,7 @@ export function turnOff(): EncryptionResult {
     useSeed(seed)
     persist()
     eachFile(sideFiles(), (path) => sealFile(path, key))
+    eachFile(recordingPaths(), (path) => sealRecording(path, key))
     return { ok: false, errore: texts.failedOff }
   }
   eachFile(weeklyCopies(), (path) => openFile(path, key))
@@ -267,6 +273,7 @@ export function finishEncryptionMove(): void {
   const key = currentKey()
   if (key) {
     const failed = eachFile([filePath(), ...sideFiles()], (path) => sealFile(path, key))
+    eachFile(recordingPaths(), (path) => sealRecording(path, key))
     if (failed) return
   }
   if (existsSync(safetyCopy())) unlinkSync(safetyCopy())

@@ -44,6 +44,7 @@ import { savedBounds, saveBounds } from './windowBounds'
 import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
+import { startRecordingSweep } from './storage/recordings'
 import { startMeaningIndex } from './semanticIdle'
 import { recoverUnfinished, saveBeforeQuit } from './reply/unfinished'
 import { startAutomations, type Finished } from './automationRunner'
@@ -306,6 +307,7 @@ app.whenReady().then(() => {
   startAutomations(notifyFinished)
   startTelegram()
   startAutoCopy()
+  startRecordingSweep()
   startMeaningIndex()
   startTimers(notifyTimer)
   subscribe(notifyLongReply)

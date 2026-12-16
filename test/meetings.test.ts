@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isMeetingName, meetingStamp, meetingsFrom } from '../src/shared/meetings'
+import { isMeetingName, meetingStamp, meetingsFrom, keepRecordingLinks, orphanRecordings } from '../src/shared/meetings'
 import { MEETING_PREVIEW } from '../src/shared/limits'
 
 const meeting = (name: string, text: string) => ({ nome: name, testo: text })
@@ -56,4 +56,27 @@ test('the text shown is cut', () => {
     }
   ])
   assert.equal(lines[0].text.length, MEETING_PREVIEW)
+})
+
+test('a recording goes when no chat names it and it is not fresh', () => {
+  const files = [
+    { name: 'used.wav', written: 1 },
+    { name: 'orphan.wav', written: 1 },
+    { name: 'fresh.wav', written: 100 }
+  ]
+  assert.deepEqual(orphanRecordings(files, new Set(['used.wav']), 50), ['orphan.wav'])
+})
+
+test('a copy put back keeps the recordings its messages had here', () => {
+  const name = 'Riunione 2026-12-16 15.04.wav'
+  const chat = (originalPath?: string) => [
+    {
+      id: 'c',
+      title: 't',
+      messages: [{ id: 'm', documento: { nome: name, testo: 'x', tagliato: false, originalPath } }]
+    }
+  ]
+  const after = chat()
+  keepRecordingLinks(chat('/a/meetings/1.wav'), after)
+  assert.equal(after[0].messages[0].documento.originalPath, '/a/meetings/1.wav')
 })

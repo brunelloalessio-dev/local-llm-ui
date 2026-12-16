@@ -76,7 +76,7 @@ export const automations: Testi['automations'] = {
   saveAndTry: 'Save and try',
   tryNow: 'Try now',
   monthClose: {
-    intro: 'Month-end closing, from the documents.',
+    intro: 'Month-end closing: this month’s and next month’s dates found in the documents. Check they are deadlines.',
     what: 'What',
     amount: 'Amount',
     due: 'Due',

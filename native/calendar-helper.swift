@@ -178,7 +178,9 @@ func readReminders(_ filter: String) -> Never {
     dayFormat.dateFormat = "yyyy-MM-dd"
     let timeFormat = DateFormatter()
     timeFormat.dateFormat = "yyyy-MM-dd HH:mm"
-    let items: [[String: Any]] = sorted.prefix(maxEvents).map { reminder in
+    // ! Over the cap the week drops the oldest late ones, or its own days would be the ones left out.
+    let kept = filter == "week" ? Array(sorted.suffix(maxEvents)) : Array(sorted.prefix(maxEvents))
+    let items: [[String: Any]] = kept.map { reminder in
         // No due date: an empty `due`, and never late.
         let due = dueDate(reminder)
         let hasTime = reminder.dueDateComponents?.hour != nil

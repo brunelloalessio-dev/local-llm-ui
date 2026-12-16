@@ -36,7 +36,8 @@ export type MonthCloseRow = {
 
 /** A document with none of these words, in its name or text, is not about money or deadlines. */
 const TOPIC_WORDS =
-  'scadenza pagamento rinnovo disdetta premio rata canone abbonamento subscription payment renewal deadline'
+  'scadenza scadenze scade scadono pagamento pagare entro rinnovo disdetta premio rata canone abbonamento ' +
+  'polizza fattura bolletta subscription payment renewal deadline due invoice'
 const TOPIC_STEMS = new Set(TOPIC_WORDS.split(' ').flatMap((word) => searchWords(word).map(stem)))
 
 const MONTH_INDEX: Record<string, number> = {
@@ -125,18 +126,43 @@ function datesIn(text: string, now: Date): FoundDate[] {
   return found.sort((a, b) => a.at - b.at)
 }
 
+/** A number as money is written: «1.847,30», «1,200.50», «480.50», «480». */
+const NUMBER = '(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d{2})?|\\d{1,3}(?:,\\d{3})+(?:\\.\\d{2})?|\\d+(?:[.,]\\d{2})?)'
+/** Not the end of a date or of a longer number. */
+const BEFORE = '(?<![\\d/]|\\d[.,-])'
+const AFTER = '(?![\\d/]|[.,]\\d)'
+/** «€ 480», «euro 480» and «480 euro»: each way on its own, so one symbol between two numbers gives two sums. */
+const AMOUNT_FORMS = [
+  `(?:€|\\beuro\\b|\\bEUR\\b)\\s*${BEFORE}${NUMBER}${AFTER}`,
+  `${BEFORE}${NUMBER}\\s*(?:€|euro\\b|EUR\\b)`
+]
+
+/** Dates of any year, in figures or with the month by name: their digits are never money. */
+const ANY_DATE = new RegExp(
+  `\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[/.]\\d{1,2}[/.](?:\\d{4}|\\d{2})\\b|\\b(?:${MONTH_NAMES})\\s+\\d{4}\\b`,
+  'gi'
+)
+
 /**
- * The sums written next to «euro» or «€». A bare number is not money.
+ * The sums written next to «euro» or «€». A bare number is not money. When a symbol could belong
+ * to two numbers, both are returned and the row says the sum is missing.
  *
  * @param text - one piece
  * @returns the sums, in the order they were written
  */
 function amountsIn(text: string): FoundAmount[] {
-  const pattern = /€\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?|\b(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?\s*(?:euro|€)/gi
-  return [...text.matchAll(pattern)].map((match) => ({
-    label: match[0].replace(/\s+/g, ' ').trim(),
-    at: match.index ?? 0
-  }))
+  // Same length, so the positions stay those of the text.
+  const bare = text.replace(ANY_DATE, (date) => '|'.repeat(date.length))
+  const found = AMOUNT_FORMS.flatMap((form) =>
+    [...bare.matchAll(new RegExp(form, 'gi'))].map((match) => ({
+      at: match.index,
+      end: match.index + match[0].length,
+      label: match[0].replace(/\s+/g, ' ').trim()
+    }))
+  ).sort((a, b) => a.at - b.at)
+  // «€ 480 €» is one number read from both sides.
+  const digits = (sum: { at: number; end: number }) => bare.slice(sum.at, sum.end).search(/\d/) + sum.at
+  return [...new Map(found.map((sum) => [digits(sum), { label: sum.label, at: sum.at }])).values()]
 }
 
 /**

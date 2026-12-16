@@ -402,3 +402,6 @@ export const SPEECH_PIECE_MAX = 400
 
 /** Longest wait for one question of the model trial, loading of the model included, in milliseconds. */
 export const TRIAL_ASK_MAX_MS = 5 * 60_000
+
+/** How long a meeting recording no chat names is left: it may still be waiting in the box to be sent. */
+export const MEETING_ORPHAN_AGE_MS = 24 * 60 * 60 * 1000

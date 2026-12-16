@@ -29,6 +29,17 @@ export function openStudy(messageId: string, missedOnly: boolean): void {
 }
 
 /**
+ * The request has been served: coming back to the chat must not start the round again.
+ *
+ * @param served - the `nonce` of the request
+ */
+export function closeStudy(served: number): void {
+  if (open?.nonce !== served) return
+  open = null
+  changed()
+}
+
+/**
  * The deck the menu asked for, or null.
  *
  * @returns the request

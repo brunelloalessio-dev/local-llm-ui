@@ -126,3 +126,47 @@ export function openJson(
     return { ok: false, why: 'broken' }
   }
 }
+
+/** The start of an encrypted recording. Sound is bytes, not JSON: the file is header, then the body. */
+const BYTES_MARK = Buffer.from('FIOCAENC1')
+
+/**
+ * Encrypts the bytes of a file.
+ *
+ * @param bytes - the clear content
+ * @param key - the data key
+ * @returns mark, key name (16), nonce (12), tag (16) and the encrypted body
+ */
+export function sealBytes(bytes: Buffer, key: Buffer): Buffer {
+  const nonce = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', key, nonce)
+  cipher.setAAD(AAD)
+  const body = Buffer.concat([cipher.update(bytes), cipher.final()])
+  return Buffer.concat([BYTES_MARK, Buffer.from(keyName(key)), nonce, cipher.getAuthTag(), body])
+}
+
+/** @returns true for what `sealBytes` wrote */
+export const areSealedBytes = (bytes: Buffer): boolean => bytes.subarray(0, BYTES_MARK.length).equals(BYTES_MARK)
+
+/**
+ * Decrypts what `sealBytes` wrote.
+ *
+ * @param file - the whole file
+ * @param key - the data key, or null
+ * @returns the clear bytes, or null with no key, another key or a damaged file
+ */
+export function unsealBytes(file: Buffer, key: Buffer | null): Buffer | null {
+  if (!key || !areSealedBytes(file)) return null
+  let at = BYTES_MARK.length
+  /** The next piece of the header. */
+  const take = (length: number) => file.subarray(at, (at += length))
+  if (take(16).toString() !== keyName(key)) return null
+  try {
+    const decipher = createDecipheriv('aes-256-gcm', key, take(12))
+    decipher.setAAD(AAD)
+    decipher.setAuthTag(take(16))
+    return Buffer.concat([decipher.update(file.subarray(at)), decipher.final()])
+  } catch {
+    return null
+  }
+}

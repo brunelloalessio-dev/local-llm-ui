@@ -93,3 +93,19 @@ test('a long sheet gives every line, and the table says how many rows it leaves 
 test('a document that never talks about money or deadlines is left alone', () => {
   assert.deepEqual(monthCloseRows([doc('Diario.txt', 'Il 15 dicembre 2026 siamo andati al lago.')], now, 'x'), [])
 })
+
+test('the digits of a date are not money, and a symbol between two numbers leaves the sum out', () => {
+  const sum = (text: string) => monthCloseRows([doc('Scadenze.txt', text)], now, 'x')[0]?.amount
+  assert.equal(sum('15/12/2026 € 480'), '€ 480')
+  assert.equal(sum('2026-12-15\t€ 480'), '€ 480')
+  assert.equal(sum('15/12/2026 euro 480'), 'euro 480')
+  assert.equal(sum('15 dicembre 2026 € 480'), '€ 480')
+  assert.equal(sum('480.50 euro entro il 20/12/2026'), '480.50 euro')
+  assert.equal(sum('€1,200 due on 20/12/2026'), '€1,200')
+  assert.equal(sum('rata 3 € 480 entro il 20/12/2026'), null)
+})
+
+test('«scade», «da pagare entro» and a bill are deadlines too', () => {
+  for (const text of ['La polizza scade il 31/12/2026.', 'Fattura, da pagare entro il 20/12/2026.'])
+    assert.equal(monthCloseRows([doc('Foglio.pdf', text)], now, 'x').length, 1, text)
+})

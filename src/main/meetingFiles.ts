@@ -3,21 +3,16 @@
  * ! Window only: the path stays on this computer and is not an operation.
  */
 import { randomBytes } from 'crypto'
-import { app, ipcMain } from 'electron'
-import { mkdirSync } from 'fs'
+import { ipcMain } from 'electron'
 import { readFile, realpath, stat, writeFile } from 'fs/promises'
 import { join, sep } from 'path'
 import { attachmentsOf } from '../shared/attachments'
 import { AUDIO_MAX } from '../shared/limits'
 import { isMeetingName } from '../shared/meetings'
+import { currentKey, isLocked } from './storage/dataKey'
+import { recordingsFolder } from './storage/recordings'
+import { areSealedBytes, sealBytes, unsealBytes } from './storage/sealing'
 import { getConversation } from './store'
-
-/** Where meeting recordings are kept, next to the chats. */
-function folder(): string {
-  const path = join(app.getPath('userData'), 'meetings')
-  mkdirSync(path, { recursive: true })
-  return path
-}
 
 /**
  * A buffer that starts like a wav file and is not past the audio limit.
@@ -34,16 +29,19 @@ function wavBytes(data: unknown): Buffer | null {
 }
 
 /**
- * Writes one recording. Called when the meeting stops, before the message keeps its text.
+ * Writes one recording, encrypted when the chats are. Called when the meeting stops, before the message
+ * keeps its text.
  *
  * @param data - the wav bytes
- * @returns the path, or null when the bytes are not a wav
+ * @returns the path, or null when the bytes are not a wav or the chats wait for their phrase
  */
 async function keepMeeting(data: unknown): Promise<string | null> {
   const bytes = wavBytes(data)
-  if (!bytes) return null
-  const path = join(folder(), `${randomBytes(8).toString('hex')}.wav`)
-  await writeFile(path, bytes)
+  // ! Locked: there is no key, and a recording in clear would break the promise of the encryption.
+  if (!bytes || isLocked()) return null
+  const key = currentKey()
+  const path = join(recordingsFolder(), `${randomBytes(8).toString('hex')}.wav`)
+  await writeFile(path, key ? sealBytes(bytes, key) : bytes)
   return path
 }
 
@@ -61,14 +59,17 @@ async function readMeeting(chatId: unknown, messageId: unknown, index: unknown):
   if (!doc?.originalPath || !isMeetingName(doc.nome)) return null
   let path = ''
   try {
-    const root = await realpath(folder())
+    const root = await realpath(recordingsFolder())
     path = await realpath(doc.originalPath)
     if (path !== root && !path.startsWith(`${root}${sep}`)) return null
-    if ((await stat(path)).size > AUDIO_MAX) return null
+    // The header of an encrypted file is a few dozen bytes past the limit of the sound.
+    if ((await stat(path)).size > AUDIO_MAX + 100) return null
+    const bytes = await readFile(path)
+    const clear = areSealedBytes(bytes) ? unsealBytes(bytes, currentKey()) : bytes
+    return clear && new Uint8Array(clear)
   } catch {
     return null
   }
-  return new Uint8Array(await readFile(path))
 }
 
 ipcMain.handle('meeting:keep', (_event, data: unknown) => keepMeeting(data))

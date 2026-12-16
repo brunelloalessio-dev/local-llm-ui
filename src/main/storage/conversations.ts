@@ -401,7 +401,8 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     error: message.error,
     modello: message.modello,
     // Only on a translation: an answer that is not one keeps the shape it always had on disk.
-    ...(message.translatedTo ? { translatedTo: message.translatedTo } : {})
+    ...(message.translatedTo ? { translatedTo: message.translatedTo } : {}),
+    ...(message.unwritten ? { unwritten: true } : {})
   }
   message.versioni = message.versioni.map((version, at) => (at === index ? current : version))
   Object.assign(message, {
@@ -413,6 +414,7 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     error: picked.error,
     modello: picked.modello,
     translatedTo: picked.translatedTo,
+    unwritten: picked.unwritten,
     // What followed the old answer does not belong to the other one.
     seguiti: undefined,
     memoria: undefined

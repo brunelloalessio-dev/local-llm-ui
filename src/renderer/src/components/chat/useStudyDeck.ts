@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { UiMessage } from '../../../../shared/types'
 import { useOpenChat } from './conversation'
-import { useStudyOpen } from './studySession'
+import { closeStudy, useStudyOpen } from './studySession'
 
 /**
  * The round of study cards under an answer, and the missed ones saved on the message.
@@ -37,6 +37,7 @@ export function useStudyDeck(message: UiMessage) {
     // ! scrollIntoView returns a promise here. The effect must not return it, or React treats it as cleanup.
     const node = document.getElementById(`msg-${message.id}`)
     if (node) void node.scrollIntoView({ block: 'nearest' })
+    closeStudy(asked)
   }, [asked, message.id])
 
   /**

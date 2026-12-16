@@ -61,7 +61,8 @@ export const automations = {
   saveAndTry: 'Salva e prova',
   tryNow: 'Prova ora',
   monthClose: {
-    intro: 'Chiusura del mese, dai documenti.',
+    intro:
+      'Chiusura del mese: le date di questo mese e del prossimo trovate nei documenti. Controlla che siano scadenze.',
     what: 'Cosa',
     amount: 'Importo',
     due: 'Scadenza',

@@ -11,6 +11,7 @@ import { shortOfMemory } from '../shared/modelSize'
 import { askOnce, modelIsLoaded } from './ollama'
 import { ollamaStatus } from './ollamaStatus'
 import { projectDocuments } from './projectDocuments'
+import { DOCUMENT_SEARCH_TOOL } from '../shared/projectDocuments'
 import { publish } from './eventStream'
 import { computerTexts } from './language'
 import { getConversation, getSettings, saveConversation } from './store'
@@ -18,7 +19,7 @@ import type { Conversation } from '../shared/types'
 
 /** Told to the model with the table. No date: the request must stay the same from one run to the next. */
 const COMMENT =
-  'La tabella è già completa, presa dai documenti. Scrivi solo un commento breve sulle cose da fare. Non aggiungere importi, date o righe.'
+  'La tabella è già completa, presa dai documenti. Scrivi solo un commento breve sulle cose da fare. Non aggiungere importi, date o righe. Rispondi nella lingua della tabella.'
 
 /**
  * Whether the model can write the comment without being loaded into too little memory.
@@ -70,7 +71,11 @@ export function saveMonthClose(chat: Conversation, automation: Automation, table
     { id: crypto.randomUUID(), role: 'user', content: request },
     { id: crypto.randomUUID(), role: 'assistant', content: table, modello: chat.model }
   )
-  chat.transcript.push({ role: 'user', content: request }, { role: 'assistant', content: table })
+  // ! The table is text of the project documents: marked like a search in them, so it never goes to an online model.
+  chat.transcript.push(
+    { role: 'user', content: request },
+    { role: 'assistant', content: table, tool_name: DOCUMENT_SEARCH_TOOL }
+  )
   chat.updatedAt = Date.now()
   saveConversation(chat)
 }
