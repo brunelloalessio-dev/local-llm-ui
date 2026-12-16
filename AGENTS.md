@@ -13,6 +13,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Formatta codice e CSS (`prettier`, regole in `.prettierrc.json`) | `npm run formatta` |
 | Solo il lint (`oxlint`, regole in `.oxlintrc.json`) | `npm run lint` |
 | Solo grandezza dei file, componenti e proprietà | `npm run guardrails` |
+| Ultima release, ultimi giri su GitHub e `npm audit` in un colpo | `npm run stato` |
 | Prove sull’app vera e sulla pagina del telefono, con chat e Ollama finti | `npm run e2e` (la prima volta `npx playwright install webkit`: chiedere prima, sono 85 MB) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
