@@ -23,7 +23,7 @@ export const expiry = {
   show: 'Guarda quali',
   ok: 'Va bene',
   title: 'Chat in scadenza',
-  none: 'Nessuna chat sta per essere cancellata.',
+  none: 'Nessuna chat sta per essere cancellata. Lo decidi in Impostazioni › Dati.',
   /** @param when When it goes. */
   goes: (when: string) => `Si cancella ${when}`,
   pin: 'Fissa in cima',

@@ -27,7 +27,7 @@ export const automations: Testi['automations'] = {
   cardOpened: 'Opened in Automations to change it.',
   title: 'Automations',
   subtitle: 'They run while the computer is on and Fioca is open.',
-  none: 'No automations yet.',
+  none: 'No automations yet. Write in a chat «every morning at 8 sum up the news» or use «Light a new one».',
   readOnlyNote: 'To change them from here, turn on the access code in the computer’s Settings.',
   lightNew: 'Light a new one',
   pauseAsk: 'Away for a while?',

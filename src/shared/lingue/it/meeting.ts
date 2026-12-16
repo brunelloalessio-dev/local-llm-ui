@@ -26,7 +26,7 @@ export const meeting = {
   listTitle: 'Riunioni',
   listSubtitle: 'Quelle registrate da qui. Il file resta quello del messaggio.',
   loading: 'Leggo le riunioni…',
-  empty: 'Nessuna riunione.',
+  empty: 'Nessuna riunione. Registra dal tasto delle riunioni nel campo del messaggio.',
   play: 'Riascolta',
   playing: 'In riproduzione',
   missing: 'La registrazione non c’è più.',

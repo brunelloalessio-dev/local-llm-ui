@@ -24,7 +24,7 @@ export const meeting: Testi['meeting'] = {
   listTitle: 'Meetings',
   listSubtitle: 'The ones recorded from here. The file stays the one on the message.',
   loading: 'Reading the meetings…',
-  empty: 'No meetings.',
+  empty: 'No meetings. Record from the meeting button in the message box.',
   play: 'Play again',
   playing: 'Playing',
   missing: 'The recording is gone.',

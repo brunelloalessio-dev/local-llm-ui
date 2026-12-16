@@ -14,7 +14,7 @@ export const expiry: Testi['expiry'] = {
   show: 'See which',
   ok: 'OK',
   title: 'Expiring chats',
-  none: 'No chat is about to be deleted.',
+  none: 'No chat is about to be deleted. You decide that in Settings › Data.',
   goes: (when) => `Deleted ${when}`,
   pin: 'Pin',
   pinNamed: (title) => `Pin ${title}`,

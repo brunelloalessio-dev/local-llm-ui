@@ -11,7 +11,7 @@ export const automations = {
   cardOpened: 'Aperta in Automazioni per cambiarla.',
   title: 'Automazioni',
   subtitle: 'Partono con il computer acceso e Fioca aperta.',
-  none: 'Nessuna automazione, per ora.',
+  none: 'Nessuna automazione, per ora. Scrivi in chat «ogni mattina alle 8 riassumi le notizie» oppure usa «Accendine una nuova».',
   readOnlyNote: 'Per cambiarle da qui, accendi il codice d’accesso nelle Impostazioni del computer.',
   lightNew: 'Accendine una nuova',
   pauseAsk: 'Ferme per le ferie?',
