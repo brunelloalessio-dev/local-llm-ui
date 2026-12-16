@@ -39,6 +39,8 @@ Il prompt è sempre lo stesso, una riga, valido per Claude Code e Grok Build; no
 Continua Fioca: segui «Inizio chat» in AGENTS.md.
 ```
 
+Se Alessio chiede il formato lungo, si scrive in fondo a `passaggio.md`, corto quanto serve e senza ricopiare ciò che il file dice già.
+
 Quello che cambia sta in `piano/passaggio.md`, che si riscrive con queste sezioni, brevi:
 
 - **Dove siamo** (ultima versione, cosa è uscito);
