@@ -65,3 +65,6 @@ export const safeStorage = {
     return Buffer.from(text.slice(8), 'base64').toString()
   }
 }
+
+// No notifications in the tests.
+export const Notification = { isSupported: () => false }

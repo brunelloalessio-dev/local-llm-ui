@@ -266,6 +266,9 @@ export const impostazioni: Testi['impostazioni'] = {
     automaticaIn: (dove: string) => `Folder: ${dove}`,
     automaticaNessuna: 'No copy in this folder yet.',
     automaticaUltima: (quando: string) => `Last copy: ${quando}.`,
+    automaticaDentro: (chat: number) =>
+      chat === 1 ? 'Opened again: 1 chat inside.' : `Opened again: ${chat} chats inside.`,
+    automaticaNonSiApre: 'The last copy does not open. Check the disk, or download a copy.',
     automaticaMancaCartella: 'I cannot find the folder. If it is on an external drive, plug it in.',
     automaticaNonScrive: 'I cannot write to the folder.',
     copie: 'Copies on this computer',

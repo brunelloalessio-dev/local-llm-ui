@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Controllo delle copie:** Fioca riapre l’ultima copia settimanale e in Impostazioni › Dati dice quante chat contiene; se non si apre, lo dice con una notifica e non cancella quelle vecchie.
 - **Riunioni:** nel menu del tasto, l’elenco di quelle già registrate, con data, testo e riascolto. Il file resta quello del messaggio, è cifrato se lo sono le chat, e sparisce quando nessuna chat lo cita più.
 - **Questa settimana:** nella barra, accanto alle automazioni, un foglio con gli eventi e i promemoria da lunedì a domenica. Fioca legge soltanto, senza il modello. Altrove dice che lì non c’è.
 - **Schede di studio che si riaprono:** nel menu della chat, «Schede di studio» riapre l’ultimo mazzo e «Ripassa le sbagliate» solo quelle. Si ricordano nella chat, anche un altro giorno, e restano nelle copie.

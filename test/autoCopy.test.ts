@@ -69,9 +69,17 @@ test('the weekly copy is written once, rotated, and never creates a missing fold
   const copy = JSON.parse(readFileSync(join(folder, 'fioca-chat-2026-12-09.json'), 'utf8'))
   assert.equal(copy.lume, 1)
   assert.equal(autoCopyStatus().error, '')
+  assert.equal(autoCopyStatus().chats, 1)
+
+  // A newest copy that no longer opens is said.
+  writeFileSync(join(folder, 'fioca-chat-2026-12-09.json'), '{"lume":1,"conversations":[')
+  checkAutoCopy(new Date(2026, 11, 9, 13))
+  assert.deepEqual([autoCopyStatus().error, autoCopyStatus().chats], ['unreadable', null])
 
   // Not due again the next day.
+  writeFileSync(join(folder, 'fioca-chat-2026-12-09.json'), JSON.stringify(copy))
   checkAutoCopy(new Date(2026, 11, 10))
+  assert.equal(autoCopyStatus().error, '')
   assert.equal(readdirSync(folder).length, 5)
 
   // Off: nothing happens.

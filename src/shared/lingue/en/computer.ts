@@ -6,6 +6,7 @@ export const computer: Testi['computer'] = {
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'Your answer is ready.',
   timerRang: (text: string) => (text ? `⏰ Timer is up: ${text}` : '⏰ The timer is up.'),
+  copyUnreadable: 'The last copy of the chats does not open. See Settings › Data.',
   photoTitle: 'Photo',
   shortcutTaken: (keys: string) => `The keys ${keys} already belong to another app: the previous shortcut stays.`,
   menu: {

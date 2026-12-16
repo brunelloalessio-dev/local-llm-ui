@@ -1,17 +1,76 @@
-import { ipcMain } from 'electron'
-import { existsSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import { ipcMain, Notification } from 'electron'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { homedir } from 'os'
 import { join } from 'path'
 import { copiesToRemove, copyDay, copyFileName, copyNames, isCopyDue } from '../shared/autoCopy'
 import type { AutoCopyStatus } from '../shared/types'
+import { computerTexts } from './language'
 import { isLocked } from './storage/dataKey'
-import { getSettings, exportArchiveForCopy } from './store'
+import { chatsInCopy, getSettings, exportArchiveForCopy } from './store'
 
 /** How often the app looks whether a copy is due: the computer may stay on for weeks. */
 const CHECK_EVERY_MS = 60 * 60 * 1000
 
 /** Why the last attempt failed, until the next one. */
 let lastError: AutoCopyStatus['error'] = ''
+
+/** How long the answer of an opened copy is trusted: a disk can go bad with the file untouched. */
+const OPEN_AGAIN_MS = 24 * 60 * 60 * 1000
+
+/** The last copy opened again: which one, when, and what was inside. */
+let opened: { file: string; at: number; chats: number | null } | null = null
+
+/** The copy already warned about, so that it is said once. */
+let warned = ''
+
+/**
+ * Opens a copy again and counts its chats.
+ *
+ * @param path - the copy
+ * @param now - the current time
+ * @returns the chats inside, or null when it does not open
+ */
+function openCopyFile(path: string, now = Date.now()): number | null {
+  try {
+    const { size, mtimeMs } = statSync(path)
+    const file = `${path}:${size}:${mtimeMs}`
+    if (opened?.file === file && now - opened.at < OPEN_AGAIN_MS) return opened.chats
+    let chats: number | null = null
+    try {
+      chats = chatsInCopy(JSON.parse(readFileSync(path, 'utf8')))
+    } catch {
+      // Not even JSON: it stays null.
+    }
+    opened = { file, at: now, chats }
+    return chats
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The newest copy of a folder that is really on this disk, opened again.
+ *
+ * @param folder - the folder of the copies
+ * @param names - what it holds
+ * @returns the path and its chats, or null with no copy or only a placeholder of iCloud Drive
+ */
+function newestCopy(folder: string, names: string[]): { path: string; chats: number | null } | null {
+  const name = copyNames(names).pop()
+  // A file iCloud Drive moved away holds no text here: it says nothing about the copy.
+  if (!name || name.endsWith('.icloud')) return null
+  const path = join(folder, name)
+  return { path, chats: openCopyFile(path) }
+}
+
+/** Remembers that the newest copy does not open, and says it once for each file. */
+function reportUnreadable(path: string): void {
+  lastError = 'unreadable'
+  if (warned === path) return
+  warned = path
+  if (Notification?.isSupported?.())
+    new Notification({ title: 'Fioca', body: computerTexts().computer.copyUnreadable }).show()
+}
 
 /**
  * Whether a path is an existing folder.
@@ -52,12 +111,16 @@ export function checkAutoCopy(now = new Date()): void {
     const names = readdirSync(folder)
     if (!isCopyDue(names, now.getTime())) {
       lastError = ''
+      const newest = newestCopy(folder, names)
+      if (newest && newest.chats === null) reportUnreadable(newest.path)
       return
     }
     const name = copyFileName(now)
     const target = join(folder, name)
     writeFileSync(`${target}.tmp`, JSON.stringify(exportArchiveForCopy()), 'utf8')
     renameSync(`${target}.tmp`, target)
+    // ! Opened again before the old ones go: a copy that does not open must not push out one that does.
+    if (openCopyFile(target) === null) return reportUnreadable(target)
     for (const old of copiesToRemove([...names, name])) unlinkSync(join(folder, old))
     lastError = ''
   } catch (error) {
@@ -73,12 +136,17 @@ export function checkAutoCopy(now = new Date()): void {
  */
 export function autoCopyStatus(): AutoCopyStatus {
   const folder = getSettings().autoCopyFolder
-  if (!folder || !existsSync(folder)) return { last: null, error: folder ? 'missing' : '' }
+  if (!folder || !existsSync(folder)) return { last: null, chats: null, error: folder ? 'missing' : '' }
   try {
-    const newest = copyNames(readdirSync(folder)).pop()
-    return { last: newest ? copyDay(newest) : null, error: lastError }
+    const names = readdirSync(folder)
+    const name = copyNames(names).pop()
+    const last = name ? copyDay(name) : null
+    // Without the phrase nothing opens: it is not the copy that is broken.
+    const newest = isLocked() ? null : newestCopy(folder, names)
+    if (newest && newest.chats === null) return { last, chats: null, error: lastError || 'unreadable' }
+    return { last, chats: newest?.chats ?? null, error: lastError === 'unreadable' ? '' : lastError }
   } catch {
-    return { last: null, error: 'missing' }
+    return { last: null, chats: null, error: 'missing' }
   }
 }
 

@@ -4,8 +4,10 @@ import { AUTO_COPY_DAYS, AUTO_COPY_KEPT } from './limits'
 export type AutoCopyStatus = {
   /** Time of the newest copy in the folder, or null if there is none (or no folder). */
   last: number | null
-  /** Why the last attempt failed: the folder is gone, or it cannot be written. */
-  error: '' | 'missing' | 'write'
+  /** Chats found by opening the newest copy again; null when it was not opened. */
+  chats: number | null
+  /** Why the copy is not safe: the folder is gone or cannot be written, or the newest copy does not open. */
+  error: '' | 'missing' | 'write' | 'unreadable'
 }
 
 /** One day, in milliseconds. */

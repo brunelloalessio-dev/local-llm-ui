@@ -21,7 +21,7 @@ export function AutoCopy() {
   const labels = testi.impostazioni.dati
   const onServer = isOnServer()
   const [noIcloud, setNoIcloud] = useState(false)
-  const [status, setStatus] = useState<AutoCopyStatus>({ last: null, error: '' })
+  const [status, setStatus] = useState<AutoCopyStatus>({ last: null, chats: null, error: '' })
 
   // Read again when the saved folder changes: saving a new one makes the first copy.
   useEffect(() => {
@@ -29,10 +29,16 @@ export function AutoCopy() {
   }, [onServer, saved.autoCopyFolder])
 
   const folder = form.autoCopyFolder
-  const problem = status.error === 'missing' ? labels.automaticaMancaCartella : labels.automaticaNonScrive
+  const problem = {
+    '': '',
+    missing: labels.automaticaMancaCartella,
+    write: labels.automaticaNonScrive,
+    unreadable: labels.automaticaNonSiApre
+  }[status.error]
   const when = status.last
     ? labels.automaticaUltima(new Date(status.last).toLocaleDateString(lingua, { day: 'numeric', month: 'long' }))
     : labels.automaticaNessuna
+  const inside = status.chats === null ? '' : ` ${labels.automaticaDentro(status.chats)}`
 
   return (
     <SettingsGroup>
@@ -79,7 +85,7 @@ export function AutoCopy() {
         {onServer && folder && <p className="mt-2 break-all text-xs text-white/70">{labels.automaticaIn(folder)}</p>}
         {onServer && folder && folder === saved.autoCopyFolder && (
           <p className={`mt-1 text-xs ${status.error ? 'text-red-300' : 'text-white/70'}`}>
-            {status.error ? problem : when}
+            {status.error ? problem : `${when}${inside}`}
           </p>
         )}
       </div>

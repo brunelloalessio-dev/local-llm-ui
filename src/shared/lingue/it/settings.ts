@@ -277,6 +277,9 @@ export const impostazioni = {
     automaticaNessuna: 'Ancora nessuna copia in questa cartella.',
     /** @param quando The day of the newest copy. */
     automaticaUltima: (quando: string) => `Ultima copia: ${quando}.`,
+    automaticaDentro: (chat: number) =>
+      chat === 1 ? 'Riaperta: dentro c’è 1 chat.' : `Riaperta: dentro ci sono ${chat} chat.`,
+    automaticaNonSiApre: 'L’ultima copia non si apre. Controlla il disco, o scarica una copia.',
     automaticaMancaCartella: 'Non trovo la cartella. Se è su un disco esterno, collegalo.',
     automaticaNonScrive: 'Non riesco a scrivere nella cartella.',
     copie: 'Copie su questo computer',

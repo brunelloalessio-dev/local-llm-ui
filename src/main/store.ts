@@ -35,7 +35,7 @@ export {
   recordNotes
 } from './storage/automations'
 export { deletePrompt, getPrompts, recordProcedureNotes, savePrompt } from './storage/prompts'
-export { exportArchive, exportArchiveForCopy, importArchive } from './storage/archive'
+export { chatsInCopy, exportArchive, exportArchiveForCopy, importArchive } from './storage/archive'
 export {
   createConversation,
   decideMemory,

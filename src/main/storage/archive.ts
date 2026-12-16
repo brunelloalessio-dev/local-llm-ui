@@ -106,6 +106,19 @@ function openCopy(raw: unknown): { ok: true; value: unknown } | { ok: false; err
   }
 }
 
+/**
+ * Opens a copy the way a restore would, without putting anything back.
+ *
+ * @param raw - the parsed file, not yet trusted
+ * @returns how many chats a restore would find, or null when it would not open
+ */
+export function chatsInCopy(raw: unknown): number | null {
+  const opened = openCopy(raw)
+  if (!opened.ok) return null
+  const backup = readBackup(asBackup(opened.value), computerTexts().errors)
+  return backup.ok ? backup.file.conversations.length : null
+}
+
 /** Names of the safety copies made before a restore, and how many of them are kept. */
 const BEFORE_RESTORE = /^prima-di-rimettere-[\d-]+\.json$/
 const BEFORE_RESTORE_KEPT = 3

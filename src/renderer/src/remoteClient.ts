@@ -329,7 +329,7 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
     setMacService: async () => false,
     pickCopyFolder: async () => null,
     icloudCopyFolder: async () => null,
-    autoCopyStatus: async () => ({ last: null, error: '' }),
+    autoCopyStatus: async () => ({ last: null, chats: null, error: '' }),
     // The phone never sees or changes the encryption: it is a matter of the computer's disk.
     encryption: {
       status: async () => ({ available: false, on: false, locked: false }),
