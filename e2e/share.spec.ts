@@ -17,7 +17,8 @@ test('without a share sheet the chat and the answer are copied', async ({ fioca 
   })
   const copied = () => window.evaluate(() => (globalThis as unknown as { copied: string[] }).copied.at(-1))
 
-  await window.getByRole('button', { name: 'Condividi la chat' }).click()
+  await window.getByRole('button', { name: 'Altre azioni' }).click()
+  await window.getByRole('menuitem', { name: 'Condividi la chat' }).click()
   await expect(window.getByText('Chat copiata.')).toBeVisible()
   expect(await copied()).toBe(
     '# Il faro\n\n**Tu**\n\nCome funziona un faro?\n\n**Fioca**\n\nUna lente raccoglie la luce della lampada in un fascio.'

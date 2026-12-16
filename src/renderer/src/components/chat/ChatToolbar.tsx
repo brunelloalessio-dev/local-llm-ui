@@ -1,9 +1,8 @@
-import { CodeXml, Ghost, Menu, Search, Share, SquarePen } from 'lucide-react'
+import { Menu, Search, SquarePen } from 'lucide-react'
 import { CodingBar } from '../coding/CodingBar'
 import { BookmarksChip } from './BookmarksChip'
-import { setCodingView, useCodingView } from '../coding/codingState'
 import { FindBar } from './FindBar'
-import { PrivacyButton } from './PrivacyButton'
+import { MoreMenu } from './MoreMenu'
 import { computerLine } from './computerLine'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
@@ -18,12 +17,11 @@ import { commandKeys } from '../common/shortcutKeys'
  * @returns both bars; CSS shows the one that fits the screen
  */
 export function ChatToolbar({ onShare }: { onShare: () => void }) {
-  const { conversation, busy } = useOpenChat()
-  const { onNew, onNewTemporary, onOpenMenu } = useChatCommands()
+  const { conversation } = useOpenChat()
+  const { onNew, onOpenMenu } = useChatCommands()
   const { open: findOpen, setOpen: setFindOpen } = useFind()
   const all = useLanguage().testi
   const labels = all.chat
-  const coding = useCodingView()
   // In a browser the same keys open a browser window: there is no shortcut to show.
   const newChatKeys = window.lume.kind === 'remote' ? undefined : commandKeys('N')
   return (
@@ -33,18 +31,6 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
           <CodingBar />
         </div>
         <BookmarksChip />
-        <PrivacyButton />
-        <Hint text={labels.share}>
-          <button
-            type="button"
-            onClick={onShare}
-            disabled={!conversation?.messages.length || busy}
-            aria-label={labels.share}
-            className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-white hover:bg-white/10 disabled:opacity-30"
-          >
-            <Share size={18} />
-          </button>
-        </Hint>
         <Hint text={labels.find} keys={commandKeys('F')}>
           <button
             type="button"
@@ -56,31 +42,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <Search size={18} />
           </button>
         </Hint>
-        <Hint text={all.coding.header.codeButton}>
-          <button
-            type="button"
-            onClick={() => setCodingView(!coding)}
-            aria-label={all.coding.header.codeButton}
-
-            aria-pressed={coding}
-            className={`app-no-drag press grid h-9 w-9 place-items-center rounded-full hover:bg-white/10 ${
-              coding ? 'bg-white/10 text-white' : 'text-white'
-            }`}
-          >
-            <CodeXml size={18} />
-          </button>
-        </Hint>
-        <Hint text={all.barra.chatTemporanea}>
-          <button
-            type="button"
-            onClick={onNewTemporary}
-            aria-label={all.barra.chatTemporanea}
-
-            className="app-no-drag press grid h-9 w-9 place-items-center rounded-full text-ghost hover:bg-white/10"
-          >
-            <Ghost size={18} />
-          </button>
-        </Hint>
+        <MoreMenu onShare={onShare} />
         <Hint text={labels.newChat} keys={newChatKeys}>
           <button
             type="button"
@@ -117,38 +79,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
             <h1 className="min-w-0 flex-1 truncate text-center text-ui font-medium">
               {conversation?.title ? computerLine(conversation.title, labels) : 'Fioca'}
             </h1>
-            <PrivacyButton />
-            <Hint text={labels.share}>
-              <button
-                type="button"
-                onClick={onShare}
-                disabled={!conversation?.messages.length || busy}
-                aria-label={labels.share}
-                className="press grid h-11 w-11 place-items-center rounded-full text-white disabled:opacity-30"
-              >
-                <Share size={20} />
-              </button>
-            </Hint>
-            <Hint text={labels.find} keys={commandKeys('F')}>
-              <button
-                type="button"
-                onClick={() => setFindOpen(true)}
-                aria-label={labels.find}
-                className="press grid h-11 w-11 place-items-center rounded-full text-white"
-              >
-                <Search size={20} />
-              </button>
-            </Hint>
-            <Hint text={all.barra.chatTemporanea}>
-              <button
-                type="button"
-                onClick={onNewTemporary}
-                aria-label={all.barra.chatTemporanea}
-                className="press grid h-11 w-11 place-items-center rounded-full text-ghost"
-              >
-                <Ghost size={20} />
-              </button>
-            </Hint>
+            <MoreMenu onShare={onShare} phone />
             <Hint text={labels.newChat} keys={newChatKeys}>
               <button
                 type="button"
