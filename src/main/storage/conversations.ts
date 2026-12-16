@@ -2,6 +2,7 @@ import { applyMemoryChange } from '../../shared/memoryChange'
 import { changeRepoNotes } from '../coding/repos'
 import { compareChats } from '../../shared/retention'
 import { purgedTrash } from '../../shared/trash'
+import { noteTakenBack } from './recordings'
 import { attachmentsOf, photosOf } from '../../shared/attachments'
 import { isSummary } from '../../shared/summary'
 import { canJoin, closeCards, mergedChat } from '../../shared/mergeChats'
@@ -217,6 +218,7 @@ export function rewindLastTurn(id: string): {
   const attachments = attachmentsOf(conversation.messages[userIndex])
   const firstAttachment = attachments[0] ?? null
   const procedure = conversation.messages[userIndex].procedure
+  noteTakenBack(id, attachments)
   conversation.messages = conversation.messages.slice(0, userIndex)
   // Find the last turn the user typed, skipping hidden nudges.
   // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.

@@ -1,4 +1,5 @@
 import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
+import { withTakenBack } from '../storage/recordings'
 import { documentBudget, tooLong } from '../../shared/documentParts'
 import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { codeResultNote } from '../../shared/codeRun'
@@ -93,7 +94,7 @@ export function prepareTurn(
     role: 'user',
     content: text,
     ...withPhotos(sentPhotos),
-    ...withAttachments(documents),
+    ...withAttachments(withTakenBack(conversation.id, documents)),
     ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {})
   }
   const draft: UiMessage = {

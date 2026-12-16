@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import { basename, join } from 'path'
 import { attachmentsOf } from '../../shared/attachments'
 import { MEETING_ORPHAN_AGE_MS } from '../../shared/limits'
-import { sweepPlan, type RecordingOwners } from '../../shared/meetings'
+import { isMeetingName, sweepPlan, type RecordingOwners } from '../../shared/meetings'
+import type { Attachment } from '../../shared/types'
 import { isObject } from '../../shared/validate'
 import { isLocked } from './dataKey'
 import { areSealedBytes, sealBytes, unsealBytes } from './sealing'
@@ -144,4 +145,34 @@ export function pinRecordings(): void {
 export function startRecordingSweep(): void {
   setTimeout(sweepRecordings, 60_000).unref()
   setInterval(sweepRecordings, SWEEP_EVERY_MS).unref()
+}
+
+/** Where the recordings of the turns taken back were, by chat and file name, while Fioca stays open. */
+const takenBack = new Map<string, string>()
+
+/**
+ * Remembers where the recordings of a message being taken back are. A phone gets the message
+ * without the paths, so sending it again would lose the button to listen to them.
+ *
+ * @param chatId - the chat
+ * @param documents - the attachments of the message taken back
+ */
+export function noteTakenBack(chatId: string, documents: Attachment[]): void {
+  for (const doc of documents)
+    if (doc.originalPath && isMeetingName(doc.nome)) takenBack.set(`${chatId}/${doc.nome}`, doc.originalPath)
+}
+
+/**
+ * Gives a message sent again the recordings it had.
+ * ! The path is the one this computer remembered, never one from the request.
+ *
+ * @param chatId - the chat
+ * @param documents - the attachments of the new message
+ * @returns them, with the path put back where one was remembered
+ */
+export function withTakenBack(chatId: string, documents: Attachment[]): Attachment[] {
+  return documents.map((doc) => {
+    const path = takenBack.get(`${chatId}/${doc.nome}`)
+    return path && !doc.originalPath ? { ...doc, originalPath: path } : doc
+  })
 }
