@@ -1,9 +1,11 @@
 /**
  * The model's calculator: only numbers and operations, no code is ever executed.
- * Besides the four operations and powers it knows `sqrt`, `ln`, `log`, `abs`, `round`… and `pi`.
+ * Besides the four operations and powers it knows `sqrt`, `ln`, `log`, `abs`, `round`… and `pi`, and for
+ * loans `rata(capital; yearly rate in percent; years)` and `montante(…)`, with arguments split by `;`.
  * On ambiguous writing (commas, percentages) it stops with an error: better to have
  * the sum rewritten than to give a wrong result without saying so.
  */
+import { EXACT_FINANCE_YEARS_MAX, EXACT_RATE_MAX } from './limits'
 import { TESTI, type Testi } from './lingue/index'
 
 const LENGTH_MAX = 2000
@@ -15,20 +17,66 @@ export type Calculation = { risultato: string; nota?: string } | { errore: strin
 /** A mistake in the expression, as opposed to a bug of ours. */
 class InvalidCalculation extends Error {}
 
-/** Functions of one number the model may write: `sqrt(16)`. Angles are in radians. */
-const FUNCTIONS: Record<string, (x: number) => number> = {
-  sqrt: Math.sqrt,
-  abs: Math.abs,
-  ln: Math.log,
-  log: Math.log10,
-  log2: Math.log2,
-  exp: Math.exp,
-  round: Math.round,
-  floor: Math.floor,
-  ceil: Math.ceil,
-  sin: Math.sin,
-  cos: Math.cos,
-  tan: Math.tan
+/** A function the model may write: how many numbers it takes between the brackets, split by `;`, and what it does. */
+type Fn = { args: number; apply: (...x: number[]) => number }
+
+/** A function of one number. */
+const one = (apply: (x: number) => number): Fn => ({ args: 1, apply })
+
+/** Money rounded to the cent, as a bank does. */
+const cents = (value: number): number => Math.round(value * 100) / 100
+
+/**
+ * The monthly payment of a loan at a fixed rate (French amortisation), rounded to the cent.
+ *
+ * @param capital The sum borrowed.
+ * @param rate Yearly rate in percent (3 is 3%).
+ * @param years Length in years: it must make a whole number of months.
+ * @returns The payment of each month.
+ * @throws InvalidCalculation On a negative capital, a rate outside 0 to 100, or years outside 0 to 100.
+ * @example payment(150000, 3, 25) // 711.32
+ */
+function payment(capital: number, rate: number, years: number): number {
+  const months = years * 12
+  if (!(capital >= 0) || !(rate >= 0 && rate <= EXACT_RATE_MAX) || !(years > 0 && years <= EXACT_FINANCE_YEARS_MAX))
+    throw new InvalidCalculation('loan')
+  if (Math.abs(months - Math.round(months)) > 1e-9) throw new InvalidCalculation('loan')
+  const monthly = rate / 100 / 12
+  return cents(monthly === 0 ? capital / months : (capital * monthly) / (1 - (1 + monthly) ** -months))
+}
+
+/**
+ * What a sum grows to with yearly compound interest, rounded to the cent.
+ *
+ * @param capital The sum put in.
+ * @param rate Yearly rate in percent.
+ * @param years Years, fractions allowed.
+ * @returns The sum at the end, interest included.
+ * @throws InvalidCalculation On a negative capital, a rate outside 0 to 100, or years outside 0 to 100.
+ * @example compound(1000, 2, 10) // 1218.99
+ */
+function compound(capital: number, rate: number, years: number): number {
+  if (!(capital >= 0) || !(rate >= 0 && rate <= EXACT_RATE_MAX) || !(years >= 0 && years <= EXACT_FINANCE_YEARS_MAX))
+    throw new InvalidCalculation('loan')
+  return cents(capital * (1 + rate / 100) ** years)
+}
+
+/** Functions the model may write: `sqrt(16)`, `rata(150000; 3; 25)`. Angles are in radians. */
+const FUNCTIONS: Record<string, Fn> = {
+  sqrt: one(Math.sqrt),
+  abs: one(Math.abs),
+  ln: one(Math.log),
+  log: one(Math.log10),
+  log2: one(Math.log2),
+  exp: one(Math.exp),
+  round: one(Math.round),
+  floor: one(Math.floor),
+  ceil: one(Math.ceil),
+  sin: one(Math.sin),
+  cos: one(Math.cos),
+  tan: one(Math.tan),
+  rata: { args: 3, apply: payment },
+  montante: { args: 3, apply: compound }
 }
 
 /** Names that stand for a number. */
@@ -52,7 +100,7 @@ function tokenize(expression: string): (number | string)[] {
     throw new InvalidCalculation('percent')
   }
   const out: (number | string)[] = []
-  const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^()])|([a-zA-Z][a-zA-Z0-9]*))/y
+  const pattern = /\s*(?:((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)|([-+*/^();])|([a-zA-Z][a-zA-Z0-9]*))/y
   let end = 0
   while (end < source.trimEnd().length) {
     pattern.lastIndex = end
@@ -128,9 +176,14 @@ function evaluate(tokens: (number | string)[]): number {
       if (Object.hasOwn(CONSTANTS, token) && peek() !== '(') return CONSTANTS[token]
       const apply = Object.hasOwn(FUNCTIONS, token) ? FUNCTIONS[token] : undefined
       if (!apply || tokens[position++] !== '(') throw new InvalidCalculation('unknownName')
-      const inner = sum()
+      const inner = [sum()]
+      while (peek() === ';') {
+        position += 1
+        inner.push(sum())
+      }
       if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
-      return apply(inner)
+      if (inner.length !== apply.args) throw new InvalidCalculation('arguments')
+      return apply.apply(...inner)
     }
     throw new InvalidCalculation('incomplete')
   }

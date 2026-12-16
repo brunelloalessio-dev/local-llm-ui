@@ -31,6 +31,34 @@ test('does sums with school precedence, without decimal tails', () => {
   assert.ok('nota' in calculate('123456789 * 987654321'))
 })
 
+test('loan functions: the payment and the compound interest, to the cent, with arguments split by semicolons', () => {
+  assert.deepEqual(calculate('rata(150000; 3; 25)'), { risultato: '711.32' })
+  assert.deepEqual(calculate('rata(150000;0;25)'), { risultato: '500' })
+  assert.deepEqual(calculate('rata(150000; 3; 25)*12'), { risultato: '8535.84' })
+  assert.deepEqual(calculate('montante(1000; 2; 10)'), { risultato: '1218.99' })
+  assert.deepEqual(calculate('montante(1000; 2; 0.5)'), { risultato: '1009.95' })
+  assert.deepEqual(calculate('montante(1000; 0; 10)'), { risultato: '1000' })
+  // A bank's own table: 100,000 euro at 4% over 20 years is 605.98 a month.
+  assert.deepEqual(calculate('rata(100000; 4; 20)'), { risultato: '605.98' })
+  const wrong = [
+    'rata(150000; 3)',
+    'rata(150000; 3; 25; 1)',
+    'rata(-1; 3; 25)',
+    'rata(1000; 101; 2)',
+    'rata(1000; 3; 0)',
+    'rata(1000; 3; 101)',
+    'rata(1000; 3; 2.51)',
+    'rata(1000; 3,5; 2)',
+    'montante(1000; 3; -1)',
+    'sqrt(16; 1)',
+    '1; 2',
+    'rata(1000; 3; 2'
+  ]
+  for (const expression of wrong) assert.ok('errore' in calculate(expression), expression)
+  // Years that make whole months are fine, even as a decimal.
+  assert.ok('risultato' in calculate('rata(1000; 3; 2.5)'))
+})
+
 test('faced with an ambiguous sum it stops instead of guessing', () => {
   const wrong = [
     '1.847,30 / 1.22',

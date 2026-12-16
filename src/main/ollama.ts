@@ -57,7 +57,8 @@ const CALCULATOR_TOOL: ToolDef = {
       'Fa un calcolo esatto. Scrivi una sola espressione con + - * / ^ e parentesi. ' +
       'Decimali con il punto, senza separatore delle migliaia: 1.847,30 si scrive 1847.30. ' +
       'Le percentuali sono moltiplicazioni: IVA al 22% è *1.22, sconto del 15% è *0.85. ' +
-      'Lo scorporo dell’IVA è una divisione: imponibile di 1220 con IVA al 22% = 1220/1.22.',
+      'Lo scorporo dell’IVA è una divisione: imponibile di 1220 con IVA al 22% = 1220/1.22. ' +
+      'Mutui e interessi: rata(capitale; tasso annuo in percento; anni) è la rata mensile, montante(capitale; tasso annuo in percento; anni) quanto diventa un capitale con l’interesse composto; i valori si separano con il punto e virgola e il risultato è già ai centesimi.',
     parameters: {
       type: 'object',
       properties: {

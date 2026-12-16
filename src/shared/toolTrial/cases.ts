@@ -28,6 +28,11 @@ export const TRIAL_PROCEDURE = {
 export const TRIAL_CASES: TrialCase[] = [
   { question: 'Quanto fa il 17,5% di 2.340 euro?', expect: ['calcola'], args: /2\.?340/, quick: true },
   { question: 'Se divido 1.250 euro in 7 rate, quanto pago al mese?', expect: ['calcola'], args: /1\.?250/ },
+  {
+    question: 'Che rata mensile pago per un mutuo di 150.000 euro a 25 anni al 3%?',
+    expect: ['calcola'],
+    args: /rata\(\s*150000/
+  },
   { question: 'Quanti chilometri sono 26,2 miglia?', expect: ['converti'], args: /26[.,]2/, quick: true },
   { question: 'Quante once sono 250 grammi di farina?', expect: ['converti'], args: /250/ },
   { question: 'Che giorno della settimana sarà il 3 marzo 2027?', expect: ['calcola_data'], args: /2027/, quick: true },

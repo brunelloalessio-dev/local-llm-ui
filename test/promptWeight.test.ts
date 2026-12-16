@@ -10,7 +10,7 @@ import { promptWeight } from './promptWeight'
  * ! time zones, spans of hours, loans), each one a sentence of description and one example; the lighter
  * ! descriptions of the same day bring it below the first measure again.
  */
-const CEILING_CHARS = 29_488
+const CEILING_CHARS = 29_885
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   const { total, tools } = promptWeight()

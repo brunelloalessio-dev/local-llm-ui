@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Rata del mutuo e interesse composto:** «che rata pago per 150.000 euro a 25 anni al 3%?» e «quanto diventano 1.000 euro al 2% in 10 anni?» li calcola la calcolatrice, già ai centesimi.
 - **Fusi orari e ore di lavoro:** «che ore sono a New York?», «la call è alle 15 di Londra, che ora è qui?» (con l’ora legale giusta) e «quante ore ho lavorato dalle 8:45 alle 17:20 con un’ora di pausa?»: il conto lo fa il programma.
 - **Numeri in lettere e testi contati:** «scrivi in lettere 1.234,56 euro» (italiano o inglese, anche come si scrive sull’assegno) e «quante parole, quanti caratteri?» li fa il programma, non il modello. Dal codice fiscale il modello legge anche la data di nascita, il sesso e gli anni.
 - **«Ricordami domani» suona al momento giusto:** il timer resta per le attese brevi; per «domani» o «tra tre giorni» il modello propone un promemoria (sul Mac) o dice a che ora suonerà il timer.
