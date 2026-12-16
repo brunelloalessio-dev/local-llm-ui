@@ -324,6 +324,8 @@ export const DECISIONS_CHAT_MAX = 60_000
 export const REPO_NOTES_MAX = 4000
 /** Characters of the check command of a repository (for example `npx tsc --noEmit`). */
 export const REPO_CHECK_MAX = 300
+/** Bytes of a repository's instructions file (`AGENTS.md` and the like) read to offer it as notes: a bigger one is skipped. */
+export const REPO_INSTRUCTIONS_FILE_MAX = 512 * 1024
 
 /** Longest text the exact tools (JSON and table checks) take from the model. */
 export const EXACT_TEXT_MAX = 100_000

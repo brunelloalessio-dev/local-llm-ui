@@ -61,6 +61,17 @@ export const coding = {
     removeWorktreeConfirm: 'Rimuovere questo worktree? La cartella sparisce, il ramo resta.',
     settings: 'Note e controllo…'
   },
+  repoInstructions: {
+    title: 'Istruzioni della repo',
+    /** @param file The file found, for example AGENTS.md. */
+    found: (file: string) => `Ho trovato ${file}. Lo usiamo come note della repo? Lo leggerà ogni chat su questa repo.`,
+    cut: 'Il file è più lungo: entra solo la parte qui sopra.',
+    later: 'Non ora',
+    use: 'Usa come note',
+    /** @param file The file found, for example AGENTS.md. */
+    take: (file: string) => `Prendi da ${file}`,
+    failed: 'Non sono riuscito a salvare.'
+  },
   repoSettings: {
     title: 'Note e controllo',
     notes: 'Note della repo',

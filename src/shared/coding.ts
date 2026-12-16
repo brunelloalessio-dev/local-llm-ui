@@ -18,6 +18,16 @@ export type Repo = {
 /** The settings of a repository, edited only from the computer's window. */
 export type RepoSettings = { notes: string; check: string }
 
+/** A repository's instructions for coding agents (`AGENTS.md` and the like), as they would become its notes. */
+export type RepoInstructions = {
+  /** The file it comes from, as written in the repository. */
+  file: string
+  /** The text that becomes the notes, already cut to their limit. */
+  text: string
+  /** True when the file was longer and only its start fits. */
+  cut: boolean
+}
+
 /** A repository as the screens see it: no full path, and where it stands now. */
 export type RepoView = {
   id: string

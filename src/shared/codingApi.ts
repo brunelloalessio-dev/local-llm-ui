@@ -1,5 +1,5 @@
 // What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
-import type { CodingChoice, CodingLevel, RepoSettings, RepoView } from './coding'
+import type { CodingChoice, CodingLevel, RepoInstructions, RepoSettings, RepoView } from './coding'
 import type { PersistedState } from './types'
 
 /** The answer of a Coding step that may fail: the line to show, and the state. */
@@ -27,11 +27,15 @@ export type CodingApi = {
   annullaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
   /** Only in the window: picks a folder with the dialog, or forgets a repository. */
   repoFolder?: {
-    add: () => Promise<{ ok: boolean; error?: string }>
+    add: () => Promise<{ ok: boolean; id?: string; error?: string }>
     forget: (repoId: string) => Promise<void>
     /** The notes and the check command of a repository, or null if it is not in the list. */
     settings: (repoId: string) => Promise<RepoSettings | null>
     /** Saves them; false if the repository is not in the list. */
     saveSettings: (repoId: string, notes: string, check: string) => Promise<boolean>
+    /** The repository's `AGENTS.md` (or the like) as it would become its notes; null if it has none. */
+    instructions: (repoId: string) => Promise<RepoInstructions | null>
+    /** Makes those instructions the notes, read again from disk; false if they are gone. */
+    useInstructions: (repoId: string) => Promise<boolean>
   }
 }

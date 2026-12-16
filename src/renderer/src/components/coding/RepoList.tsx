@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import type { RepoInstructions } from '../../../../shared/coding'
 import { useLanguage } from '../../language'
 import { useChatList } from '../sidebar/sidebarState'
 import { codingSteps, refreshRepos, useRepos } from './repoStore'
+import { RepoInstructionsSheet } from './RepoInstructionsSheet'
 import { RepoRow } from './RepoRow'
 
 /**
@@ -17,15 +19,19 @@ export function RepoList() {
   const { conversations } = useChatList()
   const repos = useRepos(codingSteps(conversations))
   const [problem, setProblem] = useState('')
+  const [offer, setOffer] = useState<{ repoId: string; found: RepoInstructions } | null>(null)
   const picker = window.lume.repoFolder
   const roots = (repos ?? []).filter((repo) => !repo.worktreeOf)
 
-  /** Opens the folder dialog and adds what was picked. */
+  /** Opens the folder dialog, adds what was picked and, if it has instructions and no notes yet, offers them. */
   async function add() {
     if (!picker) return
     const result = await picker.add()
     setProblem(result.ok ? '' : result.error || '')
-    if (result.ok) void refreshRepos()
+    if (!result.ok || !result.id) return
+    void refreshRepos()
+    const [found, saved] = await Promise.all([picker.instructions(result.id), picker.settings(result.id)])
+    if (found && !saved?.notes) setOffer({ repoId: result.id, found })
   }
 
   return (
@@ -49,6 +55,7 @@ export function RepoList() {
         </button>
       )}
       {problem && <p className="px-2.5 text-xs text-red-300">{problem}</p>}
+      {offer && <RepoInstructionsSheet repoId={offer.repoId} found={offer.found} onClose={() => setOffer(null)} />}
     </nav>
   )
 }

@@ -50,6 +50,16 @@ export const coding: typeof model = {
     settings: 'Notes and check…',
     removeWorktreeConfirm: 'Remove this worktree? The folder goes, the branch stays.'
   },
+  repoInstructions: {
+    title: 'Repository instructions',
+    found: (file: string) =>
+      `I found ${file}. Use it as the repository notes? Every chat on this repository will read it.`,
+    cut: 'The file is longer: only the part above fits.',
+    later: 'Not now',
+    use: 'Use as notes',
+    take: (file: string) => `Take from ${file}`,
+    failed: 'Could not save.'
+  },
   repoSettings: {
     title: 'Notes and check',
     notes: 'Repository notes',

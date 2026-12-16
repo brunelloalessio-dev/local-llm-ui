@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RepoView } from '../../../../shared/coding'
+import type { RepoInstructions, RepoView } from '../../../../shared/coding'
 import { REPO_CHECK_MAX, REPO_NOTES_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { CloseSheetContext } from '../common/closeSheet'
@@ -14,16 +14,19 @@ import { Sheet } from '../common/Sheet'
  * @returns the sheet
  */
 export function RepoSettingsSheet({ repo, onClose }: { repo: RepoView; onClose: () => void }) {
-  const words = useLanguage().testi.coding.repoSettings
+  const texts = useLanguage().testi.coding
+  const words = texts.repoSettings
   const [notes, setNotes] = useState('')
   const [check, setCheck] = useState('')
   const [problem, setProblem] = useState('')
+  const [found, setFound] = useState<RepoInstructions | null>(null)
   useEffect(() => {
     void window.lume.repoFolder?.settings(repo.id).then((saved) => {
       if (!saved) return
       setNotes(saved.notes)
       setCheck(saved.check)
     })
+    void window.lume.repoFolder?.instructions(repo.id).then(setFound)
   }, [repo.id])
 
   /** Saves both, and closes on success. */
@@ -55,6 +58,12 @@ export function RepoSettingsSheet({ repo, onClose }: { repo: RepoView; onClose: 
             />
             <span className="mt-1 block text-xs leading-5 text-white/70">{words.notesHelp}</span>
           </label>
+          {found && (
+            // * It only fills the field: the notes change with «Save», after the person has read them.
+            <button type="button" onClick={() => setNotes(found.text)} className="btn btn-outline">
+              {texts.repoInstructions.take(found.file)}
+            </button>
+          )}
           <label className="block text-sm text-white">
             {words.check}
             <input

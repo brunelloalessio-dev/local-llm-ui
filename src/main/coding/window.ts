@@ -3,6 +3,7 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { publish } from '../eventStream'
 import { computerTexts } from '../language'
+import { readRepoInstructions } from './instructions'
 import { addRepo, findRepo, forgetRepo, setRepoSettings } from './repos'
 
 ipcMain.handle('coding:add', async (event) => {
@@ -18,7 +19,7 @@ ipcMain.handle('coding:add', async (event) => {
   const repo = await addRepo(result.filePaths[0])
   if (!repo) return { ok: false, error: texts.notRepo }
   publish({ type: 'cambiato' })
-  return { ok: true }
+  return { ok: true, id: repo.id }
 })
 
 ipcMain.handle('coding:forget', (_event, id: unknown) => {
@@ -36,6 +37,21 @@ ipcMain.handle('coding:settings', (_event, id: unknown) => {
 
 ipcMain.handle('coding:save-settings', (_event, id: unknown, notes: unknown, check: unknown) => {
   if (typeof id !== 'string' || !setRepoSettings(id, { notes, check })) return false
+  publish({ type: 'cambiato' })
+  return true
+})
+
+// The repository's own instructions (`AGENTS.md` and the like), to show before they become its notes.
+ipcMain.handle('coding:instructions', (_event, id: unknown) => {
+  const repo = findRepo(id)
+  return repo ? readRepoInstructions(repo.path) : null
+})
+
+// ! The file is read again here: the notes are what is on disk, never a text sent by the page.
+ipcMain.handle('coding:use-instructions', (_event, id: unknown) => {
+  const repo = findRepo(id)
+  const found = repo && readRepoInstructions(repo.path)
+  if (!repo || !found || !setRepoSettings(repo.id, { notes: found.text, check: repo.check ?? '' })) return false
   publish({ type: 'cambiato' })
   return true
 })

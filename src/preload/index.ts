@@ -125,7 +125,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     forget: (repoId: string) => ipcRenderer.invoke('coding:forget', repoId),
     settings: (repoId: string) => ipcRenderer.invoke('coding:settings', repoId),
     saveSettings: (repoId: string, notes: string, check: string) =>
-      ipcRenderer.invoke('coding:save-settings', repoId, notes, check)
+      ipcRenderer.invoke('coding:save-settings', repoId, notes, check),
+    instructions: (repoId: string) => ipcRenderer.invoke('coding:instructions', repoId),
+    useInstructions: (repoId: string) => ipcRenderer.invoke('coding:use-instructions', repoId)
   },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),

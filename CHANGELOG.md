@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Coding, istruzioni della repo:** quando aggiungi una repo che ha un `AGENTS.md`, un `CLAUDE.md` o un `.github/copilot-instructions.md`, Fioca te lo mostra e chiede se usarlo come note della repo; lo stesso da **Note e controllo…** con **Prendi da AGENTS.md**.
+
 ## 2.16.0 — 2026-12-16
 
 - **Errori per tipo di richiesta:** in **Come vanno i modelli** (Impostazioni › Dati) una riga dice quante risposte di un modello sono finite in errore e con che tipo di richiesta (foto, documento, messaggio lungo, Web, Coding); **Riprova con** lascia fuori i modelli che sbagliano spesso proprio su quel tipo e, con foto o Web, preferisce quelli che vedono le immagini o usano gli strumenti.
