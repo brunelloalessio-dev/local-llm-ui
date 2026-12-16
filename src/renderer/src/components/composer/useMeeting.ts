@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../language'
+import { meetingStamp } from '../../../../shared/meetings'
 import { startRecording, type Recording } from '../../meetingRecorder'
 
 /** What the recording of a meeting is doing. */
@@ -62,7 +63,7 @@ export function useMeeting(
     if (!current) return
     recording.current = null
     setPhase('transcribing')
-    const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.')
+    const stamp = meetingStamp(new Date())
     try {
       const blob = current.stop()
       const bytes = new Uint8Array(await blob.arrayBuffer())

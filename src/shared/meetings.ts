@@ -30,6 +30,19 @@ type Chat = {
 }
 
 /**
+ * The date and time written into a meeting file name, from the local clock.
+ * UTC would put the list an hour behind in Italy, and on the previous day after midnight.
+ *
+ * @param now - when the recording stopped
+ * @returns `yyyy-MM-dd HH.mm`, the form the file name uses
+ * @example meetingStamp(new Date(2026, 11, 16, 15, 4)) // '2026-12-16 15.04'
+ */
+export function meetingStamp(now: Date): string {
+  const pad = (value: number): string => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`
+}
+
+/**
  * Whether a file name is a meeting recorded from the button, in either language.
  *
  * @param name - the attachment name

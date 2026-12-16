@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isMeetingName, meetingsFrom } from '../src/shared/meetings'
+import { isMeetingName, meetingStamp, meetingsFrom } from '../src/shared/meetings'
 import { MEETING_PREVIEW } from '../src/shared/limits'
 
 const meeting = (name: string, text: string) => ({ nome: name, testo: text })
+
+test('the file name uses the local clock, including just after midnight', () => {
+  assert.equal(meetingStamp(new Date(2026, 11, 16, 0, 30)), '2026-12-16 00.30')
+  assert.equal(isMeetingName(`Riunione ${meetingStamp(new Date(2026, 11, 16, 15, 4))}.wav`), true)
+})
 
 test('a meeting name is recognised in Italian and in English', () => {
   assert.equal(isMeetingName('Riunione 2026-12-16 15.04.wav'), true)

@@ -9,9 +9,9 @@ import { useMeetingState } from './meetingState'
 
 /**
  * The button that starts recording a meeting, beside the microphone. It exists only in the
- * computer's window, where the recording can be turned into text. Where the computer can give its own
- * sound (Mac and Windows) it opens a menu: the microphone only, or the microphone with the computer's
- * sound, for a call; the last choice is ticked.
+ * computer's window, where the recording can be turned into text. It always opens a menu: the
+ * microphone, and, where the computer can give its own sound (Mac and Windows), the microphone with
+ * that sound; the last choice is ticked. The same menu opens the list of meetings already recorded.
  *
  * No props: it reads the recording from the composer.
  *

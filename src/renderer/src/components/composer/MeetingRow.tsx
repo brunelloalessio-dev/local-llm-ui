@@ -40,7 +40,7 @@ export function MeetingRow({ line }: { line: MeetingLine }) {
       <p className="text-sm text-white">
         {whenOf(line.at, lingua)} · {line.chat}
       </p>
-      {line.text && <p className="mt-1 text-sm">{line.text}</p>}
+      {line.text && <p className="mt-1 text-sm text-white">{line.text}</p>}
       {note ? (
         <p className="mt-1 text-xs text-white/70">{note}</p>
       ) : (
