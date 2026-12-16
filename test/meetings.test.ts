@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isMeetingName, meetingStamp, meetingsFrom, keepRecordingLinks, orphanRecordings } from '../src/shared/meetings'
+import { isMeetingName, meetingStamp, meetingsFrom, keepRecordingLinks, sweepPlan } from '../src/shared/meetings'
 import { MEETING_PREVIEW } from '../src/shared/limits'
 
 const meeting = (name: string, text: string) => ({ nome: name, testo: text })
@@ -58,13 +58,19 @@ test('the text shown is cut', () => {
   assert.equal(lines[0].text.length, MEETING_PREVIEW)
 })
 
-test('a recording goes when no chat names it and it is not fresh', () => {
-  const files = [
-    { name: 'used.wav', written: 1 },
-    { name: 'orphan.wav', written: 1 },
-    { name: 'fresh.wav', written: 100 }
-  ]
-  assert.deepEqual(orphanRecordings(files, new Set(['used.wav']), 50), ['orphan.wav'])
+test('a recording goes with its chat, not when a message loses the link', () => {
+  const files = ['linked', 'lost', 'gone', 'pinned', 'orphan', 'fresh'].map((name) => ({
+    name,
+    written: name === 'fresh' ? 100 : 1
+  }))
+  const plan = sweepPlan(files, {
+    named: new Map([['linked', 'here']]),
+    chats: new Set(['here']),
+    owners: { lost: 'here', gone: 'erased', pinned: '' },
+    before: 50
+  })
+  assert.deepEqual(plan.remove, ['gone', 'orphan'])
+  assert.deepEqual(plan.owners, { linked: 'here', lost: 'here', pinned: '' })
 })
 
 test('a copy put back keeps the recordings its messages had here', () => {

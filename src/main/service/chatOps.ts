@@ -11,6 +11,7 @@ import { compactConversation, continueFromHere, replyInProgress, stopChat } from
 import { publish } from '../eventStream'
 import { forgetChatMeaning } from '../semanticSearch'
 import { eraseFromCopies } from '../storage/eraseCopies'
+import { sweepRecordings } from '../storage/recordings'
 import { decideProposal } from '../proposalDecision'
 import {
   createConversation,
@@ -78,7 +79,10 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
     cancellaChat: (body, caller) => {
       const id = boundedText(body.id)
       if (replyInProgress()?.conversationId === id) stopChat()
+      // Once before, to note which recordings are of this chat; once after, to delete them.
+      sweepRecordings()
       eraseConversation(id)
+      sweepRecordings()
       forgetChatMeaning(id)
       // ! After the save: saving makes the copy of the day, and that copy still holds the chat.
       const copies = eraseFromCopies(id)

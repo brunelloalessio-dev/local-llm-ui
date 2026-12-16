@@ -14,6 +14,7 @@ import { currentKey, fileText, isLocked } from './dataKey'
 import { isSealed, unseal } from './sealing'
 import type { SealedFile } from '../../shared/encryption'
 import { dropTemporary, sortedConversations } from './conversations'
+import { pinRecordings } from './recordings'
 import { computerTexts } from '../language'
 
 /**
@@ -176,7 +177,11 @@ export function importArchive(
   })
   // A temporary chat open now does not survive the replacement, and late work must not bring it back.
   dropTemporary(null)
-  keepRecordingLinks(data.conversations, backup.file.conversations)
+  pinRecordings()
+  keepRecordingLinks(
+    [...data.conversations, ...(data.trash ?? []).map((entry) => entry.chat)],
+    backup.file.conversations
+  )
   data.conversations = backup.file.conversations
   data.activeId = sortedConversations()[0]?.id ?? null
   // Chats older than the retention period do not come back: the user has to be told.

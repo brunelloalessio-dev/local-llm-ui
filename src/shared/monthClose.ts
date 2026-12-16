@@ -129,7 +129,7 @@ function datesIn(text: string, now: Date): FoundDate[] {
 /** A number as money is written: «1.847,30», «1,200.50», «480.50», «480». */
 const NUMBER = '(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d{2})?|\\d{1,3}(?:,\\d{3})+(?:\\.\\d{2})?|\\d+(?:[.,]\\d{2})?)'
 /** Not the end of a date or of a longer number. */
-const BEFORE = '(?<![\\d/]|\\d[.,-])'
+const BEFORE = '(?<![\\d/]|\\d[.,\\s-])'
 const AFTER = '(?![\\d/]|[.,]\\d)'
 /** «€ 480», «euro 480» and «480 euro»: each way on its own, so one symbol between two numbers gives two sums. */
 const AMOUNT_FORMS = [

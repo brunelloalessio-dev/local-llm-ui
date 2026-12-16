@@ -1,10 +1,11 @@
 // The meeting recordings on disk: where they are, encrypted or not, and when they go.
 import { app } from 'electron'
-import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, join } from 'path'
 import { attachmentsOf } from '../../shared/attachments'
 import { MEETING_ORPHAN_AGE_MS } from '../../shared/limits'
-import { orphanRecordings } from '../../shared/meetings'
+import { sweepPlan, type RecordingOwners } from '../../shared/meetings'
+import { isObject } from '../../shared/validate'
 import { isLocked } from './dataKey'
 import { areSealedBytes, sealBytes, unsealBytes } from './sealing'
 import { data } from './state'
@@ -64,28 +65,78 @@ export function openRecording(path: string, key: Buffer): void {
   replace(path, clear)
 }
 
+/** The note of whose each recording is, next to them. */
+const ownersFile = (): string => join(recordingsFolder(), 'owners.json')
+
 /**
- * Deletes the recordings that no chat names, the bin included: a chat gone for good takes its voices
- * with it.
+ * Reads the notes.
+ *
+ * @returns them, empty the first time
+ * @throws if the file is there and does not read: deciding without it could delete a recording
+ */
+function readOwners(): RecordingOwners {
+  if (!existsSync(ownersFile())) return {}
+  const saved: unknown = JSON.parse(readFileSync(ownersFile(), 'utf8'))
+  if (!isObject(saved)) throw new Error('The notes of the recordings do not read')
+  return Object.fromEntries(
+    Object.entries(saved).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+  )
+}
+
+/** @returns when the last damaged data file was set aside, or 0 */
+function lastDamage(): number {
+  return Math.max(
+    0,
+    ...readdirSync(app.getPath('userData')).map((name) => Number(/^dati\.corrotto-(\d+)\.json$/.exec(name)?.[1] ?? 0))
+  )
+}
+
+/**
+ * Deletes the recordings of the chats gone for good, the bin included, and notes whose the others are.
  *
  * @param now - the current time
  */
 export function sweepRecordings(now = Date.now()): void {
   try {
-    // ! With the chats waiting for their phrase, or set aside as damaged, none seems to be named.
-    if (isLocked() || readdirSync(app.getPath('userData')).some((name) => name.startsWith('dati.corrotto-'))) return
+    // ! With the chats waiting for their phrase, every chat seems gone.
+    if (isLocked()) return
     const chats = [...data.conversations, ...(data.trash ?? []).map((entry) => entry.chat)]
-    const named = new Set(
-      chats
-        .flatMap((chat) => chat.messages)
-        .flatMap((message) => attachmentsOf(message))
-        .flatMap((doc) => (doc.originalPath ? [basename(doc.originalPath)] : []))
+    const named = new Map<string, string>()
+    for (const chat of chats)
+      for (const doc of chat.messages.flatMap((message) => attachmentsOf(message)))
+        if (doc.originalPath) named.set(basename(doc.originalPath), chat.id)
+    const damaged = lastDamage()
+    // What was there before a damaged file was set aside may belong to the chats inside it.
+    const files = recordingPaths()
+      .map((path) => ({ name: basename(path), written: statSync(path).mtimeMs }))
+      .filter((file) => file.written > damaged)
+    const owners = readOwners()
+    const plan = sweepPlan(files, {
+      named,
+      chats: new Set(chats.map((chat) => chat.id)),
+      owners,
+      before: now - MEETING_ORPHAN_AGE_MS
+    })
+    for (const name of plan.remove) unlinkSync(join(recordingsFolder(), name))
+    const rest = Object.fromEntries(
+      Object.entries(owners).filter(([name]) => !files.some((file) => file.name === name))
     )
-    const files = recordingPaths().map((path) => ({ name: basename(path), written: statSync(path).mtimeMs }))
-    for (const name of orphanRecordings(files, named, now - MEETING_ORPHAN_AGE_MS))
-      unlinkSync(join(recordingsFolder(), name))
+    replace(ownersFile(), Buffer.from(JSON.stringify({ ...rest, ...plan.owners })))
   } catch (error) {
     console.error('Cleaning the recordings failed:', error instanceof Error ? error.message : error)
+  }
+}
+
+/**
+ * Marks every recording here as never to be deleted. Called before a copy replaces the chats: the ones
+ * it leaves out may come back with the copy made just before.
+ */
+export function pinRecordings(): void {
+  try {
+    const all = recordingPaths().map((path) => [basename(path), ''])
+    replace(ownersFile(), Buffer.from(JSON.stringify(Object.fromEntries(all))))
+  } catch (error) {
+    console.error('Marking the recordings failed:', error instanceof Error ? error.message : error)
   }
 }
 

@@ -53,20 +53,34 @@ export function isMeetingName(name: string): boolean {
   return MEETING_NAME.test(name)
 }
 
+/** Whose a recording is: a chat id, or `''` for one that is never deleted. */
+export type RecordingOwners = Record<string, string>
+
 /**
- * The recordings no chat names any more, old enough that none is still waiting to be sent.
+ * Which recordings go, and whose the others are. A recording goes only when the chat it belonged to is
+ * gone for good: a message that lost its link (answer redone from the phone) keeps its sound as long
+ * as the chat is there. One that never reached a chat goes after a while.
  *
  * @param files - the recordings on disk, with when each was written
- * @param named - the file names the chats and the bin still point to
- * @param before - only files written before this moment
- * @returns the names to delete
+ * @param now - `named`: the file names the chats and the bin point to, with the chat; `chats`: their ids;
+ *   `owners`: what was noted last time; `before`: a file never noted goes only if written before this
+ * @returns the names to delete, and the notes to keep
+ * @example sweepPlan([{ name: 'a.wav', written: 0 }], { named: new Map(), chats: new Set(), owners: {}, before: 1 }).remove
  */
-export function orphanRecordings(
+export function sweepPlan(
   files: { name: string; written: number }[],
-  named: Set<string>,
-  before: number
-): string[] {
-  return files.filter((file) => !named.has(file.name) && file.written < before).map((file) => file.name)
+  now: { named: Map<string, string>; chats: Set<string>; owners: RecordingOwners; before: number }
+): { remove: string[]; owners: RecordingOwners } {
+  const remove: string[] = []
+  const owners: RecordingOwners = {}
+  for (const { name, written } of files) {
+    const noted = now.owners[name]
+    const owner = noted === '' ? '' : (now.named.get(name) ?? noted)
+    const gone = owner === undefined ? written < now.before : owner !== '' && !now.chats.has(owner)
+    if (gone) remove.push(name)
+    else if (owner !== undefined) owners[name] = owner
+  }
+  return { remove, owners }
 }
 
 /**

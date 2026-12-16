@@ -103,6 +103,7 @@ test('the digits of a date are not money, and a symbol between two numbers leave
   assert.equal(sum('480.50 euro entro il 20/12/2026'), '480.50 euro')
   assert.equal(sum('€1,200 due on 20/12/2026'), '€1,200')
   assert.equal(sum('rata 3 € 480 entro il 20/12/2026'), null)
+  assert.equal(sum('1 200 € entro il 20/12/2026'), null)
 })
 
 test('«scade», «da pagare entro» and a bill are deadlines too', () => {
