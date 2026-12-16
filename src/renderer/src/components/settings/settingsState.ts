@@ -11,8 +11,8 @@ export type SettingsHost = {
   saved: Settings
   /** Receives the settings to save. */
   onSave: (settings: Partial<Settings>) => void
-  /** Saves some settings at once and keeps the sheet open: used by the switches. */
-  onSaveNow: (settings: Partial<Settings>) => void
+  /** Saves some settings at once and keeps the sheet open: used by the switches. Rejects when saving fails. */
+  onSaveNow: (settings: Partial<Settings>) => Promise<void>
   /** Called with the new state after a copy is restored. */
   onImported: (state: PersistedState) => void
   /** Opens the checklist; only on the computer. */

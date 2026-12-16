@@ -55,19 +55,26 @@ export function SettingsModal() {
   const [digestAtOpen] = useState(initial.digestOra)
   const [pythonMsg, setPythonMsg] = useState('')
   const [query, setQuery] = useState('')
+  const [saveFailed, setSaveFailed] = useState(false)
   /** Changes one setting in the form. */
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)
   /** Changes one setting and saves it at once, for a switch. */
   const toggle = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+    const before = form[key]
     setSetting(setForm, key, value)
-    onSaveNow({ [key]: value })
+    setSaveFailed(false)
+    onSaveNow({ [key]: value }).catch(() => {
+      // The disk keeps the old value, so the switch goes back to it and the footer says why.
+      setSetting(setForm, key, before)
+      setSaveFailed(true)
+    })
   }
   /** Changes the notebook being edited in the form. */
   const editNotebook = (patch: Partial<Notebook>) => editBaseNotebook(setForm, patch)
   return (
     <SettingsFormContext.Provider value={{ form, set, toggle, editNotebook }}>
       <SettingsFrameContext.Provider
-        value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave }}
+        value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave, saveFailed }}
       >
         <SettingsPanel />
       </SettingsFrameContext.Provider>

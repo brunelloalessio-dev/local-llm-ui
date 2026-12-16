@@ -2,6 +2,7 @@ export const impostazioni = {
   titolo: 'Impostazioni',
   chiudi: 'Chiudi',
   salva: 'Salva',
+  nonSalvato: 'Impostazione non salvata. Riprova.',
   schede: {
     generali: 'Generali',
     modello: 'Modello',

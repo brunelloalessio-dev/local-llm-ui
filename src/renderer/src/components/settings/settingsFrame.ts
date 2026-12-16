@@ -17,6 +17,8 @@ export type SettingsFrame = {
   /** Digest time as it was when the sheet opened. */
   digestAtOpen: string
   onSave: (settings: Partial<Settings>) => void
+  /** True when the last switch could not be saved and went back. */
+  saveFailed: boolean
 }
 
 export const SettingsFrameContext = createContext<SettingsFrame | null>(null)
