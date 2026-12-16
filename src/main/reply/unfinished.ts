@@ -68,8 +68,15 @@ export function saveBeforeQuit(): void {
   }
 }
 
-/** Forgets the mark: the answer ended, well or with an error, or was stopped. */
-export function clearUnfinished(): void {
+/**
+ * Forgets the mark: the answer ended, well or with an error, or was stopped. With an id, only the mark of that
+ * answer goes: a later answer that already put its own mark keeps it.
+ * * Only one answer is written at a time (`startChat` stops the one before), so one mark is enough.
+ *
+ * @param messageId - the answer that ended; without it the mark goes whatever it says
+ */
+export function clearUnfinished(messageId?: string): void {
+  if (messageId !== undefined && readMark()?.messageId !== messageId) return
   rmSync(markFile(), { force: true })
 }
 
@@ -100,7 +107,7 @@ function readMark(): Mark | null {
 export function recoverUnfinished(): boolean {
   if (isLocked()) return false
   const mark = readMark()
-  clearUnfinished()
+  rmSync(markFile(), { force: true })
   if (!mark) return false
   const conversation = getConversation(mark.conversationId)
   const message = conversation?.messages.find((item) => item.id === mark.messageId)

@@ -18,7 +18,7 @@ export function finishError(emit: Emit, conversation: Conversation, messageId: s
   // Half an answer survives an error (crash, timeout, memory): it can be carried on.
   if (visible.content.trim()) visible.paused = 'error'
   saveConversation(conversation)
-  clearUnfinished()
+  clearUnfinished(messageId)
   emit({
     type: 'error',
     conversationId: conversation.id,
@@ -38,7 +38,8 @@ export function finishError(emit: Emit, conversation: Conversation, messageId: s
 export function aborted(emit: Emit, conversation: Conversation): void {
   try {
     saveConversation(conversation)
-    clearUnfinished()
+    // The stopped answer is the last message of the chat.
+    clearUnfinished(conversation.messages.at(-1)?.id ?? '')
   } catch (error) {
     console.error('Chat interrotta non salvata:', error instanceof Error ? error.message : error)
   }

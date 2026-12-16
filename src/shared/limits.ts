@@ -49,6 +49,8 @@ export const FILE_MAX = 20 * 1024 * 1024
 export const OLD_OFFICE_TIMEOUT_MS = 20_000
 /** Memory the thread reading an old `.doc` or `.xls` may use, in megabytes: a file made on purpose stops there. */
 export const OLD_OFFICE_MEMORY_MB = 512
+/** Cells an old `.xls` may fill from its merged areas, in all: beyond them the sheet is read as it is. */
+export const OLD_OFFICE_MERGED_CELLS_MAX = 200_000
 /** Longest path of a folder an automation watches. */
 export const FOLDER_PATH_MAX = 1000
 /** Names shown for one folder. Hidden files are not listed. */

@@ -3,6 +3,7 @@
 import { parentPort, workerData } from 'node:worker_threads'
 import WordExtractor from 'word-extractor'
 import { read, utils, type WorkSheet } from 'xlsx'
+import { OLD_OFFICE_MERGED_CELLS_MAX } from '../shared/limits'
 
 /** Most rows read from one sheet: a file may claim millions. */
 const ROWS_MAX = 20_000
@@ -36,19 +37,27 @@ async function docText(bytes: Buffer): Promise<string> {
   ].join('\n\n')
 }
 
+/** Cells filled from merged areas so far, over all the sheets of the file. */
+let filled = 0
+
 /**
- * Repeats the value of each merged area in its other cells, as the `.xlsx` reader does.
+ * Repeats the value of each merged area in its other cells, as the `.xlsx` reader does. Only the value is
+ * copied, not the notes of the cell, and the filling stops at `OLD_OFFICE_MERGED_CELLS_MAX` cells in all:
+ * a file with huge areas is then read as it is, rather than not at all.
  *
  * @param sheet - the sheet, changed in place
  */
 function fillMerged(sheet: WorkSheet): void {
   for (const merge of (sheet['!merges'] ?? []).slice(0, 2000)) {
-    const first = sheet[utils.encode_cell(merge.s)] as { v?: unknown; w?: string } | undefined
+    const first = sheet[utils.encode_cell(merge.s)] as { v?: unknown; w?: string; t?: string } | undefined
     if (first?.v === undefined) continue
     for (let row = merge.s.r; row <= Math.min(merge.e.r, merge.s.r + ROWS_MAX); row += 1)
       for (let column = merge.s.c; column <= Math.min(merge.e.c, merge.s.c + 50); column += 1) {
+        if (filled >= OLD_OFFICE_MERGED_CELLS_MAX) return
         const address = utils.encode_cell({ r: row, c: column })
-        sheet[address] ??= { ...first }
+        if (sheet[address]) continue
+        sheet[address] = { v: first.v, w: first.w, t: first.t ?? 's' }
+        filled += 1
       }
   }
 }

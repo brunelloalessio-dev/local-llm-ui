@@ -36,9 +36,12 @@ export function isWriting(): boolean {
  */
 export function finishReply(controller: AbortController): void {
   if (writing?.controller !== controller) return
+  const { messageId } = writing
   writing = null
   // * The answer is closed and saved: a crash from now on must not mark it as cut.
-  clearUnfinished()
+  // ! A crash in the few milliseconds between the last save and this line marks a finished answer as cut:
+  // ! it then shows «Continue» it does not need. Rare enough to accept.
+  clearUnfinished(messageId)
 }
 
 /**

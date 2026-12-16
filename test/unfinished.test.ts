@@ -58,3 +58,10 @@ test('an answer that ended, with an error or stopped, is left alone; with no tex
   assert.ok(getConversation(empty.id)!.messages[1].error)
   clearUnfinished()
 })
+
+test('an answer that ends removes only its own mark', () => {
+  const chat = half('Scrivo')
+  saveProgress({ conversation: chat, draft: chat.messages[1], roundStart: 0, openRound: null })
+  clearUnfinished('another-answer')
+  assert.equal(recoverUnfinished(), true)
+})

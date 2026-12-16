@@ -20,6 +20,7 @@ test('an old Excel file gives its sheets, hidden ones last, merged cells repeate
   ])
   shown['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 0 } }]
   shown.B2.c = [{ a: 'Anna', t: 'da pagare' }]
+  shown.A1.c = [{ a: 'Anna', t: 'la casa al mare' }]
   utils.book_append_sheet(book, shown, 'Conti')
   utils.book_append_sheet(book, utils.aoa_to_sheet([['nascosto']]), 'Segreto')
   book.Workbook = {
@@ -32,6 +33,8 @@ test('an old Excel file gives its sheets, hidden ones last, merged cells repeate
   const text = await oldOfficeText(new Uint8Array(bytes), 'xls')
   assert.match(text, /^Foglio «Conti»\nCasa\t10\nCasa\t20/)
   assert.match(text, /B2 \(Anna\): da pagare/)
+  // The note of a merged area is said once, not once per cell of the area.
+  assert.equal(text.split('la casa al mare').length, 2)
   assert.match(text, /Foglio nascosto «Segreto»\nnascosto$/)
 })
 
