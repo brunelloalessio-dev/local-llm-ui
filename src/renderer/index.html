@@ -15,7 +15,7 @@
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self';
-        script-src 'self' 'sha256-8bJGkRqP/ilYiCEz45Q3TTRyqANs1SQ71GmETzvIoTk=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-7Ue5eM3frGH3Ca4p3jK9qZCooHMxl4NV/2SNIc6IgMM=';
+        script-src 'self' 'sha256-8bJGkRqP/ilYiCEz45Q3TTRyqANs1SQ71GmETzvIoTk=' 'sha256-C7X1kGOyi8v34nCteq3L4QkxTNOAg2i5RIH8VlqCjuU=' 'sha256-EsfmefXPqiVimcRkwPKDYQXh35RWLcfctYxEivmpNgo=';
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: blob:;
         connect-src 'self' http:;
@@ -303,10 +303,10 @@
     <script>
       ;(function () {
         var velo = document.getElementById('avvio')
-        if (!document.documentElement.classList.contains('pwa')) return
-        // La lingua dell'ultima volta, o quella del dispositivo.
+        // La lingua dell'ultima volta, o quella del dispositivo: anche nella finestra del computer.
         var lingua = localStorage.getItem('lume-lingua') || navigator.language
         if (lingua.slice(0, 2) !== 'it') velo.querySelector('.sotto').textContent = 'your local llm'
+        if (!document.documentElement.classList.contains('pwa')) return
         // Le faville: partono sparse in basso e si raccolgono dove si accende la candela.
         for (var i = 0; i < 28; i++) {
           var favilla = document.createElement('i')

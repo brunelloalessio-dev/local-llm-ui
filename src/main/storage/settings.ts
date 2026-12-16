@@ -1,6 +1,7 @@
 import { searxngAddress } from '../../shared/searxng'
 import { feedUrl, savedCalendarUrl } from '../../shared/ics'
-import { linguaValida } from '../../shared/lingue/index'
+import { app } from 'electron'
+import { linguaDa, linguaValida, TESTI } from '../../shared/lingue/index'
 import { existsSync } from 'fs'
 import { defaultPython } from '../paths'
 import { isPythonName } from '../../shared/python'
@@ -89,14 +90,22 @@ export function defaultSettings(): Settings {
 
 /**
  * The state of a brand new installation. Only it starts with «forever», and the window asks
- * about it.
+ * about it; its first project is named in the system's language.
  * ! Existing data without the field stays at the 30 days of `defaultSettings`: nothing
  * ! changes by itself.
  *
  * @returns an empty state, marked `daScegliere`
  */
 export function freshData(): PersistedState {
-  return { settings: { ...defaultSettings(), retentionDays: 0 }, conversations: [], activeId: null, daScegliere: true }
+  const settings = defaultSettings()
+  // The first project is named in the system's language: «Automatica» is where a new installation starts.
+  // * Only its name: the id stays `personale`, as in every copy made before.
+  const system = app.getPreferredSystemLanguages()[0] ?? app.getLocale()
+  const first = TESTI[linguaDa(settings.lingua, system)].projects.first
+  const quaderni = settings.quaderni.map((notebook) =>
+    notebook.id === 'personale' ? { ...notebook, nome: first } : notebook
+  )
+  return { settings: { ...settings, retentionDays: 0, quaderni }, conversations: [], activeId: null, daScegliere: true }
 }
 
 /** One day, in milliseconds. A tidy date further ahead than this is pulled back. */

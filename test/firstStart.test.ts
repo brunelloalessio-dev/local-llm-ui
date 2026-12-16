@@ -189,3 +189,23 @@ test('the questions go only through the window, not through the network', async 
     []
   )
 })
+
+test('the first project of a new installation is named in the system language; the id stays', () => {
+  dataFolder()
+  loadStore()
+  assert.deepEqual(getSettings().quaderni[0], { id: 'personale', nome: 'Personale', nota: '' })
+  const before = app.getPreferredSystemLanguages
+  app.getPreferredSystemLanguages = () => ['en-GB']
+  try {
+    dataFolder()
+    loadStore()
+    assert.equal(getSettings().quaderni[0].nome, 'Personal')
+    assert.equal(getSettings().quadernoId, 'personale')
+    // Who already has data keeps the name they have.
+    dataFolder(TWO_CHATS)
+    loadStore()
+    assert.equal(getSettings().quaderni[0].nome, 'Personale')
+  } finally {
+    app.getPreferredSystemLanguages = before
+  }
+})

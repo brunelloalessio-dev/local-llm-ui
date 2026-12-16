@@ -1,4 +1,6 @@
 export const projects = {
+  /** Name of the project a new installation starts with. */
+  first: 'Personale',
   newTitle: 'Nuovo progetto',
   editTitle: 'Istruzioni del progetto',
   subtitle: 'Valgono per tutte le chat della cartella.',

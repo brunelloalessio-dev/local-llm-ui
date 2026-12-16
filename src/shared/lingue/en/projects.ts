@@ -1,6 +1,7 @@
 import type { Testi } from '../it'
 
 export const projects: Testi['projects'] = {
+  first: 'Personal',
   newTitle: 'New project',
   editTitle: 'Project instructions',
   subtitle: 'They apply to every chat in the folder.',
