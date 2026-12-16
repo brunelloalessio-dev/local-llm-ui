@@ -15,7 +15,7 @@ import { useSettingsForm } from './settingsState'
  * @returns the group
  */
 export function CalendarFeedSetting() {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.calendar.settings
   const online = externalService(form, form.defaultModel) !== null
   const ready = feedUrl(form.calendarUrl) !== null
@@ -40,7 +40,7 @@ export function CalendarFeedSetting() {
       </Field>
       <p className="px-4 pb-3 text-xs leading-5 text-white/70">{`${t.noWeb} ${t.computerOnly}`}</p>
       <Toggle name={t.writeFileTitle} note={t.writeFileText}>
-        <Switch checked={form.calendarWriteOn} onChange={(on) => set('calendarWriteOn', on)} />
+        <Switch checked={form.calendarWriteOn} onChange={(on) => toggle('calendarWriteOn', on)} />
       </Toggle>
       {ready && online && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.online}</p>}
     </SettingsGroup>

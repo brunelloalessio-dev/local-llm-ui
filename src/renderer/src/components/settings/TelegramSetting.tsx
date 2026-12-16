@@ -12,13 +12,13 @@ import { useSettingsForm } from './settingsState'
  * @returns the group
  */
 export function TelegramSetting() {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.telegram.settings
 
   return (
     <SettingsGroup>
       <Toggle name={t.title} note={t.text}>
-        <Switch checked={form.telegramOn} onChange={(on) => set('telegramOn', on)} />
+        <Switch checked={form.telegramOn} onChange={(on) => toggle('telegramOn', on)} />
       </Toggle>
       {form.telegramOn && (
         <>
@@ -43,7 +43,7 @@ export function TelegramSetting() {
             />
           </Field>
           <Toggle name={t.resultsTitle} note={t.resultsNote}>
-            <Switch checked={form.telegramAutomations} onChange={(on) => set('telegramAutomations', on)} />
+            <Switch checked={form.telegramAutomations} onChange={(on) => toggle('telegramAutomations', on)} />
           </Toggle>
           <p className="px-4 pb-3 text-xs leading-5 text-amber-100/80">{t.privacy}</p>
         </>

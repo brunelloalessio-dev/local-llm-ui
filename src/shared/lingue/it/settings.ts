@@ -1,7 +1,6 @@
 export const impostazioni = {
   titolo: 'Impostazioni',
   chiudi: 'Chiudi',
-  annulla: 'Annulla',
   salva: 'Salva',
   schede: {
     generali: 'Generali',

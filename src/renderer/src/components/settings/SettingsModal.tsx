@@ -48,7 +48,7 @@ function editBaseNotebook(setForm: Dispatch<SetStateAction<Settings>>, patch: Pa
  * @returns the sheet
  */
 export function SettingsModal() {
-  const { saved: initial, onSave } = useSettingsHost()
+  const { saved: initial, onSave, onSaveNow } = useSettingsHost()
   const tidyOnOpen = useReadyFrame().overlays.tidyOnOpen
   const [form, setForm] = useState(initial)
   const [tab, setTab] = useState<SettingsTab>(tidyOnOpen ? 'memoria' : 'generali')
@@ -57,10 +57,15 @@ export function SettingsModal() {
   const [query, setQuery] = useState('')
   /** Changes one setting in the form. */
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)
+  /** Changes one setting and saves it at once, for a switch. */
+  const toggle = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setSetting(setForm, key, value)
+    onSaveNow({ [key]: value })
+  }
   /** Changes the notebook being edited in the form. */
   const editNotebook = (patch: Partial<Notebook>) => editBaseNotebook(setForm, patch)
   return (
-    <SettingsFormContext.Provider value={{ form, set, editNotebook }}>
+    <SettingsFormContext.Provider value={{ form, set, toggle, editNotebook }}>
       <SettingsFrameContext.Provider
         value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave }}
       >

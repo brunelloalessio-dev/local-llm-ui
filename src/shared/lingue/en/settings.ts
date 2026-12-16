@@ -3,7 +3,6 @@ import type { Testi } from '../it'
 export const impostazioni: Testi['impostazioni'] = {
   titolo: 'Settings',
   chiudi: 'Close',
-  annulla: 'Cancel',
   salva: 'Save',
   schede: {
     generali: 'General',

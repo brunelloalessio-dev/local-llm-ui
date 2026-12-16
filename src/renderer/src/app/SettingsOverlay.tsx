@@ -27,6 +27,13 @@ export function SettingsOverlay() {
         void window.lume.ollamaStatus().then(setStatus)
       })
     },
+    onSaveNow: (edited) => {
+      // A switch saves only its own setting and leaves the sheet open.
+      void window.lume.saveSettings(edited).then((snapshot) => {
+        mergeSnapshot(snapshot)
+        void window.lume.ollamaStatus().then(setStatus)
+      })
+    },
     onImported: (snapshot) => {
       mergeSnapshot(snapshot, snapshot.activeId)
       setSettingsOpen(false)

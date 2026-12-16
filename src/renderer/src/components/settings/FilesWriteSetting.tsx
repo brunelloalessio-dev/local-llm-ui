@@ -11,12 +11,12 @@ import { useSettingsForm } from './settingsState'
  * @returns the group with the switch and its note
  */
 export function FilesWriteSetting() {
-  const { form, set } = useSettingsForm()
+  const { form, toggle } = useSettingsForm()
   const t = useLanguage().testi.patch.settings
   return (
     <SettingsGroup>
       <Toggle name={t.title} note={t.text}>
-        <Switch checked={form.filesWriteOn} onChange={(on) => set('filesWriteOn', on)} />
+        <Switch checked={form.filesWriteOn} onChange={(on) => toggle('filesWriteOn', on)} />
       </Toggle>
     </SettingsGroup>
   )

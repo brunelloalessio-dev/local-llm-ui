@@ -18,7 +18,7 @@ import { useSettingsForm } from './settingsState'
  * @returns the panel of the tab
  */
 export function SecurityTab() {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const words = useLanguage().testi
   const t = words.lock.settings
   const lock = window.lume.lock
@@ -33,7 +33,7 @@ export function SecurityTab() {
       {lock && (
         <SettingsGroup title={words.impostazioni.titoli.blocco}>
           <Toggle name={t.title} note={available === false ? t.unavailable : t.note}>
-            <Switch checked={form.lockOn} disabled={available !== true} onChange={(on) => set('lockOn', on)} />
+            <Switch checked={form.lockOn} disabled={available !== true} onChange={(on) => toggle('lockOn', on)} />
           </Toggle>
           {form.lockOn && (
             <>
@@ -48,7 +48,7 @@ export function SecurityTab() {
                 />
               </SettingRow>
               <Toggle name={t.sleep} note={t.sleepNote}>
-                <Switch checked={form.lockOnSleep} onChange={(on) => set('lockOnSleep', on)} />
+                <Switch checked={form.lockOnSleep} onChange={(on) => toggle('lockOnSleep', on)} />
               </Toggle>
             </>
           )}

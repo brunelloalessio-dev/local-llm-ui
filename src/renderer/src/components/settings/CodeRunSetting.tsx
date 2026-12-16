@@ -11,12 +11,12 @@ import { useSettingsForm } from './settingsState'
  * @returns the group with the switch and its note
  */
 export function CodeRunSetting() {
-  const { form, set } = useSettingsForm()
+  const { form, toggle } = useSettingsForm()
   const t = useLanguage().testi.code.settings
   return (
     <SettingsGroup>
       <Toggle name={t.title} note={t.text}>
-        <Switch checked={form.codeRunOn} onChange={(on) => set('codeRunOn', on)} />
+        <Switch checked={form.codeRunOn} onChange={(on) => toggle('codeRunOn', on)} />
       </Toggle>
     </SettingsGroup>
   )

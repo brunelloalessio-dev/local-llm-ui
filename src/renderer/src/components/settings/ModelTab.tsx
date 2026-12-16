@@ -24,7 +24,7 @@ import { isOnServer, useSettingsForm } from './settingsState'
  * @returns the panel of the tab
  */
 export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPythonMsg: (message: string) => void }) {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.impostazioni
   const onServer = isOnServer()
   return (
@@ -124,7 +124,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
           />
         </SettingRow>
         <Toggle name={t.modello.riassunto} note={t.modello.riassuntoNota}>
-          <Switch checked={form.autoSummary} onChange={(on) => set('autoSummary', on)} />
+          <Switch checked={form.autoSummary} onChange={(on) => toggle('autoSummary', on)} />
         </Toggle>
         {form.provider !== 'openai' && (
           <SettingRow name={t.modello.acceso} note={t.modello.accesoNota}>
@@ -165,7 +165,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
           />
         </SettingRow>
         <Toggle name={t.modello.approfondita} note={t.modello.approfonditaNota}>
-          <Switch checked={form.deepSearch} onChange={(on) => set('deepSearch', on)} />
+          <Switch checked={form.deepSearch} onChange={(on) => toggle('deepSearch', on)} />
         </Toggle>
         {onServer && (
           <div className="px-4 py-3">

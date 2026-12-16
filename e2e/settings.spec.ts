@@ -46,12 +46,27 @@ test('what is changed in the tabs is kept only after saving', async ({ fioca }) 
   await expect(sheet.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' })).toHaveValue('90')
 
   await sheet.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' }).fill('7')
-  await sheet.getByRole('button', { name: 'Annulla' }).click()
+  await sheet.getByRole('button', { name: 'Chiudi', exact: true }).click()
   ;({ sheet, tab } = await openSettings(window))
   await tab('Dati')
   await expect(sheet.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' })).toHaveValue('90')
   await sheet.getByRole('button', { name: 'Chiudi', exact: true }).click()
   await expect(sheet).toBeHidden()
+})
+
+test('a switch is saved at once, even if the sheet is closed without «Salva»', async ({ fioca }) => {
+  const { window } = fioca
+  let { sheet } = await openSettings(window)
+  const think = sheet.getByRole('switch', { name: /Ragiona prima/ })
+  const before = await think.isChecked()
+  await think.click()
+  await sheet.getByRole('button', { name: 'Chiudi', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await window.reload()
+  ;({ sheet } = await openSettings(window))
+  await expect(sheet.getByRole('switch', { name: /Ragiona prima/ })).toBeChecked({ checked: !before })
+  await sheet.getByRole('switch', { name: /Ragiona prima/ }).click()
+  await sheet.getByRole('button', { name: 'Chiudi', exact: true }).click()
 })
 
 test('a new language shows at once, and a wrong field opens its tab', async ({ fioca }) => {

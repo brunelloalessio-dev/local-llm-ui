@@ -17,7 +17,7 @@ import { Switch } from './Switch'
  * @returns the panel of the tab
  */
 export function PhoneTab() {
-  const { form, set } = useSettingsForm()
+  const { form, toggle } = useSettingsForm()
   const initial = useSettingsHost().saved
   const t = useLanguage().testi.impostazioni
   const onServer = isOnServer()
@@ -40,10 +40,10 @@ export function PhoneTab() {
       {networkError && <p className="px-1 text-xs leading-5 text-red-300">{networkError}</p>}
       <SettingsGroup title={t.titoli.accesso}>
         <Toggle name={t.rete.soloQui}>
-          <Switch checked={Boolean(form.soloMac)} onChange={(on) => set('soloMac', on)} />
+          <Switch checked={Boolean(form.soloMac)} onChange={(on) => toggle('soloMac', on)} />
         </Toggle>
         <Toggle name={t.rete.codice}>
-          <Switch checked={Boolean(form.richiediCodice)} onChange={(on) => set('richiediCodice', on)} />
+          <Switch checked={Boolean(form.richiediCodice)} onChange={(on) => toggle('richiediCodice', on)} />
         </Toggle>
       </SettingsGroup>
       <div data-block="" className="space-y-2 px-1">

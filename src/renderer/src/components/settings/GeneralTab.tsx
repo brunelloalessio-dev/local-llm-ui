@@ -21,7 +21,7 @@ import { VoiceRow } from './VoiceRow'
  * @returns the panel of the tab
  */
 export function GeneralTab() {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const { saved, onCheckSetup, onNews, onTries } = useSettingsHost()
   const triesShown = useTriesShown()
   const { testi: all } = useLanguage()
@@ -45,13 +45,13 @@ export function GeneralTab() {
         </SettingRow>
         {onServer && (
           <Toggle name={t.avvio.nome} note={t.avvio.nota}>
-            <Switch checked={Boolean(form.apriAllAvvio)} onChange={(on) => set('apriAllAvvio', on)} />
+            <Switch checked={Boolean(form.apriAllAvvio)} onChange={(on) => toggle('apriAllAvvio', on)} />
           </Toggle>
         )}
         {onServer && <QuickShortcutRow />}
         {onServer && /Mac/.test(navigator.platform) && <MacServiceRow />}
         <Toggle name={t.ragiona.nome} note={t.ragiona.nota}>
-          <Switch checked={form.think} onChange={(on) => set('think', on)} />
+          <Switch checked={form.think} onChange={(on) => toggle('think', on)} />
         </Toggle>
         {onServer && <VoiceRow />}
       </SettingsGroup>
@@ -60,7 +60,7 @@ export function GeneralTab() {
           <Switch
             disabled={digestLocked}
             checked={Boolean(form.digestOra)}
-            onChange={(on) => set('digestOra', on ? '07:30' : '')}
+            onChange={(on) => toggle('digestOra', on ? '07:30' : '')}
           />
         </Toggle>
         {form.digestOra && (
@@ -77,7 +77,7 @@ export function GeneralTab() {
         )}
         {onServer && (
           <Toggle name={t.caricatore.nome} note={t.caricatore.nota}>
-            <Switch checked={form.waitForCharger} onChange={(on) => set('waitForCharger', on)} />
+            <Switch checked={form.waitForCharger} onChange={(on) => toggle('waitForCharger', on)} />
           </Toggle>
         )}
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
