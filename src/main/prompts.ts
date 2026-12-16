@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
-import { CALENDAR_MAX_EVENTS, DELEGATE_MAX_PAGES } from '../shared/limits'
+import { DELEGATE_MAX_PAGES } from '../shared/limits'
 import type { Mode } from '../shared/types'
 
 // * The instructions are written in Italian, but the answer follows the person writing, whatever
