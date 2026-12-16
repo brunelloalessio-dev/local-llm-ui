@@ -13,11 +13,18 @@ type Choice = { id: string; titolo: string; testo: string; patch: Partial<Settin
  * The two questions of the first start, with their answers, in one language.
  *
  * @param all texts of that language
- * @returns who can get in, then how long chats are kept
+ * @returns how long chats are kept, then who can get in
  */
 function questionsIn(all: Testi): { question: string; choices: Choice[] }[] {
   const t = all.primeScelte
   return [
+    {
+      question: t.quantoRestano,
+      choices: [
+        { id: 'sempre', ...t.sempre, patch: { retentionDays: 0 } },
+        { id: 'mese', ...t.mese, patch: { retentionDays: 30 } }
+      ]
+    },
     {
       question: t.chiPuoEntrare,
       // Here each row has to say what happens: the link one alone only gives advice.
@@ -30,19 +37,12 @@ function questionsIn(all: Testi): { question: string; choices: Choice[] }[] {
           testo: id === 'codice' ? `${t.entraConLink} ${item.testo}` : item.testo
         }
       })
-    },
-    {
-      question: t.quantoRestano,
-      choices: [
-        { id: 'sempre', ...t.sempre, patch: { retentionDays: 0 } },
-        { id: 'mese', ...t.mese, patch: { retentionDays: 30 } }
-      ]
     }
   ]
 }
 
 /**
- * The two questions for someone installing from scratch, one per screen, then the story of the name. Each answer is saved on moving on.
+ * The first screens for someone installing from scratch: the story of the name, then the two questions, one per screen. Each answer is saved on moving on.
  *
  * ! The preselected answers come from the current settings: do not change those defaults without asking.
  *
@@ -63,20 +63,20 @@ export function FirstChoices({
   const [step, setStep] = useState(0)
   // The settings already in place start out selected.
   const [picked, setPicked] = useState<string[]>(() => [
-    accessFrom(settings),
-    settings.retentionDays ? 'mese' : 'sempre'
+    settings.retentionDays ? 'mese' : 'sempre',
+    accessFrom(settings)
   ])
   const language = linguaDa(settings.lingua, navigator.language)
   const all = TESTI[language]
   const questions = questionsIn(all)
-  // After the questions comes one last screen that asks nothing: why the app is called Fioca.
+  // The first screen asks nothing: why the app is called Fioca. Then come the questions.
   const total = questions.length + 1
-  const onName = step === questions.length
-  const { question, choices } = onName ? { question: all.perche.titolo, choices: [] } : questions[step]
+  const onName = step === 0
+  const { question, choices } = onName ? { question: all.perche.titolo, choices: [] } : questions[step - 1]
 
   /** Saves the selected answer and goes to the next question, or finishes. */
   function next() {
-    const choice = choices.find((item) => item.id === picked[step])
+    const choice = choices.find((item) => item.id === picked[step - 1])
     if (choice) onSettings(choice.patch)
     if (step + 1 < total) setStep(step + 1)
     else onDone()
@@ -108,7 +108,7 @@ export function FirstChoices({
               )}
               <div role="radiogroup" aria-labelledby="scelta-domanda" hidden={onName} className="mt-5 space-y-2">
                 {choices.map((choice) => {
-                  const isPicked = picked[step] === choice.id
+                  const isPicked = picked[step - 1] === choice.id
                   return (
                     <button
                       key={choice.id}
@@ -116,12 +116,20 @@ export function FirstChoices({
                       role="radio"
                       aria-checked={isPicked}
                       onClick={() =>
-                        setPicked((current) => current.map((item, index) => (index === step ? choice.id : item)))
+                        setPicked((current) => current.map((item, index) => (index === step - 1 ? choice.id : item)))
                       }
-                      className={`block w-full rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
+                      className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
                     >
-                      <span className="block text-ui text-white">{choice.titolo}</span>
-                      <span className="mt-0.5 block text-xs leading-5 text-white/70">{choice.testo}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border ${isPicked ? 'border-cream' : 'border-white/20'}`}
+                      >
+                        {isPicked && <span className="size-2 rounded-full bg-cream" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-ui text-white">{choice.titolo}</span>
+                        <span className="mt-0.5 block text-xs leading-5 text-white/70">{choice.testo}</span>
+                      </span>
                     </button>
                   )
                 })}
@@ -134,7 +142,7 @@ export function FirstChoices({
               onClick={next}
               className="min-h-9 py-1 tono press mt-5 rounded-full px-10 text-sm font-medium"
             >
-              {onName ? all.primeScelte.inizia : all.primeScelte.avanti}
+              {step + 1 === total ? all.primeScelte.inizia : all.primeScelte.avanti}
             </button>
           </div>
         </div>

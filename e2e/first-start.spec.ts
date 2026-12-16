@@ -1,22 +1,22 @@
-// The first start: the two questions, the story of the name, then the checklist.
+// The first start: the story of the name, the two questions, then the checklist.
 import { expect, test } from './app'
 
 test.use({ extra: { firstStart: true } })
 
-test('the two questions are answered, the name is explained, then the checklist opens', async ({ fioca }) => {
+test('the name is explained, the two questions are answered, then the checklist opens', async ({ fioca }) => {
   const { window } = fioca
-  const questions = window.getByRole('dialog', { name: 'Chi può entrare?' })
-  // ! The answer already marked keeps the test copy off the home network: it is not changed.
-  await expect(questions.getByRole('radio', { name: /Nessuno/ })).toBeChecked()
-  await questions.getByRole('button', { name: 'Avanti' }).click()
-  const days = window.getByRole('dialog')
-  await days.getByRole('radio').nth(1).click()
-  await days.getByRole('button', { name: 'Avanti' }).click()
-  // The last screen asks nothing: it says what the name means.
+  // The first screen asks nothing: it says what the name means.
   const name = window.getByRole('dialog', { name: 'Perché Fioca' })
   await expect(name.getByText('Una luce fioca è meglio del buio.')).toBeVisible()
   await expect(name.getByRole('radio')).toHaveCount(0)
-  await name.getByRole('button', { name: 'Inizia' }).click()
+  await name.getByRole('button', { name: 'Avanti' }).click()
+  const days = window.getByRole('dialog', { name: 'Quanto restano le chat?' })
+  await days.getByRole('radio').nth(1).click()
+  await days.getByRole('button', { name: 'Avanti' }).click()
+  const questions = window.getByRole('dialog', { name: 'Chi può entrare?' })
+  // ! The answer already marked keeps the test copy off the home network: it is not changed.
+  await expect(questions.getByRole('radio', { name: /Nessuno/ })).toBeChecked()
+  await questions.getByRole('button', { name: 'Inizia' }).click()
 
   const checklist = window.getByRole('dialog', { name: 'Prepariamo Fioca' })
   await expect(checklist).toBeVisible()
