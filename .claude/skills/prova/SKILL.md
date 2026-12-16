@@ -15,6 +15,8 @@ Costruisce, crea una cartella temporanea con tre chat inventate e un progetto (�
 
 Opzioni, dopo `--`: `--porta 8796`, `--dati <cartella>` (per ritrovare le stesse chat), `--senza-build`, `--debug 9335` (la finestra si può pilotare con il Chrome DevTools Protocol), `--senza-modello` (non può svegliare Ollama).
 
+Con `--debug 9335`, `node scripts/cdp.mjs` pilota la finestra: `eval "<js>"`, `measure "<selettore>"` (misure e colori), `shot file.png [larghezza altezza]` e `reload`.
+
 Non usare `LUME_PORTA=8787` e non puntare `--dati` su `~/Library/Application Support/Lume`.
 
 ## Il modello è quello vero
