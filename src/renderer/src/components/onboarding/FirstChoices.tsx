@@ -10,6 +10,36 @@ import { accessFrom, ACCESS_CHOICES } from '../phone/PhoneSetup'
 type Choice = { id: string; titolo: string; testo: string; patch: Partial<Settings> }
 
 /**
+ * Moves the selection of a group of options with the arrow keys, as a radio group does, and
+ * puts the focus on the new one.
+ *
+ * @param event - the key press on one option
+ * @param choices - the options of the screen, in order
+ * @param current - id of the one selected now
+ * @param pick - selects an option by id
+ * @returns nothing
+ */
+function moveChoice(
+  event: React.KeyboardEvent<HTMLElement>,
+  choices: Choice[],
+  current: string,
+  pick: (id: string) => void
+): void {
+  const step = ['ArrowDown', 'ArrowRight'].includes(event.key)
+    ? 1
+    : ['ArrowUp', 'ArrowLeft'].includes(event.key)
+      ? -1
+      : 0
+  if (!step) return
+  event.preventDefault()
+  const index = choices.findIndex((item) => item.id === current)
+  const target = (index + step + choices.length) % choices.length
+  pick(choices[target].id)
+  const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=radio]')
+  buttons?.[target]?.focus()
+}
+
+/**
  * The two questions of the first start, with their answers, in one language.
  *
  * @param all texts of that language
@@ -74,6 +104,11 @@ export function FirstChoices({
   const onName = step === 0
   const { question, choices } = onName ? { question: all.perche.titolo, choices: [] } : questions[step - 1]
 
+  /** Selects an answer on the screen being shown. */
+  function pick(id: string) {
+    setPicked((current) => current.map((item, index) => (index === step - 1 ? id : item)))
+  }
+
   /** Saves the selected answer and goes to the next question, or finishes. */
   function next() {
     const choice = choices.find((item) => item.id === picked[step - 1])
@@ -115,9 +150,9 @@ export function FirstChoices({
                       type="button"
                       role="radio"
                       aria-checked={isPicked}
-                      onClick={() =>
-                        setPicked((current) => current.map((item, index) => (index === step - 1 ? choice.id : item)))
-                      }
+                      tabIndex={isPicked ? 0 : -1}
+                      onKeyDown={(event) => moveChoice(event, choices, picked[step - 1], pick)}
+                      onClick={() => pick(choice.id)}
                       className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left ${isPicked ? 'border-cream/70 bg-white/[0.06]' : 'border-white/10 hover:bg-white/[0.04]'}`}
                     >
                       <span
