@@ -15,8 +15,10 @@ export const setup = {
   serverDown: 'Il server del modello non risponde',
   checkAddress: 'Controlla indirizzo e chiave nelle Impostazioni.',
   ollamaDown: 'Ollama non risponde',
-  getOllamaText:
-    'È il programma gratuito che fa girare il modello. Scaricalo, installalo, aprilo: questa riga si aggiorna da sola.',
+  getOllamaText: 'Scarica Ollama, installalo e aprilo: questa riga si aggiorna da sola.',
+  ollamaClosed: 'Ollama è chiuso',
+  openOllamaText: 'Aprilo e lascia la finestra aperta.',
+  openOllama: 'Apri Ollama',
   getOllama: 'Scarica Ollama',
   downloading: 'Scarico il modello',
   downloaded: (name: string, done: string, total: string) => `${name}: ${done} di ${total}`,
@@ -66,8 +68,6 @@ export const setup = {
   whyTitle: 'Perché non funziona?',
   /** How many things the row lists. */
   whySome: (count: number) => (count === 1 ? 'Una cosa da sistemare.' : `${count} cose da sistemare.`),
-  whyServer: 'Apri Ollama e lascia quella finestra aperta.',
-  whyServerOther: 'Il server del modello non risponde. Controlla indirizzo e chiave nelle Impostazioni.',
   whyNetworkClosed: 'Il telefono non entra: in Impostazioni, spegni «Solo questo computer».',
   whyNetworkMissing: 'Non trovo un indirizzo sulla rete di casa. Controlla il Wi-Fi.',
   whyPython: 'Manca Python, e senza non si cerca sul web. Scaricalo, poi qui premi Prepara la ricerca.',

@@ -21,6 +21,8 @@ export type SetupState = {
   scaricamento: DownloadProgress | null
   ricerca: SearchSetup
   dispositivoVisto: boolean
+  /** The Ollama program is on this computer, so the checklist can offer to open it. */
+  ollamaInstalled: boolean
   /** This computer is a Mac. */
   mac: boolean
   /** Calendar and Reminders permission. Null when this computer cannot say. */
@@ -66,4 +68,6 @@ export type SetupApi = {
   eliminaModello: (name: string) => Promise<void>
   /** The quick tool trial of an installed model: it loads the model. */
   provaStrumenti: (name: string) => Promise<ToolTrialResult>
+  /** Opens the Ollama program, when it is installed. */
+  apriOllama: () => Promise<void>
 }

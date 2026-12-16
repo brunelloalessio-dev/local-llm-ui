@@ -81,6 +81,16 @@ function serverRow(input: Input): CheckRow {
     }
   }
   if (openai) return { id: 'server', status: 'manca', title: labels.serverDown, text: labels.checkAddress }
+  // One line that says the one thing to do: open Ollama if it is here, otherwise get it.
+  if (state.ollamaInstalled) {
+    return {
+      id: 'server',
+      status: 'manca',
+      title: labels.ollamaClosed,
+      text: labels.openOllamaText,
+      action: { label: labels.openOllama, primary: true, run: () => void window.lume.preparazione?.apriOllama() }
+    }
+  }
   return {
     id: 'server',
     status: 'manca',
@@ -339,7 +349,6 @@ function whyFacts(input: Input): WhyInput {
 function whySentence(id: WhyId, input: Input): string {
   const labels = input.labels
   if (id === 'port') return input.network?.errore || ''
-  if (id === 'server') return input.settings.provider === 'openai' ? labels.whyServerOther : labels.whyServer
   if (id === 'network') return input.settings.soloMac ? labels.whyNetworkClosed : labels.whyNetworkMissing
   if (id === 'python') return labels.whyPython
   if (id === 'calendar') return labels.whyCalendar
@@ -355,7 +364,8 @@ function whySentence(id: WhyId, input: Input): string {
  * @returns the row, or null
  */
 function whyRow(input: Input): CheckRow | null {
-  const problems = whyNot(whyFacts(input))
+  // The server has its own row above, with the button: it is not said twice.
+  const problems = whyNot(whyFacts(input)).filter((id) => id !== 'server')
   if (problems.length === 0) return null
   const { labels } = input
   return {

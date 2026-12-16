@@ -21,6 +21,7 @@ import { ollamaStatus, streamChat } from './ollama'
 import { defaultPython } from './paths'
 import { calendarAccess } from './calendar'
 import { deviceSeen } from './remote'
+import { openOllamaApp, ollamaAppPath } from './ollamaApp'
 import { getSettings, getState, isFirstRun, saveConversation, markChosen, updateSettings } from './store'
 import { computerTexts } from './language'
 
@@ -367,6 +368,7 @@ async function setupState(recheck = false): Promise<SetupState> {
     scaricamento: download && { ...download },
     ricerca: preparing ? { ...current, inCorso: true, errore: undefined } : current,
     dispositivoVisto: deviceSeen(),
+    ollamaInstalled: ollamaAppPath() !== null,
     mac: process.platform === 'darwin',
     access
   }
@@ -385,5 +387,6 @@ export const SETUP: SetupApi = {
   trovaServer: findLocalServers,
   modelli: listModels,
   eliminaModello: deleteModel,
-  provaStrumenti: (name) => quickTrial(String(name))
+  provaStrumenti: (name) => quickTrial(String(name)),
+  apriOllama: openOllamaApp
 }
