@@ -278,9 +278,9 @@ async function pullFromOllama(progress: DownloadProgress, signal: AbortSignal): 
  * Starts a download in the background, unless one is already running or the name is invalid.
  *
  * @param name - the model to download
- * @param solo - only download it: the model of new chats stays the same (the model menu's «Download»)
+ * @param downloadOnly - only download it: the model of new chats stays the same (the model menu's «Download»)
  */
-function startDownload(name: string, solo = false): void {
+function startDownload(name: string, downloadOnly = false): void {
   if (download && !download.finito && !download.errore) return
   if (!validModelName(name)) return
   const progress: DownloadProgress = { nome: name, fatto: 0, totale: 0 }
@@ -289,7 +289,7 @@ function startDownload(name: string, solo = false): void {
   downloadAbort = controller
   void pullFromOllama(progress, controller.signal)
     .then(async () => {
-      if (!solo) await useModel(name)
+      if (!downloadOnly) await useModel(name)
       progress.finito = true
     })
     .catch((error: unknown) => {
@@ -375,7 +375,7 @@ async function setupState(recheck = false): Promise<SetupState> {
 /** The operations the window can call over IPC; they are not in `operations.ts` on purpose. */
 export const SETUP: SetupApi = {
   stato: setupState,
-  scarica: async (name, solo) => startDownload(String(name), solo === true),
+  scarica: async (name, downloadOnly) => startDownload(String(name), downloadOnly === true),
   ferma: async () => stopDownload(),
   usa: (name) => useModel(String(name)),
   prova: tryModel,

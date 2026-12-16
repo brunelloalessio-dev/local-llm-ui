@@ -56,8 +56,8 @@ export function readErrorLog(value: unknown): ErrorEntry[] {
   for (const item of value) {
     if (!isObject(item) || typeof item.quando !== 'string' || Number.isNaN(Date.parse(item.quando))) continue
     if (!SOURCES.includes(item.fonte as ErrorSource) || typeof item.testo !== 'string') continue
-    const testo = cleanErrorText(item.testo)
-    if (testo) entries.push({ quando: item.quando.slice(0, 40), fonte: item.fonte as ErrorSource, testo })
+    const text = cleanErrorText(item.testo)
+    if (text) entries.push({ quando: item.quando.slice(0, 40), fonte: item.fonte as ErrorSource, testo: text })
     if (entries.length >= ERROR_LOG_MAX) break
   }
   return entries

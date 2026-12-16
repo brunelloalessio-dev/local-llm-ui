@@ -40,10 +40,10 @@ function save(): void {
  * @param raw The error text, as it came.
  */
 export function recordError(source: ErrorSource, raw: string): void {
-  const testo = cleanErrorText(raw)
-  if (!testo) return
+  const text = cleanErrorText(raw)
+  if (!text) return
   const list = current()
-  list.unshift({ quando: new Date().toISOString(), fonte: source, testo })
+  list.unshift({ quando: new Date().toISOString(), fonte: source, testo: text })
   if (list.length > ERROR_LOG_MAX) list.length = ERROR_LOG_MAX
   save()
 }

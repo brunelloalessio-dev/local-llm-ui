@@ -162,7 +162,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   preparazione: {
     stato: (recheck) => ipcRenderer.invoke('preparazione', 'stato', recheck),
-    scarica: (name, solo) => ipcRenderer.invoke('preparazione', 'scarica', name, solo),
+    scarica: (name, downloadOnly) => ipcRenderer.invoke('preparazione', 'scarica', name, downloadOnly),
     ferma: () => ipcRenderer.invoke('preparazione', 'ferma'),
     usa: (name) => ipcRenderer.invoke('preparazione', 'usa', name),
     prova: () => ipcRenderer.invoke('preparazione', 'prova'),

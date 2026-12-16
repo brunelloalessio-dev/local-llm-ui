@@ -56,8 +56,13 @@ export function readProcedureFile(source: string): ProcedureFile {
   const named = fields.get('name') ?? ''
   // «chiusura-del-mese» reads better as «Chiusura del mese».
   const spaced = named.replace(/[-_]+/g, ' ').trim()
-  const nome = oneLine(spaced ? spaced[0].toLocaleUpperCase() + spaced.slice(1) : body.split('\n')[0], PROMPT_NAME_MAX)
-  return { ok: true, nome, description: oneLine(fields.get('description'), PROCEDURE_DESCRIPTION_MAX), testo: body }
+  const name = oneLine(spaced ? spaced[0].toLocaleUpperCase() + spaced.slice(1) : body.split('\n')[0], PROMPT_NAME_MAX)
+  return {
+    ok: true,
+    nome: name,
+    description: oneLine(fields.get('description'), PROCEDURE_DESCRIPTION_MAX),
+    testo: body
+  }
 }
 
 /**

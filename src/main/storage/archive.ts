@@ -95,8 +95,8 @@ function openCopy(raw: unknown): { ok: true; value: unknown } | { ok: false; err
   const texts = computerTexts().encryption.errors
   const opened = unseal(raw, currentKey())
   if (!opened.ok) {
-    const errore = { nokey: texts.backupNoKey, otherkey: texts.backupOtherKey, broken: texts.backupBroken }[opened.why]
-    return { ok: false, errore }
+    const reason = { nokey: texts.backupNoKey, otherkey: texts.backupOtherKey, broken: texts.backupBroken }[opened.why]
+    return { ok: false, errore: reason }
   }
   try {
     return { ok: true, value: JSON.parse(opened.text) }
