@@ -5,6 +5,17 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.15.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Policies and contracts stay in the project: «Documents…», and the model searches them.'
+        },
+        { icon: 'bell', text: 'With documents in a project, the ready-made «Month-end closing» automation.' },
+        { icon: 'steps', text: 'Under a translated answer, «Beside the original» puts the two versions side by side.' }
+      ]
+    },
+    {
       v: '2.14.0',
       lines: [
         {

@@ -6,6 +6,17 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.15.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Polizze e contratti restano nel progetto: «Documenti…» e il modello ci cerca dentro.'
+        },
+        { icon: 'bell', text: 'Con dei documenti nel progetto, l’automazione pronta «Chiusura del mese».' },
+        { icon: 'steps', text: 'Sotto una risposta tradotta, «Accanto all’originale» affianca le due versioni.' }
+      ]
+    },
+    {
       v: '2.14.0',
       lines: [
         {

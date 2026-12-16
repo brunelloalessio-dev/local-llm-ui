@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.15.0 — 2026-12-16
 
 - **Documenti del progetto:** polizze, contratti e listini restano nel progetto (**Documenti…** dai puntini del progetto, fino a 30) e il modello ci cerca dentro quando una domanda lo richiede, dicendo da quale documento e pagina viene la risposta. Solo il testo, su questo computer, cifrato con le chat; non entrano nelle copie.
 - **Traduzione accanto all'originale:** sotto una risposta tradotta con **Riscrivi › Traduci**, il chip **Accanto all’originale** mette originale e traduzione affiancati, paragrafo per paragrafo.
