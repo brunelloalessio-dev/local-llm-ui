@@ -4,6 +4,11 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Impostazioni: gli interruttori si salvano subito.** «Salva» resta per i campi di testo e «Annulla» non c'è più; «Chiudi» chiude e basta.
+- **Il primo avvio comincia da «Perché Fioca»**, poi quanto restano le chat e chi può entrare; la risposta scelta ha un pallino pieno.
+- **Sotto le risposte i tasti sono tutti uguali e silenziosi** (Copia, Leggi, Rifai, Riscrivi, Altro); su una risposta vecchia compaiono passandoci sopra, sul telefono ci sono sempre.
+- **«Prepariamo Fioca» dice una cosa sola su Ollama:** «Scarica Ollama» se manca, «Apri Ollama» (che lo apre davvero) se c'è ed è chiuso.
+- **Gli elenchi vuoti dicono come cominciare:** automazioni, riunioni e chat in scadenza.
 - **Sul telefono gli interruttori hanno gli stessi nomi del computer** («Web», «Ragiona», «Piano», con la spiegazione sotto) **e le tre icone della barra laterale hanno il nome sotto** (Automazioni, Questa settimana, Le mie istruzioni).
 - **Si può scrivere anche con Ollama spento:** il campo resta aperto; Invio mette il messaggio «in attesa» (con «Annulla») e parte da solo appena Ollama risponde. In basso a sinistra resta solo il pallino, l'errore è una riga sola sopra il campo.
 - **Dal telefono, con Ollama spento:** la riga sopra il campo non chiede più di «controllare l’URL nelle impostazioni» (da lì non si può): dice che Ollama va aperto sul computer di casa.
