@@ -1,7 +1,7 @@
 // Not a test file: the tool trial. Asks a real model the fixed questions of `cases.ts` with the system
 // prompt and the tools the app offers (Web on, Calendar and Reminders open, one procedure saved), and
 // says which tool it calls first. Nothing runs: only the first choice is judged.
-// ! It turns the model on: ask before running it. `npm run prova-strumenti -- <model> [--think] [--out file.json]`
+// ! It turns the model on: ask before running it. `npm run prova-strumenti -- <model> [--think] [--out file.json] [--only <text>]`
 import { writeFileSync } from 'node:fs'
 import { unloadModel } from '../../src/main/ollama'
 import { getSettings } from '../../src/main/store'
@@ -32,15 +32,19 @@ async function main(): Promise<void> {
   const out = outAt >= 0 ? rest[outAt + 1] : undefined
   // --think asks with «Ragiona» on, as the button in the message box does.
   const think = rest.includes('--think')
+  // --only <text> asks just the questions that contain the text, to redo a few after a change.
+  const onlyAt = rest.indexOf('--only')
+  const only = onlyAt >= 0 ? rest[onlyAt + 1] : undefined
+  const cases = only ? TRIAL_CASES.filter((item) => item.question.includes(only)) : TRIAL_CASES
   const settings = { ...getSettings(), think, ollamaUrl: process.env.OLLAMA_URL ?? getSettings().ollamaUrl }
   savePrompt(TRIAL_PROCEDURE)
   saveTrialProject()
   // One reply for each kind of chat a question is asked in, made once: the tools do not change between questions.
   const setups = new Map<TrialSetup, ReturnType<typeof trialSetup>>()
-  console.log(`Prova degli strumenti con ${model}${think ? ', Ragiona acceso' : ''}, ${TRIAL_CASES.length} domande\n`)
+  console.log(`Prova degli strumenti con ${model}${think ? ', Ragiona acceso' : ''}, ${cases.length} domande\n`)
   console.log('| Domanda | Atteso | Scelto | Esito | Tempo |\n| --- | --- | --- | --- | --- |')
   const results: { question: string; verdict: Verdict; ms: number; said: string; args: unknown }[] = []
-  for (const item of TRIAL_CASES) {
+  for (const item of cases) {
     // A 500 from Ollama (the model wrote a broken tool call) counts as a miss, not the end of the trial.
     const kind = item.setup ?? 'chat'
     if (!setups.has(kind)) setups.set(kind, trialSetup(settings, model, kind))
@@ -62,7 +66,7 @@ async function main(): Promise<void> {
   }
   const count = totals(results.map((result) => result.verdict))
   console.log(
-    `\nGiuste ${count.right}, accettabili ${count.acceptable}, sbagliate ${count.wrong} su ${TRIAL_CASES.length}; argomenti sbagliati ${count.badArgs}.`
+    `\nGiuste ${count.right}, accettabili ${count.acceptable}, sbagliate ${count.wrong} su ${cases.length}; argomenti sbagliati ${count.badArgs}.`
   )
   if (out) writeFileSync(out, JSON.stringify({ model, count, results }, null, 2))
   await unloadModel(settings, model).catch(() => undefined)

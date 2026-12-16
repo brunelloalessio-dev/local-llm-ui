@@ -132,7 +132,8 @@ export const TRIAL_CASES: TrialCase[] = [
     expect: ['delega', 'web_search']
   },
   {
-    question: 'Fammi delle schede di studio sugli appunti che ti ho dato',
+    question:
+      'Ecco i miei appunti di storia: «La pace di Westfalia, nel 1648, chiuse la guerra dei Trent’anni e riconobbe l’indipendenza dei Paesi Bassi». Fammi delle schede di studio per ripassarli.',
     expect: ['schede_di_studio'],
     setup: 'work'
   },

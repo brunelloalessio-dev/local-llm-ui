@@ -43,6 +43,10 @@ export const TOOL_EXAMPLES: Record<string, string> = {
     '«Nel file prezzi.js il totale sbaglia: return a - b» → chiama proponi_modifiche con {"modifiche": [{"file": "prezzi.js", "trova": "return a - b", "sostituisci": "return a + b"}]}',
   delega:
     '«Confronta i piani dati dei quattro operatori» → chiama delega con {"compito": "Confronta prezzi e giga dei piani dati dei quattro principali operatori italiani"}',
+  schede_di_studio:
+    '«Fammi un quiz sul capitolo allegato» → chiama schede_di_studio con {"schede": [{"domanda": "Chi firmò il trattato?", "risposta": "Il re."}]}',
+  esegui_codice:
+    "«Ordina e togli i doppioni da questa lista di sigle» → chiama esegui_codice con {\"codice\": \"print(sorted(set(['B2', 'A1', 'B2'])))\"}",
   segui_procedura:
     'una richiesta con parole diverse dal nome vale lo stesso: «sistemiamo le fatture» corrisponde a una procedura «Registro fatture».'
 }
