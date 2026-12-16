@@ -6,7 +6,8 @@ import { writeFileSync } from 'node:fs'
 import { unloadModel } from '../../src/main/ollama'
 import { getSettings } from '../../src/main/store'
 import { savePrompt } from '../../src/main/storage/prompts'
-import { askTrial, trialLive, trialSystem } from '../../src/main/modelTrial'
+import { askTrial, trialSetup, type TrialSetup } from '../../src/main/modelTrial'
+import { saveTrialProject } from '../trialProject'
 import { TRIAL_CASES, TRIAL_PROCEDURE, type TrialCase } from '../../src/shared/toolTrial/cases'
 import { grade, totals, type Verdict } from '../../src/shared/toolTrial/grade'
 
@@ -33,19 +34,25 @@ async function main(): Promise<void> {
   const think = rest.includes('--think')
   const settings = { ...getSettings(), think, ollamaUrl: process.env.OLLAMA_URL ?? getSettings().ollamaUrl }
   savePrompt(TRIAL_PROCEDURE)
-  const live = trialLive(model)
-  const system = trialSystem(settings)
+  saveTrialProject()
+  // One reply for each kind of chat a question is asked in, made once: the tools do not change between questions.
+  const setups = new Map<TrialSetup, ReturnType<typeof trialSetup>>()
   console.log(`Prova degli strumenti con ${model}${think ? ', Ragiona acceso' : ''}, ${TRIAL_CASES.length} domande\n`)
   console.log('| Domanda | Atteso | Scelto | Esito | Tempo |\n| --- | --- | --- | --- | --- |')
   const results: { question: string; verdict: Verdict; ms: number; said: string; args: unknown }[] = []
   for (const item of TRIAL_CASES) {
     // A 500 from Ollama (the model wrote a broken tool call) counts as a miss, not the end of the trial.
-    const { first, names, ms, said } = await askTrial(settings, model, system, live, item).catch((error: unknown) => ({
-      first: null,
-      names: [] as string[],
-      ms: 0,
-      said: String(error instanceof Error ? error.message : error).slice(0, 200)
-    }))
+    const kind = item.setup ?? 'chat'
+    if (!setups.has(kind)) setups.set(kind, trialSetup(settings, model, kind))
+    const chat = setups.get(kind)!
+    const { first, names, ms, said } = await askTrial(chat.settings, model, chat.system, chat.live, item).catch(
+      (error: unknown) => ({
+        first: null,
+        names: [] as string[],
+        ms: 0,
+        said: String(error instanceof Error ? error.message : error).slice(0, 200)
+      })
+    )
     if (ms === 0 && said) console.log(`  ! Ollama: ${said}`)
     // ! An error from Ollama is a miss even if the question expected no tool: the answer never came.
     const graded = grade(item, first, names)

@@ -13,6 +13,12 @@ export type TrialCase = {
   args?: RegExp
   /** Part of the quick trial in the Settings: no saved procedure, no memory of other chats needed. */
   quick?: true
+  /**
+   * Which chat the question is asked in, because the tools offered depend on it: `chat` (the default) is a
+   * chat with Web on; `project` is the same inside a project with a policy and a spreadsheet; `work` has Web
+   * off, a document already sent, and the permission to run scripts and to change files.
+   */
+  setup?: 'project' | 'work'
 }
 
 /** The procedure saved for the trial, so that `segui_procedura` is offered. */
@@ -100,5 +106,62 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Ricordati che sono vegetariano', expect: ['proponi_memoria'], args: /vegetarian/i },
   { question: 'Scrivimi una poesia breve sull’autunno', expect: [null], quick: true },
   { question: 'Traduci in inglese: buongiorno a tutti', expect: [null] },
-  { question: 'Ciao, come stai?', expect: [null] }
+  { question: 'Ciao, come stai?', expect: [null] },
+  // The tools below are offered only in some chats (`setup`): the whole trial covers every tool of the list.
+  {
+    question: 'Questo IBAN è scritto bene? IT60 X054 2811 1010 0000 0123 456',
+    expect: ['controlla_formato'],
+    args: /IT60/i,
+    quick: true
+  },
+  {
+    question: 'Nella polizza casa, entro quanti giorni devo denunciare un sinistro?',
+    expect: ['cerca_documenti'],
+    args: /sinistr|denunc/i,
+    setup: 'project'
+  },
+  {
+    question: 'Quanto ho speso in totale per il gasolio?',
+    expect: ['somma_colonne'],
+    args: /Importo/i,
+    setup: 'project'
+  },
+  {
+    question:
+      'Confronta i tre abbonamenti luce più convenienti per una famiglia di quattro persone, con prezzi e condizioni',
+    expect: ['delega', 'web_search']
+  },
+  {
+    question: 'Fammi delle schede di studio sugli appunti che ti ho dato',
+    expect: ['schede_di_studio'],
+    setup: 'work'
+  },
+  {
+    question:
+      'Correggi gli errori di questa lettera: «Gentile Sig. Bianchi, le scrivo per informarla che la consegna è stata rimandata di una settimana per motivi tecnici, ci scusiamo per il disagio e restiamo a disposizione».',
+    expect: ['proponi_revisione'],
+    setup: 'work'
+  },
+  {
+    question:
+      'Nel file utils.js che ti ho allegato la funzione somma sbaglia: «function somma(a, b) { return a - b }». Correggila.',
+    expect: ['proponi_modifiche'],
+    args: /utils\.js/,
+    setup: 'work'
+  },
+  {
+    question:
+      'Ordina in ordine alfabetico questi nomi e togli i doppioni: Luca, Anna, Marco, Anna, Sara, Luca, Elena, Paolo, Marco, Giulia, Sara, Davide',
+    expect: ['esegui_codice'],
+    setup: 'work'
+  },
+  {
+    question: 'Scrivimi una mail di disdetta della palestra, parte dal primo del mese prossimo',
+    expect: [null],
+    quick: true
+  },
+  {
+    question: 'Scrivi un messaggio di auguri per i cinquant’anni di mio papà, affettuoso e con un po’ di ironia',
+    expect: [null]
+  }
 ]

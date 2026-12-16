@@ -7,7 +7,9 @@ import { startLive } from '../src/main/reply/live'
 import { replyTools } from '../src/main/reply/toolList'
 import type { PreparedTurn } from '../src/main/reply/prepare'
 import type { ChatStart, Conversation } from '../src/shared/types'
+import { trialSetup, type TrialSetup } from '../src/main/modelTrial'
 import { TRIAL_CASES, TRIAL_PROCEDURE } from '../src/shared/toolTrial/cases'
+import { dropTrialProject, saveTrialProject } from './trialProject'
 import { grade, totals } from '../src/shared/toolTrial/grade'
 
 const call = (name: string, args: unknown = {}) => ({ name, arguments: args })
@@ -36,27 +38,47 @@ test('the arguments are checked only on a call', () => {
 })
 
 /** Tools only a Mac offers, because the Reminders app is only there: GitHub runs this on Linux and Windows too. */
+/**
+ * Tools no question expects. `passo_fatto` only continues a plan; `scrivi_piano` has the opposite checks:
+ * two long but one-step requests (a mail, a greeting) that must be answered without it.
+ */
+const NOT_ASKED = ['passo_fatto', 'scrivi_piano']
+
 const ELSEWHERE_MISSING = process.platform === 'darwin' ? [] : ['proponi_promemoria']
 
-test('every right answer of the trial is a tool the app offers', () => {
+test('every right answer of the trial is a tool the app offers, in the chat the question is asked in', () => {
   savePrompt(TRIAL_PROCEDURE)
-  const request = { mode: 'chat', webSearch: true, model: 'qwen3.5:9b' } as ChatStart
-  const conversation = { id: 't', messages: [], transcript: [] } as unknown as Conversation
-  const prepared = { draft: { traces: [] }, turn: { role: 'user', content: '' } } as unknown as PreparedTurn
-  const live = { ...startLive(() => undefined, request, new AbortController(), conversation, prepared) }
-  const names = replyTools({ ...live, calendar: null, reminders: null, events: true }, getSettings()).map(
-    (tool) => tool.function.name
-  )
-  for (const item of TRIAL_CASES) {
-    for (const name of item.expect)
-      if (name !== null && !ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
+  saveTrialProject()
+  const offered = (setup: TrialSetup) => {
+    const chat = trialSetup(getSettings(), 'qwen3.5:9b', setup)
+    return replyTools(chat.live, chat.settings).map((tool) => tool.function.name)
   }
-  // 30 questions, plus one for each family of exact operations added on 17/12/2026: numbers in letters,
-  // text counts, tax codes, time zones, spans of hours, loans. The ceiling only ever grows with a family.
-  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 36)
+  const lists = { chat: offered('chat'), project: offered('project'), work: offered('work') }
+  for (const item of TRIAL_CASES) {
+    for (const name of item.expect) {
+      const names = lists[item.setup ?? 'chat']
+      if (name !== null && !ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
+    }
+  }
+  // The trial covers every tool the app offers in the chats above, but the ones that exist only for a
+  // coding chat or an outside program.
+  const covered = new Set(TRIAL_CASES.flatMap((item) => item.expect))
+  const every = new Set(Object.values(lists).flat())
+  for (const name of every)
+    if (!ELSEWHERE_MISSING.includes(name))
+      assert.ok(covered.has(name) || NOT_ASKED.includes(name), `${name} has no question`)
+  // 30 questions, plus one for each family of exact operations added on 17/12/2026 (numbers in letters, text
+  // counts, tax codes, time zones, spans of hours, loans: 36), plus ten for what the trial did not cover: the
+  // eight tools that were never asked about (the IBAN check among them) and two plain requests that must not
+  // call a tool. The ceiling only ever grows with a tool or a family, never to make room.
+  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 46)
+  assert.ok(TRIAL_CASES.filter((item) => item.quick).length <= 13)
   // Weather, rates and Wikipedia go online: with Web off they are not offered.
-  const offline = replyTools({ ...live, web: false }, getSettings()).map((tool) => tool.function.name)
-  for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!offline.includes(name))
+  for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!lists.work.includes(name))
+  // Scripts and file changes need Web off and the permission: a chat with Web on does not offer them.
+  assert.ok(!lists.project.includes('esegui_codice') && lists.work.includes('esegui_codice'))
+  assert.ok(lists.work.includes('proponi_modifiche') && lists.work.includes('schede_di_studio'))
+  dropTrialProject()
 })
 
 test('each example names a real tool, never repeats a question of the trial, and ends its description', async () => {

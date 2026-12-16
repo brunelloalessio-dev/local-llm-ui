@@ -13,20 +13,32 @@ import { chatBody } from './ollamaStream'
 import { computerTexts } from './language'
 import { systemPrompt, timeNow } from './prompts'
 import type { PreparedTurn } from './reply/prepare'
+import { cardsOffered } from './reply/turnSetup'
 import { startLive, type Live } from './reply/live'
 import { replyTools } from './reply/toolList'
 import { getSettings } from './store'
+
+/** The project whose documents the trial's `project` chat searches (`test/trialProject.ts` fills it). */
+export const TRIAL_PROJECT = 'prova-strumenti'
+
+/** The document already sent in the `work` chat, so that the revision and study tools are offered. */
+const TRIAL_DOCUMENT = { nome: 'Appunti.txt', testo: 'Appunti di prova, lunghi quanto basta per studiarli.' }
+
+/** Which chat a question is asked in: see `TrialCase.setup`. */
+export type TrialSetup = NonNullable<TrialCase['setup']> | 'chat'
 
 /**
  * A reply as the app builds it for a chat typed in the window, with Web on and the Calendar open.
  *
  * @param model - the model to ask
  * @param project - a project whose documents the chat can search, when the trial needs them
+ * @param work - a chat with Web off and a document already sent: the cards are filled in by `trialSetup`
  * @returns the reply state the tool list reads
  */
-export function trialLive(model: string, project?: string): Live {
-  const request = { mode: 'chat', webSearch: true, model } as ChatStart
-  const conversation = { id: 'trial', messages: [], transcript: [], quadernoId: project } as unknown as Conversation
+export function trialLive(model: string, project?: string, work = false): Live {
+  const request = { mode: 'chat', webSearch: !work, model } as ChatStart
+  const messages = work ? [{ role: 'user', content: 'Ecco gli appunti', documento: TRIAL_DOCUMENT }] : []
+  const conversation = { id: 'trial', messages, transcript: [], quadernoId: project } as unknown as Conversation
   const prepared = {
     draft: { traces: [] },
     turn: { role: 'user', content: '' },
@@ -34,6 +46,26 @@ export function trialLive(model: string, project?: string): Live {
   } as unknown as PreparedTurn
   const live = startLive(() => undefined, request, new AbortController(), conversation, { ...prepared, tools: true })
   return { ...live, calendar: null, reminders: null, events: true }
+}
+
+/**
+ * The settings, the reply and the system prompt of one kind of trial chat: what the app would send.
+ *
+ * @param settings - the server's settings
+ * @param model - the model to ask
+ * @param setup - the chat the question is asked in
+ * @returns what `askTrial` needs
+ */
+export function trialSetup(settings: Settings, model: string, setup: TrialSetup = 'chat') {
+  if (setup !== 'work') {
+    const live = trialLive(model, setup === 'project' ? TRIAL_PROJECT : undefined)
+    return { settings, live, system: trialSystem(settings) }
+  }
+  // Scripts and file changes are off by default: the trial switches them on, as a person who uses them would.
+  const open = { ...settings, codeRunOn: true, filesWriteOn: true }
+  const live = trialLive(model, TRIAL_PROJECT, true)
+  live.cards = cardsOffered(live, open, { remoti: [] } as never)
+  return { settings: open, live, system: trialSystem(open, false) }
 }
 
 /**
@@ -81,9 +113,9 @@ export async function askTrial(settings: Settings, model: string, system: string
   return { first, names, ms: Date.now() - started, said: (data.message?.content ?? '').slice(0, 300) }
 }
 
-/** The system prompt of the trial: a chat with Web on, as typed in the window. */
-export const trialSystem = (settings: Settings): string =>
-  systemPrompt('chat', true, '', undefined, undefined, false, true, false, settings.deepSearch)
+/** The system prompt of the trial: a chat typed in the window, with Web on unless the chat is a `work` one. */
+export const trialSystem = (settings: Settings, web = true): string =>
+  systemPrompt('chat', web, '', undefined, undefined, false, true, false, settings.deepSearch)
 
 /** A quick trial is running: a second one waits for it. */
 let trying = false

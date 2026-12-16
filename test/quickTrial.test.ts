@@ -28,11 +28,11 @@ before(async () => {
 })
 after(() => void fake.close())
 
-test('the quick trial asks its ten questions and counts a refused request as a miss', async () => {
+test('the quick trial asks its twelve questions and counts a refused request as a miss', async () => {
   const result = await quickTrial('finto')
-  assert.equal(result.total, 10)
-  // Only the poem is right without a tool.
-  assert.equal(result.right, 1)
-  assert.equal(result.wrong, 9)
+  assert.equal(result.total, 12)
+  // Only the poem and the mail are right without a tool.
+  assert.equal(result.right, 2)
+  assert.equal(result.wrong, 10)
   assert.ok(result.seconds >= 0)
 })
