@@ -64,3 +64,13 @@ test('typeof x === string warns in main and shared, validate.ts and the interfac
   assert.equal(found("typeof value === 'string'", 'src/renderer/src/a.ts'), 0)
   assert.equal(found("typeof value === 'number'"), 0)
 })
+
+test('Italian text written in a component warns, lingue/ and translated labels do not', () => {
+  const found = (line, file = COMPONENT) => habitWarnings(file, [line], {}).length
+  assert.equal(found('<p className="text-xs">Non ci sono chat</p>'), 1)
+  assert.equal(found('<button type="button">Più tardi</button>'), 1)
+  assert.equal(found('<p>{labels.empty}</p>'), 0)
+  assert.equal(found('<p>Ollama</p>'), 0)
+  assert.equal(found('<p>Non ci sono chat</p>', 'src/shared/lingue/it/chat.ts'), 0)
+  assert.equal(found('<p>Non ci sono chat</p>', 'src/renderer/src/language.ts'), 0)
+})

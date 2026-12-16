@@ -29,6 +29,14 @@ const HABITS = [
     line: /\btypeof\s+[^=!]+?\s*[!=]==\s*'string'/,
     advice:
       "typeof x === 'string' scritto a mano: usa boundedText, trimmedText, oneLine o isObject di shared/validate.ts"
+  },
+  {
+    id: 'italian',
+    where: (file) => file.startsWith('src/renderer/') && file.endsWith('.tsx'),
+    // Text between `>` and `<` on one line with a common Italian word or an accent: `>Salva<`, `>Non ci sono chat<`.
+    line: /<[^<>]*>[^<>{}]*(?:\b(?:il|lo|la|le|gli|della|dei|non|che|per|una|con|sono|di|da|nel|sul)\b|[àèéìòù])[^<>{}]*</i,
+    advice:
+      'testo italiano scritto in un componente: i testi dell’interfaccia stanno in src/shared/lingue/ (italiano e inglese) e si prendono con useLanguage()'
   }
 ]
 
