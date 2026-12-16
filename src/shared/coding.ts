@@ -179,6 +179,7 @@ export function grantKey(kind: CodingStepKind, target: string): string {
 
 /** The names of the Coding functions, as the model calls them. */
 export const CODING_TOOL_LIST: readonly string[] = [
+  'mappa_repo',
   'leggi_albero',
   'leggi_file',
   'cerca_codice',

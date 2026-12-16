@@ -21,6 +21,7 @@ import { commitChange } from './commit'
 import { git } from './git'
 import { keepYes, mustAsk, waitForAnswer, type CodingAnswer } from './grants'
 import { isRepeat, REPEAT_NOTE } from './repeats'
+import { repoMap } from './repoMap'
 import { diagnosticFor, onlyFile } from './diagnostics'
 import { repoCheck } from './repos'
 import { getSettings } from '../store'
@@ -150,6 +151,13 @@ async function stepOf(call: OllamaToolCall, context: CodingContext): Promise<Out
   const steps = computerTexts().coding.steps
   const repo = context.repo.path
   switch (call.function.name) {
+    case 'mappa_repo': {
+      const where = arg(call, 'cartella')
+      const place = insideRepo(repo, where, false)
+      if (!place) return refusal(where)
+      const map = await repoMap(repo, place.shown === '.' ? '' : place.shown)
+      return { label: steps.map(place.shown === '.' ? context.repo.name : place.shown), detail: '', answer: data(map) }
+    }
     case 'leggi_albero': {
       const where = arg(call, 'cartella')
       const place = insideRepo(repo, where, false)

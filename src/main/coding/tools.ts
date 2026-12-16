@@ -22,6 +22,12 @@ const number = (description: string) => ({ type: 'number', description })
 /** The tools that only read: they never ask. */
 export const READ_TOOLS: ToolDef[] = [
   tool(
+    'mappa_repo',
+    'Dà la mappa della repo: i file TypeScript, JavaScript e Python con le firme di funzioni, classi ed export, le più usate per prime, in poco spazio. Usala per prima per capire dove guardare, poi leggi solo i file che servono.',
+    { cartella: text('Una cartella dentro la repo, relativa. Vuoto per tutta la repo.') },
+    []
+  ),
+  tool(
     'leggi_albero',
     'Elenca i file della repo (quelli di git, senza gli ignorati). Usala per orientarti prima di leggere.',
     { cartella: text('Una cartella dentro la repo, relativa. Vuoto per tutta la repo.') },

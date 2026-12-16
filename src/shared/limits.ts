@@ -326,6 +326,16 @@ export const REPO_NOTES_MAX = 4000
 export const REPO_CHECK_MAX = 300
 /** Bytes of a repository's instructions file (`AGENTS.md` and the like) read to offer it as notes: a bigger one is skipped. */
 export const REPO_INSTRUCTIONS_FILE_MAX = 512 * 1024
+/** Characters of the repository map the model gets from `mappa_repo`: about 1,000 tokens. */
+export const REPO_MAP_CHARS = 4000
+/** Source files a repository map reads; past this the rest is left out. */
+export const REPO_MAP_FILES_MAX = 3000
+/** Bytes of one source file read for the map: a bigger one is likely generated, and skipped. */
+export const REPO_MAP_FILE_BYTES_MAX = 200_000
+/** Bytes read in all for one map, so a huge repository cannot stall the reply. */
+export const REPO_MAP_TOTAL_BYTES_MAX = 20_000_000
+/** Repositories whose map is kept in memory between calls. */
+export const REPO_MAP_CACHE_MAX = 8
 
 /** Longest text the exact tools (JSON and table checks) take from the model. */
 export const EXACT_TEXT_MAX = 100_000

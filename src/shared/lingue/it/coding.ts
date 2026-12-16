@@ -1,6 +1,8 @@
 // The Coding mode: the steps under an answer, the cards, the sidebar, the header of a coding chat.
 export const coding = {
   steps: {
+    /** @param where The repository or folder mapped. */
+    map: (where: string) => `Guardato la mappa di ${where}`,
     /** @param where The folder listed. */
     tree: (where: string) => `Guardato i file di ${where}`,
     /** @param path The file read. */

@@ -3,6 +3,7 @@ import type { coding as model } from '../it/coding'
 
 export const coding: typeof model = {
   steps: {
+    map: (where: string) => `Looked at the map of ${where}`,
     tree: (where: string) => `Looked at the files of ${where}`,
     read: (path: string) => `Read ${path}`,
     search: (text: string) => `Searched “${text}”`,

@@ -4,7 +4,7 @@
 import type { OllamaToolCall, UiMessage } from '../../shared/types'
 
 /** The readings that only look: the same call gives the same answer within one reply. */
-const READINGS = new Set(['leggi_albero', 'leggi_file', 'cerca_codice', 'git_leggi'])
+const READINGS = new Set(['mappa_repo', 'leggi_albero', 'leggi_file', 'cerca_codice', 'git_leggi'])
 
 /** Repeats after which the reply no longer offers the Coding tools. */
 const REPEATS_BEFORE_ANSWER = 3
