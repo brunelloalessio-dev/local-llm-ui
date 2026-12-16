@@ -5,6 +5,7 @@
  */
 import { MONTH_CLOSE_LABEL_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
 import { cancelRows } from './cancelBy'
+import { markSheetAmounts } from './sheetAmounts'
 import { searchWords } from './memorySearch'
 import { documentPieces, stem, terms, type DocumentHit, type ProjectDocument } from './projectDocuments'
 import { oneLine } from './validate'
@@ -283,7 +284,7 @@ function rowsOf(hit: DocumentHit, now: Date, fallback: string): MonthCloseRow[] 
 function piecesOf(documents: ProjectDocument[]): DocumentHit[] {
   return documents
     .filter((doc) => terms(`${doc.name}\n${doc.text}`).some((word) => TOPIC_STEMS.has(word)))
-    .flatMap((doc) => documentPieces(doc.text).map((piece) => ({ name: doc.name, ...piece })))
+    .flatMap((doc) => documentPieces(markSheetAmounts(doc.text)).map((piece) => ({ name: doc.name, ...piece })))
 }
 
 /**

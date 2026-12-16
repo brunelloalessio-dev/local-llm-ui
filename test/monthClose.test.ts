@@ -118,3 +118,9 @@ test('«scade», «da pagare entro» and a bill are deadlines too', () => {
   for (const text of ['La polizza scade il 31/12/2026.', 'Fattura, da pagare entro il 20/12/2026.'])
     assert.equal(monthCloseRows([doc('Foglio.pdf', text)], now, TESTI.it.automations.monthClose).length, 1, text)
 })
+
+test('the bare numbers of a money column in Excel are sums', () => {
+  const sheet = doc('Spese.xlsx', 'Foglio «A»\nScadenza\tVoce\tImporto\n2026-12-20\tBolletta luce\t84.3')
+  const [row] = monthCloseRows([sheet], now, TESTI.it.automations.monthClose)
+  assert.equal(row.amount, '€ 84.30')
+})

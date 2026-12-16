@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Chiusura del mese da Excel:** gli importi di una colonna «Importo», «Totale», «Premio» e simili si leggono anche quando la cella è solo un numero.
+- **Riunioni dal telefono:** «Riprova» o «Modifica» su una riunione non toglie più il tasto per riascoltarla.
 - **Automazioni su Telegram:** in Impostazioni › Strumenti › Bot Telegram, **Manda anche le automazioni** (spento di partenza) manda il risultato agli id ammessi. Se ha letto Calendario, promemoria, documenti, una cartella o strumenti esterni arriva solo il titolo.
 - **La pagina «Oggi»:** sotto la chat nuova, gli appuntamenti e i promemoria di oggi (con il Calendario acceso, sul Mac) e le risposte delle automazioni di oggi, che si aprono con un clic. Senza modello.
 - **Fatture elettroniche:** allega l’XML (anche firmato, `.p7m`) e nel documento ci sono fornitore, righe, imponibile, IVA, totale e scadenza, con i numeri del file. La firma non viene verificata.
