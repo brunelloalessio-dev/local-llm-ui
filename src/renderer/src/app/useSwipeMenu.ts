@@ -44,7 +44,11 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
       const touch = event.touches[0]
       const target = event.target
       const fromEdge = touch.clientX < 28 || (target instanceof Element && !!target.closest('.menu-presa'))
-      const onControl = target instanceof Element && !!target.closest('input, textarea, button, select, a')
+      // ! A sheet opened from the sidebar keeps its touches: closing the menu would leave it under the chat.
+      if (target instanceof Element && target.closest('.sheet-shade, [role="dialog"]')) return
+      // * The veil over the chat moved aside is a button, and a swipe on it must close the menu.
+      const onControl =
+        target instanceof Element && !!target.closest('input, textarea, button:not(.phone-shade), select, a')
       // A table or a line of ideas that scrolls sideways keeps the finger for itself.
       if (!fromEdge && (onControl || sidewaysScroller(target))) return
       // ! Keeps the browser from using a swipe from the edge for itself, like «back». Needs `passive: false` below.

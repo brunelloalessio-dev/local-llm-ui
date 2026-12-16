@@ -61,6 +61,11 @@
     transition: opacity 240ms ease;
   }
 
+  /* The strip that catches a swipe from the edge would sit on the open menu. */
+  [data-menu='open'] .menu-presa {
+    display: none;
+  }
+
   /* ! No transform on an open drawer: the sheets opened from it must stay free to cover the screen. */
   [data-menu='open'] .phone-drawer {
     transform: none;

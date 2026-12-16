@@ -7,10 +7,10 @@ test('a slow drag or a quick flick moves the menu, and a tap on the chat closes 
   await expect(window.getByText('Una lente raccoglie')).toBeVisible()
 
   /** A swipe made of touch events over the chat, from one x to another in a given time. */
-  const swipe = (from: number, to: number, ms: number) =>
+  const swipe = (from: number, to: number, ms: number, over = '.phone-scroll') =>
     window.evaluate(
-      async ({ from, to, ms }) => {
-        const target = document.querySelector('.phone-scroll')!
+      async ({ from, to, ms, over }) => {
+        const target = document.querySelector(over)!
         const send = (type: string, x: number) => {
           const touch = new Touch({ identifier: 1, target, clientX: x, clientY: 300 })
           const touches = type === 'touchend' ? [] : [touch]
@@ -24,7 +24,7 @@ test('a slow drag or a quick flick moves the menu, and a tap on the chat closes 
         }
         send('touchend', to)
       },
-      { from, to, ms }
+      { from, to, ms, over }
     )
   const shell = window.locator('.phone-shell')
 
@@ -39,4 +39,18 @@ test('a slow drag or a quick flick moves the menu, and a tap on the chat closes 
   await expect(shell).toHaveAttribute('data-menu', 'open')
   await window.getByRole('button', { name: 'Chiudi conversazioni' }).click({ position: { x: 20, y: 200 } })
   await expect(shell).toHaveAttribute('data-menu', 'closed')
+  // A swipe back on the chat moved aside closes too.
+  await swipe(80, 160, 90)
+  await swipe(360, 290, 90, '.phone-shade')
+  await expect(shell).toHaveAttribute('data-menu', 'closed')
+})
+
+test('on a phone «Translate» is reached through «More» and «Rewrite»', async ({ fioca }) => {
+  const { window } = fioca
+  await window.setViewportSize({ width: 390, height: 760 })
+  await window.reload()
+  await window.getByRole('button', { name: 'Altro', exact: true }).click()
+  await window.getByRole('menuitem', { name: 'Riscrivi' }).click()
+  await window.getByRole('menuitem', { name: 'Traduci' }).click()
+  await expect(window.getByRole('menuitem', { name: 'English' })).toBeInViewport({ ratio: 1 })
 })

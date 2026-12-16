@@ -18,6 +18,8 @@ export const CHIP = 'btn btn-outline'
 /** Height of one line of the menu, and the room kept for the bar at the top of the window. */
 const LINE_PX = 36
 const TOP_BAR_PX = 64
+/** The width of the box (`min-w-56`). */
+const MENU_PX = 224
 
 /**
  * A chip under an answer that opens a small menu upwards, or downwards when the lines would
@@ -31,11 +33,14 @@ const TOP_BAR_PX = 64
 export function ToolbarMenu({ label, items }: { label: string; items: ToolbarItem[] }) {
   const { open, setOpen, box } = usePopover()
   const [down, setDown] = useState(false)
-  /** Label of the submenu on screen, null for the first level. */
-  const [inside, setInside] = useState<string | null>(null)
+  /** Labels of the submenus entered, one per level; empty on the first. */
+  const [path, setPath] = useState<string[]>([])
+  const [right, setRight] = useState(false)
   const { testi } = useLanguage()
-  const group = items.find((item) => item.label === inside)
-  const lines = group && 'items' in group ? group.items : items
+  const lines = path.reduce((level, name) => {
+    const group = level.find((item) => item.label === name)
+    return group && 'items' in group ? group.items : level
+  }, items)
   return (
     <div ref={box} className="relative">
       <button
@@ -46,7 +51,9 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
           // ! Measured at the click: the answer may have been scrolled since the last one.
           const top = box.current?.getBoundingClientRect().top ?? Infinity
           setDown(top < items.length * LINE_PX + TOP_BAR_PX)
-          setInside(null)
+          // Near the right edge of a phone the box opens leftwards, or it would be cut.
+          setRight((box.current?.getBoundingClientRect().left ?? 0) + MENU_PX > window.innerWidth)
+          setPath([])
           setOpen((value) => !value)
         }}
         className={`${CHIP} flex items-center gap-1`}
@@ -57,13 +64,13 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
       {open && (
         <div
           role="menu"
-          className={`absolute left-0 z-20 min-w-56 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
+          className={`absolute ${right ? 'right-0' : 'left-0'} z-20 min-w-56 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
         >
-          {group && (
+          {path.length > 0 && (
             <button
               type="button"
               role="menuitem"
-              onClick={() => setInside(null)}
+              onClick={() => setPath(path.slice(0, -1))}
               className="flex w-full items-center gap-1 border-b border-white/10 px-2 py-1.5 text-left text-sm text-white"
             >
               <ChevronLeft size={12} aria-hidden="true" />
@@ -80,7 +87,7 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
                 role="menuitem"
                 aria-haspopup={'items' in item ? 'menu' : undefined}
                 onClick={() => {
-                  if ('items' in item) return setInside(item.label)
+                  if ('items' in item) return setPath([...path, item.label])
                   setOpen(false)
                   item.onPick()
                 }}
