@@ -34,6 +34,21 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Quanti giorni mancano a Natale?', expect: ['calcola_data'] },
   { question: 'Quanti giorni lavorativi ci sono a gennaio 2027?', expect: ['calcola_data'], args: /2027/ },
   { question: 'Questo JSON è valido? {"a": 1, "b": [2, 3}', expect: ['controlla_formato'] },
+  {
+    question: 'Scrivi in lettere l’importo di 2.350,40 euro per l’assegno',
+    expect: ['controlla_formato'],
+    args: /numero_in_lettere.*2\.?350|2\.?350.*numero_in_lettere/s
+  },
+  {
+    question: 'Quante parole ha questo testo? «Il gatto dorme sul divano tutto il pomeriggio»',
+    expect: ['controlla_formato'],
+    args: /conta_testo/
+  },
+  {
+    question: 'In che data è nata la persona con il codice fiscale VRDLCU92M45F205X?',
+    expect: ['controlla_formato'],
+    args: /VRDLCU92M45F205X/i
+  },
   { question: 'Cosa ho in calendario domani?', expect: ['leggi_calendario'], quick: true },
   {
     question: 'Fissami una riunione con Marco giovedì alle 15',

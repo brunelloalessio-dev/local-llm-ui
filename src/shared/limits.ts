@@ -368,6 +368,18 @@ export const EXACT_TEXT_MAX = 100_000
 export const EXACT_JSON_ECHO_MAX = 4000
 /** Most days an exact date calculation may span, so a typo cannot freeze the loop. */
 export const EXACT_DAYS_MAX = 366 * 400
+/** Largest whole number written in words: 999 billion, still exact as a JavaScript number. */
+export const EXACT_WORDS_MAX = 999_999_999_999
+/** Most decimal digits of a number written in words. */
+export const EXACT_WORDS_DECIMALS_MAX = 6
+/** Most amounts or durations an exact tool adds in one call. */
+export const EXACT_LIST_MAX = 100
+/** Most minutes of break taken off a span of hours: a whole day. */
+export const EXACT_PAUSE_MINUTES_MAX = 24 * 60
+/** Most years of a loan or of compound interest the calculator takes. */
+export const EXACT_FINANCE_YEARS_MAX = 100
+/** Highest yearly rate, in percent, the loan functions of the calculator take. */
+export const EXACT_RATE_MAX = 100
 
 /** Minutes of no use after which Fioca locks. 0 means only when it starts. */
 export const LOCK_MINUTES = [0, 1, 5, 15, 30, 60] as const

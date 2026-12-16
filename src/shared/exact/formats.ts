@@ -4,6 +4,7 @@
  */
 import { EXACT_JSON_ECHO_MAX, EXACT_TEXT_MAX } from '../limits'
 import { checkIban, checkTaxCode, checkVatNumber } from './identifiers'
+import { countText, numberInWords } from './words'
 
 /** What the tool hands back. The model reads it as JSON. */
 export type FormatAnswer = Record<string, unknown>
@@ -124,15 +125,27 @@ function checkMarkdownTable(text: string): FormatAnswer {
   }
 }
 
+/** What else the model may pass to the format tool. */
+export type FormatOptions = {
+  /** `it` or `en`, for a number written in letters. */
+  lingua?: unknown
+  /** True to write the number as a euro amount. */
+  euro?: unknown
+  /** The day «today» means, for what depends on it (the age of a tax code's owner). */
+  today?: Date
+}
+
 /**
- * The entry point of the format check.
+ * The entry point of the format check, which also counts a text and writes a number in letters.
  *
- * @param type `json`, `csv`, `tabella_markdown`, `iban`, `partita_iva` or `codice_fiscale`.
- * @param text The text to check.
+ * @param type `json`, `csv`, `tabella_markdown`, `iban`, `partita_iva`, `codice_fiscale`, `conta_testo` or `numero_in_lettere`.
+ * @param text The text to check, the text to count, or the number.
+ * @param options Language and money for `numero_in_lettere`; the day for `codice_fiscale`.
  * @returns What was found, or an `errore` for a bad request; never an exception.
  * @example checkFormat('json', '{"a": 1,}') // { valido: false, riga: 1, colonna: 9, … }
  */
-export function checkFormat(type: unknown, text: unknown): FormatAnswer {
+export function checkFormat(type: unknown, text: unknown, options: FormatOptions = {}): FormatAnswer {
+  if (type === 'numero_in_lettere') return numberInWords(text, options.lingua, options.euro)
   if (typeof text !== 'string' || !text.trim()) return { errore: 'Manca il testo da controllare.' }
   if (text.length > EXACT_TEXT_MAX) return { errore: 'Testo troppo lungo da controllare in una volta.' }
   if (type === 'json') return checkJson(text)
@@ -140,6 +153,10 @@ export function checkFormat(type: unknown, text: unknown): FormatAnswer {
   if (type === 'tabella_markdown') return checkMarkdownTable(text)
   if (type === 'iban') return checkIban(text)
   if (type === 'partita_iva') return checkVatNumber(text)
-  if (type === 'codice_fiscale') return checkTaxCode(text)
-  return { errore: '«tipo» deve essere json, csv, tabella_markdown, iban, partita_iva o codice_fiscale.' }
+  if (type === 'codice_fiscale') return checkTaxCode(text, options.today)
+  if (type === 'conta_testo') return countText(text)
+  return {
+    errore:
+      '«tipo» deve essere json, csv, tabella_markdown, iban, partita_iva, codice_fiscale, conta_testo o numero_in_lettere.'
+  }
 }

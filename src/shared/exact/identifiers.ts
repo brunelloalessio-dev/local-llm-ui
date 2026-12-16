@@ -91,6 +91,8 @@ export function checkVatNumber(text: string): FormatAnswer {
 const ODD_VALUES = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23]
 /** Letters that replace the digits in the places where a tax code can be shared (omocodia). */
 const OMOCODE = 'LMNPQRSTUV'
+/** The letter of the month in a tax code: A is January, B February, C March, D April, E May, H June… */
+const BIRTH_MONTHS = 'ABCDEHLMPRST'
 
 /** The value of a character at an odd place (1st, 3rd…) of the tax code. */
 function oddValue(char: string): number {
@@ -106,10 +108,12 @@ function evenValue(char: string): number {
  * Checks an Italian tax code of a person (16 characters) with its control letter.
  *
  * @param text The code, in any case.
- * @returns `valido` and, when it is not, `errore`; a valid one also says the birth year digits, sex and day.
- * @example checkTaxCode('RSSMRA85T10A562S') // { valido: true, sesso: 'M', … }
+ * @param today The day «today» means, to choose the century and count the age.
+ * @returns `valido` and, when it is not, `errore`; a valid one also says sex and the date of birth (the
+ * place of birth is not read: it needs the table of the municipality codes).
+ * @example checkTaxCode('RSSMRA85T10A562S') // { valido: true, sesso: 'M', data_di_nascita: '1985-12-10', … }
  */
-export function checkTaxCode(text: string): FormatAnswer {
+export function checkTaxCode(text: string, today: Date = new Date()): FormatAnswer {
   const code = compact(text)
   if (/^\d{11}$/.test(code)) return checkVatNumber(code)
   if (!/^[A-Z0-9]{16}$/.test(code)) {
@@ -133,10 +137,30 @@ export function checkTaxCode(text: string): FormatAnswer {
     return /\d/.test(char) ? char : String(OMOCODE.indexOf(char))
   }
   const day = Number(digit(9) + digit(10))
+  const dayOfMonth = day > 40 ? day - 40 : day
+  const month = BIRTH_MONTHS.indexOf(code[8])
+  const twoDigits = Number(digit(6) + digit(7))
+  // The code keeps only two digits of the year: a person is taken to be at most 100 years old.
+  const year = twoDigits <= today.getFullYear() % 100 ? 2000 + twoDigits : 1900 + twoDigits
+  const born = new Date(Date.UTC(year, month, dayOfMonth))
+  if (born.getUTCMonth() !== month || born.getUTCDate() !== dayOfMonth) {
+    return {
+      valido: false,
+      errore: `Il codice dice nato il ${dayOfMonth} del mese ${month + 1}: quel giorno non esiste.`
+    }
+  }
+  const birthday = new Date(today.getFullYear(), month, dayOfMonth)
+  const age = today.getFullYear() - year - (birthday > today ? 1 : 0)
   return {
     valido: true,
     codice_fiscale: code,
     sesso: day > 40 ? 'F' : 'M',
-    giorno_di_nascita: day > 40 ? day - 40 : day
+    giorno_di_nascita: dayOfMonth,
+    data_di_nascita: born.toISOString().slice(0, 10),
+    anni_compiuti: age,
+    nota:
+      'Il codice ha solo le ultime due cifre dell’anno' +
+      (year >= 2000 ? `: ho scelto ${year}; se la persona ha più di cento anni, l’anno è ${year - 100}` : '') +
+      '. Il comune di nascita non lo leggo.'
   }
 }

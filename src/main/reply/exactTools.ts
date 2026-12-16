@@ -69,12 +69,27 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
       name: 'controlla_formato',
       description:
         'Controlla che un testo sia JSON, CSV o tabella Markdown valido, e dice dove si rompe (un JSON valido lo restituisce formattato). ' +
-        'Controlla anche che un IBAN, una partita IVA o un codice fiscale italiano siano scritti bene (cifre di controllo): dice solo se tornano, non se esistono.',
+        'Controlla anche che un IBAN, una partita IVA o un codice fiscale italiano siano scritti bene (cifre di controllo): dice solo se tornano, non se esistono; del codice fiscale dà data di nascita e sesso. ' +
+        'Con tipo numero_in_lettere scrive un numero in lettere (lingua it o en; euro true per un importo con i centesimi, come sugli assegni); con tipo conta_testo conta parole, caratteri con e senza spazi e righe di un testo.',
       parameters: {
         type: 'object',
         properties: {
-          tipo: { type: 'string', enum: ['json', 'csv', 'tabella_markdown', 'iban', 'partita_iva', 'codice_fiscale'] },
-          testo: { type: 'string', description: 'Il testo o il codice da controllare, intero.' }
+          tipo: {
+            type: 'string',
+            enum: [
+              'json',
+              'csv',
+              'tabella_markdown',
+              'iban',
+              'partita_iva',
+              'codice_fiscale',
+              'numero_in_lettere',
+              'conta_testo'
+            ]
+          },
+          testo: { type: 'string', description: 'Il testo, il codice o il numero (1234.56), intero.' },
+          lingua: { type: 'string', enum: ['it', 'en'], description: 'Per numero_in_lettere. Vale it.' },
+          euro: { type: 'boolean', description: 'Per numero_in_lettere: un importo in euro.' }
         },
         required: ['tipo', 'testo']
       }
@@ -102,7 +117,7 @@ export function runExactTool(
       ? convertUnit(args.valore, args.da, args.a)
       : name === 'calcola_data'
         ? dateTool(args, today)
-        : checkFormat(args.tipo, args.testo)
+        : checkFormat(args.tipo, args.testo, { lingua: args.lingua, euro: args.euro, today })
   const failed = 'errore' in answer || answer.valido === false
   const asked =
     name === 'converti'

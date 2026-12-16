@@ -51,7 +51,9 @@ test('every right answer of the trial is a tool the app offers', () => {
     for (const name of item.expect)
       if (name !== null && !ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
   }
-  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 30)
+  // 30 questions, plus one for each family of exact operations added on 17/12/2026: numbers in letters,
+  // text counts, tax codes, time zones, spans of hours, loans. The ceiling only ever grows with a family.
+  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 36)
   // Weather, rates and Wikipedia go online: with Web off they are not offered.
   const offline = replyTools({ ...live, web: false }, getSettings()).map((tool) => tool.function.name)
   for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!offline.includes(name))

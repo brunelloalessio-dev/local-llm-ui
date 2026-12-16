@@ -12,7 +12,8 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   calcola_data:
     '«Che giorno è il 15 agosto 2027?» → chiama calcola_data con {"operazione": "giorno", "data": "2027-08-15"}',
   controlla_formato:
-    '«Va bene questo CSV? a;b / 1;2;3» → chiama controlla_formato con {"tipo": "csv", "testo": "a;b\\n1;2;3"}',
+    '«Va bene questo CSV? a;b / 1;2;3» → chiama controlla_formato con {"tipo": "csv", "testo": "a;b\\n1;2;3"}. ' +
+    'Altro esempio: «Scrivimi 480 euro in lettere» → chiama controlla_formato con {"tipo": "numero_in_lettere", "testo": "480", "euro": true}',
   leggi_calendario: '«Cosa ho oggi?» → chiama leggi_calendario con {"da_giorno": 0, "a_giorno": 0}',
   leggi_promemoria: '«Cosa è in ritardo?» → chiama leggi_promemoria con {"quando": "in_ritardo"}',
   proponi_evento:
