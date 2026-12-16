@@ -1,6 +1,8 @@
 import type { Testi } from '../it'
 
 export const casella: Testi['casella'] = {
+  /** The phone's button for mode, model and switches. */
+  controls: 'How the message is sent',
   messaggio: 'Message',
   chiedi: 'Ask something',
   modelloMuto: 'The model is not answering',

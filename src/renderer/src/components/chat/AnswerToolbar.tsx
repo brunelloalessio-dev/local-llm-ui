@@ -5,6 +5,8 @@ import { RetryMenu } from './RetryMenu'
 import { RewriteChips } from './RewriteChips'
 import { CHIP, ToolbarMenu } from './ToolbarMenu'
 import { useAnswer } from './answerView'
+import { useChatCommands } from './conversation'
+import { rewriteItems } from './rewriteItems'
 
 /** The most used chips stand out from the others. */
 const STRONG = 'bg-white/10 text-white'
@@ -17,9 +19,18 @@ const STRONG = 'bg-white/10 text-white'
  */
 export function AnswerToolbar() {
   const view = useAnswer()
+  const { onRewriteLast } = useChatCommands()
   const { streaming, shown, labels, copied, setCopied, setShared, shared, canRetry, latest } = view
   if (streaming || !shown.content) return null
+  /** Starts or stops reading the answer aloud. */
+  const read = () => readAloud(view.message.id, shown.content, view.language)
+  const canRead = canRetry && latest && 'speechSynthesis' in window
+  const readLabel = view.reading ? labels.stop : labels.read
+  // * On the phone the row must stay on one line: reading and rewriting go into «More».
+  const phone = window.matchMedia('(max-width: 767px)').matches
   const others = moreItems(view, setShared)
+  if (phone && canRetry && latest) others.unshift({ label: labels.rewrite, items: rewriteItems(labels, onRewriteLast) })
+  if (phone && canRead) others.unshift({ label: readLabel, onPick: read })
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <button
@@ -32,13 +43,13 @@ export function AnswerToolbar() {
       >
         {copied ? labels.copied : labels.copy}
       </button>
-      {canRetry && latest && 'speechSynthesis' in window && (
-        <button type="button" className={CHIP} onClick={() => readAloud(view.message.id, shown.content, view.language)}>
-          {view.reading ? labels.stop : labels.read}
+      {!phone && canRead && (
+        <button type="button" className={CHIP} onClick={read}>
+          {readLabel}
         </button>
       )}
       {canRetry && <RetryMenu />}
-      {canRetry && latest && <RewriteChips />}
+      {!phone && canRetry && latest && <RewriteChips />}
       <ToolbarMenu label={shared || labels.more} items={others} />
     </div>
   )

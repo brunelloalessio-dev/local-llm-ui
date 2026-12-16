@@ -10,6 +10,7 @@ import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
 import { WeekButton } from './WeekButton'
+import { HEAD_ENTRY } from './menuStyles'
 
 /**
  * The top of the sidebar: the name, a new chat, automations, prompts and the search.
@@ -54,25 +55,20 @@ export function SidebarHead() {
         {!coding && (
           <>
             <NewChatRow />
-            {onAutomations && (
-              <button
-                type="button"
-                onClick={onAutomations}
-                className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-              >
-                <Clock size={16} strokeWidth={1.75} />
-                {labels.automazioni}
+            {/* * On the phone the three are one row of icons, so the chats start higher. */}
+            <div className="max-md:mt-2 max-md:flex max-md:gap-2">
+              {onAutomations && (
+                <button type="button" onClick={onAutomations} className={HEAD_ENTRY}>
+                  <Clock size={16} strokeWidth={1.75} />
+                  <span className="max-md:sr-only">{labels.automazioni}</span>
+                </button>
+              )}
+              <WeekButton />
+              <button type="button" onClick={onPrompts} className={HEAD_ENTRY}>
+                <BookMarked size={16} strokeWidth={1.75} />
+                <span className="max-md:sr-only">{all.prompts.title}</span>
               </button>
-            )}
-            <WeekButton />
-            <button
-              type="button"
-              onClick={onPrompts}
-              className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-            >
-              <BookMarked size={16} strokeWidth={1.75} />
-              {all.prompts.title}
-            </button>
+            </div>
             {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
             <button
               type="button"

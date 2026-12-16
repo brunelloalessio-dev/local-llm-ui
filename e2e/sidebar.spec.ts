@@ -119,7 +119,8 @@ test('a project is made, filled, changed and deleted', async ({ fioca }) => {
 
 test('the bottom of the sidebar says how the model is and opens its sheets', async ({ fioca }) => {
   const { window } = fioca
-  await expect(window.getByText('Ollama attivo')).toBeVisible()
+  // The phone's row holds the same words, hidden on a computer.
+  await expect(window.getByText('Ollama attivo').filter({ visible: true })).toBeVisible()
   await expect(window.getByRole('button', { name: 'Libera la memoria' })).toBeEnabled()
 
   await window.getByRole('button', { name: 'Prime prove' }).click()

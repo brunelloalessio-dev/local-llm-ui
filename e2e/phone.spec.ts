@@ -70,13 +70,14 @@ test('from the phone an Excel file is attached and its text is sent', async ({ f
   }
 })
 
-test('on the phone the three switches are icon buttons that show what is on', async ({ fioca }) => {
+test('on the phone one button opens the switches, and they show what is on', async ({ fioca }) => {
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
     await skipNews(phone)
     await phone.goto(fioca.address)
     await expect(phone.locator('#messaggio')).toBeEnabled()
+    await phone.getByRole('button', { name: 'Come mandare il messaggio' }).tap()
     const web = phone.getByRole('button', { name: 'Ricerca web' })
     await expect(web).toHaveAttribute('aria-pressed', 'false')
 

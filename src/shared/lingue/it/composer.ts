@@ -1,4 +1,6 @@
 export const casella = {
+  /** The phone's button for mode, model and switches. */
+  controls: 'Come mandare il messaggio',
   messaggio: 'Messaggio',
   chiedi: 'Chiedi qualcosa',
   modelloMuto: 'Il modello non risponde',

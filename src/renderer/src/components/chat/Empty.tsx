@@ -56,7 +56,7 @@ export function Empty({
               : labels.questionsGoTo(external)}{' '}
         {labels.webHint}
       </p>
-      <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
+      <div className="mt-6 flex w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-wrap sm:justify-center sm:overflow-visible">
         {ideas.map((idea, index) => (
           <button
             key={idea}
@@ -64,7 +64,7 @@ export function Empty({
             onClick={() => onPick(idea)}
             // Each idea comes in after the flame has lit (--accensione), one after the other.
             style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (index + 3)}ms)` }}
-            className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-ui text-white hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
+            className="sorge min-h-9 shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-sm text-white hover:bg-white/10"
           >
             {idea}
           </button>

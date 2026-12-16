@@ -87,7 +87,6 @@ export function useBoundScreen(core: Core, session: Session, extras: Extras) {
     pendingSearch: core.composer.pendingSearch,
     shell: core.swipe.shell,
     menu: core.swipe.menu,
-    drag: core.swipe.drag,
     setMenu: core.swipe.setMenu,
     setDraft: core.composer.setDraft,
     setProcedure: core.composer.setProcedure,

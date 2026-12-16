@@ -15,6 +15,7 @@ import { MeetingButton } from './MeetingButton'
 import { MeetingContext } from './meetingState'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
+import { PhoneControls } from './PhoneControls'
 import { ProcedureChip } from './ProcedureChip'
 import { SendButton } from './SendButton'
 import { useAttachments } from './useAttachments'
@@ -51,9 +52,6 @@ export function Composer() {
         lang={language}
         className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
       >
-        <div className="px-1 pb-1 pt-1 md:hidden">
-          <ChoicePair />
-        </div>
         <MeetingBar />
         <AttachedPhoto />
         <AttachedDocuments />
@@ -69,11 +67,18 @@ export function Composer() {
           <div className="hidden md:block">
             <ChoicePair />
           </div>
+          <div className="flex min-w-0 flex-1 md:hidden">
+            <PhoneControls />
+          </div>
           {/* * On a wide screen the flags and buttons move as one block, so a wrap keeps them on the right. */}
           <div className="contents md:ml-auto md:flex md:flex-wrap md:items-center md:justify-end md:gap-1">
-            <AnswerFlags />
+            <div className="hidden md:contents">
+              <AnswerFlags />
+            </div>
             <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
-            <MeetingButton />
+            <div className="hidden md:contents">
+              <MeetingButton />
+            </div>
             <div className="ml-auto md:ml-1">
               <SendButton onSubmit={submit} />
             </div>

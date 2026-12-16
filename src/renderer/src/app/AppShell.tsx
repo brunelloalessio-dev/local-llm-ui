@@ -4,6 +4,7 @@ import { PromptsContext } from '../components/prompts/promptsState'
 import { ExpiryContext, type Expiry } from '../components/sidebar/sidebarState'
 import { LanguageContext } from '../language'
 import { AppChat } from './AppChat'
+import { ChatStage } from './ChatStage'
 import { AppMenu } from './AppMenu'
 import { AppOverlay } from './AppOverlay'
 import { useReadyFrame } from './appFrame'
@@ -43,10 +44,12 @@ export function AppShell() {
       ]}
     >
       <Tooltip.Provider delayDuration={350}>
-        <div ref={frame.shell} className="flex h-full">
+        <div ref={frame.shell} className="phone-shell flex h-full">
           <div className="menu-presa" aria-hidden="true" />
           <AppMenu />
-          <AppChat />
+          <ChatStage>
+            <AppChat />
+          </ChatStage>
           <AppOverlay />
         </div>
         <LockGate />

@@ -17,7 +17,7 @@ import { useReadyFrame } from './appFrame'
 export function AppMenu() {
   const frame = useReadyFrame()
   return (
-    <MenuDrawer position={{ menu: frame.menu, drag: frame.drag }} onClose={() => frame.setMenu(false)}>
+    <MenuDrawer open={frame.menu}>
       <ContextStack
         bindings={[
           bind(ChatListContext, frame.slices.list),

@@ -41,7 +41,8 @@ export function Destination({
   return (
     <p
       lang={language}
-      className="flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/70 sm:pb-0 sm:pt-2"
+      // * On the phone the line costs a row: it shows only with something to say.
+      className={`flex items-center justify-center gap-1.5 px-3 py-1 text-center text-micro leading-4 text-white/70 sm:pb-0 sm:pt-2 ${loading || temporary || online || web ? '' : 'max-sm:hidden'}`}
     >
       {loading ? (
         <span className="candela-attesa candela-fioca shrink-0" style={{ '--passo': '2.6s' } as CSSProperties}>

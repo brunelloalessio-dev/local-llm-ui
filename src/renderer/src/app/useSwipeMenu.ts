@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { SWIPE_FLICK, sidewaysScroller, settle } from './swipe'
 import { useLatest } from './useLatest'
 
 /**
- * The phone menu, which follows the finger from the left edge.
+ * The phone menu, which follows the finger.
+ *
+ * While the finger moves, how far it is open goes straight to the `--menu-open` style of the shell,
+ * so nothing is drawn again by React and the movement keeps up with the hand.
  *
  * @param pageReady True once the page is drawn: only then there is an element to listen on.
  * @param settingsRef True while something is open over the chat, when swiping is ignored.
- * @returns `menu` and `setMenu` for open or closed, `drag` how far it is open while dragging
- *   (0 to 1, otherwise null) and `shell`, the ref for the element that receives the touches.
+ * @returns `menu` and `setMenu` for open or closed, and `shell`, the ref for the element that receives the touches.
  */
 export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>) {
   const [menu, setMenu] = useState(false)
-  const [drag, setDrag] = useState<number | null>(null)
   const shell = useRef<HTMLDivElement>(null)
   // The listeners are attached once: they read the current values from refs.
   const menuRef = useLatest(menu)
-  const dragRef = useRef<number | null>(null)
+
+  // The resting position, also after a swipe that goes back where it was.
+  useEffect(() => {
+    if (shell.current) settle(shell.current, menu)
+  }, [menu, pageReady])
 
   useEffect(() => {
     const el = shell.current
@@ -25,12 +31,11 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
     let base = 0
     let axis: '' | 'x' | 'y' = ''
     let active = false
-
-    /** Records how far the menu is open, for both the listeners and the drawing. */
-    function setLive(value: number | null) {
-      dragRef.current = value
-      setDrag(value)
-    }
+    /** Where the drawer is while dragging, 0 to 1, and null otherwise. */
+    let value: number | null = null
+    /** The last two places of the finger, to read its speed. */
+    let last = { x: 0, at: 0 }
+    let before = { x: 0, at: 0 }
 
     /** Finger down: decides whether this touch may become a swipe of the menu. */
     function down(event: TouchEvent) {
@@ -40,12 +45,14 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
       const target = event.target
       const fromEdge = touch.clientX < 28 || (target instanceof Element && !!target.closest('.menu-presa'))
       const onControl = target instanceof Element && !!target.closest('input, textarea, button, select, a')
-      if (!fromEdge && onControl) return
+      // A table or a line of ideas that scrolls sideways keeps the finger for itself.
+      if (!fromEdge && (onControl || sidewaysScroller(target))) return
       // ! Keeps the browser from using a swipe from the edge for itself, like «back». Needs `passive: false` below.
       // ! Not on a control: preventing `touchstart` also cancels the tap, and the menu button reaches the edge.
       if (fromEdge && !onControl && !menuRef.current) event.preventDefault()
       startX = touch.clientX
       startY = touch.clientY
+      last = before = { x: startX, at: event.timeStamp }
       base = menuRef.current ? 1 : 0
       axis = ''
       active = true
@@ -67,17 +74,25 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
       }
       if (axis !== 'x') return
       event.preventDefault()
-      setLive(Math.min(1, Math.max(0, base + dx / window.innerWidth)))
+      before = last
+      last = { x: touch.clientX, at: event.timeStamp }
+      const width = el!.querySelector<HTMLElement>('.phone-drawer')?.offsetWidth || window.innerWidth
+      value = Math.min(1, Math.max(0, base + dx / width))
+      el!.dataset.menu = 'drag'
+      el!.style.setProperty('--menu-open', String(value))
     }
 
-    /** Finger up: the menu settles open or closed. */
-    function up() {
-      if (!active && dragRef.current == null) return
+    /** Finger up: a quick flick decides by its direction, a slow drag by where it stopped. */
+    function up(event: TouchEvent) {
       active = false
-      const value = dragRef.current
       if (value == null) return
-      setMenu(value > 0.45)
-      setLive(null)
+      const speed = (last.x - before.x) / Math.max(1, last.at - before.at)
+      // A finger that stopped before lifting is not a flick.
+      const flick = event.timeStamp - last.at < 80 && Math.abs(speed) > SWIPE_FLICK
+      const open = flick ? speed > 0 : value > 0.5
+      value = null
+      settle(el!, open)
+      setMenu(open)
     }
 
     el.addEventListener('touchstart', down, { passive: false, capture: true })
@@ -93,5 +108,5 @@ export function useSwipeMenu(pageReady: boolean, settingsRef: RefObject<boolean>
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- a ref or setter handed in from outside never changes
   }, [pageReady])
 
-  return { menu, setMenu, drag, shell }
+  return { menu, setMenu, shell }
 }

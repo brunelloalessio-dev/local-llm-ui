@@ -1,5 +1,6 @@
 import { CalendarDays } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { HEAD_ENTRY } from './menuStyles'
 import { showWeek } from './weekSheetStore'
 
 /**
@@ -10,13 +11,9 @@ import { showWeek } from './weekSheetStore'
 export function WeekButton() {
   const { testi } = useLanguage()
   return (
-    <button
-      type="button"
-      onClick={() => showWeek(true)}
-      className="press mt-1 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left text-base text-white hover:bg-white/10 md:rounded-xl md:px-2.5 md:py-2 md:text-sm"
-    >
+    <button type="button" onClick={() => showWeek(true)} className={HEAD_ENTRY}>
       <CalendarDays size={16} strokeWidth={1.75} />
-      {testi.week.menu}
+      <span className="max-md:sr-only">{testi.week.menu}</span>
     </button>
   )
 }
