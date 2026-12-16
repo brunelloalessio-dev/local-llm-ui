@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Menu «/»:** un’istruzione chiamata proprio «esempi» ora si raggiunge, sopra gli esempi.
 - **Chiusura del mese da Excel:** gli importi di una colonna «Importo», «Totale», «Premio» e simili si leggono anche quando la cella è solo un numero.
 - **Riunioni dal telefono:** «Riprova» o «Modifica» su una riunione non toglie più il tasto per riascoltarla.
 - **Automazioni su Telegram:** in Impostazioni › Strumenti › Bot Telegram, **Manda anche le automazioni** (spento di partenza) manda il risultato agli id ammessi. Se ha letto Calendario, promemoria, documenti, una cartella o strumenti esterni arriva solo il titolo.

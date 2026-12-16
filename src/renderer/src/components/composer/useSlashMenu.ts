@@ -33,8 +33,10 @@ export function useSlashMenu(draft: string): SlashMenu {
   const query = slashQuery(draft)
   const open = query !== null && closedFor !== draft
   const examples = open && asksForExamples(query)
+  // An instruction saved with that very word comes first: the examples would hide it.
+  const namesakes = examples ? prompts.filter((item) => item.nome.toLowerCase() === query?.trim().toLowerCase()) : []
   const items: SavedPrompt[] = examples
-    ? examplesList.map((item) => ({ id: item.id, nome: item.nome, testo: item.testo }))
+    ? [...namesakes, ...examplesList.map((item) => ({ id: item.id, nome: item.nome, testo: item.testo }))]
     : open
       ? filterPrompts(prompts, query)
       : []
