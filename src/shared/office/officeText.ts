@@ -1,5 +1,5 @@
 import { DOCUMENT_MAX } from '../documentParts'
-import { docxText } from './docx'
+import { docxWithParts } from './docxParts'
 import { xlsxText } from './xlsx'
 import { openZip } from './zip'
 
@@ -17,7 +17,5 @@ export const OFFICE_EXTENSIONS = ['docx', 'xlsx']
 export async function officeText(bytes: Uint8Array, extension: string): Promise<string> {
   const read = openZip(bytes)
   if (extension === 'xlsx') return xlsxText(read, DOCUMENT_MAX)
-  const body = await read('word/document.xml')
-  if (!body) throw new Error('Not a Word document')
-  return docxText(body)
+  return docxWithParts(read)
 }

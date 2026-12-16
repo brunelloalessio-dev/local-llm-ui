@@ -16,6 +16,7 @@ import {
   FOLDER_NAMES_MAX
 } from '../shared/limits'
 import { officeText } from '../shared/office/officeText'
+import { oldOfficeText } from './oldOffice'
 import { transcribeAudio } from './audioText'
 import { computerTexts } from './language'
 import { pdfPlainText } from './pdfText'
@@ -87,10 +88,11 @@ async function knownText(file: Entry): Promise<string | 'error'> {
       return 'error'
     }
   }
-  if (file.size > FILE_MAX || PHOTO.has(ext) || ext === '.doc' || ext === '.xls') return ''
+  if (file.size > FILE_MAX || PHOTO.has(ext)) return ''
   try {
     const data = readFileSync(file.path)
     if (ext === '.pdf') return (await pdfPlainText(data)).trim()
+    if (ext === '.doc' || ext === '.xls') return (await oldOfficeText(data, ext.slice(1))).trim()
     if (OFFICE.has(ext)) return (await officeText(data, ext.slice(1))).trim()
     // Code, notes, logs: without a zero byte in the head it is text, as for a file named on its own.
     if (data.subarray(0, 8000).includes(0)) return ''

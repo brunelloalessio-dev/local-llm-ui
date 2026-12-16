@@ -91,7 +91,7 @@ export const allegati: Testi['allegati'] = {
   audioIlleggibile:
     'This audio file can’t be read here. Transcribing needs a Mac with the speech model installed (System Settings › Keyboard › Dictation).',
   officeUnreadable: 'This file can’t be read. It may have a password or be damaged.',
-  oldOffice: 'Old .doc and .xls files can’t be read: save it as .docx or .xlsx.',
+  oldOffice: 'Old .doc and .xls files are read on the computer only: save it as .docx or .xlsx.',
   scegliFoto: 'Choose a photo.',
   fotoPesante: 'The photo is too large.',
   fotoIlleggibile: 'This photo can’t be read.'

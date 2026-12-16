@@ -132,7 +132,13 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
     }
     return trimDocument(name, text, texts)
   }
-  if (ext === 'doc' || ext === 'xls') throw new Error(texts.oldOffice)
+  if (ext === 'doc' || ext === 'xls') {
+    // The old formats are read on the computer only: the phone's page does not carry those readers.
+    if (!window.lume.readOldOffice || file.size > FILE_MAX) throw new Error(texts.oldOffice)
+    const text = await window.lume.readOldOffice(new Uint8Array(await file.arrayBuffer()), ext)
+    if (text === null) throw new Error(texts.officeUnreadable)
+    return trimDocument(name, text, texts)
+  }
   if (!plainText) throw new Error(texts.soloTesto)
   return trimDocument(name, await file.text(), texts)
 }

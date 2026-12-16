@@ -30,7 +30,10 @@ const PHOTO_TYPES: Record<string, string> = {
 /** Word and Excel go to the page as they are: it is the page that takes the text out. */
 const OFFICE_TYPES: Record<string, string> = {
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  // The old formats too: the window's page hands them back to the computer to read (`oldOffice.ts`).
+  '.doc': 'application/msword',
+  '.xls': 'application/vnd.ms-excel'
 }
 
 /** A path from the message that exists. */

@@ -45,6 +45,10 @@ export const USAGE_WEEK_MIN = 3
 
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
+/** Longest time an old `.doc` or `.xls` may take to read, before its thread is thrown away. */
+export const OLD_OFFICE_TIMEOUT_MS = 20_000
+/** Memory the thread reading an old `.doc` or `.xls` may use, in megabytes: a file made on purpose stops there. */
+export const OLD_OFFICE_MEMORY_MB = 512
 /** Longest path of a folder an automation watches. */
 export const FOLDER_PATH_MAX = 1000
 /** Names shown for one folder. Hidden files are not listed. */

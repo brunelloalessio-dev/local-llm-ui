@@ -385,6 +385,8 @@ export type LumeApi = CardApi &
      * Only the window, on the Mac and Windows.
      */
     computerAudio?: () => Promise<ComputerAudioStatus>
+    /** The text of an old `.doc` or `.xls`, read on the computer; null when it cannot be read. Only the window. */
+    readOldOffice?: (data: Uint8Array, extension: string) => Promise<string | null>
     /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
     transcribeAudio?: (
       data: Uint8Array,

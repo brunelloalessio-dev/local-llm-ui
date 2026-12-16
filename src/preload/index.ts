@@ -66,6 +66,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   computerAudio: process.platform === 'linux' ? undefined : () => ipcRenderer.invoke('meeting:computer-audio'),
   transcribeAudio: (data: Uint8Array, extension: string, locale: string) =>
     ipcRenderer.invoke('audio:transcribe', data, extension, locale),
+  readOldOffice: (data: Uint8Array, extension: string) => ipcRenderer.invoke('office:old', data, extension),
   voice: {
     start: async (locale, onText, onEnd) => {
       /** Passes a piece of dictated text to the page. */

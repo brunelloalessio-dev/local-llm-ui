@@ -15,7 +15,7 @@ import { isLocked } from './storage/dataKey'
 import { getSettings } from './store'
 
 /** The kinds of file the dialog offers: those Fioca reads to text. */
-const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'txt', 'md', 'csv']
+const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'doc', 'xls', 'txt', 'md', 'csv']
 
 /** What the window gets back: the lines to show for the files that were cut or left out. */
 type AddResult = { ok: boolean; notes: string[] }

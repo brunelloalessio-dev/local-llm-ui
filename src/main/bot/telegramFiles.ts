@@ -2,6 +2,7 @@
 import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
 import { FILE_MAX, IMAGE_URL_MAX } from '../../shared/limits'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
+import { OLD_OFFICE_EXTENSIONS, oldOfficeText } from '../oldOffice'
 import type { Attachment } from '../../shared/types'
 import { oneLine } from '../../shared/validate'
 import { pdfPlainText } from '../pdfText'
@@ -54,6 +55,7 @@ export async function readTelegramFile(
     picture ||
     ext === 'pdf' ||
     OFFICE_EXTENSIONS.includes(ext) ||
+    OLD_OFFICE_EXTENSIONS.includes(ext) ||
     TEXT_EXTENSIONS.includes(ext) ||
     type.startsWith('text/')
   if (!known) return 'unknownFile'
@@ -68,6 +70,7 @@ export async function readTelegramFile(
   try {
     if (ext === 'pdf') raw = await pdfPlainText(bytes)
     else if (OFFICE_EXTENSIONS.includes(ext)) raw = await officeText(bytes, ext)
+    else if (OLD_OFFICE_EXTENSIONS.includes(ext)) raw = await oldOfficeText(bytes, ext)
     else raw = new TextDecoder().decode(bytes)
   } catch {
     return 'noText'

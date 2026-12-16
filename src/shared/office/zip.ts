@@ -58,18 +58,22 @@ async function inflate(data: Uint8Array): Promise<string> {
   }
 }
 
+/** Reads the text of a file inside a zip, empty when missing; `names` lists every file it holds. */
+export type ZipReader = ((name: string) => Promise<string>) & { names: string[] }
+
 /**
  * Opens a zip to read its text files one at a time.
  *
  * @param bytes The whole zip.
- * @returns A function giving the text of a file, or an empty string if it is not there.
+ * @returns A function giving the text of a file, or an empty string if it is not there, with the list of names.
  * @throws If it is not a zip.
  * @example const read = openZip(bytes); await read('word/document.xml')
  */
-export function openZip(bytes: Uint8Array): (name: string) => Promise<string> {
+export function openZip(bytes: Uint8Array): ZipReader {
   const entries = listEntries(bytes)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  return async (name) => {
+  /** The text of one file of the zip. */
+  const read = async (name: string): Promise<string> => {
     const entry = entries.get(name)
     if (!entry) return ''
     // The local header has its own name and extra lengths, which may differ from the directory.
@@ -79,4 +83,5 @@ export function openZip(bytes: Uint8Array): (name: string) => Promise<string> {
     if (entry.method === 0 && data.length <= ENTRY_MAX) return new TextDecoder().decode(data)
     throw new Error('Unsupported zip entry')
   }
+  return Object.assign(read, { names: [...entries.keys()] })
 }

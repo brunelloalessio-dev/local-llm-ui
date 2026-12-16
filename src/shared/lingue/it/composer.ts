@@ -91,7 +91,7 @@ export const allegati = {
   audioIlleggibile:
     'Questo file audio non si legge qui. La trascrizione serve un Mac con il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura).',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',
-  oldOffice: 'I vecchi .doc e .xls non si leggono: salvalo come .docx o .xlsx.',
+  oldOffice: 'I vecchi .doc e .xls si leggono solo dal computer: salvalo come .docx o .xlsx.',
   scegliFoto: 'Scegli una foto.',
   fotoPesante: 'La foto è troppo pesante.',
   fotoIlleggibile: 'Questa foto non si legge.'

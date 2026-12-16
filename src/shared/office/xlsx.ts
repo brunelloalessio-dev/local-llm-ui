@@ -1,12 +1,20 @@
 import { formatNumber, kindOfFormat, type CellKind } from './cellFormat'
+import { chartText } from './chart'
+import { attributeOf } from './docx'
 import { xmlPieces } from './xml'
+import type { ZipReader } from './zip'
 
 /** Longest text Excel itself allows in a cell, and most sheets read from a workbook. */
 const CELL_MAX = 32_767
 const SHEETS_MAX = 100
+/** Most merged areas, columns of one area and charts read: a file made on purpose may hold millions. */
+const MERGES_MAX = 2000
+const MERGE_COLUMNS_MAX = 50
+const CHARTS_MAX = 30
+const COMMENTS_MAX = 500
 
-/** Gives the text of a file inside the zip, empty if missing. */
-type ReadFile = (name: string) => Promise<string>
+/** An area of merged cells, rows from 1 and columns from 0, both ends included. */
+type Merge = { top: number; left: number; bottom: number; right: number }
 
 /**
  * The texts that cells point to by number.
@@ -66,6 +74,50 @@ function columnOf(address = ''): number {
 }
 
 /**
+ * The row of a cell's address.
+ *
+ * @param address For example `C7`.
+ * @returns 7, or 0 without a number.
+ */
+const rowOf = (address = ''): number => Number(/\d+$/.exec(address)?.[0] ?? 0)
+
+/**
+ * The merged areas of a sheet, read before its cells because Excel writes them after.
+ *
+ * @param xml The sheet.
+ * @returns The areas, at most `MERGES_MAX`.
+ */
+function mergesOf(xml: string): Merge[] {
+  const merges: Merge[] = []
+  for (const match of xml.matchAll(/<(?:\w+:)?mergeCell\s+ref="([A-Z]{1,3}\d+):([A-Z]{1,3}\d+)"/g)) {
+    const [, from, to] = match
+    merges.push({ top: rowOf(from), left: columnOf(from), bottom: rowOf(to), right: columnOf(to) })
+    if (merges.length >= MERGES_MAX) break
+  }
+  return merges
+}
+
+/**
+ * Repeats the value of each merged area in the other cells of the area that are in this row, so a label
+ * spanning several rows or columns is read next to each value it belongs to.
+ *
+ * @param row The cells of the row, by column.
+ * @param number The row's number, from 1.
+ * @param merges The merged areas of the sheet.
+ * @param values The value found at the top left of each area, by its index.
+ */
+function fillMerged(row: string[], number: number, merges: Merge[], values: Map<number, string>): void {
+  merges.forEach((merge, index) => {
+    const value = values.get(index)
+    if (!value || number < merge.top || number > merge.bottom) return
+    for (let column = merge.left; column <= Math.min(merge.right, merge.left + MERGE_COLUMNS_MAX); column += 1) {
+      while (row.length < column) row.push('')
+      if (!row[column]) row[column] = value
+    }
+  })
+}
+
+/**
  * One sheet as lines of cells separated by tabs, empty rows left out.
  * A formula gives the result saved in the file: nothing is calculated here.
  *
@@ -78,8 +130,12 @@ function sheetText(xml: string, value: (raw: string, type: string, style: number
   let length = 0
   let row: string[] = []
   let rowLength = 0
+  let rowNumber = 0
   let cell = { column: 0, type: '', style: 0, raw: '' }
   let reading = false
+  const merges = mergesOf(xml)
+  const mergeStarts = new Map(merges.map((merge, index) => [`${merge.top}:${merge.left}`, index]))
+  const mergeValues = new Map<number, string>()
   for (const piece of xmlPieces(xml)) {
     if (piece.kind === 'text') {
       if (reading) cell.raw += piece.text
@@ -101,13 +157,18 @@ function sheetText(xml: string, value: (raw: string, type: string, style: number
         const flat = shown.slice(0, CELL_MAX).replace(/\s+/g, (space) => (/[\t\r\n]/.test(space) ? ' ' : space))
         row[Math.min(cell.column, 16_383)] = flat
         rowLength += flat.length
+        const top = mergeStarts.get(`${rowNumber}:${cell.column}`)
+        if (top !== undefined) mergeValues.set(top, flat)
         // One endless row must stop here too, not only at its end.
         if (length + rowLength > limit) {
           lines.push(row.join('\t'))
           break
         }
       }
+    } else if (piece.name === 'row' && piece.kind === 'open') {
+      rowNumber = Number(attributeOf(piece, 'r')) || rowNumber + 1
     } else if (piece.name === 'row' && piece.kind === 'close') {
+      if (merges.length) fillMerged(row, rowNumber, merges, mergeValues)
       if (row.length) {
         const line = row.join('\t')
         lines.push(line)
@@ -122,14 +183,80 @@ function sheetText(xml: string, value: (raw: string, type: string, style: number
 }
 
 /**
- * The text of an Excel workbook, one block per visible sheet with its name.
- * Hidden sheets are left out and counted in a last line; charts and pictures are not read.
+ * Where the files a part points to are, from its relationships: `xl/worksheets/sheet1.xml` looks in
+ * `xl/worksheets/_rels/sheet1.xml.rels`.
+ *
+ * @param read Reads a file of the zip.
+ * @param part The part.
+ * @returns The full name of each target, by the type of the relationship (its last word).
+ */
+async function relationsOf(read: ZipReader, part: string): Promise<Map<string, string>> {
+  const folder = part.slice(0, part.lastIndexOf('/') + 1)
+  const found = new Map<string, string>()
+  for (const piece of xmlPieces(await read(`${folder}_rels/${part.slice(folder.length)}.rels`))) {
+    if (piece.kind !== 'open' || piece.name !== 'Relationship') continue
+    const target = piece.attributes.Target || ''
+    const type = (piece.attributes.Type || '').split('/').pop() || ''
+    const parts = (target.startsWith('/') ? target.slice(1) : `${folder}${target}`).split('/')
+    // `../comments1.xml` from `xl/worksheets/` is `xl/comments1.xml`.
+    const resolved: string[] = []
+    for (const step of parts) {
+      if (step === '..') resolved.pop()
+      else if (step !== '.') resolved.push(step)
+    }
+    if (!found.has(type)) found.set(type, resolved.join('/'))
+  }
+  return found
+}
+
+/**
+ * The notes left on the cells of a sheet, with the cell and who wrote them.
+ *
+ * @param xml The content of `xl/commentsN.xml`.
+ * @returns One line per note, at most `COMMENTS_MAX`.
+ */
+function cellComments(xml: string): string[] {
+  const authors: string[] = []
+  const lines: string[] = []
+  let author = ''
+  let inAuthor = false
+  let current: { ref: string; author: string; text: string } | null = null
+  let inText = false
+  for (const piece of xmlPieces(xml)) {
+    if (piece.kind === 'text') {
+      if (inAuthor) author += piece.text
+      else if (current && inText) current.text += piece.text
+    } else if (piece.name === 'author') {
+      if (piece.kind === 'close') authors.push(author)
+      inAuthor = piece.kind === 'open'
+      author = ''
+    } else if (piece.name === 'comment') {
+      if (piece.kind === 'open')
+        current = {
+          ref: piece.attributes.ref || '',
+          author: authors[Number(piece.attributes.authorId)] || '',
+          text: ''
+        }
+      else if (current?.text.trim() && lines.length < COMMENTS_MAX) {
+        const who = current.author ? ` (${current.author.trim()})` : ''
+        lines.push(`${current.ref}${who}: ${current.text.replace(/\s+/g, ' ').trim()}`)
+      }
+      if (piece.kind === 'close') current = null
+    } else if (piece.name === 't') inText = piece.kind === 'open'
+  }
+  return lines
+}
+
+/**
+ * The text of an Excel workbook, one block per sheet with its name: the visible ones first, then the hidden
+ * ones, marked as such. Cells merged into one area repeat its value; the notes on the cells follow their
+ * sheet, and the charts close the text. Pictures are not read.
  *
  * @param read Reads a file of the zip.
  * @param limit Stops after about this many characters.
  * @returns The text, empty if every sheet is empty.
  */
-export async function xlsxText(read: ReadFile, limit: number): Promise<string> {
+export async function xlsxText(read: ZipReader, limit: number): Promise<string> {
   const sheets: { name: string; id: string; hidden: boolean }[] = []
   let from1904 = false
   for (const piece of xmlPieces(await read('xl/workbook.xml'))) {
@@ -169,14 +296,26 @@ export async function xlsxText(read: ReadFile, limit: number): Promise<string> {
 
   const blocks: string[] = []
   let left = limit
-  for (const sheet of sheets.filter((item) => !item.hidden).slice(0, SHEETS_MAX)) {
+  const ordered = [...sheets.filter((item) => !item.hidden), ...sheets.filter((item) => item.hidden)]
+  for (const sheet of ordered.slice(0, SHEETS_MAX)) {
     if (left < 0) break
-    const body = sheetText(await read(targets.get(sheet.id) || ''), value, left)
-    if (!body) continue
-    blocks.push(`Foglio «${sheet.name}»\n${body}`)
-    left -= body.length
+    const part = targets.get(sheet.id) || ''
+    const body = sheetText(await read(part), value, left)
+    const comments = part ? cellComments(await read((await relationsOf(read, part)).get('comments') ?? '')) : []
+    if (!body && !comments.length) continue
+    const title = sheet.hidden ? `Foglio nascosto «${sheet.name}»` : `Foglio «${sheet.name}»`
+    const notes = comments.length ? `\nCommenti del foglio:\n${comments.join('\n')}` : ''
+    blocks.push(`${title}\n${body}${notes}`)
+    left -= body.length + notes.length
   }
-  const hidden = sheets.filter((item) => item.hidden).length
-  if (blocks.length && hidden) blocks.push(`Fogli nascosti non letti: ${hidden}.`)
+  const charts: string[] = []
+  const names = read.names
+    .filter((name) => /^xl\/charts\/chart\d+\.xml$/.test(name))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  for (const name of names.slice(0, CHARTS_MAX)) {
+    const text = chartText(await read(name))
+    if (text) charts.push(text)
+  }
+  if (blocks.length && charts.length) blocks.push(`— Grafici —\n${charts.join('\n')}`)
   return blocks.join('\n\n')
 }

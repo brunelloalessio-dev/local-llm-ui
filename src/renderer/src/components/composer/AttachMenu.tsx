@@ -52,7 +52,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
       <input
         ref={documentInput}
         type="file"
-        accept="audio/*,.m4a,.mp3,.wav,.aac,.pdf,.docx,.xlsx,.txt,.md,.markdown,.csv,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
+        accept="audio/*,.m4a,.mp3,.wav,.aac,.pdf,.docx,.xlsx,.doc,.xls,.txt,.md,.markdown,.csv,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
         className="hidden"
         multiple
         onChange={(event) => {
