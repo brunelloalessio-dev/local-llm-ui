@@ -109,7 +109,9 @@ test('each example names a real tool, never repeats a question of the trial, and
   assert.ok(!phoneNames.includes('cerca_documenti'))
   assert.ok(phoneNames.length > 0)
   saveProjectDocuments('esempi', [])
-  const names = tools.map((tool) => tool.function.name)
+  // The revision, file and script tools exist only in the chat with Web off that the trial calls `work`.
+  const work = trialSetup(getSettings(), 'm', 'work')
+  const names = [...tools, ...replyTools(work.live, work.settings)].map((tool) => tool.function.name)
   for (const [name, example] of Object.entries(TOOL_EXAMPLES)) {
     if (!ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
     for (const item of TRIAL_CASES) assert.ok(!example.includes(item.question), `${name} repeats «${item.question}»`)

@@ -37,6 +37,12 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   cerca_documenti: '«Quanto è la franchigia per il furto?» → chiama cerca_documenti con {"query": "franchigia furto"}',
   somma_colonne:
     '«Quanto ho speso di gasolio?» → chiama somma_colonne con {"colonna": "Importo", "operazione": "somma", "contiene": "gasolio"}',
+  proponi_revisione:
+    '«Rendi più formale questa mail: ciao Marco, ti scrivo per la fattura» → chiama proponi_revisione con {"testo": "Gentile Marco, le scrivo in merito alla fattura."}',
+  proponi_modifiche:
+    '«Nel file prezzi.js il totale sbaglia: return a - b» → chiama proponi_modifiche con {"modifiche": [{"file": "prezzi.js", "trova": "return a - b", "sostituisci": "return a + b"}]}',
+  delega:
+    '«Confronta i piani dati dei quattro operatori» → chiama delega con {"compito": "Confronta prezzi e giga dei piani dati dei quattro principali operatori italiani"}',
   segui_procedura:
     'una richiesta con parole diverse dal nome vale lo stesso: «sistemiamo le fatture» corrisponde a una procedura «Registro fatture».'
 }

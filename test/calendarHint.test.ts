@@ -1,9 +1,10 @@
 // Checks the fixed line that tells the model about the Calendar and what to say when the tool is missing.
+// How to count the days is in the tool itself (`test/calendar.test.ts`), said once.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
 
-test('the chat prompt names the Calendar tool and the three reasons it may be missing', () => {
+test('the chat prompt names the Calendar tool and the three reasons it may be missing, and not how to count days', () => {
   for (const web of [true, false]) {
     const prompt = systemPrompt('chat', web)
     assert.match(prompt, /leggi_calendario/)
@@ -11,13 +12,7 @@ test('the chat prompt names the Calendar tool and the three reasons it may be mi
     assert.match(prompt, /modello sia online/)
     assert.match(prompt, /ricerca web sia accesa/)
     assert.match(prompt, /spegnere Web/)
-    assert.match(prompt, /un giorno solo/)
-    assert.match(prompt, /la prossima settimana/)
-    assert.match(prompt, /da_giorno -2 e a_giorno 4/)
-    assert.match(prompt, /da_giorno 5 e a_giorno 11/)
-    assert.match(prompt, /più vicini/)
-    assert.match(prompt, /quando è libero/)
-    assert.match(prompt, /campo «libero»/)
+    assert.doesNotMatch(prompt, /da_giorno/)
   }
 })
 

@@ -37,12 +37,11 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
     function: {
       name: 'calcola_data',
       description:
-        'Calcoli esatti con le date, nel calendario italiano. operazione: differenza (da, a: giorni, mesi, giorni lavorativi), ' +
-        'aggiungi (data più giorni, settimane, mesi, anni o giorni_lavorativi), giorno (che giorno della settimana è, settimana, festivo), ' +
-        'prossimo (la prossima data di un giorno_settimana), festivita (feste nazionali di un anno, Pasqua compresa), ' +
-        'fuso (che ora è in un altro fuso orario, con l’ora legale: da_fuso e a_fuso, ora; senza ora vale adesso, senza fuso vale questo computer), ' +
-        'ore (le ore tra due orari da e a, meno pausa_minuti; oppure la somma di una lista di durate). ' +
-        'Le date si scrivono 2026-12-25 oppure oggi, domani, ieri.',
+        'Calcoli esatti con le date e le ore, nel calendario italiano. operazione: differenza (da, a: giorni, mesi, giorni lavorativi), ' +
+        'aggiungi (data più giorni, settimane, mesi, anni o giorni_lavorativi), giorno (giorno della settimana, settimana, festivo), ' +
+        'prossimo (prossima data di un giorno_settimana), festivita (feste di un anno, con la Pasqua), ' +
+        'fuso (che ora è in un altro fuso, con l’ora legale: ora, da_fuso, a_fuso; senza ora vale adesso, senza fuso questo computer), ' +
+        'ore (ore tra da e a, meno pausa_minuti; o la somma di durate). Date: 2026-12-25, oggi, domani, ieri.',
       parameters: {
         type: 'object',
         properties: {
@@ -50,24 +49,21 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
             type: 'string',
             enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita', 'fuso', 'ore']
           },
-          data: { type: 'string', description: 'Giorno di partenza. Se manca vale oggi.' },
-          da: { type: 'string', description: 'Per differenza: primo giorno. Per ore: orario di inizio, 8:45.' },
-          a: { type: 'string', description: 'Per differenza: secondo giorno. Per ore: orario di fine, 17:20.' },
-          giorni: { type: 'integer', description: 'Per aggiungi: giorni, anche negativi.' },
+          data: { type: 'string', description: 'Giorno di partenza (oggi se manca).' },
+          da: { type: 'string', description: 'Per differenza: primo giorno. Per ore: inizio, 8:45.' },
+          a: { type: 'string', description: 'Per differenza: secondo giorno. Per ore: fine, 17:20.' },
+          giorni: { type: 'integer', description: 'Per aggiungi, anche negativi.' },
           settimane: { type: 'integer' },
           mesi: { type: 'integer' },
           anni: { type: 'integer' },
-          giorni_lavorativi: {
-            type: 'integer',
-            description: 'Per aggiungi: giorni lavorativi (senza sabato, domenica e feste).'
-          },
-          giorno_settimana: { type: 'string', description: 'Per prossimo: lunedì … domenica.' },
+          giorni_lavorativi: { type: 'integer', description: 'Per aggiungi: senza sabato, domenica e feste.' },
+          giorno_settimana: { type: 'string', description: 'Per prossimo.' },
           anno: { type: 'integer', description: 'Per festivita.' },
-          ora: { type: 'string', description: 'Per fuso: l’orario nel fuso da_fuso, 15:00.' },
-          da_fuso: { type: 'string', description: 'Per fuso: il fuso di partenza, Europe/London o una città.' },
-          a_fuso: { type: 'string', description: 'Per fuso: il fuso di arrivo, America/New_York o una città.' },
-          pausa_minuti: { type: 'integer', description: 'Per ore: minuti di pausa da togliere.' },
-          durate: { type: 'array', items: { type: 'string' }, description: 'Per ore: durate da sommare, 2:30.' }
+          ora: { type: 'string', description: 'Per fuso: 15:00 nel fuso da_fuso.' },
+          da_fuso: { type: 'string', description: 'Per fuso: Europe/London o una città.' },
+          a_fuso: { type: 'string', description: 'Per fuso: America/New_York o una città.' },
+          pausa_minuti: { type: 'integer', description: 'Per ore.' },
+          durate: { type: 'array', items: { type: 'string' }, description: 'Per ore: da sommare, 2:30.' }
         },
         required: ['operazione']
       }

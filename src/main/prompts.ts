@@ -154,17 +154,12 @@ const CALCULATOR_HINT =
   'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
 /**
- * Tells the model it can read the Calendar and what to say when the tool is missing.
- * ! Fixed text: the same in every request, so Ollama keeps its cache. The Wednesday in the example
- * does not follow the real day. The tool itself is offered only by `calendarBlock`.
+ * Tells the model it can read the Calendar and what to say when the tool is missing. How to count the days is
+ * said once, in the tool itself (`CALENDAR_TOOL_DEF`), which is there only when the tool is.
+ * ! Fixed text: the same in every request, so Ollama keeps its cache. The tool itself is offered only by `calendarBlock`.
  */
 const CALENDAR_HINT =
-  "Puoi leggere il calendario dell'utente con lo strumento leggi_calendario: sul Mac è il Calendario del Mac, su un altro computer è l'indirizzo privato messo nelle Impostazioni. " +
-  'Per un periodo passa sempre da_giorno e a_giorno, entrambi compresi e contati da oggi (0 oggi, 1 domani, -1 ieri): se manca a_giorno si legge un giorno solo. ' +
-  '«Questa settimana» e «la prossima settimana» vanno da lunedì a domenica. Se oggi è mercoledì, questa è da_giorno -2 e a_giorno 4; la prossima è da_giorno 5 e a_giorno 11. ' +
-  'Due settimane, da questo lunedì alla domenica dopo, sono -2 e 11. «I prossimi 7 giorni» sono da 0 a 6. ' +
-  `Se tornano al massimo ${CALENDAR_MAX_EVENTS} eventi e il totale è maggiore, sono i più vicini: richiama lo strumento per i giorni dopo l’ultimo. ` +
-  'Se chiede quando è libero, leggi gli stessi giorni e riporta il campo «libero»: gli orari li calcola il programma, non tu. ' +
+  "Puoi leggere il calendario dell'utente con lo strumento leggi_calendario. " +
   "Se l'utente ti chiede dei suoi appuntamenti, della sua agenda o di cosa ha in programma e questo strumento non c'è tra i tuoi, non inventare e non dire che non puoi mai: " +
   'può essere che la lettura sia spenta nelle Impostazioni (sul Mac l’interruttore, altrove l’indirizzo), che il modello sia online, o che la ricerca web sia accesa. ' +
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
@@ -174,7 +169,7 @@ const CALENDAR_HINT =
  * ! Fixed text, like the others: the tool itself is offered only by `remindersBlock`.
  */
 const REMINDERS_READ_HINT =
-  "Se l'utente ti chiede quali promemoria ha, cosa ha da fare o cosa è in ritardo usa lo strumento leggi_promemoria: legge soltanto, non spunta e non cambia niente. " +
+  "Se l'utente ti chiede quali promemoria ha, cosa ha da fare o cosa è in ritardo usa lo strumento leggi_promemoria. " +
   "Se lo strumento non c'è tra i tuoi, non inventare i promemoria: di' che la lettura può essere spenta (si accende dal computer, in Impostazioni › Generali › «Leggi i promemoria»), che il modello può essere online o che la ricerca web è accesa, e in quel caso consiglia di spegnere Web."
 
 /**
@@ -182,18 +177,18 @@ const REMINDERS_READ_HINT =
  * offered only when the Calendar's write switch is on.
  */
 const EVENT_HINT =
-  "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento: non scrive niente, l'utente vede una scheda e conferma lui. Sul Mac la conferma lo mette nel Calendario; su un altro computer apre un file da aggiungere al suo calendario. " +
+  "Se l'utente chiede di aggiungere un appuntamento al Calendario usa lo strumento proponi_evento. " +
   "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già nel Calendario. " +
   "Se manca il giorno o l'ora, chiedili. Se lo strumento non c'è tra i tuoi, di' che è spento e dove si accende: dal computer che fa da server, in Impostazioni › Generali, «Proponi eventi e promemoria» (sul Mac serve prima «Calendario» acceso). Se scrive dal telefono, dì che si accende dal computer."
 
 /** Tells the model when to propose a reminder instead of an event. Fixed text, like the others. */
 const REMINDER_HINT =
-  "I promemoria dell'app Promemoria esistono solo sul Mac. Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria: finisce nell'app Promemoria, con la stessa scheda e la stessa conferma. Se lo strumento non c'è tra i tuoi, su un computer che non è un Mac di' che i Promemoria ci sono solo sul Mac; altrimenti dì che è spento e dove si accende, come per gli eventi. " +
+  "I promemoria dell'app Promemoria esistono solo sul Mac. Se l'utente dice «ricordami di…» una cosa da fare, senza durata né luogo, usa proponi_promemoria. Se lo strumento non c'è tra i tuoi, su un computer che non è un Mac di' che i Promemoria ci sono solo sul Mac; altrimenti dì che è spento e dove si accende, come per gli eventi. " +
   "Per un appuntamento con un'ora di inizio e di fine usa proponi_evento. Se manca il giorno, chiedilo."
 
 /** Tells the model when to set a timer. Fixed text, like the others. */
 const TIMER_HINT =
-  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti: la stessa chat riceve un messaggio alla scadenza. Dopo averlo usato conferma in una frase tra quanto. È per durate brevi, entro poche ore. Per «domani», «tra tre giorni» o un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa proponi_promemoria o proponi_evento dove ci sono; se non ci sono, usa il timer con i minuti e di' a che ora suonerà."
+  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti. Dopo averlo usato conferma in una frase tra quanto. È per durate brevi, entro poche ore. Per «domani», «tra tre giorni» o un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa proponi_promemoria o proponi_evento dove ci sono; se non ci sono, usa il timer con i minuti e di' a che ora suonerà."
 
 /** Tells the model when to write the steps first. Fixed text, like the others. */
 const PLAN_HINT =
@@ -201,12 +196,12 @@ const PLAN_HINT =
 
 /** Tells the model how to keep the note about the user tidy. Fixed text, like the others. */
 const MEMORY_HINT =
-  "Se l'utente dice di sé qualcosa di stabile (dove vive, gusti, lavoro, progetti), o corregge o toglie una cosa che sai di lui, usa proponi_memoria: aggiungi, cambia o togli righe della nota «cose da ricordare». Non cambia niente da solo: l'utente vede una scheda e decide. Le righe da cambiare o togliere si copiano dalla nota com'è. Mai fatti di notizie o pagine web."
+  "Se l'utente dice di sé qualcosa di stabile (dove vive, gusti, lavoro, progetti), o corregge o toglie una cosa che sai di lui, usa proponi_memoria: aggiungi, cambia o togli righe della nota «cose da ricordare». Le righe da cambiare o togliere si copiano dalla nota com'è. Mai fatti di notizie o pagine web."
 
 /** Tells the model how to propose an automation. */
 const AUTOMATION_HINT =
   "Se l'utente chiede di fare qualcosa in modo ripetuto a un'ora fissa (per esempio «ogni mattina alle 8 dammi le notizie»), usa lo strumento proponi_automazione. " +
-  "Non crea niente: l'utente vede una scheda e conferma lui. Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già attiva. " +
+  "Dopo averlo usato di' in una frase cosa hai proposto e che serve la sua conferma, senza dire che è già attiva. " +
   "Per una domanda singola, o se manca l'ora, non usarlo: chiedi l'ora."
 
 /**

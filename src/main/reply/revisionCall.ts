@@ -12,7 +12,7 @@ export const REVISION_TOOLS: ToolDef[] = [
     function: {
       name: REVISION_TOOL,
       description:
-        'Mostra all’utente, in un pannello accanto alla chat, la tua versione rivista di un testo che ha allegato o incollato, con le differenze una per una: lui accetta o rifiuta ogni modifica. Usala quando chiede di correggere, riscrivere, accorciare, rendere più formale o migliorare un testo suo. Non per rispondere a domande sul testo.',
+        'Mostra all’utente, in un pannello accanto alla chat, la tua versione rivista di un testo suo da leggere (lettera, mail, articolo) allegato o incollato, con le differenze una per una: lui accetta o rifiuta ogni modifica. Per correggere, riscrivere, accorciare o rendere più formale. Per codice o file da salvare usa proponi_modifiche; non per rispondere a domande sul testo.',
       parameters: {
         type: 'object',
         properties: {

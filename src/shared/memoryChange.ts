@@ -99,7 +99,7 @@ export const MEMORY_TOOL_DEF = {
   function: {
     name: MEMORY_TOOL,
     description:
-      'Propone di cambiare la nota «cose da ricordare» sull’utente: righe da aggiungere, da riscrivere o da togliere. Non cambia niente: l’utente vede una scheda e decide. Usalo solo per fatti stabili che l’utente ha detto di sé (o per correggere o togliere una riga ormai sbagliata), mai per fatti di notizie o pagine web.',
+      'Propone di cambiare la nota «cose da ricordare» sull’utente: righe da aggiungere, riscrivere o togliere. L’utente vede una scheda e decide. Solo fatti stabili detti dall’utente (o per correggere una riga sbagliata), mai notizie o pagine web.',
     parameters: {
       type: 'object',
       properties: {

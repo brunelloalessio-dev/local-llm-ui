@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Il modello legge meno prima di rispondere:** calendario, eventi, promemoria e automazioni non sono più spiegati due volte; le istruzioni e gli strumenti pesano circa il 3% in meno, nonostante le operazioni nuove. Il testo cambia una volta sola, uguale in tutte le chat.
 - **«Prova» accanto ai modelli fa dodici domande** (erano dieci): in più controlla un IBAN e che una mail da scrivere non chiami strumenti a vuoto.
 - **Rata del mutuo e interesse composto:** «che rata pago per 150.000 euro a 25 anni al 3%?» e «quanto diventano 1.000 euro al 2% in 10 anni?» li calcola la calcolatrice, già ai centesimi.
 - **Fusi orari e ore di lavoro:** «che ore sono a New York?», «la call è alle 15 di Londra, che ora è qui?» (con l’ora legale giusta) e «quante ore ho lavorato dalle 8:45 alle 17:20 con un’ora di pausa?»: il conto lo fa il programma.

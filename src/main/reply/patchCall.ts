@@ -14,7 +14,7 @@ export const PATCH_TOOLS: ToolDef[] = [
     function: {
       name: PATCH_TOOL,
       description:
-        'Propone modifiche a file di testo che l’utente ha allegato nel messaggio. L’utente vede le modifiche e decide se applicarle: tu non scrivi nulla. Usala quando chiede di correggere, cambiare o riscrivere parti di un file (codice, appunti). Non per creare file nuovi.',
+        'Propone modifiche a file di testo allegati nel messaggio: codice, configurazioni, file da salvare. L’utente vede le modifiche e decide se applicarle: tu non scrivi nulla. Per correggere, cambiare o riscrivere parti di un file; per una lettera o un testo da leggere usa proponi_revisione. Non per creare file nuovi.',
       parameters: {
         type: 'object',
         properties: {

@@ -12,7 +12,7 @@ export const TIMER_TOOLS: ToolDef[] = [
     function: {
       name: TIMER_TOOL,
       description:
-        'Imposta un timer: tra i minuti indicati la stessa chat riceve un messaggio e arriva una notifica. Per «ricordamelo tra mezz’ora», «avvisami tra 10 minuti». Solo per durate brevi, entro poche ore. Per «domani», un giorno o un’ora precisa usa proponi_promemoria o proponi_evento; se non ci sono, usa il timer e di’ a che ora suonerà.',
+        'Imposta un timer: tra i minuti indicati la chat riceve un messaggio e arriva una notifica. Solo per durate brevi, entro poche ore: per «domani» o un’ora precisa vedi le istruzioni.',
       parameters: {
         type: 'object',
         properties: {

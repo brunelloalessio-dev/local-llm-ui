@@ -119,6 +119,9 @@ test('the tool shows a Monday to Sunday counted from a Wednesday, and the one-da
   assert.ok(tool)
   const text = `${tool.function.description} ${JSON.stringify(tool.function.parameters)}`
   assert.match(text, /un giorno solo/)
+  assert.match(text, /la prossima settimana/)
+  assert.match(text, /da_giorno 5 e a_giorno 11/)
+  assert.match(text, /quando è libero/)
   assert.match(text, /mercoledì/)
   assert.match(text, /da_giorno -2/)
   assert.match(text, /a_giorno 11/)
