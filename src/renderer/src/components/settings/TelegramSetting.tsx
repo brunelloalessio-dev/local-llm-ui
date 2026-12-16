@@ -42,6 +42,9 @@ export function TelegramSetting() {
               placeholder={t.usersPlaceholder}
             />
           </Field>
+          <Toggle name={t.resultsTitle} note={t.resultsNote}>
+            <Switch checked={form.telegramAutomations} onChange={(on) => set('telegramAutomations', on)} />
+          </Toggle>
           <p className="px-4 pb-3 text-xs leading-5 text-amber-100/80">{t.privacy}</p>
         </>
       )}

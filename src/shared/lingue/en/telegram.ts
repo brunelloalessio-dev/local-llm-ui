@@ -10,6 +10,7 @@ export const telegram = {
     `The computer is on and the model answers${model ? ` (${model})` : ''}.${busy ? ' It is already answering someone.' : ''}`,
   noLast: 'There is no answer to send again yet.',
   busy: 'The computer is already answering someone. Try again in a moment.',
+  ready: (title: string) => `Ready: ${title}. Read it in Fioca.`,
   notHere:
     "This chat's model does not stay on the computer: I do not answer here, so your messages do not go elsewhere.",
   failed: 'I could not answer. Try again in a moment.',
@@ -30,6 +31,9 @@ export const telegram = {
     usersNote:
       'The numbers of who may write, separated by commas (@userinfobot gives them). With no ids the bot answers nobody.',
     usersPlaceholder: '123456789, 987654321',
+    resultsTitle: 'Send automations too',
+    resultsNote:
+      'The result goes to the allowed ids. If it read the Calendar, reminders, documents, a folder or external tools, only the title is sent.',
     privacy:
       'Telegram sees what you write: those conversations do not stay only on the computer. The model answers only if it stays here.'
   }

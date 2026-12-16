@@ -28,6 +28,7 @@ export const SERVER_ONLY_FIELDS = [
   'lockOnSleep',
   'telegramToken',
   'telegramUsers',
+  'telegramAutomations',
   'apriAllAvvio',
   'quickShortcut',
   'calendarOn',

@@ -48,7 +48,7 @@ import { startRecordingSweep } from './storage/recordings'
 import { startMeaningIndex } from './semanticIdle'
 import { recoverUnfinished, saveBeforeQuit } from './reply/unfinished'
 import { startAutomations, type Finished } from './automationRunner'
-import { startTelegram } from './bot/telegram'
+import { alsoToTelegram, startTelegram } from './bot/telegramResults'
 import { dockIcon } from './dockIcon'
 import { setAppMenu, trayMenu } from './appMenu'
 import { computerTexts, onLanguageChange } from './language'
@@ -304,7 +304,7 @@ app.whenReady().then(() => {
   createWindow()
   createTray()
   onLanguageChange(drawMenus)
-  startAutomations(notifyFinished)
+  startAutomations(alsoToTelegram(notifyFinished))
   startTelegram()
   startAutoCopy()
   startRecordingSweep()

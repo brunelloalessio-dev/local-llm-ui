@@ -153,6 +153,25 @@ export function parseCalendarReading(text: string): CalendarReading {
 }
 
 /**
+ * Whether a tool result is a reading of private data: Calendar, reminders, past chats, project
+ * documents, external programs or a repository. Such a reading never goes online.
+ *
+ * @param name - the `tool_name` of a message
+ * @returns true for a private reading
+ */
+export const isPrivateReading = (name: string | undefined): boolean =>
+  name === CALENDAR_TOOL ||
+  name === REMINDERS_TOOL ||
+  // Pieces of past chats may hold such readings too.
+  name === 'cerca_ricordi' ||
+  // The pieces of the project documents never go online either.
+  name === 'cerca_documenti' ||
+  // A sum on a project document is a reading of it.
+  name === 'somma_colonne' ||
+  isMcpName(name) ||
+  isCodingName(name)
+
+/**
  * The chat as the model should see it: with an online model the readings of the Calendar, of
  * the Reminders app, of external programs and of a repository (Coding) are replaced by a note, so what was read earlier never leaves the computer.
  *
@@ -167,18 +186,5 @@ export function withoutCalendar<T extends { tool_name?: string; content: string 
   note: string
 ): T[] {
   if (!online) return messages
-  return messages.map((message) =>
-    message.tool_name === CALENDAR_TOOL ||
-    message.tool_name === REMINDERS_TOOL ||
-    // Pieces of past chats may hold such readings too.
-    message.tool_name === 'cerca_ricordi' ||
-    // The pieces of the project documents never go online either.
-    message.tool_name === 'cerca_documenti' ||
-    // A sum on a project document is a reading of it.
-    message.tool_name === 'somma_colonne' ||
-    isMcpName(message.tool_name) ||
-    isCodingName(message.tool_name)
-      ? { ...message, content: note }
-      : message
-  )
+  return messages.map((message) => (isPrivateReading(message.tool_name) ? { ...message, content: note } : message))
 }

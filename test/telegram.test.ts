@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
+import { sendAutomationResult } from '../src/main/bot/telegramResults'
+import type { Automation } from '../src/shared/automations'
 import { handleUpdate, telegramApi, type TelegramApi, type TelegramUpdate } from '../src/main/bot/telegram'
 import { createConversation, getSettings, loadStore, saveConversation, updateSettings } from '../src/main/store'
 import { isAllowed, splitReply, telegramIds } from '../src/shared/telegram'
@@ -176,4 +178,27 @@ test('a photo and a text file reach the model; an unknown kind and a stranger’
   assert.match(JSON.stringify(got[1].attached), /riga uno/)
   assert.equal(bot.sent.length, 3)
   updateSettings({ telegramUsers: '' })
+})
+
+test('an automation reaches the bot only with the switch on, and private readings stay home', async () => {
+  const chat = createConversation({ attiva: false })
+  chat.title = 'Notizie'
+  chat.messages.push({ id: 'a', role: 'assistant', content: 'Tre notizie.' })
+  saveConversation(chat)
+  const automation = {} as Automation
+  updateSettings({ telegramOn: true, telegramToken: 'abc:def', telegramUsers: '42', telegramAutomations: false })
+  const off = recorder()
+  await sendAutomationResult(automation, chat.id, off.api)
+  assert.deepEqual(off.sent, [])
+  updateSettings({ telegramAutomations: true })
+  const on = recorder()
+  await sendAutomationResult(automation, chat.id, on.api)
+  assert.deepEqual(on.sent, ['Notizie\n\nTre notizie.'])
+  chat.transcript.push({ role: 'tool', tool_name: 'leggi_calendario', content: 'dentista' })
+  saveConversation(chat)
+  const hidden = recorder()
+  await sendAutomationResult(automation, chat.id, hidden.api)
+  assert.equal(hidden.sent.length, 1)
+  assert.doesNotMatch(hidden.sent[0], /Tre notizie/)
+  updateSettings({ telegramOn: false, telegramToken: '', telegramUsers: '', telegramAutomations: false })
 })

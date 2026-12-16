@@ -10,6 +10,8 @@ export const telegram = {
     `Il computer è acceso e il modello risponde${model ? ` (${model})` : ''}.${busy ? ' Sta già rispondendo a qualcuno.' : ''}`,
   noLast: "Non c'è ancora una risposta da rimandare.",
   busy: 'Il computer sta già rispondendo a qualcuno. Riprova tra poco.',
+  /** An automation whose answer stays on the computer. @param title Its chat. */
+  ready: (title: string) => `È pronta: ${title}. Si legge in Fioca.`,
   notHere:
     'Il modello di questa chat non resta sul computer: qui non rispondo, per non mandare i tuoi messaggi altrove.',
   failed: 'Non sono riuscito a rispondere. Riprova tra poco.',
@@ -30,6 +32,9 @@ export const telegram = {
     usersNote:
       'I numeri di chi può scrivere, separati da virgole (li dà @userinfobot). Senza id il bot non risponde a nessuno.',
     usersPlaceholder: '123456789, 987654321',
+    resultsTitle: 'Manda anche le automazioni',
+    resultsNote:
+      'Il risultato arriva agli id ammessi. Se ha letto Calendario, promemoria, documenti, una cartella o strumenti esterni, arriva solo il titolo.',
     privacy:
       'Telegram vede ciò che scrivete: quelle conversazioni non restano soltanto sul computer. Il modello risponde solo se resta qui.'
   }

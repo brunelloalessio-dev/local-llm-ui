@@ -77,6 +77,7 @@ export function defaultSettings(): Settings {
     lockOnSleep: false,
     telegramToken: '',
     telegramUsers: '',
+    telegramAutomations: false,
     automationsPausedUntil: 0,
     retentionDays: 30,
     autoCopyFolder: '',
@@ -191,6 +192,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     telegramToken: String(src.telegramToken || '')
       .trim()
       .slice(0, TELEGRAM_TOKEN_MAX),
+    telegramAutomations: src.telegramAutomations === true,
     telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
     automationsPausedUntil: Number.isFinite(src.automationsPausedUntil)
       ? Math.min(Date.now() + AUTOMATION_PAUSE_MAX_MS, Math.max(0, Math.round(Number(src.automationsPausedUntil))))
