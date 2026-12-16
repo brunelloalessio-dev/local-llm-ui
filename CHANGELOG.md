@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.17.0 — 2026-12-16
 
 - **Controllo delle copie:** Fioca riapre l’ultima copia settimanale e in Impostazioni › Dati dice quante chat contiene; se non si apre, lo dice con una notifica e non cancella quelle vecchie.
 - **Riunioni:** nel menu del tasto, l’elenco di quelle già registrate, con data, testo e riascolto. Il file resta quello del messaggio, è cifrato se lo sono le chat, e sparisce con la sua chat.

@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.17.0',
+      lines: [
+        { icon: 'bell', text: '«This week»: beside the automations, the events and reminders of the seven days.' },
+        { icon: 'search', text: 'Search a project’s documents without the model; on the Mac scans are read too.' },
+        {
+          icon: 'steps',
+          text: 'In Coding, «Back to here» puts files back and the model gets a map of the repository.'
+        },
+        { icon: 'quick', text: 'Meetings are listed and can be heard again, and study cards reopen.' }
+      ]
+    },
+    {
       v: '2.16.0',
       lines: [
         {
