@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.19.0 — 2026-12-17
+
+- **IBAN, partita IVA e codice fiscale:** il modello li fa controllare al programma, con le cifre di controllo: dice se sono scritti bene o dov’è l’errore. Non cerca niente in rete e non salva niente; «valido» non vuol dire che il conto o la persona esistano.
+
 ## 2.18.0 — 2026-12-16
 
 - **Barra laterale sul telefono:** la chat si allontana e lascia vedere il menu; segue il dito e basta un colpetto veloce per aprire o chiudere.

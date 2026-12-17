@@ -3,6 +3,7 @@
  * by eye; the program parses the text and says where it breaks.
  */
 import { EXACT_JSON_ECHO_MAX, EXACT_TEXT_MAX } from '../limits'
+import { checkIban, checkTaxCode, checkVatNumber } from './identifiers'
 
 /** What the tool hands back. The model reads it as JSON. */
 export type FormatAnswer = Record<string, unknown>
@@ -126,7 +127,7 @@ function checkMarkdownTable(text: string): FormatAnswer {
 /**
  * The entry point of the format check.
  *
- * @param type `json`, `csv` or `tabella_markdown`.
+ * @param type `json`, `csv`, `tabella_markdown`, `iban`, `partita_iva` or `codice_fiscale`.
  * @param text The text to check.
  * @returns What was found, or an `errore` for a bad request; never an exception.
  * @example checkFormat('json', '{"a": 1,}') // { valido: false, riga: 1, colonna: 9, … }
@@ -137,5 +138,8 @@ export function checkFormat(type: unknown, text: unknown): FormatAnswer {
   if (type === 'json') return checkJson(text)
   if (type === 'csv') return checkCsv(text)
   if (type === 'tabella_markdown') return checkMarkdownTable(text)
-  return { errore: '«tipo» deve essere json, csv o tabella_markdown.' }
+  if (type === 'iban') return checkIban(text)
+  if (type === 'partita_iva') return checkVatNumber(text)
+  if (type === 'codice_fiscale') return checkTaxCode(text)
+  return { errore: '«tipo» deve essere json, csv, tabella_markdown, iban, partita_iva o codice_fiscale.' }
 }

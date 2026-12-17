@@ -68,12 +68,13 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
     function: {
       name: 'controlla_formato',
       description:
-        'Controlla che un testo sia JSON, CSV o tabella Markdown valido, e dice dove si rompe. Per un JSON valido lo restituisce formattato.',
+        'Controlla che un testo sia JSON, CSV o tabella Markdown valido, e dice dove si rompe (un JSON valido lo restituisce formattato). ' +
+        'Controlla anche che un IBAN, una partita IVA o un codice fiscale italiano siano scritti bene (cifre di controllo): dice solo se tornano, non se esistono.',
       parameters: {
         type: 'object',
         properties: {
-          tipo: { type: 'string', enum: ['json', 'csv', 'tabella_markdown'] },
-          testo: { type: 'string', description: 'Il testo da controllare, intero.' }
+          tipo: { type: 'string', enum: ['json', 'csv', 'tabella_markdown', 'iban', 'partita_iva', 'codice_fiscale'] },
+          testo: { type: 'string', description: 'Il testo o il codice da controllare, intero.' }
         },
         required: ['tipo', 'testo']
       }
