@@ -21,11 +21,12 @@ import { getSettings } from './store'
  * A reply as the app builds it for a chat typed in the window, with Web on and the Calendar open.
  *
  * @param model - the model to ask
+ * @param project - a project whose documents the chat can search, when the trial needs them
  * @returns the reply state the tool list reads
  */
-export function trialLive(model: string): Live {
+export function trialLive(model: string, project?: string): Live {
   const request = { mode: 'chat', webSearch: true, model } as ChatStart
-  const conversation = { id: 'trial', messages: [], transcript: [] } as unknown as Conversation
+  const conversation = { id: 'trial', messages: [], transcript: [], quadernoId: project } as unknown as Conversation
   const prepared = {
     draft: { traces: [] },
     turn: { role: 'user', content: '' },
