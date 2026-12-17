@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Calendario privato, settimane che iniziano di domenica:** un evento che si ripete «ogni due settimane» con la settimana che inizia di domenica (o di un altro giorno) ora cade nei giorni giusti, invece di restare un evento solo.
+
 ## 2.20.0 — 2026-12-17
 
 - **Il tuo anno con Fioca:** una finestra con i numeri dell'anno (chat, messaggi, risposte, giorno più pieno, modello più usato), calcolati sul computer senza testo. Si apre da sola una volta dal 26 al 31 dicembre; in Impostazioni › Dati, «Mostra il tuo anno» la riapre.

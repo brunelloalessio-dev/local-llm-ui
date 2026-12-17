@@ -230,3 +230,18 @@ test('rules with parts that cannot be placed stay a single event', () => {
     assert.deepEqual(daysOf(lines, 60), ['2026-12-09'], rule)
   }
 })
+
+test('a weekly repeat counts its weeks from the day WKST names', () => {
+  // Every two weeks on Sunday and Monday, starting on Sunday 6 December 2026.
+  const rule = (wkst: string): string[] => [
+    'BEGIN:VEVENT',
+    'DTSTART:20261206T100000',
+    'SUMMARY:Turno',
+    `RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,MO;WKST=${wkst}`,
+    'END:VEVENT'
+  ]
+  // The window starts on 9 December. Weeks from Sunday: 6 and 7 go together, so 20 and 21 are the next pair.
+  assert.deepEqual(daysOf(rule('SU'), 20), ['2026-12-20', '2026-12-21'])
+  // Weeks from Monday: 6 closes the first week, so the counted ones are 14–20 and 28 on.
+  assert.deepEqual(daysOf(rule('MO'), 20), ['2026-12-14', '2026-12-20', '2026-12-28'])
+})

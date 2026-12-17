@@ -29,6 +29,8 @@ export type Repeat = {
   byyearday: number[] | null
   /** ISO weeks of the year, 1 to 53; negative ones count from the end. Yearly repeats only. */
   byweekno: number[] | null
+  /** The day a week starts on, 0 (Sunday) to 6; Monday unless `WKST` says otherwise. Weekly repeats only. */
+  weekStart: number
 }
 
 /**
@@ -98,7 +100,8 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
     bymonth: numbers(parts.BYMONTH, 12)?.filter((month) => month > 0) ?? null,
     bysetpos: numbers(parts.BYSETPOS, 366),
     byyearday: numbers(parts.BYYEARDAY, 366),
-    byweekno: numbers(parts.BYWEEKNO, 53)
+    byweekno: numbers(parts.BYWEEKNO, 53),
+    weekStart: WEEKDAY[(parts.WKST ?? '').toUpperCase()] ?? 1
   }
   // A part that was there but could not be read would make the event appear on wrong days.
   const unread = [
@@ -107,7 +110,8 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
     [parts.BYMONTH, rule.bymonth],
     [parts.BYSETPOS, rule.bysetpos],
     [parts.BYYEARDAY, rule.byyearday],
-    [parts.BYWEEKNO, rule.byweekno]
+    [parts.BYWEEKNO, rule.byweekno],
+    [parts.WKST, parts.WKST?.toUpperCase() in WEEKDAY]
   ].some(([written, read]) => written && !read)
   return unread || !makesSense(rule, parts.WKST) ? null : rule
 }
@@ -117,7 +121,7 @@ export function parseRule(value: string, readDay: (until: string) => number | nu
  * repeat, positions need a set of days, days and weeks of the year belong to a yearly repeat.
  *
  * @param rule - the repeat as read
- * @param weekStart - the `WKST` part, if any: only Monday is understood where it changes the days
+ * @param weekStart - the `WKST` part, if any: it moves the weeks of a weekly repeat, but ISO weeks start on Monday
  * @returns true when the rule can be placed
  */
 function makesSense(rule: Repeat, weekStart: string | undefined): boolean {
@@ -132,8 +136,7 @@ function makesSense(rule: Repeat, weekStart: string | undefined): boolean {
   // Inside a month there are at most five of each weekday.
   const inMonths = freq === 'MONTHLY' || (freq === 'YEARLY' && rule.bymonth)
   if (inMonths && rule.byday?.some((item) => item.nth !== null && Math.abs(item.nth) > 5)) return false
-  const weeks = rule.byweekno || (freq === 'WEEKLY' && (rule.interval > 1 || rule.bysetpos))
-  return !(weeks && weekStart && weekStart.toUpperCase() !== 'MO')
+  return !(rule.byweekno && weekStart && weekStart.toUpperCase() !== 'MO')
 }
 
 /**
@@ -280,10 +283,10 @@ function inYear(rule: Repeat, day: number, start: number): boolean {
 function inWeek(rule: Repeat, day: number, weekdays: number[]): boolean {
   if (!weekdays.includes(dateOf(day).getUTCDay())) return false
   if (!rule.bysetpos) return true
-  // Monday of the same week, then the named days in order.
-  const monday = day - ((dateOf(day).getUTCDay() + 6) % 7)
+  // First day of the same week, then the named days in order.
+  const first = day - ((dateOf(day).getUTCDay() - rule.weekStart + 7) % 7)
   const chosen = [0, 1, 2, 3, 4, 5, 6]
-    .map((n) => monday + n)
+    .map((n) => first + n)
     .filter((other) => weekdays.includes(dateOf(other).getUTCDay()))
   const at = chosen.indexOf(day)
   return rule.bysetpos.some((pos) => (pos > 0 ? pos - 1 : chosen.length + pos) === at)
@@ -308,8 +311,10 @@ export function matches(rule: Repeat, start: number, day: number): boolean {
     return (day - start) % rule.interval === 0
   }
   if (rule.freq === 'WEEKLY') {
-    // Weeks start on Monday, as a calendar does when it does not say otherwise.
-    const weeks = Math.floor((day + 3) / 7) - Math.floor((start + 3) / 7)
+    // Weeks start on Monday, as a calendar does when it does not say otherwise (`WKST` changes that).
+    // Day 0 was a Thursday, so a week starting on `weekStart` begins `(4 - weekStart + 7) % 7` days before it.
+    const shift = (4 - rule.weekStart + 7) % 7
+    const weeks = Math.floor((day + shift) / 7) - Math.floor((start + shift) / 7)
     if (weeks < 0 || weeks % rule.interval !== 0) return false
     return inWeek(rule, day, rule.byday?.map((item) => item.weekday) ?? [from.getUTCDay()])
   }
