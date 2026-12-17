@@ -5,7 +5,9 @@
 import { useSyncExternalStore } from 'react'
 
 /** A request to show one answer's cards. `nonce` changes every time, so the same choice opens again. */
-type OpenStudy = { messageId: string; missedOnly: boolean; nonce: number }
+/** Which cards to open: the whole deck, the missed ones, or the ones due today. */
+export type StudyScope = 'all' | 'missed' | 'due'
+type OpenStudy = { messageId: string; scope: StudyScope; nonce: number }
 
 let open: OpenStudy | null = null
 let nonce = 0
@@ -20,11 +22,11 @@ function changed(): void {
  * Asks the card of an answer to show its deck.
  *
  * @param messageId - the answer
- * @param missedOnly - only the cards marked to review
+ * @param scope - which cards of the deck
  */
-export function openStudy(messageId: string, missedOnly: boolean): void {
+export function openStudy(messageId: string, scope: StudyScope): void {
   nonce += 1
-  open = { messageId, missedOnly, nonce }
+  open = { messageId, scope, nonce }
   changed()
 }
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { UiMessage } from '../../../../shared/types'
+import { dueCards } from '../../../../shared/studyReview'
+import { useNow } from '../common/useNow'
 import { useOpenChat } from './conversation'
 import { closeStudy, useStudyOpen } from './studySession'
 
@@ -13,6 +15,7 @@ import { closeStudy, useStudyOpen } from './studySession'
 export function useStudyDeck(message: UiMessage) {
   const { conversation } = useOpenChat()
   const session = useStudyOpen()
+  const now = useNow(60_000)
   const cards = message.studyCards ?? []
   const [deck, setDeck] = useState<number[]>(() => cards.map((_, index) => index))
   const [at, setAt] = useState(0)
@@ -26,7 +29,9 @@ export function useStudyDeck(message: UiMessage) {
     setSeen(asked)
     if (asked && session && cards.length > 0) {
       const missed = message.studyMissed ?? []
-      setDeck(session.missedOnly && missed.length ? missed : cards.map((_, index) => index))
+      const due = dueCards(message.studyDue, now)
+      const picked = session.scope === 'missed' ? missed : session.scope === 'due' ? due : []
+      setDeck(picked.length ? picked : cards.map((_, index) => index))
       setAt(0)
       setRoundMissed([])
       setShown(false)

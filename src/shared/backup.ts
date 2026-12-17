@@ -18,6 +18,7 @@ import {
   IMAGE_URL_MAX
 } from './limits'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
+import { studyDueFrom } from './studyReview'
 import { boundedText, cutText, isObject } from './validate'
 
 /** The modes accepted from a backup. */
@@ -129,6 +130,7 @@ function uiMessage(value: unknown): UiMessage | null {
     // Only an answer carries a vote, and only one of the two known marks.
     studyCards: studyCardsFrom(row.studyCards),
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
+    studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),
     starred: row.starred === true ? true : undefined,
     feedback:
       row.role === 'assistant' && (row.feedback === 'good' || row.feedback === 'bad') ? row.feedback : undefined,

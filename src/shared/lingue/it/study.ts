@@ -11,5 +11,7 @@ export const study = {
   /** @param count quante da ripassare */
   review: (count: number) => (count === 1 ? 'Ripassa quella sbagliata' : `Ripassa le ${count} sbagliate`),
   restart: 'Ricomincia',
-  reviewMenu: 'Ripassa le sbagliate'
+  reviewMenu: 'Ripassa le sbagliate',
+  /** @param count quante schede tornano oggi */
+  dueMenu: (count: number) => `Da ripassare oggi · ${count}`
 }

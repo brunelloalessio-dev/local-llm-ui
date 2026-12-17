@@ -3,6 +3,7 @@
  * the indexes stay on the message, so the copies keep them.
  */
 import { studyMissedFrom } from '../shared/studyCards'
+import { nextSchedule } from '../shared/studyReview'
 import { getConversation, saveConversation } from './store'
 
 /**
@@ -19,6 +20,9 @@ export function markStudy(conversationId: string, messageId: string, missed: unk
   const cards = message?.studyCards
   if (!conversation || !message || !cards?.length) return false
   const indexes = studyMissedFrom(missed, cards.length)
+  const schedule = nextSchedule(message.studyDue ?? [], message.studyMissed ?? [], indexes ?? [], Date.now())
+  if (schedule.length) message.studyDue = schedule
+  else delete message.studyDue
   if (indexes) message.studyMissed = indexes
   else delete message.studyMissed
   saveConversation(conversation)

@@ -431,3 +431,6 @@ export const DISK_NOTICE_EVERY_MS = 24 * 60 * 60 * 1000
 
 /** Battery charge (in percent) under which heavy automations wait for the charger. */
 export const CHARGER_WAIT_PERCENT = 30
+
+/** After how many days a missed study card comes back: the first time, then each time it is known. */
+export const STUDY_REVIEW_DAYS = [1, 3, 7] as const
