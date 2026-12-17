@@ -154,6 +154,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   telegramToken: isString(TELEGRAM_TOKEN_MAX),
   telegramUsers: isString(TELEGRAM_USERS_MAX),
   telegramAutomations: isBoolean,
+  waitForCharger: isBoolean,
   automationsPausedUntil: (value) => isNumber(value) && (value as number) <= Date.now() + AUTOMATION_PAUSE_MAX_MS,
   retentionDays: isNumber,
   autoCopyFolder: isString(AUTO_COPY_FOLDER_MAX),

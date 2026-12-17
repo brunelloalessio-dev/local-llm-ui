@@ -54,6 +54,8 @@ export type Automation = {
    * the end of a run (tool `aggiorna_taccuino`); the person can read and change them in the sheet.
    */
   notes?: string
+  /** Put off because the battery is low: «waiting for the charger». Kept by the computer, cleared at the next run. */
+  waitingCharger?: boolean
   /** The last attempts, oldest first, kept by the computer: a failed attempt or a deleted chat stays here. */
   log?: RunRecord[]
   /** The notes as they were before the last change, so that one step can be undone. Kept by the computer. */
@@ -309,6 +311,7 @@ export function normalizeAutomation(value: unknown): Automation | null {
     ...(isMonthDay(row.monthDay) ? { monthDay: row.monthDay } : {}),
     ...(readRunLog(row.log).length ? { log: readRunLog(row.log) } : {}),
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
+    ...(row.waitingCharger === true ? { waitingCharger: true } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
       ? { procedureId: trimmedText(row.procedureId, PROCEDURE_ID_MAX) }

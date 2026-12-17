@@ -44,6 +44,10 @@ export const impostazioni = {
     blocco: 'Blocco con Touch ID',
     cifratura: 'Cifratura delle chat'
   },
+  caricatore: {
+    nome: 'Aspetta il caricatore',
+    nota: 'Con la batteria sotto il 30%, il digest, la chiusura del mese e le cartelle controllate aspettano il caricatore: non saltano, partono appena lo colleghi. Un computer senza batteria non aspetta mai.'
+  },
   avvio: {
     nome: 'Apri Fioca all’accensione',
     nota: 'Dopo un riavvio il telefono la trova e il digest parte senza aprirla a mano.'

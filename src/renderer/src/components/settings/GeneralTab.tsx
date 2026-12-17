@@ -75,6 +75,11 @@ export function GeneralTab() {
             />
           </SettingRow>
         )}
+        {onServer && (
+          <Toggle name={t.caricatore.nome} note={t.caricatore.nota}>
+            <Switch checked={form.waitForCharger} onChange={(on) => set('waitForCharger', on)} />
+          </Toggle>
+        )}
         {digestLocked && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.digest.chiuso}</p>}
       </SettingsGroup>
       <SettingsGroup title={t.titoli.primiPassi}>

@@ -428,3 +428,6 @@ export const DISK_LOW_BYTES = 5 * 1024 ** 3
 
 /** The least time between two disk-space notifications, in milliseconds. */
 export const DISK_NOTICE_EVERY_MS = 24 * 60 * 60 * 1000
+
+/** Battery charge (in percent) under which heavy automations wait for the charger. */
+export const CHARGER_WAIT_PERCENT = 30

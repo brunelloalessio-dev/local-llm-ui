@@ -29,6 +29,7 @@ export const SERVER_ONLY_FIELDS = [
   'telegramToken',
   'telegramUsers',
   'telegramAutomations',
+  'waitForCharger',
   'apriAllAvvio',
   'quickShortcut',
   'calendarOn',

@@ -38,6 +38,7 @@ export let data: PersistedState = {
     telegramUsers: '',
     telegramAutomations: false,
     automationsPausedUntil: 0,
+    waitForCharger: true,
     retentionDays: 30,
     autoCopyFolder: '',
     digestOra: '',

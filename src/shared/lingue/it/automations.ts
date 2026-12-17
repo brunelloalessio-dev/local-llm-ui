@@ -86,6 +86,7 @@ export const automations = {
   failed: 'Non è riuscito.',
   unreachable: 'Non raggiungo il computer.',
   off: 'Spenta',
+  waitingCharger: 'In attesa del caricatore',
   switchOn: 'Accendi',
   switchOff: 'Spegni',
   /**

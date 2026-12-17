@@ -46,6 +46,10 @@ export const impostazioni: Testi['impostazioni'] = {
     blocco: 'Lock with Touch ID',
     cifratura: 'Chat encryption'
   },
+  caricatore: {
+    nome: 'Wait for the charger',
+    nota: 'With the battery under 30%, the digest, the month close and watched folders wait for the charger: they are not skipped, they start as soon as you plug it in. A computer without a battery never waits.'
+  },
   avvio: {
     nome: 'Open Fioca at startup',
     nota: 'After a restart your phone finds it and the digest starts without opening it by hand.'

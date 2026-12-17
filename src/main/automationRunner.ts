@@ -36,11 +36,14 @@ import {
   sortedConversations,
   saveConversation,
   recordOutcome,
+  recordWaiting,
   recordRun,
   recordFolderSeen,
   noteExpiringChats
 } from './store'
 import { computerTexts } from './language'
+import { shouldWaitForCharger } from '../shared/battery'
+import { readBattery } from './battery'
 import { commentOnTable, isMonthClose, saveMonthClose, tableFor } from './monthCloseRun'
 
 /** The automation just prepared, for whoever has to notify. */
@@ -254,6 +257,13 @@ export async function checkAutomations(
     const due = nextDueRun(scheduled(), now)
     if (!due) return
     const { automazione: automation, previsto: planned } = due
+    // On a low battery a heavy one is only put off, not counted as an attempt: it runs at the next round with the charger in.
+    const waiting = shouldWaitForCharger(getSettings().waitForCharger, automation, await readBattery())
+    if (automation.waitingCharger !== waiting) {
+      recordWaiting(automation.id, waiting)
+      publish({ type: 'cambiato' })
+    }
+    if (waiting) return
     keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
 
     const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal).catch((error) => {

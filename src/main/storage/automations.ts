@@ -161,7 +161,26 @@ export function recordNotes(id: string, notes: string): boolean {
 }
 
 /**
- * Records the result of a run.
+ * Marks an automation as put off for the charger, or clears the mark. Writes only when it changes.
+ *
+ * @param id - which automation
+ * @param waiting - true while it waits for the charger
+ */
+export function recordWaiting(id: string, waiting: boolean): void {
+  const current = getAutomations().find((item) => item.id === id)
+  if (!current || Boolean(current.waitingCharger) === waiting) return
+  setAutomations(
+    getAutomations().map((item) => {
+      if (item.id !== id) return item
+      const { waitingCharger: _was, ...rest } = item
+      return waiting ? { ...rest, waitingCharger: true } : rest
+    })
+  )
+  persist()
+}
+
+/**
+ * Records how a run went.
  *
  * @param id - which automation
  * @param outcome - how it went

@@ -76,6 +76,8 @@ export type Settings = {
   telegramAutomations: boolean
   /** Automations do not start before this moment (ms since 1970); the ones missed meanwhile are not made up for. 0: not paused. */
   automationsPausedUntil: number
+  /** Heavy automations wait for the charger when the battery is low. Only this computer changes it. */
+  waitForCharger: boolean
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
   /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */

@@ -29,6 +29,7 @@ export {
   getAutomations,
   saveAutomation,
   recordOutcome,
+  recordWaiting,
   recordFolderSeen,
   recordRun,
   recordSignature,

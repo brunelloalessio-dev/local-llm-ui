@@ -96,6 +96,7 @@ export const automations: Testi['automations'] = {
   failed: 'That did not work.',
   unreachable: 'I cannot reach the computer.',
   off: 'Off',
+  waitingCharger: 'Waiting for the charger',
   switchOn: 'Switch on',
   switchOff: 'Switch off',
   switchOnNamed: (name: string) => `Switch on “${name}”`,

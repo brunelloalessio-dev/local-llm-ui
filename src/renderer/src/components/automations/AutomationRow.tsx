@@ -39,9 +39,11 @@ export function AutomationRow({
   const ready = !saved
   const caption = !saved
     ? readyLine(automation, texts)
-    : saved.attiva
-      ? `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
-      : texts.off
+    : saved.attiva && saved.waitingCharger
+      ? texts.waitingCharger
+      : saved.attiva
+        ? `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
+        : texts.off
   return (
     <li
       className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}
