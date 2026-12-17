@@ -95,7 +95,7 @@ export const en: Testi = {
     breve: 'A model on your own computer is weaker than the online ones, but it’s always there, even offline.',
     apri: 'Why?',
     significato:
-      '“Fioca” is Italian for faint: like the light of a candle, or a voice you can barely hear. A model running on your own computer is weaker than the big online ones, and doesn’t pretend otherwise. But it’s always there: free, unlimited, and still on when the network drops.',
+      '“Fioca” is Italian for faint: like the light of a candle, or a voice you can barely hear. It doesn’t pretend to be more, but it’s free, unlimited, and still on when the network drops.',
     ardente: 'One day, if local models grow strong enough, it might be called Ardente (“burning”).'
   },
   lavoro: {

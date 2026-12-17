@@ -94,7 +94,7 @@ export const it = {
     breve: 'Un modello sul tuo computer è più debole di quelli online, ma c’è sempre, anche senza rete.',
     apri: 'Perché?',
     significato:
-      '«Fioca» vuol dire debole (in inglese «dim»): come la luce di una candela, o una voce che si sente appena. Un modello che gira sul tuo computer è più debole dei grandi modelli online, e non finge il contrario. Ma è sempre lì: non costa niente, non ha limiti e non si spegne se cade la rete.',
+      '«Fioca» vuol dire debole (in inglese «dim»): come la luce di una candela, o una voce che si sente appena. Non finge di essere di più, ma non costa niente, non ha limiti e non si spegne se cade la rete.',
     ardente: 'Un giorno, se i modelli locali cresceranno abbastanza, potrà chiamarsi Ardente.'
   },
   lavoro: {
