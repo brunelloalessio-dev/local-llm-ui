@@ -1,4 +1,5 @@
 import type { SecurityApi } from './securityApi'
+import type { ChatImportResult } from './chatImport'
 import type { ConversationPatch } from './conversationPatch'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
@@ -437,6 +438,8 @@ export type LumeApi = CardApi &
     pickPython: () => Promise<string | null>
     /** Only the window: writes «Export my data» into a folder the person picks. */
     exportMyData?: () => Promise<ExportResult>
+    /** Only in the window: picks an export of ChatGPT or Claude and brings its chats in. */
+    importChats?: () => Promise<ChatImportResult>
     /** Only the window: asks for a folder an automation may read at every run. null if cancelled. */
     pickWatchedFolder?: () => Promise<string | null>
     /** Asks for the folder of the weekly copy. Only the window; null if cancelled. */

@@ -150,6 +150,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     search: (projectId: string, query: string) => ipcRenderer.invoke('project-docs:search', projectId, query)
   },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
+  importChats: () => ipcRenderer.invoke('chat-import:run'),
   exportMyData: (): Promise<{ ok: boolean; path?: string; canceled?: boolean }> => ipcRenderer.invoke('data:export'),
   cleanTemp: {
     scan: (): Promise<{ files: number; bytes: number }> => ipcRenderer.invoke('temp:scan'),

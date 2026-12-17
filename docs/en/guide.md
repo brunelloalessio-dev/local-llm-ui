@@ -347,6 +347,7 @@ When the notes grow long, **Riordina le note** (Tidy the notes, Settings › Mem
 - Study cards you miss come back after 1, 3 and 7 days: in the chat menu, **Due for review today · N** opens only today's. When you know them they move on a step; after the seventh day they stop coming back.
 - With the battery under 30% the digest, the month close and watched folders wait for the charger («Waiting for the charger» on their row) and start as soon as you plug it in; never skipped. Turn it off in Settings › General › **Wait for the charger**; a computer without a battery never waits.
 - Also in Settings › Data, **Disk space** says how much is left where the chats and copies are. Under 5 GB the row says so, with one notification a day at most.
+- In Settings › Data, **Importa…** (Import…, only in the computer's window) brings in the chats you exported from ChatGPT or Claude: pick the zip (or the conversations.json file) and the chats go into the project «Importate» (Imported), with their dates, searchable like the others. Everything is read on the computer; a chat already imported is not repeated, and those older than the days Fioca keeps chats stay out (it tells you).
 - In Settings › Data, **Esporta i miei dati** (Export my data) writes a folder that opens without Fioca too: one page per chat, plus projects, instructions, automations and settings. Keys, tokens and secret addresses are left out; the folder is not encrypted, even when your chats are. It is not for restoring chats: the copy is for that.
 
 ## Asking from other apps, on the computer

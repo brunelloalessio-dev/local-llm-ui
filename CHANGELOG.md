@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Porta qui le chat di ChatGPT e Claude:** in Impostazioni › Dati, «Importa…» legge lo zip esportato (o il file conversations.json) e mette le chat nel progetto «Importate», dove le cerchi come le altre, con le loro date. Si legge tutto sul computer, solo dalla finestra; le chat già importate non si ripetono, e quelle più vecchie dei giorni in cui Fioca tiene le chat restano fuori, e te lo dice.
 - **Una cartella intera nei documenti del progetto:** nel foglio dei documenti, «Aggiungi una cartella…» prende i PDF, Word, Excel e file di testo della cartella e delle sue sottocartelle (fino a 30 documenti per progetto), con «Leggo 12 di 40…» mentre lavora. Alla fine dice «Aggiunti 28 file. Saltati 5.» e, aperta la lista, quali e perché (troppo grandi, senza posto, di un tipo che Fioca non legge). Solo dalla finestra.
 - **Un messaggio durante la risposta:** mentre il modello scrive puoi già scrivere e premere Invio: il messaggio resta nel campo con «In coda», parte da solo quando la risposta finisce (anche se la fermi) e si toglie con «Annulla».
 - **L'ora sui messaggi:** passando sopra un messaggio tuo compare l'ora in cui l'hai scritto; sotto ogni risposta l'ora sta in fondo alla riga dei tasti. Quando cambia il giorno c'è una riga «Ieri», «lunedì 14». Sul telefono l'ora si vede sempre. Le chat scritte prima non hanno ora.

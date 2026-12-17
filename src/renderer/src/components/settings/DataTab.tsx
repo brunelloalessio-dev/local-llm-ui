@@ -3,6 +3,7 @@ import { AutoCopy } from './AutoCopy'
 import { BackupCopy } from './BackupCopy'
 import { LocalCopies } from './LocalCopies'
 import { DataCare } from './DataCare'
+import { ChatImport } from './ChatImport'
 import { DataExport } from './DataExport'
 import { ErrorLog } from './ErrorLog'
 import { HealthBlock } from './HealthBlock'
@@ -53,6 +54,7 @@ export function DataTab() {
       <SettingsBlock title={t.titoli.esporta}>
         <div className="space-y-3">
           <DataExport />
+          <ChatImport />
           <DataCare />
         </div>
       </SettingsBlock>

@@ -454,3 +454,7 @@ export const STUDY_REVIEW_DAYS = [1, 3, 7] as const
 
 /** Longest pasted web address the link buttons are offered for, in characters. */
 export const PASTED_LINK_MAX = 2000
+
+/** The biggest export of ChatGPT or Claude read at all, and the longest text of one imported message. */
+export const CHAT_IMPORT_FILE_MAX = 1024 * 1024 * 1024
+export const CHAT_IMPORT_MESSAGE_CHARS = 200_000

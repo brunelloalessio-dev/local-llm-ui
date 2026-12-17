@@ -31,6 +31,7 @@ import { encryption } from './it/encryption'
 import { lock } from './it/lock'
 import { reliability } from './it/reliability'
 import { dataExport } from './it/dataExport'
+import { chatImport } from './it/chatImport'
 import { dataCare } from './it/dataCare'
 import { peers } from './it/peers'
 import { usage } from './it/usage'
@@ -53,6 +54,7 @@ export const it = {
   lock,
   reliability,
   dataExport,
+  chatImport,
   dataCare,
   peers,
   code,

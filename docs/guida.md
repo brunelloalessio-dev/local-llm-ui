@@ -342,6 +342,7 @@ Quando le note si allungano, **Riordina le note** (Impostazioni › Memoria) fa 
 - Le schede di studio sbagliate tornano dopo 1, 3 e 7 giorni: nel menu della chat, **Da ripassare oggi · N** apre solo quelle di oggi. Se le sai, passano al passo dopo; dopo il settimo giorno non tornano più.
 - Con la batteria sotto il 30% il digest, la chiusura del mese e le cartelle controllate aspettano il caricatore («In attesa del caricatore» nella loro riga) e partono appena lo colleghi; mai saltati. Si spegne in Impostazioni › Generali › **Aspetta il caricatore**; un computer senza batteria non aspetta mai.
 - Sempre in Impostazioni › Dati, **Spazio sul disco** dice quanto resta dove stanno le chat e le copie. Sotto i 5 GB la riga lo dice e arriva una notifica, una al giorno al massimo.
+- In Impostazioni › Dati, **Importa…** (solo dalla finestra) porta qui le chat che hai esportato da ChatGPT o da Claude: scegli lo zip (o il file conversations.json) e le chat entrano nel progetto «Importate», con le loro date, cercabili come le altre. Si legge tutto sul computer; una chat già importata non si ripete, e quelle più vecchie dei giorni in cui Fioca tiene le chat restano fuori (te lo dice).
 - In Impostazioni › Dati, **Esporta i miei dati** scrive una cartella che si apre anche senza Fioca: una pagina per ogni chat, più progetti, istruzioni, automazioni e impostazioni. Chiavi, token e indirizzi segreti restano fuori; la cartella è in chiaro anche con le chat cifrate. Non serve per rimettere le chat: per quello c'è la copia.
 
 ## Scrivere a Fioca da Telegram
