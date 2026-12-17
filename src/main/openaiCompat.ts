@@ -37,7 +37,12 @@ function requestHeaders(settings: Pick<Settings, 'apiKey' | 'extraHeaders'>): Re
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const key = settings.apiKey.trim()
   if (key) headers.Authorization = `Bearer ${key}`
-  return { ...headers, ...parseExtraHeaders(settings.extraHeaders) }
+  const extra = parseExtraHeaders(settings.extraHeaders)
+  // A header is the same whatever its capitals: «authorization» must replace «Authorization», not join it.
+  for (const name of Object.keys(extra)) {
+    for (const own of Object.keys(headers)) if (own.toLowerCase() === name.toLowerCase()) delete headers[own]
+  }
+  return { ...headers, ...extra }
 }
 
 /**
