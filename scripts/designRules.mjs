@@ -8,6 +8,12 @@ const LINE_RULES = [
     /(?<![\w:\]-])text-(?:white|cream)\/(?!70\b)\d+/,
     'testo sbiadito: chip, tasti, campi e righe usano text-white pieno, le spiegazioni text-white/70'
   ],
+  [
+    // `btn` alone has no colour: in the light theme it reads as plain text. A class name is `btn` between
+    // quotes, backticks or spaces, so variables called `btn` are left alone.
+    /^(?!.*\bbtn-(?:solid|outline|ghost|icon)\b)(?=.*(?:className|class)\b.*(?<=["'`\s{])btn(?=["'`\s}]))/,
+    'un tasto btn senza colore: aggiungi btn-solid, btn-outline, btn-ghost o btn-icon'
+  ],
   [/\baria-modal\b/, 'una finestra scritta a mano: usa common/Modal (fuoco, Esc e lettori di schermo)'],
   [
     /(?=.*\brounded-full\b)(?=.*(?<![\w:-])py-[\d.]+)(?=.*(?<![\w:-])text-(?:micro|xs|code)\b)/,

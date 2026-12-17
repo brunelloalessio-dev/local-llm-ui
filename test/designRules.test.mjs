@@ -22,3 +22,13 @@ test('an icon alone in a button needs a tooltip', () => {
   assert.equal(bareIconButtons(`<Hint text={name}>\n${bare}\n</Hint>`), 0)
   assert.equal(bareIconButtons('<button>\n  {label}\n  <ChevronDown size={12} />\n</button>'), 0)
 })
+
+test('a btn without a colour class stops the check, the four colours pass', () => {
+  assert.equal(designBreaks(FILE, ['<button className="btn">Chiudi</button>']).length, 1)
+  assert.equal(designBreaks(FILE, ["<button className={`btn ${on ? 'a' : 'b'}`}>x</button>"]).length, 1)
+  for (const colour of ['btn-solid', 'btn-outline', 'btn-ghost', 'btn-icon'])
+    assert.deepEqual(designBreaks(FILE, [`<button className="btn ${colour}">x</button>`]), [])
+  // A variable or a word that only contains the letters is not a class.
+  assert.deepEqual(designBreaks(FILE, ['const btn = document.querySelector(button)']), [])
+  assert.deepEqual(designBreaks(FILE, ['<div className="btn-lg-wrapper">x</div>']), [])
+})
