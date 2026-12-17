@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## 2.20.1 — 2026-12-17
 
 - **Calendario privato, settimane che iniziano di domenica:** un evento che si ripete «ogni due settimane» con la settimana che inizia di domenica (o di un altro giorno) ora cade nei giorni giusti, invece di restare un evento solo.
 
