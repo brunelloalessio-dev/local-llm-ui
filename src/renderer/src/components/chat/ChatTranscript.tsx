@@ -59,11 +59,11 @@ export function ChatTranscript({ projectName }: { projectName?: string }) {
       {messagesWithActions(conversation.messages, busy).map((item, index, all) => {
         const at = item.message.at
         const before = all[index - 1]?.message.at
-        // A heading where the day changes; on the first message only if it is not from today.
-        const newDay = Boolean(at) && (before ? !sameDay(before, at as number) : !sameDay(Date.now(), at as number))
+        // A heading where the day changes; on the first message the heading itself skips today.
+        const newDay = Boolean(at) && (!before || !sameDay(before, at as number))
         return (
           <div key={item.message.id} className="space-y-7 md:space-y-9">
-            {newDay && <DayHeading at={at as number} />}
+            {newDay && <DayHeading at={at as number} skipToday={!before} />}
             <div
               id={`msg-${item.message.id}`}
               className={index === find.currentMatch ? 'rounded-2xl ring-1 ring-cream/40' : undefined}

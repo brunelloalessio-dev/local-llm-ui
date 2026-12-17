@@ -1,3 +1,5 @@
+import { isObject } from './validate'
+
 /** How fast an answer was written, kept on the message to show under its steps. */
 export type ReplySpeed = {
   /** Words written each second, rounded; at least 1. */
@@ -41,10 +43,10 @@ export function speedOf(tokens: number, genMs: number, loadMs = 0): ReplySpeed |
  * @returns the speed with sane numbers, or undefined
  */
 export function cleanSpeed(value: unknown): ReplySpeed | undefined {
-  if (!value || typeof value !== 'object') return undefined
-  const row = value as Partial<ReplySpeed>
+  if (!isObject(value)) return undefined
+  const row = value
   const perSecond = positive(row.perSecond)
   if (!perSecond || perSecond > 100_000) return undefined
   const load = positive(row.loadSeconds) ?? 0
-  return { perSecond: Math.round(perSecond), loadSeconds: Math.min(Math.round(load), 3600) }
+  return { perSecond: Math.max(1, Math.round(perSecond)), loadSeconds: Math.min(Math.round(load), 3600) }
 }
