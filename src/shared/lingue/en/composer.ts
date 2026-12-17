@@ -8,6 +8,7 @@ export const casella: Testi['casella'] = {
   inAttesa: 'Waiting for Ollama: the message leaves by itself as soon as it answers.',
   inAttesaServer: 'Waiting for the server: the message leaves by itself as soon as it answers.',
   inAttesaRemoto: 'Waiting for the home computer: keep this page open, the message leaves by itself.',
+  inCoda: 'Queued: the message leaves as soon as the answer is done.',
   annullaAttesa: 'Cancel',
   fotoAllegata: 'Attached photo',
   togliFoto: 'Remove the photo',

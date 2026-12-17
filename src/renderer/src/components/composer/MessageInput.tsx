@@ -21,7 +21,7 @@ import { useWarmWhileTyping } from './useWarmWhileTyping'
 export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; onProblem: (problem: string) => void }) {
   const { casella: labels } = useLanguage().testi
   const { draft, onDraft, onProcedure } = useMessageBox()
-  const { conversation, busy } = useOpenChat()
+  const { conversation } = useOpenChat()
   const { addPhotos } = useAttachments(onProblem)
   const choices = useChatChoices()
   const commands = useChatCommands()
@@ -160,7 +160,7 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
           if (walkSent(event)) return
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
-            if (busy || !canSend) return
+            if (!canSend) return
             onSubmit()
           }
         }}

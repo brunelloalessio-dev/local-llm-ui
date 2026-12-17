@@ -69,11 +69,13 @@ export function Composer() {
         <MemoryNotice />
         {queued.waiting && (
           <p className="flex flex-wrap items-center gap-2 px-3 pt-2 text-xs text-amber-100/80" role="status">
-            {window.lume.kind === 'remote'
-              ? labels.inAttesaRemoto
-              : status?.gestisceMemoria === false
-                ? labels.inAttesaServer
-                : labels.inAttesa}
+            {queued.behind === 'answer'
+              ? labels.inCoda
+              : window.lume.kind === 'remote'
+                ? labels.inAttesaRemoto
+                : status?.gestisceMemoria === false
+                  ? labels.inAttesaServer
+                  : labels.inAttesa}
             <button type="button" onClick={queued.cancel} className="btn btn-ghost">
               {labels.annullaAttesa}
             </button>

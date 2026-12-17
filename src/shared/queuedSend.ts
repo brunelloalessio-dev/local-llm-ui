@@ -7,7 +7,7 @@ export type QueuedState = {
   waitingChat: string | null
   /** The chat open now. */
   openChat: string
-  /** Whether the model server answers. */
+  /** Whether the message can leave: the server answers and no answer is being written. */
   online: boolean
   /** Whether the box still holds something to send. */
   hasContent: boolean
