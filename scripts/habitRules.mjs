@@ -14,16 +14,32 @@ const HABITS = [
     // A round marker (size-) or a span is not a button.
     line: /^(?!.*(?:\bsize-\d|<span\b))(?=.*\brounded-full\b)(?=.*\bborder-white\/20\b)/,
     advice: 'un tasto a pillola scritto a mano: usa `btn btn-outline` (classi di styles/components.css)'
+  },
+  {
+    id: 'limit',
+    where: (file) => file.startsWith('src/') && /\.tsx?$/.test(file) && file !== 'src/shared/limits.ts',
+    // `const X_MAX = 8`, `export const NAME_MIN_AGE = 5 * 60`: a name with MAX, MIN or LIMIT as a whole word.
+    line: /^\s*(?:export\s+)?const\s+[A-Z][A-Z0-9_]*_(?:MAX|MIN|LIMIT)(?![A-Z])[A-Z0-9_]*\s*(?::[^=]+)?=\s*[\d(]/,
+    advice:
+      'un limite numerico scritto nel file: i limiti stanno in src/shared/limits.ts (restano qui solo le soglie di un formato)'
   }
 ]
 
 // What the code already did when each rule arrived: file, then habit, then how many lines.
 export const BASELINE = {
+  'src/main/codeRunner.ts': { limit: 1 },
+  'src/main/coding/git.ts': { limit: 1 },
+  'src/main/iphoneScan.ts': { limit: 1 },
+  'src/main/javascriptRun.ts': { limit: 1 },
+  'src/main/mcp/client.ts': { limit: 2 },
+  'src/main/oldOfficeWorker.ts': { limit: 1 },
+  'src/main/reply/revisionCall.ts': { limit: 1 },
   'src/renderer/src/components/automations/AutomationActions.tsx': { pill: 1 },
   'src/renderer/src/components/chat/AutomationCard.tsx': { pill: 1 },
   'src/renderer/src/components/chat/ChatNotices.tsx': { pill: 1 },
   'src/renderer/src/components/chat/QuoteBar.tsx': { pill: 1 },
   'src/renderer/src/components/chat/WorkLog.tsx': { pill: 1 },
+  'src/renderer/src/components/chat/moreItems.ts': { limit: 1 },
   'src/renderer/src/components/coding/BranchMenu.tsx': { pill: 1 },
   'src/renderer/src/components/coding/CommitToggle.tsx': { pill: 1 },
   'src/renderer/src/components/coding/LevelSwitch.tsx': { pill: 1 },
@@ -32,7 +48,25 @@ export const BASELINE = {
   'src/renderer/src/components/prompts/ImportProcedure.tsx': { pill: 1 },
   'src/renderer/src/components/prompts/PromptRow.tsx': { pill: 2 },
   'src/renderer/src/components/prompts/PromptsSheet.tsx': { pill: 2 },
-  'src/renderer/src/components/sidebar/DeletedChatBar.tsx': { pill: 1 }
+  'src/renderer/src/components/sidebar/DeletedChatBar.tsx': { pill: 1 },
+  'src/shared/automationLog.ts': { limit: 1 },
+  'src/shared/calculator.ts': { limit: 2 },
+  'src/shared/chatProcedure.ts': { limit: 1 },
+  'src/shared/deepSearch.ts': { limit: 3 },
+  'src/shared/documentParts.ts': { limit: 2 },
+  'src/shared/noteCleanup.ts': { limit: 2 },
+  'src/shared/office/chart.ts': { limit: 2 },
+  'src/shared/office/docxParts.ts': { limit: 3 },
+  'src/shared/office/xlsx.ts': { limit: 6 },
+  'src/shared/office/zip.ts': { limit: 1 },
+  'src/shared/repoMap.ts': { limit: 3 },
+  'src/shared/retention.ts': { limit: 1 },
+  'src/shared/studyCards.ts': { limit: 1 },
+  'src/shared/tempCleanup.ts': { limit: 1 },
+  'src/shared/typedPaths.ts': { limit: 1 },
+  'src/shared/visionText.ts': { limit: 1 },
+  'src/shared/whatsNew.ts': { limit: 1 },
+  'src/shared/zoom.ts': { limit: 1 }
 }
 
 /**

@@ -43,3 +43,15 @@ test('old lines pass, a new one warns', () => {
   assert.deepEqual(habitWarnings(COMPONENT, [pill], baseline), [])
   assert.equal(habitWarnings(COMPONENT, [pill, pill], baseline).length, 1)
 })
+
+test('a numeric limit written in a file warns, limits.ts and plain constants do not', () => {
+  const found = (line, file = 'src/main/a.ts') => habitWarnings(file, [line], {}).length
+  assert.equal(found('const PATHS_MAX = 8'), 1)
+  assert.equal(found('export const TEMP_MIN_AGE_MS = 10 * 60_000'), 1)
+  assert.equal(found('const NEWS_MAX_EDITIONS = 5'), 1)
+  assert.equal(found('const READING_LIMIT: number = 600'), 1)
+  assert.equal(found('const PATHS_MAX = 8', 'src/shared/limits.ts'), 0)
+  assert.equal(found('const DAY_MINUTES = 24 * 60'), 0)
+  assert.equal(found('const MAX_LINES = limits.lines'), 0)
+  assert.equal(found('const FILE_MAX = LIMITS.file'), 0)
+})
