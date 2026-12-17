@@ -6,7 +6,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 - **IBAN, partita IVA e codice fiscale:** il modello li fa controllare al programma, con le cifre di controllo: dice se sono scritti bene o dov’è l’errore. Non cerca niente in rete e non salva niente; «valido» non vuol dire che il conto o la persona esistano.
 - **Aspetta il caricatore:** con la batteria sotto il 30%, il digest, la chiusura del mese e le cartelle controllate non partono: nella riga dell’automazione compare «In attesa del caricatore» e partono appena colleghi il caricatore, senza saltare. Si spegne in Impostazioni › Generali; un computer senza batteria non aspetta mai.
-- **Disco quasi pieno:** in Impostazioni › Dati una riga dice quanto spazio resta dove stanno le chat e le copie; sotto i 5 GB compare l’avviso e arriva una notifica, una al giorno al massimo. Mac e Windows.
+- **Disco quasi pieno:** in Impostazioni › Dati una riga dice quanto spazio resta dove stanno le chat e le copie; sotto i 5 GB compare l’avviso e arriva una notifica, una al giorno al massimo (il conto riparte a ogni apertura di Fioca). Mac e Windows.
 
 ## 2.18.0 — 2026-12-16
 

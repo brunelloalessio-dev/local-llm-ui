@@ -31,6 +31,8 @@ test('pmset: on battery, on the charger, and a Mac without a battery', () => {
 test('Windows: charge and status, empty for a PC without a battery', () => {
   assert.deepEqual(parseWindowsBattery('87 1\n'), { percent: 87, plugged: false })
   assert.deepEqual(parseWindowsBattery('40 2'), { percent: 40, plugged: true })
+  assert.deepEqual(parseWindowsBattery('9 5'), { percent: 9, plugged: false })
+  assert.deepEqual(parseWindowsBattery('15 4'), { percent: 15, plugged: false })
   assert.equal(parseWindowsBattery(''), null)
   assert.equal(parseWindowsBattery('garbage'), null)
 })

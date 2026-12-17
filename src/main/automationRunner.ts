@@ -254,16 +254,24 @@ export async function checkAutomations(
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.
-    const due = nextDueRun(scheduled(), now)
+    let queue = scheduled()
+    let due = nextDueRun(queue, now)
+    // On a low battery a heavy one is only put off, not counted as an attempt: it runs at the next round
+    // with the charger in. The ones behind it in the queue are not held back with it.
+    const battery = due ? await readBattery() : null
+    while (due) {
+      const waiting = shouldWaitForCharger(getSettings().waitForCharger, due.automazione, battery)
+      if (due.automazione.waitingCharger !== waiting) {
+        recordWaiting(due.automazione.id, waiting)
+        publish({ type: 'cambiato' })
+      }
+      if (!waiting) break
+      const skipped = due.automazione.id
+      queue = queue.filter((item) => item.id !== skipped)
+      due = nextDueRun(queue, now)
+    }
     if (!due) return
     const { automazione: automation, previsto: planned } = due
-    // On a low battery a heavy one is only put off, not counted as an attempt: it runs at the next round with the charger in.
-    const waiting = shouldWaitForCharger(getSettings().waitForCharger, automation, await readBattery())
-    if (automation.waitingCharger !== waiting) {
-      recordWaiting(automation.id, waiting)
-      publish({ type: 'cambiato' })
-    }
-    if (waiting) return
     keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
 
     const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal).catch((error) => {

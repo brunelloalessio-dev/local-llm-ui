@@ -51,8 +51,9 @@ let lastNoticeAt = 0
 async function watch(): Promise<void> {
   const space = await diskSpace()
   if (!space.low || !mayNotify(lastNoticeAt, Date.now())) return
+  if (!Notification?.isSupported?.()) return
   lastNoticeAt = Date.now()
-  if (Notification?.isSupported?.()) new Notification({ title: 'Fioca', body: computerTexts().computer.diskLow }).show()
+  new Notification({ title: 'Fioca', body: computerTexts().computer.diskLow }).show()
 }
 
 // A little after the app opens (the notification centre is ready by then), then every hour.

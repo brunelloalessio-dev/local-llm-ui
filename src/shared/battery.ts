@@ -23,7 +23,7 @@ export function parsePmset(text: string): Battery | null {
 
 /**
  * Reads the two numbers the Windows query prints: the charge and the battery status code
- * (`1` means discharging; any other means the charger is in).
+ * (1 discharging, 4 low and 5 critical all mean on battery; any other means the charger is in).
  *
  * @param text Output like `87 1`, empty for a PC without a battery.
  * @returns the battery, or null when there is none
@@ -32,7 +32,7 @@ export function parsePmset(text: string): Battery | null {
 export function parseWindowsBattery(text: string): Battery | null {
   const found = text.trim().match(/^(\d{1,3})\s+(\d+)$/)
   if (!found) return null
-  return { percent: Math.min(100, Number(found[1])), plugged: found[2] !== '1' }
+  return { percent: Math.min(100, Number(found[1])), plugged: !['1', '4', '5'].includes(found[2]) }
 }
 
 /**
