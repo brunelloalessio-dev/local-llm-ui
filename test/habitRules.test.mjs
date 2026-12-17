@@ -55,3 +55,12 @@ test('a numeric limit written in a file warns, limits.ts and plain constants do 
   assert.equal(found('const MAX_LINES = limits.lines'), 0)
   assert.equal(found('const FILE_MAX = LIMITS.file'), 0)
 })
+
+test('typeof x === string warns in main and shared, validate.ts and the interface do not', () => {
+  const found = (line, file = 'src/main/a.ts') => habitWarnings(file, [line], {}).length
+  assert.equal(found("if (typeof value === 'string') return value"), 1)
+  assert.equal(found("if (typeof body.name !== 'string') return null", 'src/shared/b.ts'), 1)
+  assert.equal(found("typeof value === 'string'", 'src/shared/validate.ts'), 0)
+  assert.equal(found("typeof value === 'string'", 'src/renderer/src/a.ts'), 0)
+  assert.equal(found("typeof value === 'number'"), 0)
+})
