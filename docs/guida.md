@@ -44,11 +44,13 @@ Fioca si può usare in italiano e in inglese. La lingua dei testi si sceglie in 
 
 ## La prima volta
 
-Chi installa da zero trova prima due domande, una per schermata: **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi) e **Quanto restano le chat?** (già segnato: per sempre). Si possono cambiare poi nelle Impostazioni.
+Chi installa da zero trova prima **Perché Fioca** (il nome, in breve; **Perché?** apre il resto), poi due domande, una per schermata: **Quanto restano le chat?** (già segnato: per sempre) e **Chi può entrare?** (già segnato: chiunque sulla Wi-Fi). La scelta ha il pallino pieno e si sposta anche con le frecce. Si possono cambiare poi nelle Impostazioni.
 
 Il primo avvio, la chat, la barra a lato, le Impostazioni, le schermate di collegamento, le automazioni, i progetti, le notifiche, i menu e le finestre di dialogo compaiono in italiano o in inglese, secondo la lingua del dispositivo. In **Impostazioni › Generali**, **Lingua · Language** la fissa per tutti. Con **Automatica**, quello che scrive il computer (errori, righe di attività, passi sopra le risposte) segue la lingua del computer, anche sul telefono. Il modello risponde nella lingua del tuo messaggio, qualunque sia quella di Fioca. La ricerca web e **Leggi** seguono la lingua di Fioca: in italiano mettono prima i risultati italiani e usano la voce italiana, in inglese cercano in tutto il mondo e leggono in inglese.
 
 Poi si apre **Prepariamo Fioca**: controlla Ollama, il modello, la ricerca web e il telefono, e ha i tasti per sistemarli ([come funziona](installazione.md#prepariamo-fioca)). Se qualcosa non va, in cima compare **Perché non funziona?**, con solo quello: il modello, la porta, la rete di casa, il Calendario, i Promemoria o Python. Una volta chiusa non torna da sola: la riapri da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
+
+Nelle **Impostazioni** gli interruttori si salvano subito (se il salvataggio non riesce tornano com’erano e una riga lo dice); i campi di testo aspettano **Salva**.
 
 **Prime prove**, in basso nello storico (la crocetta le toglie, **Impostazioni › Generali** le rimette), sono sei cose da provare: una domanda, una notizia dal web, una foto, un PDF, una cosa da ricordare, Fioca sul telefono. **Prova** scrive la richiesta nel riquadro; il segno compare quando arriva la risposta.
 
@@ -128,7 +130,7 @@ Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come per
 
 Una **tabella** ha il suo tasto **Copia**, in alto: incollata in Excel, Numbers o un foglio Google finisce nelle celle. Una cella che il foglio calcolerebbe come formula (per esempio se comincia con `=`) arriva con un apostrofo davanti, così resta testo.
 
-Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**, e un menu **Altro**. In **Altro** le cose frequenti sono subito in vista (**Leggi**, il segnalibro, **Ricontrolla**) e il resto sta in tre gruppi: **Condividi ed esporta** (la risposta in .md, .pdf o .docx; tutta la chat in .md, .html, .pdf o .docx; il Word ha titoli, elenchi e codice semplici; PDF e Word solo dal computer), **Vota la risposta** e **Questa chat** (**Cosa ho deciso finora**, **Continua da qui**, **Dirama**). Nel menu di una chat dell’elenco, **Aggiungi qui una chat** ne mette un’altra in fondo a quella e la manda nel Cestino. Sopra una tabella, **CSV** la salva come file. L’ultima risposta ha in più:
+Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**, e un menu **Altro**. In **Altro** le cose frequenti sono subito in vista (**Leggi**, il segnalibro, **Ricontrolla**) e il resto sta in tre gruppi: **Condividi ed esporta** (la risposta in .md, .pdf o .docx; tutta la chat in .md, .html, .pdf o .docx; il Word ha titoli, elenchi e codice semplici; PDF e Word solo dal computer), **Vota la risposta** e **Questa chat** (**Cosa ho deciso finora**, **Continua da qui**, **Dirama**). Nel menu di una chat dell’elenco, **Aggiungi qui una chat** ne mette un’altra in fondo a quella e la manda nel Cestino. Sopra una tabella, **CSV** la salva come file. I tasti sono tutti uguali; su una risposta vecchia, sul computer, compaiono passandoci sopra con il puntatore (sul telefono si vedono sempre). L’ultima risposta ha in più:
 
 - **Rifai**, che ne scrive un'altra e tiene le due precedenti: le frecce passano dall'una all'altra, con il nome del modello che l'ha scritta. Con la freccia accanto a Rifai la rifai con un altro modello (la chat poi lo tiene). Il modello ricorda l'ultima.
 - **Riscrivi**: **Più corta**, **Più lunga**, **Più semplice** e **Traduci** (italiano, inglese, spagnolo, francese, tedesco) rifanno l’ultima risposta senza che tu debba chiedere. La chat non mostra nessuna richiesta tua; la risposta di prima resta tra le versioni, così si può tornare indietro. Sotto una traduzione, **Accanto all’originale** apre le due versioni affiancate, paragrafo per paragrafo.
@@ -473,7 +475,7 @@ Per quasi tutto conviene cominciare da **Impostazioni › Controlla che sia tutt
 
 **Il computer blocca l'app al primo avvio.** Non è firmata: [ecco cosa premere](installazione.md).
 
-**Ollama non è attivo.** Apri l'app Ollama, o scrivi `ollama serve` nel Terminale (su Windows: PowerShell). L'indirizzo in Impostazioni è `http://127.0.0.1:11434`.
+**Ollama non è attivo.** Apri l'app Ollama (la lista «Prepariamo Fioca» ha il tasto **Apri Ollama**, o **Scarica Ollama** se non c'è), o scrivi `ollama serve` nel Terminale (su Windows: PowerShell). L'indirizzo in Impostazioni è `http://127.0.0.1:11434`. Intanto puoi scrivere lo stesso: il messaggio resta «in attesa» (con **Annulla**) e parte da solo appena Ollama risponde; dal telefono tieni aperta la pagina.
 
 **Il modello non è installato.** `ollama pull` seguito dal nome che vedi in Fioca, per esempio `ollama pull gemma4:12b-it-qat`.
 

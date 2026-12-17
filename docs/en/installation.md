@@ -73,7 +73,7 @@ The menu bar at the top is hidden: press **Alt** to show it.
 
 The first time, Fioca asks two questions, who can get in and how long chats are kept, with one answer already selected. Then a list called **Prepariamo Fioca** (Let's set up Fioca) opens. Each line says whether it is fine and, if not, has a button to fix it.
 
-1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it. The line updates by itself and says «Ollama è acceso» (Ollama is on).
+1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it (if it is installed but closed, the button is **Apri Ollama**, Open Ollama, and it opens it for you). The line updates by itself and says «Ollama è acceso» (Ollama is on).
 2. **Model.** Fioca looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. When it finishes the line says «Modello pronto» (Model ready). If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
 3. **Test answer.** **Prova** (Try) sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded. When it works, «Prova riuscita» (Test passed) appears.
 4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder. When done the line says «Ricerca web pronta» (Web search ready).

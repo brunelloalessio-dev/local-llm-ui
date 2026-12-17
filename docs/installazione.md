@@ -71,7 +71,7 @@ Il menu in alto è nascosto: compare premendo **Alt**.
 
 La prima volta Fioca fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
-1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo. La riga si aggiorna da sola e dice «Ollama è acceso».
+1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo (se è già installato ma chiuso, il tasto è **Apri Ollama** e lo apre lui). La riga si aggiorna da sola e dice «Ollama è acceso».
 2. **Modello.** Fioca guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. A fine scarico la riga dice «Modello pronto». Se sul disco non c'è abbastanza spazio si ferma e dice quanto liberare. Se ne hai già altri, puoi usare quelli.
 3. **Prova di risposta.** **Prova** manda una domanda e dice in quanti secondi risponde. La prima volta il modello si deve caricare. A prova riuscita compare «Prova riuscita».
 4. **Ricerca web** (facoltativa). Se manca Python, **Scarica Python** apre [python.org](https://www.python.org/downloads/): installalo e premi **Ricontrolla**; poi **Prepara** scarica il resto in una cartella a parte. A fine lavoro la riga dice «Ricerca web pronta».

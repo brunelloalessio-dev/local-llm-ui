@@ -46,11 +46,13 @@ It is not only the screens:
 
 ## The first time
 
-On a brand new installation you first see two questions, one per screen: **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi) and **Quanto restano le chat?** (How long are chats kept?, already selected: forever). You can change both later in the settings.
+On a brand new installation you first see **Perché Fioca** (Why Fioca: the name, in short; **Why?** opens the rest), then two questions, one per screen: **Quanto restano le chat?** (How long are chats kept?, already selected: forever) and **Chi può entrare?** (Who can get in?, already selected: anyone on your Wi-Fi). The choice has a filled dot and also moves with the arrow keys. You can change both later in the settings.
 
 First run, the chat, the sidebar, Settings, the connection screens, automations and projects appear in Italian or English, following the device language; menus, dialogs and notifications follow the computer’s. In **Impostazioni** (Settings) › **Generali** (General), **Lingua · Language** fixes it for everyone. With **Automatic**, what the computer writes (errors, activity lines, the steps above an answer) follows the language of the computer, on the phone too. The model answers in the language of your message, whatever the language of Fioca. Web search and **Leggi** (Read aloud) follow the language of Fioca: in English they search worldwide and read in English.
 
 Then **Prepariamo Fioca** (Let's set up Fioca) opens: it checks Ollama, the model, web search and your phone, and has buttons to fix them ([how it works](installation.md#the-setup-checklist)). If something is wrong, **Perché non funziona?** (Why doesn’t it work?) appears at the top, listing only that: the model, the port, the home network, the Calendar, Reminders or Python. Once closed it does not come back by itself: you open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
+
+In **Impostazioni** (Settings) the switches save at once (if saving fails they go back and a line says so); text fields wait for **Salva** (Save).
 
 **Prime prove** (First tries), at the bottom of the left bar, are six things to try: a question, a news item from the web, a photo, a PDF, something to remember, Fioca on your phone. **Prova** (Try) writes the request in the message box; the tick appears when the answer arrives.
 
@@ -130,7 +132,7 @@ To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Cop
 
 A **table** has its own **Copia** (Copy) button at the top: pasted into Excel, Numbers or Google Sheets it fills the cells. A cell the sheet would calculate as a formula (for example one starting with `=`) arrives with an apostrophe in front, so it stays text.
 
-Under every answer there is **Copia** (Copy), (on the last one) **Rifai** (Redo) and **Riscrivi** (Rewrite), and an **Altro** (More) menu. In **Altro** the frequent things are in sight (**Leggi**, Read aloud; the bookmark; **Ricontrolla**, Check again) and the rest is in three groups: **Condividi ed esporta** (Share and export: the answer as .md, .pdf or .docx; the whole chat as .md, .html, .pdf or .docx; the Word file has plain headings, lists and code; PDF and Word only from the computer), **Vota la risposta** (Rate the answer) and **Questa chat** (This chat: what was decided, continue from here, **Dirama**, Branch). In the menu of a chat in the list, **Aggiungi qui una chat** (Add a chat here) puts another one at the end of it and sends it to the Bin. Above a table, **CSV** saves it as a file. The last answer also has:
+Under every answer there is **Copia** (Copy), (on the last one) **Rifai** (Redo) and **Riscrivi** (Rewrite), and an **Altro** (More) menu. In **Altro** the frequent things are in sight (**Leggi**, Read aloud; the bookmark; **Ricontrolla**, Check again) and the rest is in three groups: **Condividi ed esporta** (Share and export: the answer as .md, .pdf or .docx; the whole chat as .md, .html, .pdf or .docx; the Word file has plain headings, lists and code; PDF and Word only from the computer), **Vota la risposta** (Rate the answer) and **Questa chat** (This chat: what was decided, continue from here, **Dirama**, Branch). In the menu of a chat in the list, **Aggiungi qui una chat** (Add a chat here) puts another one at the end of it and sends it to the Bin. Above a table, **CSV** saves it as a file. The buttons are all alike; on an old answer, on the computer, they appear when the pointer is over it (on a phone they are always shown). The last answer also has:
 
 - **Rifai**, which writes another one and keeps the two before it: the arrows move between them, with the name of the model that wrote each. The arrow next to Rifai redoes it with another model (the chat then keeps it). The model remembers the latest one.
 - **Riscrivi** (Rewrite): **Più corta** (Shorter), **Più lunga** (Longer), **Più semplice** (Simpler) and **Traduci** (Translate: Italian, English, Spanish, French, German) redo the last answer without you having to ask. The chat shows no request of yours; the earlier answer stays among the versions, so you can go back. Under a translation, **Accanto all’originale** (Beside the original) shows the two versions side by side, paragraph by paragraph.
@@ -478,7 +480,7 @@ For almost everything, start from **Impostazioni** (Settings) › **Controlla ch
 
 **The computer blocks the app the first time.** It is not signed: [here is what to press](installation.md).
 
-**Ollama non è attivo** (Ollama is not running). Open the Ollama app, or type `ollama serve` in Terminal (on Windows: PowerShell). The address in the settings is `http://127.0.0.1:11434`.
+**Ollama non è attivo** (Ollama is not running). Open the Ollama app, or type `ollama serve` in Terminal (on Windows: PowerShell). The address in the settings is `http://127.0.0.1:11434`. The checklist has an **Apri Ollama** (Open Ollama) button, or **Scarica Ollama** if it is not installed. You can keep writing meanwhile: the message waits («in attesa», with **Annulla**, Cancel) and goes by itself as soon as Ollama answers; on a phone, keep the page open.
 
 **The model is not installed.** `ollama pull` followed by the name you see in Fioca, for example `ollama pull gemma4:12b-it-qat`.
 

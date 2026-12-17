@@ -21,7 +21,7 @@ Non usare `LUME_PORTA=8787` e non puntare `--dati` su `~/Library/Application Sup
 
 ## Il modello è quello vero
 
-Di partenza usa `--senza-modello`: il modello scalda il computer e si accende solo se chi usa Fioca ha detto di sì. Senza quell'opzione la copia di prova parla con lo stesso Ollama dell'app. Non cambiare modello né contesto (`num_ctx`) durante le prove: Ollama ricaricherebbe circa 16 GB. Se Ollama è spento, l'interfaccia si prova lo stesso e le risposte no. Con `--senza-modello` compare l'avviso «Ollama non è attivo»: è voluto. Anche le due domande del primo avvio non compaiono, perché i dati ci sono già.
+Di partenza usa `--senza-modello`: il modello scalda il computer e si accende solo se chi usa Fioca ha detto di sì. Senza quell'opzione la copia di prova parla con lo stesso Ollama dell'app. Non cambiare modello né contesto (`num_ctx`) durante le prove: Ollama ricaricherebbe circa 16 GB. Se Ollama è spento, l'interfaccia si prova lo stesso e le risposte no. Con `--senza-modello` compare l'avviso «Ollama non è attivo»: è voluto. Anche i passi del primo avvio (Perché Fioca e le due domande) non compaiono, perché i dati ci sono già.
 
 ## Cosa guardare
 
