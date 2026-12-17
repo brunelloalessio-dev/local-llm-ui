@@ -65,7 +65,8 @@ export function SettingsModal() {
     setSaveFailed(false)
     onSaveNow({ [key]: value }).catch(() => {
       // The disk keeps the old value, so the switch goes back to it and the footer says why.
-      setSetting(setForm, key, before)
+      // Only if the switch was not changed again meanwhile.
+      setForm((current) => (current[key] === value ? { ...current, [key]: before } : current))
       setSaveFailed(true)
     })
   }

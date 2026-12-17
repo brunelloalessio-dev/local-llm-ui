@@ -14,16 +14,15 @@ export function NameStory({ texts }: { texts: Testi['perche'] }) {
     <div className="text-center text-xs leading-5 text-white/70">
       <p className="text-sm text-white">{texts.motto}</p>
       <p className="mt-2">{texts.breve}</p>
-      {open ? (
+      {open && (
         <>
           <p className="mt-2">{texts.significato}</p>
-          <p className="mt-2 text-white/70">{texts.ardente}</p>
+          <p className="mt-2">{texts.ardente}</p>
         </>
-      ) : (
-        <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className="btn btn-ghost mt-1">
-          {texts.apri}
-        </button>
       )}
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="btn btn-ghost mt-1">
+        {texts.apri}
+      </button>
     </div>
   )
 }
