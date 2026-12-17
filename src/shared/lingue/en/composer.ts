@@ -78,6 +78,13 @@ export const casella: Testi['casella'] = {
    * @param percento From 0 to 100.
    */
   contesto: (percento: number) => `context ${percento}%`,
+  contestoFoglio: {
+    title: 'Where the context goes',
+    base: 'Instructions and tools (about)',
+    chat: 'Chat and documents',
+    free: 'Free',
+    compact: (percento: number) => `Past ${percento}% Fioca offers to summarise the chat.`
+  },
   comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line',
   comeSiScriveCodice: 'Enter sends, Shift+Enter for a new line',
   linkAction: {

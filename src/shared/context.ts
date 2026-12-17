@@ -32,6 +32,25 @@ export function tokensFrom(chars: number): number {
 }
 
 /**
+ * Where the context of a chat goes, for the sheet under the percentage.
+ *
+ * @param conversation The chat; the count from the model is used when there is one.
+ * @param numCtx Context size of the local model.
+ * @returns tokens used, the part taken by instructions and tools (estimated), the rest which is the
+ *   chat, the free room and the percentage at which Fioca offers to compact.
+ */
+export function contextParts(conversation: Conversation, numCtx: number) {
+  const total = conversation.contestoToken ?? BASE_TOKENS + tokensFrom(charCount(conversation.transcript))
+  const base = Math.min(BASE_TOKENS, total)
+  return {
+    base,
+    chat: total - base,
+    free: Math.max(0, numCtx - total),
+    compactAt: Math.round(ALMOST_FULL * 100)
+  }
+}
+
+/**
  * How much context the chat takes.
  *
  * @param conversation The chat; the count from the model is used when there is one.

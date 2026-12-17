@@ -5,6 +5,7 @@ import { useLanguage } from '../../language'
 import { useOpenChat } from './conversation'
 import { useModelWarming } from '../../app/modelWarming'
 import { Mark } from '../common/Mark'
+import { ContextFigure } from './ContextFigure'
 
 /**
  * Always visible under the composer, on the phone too: whether the chat stays here, stays on the home
@@ -58,8 +59,13 @@ export function Destination({
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}
         <span className="hidden sm:inline">
-          {percent == null ? '' : ` · ${labels.contesto(percent)}`} ·{' '}
-          {coding ? labels.comeSiScriveCodice : labels.comeSiScrive}
+          {percent == null ? null : (
+            <>
+              {' '}
+              · <ContextFigure percent={percent} />
+            </>
+          )}{' '}
+          · {coding ? labels.comeSiScriveCodice : labels.comeSiScrive}
         </span>
       </span>
     </p>

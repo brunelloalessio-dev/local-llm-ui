@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { systemPrompt } from '../src/main/prompts'
-import { contextOf, turnText } from '../src/shared/context'
+import { contextOf, contextParts, turnText } from '../src/shared/context'
 import { externalService, isHomeAddress } from '../src/shared/modelLocation'
 import type { Conversation } from '../src/shared/types'
 
@@ -101,4 +101,11 @@ test('with external programs the model is not told that files can only be attach
   const attach = /solo se il loro contenuto è nel messaggio/
   assert.match(systemPrompt('chat', false), attach)
   assert.doesNotMatch(systemPrompt('chat', false, '', '', '', false, false, true), attach)
+})
+
+test('the context sheet splits the tokens into base, chat and free room', () => {
+  const counted = contextParts(chat(100, 10_000), 20_000)
+  assert.deepEqual(counted, { base: 7300, chat: 2700, free: 10_000, compactAt: 70 })
+  // A count smaller than the base never gives a negative chat.
+  assert.equal(contextParts(chat(10, 500), 8000).chat, 0)
 })

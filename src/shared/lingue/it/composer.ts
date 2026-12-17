@@ -77,6 +77,15 @@ export const casella = {
    * @param percento From 0 to 100.
    */
   contesto: (percento: number) => `contesto ${percento}%`,
+  /** The sheet that opens from the context percentage. */
+  contestoFoglio: {
+    title: 'Dove va il contesto',
+    base: 'Istruzioni e strumenti (circa)',
+    chat: 'Chat e documenti',
+    free: 'Libero',
+    /** @param percento Share at which Fioca offers to summarise. */
+    compact: (percento: number) => `Oltre il ${percento}% Fioca propone di riassumere la chat.`
+  },
   comeSiScrive: 'le ricerche web escono su internet · Invio invia, Maiusc+Invio va a capo',
   /** The same line in a coding chat, which never searches the web. */
   comeSiScriveCodice: 'Invio invia, Maiusc+Invio va a capo',
