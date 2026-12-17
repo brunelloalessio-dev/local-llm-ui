@@ -3,13 +3,10 @@ import { useCloseSheet } from '../common/closeSheet'
 import { StatusIcon } from './StatusIcon'
 import type { CheckRow } from './setupRows'
 
-// Button looks: shared shape, highlighted, outlined.
-const button = 'min-h-9 shrink-0 rounded-full px-3 py-1 text-sm'
-const primaryButton = `${button} tono font-medium`
-const outlineButton = `${button} border border-white/20 text-white hover:bg-white/10`
-
 /**
  * The rows of the checklist, the button that checks again and the one that closes the sheet.
+ * Only one button is cream (`btn-solid`): the first thing still to fix, or «Start writing» once
+ * nothing is left.
  *
  * @param props.rows the rows to show
  * @param props.checking true while a full check is running
@@ -28,6 +25,8 @@ export function SetupList({
   const { testi } = useLanguage()
   const onClose = useCloseSheet()
   const labels = testi.setup
+  // The first row asking for an action is what to do next: closing the sheet waits behind it.
+  const next = rows.find((row) => row.action?.primary)?.id
   return (
     <>
       <ul>
@@ -42,7 +41,7 @@ export function SetupList({
               {row.action && (
                 <button
                   type="button"
-                  className={row.action.primary ? primaryButton : outlineButton}
+                  className={`btn shrink-0 ${row.id === next ? 'btn-solid' : 'btn-outline'}`}
                   onClick={row.action.run}
                 >
                   {row.action.label}
@@ -54,15 +53,10 @@ export function SetupList({
         ))}
       </ul>
       <div className="mt-4 flex justify-between gap-2">
-        <button
-          type="button"
-          disabled={checking}
-          className="min-h-9 py-1 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10 disabled:opacity-40"
-          onClick={onRecheck}
-        >
+        <button type="button" disabled={checking} className="btn btn-outline btn-lg" onClick={onRecheck}>
           {checking ? labels.checking : labels.recheck}
         </button>
-        <button type="button" onClick={onClose} className="btn btn-solid btn-lg">
+        <button type="button" onClick={onClose} className={`btn btn-lg ${next ? 'btn-outline' : 'btn-solid'}`}>
           {labels.start}
         </button>
       </div>
