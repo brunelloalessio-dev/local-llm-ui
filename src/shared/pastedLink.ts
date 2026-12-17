@@ -1,8 +1,6 @@
 // Whether the message box holds nothing but one web address, so the link buttons can be offered. Logic only.
+import { PASTED_LINK_MAX as LINK_MAX } from './limits'
 import { oneLine } from './validate'
-
-/** Longest address worth offering the buttons for. */
-const LINK_MAX = 2000
 
 /**
  * The address in a message that is only an address.

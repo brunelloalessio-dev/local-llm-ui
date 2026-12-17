@@ -20,11 +20,19 @@ const dueAfter = (step: number, now: number): number => now + STUDY_REVIEW_DAYS[
  * @param before The missed cards before the answer.
  * @param after The missed cards after it.
  * @param now The current moment, in milliseconds.
+ * @param wrong The card answered wrong just now, if any: it restarts at one day even when it was already missed.
  * @returns the new schedule, sorted by card
  * @example nextSchedule([], [], [2], 0) // [{ i: 2, step: 0, at: 86_400_000 }]
  */
-export function nextSchedule(schedule: StudyDue[], before: number[], after: number[], now: number): StudyDue[] {
+export function nextSchedule(
+  schedule: StudyDue[],
+  before: number[],
+  after: number[],
+  now: number,
+  wrong?: number
+): StudyDue[] {
   const next = new Map(schedule.map((item) => [item.i, item]))
+  if (wrong !== undefined && after.includes(wrong)) next.set(wrong, { i: wrong, step: 0, at: dueAfter(0, now) })
   for (const index of after) {
     if (!before.includes(index)) next.set(index, { i: index, step: 0, at: dueAfter(0, now) })
   }

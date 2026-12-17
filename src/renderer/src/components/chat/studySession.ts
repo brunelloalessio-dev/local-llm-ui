@@ -4,9 +4,9 @@
  */
 import { useSyncExternalStore } from 'react'
 
-/** A request to show one answer's cards. `nonce` changes every time, so the same choice opens again. */
 /** Which cards to open: the whole deck, the missed ones, or the ones due today. */
 export type StudyScope = 'all' | 'missed' | 'due'
+/** A request to show one answer's cards. `nonce` changes every time, so the same choice opens again. */
 type OpenStudy = { messageId: string; scope: StudyScope; nonce: number }
 
 let open: OpenStudy | null = null

@@ -116,7 +116,7 @@ export const OPERATIONS = {
   segnaStudio: {
     metodo: 'POST',
     percorso: '/api/conversations/studio',
-    corpo: fields('conversationId', 'messageId', 'mancate')
+    corpo: fields('conversationId', 'messageId', 'mancate', 'sbagliata')
   },
   leggiRepo: { metodo: 'GET', percorso: '/api/coding/repo', corpo: nothing },
   creaChatCoding: { metodo: 'POST', percorso: '/api/coding/chat', corpo: fields('repoId') },

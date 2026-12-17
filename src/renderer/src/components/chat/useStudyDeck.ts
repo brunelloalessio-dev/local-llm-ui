@@ -49,12 +49,13 @@ export function useStudyDeck(message: UiMessage) {
    * Remembers the cards still to review, on the message.
    *
    * @param next - their indexes
+   * @param wrong - the card just answered wrong, if that is what happened
    */
-  function remember(next: number[]) {
+  function remember(next: number[], wrong?: number) {
     setKept(next)
     const chatId = conversation?.id
     if (!chatId) return
-    void window.lume.segnaStudio(chatId, message.id, next.join(','))
+    void window.lume.segnaStudio(chatId, message.id, next.join(','), wrong === undefined ? '' : String(wrong))
   }
 
   /**
@@ -65,7 +66,7 @@ export function useStudyDeck(message: UiMessage) {
   function answer(knew: boolean) {
     const index = deck[at]
     if (!knew) setRoundMissed((list) => [...list, index])
-    remember(knew ? kept.filter((item) => item !== index) : [...new Set([...kept, index])])
+    remember(knew ? kept.filter((item) => item !== index) : [...new Set([...kept, index])], knew ? undefined : index)
     setShown(false)
     setAt((value) => value + 1)
   }

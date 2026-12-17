@@ -34,6 +34,17 @@ test('a card that was never scheduled is left alone, and only the due ones are l
   assert.deepEqual(dueCards(undefined, 500), [])
 })
 
+test('a card missed again, or missed before this version, restarts at one day', () => {
+  const late = [{ i: 1, step: 0, at: 10 }]
+  assert.deepEqual(nextSchedule(late, [1], [1], 5 * DAY, 1), [{ i: 1, step: 0, at: 6 * DAY }])
+  assert.deepEqual(nextSchedule([], [3], [3], 0, 3), [{ i: 3, step: 0, at: DAY }])
+  // Another card answered: the one not looked at is not moved.
+  assert.deepEqual(nextSchedule(late, [1, 2], [1, 2], 5 * DAY, 2), [
+    { i: 1, step: 0, at: 10 },
+    { i: 2, step: 0, at: 6 * DAY }
+  ])
+})
+
 test('a saved schedule is read back without bad entries', () => {
   const read = studyDueFrom(
     [

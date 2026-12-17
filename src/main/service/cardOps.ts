@@ -52,7 +52,12 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
     },
 
     segnaStudio: (body, caller) => {
-      const ok = markStudy(boundedText(body.conversationId, 80), boundedText(body.messageId, 80), body.mancate)
+      const ok = markStudy(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.mancate,
+        body.sbagliata
+      )
       return { ok, state: snapshot(caller) }
     },
 
