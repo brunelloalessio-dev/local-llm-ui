@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Il tuo anno con Fioca:** una finestra con i numeri dell'anno (chat, messaggi, risposte, giorno più pieno, modello più usato), calcolati sul computer senza testo. Si apre da sola una volta dal 26 al 31 dicembre; in Impostazioni › Dati, «Mostra il tuo anno» la riapre.
 - **Importa strumenti da Claude Desktop o Cursor:** in Impostazioni › Strumenti, «Importa da Claude Desktop o Cursor…» legge il loro file e mostra i programmi da spuntare. Quelli che chiedono una chiave o sono in rete restano fuori, col motivo; niente si accende da solo e ogni uso chiede ancora il sì.
 - **Dettatura ripulita:** dopo aver dettato compare «Sistema»: toglie le esitazioni e mette la punteggiatura con il modello di sempre, mostra il testo prima e dopo, e cambia il campo solo se lo accetti.
 - **Porta qui le chat di ChatGPT e Claude:** in Impostazioni › Dati, «Importa…» legge lo zip esportato (o il file conversations.json) e mette le chat nel progetto «Importate», dove le cerchi come le altre, con le loro date. Si legge tutto sul computer, solo dalla finestra; le chat già importate non si ripetono, e quelle più vecchie dei giorni in cui Fioca tiene le chat restano fuori, e te lo dice.
