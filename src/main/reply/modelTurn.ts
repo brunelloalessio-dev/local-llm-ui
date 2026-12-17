@@ -44,6 +44,7 @@ import { remindersBlock } from './remindersCall'
 import { withoutCalendar } from '../../shared/calendar'
 import { withoutPlanText } from '../../shared/plan'
 import { roundsOf, runCodingOne, setUpCoding } from './codingTurn'
+import { speedOf } from '../../shared/speed'
 import { startLive, type Live } from './live'
 import { replyTools } from './toolList'
 
@@ -380,6 +381,8 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.draft.content = withoutPlanText(live.draft.content)
   markUnwrittenClaim(live)
   markUncheckedFigures(live)
+  const speed = result.timing && speedOf(result.timing.tokens, result.timing.genMs, result.timing.loadMs)
+  if (speed) live.draft.speed = speed
   live.conversation.transcript.push({
     role: 'assistant',
     content: withoutPlanText(result.content),

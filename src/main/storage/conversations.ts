@@ -414,6 +414,7 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     traces: picked.traces,
     plan: picked.plan,
     ragionato: picked.ragionato,
+    speed: undefined,
     error: picked.error,
     modello: picked.modello,
     translatedTo: picked.translatedTo,

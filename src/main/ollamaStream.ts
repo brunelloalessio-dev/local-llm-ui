@@ -5,7 +5,7 @@ import { turnText } from '../shared/context'
 import { ollamaKeepAlive } from '../shared/modelStay'
 import type { OllamaMessage, Settings } from '../shared/types'
 import { computerTexts } from './language'
-import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
+import type { StreamHandlers, StreamResult, StreamTiming, ToolDef } from './ollama'
 
 /** A tool call being assembled from the stream; `raw` collects argument fragments. */
 type AccCall = {
@@ -22,6 +22,10 @@ type StreamChunk = {
   done?: boolean
   prompt_eval_count?: number
   eval_count?: number
+  /** Nanoseconds spent writing the tokens. */
+  eval_duration?: number
+  /** Nanoseconds spent loading the model. */
+  load_duration?: number
 }
 
 /** What a stream has produced so far. */
@@ -30,6 +34,7 @@ type StreamAccum = {
   thinking: string
   calls: AccCall[]
   token?: number
+  timing?: StreamTiming
 }
 
 /**
@@ -337,6 +342,13 @@ function consumeStreamLine(line: string, acc: StreamAccum, handlers: StreamHandl
   }
   if (obj.message?.tool_calls) mergeToolCalls(acc.calls, obj.message.tool_calls)
   if (obj.done && obj.prompt_eval_count) acc.token = obj.prompt_eval_count + (obj.eval_count || 0)
+  if (obj.done && obj.eval_count && obj.eval_duration) {
+    acc.timing = {
+      tokens: obj.eval_count,
+      genMs: obj.eval_duration / 1e6,
+      loadMs: (obj.load_duration || 0) / 1e6
+    }
+  }
 }
 
 /**
@@ -365,6 +377,7 @@ async function readOllamaStream(body: ReadableStream<Uint8Array>, handlers: Stre
     content: acc.content,
     thinking: acc.thinking,
     token: acc.token,
+    timing: acc.timing,
     toolCalls: acc.calls
       .filter((call) => call.name)
       .map((call) => ({

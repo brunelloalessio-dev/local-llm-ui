@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **La velocità della risposta:** aprendo i passi sopra una risposta (con Ollama) c'è una riga come «12 parole al secondo · caricato in 8 s», per capire se è lento il modello o il caricamento.
 - **Comandi con «/»:** scrivendo «/» nel messaggio, sotto le tue istruzioni, ci sono /nuova, /web, /ragiona, /piano, /riassumi-chat e /modello. Agiscono sulla chat, non vanno al modello, e un'istruzione tua con lo stesso nome vince.
 - **Il numero del contesto si può cliccare:** un foglietto dice quanto prendono istruzioni e strumenti, quanto la chat e quanto resta, e da quando Fioca propone di riassumere.
 - **Intestazioni in più per il server in formato OpenAI** (Impostazioni › Modello): per proxy e server che le chiedono, una per riga come «Nome: valore». Restano sul computer che fa da server, cifrate, e non vanno agli altri dispositivi.

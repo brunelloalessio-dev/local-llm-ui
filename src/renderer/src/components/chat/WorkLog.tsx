@@ -69,6 +69,11 @@ export function WorkLog({ shown, running }: { shown: UiMessage; running: boolean
                   {traces.map((trace) => (
                     <Trace key={trace.id} trace={trace} />
                   ))}
+                  {shown.speed && (
+                    <p className="text-xs leading-5 text-white/70">
+                      {work.velocita(shown.speed.perSecond, shown.speed.loadSeconds)}
+                    </p>
+                  )}
                 </div>
               </details>
             )

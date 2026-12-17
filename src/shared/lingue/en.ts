@@ -105,7 +105,14 @@ export const en: Testi = {
      * Line above an answer.
      * @param secondi Time spent reasoning.
      */
-    ragionato: (secondi: number) => `Thought for ${secondi} s`
+    ragionato: (secondi: number) => `Thought for ${secondi} s`,
+    /**
+     * Speed of the answer, inside the steps.
+     * @param parole Words written each second.
+     * @param caricamento Seconds the model took to load; 0 when it was already in memory.
+     */
+    velocita: (parole: number, caricamento: number) =>
+      `${parole} ${parole === 1 ? 'word' : 'words'} per second${caricamento ? ` · loaded in ${caricamento} s` : ''}`
   },
   impostazioni,
   telefono,

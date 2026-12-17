@@ -1,5 +1,6 @@
 import { attachmentsOf } from './attachments'
 import { readUnchecked } from './answerCheck'
+import { cleanSpeed } from './speed'
 import { readChatTag } from './chatTag'
 import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
@@ -116,6 +117,7 @@ function uiMessage(value: unknown): UiMessage | null {
     traces: Array.isArray(row.traces) ? row.traces.slice(0, 40) : undefined,
     plan: cleanPlan(row.plan),
     ragionato: seconds(row.ragionato),
+    speed: cleanSpeed(row.speed),
     error: typeof row.error === 'string' ? row.error.slice(0, 2000) : undefined,
     paused: row.paused === 'stopped' || row.paused === 'limit' || row.paused === 'error' ? row.paused : undefined,
     seguiti: Array.isArray(row.seguiti)

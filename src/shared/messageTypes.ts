@@ -13,6 +13,7 @@ import type { McpAsk } from './mcp'
 import type { ReplyPlan } from './plan'
 import type { FeedbackReason } from './feedback'
 import type { Attachment } from './types'
+import type { ReplySpeed } from './speed'
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
@@ -62,6 +63,8 @@ export type UiMessage = {
   plan?: ReplyPlan
   /** Seconds spent reasoning, for the line above the answer. */
   ragionato?: number
+  /** How fast the last round was written, shown inside the steps. */
+  speed?: ReplySpeed
   error?: string
   /** The answer was cut short and can be carried on: by Stop, by the limit of rounds, or by an error. */
   paused?: 'stopped' | 'limit' | 'error'

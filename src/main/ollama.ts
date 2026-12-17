@@ -37,6 +37,9 @@ export type StreamHandlers = {
   signal: AbortSignal
 }
 
+/** What the server timed for one round, in milliseconds. */
+export type StreamTiming = { tokens: number; genMs: number; loadMs: number }
+
 /** A finished streamed answer. */
 export type StreamResult = {
   content: string
@@ -44,6 +47,8 @@ export type StreamResult = {
   toolCalls: OllamaToolCall[]
   /** Tokens of question and answer, if the server counts them. */
   token?: number
+  /** What the server timed, when it does (Ollama): for the speed under the answer. */
+  timing?: StreamTiming
   /** How long the server took, in milliseconds. */
   ms?: number
 }
