@@ -13,6 +13,13 @@ export const dataCare = {
   /** @param size The space freed, already written. */
   spaceDone: (size: string) => `Liberati ${size}.`,
   spaceButton: 'Libera',
+  diskTitle: 'Spazio sul disco',
+  diskNote: 'Quanto ne resta dove stanno le chat e le copie. Sotto i 5 GB Fioca avvisa, con una notifica al giorno.',
+  /** @param size The free space, already written. */
+  diskFree: (size: string) => `Liberi: ${size}.`,
+  /** @param size The free space, already written. */
+  diskLow: (size: string) => `Quasi pieno: restano ${size}. Libera spazio o sposta le copie.`,
+  diskUnknown: 'Non riesco a leggere lo spazio.',
   indexTitle: 'Rifai l’indice di ricerca',
   indexNote:
     'Fa dimenticare i numeri della ricerca per significato: alla prossima ricerca si rifanno per tutte le chat, anche per i documenti allegati a quelle vecchie. La prima volta è lenta.',

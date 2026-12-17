@@ -40,6 +40,8 @@ export type ListApi = {
     scan: () => Promise<{ files: number; bytes: number }>
     clean: () => Promise<{ files: number; bytes: number }>
   }
+  /** Only the window: free space on the disk of the chats and their copies, and whether it is low. */
+  diskSpace?: () => Promise<{ free: number | null; low: boolean }>
   /** Only the window: forgets the search-by-meaning numbers, so they are made again at the next search. */
   rebuildSearchIndex?: () => Promise<boolean>
 }

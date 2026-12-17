@@ -422,3 +422,9 @@ export const MEETING_ORPHAN_AGE_MS = 24 * 60 * 60 * 1000
 /** Numbers and dates listed under an answer as not found in its document, and the longest of each. */
 export const UNCHECKED_FIGURES_MAX = 6
 export const UNCHECKED_FIGURE_CHARS = 40
+
+/** Free space on the disk holding the chats and their copies under which Fioca warns, in bytes (5 GB). */
+export const DISK_LOW_BYTES = 5 * 1024 ** 3
+
+/** The least time between two disk-space notifications, in milliseconds. */
+export const DISK_NOTICE_EVERY_MS = 24 * 60 * 60 * 1000

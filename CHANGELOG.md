@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## 2.19.0 — 2026-12-17
 
 - **IBAN, partita IVA e codice fiscale:** il modello li fa controllare al programma, con le cifre di controllo: dice se sono scritti bene o dov’è l’errore. Non cerca niente in rete e non salva niente; «valido» non vuol dire che il conto o la persona esistano.
+- **Disco quasi pieno:** in Impostazioni › Dati una riga dice quanto spazio resta dove stanno le chat e le copie; sotto i 5 GB compare l’avviso e arriva una notifica, una al giorno al massimo. Mac e Windows.
 
 ## 2.18.0 — 2026-12-16
 

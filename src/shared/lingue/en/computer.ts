@@ -7,6 +7,7 @@ export const computer: Testi['computer'] = {
   replyReady: 'Your answer is ready.',
   timerRang: (text: string) => (text ? `⏰ Timer is up: ${text}` : '⏰ The timer is up.'),
   copyUnreadable: 'The last copy of the chats does not open. See Settings › Data.',
+  diskLow: 'The disk is nearly full: chats and copies may fail to save. See Settings › Data.',
   photoTitle: 'Photo',
   shortcutTaken: (keys: string) => `The keys ${keys} already belong to another app: the previous shortcut stays.`,
   menu: {

@@ -8,6 +8,7 @@ export const computer = {
   replyReady: 'La risposta è pronta.',
   timerRang: (text: string) => (text ? `⏰ Timer scaduto: ${text}` : '⏰ Il timer è scaduto.'),
   copyUnreadable: 'L’ultima copia delle chat non si apre. Guarda in Impostazioni › Dati.',
+  diskLow: 'Il disco è quasi pieno: chat e copie rischiano di non salvarsi. Guarda in Impostazioni › Dati.',
   // Notification when the keys chosen for the quick window belong to another app.
   shortcutTaken: (keys: string) => `Le scorciatoie ${keys} sono già usate da un’altra app: resta quella di prima.`,
   menu: {

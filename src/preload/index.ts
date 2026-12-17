@@ -149,6 +149,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     scan: (): Promise<{ files: number; bytes: number }> => ipcRenderer.invoke('temp:scan'),
     clean: (): Promise<{ files: number; bytes: number }> => ipcRenderer.invoke('temp:clean')
   },
+  diskSpace: (): Promise<{ free: number | null; low: boolean }> => ipcRenderer.invoke('disk:space'),
   rebuildSearchIndex: (): Promise<boolean> => ipcRenderer.invoke('search:reindex'),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open', url),
   remoteInfo: (): Promise<RemoteInfo> => ipcRenderer.invoke('remote:info'),

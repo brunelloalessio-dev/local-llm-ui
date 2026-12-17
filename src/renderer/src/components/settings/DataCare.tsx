@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
 import { sizeLabel } from '../../../../shared/health'
+import { formatSize } from '../../../../shared/modelSize'
 import { SettingRow } from './SettingRow'
 import { SettingsGroup } from './SettingsGroup'
 
@@ -11,12 +12,15 @@ import { SettingsGroup } from './SettingsGroup'
  * @returns the group, or nothing on the phone
  */
 export function DataCare() {
-  const words = useLanguage().testi.dataCare
+  const { lingua, testi } = useLanguage()
+  const words = testi.dataCare
+  const decimal = lingua === 'it' ? ',' : '.'
   const clean = window.lume.cleanTemp
   const rebuild = window.lume.rebuildSearchIndex
   const [space, setSpace] = useState('')
   const [found, setFound] = useState(0)
   const [indexNote, setIndexNote] = useState('')
+  const [disk, setDisk] = useState('')
 
   useEffect(() => {
     if (!clean) return
@@ -25,6 +29,13 @@ export function DataCare() {
       setSpace(report.files ? words.spaceFound(sizeLabel(report.bytes), report.files) : words.spaceNothing)
     })
   }, [clean, words])
+
+  useEffect(() => {
+    void window.lume.diskSpace?.().then(({ free, low }) => {
+      if (free === null) setDisk(words.diskUnknown)
+      else setDisk(low ? words.diskLow(formatSize(free, decimal)) : words.diskFree(formatSize(free, decimal)))
+    })
+  }, [words, decimal])
 
   if (!clean || !rebuild) return null
 
@@ -43,6 +54,11 @@ export function DataCare() {
 
   return (
     <SettingsGroup>
+      {disk ? (
+        <SettingRow name={words.diskTitle} note={`${words.diskNote} ${disk}`}>
+          {null}
+        </SettingRow>
+      ) : null}
       <SettingRow name={words.spaceTitle} note={space ? `${words.spaceNote} ${space}` : words.spaceNote}>
         <button type="button" disabled={found === 0} onClick={() => void free()} className="btn btn-outline">
           {words.spaceButton}
