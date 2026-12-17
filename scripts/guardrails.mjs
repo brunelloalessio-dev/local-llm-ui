@@ -2,6 +2,7 @@
 // repository, and the Claude Code hook runs it on the file just written.
 // Idea taken from Truck Track, same author.
 import { designBreaks } from './designRules.mjs'
+import { habitWarnings } from './habitRules.mjs'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -265,7 +266,7 @@ export function warnings(file, source) {
     (item) =>
       `${file}: una funzione di ${item.lines} righe (circa riga ${item.line}), sopra le ${MAX_FUNCTION_LINES}: va divisa`
   )
-  return [...long, ...looseValues(file, source)]
+  return [...long, ...looseValues(file, source), ...habitWarnings(file, codeLines(source, file))]
 }
 
 // Values that have a token (see .claude/skills/grafica/SKILL.md): written by hand they drift apart.
