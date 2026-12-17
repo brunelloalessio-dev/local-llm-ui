@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Meteo, promemoria e chat passate più affidabili:** il modello di tutti i giorni a volte sbagliava a chiamare questi strumenti e la risposta si fermava; ora gli esempi che legge sono scritti in un altro modo e nella prova li chiama giusti tutte le volte (28 domande su 28).
 - **Scorciatoie:** l'elenco che si apre con «?» ora mostra anche **⌘N** (nuova chat) e **⌘,** (Impostazioni), e dice che **Esc** ferma la risposta.
 - **Prepariamo Fioca:** un solo tasto evidenziato, la prima cosa da sistemare; «Comincia a scrivere» si evidenzia quando è tutto a posto.
 

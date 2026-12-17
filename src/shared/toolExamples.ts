@@ -2,32 +2,36 @@
 // models imitate an example better than they follow a rule. Logic only, with no Electron and no DOM.
 // ! The examples are fixed texts, with fixed dates: a description that changes makes Ollama reread the chat.
 // ! They must not repeat the questions of the tool trial (`test/toolTrial/cases.ts`), or it measures nothing.
+// ! Never write a call as `meteo({...})`: gemma4 copies the bracket into its own call, names the tool
+// ! «meteo(» and Ollama refuses it (17/12/2026: 12 broken calls out of 12; written «chiama meteo con», 12 right).
 
 /** The example of each tool, as the model reads it: the request, then the call. */
 export const TOOL_EXAMPLES: Record<string, string> = {
-  calcola: '«Sconto del 30% su 89,90 euro» → calcola({"espressione": "89.90*0.70"})',
-  converti: '«5 piedi in metri» → converti({"valore": 5, "da": "piedi", "a": "m"})',
-  calcola_data: '«Che giorno è il 15 agosto 2027?» → calcola_data({"operazione": "giorno", "data": "2027-08-15"})',
-  controlla_formato: '«Va bene questo CSV? a;b / 1;2;3» → controlla_formato({"tipo": "csv", "testo": "a;b\\n1;2;3"})',
-  leggi_calendario: '«Cosa ho oggi?» → leggi_calendario({"da_giorno": 0, "a_giorno": 0})',
-  leggi_promemoria: '«Cosa è in ritardo?» → leggi_promemoria({"quando": "in_ritardo"})',
+  calcola: '«Sconto del 30% su 89,90 euro» → chiama calcola con {"espressione": "89.90*0.70"}',
+  converti: '«5 piedi in metri» → chiama converti con {"valore": 5, "da": "piedi", "a": "m"}',
+  calcola_data:
+    '«Che giorno è il 15 agosto 2027?» → chiama calcola_data con {"operazione": "giorno", "data": "2027-08-15"}',
+  controlla_formato:
+    '«Va bene questo CSV? a;b / 1;2;3» → chiama controlla_formato con {"tipo": "csv", "testo": "a;b\\n1;2;3"}',
+  leggi_calendario: '«Cosa ho oggi?» → chiama leggi_calendario con {"da_giorno": 0, "a_giorno": 0}',
+  leggi_promemoria: '«Cosa è in ritardo?» → chiama leggi_promemoria con {"quando": "in_ritardo"}',
   proponi_evento:
-    '«Mettimi il dentista lunedì 11 gennaio alle 9:30» → proponi_evento({"titolo": "Dentista", "inizio": "2027-01-11 09:30"})',
+    '«Mettimi il dentista lunedì 11 gennaio alle 9:30» → chiama proponi_evento con {"titolo": "Dentista", "inizio": "2027-01-11 09:30"}',
   proponi_promemoria:
-    '«Ricordami di chiamare Luca il 20 gennaio alle 15» → proponi_promemoria({"titolo": "Chiamare Luca", "quando": "2027-01-20 15:00"})',
-  imposta_timer: '«Avvisami tra mezz’ora di uscire» → imposta_timer({"minuti": 30, "testo": "Uscire"})',
-  proponi_memoria: '«Ricordati che ho due gatti» → proponi_memoria({"aggiungi": ["Ha due gatti"]})',
+    '«Ricordami di chiamare Luca il 20 gennaio alle 15» → chiama proponi_promemoria con {"titolo": "Chiamare Luca", "quando": "2027-01-20 15:00"}',
+  imposta_timer: '«Avvisami tra mezz’ora di uscire» → chiama imposta_timer con {"minuti": 30, "testo": "Uscire"}',
+  proponi_memoria: '«Ricordati che ho due gatti» → chiama proponi_memoria con {"aggiungi": ["Ha due gatti"]}',
   proponi_automazione:
-    '«Ogni sera alle 21 proponimi una ricetta» → proponi_automazione({"richiesta": "Proponimi una ricetta per domani", "ora": "21:00"})',
-  web_search: '«Prezzo del gasolio oggi» → web_search({"query": "prezzo gasolio oggi", "timelimit": "d"})',
-  fetch_page: '«Riassumi https://esempio.it/articolo» → fetch_page({"url": "https://esempio.it/articolo"})',
-  meteo: '«Nevica a Cortina nel weekend?» → meteo({"luogo": "Cortina d’Ampezzo", "giorni": 7})',
-  cambio_valuta: '«Quanti franchi sono 250 euro?» → cambio_valuta({"importo": 250, "da": "EUR", "a": "CHF"})',
-  wikipedia: '«Chi ha scritto I promessi sposi?» → wikipedia({"voce": "I promessi sposi"})',
-  cerca_ricordi: '«Che regalo avevamo scelto per Anna?» → cerca_ricordi({"query": "regalo Anna"})',
-  cerca_documenti: '«Quanto è la franchigia per il furto?» → cerca_documenti({"query": "franchigia furto"})',
+    '«Ogni sera alle 21 proponimi una ricetta» → chiama proponi_automazione con {"richiesta": "Proponimi una ricetta per domani", "ora": "21:00"}',
+  web_search: '«Prezzo del gasolio oggi» → chiama web_search con {"query": "prezzo gasolio oggi", "timelimit": "d"}',
+  fetch_page: '«Riassumi https://esempio.it/articolo» → chiama fetch_page con {"url": "https://esempio.it/articolo"}',
+  meteo: '«Nevica a Cortina nel weekend?» → chiama meteo con {"luogo": "Cortina d’Ampezzo", "giorni": 7}',
+  cambio_valuta: '«Quanti franchi sono 250 euro?» → chiama cambio_valuta con {"importo": 250, "da": "EUR", "a": "CHF"}',
+  wikipedia: '«Chi ha scritto I promessi sposi?» → chiama wikipedia con {"voce": "I promessi sposi"}',
+  cerca_ricordi: '«Che regalo avevamo scelto per Anna?» → chiama cerca_ricordi con {"query": "regalo Anna"}',
+  cerca_documenti: '«Quanto è la franchigia per il furto?» → chiama cerca_documenti con {"query": "franchigia furto"}',
   somma_colonne:
-    '«Quanto ho speso di gasolio?» → somma_colonne({"colonna": "Importo", "operazione": "somma", "contiene": "gasolio"})',
+    '«Quanto ho speso di gasolio?» → chiama somma_colonne con {"colonna": "Importo", "operazione": "somma", "contiene": "gasolio"}',
   segui_procedura:
     'una richiesta con parole diverse dal nome vale lo stesso: «sistemiamo le fatture» corrisponde a una procedura «Registro fatture».'
 }
@@ -47,7 +51,7 @@ const TOOL_NOTES: Record<string, string> = {
  * @param name - the tool
  * @param description - its description
  * @returns the description to hand to the model
- * @example withExample('calcola', 'Fa un calcolo.') // 'Fa un calcolo. Esempio: «Sconto del 30%…» → calcola(…)'
+ * @example withExample('calcola', 'Fa un calcolo.') // 'Fa un calcolo. Esempio: «Sconto del 30%…» → chiama calcola con {…}'
  */
 export function withExample(name: string, description: string): string {
   const note = TOOL_NOTES[name]
