@@ -66,7 +66,12 @@ export function ShortcutsDialog() {
                 </div>
               ))}
           </dl>
-          <button type="button" autoFocus onClick={() => setOpen(false)} className="btn btn-lg press mt-4 w-full">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => setOpen(false)}
+            className="btn btn-outline btn-lg press mt-4 w-full"
+          >
             {labels.chiudi}
           </button>
         </div>
