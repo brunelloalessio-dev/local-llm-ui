@@ -135,7 +135,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 
 ## Regole che non si vedono dal codice
 
-- **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Nel codice `solo Mac` e `SERVER_ONLY_FIELDS` vogliono dire «solo il computer che fa da server».
+- **Vale per Mac e Windows.** Un percorso, un comando di sistema o un testo con «Mac» va pensato per tutti e due. Il commit di una funzione nuova dice cosa fa su Windows (anche «non c'è»). Nel codice `solo Mac` e `SERVER_ONLY_FIELDS` vogliono dire «solo il computer che fa da server».
 - **Le chat vere non si toccano.** Stanno in `~/Library/Application Support/Lume/` (su Windows `%APPDATA%\Lume`). Per provare si usa `npm run prova` (chat inventate) o `npm run dev`; a mano, `LUME_DATI=<cartella> LUME_PORTA=<porta>`.
 - **Non cambiare `num_ctx` tra una richiesta e l'altra** (risposta, titolo, suggerimenti, compattazione): Ollama ricarica il modello, circa 16 GB.
 - **Niente cose che cambiano nel prompt di sistema** (l'ora, contatori): Ollama rileggerebbe tutta la chat. L'ora va in coda al messaggio.
