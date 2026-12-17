@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Scorciatoie:** l'elenco che si apre con «?» ora mostra anche **⌘N** (nuova chat) e **⌘,** (Impostazioni), e dice che **Esc** ferma la risposta.
+- **Prepariamo Fioca:** un solo tasto evidenziato, la prima cosa da sistemare; «Comincia a scrivere» si evidenzia quando è tutto a posto.
+
 ## 2.19.1 — 2026-12-17
 
 - **Tasti sul link incollato:** con il Web acceso, se nel campo del messaggio c’è solo un indirizzo, sopra compaiono **Riassumi** e **Punti chiave**. Un clic manda la domanda con il link.
