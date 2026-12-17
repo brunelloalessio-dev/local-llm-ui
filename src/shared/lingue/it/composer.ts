@@ -78,6 +78,13 @@ export const casella = {
   /** The same line in a coding chat, which never searches the web. */
   comeSiScriveCodice: 'Invio invia, Maiusc+Invio va a capo',
   /** The button under an attached document, and the request it sends. */
+  linkAction: {
+    summary: { button: 'Riassumi', request: (link: string) => `Riassumi questa pagina in poche righe: ${link}` },
+    keyPoints: {
+      button: 'Punti chiave',
+      request: (link: string) => `Dammi i punti chiave di questa pagina, in un elenco breve: ${link}`
+    }
+  },
   documentAction: {
     sum: { button: 'Somma', request: 'Somma gli importi di questo documento e dimmi il totale.' },
     dates: {

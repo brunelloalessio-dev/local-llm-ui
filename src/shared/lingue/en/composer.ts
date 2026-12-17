@@ -77,6 +77,13 @@ export const casella: Testi['casella'] = {
   contesto: (percento: number) => `context ${percento}%`,
   comeSiScrive: 'web searches go out to the internet · Enter sends, Shift+Enter for a new line',
   comeSiScriveCodice: 'Enter sends, Shift+Enter for a new line',
+  linkAction: {
+    summary: { button: 'Summarise', request: (link) => `Summarise this page in a few lines: ${link}` },
+    keyPoints: {
+      button: 'Key points',
+      request: (link) => `Give me the key points of this page, in a short list: ${link}`
+    }
+  },
   documentAction: {
     sum: { button: 'Add up', request: 'Add up the amounts in this document and tell me the total.' },
     dates: {
