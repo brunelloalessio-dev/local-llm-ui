@@ -23,7 +23,6 @@ export function parseExtraHeaders(text: string): Record<string, string> {
     const value = line.slice(colon + 1).trim()
     if (!/^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/.test(name)) continue
     if (FORBIDDEN.has(name.toLowerCase())) continue
-    // eslint-disable-next-line no-control-regex
     if (!value || /[\u0000-\u001f\u007f]/.test(value)) continue
     headers[name] = value
   }
