@@ -104,6 +104,7 @@ function uiMessage(value: unknown): UiMessage | null {
   return {
     id: row.id.slice(0, 80),
     role: row.role,
+    at: typeof row.at === 'number' && Number.isFinite(row.at) && row.at > 0 ? Math.round(row.at) : undefined,
     content: cutText(row.content, 200_000),
     image,
     images: Array.isArray(row.images)

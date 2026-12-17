@@ -6,6 +6,7 @@ import { useLanguage } from '../../language'
 import { useChatCommands } from './conversation'
 import { DocumentViewer, type AttachmentPlace } from '../viewer/DocumentViewer'
 import { PhotoViewer } from '../viewer/PhotoViewer'
+import { MessageTime } from './MessageTime'
 
 /**
  * The bubble of a message written by the person, with its photos, documents and the edit button.
@@ -23,7 +24,7 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
   const [photo, setPhoto] = useState('')
   const [opened, setOpened] = useState<AttachmentPlace | null>(null)
   return (
-    <div className="msg-in flex flex-col items-end gap-1">
+    <div className="msg-in group/user flex flex-col items-end gap-1">
       <div
         data-bolla
         className="selezionabile max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-overlay px-4 py-3 text-base leading-7 md:text-ui"
@@ -65,6 +66,10 @@ export function UserBubble({ message, canEdit }: { message: UiMessage; canEdit: 
         )}
         {message.content}
       </div>
+      <MessageTime
+        at={message.at}
+        className="px-2 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/user:opacity-100"
+      />
       {canEdit && (
         <button
           type="button"

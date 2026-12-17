@@ -92,6 +92,7 @@ export function prepareTurn(
   const userMessage: UiMessage = {
     id: request.userId,
     role: 'user',
+    at: Date.now(),
     content: text,
     ...withPhotos(sentPhotos),
     ...withAttachments(withTakenBack(conversation.id, documents)),
@@ -100,6 +101,7 @@ export function prepareTurn(
   const draft: UiMessage = {
     id: request.assistantId,
     role: 'assistant',
+    at: Date.now(),
     content: '',
     traces: [],
     modello: request.model,

@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **L'ora sui messaggi:** passando sopra un messaggio tuo compare l'ora in cui l'hai scritto; sotto ogni risposta l'ora sta in fondo alla riga dei tasti. Quando cambia il giorno c'è una riga «Ieri», «lunedì 14». Sul telefono l'ora si vede sempre. Le chat scritte prima non hanno ora.
 - **La velocità della risposta:** aprendo i passi sopra una risposta (con Ollama) c'è una riga come «12 parole al secondo · caricato in 8 s», per capire se è lento il modello o il caricamento.
 - **Comandi con «/»:** scrivendo «/» nel messaggio, sotto le tue istruzioni, ci sono /nuova, /web, /ragiona, /piano, /riassumi-chat e /modello. Agiscono sulla chat, non vanno al modello, e un'istruzione tua con lo stesso nome vince.
 - **Il numero del contesto si può cliccare:** un foglietto dice quanto prendono istruzioni e strumenti, quanto la chat e quanto resta, e da quando Fioca propone di riassumere.

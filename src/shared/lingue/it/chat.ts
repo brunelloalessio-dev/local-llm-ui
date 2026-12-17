@@ -2,6 +2,8 @@
 export const chat = {
   /** The «⋯» above a chat. */
   moreActions: 'Altre azioni',
+  /** The heading between two days of a chat. */
+  dayWords: { today: 'Oggi', yesterday: 'Ieri' },
   /** The list under a new chat. */
   today: { title: 'Oggi', more: (count: number) => (count === 1 ? 'e un altro' : `e altri ${count}`) },
   /** @param list numeri e date, separati da un punto */

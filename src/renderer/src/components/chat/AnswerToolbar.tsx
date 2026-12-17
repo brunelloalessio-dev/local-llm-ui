@@ -1,6 +1,7 @@
 import { readAloud } from '../../readAloud'
 import { copyText } from './share'
 import { moreItems } from './moreItems'
+import { MessageTime } from './MessageTime'
 import { RetryMenu } from './RetryMenu'
 import { RewriteChips } from './RewriteChips'
 import { TOOL, ToolbarMenu } from './ToolbarMenu'
@@ -57,6 +58,7 @@ export function AnswerToolbar() {
       {canRetry && <RetryMenu />}
       {!phone && canRetry && latest && <RewriteChips />}
       <ToolbarMenu label={shared || labels.more} items={others} />
+      <MessageTime at={view.message.at} className="ml-auto px-2" />
     </div>
   )
 }

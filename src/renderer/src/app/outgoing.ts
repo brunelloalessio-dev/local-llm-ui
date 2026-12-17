@@ -109,6 +109,7 @@ export function withOutgoing(current: PersistedState | null, turn: OutgoingTurn)
               {
                 id: turn.userId,
                 role: 'user' as const,
+                at: Date.now(),
                 content: turn.content,
                 ...withPhotos(turn.attached),
                 ...withAttachments(turn.docs),
@@ -117,6 +118,7 @@ export function withOutgoing(current: PersistedState | null, turn: OutgoingTurn)
               {
                 id: turn.assistantId,
                 role: 'assistant' as const,
+                at: Date.now(),
                 content: '',
                 traces: [],
                 modello: turn.model,

@@ -48,6 +48,8 @@ export type ReplyVersion = {
 export type UiMessage = {
   id: string
   role: 'user' | 'assistant'
+  /** When it was sent, in milliseconds since 1970. Missing on messages written before it was kept. */
+  at?: number
   content: string
   /** JPEG or PNG as a data URL, already shrunk. The first of `images`, kept for chats saved earlier. */
   image?: string
