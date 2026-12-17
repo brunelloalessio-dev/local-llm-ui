@@ -8,6 +8,7 @@ import { DataExport } from './DataExport'
 import { ErrorLog } from './ErrorLog'
 import { HealthBlock } from './HealthBlock'
 import { UsageStats } from './UsageStats'
+import { YearOpen } from './YearOpen'
 import { SettingRow } from './SettingRow'
 import { SettingsBlock } from './SettingsBlock'
 import { SettingsGroup } from './SettingsGroup'
@@ -61,6 +62,7 @@ export function DataTab() {
       <SettingsGroup title={t.titoli.stato}>
         <HealthBlock />
         <UsageStats />
+        <YearOpen />
         <ErrorLog />
       </SettingsGroup>
     </TabPanel>

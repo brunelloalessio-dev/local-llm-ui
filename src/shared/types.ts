@@ -20,6 +20,7 @@ import type { TrashedChat, TrashLine } from './trash'
 import type { SetupApi } from './setupTypes'
 import type { VoiceApi } from './voiceApi'
 import type { UsageSummary } from './usageStats'
+import type { YearSummary } from './yearSummary'
 import type { ChatTag } from './chatTag'
 import type { NoteChange } from './noteCleanup'
 export type { Settings } from './settingsType'
@@ -430,6 +431,8 @@ export type LumeApi = CardApi &
     cercaPerSignificato: (
       query: string
     ) => Promise<{ ids: string[] } | { off: 'missing-model' | 'not-here' | 'failed' }>
+    /** The counts of the year, from the chats on the computer: only numbers. */
+    leggiAnno: () => Promise<YearSummary>
     leggiUso: () => Promise<UsageSummary>
     /** Forgets the numbers of that summary. */
     azzeraUso: () => Promise<UsageSummary>

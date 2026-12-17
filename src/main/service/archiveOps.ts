@@ -6,7 +6,8 @@ import { computerTexts, languageMayHaveChanged } from '../language'
 import { clearErrors, recentErrors } from '../errorLog'
 import { healthReport } from '../health'
 import { clearUsage, usageSummary } from '../usageStats'
-import { exportArchiveForCopy, getSettings, importArchive, notebookFile } from '../store'
+import { exportArchiveForCopy, getSettings, importArchive, notebookFile, sortedConversations } from '../store'
+import { currentYear, yearSummary } from '../../shared/yearSummary'
 import { documentListsOf } from '../projectDocuments'
 import { searchByMeaning } from '../semanticSearch'
 import { snapshot, type Handler } from './common'
@@ -23,6 +24,7 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
     // Only the window forgets the errors, like the numbers of the models.
     svuotaRegistroErrori: (_body, caller) => (caller.remoto ? recentErrors() : clearErrors()),
     leggiSalute: () => healthReport(),
+    leggiAnno: () => yearSummary(sortedConversations(), currentYear(), getSettings().retentionDays),
     leggiUso: () => usageSummary(),
     cercaPerSignificato: (body) => searchByMeaning(body.query),
     // Names and lengths only: the texts never leave the computer this way.

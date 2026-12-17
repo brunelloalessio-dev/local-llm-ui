@@ -15,6 +15,7 @@ import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sh
 import { TriesOverlay } from './TriesOverlay'
 import { WeekOverlay } from './WeekOverlay'
 import { MeetingsOverlay } from './MeetingsOverlay'
+import { YearAuto } from './YearAuto'
 
 /**
  * Everything that opens over the chat: sheets, settings and the «deleted» notice.
@@ -31,6 +32,7 @@ export function AppSheets() {
         <DeletedChatBar key={deleted.id} onUndo={() => void undoDelete()} onExpire={() => setDeleted(null)} />
       )}
       <SettingsOverlay />
+      <YearAuto />
       <ProjectOverlay />
       <ProjectDocumentsOverlay />
       <WeekOverlay />

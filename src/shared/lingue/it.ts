@@ -35,6 +35,7 @@ import { chatImport } from './it/chatImport'
 import { dataCare } from './it/dataCare'
 import { peers } from './it/peers'
 import { usage } from './it/usage'
+import { year } from './it/year'
 import { setup, tries } from './it/setup'
 import { access } from './it/access'
 import { news } from './it/news'
@@ -69,6 +70,7 @@ export const it = {
   meeting,
   modelDownload,
   usage,
+  year,
   chiEntra,
   primeScelte: {
     /**
