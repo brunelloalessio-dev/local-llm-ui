@@ -20,6 +20,7 @@ export const SERVER_ONLY_FIELDS = [
   'provider',
   'openaiBaseUrl',
   'apiKey',
+  'extraHeaders',
   'calendarUrl',
   'telegramOn',
   'peers',
@@ -50,7 +51,7 @@ export const SERVER_ONLY_FIELDS = [
 export function snapshot(caller: Caller) {
   syncNotebooks()
   const state = getState()
-  const { apiKey, calendarUrl, telegramToken, ...withoutSecrets } = state.settings
+  const { apiKey, extraHeaders, calendarUrl, telegramToken, ...withoutSecrets } = state.settings
   // ! API key, the calendar address, Python path and model address never go out to the other devices.
   const forOthers = {
     ...withoutSecrets,

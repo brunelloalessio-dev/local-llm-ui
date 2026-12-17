@@ -38,7 +38,7 @@ export type ExportWords = {
 }
 
 /** Settings that are secrets: never written into the folder. */
-const SECRET_FIELDS = ['apiKey', 'calendarUrl', 'telegramToken', 'telegramUsers'] as const
+const SECRET_FIELDS = ['apiKey', 'extraHeaders', 'calendarUrl', 'telegramToken', 'telegramUsers'] as const
 
 /**
  * A name a file can have on Mac and Windows: no separators or reserved signs, not too long.

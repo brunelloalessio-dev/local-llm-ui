@@ -53,6 +53,8 @@ export type Settings = {
   openaiBaseUrl: string
   /** Key of the OpenAI server. Empty for a local LM Studio. ! It never goes out to the phone. */
   apiKey: string
+  /** Extra request headers for the OpenAI server, one `Name: value` per line. ! It never goes out to the phone. */
+  extraHeaders: string
   /**
    * Private calendar address (https, or webcal which is stored as https). Empty: not set.
    * ! It never goes out to the phone. On a Mac the Calendar app is used instead.

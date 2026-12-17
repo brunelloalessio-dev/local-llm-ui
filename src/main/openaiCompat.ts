@@ -1,5 +1,6 @@
 import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
+import { parseExtraHeaders } from '../shared/extraHeaders'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 import { computerTexts } from './language'
@@ -27,16 +28,16 @@ function apiRoot(url: string): string {
 }
 
 /**
- * Request headers, with the key if there is one.
+ * Request headers: the key if there is one, then the extra ones (which can replace `Authorization`).
  *
- * @param apiKey - may be empty
+ * @param settings - the key and the extra headers, both may be empty
  * @returns the headers
  */
-function requestHeaders(apiKey: string): Record<string, string> {
+function requestHeaders(settings: Pick<Settings, 'apiKey' | 'extraHeaders'>): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  const key = apiKey.trim()
+  const key = settings.apiKey.trim()
   if (key) headers.Authorization = `Bearer ${key}`
-  return headers
+  return { ...headers, ...parseExtraHeaders(settings.extraHeaders) }
 }
 
 /**
@@ -236,7 +237,7 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
   }
   try {
     const response = await fetch(`${root}/models`, {
-      headers: requestHeaders(settings.apiKey),
+      headers: requestHeaders(settings),
       signal: AbortSignal.timeout(8000)
     })
     if (!response.ok) {
@@ -279,7 +280,7 @@ export async function askOpenAi(
   if (!root) return ''
   const response = await fetch(`${root}/chat/completions`, {
     method: 'POST',
-    headers: requestHeaders(settings.apiKey),
+    headers: requestHeaders(settings),
     body: JSON.stringify({
       model,
       stream: false,
@@ -301,7 +302,7 @@ export async function askOpenAi(
  * `body` is the request: dropping the tools deletes `body.tools` before the second try.
  *
  * @param root - the `/v1` address
- * @param apiKey - may be empty
+ * @param settings - the key and extra headers
  * @param body - the request, changed in place if the tools are dropped
  * @param tools - tools offered, or null
  * @param handlers - the abort signal lives here
@@ -310,7 +311,7 @@ export async function askOpenAi(
  */
 async function postCompletion(
   root: string,
-  apiKey: string,
+  settings: Settings,
   body: Record<string, unknown>,
   tools: ToolDef[] | null,
   handlers: StreamHandlers
@@ -320,7 +321,7 @@ async function postCompletion(
     try {
       return await fetch(`${root}/chat/completions`, {
         method: 'POST',
-        headers: requestHeaders(apiKey),
+        headers: requestHeaders(settings),
         body: JSON.stringify(body),
         signal: handlers.signal
       })
@@ -454,6 +455,6 @@ export async function streamOpenAi(
     temperature: settings.temperature
   }
   if (tools?.length) body.tools = tools
-  const stream = await postCompletion(root, settings.apiKey, body, tools, handlers)
+  const stream = await postCompletion(root, settings, body, tools, handlers)
   return readEvents(stream, handlers)
 }

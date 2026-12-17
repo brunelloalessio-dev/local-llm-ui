@@ -119,6 +119,9 @@ export const impostazioni: Testi['impostazioni'] = {
     indirizzoNota: 'For LM Studio it is usually http://127.0.0.1:1234/v1.',
     chiave: 'API key',
     chiaveNota: 'Only online services need it. It stays on this computer, encrypted.',
+    intestazioni: 'Extra headers',
+    intestazioniNota:
+      'For proxies and servers that ask for them: one per line, as “Name: value”. They stay on this computer, encrypted.',
     chiaveVuota: 'Empty if the server is on this computer',
     esce: 'This address is not your computer: your chats leave from here.',
     ollama: 'Ollama address',

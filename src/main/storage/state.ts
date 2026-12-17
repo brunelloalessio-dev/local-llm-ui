@@ -28,6 +28,7 @@ export let data: PersistedState = {
     provider: 'ollama',
     openaiBaseUrl: '',
     apiKey: '',
+    extraHeaders: '',
     calendarUrl: '',
     telegramOn: false,
     peers: [],

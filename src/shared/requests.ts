@@ -20,7 +20,8 @@ import {
   MAX_ATTACHMENTS,
   MAX_PHOTOS,
   MODEL_NAME_MAX,
-  AUTOMATION_PAUSE_MAX_MS
+  AUTOMATION_PAUSE_MAX_MS,
+  EXTRA_HEADERS_MAX
 } from './limits'
 import { receivedRewrite } from './rewrite'
 import { isModelStay } from './modelStay'
@@ -145,6 +146,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   provider: (value) => value === 'ollama' || value === 'openai',
   openaiBaseUrl: isString(2000),
   apiKey: isString(10_000),
+  extraHeaders: isString(EXTRA_HEADERS_MAX),
   calendarUrl: isString(CALENDAR_URL_MAX),
   telegramOn: isBoolean,
   peers: (value) => Array.isArray(value),

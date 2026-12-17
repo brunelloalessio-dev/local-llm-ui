@@ -107,6 +107,7 @@ export function lastGoodCopy(): { state: PersistedState; day: string } | null {
 /** The secrets kept out of clear text, and the name of each encrypted copy on disk. */
 const SECRETS = [
   ['apiKey', 'apiKeyCifrata'],
+  ['extraHeaders', 'extraHeadersCifrata'],
   ['calendarUrl', 'calendarUrlCifrata'],
   ['telegramToken', 'telegramTokenCifrata']
 ] as const
@@ -288,11 +289,18 @@ function stateFrom(value: unknown): PersistedState | null {
   try {
     const parsed = value as Partial<PersistedState>
     const stored = parsed.settings as
-      (Settings & { apiKeyCifrata?: string; calendarUrlCifrata?: string; telegramTokenCifrata?: string }) | undefined
+      | (Settings & {
+          apiKeyCifrata?: string
+          extraHeadersCifrata?: string
+          calendarUrlCifrata?: string
+          telegramTokenCifrata?: string
+        })
+      | undefined
     return {
       settings: clampSettings({
         ...stored,
         apiKey: stored?.apiKey || decrypt(stored?.apiKeyCifrata, 'apiKeyCifrata'),
+        extraHeaders: stored?.extraHeaders || decrypt(stored?.extraHeadersCifrata, 'extraHeadersCifrata'),
         calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata'),
         telegramToken: stored?.telegramToken || decrypt(stored?.telegramTokenCifrata, 'telegramTokenCifrata')
       }),

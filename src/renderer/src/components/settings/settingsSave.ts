@@ -55,6 +55,7 @@ export function saveSettings(event: FormEvent, form: Settings, frame: SettingsFr
     searxngUrl: (form.searxngUrl || '').trim(),
     openaiBaseUrl: (form.openaiBaseUrl || '').trim(),
     apiKey: (form.apiKey || '').trim(),
+    extraHeaders: (form.extraHeaders || '').trim(),
     calendarUrl: (form.calendarUrl || '').trim(),
     telegramToken: (form.telegramToken || '').trim(),
     defaultModel: form.defaultModel.trim(),

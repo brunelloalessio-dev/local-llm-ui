@@ -117,6 +117,9 @@ export const impostazioni = {
     indirizzoNota: 'Per LM Studio di solito è http://127.0.0.1:1234/v1.',
     chiave: 'Chiave API',
     chiaveNota: 'Serve solo ai servizi online. Resta su questo computer, cifrata.',
+    intestazioni: 'Intestazioni in più',
+    intestazioniNota:
+      'Per proxy e server che le chiedono: una per riga, come «Nome: valore». Restano su questo computer, cifrate.',
     chiaveVuota: 'Vuota se il server è su questo computer',
     esce: 'Questo indirizzo non è il tuo computer: le chat escono da qui.',
     ollama: 'Indirizzo di Ollama',

@@ -173,6 +173,8 @@ export const CALENDAR_FREE_UNTIL = 20
 export const CALENDAR_FREE_MIN_MINUTES = 30
 /** Longest private calendar address. */
 export const CALENDAR_URL_MAX = 2000
+/** Longest text of the extra request headers for an OpenAI server. */
+export const EXTRA_HEADERS_MAX = 2000
 /** Longest SearXNG server address. */
 export const SEARXNG_URL_MAX = 2000
 

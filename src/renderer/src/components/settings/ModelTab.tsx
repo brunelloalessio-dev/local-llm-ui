@@ -65,6 +65,17 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
                   placeholder={t.server.chiaveVuota}
                 />
               </Field>
+              <Field label={t.server.intestazioni} hint={t.server.intestazioniNota}>
+                <textarea
+                  value={form.extraHeaders || ''}
+                  onChange={(event) => set('extraHeaders', event.target.value)}
+                  className="field"
+                  rows={3}
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="X-Api-Key: …"
+                />
+              </Field>
               {leavesComputer(form.openaiBaseUrl) && (
                 <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.server.esce}</p>
               )}

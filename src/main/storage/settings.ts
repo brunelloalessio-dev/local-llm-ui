@@ -11,9 +11,11 @@ import { isQuickShortcut } from '../../shared/quickShortcut'
 import {
   AUTO_COPY_FOLDER_MAX,
   AUTOMATION_PAUSE_MAX_MS,
+  EXTRA_HEADERS_MAX,
   LOCK_MINUTES_DEFAULT,
   TELEGRAM_TOKEN_MAX
 } from '../../shared/limits'
+import { boundedText } from '../../shared/validate'
 import { normalizePeers } from '../../shared/peers'
 import { normalLockMinutes } from '../../shared/lock'
 import { telegramIds } from '../../shared/telegram'
@@ -69,6 +71,7 @@ export function defaultSettings(): Settings {
     provider: 'ollama',
     openaiBaseUrl: '',
     apiKey: '',
+    extraHeaders: '',
     calendarUrl: '',
     telegramOn: false,
     peers: [],
@@ -184,6 +187,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     provider: src.provider === 'openai' ? 'openai' : 'ollama',
     openaiBaseUrl: String(src.openaiBaseUrl || '').replace(/\/+$/, ''),
     apiKey: String(src.apiKey || '').trim(),
+    extraHeaders: boundedText(src.extraHeaders, EXTRA_HEADERS_MAX),
     calendarUrl,
     telegramOn: Boolean(src.telegramOn),
     peers: normalizePeers(src.peers),
