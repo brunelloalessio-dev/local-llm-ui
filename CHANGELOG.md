@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.20.0 — 2026-12-17
 
 - **Il tuo anno con Fioca:** una finestra con i numeri dell'anno (chat, messaggi, risposte, giorno più pieno, modello più usato), calcolati sul computer senza testo. Si apre da sola una volta dal 26 al 31 dicembre; in Impostazioni › Dati, «Mostra il tuo anno» la riapre.
 - **Importa strumenti da Claude Desktop o Cursor:** in Impostazioni › Strumenti, «Importa da Claude Desktop o Cursor…» legge il loro file e mostra i programmi da spuntare. Quelli che chiedono una chiave o sono in rete restano fuori, col motivo; niente si accende da solo e ogni uso chiede ancora il sì.

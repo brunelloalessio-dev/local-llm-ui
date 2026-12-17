@@ -5,6 +5,21 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.20.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Bring your ChatGPT and Claude chats here, and a whole folder into project documents.'
+        },
+        {
+          icon: 'quick',
+          text: 'You can write while the model answers: the message waits «In queue» and goes by itself.'
+        },
+        { icon: 'bell', text: 'The time on messages, the speed of the answer, and «/» commands.' },
+        { icon: 'steps', text: 'From 26 December, «Your year with Fioca»: the year in numbers, no text.' }
+      ]
+    },
+    {
       v: '2.18.0',
       lines: [
         {

@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.20.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Porta qui le chat di ChatGPT e Claude, e una cartella intera nei documenti del progetto.'
+        },
+        {
+          icon: 'quick',
+          text: 'Mentre il modello scrive puoi già scrivere: il messaggio resta «In coda» e parte da solo.'
+        },
+        { icon: 'bell', text: 'L’ora sui messaggi, la velocità della risposta e i comandi con «/».' },
+        { icon: 'steps', text: 'Dal 26 dicembre, «Il tuo anno con Fioca»: i numeri dell’anno, senza testo.' }
+      ]
+    },
+    {
       v: '2.18.0',
       lines: [
         {
