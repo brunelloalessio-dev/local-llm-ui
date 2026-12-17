@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { McpServerView } from '../../../../shared/mcp'
 import { useLanguage } from '../../language'
 import { McpAddForm } from './McpAddForm'
+import { McpImport } from './McpImport'
 import { McpListContext } from './mcpList'
 import { McpServerBox } from './McpServerBox'
 import { SettingsGroup } from './SettingsGroup'
@@ -77,6 +78,7 @@ export function ToolsTab() {
             <McpServerBox key={server.id} server={server} />
           ))}
           <McpAddForm />
+          <McpImport />
         </SettingsGroup>
         {error && <p className="px-1 text-xs text-red-300">{error}</p>}
       </McpListContext.Provider>

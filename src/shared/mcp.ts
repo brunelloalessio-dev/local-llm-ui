@@ -50,6 +50,18 @@ export type McpApi = {
   remove: (id: string) => Promise<McpServerView[]>
   setTool: (id: string, tool: string, on: boolean) => Promise<McpServerView[]>
   decide: (askId: string, choice: McpChoice) => Promise<void>
+  /** Reads the configuration file of Claude Desktop or Cursor (or one picked by hand) and lists what it holds. */
+  importScan: () => Promise<McpImportOffer>
+  /** Adds the programs of the last reading that the person ticked, by name. */
+  importAdd: (names: string[]) => Promise<McpServerView[]>
+}
+
+/** What a configuration file holds, for the window to show: names only, the commands stay on the computer. */
+export type McpImportOffer = {
+  /** Where it was read: «Claude Desktop», «Cursor» or the file name. Empty when nothing was found or picked. */
+  from: string
+  found: { name: string; already: boolean }[]
+  skipped: { name: string; reason: 'remote' | 'env' | 'invalid' }[]
 }
 
 /** How every offered name starts, so a result can be recognised in a saved chat. */

@@ -94,7 +94,18 @@ export async function listServers(): Promise<McpServerView[]> {
  */
 export async function addServer(name: unknown, commandLine: unknown): Promise<McpServerView[]> {
   const [command, ...args] = splitCommand(String(commandLine ?? ''))
-  const title = programName(name)
+  return addProgram(programName(name), command, args)
+}
+
+/**
+ * Adds a program whose command is already split: the typed line, or a configuration file read.
+ *
+ * @param title how the user calls it
+ * @param command the program
+ * @param args its arguments
+ * @throws if the name or the command is missing, or there are too many programs
+ */
+export async function addProgram(title: string, command: string | undefined, args: string[]): Promise<McpServerView[]> {
   const servers = savedServers()
   if (!title || !command) throw new Error(computerTexts().tools.missing)
   if (servers.length >= MCP_SERVERS_MAX) throw new Error(computerTexts().tools.tooMany(MCP_SERVERS_MAX))

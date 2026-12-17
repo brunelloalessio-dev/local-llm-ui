@@ -171,7 +171,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     add: (name, commandLine) => ipcRenderer.invoke('mcp', 'add', name, commandLine),
     remove: (id) => ipcRenderer.invoke('mcp', 'remove', id),
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp', 'setTool', id, tool, on),
-    decide: (askId, choice) => ipcRenderer.invoke('mcp', 'decide', askId, choice)
+    decide: (askId, choice) => ipcRenderer.invoke('mcp', 'decide', askId, choice),
+    importScan: () => ipcRenderer.invoke('mcp', 'importScan'),
+    importAdd: (names) => ipcRenderer.invoke('mcp', 'importAdd', names)
   },
   voce: {
     stato: () => ipcRenderer.invoke('voce', 'stato'),
