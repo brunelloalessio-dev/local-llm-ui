@@ -96,3 +96,35 @@ test('each example names a real tool, never repeats a question of the trial, and
   assert.match(sums?.function.description ?? '', /Esempio: «Sconto del 30%.*chiama calcola con \{/)
   assert.equal(withExample('nessuno', 'Testo.'), 'Testo.')
 })
+
+test('the revision and study tools stay offered after a document, so the tool list only grows in a chat', async () => {
+  const { cardsOffered, cardTools } = await import('../src/main/reply/turnSetup')
+  const { runRevisionCall } = await import('../src/main/reply/revisionCall')
+  const { runStudyCall } = await import('../src/main/reply/studyCall')
+  const request = { mode: 'chat', webSearch: false, model: 'm' } as ChatStart
+  const prepared = { draft: { traces: [] }, turn: { role: 'user', content: '' } } as unknown as PreparedTurn
+  const document = { nome: 'Appunti.txt', testo: 'Il testo degli appunti, abbastanza lungo da studiare.' }
+  const offered = (messages: unknown[]) => {
+    const conversation = { id: 't3', messages, transcript: [] } as unknown as Conversation
+    const live = startLive(() => undefined, request, new AbortController(), conversation, prepared)
+    live.cards = cardsOffered(live, getSettings(), { remoti: [] } as never)
+    return cardTools(live).map((tool) => tool.function.name)
+  }
+  const first = [{ role: 'user', content: 'Studiamo questo', documento: document }]
+  const second = [...first, { role: 'assistant', content: 'Ecco' }, { role: 'user', content: 'Grazie, e ora?' }]
+  const before = offered(first)
+  assert.ok(before.length >= 2)
+  const after = offered(second)
+  for (const name of before) assert.ok(after.includes(name), `${name} disappeared at the second turn`)
+  // Called when the last message has nothing new, the tools say so and draw no card.
+  const conversation = { id: 't4', messages: second, transcript: [] } as unknown as Conversation
+  const draft = {} as never as { revision?: unknown; studyCards?: unknown }
+  const context = { conversation, draft: draft as never }
+  const call = (name: string) => ({ function: { name, arguments: {} } }) as never
+  runStudyCall(call('schede_di_studio'), context)
+  runRevisionCall(call('proponi_revisione'), context)
+  assert.equal(draft.studyCards, undefined)
+  assert.equal(draft.revision, undefined)
+  assert.match(conversation.transcript.map((line) => line.content).join(' '), /non c’è un documento nuovo/)
+  assert.match(conversation.transcript.map((line) => line.content).join(' '), /non c’è un testo nuovo/)
+})

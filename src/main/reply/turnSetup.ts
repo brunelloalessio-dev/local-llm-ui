@@ -8,8 +8,8 @@ import { offeredTools, type OfferedTool } from '../mcp/offer'
 import type { Live } from './modelTurn'
 import type { ToolDef } from '../ollama'
 import { CODE_TOOLS, codeRunOn, isCodeCall, runCodeCall } from './codeCall'
-import { REVISION_TOOLS, isRevisionCall, runRevisionCall, textToRevise } from './revisionCall'
-import { STUDY_TOOLS, hasDocumentToStudy, isStudyCall, runStudyCall } from './studyCall'
+import { REVISION_TOOLS, everHadTextToRevise, isRevisionCall, runRevisionCall } from './revisionCall'
+import { STUDY_TOOLS, everHadDocumentToStudy, isStudyCall, runStudyCall } from './studyCall'
 import { codingPrompt } from './codingTurn'
 import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCall'
 
@@ -91,10 +91,12 @@ export function cardsOffered(live: Live, settings: Settings, status: OllamaStatu
     code:
       ask && !live.web && codeRunOn(settings) && externalService(settings, live.request.model, status.remoti) === null,
     patch: ask && filesWriteOn(settings),
-    // Only when the person gave a text to work on, so the tool does not crowd the others.
-    revision: live.canPropose && !live.request.rewrite && textToRevise(live.conversation) !== null,
-    // Only with a document on the last message, like the revision.
-    study: live.canPropose && !live.request.rewrite && hasDocumentToStudy(live.conversation)
+    // ! Both tools are in the prompt: once a text or document was sent in the chat they stay offered, whatever the
+    // last message says, or Ollama rereads the whole chat at every attachment (9.7 s against 0.25, 17/12/2026).
+    // Called with nothing new to work on they answer so, and draw no card. A «Rewrite» of an answer has neither
+    // tool, so its list is shorter than the chat's: accepted, it is a one-off request that costs one reread.
+    revision: live.canPropose && !live.request.rewrite && everHadTextToRevise(live.conversation),
+    study: live.canPropose && !live.request.rewrite && everHadDocumentToStudy(live.conversation)
   }
 }
 

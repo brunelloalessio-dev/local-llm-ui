@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **«Ricordami domani» suona al momento giusto:** il timer resta per le attese brevi; per «domani» o «tra tre giorni» il modello propone un promemoria (sul Mac) o dice a che ora suonerà il timer.
+- **Il modello sceglie meglio:** i conti (scorporo dell’IVA) e i programmi si dividono meglio tra calcolatrice e codice; dopo un documento allegato la chat non rilegge più tutto a ogni messaggio.
 - **Meteo, promemoria e chat passate più affidabili:** a volte il modello sbagliava a usarli e la risposta si fermava. Ora, nelle prove, li usa giusti tutte le volte.
 - **Scorciatoie:** l'elenco che si apre con «?» ora mostra anche **⌘N** (nuova chat) e **⌘,** (Impostazioni), e dice che **Esc** ferma la risposta.
 - **Prepariamo Fioca:** un solo tasto evidenziato, la prima cosa da sistemare; «Comincia a scrivere» si evidenzia quando è tutto a posto.

@@ -52,6 +52,19 @@ export function textToRevise(conversation: Conversation): { name: string; text: 
 }
 
 /**
+ * Whether any message of the person, not only the last, carried a text to work on. The revision tool is
+ * offered from then on: the tool list is part of the prompt, and one that comes and goes makes Ollama reread the whole chat.
+ *
+ * @param conversation - the chat
+ * @returns true once a document or a long pasted message has been sent
+ */
+export function everHadTextToRevise(conversation: Conversation): boolean {
+  return conversation.messages.some(
+    (item) => item.role === 'user' && (attachmentsOf(item).length > 0 || item.content.length >= PASTED_MIN)
+  )
+}
+
+/**
  * Compares the revised text with the original, fills the card and tells the model.
  * One card per answer.
  *
@@ -64,7 +77,9 @@ export function runRevisionCall(call: OllamaToolCall, context: { conversation: C
   const source = textToRevise(conversation)
   let answer: string
   if (draft.revision) answer = 'C’è già una revisione in questa risposta: ne propone una alla volta.'
-  else if (!source) answer = 'Non riuscito: non c’è un testo da rivedere. Chiedi all’utente di allegarlo o incollarlo.'
+  else if (!source)
+    answer =
+      'Non riuscito: in quest’ultimo messaggio non c’è un testo nuovo da rivedere. Chiedi all’utente di allegarlo o incollarlo di nuovo.'
   else if (source.cut)
     answer = 'Non riuscito: il documento è troppo lungo e non è stato letto per intero. Dillo all’utente.'
   else {

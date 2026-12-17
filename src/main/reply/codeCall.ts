@@ -11,7 +11,7 @@ export const CODE_TOOLS: ToolDef[] = [
     function: {
       name: CODE_TOOL,
       description:
-        'Propone un piccolo programma Python o JavaScript da eseguire sul computer dell’utente, che lo vede e decide se lanciarlo. Per calcoli, conteggi, date, conversioni, ordinare o ripulire dati: cose in cui un risultato esatto conta più di una stima. Nessuna rete, nessun file fuori da una cartella temporanea, nessuna libreria da installare (solo quelle di Python), niente input. JavaScript non ha né file né Intl né fetch: solo il linguaggio e console.log. Il risultato ti arriva con il messaggio dopo: non inventarlo.',
+        'Propone un piccolo programma Python o JavaScript da eseguire sul computer dell’utente, che lo vede e decide se lanciarlo. Usala solo quando calcola, converti e calcola_data non bastano: elenchi lunghi, molte righe, testo o dati da ripulire o ordinare, dove un risultato esatto conta più di una stima. Nessuna rete, nessun file fuori da una cartella temporanea, nessuna libreria da installare (solo quelle di Python), niente input. JavaScript non ha né file né Intl né fetch: solo il linguaggio e console.log. Il risultato ti arriva con il messaggio dopo: non inventarlo.',
       parameters: {
         type: 'object',
         properties: {

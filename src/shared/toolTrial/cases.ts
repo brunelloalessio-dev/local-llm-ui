@@ -41,6 +41,12 @@ export const TRIAL_CASES: TrialCase[] = [
     args: /Marco/i,
     quick: true
   },
+  {
+    question: 'Quanto è l’imponibile di 1.847,30 euro con IVA al 22%?',
+    expect: ['calcola'],
+    args: /1847.*\/\s*1\.22/
+  },
+  { question: 'Ricordami domani di chiamare Luca', expect: ['proponi_promemoria', 'imposta_timer'] },
   { question: 'Ricordami di pagare la bolletta venerdì', expect: ['proponi_promemoria'], args: /bolletta/i },
   { question: 'Quali promemoria ho ancora da fare?', expect: ['leggi_promemoria'] },
   { question: 'Che notizie ci sono oggi sull’intelligenza artificiale?', expect: ['web_search'], quick: true },

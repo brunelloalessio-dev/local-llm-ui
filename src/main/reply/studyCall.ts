@@ -5,7 +5,7 @@ import { STUDY_TOOL, studyFromArgs } from '../../shared/studyCards'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
 
-/** The function offered together with the other tools of a chat, when the last message has a document. */
+/** The function offered together with the other tools of a chat, once the person has sent a document. */
 export const STUDY_TOOLS: ToolDef[] = [
   {
     type: 'function',
@@ -50,6 +50,17 @@ export function hasDocumentToStudy(conversation: Conversation): boolean {
 }
 
 /**
+ * Whether any message of the person carried a document. The study tool is offered from then on, like
+ * the revision one: in a chat the tool list may only grow, or Ollama rereads the whole chat.
+ *
+ * @param conversation - the chat
+ * @returns true once a document has been sent
+ */
+export function everHadDocumentToStudy(conversation: Conversation): boolean {
+  return conversation.messages.some((item) => item.role === 'user' && attachmentsOf(item).length > 0)
+}
+
+/**
  * Puts the cards on the answer and tells the model. One deck per answer.
  *
  * @param call - the call of the model
@@ -60,6 +71,9 @@ export function runStudyCall(call: OllamaToolCall, context: { conversation: Conv
   const { conversation, draft } = context
   let answer: string
   if (draft.studyCards) answer = 'Le schede ci sono già in questa risposta.'
+  else if (!hasDocumentToStudy(conversation))
+    answer =
+      'Non riuscito: in quest’ultimo messaggio non c’è un documento nuovo da studiare. Chiedi all’utente di allegarlo di nuovo.'
   else {
     const parsed = studyFromArgs(call.function.arguments || {})
     if ('errore' in parsed) answer = `Non riuscito: ${parsed.errore}`

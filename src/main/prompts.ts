@@ -193,7 +193,7 @@ const REMINDER_HINT =
 
 /** Tells the model when to set a timer. Fixed text, like the others. */
 const TIMER_HINT =
-  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti: la stessa chat riceve un messaggio alla scadenza. Dopo averlo usato conferma in una frase tra quanto. Va bene fino a 7 giorni («ricordamelo domani», «tra tre giorni»: converti in minuti). Per un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa i promemoria o gli eventi."
+  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti: la stessa chat riceve un messaggio alla scadenza. Dopo averlo usato conferma in una frase tra quanto. È per durate brevi, entro poche ore. Per «domani», «tra tre giorni» o un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa proponi_promemoria o proponi_evento dove ci sono; se non ci sono, usa il timer con i minuti e di' a che ora suonerà."
 
 /** Tells the model when to write the steps first. Fixed text, like the others. */
 const PLAN_HINT =
