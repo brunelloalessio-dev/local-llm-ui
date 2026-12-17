@@ -4,8 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
-- **Impostazioni: gli interruttori si salvano subito.** «Salva» resta per i campi di testo e «Annulla» non c'è più; «Chiudi» chiude e basta.
-- **Il primo avvio comincia da «Perché Fioca»**, poi quanto restano le chat e chi può entrare; la risposta scelta ha un pallino pieno.
+- **Impostazioni: gli interruttori si salvano subito.** «Salva» resta per i campi di testo e «Annulla» non c'è più; «Chiudi» chiude e basta. Se un interruttore non si riesce a salvare, torna com'era e una riga lo dice. Le schede sul telefono sono più alte e una sfumatura a destra dice che ce ne sono altre; la spiegazione di «Lingua» è più corta.
+- **Il primo avvio comincia da «Perché Fioca»**, poi quanto restano le chat e chi può entrare; la risposta scelta ha un pallino pieno. Il testo del nome è corto (il resto dietro «Perché?») e le scelte si spostano anche con le frecce.
 - **Sotto le risposte i tasti sono tutti uguali e silenziosi** (Copia, Leggi, Rifai, Riscrivi, Altro); su una risposta vecchia compaiono passandoci sopra, sul telefono ci sono sempre.
 - **«Prepariamo Fioca» dice una cosa sola su Ollama:** «Scarica Ollama» se manca, «Apri Ollama» (che lo apre davvero) se c'è ed è chiuso.
 - **Gli elenchi vuoti dicono come cominciare:** automazioni, riunioni e chat in scadenza.
