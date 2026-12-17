@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Comandi con «/»:** scrivendo «/» nel messaggio, sotto le tue istruzioni, ci sono /nuova, /web, /ragiona, /piano, /riassumi-chat e /modello. Agiscono sulla chat, non vanno al modello, e un'istruzione tua con lo stesso nome vince.
+- **Il numero del contesto si può cliccare:** un foglietto dice quanto prendono istruzioni e strumenti, quanto la chat e quanto resta, e da quando Fioca propone di riassumere.
 - **Intestazioni in più per il server in formato OpenAI** (Impostazioni › Modello): per proxy e server che le chiedono, una per riga come «Nome: valore». Restano sul computer che fa da server, cifrate, e non vanno agli altri dispositivi.
 - **Impostazioni: gli interruttori si salvano subito.** «Salva» resta per i campi di testo e «Annulla» non c'è più; «Chiudi» chiude e basta. Se un interruttore non si riesce a salvare, torna com'era e una riga lo dice. Le schede sul telefono sono più alte e una sfumatura a destra dice che ce ne sono altre; la spiegazione di «Lingua» è più corta.
 - **Il primo avvio comincia da «Perché Fioca»**, poi quanto restano le chat e chi può entrare; la risposta scelta ha un pallino pieno. Il testo del nome è corto (il resto dietro «Perché?») e le scelte si spostano anche con le frecce.

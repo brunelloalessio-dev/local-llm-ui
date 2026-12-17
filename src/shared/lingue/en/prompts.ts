@@ -1,3 +1,5 @@
+import type { CommandText } from '../../slashCommands'
+
 import type { Testi } from '../it'
 
 export const prompts: Testi['prompts'] = {
@@ -24,6 +26,15 @@ export const prompts: Testi['prompts'] = {
   slashNone: 'No instructions with these words.',
   slashEmpty: 'No instructions saved.',
   slashManage: 'Manage instructions…',
+  commandBadge: 'Command',
+  commands: [
+    { id: 'new', name: 'new', hint: 'Opens a new chat' },
+    { id: 'web', name: 'web', hint: 'Turns Web search on or off for this chat' },
+    { id: 'think', name: 'think', hint: 'Turns reasoning on or off for this chat' },
+    { id: 'plan', name: 'plan', hint: 'Turns «Plan» on or off: a plan first, then your Go' },
+    { id: 'compact', name: 'summarise-chat', hint: 'Summarises the chat to free up context' },
+    { id: 'model', name: 'model', hint: 'Changes the model of this chat: /model and the name' }
+  ] as CommandText[],
   slashKeys: '↑↓ to choose · Enter to use · Esc to close · /examples for ideas',
   examplesLabel: 'Examples of requests',
   examplesNote: 'A small model does better with narrow requests. Pick one and change the parts in brackets.',

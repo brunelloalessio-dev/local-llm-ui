@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { asksForExamples, filterPrompts, slashQuery, type SavedPrompt } from '../../../../shared/prompts'
+import { asksForExamples, filterPrompts, slashQuery } from '../../../../shared/prompts'
+import { matchCommands, type SlashItem } from '../../../../shared/slashCommands'
 import { useLanguage } from '../../language'
 import { usePrompts } from '../prompts/promptsState'
+import { useOpenChat } from '../chat/conversation'
 
 /** What the «/» menu shows and which line is chosen. */
 export type SlashMenu = {
   /** True while the message is just a slash and some words, and it was not closed with Escape. */
   open: boolean
   /** Prompts that match, best first. */
-  items: SavedPrompt[]
+  items: SlashItem[]
   /** Chosen line, always inside `items`. */
   index: number
   setIndex: (index: number) => void
@@ -27,7 +29,8 @@ export type SlashMenu = {
  */
 export function useSlashMenu(draft: string): SlashMenu {
   const { prompts } = usePrompts()
-  const examplesList = useLanguage().testi.prompts.examples
+  const { examples: examplesList, commands } = useLanguage().testi.prompts
+  const models = useOpenChat().status?.models ?? []
   const [closedFor, setClosedFor] = useState<string | null>(null)
   const [chosen, setIndex] = useState(0)
   const query = slashQuery(draft)
@@ -35,10 +38,18 @@ export function useSlashMenu(draft: string): SlashMenu {
   const examples = open && asksForExamples(query)
   // An instruction saved with that very word comes first: the examples would hide it.
   const namesakes = examples ? prompts.filter((item) => item.nome.toLowerCase() === query?.trim().toLowerCase()) : []
-  const items: SavedPrompt[] = examples
+  const items: SlashItem[] = examples
     ? [...namesakes, ...examplesList.map((item) => ({ id: item.id, nome: item.nome, testo: item.testo }))]
     : open
-      ? filterPrompts(prompts, query)
+      ? [
+          ...filterPrompts(prompts, query),
+          ...matchCommands(
+            commands,
+            query,
+            models,
+            prompts.map((item) => item.nome)
+          )
+        ]
       : []
   return {
     open,

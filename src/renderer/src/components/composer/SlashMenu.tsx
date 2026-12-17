@@ -1,5 +1,5 @@
 import { useLanguage } from '../../language'
-import type { SavedPrompt } from '../../../../shared/prompts'
+import type { SlashItem } from '../../../../shared/slashCommands'
 import { usePrompts } from '../prompts/promptsState'
 
 /**
@@ -15,9 +15,9 @@ export function SlashMenu({
   index,
   onPick
 }: {
-  items: SavedPrompt[]
+  items: SlashItem[]
   index: number
-  onPick: (prompt: SavedPrompt) => void
+  onPick: (prompt: SlashItem) => void
 }) {
   const { prompts, onManage } = usePrompts()
   const texts = useLanguage().testi.prompts
@@ -39,9 +39,9 @@ export function SlashMenu({
             >
               <span className="flex items-center gap-2 text-sm">
                 <span className="truncate">{prompt.nome}</span>
-                {prompt.procedure && (
+                {(prompt.procedure || prompt.command) && (
                   <span className="shrink-0 rounded-full bg-white/10 px-2 text-micro text-white/70">
-                    {texts.procedureBadge}
+                    {prompt.command ? texts.commandBadge : texts.procedureBadge}
                   </span>
                 )}
               </span>

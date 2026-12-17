@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { SavedPrompt } from '../../../../shared/prompts'
+import type { SlashItem } from '../../../../shared/slashCommands'
 import { sentTexts, stepHistory } from '../../../../shared/sentHistory'
 import { useLanguage } from '../../language'
-import { useMessageBox, useOpenChat } from '../chat/conversation'
+import { useChatChoices, useChatCommands, useMessageBox, useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
 import { ExamplesMenu } from './ExamplesMenu'
 import { SlashMenu } from './SlashMenu'
@@ -22,6 +23,8 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
   const { draft, onDraft, onProcedure } = useMessageBox()
   const { conversation, busy } = useOpenChat()
   const { addPhotos } = useAttachments(onProblem)
+  const choices = useChatChoices()
+  const commands = useChatCommands()
   const canSend = useReadyToSend()
   const slash = useSlashMenu(draft)
   useWarmWhileTyping()
@@ -40,7 +43,20 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
    *
    * @param prompt the one picked
    */
-  function pick(prompt: SavedPrompt) {
+  function pick(prompt: SavedPrompt | SlashItem) {
+    const command = 'command' in prompt ? prompt.command : undefined
+    if (command) {
+      // «/model» alone only completes the word, so the installed models show.
+      if (command.id === 'model' && !command.model) return onDraft(`${prompt.nome} `)
+      onDraft('')
+      if (command.id === 'new') commands.onNew()
+      else if (command.id === 'web') choices.onWebSearch(!conversation?.webSearch)
+      else if (command.id === 'think') choices.onThink(!choices.think)
+      else if (command.id === 'plan') choices.onPlanFirst(!choices.planFirst)
+      else if (command.id === 'compact') commands.onCompact()
+      else if (command.model) choices.onModel(command.model)
+      return
+    }
     if (prompt.procedure) {
       onProcedure({ id: prompt.id, nome: prompt.nome })
       onDraft('')

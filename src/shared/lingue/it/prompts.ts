@@ -1,3 +1,5 @@
+import type { CommandText } from '../../slashCommands'
+
 export const prompts = {
   title: 'Le mie istruzioni',
   subtitle: 'Testi pronti e procedure che usi spesso. Scrivi «/» nel messaggio per ritrovarli.',
@@ -27,6 +29,16 @@ export const prompts = {
   slashNone: 'Nessuna istruzione con queste parole.',
   slashEmpty: 'Nessuna istruzione salvata.',
   slashManage: 'Gestisci le istruzioni…',
+  /** The built-in «/» commands: they act on the chat and never go to the model. */
+  commandBadge: 'Comando',
+  commands: [
+    { id: 'new', name: 'nuova', hint: 'Apre una chat nuova' },
+    { id: 'web', name: 'web', hint: 'Accende o spegne la ricerca sul Web per questa chat' },
+    { id: 'think', name: 'ragiona', hint: 'Accende o spegne il ragionamento per questa chat' },
+    { id: 'plan', name: 'piano', hint: 'Accende o spegne «Piano»: prima un piano, poi il tuo Vai' },
+    { id: 'compact', name: 'riassumi-chat', hint: 'Riassume la chat per liberare contesto' },
+    { id: 'model', name: 'modello', hint: 'Cambia il modello di questa chat: /modello e il nome' }
+  ] as CommandText[],
   slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere · /esempi per idee',
   examplesLabel: 'Esempi di richieste',
   examplesNote: 'Un modello piccolo va meglio con richieste strette. Scegline una e cambia le parti tra parentesi.',
