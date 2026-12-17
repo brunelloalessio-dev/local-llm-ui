@@ -54,14 +54,17 @@ export function ShortcutsDialog() {
         <div className="app-no-drag w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-raised p-4 shadow-2xl">
           <h2 className="mb-3 text-base font-medium text-white">{labels.titolo}</h2>
           <dl className="space-y-2 text-sm">
-            {labels.righe.map((row) => (
-              <div key={row.tasti} className="flex items-baseline justify-between gap-4">
-                <dt className="min-w-0 text-white/70">{row.testo}</dt>
-                <dd className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-xs text-white">
-                  {row.tasti.replace('Mod', mod)}
-                </dd>
-              </div>
-            ))}
+            {labels.righe
+              // ⌘N and ⌘, belong to the app's menu: in a browser they would open a new window instead.
+              .filter((row) => !('windowOnly' in row) || window.lume.kind !== 'remote')
+              .map((row) => (
+                <div key={row.tasti} className="flex items-baseline justify-between gap-4">
+                  <dt className="min-w-0 text-white/70">{row.testo}</dt>
+                  <dd className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-xs text-white">
+                    {row.tasti.replace('Mod', mod)}
+                  </dd>
+                </div>
+              ))}
           </dl>
           <button type="button" autoFocus onClick={() => setOpen(false)} className="btn btn-lg press mt-4 w-full">
             {labels.chiudi}
