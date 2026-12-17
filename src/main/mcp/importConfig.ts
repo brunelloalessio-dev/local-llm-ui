@@ -7,7 +7,7 @@ import { app, BrowserWindow, dialog } from 'electron'
 import { existsSync, readFileSync, statSync } from 'fs'
 import { basename, join } from 'path'
 import { MCP_CONFIG_FILE_MAX, MCP_NAME_MAX } from '../../shared/limits'
-import { type McpImportOffer, type McpServerView } from '../../shared/mcp'
+import { type McpImportOffer, type McpServer, type McpServerView } from '../../shared/mcp'
 import { readMcpConfig, type McpCandidate } from '../../shared/mcpImport'
 import { computerTexts } from '../language'
 import { oneLine } from '../../shared/validate'
@@ -51,8 +51,21 @@ function readFile(path: string): ReturnType<typeof readMcpConfig> {
  * @returns the names found, the ones already added marked, and the ones left out with the reason
  */
 export async function importScan(window: BrowserWindow | null): Promise<McpImportOffer> {
-  const sources = knownFiles()
-  if (!sources.length) {
+  const merged = new Map<string, McpCandidate>()
+  const skipped: McpImportOffer['skipped'] = []
+  const from: string[] = []
+  /** Reads one file into the lists; true if it held any program. */
+  const take = (source: { from: string; path: string }): boolean => {
+    const read = readFile(source.path)
+    if (!read.found.length && !read.skipped.length) return false
+    from.push(source.from)
+    for (const item of read.found) if (!merged.has(item.name)) merged.set(item.name, item)
+    skipped.push(...read.skipped)
+    return true
+  }
+  // The usual places first; if neither holds a program, the person picks the file.
+  const known = knownFiles().map(take)
+  if (!known.some(Boolean)) {
     const texts = computerTexts().tools
     const options = {
       title: texts.importPick,
@@ -62,22 +75,11 @@ export async function importScan(window: BrowserWindow | null): Promise<McpImpor
     }
     const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
     if (!picked.canceled && picked.filePaths[0])
-      sources.push({ from: basename(picked.filePaths[0]), path: picked.filePaths[0] })
-  }
-  const merged = new Map<string, McpCandidate>()
-  const skipped: McpImportOffer['skipped'] = []
-  const from: string[] = []
-  for (const source of sources) {
-    const read = readFile(source.path)
-    if (!read.found.length && !read.skipped.length) continue
-    from.push(source.from)
-    for (const item of read.found) if (!merged.has(item.name)) merged.set(item.name, item)
-    skipped.push(...read.skipped)
+      take({ from: basename(picked.filePaths[0]), path: picked.filePaths[0] })
   }
   last = [...merged.values()]
   const saved = savedServers()
-  const same = (item: McpCandidate) =>
-    saved.some((server) => server.name === item.name && server.command === item.command)
+  const same = (item: McpCandidate) => saved.some((server) => sameProgram(server, item))
   return { from: from.join(' · '), found: last.map((item) => ({ name: item.name, already: same(item) })), skipped }
 }
 
@@ -93,8 +95,18 @@ export async function importAdd(names: unknown): Promise<McpServerView[]> {
   for (const item of last) {
     if (!wanted.has(item.name)) continue
     const saved = savedServers()
-    if (saved.some((server) => server.name === item.name && server.command === item.command)) continue
+    if (saved.some((server) => sameProgram(server, item))) continue
     await addProgram(item.name, item.command, item.args)
   }
   return listServers()
+}
+
+/**
+ * Whether a saved program is the one read from the file: same name, command and arguments.
+ *
+ * @param server the program saved
+ * @param item the program read
+ */
+function sameProgram(server: McpServer, item: McpCandidate): boolean {
+  return server.name === item.name && server.command === item.command && server.args.join('\0') === item.args.join('\0')
 }

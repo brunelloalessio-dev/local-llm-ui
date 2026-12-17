@@ -65,7 +65,9 @@ export function Composer() {
         <DocumentActionChip />
         <LinkActionChips />
         <ProcedureChip />
-        {!dictation.listening && <DictationTidy heard={dictation.heard} onDone={dictation.clearHeard} />}
+        {!dictation.listening && (
+          <DictationTidy key={dictation.heard} heard={dictation.heard} onDone={dictation.clearHeard} />
+        )}
         {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
         <CalendarWebNotice />
         <MemoryNotice />

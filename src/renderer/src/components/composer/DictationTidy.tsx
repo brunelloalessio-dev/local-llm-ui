@@ -24,10 +24,15 @@ export function DictationTidy({ heard, onDone }: { heard: string; onDone: () => 
   /** Asks the model, then forgets the chat the question made. */
   async function tidy() {
     setState('working')
-    const result = await window.lume.chiedi(tidyPrompt(heard))
-    if (result.chatId)
-      void window.lume.deleteConversation(result.chatId).then(() => window.lume.eliminaDalCestino(result.chatId!))
-    const text = result.ok ? tidyResult(result.answer) : ''
+    let text = ''
+    try {
+      const result = await window.lume.chiedi(tidyPrompt(heard))
+      if (result.chatId)
+        void window.lume.deleteConversation(result.chatId).then(() => window.lume.eliminaDalCestino(result.chatId!))
+      text = result.ok ? tidyResult(result.answer) : ''
+    } catch {
+      text = ''
+    }
     if (!text) {
       setState('failed')
       return
@@ -38,7 +43,7 @@ export function DictationTidy({ heard, onDone }: { heard: string; onDone: () => 
 
   /** Puts the tidied piece where the dictated one was. */
   function use() {
-    onDraft(draft.replace(heard, after))
+    onDraft(draft.replace(heard, () => after))
     reset()
   }
 

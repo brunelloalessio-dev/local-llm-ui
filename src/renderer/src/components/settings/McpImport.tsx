@@ -18,8 +18,12 @@ export function McpImport() {
   /** Reads the file; a cancelled dialog shows nothing. */
   async function scan() {
     setBusy(true)
-    const found = await window.lume.mcp!.importScan()
-    setBusy(false)
+    let found: McpImportOffer
+    try {
+      found = await window.lume.mcp!.importScan()
+    } finally {
+      setBusy(false)
+    }
     if (found.from || found.found.length || found.skipped.length) setOffer(found)
   }
 
