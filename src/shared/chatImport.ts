@@ -117,7 +117,7 @@ export function readChatGpt(json: unknown): ImportedChat[] {
     const createdAt = moment(row.create_time, true) ?? messages[0].at ?? Date.now()
     const id = isText(row.conversation_id) ? row.conversation_id : String(row.id ?? '')
     chats.push({
-      sourceId: id || `${createdAt}`,
+      sourceId: cutText(id || `${createdAt}-${chats.length}`, 100),
       title: oneLine(row.title, 80) || messages[0].content.slice(0, 60),
       createdAt,
       updatedAt: moment(row.update_time, true) ?? messages.at(-1)?.at ?? createdAt,
@@ -160,7 +160,7 @@ export function readClaude(json: unknown): ImportedChat[] {
     if (!messages.length) continue
     const createdAt = moment(row.created_at, false) ?? messages[0].at ?? Date.now()
     chats.push({
-      sourceId: isText(row.uuid) && row.uuid ? row.uuid : `${createdAt}`,
+      sourceId: cutText(isText(row.uuid) && row.uuid ? row.uuid : `${createdAt}-${chats.length}`, 100),
       title: oneLine(row.name, 80) || messages[0].content.slice(0, 60),
       createdAt,
       updatedAt: moment(row.updated_at, false) ?? messages.at(-1)?.at ?? createdAt,

@@ -45,6 +45,16 @@ async function conversationFiles(path: string): Promise<unknown[]> {
 }
 
 /**
+ * The project the chats go into, without making it: «Importate», or the base project when every place is taken.
+ *
+ * @returns the id
+ */
+function importTarget(): string {
+  const exists = data.settings.quaderni.some((project) => project.id === PROJECT_ID)
+  return exists || data.settings.quaderni.length <= MAX_PROJECTS ? PROJECT_ID : baseNotebook(data.settings.quaderni).id
+}
+
+/**
  * Makes sure the «Importate» project exists. With every place for projects taken the base project is used.
  *
  * @returns the id of the project the chats go into
@@ -110,7 +120,7 @@ function storeChats(
   const fresh: Conversation[] = []
   let already = 0
   let expired = 0
-  const project = importProject()
+  const project = importTarget()
   for (const chat of chats) {
     const conversation = toConversation(chat, source, project)
     if (known.has(conversation.id)) already += 1
@@ -120,8 +130,12 @@ function storeChats(
       fresh.push(conversation)
     }
   }
-  data.conversations.push(...fresh)
-  if (fresh.length) persist()
+  if (fresh.length) {
+    // The project is made only when something comes in, so an import of nothing leaves no empty folder.
+    importProject()
+    data.conversations.push(...fresh)
+    persist()
+  }
   return { added: fresh.length, already, expired }
 }
 

@@ -73,6 +73,7 @@ async function addFiles(
   if (isLocked()) return { ok: false, notes: [texts.locked], stored: 0 }
   const documents = [...projectDocuments(projectId)]
   let stored = 0
+  let full = false
   for (const doc of read) {
     const at = documents.findIndex((item) => item.name === doc.name)
     if (at >= 0) {
@@ -81,9 +82,10 @@ async function addFiles(
     } else if (documents.length < PROJECT_DOCUMENTS_MAX) {
       documents.push(doc)
       stored += 1
-    } else {
+    } else if (!full) {
+      // A later file that only replaces a document still fits: the loop goes on, the note is said once.
+      full = true
       notes.push(texts.full(PROJECT_DOCUMENTS_MAX))
-      break
     }
   }
   saveProjectDocuments(projectId, documents)

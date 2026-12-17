@@ -27,7 +27,7 @@ export function walkFolder(root: string): FoundFile[] {
       return
     }
     for (const entry of entries) {
-      if (entry.name.startsWith('.') || seen >= PROJECT_FOLDER_SCAN_MAX) continue
+      if (entry.name.startsWith('.') || entry.name.startsWith('~$') || seen >= PROJECT_FOLDER_SCAN_MAX) continue
       seen += 1
       const path = join(folder, entry.name)
       try {
