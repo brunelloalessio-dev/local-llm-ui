@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Una cartella intera nei documenti del progetto:** nel foglio dei documenti, «Aggiungi una cartella…» prende i PDF, Word, Excel e file di testo della cartella e delle sue sottocartelle (fino a 30 documenti per progetto), con «Leggo 12 di 40…» mentre lavora. Alla fine dice «Aggiunti 28 file. Saltati 5.» e, aperta la lista, quali e perché (troppo grandi, senza posto, di un tipo che Fioca non legge). Solo dalla finestra.
 - **Un messaggio durante la risposta:** mentre il modello scrive puoi già scrivere e premere Invio: il messaggio resta nel campo con «In coda», parte da solo quando la risposta finisce (anche se la fermi) e si toglie con «Annulla».
 - **L'ora sui messaggi:** passando sopra un messaggio tuo compare l'ora in cui l'hai scritto; sotto ogni risposta l'ora sta in fondo alla riga dei tasti. Quando cambia il giorno c'è una riga «Ieri», «lunedì 14». Sul telefono l'ora si vede sempre. Le chat scritte prima non hanno ora.
 - **La velocità della risposta:** aprendo i passi sopra una risposta (con Ollama) c'è una riga come «12 parole al secondo · caricato in 8 s», per capire se è lento il modello o il caricamento.

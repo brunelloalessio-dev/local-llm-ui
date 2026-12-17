@@ -9,6 +9,29 @@ export const projectDocuments = {
   empty: 'Nessun documento. Aggiungi PDF, Word, Excel o file di testo.',
   add: 'Aggiungi documenti…',
   adding: 'Leggo i documenti…',
+  addFolder: 'Aggiungi una cartella…',
+  pickFolderTitle: 'Cartella di documenti per il progetto',
+  /**
+   * Progress while a folder is read.
+   * @param done Files read.
+   * @param total Files to read.
+   */
+  readingFolder: (done: number, total: number) => `Leggo ${done} di ${total}…`,
+  /**
+   * The line on top once a folder is added.
+   * @param stored Documents added or replaced.
+   * @param skipped Files left out.
+   */
+  folderDone: (stored: number, skipped: number) =>
+    `${stored === 1 ? 'Aggiunto 1 file' : `Aggiunti ${stored} file`}.${skipped ? ` Saltati ${skipped}.` : ''}`,
+  /** @param name Path of the file in the folder. */
+  tooBig: (name: string) => `«${name}» è troppo grande (oltre 20 MB).`,
+  /** @param name Path of the file in the folder. */
+  noRoom: (name: string) => `«${name}»: non c’è più posto nel progetto.`,
+  /** @param count Files of a kind Fioca does not read. */
+  otherKinds: (count: number) =>
+    `${count === 1 ? '1 file' : `${count} file`} di un tipo che Fioca non legge (foto, audio, altro).`,
+  showSkipped: 'Vedi cosa è stato saltato',
   addFromComputer: 'I documenti si aggiungono dal computer che fa da server.',
   /** @param name Name of the document. */
   remove: (name: string) => `Togli «${name}»`,

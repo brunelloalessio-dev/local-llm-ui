@@ -8,6 +8,16 @@ export const projectDocuments: Testi['projectDocuments'] = {
   empty: 'No documents yet. Add PDF, Word, Excel or text files.',
   add: 'Add documents…',
   adding: 'Reading the documents…',
+  addFolder: 'Add a folder…',
+  pickFolderTitle: 'Folder of documents for the project',
+  readingFolder: (done, total) => `Reading ${done} of ${total}…`,
+  folderDone: (stored, skipped) =>
+    `${stored === 1 ? '1 file added' : `${stored} files added`}.${skipped ? ` ${skipped} skipped.` : ''}`,
+  tooBig: (name) => `“${name}” is too big (over 20 MB).`,
+  noRoom: (name) => `“${name}”: no room left in the project.`,
+  otherKinds: (count) =>
+    `${count === 1 ? '1 file' : `${count} files`} of a kind Fioca does not read (photos, audio, other).`,
+  showSkipped: 'See what was skipped',
   addFromComputer: 'Documents are added from the computer that runs Fioca.',
   remove: (name) => `Remove “${name}”`,
   confirmRemove: (name) => `Remove “${name}” from the project documents?`,

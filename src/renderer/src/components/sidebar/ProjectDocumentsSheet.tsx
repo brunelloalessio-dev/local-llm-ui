@@ -1,9 +1,10 @@
-import { useState } from 'react'
 import { externalService } from '../../../../shared/modelLocation'
 import type { Notebook } from '../../../../shared/types'
 import { useSheetData } from '../../app/sheetState'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { AddNotes } from './AddNotes'
+import { useAddProjectDocuments } from './useAddProjectDocuments'
 import { ProjectDocumentRow } from './ProjectDocumentRow'
 import { ProjectDocumentSearch } from './ProjectDocumentSearch'
 import { refreshProjectDocuments, useProjectDocuments } from './projectDocsStore'
@@ -19,26 +20,10 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
   const texts = useLanguage().testi.projectDocuments
   const { settings } = useSheetData()
   const documents = useProjectDocuments(project.id)[project.id] ?? []
-  const [busy, setBusy] = useState(false)
-  const [notes, setNotes] = useState<string[]>([])
+  const { busy, notes, summary, progress, add } = useAddProjectDocuments(project.id)
   const picker = window.lume.projectDocs
   // ! The search is offered only with a model that stays here: the sheet says so when it does not.
   const online = externalService(settings, project.model || settings.defaultModel) !== null
-
-  /** Opens the file dialog, then shows what was cut or left out. */
-  function add() {
-    if (!picker) return
-    setBusy(true)
-    setNotes([])
-    void picker
-      .add(project.id)
-      .then((result) => setNotes(result.notes))
-      .catch(() => undefined)
-      .finally(() => {
-        setBusy(false)
-        void refreshProjectDocuments()
-      })
-  }
 
   /**
    * Removes one document, then reads the list again.
@@ -69,17 +54,28 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
           <p className="text-white/70">{texts.empty}</p>
         )}
         {picker && documents.length > 0 && <ProjectDocumentSearch projectId={project.id} />}
-        {notes.length > 0 && (
-          <ul className="space-y-1 text-xs text-amber-100/80">
-            {notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        )}
+        <AddNotes notes={notes} summary={summary} />
         {picker ? (
-          <button type="button" disabled={busy} onClick={add} className="btn btn-outline press disabled:opacity-40">
-            {busy ? texts.adding : texts.add}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => add(false)}
+              className="btn btn-outline press disabled:opacity-40"
+            >
+              {busy && !progress ? texts.adding : texts.add}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => add(true)}
+              className="btn btn-outline press disabled:opacity-40"
+            >
+              {busy && progress
+                ? texts.readingFolder(Math.min(progress[0] + 1, progress[1]), progress[1])
+                : texts.addFolder}
+            </button>
+          </div>
         ) : (
           <p className="text-xs text-white/70">{texts.addFromComputer}</p>
         )}

@@ -230,6 +230,9 @@ export const PROJECT_DOCUMENT_CHARS = 400_000
 /** Characters of each piece a project document is searched in, and how many pieces one search gives back. */
 export const DOCUMENT_PIECE_CHARS = 1500
 export const DOCUMENT_SEARCH_RESULTS = 5
+/** How deep a folder added to the project documents is read, and how many entries are looked at in all. */
+export const PROJECT_FOLDER_DEPTH_MAX = 6
+export const PROJECT_FOLDER_SCAN_MAX = 5000
 /** Longest name of a project document. */
 export const DOCUMENT_NAME_MAX = 200
 /** Rows of a month-end table, and the longest label of one row. */

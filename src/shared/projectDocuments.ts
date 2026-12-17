@@ -236,6 +236,10 @@ export type ProjectDocumentsApi = {
   /** Only in the window: picks files with the dialog and adds their text, or removes a document. */
   projectDocs?: {
     add: (projectId: string) => Promise<{ ok: boolean; notes: string[] }>
+    /** Picks a folder and adds the files Fioca reads in it, subfolders included. `summary` is the line on top of `notes`. */
+    addFolder: (projectId: string) => Promise<{ ok: boolean; notes: string[]; summary?: string }>
+    /** Calls back with how many files are read out of how many; returns the way to stop listening. */
+    onProgress: (listener: (done: number, total: number) => void) => () => void
     remove: (projectId: string, documentId: string) => Promise<boolean>
     /** The pieces that match the words. Their text stays in the window: it is not an operation. */
     search: (projectId: string, query: string) => Promise<DocumentHit[]>

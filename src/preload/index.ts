@@ -140,6 +140,12 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
+    addFolder: (projectId: string) => ipcRenderer.invoke('project-docs:add-folder', projectId),
+    onProgress: (listener: (done: number, total: number) => void) => {
+      const handler = (_event: unknown, done: number, total: number) => listener(done, total)
+      ipcRenderer.on('project-docs:progress', handler)
+      return () => ipcRenderer.removeListener('project-docs:progress', handler)
+    },
     remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId),
     search: (projectId: string, query: string) => ipcRenderer.invoke('project-docs:search', projectId, query)
   },

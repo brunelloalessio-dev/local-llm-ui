@@ -3,12 +3,14 @@
 // ! Not in `operations.ts`: no other device can make Fioca read a file. The phone only sees the list.
 import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { basename } from 'path'
-import { PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import { basename, join } from 'path'
+import { DOCUMENT_NAME_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import { pickFolderFiles } from '../shared/folderPick'
 import { searchDocuments, type DocumentHit, type ProjectDocument } from '../shared/projectDocuments'
 import { boundedText, oneLine } from '../shared/validate'
 import { publish } from './eventStream'
 import { readOneFile } from './folderRead'
+import { walkFolder } from './projectDocumentFolder'
 import { computerTexts } from './language'
 import { textOfAddedFile } from './projectDocumentText'
 import { documentIndex, projectDocuments, saveProjectDocuments } from './projectDocuments'
@@ -19,8 +21,11 @@ import { getSettings } from './store'
 /** The kinds of file the dialog offers: those Fioca reads to text. */
 const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'doc', 'xls', 'txt', 'md', 'csv', 'xml', 'p7m']
 
-/** What the window gets back: the lines to show for the files that were cut or left out. */
-type AddResult = { ok: boolean; notes: string[] }
+/** What the window gets back: the lines to show for the files that were cut or left out, and for a folder the line on top. */
+type AddResult = { ok: boolean; notes: string[]; summary?: string }
+
+/** A file to read: where it is, and the name it gets among the documents. */
+type Picked = { path: string; name: string }
 
 /**
  * The project, if it exists.
@@ -38,17 +43,22 @@ function knownProject(value: unknown): string {
  * the one already there, so a new version of a contract does not stand next to the old one.
  *
  * @param projectId - the project
- * @param paths - the files picked in the dialog
- * @returns the lines about the files that were cut or left out
+ * @param picked - the files, with the name each one gets
+ * @param onProgress - told after each file is read, with how many are done
+ * @returns the lines about the files that were cut or left out, and how many were stored
  */
-async function addFiles(projectId: string, paths: string[]): Promise<AddResult> {
+async function addFiles(
+  projectId: string,
+  picked: Picked[],
+  onProgress?: (done: number) => void
+): Promise<AddResult & { stored: number }> {
   const texts = computerTexts().projectDocuments
   const notes: string[] = []
   // Every file is read first; the list is taken only afterwards, with no wait before saving, so a
   // document removed meanwhile does not come back.
   const read: ProjectDocument[] = []
-  for (const path of paths) {
-    const name = basename(path)
+  for (const [index, { path, name }] of picked.entries()) {
+    onProgress?.(index)
     // A PDF that already has text keeps it. One with none is read from the pictures, on the Mac;
     // on Windows `readScannedPdf` does nothing and the file is refused, as before.
     const text = await textOfAddedFile(name, await readOneFile(path), readScannedPdf, path)
@@ -59,19 +69,25 @@ async function addFiles(projectId: string, paths: string[]): Promise<AddResult> 
       read.push({ id: randomUUID(), name, text: text.slice(0, PROJECT_DOCUMENT_CHARS), addedAt: Date.now() })
     }
   }
-  if (isLocked()) return { ok: false, notes: [texts.locked] }
+  onProgress?.(picked.length)
+  if (isLocked()) return { ok: false, notes: [texts.locked], stored: 0 }
   const documents = [...projectDocuments(projectId)]
+  let stored = 0
   for (const doc of read) {
     const at = documents.findIndex((item) => item.name === doc.name)
-    if (at >= 0) documents[at] = { ...doc, id: documents[at].id }
-    else if (documents.length < PROJECT_DOCUMENTS_MAX) documents.push(doc)
-    else {
+    if (at >= 0) {
+      documents[at] = { ...doc, id: documents[at].id }
+      stored += 1
+    } else if (documents.length < PROJECT_DOCUMENTS_MAX) {
+      documents.push(doc)
+      stored += 1
+    } else {
       notes.push(texts.full(PROJECT_DOCUMENTS_MAX))
       break
     }
   }
   saveProjectDocuments(projectId, documents)
-  return { ok: true, notes }
+  return { ok: true, notes, stored }
 }
 
 ipcMain.handle('project-docs:add', async (event, projectIdValue: unknown): Promise<AddResult> => {
@@ -88,9 +104,55 @@ ipcMain.handle('project-docs:add', async (event, projectIdValue: unknown): Promi
   }
   const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
   if (picked.canceled || !picked.filePaths.length) return { ok: false, notes: [] }
-  const result = await addFiles(projectId, picked.filePaths)
+  const result = await addFiles(
+    projectId,
+    picked.filePaths.map((path) => ({ path, name: basename(path) }))
+  )
   publish({ type: 'cambiato' })
-  return result
+  return { ok: result.ok, notes: result.notes }
+})
+
+/**
+ * Adds the files of a folder, subfolders included. Takes the kinds Fioca reads, up to the room left in the
+ * project, and says what stayed out and why. A file in a subfolder is named with its path, so two `contract.pdf`
+ * in different folders are two documents.
+ */
+ipcMain.handle('project-docs:add-folder', async (event, projectIdValue: unknown): Promise<AddResult> => {
+  const texts = computerTexts().projectDocuments
+  const projectId = knownProject(projectIdValue)
+  if (!projectId) return { ok: false, notes: [] }
+  if (isLocked()) return { ok: false, notes: [texts.locked] }
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const options = {
+    title: texts.pickFolderTitle,
+    properties: ['openDirectory'] as 'openDirectory'[],
+    defaultPath: app.getPath('documents')
+  }
+  const chosen = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  if (chosen.canceled || !chosen.filePaths[0]) return { ok: false, notes: [] }
+  const root = chosen.filePaths[0]
+  const found = walkFolder(root)
+  // A file with the name of a document already there replaces it and takes no new place.
+  const names = new Set(projectDocuments(projectId).map((doc) => doc.name))
+  const replacing = found.filter((file) => names.has(file.rel.slice(0, DOCUMENT_NAME_MAX))).length
+  const room = PROJECT_DOCUMENTS_MAX - names.size + replacing
+  const pick = pickFolderFiles(found, EXTENSIONS, room)
+  const total = pick.take.length
+  event.sender.send('project-docs:progress', 0, total)
+  const result = await addFiles(
+    projectId,
+    pick.take.map((file) => ({ path: join(root, ...file.rel.split('/')), name: file.rel.slice(0, DOCUMENT_NAME_MAX) })),
+    (done) => event.sender.send('project-docs:progress', done, total)
+  )
+  publish({ type: 'cambiato' })
+  if (!result.ok) return { ok: false, notes: result.notes }
+  const left = [
+    ...pick.tooBig.map(texts.tooBig),
+    ...pick.noRoom.map(texts.noRoom),
+    ...(pick.otherKinds ? [texts.otherKinds(pick.otherKinds)] : [])
+  ]
+  const skipped = pick.tooBig.length + pick.noRoom.length + pick.otherKinds
+  return { ok: true, summary: texts.folderDone(result.stored, skipped), notes: [...left, ...result.notes] }
 })
 
 /**
