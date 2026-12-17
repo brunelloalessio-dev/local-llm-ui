@@ -151,5 +151,12 @@ export const dettatura = {
   usaMac: 'Qui il microfono non funziona: usa la dettatura di macOS (Impostazioni di Sistema › Tastiera › Dettatura).',
   nonPartita: 'La dettatura non è partita.',
   inArrivo:
-    'La dettatura non è ancora abilitata da telefono: ci stiamo lavorando. Per ora usa il microfono della tastiera.'
+    'La dettatura non è ancora abilitata da telefono: ci stiamo lavorando. Per ora usa il microfono della tastiera.',
+  tidy: 'Sistema',
+  tidying: 'Sistemo…',
+  tidyBefore: 'Come l’hai detto',
+  tidyAfter: 'Sistemato',
+  tidyUse: 'Usa il testo sistemato',
+  tidyKeep: 'Lascia com’era',
+  tidyFailed: 'Non sono riuscito a sistemare il testo. Resta com’era.'
 }

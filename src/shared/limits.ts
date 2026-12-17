@@ -114,6 +114,8 @@ export const PROCEDURES_OFFERED_MAX = 20
  * Longer is refused, so the command can say so instead of asking about a cut passage.
  */
 export const ASK_TEXT_MAX = 20_000
+/** Under this many characters a dictated piece is not worth tidying. */
+export const DICTATION_TIDY_MIN = 12
 
 // Against absurd backup files, not against real use: a backup made by Fioca must come back whole.
 /** Most chats read from a backup. */
@@ -294,10 +296,10 @@ export const MCP_SERVERS_MAX = 5
 /** Most functions of external programs switched on together: local models get confused with many. */
 export const MCP_TOOLS_MAX = 12
 /** Longest name of a program and longest command line. */
-/** The most bytes a configuration file of Claude Desktop or Cursor may have to be read. */
-export const MCP_CONFIG_FILE_MAX = 1_000_000
 export const MCP_NAME_MAX = 40
 export const MCP_COMMAND_MAX = 2000
+/** The most bytes a configuration file of Claude Desktop or Cursor may have to be read. */
+export const MCP_CONFIG_FILE_MAX = 1_000_000
 /** Longest description of a function handed to the model, and longest parameter schema (as JSON). */
 export const MCP_DESCRIPTION_MAX = 500
 export const MCP_SCHEMA_MAX = 4000

@@ -146,5 +146,12 @@ export const dettatura: Testi['dettatura'] = {
   usaMac: 'The microphone doesn’t work here: use macOS dictation (System Settings › Keyboard › Dictation).',
   nonPartita: 'Dictation did not start.',
   inArrivo:
-    'Dictation is not yet enabled on the phone: we are working on it. For now use the microphone on the keyboard.'
+    'Dictation is not yet enabled on the phone: we are working on it. For now use the microphone on the keyboard.',
+  tidy: 'Tidy up',
+  tidying: 'Tidying…',
+  tidyBefore: 'As you said it',
+  tidyAfter: 'Tidied',
+  tidyUse: 'Use the tidied text',
+  tidyKeep: 'Keep it as it was',
+  tidyFailed: 'I could not tidy the text. It stays as it was.'
 }

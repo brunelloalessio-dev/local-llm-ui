@@ -11,6 +11,7 @@ import { ChoicePair } from './ChoicePair'
 import { DocumentActionChip } from './DocumentActionChip'
 import { LinkActionChips } from './LinkActionChips'
 import { DictationButton } from './DictationButton'
+import { DictationTidy } from './DictationTidy'
 import { MeetingBar } from './MeetingBar'
 import { MeetingButton } from './MeetingButton'
 import { MeetingContext } from './meetingState'
@@ -64,6 +65,7 @@ export function Composer() {
         <DocumentActionChip />
         <LinkActionChips />
         <ProcedureChip />
+        {!dictation.listening && <DictationTidy heard={dictation.heard} onDone={dictation.clearHeard} />}
         {problem && <p className="px-3 pt-2 text-xs text-red-300">{problem}</p>}
         <CalendarWebNotice />
         <MemoryNotice />
