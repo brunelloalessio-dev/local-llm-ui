@@ -1,7 +1,7 @@
 // One example call for each of the tools used most, added at the end of its description: small
 // models imitate an example better than they follow a rule. Logic only, with no Electron and no DOM.
 // ! The examples are fixed texts, with fixed dates: a description that changes makes Ollama reread the chat.
-// ! They must not repeat the questions of the tool trial (`test/toolTrial/cases.ts`), or it measures nothing.
+// ! They must not repeat the questions of the tool trial (`src/shared/toolTrial/cases.ts`), or it measures nothing.
 // ! Never write a call as `meteo({...})`: gemma4 copies the bracket into its own call, names the tool
 // ! «meteo(» and Ollama refuses it (17/12/2026: 12 broken calls out of 12; written «chiama meteo con», 12 right).
 

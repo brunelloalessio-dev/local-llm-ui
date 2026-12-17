@@ -90,7 +90,7 @@ test('each example names a real tool, never repeats a question of the trial, and
     if (!ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
     for (const item of TRIAL_CASES) assert.ok(!example.includes(item.question), `${name} repeats «${item.question}»`)
     // A call written as `meteo({…})` is copied by the model into a tool named «meteo(», which Ollama refuses.
-    assert.ok(!/[a-z_]\(\{/.test(example), `${name} writes its call with brackets`)
+    assert.ok(!/[a-z_]\s*\(\s*\{/.test(example), `${name} writes its call with brackets`)
   }
   const sums = tools.find((tool) => tool.function.name === 'calcola')
   assert.match(sums?.function.description ?? '', /Esempio: «Sconto del 30%.*chiama calcola con \{/)
