@@ -34,7 +34,7 @@ export function YearSheet({ onClose }: { onClose: () => void }) {
         [summary.automatic, words.automatic]
       ] as const)
     : []
-  const empty = summary !== null && summary.sent + summary.answers + summary.chats === 0
+  const empty = summary !== null && summary.sent + summary.answers + summary.chats + summary.automatic === 0
 
   return createPortal(
     <div className="sheet-shade fixed inset-0 z-60 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-6">
