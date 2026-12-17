@@ -191,5 +191,6 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 - `.claude/skills/prova` — provare l'app con dati finti.
 - `.claude/skills/grafica` — le regole grafiche (token, pulsanti, contrasto, telefono).
 - `.claude/skills/componenti` — cosa c'è già di pronto e quando prendere un pacchetto.
+- `.claude/skills/nuovo-strumento` — dare al modello uno strumento nuovo, con esempio, prova e controllo «resta sul computer».
 - `.claude/skills/rilascio` — fare una versione nuova.
 - `.claude/skills/fine-chat` — chiudere una chat.
