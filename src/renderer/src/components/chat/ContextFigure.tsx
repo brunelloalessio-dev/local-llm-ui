@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import { contextParts } from '../../../../shared/context'
 import { useLanguage } from '../../language'
-import { usePopover } from '../common/usePopover'
+import { Modal } from '../common/Modal'
 import { useChatChoices, useOpenChat } from './conversation'
 
 /**
- * The «context 42%» figure under the composer: a click opens a small sheet saying where the
+ * The «context 42%» figure under the composer: a click opens a small sheet in the middle of the window saying where the
  * context goes (instructions and tools, chat and documents, room left) and when Fioca offers to
  * summarise. The sizes are estimates until the model has counted.
  *
@@ -17,43 +18,43 @@ export function ContextFigure({ percent }: { percent: number }) {
   const sheet = labels.contestoFoglio
   const { conversation } = useOpenChat()
   const { numCtx } = useChatChoices()
-  const { open, setOpen, box } = usePopover()
+  const [open, setOpen] = useState(false)
   const parts = conversation ? contextParts(conversation, numCtx) : null
-  const number = (value: number) => value.toLocaleString(language)
+  const number = (value: number) => value.toLocaleString(language, { useGrouping: 'always' })
   return (
-    <span ref={box} className="relative">
+    <>
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(true)}
         className="underline decoration-white/30 underline-offset-2 hover:text-white"
       >
         {labels.contesto(percent)}
       </button>
       {open && parts && (
-        <div
-          role="dialog"
-          aria-label={sheet.title}
-          className="absolute bottom-full left-1/2 z-20 mb-2 w-72 -translate-x-1/2 rounded-xl border border-white/10 bg-overlay p-3 text-left text-xs leading-5 text-white shadow-xl"
-        >
-          <p className="text-sm">{sheet.title}</p>
-          <dl className="mt-2 space-y-1">
-            {(
-              [
-                [sheet.base, parts.base],
-                [sheet.chat, parts.chat],
-                [sheet.free, parts.free]
-              ] as const
-            ).map(([name, tokens]) => (
-              <div key={name} className="flex justify-between gap-3">
-                <dt>{name}</dt>
-                <dd className="tabular-nums">{number(tokens)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 text-white/70">{sheet.compact(parts.compactAt)}</p>
+        <div className="sheet-shade fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6">
+          <Modal label={sheet.title} onClose={() => setOpen(false)}>
+            <div className="sheet-panel app-no-drag w-full max-w-xs rounded-2xl border border-white/10 bg-raised p-5 text-left text-xs leading-5 text-white shadow-2xl">
+              <h2 className="text-lg font-semibold">{sheet.title}</h2>
+              <dl className="mt-3 space-y-1">
+                {(
+                  [
+                    [sheet.base, parts.base],
+                    [sheet.chat, parts.chat],
+                    [sheet.free, parts.free]
+                  ] as const
+                ).map(([name, tokens]) => (
+                  <div key={name} className="flex justify-between gap-3">
+                    <dt>{name}</dt>
+                    <dd className="tabular-nums">{number(tokens)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-white/70">{sheet.compact(parts.compactAt)}</p>
+            </div>
+          </Modal>
         </div>
       )}
-    </span>
+    </>
   )
 }
