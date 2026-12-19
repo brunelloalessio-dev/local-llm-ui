@@ -19,18 +19,26 @@ test('the model suggested for this computer comes first, and installed ones are 
   )
 })
 
-test('on Apple Silicon the MLX variant comes right before its GGUF, and stays when only the GGUF is there', () => {
-  const list = catalogFor('gemma4:26b-a4b-it-qat', ['gemma4:12b-mlx'], true)
+test('on Apple Silicon the MLX variant comes first only when it fits easily, and stays when only the GGUF is there', () => {
+  const memory = 24 * 1024 ** 3
+  const list = catalogFor('gemma4:12b-it-qat', ['qwen3.5:9b-mlx'], true, memory)
   assert.deepEqual(
     list.slice(0, 2).map((model) => model.name),
-    ['gemma4:26b-mlx', 'gemma4:26b-a4b-it-qat']
+    ['gemma4:12b-mlx', 'gemma4:12b-it-qat']
   )
   assert.equal(list[0].mlx, true)
-  assert.equal(list[0].use, 'daily')
-  assert.ok(!list.some((model) => model.name === 'gemma4:12b-mlx'))
-  // The small one has no MLX variant: it stays alone.
+  assert.equal(list[0].use, 'balanced')
+  assert.ok(!list.some((model) => model.name === 'qwen3.5:9b-mlx'))
+  // 18 GB on 24 GB is tight: measured slower, so the GGUF comes first.
+  const big = catalogFor('gemma4:26b-a4b-it-qat', [], true, memory)
+  assert.deepEqual(
+    big.slice(0, 2).map((model) => model.name),
+    ['gemma4:26b-a4b-it-qat', 'gemma4:26b-mlx']
+  )
+  // Without knowing the memory MLX comes second; the small one has no MLX variant.
+  assert.equal(catalogFor('gemma4:12b-it-qat', [], true)[0].name, 'gemma4:12b-it-qat')
   assert.equal(list.filter((model) => model.name.startsWith('gemma4:e2b')).length, 1)
-  const onlyGguf = catalogFor('x', ['gemma4:26b-a4b-it-qat'], true)
+  const onlyGguf = catalogFor('x', ['gemma4:26b-a4b-it-qat'], true, memory)
   assert.ok(onlyGguf.some((model) => model.name === 'gemma4:26b-mlx'))
 })
 

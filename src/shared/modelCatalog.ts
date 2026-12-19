@@ -2,6 +2,7 @@
  * The models offered by «Download a model» in the model menu: a few good ones for Fioca, from the
  * smallest to the largest. Weights read from Ollama's registry on 15/12/2026.
  */
+import { modelFit } from './modelSize'
 import { isInstalled } from './recommendedModel'
 
 /** What a model is good for, as the sheet says it in one line. */
@@ -43,25 +44,34 @@ export const MODEL_CATALOG: CatalogModel[] = CATALOG.flatMap(({ mlxVariant, ...m
 /**
  * The list the sheet shows: the one suggested for this computer first, then the others by weight;
  * the ones already on the computer are left out. On a Mac with Apple Silicon a model with an MLX variant
- * is offered twice, the MLX one first: on Ollama's MLX engine it answers faster and, from Ollama 0.40.22,
- * coming back to a long chat does not read it all again.
+ * is offered twice. The MLX one comes first only when it fits easily in the memory: measured on 17/12/2026
+ * on an M5 with 24 GB, `gemma4:26b-mlx` (18 GB, «tight») wrote 27 tokens a second against 37 of the GGUF,
+ * while a smaller one leaves room to MLX and its drafter.
  *
  * @param suggested - the name `recommendedModel` gives for this computer
  * @param installed - the models Ollama already has
  * @param appleSilicon - true on a Mac with an Apple processor
+ * @param memory - the memory of the computer in bytes, or null when unknown (then MLX comes second)
  * @returns the models to offer
  * @example catalogFor('gemma4:12b-it-qat', ['gemma4:e2b-it-qat'])[0].name // 'gemma4:12b-it-qat'
- * @example catalogFor('gemma4:12b-it-qat', [], true)[0].name // 'gemma4:12b-mlx'
+ * @example catalogFor('gemma4:12b-it-qat', [], true, 24 * 1024 ** 3)[0].name // 'gemma4:12b-mlx'
  */
-export function catalogFor(suggested: string, installed: string[], appleSilicon = false): CatalogModel[] {
+export function catalogFor(
+  suggested: string,
+  installed: string[],
+  appleSilicon = false,
+  memory: number | null = null
+): CatalogModel[] {
   const ordered = [
     ...CATALOG.filter((model) => model.name === suggested),
     ...CATALOG.filter((model) => model.name !== suggested)
   ]
   return ordered
-    .flatMap(({ mlxVariant, ...model }) =>
-      appleSilicon && mlxVariant ? [{ ...mlxVariant, use: model.use, mlx: true as const }, model] : [model]
-    )
+    .flatMap(({ mlxVariant, ...model }) => {
+      if (!appleSilicon || !mlxVariant) return [model]
+      const mlx = { ...mlxVariant, use: model.use, mlx: true as const }
+      return modelFit(mlx.bytes, memory) === 'fits' ? [mlx, model] : [model, mlx]
+    })
     .filter((model) => !isInstalled(installed, model.name))
 }
 
