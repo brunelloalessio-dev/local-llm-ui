@@ -4,6 +4,14 @@ export const study = {
   /** @param at numero della scheda @param total quante in tutto */
   position: (at: number, total: number) => `${at} di ${total}`,
   show: 'Mostra la risposta',
+  /** «Quiz me»: a written answer, checked against the card. */
+  replyLabel: 'Scrivi la tua risposta, se vuoi',
+  check: 'Correggi',
+  /** @param text quello che ha scritto */
+  yours: (text: string) => `Hai scritto: ${text}`,
+  /** @param list le parole della risposta che mancavano */
+  missing: (list: string) => `Mancava: ${list}`,
+  complete: 'C’era tutto l’essenziale.',
   knew: 'La sapevo',
   again: 'Da ripassare',
   /** @param known quante sapute @param total quante in tutto */

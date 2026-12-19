@@ -471,3 +471,6 @@ export const CHOICE_OPTION_MAX = 80
 export const PROMPT_FIELDS_MAX = 8
 export const PROMPT_FIELD_NAME_MAX = 40
 export const PROMPT_FIELD_VALUE_MAX = 500
+/** «Quiz me» on study cards: the longest written answer, and how many missing words the correction lists. */
+export const STUDY_REPLY_MAX = 2000
+export const STUDY_MISSING_MAX = 6

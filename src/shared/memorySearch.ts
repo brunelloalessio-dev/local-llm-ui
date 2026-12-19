@@ -21,7 +21,7 @@ export type MemoryHit = {
 }
 
 /** Short words that say nothing about the subject. */
-const STOP_WORDS = new Set([
+export const STOP_WORDS = new Set([
   'che',
   'chi',
   'con',
