@@ -35,3 +35,14 @@ test('the model is told to wait on a card, to pick a default in an automation, a
   assert.match(choiceAnswer('text', choice), /elenco numerato/)
   assert.equal(choiceTurn(choice), 'Che tono? (Formale / Cordiale)')
 })
+
+test('the choice made is the next message when it says one of the choices; a number key picks one', async () => {
+  const { chosenOption, optionForKey } = await import('../src/shared/choiceQuestion')
+  const choice = { question: 'Quale?', options: ['Palestra', 'Telefono'] }
+  assert.equal(chosenOption(choice, ' telefono '), 'Telefono')
+  assert.equal(chosenOption(choice, 'Nessuno dei due'), null)
+  assert.equal(chosenOption(choice, undefined), null)
+  assert.equal(optionForKey(choice, '2'), 'Telefono')
+  assert.equal(optionForKey(choice, '3'), null)
+  assert.equal(optionForKey(choice, 'a'), null)
+})

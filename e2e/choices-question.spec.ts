@@ -22,4 +22,5 @@ test('the reply stops on the question, and a tap sends the choice as the next me
   // Answered: the question stays, the buttons go.
   await expect(window.getByText('Quale abbonamento?')).toBeVisible()
   await expect(window.getByRole('button', { name: 'Telefono' })).toHaveCount(0)
+  await expect(window.getByText('Hai scelto: Palestra')).toBeVisible()
 })

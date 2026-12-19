@@ -10,7 +10,7 @@ import { askFields, useAskedFields } from './promptFieldsStore'
 /**
  * The small form of a saved request with blanks such as `{cliente}`: one field per blank, then «Send».
  * An instruction goes with its blanks filled; a procedure goes with one line per value, and is followed.
- * ? A plain placeholder: the look waits for the proposals of the graphic rules.
+ * Proposal A of 17/12/2026: a window, rising from the bottom on the phone.
  *
  * @returns the form while a request waits for its values, or nothing
  */

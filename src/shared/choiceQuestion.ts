@@ -84,3 +84,29 @@ export function choiceAnswer(place: ChoicePlace, choice: ChoiceQuestion): string
  * @example choiceTurn({ question: 'Che tono?', options: ['Formale', 'Cordiale'] }) // 'Che tono? (Formale / Cordiale)'
  */
 export const choiceTurn = (choice: ChoiceQuestion): string => `${choice.question} (${choice.options.join(' / ')})`
+
+/**
+ * The choice the person made, when the message after the question is one of its choices (a tap, or the
+ * same words typed). Anything else means the question was set aside.
+ *
+ * @param choice - the question
+ * @param next - the text of the message after it, if any
+ * @returns the choice, or null
+ * @example chosenOption({ question: 'Quale?', options: ['A', 'B'] }, ' b ') // 'B'
+ */
+export function chosenOption(choice: ChoiceQuestion, next: string | undefined): string | null {
+  const said = fold(next?.trim() ?? '')
+  return said ? (choice.options.find((option) => fold(option) === said) ?? null) : null
+}
+
+/**
+ * The choice a number key picks, on the computer: 1 for the first, up to the number of choices.
+ *
+ * @param choice - the question
+ * @param key - the key pressed
+ * @returns the choice, or null for any other key
+ */
+export function optionForKey(choice: ChoiceQuestion, key: string): string | null {
+  const index = /^[1-9]$/.test(key) ? Number(key) - 1 : -1
+  return choice.options[index] ?? null
+}

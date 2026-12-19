@@ -183,6 +183,14 @@ export const chat = {
   diagram: 'diagramma',
   table: 'Tabella',
   csv: 'CSV',
+  /** The question with buttons the model draws when a fact is missing. */
+  choice: {
+    title: 'Domanda',
+    /** @param option The choice the person made. */
+    chosen: (option: string) => `Hai scelto: ${option}`,
+    /** @param count How many choices; only on the computer, where keys are. */
+    keys: (count: number) => `Premi da 1 a ${count} per scegliere, oppure scrivi la risposta.`
+  },
   viewer: {
     open: 'Apri la foto',
     photo: 'Foto',

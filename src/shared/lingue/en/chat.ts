@@ -159,6 +159,11 @@ export const chat: typeof model = {
   diagram: 'diagram',
   table: 'Table',
   csv: 'CSV',
+  choice: {
+    title: 'Question',
+    chosen: (option) => `You chose: ${option}`,
+    keys: (count) => `Press 1 to ${count} to choose, or write your answer.`
+  },
   viewer: {
     open: 'Open the photo',
     photo: 'Photo',
