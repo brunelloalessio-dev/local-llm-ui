@@ -2,6 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Domande a bottoni:** quando manca un dato e le risposte possibili sono poche, il modello può chiedertelo con una scheda «Domanda» e due-quattro scelte; un tocco (o i tasti 1–4 sul computer) la manda come tuo messaggio. Nelle automazioni sceglie da solo e lo dice; da Telegram elenca le scelte.
+- **Richieste a campi:** un testo pronto o una procedura con spazi tra graffe (`{cliente}`, `{mese}`) apre un piccolo modulo, e la richiesta parte con i valori.
+- **Liste da spuntare:** «Liste» nella barra tiene la spesa e le cose da fare, una lista alla volta, spuntabili anche dal telefono. Il modello propone con una scheda «Lista «Spesa»» e le cose entrano solo con «Aggiungi». Stanno con le chat, cifrate e nelle copie.
+- **Cosa sa Fioca di te:** in Impostazioni › Memoria l'elenco, riga per riga, di tutto quello che Fioca ricorda; dal computer ogni riga si corregge o si toglie, e «Togli tutto» chiede prima. Dal telefono si legge.
+- **Interrogami sulle schede di studio:** sotto ogni domanda puoi scrivere la risposta; «Correggi» mostra quella giusta e le parole che mancavano. Lo fa Fioca, senza il modello.
+- **Salva il lavoro, nel Coding:** una finestra con i file cambiati, i file che sembrano segreti tenuti fuori, il messaggio di commit proposto dal modello e i comandi interi; il commit lo fa solo il clic. Mai push. Solo dalla finestra del computer.
+- **Citazioni dai documenti del progetto:** «p. N» in una risposta che ha cercato nei documenti del progetto apre il testo di quel documento a quella pagina, nella finestra del computer.
+- **Modelli MLX nel Mac con chip Apple:** in «Scarica un modello» la versione MLX di un modello compare accanto a quella di sempre, prima solo se entra comodamente in memoria.
+
 ## 2.20.1 — 2026-12-17
 
 - **Calendario privato, settimane che iniziano di domenica:** un evento che si ripete «ogni due settimane» con la settimana che inizia di domenica (o di un altro giorno) ora cade nei giorni giusti, invece di restare un evento solo.
