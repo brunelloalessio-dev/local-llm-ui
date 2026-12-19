@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
+import type { WorkSave } from './workSave'
 import type { CodingChange } from './codingRewind'
 import type { CodingChoice, CodingLevel, RepoInstructions, RepoSettings, RepoView } from './coding'
 import type { PersistedState } from './types'
@@ -44,5 +45,10 @@ export type CodingApi = {
     instructions: (repoId: string) => Promise<RepoInstructions | null>
     /** Makes those instructions the notes, read again from disk; false if they are gone. */
     useInstructions: (repoId: string) => Promise<boolean>
+  }
+  /** Only in the window: «Save the work», a commit with a message the model proposes, made by the click. */
+  saveWork?: {
+    propose: (conversationId: string) => Promise<{ ok: true; save: WorkSave } | { ok: false; error: string }>
+    commit: (conversationId: string, files: string[], message: string) => Promise<{ ok: boolean; error?: string }>
   }
 }

@@ -73,6 +73,27 @@ export const coding: typeof model = {
     cancel: 'Cancel',
     failed: 'Could not save.'
   },
+  saveWork: {
+    button: 'Save the work',
+    title: 'Save the work',
+    note: 'The model proposes the message from the changes: change it if you like. No push.',
+    reading: 'Reading the changes…',
+    files: 'Files in the commit',
+    secret: (path) => `${path}: looks like a secret, kept out`,
+    message: 'Commit message',
+    command: 'Command',
+    commit: 'Commit',
+    close: 'Close',
+    cancel: 'Cancel',
+    done: 'Committed.',
+    nothing: 'There are no changes to save.',
+    onlySecrets: 'Only files that look like secrets changed: they stay out.',
+    noRepo: 'The repository of this chat is gone.',
+    online: 'Only a model that stays on this computer writes the message.',
+    failed: 'Git did not make the commit.',
+    changed: 'The changes are different now: open «Save the work» again.',
+    fallback: (count) => (count === 1 ? 'Saves 1 file' : `Saves ${count} files`)
+  },
   header: {
     changes: (count: number) => (count === 1 ? '1 change' : `${count} changes`),
     clean: 'clean',

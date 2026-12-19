@@ -86,6 +86,29 @@ export const coding = {
     cancel: 'Annulla',
     failed: 'Non sono riuscito a salvare.'
   },
+  /** «Save the work»: a commit of the changes with a message the model proposes. Window only. */
+  saveWork: {
+    button: 'Salva il lavoro',
+    title: 'Salva il lavoro',
+    note: 'Il messaggio lo propone il modello guardando le modifiche: cambialo se vuoi. Niente push.',
+    reading: 'Leggo le modifiche…',
+    files: 'File nel commit',
+    /** @param path A file kept out. */
+    secret: (path: string) => `${path}: sembra un segreto, resta fuori`,
+    message: 'Messaggio del commit',
+    command: 'Comando',
+    commit: 'Fai il commit',
+    close: 'Chiudi',
+    cancel: 'Annulla',
+    done: 'Commit fatto.',
+    nothing: 'Non ci sono modifiche da salvare.',
+    onlySecrets: 'Sono cambiati solo file che sembrano segreti: restano fuori.',
+    noRepo: 'La repo di questa chat non c’è più.',
+    online: 'Il messaggio lo scrive solo un modello che resta su questo computer.',
+    failed: 'Git non ha fatto il commit.',
+    changed: 'Le modifiche sono cambiate: riapri «Salva il lavoro».',
+    fallback: (count: number) => (count === 1 ? 'Salva 1 file' : `Salva ${count} file`)
+  },
   header: {
     /** @param count Files changed. */
     changes: (count: number) => (count === 1 ? '1 modifica' : `${count} modifiche`),

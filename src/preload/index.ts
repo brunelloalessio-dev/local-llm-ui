@@ -130,6 +130,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     instructions: (repoId: string) => ipcRenderer.invoke('coding:instructions', repoId),
     useInstructions: (repoId: string) => ipcRenderer.invoke('coding:use-instructions', repoId)
   },
+  saveWork: {
+    propose: (conversationId: string) => ipcRenderer.invoke('coding:save-work-propose', conversationId),
+    commit: (conversationId: string, files: string[], message: string) =>
+      ipcRenderer.invoke('coding:save-work-commit', conversationId, files, message)
+  },
   week: {
     read: () => ipcRenderer.invoke('week:read')
   },

@@ -474,3 +474,8 @@ export const PROMPT_FIELD_VALUE_MAX = 500
 /** «Quiz me» on study cards: the longest written answer, and how many missing words the correction lists. */
 export const STUDY_REPLY_MAX = 2000
 export const STUDY_MISSING_MAX = 6
+/** «Save the work» in Coding: files one commit lists, longest subject and body of its message, and the diff the model reads. */
+export const WORK_SAVE_FILES_MAX = 200
+export const COMMIT_SUBJECT_MAX = 100
+export const COMMIT_BODY_MAX = 2000
+export const WORK_DIFF_CHARS = 12_000
