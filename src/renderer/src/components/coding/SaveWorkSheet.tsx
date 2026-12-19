@@ -8,7 +8,7 @@ import { useSaveWork } from './useSaveWork'
 /**
  * «Save the work»: the files that go into the commit (ticked), the ones kept out because they look like
  * secrets, the message the model proposed (editable), and the whole command before the click.
- * ? A plain placeholder: the look waits for the proposals of the graphic rules.
+ * Proposal A of 17/12/2026: a window, with the command always in sight before the click.
  *
  * @param props.conversationId the coding chat
  * @param props.onClose closes the window

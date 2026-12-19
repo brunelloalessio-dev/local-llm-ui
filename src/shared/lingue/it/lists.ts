@@ -6,6 +6,11 @@ export const lists = {
   none: 'Nessuna lista, per ora. Scrivi una cosa qui sotto, o chiedi «aggiungi il latte alla spesa».',
   listName: 'Lista',
   newItem: 'Cosa aggiungere',
+  newList: 'Nuova lista',
+  /** @param name The list the field adds to. */
+  addTo: (name: string) => `Aggiungi a ${name}…`,
+  /** @param count Things still to do. */
+  count: (count: number) => String(count),
   add: 'Aggiungi',
   clear: 'Togli le spuntate',
   defaultName: 'Spesa',

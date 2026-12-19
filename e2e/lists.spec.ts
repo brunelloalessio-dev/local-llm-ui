@@ -19,7 +19,7 @@ test('things proposed for a list go in only with the click, and are ticked and c
   await window.getByRole('button', { name: 'Aggiungi le 2' }).click()
   await expect(window.getByText('Aggiunte a «Spesa».')).toBeVisible()
   await window.getByRole('button', { name: 'Liste' }).click()
-  await expect(sheet.getByRole('heading', { name: 'Spesa' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { name: /Spesa/ })).toHaveAttribute('aria-selected', 'true')
   // The tick shows once the computer has saved it.
   await sheet.getByRole('checkbox', { name: 'latte' }).click()
   await expect(sheet.getByRole('checkbox', { name: 'latte' })).toBeChecked()

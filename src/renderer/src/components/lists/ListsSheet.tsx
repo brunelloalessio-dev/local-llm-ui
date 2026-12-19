@@ -2,65 +2,49 @@ import { useState } from 'react'
 import { TICK_ITEM_MAX, TICK_LIST_NAME_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { TickListChips } from './TickListChips'
+import { TickListItems } from './TickListItems'
 import { useTickLists } from './tickListsState'
 
 /**
- * The lists to tick: each with its things, ticked with a tap from any device; «Remove the ticked ones»
- * clears a list; a field adds a thing by hand to a list, made if it is new.
- * ? A plain placeholder: the look waits for the proposals of the graphic rules.
+ * The lists to tick, one at a time (proposal B of 17/12/2026): chips on top choose the list, with how many
+ * things are still to do; the field to add is on top; ticked things go to the bottom, crossed, and
+ * «Remove the ticked ones» clears them. Rows are tall enough for a thumb. Ticking works from any device.
  *
  * @returns the sheet
  */
 export function ListsSheet() {
   const words = useLanguage().testi.lists
   const { lists, run } = useTickLists()
-  const [name, setName] = useState(() => lists[0]?.name ?? words.defaultName)
+  // The list shown, by name (a new one is found by it once saved), or '' while naming a new one.
+  const [chosen, setChosen] = useState(lists[0]?.name ?? '')
+  const [name, setName] = useState('')
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')
+  const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase()
+  const list = chosen ? (lists.find((item) => same(item.name, chosen)) ?? lists[0]) : undefined
+  const naming = !list
+  const target = list?.name ?? (name.trim() || words.defaultName)
 
-  /** Adds what was written to the list named in the field. */
+  /** Adds what was written to the list shown, or to the new one. */
   async function add() {
     if (!text.trim()) return
-    const failed = await run(() => window.lume.aggiungiLista(name.trim() || words.defaultName, text))
-    setProblem(failed || '')
-    if (!failed) setText('')
+    const failed = await run(() => window.lume.aggiungiLista(target, text))
+    setProblem(failed)
+    if (failed) return
+    setText('')
+    // A new list is shown once it exists: it is found by name in the next state.
+    if (naming) {
+      setChosen(target)
+      setName('')
+    }
   }
 
   return (
     <Sheet title={words.title} subtitle={words.subtitle}>
-      <div className="space-y-5">
+      <div className="space-y-3">
+        <TickListChips shown={list?.id ?? null} onChoose={setChosen} />
         {!lists.length && <p className="text-sm text-white/70">{words.none}</p>}
-        {lists.map((list) => (
-          <section key={list.id}>
-            <h3 className="mb-1 text-sm font-semibold">{list.name}</h3>
-            <ul>
-              {list.items.map((item) => (
-                <li key={item.id}>
-                  <label className="flex min-h-9 items-center gap-3 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-4 shrink-0"
-                      checked={item.done}
-                      onChange={(event) =>
-                        void run(() => window.lume.spuntaLista(list.id, item.id, event.target.checked))
-                      }
-                    />
-                    <span className={`min-w-0 flex-1 break-words ${item.done ? 'line-through' : ''}`}>{item.text}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            {list.items.some((item) => item.done) && (
-              <button
-                type="button"
-                className="btn btn-ghost mt-1"
-                onClick={() => void run(() => window.lume.togliFatteLista(list.id))}
-              >
-                {words.clear}
-              </button>
-            )}
-          </section>
-        ))}
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -68,17 +52,20 @@ export function ListsSheet() {
             void add()
           }}
         >
-          <input
-            className="field w-32"
-            aria-label={words.listName}
-            maxLength={TICK_LIST_NAME_MAX}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
+          {naming && (
+            <input
+              className="field w-36"
+              aria-label={words.listName}
+              placeholder={words.defaultName}
+              maxLength={TICK_LIST_NAME_MAX}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          )}
           <input
             className="field min-w-0 flex-1"
             aria-label={words.newItem}
-            placeholder={words.newItem}
+            placeholder={words.addTo(target)}
             maxLength={TICK_ITEM_MAX}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -88,6 +75,7 @@ export function ListsSheet() {
           </button>
         </form>
         {problem && <p className="text-xs text-red-300">{problem}</p>}
+        {list && <TickListItems list={list} />}
       </div>
     </Sheet>
   )

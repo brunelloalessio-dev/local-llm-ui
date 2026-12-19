@@ -8,7 +8,7 @@ import { useOpenChat } from './conversation'
 /**
  * The card «Add to the list» under an answer: the things the model proposed for a list to tick. They go
  * in only with the click, from the computer or the phone; afterwards the card says what happened.
- * ? A plain placeholder: the look waits for the proposals of the graphic rules.
+ * A compact card, like the others under an answer.
  *
  * @returns the card, or nothing when the answer proposed no list
  */
