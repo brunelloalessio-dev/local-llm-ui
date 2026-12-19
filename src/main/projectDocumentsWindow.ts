@@ -177,6 +177,26 @@ ipcMain.handle('project-docs:search', (_event, projectIdValue: unknown, queryVal
   searchInProject(projectIdValue, queryValue)
 )
 
+/**
+ * The whole text of one document, for the viewer a citation opens. Null when the project or the
+ * document is unknown, or the chats are locked.
+ * ! Only the window asks: the text never travels on the home network.
+ *
+ * @param projectIdValue - the project the window sent
+ * @param nameValue - the name of the document, as the search step saved it
+ * @returns the text, with its «[pagina N]» marks
+ */
+function readInProject(projectIdValue: unknown, nameValue: unknown): string | null {
+  const projectId = knownProject(projectIdValue)
+  const name = oneLine(nameValue, DOCUMENT_NAME_MAX)
+  if (!projectId || !name || isLocked()) return null
+  return projectDocuments(projectId).find((doc) => doc.name === name)?.text ?? null
+}
+
+ipcMain.handle('project-docs:read', (_event, projectIdValue: unknown, nameValue: unknown) =>
+  readInProject(projectIdValue, nameValue)
+)
+
 ipcMain.handle('project-docs:remove', (_event, projectIdValue: unknown, documentId: unknown): boolean => {
   const projectId = knownProject(projectIdValue)
   if (!projectId || isLocked()) return false

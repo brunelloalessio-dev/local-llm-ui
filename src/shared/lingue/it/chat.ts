@@ -199,7 +199,7 @@ export const chat = {
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
     /** @param page The page a citation names. */
-    openAtPage: (page: number) => `Apri il PDF a pagina ${page}`
+    openAtPage: (page: number) => `Apri il documento a pagina ${page}`
   },
   picture: 'Immagine',
   sources: 'Fonti',

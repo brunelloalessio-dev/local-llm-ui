@@ -175,7 +175,7 @@ export const chat: typeof model = {
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
     /** @param page The page a citation names. */
-    openAtPage: (page: number) => `Open the PDF at page ${page}`
+    openAtPage: (page: number) => `Open the document at page ${page}`
   },
   picture: 'Picture',
   sources: 'Sources',

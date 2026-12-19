@@ -147,7 +147,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
       return () => ipcRenderer.removeListener('project-docs:progress', handler)
     },
     remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId),
-    search: (projectId: string, query: string) => ipcRenderer.invoke('project-docs:search', projectId, query)
+    search: (projectId: string, query: string) => ipcRenderer.invoke('project-docs:search', projectId, query),
+    read: (projectId: string, name: string) => ipcRenderer.invoke('project-docs:read', projectId, name)
   },
   pickPython: (): Promise<string | null> => ipcRenderer.invoke('dialog:python'),
   importChats: () => ipcRenderer.invoke('chat-import:run'),

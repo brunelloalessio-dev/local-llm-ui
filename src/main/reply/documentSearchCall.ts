@@ -1,6 +1,7 @@
 // The tool that lets the model look in the fixed documents of the chat's project (policies, contracts).
 // It only reads: nothing changes, and the pieces found go only to a model that stays on this computer.
 import { SEMANTIC_QUERY_MAX } from '../../shared/limits'
+import { citedPages } from '../../shared/documentCitations'
 import { DOCUMENT_SEARCH_TOOL, documentSearchAnswer, searchDocuments } from '../../shared/projectDocuments'
 import { externalService } from '../../shared/modelLocation'
 import type { OllamaToolCall, Settings, ToolTrace } from '../../shared/types'
@@ -102,6 +103,7 @@ export async function runDocumentSearchCall(live: Live, call: OllamaToolCall): P
     if (hit.page) set.add(hit.page)
     pages.set(hit.name, set)
   }
+  const cited = citedPages(hits)
   const trace: ToolTrace = {
     id: `${draft.id}-documents-${draft.traces?.length ?? 0}`,
     name: DOCUMENT_SEARCH_TOOL,
@@ -110,7 +112,8 @@ export async function runDocumentSearchCall(live: Live, call: OllamaToolCall): P
       ? [...pages]
           .map(([name, set]) => (set.size ? `${name} · p. ${[...set].sort((a, b) => a - b).join(', ')}` : name))
           .join('\n')
-      : words.activity.noResults
+      : words.activity.noResults,
+    ...(cited.length ? { pages: cited } : {})
   }
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]

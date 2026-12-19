@@ -14,6 +14,7 @@ import type { ReplyPlan } from './plan'
 import type { FeedbackReason } from './feedback'
 import type { Attachment } from './types'
 import type { ReplySpeed } from './speed'
+import type { CitedPage } from './documentCitations'
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
@@ -22,6 +23,8 @@ export type ToolTrace = {
   label: string
   detail: string
   sources?: { title: string; url: string }[]
+  /** A search in the project documents: the pages it found, so «[pagina N]» in the answer opens the right one. */
+  pages?: CitedPage[]
   /** The search or the reading did not work. Older chats do not have it: see `workSummary`. */
   failed?: boolean
 }

@@ -1,6 +1,7 @@
 // Opens a copy of Fioca for a test: made-up data in a temporary folder, its own port, a fake Ollama.
 // The real chats and the installed app are never touched.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -41,6 +42,8 @@ export type Extra = {
   freeMemory?: number
   /** Start from a data file of an old version, from test/fixtures/old-data, instead of the made-up chats. */
   oldData?: string
+  /** Documents of the project «personale», with their text, as «Documenti del progetto» keeps them. */
+  projectDocuments?: { name: string; text: string }[]
 }
 
 /** What a test receives. */
@@ -148,6 +151,22 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
   // Someone who has just installed: no chats yet and the two first questions still to answer.
   const fresh = { daScegliere: true, settings: data.settings, conversations: [] }
   writeFileSync(join(folder, 'dati.json'), JSON.stringify(extra.firstStart ? fresh : data))
+  if (extra.projectDocuments) seedDocuments(folder, extra.projectDocuments)
+}
+
+/**
+ * Writes the documents of the project «personale» where the app keeps them: one file per project,
+ * named by a hash of its id, in clear because the test copy has no encryption.
+ *
+ * @param folder The data folder of the copy.
+ * @param documents Name and text of each document.
+ */
+function seedDocuments(folder: string, documents: { name: string; text: string }[]): void {
+  const place = join(folder, 'project-documents')
+  mkdirSync(place, { recursive: true })
+  const file = `${createHash('sha256').update('personale').digest('hex').slice(0, 32)}.json`
+  const stored = documents.map((doc, index) => ({ id: `doc-${index}`, addedAt: Date.now(), ...doc }))
+  writeFileSync(join(place, file), JSON.stringify({ documents: stored }))
 }
 
 /**
