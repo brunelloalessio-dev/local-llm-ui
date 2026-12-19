@@ -96,3 +96,19 @@ test('a file that is not a copy touches nothing', () => {
   assert.equal(importArchive({ altro: true }).ok, false)
   assert.equal(safetyCopies().length, before)
 })
+
+test('the lists to tick travel in a copy, and a copy without them leaves the lists of now', async () => {
+  const { addListItem, getLists } = await import('../src/main/tickLists')
+  assert.ok(addListItem('Spesa', 'latte'))
+  const copy = structuredClone(exportArchive())
+  assert.equal(copy.lists?.[0].items[0].text, 'latte')
+  assert.ok(addListItem('Spesa', 'pane'))
+  assert.ok(importArchive(copy).ok)
+  assert.deepEqual(
+    getLists()[0].items.map((item) => item.text),
+    ['latte']
+  )
+  const { lists: _gone, ...older } = copy
+  assert.ok(importArchive(older).ok)
+  assert.equal(getLists()[0].items.length, 1)
+})

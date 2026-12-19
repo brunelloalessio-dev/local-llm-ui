@@ -5,6 +5,7 @@ import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
 import { markStudy } from '../studyDecision'
+import { addListItem, clearListTicked, decideList, tickListItem } from '../tickLists'
 import { cancelTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
@@ -59,6 +60,27 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
         body.sbagliata
       )
       return { ok, state: snapshot(caller) }
+    },
+
+    decidiLista: (body, caller) => {
+      const ok = decideList(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.scelta === 'aggiungi'
+      )
+      return { ok, state: snapshot(caller) }
+    },
+
+    spuntaLista: (body, caller) => {
+      tickListItem(body.listId, body.itemId, body.fatto === true)
+      return { ok: true, state: snapshot(caller) }
+    },
+
+    aggiungiLista: (body, caller) => ({ ok: addListItem(body.nome, body.testo), state: snapshot(caller) }),
+
+    togliFatteLista: (body, caller) => {
+      clearListTicked(body.listId)
+      return { ok: true, state: snapshot(caller) }
     },
 
     decidiRevisione: (body, caller) => {

@@ -39,6 +39,14 @@ export type CardApi = {
   ) => Promise<AutomationResult>
   /** Runs, or drops, the script of a card. Only in the window: never from another device. */
   runCode?: (conversationId: string, messageId: string, choice: 'esegui' | 'no') => Promise<AutomationResult>
+  /** Answers the card «Add to the list»: the things it proposed go in, or the card is dropped. */
+  decidiLista: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
+  /** Ticks or unticks one thing of a list, from any device. */
+  spuntaLista: (listId: string, itemId: string, fatto: boolean) => Promise<AutomationResult>
+  /** Adds a thing written by hand to a list, making it if needed. */
+  aggiungiLista: (nome: string, testo: string) => Promise<AutomationResult>
+  /** Takes away the ticked things of a list. */
+  togliFatteLista: (listId: string) => Promise<AutomationResult>
   /** Applies, undoes or drops the changes of a card. Only in the window: never from another device. */
   decidePatch?: (conversationId: string, messageId: string, choice: PatchChoice) => Promise<AutomationResult>
 }

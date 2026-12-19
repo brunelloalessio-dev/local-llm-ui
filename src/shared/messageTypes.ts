@@ -16,6 +16,7 @@ import type { Attachment } from './types'
 import type { ReplySpeed } from './speed'
 import type { CitedPage } from './documentCitations'
 import type { ChoiceQuestion } from './choiceQuestion'
+import type { ListProposal } from './tickList'
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
@@ -102,6 +103,8 @@ export type UiMessage = {
   /** A revised text the model proposed in this answer, and what was decided for each change. */
   revision?: RevisionOnMessage
   /** Study cards the model drew from a document in this answer. */
+  /** Things the model proposed for a list to tick; they go in only with the click. */
+  listProposal?: ListProposal
   /** A question the model asked with buttons; a tap sends the choice as the next message. */
   choice?: ChoiceQuestion
   studyCards?: StudyCard[]

@@ -13,6 +13,7 @@ import { sheetToolsFor } from './sheetCall'
 import { procedureToolsFor } from './procedureCall'
 import { PLAN_TOOLS } from './planCall'
 import { CHOICE_TOOLS, offersChoice } from './choiceCall'
+import { LIST_TOOLS } from './listCall'
 import { codingTools } from './codingTurn'
 import { EXACT_TOOL_DEFS } from './exactTools'
 import { ONLINE_TOOL_DEFS } from './onlineCall'
@@ -67,6 +68,8 @@ function offeredTools(live: Live, settings: Settings): ToolDef[] {
           ...procedureToolsFor(live.conversation),
           ...memorySearchToolsFor(live.conversation, stays),
           ...TIMER_TOOLS,
+          // The card adds only with a click, from any device: a list is not a file nor a program.
+          ...(live.coding ? [] : LIST_TOOLS),
           ...(live.web ? DELEGATE_TOOLS : [])
         ]
       : []),

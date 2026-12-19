@@ -479,3 +479,9 @@ export const WORK_SAVE_FILES_MAX = 200
 export const COMMIT_SUBJECT_MAX = 100
 export const COMMIT_BODY_MAX = 2000
 export const WORK_DIFF_CHARS = 12_000
+/** Lists to tick (shopping, things to do): how many lists, items in one, longest item and name, items one card proposes. */
+export const TICK_LISTS_MAX = 20
+export const TICK_ITEMS_MAX = 200
+export const TICK_ITEM_MAX = 200
+export const TICK_LIST_NAME_MAX = 60
+export const TICK_PROPOSAL_MAX = 20

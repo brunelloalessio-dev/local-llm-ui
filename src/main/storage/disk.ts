@@ -12,6 +12,7 @@ import {
 import { join } from 'path'
 import { normalizeAutomations } from '../../shared/automations'
 import { normalizePrompts } from '../../shared/prompts'
+import { readTickLists } from '../../shared/tickList'
 import type { PersistedState, Settings } from '../../shared/types'
 import type { TrashedChat } from '../../shared/trash'
 import { clampSettings } from './settings'
@@ -310,6 +311,7 @@ function stateFrom(value: unknown): PersistedState | null {
       automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),
       digest: parsed.digest,
       ...(parsed.prompts === undefined ? {} : { prompts: normalizePrompts(parsed.prompts) }),
+      ...(parsed.lists === undefined ? {} : { lists: readTickLists(parsed.lists) }),
       ...(parsed.daScegliere === true ? { daScegliere: true } : {}),
       ...(Array.isArray(parsed.trash) ? { trash: parsed.trash.filter(isTrashed) } : {})
     }

@@ -9,6 +9,7 @@ import type { ProjectDocumentsApi } from './projectDocuments'
 import type { WeekAnswer } from './week'
 import type { Automation } from './automations'
 import type { SavedPrompt } from './prompts'
+import type { TickList } from './tickList'
 import type { ListApi, RemoteInfo } from './listApi'
 import type { AlreadyAttached, InspectedFiles } from './listApi'
 import type { McpApi } from './mcp'
@@ -138,6 +139,8 @@ export type PersistedState = {
   daScegliere?: boolean
   /** Chats deleted in the last days, which can still be brought back. Missing: none. */
   trash?: TrashedChat[]
+  /** Lists to tick (shopping, things to do). Missing: none. */
+  lists?: TickList[]
   /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InProgress | null
 }
@@ -241,6 +244,8 @@ export type BackupFile = {
   quaderni: Notebook[]
   quadernoId: string
   conversations: Conversation[]
+  /** The lists to tick. Missing in copies made before they existed: then the lists of now stay. */
+  lists?: TickList[]
 }
 
 /** Result of restoring a backup. */

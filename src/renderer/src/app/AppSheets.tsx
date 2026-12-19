@@ -1,3 +1,4 @@
+import { ListsOverlay } from './ListsOverlay'
 import { CloseSheetContext } from '../components/common/closeSheet'
 import { FirstChoices } from '../components/onboarding/FirstChoices'
 import { SetupSheet } from '../components/onboarding/SetupSheet'
@@ -36,6 +37,7 @@ export function AppSheets() {
       <ProjectOverlay />
       <ProjectDocumentsOverlay />
       <WeekOverlay />
+      <ListsOverlay />
       <MeetingsOverlay />
       {sheet === 'scadenze' && <ExpiringChats />}
       {sheet === 'automazioni' && <AutomationsOverlay />}

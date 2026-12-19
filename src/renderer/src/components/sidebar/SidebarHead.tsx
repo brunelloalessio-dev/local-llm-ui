@@ -1,3 +1,4 @@
+import { ListsButton } from '../lists/ListsButton'
 import { BookMarked, Clock, Search, X } from 'lucide-react'
 import { OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
@@ -66,6 +67,7 @@ export function SidebarHead() {
                 </button>
               )}
               <WeekButton />
+              <ListsButton />
               <button type="button" onClick={onPrompts} className={HEAD_ENTRY}>
                 <BookMarked size={16} strokeWidth={1.75} />
                 <span className="max-w-full max-md:text-center max-md:text-micro max-md:leading-3 md:truncate">

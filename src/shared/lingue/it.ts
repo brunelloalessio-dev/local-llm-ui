@@ -11,6 +11,7 @@ import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { revision } from './it/revision'
 import { study } from './it/study'
+import { lists } from './it/lists'
 import { week } from './it/week'
 import { voice } from './it/voice'
 import { meeting } from './it/meeting'
@@ -66,6 +67,7 @@ export const it = {
   revision,
   study,
   week,
+  lists,
   voice,
   meeting,
   modelDownload,

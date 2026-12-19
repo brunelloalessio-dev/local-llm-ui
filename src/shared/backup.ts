@@ -20,6 +20,7 @@ import {
 } from './limits'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
 import { choiceFrom } from './choiceQuestion'
+import { listProposalFrom, readTickLists } from './tickList'
 import { studyDueFrom } from './studyReview'
 import { boundedText, cutText, isObject } from './validate'
 
@@ -133,6 +134,7 @@ function uiMessage(value: unknown): UiMessage | null {
     procedure: procedureOn(row.procedure),
     // Only an answer carries a vote, and only one of the two known marks.
     choice: row.role === 'assistant' ? choiceFrom(row.choice) : undefined,
+    listProposal: row.role === 'assistant' ? listProposalFrom(row.listProposal) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
     studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),
@@ -216,7 +218,13 @@ export function readBackup(
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errore: texts.notABackup }
   }
-  const body = raw as { lume?: unknown; quaderni?: unknown; quadernoId?: unknown; conversations?: unknown }
+  const body = raw as {
+    lume?: unknown
+    quaderni?: unknown
+    quadernoId?: unknown
+    conversations?: unknown
+    lists?: unknown
+  }
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
     return { ok: false, errore: texts.notABackup }
   }
@@ -231,7 +239,8 @@ export function readBackup(
       esportato: Date.now(),
       quaderni: notebooks.quaderni,
       quadernoId: notebooks.quadernoId,
-      conversations
+      conversations,
+      ...(body.lists === undefined ? {} : { lists: readTickLists(body.lists) })
     }
   }
 }

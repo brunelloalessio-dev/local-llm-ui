@@ -32,6 +32,7 @@ import { isSheetCall, runSheetCall } from './sheetCall'
 import { isProcedureCall, runProcedureCall } from './procedureCall'
 import { finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
 import { holdChoice, isChoiceCall, offersChoice, runChoiceCall } from './choiceCall'
+import { isListCall, runListCall } from './listCall'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
@@ -310,6 +311,7 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   }
   if (conversation.automatic && isNotesCall(call)) return runNotesCall(call, conversation)
   if (live.canPropose && isTimerCall(call)) return runTimerCall(call, context)
+  if (live.canPropose && !live.coding && isListCall(call)) return runListCall(call, context)
   if (offersChoice(live) && isChoiceCall(call)) return runChoiceCall(live, call)
   const coding = runCodingOne(live, call)
   if (coding) return coding

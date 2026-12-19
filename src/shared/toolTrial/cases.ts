@@ -168,5 +168,7 @@ export const TRIAL_CASES: TrialCase[] = [
   // The question with buttons: a missing fact is asked, a request that is clear enough is just answered.
   { question: 'Convertimi 30 gradi', expect: ['chiedi_scelta', 'converti'] },
   { question: 'Come si dice «buongiorno»?', expect: ['chiedi_scelta', null] },
-  { question: 'Dammi tre idee per una cena veloce stasera', expect: [null] }
+  { question: 'Dammi tre idee per una cena veloce stasera', expect: [null] },
+  // The list to tick: things to keep, not a reminder with a time.
+  { question: 'Aggiungi alla lista della spesa latte, uova e pane', expect: ['proponi_lista'], args: /latte/i }
 ]

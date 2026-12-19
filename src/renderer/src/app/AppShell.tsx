@@ -12,6 +12,7 @@ import { bind, ContextStack } from './ContextStack'
 import { codingHandlers } from './codingHandlers'
 import { LockGate } from '../components/lock/LockGate'
 import { CodingContext } from '../components/coding/codingState'
+import { TickListsContext, tickListsHandlers } from '../components/lists/tickListsState'
 
 /**
  * The sidebar, the chat and the sheets, once the state has arrived.
@@ -31,6 +32,7 @@ export function AppShell() {
         bind(LanguageContext, frame.language),
         bind(ExpiryContext, expiry),
         bind(CodingContext, codingHandlers(frame)),
+        bind(TickListsContext, tickListsHandlers(frame.state.lists ?? [], frame.mergeSnapshot)),
         bind(
           PromptsContext,
           promptsHandlers(frame.state.prompts ?? [], {

@@ -17,6 +17,7 @@ import { ErrorCard } from './ErrorCard'
 import { FeedbackReasons } from './FeedbackReasons'
 import { FollowUps } from './FollowUps'
 import { ChoiceCard } from './ChoiceCard'
+import { ListProposalCard } from './ListProposalCard'
 import { AnswerText } from './AnswerText'
 import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
@@ -57,6 +58,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         <AnswerVersions />
         <FollowUps />
         {!streaming && <ChoiceCard />}
+        {!streaming && <ListProposalCard />}
         <MemoryProposal />
         {streaming && latest && <ToolAskCard message={message} />}
         {streaming && latest && <CodingAskCard message={message} />}

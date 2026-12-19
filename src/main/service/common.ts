@@ -4,6 +4,7 @@ import type { Settings } from '../../shared/types'
 import { replyInProgress } from '../chat'
 import { computerTexts } from '../language'
 import { getAutomations, getPrompts, getSettings, getState, sortedConversations, syncNotebooks } from '../store'
+import { getLists } from '../tickLists'
 
 /** Who is asking: the window on the computer, or another device. */
 export type Caller = { remoto: boolean }
@@ -66,6 +67,7 @@ export function snapshot(caller: Caller) {
     activeId: state.activeId,
     automazioni: getAutomations(),
     prompts: getPrompts(),
+    lists: getLists(),
     inCorso: replyInProgress()
   }
 }
