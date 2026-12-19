@@ -12,6 +12,7 @@ import { documentSearchToolsFor } from './documentSearchCall'
 import { sheetToolsFor } from './sheetCall'
 import { procedureToolsFor } from './procedureCall'
 import { PLAN_TOOLS } from './planCall'
+import { CHOICE_TOOLS, offersChoice } from './choiceCall'
 import { codingTools } from './codingTurn'
 import { EXACT_TOOL_DEFS } from './exactTools'
 import { ONLINE_TOOL_DEFS } from './onlineCall'
@@ -70,6 +71,8 @@ function offeredTools(live: Live, settings: Settings): ToolDef[] {
         ]
       : []),
     ...cardTools(live),
+    // Everywhere a chat message is answered: buttons, a default in automations, a list on Telegram.
+    ...(offersChoice(live) ? CHOICE_TOOLS : []),
     ...codingTools(live)
   ]
 }

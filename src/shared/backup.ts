@@ -19,6 +19,7 @@ import {
   IMAGE_URL_MAX
 } from './limits'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
+import { choiceFrom } from './choiceQuestion'
 import { studyDueFrom } from './studyReview'
 import { boundedText, cutText, isObject } from './validate'
 
@@ -131,6 +132,7 @@ function uiMessage(value: unknown): UiMessage | null {
     unchecked: row.role === 'assistant' ? readUnchecked(row.unchecked) : undefined,
     procedure: procedureOn(row.procedure),
     // Only an answer carries a vote, and only one of the two known marks.
+    choice: row.role === 'assistant' ? choiceFrom(row.choice) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
     studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),

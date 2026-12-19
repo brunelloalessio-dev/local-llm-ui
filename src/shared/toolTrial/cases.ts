@@ -164,5 +164,9 @@ export const TRIAL_CASES: TrialCase[] = [
   {
     question: 'Scrivi un messaggio di auguri per i cinquant’anni di mio papà, affettuoso e con un po’ di ironia',
     expect: [null]
-  }
+  },
+  // The question with buttons: a missing fact is asked, a request that is clear enough is just answered.
+  { question: 'Convertimi 30 gradi', expect: ['chiedi_scelta', 'converti'] },
+  { question: 'Come si dice «buongiorno»?', expect: ['chiedi_scelta', null] },
+  { question: 'Dammi tre idee per una cena veloce stasera', expect: [null] }
 ]

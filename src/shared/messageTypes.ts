@@ -15,6 +15,7 @@ import type { FeedbackReason } from './feedback'
 import type { Attachment } from './types'
 import type { ReplySpeed } from './speed'
 import type { CitedPage } from './documentCitations'
+import type { ChoiceQuestion } from './choiceQuestion'
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
@@ -101,6 +102,8 @@ export type UiMessage = {
   /** A revised text the model proposed in this answer, and what was decided for each change. */
   revision?: RevisionOnMessage
   /** Study cards the model drew from a document in this answer. */
+  /** A question the model asked with buttons; a tap sends the choice as the next message. */
+  choice?: ChoiceQuestion
   studyCards?: StudyCard[]
   /**
    * Indexes of the cards marked «review again». Saved on the message, so they come back with the

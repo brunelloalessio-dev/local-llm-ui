@@ -462,3 +462,8 @@ export const PASTED_LINK_MAX = 2000
 /** The biggest export of ChatGPT or Claude read at all, and the longest text of one imported message. */
 export const CHAT_IMPORT_FILE_MAX = 200 * 1024 * 1024
 export const CHAT_IMPORT_MESSAGE_CHARS = 200_000
+/** A question with buttons: the longest question, the choices it may offer, and the longest choice. */
+export const CHOICE_QUESTION_MAX = 200
+export const CHOICE_OPTIONS_MIN = 2
+export const CHOICE_OPTIONS_MAX = 4
+export const CHOICE_OPTION_MAX = 80

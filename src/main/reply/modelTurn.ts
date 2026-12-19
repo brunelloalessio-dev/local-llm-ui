@@ -31,6 +31,7 @@ import { isDocumentSearchCall, offersDocuments, runDocumentSearchCall } from './
 import { isSheetCall, runSheetCall } from './sheetCall'
 import { isProcedureCall, runProcedureCall } from './procedureCall'
 import { finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
+import { holdChoice, isChoiceCall, offersChoice, runChoiceCall } from './choiceCall'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
@@ -197,14 +198,15 @@ async function readParts(live: Live): Promise<boolean> {
 }
 
 /**
- * Closes the reply on a plan that waits for a yes.
+ * Closes the reply on a card that waits for the person: a plan waiting for a yes, or a question with buttons.
  *
  * @param live - the reply
+ * @param hold - writes the line the model will find in the chat in place of the card
  * @returns `stop`
  */
-function proposePlan(live: Live): Step {
+function waitOnCard(live: Live, hold: () => void): Step {
   live.detach()
-  holdPlan(live.conversation, live.draft)
+  hold()
   compactPages(live.conversation.transcript)
   saveConversation(live.conversation)
   finishReply(live.controller)
@@ -308,6 +310,7 @@ async function runOne(live: Live, settings: Settings, call: OllamaToolCall): Pro
   }
   if (conversation.automatic && isNotesCall(call)) return runNotesCall(call, conversation)
   if (live.canPropose && isTimerCall(call)) return runTimerCall(call, context)
+  if (offersChoice(live) && isChoiceCall(call)) return runChoiceCall(live, call)
   const coding = runCodingOne(live, call)
   if (coding) return coding
   const card = runCardCall(live, call, context)
@@ -358,7 +361,8 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
   live.openRound = null
   live.roundStart = live.draft.content.length
   live.afterTools = true
-  if (live.planOnly && live.draft.plan) return proposePlan(live)
+  if (live.planOnly && live.draft.plan) return waitOnCard(live, () => holdPlan(live.conversation, live.draft))
+  if (live.draft.choice) return waitOnCard(live, () => holdChoice(live))
   saveConversation(live.conversation)
   // Only once: without the search tools the model carries on with the calculator.
   if (live.pythonBroken && live.web) {
