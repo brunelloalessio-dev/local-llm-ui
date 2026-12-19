@@ -13,7 +13,7 @@ export const CHOICE_TOOLS: ToolDef[] = [
     function: {
       name: CHOICE_TOOL,
       description:
-        'Se manca un dato senza cui la risposta sarebbe sbagliata, chiedilo con poche scelte brevi da toccare. Non usarlo se puoi rispondere lo stesso o se l’utente ha già detto cosa vuole.',
+        'Per chiedere all’utente un dato che manca quando le risposte possibili sono poche: compaiono come tasti da toccare. Usalo invece di elencare le scelte nel testo. Non usarlo se puoi già rispondere.',
       parameters: {
         type: 'object',
         properties: {

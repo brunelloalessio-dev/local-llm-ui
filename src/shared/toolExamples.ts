@@ -25,7 +25,7 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   proponi_promemoria:
     '«Ricordami di chiamare Luca il 20 gennaio alle 15» → chiama proponi_promemoria con {"titolo": "Chiamare Luca", "quando": "2027-01-20 15:00"}',
   chiedi_scelta:
-    '«Scrivimi una mail per disdire l’abbonamento» → chiama chiedi_scelta con {"domanda": "Quale abbonamento?", "scelte": ["Palestra", "Telefono", "Rivista"]}',
+    '«Traducimi questo menù: …» → chiama chiedi_scelta con {"domanda": "In che lingua?", "scelte": ["Inglese", "Francese", "Tedesco"]}',
   imposta_timer: '«Avvisami tra mezz’ora di uscire» → chiama imposta_timer con {"minuti": 30, "testo": "Uscire"}',
   proponi_memoria: '«Ricordati che ho due gatti» → chiama proponi_memoria con {"aggiungi": ["Ha due gatti"]}',
   proponi_automazione:
