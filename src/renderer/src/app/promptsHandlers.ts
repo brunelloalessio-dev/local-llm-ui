@@ -1,4 +1,6 @@
 import type { SavedPrompt } from '../../../shared/prompts'
+import { promptFields } from '../../../shared/promptFields'
+import { askFields } from '../components/prompts/promptFieldsStore'
 import type { PersistedState } from '../../../shared/types'
 import type { PromptsState } from '../components/prompts/promptsState'
 import type { Sheet } from './sheet'
@@ -23,7 +25,9 @@ export function promptsHandlers(
   return {
     prompts,
     onUse: (prompt) => {
-      if (prompt.procedure) app.setProcedure({ id: prompt.id, nome: prompt.nome })
+      // A saved request with blanks asks for its values first, in a small form over the chat.
+      if (promptFields(prompt.testo).length) askFields(prompt)
+      else if (prompt.procedure) app.setProcedure({ id: prompt.id, nome: prompt.nome })
       else app.setDraft(prompt.testo)
       app.setSheet(null)
       app.setMenu(false)

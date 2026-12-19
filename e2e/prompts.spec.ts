@@ -55,3 +55,26 @@ test('a prompt is saved, found with a slash, used, changed and deleted', async (
   await sheet.getByRole('button', { name: 'Elimina' }).click()
   await expect(sheet.getByText('Nessuna istruzione, per ora.')).toBeVisible()
 })
+
+test('a saved request with blanks asks for the values in a form, then goes with them', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  const sheet = window.getByRole('dialog')
+  await sheet.getByRole('button', { name: /Nuovo testo pronto/ }).click()
+  await sheet.getByRole('textbox', { name: 'Nome' }).fill('Sollecito')
+  await sheet.getByRole('textbox', { name: 'Testo' }).fill('Scrivi a {cliente} per la fattura di {mese}.')
+  await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
+  await window.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+
+  await box(window).fill('/soll')
+  await box(window).press('Enter')
+  const form = window.getByRole('dialog', { name: 'Sollecito' })
+  await expect(form.getByRole('button', { name: 'Manda' })).toBeDisabled()
+  await form.getByRole('textbox', { name: 'cliente' }).fill('Rossi')
+  await form.getByRole('textbox', { name: 'mese' }).fill('novembre')
+  await form.getByRole('button', { name: 'Manda' }).click()
+  await expect(form).toBeHidden()
+  await expect(window.getByText('Scrivi a Rossi per la fattura di novembre.')).toBeVisible()
+  expect(ollama.questions.at(-1)).toContain('Scrivi a Rossi per la fattura di novembre.')
+})

@@ -1,3 +1,5 @@
+import { promptFields } from '../../../../shared/promptFields'
+import { askFields } from '../prompts/promptFieldsStore'
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { SavedPrompt } from '../../../../shared/prompts'
 import type { SlashItem } from '../../../../shared/slashCommands'
@@ -56,6 +58,11 @@ export function MessageInput({ onSubmit, onProblem }: { onSubmit: () => void; on
       else if (command.id === 'compact') commands.onCompact()
       else if (command.model) choices.onModel(command.model)
       return
+    }
+    // A saved request with blanks asks for its values first, in a small form.
+    if (promptFields(prompt.testo).length) {
+      onDraft('')
+      return askFields(prompt)
     }
     if (prompt.procedure) {
       onProcedure({ id: prompt.id, nome: prompt.nome })

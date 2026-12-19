@@ -467,3 +467,7 @@ export const CHOICE_QUESTION_MAX = 200
 export const CHOICE_OPTIONS_MIN = 2
 export const CHOICE_OPTIONS_MAX = 4
 export const CHOICE_OPTION_MAX = 80
+/** A saved request with blanks: how many fields it may ask, the longest name of one, and the longest value. */
+export const PROMPT_FIELDS_MAX = 8
+export const PROMPT_FIELD_NAME_MAX = 40
+export const PROMPT_FIELD_VALUE_MAX = 500

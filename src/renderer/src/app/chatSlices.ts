@@ -9,7 +9,7 @@ import type { Attachment, Conversation, OllamaStatus, PersistedState, Rewrite, S
 import type { ChatAlerts, ChatChoices, ChatCommands, MessageBox, OpenChat } from '../components/chat/conversation'
 import type { ChatList, FooterState } from '../components/sidebar/sidebarState'
 import { choiceHandlers, unsavedChat } from './chatChoices'
-import type { Composer } from './useComposer'
+import type { ChosenProcedure, Composer } from './useComposer'
 import type { Sheet } from './sheet'
 import type { EventPicks } from '../../../shared/calendarChoice'
 import { lastRemoteModels } from './knownRemoteModels'
@@ -115,7 +115,7 @@ function messageBoxSlice(composer: Composer, send: Actions['send']): MessageBox 
     onDocuments: composer.setDocuments,
     procedure: composer.procedure,
     onProcedure: composer.setProcedure,
-    onSend: (text) => void send(text),
+    onSend: (text, procedure) => void send(text, undefined, undefined, undefined, procedure ?? undefined),
     onStop: () => window.lume.stopChat()
   }
 }
@@ -128,7 +128,13 @@ type Actions = {
   setMenu: (open: boolean) => void
   setSheet: (sheet: Sheet) => void
   setAutomationSeed: (proposal: AutomationProposal) => void
-  send: (text?: string, source?: PersistedState, images?: string[], attachedDocs?: Attachment[] | null) => Promise<void>
+  send: (
+    text?: string,
+    source?: PersistedState,
+    images?: string[],
+    attachedDocs?: Attachment[] | null,
+    chosen?: ChosenProcedure
+  ) => Promise<void>
   editLast: () => Promise<void>
   retryLast: (model?: string, rewrite?: Pick<Rewrite, 'kind' | 'language'>) => Promise<void>
   decideMemory: (keep: boolean) => Promise<void>
@@ -286,7 +292,8 @@ function liveActions(live: { current: SliceInput | null }): Actions {
     setMenu: (open) => live.current?.actions.setMenu(open),
     setSheet: (sheet) => live.current?.actions.setSheet(sheet),
     setAutomationSeed: (proposal) => live.current?.actions.setAutomationSeed(proposal),
-    send: (text, source, images, docs) => live.current?.actions.send(text, source, images, docs) ?? Promise.resolve(),
+    send: (text, source, images, docs, chosen) =>
+      live.current?.actions.send(text, source, images, docs, chosen) ?? Promise.resolve(),
     editLast: () => live.current?.actions.editLast() ?? Promise.resolve(),
     retryLast: (model, rewrite) => live.current?.actions.retryLast(model, rewrite) ?? Promise.resolve(),
     decideMemory: (keep) => live.current?.actions.decideMemory(keep) ?? Promise.resolve(),

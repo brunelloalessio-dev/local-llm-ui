@@ -12,7 +12,7 @@ export const prompts: Testi['prompts'] = {
   name: 'Name',
   namePlaceholder: 'For example: Short summary',
   text: 'Text',
-  textPlaceholder: 'For example: Summarise the following text in 5 points.',
+  textPlaceholder: 'For example: Summarise the following text in 5 points. Write {name} for a blank to fill in.',
   save: 'Save',
   use: 'Use',
   edit: 'Edit',
@@ -36,6 +36,9 @@ export const prompts: Testi['prompts'] = {
     { id: 'model', name: 'model', hint: 'Changes the model of this chat: /model and the name' }
   ] as CommandText[],
   slashKeys: '↑↓ to choose · Enter to use · Esc to close · /examples for ideas',
+  fieldsNote: 'Fill in the blanks: the request goes with these values.',
+  fieldsSend: 'Send',
+  fieldsCancel: 'Cancel',
   examplesLabel: 'Examples of requests',
   examplesNote: 'A small model does better with narrow requests. Pick one and change the parts in brackets.',
   examples: [

@@ -1,7 +1,8 @@
 import { linguaDa } from '../../../shared/lingue/index'
 import { normalizeNotebooks } from '../../../shared/notebooks'
 import { expiringChats } from '../../../shared/retention'
-import type { Settings } from '../../../shared/types'
+import type { Attachment, PersistedState, Settings } from '../../../shared/types'
+import type { ChosenProcedure } from './useComposer'
 import { useFirstTries } from '../components/onboarding/FirstTries'
 import { useScreenSlices } from './chatSlices'
 import { useSidebarHandlers } from './sidebarSlices'
@@ -153,7 +154,13 @@ function sliceInput(
       setMenu: core.swipe.setMenu,
       setSheet: core.overlays.setSheet,
       setAutomationSeed: core.overlays.setAutomationSeed,
-      send: session.sent.send,
+      send: (
+        text?: string,
+        source?: PersistedState,
+        images?: string[],
+        docs?: Attachment[] | null,
+        chosen?: ChosenProcedure
+      ) => session.sent.send(text, source, images, docs, undefined, undefined, chosen),
       editLast: session.sent.editLast,
       retryLast: session.sent.retryLast,
       decideMemory: session.chats.decideMemory,

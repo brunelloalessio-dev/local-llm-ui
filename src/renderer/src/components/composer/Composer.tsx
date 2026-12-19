@@ -1,3 +1,4 @@
+import { PromptFieldsSheet } from '../prompts/PromptFieldsSheet'
 import { useState } from 'react'
 import { useLanguage } from '../../language'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
@@ -86,6 +87,7 @@ export function Composer() {
           </p>
         )}
         <MessageInput onSubmit={queued.send} onProblem={setProblem} />
+        <PromptFieldsSheet />
         {/* * It wraps when a panel beside the chat leaves it narrow, instead of piling the choices up. */}
         <div className="flex flex-wrap items-center gap-1 md:px-1">
           <AttachMenu onProblem={setProblem} />

@@ -10,7 +10,7 @@ export const prompts = {
   name: 'Nome',
   namePlaceholder: 'Per esempio: Riassunto breve',
   text: 'Testo',
-  textPlaceholder: 'Per esempio: Riassumi in 5 punti il testo che segue.',
+  textPlaceholder: 'Per esempio: Riassumi in 5 punti il testo che segue. Scrivi {nome} per uno spazio da riempire.',
   save: 'Salva',
   use: 'Usa',
   edit: 'Modifica',
@@ -40,6 +40,10 @@ export const prompts = {
     { id: 'model', name: 'modello', hint: 'Cambia il modello di questa chat: /modello e il nome' }
   ] as CommandText[],
   slashKeys: '↑↓ per scegliere · Invio per usare · Esc per chiudere · /esempi per idee',
+  /** The small form of a saved request with blanks such as {cliente}. */
+  fieldsNote: 'Riempi gli spazi: la richiesta parte con questi valori.',
+  fieldsSend: 'Manda',
+  fieldsCancel: 'Annulla',
   examplesLabel: 'Esempi di richieste',
   examplesNote: 'Un modello piccolo va meglio con richieste strette. Scegline una e cambia le parti tra parentesi.',
   /** Requests that work well with a small model: one thing, with the shape of the answer. */

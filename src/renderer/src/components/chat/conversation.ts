@@ -36,8 +36,8 @@ export type MessageBox = {
   /** The procedure the next message follows, chosen from the «/» menu; null for none. */
   procedure: NonNullable<UiMessage['procedure']> | null
   onProcedure: (procedure: NonNullable<UiMessage['procedure']> | null) => void
-  /** Sends the given text, or the draft. */
-  onSend: (text?: string) => void
+  /** Sends the given text, or the draft; with a procedure, that message follows it. */
+  onSend: (text?: string, procedure?: NonNullable<UiMessage['procedure']>) => void
   /** Stops the answer. */
   onStop: () => void
 }
