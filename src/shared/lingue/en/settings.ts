@@ -20,6 +20,7 @@ export const impostazioni: Testi['impostazioni'] = {
     nessuno: 'No settings found.'
   },
   titoli: {
+    tutto: 'What Fioca knows about you',
     memoriaModello: 'Model memory',
     lingua: 'Language and startup',
     mattino: 'Every morning',
@@ -191,6 +192,16 @@ export const impostazioni: Testi['impostazioni'] = {
     pythonNota: 'Only needed to search the web. Fioca’s guide explains how to set it up, step by step.'
   },
   memoria: {
+    tutto: 'Everything Fioca remembers, project by project. Changes count when you press Save.',
+    tuttoNiente: 'Fioca does not remember anything about you yet.',
+    tuttoSoloLettura: 'From the phone you can only read: correct it from the computer.',
+    correggi: 'Correct',
+    togliRiga: 'Remove',
+    fatto: 'Done',
+    annulla: 'Cancel',
+    togliTutto: 'Remove all',
+    togliTuttoConferma:
+      'Remove everything Fioca remembers, in every project? Instructions stay. It becomes final when you press Save.',
     dove: 'For chats outside projects. Projects, with their own instructions, are created from the sidebar.',
     ricorda: 'Things to remember',
     pulisci: 'Tidy the notes',

@@ -5,6 +5,7 @@ import { baseNotebook } from '../../../../shared/notebooks'
 import { useLanguage } from '../../language'
 import { MemoryCleanup } from './MemoryCleanup'
 import { MemoryNotes } from './MemoryNotes'
+import { MemoryOverview } from './MemoryOverview'
 import { useSettingsForm } from './settingsState'
 
 /**
@@ -24,6 +25,9 @@ export function MemoryTab() {
       <p className="px-1 text-xs leading-5 text-white/70">{t.memoria.dove}</p>
       <SettingsBlock title={t.titoli.note}>
         <MemoryNotes />
+      </SettingsBlock>
+      <SettingsBlock title={t.titoli.tutto}>
+        <MemoryOverview />
       </SettingsBlock>
       <SettingsBlock title={t.titoli.pulizia}>
         <MemoryCleanup />

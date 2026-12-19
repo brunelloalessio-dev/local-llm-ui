@@ -18,6 +18,7 @@ export const impostazioni = {
     nessuno: 'Nessuna impostazione trovata.'
   },
   titoli: {
+    tutto: 'Cosa sa Fioca di te',
     memoriaModello: 'Memoria del modello',
     lingua: 'Lingua e avvio',
     mattino: 'Ogni mattina',
@@ -200,6 +201,16 @@ export const impostazioni = {
     pythonNota: 'Serve solo per cercare in rete. Come si prepara, passo per passo, è nella guida di Fioca.'
   },
   memoria: {
+    tutto: 'Tutto quello che Fioca ricorda, progetto per progetto. Le modifiche valgono quando premi Salva.',
+    tuttoNiente: 'Fioca non ricorda ancora niente di te.',
+    tuttoSoloLettura: 'Dal telefono si legge soltanto: correggi dal computer.',
+    correggi: 'Correggi',
+    togliRiga: 'Togli',
+    fatto: 'Fatto',
+    annulla: 'Annulla',
+    togliTutto: 'Togli tutto',
+    togliTuttoConferma:
+      'Togliere tutto quello che Fioca ricorda, in ogni progetto? Le istruzioni restano. Diventa definitivo quando premi Salva.',
     dove: 'Per le chat fuori dai progetti. I progetti, con le loro istruzioni, si creano dalla barra a sinistra.',
     ricorda: 'Cose da ricordare',
     pulisci: 'Riordina le note',
