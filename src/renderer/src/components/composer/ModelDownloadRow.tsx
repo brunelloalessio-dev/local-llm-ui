@@ -32,6 +32,7 @@ export function ModelDownloadRow({
         <span className="block text-xs text-white/70">
           {formatSize(model.bytes, lingua === 'it' ? ',' : '.')}
           {fitWord ? ` · ${fitWord}` : ''} · {words.uses[model.use]}
+          {model.mlx ? ` ${words.mlx}` : ''}
         </span>
       </div>
       <button type="button" disabled={!onDownload} onClick={onDownload ?? undefined} className="btn btn-outline">

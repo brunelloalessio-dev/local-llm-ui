@@ -16,6 +16,7 @@ export const modelDownload: Testi['modelDownload'] = {
     daily: 'Skilled and fast: Fioca’s everyday model.',
     best: 'The most skilled, but slower and heavier.'
   },
+  mlx: 'MLX version, faster on this Mac.',
   free: (size) => `Free disk space: ${size}.`,
   allThere: 'You already have every model of the list.',
   otherLabel: 'Or the name of another Ollama model',

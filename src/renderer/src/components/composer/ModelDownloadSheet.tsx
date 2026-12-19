@@ -29,7 +29,7 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
   // Only a download started here shows its progress: an older one of the first start stays out.
   const [started, setStarted] = useState('')
   const suggested = sheet.state?.consigliato.nome ?? ''
-  const list = sheet.state ? catalogFor(suggested, sheet.state.status.models) : []
+  const list = sheet.state ? catalogFor(suggested, sheet.state.status.models, sheet.state.appleSilicon === true) : []
   const memory = sheet.models?.memoriaByte
   const free = sheet.models?.liberoByte
   const shown = sheet.download && sheet.download.nome === started ? sheet.download : null

@@ -7,31 +7,62 @@ import { isInstalled } from './recommendedModel'
 /** What a model is good for, as the sheet says it in one line. */
 export type ModelUse = 'small' | 'balanced' | 'daily' | 'best' | 'light' | 'code'
 
-/** One model of the list: its name in Ollama, its download weight in bytes and what it is for. */
-export type CatalogModel = { name: string; bytes: number; use: ModelUse }
+/**
+ * One model of the list: its name in Ollama, its download weight in bytes and what it is for. `mlx` marks
+ * the variant for Ollama's MLX engine, offered only on a Mac with Apple Silicon.
+ */
+export type CatalogModel = { name: string; bytes: number; use: ModelUse; mlx?: true }
 
-export const MODEL_CATALOG: CatalogModel[] = [
+/** A row of the catalog, with its MLX variant when Ollama has one worth offering. */
+type CatalogEntry = Omit<CatalogModel, 'mlx'> & { mlxVariant?: { name: string; bytes: number } }
+
+/**
+ * The `-mlx` tags of Gemma 4 carry the multi-token prediction drafter (`draft.model.*` in the
+ * registry manifest, checked on 17/12/2026): faster answers with the same text, on Ollama 0.31 or later.
+ * The small e2b has none here: its MLX variant weighs 7.5 GB instead of 4.3, too much for the Macs it is for.
+ */
+const CATALOG: CatalogEntry[] = [
   { name: 'gemma4:e2b-it-qat', bytes: 4.3e9, use: 'small' },
-  { name: 'qwen3.5:9b', bytes: 6.6e9, use: 'light' },
-  { name: 'gemma4:12b-it-qat', bytes: 7.2e9, use: 'balanced' },
+  { name: 'qwen3.5:9b', bytes: 6.6e9, use: 'light', mlxVariant: { name: 'qwen3.5:9b-mlx', bytes: 8.9e9 } },
+  { name: 'gemma4:12b-it-qat', bytes: 7.2e9, use: 'balanced', mlxVariant: { name: 'gemma4:12b-mlx', bytes: 7.7e9 } },
   { name: 'qwen2.5-coder:14b', bytes: 9.0e9, use: 'code' },
-  { name: 'gemma4:26b-a4b-it-qat', bytes: 15.6e9, use: 'daily' },
-  { name: 'gemma4:31b-it-qat', bytes: 18.9e9, use: 'best' }
+  {
+    name: 'gemma4:26b-a4b-it-qat',
+    bytes: 15.6e9,
+    use: 'daily',
+    mlxVariant: { name: 'gemma4:26b-mlx', bytes: 18e9 }
+  },
+  { name: 'gemma4:31b-it-qat', bytes: 18.9e9, use: 'best', mlxVariant: { name: 'gemma4:31b-mlx', bytes: 19e9 } }
 ]
+
+/** Every model of the list, MLX variants included, so their weight is known wherever a name is looked up. */
+export const MODEL_CATALOG: CatalogModel[] = CATALOG.flatMap(({ mlxVariant, ...model }) =>
+  mlxVariant ? [model, { ...mlxVariant, use: model.use, mlx: true as const }] : [model]
+)
 
 /**
  * The list the sheet shows: the one suggested for this computer first, then the others by weight;
- * the ones already on the computer are left out.
+ * the ones already on the computer are left out. On a Mac with Apple Silicon a model with an MLX variant
+ * is offered twice, the MLX one first: on Ollama's MLX engine it answers faster and, from Ollama 0.40.22,
+ * coming back to a long chat does not read it all again.
  *
  * @param suggested - the name `recommendedModel` gives for this computer
  * @param installed - the models Ollama already has
+ * @param appleSilicon - true on a Mac with an Apple processor
  * @returns the models to offer
  * @example catalogFor('gemma4:12b-it-qat', ['gemma4:e2b-it-qat'])[0].name // 'gemma4:12b-it-qat'
+ * @example catalogFor('gemma4:12b-it-qat', [], true)[0].name // 'gemma4:12b-mlx'
  */
-export function catalogFor(suggested: string, installed: string[]): CatalogModel[] {
-  const missing = MODEL_CATALOG.filter((model) => !isInstalled(installed, model.name))
-  const first = missing.filter((model) => model.name === suggested)
-  return [...first, ...missing.filter((model) => model.name !== suggested)]
+export function catalogFor(suggested: string, installed: string[], appleSilicon = false): CatalogModel[] {
+  const ordered = [
+    ...CATALOG.filter((model) => model.name === suggested),
+    ...CATALOG.filter((model) => model.name !== suggested)
+  ]
+  return ordered
+    .flatMap(({ mlxVariant, ...model }) =>
+      appleSilicon && mlxVariant ? [{ ...mlxVariant, use: model.use, mlx: true as const }, model] : [model]
+    )
+    .filter((model) => !isInstalled(installed, model.name))
 }
 
 /**

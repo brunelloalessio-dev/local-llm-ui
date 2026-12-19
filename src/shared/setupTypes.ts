@@ -25,6 +25,8 @@ export type SetupState = {
   ollamaInstalled: boolean
   /** This computer is a Mac. */
   mac: boolean
+  /** A Mac with an Apple processor, where Ollama runs MLX models. Missing from a computer of an older version. */
+  appleSilicon?: boolean
   /** Calendar and Reminders permission. Null when this computer cannot say. */
   access: { calendar: 'ok' | 'denied' | 'unknown'; reminders: 'ok' | 'denied' | 'unknown' } | null
 }

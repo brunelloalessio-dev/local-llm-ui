@@ -370,6 +370,7 @@ async function setupState(recheck = false): Promise<SetupState> {
     dispositivoVisto: deviceSeen(),
     ollamaInstalled: ollamaAppPath() !== null,
     mac: process.platform === 'darwin',
+    appleSilicon: process.platform === 'darwin' && process.arch === 'arm64',
     access
   }
 }

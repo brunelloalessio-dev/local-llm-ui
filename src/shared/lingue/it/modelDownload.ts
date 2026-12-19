@@ -16,6 +16,8 @@ export const modelDownload = {
     daily: 'Bravo e veloce: quello di tutti i giorni di Fioca.',
     best: 'Il più bravo, ma più lento e pesante.'
   },
+  /** Added after the use of a model made for Ollama's MLX engine. */
+  mlx: 'Versione MLX, più veloce su questo Mac.',
   /** @param size The free space, as `120 GB`. */
   free: (size: string) => `Spazio libero sul disco: ${size}.`,
   allThere: 'Hai già tutti i modelli dell’elenco.',
