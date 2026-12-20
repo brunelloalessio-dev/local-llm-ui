@@ -46,7 +46,12 @@ test('the flame breathes while an answer is written, and stays still with «Meno
   // * Printed so that a red run on another machine says which of the two is missing.
   const needs = await breathingNeeds(app)
   console.log('Menu bar flame needs:', JSON.stringify(needs))
-  test.skip(needs.reducedMotion, 'This computer asks for less movement: the flame stays still by design')
+  // ! The macOS runner on GitHub asks for less movement, so the flame would stay still by design:
+  // the test answers «normal movement» for the system, and the window's own choice is tested below.
+  await app.evaluate(({ systemPreferences }) => {
+    const original = systemPreferences.getAnimationSettings.bind(systemPreferences)
+    systemPreferences.getAnimationSettings = () => ({ ...original(), prefersReducedMotion: false })
+  })
   const frames = await countFrames(app)
   const held = ollama.hold('Di giorno il faro')
   await window.locator('#messaggio').fill('E di giorno?')
