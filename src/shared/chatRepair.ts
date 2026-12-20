@@ -5,6 +5,15 @@ import { isObject, isText } from './validate'
 /** Whether a stored list entry looks like a message: an object that says who wrote it. */
 const hasRole = (entry: unknown): boolean => isObject(entry) && isText(entry.role)
 
+/** The messages of a stored list: entries without a role are dropped, and a missing text becomes empty. */
+const messagesOf = (list: unknown[]) =>
+  list
+    .filter(hasRole)
+    .map((entry) => ({
+      ...(entry as object),
+      content: isText((entry as { content?: unknown }).content) ? (entry as { content: string }).content : ''
+    }))
+
 /**
  * Makes the chats read from disk safe to use. A chat that lost a field (an old version, a hand
  * edit, a half-written copy) is repaired instead of stopping the load, which left the window black.
@@ -30,10 +39,8 @@ export function repairChats(list: unknown): Conversation[] {
       webSearch: entry.webSearch === true,
       createdAt: created,
       updatedAt: Number.isFinite(entry.updatedAt) ? (entry.updatedAt as number) : created,
-      messages: Array.isArray(entry.messages) ? (entry.messages.filter(hasRole) as Conversation['messages']) : [],
-      transcript: Array.isArray(entry.transcript)
-        ? (entry.transcript.filter(hasRole) as Conversation['transcript'])
-        : []
+      messages: Array.isArray(entry.messages) ? (messagesOf(entry.messages) as Conversation['messages']) : [],
+      transcript: Array.isArray(entry.transcript) ? (messagesOf(entry.transcript) as Conversation['transcript']) : []
     })
   }
   return chats
