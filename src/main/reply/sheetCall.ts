@@ -26,7 +26,7 @@ import { askBeforeReading } from './webChoice'
 export const SHEET_TOOL = 'somma_colonne'
 
 /** The spreadsheets attached to the chat; a file sent again replaces the older one. */
-function attachedSheets(live: Live): SheetFile[] {
+export function attachedSheets(live: Live): SheetFile[] {
   const files = new Map<string, SheetFile>()
   for (const message of live.conversation.messages)
     for (const doc of message.role === 'user' ? attachmentsOf(message) : [])

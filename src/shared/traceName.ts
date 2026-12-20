@@ -17,6 +17,7 @@ export type TraceName =
   | 'cerca_ricordi'
   | 'cerca_documenti'
   | 'somma_colonne'
+  | 'confronta_fogli'
   | 'meteo'
   | 'cambio_valuta'
   | 'wikipedia'

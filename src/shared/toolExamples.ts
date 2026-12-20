@@ -41,6 +41,8 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   cerca_documenti: '«Quanto è la franchigia per il furto?» → chiama cerca_documenti con {"query": "franchigia furto"}',
   somma_colonne:
     '«Quanto ho speso di gasolio?» → chiama somma_colonne con {"colonna": "Importo", "operazione": "somma", "contiene": "gasolio"}',
+  confronta_fogli:
+    '«Cosa è cambiato tra questi due Excel?» → chiama confronta_fogli con {"prima": "Spese ottobre.xlsx", "dopo": "Spese novembre.xlsx"}',
   proponi_revisione:
     '«Rendi più formale questa mail: ciao Marco, ti scrivo per la fattura» → chiama proponi_revisione con {"testo": "Gentile Marco, le scrivo in merito alla fattura."}',
   proponi_modifiche:

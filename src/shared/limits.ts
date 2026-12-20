@@ -489,3 +489,6 @@ export const TICK_ITEMS_MAX = 200
 export const TICK_ITEM_MAX = 200
 export const TICK_LIST_NAME_MAX = 60
 export const TICK_PROPOSAL_MAX = 20
+
+/** The most changes between two spreadsheets written in the table; the rest is only counted. */
+export const SHEET_DIFF_MAX = 60

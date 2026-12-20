@@ -32,6 +32,7 @@ export const activity: Testi['activity'] = {
   read: (title) => `I read: ${title}`,
   wrongSum: (sum) => `Sum to redo: ${sum}`,
   calculated: (sum) => `I calculated: ${sum}`,
+  compared: 'I compared the two sheets',
   columns: (what) => `I computed the column: ${what}`,
   weather: (place) => `Weather: ${place}`,
   exchangeRates: 'Checking the ECB exchange rates…',

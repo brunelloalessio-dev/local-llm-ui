@@ -38,7 +38,7 @@ const plain = (value: string): string =>
   value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
 
 /** A sheet as rows of cells. `italian` says how «1.500» is read: 1500 in a CSV, 1.5 in an Excel cell. */
-type Sheet = { name: string; rows: string[][]; italian: boolean }
+export type Sheet = { name: string; rows: string[][]; italian: boolean }
 
 /**
  * The sheets of a file. Hidden sheets, notes on cells and charts are left out.
@@ -46,7 +46,7 @@ type Sheet = { name: string; rows: string[][]; italian: boolean }
  * @param file - the spreadsheet
  * @returns its sheets
  */
-function sheetsOf(file: SheetFile): Sheet[] {
+export function sheetsOf(file: SheetFile): Sheet[] {
   if (!file.text.startsWith('Foglio ')) {
     const first = file.text.slice(0, file.text.indexOf('\n') + 1) || file.text
     const separator = first.includes(';') ? ';' : first.includes('\t') ? '\t' : ','
