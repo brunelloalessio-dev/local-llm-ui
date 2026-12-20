@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## In arrivo
+
+- **Spese da documenti:** «raccogli le spese per il 730» sui documenti di un progetto dà una tabella (data, voce, categoria, importo) con i totali per categoria fatti da Fioca, non dal modello. Solo raccolta: non dice cosa si detrae. Il tasto copia la tabella per un foglio di calcolo.
+- **«Quanti giorni mancano a Natale?» non si incarta più:** il calcolo delle date accetta anche il solo giorno d'arrivo e conta da oggi.
+
 ## 2.25.0 — 2026-12-20
 
 - **Interruttori più chiari sul computer:** Web, Ragiona e Piano acceso hanno un pallino ambra accanto al nome, oltre allo sfondo pieno. Le fette della torta nei grafici si distinguono meglio.

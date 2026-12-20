@@ -519,3 +519,10 @@ export const CHART_POINTS_MAX = 24
 export const CHART_NAME_MAX = 40
 /** The longest title of a chart. */
 export const CHART_TITLE_MAX = 80
+
+/** The most rows of an expenses table the model writes in a reply; the rest is left out. */
+export const EXPENSE_ROWS_MAX = 200
+/** The longest description of an expense row. */
+export const EXPENSE_TEXT_MAX = 80
+/** The longest category name of an expense row. */
+export const EXPENSE_CATEGORY_MAX = 40

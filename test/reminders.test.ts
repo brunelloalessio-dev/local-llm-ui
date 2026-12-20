@@ -70,7 +70,7 @@ test('a reply that only read the reminders is summed up by their label, in both 
 
 test('the prompt tells the model about the tool, the same in every request', () => {
   const line = (text: string): string => text.split('\n\n').find((part) => part.includes('leggi_promemoria')) ?? ''
-  assert.match(line(systemPrompt('chat', true)), /Leggi i promemoria/)
+  assert.match(line(systemPrompt('chat', true)), /spenta/)
   assert.equal(line(systemPrompt('chat', true)), line(systemPrompt('chat', false)))
   assert.doesNotMatch(systemPrompt('digest', true), /leggi_promemoria/)
 })

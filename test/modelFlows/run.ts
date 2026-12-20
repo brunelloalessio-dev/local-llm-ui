@@ -8,6 +8,7 @@ import { getSettings } from '../../src/main/store'
 import { replyTools } from '../../src/main/reply/toolList'
 import { runExactTool, isExactTool } from '../../src/main/reply/exactTools'
 import { trialLive, trialSystem } from '../../src/main/modelTrial'
+import { timeNow } from '../../src/main/prompts'
 import { toolCallsFromText } from '../../src/shared/toolCallText'
 import type { OllamaMessage, Settings } from '../../src/shared/types'
 import { flowsFor, type Flow } from './flows'
@@ -38,7 +39,8 @@ async function runFlow(settings: Settings, model: string, flow: Flow) {
   const live = trialLive(model)
   const tools = replyTools(live, settings)
   const system = trialSystem(settings)
-  const user: OllamaMessage = { role: 'user', content: flow.question }
+  // The time goes at the end of the message, as the app writes it: without it the model guesses the year.
+  const user: OllamaMessage = { role: 'user', content: flow.question, ora: timeNow() }
   const messages: OllamaMessage[] = [user]
   const names = tools.map((tool) => tool.function.name)
   let firstTool: string | null = null
@@ -47,6 +49,8 @@ async function runFlow(settings: Settings, model: string, flow: Flow) {
     const reply = await ask(settings, chatBody(settings, model, system, messages, tools))
     const calls = reply?.tool_calls?.length ? reply.tool_calls : (toolCallsFromText(reply?.content ?? '', names) ?? [])
     const call = calls[0]
+    if (process.env.FLOW_DEBUG)
+      console.log('  ·', call ? JSON.stringify(call.function) : (reply?.content ?? '').slice(0, 200))
     if (!call) {
       const answer = reply?.content ?? ''
       return { tool: firstTool, answer, ok: firstTool === flow.tool && flow.says(answer) }
@@ -80,7 +84,7 @@ async function main(): Promise<void> {
     }))
     results.push({ ...flow, ...result, says: undefined })
     console.log(
-      `| ${flow.trial} | ${flow.question.slice(0, 50)} | ${result.tool ?? '—'} | ${result.ok ? 'giusto' : 'SBAGLIATO'} | ${result.answer.replace(/\s+/g, ' ').slice(0, 90)} |`
+      `| ${flow.trial} | ${flow.question.slice(0, 50).replace(/\s+/g, ' ')} | ${result.tool ?? '—'} | ${result.ok ? 'giusto' : 'SBAGLIATO'} | ${result.answer.replace(/\s+/g, ' ').slice(0, 90)} |`
     )
   }
   console.log(`\nGiusti ${results.filter((item) => item.ok).length} su ${results.length}.`)

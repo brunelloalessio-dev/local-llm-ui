@@ -171,6 +171,11 @@ export const chat: typeof model = {
   chart: 'chart',
   chartCopy: 'Copy the data',
   chartCopied: 'Copied',
+  expensesTitle: 'Expenses collected',
+  expensesByCategory: 'By category',
+  expensesTotal: 'Total',
+  expensesNote: 'Fioca added the totals: the model read the rows, so check them.',
+  expensesCopy: 'Copy the expenses',
   table: 'Table',
   csv: 'CSV',
   choice: {

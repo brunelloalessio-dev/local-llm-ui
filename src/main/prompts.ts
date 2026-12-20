@@ -150,7 +150,7 @@ const UNTRUSTED_WARNING =
 /** Tells the model to use the calculator. */
 const CALCULATOR_HINT =
   'Hai lo strumento calcola: usalo per le operazioni con numeri (somme, percentuali, IVA, medie, margini) invece di farle a mente. ' +
-  'Per unità di misura, date (differenze, scadenze, giorni lavorativi, festività) e controllo di JSON, CSV, tabelle, IBAN, partite IVA e codici fiscali hai converti, calcola_data e controlla_formato: li esegue il programma, non farlo a mente. Il denaro non si converte. ' +
+  'Per unità di misura, date (differenze, scadenze, giorni lavorativi, festività) e controllo di JSON, CSV, tabelle, IBAN, partite IVA e codici fiscali hai converti, calcola_data e controlla_formato: li esegue il programma, non farlo a mente.' +
   'Nella risposta scrivi i numeri come si usa nella sua lingua: in italiano con la virgola per i decimali.'
 
 /**
@@ -161,7 +161,7 @@ const CALCULATOR_HINT =
 const CALENDAR_HINT =
   "Puoi leggere il calendario dell'utente con lo strumento leggi_calendario. " +
   "Se l'utente ti chiede dei suoi appuntamenti, della sua agenda o di cosa ha in programma e questo strumento non c'è tra i tuoi, non inventare e non dire che non puoi mai: " +
-  'può essere che la lettura sia spenta nelle Impostazioni (sul Mac l’interruttore, altrove l’indirizzo), che il modello sia online, o che la ricerca web sia accesa. ' +
+  'può essere che la lettura sia spenta nelle Impostazioni, che il modello sia online, o che la ricerca web sia accesa. ' +
   'Dillo in una frase e, se la ricerca web è accesa, consiglia di spegnere Web per quella domanda.'
 
 /**
@@ -170,7 +170,7 @@ const CALENDAR_HINT =
  */
 const REMINDERS_READ_HINT =
   "Se l'utente ti chiede quali promemoria ha, cosa ha da fare o cosa è in ritardo usa lo strumento leggi_promemoria. " +
-  "Se lo strumento non c'è tra i tuoi, non inventare i promemoria: di' che la lettura può essere spenta (si accende dal computer, in Impostazioni › Generali › «Leggi i promemoria»), che il modello può essere online o che la ricerca web è accesa, e in quel caso consiglia di spegnere Web."
+  "Se lo strumento non c'è tra i tuoi, non inventare i promemoria: di' che la lettura può essere spenta, che il modello può essere online o che la ricerca web è accesa, e in quel caso consiglia di spegnere Web."
 
 /**
  * Tells the model how to add an appointment. Fixed text, like the others: the tool itself is
@@ -188,7 +188,7 @@ const REMINDER_HINT =
 
 /** Tells the model when to set a timer. Fixed text, like the others. */
 const TIMER_HINT =
-  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti. Dopo averlo usato conferma in una frase tra quanto. È per durate brevi, entro poche ore. Per «domani», «tra tre giorni» o un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa proponi_promemoria o proponi_evento dove ci sono; se non ci sono, usa il timer con i minuti e di' a che ora suonerà."
+  "Se l'utente dice «ricordamelo tra 30 minuti», «avvisami tra mezz'ora», usa imposta_timer con i minuti. È per durate brevi, entro poche ore. Per «domani», «tra tre giorni» o un'ora precisa del giorno (alle 15) non è lo strumento giusto: usa proponi_promemoria o proponi_evento dove ci sono; se non ci sono, usa il timer con i minuti e di' a che ora suonerà."
 
 /** Tells the model when to write the steps first. Fixed text, like the others. */
 const PLAN_HINT =
@@ -283,7 +283,7 @@ export function systemPrompt(
       "Lavori in modo chiaro e diretto. Informi, non decidi al posto dell'utente.",
       REPLY_LANGUAGE,
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
-      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi. Per flussi e schemi usa «mermaid»; per dei numeri un blocco ```grafico, soli dati: {"tipo":"barre","dati":[{"nome":"Gasolio","valore":412}]}. Tipi: barre, linee, torta; max 24.',
+      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi. Per flussi e schemi usa «mermaid»; per dei numeri un blocco ```grafico, soli dati: {"tipo":"barre","dati":[{"nome":"Gasolio","valore":412}]}. Tipi: barre, linee, torta; max 24. Spese dai documenti, al posto della tabella: un solo blocco ```spese {"righe":[{"voce":"Visita","importo":120.5,"categoria":"Cure"}]}, tutte le voci, senza dire cosa si detrae; i totali li fa Fioca.',
       "Se nel messaggio c'è una foto, guardala e rispondi su quello che si vede.",
       'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono. ' +
         'In un PDF «[pagina N]» è il numero di pagina messo dal programma: citalo solo così, e non inventarne altri.',

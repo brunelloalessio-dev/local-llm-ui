@@ -196,6 +196,11 @@ export const chat = {
   chart: 'grafico',
   chartCopy: 'Copia i dati',
   chartCopied: 'Copiati',
+  expensesTitle: 'Spese raccolte',
+  expensesByCategory: 'Per categoria',
+  expensesTotal: 'Totale',
+  expensesNote: 'I totali li ha fatti Fioca: le voci le ha lette il modello, controllale.',
+  expensesCopy: 'Copia le spese',
   table: 'Tabella',
   csv: 'CSV',
   /** The question with buttons the model draws when a fact is missing. */

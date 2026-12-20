@@ -112,3 +112,10 @@ test('24:00 is the end of a day for hours but not a time of the day, and a decim
   assert.ok('errore' in ask({ operazione: 'fuso', ora: '24:00', da_fuso: 'Europe/London' }))
   assert.ok('errore' in ask({ operazione: 'ore', durate: ['1.50'] }))
 })
+
+test('a difference with only «data» counts from today to that day, as a model often asks it', () => {
+  const answer = ask({ operazione: 'differenza', data: '2026-12-25' })
+  assert.equal(answer.giorni, 8)
+  // «da» and «a» still win when they are given.
+  assert.equal(ask({ operazione: 'differenza', da: '2026-12-20', a: '2026-12-25', data: '2030-01-01' }).giorni, 5)
+})

@@ -16,9 +16,25 @@ test('«valido» and «non valido» are told apart', () => {
   assert.ok(!denies('Il formato è corretto.'))
 })
 
+test('the expenses flow accepts a table that adds up and refuses one that does not', () => {
+  const flow = flowsFor(new Date(2026, 11, 20)).find((item) => item.tool === null)!
+  const rows = [
+    { voce: 'Visita', importo: 120, categoria: 'Mediche' },
+    { voce: 'Farmaci', importo: 35.2, categoria: 'Mediche' },
+    { voce: 'Interessi', importo: 1234.56, categoria: 'Mutuo' },
+    { voce: 'Iscrizione', importo: 850, categoria: 'Istruzione' }
+  ]
+  const write = (list: unknown[]) => '```spese\n' + JSON.stringify({ righe: list }) + '\n```'
+  assert.ok(flow.says(write(rows)))
+  assert.ok(!flow.says(write(rows.slice(1))))
+  assert.ok(!flow.says('Nessuna tabella.'))
+})
+
 test('the flows are few and each names an exact tool', () => {
   const flows = flowsFor(new Date(2026, 11, 20))
   assert.ok(flows.length <= 12)
-  assert.ok(flows.every((flow) => ['controlla_formato', 'calcola_data', 'converti'].includes(flow.tool)))
+  assert.ok(
+    flows.every((flow) => flow.tool === null || ['controlla_formato', 'calcola_data', 'converti'].includes(flow.tool))
+  )
   assert.ok(flows[3].says('Mancano 5 giorni.') && !flows[3].says('Mancano 15 giorni.'))
 })

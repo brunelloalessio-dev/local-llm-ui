@@ -6,11 +6,14 @@ export type Flow = {
   /** Which manual trial it replaces (`piano/prove.md`). */
   trial: number
   question: string
-  /** The tool the model should call first. */
-  tool: string
+  /** The tool the model should call first, or null when it must answer at once. */
+  tool: string | null
   /** True when the final answer says the right thing. */
   says: (answer: string) => boolean
 }
+
+import { parseExpenses } from '../../src/shared/expenses'
+import { TAX_DOCUMENTS, TAX_TOTAL_CENTS } from './taxDocuments'
 
 /** Days from `today` to the next 25 December, as the exact tool counts them. */
 export function daysToChristmas(today: Date): number {
@@ -59,6 +62,16 @@ export function flowsFor(today: Date): Flow[] {
       question: 'Quanti giorni mancano a Natale?',
       tool: 'calcola_data',
       says: (answer) => new RegExp(`(^|\\D)${days}(\\D|$)`).test(answer)
+    },
+    {
+      trial: 0,
+      question: `Raccogli le spese di questi documenti in una tabella per il 730.\n\n${TAX_DOCUMENTS}`,
+      tool: null,
+      says: (answer) => {
+        const block = /```spese\s*([\s\S]*?)```/.exec(answer)
+        const table = block ? parseExpenses(block[1]) : null
+        return table?.totalCents === TAX_TOTAL_CENTS && table.rows.length >= 4
+      }
     },
     {
       trial: 0,

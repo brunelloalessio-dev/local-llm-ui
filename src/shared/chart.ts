@@ -18,7 +18,7 @@ const KINDS: ChartKind[] = ['barre', 'linee', 'torta']
  * @param value - not trusted
  * @returns the number, or null when it is not one
  */
-function readNumber(value: unknown): number | null {
+export function readNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   const text = boundedText(value, 40).replace(/[€%\s]/g, '')
   // «1.234,5» (Italian) and «1,234.5» both read; a lone comma is the decimal one.
