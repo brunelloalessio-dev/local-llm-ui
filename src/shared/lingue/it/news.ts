@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.21.0',
+      lines: [
+        { icon: 'steps', text: '«Rifai» su un pezzo selezionato lo riscrive nella risposta, con «Annulla».' },
+        { icon: 'quick', text: 'Domande a bottoni quando manca un dato, e liste da spuntare anche dal telefono.' },
+        { icon: 'search', text: 'Confronta due Excel, allega email .eml, cita le pagine dei documenti.' },
+        {
+          icon: 'bell',
+          text: 'Sul Mac la fiamma respira mentre Fioca scrive; una scheda prima delle riunioni.'
+        }
+      ]
+    },
+    {
       v: '2.20.0',
       lines: [
         {

@@ -151,7 +151,7 @@ Sotto una risposta possono comparire fino a tre continuazioni da toccare, che ar
 
 Sull'ultimo messaggio tuo c'è **Modifica**: torna nel riquadro e, rimandandolo, la risposta viene sostituita.
 
-Selezionando un passaggio compaiono **Traduci** (italiano ↔ inglese, o verso l'italiano; con Fioca in inglese, le altre lingue vanno verso l'inglese) e **Chiedi su questo**. L'icona accanto alla lente condivide la chat intera; la lente cerca dentro la chat aperta.
+Selezionando un passaggio compaiono **Rifai**, **Traduci** (italiano ↔ inglese, o verso l'italiano; con Fioca in inglese, le altre lingue vanno verso l'inglese) e **Chiedi su questo**. **Rifai** riscrive solo quel pezzo dentro la risposta: mentre il modello scrive è sbiadito, poi il pezzo nuovo resta sottolineato in ambra e sopra il campo compaiono **Annulla** (rimette la risposta di prima, che resta comunque tra le versioni) e **Va bene**. Se il pezzo non si ritrova nella risposta (dentro una tabella, o ripetuto uguale), arriva come messaggio nuovo. L'icona accanto alla lente condivide la chat intera; la lente cerca dentro la chat aperta.
 
 Le immagini che il modello cita dalla rete compaiono come link: non si scaricano da sole.
 

@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.21.0',
+      lines: [
+        { icon: 'steps', text: '«Rifai» on a selected passage rewrites it inside the answer, with «Annulla».' },
+        {
+          icon: 'quick',
+          text: 'Questions with buttons when something is missing; checklists from the phone too.'
+        },
+        { icon: 'search', text: 'Compare two Excel files, attach .eml e-mails, cite pages of documents.' },
+        { icon: 'bell', text: 'On the Mac the flame breathes while Fioca writes; a card before meetings.' }
+      ]
+    },
+    {
       v: '2.20.0',
       lines: [
         {

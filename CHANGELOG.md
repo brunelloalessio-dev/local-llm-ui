@@ -4,14 +4,14 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
-- **Fiamma che respira (Mac):** mentre Fioca scrive una risposta, la fiamma della candela nella barra dei menu si abbassa e si alza piano; finita la risposta torna ferma.
+- **Fiamma che respira (Mac):** mentre Fioca scrive una risposta, la fiamma della candela nella barra dei menu si abbassa e si alza piano; finita la risposta torna ferma. Con «Meno movimento» (o «Riduci movimento» del Mac) resta ferma.
 - **La candela che si consuma:** accanto a «contesto 42%» una piccola candela si accorcia man mano che il contesto si riempie, e diventa ambra oltre l'80%.
 - **Email salvate:** puoi allegare un file `.eml`: arrivano mittente, destinatari, data, oggetto e il testo (anche con accenti codificati e messaggi HTML). I `.msg` di Outlook non ancora.
 - **Scheda prima della riunione:** un'automazione può partire 5, 15 o 30 minuti prima di ogni evento del Calendario e preparare una scheda di cinque righe cercando nelle tue chat e nei documenti del progetto. Solo sul Mac con il Calendario acceso e un modello che resta qui.
 - **Domande a bottoni:** quando manca un dato e le risposte possibili sono poche, il modello può chiedertelo con una scheda «Domanda» e due-quattro scelte; un tocco (o i tasti 1–4 sul computer) la manda come tuo messaggio. Nelle automazioni sceglie da solo e lo dice; da Telegram elenca le scelte.
 - **«Perché non risponde?»:** sotto un errore un tasto controlla se Ollama (o il server) è acceso, se il modello della chat è installato e se entra nella memoria libera, e dice una sola cosa da fare.
 - **Confronta due Excel:** allegando due fogli (Excel o CSV) e chiedendo cosa è cambiato, Fioca calcola le differenze cella per cella e mostra una tabella con foglio, riga, colonna, prima e dopo, senza far fare i conti al modello.
-- **«Rifai» sul testo selezionato:** selezionando un passaggio di una risposta, accanto a «Traduci» e «Chiedi su questo» compare «Rifai»: il modello riscrive solo quel passaggio, pronto da incollare al posto del vecchio.
+- **«Rifai» sul testo selezionato, sul posto:** selezionando un passaggio di una risposta, «Rifai» lo riscrive dentro la risposta stessa: mentre scrive il pezzo è sbiadito, poi quello nuovo resta sottolineato in ambra con «Annulla» e «Va bene» sopra il campo. La risposta di prima resta tra le versioni. Dove il pezzo non si ritrova (una tabella, un pezzo ripetuto) arriva come messaggio nuovo, come prima.
 - **Domande a bottoni anche dai modelli che non usano lo strumento:** se la risposta finisce con una domanda e un elenco di due-quattro scelte brevi, l'elenco diventa la scheda «Domanda» (solo dove ci sono i tasti).
 - **Richieste a campi:** un testo pronto o una procedura con spazi tra graffe (`{cliente}`, `{mese}`) apre un piccolo modulo, e la richiesta parte con i valori.
 - **Liste da spuntare:** «Liste» nella barra tiene la spesa e le cose da fare, una lista alla volta, spuntabili anche dal telefono. Il modello propone con una scheda «Lista «Spesa»» e le cose entrano solo con «Aggiungi». Stanno con le chat, cifrate e nelle copie.
@@ -19,6 +19,10 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Interrogami sulle schede di studio:** sotto ogni domanda puoi scrivere la risposta; «Correggi» mostra quella giusta e le parole che mancavano. Lo fa Fioca, senza il modello.
 - **Salva il lavoro, nel Coding:** una finestra con i file cambiati, i file che sembrano segreti tenuti fuori, il messaggio di commit proposto dal modello e i comandi interi; il commit lo fa solo il clic. Mai push. Solo dalla finestra del computer.
 - **Citazioni dai documenti del progetto:** «p. N» in una risposta che ha cercato nei documenti del progetto apre il testo di quel documento a quella pagina, nella finestra del computer.
+- **«Che ore sono a New York?»** risponde subito: prima il modello poteva ripetere lo stesso calcolo per minuti senza rispondere. Ora uno strumento chiamato due volte uguale nella stessa risposta non rigira.
+- **Modello non installato:** in basso a sinistra la riga dice «Modello non installato» invece di promettere che la prima risposta lo caricherà.
+- **Telefono nelle Impostazioni:** accendendo «Codice per gli altri dispositivi» il link compare appena è pronto, senza il vecchio «Salva, poi riapri» né un «nessun indirizzo» di passaggio.
+- **«Correggi» nelle schede di studio** non conta più come mancanti le parole che stanno già nella domanda.
 - **Modelli MLX nel Mac con chip Apple:** in «Scarica un modello» la versione MLX di un modello compare accanto a quella di sempre, prima solo se entra comodamente in memoria.
 
 ## 2.20.1 — 2026-12-17

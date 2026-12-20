@@ -153,7 +153,7 @@ Under an answer there can be up to three follow-ups you can tap, which arrive a 
 
 Your last message has **Modifica** (Edit): it goes back into the box and, when you send it again, the answer is replaced.
 
-Select a passage in an answer and two buttons appear: **Traduci** (Translate: with Fioca in English, English into Italian and any other language into English) and **Chiedi su questo** (Ask about this). At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
+Select a passage in an answer and three buttons appear: **Rifai** (Redo), **Traduci** (Translate: with Fioca in English, English into Italian and any other language into English) and **Chiedi su questo** (Ask about this). **Rifai** rewrites only that passage inside the answer: it fades while the model writes, then the new passage stays underlined in amber and **Annulla** (Undo: puts the earlier answer back, which is kept among the versions anyway) and **Va bene** (Keep) appear above the box. If the passage cannot be found in the answer (inside a table, or repeated word for word), it comes as a new message. At the top right, the share icon shares the whole chat and the magnifying glass searches inside it.
 
 Images that the model quotes from the web appear as links: they are not downloaded by themselves.
 
