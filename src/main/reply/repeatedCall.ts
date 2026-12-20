@@ -2,6 +2,7 @@
 // ! Seen with gemma4: a result it did not expect made it ask the same thing seven times, until the
 // ! limit of rounds, five minutes and no answer. The reminder goes in the result, never in the prompt.
 import type { OllamaToolCall } from '../../shared/types'
+import { cutText } from '../../shared/validate'
 import type { Live } from './live'
 
 /** What the model reads instead of a second identical result. */
@@ -63,6 +64,7 @@ export function answerRepeatedCall(live: Live, call: OllamaToolCall): boolean {
  */
 export function forgetIfFailed(live: Live, call: OllamaToolCall): void {
   const last = live.conversation.transcript.at(-1)
-  if (last?.role !== 'tool' || typeof last.content !== 'string') return
-  if (/^\{\s*"error"|^Non riuscito/.test(last.content)) live.calls.delete(callKey(call))
+  if (last?.role !== 'tool') return
+  // Only the start matters: an error is said at the beginning of the result.
+  if (/^\{\s*"error"|^Non riuscito/.test(cutText(last.content, 40))) live.calls.delete(callKey(call))
 }
