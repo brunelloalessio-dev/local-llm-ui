@@ -14,3 +14,14 @@ test('a server that is gone and a copy that is not one are explained in English'
   await window.locator('#messaggio').press('Enter')
   await expect(window.getByText('Ollama is not running at this address.').first()).toBeVisible()
 })
+
+test('«Why does it not answer?» under an error says that Ollama is not there', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await expect(window.getByText('Una lente raccoglie la luce')).toBeVisible()
+  ollama.close()
+  await window.locator('#messaggio').fill('Hello')
+  await window.locator('#messaggio').press('Enter')
+  await expect(window.getByText('Ollama is not running at this address.').first()).toBeVisible()
+  await window.getByRole('button', { name: 'Why does it not answer?' }).click()
+  await expect(window.getByText('Ollama (or the server) does not answer: open it, then try again.')).toBeVisible()
+})
