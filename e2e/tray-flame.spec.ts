@@ -21,8 +21,32 @@ async function countFrames(app: import('@playwright/test').ElectronApplication) 
   return () => app.evaluate(() => (globalThis as { trayFrames?: number }).trayFrames ?? 0)
 }
 
+/**
+ * What the computer running the test says about the two things the breathing needs.
+ *
+ * @param app - the running app
+ * @returns whether the system asks for less movement, and whether the 2x icon reads as a bitmap of the expected size
+ */
+function breathingNeeds(app: import('@playwright/test').ElectronApplication) {
+  return app.evaluate(({ app: electronApp, nativeImage, systemPreferences }) => {
+    const path = `${electronApp.getAppPath()}/build/trayTemplate@2x.png`
+    const big = nativeImage.createFromPath(path)
+    const size = big.getSize()
+    return {
+      reducedMotion: systemPreferences.getAnimationSettings().prefersReducedMotion,
+      size,
+      bitmap: big.isEmpty() ? 0 : big.toBitmap({ scaleFactor: 2 }).length,
+      expected: size.width * 2 * size.height * 2 * 4
+    }
+  })
+}
+
 test('the flame breathes while an answer is written, and stays still with «Meno movimento»', async ({ fioca }) => {
   const { app, window, ollama } = fioca
+  // * Printed so that a red run on another machine says which of the two is missing.
+  const needs = await breathingNeeds(app)
+  console.log('Menu bar flame needs:', JSON.stringify(needs))
+  test.skip(needs.reducedMotion, 'This computer asks for less movement: the flame stays still by design')
   const frames = await countFrames(app)
   const held = ollama.hold('Di giorno il faro')
   await window.locator('#messaggio').fill('E di giorno?')
