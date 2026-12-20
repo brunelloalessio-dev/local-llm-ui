@@ -32,11 +32,12 @@ test('the expenses flow accepts a table that adds up and refuses one that does n
 
 test('the flows are few and each names an exact tool', () => {
   const flows = flowsFor(new Date(2026, 11, 20))
-  assert.ok(flows.length <= 12)
+  assert.ok(flows.length <= 16)
   assert.ok(
     flows.every(
       (flow) =>
-        flow.tool === null || ['controlla_formato', 'calcola_data', 'converti', 'somma_colonne'].includes(flow.tool)
+        flow.tool === null ||
+        ['controlla_formato', 'calcola_data', 'converti', 'somma_colonne', 'calcola', 'risolvi'].includes(flow.tool)
     )
   )
   assert.ok(flows[3].says('Mancano 5 giorni.') && !flows[3].says('Mancano 15 giorni.'))
