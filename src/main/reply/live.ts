@@ -46,6 +46,8 @@ export type Live = {
   /** The plan comes first: nothing else runs until the person says yes. */
   planOnly: boolean
   pythonBroken: boolean
+  /** The tool calls already made in this answer, by name and arguments: a second identical one is not run. */
+  calls: Set<string>
   /** The window sent this message: external programs may be used. */
   toolsAllowed: boolean
   /** The external functions offered in this reply. */
@@ -113,6 +115,7 @@ export function startLive(
     cards: { code: false, patch: false, revision: false, study: false },
     planOnly: false,
     pythonBroken: false,
+    calls: new Set(),
     toolsAllowed: Boolean(prepared.tools),
     external: [],
     emptyReplies: 0,

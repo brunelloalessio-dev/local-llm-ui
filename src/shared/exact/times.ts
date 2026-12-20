@@ -213,6 +213,14 @@ function zoneConversion(args: Record<string, unknown>, now: Date, home: string):
       note = 'Quell’ora capita due volte (finisce l’ora legale): ho preso la prima.'
     }
   }
+  // ! With one side left out and the other one being this computer, the answer would be «here → here»:
+  // ! gemma4 then asked the same thing again and again. Saying what is missing lets it ask right.
+  const leftOut = !isText(args.da_fuso) || !args.da_fuso.trim() || !isText(args.a_fuso) || !args.a_fuso.trim()
+  if (from === to && leftOut)
+    throw new InvalidDate(
+      `I due fusi sono uguali (${from}). Per l’ora di un’altra città metti il suo fuso in a_fuso ` +
+        '(per New York: America/New_York); per un’ora data in un’altra città, mettilo in da_fuso.'
+    )
   const start = wallAt(from, instant)
   const end = wallAt(to, instant)
   const difference = (end.offset - start.offset) / 60

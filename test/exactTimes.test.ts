@@ -23,6 +23,19 @@ test('what time it is in another zone, now and at a given time', () => {
   assert.equal(india.differenza_ore, 13.5)
 })
 
+test('a zone left out that would give «here → here» says what is missing', () => {
+  assert.match(
+    String(ask({ operazione: 'fuso', da_fuso: 'Europe/Rome', ora: '08:58' }).errore),
+    /a_fuso.*America\/New_York/
+  )
+  assert.match(String(ask({ operazione: 'fuso' }).errore), /fusi sono uguali/)
+  // Both written, even if the same: the answer is what was asked.
+  assert.equal(
+    clock(ask({ operazione: 'fuso', da_fuso: 'Europe/Rome', a_fuso: 'Europe/Rome' }), 'a'),
+    '2026-12-17 11:30'
+  )
+})
+
 test('summer time is in the answer, also in the weeks when Europe and America change on different days', () => {
   const july = ask({
     operazione: 'fuso',
