@@ -1,6 +1,7 @@
 // «Talk to Fioca»: the hands-free conversation by voice.
 export const talk = {
   button: { name: 'Talk to Fioca', help: 'Voice conversation: it listens, answers and reads aloud' },
+  menu: { name: 'Voice and meetings', help: 'Talk to Fioca, or record a meeting' },
   screen: 'Talk to Fioca',
   listening: 'Listening…',
   thinking: 'Thinking…',

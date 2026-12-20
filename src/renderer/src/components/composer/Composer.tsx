@@ -23,7 +23,6 @@ import { ProcedureChip } from './ProcedureChip'
 import { SendButton } from './SendButton'
 import { useAttachments } from './useAttachments'
 import { useDictation } from './useDictation'
-import { TalkButton } from '../voice/TalkButton'
 import { useMeeting } from './useMeeting'
 import { useQueuedSend } from './useQueuedSend'
 
@@ -104,7 +103,6 @@ export function Composer() {
               <AnswerFlags />
             </div>
             <DictationButton listening={dictation.listening} onToggle={dictation.toggle} />
-            <TalkButton />
             <div className="hidden md:contents">
               <MeetingButton />
             </div>

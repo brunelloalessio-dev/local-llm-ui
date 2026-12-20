@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.23.1 — 2026-12-20
+
+- **Un tasto solo per la voce:** «Parla con Fioca» non ha più un tasto suo, con la stessa icona delle riunioni: sta nel menu «Voce e riunioni» (le onde accanto al microfono), insieme a «Registra una riunione».
+
 ## 2.23.0 — 2026-12-20
 
 - **Parla con Fioca:** il tasto con le onde accanto al microfono apre uno schermo con una candela che segue la voce. Parli, Fioca manda quello che hai detto, risponde e legge la risposta, poi torna ad ascoltarti, a mani libere. «Ferma» chiude. «In sottofondo» lascia una pallina con la candela sopra le altre finestre, che trascini dove vuoi.

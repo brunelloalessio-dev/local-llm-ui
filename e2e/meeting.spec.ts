@@ -5,7 +5,7 @@ import { expect, test } from './app'
 test('the meeting button offers the microphone alone or with the computer sound', async ({ fioca }) => {
   test.skip(process.platform === 'linux', 'Linux gives no computer sound: the button records at once')
   const { window } = fioca
-  await window.getByRole('button', { name: 'Registra una riunione' }).click()
+  await window.getByRole('button', { name: 'Voce e riunioni' }).click()
   await expect(window.getByRole('menuitem', { name: 'Solo microfono' })).toBeVisible()
   await expect(window.getByRole('menuitem', { name: 'Microfono e audio del computer' })).toBeVisible()
   await window.keyboard.press('Escape')
