@@ -60,8 +60,7 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
       function: {
         name: SHEET_TOOL,
         description:
-          'Fa conti esatti su una colonna di un foglio (Excel o CSV): somma, conta, media, minimo, massimo. ' +
-          'Usalo sempre invece di sommare a mente, e riporta il numero così com’è. ' +
+          'Conti esatti su una colonna di un foglio (Excel o CSV), anche per gruppo: usalo invece di sommare a mente e riporta i numeri come sono. ' +
           `Fogli: ${[...new Set(names)].join(', ')}.`,
         parameters: {
           type: 'object',
@@ -70,9 +69,9 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
             operazione: { type: 'string', enum: [...SHEET_OPERATIONS] },
             contiene: {
               type: 'string',
-              description:
-                'Solo le righe che contengono tutte queste parole, in qualsiasi colonna, per esempio «gasolio». Per un mese scrivi 2026-11. Vuoto: tutte le righe.'
+              description: 'Solo le righe con tutte queste parole: «gasolio»; un mese è 2026-11.'
             },
+            per: { type: 'string', description: 'Altra colonna: un risultato per valore (le date per mese).' },
             file: { type: 'string', description: 'Il nome del file, se ce n’è più di uno.' }
           },
           required: ['colonna', 'operazione']
@@ -100,7 +99,11 @@ function resultLine(result: SheetResult): string {
     result.totals ? `righe di totale lasciate fuori: ${result.totals}` : '',
     result.cut ? 'ATTENZIONE: il file è stato tagliato, il conto vale solo per la parte letta: dillo' : ''
   ]
-  return `${where}: ${value} (${notes.filter(Boolean).join('; ')})`
+  const groups = result.groups?.map(
+    (group) => `\n- ${group.name}: ${group.value ?? 'nessun numero'} (righe: ${group.rows})`
+  )
+  const missing = result.byMissing ? '\nLa colonna «per» non c’è in questo foglio: il risultato è uno solo.' : ''
+  return `${where}: ${value} (${notes.filter(Boolean).join('; ')})${groups?.join('') ?? ''}${missing}`
 }
 
 /**
@@ -116,7 +119,8 @@ function answerFor(args: Record<string, unknown>, files: SheetFile[]): { answer:
   if (!operation || !column) return { answer: `Servono colonna e operazione (${SHEET_OPERATIONS.join(', ')}).` }
   const named = oneLine(args.file, 200).toLowerCase()
   const chosen = files.filter((file) => file.name.toLowerCase().includes(named))
-  const question = { column, operation, contains: oneLine(args.contiene, SHEET_COLUMN_MAX) }
+  const by = oneLine(args.per, SHEET_COLUMN_MAX)
+  const question = { column, operation, contains: oneLine(args.contiene, SHEET_COLUMN_MAX), ...(by ? { by } : {}) }
   const results = sheetResults(chosen.length ? chosen : files, question)
   if (!results.length) return { answer: `Non c’è una colonna «${column}». Le colonne sono:\n${sheetColumns(files)}` }
   const several = results.length > 1 ? '\nSono fogli diversi: non sommarli se uno riassume l’altro.' : ''

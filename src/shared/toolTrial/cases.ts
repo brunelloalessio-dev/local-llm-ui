@@ -137,6 +137,12 @@ export const TRIAL_CASES: TrialCase[] = [
     setup: 'project'
   },
   {
+    question: 'Nel foglio delle spese, quanto ho speso per ogni categoria?',
+    expect: ['somma_colonne'],
+    args: /"per"/,
+    setup: 'project'
+  },
+  {
     question:
       'Confronta i tre abbonamenti luce più convenienti per una famiglia di quattro persone, con prezzi e condizioni',
     expect: ['delega', 'web_search']

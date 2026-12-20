@@ -3,7 +3,7 @@
  * what to compute; the numbers are read and added here, from the text of the file.
  */
 import { parseCsv } from './exact/formats'
-import { SHEET_HEADERS_MAX } from './limits'
+import { SHEET_GROUPS_MAX, SHEET_HEADERS_MAX } from './limits'
 
 /** A spreadsheet the model may ask about: an Excel file as `officeText` writes it, or a CSV. */
 export type SheetFile = { name: string; text: string; cut: boolean }
@@ -14,7 +14,16 @@ export const SHEET_OPERATIONS = ['somma', 'conta', 'media', 'minimo', 'massimo']
 export type SheetOperation = (typeof SHEET_OPERATIONS)[number]
 
 /** What the model asked for, already checked as text. */
-export type SheetQuestion = { column: string; operation: SheetOperation; contains: string }
+export type SheetQuestion = {
+  column: string
+  operation: SheetOperation
+  contains: string
+  /** Another column: one result for each of its values (by month for a date). */
+  by?: string
+}
+
+/** One group of a result asked «per» another column. */
+export type SheetGroup = { name: string; value: number | null; rows: number }
 
 /** The result on one sheet: the number, or null when no cell of the column held one. */
 export type SheetResult = {
@@ -27,6 +36,10 @@ export type SheetResult = {
   skipped: number
   totals: number
   cut: boolean
+  /** The result for each value of the column asked «per», in the order they first appear. */
+  groups?: SheetGroup[]
+  /** The column asked «per» is not on this sheet. */
+  byMissing?: true
 }
 
 /** Whether a file is read as a spreadsheet: by its name, or because its text starts as a workbook's. */
@@ -135,6 +148,14 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   const found = findColumn(sheet.rows, question.column)
   if (!found) return null
   const words = plain(question.contains).split(' ').filter(Boolean)
+  const by = question.by ? findColumn(sheet.rows, question.by) : null
+  const members = new Map<string, number[]>()
+  /** Puts a row in its group, when a «per» column was found. */
+  const join = (cells: string[], value: number) => {
+    if (!by) return
+    const name = groupName(cells[by.at] ?? '')
+    members.set(name, [...(members.get(name) ?? []), value])
+  }
   const values: number[] = []
   let rows = 0
   let skipped = 0
@@ -154,16 +175,57 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
     const cell = cells[found.at]?.trim() ?? ''
     // Counting counts every written cell, a word included.
     if (question.operation === 'conta') {
-      if (cell) rows++
+      if (cell) {
+        rows++
+        join(cells, 0)
+      }
       continue
     }
     const value = cellNumber(cell, sheet.italian)
     if (value === null) skipped++
-    else values.push(value)
+    else {
+      values.push(value)
+      join(cells, value)
+    }
   }
-  if (question.operation === 'conta') return { value: rows, rows, skipped, totals }
+  const grouped = question.by
+    ? by
+      ? { groups: groupResults(members, question.operation) }
+      : { byMissing: true as const }
+    : {}
+  if (question.operation === 'conta') return { value: rows, rows, skipped, totals, ...grouped }
   const value = values.length ? compute(values, question.operation) : null
-  return { value, rows: values.length, skipped, totals }
+  return { value, rows: values.length, skipped, totals, ...grouped }
+}
+
+/**
+ * The name of the group a row goes in: the text of its cell, or the month of a date.
+ *
+ * @param cell - the cell of the column asked «per»
+ * @returns the name, such as «Auto» or «2026-11»
+ */
+function groupName(cell: string): string {
+  const text = cell.trim()
+  const dayFirst = /^(\d{1,2})[/.](\d{1,2})[/.](\d{4})/.exec(text)
+  if (dayFirst) return `${dayFirst[3]}-${dayFirst[2].padStart(2, '0')}`
+  const yearFirst = /^(\d{4})-(\d{2})-\d{2}/.exec(text)
+  if (yearFirst) return `${yearFirst[1]}-${yearFirst[2]}`
+  return text || '—'
+}
+
+/**
+ * The results group by group.
+ *
+ * @param members - for each group, the numbers (or, when counting, one zero per written cell)
+ * @param operation - what to compute
+ * @returns one result per group, at most `SHEET_GROUPS_MAX`
+ */
+function groupResults(members: Map<string, number[]>, operation: SheetOperation): SheetGroup[] {
+  return [...members].slice(0, SHEET_GROUPS_MAX).map(([name, values]) => ({
+    name,
+    value: operation === 'conta' ? values.length : values.length ? compute(values, operation) : null,
+    rows: values.length
+  }))
 }
 
 /**

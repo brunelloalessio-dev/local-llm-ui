@@ -56,3 +56,34 @@ test('a month finds the dates of a bank CSV too', () => {
   const [result] = sheetResults([file], { column: 'importo', operation: 'somma', contains: '2026-11' })
   assert.equal(result.value, 10)
 })
+
+const expenses: SheetFile = {
+  name: 'conto.csv',
+  cut: false,
+  text: 'Data;Categoria;Importo\n03/11/2026;Auto;80,10\n20/11/2026;Casa;45\n02/12/2026;Auto;90,20\n05/12/2026;Casa;12,50\n;Totale;227,80\n'
+}
+
+test('«per» gives one result for each value of another column, in the order they first appear', () => {
+  const [result] = sheetResults([expenses], { column: 'importo', operation: 'somma', contains: '', by: 'categoria' })
+  assert.deepEqual(result.groups, [
+    { name: 'Auto', value: 170.3, rows: 2 },
+    { name: 'Casa', value: 57.5, rows: 2 }
+  ])
+  assert.equal(result.value, 227.8)
+})
+
+test('«per» a column of dates groups by month', () => {
+  const [result] = sheetResults([expenses], { column: 'importo', operation: 'somma', contains: 'auto', by: 'data' })
+  assert.deepEqual(result.groups, [
+    { name: '2026-11', value: 80.1, rows: 1 },
+    { name: '2026-12', value: 90.2, rows: 1 }
+  ])
+})
+
+test('without «per», or with a column that is not there, there are no groups', () => {
+  const [plainSum] = sheetResults([expenses], { column: 'importo', operation: 'somma', contains: '' })
+  assert.equal(plainSum.groups, undefined)
+  const [missing] = sheetResults([expenses], { column: 'importo', operation: 'somma', contains: '', by: 'reparto' })
+  assert.equal(missing.groups, undefined)
+  assert.equal(missing.byMissing, true)
+})
