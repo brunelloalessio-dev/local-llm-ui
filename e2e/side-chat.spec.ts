@@ -123,3 +123,22 @@ test.describe('with a project document', () => {
     await expect(viewer.getByRole('heading', { name: 'Polizza.pdf' })).toBeVisible()
   })
 })
+
+test('on a phone the side sheet closes when pulled down by its handle', async ({ fioca }) => {
+  const { window } = fioca
+  await window.setViewportSize({ width: 390, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Altro' }).last().click()
+  await window.getByRole('menuitem', { name: 'Questa chat' }).click()
+  await window.getByRole('menuitem', { name: 'Chiedi a margine' }).click()
+  const sheet = window.getByRole('dialog', { name: 'A margine' })
+  await expect(sheet).toBeVisible()
+  const handle = sheet.locator('[data-vaul-handle]')
+  const box = await handle.boundingBox()
+  if (!box) throw new Error('no handle')
+  await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await window.mouse.down()
+  await window.mouse.move(box.x + box.width / 2, box.y + 500, { steps: 12 })
+  await window.mouse.up()
+  await expect(sheet).toHaveCount(0)
+})

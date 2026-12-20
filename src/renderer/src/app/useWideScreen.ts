@@ -1,25 +1,21 @@
-import { useSyncExternalStore } from 'react'
-
-/** Wide enough for the panel beside the chat; narrower, the same content opens in a sheet from the bottom. */
-const WIDE = '(min-width: 900px)'
+import { useCallback, useSyncExternalStore } from 'react'
 
 /**
- * Listens to the width of the window, so a panel can move into a sheet while it is open.
+ * Whether the window is at least this wide, following it as it is resized: 900 px fits a panel beside the
+ * chat, 640 px a sheet in the middle instead of one from the bottom.
  *
- * @param onChange - called when the window crosses the width
- * @returns what stops listening
+ * @param width - the smallest width, in pixels; 900 by default
+ * @returns true from that width up
  */
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(WIDE)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
-/**
- * Whether the window is wide enough for a panel beside the chat (900 px).
- *
- * @returns true from 900 px up, and it changes as the window is resized
- */
-export function useWideScreen(): boolean {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches)
+export function useWideScreen(width = 900): boolean {
+  const query = `(min-width: ${width}px)`
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', onChange)
+      return () => list.removeEventListener('change', onChange)
+    },
+    [query]
+  )
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
 }

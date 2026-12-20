@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Fogli da tirare giù:** sul telefono i fogli che salgono dal basso (Chiedi a margine, progetti, liste, scarica un modello…) si chiudono anche tirandoli giù dalla maniglia.
 - **Apri come foglio:** una tabella di una risposta, o le spese, si apre a tutto schermo come un foglio di calcolo modificabile, con SOMMA, MEDIA, MIN, MAX, CONTA, ARROTONDA e i conti con le celle; si scarica in Excel con le formule.
 - **Grafici vivi:** barre, linee e anelli nelle risposte rispondono al mouse e al dito col valore della voce; la linea ha i numeri a lato e l'anello il totale al centro.
 - **Tabelle ordinabili:** tocchi il nome di una colonna e la tabella di una risposta si ordina (numeri, euro e date per valore); da sei righe una lente la filtra.
