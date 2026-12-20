@@ -92,7 +92,7 @@ If you have a graphics card, or want to try other models: [which model to choose
 - the check for updates, on GitHub;
 - what Fioca passes to an external tool (parts of the chat, of the attachments or of the calendar too), if that program goes online by itself: Fioca does not control it. The card shows what it receives, until you choose «Always allow in this chat»;
 - dictation with the browser's microphone, where the browser sends your voice out;
-- the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter): the line under the message box says «Va online» (Goes online) and where.
+- the whole chat, **only if** you choose an online model (Ollama Cloud, OpenAI, OpenRouter): the line under the message box says «Va online» (Goes online) and where. IBANs, tax codes, e-mails and phone numbers are hidden on the way out; photos are not.
 
 The public page for the phone is served by Vercel, but chats travel directly between phone and computer.
 

@@ -89,7 +89,7 @@ Con una scheda video, o per provare altri modelli: [quale modello scegliere](doc
 - il controllo degli aggiornamenti, su GitHub;
 - quello che Fioca passa a uno strumento esterno (anche parti della chat, degli allegati o del calendario), se quel programma va in rete per conto suo: Fioca non lo controlla. La scheda mostra cosa riceve, finché non scegli «Consenti sempre in questa chat»;
 - la dettatura dal microfono del browser, dove il browser la manda fuori;
-- tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto.
+- tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto. IBAN, codici fiscali, email e telefoni partono nascosti, le foto no.
 
 La pagina pubblica per il telefono arriva da Vercel, ma le chat passano direttamente tra telefono e computer.
 
