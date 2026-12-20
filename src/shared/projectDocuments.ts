@@ -178,14 +178,13 @@ export function buildDocumentIndex(documents: ProjectDocument[]): DocumentIndex 
 }
 
 /**
- * The pieces that talk about the question, best first (BM25).
+ * The positions of the pieces that talk about the question, best first (BM25).
  *
  * @param index - from `buildDocumentIndex`
  * @param query - what the model asked
- * @returns at most `DOCUMENT_SEARCH_RESULTS` pieces
- * @example searchDocuments(index, 'franchigia furto') // the pieces of the policy about theft
+ * @returns at most `DOCUMENT_SEARCH_RESULTS` positions in `index.pieces`
  */
-export function searchDocuments(index: DocumentIndex, query: string): DocumentHit[] {
+export function rankPieces(index: DocumentIndex, query: string): number[] {
   const words = [...new Set(searchWords(query).map(stem))]
   if (!words.length || !index.pieces.length) return []
   const count = index.pieces.length
@@ -196,7 +195,7 @@ export function searchDocuments(index: DocumentIndex, query: string): DocumentHi
     })
   )
   return index.pieces
-    .map((piece) => {
+    .map((piece, at) => {
       let score = 0
       for (const word of words) {
         const tf = piece.terms.get(word) ?? 0
@@ -204,13 +203,34 @@ export function searchDocuments(index: DocumentIndex, query: string): DocumentHi
         const norm = K1 * (1 - B + (B * piece.length) / (index.averageLength || 1))
         score += (weight.get(word) ?? 0) * ((tf * (K1 + 1)) / (tf + norm))
       }
-      return { piece, score }
+      return { at, score }
     })
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, DOCUMENT_SEARCH_RESULTS)
-    .map(({ piece }) => ({ name: piece.name, page: piece.page, text: piece.text }))
+    .map(({ at }) => at)
 }
+
+/**
+ * The pieces at some positions, as the model reads them.
+ *
+ * @param index - from `buildDocumentIndex`
+ * @param positions - positions in `index.pieces`
+ * @returns the pieces, in the same order
+ */
+export const piecesAt = (index: DocumentIndex, positions: number[]): DocumentHit[] =>
+  positions.map((at) => ({ name: index.pieces[at].name, page: index.pieces[at].page, text: index.pieces[at].text }))
+
+/**
+ * The pieces that talk about the question, best first (BM25).
+ *
+ * @param index - from `buildDocumentIndex`
+ * @param query - what the model asked
+ * @returns at most `DOCUMENT_SEARCH_RESULTS` pieces
+ * @example searchDocuments(index, 'franchigia furto') // the pieces of the policy about theft
+ */
+export const searchDocuments = (index: DocumentIndex, query: string): DocumentHit[] =>
+  piecesAt(index, rankPieces(index, query))
 
 /**
  * What the model reads back: the pieces found with their document and page, or a line saying there is nothing.

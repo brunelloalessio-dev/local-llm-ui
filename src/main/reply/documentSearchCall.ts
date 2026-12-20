@@ -2,12 +2,13 @@
 // It only reads: nothing changes, and the pieces found go only to a model that stays on this computer.
 import { SEMANTIC_QUERY_MAX } from '../../shared/limits'
 import { citedPages } from '../../shared/documentCitations'
-import { DOCUMENT_SEARCH_TOOL, documentSearchAnswer, searchDocuments } from '../../shared/projectDocuments'
+import { DOCUMENT_SEARCH_TOOL, documentSearchAnswer, piecesAt, rankPieces } from '../../shared/projectDocuments'
 import { externalService } from '../../shared/modelLocation'
 import type { OllamaToolCall, Settings, ToolTrace } from '../../shared/types'
 import { oneLine } from '../../shared/validate'
 import type { ToolDef } from '../ollama'
 import { computerTexts } from '../language'
+import { withMeaning } from '../documentMeaning'
 import { documentIndex, projectDocuments } from '../projectDocuments'
 import type { Live } from './live'
 import { canAsk } from './turnSetup'
@@ -95,7 +96,11 @@ export async function runDocumentSearchCall(live: Live, call: OllamaToolCall): P
   const words = computerTexts()
   const query = oneLine(call.function.arguments?.query, SEMANTIC_QUERY_MAX)
   emit({ type: 'activity', conversationId: conversation.id, text: words.projectDocuments.searching })
-  const hits = query && conversation.quadernoId ? searchDocuments(documentIndex(conversation.quadernoId), query) : []
+  // Words first; with the small model here and the numbers ready, the meaning joins them.
+  const project = conversation.quadernoId
+  const index = project ? documentIndex(project) : null
+  const hits =
+    query && project && index ? piecesAt(index, await withMeaning(project, query, rankPieces(index, query))) : []
   // The step lists each document once, with the pages the pieces come from.
   const pages = new Map<string, Set<number>>()
   for (const hit of hits) {
@@ -115,9 +120,9 @@ export async function runDocumentSearchCall(live: Live, call: OllamaToolCall): P
       : words.activity.noResults,
     ...(cited.length ? { pages: cited } : {})
   }
-  const index = draft.traces?.length ?? 0
+  const at = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
-  emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
+  emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: at })
   const answer = query ? documentSearchAnswer(hits) : 'Serve una query con qualche parola.'
   conversation.transcript.push({ role: 'tool', tool_name: DOCUMENT_SEARCH_TOOL, content: answer })
   return true

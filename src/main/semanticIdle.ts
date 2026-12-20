@@ -1,5 +1,6 @@
 // Prepares the search-by-meaning index while Fioca is not writing, so a later reply can use it.
 import { SEMANTIC_IDLE_DELAY_MS, SEMANTIC_IDLE_EVERY_MS } from '../shared/limits'
+import { refreshDocumentMeaning } from './documentMeaning'
 import { refreshMeaningIndex } from './semanticSearch'
 
 /**
@@ -9,7 +10,7 @@ import { refreshMeaningIndex } from './semanticSearch'
  * @returns nothing
  */
 export function startMeaningIndex(): void {
-  const later = (): void => void refreshMeaningIndex()
+  const later = (): void => void refreshMeaningIndex().then(refreshDocumentMeaning)
   setTimeout(() => {
     later()
     setInterval(later, SEMANTIC_IDLE_EVERY_MS).unref()

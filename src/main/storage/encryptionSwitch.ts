@@ -57,6 +57,7 @@ function sideFiles(): string[] {
     ...filesIn(copiesFolder(), /\.json$/),
     ...filesIn(folder, /^dati\.corrotto-\d+\.json$/),
     join(folder, 'embeddings.json'),
+    join(folder, 'document-embeddings.json'),
     // The text of the project documents: policies and contracts say at least as much as the chats.
     ...filesIn(documentsFolder(), /\.json$/)
   ].filter((path) => existsSync(path))

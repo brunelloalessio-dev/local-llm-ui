@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Non ancora uscito
 
 - **Comandi esatti nuovi per il modello:** le date dette a parole («martedì prossimo alle 15») diventano esatte; media, mediana, deviazione e percentili su un elenco; totali per categoria o per mese sui fogli; lo strumento «risolvi» per equazioni, sistemi, derivate e aree; i numeri di telefono controllati e scritti col prefisso.
+- **Documenti del progetto trovati anche per significato:** con Ollama sul computer e `embeddinggemma` già scaricato, il modello trova anche i pezzi che dicono la cosa con altre parole, oltre che per parole uguali.
 - **Codici QR nelle risposte:** «fammi un QR per il Wi-Fi» e Fioca disegna il codice da inquadrare col telefono.
 - **Fogli da tirare giù:** sul telefono i fogli che salgono dal basso (Chiedi a margine, progetti, liste, scarica un modello…) si chiudono anche tirandoli giù dalla maniglia.
 - **Apri come foglio:** una tabella di una risposta, o le spese, si apre a tutto schermo come un foglio di calcolo modificabile, con SOMMA, MEDIA, MIN, MAX, CONTA, ARROTONDA e i conti con le celle; si scarica in Excel con le formule.

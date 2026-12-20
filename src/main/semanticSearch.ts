@@ -75,16 +75,17 @@ function save(): void {
  *
  * @param root - the address of Ollama
  * @param texts - what to turn into numbers
+ * @param timeoutMs - how long to wait for the server
  * @returns one list per text, or null if the server does not answer as expected
  */
-async function embed(root: string, texts: string[]): Promise<number[][] | null> {
+export async function embed(root: string, texts: string[], timeoutMs = 120_000): Promise<number[][] | null> {
   try {
     // `keep_alive: 0` frees the small model at once: the chat model must not lose its place in memory.
     const response = await fetch(`${root}/api/embed`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: EMBEDDING_MODEL, input: texts, keep_alive: 0 }),
-      signal: AbortSignal.timeout(120_000)
+      signal: AbortSignal.timeout(timeoutMs)
     })
     if (!response.ok) return null
     const body: unknown = await response.json()
@@ -179,7 +180,7 @@ export async function searchByMeaning(query: unknown): Promise<MeaningResult> {
  * @param root - the address of Ollama
  * @returns the two sizes
  */
-async function memoryNow(root: string): Promise<{ loaded: number; embedder: number }> {
+export async function memoryNow(root: string): Promise<{ loaded: number; embedder: number }> {
   /** Reads the list of one Ollama endpoint (`/api/ps`, `/api/tags`). */
   const read = async (path: string): Promise<unknown[]> => {
     const response = await fetch(`${root}${path}`, { signal: AbortSignal.timeout(2500) })

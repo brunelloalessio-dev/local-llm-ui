@@ -61,6 +61,10 @@ function dataFolder(): string {
   mkdirSync(join(folder, 'backup'))
   writeFileSync(join(folder, 'backup', 'dati-2026-01-01.json'), JSON.stringify(state))
   writeFileSync(join(folder, 'embeddings.json'), JSON.stringify({ a: { updatedAt: 1, vector: [0.1, 0.2] } }))
+  writeFileSync(
+    join(folder, 'document-embeddings.json'),
+    JSON.stringify({ p: { stamp: '1:a', vectors: [[0.1, 0.2]] } })
+  )
   return folder
 }
 
@@ -112,7 +116,12 @@ test('on and off: every file is encrypted, read back the same, and comes back in
   const folder = dataFolder()
   loadStore()
   assert.equal(turnOn(SEED).ok, true)
-  for (const file of [['dati.json'], ['backup', 'dati-2026-01-01.json'], ['embeddings.json']]) {
+  for (const file of [
+    ['dati.json'],
+    ['backup', 'dati-2026-01-01.json'],
+    ['embeddings.json'],
+    ['document-embeddings.json']
+  ]) {
     assert.ok(looksSealed(text(folder, ...file)), file.join('/'))
     assert.ok(!text(folder, ...file).includes('segreto'), file.join('/'))
   }
@@ -191,6 +200,7 @@ test('a move that fails half way leaves everything in clear, as it was', () => {
   assert.equal(text(folder, 'dati.json'), before)
   assert.ok(!looksSealed(text(folder, 'backup', 'dati-2026-01-01.json')))
   assert.ok(!looksSealed(text(folder, 'embeddings.json')))
+  assert.ok(!looksSealed(text(folder, 'document-embeddings.json')))
   assert.ok(!existsSync(join(folder, 'chiave.bin')))
   assert.ok(!existsSync(join(folder, 'dati.prima-della-cifratura.json')))
   loadStore()
