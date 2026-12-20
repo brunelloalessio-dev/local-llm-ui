@@ -54,3 +54,10 @@
     }
   }
 }
+
+/* A long formula on its own line scrolls sideways instead of widening the chat (phone). */
+.markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}

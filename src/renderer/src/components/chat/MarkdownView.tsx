@@ -11,7 +11,8 @@ import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
 import { CitationChip } from './CitationChip'
 import { CitationContext } from './citations'
-import { linkPageCitations, pageOfHref } from '../../../../shared/pageCitations'
+import { pageOfHref } from '../../../../shared/pageCitations'
+import { useMathText } from './useMathPlugins'
 
 // A node of the HTML tree handed over by rehype, reduced to what is read here.
 type HastNode = {
@@ -36,6 +37,8 @@ function wordByWord() {
    */
   const split = (node: HastNode) => {
     if (!node.children || node.tagName === 'pre' || node.tagName === 'code') return
+    // ! A drawn formula is a tree of its own: splitting its text would break it apart.
+    if (String(node.properties?.className ?? '').includes('katex')) return
     node.children = node.children.flatMap((child): HastNode[] => {
       if (child.type !== 'text') {
         split(child)
@@ -145,13 +148,14 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
     }),
     [streaming, labels, cite]
   )
-  const linked = useMemo(() => (cite ? linkPageCitations(text) : text), [cite, text])
+  const shown = useMathText(text, Boolean(cite))
+  const rehype = [...shown.rehype, ...(streaming ? [wordByWord] : [])]
   return (
     <div
       className={`${streaming ? 'scrivendo ' : ''}markdown prose prose-invert prose-neutral max-w-none prose-p:my-3 prose-headings:mb-2 prose-headings:mt-5 prose-headings:font-semibold prose-a:text-sky-300 prose-code:rounded prose-code:bg-white/10 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-sky-100 prose-code:before:content-none prose-code:after:content-none`}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={streaming ? [wordByWord] : []} components={components}>
-        {linked}
+      <ReactMarkdown remarkPlugins={[remarkGfm, ...shown.remark]} rehypePlugins={rehype} components={components}>
+        {shown.text}
       </ReactMarkdown>
     </div>
   )
