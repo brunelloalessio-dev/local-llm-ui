@@ -15,7 +15,7 @@ const KINDS: { name: string; pattern: RegExp }[] = [
   {
     name: 'TEL',
     pattern:
-      /(?<!\d)(?<!\d[.,])(?:(?:\+|00)\d{1,3}[ .-]?)?(?:3\d{2}[ .-]?\d{3}[ .-]?\d{3,4}|0\d{1,3}[ .-]?\d{5,8})(?!\d)(?![.,]\d)/g
+      /(?<!\d)(?<!\d[.,])(?:(?:\+|00)\d{1,3}[ .-]?)?(?:3\d{2}[ -]?\d{3}[ -]?\d{3,4}|0\d{1,3}[ .-]?\d{5,8})(?!\d)(?![.,]\d)/g
   }
 ]
 
@@ -28,6 +28,8 @@ export type Redactor = {
   redact: (text: string) => string
   /** The text with the placeholders replaced by the real values; unknown ones stay as they are. */
   restore: (text: string) => string
+  /** Every string inside a value (a tool call argument) with the personal data hidden. */
+  redactDeep: <T>(value: T) => T
   /** Every string inside a value (a tool call argument), restored. */
   restoreDeep: <T>(value: T) => T
   /** How many different values were hidden. */
@@ -48,7 +50,9 @@ export function createRedactor(): Redactor {
   const counters = new Map<string, number>()
 
   const hide = (name: string, value: string): string => {
-    const key = `${name}:${value.replace(/[ .-]/g, '').toUpperCase()}`
+    // An e-mail keeps its dots and dashes: «a.b@x.it» and «ab@x.it» are two people.
+    const key =
+      name === 'EMAIL' ? `${name}:${value.toLowerCase()}` : `${name}:${value.replace(/[ .-]/g, '').toUpperCase()}`
     const known = byValue.get(key)
     if (known) return known
     const number = (counters.get(name) ?? 0) + 1
@@ -89,5 +93,7 @@ export function createRedactor(): Redactor {
     }
   }
 
-  return { redact, restore, restoreDeep, count: () => byPlaceholder.size, streamer }
+  const redactDeep = <T>(value: T): T => JSON.parse(redact(JSON.stringify(value))) as T
+
+  return { redact, restore, redactDeep, restoreDeep, count: () => byPlaceholder.size, streamer }
 }

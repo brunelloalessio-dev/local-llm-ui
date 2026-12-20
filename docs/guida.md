@@ -161,7 +161,13 @@ Le immagini che il modello cita dalla rete compaiono come link: non si scaricano
 
 **Domande a bottoni.** Se per rispondere manca un dato e le risposte possibili sono poche (un'unità, una lingua, quale tra più cose), il modello può chiedertelo con una scheda **Domanda** sotto la risposta, con due, tre o quattro scelte: un tocco, o sul computer i tasti da 1 a 4, la manda come tuo messaggio, e la risposta riparte da lì. Puoi anche scrivere tu la risposta. Dopo, la scheda dice «Hai scelto: …». Nelle automazioni il modello sceglie da solo la più ragionevole e lo dice; da Telegram elenca le scelte nel testo. Non è detto che il modello la usi: a volte preferisce chiedere nel testo.
 
-**Numeri da controllare.** Sotto una risposta su un documento (allegato, o cercato tra i documenti del progetto) una riga «Non trovo nel documento:» elenca i numeri e le date che lì, e in quello che hai scritto, non ci sono. Confronta come sono scritti, non verifica i fatti: un totale calcolato dal modello finisce nell’elenco. Con una foto nella chat la riga non compare.
+**Cosa è cambiato tra due testi.** Con due Word, PDF o testi allegati (per esempio due versioni di un contratto), chiedi «cosa è cambiato?»: Fioca trova le frasi entrate, uscite e cambiate e mostra una tabella prima/dopo, senza far fare il confronto al modello. Per due Excel o CSV vale lo stesso, cella per cella.
+
+**Dati personali e modelli online.** Con un modello che non resta sul computer (Ollama Cloud, un server fuori casa), IBAN, codici fiscali, email e numeri di telefono partono come segnaposto (`[IBAN_1]`, `[EMAIL_1]`…): il modello online non li vede e nella risposta tornano i valori veri. Le foto non si possono nascondere. Con un modello che resta qui non cambia niente.
+
+**Conversioni.** «Convertimi 30 gradi» senza dire la scala: Fioca riporta le letture in Celsius, Fahrenheit e kelvin, invece di indovinare.
+
+**Numeri da controllare.** Sotto una risposta su un documento (allegato, o cercato tra i documenti del progetto) una riga «Non trovo nel documento:» elenca i numeri e le date che lì, e in quello che hai scritto, non ci sono. Confronta come sono scritti, non verifica i fatti: un totale calcolato dal modello finisce nell’elenco, tranne la somma o la differenza di due numeri che il documento contiene. Con una foto nella chat la riga non compare.
 
 Il computer scrive una risposta per volta. Quella in corso si vede, e si può fermare, da tutti i dispositivi.
 

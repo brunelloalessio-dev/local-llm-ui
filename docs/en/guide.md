@@ -163,7 +163,13 @@ Images that the model quotes from the web appear as links: they are not download
 
 **Questions with buttons.** When a fact is missing and the possible answers are few (a unit, a language, which of several things), the model can ask with a **Question** card under the answer, with two to four choices: a tap, or keys 1 to 4 on the computer, sends it as your message and the answer starts again from there. You can also write your own answer. Afterwards the card says «You chose: …». In automations the model picks the most sensible one and says so; on Telegram it lists the choices in the text. The model does not always use it: sometimes it asks in the text.
 
-**Figures to check.** Under an answer about a document (attached, or searched among the project documents) a line “Not found in the document:” lists the numbers and dates that are neither there nor in what you wrote. It compares writing, not facts: a total the model worked out is listed too. With a photo in the chat the line does not appear.
+**What changed between two texts.** With two Word files, PDFs or texts attached (say, two versions of a contract), ask “what changed?”: Fioca finds the sentences that entered, left or changed and shows a before/after table, without the model doing the comparison. Two Excel or CSV files work the same way, cell by cell.
+
+**Personal data and online models.** With a model that does not stay on the computer (Ollama Cloud, a server away from home), IBANs, tax codes, e-mail addresses and phone numbers go out as placeholders (`[IBAN_1]`, `[EMAIL_1]`…): the online model never sees them and the real values come back in the answer. Photos cannot be hidden. With a model that stays here nothing changes.
+
+**Conversions.** “Convert 30 degrees” with no scale: Fioca gives the Celsius, Fahrenheit and kelvin readings instead of guessing.
+
+**Figures to check.** Under an answer about a document (attached, or searched among the project documents) a line “Not found in the document:” lists the numbers and dates that are neither there nor in what you wrote. It compares writing, not facts: a total the model worked out is listed too, except the sum or the difference of two numbers the document holds. With a photo in the chat the line does not appear.
 
 The computer writes one answer at a time. The one in progress can be seen, and stopped, from every device.
 

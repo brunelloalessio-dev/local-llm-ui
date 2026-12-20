@@ -349,6 +349,23 @@ export async function askOnce(
   format?: Record<string, unknown>,
   think = false
 ): Promise<string> {
+  if (externalService(settings, model) === null) return askPlain(settings, model, system, user, signal, format, think)
+  // Titles, summaries and notes go online too: same placeholders as in `streamChat`.
+  const hider = createRedactor()
+  const answer = await askPlain(settings, model, hider.redact(system), hider.redact(user), signal, format, think)
+  return hider.restore(answer)
+}
+
+/** `askOnce` without the hiding of personal data: the request as it is. */
+async function askPlain(
+  settings: Settings,
+  model: string,
+  system: string,
+  user: string,
+  signal: AbortSignal,
+  format?: Record<string, unknown>,
+  think = false
+): Promise<string> {
   if (settings.provider === 'openai') return askOpenAi(settings, model, system, user, signal)
   const root = settings.ollamaUrl.replace(/\/+$/, '')
   const body = {
@@ -416,27 +433,56 @@ export async function streamChat(
   const safe = withoutCalendar(messages, online, computerTexts().calendar.notSent)
   // An online model sees placeholders for IBANs, tax codes, e-mails and phone numbers; the answer gets the real ones back.
   const hider = online ? createRedactor() : null
-  const sent = hider ? safe.map((message) => ({ ...message, content: hider.redact(message.content) })) : safe
+  // Everything the request carries as text: the content, what the model asked of the tools, its reasoning. (Photos cannot be hidden.)
+  const sent = hider
+    ? safe.map((message) => ({
+        ...message,
+        content: hider.redact(message.content),
+        ...(message.thinking ? { thinking: hider.redact(message.thinking) } : {}),
+        ...(message.tool_calls ? { tool_calls: hider.redactDeep(message.tool_calls) } : {})
+      }))
+    : safe
   const sentSystem = hider ? hider.redact(system) : system
   const content = hider?.streamer()
-  const shown: StreamHandlers = content
-    ? {
-        ...handlers,
-        onContent: (delta) => {
-          const text = content.push(delta)
-          if (text) handlers.onContent(text)
+  const reasoning = hider?.streamer()
+  const shown: StreamHandlers =
+    content && reasoning
+      ? {
+          ...handlers,
+          onContent: (delta) => {
+            const text = content.push(delta)
+            if (text) handlers.onContent(text)
+          },
+          onThinking: (delta) => {
+            const text = reasoning.push(delta)
+            if (text) handlers.onThinking(text)
+          }
         }
-      }
-    : handlers
+      : handlers
   const started = Date.now()
-  const raw =
+  const run = () =>
     settings.provider === 'openai'
-      ? await streamOpenAi(settings, model, sentSystem, sent, tools, shown)
-      : await streamOllama(settings, model, sentSystem, sent, tools, shown)
-  const tail = content?.flush()
-  if (tail) handlers.onContent(tail)
+      ? streamOpenAi(settings, model, sentSystem, sent, tools, shown)
+      : streamOllama(settings, model, sentSystem, sent, tools, shown)
+  // A stream cut by an error or Stop still shows the piece held back while waiting for a «]».
+  const flushed = () => {
+    const tail = content?.flush()
+    if (tail) handlers.onContent(tail)
+    const thought = reasoning?.flush()
+    if (thought) handlers.onThinking(thought)
+  }
+  const raw = await run().catch((error: unknown) => {
+    flushed()
+    throw error
+  })
+  flushed()
   const result = hider
-    ? { ...raw, content: hider.restore(raw.content), toolCalls: hider.restoreDeep(raw.toolCalls) }
+    ? {
+        ...raw,
+        content: hider.restore(raw.content),
+        thinking: hider.restore(raw.thinking),
+        toolCalls: hider.restoreDeep(raw.toolCalls)
+      }
     : raw
   return { ...result, ms: Date.now() - started }
 }

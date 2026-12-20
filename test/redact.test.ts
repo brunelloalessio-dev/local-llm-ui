@@ -38,3 +38,10 @@ test('a placeholder split between two pieces of a stream is restored whole', () 
   // Nothing is shown halfway.
   assert.equal(out[0], 'Il tuo ')
 })
+
+test('e-mails that differ by a dot are two values, and a plain amount is not a phone number', () => {
+  const r = createRedactor()
+  assert.equal(r.redact('a.b@x.it e ab@x.it'), '[EMAIL_1] e [EMAIL_2]')
+  assert.equal(r.redact('Totale 300.000.000 euro'), 'Totale 300.000.000 euro')
+  assert.deepEqual(r.redactDeep({ to: ['a.b@x.it'] }), { to: ['[EMAIL_1]'] })
+})
