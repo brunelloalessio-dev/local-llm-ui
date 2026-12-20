@@ -15,7 +15,7 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   calcola_data:
     '«Che giorno è il 15 agosto 2027?» → chiama calcola_data con {"operazione": "giorno", "data": "2027-08-15"}. ' +
     'Altri esempi: «Se a Tokyo sono le 9, qui che ora è?» → chiama calcola_data con {"operazione": "fuso", "ora": "09:00", "da_fuso": "Asia/Tokyo"}; ' +
-    '«Ho lavorato dalle 7:30 alle 16 con mezz’ora di pausa» → chiama calcola_data con {"operazione": "ore", "da": "7:30", "a": "16:00", "pausa_minuti": 30}; «Visita martedì prossimo alle 15» → chiama calcola_data con {"operazione": "interpreta", "testo": "martedì prossimo alle 15"}',
+    '«Ho lavorato dalle 7:30 alle 16 con mezz’ora di pausa» → chiama calcola_data con {"operazione": "ore", "da": "7:30", "a": "16:00", "pausa_minuti": 30}; «Che data è martedì prossimo alle 15?» → chiama calcola_data con {"operazione": "interpreta", "testo": "martedì prossimo alle 15"}',
   controlla_formato:
     '«Va bene questo CSV? a;b / 1;2;3» → chiama controlla_formato con {"tipo": "csv", "testo": "a;b\\n1;2;3"}. ' +
     'Altro esempio: «Scrivimi 480 euro in lettere» → chiama controlla_formato con {"tipo": "numero_in_lettere", "testo": "480", "euro": true}',
