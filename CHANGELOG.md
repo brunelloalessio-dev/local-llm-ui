@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.28.0 — 2026-12-20
 
 - **Cerca un modello su Hugging Face:** in «Scarica un modello…» un campo cerca i modelli GGUF, con una stima della grandezza e se entrano nella memoria; scaricarli passa da Ollama. Il testo cercato esce dal computer e la finestra lo dice.
 - **Stima sotto il campo libero:** se il nome di un modello dice la grandezza («qwen3:8b»), compare «circa 4,8 GB» con se entra.
