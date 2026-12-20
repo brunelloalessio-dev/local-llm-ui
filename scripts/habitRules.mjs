@@ -82,7 +82,6 @@ export const BASELINE = {
   'src/renderer/src/components/automations/AutomationActions.tsx': { pill: 1 },
   'src/renderer/src/components/chat/AutomationCard.tsx': { pill: 1 },
   'src/renderer/src/components/chat/ChatNotices.tsx': { pill: 1 },
-  'src/renderer/src/components/chat/QuoteBar.tsx': { pill: 1 },
   'src/renderer/src/components/chat/WorkLog.tsx': { pill: 1 },
   'src/renderer/src/components/chat/moreItems.ts': { limit: 1 },
   'src/renderer/src/components/coding/BranchMenu.tsx': { pill: 1 },

@@ -15,7 +15,7 @@ import { progressDue, saveProgress } from './unfinished'
 import { assistantMessage } from './request'
 import { checkServer, type PreparedTurn } from './prepare'
 import { runToolCall } from './toolCall'
-import { answerRepeatedCall } from './repeatedCall'
+import { answerRepeatedCall, forgetIfFailed } from './repeatedCall'
 import { runMcpCall } from './mcpCall'
 import { askBeforeReading, goOffline } from './webChoice'
 import { isDelegateCall, runDelegateCall } from './delegateCall'
@@ -363,6 +363,7 @@ async function applyTools(live: Live, result: StreamResult): Promise<Step> {
   for (const call of result.toolCalls) {
     if (answerRepeatedCall(live, call)) continue
     if (!(await runOne(live, settings, call))) return 'stop'
+    forgetIfFailed(live, call)
   }
   live.openRound = null
   live.roundStart = live.draft.content.length

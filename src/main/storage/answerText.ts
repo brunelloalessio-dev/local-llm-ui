@@ -26,7 +26,9 @@ export function changeAnswerText(
   const remembered = [...conversation.transcript]
     .reverse()
     .find((turn) => turn.role === 'assistant' && turn.content === before)
-  if (remembered) remembered.content = after
+  // ! Without it (after a compaction) «Annulla» could not swap back: nothing changes, as in `keepVersion`.
+  if (!remembered) return null
+  remembered.content = after
   message.versioni = [...(message.versioni || []), versionOf(message)].slice(-REPLY_VERSIONS_MAX)
   message.content = after
   saveConversation(conversation)

@@ -28,7 +28,11 @@ export function PhoneTab() {
 
   useEffect(() => {
     if (!onServer || !window.lume.remoteInfo) return
-    void window.lume.remoteInfo().then((info) => setNetwork({ info, withCode }))
+    // A failed question still settles the tab: it then says that no address was found.
+    void window.lume
+      .remoteInfo()
+      .then((info) => setNetwork({ info, withCode }))
+      .catch(() => setNetwork({ info: { role: 'host', lanLink: null }, withCode }))
   }, [onServer, withCode])
 
   // ! The switches save at once: until the computer answers again, what it said belongs to the old choice.

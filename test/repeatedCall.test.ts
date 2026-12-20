@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { answerRepeatedCall, callKey, REPEATED_CALL } from '../src/main/reply/repeatedCall'
+import { answerRepeatedCall, callKey, forgetIfFailed, REPEATED_CALL } from '../src/main/reply/repeatedCall'
 import type { Live } from '../src/main/reply/live'
 
 /** A reply with only what the check reads. */
@@ -27,4 +27,13 @@ test('in a coding chat the same call runs again', () => {
   const reply = live(true)
   answerRepeatedCall(reply, call({ comando: 'npm test' }))
   assert.equal(answerRepeatedCall(reply, call({ comando: 'npm test' })), false)
+})
+
+test('a call that failed can be made again', () => {
+  const reply = live()
+  const search = { function: { name: 'web_search', arguments: { query: 'faro' } } }
+  answerRepeatedCall(reply, search)
+  reply.conversation.transcript.push({ role: 'tool', tool_name: 'web_search', content: '{"error":"rete assente"}' })
+  forgetIfFailed(reply, search)
+  assert.equal(answerRepeatedCall(reply, search), false)
 })

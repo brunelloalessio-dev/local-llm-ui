@@ -54,3 +54,15 @@ export function answerRepeatedCall(live: Live, call: OllamaToolCall): boolean {
   live.conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: REPEATED_CALL })
   return true
 }
+
+/**
+ * Lets a call that failed be made again: the network or a program may answer the second time.
+ *
+ * @param live - the reply
+ * @param call - the call just run
+ */
+export function forgetIfFailed(live: Live, call: OllamaToolCall): void {
+  const last = live.conversation.transcript.at(-1)
+  if (last?.role !== 'tool' || typeof last.content !== 'string') return
+  if (/^\{\s*"error"|^Non riuscito/.test(last.content)) live.calls.delete(callKey(call))
+}
