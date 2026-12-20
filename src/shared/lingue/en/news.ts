@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.31.0',
+      lines: [
+        { icon: 'search', text: 'Formulas, sortable tables and live charts in answers; a table opens as a sheet.' },
+        { icon: 'quick', text: '“Ask on the side”: a separate question beside the chat, which you can keep.' },
+        {
+          icon: 'steps',
+          text: 'Spoken dates, statistics, equations, phone numbers and QR codes: Fioca does them exactly.'
+        },
+        { icon: 'bell', text: 'Project documents are found by meaning too, not only by words.' }
+      ]
+    },
+    {
       v: '2.26.0',
       lines: [
         {

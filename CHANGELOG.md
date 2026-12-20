@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.31.0 — 2026-12-20
 
 - **Comandi esatti nuovi per il modello:** le date dette a parole («martedì prossimo alle 15») diventano esatte; media, mediana, deviazione e percentili su un elenco; totali per categoria o per mese sui fogli; lo strumento «risolvi» per equazioni, sistemi, derivate e aree; i numeri di telefono controllati e scritti col prefisso.
 - **Documenti del progetto trovati anche per significato:** con Ollama sul computer e `embeddinggemma` già scaricato, il modello trova anche i pezzi che dicono la cosa con altre parole, oltre che per parole uguali.

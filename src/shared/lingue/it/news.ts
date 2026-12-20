@@ -6,6 +6,18 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.31.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Formule, tabelle ordinabili e grafici vivi nelle risposte; una tabella si apre come foglio.'
+        },
+        { icon: 'quick', text: '«Chiedi a margine»: una domanda a parte accanto alla chat, che puoi tenere.' },
+        { icon: 'steps', text: 'Date a parole, statistiche, equazioni, telefoni e codici QR: li fa Fioca, esatti.' },
+        { icon: 'bell', text: 'I documenti del progetto si trovano anche per significato, non solo per parole.' }
+      ]
+    },
+    {
       v: '2.26.0',
       lines: [
         {
