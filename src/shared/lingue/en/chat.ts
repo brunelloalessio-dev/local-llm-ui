@@ -74,6 +74,14 @@ export const chat: typeof model = {
     'Redo only this passage of your answer, with the same meaning and tone but written better. Reply with the new passage only, ready to replace the old one, with no comments, in the language of the passage:',
   translateRequest:
     'Translate this passage. If it is in English, translate it into Italian. If it is in another language, translate it into English. Stay faithful to the text:',
+  passage: {
+    working: 'Rewriting the passage…',
+    undo: 'Undo',
+    keep: 'Keep',
+    failed: 'I could not redo the passage.',
+    close: 'Close',
+    label: 'Passage redone'
+  },
   shortened: 'text shortened',
   edit: 'Edit',
   versions: 'Versions of the answer',

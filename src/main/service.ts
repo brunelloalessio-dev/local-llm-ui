@@ -30,6 +30,7 @@ const MUTATING: OperationName[] = [
   'valutaRisposta',
   'segnaMessaggio',
   'tieniVersione',
+  'rifaiPezzo',
   'decidiAutomazione',
   'decidiEvento',
   'decidiRevisione',

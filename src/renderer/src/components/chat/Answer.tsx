@@ -43,7 +43,8 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
   const { shown, streaming, latest } = view
   return (
     <AnswerViewContext.Provider value={view}>
-      <article data-risposta className="group/answer msg-in text-base leading-8 md:text-ui">
+      {/* The id tells «Rifai» on a selected passage which answer it is in; only when the latest version is on screen. */}
+      <article data-risposta={latest ? message.id : ''} className="group/answer msg-in text-base leading-8 md:text-ui">
         {shown.plan && <PlanList plan={shown.plan} running={streaming && latest} />}
         <WorkLog shown={shown} running={streaming && latest} />
         {shown.content && <AnswerText messageId={message.id} text={shown.content} streaming={streaming && latest} />}

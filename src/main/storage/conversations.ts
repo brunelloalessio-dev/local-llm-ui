@@ -8,7 +8,8 @@ import { isSummary } from '../../shared/summary'
 import { canJoin, closeCards, mergedChat } from '../../shared/mergeChats'
 import { baseNotebook, projectModel } from '../../shared/notebooks'
 import type { ChatTag } from '../../shared/chatTag'
-import type { Conversation, ReplyVersion } from '../../shared/types'
+import type { Conversation } from '../../shared/types'
+import { versionOf } from './replyVersion'
 import type { FeedbackReason } from '../../shared/feedback'
 import { data } from './state'
 import { persist } from './disk'
@@ -394,19 +395,7 @@ export function keepVersion(conversationId: string, messageId: string, index: nu
     .find((turn) => turn.role === 'assistant' && turn.content === message.content)
   if (!remembered || !picked.content.trim() || !message.content.trim()) return
   remembered.content = picked.content
-  const current: ReplyVersion = {
-    content: message.content,
-    thinking: message.thinking,
-    traces: message.traces,
-    plan: message.plan,
-    ragionato: message.ragionato,
-    error: message.error,
-    modello: message.modello,
-    // Only on a translation: an answer that is not one keeps the shape it always had on disk.
-    ...(message.translatedTo ? { translatedTo: message.translatedTo } : {}),
-    ...(message.unwritten ? { unwritten: true } : {}),
-    ...(message.unchecked ? { unchecked: message.unchecked } : {})
-  }
+  const current = versionOf(message)
   message.versioni = message.versioni.map((version, at) => (at === index ? current : version))
   Object.assign(message, {
     content: picked.content,

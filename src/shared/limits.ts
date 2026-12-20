@@ -492,3 +492,12 @@ export const TICK_PROPOSAL_MAX = 20
 
 /** The most changes between two spreadsheets written in the table; the rest is only counted. */
 export const SHEET_DIFF_MAX = 60
+
+/** The longest passage selected in an answer that the bar above the field offers to ask about or redo. */
+export const QUOTE_MAX = 700
+/** The most of the whole answer sent with a passage to redo, so the new one keeps its sense. */
+export const PASSAGE_CONTEXT_MAX = 12_000
+/** The longest passage the model may give back in place of the old one. */
+export const PASSAGE_REPLY_MAX = QUOTE_MAX * 3
+/** Earlier versions kept on an answer: by «Rifai» of the whole answer or of a passage. */
+export const REPLY_VERSIONS_MAX = 2

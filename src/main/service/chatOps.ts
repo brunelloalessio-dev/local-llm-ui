@@ -3,7 +3,8 @@ import { readChatTag } from '../../shared/chatTag'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { drawDecisions } from '../decisions'
-import { MODEL_NAME_MAX } from '../../shared/limits'
+import { MODEL_NAME_MAX, QUOTE_MAX } from '../../shared/limits'
+import { redoPassage } from '../passageRedo'
 import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
 import { FEEDBACK_REASONS } from '../../shared/feedback'
@@ -165,6 +166,17 @@ function replyMarkOps(): Partial<Record<OperationName, Handler>> {
       )
         keepVersion(chatId, boundedText(body.messageId), body.index)
       return snapshot(caller)
+    },
+
+    rifaiPezzo: async (body, caller) => {
+      const chatId = boundedText(body.conversationId)
+      // Not while the chat is answering: the answer may still be written.
+      if (replyInProgress()?.conversationId === chatId) return { ok: false, reason: 'busy' }
+      // ! The answers of a coding chat go back to the model: from the phone only with the access code.
+      if (getConversation(chatId)?.repoId && caller.remoto && !getSettings().richiediCodice)
+        return { ok: false, reason: 'busy' }
+      const result = await redoPassage(chatId, boundedText(body.messageId), boundedText(body.passage, QUOTE_MAX))
+      return result.ok ? { ...result, state: snapshot(caller) } : result
     },
 
     segnaMessaggio: (body, caller) => {

@@ -261,6 +261,14 @@ export type ImportResult = {
 
 /** The changes the model suggests to the note, or why there are none. */
 export type NoteCleanupResult = { ok: true; changes: NoteChange[] } | { ok: false; errore: string }
+/**
+ * What «Rifai» on a selected passage gave: the answer changed in place (`passage` is the new Markdown),
+ * with the old one kept as `versioni[version]`; or why nothing changed (the passage is not in the answer, the model failed,
+ * the chat is answering).
+ */
+export type PassageRedoResult =
+  | { ok: true; version: number; passage: string; state: PersistedState }
+  | { ok: false; reason: 'notFound' | 'failed' | 'busy' }
 
 /** Result of compacting a chat. */
 type CompactResult = PromptResult
@@ -354,6 +362,8 @@ export type LumeApi = CardApi &
     ) => Promise<PersistedState>
     /** Makes an earlier version of a redone answer the one in the chat; the one it replaces takes its place. */
     tieniVersione: (conversationId: string, messageId: string, index: number) => Promise<PersistedState>
+    /** Writes a passage selected in an answer again, in place: the old answer becomes an earlier version. */
+    rifaiPezzo: (conversationId: string, messageId: string, passage: string) => Promise<PassageRedoResult>
     /** Puts a bookmark on a message, or takes it away. */
     segnaMessaggio: (conversationId: string, messageId: string, starred: boolean) => Promise<PersistedState>
     /** Asks the model which lines of the base note to merge or drop. Changes nothing: the user decides. */

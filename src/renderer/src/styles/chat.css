@@ -187,3 +187,15 @@
   background: #e7a33a;
   animation: candela-lavora 1s ease-in-out infinite;
 }
+
+/* «Rifai» on a selected passage, in place: faint while it is written again, then underlined in amber
+   until «Va bene» or «Annulla». See `components/chat/passageMarks.ts`. */
+::highlight(passage-working) {
+  color: rgb(var(--ink) / 0.5);
+}
+
+::highlight(passage-done) {
+  background-color: rgb(var(--accent-wash));
+  text-decoration: underline 2px rgb(var(--accent));
+  text-underline-offset: 4px;
+}

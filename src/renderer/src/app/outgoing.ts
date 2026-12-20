@@ -1,6 +1,6 @@
 import { withAttachments, withPhotos } from '../../../shared/attachments'
 import { linguaDa, TESTI } from '../../../shared/lingue/index'
-import { MAX_PHOTOS } from '../../../shared/limits'
+import { MAX_PHOTOS, REPLY_VERSIONS_MAX } from '../../../shared/limits'
 import type { Attachment, Conversation, Mode, PersistedState, ReplyVersion, UiMessage } from '../../../shared/types'
 import { attachFromComputer } from '../computerAttachments'
 
@@ -157,5 +157,5 @@ export function keptReplies(messages: UiMessage[]): ReplyVersion[] {
       : null
   ]
     .filter((item): item is ReplyVersion => Boolean(item && (item.content || item.error)))
-    .slice(-2)
+    .slice(-REPLY_VERSIONS_MAX)
 }

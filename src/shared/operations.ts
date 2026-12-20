@@ -82,6 +82,12 @@ export const OPERATIONS = {
     percorso: '/api/conversations/versione',
     corpo: fields('conversationId', 'messageId', 'index')
   },
+  rifaiPezzo: {
+    metodo: 'POST',
+    percorso: '/api/conversations/pezzo',
+    corpo: fields('conversationId', 'messageId', 'passage'),
+    attesa: 300_000
+  },
   segnaMessaggio: {
     metodo: 'POST',
     percorso: '/api/conversations/segnalibro',

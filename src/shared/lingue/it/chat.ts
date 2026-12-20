@@ -93,6 +93,15 @@ export const chat = {
     'Rifai solo questo passaggio della tua risposta, con lo stesso senso e lo stesso tono ma scritto meglio. Rispondi solo con il passaggio nuovo, pronto da mettere al posto di quello vecchio, senza commenti:',
   translateRequest:
     "Traduci questo passaggio. Se è in italiano, traducilo in inglese. Se è in un'altra lingua, traducilo in italiano. Resta fedele al testo:",
+  /** «Rifai» on a selected passage, which changes it in place inside the answer. */
+  passage: {
+    working: 'Riscrivo il pezzo…',
+    undo: 'Annulla',
+    keep: 'Va bene',
+    failed: 'Non sono riuscito a rifare il pezzo.',
+    close: 'Chiudi',
+    label: 'Pezzo rifatto'
+  },
   shortened: 'testo accorciato',
   edit: 'Modifica',
   versions: 'Versioni della risposta',

@@ -24,6 +24,7 @@ export type Held = {
 export async function startFakeOllama(asleep = false) {
   const questions: string[] = []
   const replies: (string | { tool: string; args: Record<string, unknown> })[] = []
+  const chores: string[] = []
   const contexts: string[] = []
   const systems: string[] = []
   const asked: { model: string; think: boolean; images: number }[] = []
@@ -62,7 +63,10 @@ export async function startFakeOllama(asleep = false) {
         installed.splice(0, installed.length, ...installed.filter((m) => m.name !== request.model))
         return void res.end('{}')
       }
-      if (request.stream === false) return void res.end(JSON.stringify({ message: { content: '{}' } }))
+      if (request.stream === false) {
+        const content = req.url === '/api/chat' && chores.length ? chores.shift() : '{}'
+        return void res.end(JSON.stringify({ message: { content } }))
+      }
       if (req.url !== '/api/chat') return void res.end('{}')
       systems.push(String(request.messages?.[0]?.content ?? ''))
       // Everything but the system prompt: the turns the model is given.
@@ -97,6 +101,8 @@ export async function startFakeOllama(asleep = false) {
     asked,
     /** Texts, or tool calls, for the next replies, in order. */
     replies,
+    /** Texts for the next requests asked in one piece (a passage to redo), in order; then `{}`. */
+    chores,
     /**
      * Makes the next reply stop halfway.
      *
