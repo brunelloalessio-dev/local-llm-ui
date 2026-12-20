@@ -512,3 +512,10 @@ export const REPLY_VERSIONS_MAX = 2
 /** The longest placeholder of `redact` (`[EMAIL_12]`): a half-written one is held back while an answer streams. */
 export const REDACT_PLACEHOLDER_MAX = 12
 export const DEVICE_NAME_MAX = 60
+
+/** The most points of a chart the model writes in a reply; the rest is left out. */
+export const CHART_POINTS_MAX = 24
+/** The longest name of a point of a chart. */
+export const CHART_NAME_MAX = 40
+/** The longest title of a chart. */
+export const CHART_TITLE_MAX = 80

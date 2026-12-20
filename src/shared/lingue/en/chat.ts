@@ -168,6 +168,9 @@ export const chat: typeof model = {
   rateBad: 'Answer to improve',
   code: 'code',
   diagram: 'diagram',
+  chart: 'chart',
+  chartCopy: 'Copy the data',
+  chartCopied: 'Copied',
   table: 'Table',
   csv: 'CSV',
   choice: {

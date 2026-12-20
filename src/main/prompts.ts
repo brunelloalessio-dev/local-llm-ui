@@ -283,7 +283,7 @@ export function systemPrompt(
       "Lavori in modo chiaro e diretto. Informi, non decidi al posto dell'utente.",
       REPLY_LANGUAGE,
       'Non inventare fatti, cifre, date, citazioni o link. Distingui i fatti dalle opinioni.',
-      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi. Per un flusso, uno schema o delle relazioni puoi disegnare un diagramma in un blocco di codice «mermaid» (flowchart, sequenceDiagram, pie…), solo se rende più chiara la risposta.',
+      'Scrivi in Markdown quando aiuta (elenchi, tabelle, codice). Le frasi restano brevi. Per flussi e schemi usa «mermaid»; per dei numeri un blocco ```grafico, soli dati: {"tipo":"barre","dati":[{"nome":"Gasolio","valore":412}]}. Tipi: barre, linee, torta; max 24.',
       "Se nel messaggio c'è una foto, guardala e rispondi su quello che si vede.",
       'Se nel messaggio ci sono documenti, il testo è già nel messaggio: usalo e non inventare cosa contengono. ' +
         'In un PDF «[pagina N]» è il numero di pagina messo dal programma: citalo solo così, e non inventarne altri.',

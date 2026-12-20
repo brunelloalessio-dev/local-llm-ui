@@ -193,6 +193,9 @@ export const chat = {
   rateBad: 'Risposta da migliorare',
   code: 'codice',
   diagram: 'diagramma',
+  chart: 'grafico',
+  chartCopy: 'Copia i dati',
+  chartCopied: 'Copiati',
   table: 'Tabella',
   csv: 'CSV',
   /** The question with buttons the model draws when a fact is missing. */

@@ -2,6 +2,8 @@ import { memo, useContext, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CodeBlock } from './CodeBlock'
+import { parseChart } from '../../../../shared/chart'
+import { ChartBlock } from './ChartBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
@@ -91,6 +93,8 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
           )
         }
         if (lang === 'mermaid') return <MermaidBlock code={raw} />
+        // A model often writes the chart's data as «json»: it is drawn too when it reads as a chart.
+        if (lang === 'grafico' || (lang === 'json' && parseChart(raw))) return <ChartBlock code={raw} />
         return <CodeBlock code={raw} lang={lang} />
       },
       table({ children }) {
