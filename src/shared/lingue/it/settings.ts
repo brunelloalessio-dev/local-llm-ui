@@ -1,5 +1,6 @@
 export const impostazioni = {
   titolo: 'Impostazioni',
+  sezione: 'Sezione',
   chiudi: 'Chiudi',
   salva: 'Salva',
   nonSalvato: 'Impostazione non salvata. Riprova.',

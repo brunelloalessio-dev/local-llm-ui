@@ -2,6 +2,7 @@ import type { Testi } from '../it'
 
 export const impostazioni: Testi['impostazioni'] = {
   titolo: 'Settings',
+  sezione: 'Section',
   chiudi: 'Close',
   salva: 'Save',
   nonSalvato: 'Could not save this setting. Try again.',
