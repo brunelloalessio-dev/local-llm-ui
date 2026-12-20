@@ -54,10 +54,23 @@ function sortValue(text: string): { kind: 'number' | 'date' | 'text'; value: num
     const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3])
     return { kind: 'date', value: Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1])) }
   }
+  const number = cellNumber(cell)
+  return number === null ? { kind: 'text', value: 0 } : { kind: 'number', value: number }
+}
+
+/**
+ * The number a cell holds, written the Italian or the English way, with money or a percent sign.
+ *
+ * @param text - the text of the cell
+ * @returns the number, or null when the cell is not one
+ * @example cellNumber('1.200,50 €') // 1200.5
+ */
+export function cellNumber(text: string): number | null {
+  const cell = text.trim()
   const number = NUMBER.exec(cell)
   const value = number ? numberValue(number[2], cell.includes('$')) : NaN
-  if (number && !Number.isNaN(value)) return { kind: 'number', value: number[1] ? -value : value }
-  return { kind: 'text', value: 0 }
+  if (!number || Number.isNaN(value)) return null
+  return number[1] ? -value : value
 }
 
 /**

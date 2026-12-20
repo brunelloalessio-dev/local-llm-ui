@@ -1,0 +1,47 @@
+// Formulas of the sheet (`shared/sheetFormula.ts`): computed by Fioca's calculator, never by eval.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { cellResult } from '../src/shared/sheetFormula'
+
+const GRID = [
+  ['Voce', 'Quantità', 'Importo'],
+  ['Gasolio', '2', '62,40 €'],
+  ['Farmacia', '1', '18,90 €'],
+  ['Libri', '', '9,99'],
+  ['Totale', '=SOMMA(B2:B4)', '=SOMMA(C2:C4)']
+]
+
+/** The value of a formula written in the last row, third column. */
+const value = (formula: string) => cellResult([...GRID.slice(0, 4), ['', '', formula]], 4, 2)
+
+test('a cell that is not a formula is its text, and a formula with a sum adds the numbers of the range', () => {
+  assert.deepEqual(cellResult(GRID, 1, 0), { text: 'Gasolio' })
+  assert.deepEqual(cellResult(GRID, 4, 2), { number: 91.29 })
+  assert.deepEqual(cellResult(GRID, 4, 1), { number: 3 })
+})
+
+test('the usual functions, in Italian and in English', () => {
+  assert.deepEqual(value('=MEDIA(C2:C4)'), { number: 30.43 })
+  assert.deepEqual(value('=AVERAGE(C2:C4)'), { number: 30.43 })
+  assert.deepEqual(value('=MAX(C2:C4)'), { number: 62.4 })
+  assert.deepEqual(value('=MIN(C2:C4)'), { number: 9.99 })
+  assert.deepEqual(value('=CONTA(B2:B4)'), { number: 2 })
+  assert.deepEqual(value('=ARROTONDA(C2*1,22;1)'), { number: 76.1 })
+  assert.deepEqual(value('=round(C3/3, 2)'), { number: 6.3 })
+})
+
+test('arithmetic with cells, decimals with a comma, and a formula that reads another formula', () => {
+  assert.deepEqual(value('=C2*1,22'), { number: 76.128 })
+  assert.deepEqual(value('=(C2+C3)/2'), { number: 40.65 })
+  assert.deepEqual(cellResult([['=A2*2'], ['=3+4']], 0, 0), { number: 14 })
+})
+
+test('what cannot be computed says why instead of running anything', () => {
+  assert.deepEqual(value('=C9'), { error: 'ref' })
+  assert.deepEqual(value('=A2+1'), { error: 'value' })
+  assert.deepEqual(value('=FOO(C2)'), { error: 'name' })
+  assert.deepEqual(value('=alert(1)'), { error: 'name' })
+  assert.deepEqual(cellResult([['=A2'], ['=A1']], 0, 0), { error: 'cycle' })
+  assert.deepEqual(value('=window.close()'), { error: 'name' })
+  assert.deepEqual(value('=C2 & 1'), { error: 'value' })
+})
