@@ -446,6 +446,9 @@ export const MEETING_ORPHAN_AGE_MS = 24 * 60 * 60 * 1000
 
 /** Numbers and dates listed under an answer as not found in its document, and the longest of each. */
 export const UNCHECKED_FIGURES_MAX = 6
+
+/** How many numbers of a document are tried as the two sides of a sum or a gap when checking a figure. */
+export const SUM_VALUES_MAX = 400
 export const UNCHECKED_FIGURE_CHARS = 40
 
 /** Free space on the disk holding the chats and their copies under which Fioca warns, in bytes (5 GB). */

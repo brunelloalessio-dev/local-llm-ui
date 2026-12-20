@@ -6,6 +6,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 - **«Convertimi 30 gradi» non dipende più da come chiede il modello:** con «gradi» senza scala, o una temperatura senza l'unità di arrivo, il programma risponde con tutte le letture (Celsius, Fahrenheit, kelvin) invece di un errore.
 - **Confronta due testi:** allegando due Word, PDF o testi (due versioni di un contratto) e chiedendo cosa è cambiato, Fioca trova le frasi entrate, uscite e cambiate e mostra una tabella prima/dopo, senza far fare il confronto al modello. La descrizione di «confronta due fogli» ora dice con più chiarezza quando usarlo.
+- **Meno falsi allarmi sui numeri:** la riga ambra «Non trovo nel documento» non segnala più la somma o la differenza di due numeri che il documento contiene (per esempio 100,0 = 950,5 − 850,5).
 
 ## 2.21.0 — 2026-12-20
 

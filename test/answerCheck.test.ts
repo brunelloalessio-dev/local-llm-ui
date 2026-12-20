@@ -40,3 +40,11 @@ test('times, numbered titles and telephone numbers are not figures', () => {
   assert.deepEqual(unfoundFigures(answer, ['Franchigia e orari.']), [])
   assert.deepEqual(unfoundFigures('1.250 € è il premio.', ['480 euro']), ['1.250 €'])
 })
+
+test('a sum or a gap of two numbers the document holds is not an invented figure', () => {
+  const doc = ['Saldo di gennaio 950,5 euro. Saldo di febbraio 850,5 euro. Spese 120 euro.']
+  assert.deepEqual(unfoundFigures('La differenza è di 100,0 euro.', doc), [])
+  assert.deepEqual(unfoundFigures('In tutto 1.801,0 euro.', doc), [])
+  // Not a sum nor a gap of any two numbers: still listed.
+  assert.deepEqual(unfoundFigures('Il saldo è 777,7 euro.', doc), ['777,7 euro'])
+})

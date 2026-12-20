@@ -4,7 +4,7 @@
  * a sum the model worked out in its head is listed too, and that is the point of looking.
  * Logic only, with no Electron and no DOM.
  */
-import { UNCHECKED_FIGURE_CHARS, UNCHECKED_FIGURES_MAX } from './limits'
+import { SUM_VALUES_MAX, UNCHECKED_FIGURE_CHARS, UNCHECKED_FIGURES_MAX } from './limits'
 import { MONTH_INDEX } from './monthClose'
 import { oneLine } from './validate'
 
@@ -92,8 +92,33 @@ function worthChecking(written: string, marked: boolean): boolean {
   return /[.,]\d/.test(written) || written.length >= 3
 }
 
+/** A value as a whole number of cents, so that 950.5 - 850.5 and 100 meet in the same key. */
+const cents = (value: number): number => Math.round(value * 100)
+
 /**
- * The figures of the answer that no source holds.
+ * Whether a figure is the sum or the difference of two numbers the sources hold: «100,0» next to a
+ * document that says 950,5 and 850,5 is a conclusion of the model, not an invented number.
+ * ! A coincidence can hide a wrong figure, so only two different, non-zero numbers count.
+ *
+ * @param candidates - the readings of the figure in the answer
+ * @param pool - the numbers of the sources, at most `SUM_VALUES_MAX`
+ * @param keys - the same numbers in cents, for the lookup
+ * @returns true when two of them add up to it or differ by it
+ */
+function isSumOrGap(candidates: number[], pool: number[], keys: Set<number>): boolean {
+  for (const x of candidates) {
+    if (!Number.isFinite(x) || x === 0) continue
+    for (const a of pool) {
+      if (a === 0 || a === x) continue
+      // x = a + b, or x = a - b, or x = b - a.
+      for (const b of [x - a, a - x]) if (b !== 0 && b !== a && keys.has(cents(b))) return true
+    }
+  }
+  return false
+}
+
+/**
+ * The figures of the answer that no source holds, and that are not a sum or a gap of two that it holds.
  *
  * @param answer - the answer on screen
  * @param sources - everything the model was given: messages, documents, readings
@@ -110,6 +135,8 @@ export function unfoundFigures(answer: string, sources: string[]): string[] {
   }
   // «1 250» in a document is one number.
   for (const match of known.rest.matchAll(/\b\d{1,3}(?: \d{3})+\b/g)) values.add(Number(match[0].replace(/ /g, '')))
+  const pool = [...values].slice(0, SUM_VALUES_MAX)
+  const keys = new Set(pool.map(cents))
   const asked = takeDates(NOT_FIGURES.reduce((text, form) => text.replace(form, ' '), answer))
   const missing: string[] = []
   for (const day of asked.days) {
@@ -124,7 +151,8 @@ export function unfoundFigures(answer: string, sources: string[]): string[] {
   for (const match of asked.rest.matchAll(NUMBER)) {
     const { unit, n, after } = match.groups as Record<string, string | undefined>
     if (!n || !worthChecking(n, Boolean(unit || after))) continue
-    if (!valuesOf(n).some((value) => values.has(value))) missing.push(match[0].trim())
+    const readings = valuesOf(n)
+    if (!readings.some((value) => values.has(value)) && !isSumOrGap(readings, pool, keys)) missing.push(match[0].trim())
   }
   return [...new Set(missing)].slice(0, UNCHECKED_FIGURES_MAX)
 }
