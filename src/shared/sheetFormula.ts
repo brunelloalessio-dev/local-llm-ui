@@ -185,3 +185,21 @@ export function cellResult(grid: string[][], row: number, column: number): CellR
     throw error
   }
 }
+
+/** The English names a spreadsheet file stores, for the Italian ones people write. */
+const ENGLISH: Record<string, string> = { SOMMA: 'SUM', MEDIA: 'AVERAGE', CONTA: 'COUNT', ARROTONDA: 'ROUND' }
+
+/**
+ * A formula as an .xlsx file stores it: English names, «,» between arguments and «.» for decimals.
+ *
+ * @param formula - the text of the cell, starting with «=»
+ * @returns the formula without «=», for the `<f>` of the cell
+ * @example excelFormula('=ARROTONDA(C2*1,22;1)') // 'ROUND(C2*1.22,1)'
+ */
+export function excelFormula(formula: string): string {
+  const named = formula
+    .slice(1)
+    .replace(/([A-Za-z]+)\(/g, (_all, name: string) => `${ENGLISH[name.toUpperCase()] ?? name.toUpperCase()}(`)
+  const decimals = named.replace(/(\d),(\d)/g, '$1.$2')
+  return named.includes(';') ? decimals.replace(/;/g, ',') : decimals
+}
