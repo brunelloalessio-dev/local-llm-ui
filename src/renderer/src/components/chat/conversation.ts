@@ -81,6 +81,8 @@ export type ChatCommands = {
   onRewriteLast: (kind: Rewrite['kind'], language?: string) => void
   /** Copies the chat up to the given answer into a new chat. */
   onBranch: (messageId: string) => void
+  /** Opens a temporary chat that asks about this answer, leaving the chat as it is. */
+  onAside: (messageId: string) => void
   /** Summarises the chat up to the given message and opens a new chat that starts from the summary. */
   onContinue: (messageId: string) => void
   /** Opens another chat. */

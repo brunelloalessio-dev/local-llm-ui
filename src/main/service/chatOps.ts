@@ -4,6 +4,7 @@ import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { drawDecisions } from '../decisions'
 import { MODEL_NAME_MAX, QUOTE_MAX } from '../../shared/limits'
+import { startSideChat } from '../sideChat'
 import { redoPassage } from '../passageRedo'
 import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
@@ -118,6 +119,12 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
 
     fissaConversazione: (body, caller) => {
       if (typeof body.fissata === 'boolean') pinConversation(boundedText(body.id), body.fissata)
+      return snapshot(caller)
+    },
+
+    // A question about one answer, in a temporary chat that leaves the original alone.
+    chiediAMargine: (body, caller) => {
+      startSideChat(boundedText(body.id), boundedText(body.messageId, 80))
       return snapshot(caller)
     },
 

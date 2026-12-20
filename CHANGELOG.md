@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Chiedi a margine:** nel menu «Altro» di una risposta, «Questa chat › Chiedi a margine» apre una chat temporanea che parte da quella risposta, per una domanda al volo: la chat di partenza non cambia e la temporanea sparisce quando ne apri un'altra. «Apri la chat originale» ti riporta indietro.
+
 ## 2.28.0 — 2026-12-20
 
 - **Cerca un modello su Hugging Face:** in «Scarica un modello…» un campo cerca i modelli GGUF, con una stima della grandezza e se entrano nella memoria; scaricarli passa da Ollama. Il testo cercato esce dal computer e la finestra lo dice.

@@ -176,6 +176,8 @@ export const chat = {
   branchBlocked: 'Dirama non c’è da qui: la chat è stata compattata, si può solo dall’ultima risposta.',
   branchShort: 'Dirama',
   /** @param title Title of the chat it continues. */
+  asideTitle: (title: string) => `A margine · ${title}`,
+  aside: 'Chiedi a margine',
   continuedTitle: (title: string) => `${title} · continua`,
   saveAsProcedure: 'Salva come procedura',
   procedureSaved: 'Procedura salvata',

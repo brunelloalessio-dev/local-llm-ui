@@ -162,6 +162,8 @@ function chatItems(view: View, setShared: (text: string) => void): ToolbarItem[]
     ...(window.lume.kind !== 'remote' && view.conversation?.messages.some((item) => item.role === 'user')
       ? [{ label: labels.saveAsProcedure, onPick: saveProcedure }]
       : []),
+    // * Not while the answer is still being written, and not for an empty one.
+    ...(message.content.trim() ? [{ label: labels.aside, onPick: () => view.commands.onAside(message.id) }] : []),
     {
       label: labels.branchShort,
       onPick: () => {

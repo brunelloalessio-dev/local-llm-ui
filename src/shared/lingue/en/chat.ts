@@ -153,6 +153,8 @@ export const chat: typeof model = {
   branch: 'Continue in a new chat from here',
   branchBlocked: 'Branching is not possible from here: the chat was compacted, so it only works from the last answer.',
   branchShort: 'Branch',
+  asideTitle: (title) => `Aside · ${title}`,
+  aside: 'Ask on the side',
   continuedTitle: (title) => `${title} · continued`,
   saveAsProcedure: 'Save as a procedure',
   procedureSaved: 'Procedure saved',

@@ -20,6 +20,7 @@ const MUTATING: OperationName[] = [
   'ripristinaConversazione',
   'fissaConversazione',
   'diramaChat',
+  'chiediAMargine',
   'rewindLastTurn',
   'rinominaProgetto',
   'eliminaProgetto',

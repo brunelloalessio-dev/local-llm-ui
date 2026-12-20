@@ -342,6 +342,8 @@ export type LumeApi = CardApi &
     fissaConversazione: (id: string, pinned: boolean) => Promise<PersistedState>
     /** Copies the chat up to one answer into a new open chat. */
     diramaChat: (id: string, messageId: string) => Promise<PersistedState>
+    /** Opens a temporary chat that asks about one answer, leaving the chat it is in as it is. */
+    chiediAMargine: (id: string, messageId: string) => Promise<PersistedState>
     rewindLastTurn: (id: string) => Promise<RewindResult>
     compattaChat: (id: string) => Promise<CompactResult>
     /** Draws «What I decided so far» from the chat with its model and saves it on the chat. */

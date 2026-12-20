@@ -193,6 +193,9 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onBranch: (messageId) => {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
+    onAside: (messageId) => {
+      if (active) void app.mutate(() => window.lume.chiediAMargine(active.id, messageId), true)
+    },
     onOpenChat: (id) => void app.mutate(() => window.lume.setActive(id), true),
     onContinue: (messageId) => void app.continueFrom(messageId),
     onFollowUp: (text) => void app.send(text, undefined, [], null),

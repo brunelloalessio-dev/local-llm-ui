@@ -537,3 +537,6 @@ export const HUB_RESULTS_MAX = 8
 export const HUB_QUERY_MIN = 3
 export const HUB_QUERY_MAX = 80
 export const HUB_TIMEOUT_MS = 8000
+
+/** Longest part of an answer carried into a side question: the model reads all of it as context. */
+export const ASIDE_QUOTE_MAX = 6000
