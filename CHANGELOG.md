@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.29.0 — 2026-12-20
 
 - **Chiedi a margine:** nel menu «Altro» di una risposta, «Questa chat › Chiedi a margine» apre una chat temporanea che parte da quella risposta, per una domanda al volo: la chat di partenza non cambia e la temporanea sparisce quando ne apri un'altra. «Apri la chat originale» ti riporta indietro.
 
