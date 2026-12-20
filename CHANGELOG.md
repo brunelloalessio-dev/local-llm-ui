@@ -2,11 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.27.0 — 2026-12-20
 
 - **Chat con campi mancanti non fermano più l'avvio:** se in una chat salvata manca un pezzo (messaggi, testo per il modello, titolo), Fioca la ripara e la tiene invece di lasciare la finestra nera. Le voci che non sono chat vengono scartate, le altre restano.
-
 - **Scarica le spese:** la tabella delle spese ha un tasto «Scarica» con due voci, CSV o Excel con una scheda per categoria e il totale di ciascuna.
+- **Calcolo delle date più tollerante:** «da» e «data» senza «a» contano fino a «data».
 
 ## 2.26.0 — 2026-12-20
 

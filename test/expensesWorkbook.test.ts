@@ -50,4 +50,6 @@ test('sheet names are safe: no forbidden characters, at most 31 long, never repe
   assert.equal(sheetName('x'.repeat(50), []).length, 31)
   assert.notEqual(sheetName('Salute', ['Salute']), 'Salute')
   assert.equal(sheetName('', []), 'Altro')
+  assert.equal(sheetName("'Sconti'", []), 'Sconti')
+  assert.notEqual(sheetName('History', []).toLowerCase(), 'history')
 })

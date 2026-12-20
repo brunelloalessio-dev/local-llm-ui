@@ -23,7 +23,7 @@ test('messages and transcript lose entries that are not objects with a role', ()
   const [chat] = repairChats([
     {
       id: 'a',
-      messages: [null, { id: 'm1', role: 'user', content: 'ciao' }, 7],
+      messages: [null, { id: 'm1', role: 'user', content: 'ciao' }, 7, {}],
       transcript: [{ role: 'user', content: 'ciao' }, null, { content: 'no role' }, 'x']
     }
   ])

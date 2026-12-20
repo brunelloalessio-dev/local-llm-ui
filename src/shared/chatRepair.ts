@@ -30,7 +30,7 @@ export function repairChats(list: unknown): Conversation[] {
       webSearch: entry.webSearch === true,
       createdAt: created,
       updatedAt: Number.isFinite(entry.updatedAt) ? (entry.updatedAt as number) : created,
-      messages: Array.isArray(entry.messages) ? (entry.messages.filter(isObject) as Conversation['messages']) : [],
+      messages: Array.isArray(entry.messages) ? (entry.messages.filter(hasRole) as Conversation['messages']) : [],
       transcript: Array.isArray(entry.transcript)
         ? (entry.transcript.filter(hasRole) as Conversation['transcript'])
         : []

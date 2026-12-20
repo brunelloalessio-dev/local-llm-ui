@@ -13,7 +13,12 @@ const SHEET_FORBIDDEN = /[\\/?*[\]:]/g
  * @example sheetName('Mutuo/casa', []) // 'Mutuo casa'
  */
 export function sheetName(wanted: string, taken: string[]): string {
-  const base = wanted.replace(SHEET_FORBIDDEN, ' ').trim().slice(0, SHEET_NAME_MAX).trim() || 'Altro'
+  // Excel refuses a name that starts or ends with an apostrophe and the reserved name «History».
+  const cleaned = wanted
+    .replace(SHEET_FORBIDDEN, ' ')
+    .replace(/^['\s]+|['\s]+$/g, '')
+    .slice(0, SHEET_NAME_MAX)
+  const base = !cleaned || cleaned.toLowerCase() === 'history' ? 'Altro' : cleaned
   const used = new Set(taken.map((name) => name.toLowerCase()))
   let name = base
   for (let n = 2; used.has(name.toLowerCase()); n += 1) {
