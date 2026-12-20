@@ -47,6 +47,9 @@ test('what is changed in the tabs is kept only after saving', async ({ fioca }) 
 
   await sheet.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' }).fill('7')
   await sheet.getByRole('button', { name: 'Chiudi', exact: true }).click()
+  // Typed and not saved: closing asks, and «Scarta» forgets it.
+  await window.getByRole('button', { name: 'Scarta', exact: true }).click()
+  await expect(sheet).toBeHidden()
   ;({ sheet, tab } = await openSettings(window))
   await tab('Dati')
   await expect(sheet.getByRole('spinbutton', { name: 'Per quanti giorni tenere le chat' })).toHaveValue('90')

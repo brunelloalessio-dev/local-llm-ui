@@ -71,7 +71,8 @@ function bindSheetDrag(
     active = false
     setDragging(false)
     if (last > 90) closeRef.current()
-    else setPull(0)
+    // Closing may ask first and stay open: the sheet goes back up either way.
+    setPull(0)
   }
   handle.addEventListener('touchstart', down, { passive: true })
   handle.addEventListener('touchmove', move, { passive: false })

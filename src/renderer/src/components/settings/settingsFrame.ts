@@ -19,6 +19,8 @@ export type SettingsFrame = {
   onSave: (settings: Partial<Settings>) => void
   /** True when the last switch could not be saved and went back. */
   saveFailed: boolean
+  /** True when text was typed and not saved yet: closing asks first. */
+  unsaved: boolean
 }
 
 export const SettingsFrameContext = createContext<SettingsFrame | null>(null)

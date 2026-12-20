@@ -4,7 +4,7 @@ import { LanguageContext, useLanguage } from '../../language'
 import { CloseSheetContext, useCloseSheet } from '../common/closeSheet'
 import { Modal } from '../common/Modal'
 import { openInvalidTab, saveSettings } from './settingsSave'
-import { useSettingsForm, useSettingsHost } from './settingsState'
+import { useSettingsForm } from './settingsState'
 import { useSettingsFrame } from './settingsFrame'
 import { SettingsFooter } from './SettingsFooter'
 import { SettingsHeader } from './SettingsHeader'
@@ -21,13 +21,10 @@ import { useSheetDrag } from './useSheetDrag'
  */
 export function SettingsPanel() {
   const closeNow = useCloseSheet()
-  const { saved } = useSettingsHost()
   const [asking, setAsking] = useState(false)
   const frame = useSettingsFrame()
   const { form } = useSettingsForm()
-  // Switches save by themselves, so what differs from the saved copy is typed text waiting for «Salva».
-  const unsaved = JSON.stringify(form) !== JSON.stringify(saved)
-  const onClose = () => (unsaved ? setAsking(true) : closeNow())
+  const onClose = () => (frame.unsaved ? setAsking(true) : closeNow())
   const drag = useSheetDrag(onClose)
   const title = useLanguage().testi.barra.impostazioni
   // From the choice in the sheet, not the saved one: the new language shows right away.
@@ -45,8 +42,14 @@ export function SettingsPanel() {
               ref={drag.panel}
               className={`sheet-panel app-no-drag flex h-[min(640px,92dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-raised shadow-2xl sm:rounded-2xl ${drag.dragging ? 'is-dragging' : ''}`}
               style={drag.pull > 0 ? { transform: `translateY(${drag.pull}px)` } : undefined}
-              onInvalidCapture={(event) => openInvalidTab(event, frame)}
-              onSubmit={(event) => saveSettings(event, form, frame)}
+              onInvalidCapture={(event) => {
+                setAsking(false)
+                openInvalidTab(event, frame)
+              }}
+              onSubmit={(event) => {
+                setAsking(false)
+                saveSettings(event, form, frame)
+              }}
             >
               <div className="sheet-handle mx-auto h-6 w-full shrink-0 sm:hidden" aria-hidden="true">
                 <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-white/25" />

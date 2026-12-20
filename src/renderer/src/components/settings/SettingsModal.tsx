@@ -56,8 +56,13 @@ export function SettingsModal() {
   const [pythonMsg, setPythonMsg] = useState('')
   const [query, setQuery] = useState('')
   const [saveFailed, setSaveFailed] = useState(false)
+  // Text typed and not saved yet: switches save at once, so only these make closing ask first.
+  const [unsaved, setUnsaved] = useState(false)
   /** Changes one setting in the form. */
-  const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setSetting(setForm, key, value)
+  const set = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setUnsaved(true)
+    setSetting(setForm, key, value)
+  }
   /** Changes one setting and saves it at once, for a switch. */
   const toggle = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     const before = form[key]
@@ -71,11 +76,14 @@ export function SettingsModal() {
     })
   }
   /** Changes the notebook being edited in the form. */
-  const editNotebook = (patch: Partial<Notebook>) => editBaseNotebook(setForm, patch)
+  const editNotebook = (patch: Partial<Notebook>) => {
+    setUnsaved(true)
+    editBaseNotebook(setForm, patch)
+  }
   return (
     <SettingsFormContext.Provider value={{ form, set, toggle, editNotebook }}>
       <SettingsFrameContext.Provider
-        value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave, saveFailed }}
+        value={{ tab, setTab, pythonMsg, setPythonMsg, query, setQuery, digestAtOpen, onSave, saveFailed, unsaved }}
       >
         <SettingsPanel />
       </SettingsFrameContext.Provider>
