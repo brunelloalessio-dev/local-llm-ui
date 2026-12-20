@@ -6,6 +6,8 @@ import { FLAME_BREATH, shortenFlame, trackWriting } from '../shared/trayFlame'
 
 /** Time between two steps of a breath, in milliseconds. */
 const STEP_MS = 450
+/** The icon file is drawn at twice its size on screen. */
+const SCALE = 2
 
 /** What the caller uses: say whether an answer is being written. */
 export interface TrayBreath {
@@ -22,19 +24,39 @@ export interface TrayBreath {
 function flameFrames(folder: string): NativeImage[] | null {
   const big = nativeImage.createFromPath(join(folder, 'trayTemplate@2x.png'))
   if (big.isEmpty()) return null
-  // ! The file is marked as 2x: ask for the real pixels, or the frames come out half as big.
-  const width = big.getSize(2).width
-  const bitmap = big.toBitmap({ scaleFactor: 2 })
+  // ! `getSize()` is in points, also with a scale factor: the bitmap has twice as many pixels per side.
+  // Passing points to `createFromBitmap` throws «invalid buffer size», and the rest of the startup stops.
+  const size = big.getSize()
+  const width = size.width * SCALE
+  const height = size.height * SCALE
+  const bitmap = big.toBitmap({ scaleFactor: SCALE })
+  if (bitmap.length !== width * height * 4) return null
   return FLAME_BREATH.map((rows) => {
-    const frame = nativeImage.createFromBitmap(Buffer.from(shortenFlame(bitmap, width, rows)), {
+    // The rows of FLAME_BREATH are at the size on screen: at 2x each is two rows of pixels.
+    const frame = nativeImage.createFromBitmap(Buffer.from(shortenFlame(bitmap, width, rows * SCALE)), {
       width,
-      height: width,
-      scaleFactor: 2
+      height,
+      scaleFactor: SCALE
     })
     // Template images are drawn dark or light by macOS: every frame must stay one.
     frame.setTemplateImage(true)
     return frame
   })
+}
+
+/**
+ * The frames of one breath, or none: the breathing is only a decoration and must never stop the startup.
+ *
+ * @param folder - where `trayTemplate@2x.png` is
+ * @returns the frames, or null if they cannot be made
+ */
+function safeFlameFrames(folder: string): NativeImage[] | null {
+  try {
+    return flameFrames(folder)
+  } catch (error) {
+    console.warn('The menu bar flame cannot breathe:', error)
+    return null
+  }
 }
 
 /**
@@ -46,7 +68,7 @@ function flameFrames(folder: string): NativeImage[] | null {
  * @returns the switch, which does nothing if the frames cannot be made
  */
 export function createTrayBreath(tray: Tray, still: NativeImage, folder: string): TrayBreath {
-  const frames = flameFrames(folder)
+  const frames = safeFlameFrames(folder)
   let timer: ReturnType<typeof setInterval> | null = null
   let step = 0
   return {

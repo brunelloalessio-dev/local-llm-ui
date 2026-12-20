@@ -104,15 +104,17 @@ test('the phone tab says who gets in, and the general one opens the checklist', 
   const { sheet, tab } = await openSettings(window)
   await tab('Telefono')
   await expect(sheet.getByText('Telefono e altri computer non trovano Fioca')).toBeVisible()
-  // ! Nothing is saved from here: it would open the test copy to the home network.
-  await sheet.getByRole('switch', { name: 'Solo questo computer' }).click()
+  // ! Each switch saves at once: the test copy is open to the network until the end of the test.
+  const alone = sheet.getByRole('switch', { name: 'Solo questo computer' })
+  await alone.click()
   await expect(sheet.getByText('chiunque sia sulla tua Wi-Fi')).toBeVisible()
-  // The QR under the switches loads late and moves them: a click that missed is made again.
-  const code = sheet.getByRole('switch', { name: 'Codice per gli altri dispositivi' })
-  await expect(async () => {
-    if (!(await code.isChecked())) await code.click()
-    await expect(sheet.getByText('Salva, poi riapri Impostazioni')).toBeVisible({ timeout: 1500 })
-  }).toPass({ timeout: 15000 })
+  await sheet.getByRole('switch', { name: 'Codice per gli altri dispositivi' }).click()
+  // The link comes once the switch is saved; a computer with no network says so instead. Never «save first».
+  const link = sheet.getByRole('textbox', { name: 'Link di accesso' })
+  await expect(link.or(sheet.getByText('Nessun indirizzo di rete trovato'))).toBeVisible()
+  if (await link.isVisible()) await expect(link).toHaveValue(/#accesso=/)
+  await alone.click()
+  await expect(sheet.getByText('Telefono e altri computer non trovano Fioca')).toBeVisible()
 
   await tab('Generali')
   await sheet.getByRole('button', { name: /Controlla che sia tutto a posto/ }).click()

@@ -231,7 +231,6 @@ export const impostazioni: Testi['impostazioni'] = {
     copia: 'Copy link',
     copiato: 'Link copied',
     senzaRete: 'No network address found. The computer must be connected to your home network.',
-    primaSalva: 'Save, then reopen Settings: the link and QR for other devices appear here.',
     linkSulComputer: 'The link to copy is in Settings on the computer.',
     aperta:
       'With both off, anyone on your Wi-Fi can open Fioca and read your chats. From your phone: lume.local:8787. On a network that isn’t yours, turn one of them on.'

@@ -21,19 +21,21 @@ export function PhoneTab() {
   const initial = useSettingsHost().saved
   const t = useLanguage().testi.impostazioni
   const onServer = isOnServer()
-  const [link, setLink] = useState('')
-  const [network, setNetwork] = useState<RemoteInfo | null>(null)
-  const [networkError, setNetworkError] = useState('')
+  const withCode = Boolean(initial.richiediCodice)
+  /** What the computer said about its network, and whether the code was on when it said it. */
+  const [network, setNetwork] = useState<{ info: RemoteInfo; withCode: boolean } | null>(null)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (!onServer || !window.lume.remoteInfo) return
-    void window.lume.remoteInfo().then((info) => {
-      setNetwork(info)
-      setLink(initial.richiediCodice ? info.lanLink || '' : '')
-      setNetworkError(info.errore || '')
-    })
-  }, [onServer, initial.richiediCodice])
+    void window.lume.remoteInfo().then((info) => setNetwork({ info, withCode }))
+  }, [onServer, withCode])
+
+  // ! The switches save at once: until the computer answers again, what it said belongs to the old choice.
+  // The phone never asks: it has no network of its own to tell.
+  const settled = Boolean(form.richiediCodice) === withCode && (!onServer || network?.withCode === withCode)
+  const link = settled && withCode ? network?.info.lanLink || '' : ''
+  const networkError = network?.info.errore || ''
 
   return (
     <TabPanel id="telefono">
@@ -73,17 +75,18 @@ export function PhoneTab() {
                 {copied ? t.rete.copiato : t.rete.copia}
               </button>
             </div>
+          ) : !onServer ? (
+            <p className="text-xs leading-5 text-white/70">{t.rete.linkSulComputer}</p>
           ) : (
-            <p className="text-xs leading-5 text-white/70">
-              {onServer ? (initial.richiediCodice ? t.rete.senzaRete : t.rete.primaSalva) : t.rete.linkSulComputer}
-            </p>
+            // While the switch is being saved nothing is said: a passing «no address» would be wrong.
+            settled && <p className="text-xs leading-5 text-white/70">{t.rete.senzaRete}</p>
           )
         ) : (
           <p className="text-xs leading-5 text-white/70">{t.rete.aperta}</p>
         )}
-        {/* Only for what is already saved: before saving, the QR would lead where nobody can get in yet. */}
-        {!form.soloMac && !initial.soloMac && Boolean(form.richiediCodice) === Boolean(initial.richiediCodice) && (
-          <SettingsQr access={initial.richiediCodice ? 'codice' : 'aperta'} network={network} />
+        {/* Only for what is already saved: before that, the QR would lead where nobody can get in yet. */}
+        {!form.soloMac && !initial.soloMac && settled && (
+          <SettingsQr access={withCode ? 'codice' : 'aperta'} network={network?.info ?? null} />
         )}
       </div>
       {onServer && (

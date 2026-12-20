@@ -240,7 +240,6 @@ export const impostazioni = {
     copia: 'Copia link',
     copiato: 'Link copiato',
     senzaRete: 'Nessun indirizzo di rete trovato. Il computer deve essere collegato alla rete di casa.',
-    primaSalva: 'Salva, poi riapri Impostazioni: qui compaiono il link e il QR per gli altri dispositivi.',
     linkSulComputer: 'Il link da copiare sta nelle Impostazioni sul computer.',
     aperta:
       'Con tutte e due spente, chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat. Dal telefono: lume.local:8787. Su una rete non tua, accendi una delle due.'
