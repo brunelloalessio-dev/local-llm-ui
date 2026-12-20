@@ -26,10 +26,7 @@ test('a question ending with «:» counts when every item asks, as gemma4 wrote 
     'Per poterti aiutare, ho bisogno di sapere l’unità.\n\nVuoi convertirli in:\n\n* Fahrenheit (°F)?\n* Kelvin (K)?'
   )
   assert.equal(found?.choice.question, 'Vuoi convertirli in:')
-  assert.deepEqual(
-    found?.choice.options.map((option) => (typeof option === 'string' ? option : option.label)),
-    ['Fahrenheit (°F)', 'Kelvin (K)']
-  )
+  assert.deepEqual(found?.choice.options, ['Fahrenheit (°F)', 'Kelvin (K)'])
   assert.equal(found?.rest, 'Per poterti aiutare, ho bisogno di sapere l’unità.')
   // «:» with items that do not ask is a plain list.
   assert.equal(choiceFromText('Ecco i passi:\n- primo\n- secondo'), null)
