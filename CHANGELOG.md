@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima
+
+- **«Convertimi 30 gradi» dà subito le letture:** la descrizione dello strumento di conversione dice che «gradi» senza scala le dà tutte, e il modello non chiede più l'unità a parole.
+
 ## 2.22.0 — 2026-12-20
 
 - **«Convertimi 30 gradi» non dipende più da come chiede il modello:** con «gradi» senza scala, o una temperatura senza l'unità di arrivo, il programma risponde con tutte le letture (Celsius, Fahrenheit, kelvin) invece di un errore.
