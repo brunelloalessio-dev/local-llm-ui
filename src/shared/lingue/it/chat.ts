@@ -85,9 +85,12 @@ export const chat = {
   compact: 'Compatta',
   chatCopied: 'Chat copiata.',
   translate: 'Traduci',
+  redo: 'Rifai',
   askAbout: 'Chiedi su questo',
   /** The two requests sent about a selected passage, which follows them. */
   explainRequest: 'Spiegami questo passaggio, restando su quello che dice:',
+  redoRequest:
+    'Rifai solo questo passaggio della tua risposta, con lo stesso senso e lo stesso tono ma scritto meglio. Rispondi solo con il passaggio nuovo, pronto da mettere al posto di quello vecchio, senza commenti:',
   translateRequest:
     "Traduci questo passaggio. Se è in italiano, traducilo in inglese. Se è in un'altra lingua, traducilo in italiano. Resta fedele al testo:",
   shortened: 'testo accorciato',

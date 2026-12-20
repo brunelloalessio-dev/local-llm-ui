@@ -61,6 +61,8 @@ export function useQuote() {
     /** Asks to explain the passage. */
     askAboutQuote: () => send(labels.explainRequest),
     /** Asks to translate it, to or from the language of the screen. */
-    translateQuote: () => send(labels.translateRequest)
+    translateQuote: () => send(labels.translateRequest),
+    /** Asks to write only that passage again. */
+    redoQuote: () => send(labels.redoRequest)
   }
 }

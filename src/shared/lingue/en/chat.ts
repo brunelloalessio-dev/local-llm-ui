@@ -67,8 +67,11 @@ export const chat: typeof model = {
   compact: 'Compact',
   chatCopied: 'Chat copied.',
   translate: 'Translate',
+  redo: 'Redo',
   askAbout: 'Ask about this',
   explainRequest: 'Explain this passage, staying with what it says:',
+  redoRequest:
+    'Redo only this passage of your answer, with the same meaning and tone but written better. Reply with the new passage only, ready to replace the old one, with no comments, in the language of the passage:',
   translateRequest:
     'Translate this passage. If it is in English, translate it into Italian. If it is in another language, translate it into English. Stay faithful to the text:',
   shortened: 'text shortened',

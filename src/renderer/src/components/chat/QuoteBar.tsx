@@ -9,12 +9,20 @@ import { useLanguage } from '../../language'
  */
 export function QuoteBar() {
   const { busy } = useOpenChat()
-  const { quote, translateQuote, askAboutQuote } = useQuote()
+  const { quote, translateQuote, redoQuote, askAboutQuote } = useQuote()
   const labels = useLanguage().testi.chat
   if (!quote) return null
   return (
     <div className="mb-2 flex flex-wrap items-center gap-2 px-3">
       <p className="min-w-0 flex-1 truncate text-xs text-white/70">«{quote}»</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={redoQuote}
+        className="btn btn-outline shrink-0 disabled:opacity-40"
+      >
+        {labels.redo}
+      </button>
       <button
         type="button"
         disabled={busy}
