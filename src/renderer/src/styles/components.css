@@ -85,3 +85,52 @@
     opacity: 0.7;
   }
 }
+
+/* Charts drawn by Recharts in Fioca's style: amber on the page, ink for the words, no grid. The colours
+   come from the theme's variables, so the light theme follows by itself. */
+.chart-live .recharts-cartesian-axis-tick-value,
+.chart-live .recharts-label-list text {
+  fill: rgb(var(--ink) / 0.7);
+  font-size: 12px;
+}
+.chart-live .chart-name,
+.chart-live .chart-name tspan {
+  fill: rgb(var(--ink));
+}
+.chart-live .recharts-bar-rectangle path,
+.chart-live .recharts-pie-sector path {
+  fill: rgb(var(--accent));
+  stroke: none;
+}
+.chart-live .recharts-bar-rectangle .chart-negative,
+.chart-live .chart-negative path {
+  fill: rgb(var(--ink) / 0.4);
+}
+.chart-live .chart-track {
+  fill: rgb(var(--ink) / 0.1);
+}
+.chart-live .chart-cursor {
+  fill: rgb(var(--ink) / 0.05);
+  stroke: none;
+}
+.chart-live .chart-cursor-line {
+  fill: none;
+  stroke: rgb(var(--ink) / 0.2);
+}
+.chart-live .recharts-line-curve {
+  stroke: rgb(var(--accent));
+}
+.chart-live .recharts-line-dot,
+.chart-live .recharts-active-dot circle {
+  fill: rgb(var(--accent));
+  stroke: rgb(var(--surface));
+}
+.chart-live .chart-total {
+  fill: rgb(var(--ink));
+  font-size: 14px;
+  font-weight: 600;
+}
+.chart-live .recharts-surface:focus,
+.chart-live .recharts-wrapper:focus {
+  outline: none;
+}

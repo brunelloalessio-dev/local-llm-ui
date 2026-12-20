@@ -58,3 +58,15 @@ export function useAppearance() {
   )
   return { choice, change }
 }
+
+/**
+ * Whether the page asks for less motion, in Fioca's settings or in the system's.
+ *
+ * @returns true when animations should stay still
+ */
+export function lessMotion(): boolean {
+  return (
+    document.documentElement.classList.contains('less-motion') ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
