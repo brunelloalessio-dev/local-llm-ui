@@ -44,14 +44,16 @@ export default defineConfig({
       // The profiling entry records which fibers rendered; the production one does not.
       ...(profiling ? { alias: { 'react-dom/client': 'react-dom/profiling' } } : {})
     },
-    ...(profiling
-      ? {
-          build: {
+    build: {
+      // ! Fonts stay files: the page's rule (index.html) loads fonts only from the page itself, never as data:.
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined),
+      ...(profiling
+        ? {
             outDir: outDir('renderer'),
             // Fiber names are the function names: minifying them would make the counts unreadable.
             minify: false
           }
-        }
-      : {})
+        : {})
+    }
   }
 })

@@ -22,6 +22,8 @@ export default defineConfig({
   },
   build: {
     outDir: fileURLToPath(new URL('./out/web', import.meta.url)),
-    emptyOutDir: true
+    emptyOutDir: true,
+    // ! Fonts stay files: the page's rule (index.html) loads fonts only from the page itself, never as data:.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined)
   }
 })
