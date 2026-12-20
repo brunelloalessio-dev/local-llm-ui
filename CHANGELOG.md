@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.21.0 — 2026-12-20
 
 - **Fiamma che respira (Mac):** mentre Fioca scrive una risposta, la fiamma della candela nella barra dei menu si abbassa e si alza piano; finita la risposta torna ferma. Con «Meno movimento» (o «Riduci movimento» del Mac) resta ferma.
 - **La candela che si consuma:** accanto a «contesto 42%» una piccola candela si accorcia man mano che il contesto si riempie, e diventa ambra oltre l'80%.
