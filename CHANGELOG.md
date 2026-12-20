@@ -6,6 +6,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 - **Scheda prima della riunione:** un'automazione può partire 5, 15 o 30 minuti prima di ogni evento del Calendario e preparare una scheda di cinque righe cercando nelle tue chat e nei documenti del progetto. Solo sul Mac con il Calendario acceso e un modello che resta qui.
 - **Domande a bottoni:** quando manca un dato e le risposte possibili sono poche, il modello può chiedertelo con una scheda «Domanda» e due-quattro scelte; un tocco (o i tasti 1–4 sul computer) la manda come tuo messaggio. Nelle automazioni sceglie da solo e lo dice; da Telegram elenca le scelte.
+- **Domande a bottoni anche dai modelli che non usano lo strumento:** se la risposta finisce con una domanda e un elenco di due-quattro scelte brevi, l'elenco diventa la scheda «Domanda» (solo dove ci sono i tasti).
 - **Richieste a campi:** un testo pronto o una procedura con spazi tra graffe (`{cliente}`, `{mese}`) apre un piccolo modulo, e la richiesta parte con i valori.
 - **Liste da spuntare:** «Liste» nella barra tiene la spesa e le cose da fare, una lista alla volta, spuntabili anche dal telefono. Il modello propone con una scheda «Lista «Spesa»» e le cose entrano solo con «Aggiungi». Stanno con le chat, cifrate e nelle copie.
 - **Cosa sa Fioca di te:** in Impostazioni › Memoria l'elenco, riga per riga, di tutto quello che Fioca ricorda; dal computer ogni riga si corregge o si toglie, e «Togli tutto» chiede prima. Dal telefono si legge.

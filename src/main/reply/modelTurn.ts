@@ -31,7 +31,7 @@ import { isDocumentSearchCall, offersDocuments, runDocumentSearchCall } from './
 import { isSheetCall, runSheetCall } from './sheetCall'
 import { isProcedureCall, runProcedureCall } from './procedureCall'
 import { finishPlan, holdPlan, isPlanCall, preparePlan, runPlanCall } from './planCall'
-import { holdChoice, isChoiceCall, offersChoice, runChoiceCall } from './choiceCall'
+import { choiceFromAnswerText, holdChoice, isChoiceCall, offersChoice, runChoiceCall } from './choiceCall'
 import { isListCall, runListCall } from './listCall'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
@@ -387,6 +387,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.draft.content = withoutPlanText(live.draft.content)
   markUnwrittenClaim(live)
   markUncheckedFigures(live)
+  choiceFromAnswerText(live)
   const speed = result.timing && speedOf(result.timing.tokens, result.timing.genMs, result.timing.loadMs)
   if (speed) live.draft.speed = speed
   live.conversation.transcript.push({

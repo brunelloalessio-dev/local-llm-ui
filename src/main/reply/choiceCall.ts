@@ -1,6 +1,7 @@
 // The tool that asks a missing fact with two to four choices. It only draws a card under the answer:
 // a tap sends the choice as a normal message of the person, so nothing waits on the computer.
 import { CHOICE_OPTIONS_MAX, CHOICE_OPTIONS_MIN } from '../../shared/limits'
+import { choiceFromText } from '../../shared/choiceFromText'
 import { CHOICE_TOOL, choiceAnswer, choiceFromArgs, choiceTurn, type ChoicePlace } from '../../shared/choiceQuestion'
 import type { OllamaToolCall } from '../../shared/types'
 import type { ToolDef } from '../ollama'
@@ -88,4 +89,21 @@ export function runChoiceCall(live: Live, call: OllamaToolCall): true {
 export function holdChoice(live: Live): void {
   if (live.draft.choice)
     live.conversation.transcript.push({ role: 'assistant', content: choiceTurn(live.draft.choice) })
+}
+
+/**
+ * For a model that writes its question as text with a list of answers instead of calling the tool: the
+ * question and the list leave the answer and become the card. Only where buttons are shown, and never
+ * when the answer already has a question. The transcript keeps the model's own words, so the next
+ * message reads as the answer to them.
+ *
+ * @param live - the reply, once its text is complete
+ */
+export function choiceFromAnswerText(live: Live): void {
+  const { draft } = live
+  if (draft.choice || !offersChoice(live) || placeOf(live) !== 'card') return
+  const found = choiceFromText(draft.content)
+  if (!found) return
+  draft.choice = found.choice
+  draft.content = found.rest
 }
