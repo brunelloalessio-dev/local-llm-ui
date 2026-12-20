@@ -214,7 +214,8 @@ export function dateTool(args: Record<string, unknown>, today: Date): DateAnswer
       case 'differenza': {
         // A model often asks «days to Christmas» with only `data`: that is the end, counted from today.
         const onlyData = args.da === undefined && args.a === undefined && args.data !== undefined
-        const from = parseDay(onlyData ? 'oggi' : args.da, today)
+        // `data` with `a` is the start; `data` alone is the end, counted from today.
+        const from = parseDay(onlyData ? 'oggi' : (args.da ?? (args.a !== undefined ? args.data : undefined)), today)
         const to = parseDay(onlyData ? args.data : args.a, today)
         const [early, late] = from <= to ? [from, to] : [to, from]
         return {

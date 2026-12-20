@@ -200,6 +200,8 @@ export const chat = {
   expensesByCategory: 'Per categoria',
   expensesTotal: 'Totale',
   expensesNote: 'I totali li ha fatti Fioca: le voci le ha lette il modello, controllale.',
+  expensesSkipped: (count: number) =>
+    `${count} ${count === 1 ? 'riga non si è potuta leggere' : 'righe non si sono potute leggere'}: manca un importo o una voce.`,
   expensesCopy: 'Copia le spese',
   table: 'Tabella',
   csv: 'CSV',

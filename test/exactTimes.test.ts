@@ -119,3 +119,7 @@ test('a difference with only «data» counts from today to that day, as a model 
   // «da» and «a» still win when they are given.
   assert.equal(ask({ operazione: 'differenza', da: '2026-12-20', a: '2026-12-25', data: '2030-01-01' }).giorni, 5)
 })
+
+test('«data» with «a» and no «da» is the start of the difference', () => {
+  assert.equal(ask({ operazione: 'differenza', data: '2026-12-20', a: '2026-12-25' }).giorni, 5)
+})

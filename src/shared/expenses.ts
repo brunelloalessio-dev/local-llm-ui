@@ -1,6 +1,5 @@
-import { readNumber } from './chart'
-import { EXPENSE_CATEGORY_MAX, EXPENSE_ROWS_MAX, EXPENSE_TEXT_MAX } from './limits'
-import { isObject, oneLine } from './validate'
+import { EXPENSE_AMOUNT_MAX, EXPENSE_CATEGORY_MAX, EXPENSE_ROWS_MAX, EXPENSE_TEXT_MAX } from './limits'
+import { boundedText, isObject, oneLine } from './validate'
 
 /** One expense the model found in a document. The amount is in cents so that sums stay exact. */
 export type ExpenseRow = { date: string; what: string; category: string; cents: number }
@@ -9,7 +8,33 @@ export type ExpenseRow = { date: string; what: string; category: string; cents: 
 export type ExpenseTotal = { category: string; cents: number }
 
 /** A table of expenses described as data. The program adds it up; the model never gives a total. */
-export type Expenses = { title: string; rows: ExpenseRow[]; totals: ExpenseTotal[]; totalCents: number }
+export type Expenses = {
+  title: string
+  rows: ExpenseRow[]
+  totals: ExpenseTotal[]
+  totalCents: number
+  /** How many rows the model wrote that could not be used: no description, no readable amount, too large. */
+  skipped: number
+}
+
+/**
+ * An amount as a document writes it: a number, or text such as «1.234,56», «€ 1.234» or «12.5».
+ *
+ * @param value - not trusted
+ * @returns the amount in euros, or null when it is not one
+ */
+function readAmount(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  const text = boundedText(value, 40).replace(/[€\s]/g, '')
+  // A comma means Italian decimals; without one, a dot before exactly three digits is thousands («1.234»).
+  const plain = text.includes(',')
+    ? text.replace(/\./g, '').replace(',', '.')
+    : /^-?\d{1,3}(\.\d{3})+$/.test(text)
+      ? text.replace(/\./g, '')
+      : text
+  const parsed = Number(plain)
+  return plain !== '' && Number.isFinite(parsed) ? parsed : null
+}
 
 /** The category of a row that names none. */
 const OTHER = 'Altro'
@@ -30,17 +55,21 @@ export function parseExpenses(source: string): Expenses | null {
   }
   if (!isObject(parsed) || !Array.isArray(parsed.righe)) return null
   const rows: ExpenseRow[] = []
+  let skipped = 0
   for (const item of parsed.righe) {
     if (!isObject(item)) continue
     const what = oneLine(item.voce, EXPENSE_TEXT_MAX)
-    const amount = readNumber(item.importo)
-    if (!what || amount === null) continue
+    const amount = readAmount(item.importo)
+    if (!what || amount === null || Math.abs(amount) > EXPENSE_AMOUNT_MAX) {
+      skipped += 1
+      continue
+    }
     rows.push({
       date: oneLine(item.data, 12),
       what,
       category: oneLine(item.categoria, EXPENSE_CATEGORY_MAX) || OTHER,
       // Whole cents: 0.1 + 0.2 must be exactly 0.30.
-      cents: Math.round(amount * 100)
+      cents: Math.round(Number((amount * 100).toPrecision(15)))
     })
     if (rows.length === EXPENSE_ROWS_MAX) break
   }
@@ -53,7 +82,8 @@ export function parseExpenses(source: string): Expenses | null {
     title: oneLine(parsed.titolo, EXPENSE_TEXT_MAX),
     rows,
     totals,
-    totalCents: totals.reduce((sum, line) => sum + line.cents, 0)
+    totalCents: totals.reduce((sum, line) => sum + line.cents, 0),
+    skipped
   }
 }
 
@@ -77,7 +107,11 @@ export function centsText(cents: number): string {
  * @returns date, description, category and amount split by tabs, then each category and the total
  */
 export function expensesAsCsv(table: Expenses): string {
-  const lines = table.rows.map((row) => `${row.date}\t${row.what}\t${row.category}\t${centsText(row.cents)}`)
-  const totals = table.totals.map((line) => `${line.category}\t${centsText(line.cents)}`)
+  // ! A cell that starts with = + - or @ would run as a formula in a spreadsheet: text read from a document is not trusted.
+  const safe = (text: string) => (/^[=+\-@]/.test(text) ? `'${text}` : text)
+  const lines = table.rows.map(
+    (row) => `${row.date}\t${safe(row.what)}\t${safe(row.category)}\t${centsText(row.cents)}`
+  )
+  const totals = table.totals.map((line) => `${safe(line.category)}\t${centsText(line.cents)}`)
   return [...lines, '', ...totals, `Totale\t${centsText(table.totalCents)}`].join('\n')
 }

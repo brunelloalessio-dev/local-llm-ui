@@ -73,3 +73,30 @@ test('amounts read like Italian numbers, with a dot for thousands', () => {
   assert.equal(centsText(-40), '-0,40')
   assert.equal(centsText(100000000), '1.000.000,00')
 })
+
+test('Italian amounts: a dot before three digits is thousands, not decimals', () => {
+  const total = (importo: unknown) => parseExpenses(block([{ voce: 'x', importo, categoria: 'C' }]))?.totalCents
+  assert.equal(total('1.234'), 123400)
+  assert.equal(total('€ 1.234.567'), 123456700)
+  assert.equal(total('12.5'), 1250)
+  assert.equal(total('1.234,56'), 123456)
+})
+
+test('huge amounts are dropped, and the rows left out are counted', () => {
+  const table = parseExpenses(
+    block([
+      { voce: 'ok', importo: 5 },
+      { voce: 'huge', importo: 1e307 },
+      { voce: '', importo: 3 }
+    ])
+  )
+  assert.equal(table?.rows.length, 1)
+  assert.equal(table?.skipped, 2)
+})
+
+test('the copy does not let a description run as a spreadsheet formula', () => {
+  const table = parseExpenses(block([{ voce: '=HYPERLINK("x")', importo: 1, categoria: '+cmd' }]))!
+  const csv = expensesAsCsv(table)
+  assert.match(csv, /'=HYPERLINK/)
+  assert.match(csv, /'\+cmd/)
+})

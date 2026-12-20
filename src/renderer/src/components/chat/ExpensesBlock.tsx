@@ -59,7 +59,7 @@ export function ExpensesBlock({ code }: { code: string }) {
         <p className="mb-1 text-white/70">{labels.expensesByCategory}</p>
         {table.totals.map((line) => (
           <p key={line.category} className="flex justify-between gap-3">
-            <span>{line.category}</span>
+            <span className="min-w-0 break-words">{line.category}</span>
             <span className="tabular-nums">{centsText(line.cents)}</span>
           </p>
         ))}
@@ -67,7 +67,10 @@ export function ExpensesBlock({ code }: { code: string }) {
           <span>{labels.expensesTotal}</span>
           <span className="tabular-nums">{centsText(table.totalCents)}</span>
         </p>
-        <p className="mt-2 text-xs text-white/70">{labels.expensesNote}</p>
+        <p className="mt-2 text-xs text-white/70">
+          {labels.expensesNote}
+          {table.skipped > 0 && ` ${labels.expensesSkipped(table.skipped)}`}
+        </p>
       </div>
     </figure>
   )

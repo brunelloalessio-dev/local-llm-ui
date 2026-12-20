@@ -175,6 +175,8 @@ export const chat: typeof model = {
   expensesByCategory: 'By category',
   expensesTotal: 'Total',
   expensesNote: 'Fioca added the totals: the model read the rows, so check them.',
+  expensesSkipped: (count: number) =>
+    `${count} ${count === 1 ? 'row' : 'rows'} could not be read: an amount or a description is missing.`,
   expensesCopy: 'Copy the expenses',
   table: 'Table',
   csv: 'CSV',
