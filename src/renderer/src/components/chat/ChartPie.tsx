@@ -26,7 +26,7 @@ export function ChartPie({ points, format }: { points: ChartPoint[]; format: (va
           const share = (point.value / total) * 100
           return (
             <circle
-              key={point.name}
+              key={`${point.name}-${index}`}
               cx="20"
               cy="20"
               r={radius}
@@ -42,7 +42,7 @@ export function ChartPie({ points, format }: { points: ChartPoint[]; format: (va
       </svg>
       <ul className="min-w-0 flex-1 space-y-1">
         {shown.map((point, index) => (
-          <li key={point.name} className="flex items-center gap-2">
+          <li key={`${point.name}-${index}`} className="flex items-center gap-2">
             <span
               className="size-2.5 shrink-0 rounded-full bg-accent"
               style={{ opacity: SHADES[index % SHADES.length] }}

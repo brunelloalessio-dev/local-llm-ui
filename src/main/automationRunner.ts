@@ -16,7 +16,7 @@ import {
   type DueRun
 } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
-import { baseNotebook } from '../shared/notebooks'
+import { baseNotebook, projectModel } from '../shared/notebooks'
 import type { Attachment, Conversation } from '../shared/types'
 import { DOCUMENT_MAX } from '../shared/documentParts'
 import { AUTOMATION_RUN_MAX_MS } from '../shared/limits'
@@ -169,7 +169,11 @@ async function newFolderText(
   since: number
 ): Promise<{ text: string; readUntil: number | null } | null> {
   if (!automation.folder) return null
-  if (await externalDestination('')) throw new Error(computerTexts().errors.folderNotHere)
+  // ! The model the chat will really use: the automation's own, else the project's, else the usual one.
+  const settings = getSettings()
+  const known = settings.quaderni.some((notebook) => notebook.id === automation.quadernoId)
+  const model = automation.model || projectModel(settings, known ? automation.quadernoId : settings.quadernoId)
+  if (await externalDestination(model)) throw new Error(computerTexts().errors.folderNotHere)
   return newFilesReport(automation.folder, since)
 }
 

@@ -33,7 +33,7 @@ export function ChartLines({ points, format }: { points: ChartPoint[]; format: (
           vectorEffect="non-scaling-stroke"
         />
         {points.map((point, index) => (
-          <circle key={point.name} cx={x(index)} cy={y(point.value)} r="2.2" fill="currentColor" />
+          <circle key={`${point.name}-${index}`} cx={x(index)} cy={y(point.value)} r="2.2" fill="currentColor" />
         ))}
       </svg>
       <div className="flex justify-between gap-3 text-white/70">
