@@ -224,6 +224,10 @@ export const chat = {
   expensesSheetName: 'Spese',
   table: 'Tabella',
   csv: 'CSV',
+  /** @param name Name of the network. */
+  qrWifi: (name: string) => `Wi-Fi «${name}»`,
+  /** @param what What the code holds. */
+  qrLabel: (what: string) => `Codice QR: ${what}`,
   sheet: {
     open: 'Foglio',
     title: 'Foglio',

@@ -199,6 +199,8 @@ export const chat: typeof model = {
   expensesSheetName: 'Expenses',
   table: 'Table',
   csv: 'CSV',
+  qrWifi: (name) => `Wi-Fi «${name}»`,
+  qrLabel: (what) => `QR code: ${what}`,
   sheet: {
     open: 'Sheet',
     title: 'Sheet',

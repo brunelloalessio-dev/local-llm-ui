@@ -563,3 +563,6 @@ export const SHEET_GROUPS_MAX = 40
 
 /** Longest expression the «risolvi» tool reads. */
 export const SOLVE_TEXT_MAX = 300
+
+/** Longest text a «qr» block of an answer holds: more would make a code too dense to read. */
+export const QR_TEXT_MAX = 1000

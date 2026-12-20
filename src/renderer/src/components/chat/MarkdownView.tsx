@@ -7,6 +7,7 @@ import { ChartBlock } from './ChartBlock'
 import { parseExpenses } from '../../../../shared/expenses'
 import { ExpensesBlock } from './ExpensesBlock'
 import { MermaidBlock } from './MermaidBlock'
+import { QrBlock } from './QrBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
 import { CitationChip } from './CitationChip'
@@ -98,6 +99,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
           )
         }
         if (lang === 'mermaid') return <MermaidBlock code={raw} />
+        if (lang === 'qr') return <QrBlock code={raw} />
         if (lang === 'spese' && parseExpenses(raw)) return <ExpensesBlock code={raw} />
         // A model often writes the chart's data as «json»: it is drawn too when it reads as a chart.
         if (lang === 'grafico' || (lang === 'json' && parseChart(raw))) return <ChartBlock code={raw} />
