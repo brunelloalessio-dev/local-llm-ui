@@ -67,8 +67,22 @@ const BYTES_PER_BILLION = 0.6e9
  * @example estimatedBytes('qwen3:8b') // 4_800_000_000
  */
 export function estimatedBytes(name: string): number | null {
+  return bytesForBillions(billionsIn(name))
+}
+
+/**
+ * The estimated download of a 4-bit model with this many billion parameters.
+ *
+ * @param billions - parameters in billions, or null
+ * @returns bytes, or null when there is no size
+ */
+export function bytesForBillions(billions: number | null): number | null {
+  return billions && billions > 0 ? Math.round(billions * BYTES_PER_BILLION) : null
+}
+
+/** The size in billions of parameters a model name says, or null. */
+function billionsIn(name: string): number | null {
   const found = /(?:^|[:\-_/])(\d+(?:\.\d+)?)([bm])(?=$|[-_:.])/i.exec(name.trim())
   if (!found) return null
-  const billions = Number(found[1]) / (found[2].toLowerCase() === 'm' ? 1000 : 1)
-  return billions > 0 ? Math.round(billions * BYTES_PER_BILLION) : null
+  return Number(found[1]) / (found[2].toLowerCase() === 'm' ? 1000 : 1)
 }

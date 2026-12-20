@@ -7,6 +7,8 @@ import { CloseSheetContext } from '../common/closeSheet'
 import { Sheet } from '../common/Sheet'
 import { ModelDownloadProgress } from './ModelDownloadProgress'
 import { ModelDownloadRow } from './ModelDownloadRow'
+import { ModelHubRow } from './ModelHubRow'
+import { useHubSearch } from './useHubSearch'
 import { useModelDownload } from './useModelDownload'
 
 /**
@@ -26,6 +28,9 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
   const sheet = useModelDownload()
   const [other, setOther] = useState('')
   const [problem, setProblem] = useState('')
+  const [hubQuery, setHubQuery] = useState('')
+  const hub = useHubSearch(hubQuery)
+  const searching = hub.state !== 'idle' && hub.state !== 'offline'
   // Only a download started here shows its progress: an older one of the first start stays out.
   const [started, setStarted] = useState('')
   const suggested = sheet.state?.consigliato.nome ?? ''
@@ -73,8 +78,41 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
               }}
             />
           )}
-          {list.length === 0 && sheet.state && <p className="text-sm text-white/70">{words.allThere}</p>}
-          {list.length > 0 && (
+          {window.lume.preparazione?.cercaModelli && (
+            <div className="space-y-1">
+              <label className="block text-sm text-white" htmlFor="cerca-hub">
+                {words.hubLabel}
+              </label>
+              <input
+                id="cerca-hub"
+                value={hubQuery}
+                onChange={(event) => setHubQuery(event.target.value)}
+                placeholder={words.hubPlaceholder}
+                className="field w-full"
+              />
+              <p className="text-xs text-white/70">{words.hubNote}</p>
+              {hub.state === 'offline' && <p className="text-xs text-red-300">{words.hubOffline}</p>}
+            </div>
+          )}
+          {searching && (
+            <ul className="space-y-2">
+              {hub.state === 'busy' && <li className="text-xs text-white/70">{words.hubBusy}</li>}
+              {hub.state === 'done' && hub.results.length === 0 && (
+                <li className="text-xs text-white/70">{words.hubNone}</li>
+              )}
+              {hub.state === 'done' &&
+                hub.results.map((model) => (
+                  <ModelHubRow
+                    key={model.name}
+                    model={model}
+                    memory={memory}
+                    onDownload={sheet.running ? null : () => begin(model.name)}
+                  />
+                ))}
+            </ul>
+          )}
+          {!searching && list.length === 0 && sheet.state && <p className="text-sm text-white/70">{words.allThere}</p>}
+          {!searching && list.length > 0 && (
             <div className="space-y-2">
               {list[0].name === suggested && <p className="text-xs text-white/70">{words.suggested}</p>}
               <ul className="space-y-2">

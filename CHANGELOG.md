@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Cerca un modello su Hugging Face:** in «Scarica un modello…» un campo cerca i modelli GGUF, con una stima della grandezza e se entrano nella memoria; scaricarli passa da Ollama. Il testo cercato esce dal computer e la finestra lo dice.
+- **Stima sotto il campo libero:** se il nome di un modello dice la grandezza («qwen3:8b»), compare «circa 4,8 GB» con se entra.
+- **Un commento della Chiusura del mese con importi o date nuovi** non viene più aggiunto sotto la tabella.
+
 ## 2.27.0 — 2026-12-20
 
 - **Chat con campi mancanti non fermano più l'avvio:** se in una chat salvata manca un pezzo (messaggi, testo per il modello, titolo), Fioca la ripara e la tiene invece di lasciare la finestra nera. Le voci che non sono chat vengono scartate, le altre restano.

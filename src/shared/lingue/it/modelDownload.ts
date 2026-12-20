@@ -25,6 +25,13 @@ export const modelDownload = {
   otherPlaceholder: 'per esempio llama3.2:3b',
   /** Under the field, once the name says a size. @param size The guess, as `4,8 GB`. @param fit Whether it fits, as a short word or empty. */
   estimate: (size: string, fit: string) => `Dal nome: circa ${size}${fit ? ` · ${fit}` : ''} (è una stima).`,
+  hubLabel: 'Cerca su Hugging Face',
+  hubPlaceholder: 'per esempio qwen3',
+  hubNote: 'La ricerca va su huggingface.co: il testo cercato esce da questo computer.',
+  hubBusy: 'Cerco…',
+  hubNone: 'Nessun risultato.',
+  hubOffline: 'Non riesco a raggiungere Hugging Face. L’elenco consigliato resta qui sotto.',
+  hubSizeUnknown: 'grandezza non nota',
   badName: 'Il nome non va bene: lettere, numeri e . : / - soltanto.',
   /** @param name The model. @param percent How much is downloaded. */
   progress: (name: string, percent: number) => `Scarico «${name}» · ${percent}%`,

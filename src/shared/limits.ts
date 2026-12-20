@@ -531,3 +531,9 @@ export const EXPENSE_AMOUNT_MAX = 1_000_000_000
 
 /** A sheet name in a workbook: spreadsheets refuse a longer one. */
 export const SHEET_NAME_MAX = 31
+
+/** The search of models on Hugging Face: results shown, shortest text searched, longest text sent, wait in milliseconds. */
+export const HUB_RESULTS_MAX = 8
+export const HUB_QUERY_MIN = 3
+export const HUB_QUERY_MAX = 80
+export const HUB_TIMEOUT_MS = 8000

@@ -2,6 +2,7 @@
  * What is needed to get started: Ollama, a model, the Python for web search.
  * ! Checked and fixed only from the window on the computer (see index.ts).
  */
+import { searchHub } from './hubSearch'
 import { quickTrial } from './modelTrial'
 import { app } from 'electron'
 import { execFile } from 'child_process'
@@ -387,6 +388,7 @@ export const SETUP: SetupApi = {
   sceltaFatta: async () => markChosen(),
   trovaServer: findLocalServers,
   modelli: listModels,
+  cercaModelli: (text) => searchHub(String(text)),
   eliminaModello: deleteModel,
   provaStrumenti: (name) => quickTrial(String(name)),
   apriOllama: openOllamaApp

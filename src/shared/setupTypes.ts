@@ -1,4 +1,5 @@
 // The types of the first start and of the model setup, moved out of types.ts.
+import type { HubModel } from './huggingFace'
 import type { FoundServer } from './localServers'
 import type { OllamaStatus } from './types'
 
@@ -66,6 +67,8 @@ export type SetupApi = {
   trovaServer: () => Promise<FoundServer[]>
   /** Models on this disk, for the settings. */
   modelli: () => Promise<ModelList>
+  /** Looks for models on Hugging Face; the text typed is all that leaves this computer. */
+  cercaModelli: (text: string) => Promise<HubModel[]>
   /** Deletes one; refuses the model in use. */
   eliminaModello: (name: string) => Promise<void>
   /** The quick tool trial of an installed model: it loads the model. */
