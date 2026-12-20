@@ -6,6 +6,14 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.23.0',
+      lines: [
+        { icon: 'quick', text: 'Parla con Fioca: parli, risponde a voce e torna ad ascoltarti, a mani libere.' },
+        { icon: 'steps', text: 'Una candela a tutto schermo segue la tua voce e quella di Fioca.' },
+        { icon: 'bell', text: '«In sottofondo» lascia una pallina sopra le altre finestre, da spostare dove vuoi.' }
+      ]
+    },
+    {
       v: '2.22.0',
       lines: [
         { icon: 'search', text: 'Confronta due Word, PDF o testi: la tabella prima/dopo la fa Fioca, non il modello.' },

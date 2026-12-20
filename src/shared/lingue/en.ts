@@ -27,6 +27,7 @@ import { restored } from './en/restored'
 import { projects } from './en/projects'
 import { projectDocuments } from './en/projectDocuments'
 import { quick } from './en/quick'
+import { talk } from './en/talk'
 import { telegram } from './en/telegram'
 import { health } from './en/health'
 import { encryption } from './en/encryption'
@@ -51,6 +52,7 @@ import { casella, allegati, dettatura } from './en/composer'
 export const en: Testi = {
   nome: 'English',
   quick,
+  talk,
   telegram,
   health,
   encryption,

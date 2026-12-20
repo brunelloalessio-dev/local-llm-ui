@@ -23,6 +23,7 @@ import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/
 import { longReplyChat, noteWindowReply } from './longReply'
 import { startAddresses } from './openAddress'
 import { registerOriginals } from './originals'
+import { registerTalkIpc } from './talkBall'
 import {
   app,
   BrowserWindow,
@@ -368,6 +369,7 @@ subscribe((payload) => {
 
 registerOriginals()
 registerQuickIpc()
+registerTalkIpc(() => mainWindow)
 ipcMain.on('quick:open', (_event, chatId: unknown) => {
   hideQuick()
   if (boundedText(chatId, 80) && getConversation(chatId as string)) sendCommand(`apri:${chatId}`)

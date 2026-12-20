@@ -301,7 +301,7 @@ export const LIMITS = {
 }
 
 /** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
-export type Command = 'new-chat' | 'settings' | 'quick-reset' | `apri:${string}` | `ask:${string}`
+export type Command = 'new-chat' | 'settings' | 'quick-reset' | 'talk-stop' | `apri:${string}` | `ask:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).
@@ -391,6 +391,21 @@ export type LumeApi = CardApi &
       size: (height: number) => void
       /** The text copied elsewhere, offered to summarise or translate; empty for none. */
       copied: () => Promise<string>
+    }
+    /** «Talk to Fioca» in the background: the ball above other windows. Only the window of the computer. */
+    talk: {
+      /** Shows the ball and puts the big window away. */
+      background: () => void
+      /** Tells the ball what the voice loop is doing: a phase word and a level from 0 to 1. */
+      state: (phase: string, level: number) => void
+      /** The voice conversation closed: the ball goes away. */
+      ended: () => void
+      /** From the ball: brings the big window back. */
+      back: () => void
+      /** From the ball: stops the conversation. */
+      stop: () => void
+      /** In the ball: what the big window says about the loop. */
+      onState: (callback: (phase: string, level: number) => void) => () => void
     }
     /** Tells the computer that this window asked for less movement, so the menu bar flame stays still. Only the window of the computer. */
     lessMotion?: (on: boolean) => void

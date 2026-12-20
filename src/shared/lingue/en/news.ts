@@ -5,6 +5,17 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.23.0',
+      lines: [
+        { icon: 'quick', text: 'Talk to Fioca: you speak, it answers aloud and goes back to listening, hands free.' },
+        { icon: 'steps', text: 'A full-screen candle follows your voice and Fioca’s.' },
+        {
+          icon: 'bell',
+          text: '“In the background” leaves a small ball above other windows, to move wherever you like.'
+        }
+      ]
+    },
+    {
       v: '2.22.0',
       lines: [
         {

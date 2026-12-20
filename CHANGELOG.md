@@ -2,8 +2,9 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima
+## 2.23.0 — 2026-12-20
 
+- **Parla con Fioca:** il tasto con le onde accanto al microfono apre uno schermo con una candela che segue la voce. Parli, Fioca manda quello che hai detto, risponde e legge la risposta, poi torna ad ascoltarti, a mani libere. «Ferma» chiude. «In sottofondo» lascia una pallina con la candela sopra le altre finestre, che trascini dove vuoi.
 - **«Convertimi 30 gradi» dà subito le letture:** la descrizione dello strumento di conversione dice che «gradi» senza scala le dà tutte, e il modello non chiede più l'unità a parole.
 
 ## 2.22.0 — 2026-12-20

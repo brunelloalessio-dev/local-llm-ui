@@ -26,6 +26,7 @@ import { restored } from './it/restored'
 import { projects } from './it/projects'
 import { projectDocuments } from './it/projectDocuments'
 import { quick } from './it/quick'
+import { talk } from './it/talk'
 import { telegram } from './it/telegram'
 import { health } from './it/health'
 import { encryption } from './it/encryption'
@@ -50,6 +51,7 @@ import { casella, allegati, dettatura } from './it/composer'
 export const it = {
   nome: 'Italiano',
   quick,
+  talk,
   telegram,
   health,
   encryption,

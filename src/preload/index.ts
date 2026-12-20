@@ -45,6 +45,18 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     size: (height: number): void => ipcRenderer.send('quick:size', height),
     copied: (): Promise<string> => ipcRenderer.invoke('quick:copied')
   },
+  talk: {
+    background: (): void => ipcRenderer.send('talk:background'),
+    state: (phase: string, level: number): void => ipcRenderer.send('talk:state', phase, level),
+    ended: (): void => ipcRenderer.send('talk:ended'),
+    back: (): void => ipcRenderer.send('talk:back'),
+    stop: (): void => ipcRenderer.send('talk:stop'),
+    onState: (callback: (phase: string, level: number) => void): (() => void) => {
+      const listener = (_event: unknown, phase: string, level: number) => callback(phase, level)
+      ipcRenderer.on('talk:state', listener)
+      return () => ipcRenderer.removeListener('talk:state', listener)
+    }
+  },
   lessMotion: (on: boolean): void => ipcRenderer.send('appearance:less-motion', on === true),
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),

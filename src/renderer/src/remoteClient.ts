@@ -326,6 +326,15 @@ function phoneMethods(session: Session): Omit<LumeApi, OperationName> {
       // The phone has its own clipboard: there is no small window to offer it in.
       copied: async () => ''
     },
+    // The ball in the background belongs to the computer's window.
+    talk: {
+      background: () => undefined,
+      state: () => undefined,
+      ended: () => undefined,
+      back: () => undefined,
+      stop: () => undefined,
+      onState: () => () => undefined
+    },
     salvaFile: saveArchive,
     exportMarkdown: saveMarkdown,
     // The PDF is printed by the window. The phone never shows the menu line.

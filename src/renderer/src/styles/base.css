@@ -238,3 +238,11 @@ html.rapida #root {
   height: auto;
   background: transparent;
 }
+
+/* The small ball of «Parla con Fioca»: the whole window drags it, the two buttons stay clickable. */
+.talk-ball {
+  -webkit-app-region: drag;
+}
+.talk-ball-buttons button {
+  -webkit-app-region: no-drag;
+}
