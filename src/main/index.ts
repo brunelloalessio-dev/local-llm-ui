@@ -51,6 +51,7 @@ import { startAutomations, type Finished } from './automationRunner'
 import { alsoToTelegram, startTelegram } from './bot/telegramResults'
 import { dockIcon } from './dockIcon'
 import { setAppMenu, trayMenu } from './appMenu'
+import { createMacTray, followWriting } from './trayBreath'
 import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
@@ -254,13 +255,8 @@ function notifyLongReply(event: ChatEvent): void {
 /** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */
 function createTray(): void {
   if (onMac) {
-    // The menu bar icon: a template image, so macOS draws it dark or light by itself.
-    const folder = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'build')
-    const mark = nativeImage.createFromPath(join(folder, 'trayTemplate.png'))
-    if (mark.isEmpty()) return
-    mark.setTemplateImage(true)
-    tray = new Tray(mark)
-    drawMenus()
+    tray = createMacTray()
+    if (tray) drawMenus()
     return
   }
   const file = app.isPackaged ? join(process.resourcesPath, 'icona.png') : join(app.getAppPath(), 'build', 'icon.png')
@@ -365,6 +361,7 @@ handleVoice()
 handleMcp()
 
 subscribe((payload) => {
+  followWriting(payload)
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('chat:event', payload)
   forwardToQuick(payload)
 })

@@ -4,6 +4,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Fiamma che respira (Mac):** mentre Fioca scrive una risposta, la fiamma della candela nella barra dei menu si abbassa e si alza piano; finita la risposta torna ferma.
+- **La candela che si consuma:** accanto a «contesto 42%» una piccola candela si accorcia man mano che il contesto si riempie, e diventa ambra oltre l'80%.
 - **Email salvate:** puoi allegare un file `.eml`: arrivano mittente, destinatari, data, oggetto e il testo (anche con accenti codificati e messaggi HTML). I `.msg` di Outlook non ancora.
 - **Scheda prima della riunione:** un'automazione può partire 5, 15 o 30 minuti prima di ogni evento del Calendario e preparare una scheda di cinque righe cercando nelle tue chat e nei documenti del progetto. Solo sul Mac con il Calendario acceso e un modello che resta qui.
 - **Domande a bottoni:** quando manca un dato e le risposte possibili sono poche, il modello può chiedertelo con una scheda «Domanda» e due-quattro scelte; un tocco (o i tasti 1–4 sul computer) la manda come tuo messaggio. Nelle automazioni sceglie da solo e lo dice; da Telegram elenca le scelte.

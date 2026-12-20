@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { contextParts } from '../../../../shared/context'
 import { useLanguage } from '../../language'
 import { Modal } from '../common/Modal'
+import { CandleMark } from './CandleMark'
 import { useChatChoices, useOpenChat } from './conversation'
 
 /**
@@ -29,6 +30,7 @@ export function ContextFigure({ percent }: { percent: number }) {
         onClick={() => setOpen(true)}
         className="underline decoration-white/30 underline-offset-2 hover:text-white"
       >
+        <CandleMark percent={percent} />
         {labels.contesto(percent)}
       </button>
       {open && parts && (
