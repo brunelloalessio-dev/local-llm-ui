@@ -3,6 +3,10 @@ export const impostazioni = {
   chiudi: 'Chiudi',
   salva: 'Salva',
   nonSalvato: 'Impostazione non salvata. Riprova.',
+  nonSalvatiTitolo: 'Salvare le modifiche?',
+  nonSalvatiTesto: 'Hai scritto in dei campi e non li hai salvati.',
+  nonSalvatiTorna: 'Torna indietro',
+  nonSalvatiScarta: 'Scarta',
   schede: {
     generali: 'Generali',
     modello: 'Modello',

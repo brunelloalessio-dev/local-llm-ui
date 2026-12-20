@@ -5,6 +5,10 @@ export const impostazioni: Testi['impostazioni'] = {
   chiudi: 'Close',
   salva: 'Save',
   nonSalvato: 'Could not save this setting. Try again.',
+  nonSalvatiTitolo: 'Save your changes?',
+  nonSalvatiTesto: 'You typed in some fields and did not save them.',
+  nonSalvatiTorna: 'Go back',
+  nonSalvatiScarta: 'Discard',
   schede: {
     generali: 'General',
     modello: 'Model',

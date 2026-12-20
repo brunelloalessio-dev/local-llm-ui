@@ -6,6 +6,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 - **Interruttori più chiari sul computer:** Web, Ragiona e Piano acceso hanno un pallino ambra accanto al nome, oltre allo sfondo pieno. Le fette della torta nei grafici si distinguono meglio.
 - **Sul telefono il menu ha righe scritte:** Automazioni, Questa settimana, Liste e Le mie istruzioni sono righe con il nome, come sul computer, non più quattro tasti piccoli.
+- **Impostazioni non perde più ciò che scrivi:** se hai scritto in un campo e tocchi «Chiudi» (o Esc, o fuori dalla finestra) senza «Salva», Fioca chiede se salvare, scartare o tornare indietro. Gli interruttori si salvano subito, come prima.
 
 ## 2.24.0 — 2026-12-20
 
