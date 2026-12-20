@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Tabelle ordinabili:** tocchi il nome di una colonna e la tabella di una risposta si ordina (numeri, euro e date per valore); da sei righe una lente la filtra.
 - **Formule:** le formule che il modello scrive (frazioni, radici, equazioni) si vedono scritte bene invece che in codice. I prezzi col dollaro restano testo.
 - **«Chiedi a margine», seconda parte:** **Tieni** trasforma la domanda a margine in una chat vera, col titolo preso dalla domanda, e la apre (in cima, «Apri la chat originale»). Sul telefono e sulle finestre strette la domanda sta in un foglio dal basso e la chat resta lì sotto, invece di sparire. La risposta a margine mostra ricerche, fonti e le schede che chiedono il permesso: prima una lettura del Calendario o dei documenti restava ferma senza la scheda, e le pagine citate non si aprivano.
 

@@ -222,6 +222,10 @@ export const chat = {
   expensesExcel: 'Excel (una scheda per categoria)',
   table: 'Tabella',
   csv: 'CSV',
+  tableFilter: 'Filtra',
+  tableFilterClear: 'Togli il filtro',
+  /** @param shown Rows the filter keeps. @param total Rows of the table. */
+  tableRows: (shown: number, total: number) => `${shown} di ${total} righe`,
   /** The question with buttons the model draws when a fact is missing. */
   choice: {
     title: 'Domanda',

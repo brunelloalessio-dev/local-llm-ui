@@ -197,6 +197,9 @@ export const chat: typeof model = {
   expensesExcel: 'Excel (one sheet per category)',
   table: 'Table',
   csv: 'CSV',
+  tableFilter: 'Filter',
+  tableFilterClear: 'Clear the filter',
+  tableRows: (shown, total) => `${shown} of ${total} rows`,
   choice: {
     title: 'Question',
     chosen: (option) => `You chose: ${option}`,

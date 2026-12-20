@@ -543,3 +543,6 @@ export const ASIDE_QUOTE_MAX = 6000
 
 /** Longest title of a chat, as a rename trims it. */
 export const CHAT_TITLE_MAX = 80
+
+/** Rows from which a table in an answer offers a filter: fewer are read at a glance. */
+export const TABLE_FILTER_ROWS_MIN = 6

@@ -61,3 +61,27 @@
   overflow-y: hidden;
   padding-block: 0.25rem;
 }
+
+/* A heading of a table that sorts it: the whole cell is the button, the arrow follows the text. */
+.markdown .table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.markdown .table-sort-idle {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.markdown .table-sort:hover .table-sort-idle,
+.markdown .table-sort:focus-visible .table-sort-idle {
+  opacity: 0.7;
+}
+/* A finger cannot hover: the arrows stay, small, so the heading says it can be tapped. */
+@media (hover: none) {
+  .markdown .table-sort-idle {
+    opacity: 0.7;
+  }
+}
