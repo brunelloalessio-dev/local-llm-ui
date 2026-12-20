@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stops a push that GitHub's «Controlli» would turn red: runs the same checks first.
+# To push anyway (for example to share work in progress): SKIP_CONTROLLA=1 git push
+[ -n "$SKIP_CONTROLLA" ] && exit 0
+echo "pre-push: npm run controlla (SKIP_CONTROLLA=1 to skip)"
+npm run controlla --silent || {
+  echo "pre-push: the checks failed, nothing was pushed."
+  exit 1
+}

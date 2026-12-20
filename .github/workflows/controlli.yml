@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch makes the older run pointless: it is stopped, so runs do not pile up
+# (five commits in a row used to keep fifteen machines busy for twenty minutes).
+concurrency:
+  group: controlli-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   controlla:
     strategy:

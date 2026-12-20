@@ -22,6 +22,8 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Bozza di release con il dmg di qui, prima del tag | `npm run draft` |
 | Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
+Un hook (`.githooks/pre-push`, attivo con `git config core.hooksPath .githooks`) lancia `npm run controlla` prima di ogni push e lo ferma se è rosso; per saltarlo `SKIP_CONTROLLA=1 git push`. Un commit a metà lavoro rosso non va mandato: i rossi di GitHub del 20/12 erano un `import` inutile rimasto in otto push di fila.
+
 Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.
 
 **Il push e le release si fanno con `sera`:** da lunedì a venerdì prima delle 18:00 l'agente committa soltanto, senza `git push` né tag né release (e a fine chat lo dice), salvo che Alessio chieda di pubblicare subito. Poi si pubblica con il comando `sera`, che a qualsiasi ora data i commit non ancora pubblicati di un giorno feriale (dalle 9 in poi) nella notte prima del push, tra le 23:15 del giorno prima e le 02:45 del giorno stesso, in ordine e mai nel futuro; i commit del weekend restano come sono. `sera -n` mostra le date senza cambiare niente. Tutto questo vale solo per il repository pubblico: **il piano si committa e si manda appena è pronto, a qualsiasi ora.**
