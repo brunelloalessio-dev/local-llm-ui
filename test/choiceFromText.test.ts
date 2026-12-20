@@ -34,3 +34,12 @@ test('a question ending with «:» counts when every item asks, as gemma4 wrote 
   // «:» with items that do not ask is a plain list.
   assert.equal(choiceFromText('Ecco i passi:\n- primo\n- secondo'), null)
 })
+
+test('a question with a line ending in «:» between it and the list keeps the question', () => {
+  const found = choiceFromText(
+    'In che unità di misura vuoi convertire 30 gradi?\n\nPer poterti aiutare, ho bisogno di sapere se ti riferisci a:\n\n* Temperatura (es. da Celsius a Fahrenheit o Kelvin)\n* Angoli (es. da gradi a radianti)'
+  )
+  assert.equal(found?.choice.question, 'In che unità di misura vuoi convertire 30 gradi?')
+  assert.equal(found?.choice.options.length, 2)
+  assert.equal(found?.rest, '')
+})

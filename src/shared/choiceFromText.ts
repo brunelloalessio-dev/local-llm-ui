@@ -18,6 +18,22 @@ const cleanItem = (text: string): string =>
     .trim()
 
 /**
+ * The last line with text before a line.
+ *
+ * @param lines - the answer, line by line
+ * @param from - the line to look above
+ * @returns its index, or -1 when there is none
+ */
+function lineBefore(lines: string[], from: number): number {
+  let at = from - 1
+  while (at >= 0 && !lines[at].trim()) at--
+  return at
+}
+
+/** The text of a line without bold marks, or empty when there is no such line. */
+const textOf = (lines: string[], at: number): string => (at >= 0 ? lines[at].replace(/\*\*|__/g, '').trim() : '')
+
+/**
  * Finds the question with choices at the end of an answer.
  *
  * @param text - the whole answer of the model
@@ -31,12 +47,20 @@ export function choiceFromText(text: string): { choice: ChoiceQuestion; rest: st
   const count = lines.length - start
   if (count < CHOICE_OPTIONS_MIN || count > CHOICE_OPTIONS_MAX) return null
   // The line just before the list (a blank line may sit between) is the question.
-  let at = start - 1
-  while (at >= 0 && !lines[at].trim()) at--
-  const question = at >= 0 ? lines[at].replace(/\*\*|__/g, '').trim() : ''
+  let at = lineBefore(lines, start)
+  let question = textOf(lines, at)
   const raw = lines.slice(start).map((line) => (ITEM.exec(line)?.[1] ?? '').trim())
   // * Also «Vuoi convertirli in:» followed by «Fahrenheit?», «Kelvin?»: the question mark moved to the items.
-  const asked = question.endsWith('?') || (question.endsWith(':') && raw.every((item) => item.endsWith('?')))
+  const itemsAsk = raw.every((item) => item.endsWith('?'))
+  // * And «In che unità?» then «Ho bisogno di sapere se ti riferisci a:» then the list: the question is above.
+  if (question.endsWith(':') && !itemsAsk) {
+    const above = lineBefore(lines, at)
+    if (textOf(lines, above).endsWith('?') && !ITEM.test(lines[above] ?? '')) {
+      at = above
+      question = textOf(lines, at)
+    }
+  }
+  const asked = question.endsWith('?') || (question.endsWith(':') && itemsAsk)
   if (!asked || question.length > CHOICE_QUESTION_MAX || ITEM.test(lines[at])) return null
   const options = raw.map((item) => cleanItem(item.replace(/\?\s*$/, '')))
   if (options.some((option) => !option || option.length > CHOICE_OPTION_MAX || option.split(/\s+/).length > 8))
