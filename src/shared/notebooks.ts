@@ -92,6 +92,22 @@ export function projectModel(settings: Pick<Settings, 'quaderni' | 'defaultModel
   return settings.quaderni.find((notebook) => notebook.id === projectId)?.model || settings.defaultModel
 }
 
+/**
+ * The model an automation really answers with: its own, else its project's, else the usual one.
+ * A deleted project counts as the base one.
+ *
+ * @param settings - the projects, the base project and the model of new chats
+ * @param automation - the model and project chosen for it
+ * @returns the model name
+ */
+export function automationModel(
+  settings: Pick<Settings, 'quaderni' | 'defaultModel' | 'quadernoId'>,
+  automation: { model?: string; quadernoId: string }
+): string {
+  const known = settings.quaderni.some((notebook) => notebook.id === automation.quadernoId)
+  return automation.model || projectModel(settings, known ? automation.quadernoId : settings.quadernoId)
+}
+
 /** The projects shown as folders: all but the base one. */
 export function projectsOf(notebooks: Notebook[]): Notebook[] {
   const base = baseNotebook(notebooks)
