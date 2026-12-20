@@ -44,6 +44,9 @@ test('the arguments are checked only on a call', () => {
  */
 const NOT_ASKED = ['passo_fatto', 'scrivi_piano']
 
+/** Offered only with two spreadsheets attached to the chat, which the trial chats do not have. */
+const NEEDS_FILES = ['confronta_fogli']
+
 const ELSEWHERE_MISSING = process.platform === 'darwin' ? [] : ['proponi_promemoria']
 
 test('every right answer of the trial is a tool the app offers, in the chat the question is asked in', () => {
@@ -115,7 +118,8 @@ test('each example names a real tool, never repeats a question of the trial, and
   const work = trialSetup(getSettings(), 'm', 'work')
   const names = [...tools, ...replyTools(work.live, work.settings)].map((tool) => tool.function.name)
   for (const [name, example] of Object.entries(TOOL_EXAMPLES)) {
-    if (!ELSEWHERE_MISSING.includes(name)) assert.ok(names.includes(name), `${name} is not offered`)
+    if (!ELSEWHERE_MISSING.includes(name) && !NEEDS_FILES.includes(name))
+      assert.ok(names.includes(name), `${name} is not offered`)
     for (const item of TRIAL_CASES) assert.ok(!example.includes(item.question), `${name} repeats «${item.question}»`)
     // A call written as `meteo({…})` is copied by the model into a tool named «meteo(», which Ollama refuses.
     assert.ok(!/[a-z_]\s*\(\s*\{/.test(example), `${name} writes its call with brackets`)
