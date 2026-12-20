@@ -1,7 +1,7 @@
 import type { ChartPoint } from '../../../../shared/chart'
 
-/** The shades of the accent used for the slices, from the strongest. */
-const SHADES = [1, 0.75, 0.55, 0.4, 0.28, 0.2]
+/** The shades of the accent used for the slices. Neighbours differ a lot and none fades into the background. */
+const SHADES = [1, 0.6, 0.82, 0.5, 0.7, 0.4]
 
 /**
  * A ring cut in slices, with a row for each slice: the name, the number and its share. Past six slices the
@@ -33,7 +33,7 @@ export function ChartPie({ points, format }: { points: ChartPoint[]; format: (va
               fill="none"
               stroke="currentColor"
               strokeWidth="5"
-              strokeDasharray={`${share} ${100 - share}`}
+              strokeDasharray={`${Math.max(share - 0.8, 0.2)} ${100 - Math.max(share - 0.8, 0.2)}`}
               strokeDashoffset={25 - starts[index]}
               opacity={SHADES[index % SHADES.length]}
             />
