@@ -28,23 +28,6 @@ export function markPassage(name: string, range: Range | null): void {
 }
 
 /**
- * Where a mark is on the screen, to put the buttons under it.
- *
- * @param name - the mark
- * @returns the box of its last line, or null if there is no mark or it is not on the page
- */
-export function markBox(name: string): DOMRect | null {
-  const mark = registry()?.get(name)
-  if (!mark) return null
-  for (const range of mark) {
-    const lines = (range as Range).getClientRects()
-    const last = lines[lines.length - 1]
-    if (last && last.width > 0) return last
-  }
-  return null
-}
-
-/**
  * Finds text as the screen shows it inside an element, whitespace counted as one space.
  *
  * @param root - where to look
