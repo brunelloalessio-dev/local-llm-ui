@@ -42,7 +42,9 @@ export function AutomationRow({
     : saved.attiva && saved.waitingCharger
       ? texts.waitingCharger
       : saved.attiva
-        ? `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
+        ? saved.beforeEvent
+          ? texts.beforeEventLine(saved.beforeEvent)
+          : `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
         : texts.off
   return (
     <li

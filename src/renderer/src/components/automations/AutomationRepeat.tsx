@@ -14,7 +14,7 @@ import { useAutomationSheetState } from './automationSheet'
  */
 export function AutomationRepeat() {
   const { draft, texts, update } = useAutomationSheetState()
-  if (!draft) return null
+  if (!draft || draft.beforeEvent) return null
   const monthDay = draft.monthDay
   const monthly = monthDay !== undefined
   const choices: [boolean, string][] = [

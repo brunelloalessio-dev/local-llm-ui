@@ -9,6 +9,8 @@ import {
   AUTOMATION_PROMPT_MAX,
   FOLDER_PATH_MAX,
   MAX_AUTOMATIONS,
+  EVENTS_DONE_MAX,
+  EVENT_LEAD_MINUTES,
   NAME_MAX,
   PROCEDURE_ID_MAX
 } from './limits'
@@ -60,10 +62,22 @@ export type Automation = {
   log?: RunRecord[]
   /** The notes as they were before the last change, so that one step can be undone. Kept by the computer. */
   notesBefore?: string
+  /**
+   * Starts this many minutes before each timed event of the Calendar instead of at `ora`. Missing: at `ora`.
+   * ! Read only from the Mac's Calendar (or the private address), and never with the web on.
+   */
+  beforeEvent?: number
+  /** The events already prepared for (`start|title`), newest last. Kept by the computer. */
+  eventsDone?: string[]
 }
 
 /** An automation that is due, with the time it was meant to start. */
-export type DueRun = { automazione: Automation; previsto: Date }
+export type DueRun = {
+  automazione: Automation
+  previsto: Date
+  /** Only for an automation that starts before an event: the event it is for. */
+  event?: { title: string; start: string; location?: string }
+}
 
 /** An automation before it is saved: the computer adds `dal` and `esito`. */
 export type ReadyAutomation = Omit<Automation, 'dal' | 'esito'>
@@ -84,7 +98,8 @@ const DIGEST_NAME = 'Digest del mattino'
  */
 export function dueTime(automation: Automation, now: Date): Date | null {
   const { attiva: active, ora: time, giorni: days, dal: since, esito: outcome, monthDay } = automation
-  if (!active || !VALID_TIME.test(time)) return null
+  // One that starts before an event has no time of its own: `nextEventRun` finds its moment.
+  if (!active || automation.beforeEvent || !VALID_TIME.test(time)) return null
   // Yesterday is checked too: the 23:00 one can still run after midnight.
   for (const back of [0, 1]) {
     const day = new Date(now)
@@ -156,6 +171,7 @@ export function repeatLabel(days: number[], texts: AutomationTexts, monthDay?: M
 export function nextRunLabel(automation: Automation, now: Date, texts: AutomationTexts): string {
   const { attiva: active, ora: time, giorni: days, esito: outcome, monthDay } = automation
   if (!active) return texts.off
+  if (automation.beforeEvent) return texts.beforeEventNext
   if (dueTime(automation, now)) return texts.asap
   // A monthly one may be up to two months away: today's one done, next month's day still to come.
   const horizon = monthDay === undefined ? 7 : 62
@@ -235,15 +251,25 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     (previous.attiva || !next.attiva) &&
     previous.ora === next.ora &&
     String(previous.giorni) === String(next.giorni) &&
-    previous.monthDay === next.monthDay
+    previous.monthDay === next.monthDay &&
+    previous.beforeEvent === next.beforeEvent
   const sameFolder = previous?.folder === next.folder
-  const { folderSeen: _writer, notesBefore: _before, answerSignature: _signature, log: _log, ...rest } = next
+  const {
+    folderSeen: _writer,
+    eventsDone: _done,
+    notesBefore: _before,
+    answerSignature: _signature,
+    log: _log,
+    ...rest
+  } = next
   const notes = next.notes ?? ''
   const wasNotes = previous?.notes ?? ''
   return {
     ...rest,
     dal: sameSchedule ? previous.dal : now.getTime(),
     esito: previous?.esito,
+    // The computer's list stays even when the schedule restarts: an event is never prepared for twice.
+    ...(previous?.eventsDone?.length ? { eventsDone: previous.eventsDone } : {}),
     // The history is the computer's: whoever writes the automation cannot change it.
     ...(previous?.log?.length ? { log: previous.log } : {}),
     // The step back is the computer's: a change of the notes keeps what they said before.
@@ -310,6 +336,17 @@ export function normalizeAutomation(value: unknown): Automation | null {
     ...(trimmedText(row.folder, FOLDER_PATH_MAX) ? { folder: trimmedText(row.folder, FOLDER_PATH_MAX) } : {}),
     ...(isMonthDay(row.monthDay) ? { monthDay: row.monthDay } : {}),
     ...(readRunLog(row.log).length ? { log: readRunLog(row.log) } : {}),
+    ...(EVENT_LEAD_MINUTES.some((minutes) => minutes === row.beforeEvent)
+      ? { beforeEvent: row.beforeEvent as number }
+      : {}),
+    ...(Array.isArray(row.eventsDone) && row.eventsDone.length
+      ? {
+          eventsDone: row.eventsDone
+            .map((key) => trimmedText(key, 300))
+            .filter(Boolean)
+            .slice(-EVENTS_DONE_MAX)
+        }
+      : {}),
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
     ...(row.waitingCharger === true ? { waitingCharger: true } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),

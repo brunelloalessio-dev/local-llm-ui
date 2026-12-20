@@ -46,14 +46,16 @@ export function AutomationChoices() {
           />
         </ChoiceField>
       )}
-      <label className="flex items-center gap-2 text-white">
-        <input
-          type="checkbox"
-          checked={draft.webSearch}
-          onChange={(event) => update('webSearch', event.target.checked)}
-        />
-        {texts.web}
-      </label>
+      {!draft.beforeEvent && (
+        <label className="flex items-center gap-2 text-white">
+          <input
+            type="checkbox"
+            checked={draft.webSearch}
+            onChange={(event) => update('webSearch', event.target.checked)}
+          />
+          {texts.web}
+        </label>
+      )}
     </>
   )
 }

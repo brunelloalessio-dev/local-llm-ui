@@ -1,3 +1,4 @@
+import { withEventDone } from '../../shared/eventAutomation'
 import { baseNotebook } from '../../shared/notebooks'
 import type { RunOutcome } from '../../shared/digest'
 import {
@@ -187,5 +188,20 @@ export function recordWaiting(id: string, waiting: boolean): void {
  */
 export function recordOutcome(id: string, outcome: RunOutcome): void {
   setAutomations(getAutomations().map((item) => (item.id === id ? { ...item, esito: outcome } : item)))
+  persist()
+}
+
+/**
+ * Writes down that the card for an event was started, so it is not made again for the same one.
+ *
+ * @param id - which automation
+ * @param key - the event, from `eventKey`
+ */
+export function recordEventDone(id: string, key: string): void {
+  setAutomations(
+    getAutomations().map((item) =>
+      item.id === id ? { ...item, eventsDone: withEventDone(item.eventsDone, key) } : item
+    )
+  )
   persist()
 }

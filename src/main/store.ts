@@ -28,6 +28,7 @@ export {
   deleteAutomation,
   getAutomations,
   saveAutomation,
+  recordEventDone,
   recordOutcome,
   recordWaiting,
   recordFolderSeen,

@@ -31,15 +31,17 @@ export function AutomationFields() {
           className="field resize-y"
         />
       </label>
-      <label className="block">
-        <span className="mb-1 block text-xs text-white/70">{texts.time}</span>
-        <input
-          type="time"
-          value={draft.ora}
-          onChange={(event) => update('ora', event.target.value)}
-          className="field w-32"
-        />
-      </label>
+      {!draft.beforeEvent && (
+        <label className="block">
+          <span className="mb-1 block text-xs text-white/70">{texts.time}</span>
+          <input
+            type="time"
+            value={draft.ora}
+            onChange={(event) => update('ora', event.target.value)}
+            className="field w-32"
+          />
+        </label>
+      )}
     </>
   )
 }

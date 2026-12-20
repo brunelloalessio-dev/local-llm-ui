@@ -93,6 +93,10 @@ export const AUTOMATION_RUN_MAX_MS = 45 * 60_000
 
 /** How long before an automation its model is loaded, in milliseconds: the check runs once a minute. */
 export const AUTOMATION_WARM_AHEAD_MS = 2 * 60_000
+/** How many minutes before a Calendar event an automation can start. */
+export const EVENT_LEAD_MINUTES = [5, 15, 30] as const
+/** How many events an automation remembers having prepared a card for. */
+export const EVENTS_DONE_MAX = 40
 /** Longest wait for a model loaded while a message is written: a big one takes a minute or two. */
 export const MODEL_WARM_TIMEOUT_MS = 3 * 60_000
 

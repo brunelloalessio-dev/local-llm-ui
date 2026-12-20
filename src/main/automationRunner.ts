@@ -12,7 +12,8 @@ import {
   chatTitle,
   shouldAnnounce,
   shownRequest,
-  type Automation
+  type Automation,
+  type DueRun
 } from '../shared/automations'
 import { localDay, hasAttemptsLeft } from '../shared/digest'
 import { baseNotebook } from '../shared/notebooks'
@@ -39,11 +40,14 @@ import {
   recordWaiting,
   recordRun,
   recordFolderSeen,
+  recordEventDone,
   noteExpiringChats
 } from './store'
 import { computerTexts } from './language'
 import { shouldWaitForCharger } from '../shared/battery'
 import { readBattery } from './battery'
+import { upcomingEventRun } from './eventAutomation'
+import { eventKey } from '../shared/eventAutomation'
 import { commentOnTable, isMonthClose, saveMonthClose, tableFor } from './monthCloseRun'
 
 /** The automation just prepared, for whoever has to notify. */
@@ -67,7 +71,7 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   chat.title = chatTitle(automation, now, computerTexts().automations)
   chat.mode = automation.mode
   // The files must not leave in a search: with a folder the web stays off.
-  chat.webSearch = automation.webSearch && !automation.folder
+  chat.webSearch = automation.webSearch && !automation.folder && !automation.beforeEvent
   chat.automatic = true
   chat.automationId = automation.id
   return chat
@@ -79,21 +83,33 @@ function prepareChat(automation: Automation, now: Date): Conversation {
  * @param automation - its request, mode and web setting
  * @param chat - where to write
  * @param folderText - the new files of the watched folder, sent along as a document
+ * @param event - the Calendar event it starts for, told after the request
  * @returns resolves when the reply is over
  */
-function writeAnswer(automation: Automation, chat: Conversation, folderText?: string): Promise<void> {
+function writeAnswer(
+  automation: Automation,
+  chat: Conversation,
+  folderText?: string,
+  event?: DueRun['event']
+): Promise<void> {
   return startChat(
     publish,
     {
       conversationId: chat.id,
       userId: crypto.randomUUID(),
       assistantId: crypto.randomUUID(),
-      text: shownRequest(automation, computerTexts().automations),
+      // ! The title comes from an invitation: it goes in the message, never in the system prompt.
+      text: [
+        shownRequest(automation, computerTexts().automations),
+        event && computerTexts().automations.eventMessage(event.title, event.start, event.location)
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
       ...(folderText && automation.folder ? { documento: folderDocument(automation.folder, folderText) } : {}),
       mode: automation.mode,
       ...(automation.procedureId ? { procedureId: automation.procedureId } : {}),
       model: chat.model,
-      webSearch: automation.webSearch && !automation.folder
+      webSearch: automation.webSearch && !automation.folder && !automation.beforeEvent
     },
     {
       automatico: true,
@@ -114,9 +130,15 @@ function writeAnswer(automation: Automation, chat: Conversation, folderText?: st
  * @param automation - its request, mode and web setting
  * @param chat - where to write
  * @param folderText - the new files of the watched folder
+ * @param event - the Calendar event it starts for
  * @returns resolves when the reply is over
  */
-async function writeWithinTime(automation: Automation, chat: Conversation, folderText?: string): Promise<void> {
+async function writeWithinTime(
+  automation: Automation,
+  chat: Conversation,
+  folderText?: string,
+  event?: DueRun['event']
+): Promise<void> {
   const timer = setTimeout(() => {
     // Only this automation's own reply: not a summary or another answer started meanwhile.
     if (replyInProgress()?.conversationId !== chat.id) return
@@ -124,7 +146,7 @@ async function writeWithinTime(automation: Automation, chat: Conversation, folde
     stopChat()
   }, AUTOMATION_RUN_MAX_MS)
   try {
-    await writeAnswer(automation, chat, folderText)
+    await writeAnswer(automation, chat, folderText, event)
   } finally {
     clearTimeout(timer)
   }
@@ -247,7 +269,9 @@ export async function checkAutomations(
   now = new Date(),
   onFinished: (finished: Finished) => void = () => {}
 ): Promise<void> {
-  if (working || replyInProgress() || !nextDueRun(scheduled(), now)) return
+  if (working || replyInProgress()) return
+  const byEvent = scheduled().some((item) => item.attiva && item.beforeEvent)
+  if (!byEvent && !nextDueRun(scheduled(), now)) return
   working = true
   let keepAwake: number | undefined
   try {
@@ -255,7 +279,10 @@ export async function checkAutomations(
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.
     let queue = scheduled()
-    let due = nextDueRun(queue, now)
+    // The oldest appointment first; an event about to begin when no time is waiting.
+    let eventRun = byEvent ? await upcomingEventRun(queue, now) : null
+    let due = nextDueRun(queue, now) ?? eventRun
+    if (replyInProgress()) return
     // On a low battery a heavy one is only put off, not counted as an attempt: it runs at the next round
     // with the charger in. The ones behind it in the queue are not held back with it.
     const battery = due ? await readBattery() : null
@@ -268,10 +295,13 @@ export async function checkAutomations(
       if (!waiting) break
       const skipped = due.automazione.id
       queue = queue.filter((item) => item.id !== skipped)
-      due = nextDueRun(queue, now)
+      if (eventRun?.automazione.id === skipped) eventRun = null
+      due = nextDueRun(queue, now) ?? eventRun
     }
     if (!due) return
-    const { automazione: automation, previsto: planned } = due
+    const { automazione: automation, previsto: planned, event } = due
+    // Once per event: written before the reply, so a failure does not make a card every minute.
+    if (event) recordEventDone(automation.id, eventKey(event))
     keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
 
     const fresh = await newFolderText(automation, automation.folderSeen ?? automation.dal).catch((error) => {
@@ -299,12 +329,12 @@ export async function checkAutomations(
       const table = tableFor(automation, now)
       saveMonthClose(chat, automation, table, now)
       await commentOnTable(chat.id, chat.model, table)
-    } else await writeWithinTime(automation, chat, fresh?.text)
+    } else await writeWithinTime(automation, chat, fresh?.text, event)
 
     const written = getConversation(chat.id)
     const answer = written?.messages.at(-1)
     // A chat deleted while writing leaves no line: whoever removed it wanted it gone.
-    const retrying = Boolean(written && !(answer && !answer.error) && hasAttemptsLeft(attempt.tentativi))
+    const retrying = Boolean(written && !(answer && !answer.error) && !event && hasAttemptsLeft(attempt.tentativi))
     if (written)
       logRun(automation.id, startedAt, Boolean(answer?.error), retrying ? undefined : chat.id, answer?.content)
     // Deleted while writing: whoever removed it does not want it again in a quarter of an hour.
@@ -318,7 +348,7 @@ export async function checkAutomations(
         // ! The old fingerprint is the one in `automation`, read before this run.
         if (shouldAnnounce(automation, signature)) onFinished({ automazione: automation, chatId: chat.id })
       }
-    } else if (hasAttemptsLeft(attempt.tentativi)) {
+    } else if (!event && hasAttemptsLeft(attempt.tentativi)) {
       // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)
       publish({ type: 'risincronizza' })
