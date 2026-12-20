@@ -1,7 +1,8 @@
 import { ASIDE_QUOTE_MAX } from '../shared/limits'
+import { keptTitle } from '../shared/sideChat'
 import { cutText } from '../shared/validate'
 import { computerTexts } from './language'
-import { createConversation, deleteConversation, getConversation, getState, saveConversation } from './store'
+import { createConversation, deleteConversation, getConversation, getState, saveConversation, setActive } from './store'
 
 /**
  * Opens a temporary chat to ask something about one answer without touching the chat it is in. The new
@@ -59,4 +60,22 @@ export function isPanelChat(id: string): boolean {
   const state = getState()
   const chat = state.conversations.find((item) => item.id === id)
   return Boolean(chat?.temporary && chat.continuedFrom && state.activeId !== id)
+}
+
+/**
+ * Keeps a side chat: it becomes an ordinary chat, saved like the others, titled by its first question,
+ * and it opens. It still says which chat it came from, so the original is one click away and stays as it was.
+ *
+ * @param id - the side chat
+ * @returns false when it is not a side chat or nothing was asked in it yet
+ */
+export function keepSideChat(id: string): boolean {
+  const chat = getConversation(id)
+  if (!chat?.temporary || !chat.continuedFrom) return false
+  if (!chat.messages.some((message) => message.role === 'user')) return false
+  delete chat.temporary
+  chat.title = keptTitle(chat)
+  saveConversation(chat)
+  setActive(chat.id)
+  return true
 }

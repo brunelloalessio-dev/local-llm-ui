@@ -163,8 +163,9 @@ export const chat: typeof model = {
     send: 'Send',
     stop: 'Stop',
     close: 'Close',
+    keep: 'Keep',
     waiting: 'Waiting for the chat to finish answering.',
-    note: 'It stays only here: closing it throws it away and the chat is unchanged.'
+    note: 'It stays only here: closing it throws it away and the chat is unchanged. «Keep» makes it a chat.'
   },
   continuedTitle: (title) => `${title} · continued`,
   saveAsProcedure: 'Save as a procedure',

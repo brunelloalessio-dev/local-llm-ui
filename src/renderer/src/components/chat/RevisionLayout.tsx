@@ -3,6 +3,7 @@ import { ComparePanel } from './ComparePanel'
 import { DecisionsPanel } from './DecisionsPanel'
 import { ReadingSheet } from './ReadingSheet'
 import { SidePanel } from './SidePanel'
+import { SideSheet } from './SideSheet'
 import { RevisionPanel } from './RevisionPanel'
 import { RevisionPanelContext } from './revisionOpen'
 
@@ -23,6 +24,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
         <DecisionsPanel />
         <ComparePanel />
         <SidePanel />
+        <SideSheet />
         <ReadingSheet />
       </div>
     </RevisionPanelContext.Provider>

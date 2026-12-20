@@ -346,6 +346,8 @@ export type LumeApi = CardApi &
     chiediAMargine: (id: string, messageId: string) => Promise<PersistedState>
     /** The same, in a panel beside the chat: the original stays open and the new chat is only a temporary one next to it. */
     apriMargine: (id: string, messageId: string) => Promise<PersistedState>
+    /** Keeps a side chat: it becomes an ordinary chat, titled by its first question, and opens. */
+    tieniMargine: (id: string) => Promise<PersistedState>
     rewindLastTurn: (id: string) => Promise<RewindResult>
     compattaChat: (id: string) => Promise<CompactResult>
     /** Draws «What I decided so far» from the chat with its model and saves it on the chat. */

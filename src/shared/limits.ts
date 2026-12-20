@@ -540,3 +540,6 @@ export const HUB_TIMEOUT_MS = 8000
 
 /** Longest part of an answer carried into a side question: the model reads all of it as context. */
 export const ASIDE_QUOTE_MAX = 6000
+
+/** Longest title of a chat, as a rename trims it. */
+export const CHAT_TITLE_MAX = 80

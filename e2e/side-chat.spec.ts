@@ -1,27 +1,59 @@
 // «Chiedi a margine»: a question about one answer opens a temporary chat and leaves the original alone.
 import { expect, SEEDED_TITLE, test } from './app'
 
-test('on a narrow window asking on the side opens a temporary chat, and the original keeps its messages', async ({
+test('on a narrow window asking on the side opens a sheet over the chat, and the original keeps its messages', async ({
   fioca
 }) => {
   const { window, ollama } = fioca
   await window.setViewportSize({ width: 700, height: 760 })
   await expect(window.locator('#messaggio')).toBeEnabled()
+  const before = await window.locator('.msg-in').count()
   await window.getByRole('button', { name: 'Altro' }).last().click()
   await window.getByRole('menuitem', { name: 'Questa chat' }).click()
   await window.getByRole('menuitem', { name: 'Chiedi a margine' }).click()
-  await expect(window.getByText(`Continua da «${SEEDED_TITLE}»`)).toBeVisible()
+  const sheet = window.getByRole('dialog', { name: 'A margine' })
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByText('Una lente raccoglie la luce')).toBeVisible()
+  // Nothing asked yet: nothing to keep.
+  await expect(sheet.getByRole('button', { name: 'Tieni' })).toHaveCount(0)
   ollama.replies.push('Una lente piega i raggi.')
-  const box = window.getByRole('textbox', { name: 'Messaggio' })
+  const box = sheet.getByRole('textbox', { name: 'Domanda a margine' })
   await box.fill('Che vuol dire lente?')
   await box.press('Enter')
-  await expect(window.getByText('Una lente piega i raggi.')).toBeVisible()
+  await expect(sheet.getByText('Una lente piega i raggi.')).toBeVisible()
   // The model got the quoted answer as context.
   expect(ollama.contexts.at(-1)).toContain('Una lente raccoglie la luce')
-  // Back in the original, the side question is not there.
-  await window.getByRole('button', { name: 'Apri la chat originale' }).click()
+  await sheet.getByRole('button', { name: 'Chiudi' }).click()
+  await expect(sheet).toHaveCount(0)
   await expect(window.getByText('Che vuol dire lente?')).toHaveCount(0)
+  await expect(window.locator('.msg-in')).toHaveCount(before)
+  await expect(window.getByText(SEEDED_TITLE).first()).toBeVisible()
+})
+
+test('«Keep» turns the side question into a chat of its own, titled by the question, and opens it', async ({
+  fioca
+}) => {
+  const { window, ollama } = fioca
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Altro' }).last().click()
+  await window.getByRole('menuitem', { name: 'Questa chat' }).click()
+  await window.getByRole('menuitem', { name: 'Chiedi a margine' }).click()
+  const panel = window.getByRole('complementary', { name: 'A margine' })
+  ollama.replies.push('Una lente piega i raggi.')
+  const box = panel.getByRole('textbox', { name: 'Domanda a margine' })
+  await box.fill('Che vuol dire lente?')
+  await box.press('Enter')
+  await expect(panel.getByText('Una lente piega i raggi.')).toBeVisible()
+  await panel.getByRole('button', { name: 'Tieni' }).click()
+  await expect(panel).toHaveCount(0)
+  // The kept chat is open, in the list with the question as its title, and leads back to the original.
+  await expect(window.getByText('Una lente piega i raggi.')).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Apri la chat originale' })).toBeVisible()
+  await expect(window.getByRole('navigation').getByText('Che vuol dire lente?')).toBeVisible()
+  await window.getByRole('button', { name: 'Apri la chat originale' }).click()
   await expect(window.getByText('Una lente raccoglie la luce').first()).toBeVisible()
+  await expect(window.getByText('Che vuol dire lente?')).toHaveCount(1)
 })
 
 test('on a wide window the question goes in a panel beside the chat, which stays as it was', async ({ fioca }) => {
@@ -64,4 +96,30 @@ test('on a wide window the question goes in a panel beside the chat, which stays
   await expect(window.locator('.msg-in')).toHaveCount(afterMain)
   // The title of the chat is the one it had.
   await expect(window.getByText(SEEDED_TITLE).first()).toBeVisible()
+})
+
+test.describe('with a project document', () => {
+  test.use({
+    extra: {
+      projectDocuments: [{ name: 'Polizza.pdf', text: '[pagina 1]\nCondizioni.\n\n[pagina 2]\nIl faro è assicurato.' }]
+    }
+  })
+
+  test('the side answer shows the work, and its page cites the document the search found', async ({ fioca }) => {
+    const { window, ollama } = fioca
+    await window.setViewportSize({ width: 1200, height: 800 })
+    await expect(window.locator('#messaggio')).toBeEnabled()
+    await window.getByRole('button', { name: 'Altro' }).last().click()
+    await window.getByRole('menuitem', { name: 'Questa chat' }).click()
+    await window.getByRole('menuitem', { name: 'Chiedi a margine' }).click()
+    const panel = window.getByRole('complementary', { name: 'A margine' })
+    ollama.replies.push({ tool: 'cerca_documenti', args: { query: 'faro assicurato' } })
+    ollama.replies.push('Sì, è assicurato [pagina 2].')
+    const box = panel.getByRole('textbox', { name: 'Domanda a margine' })
+    await box.fill('Il faro è assicurato?')
+    await box.press('Enter')
+    await panel.getByRole('button', { name: 'Apri il documento a pagina 2' }).click()
+    const viewer = window.getByRole('dialog')
+    await expect(viewer.getByRole('heading', { name: 'Polizza.pdf' })).toBeVisible()
+  })
 })

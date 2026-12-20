@@ -195,11 +195,8 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
     onAside: (messageId) => {
-      if (!active) return
-      // ! Wide enough: a panel beside the chat, which stays open. Narrower: the side chat takes the whole view.
-      const beside = window.matchMedia('(min-width: 900px)').matches
-      if (beside) void app.mutate(() => window.lume.apriMargine(active.id, messageId))
-      else void app.mutate(() => window.lume.chiediAMargine(active.id, messageId), true)
+      // ! The chat stays open: the question goes beside it, in a panel or, on a narrow screen, a sheet.
+      if (active) void app.mutate(() => window.lume.apriMargine(active.id, messageId))
     },
     onOpenChat: (id) => void app.mutate(() => window.lume.setActive(id), true),
     onContinue: (messageId) => void app.continueFrom(messageId),

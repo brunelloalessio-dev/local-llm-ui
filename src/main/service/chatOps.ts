@@ -4,7 +4,7 @@ import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { drawDecisions } from '../decisions'
 import { MODEL_NAME_MAX, QUOTE_MAX } from '../../shared/limits'
-import { startSideChat } from '../sideChat'
+import { keepSideChat, startSideChat } from '../sideChat'
 import { redoPassage } from '../passageRedo'
 import { trashLines } from '../../shared/trash'
 import { boundedText } from '../../shared/validate'
@@ -119,18 +119,6 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
 
     fissaConversazione: (body, caller) => {
       if (typeof body.fissata === 'boolean') pinConversation(boundedText(body.id), body.fissata)
-      return snapshot(caller)
-    },
-
-    // A question about one answer, in a temporary chat that leaves the original alone.
-    chiediAMargine: (body, caller) => {
-      startSideChat(boundedText(body.id), boundedText(body.messageId, 80))
-      return snapshot(caller)
-    },
-
-    // The same, in a panel beside the chat: the original stays open.
-    apriMargine: (body, caller) => {
-      startSideChat(boundedText(body.id), boundedText(body.messageId, 80), true)
       return snapshot(caller)
     },
 
@@ -287,10 +275,39 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
 }
 
 /**
+ * «Ask on the side»: a temporary chat about one answer, in full view or beside the chat, and keeping it.
+ *
+ * @returns those handlers
+ */
+function sideChatOps(): Partial<Record<OperationName, Handler>> {
+  return {
+    // A question about one answer, in a temporary chat that leaves the original alone.
+    chiediAMargine: (body, caller) => {
+      startSideChat(boundedText(body.id), boundedText(body.messageId, 80))
+      return snapshot(caller)
+    },
+
+    // The same, in a panel beside the chat: the original stays open.
+    apriMargine: (body, caller) => {
+      startSideChat(boundedText(body.id), boundedText(body.messageId, 80), true)
+      return snapshot(caller)
+    },
+
+    // The side chat becomes an ordinary chat and opens.
+    tieniMargine: (body, caller) => {
+      const id = boundedText(body.id)
+      // Not while it is being answered: the answer still coming in would land in a chat already saved and renamed.
+      if (replyInProgress()?.conversationId !== id) keepSideChat(id)
+      return snapshot(caller)
+    }
+  }
+}
+
+/**
  * The operations on one chat: create, rename, delete, pin, fork, rewind, compact and decisions.
  *
  * @returns the handlers by operation name
  */
 export function chatOps(): Partial<Record<OperationName, Handler>> {
-  return { ...chatStoreOps(), ...chatAnswerOps(), ...replyMarkOps(), ...projectOps(), ...cardOps() }
+  return { ...chatStoreOps(), ...sideChatOps(), ...chatAnswerOps(), ...replyMarkOps(), ...projectOps(), ...cardOps() }
 }

@@ -57,6 +57,7 @@ export const OPERATIONS = {
   unisciChat: { metodo: 'POST', percorso: '/api/conversations/unisci', corpo: fields('id', 'sourceId') },
   chiediAMargine: { metodo: 'POST', percorso: '/api/conversations/margine', corpo: fields('id', 'messageId') },
   apriMargine: { metodo: 'POST', percorso: '/api/conversations/margine-pannello', corpo: fields('id', 'messageId') },
+  tieniMargine: { metodo: 'POST', percorso: '/api/conversations/tieni-margine', corpo: fields('id') },
   diramaChat: { metodo: 'POST', percorso: '/api/conversations/dirama', corpo: fields('id', 'messageId') },
   rinominaProgetto: { metodo: 'POST', percorso: '/api/progetti/rinomina', corpo: fields('id', 'name') },
   eliminaProgetto: { metodo: 'POST', percorso: '/api/progetti/elimina', corpo: fields('id', 'withChats') },

@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **«Chiedi a margine», seconda parte:** **Tieni** trasforma la domanda a margine in una chat vera, col titolo preso dalla domanda, e la apre (in cima, «Apri la chat originale»). Sul telefono e sulle finestre strette la domanda sta in un foglio dal basso e la chat resta lì sotto, invece di sparire. La risposta a margine mostra ricerche, fonti e le schede che chiedono il permesso: prima una lettura del Calendario o dei documenti restava ferma senza la scheda, e le pagine citate non si aprivano.
+
 ## 2.30.0 — 2026-12-20
 
 - **«Chiedi a margine» in un pannello a destra:** su una finestra larga almeno 900 px la domanda e la risposta stanno accanto alla chat, che resta aperta e non cambia (niente messaggi in più, stesso titolo). «Chiudi» fa sparire tutto. Su una finestra stretta e sul telefono resta la chat temporanea a tutta vista.

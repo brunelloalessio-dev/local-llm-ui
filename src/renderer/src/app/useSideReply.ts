@@ -70,6 +70,12 @@ export function useSideReply(
     })
   }
 
+  /** Keeps the side chat: it becomes an ordinary chat, titled by its first question, and opens. */
+  function keep() {
+    if (!chat || answering) return
+    void window.lume.tieniMargine(chat.id).then((snapshot) => reply.mergeSnapshot(snapshot, snapshot.activeId))
+  }
+
   /** Throws the side chat away: it was only ever in memory. */
   function close() {
     if (!chat) return
@@ -83,6 +89,9 @@ export function useSideReply(
     setDraft,
     send,
     close,
+    keep,
+    // Nothing to keep before the first question.
+    canKeep: Boolean(chat?.messages.some((message) => message.role === 'user')),
     stop: () => window.lume.stopChat(),
     answering,
     // The computer answers one thing at a time: while the open chat is being answered the panel waits.

@@ -186,8 +186,9 @@ export const chat = {
     send: 'Invia',
     stop: 'Ferma',
     close: 'Chiudi',
+    keep: 'Tieni',
     waiting: 'Aspetto che la chat finisca di rispondere.',
-    note: 'Resta solo qui: chiudendo sparisce e la chat non cambia.'
+    note: 'Resta solo qui: chiudendo sparisce e la chat non cambia. Con «Tieni» diventa una chat.'
   },
   continuedTitle: (title: string) => `${title} · continua`,
   saveAsProcedure: 'Salva come procedura',
