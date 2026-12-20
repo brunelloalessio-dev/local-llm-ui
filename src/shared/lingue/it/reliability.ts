@@ -26,6 +26,18 @@ export const reliability = {
     long: 'Anche un messaggio così lungo era già fallito con questo modello.',
     web: 'Anche una richiesta con la ricerca sul web era già fallita con questo modello.'
   },
+  /** The button of the error card and the one thing it found (`shared/whyNoReply.ts`). */
+  check: 'Perché non risponde?',
+  checking: 'Controllo…',
+  cause: {
+    closed: 'Ollama (o il server) non risponde: aprilo, poi riprova.',
+    /** @param model The model of the chat. */
+    missing: (model: string) => `Il modello «${model}» non è installato: scegline un altro o scaricalo.`,
+    /** @param model The model of the chat. */
+    tight: (model: string) =>
+      `«${model}» non entra nella memoria libera adesso: chiudi un programma o scegli un modello più piccolo.`,
+    ok: 'Ollama e il modello ci sono, e la memoria basta: riprova.'
+  },
   recheck: 'Ricontrolla',
   whyBad: 'Cosa non andava?',
   reasons: {

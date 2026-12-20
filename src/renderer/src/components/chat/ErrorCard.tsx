@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import {
   errorActions,
   errorKind,
@@ -9,6 +9,7 @@ import {
   type ErrorAction
 } from '../../../../shared/errorAdvice'
 import { smallerModel } from '../../../../shared/modelFallback'
+import { whyNoReply, type NoReplyCause } from '../../../../shared/whyNoReply'
 import { useLanguage } from '../../language'
 import { useAnswer } from './answerView'
 import { useChatAlerts, useOpenChat } from './conversation'
@@ -26,6 +27,8 @@ export function ErrorCard() {
   const { onFix } = useChatAlerts()
   const { conversation, status } = useOpenChat()
   const t = useLanguage().testi.reliability
+  // undefined: not asked yet; null: asking now.
+  const [cause, setCause] = useState<NoReplyCause | null | undefined>(undefined)
   if (!shown.error) return null
   // * Only the last answer can still be acted on: an old error just stays written.
   const live = !streaming && latest && canRetry
@@ -44,6 +47,10 @@ export function ErrorCard() {
     compact: commands.onCompact,
     settings: () => onFix?.()
   }
+  const check = () => {
+    setCause(null)
+    void window.lume.ollamaStatus().then((now) => setCause(whyNoReply(now, model)))
+  }
   const smallerButton = smaller && (
     <button type="button" onClick={() => commands.onRetryLast(smaller)} className="btn btn-outline">
       {t.retrySmaller(smaller)}
@@ -58,7 +65,12 @@ export function ErrorCard() {
           {sameKind && <span className="block">{t.kindFailed[sameKind]}</span>}
         </p>
       )}
-      {(actions.length > 0 || smaller) && (
+      {cause && (
+        <p className="mt-1 text-xs leading-5 text-white/70">
+          {cause === 'missing' || cause === 'tight' ? t.cause[cause](model) : t.cause[cause]}
+        </p>
+      )}
+      {(actions.length > 0 || smaller || (live && kind !== 'context')) && (
         <div className="mt-2 flex flex-wrap gap-2">
           {actions.map((action, index) => (
             <Fragment key={action}>
@@ -74,6 +86,11 @@ export function ErrorCard() {
             </Fragment>
           ))}
           {actions.length === 0 && smallerButton}
+          {live && kind !== 'context' && (
+            <button type="button" onClick={check} disabled={cause === null} className="btn btn-ghost">
+              {cause === null ? t.checking : t.check}
+            </button>
+          )}
         </div>
       )}
     </div>

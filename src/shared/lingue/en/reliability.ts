@@ -25,6 +25,14 @@ export const reliability: typeof model = {
     long: 'A message this long had already failed with this model too.',
     web: 'A request with a web search had already failed with this model too.'
   },
+  check: 'Why does it not answer?',
+  checking: 'Checking…',
+  cause: {
+    closed: 'Ollama (or the server) does not answer: open it, then try again.',
+    missing: (model) => `The model “${model}” is not installed: pick another one or download it.`,
+    tight: (model) => `“${model}” does not fit in the free memory now: close a program or pick a smaller model.`,
+    ok: 'Ollama and the model are there, and memory is enough: try again.'
+  },
   recheck: 'Check again',
   whyBad: 'What was wrong?',
   reasons: {
