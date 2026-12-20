@@ -45,7 +45,8 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
     )
     link.download = `${sheet.name.toLowerCase()}.xlsx`
     link.click()
-    URL.revokeObjectURL(link.href)
+    // Some browsers read the file a moment after the click.
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
 
   /** Copies what the cells show, for a spreadsheet. */
@@ -77,7 +78,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
           <button type="button" onClick={copy} className="btn btn-ghost">
             {copied ? words.copied : words.copy}
           </button>
-          <button type="button" autoFocus onClick={onClose} className="btn btn-ghost">
+          <button type="button" onClick={onClose} className="btn btn-ghost">
             {words.close}
           </button>
         </div>

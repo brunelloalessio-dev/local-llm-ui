@@ -45,3 +45,28 @@ test('what cannot be computed says why instead of running anything', () => {
   assert.deepEqual(value('=window.close()'), { error: 'name' })
   assert.deepEqual(value('=C2 & 1'), { error: 'value' })
 })
+
+test('a long chain of formulas is computed once per cell, without running out of stack', () => {
+  // Each cell doubles the one above: computed afresh each time it would take 2^400 steps.
+  const doubling = [['1'], ...Array.from({ length: 400 }, (_, row) => [`=A${row + 1}+A${row + 1}`])]
+  const started = Date.now()
+  assert.ok('number' in cellResult(doubling, 30, 0))
+  assert.ok(Date.now() - started < 1000)
+  const chain = [['0'], ...Array.from({ length: 499 }, (_, row) => [`=A${row + 1}+1`])]
+  assert.deepEqual(cellResult(chain, 499, 0), { number: 499 })
+})
+
+test('a formula too long, or an average of nothing, is an error and not a wait', () => {
+  assert.deepEqual(cellResult([[`=${'1+'.repeat(2000)}1`]], 0, 0), { error: 'value' })
+  assert.deepEqual(
+    cellResult(
+      [
+        ['=MEDIA(B1:B2)', ''],
+        ['', '']
+      ],
+      0,
+      0
+    ),
+    { error: 'value' }
+  )
+})

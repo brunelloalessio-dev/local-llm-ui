@@ -23,6 +23,13 @@ test('a table opens as a sheet, a formula adds a column, and the chat is not cha
   await window.keyboard.type('=SOMMA(C2:C4)')
   await window.keyboard.press('Enter')
   await expect(total).toHaveText('201,3')
+  // Escape while a cell is being written undoes that cell only: the sheet stays open.
+  const note = sheet.getByRole('row').nth(5).getByRole('gridcell').nth(2)
+  await note.dblclick()
+  await window.keyboard.type('Totale')
+  await window.keyboard.press('Escape')
+  await expect(sheet).toBeVisible()
+  await expect(note).toHaveText('')
   await total.click()
   await expect(sheet.getByRole('textbox', { name: 'Formula' })).toHaveValue('=SOMMA(C2:C4)')
   await expect(sheet.getByRole('button', { name: 'Scarica .xlsx' })).toBeVisible()

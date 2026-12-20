@@ -42,6 +42,8 @@ export function Modal({ label, onClose, children }: { label: string; onClose: ()
         onEscapeKeyDown={(event) => {
           const field = event.target instanceof HTMLInputElement ? event.target : null
           if (field?.hasAttribute('data-escape-clears') && field.value) event.preventDefault()
+          // A field inside `data-escape-keeps` (a cell being written in a sheet) takes Escape for itself.
+          if (field?.closest('[data-escape-keeps]')) event.preventDefault()
         }}
         onPointerDownOutside={(event) => {
           if ((event.target as Element).closest('[data-above-sheets]')) event.preventDefault()

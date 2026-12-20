@@ -4,6 +4,7 @@
  * knows only numbers and operations. Row 1 is the heading, as when the table is pasted in Excel.
  */
 import { calculate } from './calculator'
+import { SHEET_FORMULA_MAX } from './limits'
 import { cellNumber } from './tableSort'
 
 /** What a cell shows: its text, a number, or why its formula cannot be computed. */
@@ -24,12 +25,23 @@ class Failure extends Error {
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
 
+/**
+ * The average, which has no value for no numbers (Excel says #DIV/0!).
+ *
+ * @param values - the numbers
+ * @returns their average
+ */
+function average(values: number[]): number {
+  if (!values.length) throw new Failure('value')
+  return sum(values) / values.length
+}
+
 /** Functions over a list of numbers, by their Italian and English names. */
 const LIST_FUNCTIONS: Record<string, (values: number[]) => number> = {
   SOMMA: sum,
   SUM: sum,
-  MEDIA: (values) => (values.length ? sum(values) / values.length : 0),
-  AVERAGE: (values) => (values.length ? sum(values) / values.length : 0),
+  MEDIA: average,
+  AVERAGE: average,
   MIN: (values) => (values.length ? Math.min(...values) : 0),
   MAX: (values) => (values.length ? Math.max(...values) : 0),
   CONTA: (values) => values.length,
@@ -56,7 +68,11 @@ function columnIndex(letters: string): number {
 }
 
 /** The sheet being computed and the cells already on the way, to catch a formula that reads itself. */
-type Context = { grid: string[][]; seen: Set<string> }
+type Context = { grid: string[][]; seen: Set<string>; known: Map<string, number | null | 'text' | Failure> }
+
+// Results already computed for one state of the sheet: a cell read by many others, or a chain of cells each
+// reading the one above twice, is computed once. An edit makes a new grid, and so a new memory.
+const memory = new WeakMap<string[][], Map<string, number | null | 'text' | Failure>>()
 
 /**
  * The number in one cell, computing it first when it is a formula.
@@ -72,11 +88,21 @@ function numberAt(context: Context, row: number, column: number): number | null 
   if (!raw) return null
   if (raw.startsWith('=')) {
     const key = `${row}:${column}`
+    const known = context.known.get(key)
+    if (known instanceof Failure) throw known
+    if (known !== undefined) return known
     if (context.seen.has(key)) throw new Failure('cycle')
     context.seen.add(key)
-    const value = formulaValue(context, raw)
-    context.seen.delete(key)
-    return value
+    try {
+      const value = formulaValue(context, raw)
+      context.known.set(key, value)
+      return value
+    } catch (error) {
+      if (error instanceof Failure) context.known.set(key, error)
+      throw error
+    } finally {
+      context.seen.delete(key)
+    }
   }
   return cellNumber(raw) ?? 'text'
 }
@@ -145,6 +171,8 @@ function argumentsOf(text: string): string[] {
  * @returns its value
  */
 function formulaValue(context: Context, formula: string): number {
+  // ! A formula longer than this is refused before any search: the regexes below would take too long on it.
+  if (formula.length > SHEET_FORMULA_MAX) throw new Failure('value')
   let text = formula.slice(1)
   for (let call = CALL.exec(text); call; call = CALL.exec(text)) {
     const name = call[1].toUpperCase()
@@ -178,10 +206,17 @@ export function cellResult(grid: string[][], row: number, column: number): CellR
   const raw = grid[row]?.[column] ?? ''
   if (!raw.trim().startsWith('=')) return { text: raw }
   try {
-    const value = numberAt({ grid, seen: new Set() }, row, column)
+    let known = memory.get(grid)
+    if (!known) {
+      known = new Map()
+      memory.set(grid, known)
+    }
+    const value = numberAt({ grid, seen: new Set(), known }, row, column)
     return typeof value === 'number' ? { number: value } : { error: 'value' }
   } catch (error) {
     if (error instanceof Failure) return { error: error.kind }
+    // A chain deeper than the stack, which the limits of a sheet should never let through: still not a crash.
+    if (error instanceof RangeError) return { error: 'cycle' }
     throw error
   }
 }

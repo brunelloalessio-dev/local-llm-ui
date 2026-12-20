@@ -51,16 +51,19 @@ export function SheetGrid({
     }))
   ]
   return (
-    <DataGrid
-      className="sheet-grid h-full"
-      columns={columns}
-      rows={rows}
-      onRowsChange={(changed) =>
-        onGrid(changed.map((row) => Array.from({ length: width }, (_, column) => String(row[`c${column}`] ?? ''))))
-      }
-      onActivePositionChange={({ rowIdx, column }) =>
-        onChoose(rowIdx >= 0 && column && column.idx > 0 ? { row: rowIdx, column: column.idx - 1 } : null)
-      }
-    />
+    // Escape in a cell being written undoes the cell, not the whole sheet.
+    <div data-escape-keeps className="h-full">
+      <DataGrid
+        className="sheet-grid h-full"
+        columns={columns}
+        rows={rows}
+        onRowsChange={(changed) =>
+          onGrid(changed.map((row) => Array.from({ length: width }, (_, column) => String(row[`c${column}`] ?? ''))))
+        }
+        onActivePositionChange={({ rowIdx, column }) =>
+          onChoose(rowIdx >= 0 && column && column.idx > 0 ? { row: rowIdx, column: column.idx - 1 } : null)
+        }
+      />
+    </div>
   )
 }

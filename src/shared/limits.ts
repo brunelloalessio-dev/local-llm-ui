@@ -549,3 +549,11 @@ export const TABLE_FILTER_ROWS_MIN = 6
 
 /** Longest date said in words that `calcola_data` reads with «interpreta». */
 export const SPOKEN_DATE_MAX = 200
+
+/** Longest formula of a sheet, in characters: longer ones are an error, never a long wait. */
+export const SHEET_FORMULA_MAX = 500
+
+/** Most rows, columns and characters per cell of a sheet opened from a table: more are cut. */
+export const SHEET_ROWS_MAX = 500
+export const SHEET_COLUMNS_MAX = 40
+export const SHEET_CELL_MAX = 1000
