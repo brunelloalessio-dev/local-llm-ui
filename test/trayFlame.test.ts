@@ -3,24 +3,37 @@ import { test } from 'node:test'
 import type { ChatEvent } from '../src/shared/chatEvent'
 import { shortenFlame, trackWriting } from '../src/shared/trayFlame'
 
-/** A 2-pixel-wide icon of 5 rows: rows 1 to 3 are drawn. */
+/** A 4-pixel-wide icon of 8 rows: a flame (rows 1 to 4, 2 then 4 then 4 then 2 wide), a wick (row 5), a candle (6 and 7). */
 function icon(): Uint8Array {
-  const bitmap = new Uint8Array(2 * 5 * 4)
-  for (let y = 1; y <= 3; y += 1) for (let x = 0; x < 2; x += 1) bitmap[(y * 2 + x) * 4 + 3] = 255
+  const widths = [0, 2, 4, 4, 2, 1, 4, 4]
+  const bitmap = new Uint8Array(4 * 8 * 4)
+  widths.forEach((wide, y) => {
+    for (let x = 0; x < wide; x += 1) bitmap[(y * 4 + x) * 4 + 3] = 255
+  })
   return bitmap
 }
 
-test('the flame loses its top drawn rows and nothing else', () => {
-  const out = shortenFlame(icon(), 2, 2)
-  const alphaOf = (y: number) => out[y * 2 * 4 + 3]
-  assert.deepEqual([0, 1, 2, 3, 4].map(alphaOf), [0, 0, 0, 255, 0])
+/** @returns how many pixels of each row are drawn */
+const widths = (bitmap: Uint8Array) =>
+  Array.from({ length: 8 }, (_, y) => [0, 1, 2, 3].filter((x) => bitmap[(y * 4 + x) * 4 + 3] > 0).length)
+
+test('the flame is squeezed onto its wick: tip and base stay, wick and candle are not touched', () => {
+  assert.deepEqual(widths(shortenFlame(icon(), 4, 2)), [0, 0, 0, 2, 2, 1, 4, 4])
+})
+
+test('the flame never goes out, however many rows are asked', () => {
+  assert.deepEqual(widths(shortenFlame(icon(), 4, 10)), [0, 0, 0, 0, 4, 1, 4, 4])
 })
 
 test('zero rows gives the same icon, and the original is kept', () => {
   const original = icon()
-  assert.deepEqual(shortenFlame(original, 2, 0), original)
-  shortenFlame(original, 2, 3)
-  assert.equal(original[1 * 2 * 4 + 3], 255)
+  assert.deepEqual(shortenFlame(original, 4, 0), original)
+  shortenFlame(original, 4, 3)
+  assert.deepEqual(widths(original), [0, 2, 4, 4, 2, 1, 4, 4])
+})
+
+test('an empty icon stays empty', () => {
+  assert.deepEqual(shortenFlame(new Uint8Array(16), 2, 2), new Uint8Array(16))
 })
 
 test('an answer in progress is tracked from start to end', () => {

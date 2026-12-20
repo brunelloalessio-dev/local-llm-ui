@@ -45,6 +45,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     size: (height: number): void => ipcRenderer.send('quick:size', height),
     copied: (): Promise<string> => ipcRenderer.invoke('quick:copied')
   },
+  lessMotion: (on: boolean): void => ipcRenderer.send('appearance:less-motion', on === true),
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
   exportDocx: (defaultName: string, content: string): Promise<ExportResult> =>

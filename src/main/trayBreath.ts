@@ -1,6 +1,6 @@
 // The menu bar flame on the Mac: it breathes while Fioca writes an answer.
 import { join } from 'node:path'
-import { app, nativeImage, Tray, type NativeImage } from 'electron'
+import { app, nativeImage, systemPreferences, Tray, type NativeImage } from 'electron'
 import type { ChatEvent } from '../shared/chatEvent'
 import { FLAME_BREATH, shortenFlame, trackWriting } from '../shared/trayFlame'
 
@@ -8,6 +8,19 @@ import { FLAME_BREATH, shortenFlame, trackWriting } from '../shared/trayFlame'
 const STEP_MS = 450
 /** The icon file is drawn at twice its size on screen. */
 const SCALE = 2
+
+/** True when the window of the computer chose «Meno movimento». */
+let windowLessMotion = false
+
+/** @returns true when the flame must stay still: the system or the window asked for less movement */
+function keepStill(): boolean {
+  if (windowLessMotion) return true
+  try {
+    return systemPreferences.getAnimationSettings().prefersReducedMotion
+  } catch {
+    return false
+  }
+}
 
 /** What the caller uses: say whether an answer is being written. */
 export interface TrayBreath {
@@ -73,6 +86,8 @@ export function createTrayBreath(tray: Tray, still: NativeImage, folder: string)
   let step = 0
   return {
     setWriting(writing) {
+      // ! With less movement the flame does not start; one already breathing stops at the next answer.
+      if (writing && keepStill()) return
       if (!frames || writing === (timer !== null)) return
       if (!writing) {
         if (timer) clearInterval(timer)
@@ -120,4 +135,14 @@ export function createMacTray(): Tray | null {
  */
 export function followWriting(event: ChatEvent): void {
   if (trackWriting(writingChats, event)) breath?.setWriting(writingChats.size > 0)
+}
+
+/**
+ * Takes the choice of the window about movement: with «Meno movimento» the flame stays still.
+ *
+ * @param on - what the window sent; anything but `true` means normal movement
+ */
+export function followLessMotion(on: unknown): void {
+  windowLessMotion = on === true
+  if (windowLessMotion) breath?.setWriting(false)
 }

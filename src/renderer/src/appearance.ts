@@ -20,6 +20,8 @@ export function applyAppearance(choice: Appearance) {
   root.classList.toggle('text-small', choice.text === 'small')
   root.classList.toggle('text-large', choice.text === 'large')
   root.classList.toggle('less-motion', choice.motion === 'less')
+  // The menu bar flame is drawn by the computer: it has to be told.
+  window.lume?.lessMotion?.(choice.motion === 'less')
   root.classList.toggle('easy-font', choice.font === 'easy')
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColour(choice.theme, light))
 }

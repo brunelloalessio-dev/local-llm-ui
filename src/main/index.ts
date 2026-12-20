@@ -51,7 +51,7 @@ import { startAutomations, type Finished } from './automationRunner'
 import { alsoToTelegram, startTelegram } from './bot/telegramResults'
 import { dockIcon } from './dockIcon'
 import { setAppMenu, trayMenu } from './appMenu'
-import { createMacTray, followWriting } from './trayBreath'
+import { createMacTray, followLessMotion, followWriting } from './trayBreath'
 import { computerTexts, onLanguageChange } from './language'
 import { renewLoginItem } from './loginItem'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
@@ -403,6 +403,7 @@ ipcMain.on('chat:start', (event, request: ChatStart) => {
 // The small window has no card to answer: no tools, and no notification for its answers.
 ipcMain.on('quick:start', (event, request: ChatStart) => startFrom(event, request, false))
 
+ipcMain.on('appearance:less-motion', (_event, on: unknown) => followLessMotion(on))
 ipcMain.on('chat:stop', () => {
   stopChat()
 })
