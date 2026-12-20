@@ -6,6 +6,14 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.25.0',
+      lines: [
+        { icon: 'quick', text: 'Web, Ragiona e Piano acceso hanno un pallino ambra: si vede a colpo d’occhio.' },
+        { icon: 'steps', text: 'Sul telefono il menu ha righe scritte e le Impostazioni un menu «Sezione».' },
+        { icon: 'bell', text: 'Chiudendo le Impostazioni con campi non salvati, Fioca chiede cosa farne.' }
+      ]
+    },
+    {
       v: '2.24.0',
       lines: [
         {
@@ -413,12 +421,6 @@ export const news = {
           text: 'Il link fioca://chiedi apre Fioca con la domanda scritta, per Comandi Rapidi e altre app.'
         },
         { icon: 'bell', text: 'Una risposta lunga ti avvisa con una notifica quando è pronta.' }
-      ]
-    },
-    {
-      v: '1.53.0',
-      lines: [
-        { icon: 'steps', text: 'Procedure: elenchi di passi che Fioca segue, da scegliere con «/» nel messaggio.' }
       ]
     }
   ] as NewsEdition[],

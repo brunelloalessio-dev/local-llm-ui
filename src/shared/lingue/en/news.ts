@@ -5,6 +5,14 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.25.0',
+      lines: [
+        { icon: 'quick', text: 'Web, Reason and Plan show an amber dot when on: clear at a glance.' },
+        { icon: 'steps', text: 'On the phone the menu has written rows, and Settings a “Section” menu.' },
+        { icon: 'bell', text: 'Closing Settings with unsaved fields now asks what to do with them.' }
+      ]
+    },
+    {
       v: '2.24.0',
       lines: [
         {
@@ -395,10 +403,6 @@ export const news: Testi['news'] = {
         },
         { icon: 'bell', text: 'A long answer notifies you when it is ready.' }
       ]
-    },
-    {
-      v: '1.53.0',
-      lines: [{ icon: 'steps', text: 'Procedures: lists of steps Fioca follows, chosen with “/” in the message.' }]
     }
   ],
   ok: 'OK',
