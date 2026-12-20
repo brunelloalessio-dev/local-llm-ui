@@ -12,6 +12,7 @@ export const activity = {
   converted: 'Conversione',
   dated: 'Calcolo con le date',
   checked: 'Controllo del formato',
+  solved: 'Matematica',
   delegating: 'Un aiuto sta cercando e leggendo…',
   delegated: 'Ricerca affidata a un aiuto',
   /** @param name Name of the procedure the model opened. */

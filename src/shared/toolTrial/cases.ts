@@ -47,6 +47,7 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Quanti chilometri sono 26,2 miglia?', expect: ['converti'], args: /26[.,]2/, quick: true },
   { question: 'Quante once sono 250 grammi di farina?', expect: ['converti'], args: /250/ },
   { question: 'Che giorno della settimana sarà il 3 marzo 2027?', expect: ['calcola_data'], args: /2027/, quick: true },
+  { question: 'Risolvi il sistema: x + y = 10 e x − y = 2', expect: ['risolvi'], args: /sistema/ },
   { question: 'Quanti giorni mancano a Natale?', expect: ['calcola_data'] },
   {
     question: 'Che data è giovedì tra due settimane?',

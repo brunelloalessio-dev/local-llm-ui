@@ -8,6 +8,7 @@ export type TraceName =
   | 'converti'
   | 'calcola_data'
   | 'controlla_formato'
+  | 'risolvi'
   | 'leggi_calendario'
   | 'leggi_promemoria'
   | 'mcp'

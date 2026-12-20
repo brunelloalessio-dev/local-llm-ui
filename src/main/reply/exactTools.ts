@@ -1,4 +1,5 @@
 import { convertUnit } from '../../shared/exact/units'
+import { solveTool } from '../../shared/exact/solve'
 import { dateOrTimeTool } from '../../shared/exact/times'
 import { checkFormat } from '../../shared/exact/formats'
 import { oneLine } from '../../shared/validate'
@@ -7,12 +8,12 @@ import { computerTexts } from '../language'
 import type { ToolDef } from '../ollama'
 
 /** Names of the exact tools: the program computes, the model only asks. */
-const EXACT_TOOLS = ['converti', 'calcola_data', 'controlla_formato'] as const
+const EXACT_TOOLS = ['converti', 'calcola_data', 'controlla_formato', 'risolvi'] as const
 
 /** True for the name of an exact tool. */
 export const isExactTool = (name: string): boolean => (EXACT_TOOLS as readonly string[]).includes(name)
 
-/** The three exact tools. The model reads these Italian texts. */
+/** The exact tools. The model reads these Italian texts. */
 export const EXACT_TOOL_DEFS: ToolDef[] = [
   {
     type: 'function',
@@ -107,6 +108,26 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
         required: ['tipo', 'testo']
       }
     }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'risolvi',
+      description:
+        'Matematica esatta: equazione (una incognita), sistema (lineare, equazioni separate da ;), derivata, semplifica, ' +
+        'integrale (definito, da a). Mai a mente. Moltiplicazioni con *, potenze con ^, decimali col punto.',
+      parameters: {
+        type: 'object',
+        properties: {
+          operazione: { type: 'string', enum: ['equazione', 'sistema', 'derivata', 'semplifica', 'integrale'] },
+          espressione: { type: 'string', description: 'x^2-5*x+6=0, oppure x+y=10; x-y=2' },
+          variabile: { type: 'string' },
+          da: { type: 'number' },
+          a: { type: 'number' }
+        },
+        required: ['operazione', 'espressione']
+      }
+    }
   }
 ]
 
@@ -130,15 +151,24 @@ export function runExactTool(
       ? convertUnit(args.valore, args.da, args.a)
       : name === 'calcola_data'
         ? dateOrTimeTool(args, today)
-        : checkFormat(args.tipo, args.testo, { lingua: args.lingua, euro: args.euro, today })
+        : name === 'risolvi'
+          ? solveTool(args)
+          : checkFormat(args.tipo, args.testo, { lingua: args.lingua, euro: args.euro, today })
   const failed = 'errore' in answer || answer.valido === false
   const asked =
     name === 'converti'
       ? `${oneLine(String(args.valore ?? ''), 30)} ${oneLine(args.da, 30)} → ${oneLine(args.a, 30) || '…'}`
-      : name === 'calcola_data'
+      : name === 'calcola_data' || name === 'risolvi'
         ? oneLine(args.operazione, 20)
         : oneLine(args.tipo, 20)
-  const label = name === 'converti' ? texts.converted : name === 'calcola_data' ? texts.dated : texts.checked
+  const label =
+    name === 'converti'
+      ? texts.converted
+      : name === 'calcola_data'
+        ? texts.dated
+        : name === 'risolvi'
+          ? texts.solved
+          : texts.checked
   return {
     risposta: JSON.stringify(answer),
     trace: {

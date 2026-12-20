@@ -8,6 +8,7 @@ export const activity: Testi['activity'] = {
   converted: 'Conversion',
   dated: 'Date calculation',
   checked: 'Format check',
+  solved: 'Mathematics',
   delegating: 'A helper is searching and reading…',
   delegated: 'Research handed to a helper',
   followsProcedure: (name) => `Following the procedure “${name}”`,

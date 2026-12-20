@@ -89,7 +89,8 @@ export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
         'confronta_testi',
         'converti',
         'calcola_data',
-        'controlla_formato'
+        'controlla_formato',
+        'risolvi'
       ].includes(step.name)
     )
     return own ? own.label : texts.calculated

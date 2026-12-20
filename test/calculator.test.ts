@@ -153,6 +153,7 @@ test('with web off the model has only the calculator, the proposals of an automa
       'converti',
       'calcola_data',
       'controlla_formato',
+      'risolvi',
       'scrivi_piano',
       'passo_fatto',
       'cerca_ricordi',

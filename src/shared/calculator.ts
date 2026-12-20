@@ -264,6 +264,7 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
           tool.function.name === 'converti' ||
           tool.function.name === 'calcola_data' ||
           tool.function.name === 'controlla_formato' ||
+          tool.function.name === 'risolvi' ||
           tool.function.name === 'proponi_automazione' ||
           tool.function.name === 'scrivi_piano' ||
           tool.function.name === 'passo_fatto' ||

@@ -560,3 +560,6 @@ export const SHEET_CELL_MAX = 1000
 
 /** Most groups a sum «per» another column of a spreadsheet gives back to the model. */
 export const SHEET_GROUPS_MAX = 40
+
+/** Longest expression the «risolvi» tool reads. */
+export const SOLVE_TEXT_MAX = 300

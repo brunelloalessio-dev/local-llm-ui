@@ -10,6 +10,7 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   calcola:
     '«Sconto del 30% su 89,90 euro» → chiama calcola con {"espressione": "89.90*0.70"}. ' +
     'Altro esempio: «Rata di un prestito di 20.000 euro al 5% in 8 anni» → chiama calcola con {"espressione": "rata(20000; 5; 8)"}',
+  risolvi: '«Risolvi x² − 5x + 6 = 0» → chiama risolvi con {"operazione": "equazione", "espressione": "x^2-5*x+6=0"}',
   converti: '«5 piedi in metri» → chiama converti con {"valore": 5, "da": "piedi", "a": "m"}',
   calcola_data:
     '«Che giorno è il 15 agosto 2027?» → chiama calcola_data con {"operazione": "giorno", "data": "2027-08-15"}. ' +

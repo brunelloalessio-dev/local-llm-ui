@@ -12,9 +12,11 @@ import { promptWeight } from './promptWeight'
  * ! the same day (what a description repeats from the instructions, said once) bring them to 26,848 and
  * ! 25,890, below the first measure, with the new operations in. Up again on 17/12/2026 for two new tools,
  * ! the question with buttons (`chiedi_scelta`) and the list to tick (`proponi_lista`): about 1,400 characters
- * ! with their examples, one short description each.
+ * ! with their examples, one short description each. Up by 140 on 20/12/2026 for the new tool «risolvi»
+ * ! (equations, systems, derivatives: about 770 characters with its example), the rest of it paid by shorter
+ * ! hints for the calculator, the Calendar, events and reminders.
  */
-const CEILING_CHARS = { project: 28_260, work: 27_660 }
+const CEILING_CHARS = { project: 28_400, work: 27_800 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {
