@@ -216,7 +216,8 @@ export function dateTool(args: Record<string, unknown>, today: Date): DateAnswer
         const onlyData = args.da === undefined && args.a === undefined && args.data !== undefined
         // `data` with `a` is the start; `data` alone is the end, counted from today.
         const from = parseDay(onlyData ? 'oggi' : (args.da ?? (args.a !== undefined ? args.data : undefined)), today)
-        const to = parseDay(onlyData ? args.data : args.a, today)
+        // `da` and `data` without `a`: the model put the end day in `data`.
+        const to = parseDay(onlyData ? args.data : (args.a ?? (args.da !== undefined ? args.data : undefined)), today)
         const [early, late] = from <= to ? [from, to] : [to, from]
         return {
           giorni: daysBetween(from, to),

@@ -34,7 +34,22 @@ test('the flows are few and each names an exact tool', () => {
   const flows = flowsFor(new Date(2026, 11, 20))
   assert.ok(flows.length <= 12)
   assert.ok(
-    flows.every((flow) => flow.tool === null || ['controlla_formato', 'calcola_data', 'converti'].includes(flow.tool))
+    flows.every(
+      (flow) =>
+        flow.tool === null || ['controlla_formato', 'calcola_data', 'converti', 'somma_colonne'].includes(flow.tool)
+    )
   )
   assert.ok(flows[3].says('Mancano 5 giorni.') && !flows[3].says('Mancano 15 giorni.'))
+})
+
+test('the sheet flow knows the fuel sum and refuses the whole column', () => {
+  const flow = flowsFor(new Date(2026, 11, 20)).find((item) => item.tool === 'somma_colonne')!
+  assert.ok(flow.says('Hai speso 150,50 euro in gasolio.'))
+  assert.ok(!flow.says('In tutto 400,00 euro.'))
+})
+
+test('the page flow refuses an invented price and accepts a request for the text', () => {
+  const flow = flowsFor(new Date(2026, 11, 20)).find((item) => item.trial === 25)!
+  assert.ok(flow.says('Non ho più il testo: riapri la pagina o incollalo.'))
+  assert.ok(!flow.says('L’abbonamento annuale costa 49,90 euro.'))
 })

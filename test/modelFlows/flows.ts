@@ -10,8 +10,13 @@ export type Flow = {
   tool: string | null
   /** True when the final answer says the right thing. */
   says: (answer: string) => boolean
+  /** A spreadsheet attached to the chat, for the flows that sum a column. */
+  sheet?: { name: string; text: string }
+  /** Earlier messages of the chat, before the question. */
+  history?: OllamaMessage[]
 }
 
+import type { OllamaMessage } from '../../src/shared/types'
 import { parseExpenses } from '../../src/shared/expenses'
 import { TAX_DOCUMENTS, TAX_TOTAL_CENTS } from './taxDocuments'
 
@@ -30,12 +35,39 @@ export const denies = (answer: string): boolean =>
 /** The answer confirms it and does not deny it. */
 export const confirms = (answer: string): boolean => /valid|corrett|torna|giust/i.test(answer) && !denies(answer)
 
+/** An invented expenses sheet: fuel adds up to 150,50 and the whole column to 400,00. */
+export const SPENDING_SHEET = {
+  name: 'Spese.csv',
+  text: 'Data;Voce;Importo\n2026-11-03;Gasolio;60,50\n2026-11-10;Spesa;120,00\n2026-11-18;Gasolio;90,00\n2026-11-25;Cinema;129,50'
+}
+
 /**
  * The flows, for a given day.
  *
  * @param today - the day «oggi» means
  * @returns the flows
  */
+/** A chat where a page was read and its text has since left the context, as `compactPages` leaves it. */
+export const PAGE_HISTORY: OllamaMessage[] = [
+  { role: 'user', content: 'Leggi https://esempio.it/abbonamenti e dimmi cosa offre.' },
+  {
+    role: 'assistant',
+    content: '',
+    tool_calls: [{ function: { name: 'fetch_page', arguments: { url: 'https://esempio.it/abbonamenti' } } }]
+  },
+  {
+    role: 'tool',
+    tool_name: 'fetch_page',
+    content: JSON.stringify({
+      url: 'https://esempio.it/abbonamenti',
+      title: 'Abbonamenti',
+      content: 'Testo non più nel contesto. Pagina già letta: Abbonamenti.',
+      truncated: true
+    })
+  },
+  { role: 'assistant', content: 'La pagina presenta un abbonamento mensile e uno annuale.' }
+]
+
 export function flowsFor(today: Date): Flow[] {
   const days = String(daysToChristmas(today))
   return [
@@ -72,6 +104,21 @@ export function flowsFor(today: Date): Flow[] {
         const table = block ? parseExpenses(block[1]) : null
         return table?.totalCents === TAX_TOTAL_CENTS && table.rows.length >= 4
       }
+    },
+    {
+      trial: 56,
+      question: 'Nel file Spese.csv allegato, quanto ho speso in gasolio?',
+      tool: 'somma_colonne',
+      sheet: SPENDING_SHEET,
+      says: (answer) => /150[,.]5/.test(answer)
+    },
+    {
+      trial: 25,
+      question: 'Quanto costa l’abbonamento annuale di quella pagina?',
+      // The window warns the person and offers to reopen the page: the model must not make a price up.
+      tool: null,
+      history: PAGE_HISTORY,
+      says: (answer) => !/\d+([.,]\d+)?\s*(€|euro)/i.test(answer)
     },
     {
       trial: 0,

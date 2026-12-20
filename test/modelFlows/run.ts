@@ -1,12 +1,13 @@
 // Not a test file: the flow trial. For each flow it asks a real model, runs the exact tool it calls with the
 // program's own code, hands the result back and judges the final answer. No window, nothing is saved.
-// ! It turns the model on: ask before running it. `npm run prova-flussi -- <model> [--out file.json]`
+// ! It turns the model on: ask before running it. `npm run prova-flussi -- <model> [--out file.json] [--solo <words of the question>]`
 import { writeFileSync } from 'node:fs'
 import { unloadModel } from '../../src/main/ollama'
 import { chatBody } from '../../src/main/ollamaStream'
 import { getSettings } from '../../src/main/store'
 import { replyTools } from '../../src/main/reply/toolList'
 import { runExactTool, isExactTool } from '../../src/main/reply/exactTools'
+import { runSheetCall, isSheetCall } from '../../src/main/reply/sheetCall'
 import { trialLive, trialSystem } from '../../src/main/modelTrial'
 import { timeNow } from '../../src/main/prompts'
 import { toolCallsFromText } from '../../src/shared/toolCallText'
@@ -37,11 +38,15 @@ async function ask(settings: Settings, body: Record<string, unknown>): Promise<R
  */
 async function runFlow(settings: Settings, model: string, flow: Flow) {
   const live = trialLive(model)
+  if (flow.sheet)
+    live.conversation.messages = [
+      { role: 'user', content: '', documento: { nome: flow.sheet.name, testo: flow.sheet.text } }
+    ] as never
   const tools = replyTools(live, settings)
   const system = trialSystem(settings)
   // The time goes at the end of the message, as the app writes it: without it the model guesses the year.
   const user: OllamaMessage = { role: 'user', content: flow.question, ora: timeNow() }
-  const messages: OllamaMessage[] = [user]
+  const messages: OllamaMessage[] = [...(flow.history ?? []), user]
   const names = tools.map((tool) => tool.function.name)
   let firstTool: string | null = null
   // The model may call a tool more than once (a date, then a count): a few rounds, as the app allows.
@@ -56,6 +61,27 @@ async function runFlow(settings: Settings, model: string, flow: Flow) {
       return { tool: firstTool, answer, ok: firstTool === flow.tool && flow.says(answer) }
     }
     firstTool ??= call.function.name
+    if (isSheetCall(call as never)) {
+      // The sheet tool writes its answer into the transcript of the reply: take it from there.
+      await runSheetCall(live, call as never, settings)
+      const answered = live.conversation.transcript.at(-1)
+      messages.push(
+        {
+          role: 'assistant',
+          content: '',
+          tool_calls: [
+            {
+              function: {
+                name: call.function.name,
+                arguments: (call.function.arguments ?? {}) as Record<string, unknown>
+              }
+            }
+          ]
+        },
+        { role: 'tool', content: answered?.content ?? '', tool_name: call.function.name }
+      )
+      continue
+    }
     if (!isExactTool(call.function.name)) return { tool: firstTool, answer: '', ok: false }
     const args = (call.function.arguments ?? {}) as Record<string, unknown>
     const { risposta } = runExactTool(call.function.name, args)
@@ -72,7 +98,8 @@ async function main(): Promise<void> {
   const [model = 'gemma4:26b-a4b-it-qat', ...rest] = process.argv.slice(2)
   const outAt = rest.indexOf('--out')
   const settings = { ...getSettings(), ollamaUrl: process.env.OLLAMA_URL ?? getSettings().ollamaUrl }
-  const flows = flowsFor(new Date())
+  const only = rest.indexOf('--solo')
+  const flows = flowsFor(new Date()).filter((flow) => only < 0 || flow.question.includes(rest[only + 1]))
   console.log(`Prova dei flussi con ${model}, ${flows.length} domande\n`)
   console.log('| Prova | Domanda | Strumento | Esito | Risposta |\n| --- | --- | --- | --- | --- |')
   const results = []
