@@ -27,6 +27,7 @@
     "lint": "oxlint --deny-warnings --report-unused-disable-directives",
     "e2e": "npm run build:web && npm run build && playwright test",
     "prova-strumenti": "node --import ./test/resolve.mjs test/toolTrial/run.ts",
+    "prova-flussi": "node --import ./test/resolve.mjs test/modelFlows/run.ts",
     "stato": "node scripts/stato.mjs",
     "peso-prompt": "node --import ./test/resolve.mjs test/toolTrial/weight.ts",
     "prova-lettura": "node --import ./test/resolve.mjs test/readTrial/run.ts"

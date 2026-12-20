@@ -44,4 +44,5 @@ Ogni strumento si aggiunge alle istruzioni, che il modello rilegge prima di ogni
 1. `npm run guardrails`, i test dello strumento e `test/toolTrial.test.ts`.
 2. Su Windows cosa fa (anche «non c'è»): si scrive nel commit.
 3. **La prova col modello vero si chiede** (il modello resta spento): `npm run prova-strumenti -- <modello> --out <file>`, prima e dopo il cambio, stesso modello. Le risposte giuste non devono calare. Un errore 500 di Ollama nella prova è una chiamata scritta male: si guarda l'esempio e la descrizione prima di tutto.
+   Per gli strumenti esatti (`converti`, `calcola_data`, `controlla_formato`) c'è anche `npm run prova-flussi -- <modello>`: domanda, strumento, risposta del programma e parole finali; i flussi stanno in `test/modelFlows/flows.ts`.
 4. A fine lavoro `e2e`, `controlla` e il `critic`, come sempre.
