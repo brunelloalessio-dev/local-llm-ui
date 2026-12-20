@@ -10,6 +10,7 @@ import { runExactTool, isExactTool } from '../../src/main/reply/exactTools'
 import { runSheetCall, isSheetCall } from '../../src/main/reply/sheetCall'
 import { trialLive, trialSystem } from '../../src/main/modelTrial'
 import { timeNow } from '../../src/main/prompts'
+import { calculate } from '../../src/shared/calculator'
 import { toolCallsFromText } from '../../src/shared/toolCallText'
 import type { OllamaMessage, Settings } from '../../src/shared/types'
 import { flowsFor, type Flow } from './flows'
@@ -82,9 +83,13 @@ async function runFlow(settings: Settings, model: string, flow: Flow) {
       )
       continue
     }
-    if (!isExactTool(call.function.name)) return { tool: firstTool, answer: '', ok: false }
+    const isCalculator = call.function.name === 'calcola'
+    if (!isCalculator && !isExactTool(call.function.name)) return { tool: firstTool, answer: '', ok: false }
     const args = (call.function.arguments ?? {}) as Record<string, unknown>
-    const { risposta } = runExactTool(call.function.name, args)
+    // The calculator is not an «exact tool» of the app (it has its own call), so it is run here by hand.
+    const risposta = isCalculator
+      ? JSON.stringify(calculate(args.espressione))
+      : runExactTool(call.function.name, args).risposta
     messages.push(
       { role: 'assistant', content: '', tool_calls: [{ function: { name: call.function.name, arguments: args } }] },
       { role: 'tool', content: risposta, tool_name: call.function.name }

@@ -125,6 +125,37 @@ export function flowsFor(today: Date): Flow[] {
       question: 'Quante miglia sono 100 km?',
       tool: 'converti',
       says: (answer) => /62[,.]1/.test(answer)
+    },
+    {
+      trial: 0,
+      question: 'Che data è giovedì tra due settimane?',
+      tool: 'calcola_data',
+      says: (answer) => /dicembre|gennaio|\d{4}-\d\d-\d\d|\d{1,2}\/\d{1,2}/i.test(answer)
+    },
+    {
+      trial: 0,
+      question: 'Media e mediana di questi voti: 7, 8, 6, 9, 7, 10',
+      tool: 'calcola',
+      says: (answer) => /7[,.]83/.test(answer) && /7[,.]5/.test(answer)
+    },
+    {
+      trial: 56,
+      question: 'Nel file Spese.csv allegato, quanto ho speso per ogni voce?',
+      tool: 'somma_colonne',
+      sheet: SPENDING_SHEET,
+      says: (answer) => /150[,.]5/.test(answer) && /120/.test(answer) && /129[,.]5/.test(answer)
+    },
+    {
+      trial: 0,
+      question: 'Risolvi il sistema: x + y = 10 e x − y = 2',
+      tool: 'risolvi',
+      says: (answer) => /x\s*=\s*6/.test(answer) && /y\s*=\s*4/.test(answer)
+    },
+    {
+      trial: 0,
+      question: 'Il numero 333 123 4567 è scritto bene? Scrivimelo col prefisso internazionale',
+      tool: 'controlla_formato',
+      says: (answer) => /\+39/.test(answer)
     }
   ]
 }
