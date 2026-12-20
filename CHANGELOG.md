@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **«Convertimi 30 gradi» non dipende più da come chiede il modello:** con «gradi» senza scala, o una temperatura senza l'unità di arrivo, il programma risponde con tutte le letture (Celsius, Fahrenheit, kelvin) invece di un errore.
+
 ## 2.21.0 — 2026-12-20
 
 - **Fiamma che respira (Mac):** mentre Fioca scrive una risposta, la fiamma della candela nella barra dei menu si abbassa e si alza piano; finita la risposta torna ferma. Con «Meno movimento» (o «Riduci movimento» del Mac) resta ferma.

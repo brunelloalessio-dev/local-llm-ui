@@ -25,10 +25,16 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
         type: 'object',
         properties: {
           valore: { type: 'number', description: 'Il numero da convertire.' },
-          da: { type: 'string', description: 'Unità di partenza, per esempio miglia, kg, °F, GB.' },
-          a: { type: 'string', description: 'Unità di arrivo, per esempio km, lb, °C, MiB.' }
+          da: {
+            type: 'string',
+            description: 'Unità di partenza, per esempio miglia, kg, °F, GB. Se dice solo «gradi», scrivi gradi.'
+          },
+          a: {
+            type: 'string',
+            description: 'Unità di arrivo, per esempio km, lb, °C, MiB. Se non è detta, lasciala vuota.'
+          }
         },
-        required: ['valore', 'da', 'a']
+        required: ['valore', 'da']
       }
     }
   },
@@ -127,7 +133,7 @@ export function runExactTool(
   const failed = 'errore' in answer || answer.valido === false
   const asked =
     name === 'converti'
-      ? `${oneLine(String(args.valore ?? ''), 30)} ${oneLine(args.da, 30)} → ${oneLine(args.a, 30)}`
+      ? `${oneLine(String(args.valore ?? ''), 30)} ${oneLine(args.da, 30)} → ${oneLine(args.a, 30) || '…'}`
       : name === 'calcola_data'
         ? oneLine(args.operazione, 20)
         : oneLine(args.tipo, 20)

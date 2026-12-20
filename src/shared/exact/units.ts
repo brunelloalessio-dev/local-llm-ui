@@ -6,7 +6,10 @@
  */
 
 /** Either the converted number, or what to fix. The model reads both. */
-export type Conversion = { risultato: string; da: string; a: string; nota?: string } | { errore: string }
+export type Conversion =
+  | { risultato: string; da: string; a: string; nota?: string }
+  | { nota: string; conversioni: { da: string; a: string; risultato: string }[] }
+  | { errore: string }
 
 type Family = 'length' | 'mass' | 'volume' | 'area' | 'speed' | 'time' | 'data' | 'energy' | 'pressure' | 'temperature'
 
@@ -174,6 +177,35 @@ function show(value: number): string {
   return String(Object.is(rounded, -0) ? 0 : rounded)
 }
 
+/** «Degrees» with no scale: the person did not say Celsius or Fahrenheit. */
+const BARE_DEGREES = ['gradi', 'grado', 'degree', 'degrees', 'deg']
+
+/** Temperature units a bare «gradi» can mean. Kelvin is never said as «gradi». */
+const DEGREE_SOURCES = ['°C', '°F']
+
+/**
+ * Every temperature conversion that fits when the unit of the value, or the target, was not said.
+ * The program answers all of them, so the result never depends on how the model asked.
+ *
+ * @param number The value.
+ * @param sources Units the value may be in (ids).
+ * @param wanted The target if the model gave a temperature one, else undefined (every other unit).
+ * @param note What the model should tell the reader.
+ */
+function temperatureOptions(number: number, sources: string[], wanted: Unit | undefined, note: string): Conversion {
+  const targets = ['°C', '°F', 'K']
+  const conversioni = sources.flatMap((source) =>
+    targets
+      .filter((target) => target !== source && (!wanted || wanted.id === target))
+      .map((target) => ({
+        da: `${show(number)} ${source}`,
+        a: target,
+        risultato: show(fromKelvin(toKelvin(number, source), target))
+      }))
+  )
+  return conversioni.length ? { nota: note, conversioni } : { errore: 'Unità di partenza e di arrivo sono la stessa.' }
+}
+
 /**
  * Converts a value between two units of the same family.
  *
@@ -195,6 +227,28 @@ export function convertUnit(value: unknown, from: unknown, to: unknown): Convers
   }
   const source = findUnit(from)
   const target = findUnit(to)
+  // A bare «gradi», or a temperature with no target: answer every reading at once instead of failing.
+  if (!source && BARE_DEGREES.includes(normalise(String(from ?? '')))) {
+    const wanted = target?.family === 'temperature' ? target : undefined
+    return temperatureOptions(
+      number,
+      DEGREE_SOURCES,
+      wanted,
+      'Non è detto se i gradi sono Celsius o Fahrenheit: riporta le due letture e di’ quale hai usato.'
+    )
+  }
+  if (
+    source?.family === 'temperature' &&
+    !target &&
+    (to === undefined || to === null || normalise(String(to)) === '')
+  ) {
+    return temperatureOptions(
+      number,
+      [source.id],
+      undefined,
+      'Non è stata detta l’unità di arrivo: ecco le altre scale.'
+    )
+  }
   if (!source) return { errore: `Unità di partenza sconosciuta: «${String(from)}». ${KNOWN}` }
   if (!target) return { errore: `Unità di arrivo sconosciuta: «${String(to)}». ${KNOWN}` }
   if (source.family !== target.family) {

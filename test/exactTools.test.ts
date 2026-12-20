@@ -40,12 +40,42 @@ test('converts units exactly, in Italian or English, and refuses what it cannot'
   assert.ok('nota' in convertUnit(-300, 'C', 'F'))
 })
 
+test('a bare «gradi», or a temperature without a target, is answered in every reading', () => {
+  const bare = convertUnit(30, 'gradi', '') as { conversioni: { da: string; a: string; risultato: string }[] }
+  const pick = (da: string, a: string) => bare.conversioni.find((c) => c.da === da && c.a === a)?.risultato
+  assert.equal(pick('30 °C', '°F'), '86')
+  assert.equal(pick('30 °C', 'K'), '303.15')
+  assert.equal(pick('30 °F', '°C'), '-1.11111111111')
+  assert.equal(bare.conversioni.length, 4)
+  // A target given: only the readings that end there.
+  const toF = convertUnit(30, 'degrees', '°F') as { conversioni: unknown[] }
+  assert.equal(toF.conversioni.length, 1)
+  const open = convertUnit(100, '°C', undefined) as { conversioni: { a: string; risultato: string }[] }
+  assert.deepEqual(
+    open.conversioni.map((c) => c.a),
+    ['°F', 'K']
+  )
+  assert.equal(open.conversioni[0].risultato, '212')
+  assert.ok('errore' in convertUnit(30, 'kg', ''))
+})
+
 test('Easter and the Italian holidays', () => {
   assert.equal(easter(2026).toISOString().slice(0, 10), '2026-04-05')
   assert.equal(easter(2027).toISOString().slice(0, 10), '2027-03-28')
   const list = dateTool({ operazione: 'festivita', anno: 2026 }, today).festivita as { data: string; nome: string }[]
   assert.equal(list.length, 12)
   assert.ok(list.some((day) => day.data === '2026-04-06' && /Pasquetta/.test(day.nome)))
+})
+
+test('working days count the Italian holidays of each year, Easter Monday included', () => {
+  const between = (da: string, a: string) => dateTool({ operazione: 'differenza', da, a }, today).giorni_lavorativi
+  // 25 and 26 December, 1 and 6 January are holidays: 12 working days from Fri 18 Dec 2026 to Fri 8 Jan 2027.
+  assert.equal(between('2026-12-18', '2027-01-08'), 12)
+  // Easter 2027 is 28 March, so Monday 29 March is a holiday.
+  assert.equal(between('2027-03-26', '2027-03-31'), 2)
+  // Easter 2026 is 5 April: Monday 6 April is a holiday and 25 April (Saturday) costs nothing.
+  assert.equal(between('2026-04-03', '2026-04-08'), 2)
+  assert.equal(dateTool({ operazione: 'aggiungi', data: '2027-03-26', giorni_lavorativi: 1 }, today).data, '2027-03-30')
 })
 
 test('date arithmetic keeps to the calendar', () => {
