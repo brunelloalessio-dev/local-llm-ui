@@ -4,6 +4,7 @@ import { ALERT_WORDS, EVENT_TOOL, REMINDER_TOOL, REPEAT_WORDS } from '../shared/
 import { CALENDAR_TOOL, withoutCalendar } from '../shared/calendar'
 import { REMINDERS_TOOL } from '../shared/reminders'
 import { externalService } from '../shared/modelLocation'
+import { createRedactor } from '../shared/redact'
 import {
   CALENDAR_FREE_FROM,
   CALENDAR_FREE_MIN_MINUTES,
@@ -411,11 +412,31 @@ export async function streamChat(
   handlers: StreamHandlers
 ): Promise<StreamResult> {
   // Summaries and titles go through here too: an online model never gets the Calendar readings.
-  const safe = withoutCalendar(messages, externalService(settings, model) !== null, computerTexts().calendar.notSent)
+  const online = externalService(settings, model) !== null
+  const safe = withoutCalendar(messages, online, computerTexts().calendar.notSent)
+  // An online model sees placeholders for IBANs, tax codes, e-mails and phone numbers; the answer gets the real ones back.
+  const hider = online ? createRedactor() : null
+  const sent = hider ? safe.map((message) => ({ ...message, content: hider.redact(message.content) })) : safe
+  const sentSystem = hider ? hider.redact(system) : system
+  const content = hider?.streamer()
+  const shown: StreamHandlers = content
+    ? {
+        ...handlers,
+        onContent: (delta) => {
+          const text = content.push(delta)
+          if (text) handlers.onContent(text)
+        }
+      }
+    : handlers
   const started = Date.now()
-  const result =
+  const raw =
     settings.provider === 'openai'
-      ? await streamOpenAi(settings, model, system, safe, tools, handlers)
-      : await streamOllama(settings, model, system, safe, tools, handlers)
+      ? await streamOpenAi(settings, model, sentSystem, sent, tools, shown)
+      : await streamOllama(settings, model, sentSystem, sent, tools, shown)
+  const tail = content?.flush()
+  if (tail) handlers.onContent(tail)
+  const result = hider
+    ? { ...raw, content: hider.restore(raw.content), toolCalls: hider.restoreDeep(raw.toolCalls) }
+    : raw
   return { ...result, ms: Date.now() - started }
 }

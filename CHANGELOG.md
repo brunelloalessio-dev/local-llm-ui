@@ -7,6 +7,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **«Convertimi 30 gradi» non dipende più da come chiede il modello:** con «gradi» senza scala, o una temperatura senza l'unità di arrivo, il programma risponde con tutte le letture (Celsius, Fahrenheit, kelvin) invece di un errore.
 - **Confronta due testi:** allegando due Word, PDF o testi (due versioni di un contratto) e chiedendo cosa è cambiato, Fioca trova le frasi entrate, uscite e cambiate e mostra una tabella prima/dopo, senza far fare il confronto al modello. La descrizione di «confronta due fogli» ora dice con più chiarezza quando usarlo.
 - **Meno falsi allarmi sui numeri:** la riga ambra «Non trovo nel documento» non segnala più la somma o la differenza di due numeri che il documento contiene (per esempio 100,0 = 950,5 − 850,5).
+- **Dati personali nascosti ai modelli online:** con un modello che non resta sul computer (Ollama Cloud o un server fuori casa), IBAN, codici fiscali, email e numeri di telefono partono come segnaposto (`[IBAN_1]`, `[EMAIL_1]`…) e nella risposta tornano i valori veri; anche gli strumenti usano i valori veri. Con un modello che resta qui non cambia niente.
 
 ## 2.21.0 — 2026-12-20
 

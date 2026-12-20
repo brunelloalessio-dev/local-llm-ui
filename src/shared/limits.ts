@@ -508,3 +508,6 @@ export const PASSAGE_CONTEXT_MAX = 12_000
 export const PASSAGE_REPLY_MAX = QUOTE_MAX * 3
 /** Earlier versions kept on an answer: by «Rifai» of the whole answer or of a passage. */
 export const REPLY_VERSIONS_MAX = 2
+
+/** The longest placeholder of `redact` (`[EMAIL_12]`): a half-written one is held back while an answer streams. */
+export const REDACT_PLACEHOLDER_MAX = 12
