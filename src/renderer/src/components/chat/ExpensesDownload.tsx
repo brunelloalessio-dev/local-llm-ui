@@ -3,6 +3,7 @@ import type { Expenses } from '../../../../shared/expenses'
 import { centsText } from '../../../../shared/expenses'
 import { expensesWorkbook } from '../../../../shared/office/expensesWorkbook'
 import { tableCsv } from '../../../../shared/tableCopy'
+import { openSheet } from '../sheet/sheetStore'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { usePopover } from '../common/usePopover'
@@ -45,9 +46,16 @@ export function ExpensesDownload({ table }: { table: Expenses }) {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'spese.xlsx'
     )
+  /** The table as a sheet on the whole screen, to add formulas next to it. */
+  const sheet = () =>
+    openSheet(labels.expensesSheetName, [
+      ['Data', 'Voce', 'Categoria', 'Importo'],
+      ...table.rows.map((row) => [row.date, safe(row.what), safe(row.category), centsText(row.cents)])
+    ])
   const items: [string, () => void][] = [
     [labels.expensesCsv, csv],
-    [labels.expensesExcel, excel]
+    [labels.expensesExcel, excel],
+    [labels.expensesSheet, sheet]
   ]
   return (
     <div ref={box} className="relative">

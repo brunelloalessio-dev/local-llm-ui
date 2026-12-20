@@ -5,8 +5,10 @@ import { tableClipboard, tableCsv } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { copyText } from './share'
+import { openSheet } from '../sheet/sheetStore'
 import { SortableTable } from './SortableTable'
 import { tableParts } from './tableRows'
+import { TableFilterField } from './TableFilterField'
 import { useTableView } from './useTableView'
 
 /**
@@ -53,21 +55,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
   return (
     <div className="table-frame my-3 overflow-hidden rounded-xl border border-white/10 bg-raised">
       <div className="not-prose flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-white/70">
-        {view.filtering ? (
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <input
-              autoFocus
-              aria-label={labels.tableFilter}
-              placeholder={labels.tableFilter}
-              value={view.query}
-              onChange={(event) => view.table.setGlobalFilter(event.target.value)}
-              className="field min-w-0 flex-1"
-            />
-            <span className="shrink-0">{labels.tableRows(view.shown.length, view.total)}</span>
-          </span>
-        ) : (
-          <span>{labels.table}</span>
-        )}
+        {view.filtering ? <TableFilterField view={view} /> : <span>{labels.table}</span>}
         <span className={`flex shrink-0 gap-1 ${streaming ? 'invisible' : ''}`}>
           {filterable && (
             <Hint text={view.filtering ? labels.tableFilterClear : labels.tableFilter}>
@@ -80,6 +68,15 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
                 {view.filtering ? <X size={14} aria-hidden="true" /> : <Search size={14} aria-hidden="true" />}
               </button>
             </Hint>
+          )}
+          {sortable && (
+            <button
+              type="button"
+              onClick={() => openSheet(labels.sheet.name, cells())}
+              className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
+            >
+              {labels.sheet.open}
+            </button>
           )}
           <button
             type="button"

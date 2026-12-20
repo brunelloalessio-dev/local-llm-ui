@@ -134,3 +134,22 @@
 .chart-live .recharts-wrapper:focus {
   outline: none;
 }
+
+/* The grid of a sheet in Fioca's colours: the page, ink, thin lines and the amber of what is chosen. */
+.sheet-grid {
+  --rdg-color: rgb(var(--ink));
+  --rdg-background-color: rgb(var(--surface));
+  --rdg-header-background-color: rgb(var(--raised));
+  --rdg-border-color: rgb(var(--ink) / 0.1);
+  --rdg-row-hover-background-color: rgb(var(--ink) / 0.05);
+  --rdg-selection-color: rgb(var(--accent));
+  --rdg-frozen-column-shadow-color: rgb(var(--ink) / 0.1);
+  --rdg-font-size: 14px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  border-radius: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-grid [role='columnheader'] {
+  color: rgb(var(--ink) / 0.7);
+  text-align: center;
+}

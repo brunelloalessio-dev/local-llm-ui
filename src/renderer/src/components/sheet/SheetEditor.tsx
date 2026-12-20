@@ -1,0 +1,105 @@
+import { Suspense, useState } from 'react'
+import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
+import { cellResult } from '../../../../shared/sheetFormula'
+import { tableClipboard } from '../../../../shared/tableCopy'
+import { useLanguage } from '../../language'
+import { Modal } from '../common/Modal'
+import { copyText } from '../chat/share'
+import { LazySheetGrid } from './LazySheetGrid'
+import type { OpenSheet } from './sheetStore'
+
+/**
+ * The sheet on the whole screen: its name with «Download .xlsx», «Copy» and «Close», the bar with the formula
+ * of the chosen cell, and the grid. Changes live only here.
+ *
+ * ! The class sheet-panel tells the chat that a sheet is open, so its find shortcut stays off.
+ *
+ * @param props.sheet the sheet as opened
+ * @param props.onClose closes it
+ * @returns the screen
+ */
+export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () => void }) {
+  const { testi, lingua } = useLanguage()
+  const words = testi.chat.sheet
+  const [grid, setGrid] = useState(sheet.grid)
+  const [chosen, setChosen] = useState<{ row: number; column: number } | null>(null)
+  const [copied, setCopied] = useState(false)
+  const raw = chosen ? (grid[chosen.row]?.[chosen.column] ?? '') : ''
+
+  /** Writes one cell, from the formula bar. */
+  const write = (value: string) => {
+    if (!chosen) return
+    setGrid(
+      grid.map((row, index) =>
+        index === chosen.row ? row.map((cell, c) => (c === chosen.column ? value : cell)) : row
+      )
+    )
+  }
+
+  /** Saves the sheet as an Excel file, formulas included. */
+  const download = () => {
+    const link = document.createElement('a')
+    const bytes = gridWorkbook(sheet.name, grid) as Uint8Array<ArrayBuffer>
+    link.href = URL.createObjectURL(
+      new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    )
+    link.download = `${sheet.name.toLowerCase()}.xlsx`
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
+
+  /** Copies what the cells show, for a spreadsheet. */
+  const copy = () => {
+    const shown = grid.map((row, r) =>
+      row.map((_, c) => {
+        const result = cellResult(grid, r, c)
+        return 'number' in result
+          ? result.number.toLocaleString(lingua)
+          : 'error' in result
+            ? words.errors[result.error]
+            : result.text
+      })
+    )
+    const { html, text } = tableClipboard(shown)
+    if (!copyText(text, html)) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1400)
+  }
+
+  return (
+    <Modal label={words.title} onClose={onClose}>
+      <div className="sheet-panel app-no-drag fixed inset-0 z-50 flex flex-col bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-2 pt-10 md:pt-4">
+          <h2 className="min-w-0 flex-1 truncate text-ui font-semibold">{sheet.name}</h2>
+          <button type="button" onClick={download} className="btn btn-outline">
+            {words.download}
+          </button>
+          <button type="button" onClick={copy} className="btn btn-ghost">
+            {copied ? words.copied : words.copy}
+          </button>
+          <button type="button" autoFocus onClick={onClose} className="btn btn-ghost">
+            {words.close}
+          </button>
+        </div>
+        <div className="flex items-center gap-2 px-4 pb-2">
+          <span className="text-sm italic text-white/70" aria-hidden="true">
+            fx
+          </span>
+          <input
+            aria-label={words.formula}
+            value={raw}
+            disabled={!chosen}
+            onChange={(event) => write(event.target.value)}
+            className="field min-w-0 flex-1 font-mono"
+          />
+        </div>
+        <div className="min-h-0 flex-1 px-4">
+          <Suspense fallback={null}>
+            <LazySheetGrid grid={grid} onGrid={setGrid} onChoose={setChosen} />
+          </Suspense>
+        </div>
+        <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">{words.note}</p>
+      </div>
+    </Modal>
+  )
+}

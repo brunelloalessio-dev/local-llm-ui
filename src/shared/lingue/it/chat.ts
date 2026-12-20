@@ -220,8 +220,22 @@ export const chat = {
   expensesDownload: 'Scarica le spese',
   expensesCsv: 'CSV (un foglio solo)',
   expensesExcel: 'Excel (una scheda per categoria)',
+  expensesSheet: 'Apri come foglio',
+  expensesSheetName: 'Spese',
   table: 'Tabella',
   csv: 'CSV',
+  sheet: {
+    open: 'Foglio',
+    title: 'Foglio',
+    name: 'Tabella',
+    download: 'Scarica .xlsx',
+    copy: 'Copia',
+    copied: 'Copiato',
+    close: 'Chiudi',
+    formula: 'Formula',
+    note: 'Le modifiche restano qui: la chat non cambia. Formule: SOMMA, MEDIA, MIN, MAX, CONTA, ARROTONDA e i conti con le celle.',
+    errors: { ref: '#RIF!', value: '#VALORE!', name: '#NOME?', cycle: '#CICLO!' }
+  },
   tableFilter: 'Filtra',
   tableFilterClear: 'Togli il filtro',
   /** @param shown Rows the filter keeps. @param total Rows of the table. */

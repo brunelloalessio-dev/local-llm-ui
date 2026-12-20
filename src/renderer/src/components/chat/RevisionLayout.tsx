@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ComparePanel } from './ComparePanel'
 import { DecisionsPanel } from './DecisionsPanel'
 import { ReadingSheet } from './ReadingSheet'
+import { SheetScreen } from '../sheet/SheetScreen'
 import { SidePanel } from './SidePanel'
 import { SideSheet } from './SideSheet'
 import { RevisionPanel } from './RevisionPanel'
@@ -26,6 +27,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
         <SidePanel />
         <SideSheet />
         <ReadingSheet />
+        <SheetScreen />
       </div>
     </RevisionPanelContext.Provider>
   )
