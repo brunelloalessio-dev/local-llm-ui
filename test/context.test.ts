@@ -109,3 +109,11 @@ test('the context sheet splits the tokens into base, chat and free room', () => 
   // A count smaller than the base never gives a negative chat.
   assert.equal(contextParts(chat(10, 500), 8000).chat, 0)
 })
+
+test('a short chat already counts the instructions and tools, so the share does not jump once the model counts', () => {
+  const guess = contextOf(chat(100), 32768, false).quota ?? 0
+  const counted = contextOf(chat(100, 7400), 32768, false).quota ?? 0
+  // The estimate and the model's own count stay within a point of each other on a short chat.
+  assert.ok(Math.abs(guess - counted) < 0.01, `${guess} vs ${counted}`)
+  assert.ok(guess > 0.2, 'about 7,300 of 32,768 tokens')
+})
