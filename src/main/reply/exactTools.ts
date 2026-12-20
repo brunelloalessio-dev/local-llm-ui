@@ -19,8 +19,8 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
     function: {
       name: 'converti',
       description:
-        'Converte un valore da un’unità a un’altra in modo esatto: lunghezza, peso, volume, superficie, velocità, tempo, byte, energia, pressione, temperatura. ' +
-        'Non fa il denaro. Usalo invece di convertire a mente.',
+        'Converte un valore da un’unità a un’altra: lunghezza, peso, volume, superficie, velocità, tempo, byte, energia, pressione, temperatura. ' +
+        'Non fa il denaro. «30 gradi» senza scala: da «gradi», dà tutte le letture.',
       parameters: {
         type: 'object',
         properties: {
