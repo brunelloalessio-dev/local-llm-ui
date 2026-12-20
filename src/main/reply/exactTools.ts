@@ -47,13 +47,13 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
         'aggiungi (data più giorni, settimane, mesi, anni o giorni_lavorativi), giorno (giorno della settimana, settimana, festivo), ' +
         'prossimo (prossima data di un giorno_settimana), festivita (feste di un anno, con la Pasqua), ' +
         'fuso (che ora è in un altro fuso, con l’ora legale: ora, da_fuso, a_fuso; senza ora vale adesso, senza fuso questo computer), ' +
-        'ore (ore tra da e a, meno pausa_minuti; o la somma di durate). Date: 2026-12-25, oggi, domani, ieri.',
+        'ore (ore tra da e a, meno pausa_minuti; o la somma di durate), interpreta (una data detta a parole in testo: «martedì prossimo alle 15», «tra tre settimane»; usalo prima di scrivere una data che hai capito da una frase). Date: 2026-12-25, oggi, domani, ieri.',
       parameters: {
         type: 'object',
         properties: {
           operazione: {
             type: 'string',
-            enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita', 'fuso', 'ore']
+            enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita', 'fuso', 'ore', 'interpreta']
           },
           data: { type: 'string', description: 'Giorno di partenza (oggi se manca).' },
           da: { type: 'string', description: 'Per differenza: primo giorno. Per ore: inizio, 8:45.' },
@@ -69,7 +69,8 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
           da_fuso: { type: 'string', description: 'Per fuso: Europe/London o una città.' },
           a_fuso: { type: 'string', description: 'Per fuso: America/New_York o una città.' },
           pausa_minuti: { type: 'integer', description: 'Per ore.' },
-          durate: { type: 'array', items: { type: 'string' }, description: 'Per ore: da sommare, 2:30.' }
+          durate: { type: 'array', items: { type: 'string' }, description: 'Per ore: da sommare, 2:30.' },
+          testo: { type: 'string', description: 'Per interpreta: la data come la dice chi scrive.' }
         },
         required: ['operazione']
       }

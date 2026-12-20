@@ -8,7 +8,7 @@ import { EXACT_DAYS_MAX } from '../limits'
 /** What the tool hands back. The model reads it as JSON. */
 export type DateAnswer = Record<string, unknown>
 
-const WEEKDAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
+export const WEEKDAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
 const MONTHS = [
   'gennaio',
   'febbraio',
@@ -64,10 +64,10 @@ export function parseDay(value: unknown, today: Date): Date {
 }
 
 /** 2026-12-25. */
-const iso = (date: Date): string => date.toISOString().slice(0, 10)
+export const iso = (date: Date): string => date.toISOString().slice(0, 10)
 
 /** «venerdì 25 dicembre 2026». */
-const long = (date: Date): string =>
+export const long = (date: Date): string =>
   `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
 
 /** The same day, `days` later (negative: earlier). */
@@ -277,7 +277,9 @@ export function dateTool(args: Record<string, unknown>, today: Date): DateAnswer
         }
       }
       default:
-        return { errore: '«operazione» deve essere differenza, aggiungi, giorno, prossimo, festivita, fuso o ore.' }
+        return {
+          errore: '«operazione» deve essere differenza, aggiungi, giorno, prossimo, festivita, interpreta, fuso o ore.'
+        }
     }
   } catch (error) {
     if (error instanceof InvalidDate) return { errore: error.message }

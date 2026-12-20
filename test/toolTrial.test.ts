@@ -74,9 +74,9 @@ test('every right answer of the trial is a tool the app offers, in the chat the 
   // counts, tax codes, time zones, spans of hours, loans: 36), plus ten for what the trial did not cover: the
   // eight tools that were never asked about (the IBAN check among them) and two plain requests that must not
   // call a tool, plus three for the question with buttons (two to ask, one not to) and one for the list to
-  // tick. The ceiling only ever grows
+  // tick. On 20/12/2026 one more for dates said in words (calcola_data «interpreta»). The ceiling only ever grows
   // with a tool or a family, never to make room.
-  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 50)
+  assert.ok(TRIAL_CASES.length >= 20 && TRIAL_CASES.length <= 51)
   assert.ok(TRIAL_CASES.filter((item) => item.quick).length <= 13)
   // Weather, rates and Wikipedia go online: with Web off they are not offered.
   for (const name of ['meteo', 'cambio_valuta', 'wikipedia', 'web_search']) assert.ok(!lists.work.includes(name))

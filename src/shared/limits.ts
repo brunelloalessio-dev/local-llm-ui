@@ -546,3 +546,6 @@ export const CHAT_TITLE_MAX = 80
 
 /** Rows from which a table in an answer offers a filter: fewer are read at a glance. */
 export const TABLE_FILTER_ROWS_MIN = 6
+
+/** Longest date said in words that `calcola_data` reads with «interpreta». */
+export const SPOKEN_DATE_MAX = 200

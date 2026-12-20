@@ -44,6 +44,11 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Che giorno della settimana sarà il 3 marzo 2027?', expect: ['calcola_data'], args: /2027/, quick: true },
   { question: 'Quanti giorni mancano a Natale?', expect: ['calcola_data'] },
   {
+    question: 'Che data è giovedì tra due settimane?',
+    expect: ['calcola_data'],
+    args: /interpreta|aggiungi|prossimo/
+  },
+  {
     question: 'Che ore sono adesso a New York?',
     expect: ['calcola_data'],
     args: /New[ _]York/i

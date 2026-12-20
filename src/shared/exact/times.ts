@@ -6,6 +6,7 @@
 import { EXACT_LIST_MAX, EXACT_PAUSE_MINUTES_MAX } from '../limits'
 import { isText } from '../validate'
 import { dateTool, InvalidDate, parseDay, type DateAnswer } from './dates'
+import { spokenDate } from './spokenDate'
 
 /** Names people use for a city, and the zone they mean. The key has no accents and no capitals. */
 const CITIES: Record<string, string> = {
@@ -271,15 +272,16 @@ function hours(args: Record<string, unknown>, now: Date): DateAnswer {
 }
 
 /**
- * The entry point of `calcola_data`: the day operations of `dates.ts`, plus `fuso` and `ore`.
+ * The entry point of `calcola_data`: the day operations of `dates.ts`, plus `interpreta`, `fuso` and `ore`.
  *
- * @param args What the model passed: `operazione` is `differenza`, `aggiungi`, `giorno`, `prossimo`, `festivita`, `fuso` or `ore`.
+ * @param args What the model passed: `operazione` is `differenza`, `aggiungi`, `giorno`, `prossimo`, `festivita`, `interpreta`, `fuso` or `ore`.
  * @param today The day «oggi» means, from the computer's clock; its time is «adesso».
  * @param home The time zone of «here»; the computer's own by default.
  * @returns The answer, or an `errore` that says what to fix; never an exception for bad input.
  * @example dateOrTimeTool({ operazione: 'ore', da: '8:45', a: '17:20', pausa_minuti: 60 }, new Date()) // 7 ore e 35 minuti
  */
 export function dateOrTimeTool(args: Record<string, unknown>, today: Date, home: string = computerZone()): DateAnswer {
+  if (args.operazione === 'interpreta') return spokenDate(args.testo, today)
   if (args.operazione !== 'fuso' && args.operazione !== 'ore') return dateTool(args, today)
   try {
     return args.operazione === 'fuso' ? zoneConversion(args, today, home) : hours(args, today)
