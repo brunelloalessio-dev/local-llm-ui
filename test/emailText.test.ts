@@ -31,3 +31,16 @@ test('multipart takes the plain text and falls back to HTML', () => {
 test('something that is not an e-mail gives null', () => {
   assert.equal(emailText('just some words', labels), null)
 })
+
+test('a part without headers keeps its body, and attachments are not the body', () => {
+  const raw =
+    'From: a@b.it\nContent-Type: multipart/mixed; boundary="X"\n\n--X\n\nCorpo\n--X\nContent-Type: text/plain\nContent-Disposition: attachment\n\nAllegato\n--X--'
+  const out = emailText(raw, labels) ?? ''
+  assert.match(out, /Corpo/)
+  assert.doesNotMatch(out, /Allegato/)
+})
+
+test('&amp;lt; stays as text instead of becoming a tag', () => {
+  const raw = 'From: a@b.it\nContent-Type: text/html\n\n<p>a &amp;lt; b</p>'
+  assert.match(emailText(raw, labels) ?? '', /a &lt; b/)
+})

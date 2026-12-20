@@ -17,6 +17,8 @@ interface Part {
  */
 function splitPart(raw: string): Part {
   const text = raw.replace(/\r\n?/g, '\n')
+  // A part that starts with an empty line has no headers at all.
+  if (text.startsWith('\n')) return { headers: new Map(), body: text.slice(1) }
   const cut = text.indexOf('\n\n')
   const head = cut < 0 ? text : text.slice(0, cut)
   const headers = new Map<string, string>()
@@ -82,16 +84,19 @@ function parameter(header: string, name: string): string {
 
 /** Plain text out of an HTML body: breaks and block ends become lines, tags go. */
 function htmlToText(html: string): string {
-  return html
-    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+  return (
+    html
+      .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
+      .replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      // ! `&amp;` goes last, or `&amp;lt;` would turn into `<`.
+      .replace(/&amp;/g, '&')
+  )
 }
 
 /** The text of one part, after its transfer encoding and charset. */
@@ -118,7 +123,10 @@ function bodyText(part: Part): string {
     .slice(1)
     .filter((piece) => !piece.startsWith('--'))
     .map((piece) => splitPart(piece.replace(/^\r?\n/, '')))
-  const texts = pieces.map((piece) => ({ piece, text: bodyText(piece) })).filter((one) => one.text.trim())
+  const texts = pieces
+    .filter((piece) => !/^attachment/i.test(piece.headers.get('content-disposition') || ''))
+    .map((piece) => ({ piece, text: bodyText(piece) }))
+    .filter((one) => one.text.trim())
   const plain = texts.find((one) => !/text\/html/i.test(one.piece.headers.get('content-type') || ''))
   return (plain ?? texts[0])?.text ?? ''
 }

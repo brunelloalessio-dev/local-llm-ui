@@ -22,8 +22,9 @@ export interface TrayBreath {
 function flameFrames(folder: string): NativeImage[] | null {
   const big = nativeImage.createFromPath(join(folder, 'trayTemplate@2x.png'))
   if (big.isEmpty()) return null
-  const { width } = big.getSize()
-  const bitmap = big.toBitmap()
+  // ! The file is marked as 2x: ask for the real pixels, or the frames come out half as big.
+  const width = big.getSize(2).width
+  const bitmap = big.toBitmap({ scaleFactor: 2 })
   return FLAME_BREATH.map((rows) => {
     const frame = nativeImage.createFromBitmap(Buffer.from(shortenFlame(bitmap, width, rows)), {
       width,
@@ -59,7 +60,11 @@ export function createTrayBreath(tray: Tray, still: NativeImage, folder: string)
       }
       step = 0
       timer = setInterval(() => {
-        if (tray.isDestroyed()) return
+        if (tray.isDestroyed()) {
+          if (timer) clearInterval(timer)
+          timer = null
+          return
+        }
         tray.setImage(frames[step % frames.length])
         step += 1
       }, STEP_MS)
