@@ -21,7 +21,9 @@ export function ChartLegend({ points, format }: { points: ChartPoint[]; format: 
           />
           <span className="min-w-0 flex-1 truncate text-white">{point.name}</span>
           <span className="tabular-nums text-white">{format(point.value)}</span>
-          <span className="w-10 text-right tabular-nums text-white/70">{Math.round((point.value / total) * 100)}%</span>
+          <span className="w-10 text-right tabular-nums text-white/70">
+            {total ? Math.round((point.value / total) * 100) : 0}%
+          </span>
         </li>
       ))}
     </ul>

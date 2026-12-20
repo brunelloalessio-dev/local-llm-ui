@@ -35,7 +35,9 @@ export function useTableView(head: TableCell[], rows: TableRow[]) {
     columns: head.map((cell, column) => ({
       id: String(column),
       header: cell.text,
-      accessorFn: (row: TableRow) => row.cells[column]?.text ?? '',
+      // An empty cell is «undefined», so it stays last in both directions.
+      accessorFn: (row: TableRow) => row.cells[column]?.text || undefined,
+      sortUndefined: 'last' as const,
       sortDescFirst: false,
       sortFn: (a: { getValue: (id: string) => unknown }, b: { getValue: (id: string) => unknown }, id: string) =>
         compareCells(String(a.getValue(id)), String(b.getValue(id)))

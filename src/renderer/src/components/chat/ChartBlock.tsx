@@ -25,10 +25,14 @@ export function ChartBlock({ code }: { code: string }) {
   const format = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 2 })
   const Drawing = { barre: ChartBars, linee: ChartLines, torta: ChartPie }[chart.kind]
   const copy = () => {
-    void navigator.clipboard.writeText(chartAsCsv(chart)).then(() => {
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    })
+    void navigator.clipboard
+      .writeText(chartAsCsv(chart))
+      .then(() => {
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1500)
+      })
+      // A phone page on plain http has no clipboard: the button just stays as it was.
+      .catch(() => undefined)
   }
   return (
     <figure className="my-3" aria-label={chart.title || labels.chart}>

@@ -36,3 +36,18 @@ test('a table sorts by a column and filters its rows', async ({ fioca }) => {
   await frame.getByRole('button', { name: 'Togli il filtro' }).click()
   await expect(frame.locator('tbody tr')).toHaveCount(6)
 })
+
+test('an empty cell stays last in both directions', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  ollama.replies.push('| Voce | Importo |\n| --- | --- |\n| A | 5 |\n| B |  |\n| C | 9 |')
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.locator('#messaggio').fill('Tabella')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  const frame = window.locator('.table-frame').last()
+  const lastName = frame.locator('tbody tr').last().locator('td').first()
+  await frame.getByRole('button', { name: 'Importo' }).click()
+  await expect(lastName).toHaveText('B')
+  await frame.getByRole('button', { name: 'Importo' }).click()
+  await expect(frame.locator('tbody tr').first().locator('td').first()).toHaveText('C')
+  await expect(lastName).toHaveText('B')
+})

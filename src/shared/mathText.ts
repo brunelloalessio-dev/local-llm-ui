@@ -4,8 +4,8 @@
  * that one is escaped, so a price never turns half a sentence into a formula. Code is left as written.
  */
 
-/** Fenced blocks and inline code: what is inside is never touched. */
-const CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/g
+/** Fenced blocks (``` or ~~~) and inline code: what is inside is never touched. */
+const CODE = /(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/g
 
 /** A number written as money right after a dollar: «$10», «$1.200,50», then a space, punctuation or the end. */
 const MONEY_AFTER = /^\d[\d.,]*(?=[\s.,;:!?)]|$)/

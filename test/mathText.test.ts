@@ -28,3 +28,8 @@ test('only a text with a formula needs the formula renderer', () => {
   assert.equal(hasMath('Vale \\(x\\)'), true)
   assert.equal(hasMath('Nessuna formula'), false)
 })
+
+test('code fenced with tildes keeps its dollars too', () => {
+  const code = '~~~bash\necho $5\n~~~'
+  assert.equal(mathText(code), code)
+})
