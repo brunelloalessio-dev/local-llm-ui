@@ -511,3 +511,4 @@ export const REPLY_VERSIONS_MAX = 2
 
 /** The longest placeholder of `redact` (`[EMAIL_12]`): a half-written one is held back while an answer streams. */
 export const REDACT_PLACEHOLDER_MAX = 12
+export const DEVICE_NAME_MAX = 60
