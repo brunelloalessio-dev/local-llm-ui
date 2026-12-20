@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook, projectModel } from '../../../shared/notebooks'
@@ -121,7 +122,9 @@ export function useChatActions({
   async function emptyChatId(): Promise<string | null> {
     if (active && active.messages.length === 0) return active.id
     const created = await window.lume.createConversation(state ? baseNotebook(state.settings.quaderni).id : undefined)
-    mergeSnapshot(created, created.activeId)
+    // ! The new chat must be on screen before the text is written in: `useChatDrafts` clears the text
+    // ! left by the chat just closed, and a text written first would be taken for it.
+    flushSync(() => mergeSnapshot(created, created.activeId))
     return created.activeId
   }
 

@@ -3,10 +3,12 @@
 // tools that search them and add up their columns.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { saveProjectDocuments } from '../src/main/projectDocuments'
 import { TRIAL_PROJECT } from '../src/main/modelTrial'
 
-const FOLDER = new URL('./fixtures/trial-project/', import.meta.url).pathname
+// ! `fileURLToPath`, not `.pathname`: on Windows that gives `/D:/a/…` and the folder is not found.
+const FOLDER = fileURLToPath(new URL('./fixtures/trial-project/', import.meta.url))
 
 /** Saves the trial's documents in the project. Called once before the trial, and before measuring its tools. */
 export function saveTrialProject(): void {
