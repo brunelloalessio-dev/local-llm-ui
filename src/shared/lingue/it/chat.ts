@@ -203,6 +203,9 @@ export const chat = {
   expensesSkipped: (count: number) =>
     `${count} ${count === 1 ? 'riga non si è potuta leggere' : 'righe non si sono potute leggere'}: manca un importo o una voce.`,
   expensesCopy: 'Copia le spese',
+  expensesDownload: 'Scarica le spese',
+  expensesCsv: 'CSV (un foglio solo)',
+  expensesExcel: 'Excel (una scheda per categoria)',
   table: 'Tabella',
   csv: 'CSV',
   /** The question with buttons the model draws when a fact is missing. */

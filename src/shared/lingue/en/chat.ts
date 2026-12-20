@@ -178,6 +178,9 @@ export const chat: typeof model = {
   expensesSkipped: (count: number) =>
     `${count} ${count === 1 ? 'row' : 'rows'} could not be read: an amount or a description is missing.`,
   expensesCopy: 'Copy the expenses',
+  expensesDownload: 'Download the expenses',
+  expensesCsv: 'CSV (one sheet)',
+  expensesExcel: 'Excel (one sheet per category)',
   table: 'Table',
   csv: 'CSV',
   choice: {

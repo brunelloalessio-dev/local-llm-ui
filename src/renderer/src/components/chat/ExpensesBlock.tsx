@@ -4,6 +4,7 @@ import { centsText, expensesAsCsv, parseExpenses } from '../../../../shared/expe
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { copyText } from './share'
+import { ExpensesDownload } from './ExpensesDownload'
 
 /**
  * A table of expenses the model collected from documents, written as data in a «spese» block. Fioca draws
@@ -30,16 +31,19 @@ export function ExpensesBlock({ code }: { code: string }) {
     >
       <figcaption className="flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-white/70">
         <span className="min-w-0 truncate">{table.title || labels.expensesTitle}</span>
-        <Hint text={copied ? labels.copied : labels.expensesCopy}>
-          <button
-            type="button"
-            aria-label={labels.expensesCopy}
-            onClick={copy}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
-          >
-            <Copy size={16} aria-hidden="true" />
-          </button>
-        </Hint>
+        <span className="flex shrink-0 items-center">
+          <Hint text={copied ? labels.copied : labels.expensesCopy}>
+            <button
+              type="button"
+              aria-label={labels.expensesCopy}
+              onClick={copy}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
+            >
+              <Copy size={16} aria-hidden="true" />
+            </button>
+          </Hint>
+          <ExpensesDownload table={table} />
+        </span>
       </figcaption>
       <div className="max-h-80 overflow-auto">
         <table className="w-full text-sm [&_td]:border-0">
