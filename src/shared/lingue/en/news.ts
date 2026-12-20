@@ -5,6 +5,20 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.24.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Charts in the chat: ask for “a chart of the expenses” and Fioca draws bars, a line or a pie.'
+        },
+        { icon: 'steps', text: 'Each automation can have its own model, for example the digest on a bigger one.' },
+        {
+          icon: 'quick',
+          text: 'The line under the message box is shorter: where the chat stays, and a ring for the context.'
+        }
+      ]
+    },
+    {
       v: '2.23.0',
       lines: [
         { icon: 'quick', text: 'Talk to Fioca: you speak, it answers aloud and goes back to listening, hands free.' },

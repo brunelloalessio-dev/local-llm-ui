@@ -6,6 +6,17 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.24.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Grafici nella chat: chiedi «un grafico delle spese» e Fioca disegna barre, linee o torta.'
+        },
+        { icon: 'steps', text: 'Ogni automazione può avere il suo modello, per esempio il digest su uno più grosso.' },
+        { icon: 'quick', text: 'La riga sotto il campo è più corta: dove resta la chat e un anello per il contesto.' }
+      ]
+    },
+    {
       v: '2.23.0',
       lines: [
         { icon: 'quick', text: 'Parla con Fioca: parli, risponde a voce e torna ad ascoltarti, a mani libere.' },
