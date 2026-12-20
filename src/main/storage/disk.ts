@@ -1,3 +1,4 @@
+import { repairChats } from '../../shared/chatRepair'
 import { app } from 'electron'
 import {
   copyFileSync,
@@ -289,6 +290,7 @@ export function readDataFile(path: string): { state: PersistedState } | { why: O
 function stateFrom(value: unknown): PersistedState | null {
   try {
     const parsed = value as Partial<PersistedState>
+    const repairedChats = repairChats(parsed.conversations).filter((chat) => !chat.temporary)
     const stored = parsed.settings as
       | (Settings & {
           apiKeyCifrata?: string
@@ -305,8 +307,8 @@ function stateFrom(value: unknown): PersistedState | null {
         calendarUrl: stored?.calendarUrl || decrypt(stored?.calendarUrlCifrata, 'calendarUrlCifrata'),
         telegramToken: stored?.telegramToken || decrypt(stored?.telegramTokenCifrata, 'telegramTokenCifrata')
       }),
-      conversations: Array.isArray(parsed.conversations) ? parsed.conversations.filter((chat) => !chat.temporary) : [],
-      activeId: parsed.activeId ?? null,
+      conversations: repairedChats,
+      activeId: repairedChats.some((chat) => chat.id === parsed.activeId) ? (parsed.activeId ?? null) : null,
       // ! A missing field stays missing: it marks that the move from the digest is still to do.
       automazioni: parsed.automazioni === undefined ? undefined : normalizeAutomations(parsed.automazioni),
       digest: parsed.digest,

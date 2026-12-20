@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Chat con campi mancanti non fermano più l'avvio:** se in una chat salvata manca un pezzo (messaggi, testo per il modello, titolo), Fioca la ripara e la tiene invece di lasciare la finestra nera. Le voci che non sono chat vengono scartate, le altre restano.
+
 ## 2.26.0 — 2026-12-20
 
 - **Spese da documenti:** «raccogli le spese per il 730» sui documenti di un progetto dà una tabella (data, voce, categoria, importo) con i totali per categoria fatti da Fioca, non dal modello. Solo raccolta: non dice cosa si detrae. Il tasto copia la tabella per un foglio di calcolo.
