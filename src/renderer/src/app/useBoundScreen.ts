@@ -6,6 +6,7 @@ import type { ChosenProcedure } from './useComposer'
 import { useFirstTries } from '../components/onboarding/FirstTries'
 import { useScreenSlices } from './chatSlices'
 import { useSidebarHandlers } from './sidebarSlices'
+import { useSideReply } from './useSideReply'
 import type { useAppCore } from './useAppCore'
 import type { useChatSession } from './useChatSession'
 import { useDocumentLanguage } from './windowEffects'
@@ -56,6 +57,7 @@ export function useBoundScreen(core: Core, session: Session, extras: Extras) {
         }
       : null
   const slices = useScreenSlices(view ? sliceInput(core, session, extras, view, model) : null)
+  const side = useSideReply({ state: core.state, setState: core.setState, reply: core.reply }, core.state?.activeId)
   const sidebar = useSidebarHandlers(
     {
       setMenu: core.swipe.setMenu,
@@ -81,6 +83,7 @@ export function useBoundScreen(core: Core, session: Session, extras: Extras) {
     notebooks,
     active: session.active,
     slices,
+    side,
     sidebar,
     expiring,
     seenExpiries: core.seenExpiries,

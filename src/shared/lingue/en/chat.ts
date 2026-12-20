@@ -155,6 +155,17 @@ export const chat: typeof model = {
   branchShort: 'Branch',
   asideTitle: (title) => `Aside · ${title}`,
   aside: 'Ask on the side',
+  sidePanel: {
+    title: 'Aside',
+    quote: 'The answer you mean',
+    field: 'Question on the side',
+    placeholder: 'Ask something about this answer',
+    send: 'Send',
+    stop: 'Stop',
+    close: 'Close',
+    waiting: 'Waiting for the chat to finish answering.',
+    note: 'It stays only here: closing it throws it away and the chat is unchanged.'
+  },
   continuedTitle: (title) => `${title} · continued`,
   saveAsProcedure: 'Save as a procedure',
   procedureSaved: 'Procedure saved',

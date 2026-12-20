@@ -35,7 +35,8 @@ type Screen = {
  */
 function chatListSlice({ state, settings, streaming }: Screen): ChatList {
   return {
-    conversations: state.conversations,
+    // The side chat in the panel beside the open chat is not a row of the list.
+    conversations: state.conversations.filter((chat) => !(chat.temporary && chat.continuedFrom?.id === state.activeId)),
     notebooks: settings.quaderni,
     activeId: state.activeId,
     answeringId: streaming?.conversationId ?? null
@@ -194,7 +195,11 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
       if (active) void app.mutate(() => window.lume.diramaChat(active.id, messageId), true)
     },
     onAside: (messageId) => {
-      if (active) void app.mutate(() => window.lume.chiediAMargine(active.id, messageId), true)
+      if (!active) return
+      // ! Wide enough: a panel beside the chat, which stays open. Narrower: the side chat takes the whole view.
+      const beside = window.matchMedia('(min-width: 900px)').matches
+      if (beside) void app.mutate(() => window.lume.apriMargine(active.id, messageId))
+      else void app.mutate(() => window.lume.chiediAMargine(active.id, messageId), true)
     },
     onOpenChat: (id) => void app.mutate(() => window.lume.setActive(id), true),
     onContinue: (messageId) => void app.continueFrom(messageId),

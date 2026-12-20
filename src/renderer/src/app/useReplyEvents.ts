@@ -169,6 +169,19 @@ export function useReplyEvents({
     return streamingRef.current?.conversationId === conversationId
   }
 
+  /**
+   * Starts following an answer this screen is about to ask for, at once and not after the next draw.
+   *
+   * @param conversationId Chat being answered.
+   * @param messageId Message about to be written.
+   */
+  function follow(conversationId: string, messageId: string) {
+    const running = { conversationId, messageId }
+    streamingRef.current = running
+    setStreaming(running)
+    setActivity('Attendo il modello…')
+  }
+
   /** Clears everything that belongs to the answer in progress. */
   function endReply() {
     pending.current = null
@@ -397,6 +410,7 @@ export function useReplyEvents({
     frame,
     mergeSnapshot,
     adoptReply,
+    follow,
     applyEvent
   }
 }

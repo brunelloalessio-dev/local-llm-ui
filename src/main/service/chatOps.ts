@@ -128,6 +128,12 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       return snapshot(caller)
     },
 
+    // The same, in a panel beside the chat: the original stays open.
+    apriMargine: (body, caller) => {
+      startSideChat(boundedText(body.id), boundedText(body.messageId, 80), true)
+      return snapshot(caller)
+    },
+
     diramaChat: (body, caller) => {
       forkConversation(boundedText(body.id), boundedText(body.messageId, 80))
       return snapshot(caller)

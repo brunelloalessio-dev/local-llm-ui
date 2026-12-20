@@ -178,6 +178,17 @@ export const chat = {
   /** @param title Title of the chat it continues. */
   asideTitle: (title: string) => `A margine · ${title}`,
   aside: 'Chiedi a margine',
+  sidePanel: {
+    title: 'A margine',
+    quote: 'La risposta di cui parli',
+    field: 'Domanda a margine',
+    placeholder: 'Chiedi qualcosa su questa risposta',
+    send: 'Invia',
+    stop: 'Ferma',
+    close: 'Chiudi',
+    waiting: 'Aspetto che la chat finisca di rispondere.',
+    note: 'Resta solo qui: chiudendo sparisce e la chat non cambia.'
+  },
   continuedTitle: (title: string) => `${title} · continua`,
   saveAsProcedure: 'Salva come procedura',
   procedureSaved: 'Procedura salvata',

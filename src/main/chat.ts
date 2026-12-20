@@ -2,6 +2,7 @@
 
 import { powerSaveBlocker } from 'electron'
 import type { ChatStart } from '../shared/types'
+import { isPanelChat } from './sideChat'
 import { getConversation, setActive } from './store'
 import { type Emit, finishReply } from './reply/running'
 import { writeReply } from './reply/write'
@@ -45,7 +46,10 @@ export async function startChat(
   // A question sent from the phone must not stop halfway because the computer goes to sleep.
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   try {
-    if (!automatic && getConversation(request.conversationId)) setActive(request.conversationId)
+    // ! A question in the panel beside a chat must not open its side chat: the original stays in front.
+    if (!automatic && getConversation(request.conversationId) && !isPanelChat(request.conversationId)) {
+      setActive(request.conversationId)
+    }
     await writeReply(emit, request, controller, aside, tools)
   } catch (error) {
     emit({

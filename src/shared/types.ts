@@ -344,6 +344,8 @@ export type LumeApi = CardApi &
     diramaChat: (id: string, messageId: string) => Promise<PersistedState>
     /** Opens a temporary chat that asks about one answer, leaving the chat it is in as it is. */
     chiediAMargine: (id: string, messageId: string) => Promise<PersistedState>
+    /** The same, in a panel beside the chat: the original stays open and the new chat is only a temporary one next to it. */
+    apriMargine: (id: string, messageId: string) => Promise<PersistedState>
     rewindLastTurn: (id: string) => Promise<RewindResult>
     compattaChat: (id: string) => Promise<CompactResult>
     /** Draws «What I decided so far» from the chat with its model and saves it on the chat. */
