@@ -20,3 +20,14 @@ test('a long answer lists at most a few missing words, and an empty card none', 
   assert.equal(missingPoints(card, '').length, STUDY_MISSING_MAX)
   assert.deepEqual(missingPoints('', 'qualcosa'), [])
 })
+
+test('the words of the question are not missing: it already said them', () => {
+  assert.deepEqual(
+    missingPoints(
+      'La polizza copre i danni all’abitazione e al contenuto.',
+      'i danni alla casa',
+      'Cosa copre la polizza Casa Serena?'
+    ),
+    ['abitazione', 'contenuto']
+  )
+})

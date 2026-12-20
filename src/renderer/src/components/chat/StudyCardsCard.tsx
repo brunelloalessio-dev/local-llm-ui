@@ -80,7 +80,7 @@ export function StudyCardsCard({ message }: { message: UiMessage }) {
               className="field mt-3 w-full resize-y"
             />
           )}
-          {shown && typed.trim() && <StudyCheck expected={card.answer} given={typed} />}
+          {shown && typed.trim() && <StudyCheck expected={card.answer} given={typed} question={card.question} />}
           {shown && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{card.answer}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {shown ? (

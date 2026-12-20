@@ -70,11 +70,12 @@ const sameRoot = (a: string, b: string): boolean =>
  *
  * @param expected - the answer of the card
  * @param given - what the person wrote
+ * @param question - the question of the card: its words were given, so they are never «missing»
  * @returns at most `STUDY_MISSING_MAX` words, as the card writes them; none when everything was said
  * @example missingPoints('La pace di Westfalia nel 1648', 'Westfalia') // ['pace', '1648']
  */
-export function missingPoints(expected: string, given: string): string[] {
-  const said = contentWords(given).map((item) => item.root)
+export function missingPoints(expected: string, given: string, question = ''): string[] {
+  const said = [...contentWords(given), ...contentWords(question)].map((item) => item.root)
   return contentWords(expected)
     .filter((item) => !said.some((root) => sameRoot(root, item.root)))
     .map((item) => item.word)

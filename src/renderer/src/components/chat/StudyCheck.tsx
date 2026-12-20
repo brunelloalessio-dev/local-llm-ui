@@ -7,11 +7,12 @@ import { useLanguage } from '../../language'
  *
  * @param props.expected the answer of the card
  * @param props.given what the person wrote
+ * @param props.question the question of the card, whose words are not counted as missing
  * @returns the correction
  */
-export function StudyCheck({ expected, given }: { expected: string; given: string }) {
+export function StudyCheck({ expected, given, question }: { expected: string; given: string; question: string }) {
   const t = useLanguage().testi.study
-  const missing = missingPoints(expected, given)
+  const missing = missingPoints(expected, given, question)
   return (
     <div className="mt-2 space-y-1 text-sm">
       <p className="whitespace-pre-wrap break-words">{t.yours(given.trim())}</p>
