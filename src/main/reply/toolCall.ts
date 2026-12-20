@@ -8,6 +8,12 @@ import { recordError } from '../errorLog'
 import { CALENDAR_TOOL, type CalendarBlock } from '../../shared/calendar'
 import { REMINDERS_TOOL } from '../../shared/reminders'
 import { EVENT_TOOL, REMINDER_TOOL, eventFromArgs, reminderFromArgs } from '../../shared/calendarEvent'
+
+/** What the model reads when it asks for an event or reminder card while proposing them is switched off. */
+const CARDS_OFF =
+  'Strumento spento: nessuna scheda è comparsa e niente è nel Calendario o in Promemoria. ' +
+  'Dillo all’utente e di’ dove si accende: dal computer che fa da server, in Impostazioni › Generali, ' +
+  '«Proponi eventi e promemoria» (sul Mac serve prima «Calendario» acceso).'
 import { eventsOf, joinCard, setEvents } from '../../shared/eventList'
 import { EVENTS_PER_CARD_MAX } from '../../shared/limits'
 import { overlapsFor } from '../eventOverlap'
@@ -178,7 +184,9 @@ export async function runToolCall(
     // * A tool that was never offered is no search: the model hears so under the name it used, and nothing
     // * is drawn above the answer or counted among the search errors.
     emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.unknownTool })
-    const refusal = { error: computerTexts().errors.unknownTool(call.function.name) }
+    // ! Seen with gemma4: told only «unknown tool», it said the event cards would appear. Off is said plainly.
+    const off = call.function.name === EVENT_TOOL || call.function.name === REMINDER_TOOL
+    const refusal = { error: off ? CARDS_OFF : computerTexts().errors.unknownTool(call.function.name) }
     conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: JSON.stringify(refusal) })
     return { aborted: false, pythonBroken: false }
   }
