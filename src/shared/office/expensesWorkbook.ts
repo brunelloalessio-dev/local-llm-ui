@@ -1,8 +1,8 @@
 import type { Expenses, ExpenseRow } from '../expenses'
+import { SHEET_NAME_MAX } from '../limits'
 
-/** The characters a sheet name may not hold, and how long it may be. */
+/** The characters a sheet name may not hold. */
 const SHEET_FORBIDDEN = /[\\/?*[\]:]/g
-const SHEET_NAME_MAX = 31
 
 /**
  * A name a spreadsheet accepts for a sheet: no `\ / ? * [ ] :`, at most 31 characters, never one already used.
@@ -25,7 +25,6 @@ export function sheetName(wanted: string, taken: string[]): string {
 
 /** Escapes text for an XML element. Control characters a spreadsheet rejects are dropped. */
 const xml = (text: string): string =>
-  // eslint-disable-next-line no-control-regex
   text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** The letter of a column: 0 is A. */
@@ -80,6 +79,12 @@ function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0
 }
 
+/** Writes a 2 or 4 byte little-endian number into a header. */
+function put(view: DataView, at: number, value: number, size: 2 | 4): void {
+  if (size === 4) view.setUint32(at, value, true)
+  else view.setUint16(at, value, true)
+}
+
 /**
  * A zip file with the files stored as they are, which is all a workbook needs.
  *
@@ -107,7 +112,7 @@ function zipOf(files: [string, string][]): Uint8Array {
       [22, data.length, 4],
       [26, nameBytes.length, 2]
     ] as const)
-      size === 4 ? local.setUint32(at, value, true) : local.setUint16(at, value, true)
+      put(local, at, value, size)
     const entry = new DataView(new ArrayBuffer(46))
     for (const [at, value, size] of [
       [0, 0x02014b50, 4],
@@ -121,7 +126,7 @@ function zipOf(files: [string, string][]): Uint8Array {
       [28, nameBytes.length, 2],
       [42, offset, 4]
     ] as const)
-      size === 4 ? entry.setUint32(at, value, true) : entry.setUint16(at, value, true)
+      put(entry, at, value, size)
     parts.push(new Uint8Array(local.buffer), nameBytes, data)
     central.push(new Uint8Array(entry.buffer), nameBytes)
     offset += 30 + nameBytes.length + data.length

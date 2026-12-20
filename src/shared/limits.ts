@@ -528,3 +528,6 @@ export const EXPENSE_TEXT_MAX = 80
 export const EXPENSE_CATEGORY_MAX = 40
 /** The largest amount of an expense row, in euros: beyond it the row is left out. */
 export const EXPENSE_AMOUNT_MAX = 1_000_000_000
+
+/** A sheet name in a workbook: spreadsheets refuse a longer one. */
+export const SHEET_NAME_MAX = 31
