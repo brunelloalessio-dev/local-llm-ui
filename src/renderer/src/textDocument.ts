@@ -5,6 +5,7 @@ import type { Testi } from '../../shared/lingue/index'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { AUDIO_MAX, FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
+import { emailText } from '../../shared/emailText'
 import { invoiceText } from '../../shared/invoice'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 import { scannedPdfText } from './scannedPdf'
@@ -115,6 +116,12 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
     if (invoice !== null) return trimDocument(name, invoice, texts)
     if (ext === 'p7m') throw new Error(texts.soloTesto)
     return trimDocument(name, await file.text(), texts)
+  }
+  if (ext === 'eml') {
+    // A saved e-mail is written out as sender, date, subject and body.
+    const mail = emailText(await file.text(), texts.email)
+    if (mail === null) throw new Error(texts.soloTesto)
+    return trimDocument(name, mail, texts)
   }
   const plainText = file.type.startsWith('text/') || ['txt', 'md', 'markdown', 'csv', 'json'].includes(ext)
   if (file.type === 'application/pdf' || ext === 'pdf') {

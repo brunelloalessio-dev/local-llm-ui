@@ -123,6 +123,8 @@ export const allegati = {
     total: 'Totale',
     due: 'Da pagare entro il'
   },
+  /** The line names written from a saved e-mail. */
+  email: { from: 'Da', to: 'A', cc: 'Cc', date: 'Data', subject: 'Oggetto' },
   soloQuattro: 'Puoi allegare quattro documenti.',
   unaFoto: 'Puoi allegare al massimo 4 foto.',
   documentoIlleggibile: 'Questo documento non si legge.',

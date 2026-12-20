@@ -119,6 +119,7 @@ export const allegati: Testi['allegati'] = {
     total: 'Total',
     due: 'To pay by'
   },
+  email: { from: 'From', to: 'To', cc: 'Cc', date: 'Date', subject: 'Subject' },
   soloQuattro: 'You can attach four documents.',
   unaFoto: 'You can attach up to 4 photos.',
   documentoIlleggibile: 'This document can’t be read.',
