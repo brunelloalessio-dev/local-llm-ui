@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 2.30.0 — 2026-12-20
+
+- **«Chiedi a margine» in un pannello a destra:** su una finestra larga almeno 900 px la domanda e la risposta stanno accanto alla chat, che resta aperta e non cambia (niente messaggi in più, stesso titolo). «Chiudi» fa sparire tutto. Su una finestra stretta e sul telefono resta la chat temporanea a tutta vista.
+
 ## 2.29.0 — 2026-12-20
 
 - **Chiedi a margine:** nel menu «Altro» di una risposta, «Questa chat › Chiedi a margine» apre una chat temporanea che parte da quella risposta, per una domanda al volo: la chat di partenza non cambia e la temporanea sparisce quando ne apri un'altra. «Apri la chat originale» ti riporta indietro.
