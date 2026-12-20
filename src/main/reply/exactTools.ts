@@ -27,11 +27,11 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
           valore: { type: 'number', description: 'Il numero da convertire.' },
           da: {
             type: 'string',
-            description: 'Unità di partenza, per esempio miglia, kg, °F, GB. Se dice solo «gradi», scrivi gradi.'
+            description: 'Unità di partenza, per esempio miglia, kg, °F, GB.'
           },
           a: {
             type: 'string',
-            description: 'Unità di arrivo, per esempio km, lb, °C, MiB. Se non è detta, lasciala vuota.'
+            description: 'Unità di arrivo, per esempio km, lb, °C, MiB.'
           }
         },
         required: ['valore', 'da']

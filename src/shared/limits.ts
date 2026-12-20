@@ -493,6 +493,10 @@ export const TICK_PROPOSAL_MAX = 20
 /** The most changes between two spreadsheets written in the table; the rest is only counted. */
 export const SHEET_DIFF_MAX = 60
 
+/** The most changes between two texts written in the table (the rest is only counted), and the longest cell. */
+export const TEXT_DIFF_MAX = 40
+export const TEXT_DIFF_CELL_MAX = 240
+
 /** The longest passage selected in an answer that the bar above the field offers to ask about or redo. */
 export const QUOTE_MAX = 700
 /** The most of the whole answer sent with a passage to redo, so the new one keeps its sense. */

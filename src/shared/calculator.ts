@@ -248,6 +248,7 @@ export function refusesCalculator(tools: { function: { name: string } }[] | null
           tool.function.name === 'cerca_documenti' ||
           tool.function.name === 'somma_colonne' ||
           tool.function.name === 'confronta_fogli' ||
+          tool.function.name === 'confronta_testi' ||
           tool.function.name === 'proponi_memoria' ||
           tool.function.name === 'chiedi_scelta' ||
           tool.function.name === 'proponi_lista'

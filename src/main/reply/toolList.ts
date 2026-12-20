@@ -11,6 +11,7 @@ import { memorySearchToolsFor } from './memorySearchCall'
 import { documentSearchToolsFor } from './documentSearchCall'
 import { sheetToolsFor } from './sheetCall'
 import { sheetDiffToolsFor } from './sheetDiffCall'
+import { textDiffToolsFor } from './textDiffCall'
 import { procedureToolsFor } from './procedureCall'
 import { PLAN_TOOLS } from './planCall'
 import { CHOICE_TOOLS, offersChoice } from './choiceCall'
@@ -61,7 +62,7 @@ function offeredTools(live: Live, settings: Settings): ToolDef[] {
     ...notesToolsFor(live.conversation),
     // It only reads files the person added to the project: automations of the project use it too.
     ...documentSearchToolsFor(live, settings),
-    ...(live.coding ? [] : [...sheetToolsFor(live, settings), ...sheetDiffToolsFor(live)]),
+    ...(live.coding ? [] : [...sheetToolsFor(live, settings), ...sheetDiffToolsFor(live), ...textDiffToolsFor(live)]),
     // The helper only reads the web: with Web off, or in a rewrite, there is nothing to hand over.
     ...(live.canPropose
       ? [

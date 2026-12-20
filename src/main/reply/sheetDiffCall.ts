@@ -27,8 +27,8 @@ export function sheetDiffToolsFor(live: Live): ToolDef[] {
       function: {
         name: SHEET_DIFF_TOOL,
         description:
-          'Dice quali celle sono cambiate tra due fogli (Excel o CSV) allegati, in una tabella già pronta: ' +
-          'mostrala così com’è, senza rifare i confronti a mente. ' +
+          'Quando chiedono cosa è cambiato tra due fogli (Excel o CSV) allegati: ' +
+          'dà le celle cambiate in una tabella da mostrare così com’è, senza confrontarli a mente. ' +
           `Fogli: ${files.map((file) => `«${file.name}»`).join(', ')}.`,
         parameters: {
           type: 'object',
@@ -53,7 +53,7 @@ export const isSheetDiffCall = (call: OllamaToolCall): boolean => call.function.
  * @param files - the spreadsheets of the chat
  * @returns the two files, or what is missing
  */
-function pickFiles(
+export function pickFiles(
   args: Record<string, unknown>,
   files: SheetFile[]
 ): { pair: [SheetFile, SheetFile] } | { ask: string } {

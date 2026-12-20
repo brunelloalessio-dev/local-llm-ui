@@ -86,6 +86,7 @@ export function stepsSummary(steps: ToolTrace[], texts: StepWords): string {
         'cerca_documenti',
         'somma_colonne',
         'confronta_fogli',
+        'confronta_testi',
         'converti',
         'calcola_data',
         'controlla_formato'

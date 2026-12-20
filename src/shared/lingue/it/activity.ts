@@ -56,6 +56,7 @@ export const activity = {
   calculated: (sum: string) => `Ho calcolato: ${sum}`,
   /** @param what The column and the words of the rows. */
   compared: 'Ho confrontato i due fogli',
+  comparedTexts: 'Ho confrontato i due testi',
   columns: (what: string) => `Ho fatto i conti sulla colonna: ${what}`,
   /** @param place Where the weather is for. */
   weather: (place: string) => `Meteo: ${place}`,
