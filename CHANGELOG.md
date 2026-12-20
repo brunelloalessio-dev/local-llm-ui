@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## In arrivo
 
 - **Interruttori più chiari sul computer:** Web, Ragiona e Piano acceso hanno un pallino ambra accanto al nome, oltre allo sfondo pieno. Le fette della torta nei grafici si distinguono meglio.
+- **Sul telefono il menu ha righe scritte:** Automazioni, Questa settimana, Liste e Le mie istruzioni sono righe con il nome, come sul computer, non più quattro tasti piccoli.
 
 ## 2.24.0 — 2026-12-20
 

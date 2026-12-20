@@ -13,9 +13,7 @@ export function WeekButton() {
   return (
     <button type="button" onClick={() => showWeek(true)} className={HEAD_ENTRY}>
       <CalendarDays size={16} strokeWidth={1.75} />
-      <span className="max-w-full max-md:text-center max-md:text-micro max-md:leading-3 md:truncate">
-        {testi.week.menu}
-      </span>
+      <span className="truncate">{testi.week.menu}</span>
     </button>
   )
 }

@@ -56,23 +56,18 @@ export function SidebarHead() {
         {!coding && (
           <>
             <NewChatRow />
-            {/* * On the phone the three are one row of icons with a small name under each. */}
-            <div className="max-md:mt-2 max-md:flex max-md:gap-2">
+            <div className="max-md:mt-1">
               {onAutomations && (
                 <button type="button" onClick={onAutomations} className={HEAD_ENTRY}>
                   <Clock size={16} strokeWidth={1.75} />
-                  <span className="max-w-full max-md:text-center max-md:text-micro max-md:leading-3 md:truncate">
-                    {labels.automazioni}
-                  </span>
+                  <span className="truncate">{labels.automazioni}</span>
                 </button>
               )}
               <WeekButton />
               <ListsButton />
               <button type="button" onClick={onPrompts} className={HEAD_ENTRY}>
                 <BookMarked size={16} strokeWidth={1.75} />
-                <span className="max-w-full max-md:text-center max-md:text-micro max-md:leading-3 md:truncate">
-                  {all.prompts.title}
-                </span>
+                <span className="truncate">{all.prompts.title}</span>
               </button>
             </div>
             {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
