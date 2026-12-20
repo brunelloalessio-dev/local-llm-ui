@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { contextParts } from '../../../../shared/context'
 import { useLanguage } from '../../language'
 import { Modal } from '../common/Modal'
-import { CandleMark } from './CandleMark'
+import { Hint } from '../common/Hint'
+import { ContextRing } from './ContextRing'
 import { useChatChoices, useOpenChat } from './conversation'
 
 /**
@@ -24,15 +25,17 @@ export function ContextFigure({ percent }: { percent: number }) {
   const number = (value: number) => value.toLocaleString(language, { useGrouping: 'always' })
   return (
     <>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        className="underline decoration-white/30 underline-offset-2 hover:text-white"
-      >
-        <CandleMark percent={percent} />
-        {labels.contesto(percent)}
-      </button>
+      <Hint text={labels.contesto(percent)}>
+        <button
+          type="button"
+          aria-label={labels.contesto(percent)}
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          className="inline-flex size-6 items-center justify-center rounded-full hover:text-white"
+        >
+          <ContextRing percent={percent} />
+        </button>
+      </Hint>
       {open && parts && (
         <div className="sheet-shade fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6">
           <Modal label={sheet.title} onClose={() => setOpen(false)}>

@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **La riga sotto il campo è più corta:** dice solo dove resta la chat, con un piccolo anello che si riempie con il contesto (diventa ambra quando manca poco). «Le ricerche web escono» e «Invio invia, Maiusc+Invio va a capo» sono nel suggerimento dell'icona; il numero del contesto nel suggerimento dell'anello.
 - **Un modello per ogni automazione:** nella scheda di un'automazione il nuovo campo «Modello» sceglie con quale modello risponde (per esempio il digest su uno più grosso), senza cambiare quello delle chat. Lasciato com'è, resta quello di prima.
 
 ## 2.23.1 — 2026-12-20

@@ -4,6 +4,7 @@ import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { useOpenChat } from './conversation'
 import { useModelWarming } from '../../app/modelWarming'
+import { Hint } from '../common/Hint'
 import { Mark } from '../common/Mark'
 import { ContextFigure } from './ContextFigure'
 
@@ -39,6 +40,8 @@ export function Destination({
   // While the message is written the model may be coming into memory: a faint candle says so.
   const warming = useModelWarming()
   const loading = Boolean(warming && warming === open?.model)
+  // What the icon explains: where searches go, and how Enter works.
+  const tip = coding || !web ? labels.comeSiScriveCodice : labels.comeSiScrive
   return (
     <p
       lang={language}
@@ -50,7 +53,11 @@ export function Destination({
           <Mark size={14} lit />
         </span>
       ) : (
-        <Icon size={12} className={`shrink-0 ${online ? 'text-accent' : ''}`} aria-hidden="true" />
+        <Hint text={tip}>
+          <span tabIndex={0} role="img" aria-label={tip} className="inline-flex shrink-0">
+            <Icon size={12} className={online ? 'text-accent' : ''} aria-hidden="true" />
+          </span>
+        </Hint>
       )}
       <span className="min-w-0" role={loading ? 'status' : undefined}>
         {loading && <span>{labels.loadingModel(warming ?? '')} · </span>}
@@ -58,16 +65,12 @@ export function Destination({
         <span className={online ? 'text-accent' : undefined}>{text}</span>
         {/* Searches leave even when the model is here: the phone says so only with Web on. */}
         {web && <span className="sm:hidden"> · {labels.ricercheEscono}</span>}
-        <span className="hidden sm:inline">
-          {percent == null ? null : (
-            <>
-              {' '}
-              · <ContextFigure percent={percent} />
-            </>
-          )}{' '}
-          · {coding ? labels.comeSiScriveCodice : labels.comeSiScrive}
-        </span>
       </span>
+      {percent != null && (
+        <span className="hidden sm:inline-flex">
+          <ContextFigure percent={percent} />
+        </span>
+      )}
     </p>
   )
 }
