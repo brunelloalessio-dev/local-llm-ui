@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## In arrivo
+
+- **Interruttori più chiari sul computer:** Web, Ragiona e Piano acceso hanno un pallino ambra accanto al nome, oltre allo sfondo pieno. Le fette della torta nei grafici si distinguono meglio.
+
 ## 2.24.0 — 2026-12-20
 
 - **Grafici nella chat:** se glielo chiedi («fammi un grafico delle spese»), il modello scrive solo i numeri e Fioca li disegna dentro la risposta: barre, una linea o una torta, senza cornice. Il tasto in alto a destra copia i dati. Resta tutto sul computer: il modello non manda niente da eseguire.

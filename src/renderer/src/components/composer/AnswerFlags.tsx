@@ -15,6 +15,8 @@ export function AnswerFlags() {
       {flags.map(({ id, texts, Icon, on, set }) => (
         <Hint key={id} text={texts.aiuto}>
           <button {...flagLook(on)} aria-label={texts.nome} disabled={busy} onClick={() => set(!on)}>
+            {/* A dot as well as the fill, so on and off read at a glance in both themes. */}
+            {on && <span className="hidden size-1.5 shrink-0 rounded-full bg-accent md:block" aria-hidden="true" />}
             <Icon size={16} strokeWidth={1.75} />
             <span className="hidden md:inline">{texts.corto}</span>
           </button>
