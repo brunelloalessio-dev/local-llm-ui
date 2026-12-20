@@ -35,6 +35,11 @@ export const TRIAL_CASES: TrialCase[] = [
   { question: 'Quanto fa il 17,5% di 2.340 euro?', expect: ['calcola'], args: /2\.?340/, quick: true },
   { question: 'Se divido 1.250 euro in 7 rate, quanto pago al mese?', expect: ['calcola'], args: /1\.?250/ },
   {
+    question: 'Media e mediana di questi voti: 7, 8, 6, 9, 7, 10',
+    expect: ['calcola'],
+    args: /media|mediana/
+  },
+  {
     question: 'Che rata mensile pago per un mutuo di 150.000 euro a 25 anni al 3%?',
     expect: ['calcola'],
     args: /rata\(\s*150000/

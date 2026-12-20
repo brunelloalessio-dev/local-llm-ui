@@ -5,6 +5,7 @@
  * On ambiguous writing (commas, percentages) it stops with an error: better to have
  * the sum rewritten than to give a wrong result without saying so.
  */
+import { mean, median, mode, quantile, sampleStandardDeviation } from 'simple-statistics'
 import { EXACT_FINANCE_YEARS_MAX, EXACT_RATE_MAX } from './limits'
 import { TESTI, type Testi } from './lingue/index'
 
@@ -18,10 +19,25 @@ export type Calculation = { risultato: string; nota?: string } | { errore: strin
 class InvalidCalculation extends Error {}
 
 /** A function the model may write: how many numbers it takes between the brackets, split by `;`, and what it does. */
-type Fn = { args: number; apply: (...x: number[]) => number }
+type Fn = { args: number | 'list'; apply: (...x: number[]) => number }
 
 /** A function of one number. */
 const one = (apply: (x: number) => number): Fn => ({ args: 1, apply })
+
+/**
+ * A function over a list of values, as many as the model writes.
+ *
+ * @param least - the fewest values it accepts
+ * @param apply - what it computes from the list
+ * @returns the function for the calculator
+ */
+const list = (least: number, apply: (values: number[]) => number): Fn => ({
+  args: 'list',
+  apply: (...values: number[]) => {
+    if (values.length < least) throw new InvalidCalculation('arguments')
+    return apply(values)
+  }
+})
 
 /** Money rounded to the cent, as a bank does. */
 const cents = (value: number): number => Math.round(value * 100) / 100
@@ -76,7 +92,19 @@ const FUNCTIONS: Record<string, Fn> = {
   cos: one(Math.cos),
   tan: one(Math.tan),
   rata: { args: 3, apply: payment },
-  montante: { args: 3, apply: compound }
+  montante: { args: 3, apply: compound },
+  // Statistics over a list split by «;», from simple-statistics: the model never adds up a list by memory.
+  media: list(1, mean),
+  mediana: list(1, median),
+  devst: list(2, sampleStandardDeviation),
+  moda: list(1, mode),
+  somma: list(1, (values) => values.reduce((total, value) => total + value, 0)),
+  min: list(1, (values) => Math.min(...values)),
+  max: list(1, (values) => Math.max(...values)),
+  percentile: list(2, ([share, ...values]) => {
+    if (!(share >= 0 && share <= 100)) throw new InvalidCalculation('arguments')
+    return quantile(values, share / 100)
+  })
 }
 
 /** Names that stand for a number. */
@@ -182,7 +210,7 @@ function evaluate(tokens: (number | string)[]): number {
         inner.push(sum())
       }
       if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
-      if (inner.length !== apply.args) throw new InvalidCalculation('arguments')
+      if (apply.args !== 'list' && inner.length !== apply.args) throw new InvalidCalculation('arguments')
       return apply.apply(...inner)
     }
     throw new InvalidCalculation('incomplete')

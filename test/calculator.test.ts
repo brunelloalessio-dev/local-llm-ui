@@ -191,3 +191,20 @@ test('with web off a search asked anyway does not start', async () => {
   assert.match(saved.transcript[2].content, /La ricerca web è spenta/)
   assert.equal(reply.content, 'Fatto.')
 })
+
+test('statistics over a list split by semicolons: average, median, deviation, mode, percentile, sum, min, max', () => {
+  assert.deepEqual(calculate('media(2; 4; 9)'), { risultato: '5' })
+  assert.deepEqual(calculate('mediana(3; 1; 9; 4)'), { risultato: '3.5' })
+  assert.deepEqual(calculate('devst(2; 4; 4; 4; 5; 5; 7; 9)'), { risultato: '2.1380899352994' })
+  assert.deepEqual(calculate('moda(1; 2; 2; 3)'), { risultato: '2' })
+  assert.deepEqual(calculate('percentile(90; 1; 2; 3; 4; 5; 6; 7; 8; 9; 10)'), { risultato: '9.1' })
+  assert.deepEqual(calculate('somma(1.5; 2.5; 3)'), { risultato: '7' })
+  assert.deepEqual(calculate('min(4; -2; 7) + max(4; -2; 7)'), { risultato: '5' })
+  assert.deepEqual(calculate('media(10; 20)*1.22'), { risultato: '18.3' })
+})
+
+test('a list function with too few values says what it needs', () => {
+  assert.ok('errore' in calculate('devst(5)'))
+  assert.ok('errore' in calculate('percentile(150; 1; 2)'))
+  assert.ok('errore' in calculate('media()'))
+})

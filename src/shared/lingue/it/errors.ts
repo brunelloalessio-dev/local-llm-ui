@@ -126,11 +126,11 @@ export const errors = {
     percent: 'Scrivi le percentuali come moltiplicazioni: il 22% di 50 è 50*0.22, uno sconto del 15% è *0.85.',
     characters: 'Sono ammessi solo numeri, + - * / ^ e parentesi.',
     unknownName:
-      'Funzioni ammesse: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angoli in radianti), rata e montante, e le costanti pi ed e. Altre lettere non vanno.',
+      'Funzioni ammesse: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angoli in radianti), rata e montante, media, mediana, devst, moda, percentile, somma, min e max, e le costanti pi ed e. Altre lettere non vanno.',
     divisionByZero: 'Divisione per zero.',
     loan: 'rata e montante: il capitale non è negativo, il tasso annuo (in percento) va da 0 a 100 e gli anni da 0 a 100; per la rata gli anni devono fare mesi interi.',
     arguments:
-      'Questa funzione vuole un altro numero di valori: rata(capitale; tasso annuo; anni) e montante(capitale; tasso annuo; anni) ne vogliono tre, separati da punto e virgola.',
+      'Questa funzione vuole un altro numero di valori: rata(capitale; tasso annuo; anni) e montante(capitale; tasso annuo; anni) ne vogliono tre, separati da punto e virgola; devst almeno due valori; percentile(p; valori…) un p da 0 a 100 e almeno un valore.',
     tooDeep: 'Troppe parentesi una dentro l’altra.',
     unclosed: 'Manca una parentesi chiusa.',
     incomplete: 'L’espressione non è completa.',

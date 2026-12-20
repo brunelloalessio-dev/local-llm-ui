@@ -60,11 +60,11 @@ const CALCULATOR_TOOL: ToolDef = {
   function: {
     name: 'calcola',
     description:
-      'Fa un calcolo esatto. Scrivi una sola espressione con + - * / ^ e parentesi. ' +
-      'Decimali con il punto, senza separatore delle migliaia: 1.847,30 si scrive 1847.30. ' +
-      'Le percentuali sono moltiplicazioni: IVA al 22% è *1.22, sconto del 15% è *0.85. ' +
-      'Lo scorporo dell’IVA è una divisione: imponibile di 1220 con IVA al 22% = 1220/1.22. ' +
-      'Mutui e interessi: rata(capitale; tasso annuo %; anni) è la rata mensile, montante(capitale; tasso annuo %; anni) il capitale con l’interesse composto; i valori si separano con il punto e virgola, il risultato è già ai centesimi.',
+      'Fa un calcolo esatto: una sola espressione con + - * / ^ e parentesi. ' +
+      'Decimali con il punto, senza migliaia: 1.847,30 è 1847.30. ' +
+      'Percentuali come moltiplicazioni: IVA al 22% *1.22, sconto del 15% *0.85; scorporo dell’IVA 1220/1.22. ' +
+      'Valori separati da punto e virgola: rata(capitale; tasso annuo %; anni) è la rata mensile e montante(…) il capitale con l’interesse composto, ai centesimi; ' +
+      'su un elenco media, mediana, devst, moda, somma, min, max, e percentile(p; valori…).',
     parameters: {
       type: 'object',
       properties: {

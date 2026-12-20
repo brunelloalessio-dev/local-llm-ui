@@ -103,11 +103,11 @@ export const errors: Testi['errors'] = {
     percent: 'Write percentages as multiplications: 22% of 50 is 50*0.22, a 15% discount is *0.85.',
     characters: 'Only numbers, + - * / ^ and brackets are allowed.',
     unknownName:
-      'Allowed functions: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angles in radians), rata and montante, and the constants pi and e. No other letters.',
+      'Allowed functions: sqrt, abs, ln, log, log2, exp, round, floor, ceil, sin, cos, tan (angles in radians), rata and montante, media, mediana, devst, moda, percentile, somma, min and max, and the constants pi and e. No other letters.',
     divisionByZero: 'Division by zero.',
     loan: 'rata and montante: the capital is not negative, the yearly rate (in percent) goes from 0 to 100 and the years from 0 to 100; for rata the years must make whole months.',
     arguments:
-      'This function takes another number of values: rata(capital; yearly rate; years) and montante(capital; yearly rate; years) take three, split by semicolons.',
+      'This function takes another number of values: rata(capital; yearly rate; years) and montante(capital; yearly rate; years) take three, split by semicolons; devst at least two values; percentile(p; values…) a p from 0 to 100 and at least one value.',
     tooDeep: 'Too many brackets inside one another.',
     unclosed: 'A closing bracket is missing.',
     incomplete: 'The expression is not complete.',
