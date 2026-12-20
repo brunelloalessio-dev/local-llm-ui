@@ -68,6 +68,8 @@ export const barra: Testi['barra'] = {
   serverAcceso: 'Server running',
   ollamaAcceso: 'Ollama running',
   nonCaricato: 'Model not loaded',
+  nonInstallato: 'Model not installed',
+  manca: (modello: string) => `“${modello}” is not installed: pick another one in the selector or download it.`,
   /**
    * Says the model is not loaded yet.
    * @param modello Model name.

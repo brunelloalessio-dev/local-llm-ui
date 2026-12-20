@@ -71,6 +71,12 @@ export const barra = {
   serverAcceso: 'Server attivo',
   ollamaAcceso: 'Ollama attivo',
   nonCaricato: 'Modello non caricato',
+  nonInstallato: 'Modello non installato',
+  /**
+   * Says the model of the chat is not installed, so no answer can load it.
+   * @param modello Model name.
+   */
+  manca: (modello: string) => `«${modello}» non è installato: scegline un altro dal selettore o scaricalo.`,
   /**
    * Says the model is not loaded yet.
    * @param modello Model name.

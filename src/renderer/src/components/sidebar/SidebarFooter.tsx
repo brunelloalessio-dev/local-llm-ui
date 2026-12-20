@@ -28,10 +28,12 @@ export function SidebarFooter() {
   // An Ollama Cloud model is never loaded here: nothing to say about memory, nothing to free.
   const cloud = isCloudModel(model, status?.remoti)
   const managesMemory = !serverManagesItself && !cloud
-  const loaded =
-    online &&
-    (!managesMemory ||
-      status.loaded.some((name) => name === model || name.startsWith(`${model}`) || model.startsWith(name)))
+  /** Whether a name in a list of Ollama is the model, with or without its tag. */
+  const isModel = (name: string) => name === model || name.startsWith(`${model}`) || model.startsWith(name)
+  const loaded = online && (!managesMemory || status.loaded.some(isModel))
+  // ! A model that is not installed is never loaded by an answer: saying «the first answer loads it» misleads.
+  // An empty list says nothing: the listing may have failed.
+  const missing = online && managesMemory && Boolean(model) && status.models.length > 0 && !status.models.some(isModel)
   const statusText = !status
     ? labels.controllo
     : !online
@@ -42,7 +44,9 @@ export function SidebarFooter() {
         ? labels.serverAcceso
         : loaded
           ? labels.ollamaAcceso
-          : labels.nonCaricato
+          : missing
+            ? labels.nonInstallato
+            : labels.nonCaricato
 
   return (
     <div className="space-y-1 border-t border-white/[0.06] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-2">
@@ -56,7 +60,9 @@ export function SidebarFooter() {
       </div>
       <div className={`space-y-1 ${open ? '' : 'max-md:hidden'}`}>
         {online && managesMemory && !loaded && model && (
-          <p className="px-2 text-xs leading-4 text-amber-100/80">{labels.nonInMemoria(model)}</p>
+          <p className="px-2 text-xs leading-4 text-amber-100/80">
+            {missing ? labels.manca(model) : labels.nonInMemoria(model)}
+          </p>
         )}
         {online && serverManagesItself && (
           <p className="px-2 text-xs leading-4 text-white/70">{labels.memoriaAltrove}</p>
