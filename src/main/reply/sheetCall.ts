@@ -102,8 +102,11 @@ function resultLine(result: SheetResult): string {
   const groups = result.groups?.map(
     (group) => `\n- ${group.name}: ${group.value ?? 'nessun numero'} (righe: ${group.rows})`
   )
+  const more = result.groupsLeft
+    ? `\nAltri ${result.groupsLeft} gruppi non mostrati: non sommare solo quelli sopra.`
+    : ''
   const missing = result.byMissing ? '\nLa colonna «per» non c’è in questo foglio: il risultato è uno solo.' : ''
-  return `${where}: ${value} (${notes.filter(Boolean).join('; ')})${groups?.join('') ?? ''}${missing}`
+  return `${where}: ${value} (${notes.filter(Boolean).join('; ')})${groups?.join('') ?? ''}${more}${missing}`
 }
 
 /**

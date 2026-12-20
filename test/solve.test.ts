@@ -40,3 +40,23 @@ test('anything but plain mathematics is refused before mathjs reads it', () => {
   assert.ok('errore' in solveTool({ operazione: 'sistema', espressione: 'x*y=3; x+y=4' }))
   assert.ok('errore' in solveTool({ operazione: 'magia', espressione: 'x' }))
 })
+
+test('an identity, an area through a hole and an unknown not named give a clear answer, quickly', () => {
+  const started = Date.now()
+  const identity = solveTool({ operazione: 'equazione', espressione: 'x - x = 0' })
+  assert.match(String(identity.nota), /ogni valore/)
+  assert.ok((identity.soluzioni as string[]).length === 0)
+  const waves = solveTool({ operazione: 'equazione', espressione: 'sin(x) = 0' })
+  assert.ok((waves.soluzioni as string[]).length <= 20)
+  assert.ok(Date.now() - started < 2000)
+  assert.ok('errore' in solveTool({ operazione: 'integrale', espressione: '1/x', variabile: 'x', da: -1, a: 1 }))
+  assert.ok('errore' in solveTool({ operazione: 'derivata', espressione: '3x^2 + a' }))
+  assert.ok('errore' in solveTool({ operazione: 'equazione', espressione: 'y + 1 = 3', variabile: 'x' }))
+  assert.match(
+    String(
+      solveTool({ operazione: 'equazione', espressione: 'sqrt(x) = sqrt(-1 - x)' }).errore ??
+        solveTool({ operazione: 'equazione', espressione: 'sqrt(x) = sqrt(-1 - x)' }).nota
+    ),
+    /[a-z]/
+  )
+})

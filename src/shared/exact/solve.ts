@@ -4,7 +4,7 @@
  * operators and brackets, then only numbers, one-letter unknowns and a closed list of functions in the tree.
  */
 import { all, create, type MathNode } from 'mathjs'
-import { SOLVE_TEXT_MAX } from '../limits'
+import { SOLVE_NODES_MAX, SOLVE_ROOTS_MAX, SOLVE_TEXT_MAX } from '../limits'
 import { cutText, oneLine } from '../validate'
 
 const math = create(all, {})
@@ -57,6 +57,9 @@ function checked(text: string): MathNode {
     const isCalled = parent?.type === 'FunctionNode' && (parent as unknown as { fn: MathNode }).fn === part
     if (part.type === 'SymbolNode' && !isCalled && !CONSTANTS.has(name ?? '') && !/^[a-zA-Z]$/.test(name ?? ''))
       throw new Refused('Le incognite sono lettere singole, come x o y.')
+    // ! For mathjs «i» is the imaginary unit: as an unknown it would give complex numbers.
+    if (part.type === 'SymbolNode' && !isCalled && name === 'i')
+      throw new Refused('Usa un’altra lettera al posto di i.')
   })
   return node
 }
@@ -93,7 +96,11 @@ function asZero(text: string): MathNode {
 }
 
 /** A number as the model should read it: no binary leftovers, no exponent for ordinary sizes. */
-const plain = (value: number): string => String(Number(value.toPrecision(12)) || 0)
+const plain = (value: number): string => {
+  if (!Number.isFinite(value))
+    throw new Refused('La funzione non è definita in tutto l’intervallo, o il risultato è infinito.')
+  return String(Number(value.toPrecision(12)) || 0)
+}
 
 /**
  * The real roots of a function of one unknown, found by looking for changes of sign and halving.
@@ -101,14 +108,17 @@ const plain = (value: number): string => String(Number(value.toPrecision(12)) ||
  * @param at - the function
  * @returns the roots, sorted, without repeats
  */
-function numericRoots(at: (x: number) => number): number[] {
+function numericRoots(at: (x: number) => number): number[] | 'identity' {
   const roots: number[] = []
+  let zeros = 0
   const add = (x: number) => {
     if (!roots.some((root) => Math.abs(root - x) < 1e-7)) roots.push(x)
   }
   let previous = at(SEARCH.from)
-  for (let x = SEARCH.from + SEARCH.step; x <= SEARCH.to; x += SEARCH.step) {
+  for (let x = SEARCH.from + SEARCH.step; x <= SEARCH.to && roots.length < SOLVE_ROOTS_MAX; x += SEARCH.step) {
     const value = at(x)
+    // Zero almost everywhere: true for every value, not a list of roots.
+    if (value === 0 && ++zeros > 50) return 'identity'
     if (value === 0) add(x)
     else if (
       Number.isFinite(value) &&
@@ -141,9 +151,10 @@ function numericRoots(at: (x: number) => number): number[] {
 function equation(text: string, wanted: string): SolveAnswer {
   const zero = asZero(text)
   const unknowns = unknownsOf(zero)
-  const name = wanted || unknowns[0]
-  if (!name || (unknowns.length !== 1 && !wanted)) throw new Refused('Serve una sola incognita, o «variabile».')
   if (unknowns.length > 1) throw new Refused('Con più incognite usa «sistema».')
+  const name = unknowns[0]
+  if (!name) throw new Refused('Manca l’incognita.')
+  if (wanted && wanted !== name) throw new Refused(`L’incognita dell’equazione è ${name}, non ${wanted}.`)
   let coefficients: number[] | null = null
   try {
     const detailed = math.rationalize(zero, {}, true) as unknown as { coefficients?: unknown[] }
@@ -152,23 +163,36 @@ function equation(text: string, wanted: string): SolveAnswer {
   } catch {
     coefficients = null
   }
+  // The highest terms that cancel out (x - x) do not count for the degree.
+  while (coefficients && coefficients.length > 1 && coefficients.at(-1) === 0) coefficients.pop()
   const write = (roots: number[]) => roots.map((root) => `${name} = ${plain(root)}`)
+  if (coefficients && coefficients.length <= 1) {
+    // No unknown is left once simplified: true for every value, or for none.
+    return (coefficients[0] ?? 0) === 0
+      ? { soluzioni: [], nota: `Vale per ogni valore di ${name}: è un’identità.` }
+      : { soluzioni: [], nota: 'Non vale per nessun valore: è impossibile.' }
+  }
   if (coefficients && coefficients.length === 2)
     return { soluzioni: write([-coefficients[0] / coefficients[1]]), metodo: 'primo grado' }
   if (coefficients && coefficients.length === 3) {
     const [c, b, a] = coefficients
-    const delta = b * b - 4 * a * c
+    // Rounded: with decimals a double root can come out as ±1e-17.
+    const delta = Number((b * b - 4 * a * c).toPrecision(12))
     if (delta < 0) return { soluzioni: [], metodo: 'secondo grado', nota: 'Delta negativo: nessuna soluzione reale.' }
     const roots = [(-b - Math.sqrt(delta)) / (2 * a), (-b + Math.sqrt(delta)) / (2 * a)].sort((p, q) => p - q)
     return { soluzioni: write(delta === 0 ? [roots[0]] : roots), metodo: 'secondo grado', delta: plain(delta) }
   }
   const compiled = zero.compile()
   const roots = numericRoots((x) => Number(compiled.evaluate({ [name]: x })))
+  if (roots === 'identity') return { soluzioni: [], nota: `Vale per ogni valore di ${name}: è un’identità.` }
   return {
     soluzioni: write(roots),
     metodo: 'numerico, tra -1000 e 1000',
     approssimato: true,
-    ...(roots.length ? {} : { nota: 'Nessuna soluzione reale tra -1000 e 1000.' })
+    ...(roots.length >= SOLVE_ROOTS_MAX ? { nota: `Le prime ${SOLVE_ROOTS_MAX}: ce ne sono altre.` } : {}),
+    ...(roots.length
+      ? {}
+      : { nota: 'Nessuna soluzione trovata tra -1000 e 1000 (una radice doppia, che non cambia segno, può sfuggire).' })
   }
 }
 
@@ -249,7 +273,14 @@ export function solveTool(args: Record<string, unknown>): SolveAnswer {
       case 'integrale': {
         if (text.includes('=')) throw new Refused('Qui va un’espressione senza «=».')
         const node = checked(text)
-        const name = wanted || unknownsOf(node)[0] || 'x'
+        let size = 0
+        node.traverse(() => size++)
+        // ! simplify has no time limit of its own: a big tree is refused before it.
+        if (size > SOLVE_NODES_MAX) throw new Refused('Espressione troppo lunga da trattare: dividila.')
+        const unknowns = unknownsOf(node)
+        if (!wanted && unknowns.length > 1 && args.operazione !== 'semplifica')
+          throw new Refused(`Ci sono più incognite (${unknowns.join(', ')}): indica «variabile».`)
+        const name = wanted || unknowns[0] || 'x'
         if (args.operazione === 'semplifica') return { risultato: math.simplify(node).toString() }
         if (args.operazione === 'derivata')
           return { risultato: math.derivative(node, name).toString(), variabile: name }
@@ -265,7 +296,8 @@ export function solveTool(args: Record<string, unknown>): SolveAnswer {
   } catch (error) {
     if (error instanceof Refused) return { errore: error.message }
     // A mathjs error on text that passed the checks: what it says is about the expression.
-    if (error instanceof Error) return { errore: `Non riesco: ${error.message.slice(0, 200)}` }
+    if (error instanceof Error)
+      return { errore: 'Non riesco a calcolarla: controlla l’espressione (moltiplicazioni con *, potenze con ^).' }
     throw error
   }
 }

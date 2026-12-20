@@ -25,7 +25,10 @@ const KINDS: Record<string, string> = {
 export function checkPhone(text: string): FormatAnswer {
   const number = parsePhoneNumberFromString(text, 'IT')
   if (!number?.isValid())
-    return { valido: false, nota: 'Non è un numero che può esistere: controlla le cifre e il prefisso.' }
+    return {
+      valido: false,
+      nota: 'Non è un numero che può esistere. Senza prefisso è letto come italiano: per un altro paese scrivi +prefisso.'
+    }
   const kind = number.getType()
   return {
     valido: true,

@@ -38,6 +38,8 @@ export type SheetResult = {
   cut: boolean
   /** The result for each value of the column asked «per», in the order they first appear. */
   groups?: SheetGroup[]
+  /** Groups beyond `SHEET_GROUPS_MAX`, not shown. */
+  groupsLeft?: number
   /** The column asked «per» is not on this sheet. */
   byMissing?: true
 }
@@ -154,7 +156,9 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   const join = (cells: string[], value: number) => {
     if (!by) return
     const name = groupName(cells[by.at] ?? '')
-    members.set(name, [...(members.get(name) ?? []), value])
+    const group = members.get(name)
+    if (group) group.push(value)
+    else members.set(name, [value])
   }
   const values: number[] = []
   let rows = 0
@@ -190,7 +194,10 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   }
   const grouped = question.by
     ? by
-      ? { groups: groupResults(members, question.operation) }
+      ? {
+          groups: groupResults(members, question.operation),
+          ...(members.size > SHEET_GROUPS_MAX ? { groupsLeft: members.size - SHEET_GROUPS_MAX } : {})
+        }
       : { byMissing: true as const }
     : {}
   if (question.operation === 'conta') return { value: rows, rows, skipped, totals, ...grouped }

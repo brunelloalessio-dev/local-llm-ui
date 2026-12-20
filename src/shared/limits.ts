@@ -566,3 +566,9 @@ export const SOLVE_TEXT_MAX = 300
 
 /** Longest text a «qr» block of an answer holds: more would make a code too dense to read. */
 export const QR_TEXT_MAX = 1000
+
+/** Most roots «risolvi» gives back: past them an equation repeats itself (sin x = 0) and the answer says so. */
+export const SOLVE_ROOTS_MAX = 20
+
+/** Most parts an expression of «risolvi» may have: simplify and derivatives have no time limit of their own. */
+export const SOLVE_NODES_MAX = 200
