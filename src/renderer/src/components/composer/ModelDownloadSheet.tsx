@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { catalogFor, validModelName } from '../../../../shared/modelCatalog'
-import { formatSize, modelFit } from '../../../../shared/modelSize'
+import { estimatedBytes, formatSize, modelFit } from '../../../../shared/modelSize'
 import { useLanguage } from '../../language'
 import { useChatChoices } from '../chat/conversation'
 import { CloseSheetContext } from '../common/closeSheet'
@@ -34,6 +34,17 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
     ? catalogFor(suggested, sheet.state.status.models, sheet.state.appleSilicon === true, memory)
     : []
   const free = sheet.models?.liberoByte
+  const guess = estimatedBytes(other)
+  const sizes = testi.impostazioni.modelli
+  const guessFit = guess ? modelFit(guess, memory) : null
+  const guessWord =
+    guessFit === 'fits'
+      ? sizes.entra
+      : guessFit === 'tight'
+        ? sizes.alLimite
+        : guessFit === 'tooBig'
+          ? sizes.troppoGrande
+          : ''
   const shown = sheet.download && sheet.download.nome === started ? sheet.download : null
 
   /** Starts a download, unless another one is running. */
@@ -106,6 +117,11 @@ export function ModelDownloadSheet({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           </form>
+          {guess && (
+            <p className="text-xs text-white/70">
+              {words.estimate(formatSize(guess, lingua === 'it' ? ',' : '.'), guessWord)}
+            </p>
+          )}
           {problem && <p className="text-xs text-red-300">{problem}</p>}
         </div>
       </Sheet>

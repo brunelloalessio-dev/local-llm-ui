@@ -53,3 +53,22 @@ export function modelFit(bytes: number, memory: number | null | undefined): Mode
   const share = bytes / memory
   return share <= 0.6 ? 'fits' : share <= 0.8 ? 'tight' : 'tooBig'
 }
+
+/** Bytes of a 4-bit model for each billion parameters: a rough rule, only good for a hint. */
+const BYTES_PER_BILLION = 0.6e9
+
+/**
+ * A guess of the download size from the size written in a model name, such as «26b» or «270m».
+ * ! Only an estimate: it ignores the quantization and, for models that name active parameters too
+ * (`26b-a4b`), takes the first number, the whole model.
+ *
+ * @param name - the model name as typed, for example `qwen3:8b`
+ * @returns the estimated bytes, or null when the name does not say a size
+ * @example estimatedBytes('qwen3:8b') // 4_800_000_000
+ */
+export function estimatedBytes(name: string): number | null {
+  const found = /(?:^|[:\-_/])(\d+(?:\.\d+)?)([bm])(?=$|[-_:.])/i.exec(name.trim())
+  if (!found) return null
+  const billions = Number(found[1]) / (found[2].toLowerCase() === 'm' ? 1000 : 1)
+  return billions > 0 ? Math.round(billions * BYTES_PER_BILLION) : null
+}

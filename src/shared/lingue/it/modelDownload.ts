@@ -23,6 +23,8 @@ export const modelDownload = {
   allThere: 'Hai già tutti i modelli dell’elenco.',
   otherLabel: 'Oppure il nome di un altro modello di Ollama',
   otherPlaceholder: 'per esempio llama3.2:3b',
+  /** Under the field, once the name says a size. @param size The guess, as `4,8 GB`. @param fit Whether it fits, as a short word or empty. */
+  estimate: (size: string, fit: string) => `Dal nome: circa ${size}${fit ? ` · ${fit}` : ''} (è una stima).`,
   badName: 'Il nome non va bene: lettere, numeri e . : / - soltanto.',
   /** @param name The model. @param percent How much is downloaded. */
   progress: (name: string, percent: number) => `Scarico «${name}» · ${percent}%`,

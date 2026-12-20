@@ -7,12 +7,10 @@ const hasRole = (entry: unknown): boolean => isObject(entry) && isText(entry.rol
 
 /** The messages of a stored list: entries without a role are dropped, and a missing text becomes empty. */
 const messagesOf = (list: unknown[]) =>
-  list
-    .filter(hasRole)
-    .map((entry) => ({
-      ...(entry as object),
-      content: isText((entry as { content?: unknown }).content) ? (entry as { content: string }).content : ''
-    }))
+  list.filter(hasRole).map((entry) => ({
+    ...(entry as object),
+    content: isText((entry as { content?: unknown }).content) ? (entry as { content: string }).content : ''
+  }))
 
 /**
  * Makes the chats read from disk safe to use. A chat that lost a field (an old version, a hand

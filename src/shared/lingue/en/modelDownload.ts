@@ -21,6 +21,7 @@ export const modelDownload: Testi['modelDownload'] = {
   allThere: 'You already have every model of the list.',
   otherLabel: 'Or the name of another Ollama model',
   otherPlaceholder: 'for example llama3.2:3b',
+  estimate: (size, fit) => `From the name: about ${size}${fit ? ` · ${fit}` : ''} (an estimate).`,
   badName: 'The name is not valid: only letters, numbers and . : / -',
   progress: (name, percent) => `Downloading “${name}” · ${percent}%`,
   starting: (name) => `Starting to download “${name}”…`,
