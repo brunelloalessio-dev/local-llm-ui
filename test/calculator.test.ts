@@ -156,7 +156,9 @@ test('with web off the model has only the calculator, the proposals of an automa
       'scrivi_piano',
       'passo_fatto',
       'cerca_ricordi',
-      'imposta_timer'
+      'imposta_timer',
+      'proponi_lista',
+      'chiedi_scelta'
     ]
   )
   const result = requests[1].messages.at(-1)!

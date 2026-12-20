@@ -34,16 +34,16 @@ function setLists(lists: TickList[]): void {
  * @param conversationId - the chat
  * @param messageId - the answer with the card
  * @param add - true to add, false to drop
- * @returns false when there is no open card, or no room for a new list
+ * @returns true when done; `full` when there is no room for a new list; false when there is no open card
  */
-export function decideList(conversationId: string, messageId: string, add: boolean): boolean {
+export function decideList(conversationId: string, messageId: string, add: boolean): true | false | 'full' {
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
   const proposal = message?.listProposal
   if (!conversation || !message || proposal?.state !== 'proposed') return false
   if (add) {
     const next = addToList(getLists(), proposal.list, proposal.items, randomUUID)
-    if (!next) return false
+    if (!next) return 'full'
     setLists(next)
   }
   message.listProposal = { ...proposal, state: add ? 'added' : 'dropped' }

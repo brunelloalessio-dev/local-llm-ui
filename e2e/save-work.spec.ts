@@ -9,6 +9,19 @@ import { FAKE_MODEL } from './fakeOllama'
 
 test.use({ extra: { settings: { defaultModel: FAKE_MODEL } } })
 
+/**
+ * Removes a temporary folder. On Windows the app, still open, can hold it: then it is left to the system's cleanup.
+ *
+ * @param folder - the folder to remove
+ */
+function removeFolder(folder: string): void {
+  try {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  } catch (error) {
+    if (process.platform !== 'win32') throw error
+  }
+}
+
 test('the commit has the ticked files and the message, and the .env stays out', async ({ fioca }) => {
   const { app, window } = fioca
   const parent = realpathSync(mkdtempSync(join(tmpdir(), 'fioca-e2e-save-')))
@@ -45,11 +58,6 @@ test('the commit has the ticked files and the message, and the .env stays out', 
     expect(git('show', '--name-only', '--format=', 'HEAD')).toBe('README.md')
     expect(git('status', '--short')).toBe('?? .env')
   } finally {
-    // On Windows the app, still open, can hold the folder: then it is left to the system's cleanup.
-    try {
-      rmSync(parent, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-    } catch (error) {
-      if (process.platform !== 'win32') throw error
-    }
+    removeFolder(parent)
   }
 })

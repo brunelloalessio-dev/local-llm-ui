@@ -10,9 +10,11 @@ import { promptWeight } from './promptWeight'
  * ! same day for the new exact operations (numbers in letters, text counts, tax code birth date, time zones,
  * ! spans of hours, loans), each one a sentence of description and one example; the lighter descriptions of
  * ! the same day (what a description repeats from the instructions, said once) bring them to 26,848 and
- * ! 25,890, below the first measure, with the new operations in.
+ * ! 25,890, below the first measure, with the new operations in. Up again on 17/12/2026 for two new tools,
+ * ! the question with buttons (`chiedi_scelta`) and the list to tick (`proponi_lista`): about 1,400 characters
+ * ! with their examples, one short description each.
  */
-const CEILING_CHARS = { project: 26_848, work: 26_250 }
+const CEILING_CHARS = { project: 28_260, work: 27_660 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {

@@ -71,7 +71,8 @@ export function exportArchive(): BackupFile {
     quaderni: data.settings.quaderni,
     quadernoId: data.settings.quadernoId,
     conversations: data.conversations.filter((chat) => !chat.temporary),
-    ...(data.lists?.length ? { lists: data.lists } : {})
+    // Always, even empty: restoring a copy made with no lists then empties them, as the copy was.
+    lists: data.lists ?? []
   }
   // ! Where the files were stays on this computer: a copy goes around, and restoring it drops the paths anyway.
   return JSON.parse(JSON.stringify(file, (key, value) => (key === 'originalPath' ? undefined : value))) as BackupFile

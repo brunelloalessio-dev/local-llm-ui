@@ -1,5 +1,6 @@
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
+import { computerTexts } from '../language'
 import { repeatOf, alertOf, cardKindOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
@@ -63,12 +64,13 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
     },
 
     decidiLista: (body, caller) => {
-      const ok = decideList(
+      const done = decideList(
         boundedText(body.conversationId, 80),
         boundedText(body.messageId, 80),
         body.scelta === 'aggiungi'
       )
-      return { ok, state: snapshot(caller) }
+      const errore = done === 'full' ? computerTexts().lists.full : undefined
+      return { ok: done === true, errore, state: snapshot(caller) }
     },
 
     spuntaLista: (body, caller) => {
@@ -76,7 +78,10 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
       return { ok: true, state: snapshot(caller) }
     },
 
-    aggiungiLista: (body, caller) => ({ ok: addListItem(body.nome, body.testo), state: snapshot(caller) }),
+    aggiungiLista: (body, caller) => {
+      const ok = addListItem(body.nome, body.testo)
+      return { ok, errore: ok ? undefined : computerTexts().lists.full, state: snapshot(caller) }
+    },
 
     togliFatteLista: (body, caller) => {
       clearListTicked(body.listId)

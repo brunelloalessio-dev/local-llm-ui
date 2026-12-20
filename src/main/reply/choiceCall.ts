@@ -33,12 +33,12 @@ export const CHOICE_TOOLS: ToolDef[] = [
 /**
  * Whether this reply offers the question: a chat message, not a rewrite. Offered alike on the computer,
  * the phone, Telegram and in automations, so the list of a chat never changes because of it.
+ * ! Not tied to `toolsAllowed`, which means «sent from the window»: the list would change with the device.
  *
  * @param live - the reply
  * @returns true when the tool is offered
  */
-export const offersChoice = (live: Live): boolean =>
-  live.toolsAllowed && live.request.mode === 'chat' && !live.request.rewrite
+export const offersChoice = (live: Live): boolean => live.request.mode === 'chat' && !live.request.rewrite
 
 /** Whether a call is the question with choices. */
 export const isChoiceCall = (call: OllamaToolCall): boolean => call.function.name === CHOICE_TOOL

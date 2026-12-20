@@ -14,7 +14,7 @@ export function StudyCheck({ expected, given }: { expected: string; given: strin
   const missing = missingPoints(expected, given)
   return (
     <div className="mt-2 space-y-1 text-sm">
-      <p className="whitespace-pre-wrap break-words text-white/70">{t.yours(given.trim())}</p>
+      <p className="whitespace-pre-wrap break-words">{t.yours(given.trim())}</p>
       {missing.length ? (
         <p className="text-amber-100/80">{t.missing(missing.join(', '))}</p>
       ) : (

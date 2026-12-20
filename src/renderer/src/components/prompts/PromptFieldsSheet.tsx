@@ -19,6 +19,12 @@ export function PromptFieldsSheet() {
   const words = useLanguage().testi.prompts
   const { onSend } = useMessageBox()
   const [values, setValues] = useState<Record<string, string>>({})
+  // The request the values belong to: another one opened meanwhile starts with empty fields.
+  const [forId, setForId] = useState('')
+  if (prompt && prompt.id !== forId) {
+    setForId(prompt.id)
+    setValues({})
+  }
   if (!prompt) return null
   const fields = promptFields(prompt.testo)
   const ready = fieldsComplete(fields, values)
@@ -26,6 +32,7 @@ export function PromptFieldsSheet() {
   /** Closes the form and forgets what was typed. */
   function close() {
     setValues({})
+    setForId('')
     askFields(null)
   }
 

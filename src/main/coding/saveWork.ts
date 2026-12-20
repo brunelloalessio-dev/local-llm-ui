@@ -6,7 +6,7 @@ import { oneLine } from '../../shared/validate'
 import { externalService } from '../../shared/modelLocation'
 import { changedFiles, cleanCommitMessage, looksSecret, type WorkSave } from '../../shared/workSave'
 import { computerTexts } from '../language'
-import { askOnce } from '../ollama'
+import { askOnce, ollamaStatus } from '../ollama'
 import { getConversation, getSettings } from '../store'
 import { git } from './git'
 import type { Repo } from '../../shared/coding'
@@ -96,8 +96,10 @@ export async function proposeWorkSave(
   const model = getConversation(String(conversationId))?.model || settings.defaultModel
   const fallback = computerTexts().coding.saveWork.fallback(found.changed.length)
   let message = ''
-  // ! The changes go only to a model that stays here: an online one never reads the repository.
-  if (externalService(settings, model) === null) {
+  // ! The changes go only to a model that stays here: an online one never reads the repository. The names
+  // ! of Ollama's online models are known only to the server, so its list is asked, as `codingTurn.ts` does.
+  const remote = (await ollamaStatus(settings)).remoti
+  if (externalService(settings, model, remote) === null) {
     const user = await changesText(found.repo, found.changed)
     message = cleanCommitMessage(
       await askOnce(settings, model, MESSAGE_PROMPT, user, AbortSignal.timeout(120_000)).catch(() => '')

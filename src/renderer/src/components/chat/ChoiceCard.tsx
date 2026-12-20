@@ -32,7 +32,9 @@ export function ChoiceCard() {
     if (!choice || !canRetry) return
     /** Picks a choice with its number, when no field has the keys. */
     const pick = (event: KeyboardEvent) => {
+      // A window open over the chat has the keys: a number there is not a choice.
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return
+      if (document.querySelector('[role="dialog"]')) return
       const option = optionForKey(choice, event.key)
       if (!option) return
       event.preventDefault()
