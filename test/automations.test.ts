@@ -228,3 +228,11 @@ test('the history of attempts is the computer’s: kept on save, cleaned on read
   assert.equal(saved.log?.length, 1)
   assert.equal(readyToSave({ ...base, log: base.log }, undefined, at(7, 9)).log, undefined)
 })
+
+test('the model of an automation is kept when it is a name, and dropped when it is not', () => {
+  const row = { id: 'a', richiesta: 'x', ora: '07:00', giorni: [1] }
+  assert.equal(normalizeAutomation({ ...row, model: ' qwen3.5:9b ' })?.model, 'qwen3.5:9b')
+  assert.equal(normalizeAutomation({ ...row, model: '' })?.model, undefined)
+  assert.equal(normalizeAutomation({ ...row, model: 42 })?.model, undefined)
+  assert.equal(normalizeAutomation({ ...row, model: 'x'.repeat(1500) })?.model, undefined)
+})

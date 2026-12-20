@@ -9,9 +9,18 @@ import { Select } from '../common/Select'
  *
  * @param props.value the chosen model, empty for the usual one
  * @param props.onChange the choice made
+ * @param props.hint the line under the field; the project one when missing
  * @returns the field with its hint
  */
-export function ProjectModelField({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+export function ProjectModelField({
+  value,
+  onChange,
+  hint
+}: {
+  value: string
+  onChange: (model: string) => void
+  hint?: string
+}) {
   const texts = useLanguage().testi.projects
   const { settings } = useSheetData()
   const [models, setModels] = useState<string[]>([])
@@ -40,7 +49,7 @@ export function ProjectModelField({ value, onChange }: { value: string; onChange
           ]}
         />
       </ChoiceNameContext.Provider>
-      <span className="mt-1 block text-xs text-white/70">{texts.modelHint}</span>
+      <span className="mt-1 block text-xs text-white/70">{hint ?? texts.modelHint}</span>
     </div>
   )
 }

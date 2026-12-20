@@ -76,6 +76,8 @@ export const automations = {
   noProject: 'Nessuno',
   procedure: 'Procedura',
   noProcedure: 'Nessuna',
+  modelHint:
+    'Un modello diverso da quello delle chat va caricato a ogni giro: ci vuole qualche secondo e la memoria che serve.',
   web: 'Cerca in rete',
   save: 'Salva',
   saveAndTry: 'Salva e prova',

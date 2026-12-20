@@ -91,6 +91,8 @@ export const automations: Testi['automations'] = {
   noProject: 'None',
   procedure: 'Procedure',
   noProcedure: 'None',
+  modelHint:
+    'A model other than the chats’ has to be loaded at every run: it takes a few seconds and the memory it needs.',
   web: 'Search the web',
   save: 'Save',
   saveAndTry: 'Save and try',

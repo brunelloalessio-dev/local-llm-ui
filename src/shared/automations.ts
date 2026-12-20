@@ -11,10 +11,11 @@ import {
   MAX_AUTOMATIONS,
   EVENTS_DONE_MAX,
   EVENT_LEAD_MINUTES,
+  MODEL_NAME_MAX,
   NAME_MAX,
   PROCEDURE_ID_MAX
 } from './limits'
-import { oneLine, trimmedText } from './validate'
+import { boundedText, oneLine, trimmedText } from './validate'
 import { readRunLog, type RunRecord } from './automationLog'
 import { isMonthDay, runsOn, type MonthDay } from './monthDay'
 
@@ -51,6 +52,8 @@ export type Automation = {
   answerSignature?: string
   /** Id of a procedure the request follows at every run. */
   procedureId?: string
+  /** The model this automation answers with. Missing: the one the project gives its chats. */
+  model?: string
   /**
    * The notes of this automation: what it keeps from one run to the next. The model rewrites them at
    * the end of a run (tool `aggiorna_taccuino`); the person can read and change them in the sheet.
@@ -350,6 +353,7 @@ export function normalizeAutomation(value: unknown): Automation | null {
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
     ...(row.waitingCharger === true ? { waitingCharger: true } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
+    ...(boundedText(row.model, MODEL_NAME_MAX).trim() ? { model: boundedText(row.model, MODEL_NAME_MAX).trim() } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)
       ? { procedureId: trimmedText(row.procedureId, PROCEDURE_ID_MAX) }
       : {}),

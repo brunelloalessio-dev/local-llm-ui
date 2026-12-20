@@ -69,6 +69,8 @@ function prepareChat(automation: Automation, now: Date): Conversation {
   const project = notebooks.find((notebook) => notebook.id === automation.quadernoId) ?? baseNotebook(notebooks)
   const chat = createConversation({ attiva: false, quadernoId: project.id })
   chat.title = chatTitle(automation, now, computerTexts().automations)
+  // ! The model goes in the chat, so the reply, the comment on a table and the «stays here» line all use it.
+  if (automation.model) chat.model = automation.model
   chat.mode = automation.mode
   // The files must not leave in a search: with a folder the web stays off.
   chat.webSearch = automation.webSearch && !automation.folder && !automation.beforeEvent

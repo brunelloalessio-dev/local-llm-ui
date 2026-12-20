@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import type { DeviceKey } from '../shared/devices'
 import { DEVICE_NAME_MAX } from '../shared/limits'
-import { oneLine } from '../shared/validate'
+import { boundedText, isObject, oneLine } from '../shared/validate'
 
 /** A stored device: the public record plus the hash of its key. */
 type Stored = DeviceKey & { hash: string }
@@ -28,8 +28,7 @@ function load(): Stored[] {
     const parsed: unknown = JSON.parse(readFileSync(deviceKeysFile(), 'utf8'))
     if (!Array.isArray(parsed)) return []
     return parsed.filter(
-      (item): item is Stored =>
-        typeof item?.id === 'string' && typeof item?.hash === 'string' && typeof item?.name === 'string'
+      (item): item is Stored => isObject(item) && Boolean(boundedText(item.id) && boundedText(item.hash, 64))
     )
   } catch {
     return []

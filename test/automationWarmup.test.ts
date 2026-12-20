@@ -36,3 +36,12 @@ test('the model is loaded in the two minutes before an automation, once it is no
   assert.equal(warmTarget([lunch], { ...settings, provider: 'openai' }, status, at(12, 29)), null)
   assert.equal(warmTarget([{ ...lunch, attiva: false }], settings, status, at(12, 29)), null)
 })
+
+test('an automation with a model of its own loads that one', () => {
+  const big = { ...lunch, model: 'big' }
+  const both = { ...status, models: ['gemma', 'big'] }
+  assert.deepEqual(warmTarget([big], settings, both, at(12, 29)), { model: 'big', planned: at(12, 30).getTime() })
+  assert.equal(warmTarget([big], settings, { ...both, loaded: ['big'] }, at(12, 29)), null)
+  // A model that is not installed is not asked for: the run itself says what is missing.
+  assert.equal(warmTarget([big], settings, status, at(12, 29)), null)
+})

@@ -29,7 +29,8 @@ export function warmTarget(
 ): { model: string; planned: number } | null {
   if (settings.provider === 'openai' || !status.online || nextDueRun(automations, now)) return null
   const soon = nextDueRun(automations, new Date(now.getTime() + AUTOMATION_WARM_AHEAD_MS))
-  const model = settings.defaultModel
+  // The automation's own model, when it has one; else the one new chats start with.
+  const model = soon?.automazione.model || settings.defaultModel
   if (!soon || !model || status.loaded.includes(model) || status.remoti?.includes(model)) return null
   if (!status.models.includes(model)) return null
   return { model, planned: soon.previsto.getTime() }

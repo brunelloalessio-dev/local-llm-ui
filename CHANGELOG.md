@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Un modello per ogni automazione:** nella scheda di un'automazione il nuovo campo «Modello» sceglie con quale modello risponde (per esempio il digest su uno più grosso), senza cambiare quello delle chat. Lasciato com'è, resta quello di prima.
+
 ## 2.23.1 — 2026-12-20
 
 - **Un tasto solo per la voce:** «Parla con Fioca» non ha più un tasto suo, con la stessa icona delle riunioni: sta nel menu «Voce e riunioni» (le onde accanto al microfono), insieme a «Registra una riunione».

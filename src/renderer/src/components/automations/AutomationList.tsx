@@ -48,6 +48,7 @@ export function AutomationList() {
                         attiva: true,
                         folder: '',
                         procedureId: '',
+                        model: '',
                         notes: '',
                         onlyIfChanged: preset.onlyIfChanged === true
                       })
@@ -60,6 +61,7 @@ export function AutomationList() {
                     attiva: true,
                     folder: '',
                     procedureId: '',
+                    model: '',
                     notes: '',
                     onlyIfChanged: preset.onlyIfChanged === true
                   })
