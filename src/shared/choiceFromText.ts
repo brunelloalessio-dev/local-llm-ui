@@ -2,7 +2,7 @@
  * A question the model asked in plain text, with a short list of answers at the end, turned into the
  * question with buttons. Some models never call `chiedi_scelta` and write the choices as a list instead.
  * Only a clear shape counts: the answer ends with a question line and then two to four short list items,
- * nothing after them. Logic only, with no Electron and no DOM.
+ * nothing after them. The question ends with «?», or with «:» when every item ends with «?». Logic only, with no Electron and no DOM.
  */
 import { CHOICE_OPTION_MAX, CHOICE_OPTIONS_MAX, CHOICE_OPTIONS_MIN, CHOICE_QUESTION_MAX } from './limits'
 import { choiceFrom, type ChoiceQuestion } from './choiceQuestion'
@@ -34,8 +34,11 @@ export function choiceFromText(text: string): { choice: ChoiceQuestion; rest: st
   let at = start - 1
   while (at >= 0 && !lines[at].trim()) at--
   const question = at >= 0 ? lines[at].replace(/\*\*|__/g, '').trim() : ''
-  if (!question.endsWith('?') || question.length > CHOICE_QUESTION_MAX || ITEM.test(lines[at])) return null
-  const options = lines.slice(start).map((line) => cleanItem(ITEM.exec(line)?.[1] ?? ''))
+  const raw = lines.slice(start).map((line) => (ITEM.exec(line)?.[1] ?? '').trim())
+  // * Also «Vuoi convertirli in:» followed by «Fahrenheit?», «Kelvin?»: the question mark moved to the items.
+  const asked = question.endsWith('?') || (question.endsWith(':') && raw.every((item) => item.endsWith('?')))
+  if (!asked || question.length > CHOICE_QUESTION_MAX || ITEM.test(lines[at])) return null
+  const options = raw.map((item) => cleanItem(item.replace(/\?\s*$/, '')))
   if (options.some((option) => !option || option.length > CHOICE_OPTION_MAX || option.split(/\s+/).length > 8))
     return null
   const choice = choiceFrom({ question, options })
