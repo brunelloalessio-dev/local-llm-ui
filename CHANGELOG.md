@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## In arrivo
+## 2.26.0 — 2026-12-20
 
 - **Spese da documenti:** «raccogli le spese per il 730» sui documenti di un progetto dà una tabella (data, voce, categoria, importo) con i totali per categoria fatti da Fioca, non dal modello. Solo raccolta: non dice cosa si detrae. Il tasto copia la tabella per un foglio di calcolo.
 - **«Quanti giorni mancano a Natale?» non si incarta più:** il calcolo delle date accetta anche il solo giorno d'arrivo e conta da oggi.

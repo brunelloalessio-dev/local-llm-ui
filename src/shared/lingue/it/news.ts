@@ -6,6 +6,16 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.26.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Spese dai documenti: «raccogli le spese per il 730» dà una tabella con i totali giusti.'
+        },
+        { icon: 'steps', text: 'Il calcolo dei giorni a una data (Natale, una scadenza) non si incarta più.' }
+      ]
+    },
+    {
       v: '2.25.0',
       lines: [
         { icon: 'quick', text: 'Web, Ragiona e Piano acceso hanno un pallino ambra: si vede a colpo d’occhio.' },
@@ -391,36 +401,6 @@ export const news = {
         { icon: 'thumbs', text: 'Dal menu «Altro» sotto una risposta puoi segnarla come buona o da migliorare.' },
         { icon: 'cloud', text: 'La copia settimanale delle chat può andare in iCloud Drive, con un tasto.' },
         { icon: 'search', text: 'Ricerca web approfondita: più ricerche e più pagine, si accende nelle Impostazioni.' }
-      ]
-    },
-    {
-      v: '1.56.0',
-      lines: [
-        {
-          icon: 'services',
-          text: 'Seleziona del testo in qualsiasi app e scegli Servizi › Chiedi a Fioca (si accende in Impostazioni › Generali, Mac).'
-        },
-        { icon: 'scan', text: 'I PDF scansionati si leggono come testo, sul Mac, senza mandare niente fuori.' }
-      ]
-    },
-    {
-      v: '1.55.0',
-      lines: [
-        { icon: 'timer', text: 'Timer nella chat: «ricordamelo tra 30 minuti» e la chat ti scrive quando scade.' },
-        { icon: 'keyboard', text: 'Scegli tu i tasti della barra rapida, in Impostazioni › Generali.' },
-        { icon: 'share', text: 'Dal menu sotto una risposta, «Manda con AirDrop…» condivide la chat in PDF (Mac).' },
-        { icon: 'shortcuts', text: 'Nella guida ci sono quattro Comandi Rapidi pronti da copiare.' }
-      ]
-    },
-    {
-      v: '1.54.0',
-      lines: [
-        { icon: 'quick', text: 'Barra rapida: ⌥Spazio da qualsiasi app, scrivi e la risposta scorre sotto.' },
-        {
-          icon: 'link',
-          text: 'Il link fioca://chiedi apre Fioca con la domanda scritta, per Comandi Rapidi e altre app.'
-        },
-        { icon: 'bell', text: 'Una risposta lunga ti avvisa con una notifica quando è pronta.' }
       ]
     }
   ] as NewsEdition[],

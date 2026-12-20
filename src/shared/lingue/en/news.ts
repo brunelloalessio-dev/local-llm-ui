@@ -5,6 +5,16 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.26.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Expenses from documents: “collect the expenses for my tax return” gives a table with correct totals.'
+        },
+        { icon: 'steps', text: 'Counting the days to a date (Christmas, a deadline) no longer gets stuck.' }
+      ]
+    },
+    {
       v: '2.25.0',
       lines: [
         { icon: 'quick', text: 'Web, Reason and Plan show an amber dot when on: clear at a glance.' },
@@ -369,39 +379,6 @@ export const news: Testi['news'] = {
         { icon: 'thumbs', text: 'From the “More” menu under an answer you can mark it as good or to improve.' },
         { icon: 'cloud', text: 'The weekly copy of the chats can go to iCloud Drive, with one button.' },
         { icon: 'search', text: 'Deeper web search: more searches and more pages, turned on in Settings.' }
-      ]
-    },
-    {
-      v: '1.56.0',
-      lines: [
-        {
-          icon: 'services',
-          text: 'Select text in any app and choose Services › Chiedi a Fioca (turn it on in Settings › General, Mac).'
-        },
-        { icon: 'scan', text: 'Scanned PDFs are read as text on the Mac, with nothing sent out.' }
-      ]
-    },
-    {
-      v: '1.55.0',
-      lines: [
-        {
-          icon: 'timer',
-          text: 'Timers in chat: “remind me in 30 minutes” and the chat writes to you when it runs out.'
-        },
-        { icon: 'keyboard', text: 'Pick the keys of the quick bar yourself, in Settings › General.' },
-        { icon: 'share', text: 'From the menu under an answer, “Send with AirDrop…” shares the chat as a PDF (Mac).' },
-        { icon: 'shortcuts', text: 'The guide has four ready-made Shortcuts to copy.' }
-      ]
-    },
-    {
-      v: '1.54.0',
-      lines: [
-        { icon: 'quick', text: 'Quick bar: ⌥Space from any app, type and the answer scrolls below.' },
-        {
-          icon: 'link',
-          text: 'The fioca://chiedi link opens Fioca with the question written, for Shortcuts and other apps.'
-        },
-        { icon: 'bell', text: 'A long answer notifies you when it is ready.' }
       ]
     }
   ],
