@@ -5,6 +5,7 @@
  */
 import { MONTH_CLOSE_ID, shownRequest, type Automation } from '../shared/automations'
 import { monthCloseRows, monthCloseText } from '../shared/monthClose'
+import { safeComment } from '../shared/monthCloseComment'
 import { monthCloseEvents } from '../shared/monthCloseCard'
 import { setEvents } from '../shared/eventList'
 import { listCalendars } from './calendar'
@@ -130,7 +131,7 @@ export async function commentOnTable(chatId: string, model: string, table: strin
   if (!(await modelMayComment(model))) return
   const settings = getSettings()
   const comment = await askOnce(settings, model, COMMENT, table, new AbortController().signal).catch(() => '')
-  const extra = comment.trim()
+  const extra = safeComment(comment, table)
   if (!extra) return
   const chat = getConversation(chatId)
   const answer = chat?.messages.at(-1)
