@@ -5,6 +5,18 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.22.0',
+      lines: [
+        {
+          icon: 'search',
+          text: 'Compare two Word files, PDFs or texts: Fioca writes the before/after table, not the model.'
+        },
+        { icon: 'quick', text: '“Convert 30 degrees” gives the Celsius, Fahrenheit and kelvin readings.' },
+        { icon: 'steps', text: 'Fewer false alarms on numbers: sums and gaps of the document are not flagged.' },
+        { icon: 'bell', text: 'With an online model, IBANs, tax codes, e-mails and phone numbers stay hidden.' }
+      ]
+    },
+    {
       v: '2.21.0',
       lines: [
         { icon: 'steps', text: '«Rifai» on a selected passage rewrites it inside the answer, with «Annulla».' },

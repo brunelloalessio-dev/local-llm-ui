@@ -6,6 +6,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.22.0',
+      lines: [
+        { icon: 'search', text: 'Confronta due Word, PDF o testi: la tabella prima/dopo la fa Fioca, non il modello.' },
+        { icon: 'quick', text: '«Convertimi 30 gradi» dà le letture in Celsius, Fahrenheit e kelvin.' },
+        { icon: 'steps', text: 'Meno falsi allarmi sui numeri: somme e differenze del documento non sono segnalate.' },
+        { icon: 'bell', text: 'Con un modello online, IBAN, codici fiscali, email e telefoni restano nascosti.' }
+      ]
+    },
+    {
       v: '2.21.0',
       lines: [
         { icon: 'steps', text: '«Rifai» su un pezzo selezionato lo riscrive nella risposta, con «Annulla».' },
