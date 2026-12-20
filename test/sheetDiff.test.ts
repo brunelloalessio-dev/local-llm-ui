@@ -44,3 +44,12 @@ test('the table cuts long lists and escapes bars', () => {
     /a\\\|b/
   )
 })
+
+test('a renamed column is a difference of row 1', () => {
+  const before = file('a.csv', 'x;y\n1;2')
+  const after = file('b.csv', 'x;z\n1;2')
+  assert.deepEqual(
+    diffSheets(before, after).changes.map((c) => [c.row, c.column, c.before, c.after]),
+    [['1', 'B', 'y', 'z']]
+  )
+})

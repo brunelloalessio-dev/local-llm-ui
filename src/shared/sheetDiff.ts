@@ -26,6 +26,26 @@ function keyed(rows: string[][]): boolean {
 }
 
 /**
+ * The names of the columns that changed: they are the first row of the text, so they are row 1.
+ *
+ * @param before - the sheet of the first file
+ * @param after - the sheet of the second file
+ * @returns one change for each column whose name is different
+ */
+function headerChanges(before: Sheet, after: Sheet): SheetChange[] {
+  const out: SheetChange[] = []
+  const a = before.rows[0] ?? []
+  const b = after.rows[0] ?? []
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const was = (a[index] ?? '').trim()
+    const now = (b[index] ?? '').trim()
+    if (was !== now)
+      out.push({ sheet: after.name, row: '1', column: letter(index), before: was || '—', after: now || '—' })
+  }
+  return out
+}
+
+/**
  * The changes between two sheets with the same name.
  *
  * @param before - the sheet of the first file
@@ -35,6 +55,7 @@ function keyed(rows: string[][]): boolean {
 function sheetChanges(before: Sheet, after: Sheet): SheetChange[] {
   const out: SheetChange[] = []
   const head = (index: number) => (after.rows[0]?.[index] || before.rows[0]?.[index] || '').trim() || letter(index)
+  const headChanges = headerChanges(before, after)
   const old = before.rows.slice(1)
   const now = after.rows.slice(1)
   const byKey = keyed(old) && keyed(now)
@@ -64,7 +85,7 @@ function sheetChanges(before: Sheet, after: Sheet): SheetChange[] {
         after: '—'
       })
   })
-  return out
+  return [...headChanges, ...out]
 }
 
 /**

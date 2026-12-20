@@ -49,7 +49,11 @@ export function ErrorCard() {
   }
   const check = () => {
     setCause(null)
-    void window.lume.ollamaStatus().then((now) => setCause(whyNoReply(now, model)))
+    void window.lume
+      .ollamaStatus()
+      .then((now) => setCause(whyNoReply(now, model)))
+      // The computer itself does not answer (a phone with the computer off): the same cause as a closed server.
+      .catch(() => setCause('closed'))
   }
   const smallerButton = smaller && (
     <button type="button" onClick={() => commands.onRetryLast(smaller)} className="btn btn-outline">

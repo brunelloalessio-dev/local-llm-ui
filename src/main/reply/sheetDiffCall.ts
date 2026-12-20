@@ -59,7 +59,11 @@ function pickFiles(
 ): { pair: [SheetFile, SheetFile] } | { ask: string } {
   const named = (value: unknown) => {
     const text = oneLine(value, 200).toLowerCase()
-    return text ? files.find((file) => file.name.toLowerCase().includes(text)) : undefined
+    // The same name first: «gennaio» must not pick «gennaio-bis» only because it comes first.
+    return text
+      ? (files.find((file) => file.name.toLowerCase() === text) ??
+          files.find((file) => file.name.toLowerCase().includes(text)))
+      : undefined
   }
   const first = named(args.prima)
   const second = named(args.dopo)
