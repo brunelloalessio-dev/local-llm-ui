@@ -82,9 +82,9 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
     function: {
       name: 'controlla_formato',
       description:
-        'Controlla che un testo sia JSON, CSV o tabella Markdown valido, e dice dove si rompe (un JSON valido lo restituisce formattato). ' +
-        'Controlla anche che un IBAN, una partita IVA o un codice fiscale italiano siano scritti bene (cifre di controllo): dice solo se tornano, non se esistono; del codice fiscale dà data di nascita e sesso. ' +
-        'Con tipo numero_in_lettere scrive un numero in lettere (lingua it o en; euro true per un importo con i centesimi, come sugli assegni); con tipo conta_testo conta parole, caratteri con e senza spazi e righe di un testo.',
+        'Controlla che un testo sia JSON, CSV o tabella Markdown valido e dice dove si rompe (un JSON valido torna formattato). ' +
+        'IBAN, partita IVA, codice fiscale italiano (con data di nascita e sesso) e telefono: dice se sono scritti bene, non se esistono. ' +
+        'numero_in_lettere scrive un numero in lettere (lingua it o en; euro true per un importo con i centesimi, come sugli assegni); conta_testo conta parole, caratteri con e senza spazi e righe.',
       parameters: {
         type: 'object',
         properties: {
@@ -97,6 +97,7 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
               'iban',
               'partita_iva',
               'codice_fiscale',
+              'telefono',
               'numero_in_lettere',
               'conta_testo'
             ]

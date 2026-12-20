@@ -3,6 +3,7 @@
  * by eye; the program parses the text and says where it breaks.
  */
 import { EXACT_JSON_ECHO_MAX, EXACT_TEXT_MAX } from '../limits'
+import { checkPhone } from './phone'
 import { checkIban, checkTaxCode, checkVatNumber } from './identifiers'
 import { countText, numberInWords } from './words'
 
@@ -138,7 +139,7 @@ export type FormatOptions = {
 /**
  * The entry point of the format check, which also counts a text and writes a number in letters.
  *
- * @param type `json`, `csv`, `tabella_markdown`, `iban`, `partita_iva`, `codice_fiscale`, `conta_testo` or `numero_in_lettere`.
+ * @param type `json`, `csv`, `tabella_markdown`, `iban`, `partita_iva`, `codice_fiscale`, `telefono`, `conta_testo` or `numero_in_lettere`.
  * @param text The text to check, the text to count, or the number.
  * @param options Language and money for `numero_in_lettere`; the day for `codice_fiscale`.
  * @returns What was found, or an `errore` for a bad request; never an exception.
@@ -155,8 +156,9 @@ export function checkFormat(type: unknown, text: unknown, options: FormatOptions
   if (type === 'partita_iva') return checkVatNumber(text)
   if (type === 'codice_fiscale') return checkTaxCode(text, options.today)
   if (type === 'conta_testo') return countText(text)
+  if (type === 'telefono') return checkPhone(text)
   return {
     errore:
-      '«tipo» deve essere json, csv, tabella_markdown, iban, partita_iva, codice_fiscale, conta_testo o numero_in_lettere.'
+      '«tipo» deve essere json, csv, tabella_markdown, iban, partita_iva, codice_fiscale, telefono, conta_testo o numero_in_lettere.'
   }
 }
