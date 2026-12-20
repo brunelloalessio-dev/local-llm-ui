@@ -19,7 +19,8 @@ test('a slow drag or a quick flick moves the menu, and a tap on the chat closes 
         }
         send('touchstart', from)
         for (let step = 1; step <= 6; step++) {
-          await new Promise((done) => setTimeout(done, ms / 6))
+          // A flick is sent in one go: on a slow runner timers stretch it, and it would no longer be fast.
+          if (ms >= 300) await new Promise((done) => setTimeout(done, ms / 6))
           send('touchmove', from + ((to - from) * step) / 6)
         }
         send('touchend', to)

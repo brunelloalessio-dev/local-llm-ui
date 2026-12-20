@@ -107,8 +107,12 @@ test('the phone tab says who gets in, and the general one opens the checklist', 
   // ! Nothing is saved from here: it would open the test copy to the home network.
   await sheet.getByRole('switch', { name: 'Solo questo computer' }).click()
   await expect(sheet.getByText('chiunque sia sulla tua Wi-Fi')).toBeVisible()
-  await sheet.getByRole('switch', { name: 'Codice per gli altri dispositivi' }).click()
-  await expect(sheet.getByText('Salva, poi riapri Impostazioni')).toBeVisible()
+  // The QR under the switches loads late and moves them: a click that missed is made again.
+  const code = sheet.getByRole('switch', { name: 'Codice per gli altri dispositivi' })
+  await expect(async () => {
+    if (!(await code.isChecked())) await code.click()
+    await expect(sheet.getByText('Salva, poi riapri Impostazioni')).toBeVisible({ timeout: 1500 })
+  }).toPass({ timeout: 15000 })
 
   await tab('Generali')
   await sheet.getByRole('button', { name: /Controlla che sia tutto a posto/ }).click()
