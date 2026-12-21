@@ -3,10 +3,10 @@ import { listBookmarks } from '../../../../shared/bookmarks'
 import type { Conversation } from '../../../../shared/types'
 import { excerpt, listParts } from '../sidebar/chatList'
 
-/** One line of the palette: a chat to open or a command to run. */
+/** One line of the palette: a chat or another thing to open, or a command to run. */
 export type PaletteItem = {
   id: string
-  kind: 'chat' | 'command'
+  kind: 'chat' | 'thing' | 'command'
   label: string
   /** Small grey text after the label: where the words were found. */
   hint?: string

@@ -1,7 +1,9 @@
 export const palette = {
   titolo: 'Salta a una chat o a un comando',
-  cerca: 'Cerca una chat o un comando',
+  cerca: 'Cerca in tutta Fioca',
   chat: 'Chat',
+  /** Lists, documents, meetings, instructions and kept things. */
+  cose: 'Le tue cose',
   comandi: 'Comandi',
   nessunRisultato: 'Niente con queste parole.',
   senzaTitolo: 'Senza titolo',
@@ -11,7 +13,7 @@ export const palette = {
     chiudi: 'Chiudi',
     // `Mod` becomes ⌘ on the Mac and Ctrl elsewhere. `windowOnly` rows are left out of the page in a browser.
     righe: [
-      { tasti: 'Mod K', testo: 'Salta a una chat, un comando o un segnalibro' },
+      { tasti: 'Mod K', testo: 'Cerca in tutta Fioca: chat, segnalibri, liste, documenti, comandi' },
       { tasti: 'Mod F', testo: 'Cerca dentro la chat aperta' },
       { tasti: 'Mod N', testo: 'Nuova chat', windowOnly: true },
       { tasti: 'Mod ,', testo: 'Apre le Impostazioni', windowOnly: true },

@@ -4,15 +4,19 @@
 import { useSyncExternalStore } from 'react'
 
 let open = false
+// The thing to open at once, when one was asked for.
+let wanted: string | null = null
 const listeners = new Set<() => void>()
 
 /**
  * Opens or closes the collection.
  *
  * @param value - true to open
+ * @param id - the thing to open at once
  */
-export function showKept(value: boolean): void {
+export function showKept(value: boolean, id: string | null = null): void {
   open = value
+  wanted = id
   for (const listener of listeners) listener()
 }
 
@@ -25,4 +29,11 @@ export function useKeptOpen(): boolean {
     },
     () => open
   )
+}
+
+/** @returns the id of the thing to open at once, only the first time it is asked */
+export function takeWantedKept(): string | null {
+  const id = wanted
+  wanted = null
+  return id
 }

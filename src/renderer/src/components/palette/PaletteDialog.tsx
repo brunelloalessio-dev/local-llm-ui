@@ -48,6 +48,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
   }
 
   const chats = lines.filter((line) => line.kind === 'chat')
+  const things = lines.filter((line) => line.kind === 'thing')
   const commands = lines.filter((line) => line.kind === 'command')
   /** One heading and its lines. */
   const section = (title: string, group: PaletteItem[]) =>
@@ -113,6 +114,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
             className="min-h-0 flex-1 overflow-y-auto p-1.5"
           >
             {section(labels.chat, chats)}
+            {section(labels.cose, things)}
             {section(labels.comandi, commands)}
             {lines.length === 0 && (
               <p className="px-3 py-6 text-center text-sm text-white/70">{labels.nessunRisultato}</p>

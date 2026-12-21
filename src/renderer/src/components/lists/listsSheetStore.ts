@@ -4,15 +4,19 @@
 import { useSyncExternalStore } from 'react'
 
 let open = false
+// The list to show first, when one was asked for.
+let wanted = ''
 const listeners = new Set<() => void>()
 
 /**
  * Opens or closes the sheet of the lists.
  *
  * @param value - true to open
+ * @param name - the list to show first; without it, the first one
  */
-export function showLists(value: boolean): void {
+export function showLists(value: boolean, name = ''): void {
   open = value
+  wanted = name
   for (const listener of listeners) listener()
 }
 
@@ -26,3 +30,6 @@ export function useListsOpen(): boolean {
     () => open
   )
 }
+
+/** @returns the name of the list to show first, empty for the first one */
+export const wantedList = (): string => wanted

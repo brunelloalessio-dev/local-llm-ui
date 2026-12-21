@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BookMarked, Clock, Keyboard, Plus, Settings, Sparkles } from 'lucide-react'
+import { BookMarked, Clock, Keyboard, Library, ListChecks, Plus, Settings, Sparkles } from 'lucide-react'
+import { showKept } from '../kept/keptStore'
+import { showLists } from '../lists/listsSheetStore'
+import { useThings } from './useThings'
 import { useLanguage } from '../../language'
 import { isScreenLocked } from '../common/screenLock'
 import { usePrompts } from '../prompts/promptsState'
@@ -28,6 +31,7 @@ export function CommandPalette() {
   const { onOpenSettings, onFirstTries } = useFooter()
   const { prompts, onUse, onManage } = usePrompts()
   const [open, setOpen] = useState(false)
+  const things = useThings(open)
 
   // ⌘K on the Mac, Ctrl+K elsewhere; the same key closes it. Over another sheet it stays off.
   useEffect(() => {
@@ -61,6 +65,8 @@ export function CommandPalette() {
     ...(onAutomations
       ? [{ id: 'automations', kind: 'command' as const, label: labels.automazioni, icon: Clock, run: onAutomations }]
       : []),
+    { id: 'lists', kind: 'command', label: testi.lists.menu, icon: ListChecks, run: () => showLists(true) },
+    { id: 'kept', kind: 'command', label: testi.kept.menu, icon: Library, run: () => showKept(true) },
     { id: 'prompts', kind: 'command', label: testi.prompts.title, icon: BookMarked, run: onManage },
     { id: 'settings', kind: 'command', label: labels.impostazioni, icon: Settings, run: onOpenSettings },
     { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries },
@@ -82,8 +88,8 @@ export function CommandPalette() {
   }))
   return createPortal(
     <PaletteDialog
-      items={(query) =>
-        paletteItems(
+      items={(query) => {
+        const found = paletteItems(
           conversations,
           query.trim() ? [...commands, ...promptCommands] : commands,
           query,
@@ -91,7 +97,11 @@ export function CommandPalette() {
           testi.palette.senzaTitolo,
           testi.palette.segnalibri
         )
-      }
+        const place = found.findIndex((line) => line.kind === 'command')
+        const at = place < 0 ? found.length : place
+        // In the order of the sections: the arrows walk the list as it is seen.
+        return [...found.slice(0, at), ...things(query), ...found.slice(at)]
+      }}
       onClose={() => setOpen(false)}
     />,
     document.body

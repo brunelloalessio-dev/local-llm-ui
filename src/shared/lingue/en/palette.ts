@@ -1,7 +1,8 @@
 export const palette = {
   titolo: 'Jump to a chat or a command',
-  cerca: 'Search for a chat or a command',
+  cerca: 'Search all of Fioca',
   chat: 'Chats',
+  cose: 'Your things',
   comandi: 'Commands',
   nessunRisultato: 'Nothing with these words.',
   senzaTitolo: 'Untitled',
@@ -10,7 +11,7 @@ export const palette = {
     titolo: 'Keyboard shortcuts',
     chiudi: 'Close',
     righe: [
-      { tasti: 'Mod K', testo: 'Jump to a chat, a command or a bookmark' },
+      { tasti: 'Mod K', testo: 'Search all of Fioca: chats, bookmarks, lists, documents, commands' },
       { tasti: 'Mod F', testo: 'Search inside the open chat' },
       { tasti: 'Mod N', testo: 'New chat', windowOnly: true },
       { tasti: 'Mod ,', testo: 'Opens Settings', windowOnly: true },

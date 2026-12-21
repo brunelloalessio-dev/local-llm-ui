@@ -10,7 +10,7 @@ test.use({
 test('the shortcut opens the palette, filters, opens a chat on its words and closes with Escape', async ({ fioca }) => {
   const { window } = fioca
   const dialog = window.getByRole('dialog', { name: 'Salta a una chat o a un comando' })
-  const field = dialog.getByRole('combobox', { name: 'Cerca una chat o un comando' })
+  const field = dialog.getByRole('combobox', { name: 'Cerca in tutta Fioca' })
 
   // The window needs the focus before it hears a key.
   await window.getByText('Come funziona un faro?').click()
@@ -37,4 +37,31 @@ test('the shortcut opens the palette, filters, opens a chat on its words and clo
   // The same shortcut closes it.
   await window.keyboard.press('ControlOrMeta+k')
   await expect(dialog).toBeHidden()
+})
+
+test('it finds a thing of a list and a kept table, and opens each where it is', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await window.getByRole('button', { name: 'Liste', exact: true }).click()
+  await window.getByRole('textbox', { name: 'Cosa aggiungere' }).fill('Caffè macinato')
+  await window.getByRole('textbox', { name: 'Cosa aggiungere' }).press('Enter')
+  await expect(window.getByText('Caffè macinato')).toBeVisible()
+  await window.keyboard.press('Escape')
+  ollama.replies.push('| Albergo | Euro |\n| --- | --- |\n| Aurora | 80 |\n| Belvedere | 95 |')
+  await window.locator('#messaggio').fill('Alberghi?')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await window.locator('.table-frame').last().getByRole('button', { name: 'Tieni' }).click()
+  await expect(window.getByRole('button', { name: 'Tenuta' })).toBeVisible()
+
+  const field = window.getByRole('combobox', { name: 'Cerca in tutta Fioca' })
+  await window.keyboard.press('ControlOrMeta+k')
+  await field.fill('caffe')
+  await field.press('Enter')
+  await expect(window.getByRole('dialog', { name: 'Le mie liste' }).getByText('Caffè macinato')).toBeVisible()
+  await window.keyboard.press('Escape')
+
+  await window.keyboard.press('ControlOrMeta+k')
+  await field.fill('faro')
+  const things = window.getByRole('group', { name: 'Le tue cose' })
+  await things.getByRole('option').click()
+  await expect(window.getByRole('dialog', { name: 'Il faro' }).getByText('Belvedere')).toBeVisible()
 })

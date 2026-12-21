@@ -3,6 +3,7 @@ import { TICK_ITEM_MAX, TICK_LIST_NAME_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { TickListChips } from './TickListChips'
+import { wantedList } from './listsSheetStore'
 import { TickListItems } from './TickListItems'
 import { useTickLists } from './tickListsState'
 
@@ -17,7 +18,7 @@ export function ListsSheet() {
   const words = useLanguage().testi.lists
   const { lists, run } = useTickLists()
   // The list shown, by name (a new one is found by it once saved), or '' while naming a new one.
-  const [chosen, setChosen] = useState(lists[0]?.name ?? '')
+  const [chosen, setChosen] = useState(wantedList() || (lists[0]?.name ?? ''))
   const [name, setName] = useState('')
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')

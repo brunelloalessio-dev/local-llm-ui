@@ -10,6 +10,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Foglio più forte:** formule nuove (**SE**, **SOMMA.SE**, **CONTA.SE**, **CERCA.VERT**, **OGGI**, **GIORNI**, **DATA.DIFF**), anche coi nomi inglesi, e le date si sottraggono e si confrontano. Toccando la lettera di una colonna o il numero di una riga si ordina, si aggiunge e si toglie, con le formule che seguono; ⌘Z annulla. Tutto arriva anche nel file Excel.
 - **Segna sulla foto:** la matita accanto a una foto allegata la apre in grande: un cerchio o una freccia rossa dicono al modello dove guardare, e **Copri** annerisce una parte privata, che così non viene mandata. Anche col dito, dal telefono.
 - **Biglietto da visita:** dalla foto di un biglietto, o da un testo, «salvami questo contatto» dà una scheda con nome, telefono, email e indirizzo da correggere. Dice se il numero può esistere e scarica un contatto che il telefono e la rubrica aprono.
+- **⌘K cerca in tutta Fioca:** oltre a chat, segnalibri e comandi trova le cose delle liste, i documenti dei progetti (per nome), le riunioni, le istruzioni e quello che hai tenuto nella Raccolta, e apre ogni cosa dov'è.
 
 ## 2.32.0 — 2026-12-22
 

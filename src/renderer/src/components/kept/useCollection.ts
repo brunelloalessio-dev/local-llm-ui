@@ -1,7 +1,8 @@
 // The collection as the sheet shows it: read when it opens, and again when a sheet opened from it is closed.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeptEntry, KeptThing } from '../../../../shared/kept'
 import { useLanguage } from '../../language'
+import { takeWantedKept } from './keptStore'
 import { openKeptSheet, useOpenSheet } from '../sheet/sheetStore'
 
 /**
@@ -38,6 +39,20 @@ export function useCollection() {
       () => setProblem(words.failed)
     )
 
+  /** Opens a sheet to write in it, or shows a table or a chart. */
+  const open = async (id: string) => {
+    const thing = await window.lume.apriTenuta(id).catch(() => undefined)
+    setProblem(thing === undefined ? words.failed : thing ? '' : words.gone)
+    if (thing?.kind === 'sheet' && thing.grid) openKeptSheet(thing.id, thing.name, thing.grid)
+    else if (thing) setShown(thing)
+  }
+  const first = useRef(open)
+  useEffect(() => {
+    // Asked for by name, from the palette: it opens on it.
+    const id = takeWantedKept()
+    if (id) void first.current(id)
+  }, [])
+
   return {
     entries,
     problem,
@@ -45,13 +60,7 @@ export function useCollection() {
     close: () => setShown(null),
     rename: (id: string, name: string) => change(window.lume.rinominaTenuta(id, name)),
     takeAway: (id: string) => change(window.lume.togliTenuta(id)),
-    /** Opens a sheet to write in it, or shows a table or a chart. */
-    open: async (id: string) => {
-      const thing = await window.lume.apriTenuta(id).catch(() => undefined)
-      setProblem(thing === undefined ? words.failed : thing ? '' : words.gone)
-      if (thing?.kind === 'sheet' && thing.grid) openKeptSheet(thing.id, thing.name, thing.grid)
-      else if (thing) setShown(thing)
-    }
+    open
   }
 }
 

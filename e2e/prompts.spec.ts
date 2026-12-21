@@ -39,7 +39,7 @@ test('a prompt is saved, found with a slash, used, changed and deleted', async (
   await box(window).fill('')
   await window.getByText('Come funziona un faro?').click()
   await window.keyboard.press('ControlOrMeta+k')
-  const field = window.getByRole('combobox', { name: 'Cerca una chat o un comando' })
+  const field = window.getByRole('combobox', { name: 'Cerca in tutta Fioca' })
   await field.fill('riassunto')
   await field.press('Enter')
   await expect(box(window)).toHaveValue('Riassumi in 5 punti il testo che segue.')
