@@ -132,6 +132,8 @@ export const chat: typeof model = {
   },
   exportChatHtml: 'Export the chat (.html)',
   exportChatDocx: 'Export the chat (.docx)',
+  printAnswer: 'Print the answer',
+  print: 'Print',
   exportAnswerPdf: 'Export the answer (.pdf)',
   exportAnswerDocx: 'Export the answer (.docx)',
   exportChatPdf: 'Export the chat (.pdf)',

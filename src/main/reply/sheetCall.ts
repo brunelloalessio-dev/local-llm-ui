@@ -3,6 +3,8 @@
 import { attachmentsOf } from '../../shared/attachments'
 import { DOCUMENT_MAX } from '../../shared/documentParts'
 import { SHEET_COLUMN_MAX } from '../../shared/limits'
+import { centsText } from '../../shared/expenses'
+import { recurringIn, type RecurringSpending } from '../../shared/recurring'
 import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
 import {
   SHEET_OPERATIONS,
@@ -21,6 +23,9 @@ import { projectDocuments } from '../projectDocuments'
 import { offersDocuments } from './documentSearchCall'
 import type { Live } from './live'
 import { askBeforeReading } from './webChoice'
+
+/** The operation that looks for what comes back in a bank statement. It needs no column. */
+const RECURRING = 'ricorrenti'
 
 /** The name of the function. */
 export const SHEET_TOOL = 'somma_colonne'
@@ -60,13 +65,14 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
       function: {
         name: SHEET_TOOL,
         description:
-          'Conti esatti su una colonna di un foglio (Excel o CSV), anche per gruppo: usalo invece di sommare a mente e riporta i numeri come sono. ' +
+          'Conti esatti su fogli Excel o CSV, anche a gruppi: usalo invece di sommare a mente e riporta i numeri come sono. ' +
+          `«${RECURRING}»: spese che tornano in un estratto conto. ` +
           `Fogli: ${[...new Set(names)].join(', ')}.`,
         parameters: {
           type: 'object',
           properties: {
             colonna: { type: 'string', description: 'Il nome della colonna, come nell’intestazione.' },
-            operazione: { type: 'string', enum: [...SHEET_OPERATIONS] },
+            operazione: { type: 'string', enum: [...SHEET_OPERATIONS, RECURRING] },
             contiene: {
               type: 'string',
               description: 'Solo le righe con tutte queste parole: «gasolio»; un mese è 2026-11.'
@@ -74,7 +80,7 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
             per: { type: 'string', description: 'Altra colonna: un risultato per valore (le date per mese).' },
             file: { type: 'string', description: 'Il nome del file, se ce n’è più di uno.' }
           },
-          required: ['colonna', 'operazione']
+          required: ['operazione']
         }
       }
     }
@@ -110,13 +116,45 @@ function resultLine(result: SheetResult): string {
 }
 
 /**
+ * What the model reads about the charges that come back. The card shows them: here are the facts to explain.
+ *
+ * @param found - what the program found, or null when no file is a statement
+ * @returns the text
+ */
+function recurringAnswer(found: RecurringSpending | null): string {
+  if (!found)
+    return 'Non è un estratto conto: servono le colonne della data, della descrizione e dell’importo (o di dare e avere). Dillo all’utente.'
+  if (!found.rows.length)
+    return 'Nessuna spesa che torna a intervalli regolari. Per una mensile servono almeno tre addebiti: forse il periodo è troppo corto. Dillo, senza elencarne tu.'
+  const lines = found.rows.map((row) => {
+    const rise = row.rise ? `, aumentata da ${centsText(row.rise.from)} a ${centsText(row.rise.to)}` : ''
+    const cost = row.ended ? 'non arriva più' : `${centsText(row.yearly)} euro all’anno`
+    return `- ${row.name}: ogni ${row.every === 1 ? 'mese' : `${row.every} mesi`}, in media ${centsText(row.average)} euro, ultimo ${row.last}, ${cost}${rise}`
+  })
+  return (
+    `Spese che tornano dal ${found.from} al ${found.to}, già mostrate all’utente in una scheda:\n${lines.join('\n')}\n` +
+    `Totale: ${centsText(found.yearly)} euro all’anno.${found.cut ? ' ATTENZIONE: il file è stato tagliato, può mancarne qualcuna: dillo.' : ''}\n` +
+    'Non ripetere l’elenco: in due o tre frasi di’ quanto fanno in un anno, cosa è aumentato e cosa conviene guardare. Non inventare altre spese.'
+  )
+}
+
+/**
  * Computes the answer for one call.
  *
  * @param args - the arguments of the call, not trusted
  * @param files - the spreadsheets that may be read
- * @returns the text for the model, and the question when it could be computed
+ * @returns the text for the model, the question when it could be computed, and the charges that come back when asked
  */
-function answerFor(args: Record<string, unknown>, files: SheetFile[]): { answer: string; question?: SheetQuestion } {
+function answerFor(
+  args: Record<string, unknown>,
+  files: SheetFile[]
+): { answer: string; question?: SheetQuestion; recurring?: RecurringSpending } {
+  if (args.operazione === RECURRING) {
+    const file = oneLine(args.file, 200).toLowerCase()
+    const named = files.filter(({ name }) => name.toLowerCase().includes(file))
+    const found = recurringIn(named.length ? named : files)
+    return { answer: recurringAnswer(found), ...(found?.rows.length && { recurring: found }) }
+  }
   const operation = SHEET_OPERATIONS.find((item) => item === args.operazione)
   const column = oneLine(args.colonna, SHEET_COLUMN_MAX)
   if (!operation || !column) return { answer: `Servono colonna e operazione (${SHEET_OPERATIONS.join(', ')}).` }
@@ -159,13 +197,18 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
   const { emit, conversation, draft } = live
   const words = computerTexts().activity
   emit({ type: 'activity', conversationId: conversation.id, text: words.maths })
-  const { answer, question } = answerFor(call.function.arguments || {}, [...attached, ...project])
+  const { answer, question, recurring } = answerFor(call.function.arguments || {}, [...attached, ...project])
   const trace: ToolTrace = {
     id: `${draft.id}-sheet-${draft.traces?.length ?? 0}`,
     name: SHEET_TOOL,
-    label: question ? words.columns([question.column, question.contains].filter(Boolean).join(', ')) : words.maths,
+    label: question
+      ? words.columns([question.column, question.contains].filter(Boolean).join(', '))
+      : recurring
+        ? words.recurring(recurring.rows.length)
+        : words.maths,
     detail: answer
   }
+  if (recurring) draft.recurring = recurring
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })

@@ -35,6 +35,22 @@ test('reads the block, and takes the closing and the name out of the text', () =
   for (const bad of ['{', '[]', '{"testo":" "}', '{"oggetto":"x"}']) assert.equal(parseLetter(bad), null)
 })
 
+test('a letter written as text and not as JSON is read too', () => {
+  const read = parseLetter(
+    'mittente: Mario Rossi, Via Garibaldi 8, 20121 Milano\ndestinatario: Palestra Corpo Libero\noggetto: Disdetta\n\n' +
+      'Spett.le Direzione,\n\nrecedo dal contratto.\nOggetto: non è una parte.\n\nCordiali saluti,\nMario Rossi'
+  )
+  assert.equal(read?.sender, 'Mario Rossi\nVia Garibaldi 8\n20121 Milano')
+  assert.equal(read?.recipient, 'Palestra Corpo Libero')
+  assert.equal(read?.subject, 'Disdetta')
+  assert.equal(read?.body, 'Spett.le Direzione,\n\nrecedo dal contratto.\nOggetto: non è una parte.')
+  assert.equal(
+    parseLetter('mittente: A\ndestinatario:\nPalestra\nCorso Italia 3\ntesto: Buongiorno,\n\nrecedo.')?.recipient,
+    'Palestra\nCorso Italia 3'
+  )
+  assert.equal(parseLetter('Gentili Signori, buongiorno'), null)
+})
+
 test('an address on one line, as gemma4 writes it, gets its lines, and the greeting is said once', () => {
   const read = parseLetter(
     block({

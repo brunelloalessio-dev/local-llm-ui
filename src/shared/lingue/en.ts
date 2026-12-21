@@ -20,6 +20,8 @@ import { face } from './en/face'
 import { kept } from './en/kept'
 import { letter } from './en/letter'
 import { mail } from './en/mail'
+import { quotes } from './en/quotes'
+import { recurring } from './en/recurring'
 import { recipe } from './en/recipe'
 import { slides } from './en/slides'
 import { lists } from './en/lists'
@@ -88,6 +90,8 @@ export const en: Testi = {
   kept,
   letter,
   mail,
+  quotes,
+  recurring,
   recipe,
   slides,
   lists,

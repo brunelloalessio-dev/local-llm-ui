@@ -3,9 +3,11 @@
  * a receipt is added up, a contract is read for dates, a letter asks what to do.
  */
 import { DOCUMENT_KIND_CHARS } from './limits'
+import { recurringIn } from './recurring'
+import { isSheetFile } from './sheetSum'
 import { isVoiceNoteName } from './voiceNotes'
 
-export type DocumentAction = 'sum' | 'dates' | 'todo' | 'reply' | 'voice'
+export type DocumentAction = 'sum' | 'dates' | 'todo' | 'reply' | 'voice' | 'recurring' | 'quotes'
 
 /** Checked in this order: a contract names sums too, and a letter may come with a bill. */
 const SIGNS: [DocumentAction, RegExp][] = [
@@ -32,6 +34,8 @@ export function documentActionOf(name: string, text: string): DocumentAction | n
   // A saved mail is there to be answered, whatever it is about.
   if (/\.eml$/i.test(name.trim())) return 'reply'
   if (isVoiceNoteName(name)) return 'voice'
+  // A bank statement is known by what is in it: at least two charges that come back.
+  if (isSheetFile(name, text) && (recurringIn([{ name, text, cut: false }])?.rows.length ?? 0) >= 2) return 'recurring'
   // Underscores and dots glue the words of a file name together.
   const start = `${name.replace(/[_.-]+/g, ' ')}\n${text.slice(0, DOCUMENT_KIND_CHARS)}`
   return SIGNS.find(([, words]) => words.test(start))?.[0] ?? null

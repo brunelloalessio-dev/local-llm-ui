@@ -12,6 +12,7 @@ export const lists: Testi['lists'] = {
   count: (count) => String(count),
   add: 'Add',
   clear: 'Remove the ticked ones',
+  restart: 'Put everything back to do',
   defaultName: 'Shopping',
   cardTitle: (name) => `List “${name}”`,
   cardAdd: (count) => (count === 1 ? 'Add' : `Add the ${count}`),

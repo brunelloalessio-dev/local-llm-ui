@@ -60,6 +60,9 @@ export const activity = {
   /** @param what The column and the words of the rows. */
   compared: 'Ho confrontato i due fogli',
   comparedTexts: 'Ho confrontato i due testi',
+  /** @param count How many charges come back. */
+  recurring: (count: number) =>
+    count === 1 ? 'Ho trovato una spesa che torna' : `Ho trovato ${count} spese che tornano`,
   columns: (what: string) => `Ho fatto i conti sulla colonna: ${what}`,
   /** @param place Where the weather is for. */
   weather: (place: string) => `Meteo: ${place}`,

@@ -136,6 +136,11 @@ export const casella: Testi['casella'] = {
     },
     todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' },
     reply: { button: 'Reply', request: 'Reply to this mail.' },
+    quotes: { button: 'Compare the quotes', request: 'Compare these quotes.' },
+    recurring: {
+      button: 'Charges that come back',
+      request: 'Which charges come back in this statement, and how much do they cost me in a year?'
+    },
     voice: {
       button: 'Sum up',
       request: 'Sum it up in a few lines, in order, and tell me if I have to reply or do something.'

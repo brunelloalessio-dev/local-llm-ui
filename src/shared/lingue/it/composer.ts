@@ -143,6 +143,11 @@ export const casella = {
     },
     todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' },
     reply: { button: 'Rispondi', request: 'Rispondi a questa mail.' },
+    quotes: { button: 'Confronta i preventivi', request: 'Confronta questi preventivi.' },
+    recurring: {
+      button: 'Spese che tornano',
+      request: 'Quali spese tornano in questo estratto conto, e quanto mi costano in un anno?'
+    },
     voice: {
       button: 'Riassumi',
       request: 'Riassumi in poche righe, in ordine, e dimmi se devo rispondere o fare qualcosa.'

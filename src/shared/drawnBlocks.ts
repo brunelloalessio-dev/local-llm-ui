@@ -4,10 +4,23 @@
 import { isObject } from './validate'
 
 /** The words after the three backticks that Fioca knows how to draw. */
-export const DRAWN_BLOCKS = ['grafico', 'spese', 'qr', 'contatto', 'mail', 'ricetta', 'diapositive', 'lettera'] as const
+export const DRAWN_BLOCKS = [
+  'grafico',
+  'spese',
+  'qr',
+  'contatto',
+  'mail',
+  'ricetta',
+  'diapositive',
+  'lettera',
+  'preventivi'
+] as const
 
 /** One of those blocks with its data on the same line as its name, on a line of its own, up to its closing. */
 const CLOSED_UP = new RegExp('^```(' + DRAWN_BLOCKS.join('|') + ')[ \\t]+(\\{(?:(?!```)[^])*?\\})\\s*```[ \\t]*$', 'gm')
+
+/** Any of those blocks, whole. */
+const DRAWN = new RegExp('^```(?:' + DRAWN_BLOCKS.join('|') + '|mermaid)[ \\t]*\\n[^]*?\\n[ \\t]*```[ \\t]*$', 'gm')
 
 /** A block called «json», whole. */
 const JSON_BLOCK = /^```json[ \t]*\n([^]*?)\n[ \t]*```[ \t]*$/gm
@@ -42,6 +55,18 @@ function calledBlock(block: string, code: string): string {
 export const openBlocks = (text: string): string =>
   text.replace(CLOSED_UP, '```$1\n$2\n```').replace(JSON_BLOCK, calledBlock)
 
+/**
+ * An answer without the blocks Fioca draws, whose data on paper would be only code: each card has its own «Print».
+ *
+ * @param text - the answer
+ * @returns the words around them
+ */
+export const withoutDrawn = (text: string): string =>
+  openBlocks(text)
+    .replace(DRAWN, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
 /** The fields of the blocks known by them, and those without which it is something else. */
 const FIELDS: { kind: string; needed: string[]; all: string[] }[] = [
   { kind: 'mail', needed: ['a', 'testo'], all: ['a', 'oggetto', 'testo'] },
@@ -52,6 +77,7 @@ const FIELDS: { kind: string; needed: string[]; all: string[] }[] = [
     needed: ['destinatario', 'testo'],
     all: ['mittente', 'destinatario', 'luogo', 'data', 'oggetto', 'testo', 'chiusura']
   },
+  { kind: 'preventivi', needed: ['ditte', 'voci'], all: ['titolo', 'ditte', 'voci'] },
   ...['telefono', 'email'].map((reach) => ({
     kind: 'contatto',
     needed: ['nome', reach],

@@ -36,6 +36,8 @@ export const activity: Testi['activity'] = {
   calculated: (sum) => `I calculated: ${sum}`,
   compared: 'I compared the two sheets',
   comparedTexts: 'I compared the two texts',
+  recurring: (count: number) =>
+    count === 1 ? 'Found one charge that comes back' : `Found ${count} charges that come back`,
   columns: (what) => `I computed the column: ${what}`,
   weather: (place) => `Weather: ${place}`,
   exchangeRates: 'Checking the ECB exchange rates…',

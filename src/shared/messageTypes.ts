@@ -1,5 +1,6 @@
 // A message of a chat: as shown on screen, and as sent to the model. Part of `types.ts`, which re-exports it.
 import type { TraceName } from './traceName'
+import type { RecurringSpending } from './recurring'
 import type { StudyCard } from './studyCards'
 import type { StudyDue } from './studyReview'
 import type { CodingAsk } from './coding'
@@ -111,6 +112,8 @@ export type UiMessage = {
   /** A question the model asked with buttons; a tap sends the choice as the next message. */
   choice?: ChoiceQuestion
   studyCards?: StudyCard[]
+  /** The charges that come back in a bank statement, found by the program. */
+  recurring?: RecurringSpending
   /**
    * Indexes of the cards marked «review again». Saved on the message, so they come back with the
    * chat and with its copies.

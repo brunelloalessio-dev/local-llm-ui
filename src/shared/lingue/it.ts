@@ -19,6 +19,8 @@ import { face } from './it/face'
 import { kept } from './it/kept'
 import { letter } from './it/letter'
 import { mail } from './it/mail'
+import { quotes } from './it/quotes'
+import { recurring } from './it/recurring'
 import { recipe } from './it/recipe'
 import { slides } from './it/slides'
 import { lists } from './it/lists'
@@ -87,6 +89,8 @@ export const it = {
   kept,
   letter,
   mail,
+  quotes,
+  recurring,
   recipe,
   slides,
   lists,

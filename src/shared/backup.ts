@@ -18,6 +18,7 @@ import {
   PROMPT_NAME_MAX,
   IMAGE_URL_MAX
 } from './limits'
+import { recurringFrom } from './recurring'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
 import { choiceFrom } from './choiceQuestion'
 import { readKept } from './kept'
@@ -137,6 +138,7 @@ function uiMessage(value: unknown): UiMessage | null {
     choice: row.role === 'assistant' ? choiceFrom(row.choice) : undefined,
     listProposal: row.role === 'assistant' ? listProposalFrom(row.listProposal) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
+    recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
     studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),
     starred: row.starred === true ? true : undefined,

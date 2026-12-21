@@ -132,6 +132,9 @@ export const chat = {
   answerName: 'risposta',
   exportMarkdown: 'Esporta .md',
   exportChat: 'Esporta la chat (.md)',
+  printAnswer: 'Stampa la risposta',
+  /** The button of a recipe, a list, a sheet and a menu. */
+  print: 'Stampa',
   exportAnswerPdf: 'Esporta la risposta (.pdf)',
   exportAnswerDocx: 'Esporta la risposta (.docx)',
   exportChatPdf: 'Esporta la chat (.pdf)',

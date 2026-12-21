@@ -4,6 +4,10 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscita
 
+- **Stampa:** ricette, liste, fogli e risposte si stampano su una pagina fatta per la carta, bianca e senza tasti.
+- **Liste che si riusano:** **Rimetti tutto da fare** toglie tutte le spunte in un colpo, anche dal telefono: per la valigia, le pulizie, la spesa fissa.
+- **Confronta i preventivi:** due o tre preventivi allegati diventano una tabella con le stesse voci affiancate. Fioca rifà i totali e l'IVA, dice se un conto non torna e cosa manca in uno.
+- **Spese che tornano:** da un estratto conto in CSV o Excel Fioca trova abbonamenti, bollette e altre spese che si ripetono, quanto costano in un anno e cosa è aumentato. Si apre nel foglio, si salva in Excel o si tiene nella Raccolta.
 - **Scadenze dei documenti:** in **Questa settimana**, sotto i giorni, c'è l'elenco delle scadenze scritte nei documenti di tutti i progetti: polizze, contratti, garanzie, ultimo giorno per la disdetta. Un clic apre la pagina giusta, **Togli** leva quelle sbagliate e **Ricordamelo prima** propone un promemoria. Le trova Fioca, senza il modello.
 - **Lettera pronta:** «scrivi la disdetta della palestra» dà una scheda con mittente, destinatario, oggetto, testo e chiusura da correggere, e la salva in PDF o Word impaginata come una lettera vera, con la tua firma se vuoi. Indirizzi e numeri che non hai dato restano vuoti: Fioca non li inventa. Da un contratto allegato calcola l'ultimo giorno per la disdetta.
 - **Vocali di WhatsApp:** trascina o allega uno o più vocali (`.opus`, `.ogg`), anche dal telefono. Fioca li scrive sul computer, in ordine di data, col giorno e l'ora; tocca l'allegato per leggerli e copiarli, o premi **Riassumi**. Su Windows serve whisper.cpp, che ora legge ogni formato audio.

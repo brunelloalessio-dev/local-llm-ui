@@ -24,6 +24,7 @@ import { AnswerText } from './AnswerText'
 import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
+import { RecurringCard } from './RecurringCard'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
@@ -78,6 +79,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.patch && <PatchCard message={message} />}
         {!streaming && message.pdf && <PdfCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
+        {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         {!streaming && !message.error && <GuideCard message={message} />}
         <AnswerToolbar />

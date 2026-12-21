@@ -13,6 +13,7 @@ export const lists = {
   count: (count: number) => String(count),
   add: 'Aggiungi',
   clear: 'Togli le spuntate',
+  restart: 'Rimetti tutto da fare',
   defaultName: 'Spesa',
   /** @param name The list the card proposes to fill. */
   cardTitle: (name: string) => `Lista «${name}»`,

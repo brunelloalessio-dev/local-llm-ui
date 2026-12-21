@@ -85,6 +85,7 @@ const CARDS = [
   'listProposal',
   'patch',
   'pdf',
+  'recurring',
   'revision',
   'studyCards',
   'timer'

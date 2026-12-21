@@ -9,6 +9,7 @@ import { LetterBlock } from './LetterBlock'
 import { MailBlock } from './MailBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { QrBlock } from './QrBlock'
+import { QuotesBlock } from './QuotesBlock'
 import { RecipeBlock } from './RecipeBlock'
 import { SlidesBlock } from './SlidesBlock'
 
@@ -28,6 +29,7 @@ export function DrawnBlock({ code, lang: written }: { code: string; lang?: strin
   if (lang === 'diapositive') return <SlidesBlock code={code} />
   if (lang === 'mail') return <MailBlock code={code} />
   if (lang === 'lettera') return <LetterBlock code={code} />
+  if (lang === 'preventivi') return <QuotesBlock code={code} />
   if (lang === 'contatto') return <ContactBlock code={code} />
   if (lang === 'spese' && parseExpenses(code)) return <ExpensesBlock code={code} />
   // A model often writes the chart's data as «json»: it is drawn too when it reads as a chart.

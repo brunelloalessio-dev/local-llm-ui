@@ -653,3 +653,13 @@ export const DEADLINES_AHEAD_MONTHS = 24
 export const DEADLINES_HIDDEN_MAX = 500
 /** A deadline this many days away, or fewer, is marked as near. */
 export const DEADLINE_SOON_DAYS = 14
+/** The charges that come back in a statement: most shown, longest name, largest one in euros, and how far down its heading may be. */
+export const RECURRING_MAX = 60
+export const RECURRING_NAME_MAX = 60
+export const RECURRING_AMOUNT_MAX = 1_000_000
+export const RECURRING_HEAD_ROWS = 40
+/** Quotes side by side: firms, items, longest name, and how much of a document is looked at to know it is a quote. */
+export const QUOTE_FIRMS_MAX = 3
+export const QUOTE_ITEMS_MAX = 80
+export const QUOTE_TEXT_MAX = 120
+export const QUOTE_KIND_CHARS = 1500

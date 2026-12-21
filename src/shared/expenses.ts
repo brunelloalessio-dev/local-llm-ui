@@ -23,7 +23,7 @@ export type Expenses = {
  * @param value - not trusted
  * @returns the amount in euros, or null when it is not one
  */
-function readAmount(value: unknown): number | null {
+export function readAmount(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   const text = boundedText(value, 40).replace(/[€\s]/g, '')
   // A comma means Italian decimals; without one, a dot before exactly three digits is thousands («1.234»).

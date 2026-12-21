@@ -63,19 +63,50 @@ const lines = (value: unknown): string =>
 /** A text with only its letters and figures, to compare what is written in two ways. */
 const bare = (text: string): string => text.toLowerCase().replace(/[^\p{L}\d]+/gu, '')
 
+/** The parts of a letter written as «mittente: …», one to a line. */
+const HEADING = /^\s*"?(mittente|destinatario|luogo|data|oggetto|chiusura|testo)"?\s*:\s*(.*)$/i
+
 /**
- * Reads a «lettera» block. Place and date are left empty: Fioca puts them.
+ * A letter written as plain text: a heading for each part, then the words. ! gemma4 does it about half of the times,
+ * even when told to write JSON (22/12/2026).
  *
- * @param source - the JSON the model wrote: `mittente`, `destinatario`, `oggetto`, `testo`, `chiusura`
- * @returns the letter, or null when there is no text
+ * @param source - the block
+ * @returns the parts, or null when it does not start with a heading
  */
-export function parseLetter(source: string): Letter | null {
-  let parsed: unknown
+function plainLetter(source: string): Record<string, string> | null {
+  const parts: Record<string, string> = {}
+  const rows = source.trim().split('\n')
+  if (!HEADING.test(rows[0])) return null
+  let part = ''
+  for (const row of rows) {
+    const [, name, rest] = (part === 'testo' ? null : HEADING.exec(row)) ?? []
+    if (name) {
+      part = name.toLowerCase()
+      parts[part] = rest
+    } else if (!row.trim() && part !== 'testo') part = 'testo'
+    else parts[part] = parts[part] === undefined ? row : `${parts[part]}\n${row}`
+  }
+  return parts
+}
+
+/** The JSON of a block, or null. */
+function jsonOf(source: string): unknown {
   try {
-    parsed = JSON.parse(source)
+    return JSON.parse(source)
   } catch {
     return null
   }
+}
+
+/**
+ * Reads a «lettera» block. Place and date are left empty: Fioca puts them.
+ *
+ * @param source - the JSON the model wrote: `mittente`, `destinatario`, `oggetto`, `testo`, `chiusura`,
+ * or the same as plain text
+ * @returns the letter, or null when there is no text
+ */
+export function parseLetter(source: string): Letter | null {
+  const parsed = jsonOf(source) ?? plainLetter(source)
   if (!isObject(parsed) || !isText(parsed.testo)) return null
   const sender = lines(parsed.mittente)
   const closing = isText(parsed.chiusura) ? oneLine(parsed.chiusura.trim().split('\n')[0], LETTER_LINE_MAX) : ''
