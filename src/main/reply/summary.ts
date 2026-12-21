@@ -1,6 +1,7 @@
 import { powerSaveBlocker } from 'electron'
 import { splitIntoParts, partSize, documentBudget } from '../../shared/documentParts'
 import { withoutCalendar } from '../../shared/calendar'
+import { holdsOutsideReading } from '../../shared/memorySearch'
 import { externalService } from '../../shared/modelLocation'
 import { isSummary, recentPartStart, textToSummarize, turnsFromSummary } from '../../shared/summary'
 import { contextOf } from '../../shared/context'
@@ -147,7 +148,7 @@ export async function summarizeOlderPart(id: string): Promise<boolean> {
   const old = turns.slice(0, start)
   // ! A summary hides where its facts came from: one made of Calendar, repository or external readings
   // ! could later reach an online model. Those chats keep their old part, and «Compatta» stays the person's choice.
-  if (withoutCalendar(old, true, '').some((turn, index) => turn !== old[index])) return false
+  if (holdsOutsideReading(old)) return false
   const text = textToSummarize(old)
   if (text.length < 40) return false
   const controller = new AbortController()

@@ -4,11 +4,14 @@ import { MEMORY_SEARCH_RESULTS } from '../src/shared/limits'
 import {
   earlierPieces,
   fold,
+  holdsOutsideReading,
   memorySearchAnswer,
   searchPastChats,
   searchWords,
   withMeaning
 } from '../src/shared/memorySearch'
+import { runMemorySearchCall } from '../src/main/reply/memorySearchCall'
+import { saveConversation } from '../src/main/store'
 import { roomBeside } from '../src/shared/semantic'
 import type { Conversation } from '../src/shared/types'
 
@@ -164,4 +167,29 @@ test('the question just asked and a message sent with a document are not called 
     { role: 'user', content: 'E la cassetta?' }
   ]
   assert.deepEqual(earlierPieces(long, 'cassetta'), ['Utente: La cassetta è 4471'])
+})
+
+test('pieces of this same chat do not stop the automatic summary, everything read elsewhere does', () => {
+  const reading = (tool_name: string, ownChat?: boolean) => [
+    { role: 'tool' as const, content: 'x', tool_name, ownChat }
+  ]
+  assert.equal(holdsOutsideReading([{ role: 'user', content: 'ciao' }]), false)
+  assert.equal(holdsOutsideReading(reading('cerca_ricordi', true)), false)
+  assert.equal(holdsOutsideReading(reading('cerca_ricordi')), true)
+  // The mark means nothing on another reading.
+  assert.equal(holdsOutsideReading(reading('cerca_documenti', true)), true)
+  assert.equal(holdsOutsideReading([...reading('cerca_ricordi', true), ...reading('cerca_ricordi')]), true)
+})
+
+test('the search marks its answer as of this chat only when no other chat was read', async () => {
+  const here = chat('here', 'Bagno', ['Il preventivo del bagno', 'Va bene'])
+  const ask = async () => {
+    const call = { function: { name: 'cerca_ricordi', arguments: { query: 'fenicottero' } } }
+    const draft = { id: 'd', role: 'assistant' as const, content: '' }
+    await runMemorySearchCall(call, { emit: () => {}, conversation: here, draft })
+    return here.transcript.at(-1)?.ownChat
+  }
+  assert.equal(await ask(), true)
+  saveConversation(chat('other', 'Zoo', ['Abbiamo visto un fenicottero', 'Bello']))
+  assert.equal(await ask(), undefined)
 })

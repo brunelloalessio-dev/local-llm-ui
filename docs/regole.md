@@ -47,7 +47,7 @@ Il testo intero delle regole lunghe di [AGENTS.md](../AGENTS.md), che ne tiene i
 ## Ricerca nelle chat passate
 
 - `cerca_ricordi` si offre solo con un modello che resta qui: le chat vecchie possono contenere letture del Calendario, di una repo o di un file.
-- Dopo un riassunto trova anche i messaggi di prima **della stessa chat**, parola per parola. Quello che ha letto resta una lettura privata: con un modello online diventa una nota (`withoutCalendar`), e il riassunto automatico non tocca più quella chat, perché un riassunto nasconderebbe da dove vengono i fatti. **Compatta** a mano resta possibile.
+- Dopo un riassunto trova anche i messaggi di prima **della stessa chat**, parola per parola. Quello che ha letto resta una lettura privata: con un modello online diventa una nota (`withoutCalendar`), e se ha trovato pezzi di **altre** chat il riassunto automatico non tocca più questa, perché un riassunto nasconderebbe da dove vengono i fatti. Se ha ritrovato solo messaggi di questa stessa chat (`ownChat`), il riassunto continua (deciso il 22/12/2026). **Compatta** a mano resta sempre possibile.
 
 ## Documenti del progetto
 

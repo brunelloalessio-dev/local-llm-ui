@@ -91,6 +91,12 @@ export async function runMemorySearchCall(
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
   const answer = query ? memorySearchAnswer(hits, day, earlier) : 'Serve una query con qualche parola.'
-  conversation.transcript.push({ role: 'tool', tool_name: MEMORY_SEARCH_TOOL, content: answer })
+  conversation.transcript.push({
+    role: 'tool',
+    tool_name: MEMORY_SEARCH_TOOL,
+    content: answer,
+    // Nothing from other chats: the automatic summary may still shorten this one.
+    ...(hits.length ? {} : { ownChat: true })
+  })
   return true
 }

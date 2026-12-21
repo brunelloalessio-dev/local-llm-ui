@@ -4,9 +4,10 @@
  * after them when the computer could look (see `meaningDuringReply`).
  * Logic only, with no Electron and no DOM.
  */
+import { isPrivateReading } from './calendar'
 import { EARLIER_PIECES_MAX, MEMORY_EXCERPT_CHARS, MEMORY_SEARCH_RESULTS } from './limits'
 import { isSummary } from './summary'
-import type { Conversation } from './types'
+import type { Conversation, OllamaMessage } from './types'
 
 /** The name of the tool the model calls. */
 export const MEMORY_SEARCH_TOOL = 'cerca_ricordi'
@@ -247,3 +248,13 @@ export function memorySearchAnswer(hits: MemoryHit[], day: (at: number) => strin
     blocks.join('\n\n')
   )
 }
+
+/**
+ * Whether some turns hold a private reading that a summary would hide: the Calendar, a repository, an external
+ * program, a document or another chat. Pieces of this same chat do not count: they were already in it.
+ *
+ * @param turns The part of the transcript to summarise.
+ * @returns true when the automatic summary must leave the chat alone
+ */
+export const holdsOutsideReading = (turns: OllamaMessage[]): boolean =>
+  turns.some((turn) => isPrivateReading(turn.tool_name) && !(turn.tool_name === MEMORY_SEARCH_TOOL && turn.ownChat))

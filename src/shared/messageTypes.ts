@@ -164,4 +164,6 @@ export type OllamaMessage = {
   hidden?: boolean
   /** When it was written (HH:MM). It goes to the model at the end of the message. */
   ora?: string
+  /** On a `cerca_ricordi` result: it holds pieces of this same chat only, nothing read elsewhere. */
+  ownChat?: boolean
 }
