@@ -1,63 +1,59 @@
 // «Keep» on the open sheet: from then on every change is saved by itself, a moment after the last one.
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../language'
+import { keptSaver } from './keptSaver'
 import type { OpenSheet } from './sheetStore'
-
-/** How long the hands must rest before the changes are sent. */
-const PAUSE_MS = 700
 
 /**
  * Keeps the sheet in the collection and saves what is written in it.
  *
  * @param sheet - the sheet as opened; one from the collection is already kept
  * @param grid - its cells now
- * @returns whether it is kept, what went wrong, and what keeps it
+ * @returns whether it is kept, or being kept, what went wrong, and what keeps it
  */
 export function useKeptSheet(sheet: OpenSheet, grid: string[][]) {
   const words = useLanguage().testi.kept
-  const [id, setId] = useState(sheet.keptId ?? null)
   const [problem, setProblem] = useState('')
-  // The cells the computer already has: anything else is still to send.
-  const saved = useRef(sheet.grid)
-  const latest = useRef({ id, grid })
-  useEffect(() => {
-    latest.current = { id, grid }
-  })
+  const [unsaved, setUnsaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+  /** What saves a sheet of the collection from now on. */
+  const saverOf = (id: string, start: string[][]) =>
+    keptSaver(start, (cells) => window.lume.salvaTenuta(id, cells), { onProblem: setUnsaved })
+  const [saver, setSaver] = useState(() => (sheet.keptId ? saverOf(sheet.keptId, sheet.grid) : null))
+  const latest = useRef(saver)
 
   useEffect(() => {
-    if (!id || saved.current === grid) return
-    const timer = window.setTimeout(() => {
-      window.lume.salvaTenuta(id, grid).then(
-        (result) => {
-          if (result.ok) saved.current = grid
-          setProblem(result.ok ? '' : words.notSaved)
-        },
-        () => setProblem(words.notSaved)
-      )
-    }, PAUSE_MS)
-    return () => window.clearTimeout(timer)
-  }, [id, grid, words])
+    latest.current = saver
+    saver?.change(grid)
+  }, [saver, grid])
 
-  // Closed before the pause was over: the last change goes now.
-  useEffect(
-    () => () => {
-      const { id: kept, grid: cells } = latest.current
-      if (kept && saved.current !== cells) void window.lume.salvaTenuta(kept, cells).catch(() => undefined)
-    },
-    []
-  )
+  // Closed, or left for another app, before the pause was over: the last change goes now.
+  useEffect(() => {
+    const flush = () => latest.current?.flush()
+    const leave = () => document.visibilityState === 'hidden' && flush()
+    document.addEventListener('visibilitychange', leave)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      document.removeEventListener('visibilitychange', leave)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   return {
-    kept: id !== null,
-    problem,
+    kept: saver !== null,
+    busy,
+    problem: problem || (unsaved ? words.notSaved : ''),
     keep: async () => {
+      setBusy(true)
       const name = sheet.generic ? '' : sheet.name
       const result = await window.lume
         .tieni({ kind: 'sheet', name, grid, chatId: sheet.chatId })
         .catch(() => ({ ok: false, id: undefined, errore: words.failed }))
+      setBusy(false)
       if (result.id) {
-        saved.current = grid
-        setId(result.id)
+        const kept = result.id
+        setSaver(() => saverOf(kept, grid))
       }
       setProblem(result.ok ? '' : (result.errore ?? words.failed))
     }

@@ -506,11 +506,17 @@ export const TICK_ITEM_MAX = 200
 export const TICK_LIST_NAME_MAX = 60
 export const TICK_PROPOSAL_MAX = 20
 
+/** A contact read from a business card: length of a field, and how many phone numbers. */
+export const CONTACT_FIELD_MAX = 200
+export const CONTACT_PHONES_MAX = 4
+
 /** The collection of kept sheets, tables and charts: how many, how long a name, and the characters of each. */
 export const KEPT_MAX = 200
 export const KEPT_NAME_MAX = 80
 export const KEPT_CHARS_MAX = 400_000
 export const CHART_SOURCE_MAX = 20_000
+/** How many times a change of a kept sheet is sent again to a computer that does not answer. */
+export const KEPT_TRIES_MAX = 30
 /** Bytes of a request that carries a sheet: its characters can take more than one each, plus the commas. */
 export const KEPT_BODY_MAX = 2_000_000
 

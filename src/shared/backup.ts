@@ -258,5 +258,14 @@ export function readBackup(
 export function asBackup(stored: unknown): unknown {
   if (!isObject(stored) || stored.lume !== undefined || !isObject(stored.settings)) return stored
   const { quaderni, quadernoId } = stored.settings
-  return { lume: 1, esportato: Date.now(), quaderni, quadernoId, conversations: stored.conversations }
+  return {
+    lume: 1,
+    esportato: Date.now(),
+    quaderni,
+    quadernoId,
+    conversations: stored.conversations,
+    // Missing in the oldest ones: then those of now stay.
+    ...(stored.lists === undefined ? {} : { lists: stored.lists }),
+    ...(stored.kept === undefined ? {} : { kept: stored.kept })
+  }
 }

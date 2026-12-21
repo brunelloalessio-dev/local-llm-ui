@@ -115,6 +115,28 @@ test('the Excel file has the English names, and the values a spreadsheet would s
     ['D2+30', dateSerial(2026, 12, 12), true]
   )
   assert.equal(sheet.A7.v, 19)
-  // A formula with no answer stays a text, as written.
-  assert.equal(sheet.B7.f, undefined)
+  // A formula with no answer today may have one tomorrow: it stays a formula.
+  assert.deepEqual([sheet.B7.t, sheet.B7.f], ['e', 'VLOOKUP("no",A2:C5,3,FALSE)'])
+})
+
+test('the file never carries a formula Excel would refuse', () => {
+  assert.equal(excelFormula('=ARROTONDA(C2)'), 'ROUND(C2,0)')
+  const grid = [['1', '', '=A1/B1', '=SE(1)', '=D9', '=#RIF!+1', '=G1']]
+  const sheet = XLSX.read(gridWorkbook('Errori', grid), { type: 'array', cellFormula: true }).Sheets.Errori
+  assert.equal(sheet.C1.f, 'A1/B1')
+  assert.equal(sheet.E1.f, 'D9')
+  // Too few arguments, a cell that is gone, a cell that reads itself: a text, or the file would need a repair.
+  for (const at of ['D1', 'F1', 'G1']) assert.equal(sheet[at].f, undefined, at)
+})
+
+test('CERCA.VERT near a value skips empty rows and values of another kind', () => {
+  const grid = [
+    ['1', 'a'],
+    ['2', 'b'],
+    ['3', 'c'],
+    ['', ''],
+    ['=CERCA.VERT(2,5;A1:B4;2)', '=CERCA.VERT("abc";A1:B4;2)']
+  ]
+  assert.deepEqual(cellResult(grid, 4, 0), { text: 'b' })
+  assert.deepEqual(cellResult(grid, 4, 1), { error: 'missing' })
 })

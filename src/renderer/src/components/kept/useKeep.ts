@@ -15,12 +15,17 @@ export function useKeep() {
   const chatId = useContext(OpenChatContext)?.conversation?.id
   const [kept, setKept] = useState(false)
   const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
   return {
     can: Boolean(chatId),
     kept,
+    /** Kept, or on its way: another tap would make a second copy. */
+    closed: kept || busy,
     problem,
     keep: async (thing: Omit<ToKeep, 'chatId'>) => {
+      setBusy(true)
       const result = await window.lume.tieni({ ...thing, chatId }).catch(() => ({ ok: false, errore: words.failed }))
+      setBusy(false)
       setKept(result.ok)
       setProblem(result.ok ? '' : (result.errore ?? words.failed))
     }

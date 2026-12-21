@@ -6,6 +6,7 @@ import { SHEET_CELL_MAX, SHEET_COLUMNS_MAX, SHEET_ROWS_MAX } from './limits'
 import { letter } from './office/workbook'
 import { cellResult, type CellResult } from './sheetFormula'
 import { columnIndex } from './sheetParse'
+import { dateText } from './sheetValue'
 import { compareCells } from './tableSort'
 
 /** What a line of the sheet is. */
@@ -87,23 +88,32 @@ export function removeLine(grid: string[][], line: Line, at: number): string[][]
   )
 }
 
-/** Whether a formula of this row names cells of other rows: a total, which must stay under what it adds up. */
-const looksElsewhere = (cells: string[], row: number): boolean =>
+/**
+ * Whether a formula of this row is a total, which must stay under what it adds up: it names other rows. Rows fixed by
+ * a dollar, such as a rate, do not make one when the formula names its own row too.
+ */
+const isTotal = (cells: string[], row: number): boolean =>
   cells.some((cell) => {
-    let elsewhere = false
+    let [own, others, fixed] = [false, false, false]
     rewrite(cell, (from, to) => {
-      elsewhere ||= from.row !== row || to.row !== row
+      for (const end of [from, to]) {
+        if (end.row === row) own = true
+        else if (end.fixedRow) fixed = true
+        else others = true
+      }
       return [from, to]
     })
-    return elsewhere
+    return others || (fixed && !own)
   })
 
 /** Whether a result is nothing to sort by: such rows go to the bottom, whichever way the others go. */
 const isBlank = (result: CellResult): boolean => 'error' in result || ('text' in result && !result.text.trim())
 
 /** The text a result is compared by. A day becomes the way tables write it, so that it meets the written ones. */
-const comparable = (result: CellResult): string =>
-  'number' in result ? String(result.number).replace('.', ',') : 'text' in result ? result.text : ''
+function comparable(result: CellResult): string {
+  if ('number' in result) return result.date ? dateText(result.number, 'it') : String(result.number).replace('.', ',')
+  return 'text' in result ? result.text : ''
+}
 
 /**
  * Sorts the rows of the table by a column. The heading stays on top; the table ends at the first empty row, or at the
@@ -112,12 +122,10 @@ const comparable = (result: CellResult): string =>
  * @param grid - the sheet
  * @param column - the column to sort by, from 0
  * @param way - `up` from the smallest, `down` from the biggest
- * @returns the new sheet
+ * @returns the new sheet, or the same one when it is already in order
  */
 export function sortByColumn(grid: string[][], column: number, way: 'up' | 'down'): string[][] {
-  const after = grid.findIndex(
-    (cells, row) => row > 0 && (cells.every((cell) => !cell.trim()) || looksElsewhere(cells, row))
-  )
+  const after = grid.findIndex((cells, row) => row > 0 && (cells.every((cell) => !cell.trim()) || isTotal(cells, row)))
   const end = after < 0 ? grid.length : after
   const rows = Array.from({ length: Math.max(0, end - 1) }, (_, index) => {
     const result = cellResult(grid, index + 1, column)
@@ -127,6 +135,7 @@ export function sortByColumn(grid: string[][], column: number, way: 'up' | 'down
     if (a.blank || b.blank) return Number(a.blank) - Number(b.blank)
     return way === 'up' ? compareCells(a.key, b.key) : compareCells(b.key, a.key)
   })
+  if (rows.every(({ from }, index) => from === index + 1)) return grid
   const sorted = rows.map(({ from }, index) =>
     // A formula over its own row goes on reading its own row.
     grid[from].map((cell) => {

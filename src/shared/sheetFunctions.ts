@@ -5,6 +5,7 @@ import { criterionTest, sameText } from './sheetCriterion'
 import type { FormulaNode } from './sheetParse'
 import {
   clean,
+  sameKind,
   compareValues,
   Failure,
   isNumber,
@@ -86,8 +87,12 @@ const COUNTIF: SheetFunction = {
     )
 }
 
-/** The row of a table in order whose first cell is the nearest not above the value. ! Out of order: no answer. */
-function nearestRow(table: SheetValue[][], wanted: SheetValue): SheetValue[] | undefined {
+/**
+ * The row of a table in order whose first cell is the nearest not above the value. Empty rows, and those whose first
+ * cell is of another kind, are skipped. ! Out of order: no answer.
+ */
+function nearestRow(rows: SheetValue[][], wanted: SheetValue): SheetValue[] | undefined {
+  const table = rows.filter(([first]) => first !== null && sameKind(first, wanted))
   const sorted = table.every((row, index) => index === 0 || compareValues(table[index - 1][0], row[0]) <= 0)
   return sorted ? table.filter((row) => compareValues(row[0], wanted) <= 0).at(-1) : undefined
 }

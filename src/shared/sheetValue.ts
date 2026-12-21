@@ -98,6 +98,9 @@ export const numberValue = (number: number, date = false): SheetValue =>
 /** Numbers come before texts, and texts before true and false, as in a spreadsheet. */
 const rank = (value: SheetValue): number => (value === null || 'number' in value ? 0 : 'text' in value ? 1 : 2)
 
+/** Whether two values are of the same kind: both numbers, both texts, or both true or false. */
+export const sameKind = (a: SheetValue, b: SheetValue): boolean => rank(a) === rank(b)
+
 /**
  * Compares two values as a spreadsheet does: capitals do not count, an empty cell is 0 or an empty text.
  *

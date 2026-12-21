@@ -1,8 +1,26 @@
 import { cellResult, excelFormula } from '../sheetFormula'
 import { isPercent } from '../sheetNumber'
-import { plainValue } from '../sheetValue'
+import { plainValue, type FormulaError } from '../sheetValue'
 import { sheetName } from './expensesWorkbook'
 import { DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
+
+/** The errors as a file stores them. */
+const STORED_ERRORS: Record<FormulaError, string> = {
+  ref: '#REF!',
+  value: '#VALUE!',
+  name: '#NAME?',
+  missing: '#N/A',
+  cycle: '#REF!'
+}
+
+/** A formula as the file stores it, or null when Fioca cannot read it. */
+function storedFormula(raw: string): string | null {
+  try {
+    return excelFormula(raw)
+  } catch {
+    return null
+  }
+}
 
 /**
  * One cell of the sheet as XML: a formula Fioca can compute keeps its formula and its value, a number or a
@@ -19,8 +37,12 @@ function cellXml(grid: string[][], row: number, column: number): string {
   if (!raw.trim()) return ''
   if (raw.trim().startsWith('=')) {
     const result = cellResult(grid, row, column)
-    if ('error' in result) return textCell(at, raw)
-    const formula = `<f>${xml(excelFormula(raw))}</f>`
+    const written = storedFormula(raw)
+    // A cell that reads itself would open with a warning.
+    if (written === null || ('error' in result && result.error === 'cycle')) return textCell(at, raw)
+    const formula = `<f>${xml(written)}</f>`
+    // No answer now, such as a division by a cell still empty: the spreadsheet computes it again when it changes.
+    if ('error' in result) return `<c r="${at}" t="e">${formula}<v>${STORED_ERRORS[result.error]}</v></c>`
     if ('text' in result) return `<c r="${at}" t="str">${formula}<v>${xml(result.text)}</v></c>`
     if ('truth' in result) return `<c r="${at}" t="b">${formula}<v>${Number(result.truth)}</v></c>`
     return `<c r="${at}"${result.date ? ` s="${DATE_STYLE}"` : ''}>${formula}<v>${result.number}</v></c>`

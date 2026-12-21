@@ -5,6 +5,7 @@ import { keepThing, keptEntries, keptThing, renameKept, saveKeptSheet, takeAwayK
 import { exportArchive, importArchive } from '../src/main/storage/archive'
 import { data } from '../src/main/storage/state'
 import { KEPT_MAX } from '../src/shared/limits'
+import { asBackup } from '../src/shared/backup'
 import { readKept } from '../src/shared/kept'
 import { saveConversation } from '../src/main/store'
 import type { Conversation } from '../src/shared/types'
@@ -81,4 +82,16 @@ test('it goes into the copies and comes back; an older copy leaves it alone', ()
   assert.equal(importArchive(old).ok, true)
   assert.equal(keptEntries().length, 1)
   assert.deepEqual(readKept([{ id: 'a', kind: 'sheet', name: 'senza celle', at: 1 }, null, 3]), [])
+})
+
+test('a daily copy of the data brings back the collection and the lists it had', () => {
+  data.kept = []
+  keepThing({ kind: 'table', name: 'Tornata', grid: GRID })
+  const lists = [{ id: 'l1', name: 'Spesa', items: [{ id: 'i1', text: 'latte', done: false, addedAt: 1 }] }]
+  const stored = JSON.parse(JSON.stringify({ settings: data.settings, conversations: [], kept: data.kept, lists }))
+  data.kept = []
+  data.lists = []
+  assert.equal(importArchive(asBackup(stored)).ok, true)
+  assert.equal(keptEntries()[0].name, 'Tornata')
+  assert.equal(data.lists[0].name, 'Spesa')
 })

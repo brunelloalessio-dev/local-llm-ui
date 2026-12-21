@@ -75,6 +75,9 @@ export async function pictureOfPhoto(file: File): Promise<SignaturePicture | nul
   try {
     const scale = Math.min(1, SIGNATURE_SIDE / Math.max(bitmap.width, bitmap.height))
     const { canvas, context } = canvasOf(bitmap.width * scale, bitmap.height * scale)
+    // ! A picture with nothing behind it reads as black there: it is put on white paper first.
+    context.fillStyle = 'white'
+    context.fillRect(0, 0, canvas.width, canvas.height)
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
     const ink = inkFromPhoto(data, canvas.width, canvas.height)

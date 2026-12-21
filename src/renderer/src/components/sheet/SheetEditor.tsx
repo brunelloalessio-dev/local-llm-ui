@@ -6,6 +6,7 @@ import { tableClipboard } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { Modal } from '../common/Modal'
+import { saveFile } from '../common/saveFile'
 import { commandKeys } from '../common/shortcutKeys'
 import { copyText } from '../chat/share'
 import { LazySheetGrid } from './LazySheetGrid'
@@ -46,15 +47,8 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
 
   /** Saves the sheet as an Excel file, formulas included. */
   const download = () => {
-    const link = document.createElement('a')
-    const bytes = gridWorkbook(sheet.name, grid) as Uint8Array<ArrayBuffer>
-    link.href = URL.createObjectURL(
-      new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    )
-    link.download = `${sheet.name.toLowerCase()}.xlsx`
-    link.click()
-    // Some browsers read the file a moment after the click.
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    saveFile(gridWorkbook(sheet.name, grid), type, `${sheet.name.toLowerCase()}.xlsx`)
   }
 
   /** Copies what the cells show, for a spreadsheet. */
@@ -89,7 +83,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
               <span aria-hidden="true">{testi.kept.sheetDone}</span>
             </span>
           ) : (
-            <button type="button" onClick={() => void keeping.keep()} className="btn btn-solid">
+            <button type="button" disabled={keeping.busy} onClick={() => void keeping.keep()} className="btn btn-solid">
               {testi.kept.keep}
             </button>
           )}

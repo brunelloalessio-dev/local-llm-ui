@@ -47,7 +47,7 @@ export function ChartBlock({ code }: { code: string }) {
             <button
               type="button"
               aria-label={keeping.kept ? words.doneChart : words.keepChart}
-              disabled={keeping.kept}
+              disabled={keeping.closed}
               onClick={() => void keeping.keep({ kind: 'chart', name: chart.title, chart: code })}
               className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
             >

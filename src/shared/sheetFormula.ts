@@ -74,6 +74,13 @@ function cornersOf(node: FormulaNode) {
   }
 }
 
+/** The English name of a function that is called. @throws when there is none, or with too few or too many arguments */
+function calledName(node: Extract<FormulaNode, { kind: 'call' }>): string {
+  const name = englishName(node.name)
+  if (node.args.length < FUNCTIONS[name].from || node.args.length > FUNCTIONS[name].to) throw new Failure('value')
+  return name
+}
+
 /** What the functions can ask of the sheet. */
 function readerOf(context: Context): SheetReader {
   /** The values of a block of cells. */
@@ -122,9 +129,7 @@ function evaluate(context: Context, node: FormulaNode): SheetValue {
     case 'pair':
       return operate(node.sign, evaluate(context, node.left), evaluate(context, node.right))
     case 'call': {
-      const known = FUNCTIONS[englishName(node.name)]
-      if (node.args.length < known.from || node.args.length > known.to) throw new Failure('value')
-      return known.run(node.args, readerOf(context))
+      return FUNCTIONS[calledName(node)].run(node.args, readerOf(context))
     }
     // A range alone is many values, where one is needed.
     case 'range':
@@ -216,13 +221,15 @@ function stored(node: FormulaNode): string {
     case 'pair':
       return `${stored(node.left)}${node.sign}${stored(node.right)}`
     case 'call': {
-      const name = englishName(node.name)
+      const name = calledName(node)
       const args = node.args.map((arg, index) => {
         if (arg.kind !== 'text') return stored(arg)
         if (index === 1 && (name === 'SUMIF' || name === 'COUNTIF')) return storedCriterion(arg.text)
         if (index === 2 && name === 'DATEDIF') return quoted(DATE_UNITS[arg.text.trim().toLowerCase()] ?? arg.text)
         return stored(arg)
       })
+      // Excel wants the digits always, and finds the file broken without them.
+      if (name === 'ROUND' && args.length === 1) args.push('0')
       // DAYS came after the format was fixed: files carry it with this mark, or Excel does not know it.
       return `${name === 'DAYS' ? '_xlfn.' : ''}${name}(${args.join(',')})`
     }
@@ -232,8 +239,9 @@ function stored(node: FormulaNode): string {
 /**
  * A formula as an .xlsx file stores it: English names, «,» between arguments and «.» for decimals.
  *
- * @param formula - the text of the cell, starting with «=»; one that `cellResult` can compute
+ * @param formula - the text of the cell, starting with «=»
  * @returns the formula without «=», for the `<f>` of the cell
+ * @throws when Fioca cannot read it: a file that carried it would need a repair
  * @example excelFormula('=ARROTONDA(C2*1,22;1)') // 'ROUND(C2*1.22,1)'
  */
 export const excelFormula = (formula: string): string => stored(parseFormula(formula.trim()))

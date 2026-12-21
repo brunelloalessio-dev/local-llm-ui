@@ -9,13 +9,13 @@ import { useKeep } from './useKeep'
  */
 export function KeepTable({ cells }: { cells: () => string[][] }) {
   const words = useLanguage().testi.kept
-  const { can, kept, problem, keep } = useKeep()
+  const { can, kept, closed, problem, keep } = useKeep()
   if (!can) return null
   return (
     <>
       <button
         type="button"
-        disabled={kept}
+        disabled={closed}
         onClick={() => void keep({ kind: 'table', name: '', grid: cells() })}
         className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
       >

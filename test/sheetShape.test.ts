@@ -67,3 +67,36 @@ test('sorting moves whole rows with their formulas, and leaves heading and total
     ['Voce', 'Acqua', 'Gas', 'Luce', 'Totale', '']
   )
 })
+
+test('a rate fixed with dollars does not stop the sort, a total fixed with dollars does', () => {
+  const grid = [
+    ['Euro', 'Con IVA', '1,22'],
+    ['30', '=A2*$C$1', ''],
+    ['10', '=A3/SOMMA($A$2:$A$3)', ''],
+    ['=SOMMA($A$2:$A$3)', '', '']
+  ]
+  const sorted = sortByColumn(grid, 0, 'up')
+  assert.deepEqual(
+    sorted.map((row) => row[0]),
+    ['Euro', '10', '30', '=SOMMA($A$2:$A$3)']
+  )
+  assert.equal(sorted[2][1], '=A3*$C$1')
+  // Already in order: nothing to take back.
+  assert.equal(sortByColumn(sorted, 0, 'up'), sorted)
+})
+
+test('a day given by a formula is sorted among the written ones', () => {
+  const grid = [['Scadenza'], ['20/12/2026'], ['=DATA.DIFF("x";1;"d")'], ['10/12/2026']]
+  const dated = [
+    ['Inizio', 'Scadenza'],
+    ['01/12/2026', '20/12/2026'],
+    ['05/12/2026', '=A3+7'],
+    ['02/12/2026', '10/12/2026']
+  ]
+  assert.deepEqual(
+    sortByColumn(dated, 1, 'up').map((row) => row[0]),
+    ['Inizio', '02/12/2026', '05/12/2026', '01/12/2026']
+  )
+  // One that fails goes last.
+  assert.equal(sortByColumn(grid, 0, 'up')[3][0].startsWith('=DATA'), true)
+})
