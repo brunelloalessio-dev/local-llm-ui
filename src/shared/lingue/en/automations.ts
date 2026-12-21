@@ -149,9 +149,13 @@ export const automations: Testi['automations'] = {
   historyNone: 'No runs yet.',
   historyOpen: 'Open',
   historyFailed: 'did not work',
-  historyMissed: 'missed: the computer was off or asleep',
+  missedWhy: {
+    off: 'the computer was off or asleep',
+    busy: 'the model was off or busy, or the battery was low'
+  },
+  historyMissed: (why: string) => `missed: ${why}`,
   runMissed: 'Run it now',
-  missedRun: (moment: string) => `Missed ${moment}: the computer was off or asleep.`,
+  missedRun: (moment: string, why: string) => `Missed ${moment}: ${why}.`,
   lastRun: (moment: string) => `Last time: ${moment}.`,
   failedRun: (moment: string) => `Tried ${moment}: it has not worked yet.`,
   readyHint: 'Ready: tap the candle',

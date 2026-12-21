@@ -22,7 +22,7 @@ test.use({
         attiva: true,
         log: [
           { at: Date.now() - 50 * HOUR, durationMs: 4000, failed: false, preview: 'Ieri l’altro' },
-          { at: Date.now() - 26 * HOUR, durationMs: 0, failed: false, preview: '', missed: true }
+          { at: Date.now() - 26 * HOUR, durationMs: 0, failed: false, preview: '', missed: 'off' }
         ]
       }
     ]

@@ -72,4 +72,8 @@ test('a list is found by its name too, and what the commands already show is not
   // The prompt «Latte e biscotti» is among the commands by its name; ticked things do not come up.
   assert.deepEqual(find('latte'), [])
   assert.deepEqual(find('   '), [])
+  // The commands do not look past accents: what they miss is found here.
+  const accents = { ...sources, prompts: [{ id: 's3', nome: 'Perché no', testo: 'x' }] } as unknown as ThingSources
+  assert.equal(findThings(accents, 'perche', { go, words: TESTI.it }).length, 1)
+  assert.equal(findThings(accents, 'perché', { go, words: TESTI.it }).length, 0)
 })

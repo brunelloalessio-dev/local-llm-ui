@@ -16,6 +16,9 @@ export type Contact = {
   site: string
 }
 
+/** Two numbers written as one: «02 1234 / 333 5555». ! In «02/1234567» the slash only parts the prefix. */
+const splitPhones = (text: string): string[] => text.split(/\s+\/\s+|\s*[;,|]\s*|(?<=\d{6})\/(?=\d{6})/)
+
 /**
  * Reads a «contatto» block.
  *
@@ -34,8 +37,7 @@ export function parseContact(source: string): Contact | null {
   const field = (value: unknown) => oneLine(value, CONTACT_FIELD_MAX)
   const phones = (Array.isArray(parsed.telefono) ? parsed.telefono : [parsed.telefono])
     .filter(isText)
-    // «02 1234 / 333 5555»: two numbers in one.
-    .flatMap((phone) => phone.split(/\s*[/;,|]\s*/))
+    .flatMap(splitPhones)
     .map(field)
     .filter(Boolean)
     .slice(0, CONTACT_PHONES_MAX)

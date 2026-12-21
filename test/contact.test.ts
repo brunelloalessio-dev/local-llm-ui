@@ -23,6 +23,9 @@ test('a contact is read from what the model wrote, and needs at least a name or 
     '02 1234',
     '333 5555'
   ])
+  // A slash between prefix and number does not make two numbers.
+  assert.deepEqual(parseContact('{"nome":"A","telefono":"02/1234567"}')?.phones, ['02/1234567'])
+  assert.deepEqual(parseContact('{"nome":"A","telefono":"021234567/3335555555"}')?.phones, ['021234567', '3335555555'])
   assert.equal(parseContact('{"ruolo":"Architetto"}'), null)
   assert.equal(parseContact('{"nome":'), null)
   assert.equal(parseContact('[]'), null)

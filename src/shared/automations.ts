@@ -203,8 +203,12 @@ export function nextRunLabel(automation: Automation, now: Date, texts: Automatio
  */
 export function lastRunLabel({ esito: outcome, log }: Automation, now: Date, texts: AutomationTexts): string {
   const last = log?.at(-1)
-  if (last?.missed && last.at > (outcome?.quando ?? 0))
-    return texts.missedRun(texts.moment(new Date(last.at), localDay(new Date(last.at)) === localDay(now)))
+  // The history has the last word: it knows the missed ones, and those made by hand after them.
+  if (last && last.at > (outcome?.quando ?? 0)) {
+    const moment = texts.moment(new Date(last.at), localDay(new Date(last.at)) === localDay(now))
+    if (last.missed) return texts.missedRun(moment, texts.missedWhy[last.missed])
+    return last.failed ? texts.failedRun(moment) : texts.lastRun(moment)
+  }
   if (!outcome) return texts.neverRun
   const when = new Date(outcome.quando)
   const moment = texts.moment(when, localDay(when) === localDay(now))

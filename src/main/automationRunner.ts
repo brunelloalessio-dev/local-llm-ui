@@ -9,6 +9,7 @@ import {
   DIGEST_ID,
   newAttempt,
   heldUntil,
+  dueTime,
   nextDueRun,
   chatTitle,
   shouldAnnounce,
@@ -211,7 +212,7 @@ export function runNow(automation: Automation, now = new Date()): string {
   }
   saveConversation(chat)
   // Without a folder the reply starts at once, so `replyInProgress` is true as soon as this returns.
-  if (!automation.folder) void writeWithinTime(automation, chat)
+  if (!automation.folder) void writeWithinTime(automation, chat).then(() => logMadeUp(automation, chat.id, now))
   else
     void (async () => {
       let folderText: string | undefined
@@ -227,8 +228,24 @@ export function runNow(automation: Automation, now = new Date()): string {
         return
       }
       await writeWithinTime(automation, chat, folderText)
+      logMadeUp(automation, chat.id, now)
     })()
   return chat.id
+}
+
+/**
+ * Writes a run made by hand into the history when it takes the place of a missed one: from then on the automation no
+ * longer says it was missed.
+ *
+ * @param automation - as it was before the run
+ * @param chatId - the chat it wrote
+ * @param startedAt - when it began
+ */
+function logMadeUp(automation: Automation, chatId: string, startedAt: Date): void {
+  const answer = getConversation(chatId)?.messages.at(-1)
+  if (!automation.log?.at(-1)?.missed || !answer) return
+  logRun(automation.id, startedAt.getTime(), Boolean(answer.error), chatId, answer.content)
+  publish({ type: 'cambiato' })
 }
 
 /**
@@ -264,8 +281,19 @@ function logRun(automationId: string, startedAt: number, failed: boolean, chatId
 /** The automations as the schedule sees them: held back while a pause lasts. */
 const scheduled = () => heldUntil(getAutomations(), getSettings().automationsPausedUntil)
 
+/** The appointments seen waiting while Fioca was running, as `id:time`: missed, they were not for a computer off. */
+const seenWaiting = new Set<string>()
+
+/** Remembers which appointments are waiting now. */
+function noteWaiting(now: Date): void {
+  for (const automation of scheduled()) {
+    const due = dueTime(automation, now)
+    if (due) seenWaiting.add(`${automation.id}:${due.getTime()}`)
+  }
+}
+
 /**
- * Writes into the history the runs that never started while the computer was off.
+ * Writes into the history the runs that never started in time, and whether the computer was on.
  *
  * @param now - the current moment
  */
@@ -275,7 +303,8 @@ export function noteMissedRuns(now = new Date()): void {
   let noted = false
   for (const automation of scheduled())
     for (const at of missedRuns(automation, now)) {
-      recordRun(automation.id, { at, durationMs: 0, failed: false, preview: '', missed: true })
+      const missed = seenWaiting.delete(`${automation.id}:${at}`) ? 'busy' : 'off'
+      recordRun(automation.id, { at, durationMs: 0, failed: false, preview: '', missed })
       noted = true
     }
   if (noted) publish({ type: 'cambiato' })
@@ -397,6 +426,7 @@ export function startAutomations(onFinished?: (finished: Finished) => void): voi
   const check = () => {
     // The same clock serves the expiry warnings: Fioca can stay open for weeks.
     if (noteExpiringChats()) publish({ type: 'risincronizza' })
+    noteWaiting(new Date())
     noteMissedRuns()
     void checkAutomations(new Date(), onFinished)
     void warmForNextAutomation(new Date())

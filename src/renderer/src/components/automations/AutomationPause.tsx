@@ -26,7 +26,12 @@ export function AutomationPause() {
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/[0.05] px-3 py-2">
         <p className="min-w-0 flex-1 text-xs leading-5 text-white/70">{texts.pausedUntil(new Date(pausedUntil))}</p>
         {!readOnly && (
-          <button type="button" className="btn btn-outline" onClick={() => onPause(0)}>
+          <button
+            type="button"
+            className="btn btn-outline" // ! Until now and not «never»: the days of the pause are neither made up for nor missed. By the
+            // clock of this strip, which moves every half minute, or it would still say «stopped» for a while.
+            onClick={() => onPause(now)}
+          >
             {texts.pauseResume}
           </button>
         )}

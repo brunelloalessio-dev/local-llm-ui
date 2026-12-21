@@ -13,8 +13,11 @@ export type RunRecord = {
   chatId?: string
   /** The first words of the answer. */
   preview: string
-  /** It never started: the computer was off at its time, `at`. */
-  missed?: true
+  /**
+   * It never started at its time, `at`: the computer was off, or on but not ready in time (the model off, a low
+   * battery, other answers).
+   */
+  missed?: 'off' | 'busy'
 }
 
 /** How many characters of the answer a record keeps. */
@@ -39,7 +42,7 @@ export function readRunLog(value: unknown): RunRecord[] {
       failed: row.failed === true,
       ...(chatId ? { chatId } : {}),
       preview: oneLine(row.preview, RUN_PREVIEW_MAX),
-      ...(row.missed === true ? { missed: true as const } : {})
+      ...(row.missed === 'off' || row.missed === 'busy' ? { missed: row.missed } : {})
     })
   }
   return records.slice(-AUTOMATION_LOG_MAX)

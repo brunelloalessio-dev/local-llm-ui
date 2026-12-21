@@ -95,11 +95,12 @@ export function findThings(
         run: () => go.chat(meeting.chatId, holds(meeting.text) ? query.trim() : '')
       })
     )
-  // By its name an instruction is already among the commands.
+  // By its name an instruction is already among the commands, which compare it this way.
+  const typed = query.trim().toLocaleLowerCase('it')
   const prompts = sources.prompts
     .filter(
       (prompt) =>
-        !fold(prompt.nome).includes(fold(query).trim()) && holds(prompt.nome, prompt.description, prompt.testo)
+        !prompt.nome.toLocaleLowerCase('it').includes(typed) && holds(prompt.nome, prompt.description, prompt.testo)
     )
     .map((prompt) =>
       line(`text-${prompt.id}`, BookMarked, {

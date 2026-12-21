@@ -1,17 +1,15 @@
 import { memo, type MouseEvent } from 'react'
-import { Ghost, Pin } from 'lucide-react'
 import type { Conversation } from '../../../../shared/types'
 import { parseChatSearch } from '../../../../shared/chatSearch'
 import { opensBeside } from '../../../../shared/sideChat'
 import { useLanguage } from '../../language'
 import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
-import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
+import { ChatRowTitle } from './ChatRowTitle'
 import { Grip } from '../common/Grip'
 import { SortableRow } from '../common/SortableRow'
 import { asksBeside, CHAT_DRAG } from './chatDrag'
-import { DraftMark } from './DraftMark'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
 
@@ -85,19 +83,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
             aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}
           >
-            <span className="flex w-full min-w-0 items-center gap-1.5">
-              {conversation.tag && (
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${TAG_DOT[conversation.tag]}`}
-                  role="img"
-                  aria-label={all.barra.colori[conversation.tag]}
-                />
-              )}
-              {conversation.fissata && <Pin size={12} className="shrink-0 text-cream" aria-hidden />}
-              {conversation.temporary && <Ghost size={12} className="shrink-0 text-ghost" aria-hidden />}
-              <span className="truncate">{computerLine(conversation.title, all.chat)}</span>
-              <DraftMark chatId={conversation.id} />
-            </span>
+            <ChatRowTitle conversation={conversation} />
             {snippet && <span className="mt-0.5 w-full truncate text-xs text-white/70">{snippet}</span>}
           </button>
           {answeringId === conversation.id && (

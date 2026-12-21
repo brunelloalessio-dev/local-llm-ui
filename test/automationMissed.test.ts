@@ -54,11 +54,11 @@ test('a long absence leaves only the last few, and a monthly one is found weeks 
 })
 
 test('the history says it, and offers the last one until something has run since', () => {
-  const missed = { at: at(day(16, 8)), durationMs: 0, failed: false, preview: '', missed: true as const }
+  const missed = { at: at(day(16, 8)), durationMs: 0, failed: false, preview: '', missed: 'off' as const }
   const log = [ran(day(14, 8)), { ...missed, at: at(day(15, 8)) }, missed]
   const lines = automationRuns([], 'a', log)
   assert.deepEqual(
-    lines.map((line) => [line.missed === true, line.canRunNow === true]),
+    lines.map((line) => [line.missed === 'off', line.canRunNow === true]),
     [
       [true, true],
       [true, false],
@@ -71,7 +71,15 @@ test('the history says it, and offers the last one until something has run since
     false
   )
   const words = TESTI.it.automations
-  assert.match(lastRunLabel(daily({ log }), day(16, 18), words), /Saltata oggi alle 08:00/)
+  assert.match(lastRunLabel(daily({ log }), day(16, 18), words), /Saltata oggi alle 08:00: il computer era spento/)
+  // With the computer on, it was something else: the model off, the battery, other answers.
+  const busy = [ran(day(14, 8)), { ...missed, missed: 'busy' as const }]
+  assert.match(lastRunLabel(daily({ log: busy }), day(16, 18), words), /Saltata oggi alle 08:00: il modello/)
+  // Made by hand since: the line is about that one.
+  assert.match(
+    lastRunLabel(daily({ log: [...log, ran(day(16, 17))] }), day(16, 18), words),
+    /Ultima volta: oggi alle 17:00/
+  )
   assert.match(
     lastRunLabel(
       daily({ log, esito: { giorno: '2026-12-16', tentativi: 1, fatto: true, quando: at(day(16, 9)) } }),

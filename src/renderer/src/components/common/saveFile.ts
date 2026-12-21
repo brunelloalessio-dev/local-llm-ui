@@ -10,6 +10,6 @@ export function saveFile(content: string | Uint8Array, type: string, name: strin
   link.href = URL.createObjectURL(new Blob([content as BlobPart], { type }))
   link.download = name
   link.click()
-  // Some browsers read the file a moment after the click.
-  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  // ! Safari on the iPhone asks before it downloads, and reads the file only after the answer.
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }

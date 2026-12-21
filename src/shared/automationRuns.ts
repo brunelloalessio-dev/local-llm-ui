@@ -21,8 +21,8 @@ export type RunLine = {
   failed: boolean
   /** The first words of the answer. */
   preview: string
-  /** It never started: the computer was off. */
-  missed?: true
+  /** It never started, and why. */
+  missed?: RunRecord['missed']
   /** The last thing that happened is a missed run: it can be made now. */
   canRunNow?: true
 }

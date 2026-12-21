@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLatest } from '../../app/useLatest'
 import { attachmentsOf } from '../../../../shared/attachments'
 import { documentAtPage } from '../../../../shared/documentCitations'
 import type { UiMessage } from '../../../../shared/types'
@@ -53,5 +54,9 @@ export function useCitation(messageId: string) {
     if (projectId && name) setOpened({ kind: 'project', place: { projectId, name, page } })
     else if (pdf) setOpened({ kind: 'attachment', place: { ...pdf, page } })
   }
-  return { open: pdf || searched ? open : null, opened, close: () => setOpened(null) }
+  // ! Always the same function: a new one at every render draws the answer again from nothing, and what is being
+  // written in a card of it (a contact to correct) would be lost.
+  const latest = useLatest(open)
+  const stable = useCallback((page: number) => latest.current(page), [latest])
+  return { open: pdf || searched ? stable : null, opened, close: () => setOpened(null) }
 }

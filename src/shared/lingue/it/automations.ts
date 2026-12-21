@@ -173,9 +173,16 @@ export const automations = {
   historyNone: 'Ancora nessuna esecuzione.',
   historyOpen: 'Apri',
   historyFailed: 'non riuscita',
-  historyMissed: 'saltata: il computer era spento o in stop',
+  /** Why a run never started. */
+  missedWhy: {
+    off: 'il computer era spento o in stop',
+    busy: 'il modello era spento o occupato, o la batteria era scarica'
+  },
+  /** @param why One of `missedWhy`. */
+  historyMissed: (why: string) => `saltata: ${why}`,
   runMissed: 'Falla ora',
-  missedRun: (moment: string) => `Saltata ${moment}: il computer era spento o in stop.`,
+  /** @param moment Day and time. @param why One of `missedWhy`. */
+  missedRun: (moment: string, why: string) => `Saltata ${moment}: ${why}.`,
   lastRun: (moment: string) => `Ultima volta: ${moment}.`,
   /**
    * A run that did not work.

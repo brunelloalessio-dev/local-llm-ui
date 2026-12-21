@@ -26,7 +26,7 @@ export function AutomationHistory() {
               <div className="min-w-0 flex-1">
                 <p className={`text-xs ${run.failed ? 'text-red-300' : 'text-white/70'}`}>
                   {texts.moment(when, new Date().toDateString() === when.toDateString())} ·{' '}
-                  {run.missed ? texts.historyMissed : shortDuration(run.durationMs)}
+                  {run.missed ? texts.historyMissed(texts.missedWhy[run.missed]) : shortDuration(run.durationMs)}
                   {run.failed ? ` · ${texts.historyFailed}` : ''}
                 </p>
                 {run.preview && <p className="truncate text-xs text-white/70">{run.preview}</p>}
