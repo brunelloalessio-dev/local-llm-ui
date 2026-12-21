@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscita
 
+- **Lettera pronta:** «scrivi la disdetta della palestra» dà una scheda con mittente, destinatario, oggetto, testo e chiusura da correggere, e la salva in PDF o Word impaginata come una lettera vera, con la tua firma se vuoi. Indirizzi e numeri che non hai dato restano vuoti: Fioca non li inventa. Da un contratto allegato calcola l'ultimo giorno per la disdetta.
 - **Vocali di WhatsApp:** trascina o allega uno o più vocali (`.opus`, `.ogg`), anche dal telefono. Fioca li scrive sul computer, in ordine di data, col giorno e l'ora; tocca l'allegato per leggerli e copiarli, o premi **Riassumi**. Su Windows serve whisper.cpp, che ora legge ogni formato audio.
 - **Allegati:** un clic su un documento appena allegato mostra il testo che Fioca ha letto, prima di mandare il messaggio.
 - **Due chat affiancate:** il campo del messaggio sta su una riga sola. Se lo spazio è poco, Web, Ragiona e Piano mostrano solo l'icona, e il nome compare passandoci sopra.

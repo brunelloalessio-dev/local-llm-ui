@@ -16,9 +16,10 @@ import { promptWeight } from './promptWeight'
  * ! (equations, systems, derivatives: about 770 characters with its example), the rest of it paid by shorter
  * ! hints for the calculator, the Calendar, events and reminders. Up on 22/12/2026 for the blocks Fioca draws from
  * ! plain data (a contact to save, a mail to send, a recipe): one line of the instructions each, about a fifth of what a tool would take. Up by 250 the same day for the
- * ! presentations, one more of those blocks: the file is written by the card, with no tool.
+ * ! presentations, one more of those blocks: the file is written by the card, with no tool. Up by 200 the same day for
+ * ! the letters on paper, another block: a fifth of a tool, and without it no letter card would ever appear.
  */
-const CEILING_CHARS = { project: 29_100, work: 28_500 }
+const CEILING_CHARS = { project: 29_300, work: 28_700 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {

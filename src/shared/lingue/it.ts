@@ -17,6 +17,7 @@ import { study } from './it/study'
 import { contact } from './it/contact'
 import { face } from './it/face'
 import { kept } from './it/kept'
+import { letter } from './it/letter'
 import { mail } from './it/mail'
 import { recipe } from './it/recipe'
 import { slides } from './it/slides'
@@ -84,6 +85,7 @@ export const it = {
   contact,
   face,
   kept,
+  letter,
   mail,
   recipe,
   slides,

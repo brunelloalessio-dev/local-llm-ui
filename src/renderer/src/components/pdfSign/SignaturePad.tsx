@@ -1,31 +1,36 @@
 import { useRef, useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { useLanguage } from '../../language'
-import { usePdfCardState } from '../chat/usePdfCard'
+import type { SignaturePicture } from './signatureImage'
 import { SignatureSheet } from './SignatureSheet'
 import { useSignatureDrawing } from './useSignatureDrawing'
 
 /**
  * Where the signature is made: drawn with the mouse, the trackpad or a finger, or taken from a photo of paper.
- * It can be kept on this computer for the next time. No props: the signature goes into the state of the card.
+ * It can be kept on this computer for the next time.
  *
+ * @param props.kept whether one is kept already: the box starts from there
+ * @param props.onUse takes the signature, and whether keeping it went as asked
  * @returns the sheet of paper with its buttons
  */
-export function SignaturePad() {
+export function SignaturePad({
+  kept: wasKept,
+  onUse
+}: {
+  kept: boolean
+  onUse: (picture: SignaturePicture, outcome: { kept: boolean; refused: boolean }) => void
+}) {
   const words = useLanguage().testi.pdf.sign
-  const { stamps } = usePdfCardState()
   const drawing = useSignatureDrawing()
-  const [keep, setKeep] = useState(stamps.isKept)
+  const [keep, setKeep] = useState(wasKept)
   const picker = useRef<HTMLInputElement>(null)
 
-  /** Hands the signature to the card, and keeps it or forgets the one kept before. */
+  /** Hands the signature over, and keeps it or forgets the one kept before. */
   async function use() {
     const picture = drawing.picture()
     const kept = keep ? await window.lume.signature?.keep(picture.src).catch(() => false) : true
     if (!keep) await window.lume.signature?.forget().catch(() => undefined)
-    stamps.setKeptNote(!kept)
-    stamps.setIsKept(keep && Boolean(kept))
-    stamps.usePicture(picture)
+    onUse(picture, { kept: keep && Boolean(kept), refused: !kept })
   }
 
   return (

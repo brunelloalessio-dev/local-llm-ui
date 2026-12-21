@@ -644,3 +644,7 @@ export const SLIDE_POINTS_MAX = 10
 export const SLIDE_TEXT_MAX = 300
 /** Days the hint about the Home Screen stays away once closed. */
 export const HOME_HINT_DAYS = 30
+/** A letter: longest text, longest sender or recipient, longest subject, place, date or closing. */
+export const LETTER_BODY_MAX = 20_000
+export const LETTER_ADDRESS_MAX = 500
+export const LETTER_LINE_MAX = 200

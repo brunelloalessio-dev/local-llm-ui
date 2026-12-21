@@ -83,6 +83,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     keep: (image: string) => ipcRenderer.invoke('signature:keep', image),
     forget: () => ipcRenderer.invoke('signature:forget')
   },
+  sender: {
+    read: () => ipcRenderer.invoke('sender:read'),
+    keep: (sender: string) => ipcRenderer.invoke('sender:keep', sender),
+    forget: () => ipcRenderer.invoke('sender:forget')
+  },
   runCode: (conversationId, messageId, choice) => ipcRenderer.invoke('code:run', conversationId, messageId, choice),
   // On Linux the menu has no line for it: there each system asks in its own way.
   windowPhoto:

@@ -25,17 +25,17 @@ function put(view: DataView, at: number, value: number, size: 2 | 4): void {
 /**
  * A zip file with the files stored as they are, which is all an Office file needs.
  *
- * @param files - name and text of each file
+ * @param files - name of each file and what is in it: text, or bytes for a picture
  * @returns the bytes of the zip
  */
-export function zipOf(files: [string, string][]): Uint8Array {
+export function zipOf(files: [string, string | Uint8Array][]): Uint8Array {
   const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const central: Uint8Array[] = []
   let offset = 0
   for (const [name, text] of files) {
     const nameBytes = encoder.encode(name)
-    const data = encoder.encode(text)
+    const data = text instanceof Uint8Array ? text : encoder.encode(text)
     const crc = crc32(data)
     const local = new DataView(new ArrayBuffer(30))
     // Signature, version 20, flag 0x0800 (UTF-8 names), method 0 (stored), 1980-01-01 as time and date.

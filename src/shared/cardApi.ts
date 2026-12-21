@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { Letter } from './letter'
 import type { MailDraft } from './mailDraft'
 import type { PatchChoice } from './patch'
 import type { PdfEdit } from './pdfCard'
@@ -65,6 +66,8 @@ export type CardApi = {
     choice: 'salva' | 'no',
     edit?: PdfEdit
   ) => Promise<AutomationResult & { canceled?: boolean }>
+  /** Prints a letter to PDF: the file in base64. The signature is a PNG data URL, and only the window has one. */
+  pdfLettera: (letter: Letter, signature?: string) => Promise<{ ok: boolean; pdf?: string; errore?: string }>
   /** Opens a draft in the computer's mail program; Fioca never sends it. Only in the window. */
   openMail?: (draft: MailDraft) => Promise<'opened' | 'pasted' | 'failed'>
   /** The drawn signature kept on this computer for the next PDF. Only in the window. */
@@ -72,6 +75,13 @@ export type CardApi = {
     read: () => Promise<string | null>
     /** False when the computer cannot lock it: then it is not kept. */
     keep: (image: string) => Promise<boolean>
+    forget: () => Promise<void>
+  }
+  /** Name and address kept on this computer for the next letter. Only in the window. */
+  sender?: {
+    read: () => Promise<string | null>
+    /** False when the computer cannot lock it: then it is not kept. */
+    keep: (sender: string) => Promise<boolean>
     forget: () => Promise<void>
   }
 }

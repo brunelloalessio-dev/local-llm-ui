@@ -98,6 +98,28 @@ const written = (date: Date): string =>
   [date.getDate(), date.getMonth() + 1].map((part) => String(part).padStart(2, '0')).join('/') +
   `/${date.getFullYear()}`
 
+/** The last day to cancel a contract, with the notice and the end date it comes from. */
+export type CancelDeadline = { by: Date; expiry: Date; notice: string }
+
+/**
+ * The last day to cancel, from what a contract says.
+ *
+ * @param text - the contract
+ * @returns the day, or null when the text does not name one notice and one end date: nothing is guessed
+ * @example cancelDeadline('Scadenza 01/03/2027. Preavviso di 60 giorni.') // by: 31 December 2026
+ */
+export function cancelDeadline(text: string): CancelDeadline | null {
+  const notices = noticesIn(text)
+  const ends = endsIn(text)
+  if (notices.length !== 1 || ends.length !== 1) return null
+  const [end] = ends
+  return {
+    by: dayBefore(end, notices[0]),
+    expiry: new Date(end.year, end.month, end.day),
+    notice: notices[0].label
+  }
+}
+
 /**
  * The rows of the month-end table for the contracts that can still be cancelled: the last day must
  * fall this month or next and not be past, even when the contract ends much later.
@@ -114,15 +136,13 @@ export function cancelRows(
 ): MonthCloseRow[] {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   return documents.flatMap((doc) => {
-    const notices = noticesIn(doc.text)
-    const ends = endsIn(doc.text)
-    if (notices.length !== 1 || ends.length !== 1) return []
-    const by = dayBefore(ends[0], notices[0])
+    const found = cancelDeadline(doc.text)
+    if (!found) return []
+    const { by, expiry, notice } = found
     if (by < today || !inWindow(by.getFullYear(), by.getMonth(), now)) return []
-    const expiry = new Date(ends[0].year, ends[0].month, ends[0].day)
     return [
       {
-        what: label(notices[0].label, written(expiry)),
+        what: label(notice, written(expiry)),
         amount: null,
         due: written(by),
         document: doc.name,

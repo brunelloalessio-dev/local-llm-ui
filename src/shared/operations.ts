@@ -200,6 +200,7 @@ export const OPERATIONS = {
     corpo: fields('audio', 'extension', 'locale'),
     attesa: 900_000
   },
+  pdfLettera: { metodo: 'POST', percorso: '/api/letter/pdf', corpo: fields('letter', 'signature'), attesa: 60_000 },
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },

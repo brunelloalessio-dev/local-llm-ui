@@ -76,22 +76,21 @@ async function pdfFailed(parent: BrowserWindow | null, message: string): Promise
 }
 
 /**
- * Prints the chat to PDF bytes with a hidden page. Nothing is asked over the network.
+ * Prints a page to PDF bytes with a hidden window. Nothing is asked over the network.
  *
- * @param content the chat as Markdown
+ * @param html the whole document
+ * @param options how it is printed
  * @returns the PDF
  * @throws when the page cannot be printed, or prints nothing
  */
-export async function chatPdfBytes(content: unknown): Promise<Buffer> {
-  const texts = computerTexts().computer.save
+export async function printedPdf(html: string, options: PrintToPDFOptions): Promise<Buffer> {
   const dir = mkdtempSync(join(app.getPath('temp'), 'fioca-pdf-'))
   let page: BrowserWindow | null = null
   try {
     page = hiddenPage()
-    const html = chatPdfHtml(chatPdfSource(content, EXPORT_PDF_MAX, texts.pdfCut))
-    writeFileSync(join(dir, 'chat.html'), html, 'utf8')
-    await page.loadFile(join(dir, 'chat.html'))
-    const pdf = await page.webContents.printToPDF(PDF_OPTIONS)
+    writeFileSync(join(dir, 'page.html'), html, 'utf8')
+    await page.loadFile(join(dir, 'page.html'))
+    const pdf = await page.webContents.printToPDF(options)
     if (!pdf.length) throw new Error('empty')
     return pdf
   } finally {
@@ -99,6 +98,10 @@ export async function chatPdfBytes(content: unknown): Promise<Buffer> {
     rmSync(dir, { recursive: true, force: true })
   }
 }
+
+/** Prints the chat. @param content the chat as Markdown @returns the PDF @throws when it cannot be printed */
+export const chatPdfBytes = (content: unknown): Promise<Buffer> =>
+  printedPdf(chatPdfHtml(chatPdfSource(content, EXPORT_PDF_MAX, computerTexts().computer.save.pdfCut)), PDF_OPTIONS)
 
 /** The file name for a PDF made to be shared. @param name the chat's title @returns the name, ending in `.pdf` */
 export function sharedPdfName(name: unknown): string {

@@ -20,7 +20,14 @@ export function SignScreen({ place }: { place: number }) {
       {stamps.picture ? (
         <SignPage key={place} place={place} art={files?.[pages[place].source] ?? null} />
       ) : (
-        <SignaturePad />
+        <SignaturePad
+          kept={stamps.isKept}
+          onUse={(picture, { kept, refused }) => {
+            stamps.setKeptNote(refused)
+            stamps.setIsKept(kept)
+            stamps.usePicture(picture)
+          }}
+        />
       )}
     </ViewerFrame>
   )

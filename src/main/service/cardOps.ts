@@ -5,6 +5,7 @@ import { repeatOf, alertOf, cardKindOf } from '../../shared/calendarEvent'
 import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
+import { letterPdf } from '../letterPdf'
 import { markStudy } from '../studyDecision'
 import { decideList } from '../tickLists'
 import { cancelTimer, startTimer } from '../timers'
@@ -17,6 +18,9 @@ import { automationsLocked, onlyWithCode, snapshot, type Handler } from './commo
  */
 export function cardOps(): Partial<Record<OperationName, Handler>> {
   return {
+    // ! The signature is kept only for the window: from another device a letter is never signed.
+    pdfLettera: (body, caller) => letterPdf(body.letter, caller.remoto ? undefined : body.signature),
+
     decidiPiano: (body, caller) => {
       const ok = decidePlan(
         boundedText(body.conversationId, 80),

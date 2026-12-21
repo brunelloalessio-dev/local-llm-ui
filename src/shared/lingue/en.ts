@@ -18,6 +18,7 @@ import { study } from './en/study'
 import { contact } from './en/contact'
 import { face } from './en/face'
 import { kept } from './en/kept'
+import { letter } from './en/letter'
 import { mail } from './en/mail'
 import { recipe } from './en/recipe'
 import { slides } from './en/slides'
@@ -85,6 +86,7 @@ export const en: Testi = {
   contact,
   face,
   kept,
+  letter,
   mail,
   recipe,
   slides,
