@@ -13,7 +13,11 @@ export function useDevices() {
   const [now, setNow] = useState(0)
   const expires = screen && 'code' in screen ? screen.expires : 0
 
-  useEffect(() => void window.lume.devices?.list().then(setList), [])
+  useEffect(() => {
+    void window.lume.devices?.list().then(setList)
+    // ! A code nobody sees any more must not stay good.
+    return () => void window.lume.devices?.stop()
+  }, [])
   // While the code is good the list is read every second: once it has been used, the new computer is there.
   useEffect(() => {
     if (!expires) return
@@ -33,8 +37,10 @@ export function useDevices() {
     screen,
     left: Math.max(0, Math.ceil((expires - now) / 1000)),
     add: async () => {
+      const next = (await window.lume.devices?.code()) ?? null
+      // After the answer, not before: a clock read earlier would show a second more than the code has.
       setNow(Date.now())
-      setScreen((await window.lume.devices?.code()) ?? null)
+      setScreen(next)
     },
     stop: () => {
       setScreen(null)

@@ -115,3 +115,13 @@ function hasIdentityFile(): boolean {
     return false
   }
 }
+
+/**
+ * The mark two people compare on the two screens.
+ * ! Sixteen figures: with eight, who stands in the middle finds a certificate with the same mark in minutes.
+ *
+ * @param fingerprint - of the certificate
+ * @returns its start, in groups of four
+ * @example markOf('0123456789abcdef…') // '0123 4567 89ab cdef'
+ */
+export const markOf = (fingerprint: string): string => (fingerprint.slice(0, 16).match(/.{4}/g) ?? []).join(' ')

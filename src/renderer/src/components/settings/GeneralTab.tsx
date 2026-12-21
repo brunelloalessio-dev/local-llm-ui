@@ -6,7 +6,7 @@ import { TabPanel } from './TabPanel'
 import { SettingRow } from './SettingRow'
 import { useLanguage } from '../../language'
 import { setTriesShown, useTriesShown } from '../onboarding/triesShown'
-import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
+import { isOnServer, useMayChange, useSettingsForm, useSettingsHost } from './settingsState'
 import { Switch } from './Switch'
 import { LinkRow } from './LinkRow'
 import { QuickShortcutRow } from './QuickShortcutRow'
@@ -26,6 +26,7 @@ export function GeneralTab() {
   const triesShown = useTriesShown()
   const { testi: all } = useLanguage()
   const onServer = isOnServer()
+  const services = useMayChange('services')
   // The digest is an automation: from another device it changes only when the code is on.
   const digestLocked = !onServer && !saved.richiediCodice
   const t = all.impostazioni
@@ -43,7 +44,7 @@ export function GeneralTab() {
             ]}
           />
         </SettingRow>
-        {onServer && (
+        {services && (
           <Toggle name={t.avvio.nome} note={t.avvio.nota}>
             <Switch checked={Boolean(form.apriAllAvvio)} onChange={(on) => toggle('apriAllAvvio', on)} />
           </Toggle>
@@ -75,7 +76,7 @@ export function GeneralTab() {
             />
           </SettingRow>
         )}
-        {onServer && (
+        {services && (
           <Toggle name={t.caricatore.nome} note={t.caricatore.nota}>
             <Switch checked={form.waitForCharger} onChange={(on) => toggle('waitForCharger', on)} />
           </Toggle>

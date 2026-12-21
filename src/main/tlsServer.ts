@@ -7,7 +7,9 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createServer, type Server } from 'node:https'
-import { DEVICE_CONNECTIONS_MAX, PAIRING_BODY_MAX } from '../shared/limits'
+import type { Socket } from 'node:net'
+import { app } from 'electron'
+import { DEVICE_CONNECTIONS_EACH, DEVICE_CONNECTIONS_MAX, DEVICE_HELLO_MS, PAIRING_BODY_MAX } from '../shared/limits'
 import { answerApi } from './apiRoutes'
 import { listDevices, verifyDeviceKey } from './deviceKeys'
 import { publish } from './eventStream'
@@ -43,7 +45,10 @@ const refuse = (req: IncomingMessage, res: ServerResponse): void =>
 
 /** Pairs a computer that sent the right code, and hands it its key: the only time the key leaves here. */
 async function pair(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  // The code is a few bytes: whoever sends them one by one is only keeping a place.
+  const slow = setTimeout(() => req.destroy(), DEVICE_HELLO_MS)
   const body = await bodyJson(req, PAIRING_BODY_MAX).catch(() => ({}) as Record<string, unknown>)
+  clearTimeout(slow)
   const paired = redeemPairing(body.code, body.name)
   if (!paired) return refuse(req, res)
   json(req, res, 200, paired)
@@ -74,7 +79,27 @@ async function answer(req: IncomingMessage, res: ServerResponse, service: Servic
 }
 
 /** Two test copies on one computer talk to each other without opening anything to the house. ! Never the real app. */
-export const onlyHere = (): boolean => isTestCopy() && process.env.LUME_PAIR_LOCAL === '1'
+export const onlyHere = (): boolean => !app.isPackaged && isTestCopy() && process.env.LUME_PAIR_LOCAL === '1'
+
+/**
+ * Keeps one address from taking every place: without a key a computer could sit there and keep the paired ones out.
+ *
+ * @param started - the server
+ */
+function limitEach(started: Server): void {
+  const open = new Map<string, number>()
+  started.on('connection', (socket: Socket) => {
+    const from = socket.remoteAddress ?? ''
+    const count = (open.get(from) ?? 0) + 1
+    open.set(from, count)
+    socket.once('close', () => {
+      const left = (open.get(from) ?? 1) - 1
+      if (left > 0) open.set(from, left)
+      else open.delete(from)
+    })
+    if (count > DEVICE_CONNECTIONS_EACH) socket.destroy()
+  })
+}
 
 /** Whether there is somebody to listen to. */
 const wanted = (): boolean => (onlyHere() || !getSettings().soloMac) && (listDevices().length > 0 || pairingOpen())
@@ -89,13 +114,15 @@ export function applyTls(service: Service): void {
   if (server) return
   const identity = serverIdentity()
   if (!identity) return
-  const started = createServer({ ...identity, minVersion: 'TLSv1.3' }, (req, res) => {
+  const options = { ...identity, minVersion: 'TLSv1.3', handshakeTimeout: DEVICE_HELLO_MS } as const
+  const started = createServer({ ...options, headersTimeout: DEVICE_HELLO_MS }, (req, res) => {
     answer(req, res, service).catch(() => {
       if (!res.headersSent) json(req, res, 400, { error: computerTexts().errors.badRequest })
       else if (!res.writableEnded) res.end()
     })
   })
   started.maxConnections = DEVICE_CONNECTIONS_MAX
+  limitEach(started)
   started.on('error', (error) => {
     console.error('Paired computers:', error.message)
     if (server === started) server = null

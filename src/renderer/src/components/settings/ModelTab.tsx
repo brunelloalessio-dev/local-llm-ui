@@ -11,13 +11,14 @@ import { SettingRow } from './SettingRow'
 import { Switch } from './Switch'
 import { Toggle } from './Toggle'
 import { useLanguage } from '../../language'
-import { isOnServer, useSettingsForm } from './settingsState'
+import { isOnServer, useMayChange, useSettingsForm } from './settingsState'
 
 /**
  * The "model" tab: which server answers, default model, context, temperature, search and Python.
  *
  * ! Server, address, key and Python path are shown only on the computer that acts as server:
- * ! they must not be readable or changeable from other devices.
+ * ! they must not be readable or changeable from other devices. A paired computer with the permission sees
+ * ! the addresses, and writes the key without ever reading it.
  *
  * @param props.pythonMsg error about the Python path, empty if none
  * @param props.setPythonMsg changes that error
@@ -27,10 +28,11 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
   const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.impostazioni
   const onServer = isOnServer()
+  const connections = useMayChange('connections')
   return (
     <TabPanel id="modello">
       <ModelMemoryRow />
-      {onServer ? (
+      {connections ? (
         <SettingsGroup title={t.titoli.server}>
           <SettingRow name={t.server.nome} note={t.server.nota}>
             <Select
@@ -62,7 +64,7 @@ export function ModelTab({ pythonMsg, setPythonMsg }: { pythonMsg: string; setPy
                   className="field"
                   spellCheck={false}
                   autoComplete="off"
-                  placeholder={t.server.chiaveVuota}
+                  placeholder={onServer ? t.server.chiaveVuota : t.server.keepsSecret}
                 />
               </Field>
               <Field label={t.server.intestazioni} hint={t.server.intestazioniNota}>

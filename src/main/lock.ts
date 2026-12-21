@@ -26,12 +26,22 @@ function available(): boolean {
 /** @returns whether the window is covered now: other windows (the quick one) stay shut while it is */
 export const isWindowLocked = (): boolean => locked
 
+const whenLocked = new Set<() => void>()
+
+/**
+ * Adds something to do when the lock comes on, such as closing a window that does not know about it.
+ *
+ * @param run - what to do
+ */
+export const onLocked = (run: () => void): void => void whenLocked.add(run)
+
 /** Changes the state and tells every window. */
 function setLocked(value: boolean): void {
   if (locked === value) return
   locked = value
   // ! The small window would stay usable over the lock.
   if (locked) hideQuick()
+  if (locked) for (const run of whenLocked) run()
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) window.webContents.send('lock:changed', locked)
   }

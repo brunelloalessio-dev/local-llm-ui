@@ -12,11 +12,12 @@ import { useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
  */
 export function SettingsOverlay() {
   const { settingsOpen, setSettingsOpen, setSheet } = useOpenOverlays()
-  const { settings } = useSheetData()
+  const { settings, state } = useSheetData()
   const { mergeSnapshot, setStatus } = useSheetActions()
   if (!settingsOpen) return null
   const host: SettingsHost = {
     saved: settings,
+    permissions: state.device?.permissions,
     onSave: (edited) => {
       // ! A phone may have changed the projects while this was open: only the rest is saved from here.
       const mine = baseNotebook(edited.quaderni || settings.quaderni)

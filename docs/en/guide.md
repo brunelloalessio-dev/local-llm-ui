@@ -449,6 +449,14 @@ In **Settings › Tools › Telegram bot**, off by default and only on the compu
 
 **More than one computer with Fioca at home.** With Fioca on two computers, the second announces itself as `lume-name.local`. In **Settings › Phone**, “Other computers with Fioca”, note a name and an address (only `.local` names or home addresses, up to 5): the phone shows an “Open …” link for each. Each computer keeps its own chats, settings and access code.
 
+**A computer that uses another one.** If one Fioca stays on at home (the “server”), another computer can use it in a window of its own, with the chats staying there.
+
+1. On the server: **Settings › Phone › Paired computers › Add a computer**. An address, a 6-figure code (good for 2 minutes, once) and a mark appear.
+2. On the other: **Settings › Phone › Use the Fioca of another computer**. Write the address and the code, then **Pair**. The mark must be the same on both screens: if it is not, press **Forget**.
+3. **Open** shows the server's chats.
+
+The connection is encrypted. To begin with nothing of the server can be changed from there: under **What they can change from there** you can switch on **Model and server** (addresses and API key, which can be written and never read) and **Services** (Telegram, waiting for the charger, opening at login). Running programs, changing files, how long chats are kept, copies and encryption always stay at the server. **Remove** shuts that computer out at once.
+
 Fioca must be open on the computer, and the device on the same Wi-Fi. The first time, the system may ask you to let connections in: accept (on Windows, for private networks).
 
 **Computer.** In Chrome open [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) and allow access to the local network: it finds the computer by itself. Safari does not ask for that permission: go to [http://lume.local:8787](http://lume.local:8787).

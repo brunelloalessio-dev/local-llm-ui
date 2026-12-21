@@ -162,7 +162,8 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **Piper** (voce di «Leggi») è GPL-3.0: **mai incluso** nell'app né nell'installer, si scarica col tasto, solo dalla finestra. [Tutto](docs/regole.md#piper).
 - **Documenti del progetto:** i file si aggiungono solo dalla finestra; dal telefono si può solo fotografare un foglio (deciso il 22/12/2026), che aggiunge un testo nuovo e non sostituisce né toglie niente. Si tiene solo il testo, fuori dalle copie e cifrato con le chat; li cerca solo un modello che resta qui. Un file illeggibile non si sovrascrive. [Tutto](docs/regole.md#documenti-del-progetto).
 - **Piano:** `scrivi_piano` e `passo_fatto` si offrono in modalità Chat; con il tasto «Piano» (`planFirst`) niente altro si esegue prima di «Vai» (`reply/planCall.ts`).
-- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`SERVER_ONLY_FIELDS`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia.
+- **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`SERVER_ONLY_FIELDS`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia. **Unica eccezione: un computer associato** con il permesso acceso (qui sotto); percorso di Python, «esegui programmi» e «modifica i file» mai, nemmeno così.
+- **Computer associati (deciso il 22/12/2026):** un altro computer di casa entra con un codice a 6 cifre e una chiave sua, su una porta HTTPS a parte che ascolta **solo** se c'è qualcuno di associato o un codice sullo schermo. Permessi spenti di partenza, cambiati solo dal server; i segreti si scrivono e non si leggono mai. Il telefono non guadagna niente. [Tutto](docs/regole.md#computer-associati).
 - **La rete di casa è aperta senza codice per scelta**, e chi installa da zero tiene le chat per sempre. La finestra lo chiede al primo avvio (`FirstChoices.tsx`) con queste due risposte già segnate. Chi ha già Fioca tiene le sue impostazioni: dati senza il numero dei giorni, vecchia app e copie restano a 30. Non cambiare questi valori di partenza senza chiedere.
 - **Nei browser di Apple la pagina `/` non si rinfresca con `fetch`:** la copia nuova prende il posto di quella buona e l'icona, a computer spento, resta nera. Si ricarica in un riquadro (`PageUpdater.tsx`).
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
@@ -188,7 +189,7 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 ## Dove leggere
 
 - `piano/00-indice.md` — il prossimo lavoro (vedi «Il piano»).
-- [docs/regole.md](docs/regole.md) — le regole per zona, per intero: **prima di toccare** Calendario, strumenti esterni, schede, foto di una finestra, Telegram, Coding, cifratura, Piper o documenti del progetto.
+- [docs/regole.md](docs/regole.md) — le regole per zona, per intero: **prima di toccare** Calendario, strumenti esterni, schede, foto di una finestra, Telegram, Coding, cifratura, computer associati, Piper o documenti del progetto.
 - [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa.
 - [docs/installazione.md](docs/installazione.md) e [docs/modelli.md](docs/modelli.md) — per chi la prova per la prima volta.
 - [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.

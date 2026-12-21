@@ -30,7 +30,7 @@ export const devices: Testi['devices'] = {
   },
   permissions: 'What they can change from there',
   connections: { name: 'Model and server', note: 'Where the model runs, the addresses and the API key.' },
-  services: { name: 'Services', note: 'Telegram, Calendar, lock and start-up.' },
+  services: { name: 'Services', note: 'Telegram, waiting for the charger, opening at login.' },
   onlyHere: 'Always only here: run programs, change files, days of the chats, copies, encryption.',
   other: {
     title: 'Use the Fioca of another computer',

@@ -13,6 +13,26 @@ const FIGURES = 6
 
 /** The code on screen, until when it is good, and how many wrong ones it still stands. */
 let open: { code: string; expires: number; left: number } | null = null
+let whenOver: () => void = () => undefined
+let timer: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Says what to do when a code dies by itself, late or after too many tries: the door must not stay open for it.
+ *
+ * @param run - shuts the server if nobody else needs it
+ */
+export function onPairingOver(run: () => void): void {
+  whenOver = run
+}
+
+/** Calls it a little later: the last refusal still has to leave. */
+function overIn(delay: number): void {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    if (!pairingOpen()) whenOver()
+  }, delay)
+  timer.unref()
+}
 
 /**
  * Makes a new code, in place of the one before.
@@ -23,6 +43,7 @@ let open: { code: string; expires: number; left: number } | null = null
 export function startPairing(now = Date.now()): { code: string; expires: number } {
   const code = String(randomInt(10 ** FIGURES)).padStart(FIGURES, '0')
   open = { code, expires: now + PAIRING_MS, left: PAIRING_TRIES }
+  overIn(PAIRING_MS + 100)
   return { code, expires: open.expires }
 }
 
@@ -51,7 +72,10 @@ export function redeemPairing(code: unknown, name: unknown, now = Date.now()): {
   const right = got.length === FIGURES && timingSafeEqual(got, Buffer.from(open.code))
   if (!right) {
     open.left -= 1
-    if (open.left <= 0) open = null
+    if (open.left <= 0) {
+      open = null
+      overIn(500)
+    }
     return null
   }
   open = null

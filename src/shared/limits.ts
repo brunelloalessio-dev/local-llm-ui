@@ -677,6 +677,10 @@ export const PAIRING_TRIES = 5
 export const DEVICE_USED_MS = 60_000
 /** The server for the paired computers: connections at a time, and largest request to be paired. */
 export const DEVICE_CONNECTIONS_MAX = 40
+/** Of those, how many from one address: one computer alone cannot keep the others out. */
+export const DEVICE_CONNECTIONS_EACH = 16
+/** How long a connection may take to say who it is. */
+export const DEVICE_HELLO_MS = 10_000
 export const PAIRING_BODY_MAX = 2000
 /** How long this computer waits for the server it is being paired with. */
 export const PAIRING_TIMEOUT_MS = 10_000

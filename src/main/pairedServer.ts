@@ -11,11 +11,12 @@ import { hostname } from 'node:os'
 import { connect, type TLSSocket } from 'node:tls'
 import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
 import type { OpenProblem, PairedServer, PairResult } from '../shared/devices'
+import { isWindowLocked, onLocked } from './lock'
 import { DEVICE_NAME_MAX, PAIRING_TIMEOUT_MS } from '../shared/limits'
 import { peerAddress } from '../shared/peers'
 import { boundedText, isObject, oneLine } from '../shared/validate'
 import { forgetSealed, readSealed, writeSealed } from './storage/sealedFile'
-import { fingerprintOf } from './tlsCertificate'
+import { fingerprintOf, markOf } from './tlsCertificate'
 import { onlyHere, PAIR_PATH } from './tlsServer'
 
 /** Where the key is, locked with the key of this computer. */
@@ -43,7 +44,7 @@ function saved(): Saved | null {
 /** @returns what the window may know of the server: where it is, never the key */
 export function pairedServer(): PairedServer | null {
   const server = saved()
-  return server && { address: server.address, mark: server.fingerprint.slice(0, 8) }
+  return server && { address: server.address, mark: markOf(server.fingerprint) }
 }
 
 /** Sends the code, and gives the answer with the certificate that came with it. */
@@ -148,6 +149,8 @@ export async function openPairedServer(): Promise<OpenProblem> {
   }
   const problem = await knock(server)
   if (problem) return problem
+  // Locked meanwhile: nothing opens over the lock.
+  if (isWindowLocked()) return 'none'
   const origin = `https://${server.address}`
   const own = session.fromPartition(PARTITION)
   let changed = false
@@ -175,9 +178,12 @@ export async function openPairedServer(): Promise<OpenProblem> {
     if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
   })
-  opened.webContents.on('will-navigate', (event, url) => {
+  /** Stops a page that would leave that server, by a link or by a redirect. */
+  const stay = (event: { preventDefault: () => void }, url: string) => {
     if (new URL(url).origin !== origin) event.preventDefault()
-  })
+  }
+  opened.webContents.on('will-navigate', stay)
+  opened.webContents.on('will-redirect', stay)
   try {
     await opened.loadURL(`${origin}/`)
     return ''
@@ -193,6 +199,9 @@ export async function forgetPairedServer(): Promise<void> {
   forgetSealed(FILE)
   if (app.isReady()) await session.fromPartition(PARTITION).clearStorageData()
 }
+
+// ! Its chats are chats too: with the lock on, that window goes away.
+onLocked(() => window?.destroy())
 
 ipcMain.handle('paired:read', () => pairedServer())
 ipcMain.handle('paired:pair', (_event, address: unknown, code: unknown) => pairWith(address, code))

@@ -444,6 +444,14 @@ Quando una risposta scritta dalla finestra dura **più di 20 secondi** e la fine
 
 **Più computer con Fioca a casa.** Se hai Fioca su due computer, il secondo si annuncia come `lume-nome.local`. In **Impostazioni › Telefono**, «Altri computer con Fioca», segni nome e indirizzo (solo nomi `.local` o indirizzi di casa, fino a 5): sul telefono compare un link «Apri …» per ognuno. Ogni computer tiene le sue chat, le sue impostazioni e il suo codice d'accesso.
 
+**Un computer che ne usa un altro.** Se una Fioca resta accesa in casa (il «server»), un altro computer può usarla in una finestra a parte, con le chat che restano là.
+
+1. Sul server: **Impostazioni › Telefono › Computer associati › Aggiungi un computer**. Compaiono indirizzo, codice di 6 cifre (vale 2 minuti, una volta) e un segno.
+2. Sull'altro: **Impostazioni › Telefono › Usa la Fioca di un altro computer**. Scrivi indirizzo e codice, poi **Associa**. Il segno deve essere uguale sui due schermi: se non lo è, premi **Dimentica**.
+3. **Apri** mostra le chat del server.
+
+La connessione è cifrata. Da lì all'inizio non si cambia niente del server: in **Cosa possono cambiare da lì** accendi, se vuoi, **Modello e server** (indirizzi e chiave API, che si può scrivere e mai leggere) e **Servizi** (Telegram, attesa del caricatore, apertura all'accensione). Eseguire programmi, modificare file, giorni delle chat, copie e cifratura restano sempre al server. **Togli** chiude fuori quel computer subito.
+
 Fioca deve essere aperta sul computer, e il dispositivo sulla stessa Wi-Fi. La prima volta il sistema può chiedere di lasciar entrare le connessioni: accetta (su Windows, per le reti private).
 
 **Computer.** In Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app) e consenti l'accesso alla rete locale: cerca il computer da sola. Safari non chiede quel permesso: vai su [http://lume.local:8787](http://lume.local:8787).

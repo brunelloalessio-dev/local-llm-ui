@@ -2,6 +2,7 @@
 // and what a paired computer may see and change.
 import assert from 'node:assert/strict'
 import { request } from 'node:https'
+import { connect } from 'node:net'
 import { after, before, test } from 'node:test'
 import { addDevice, listDevices, revokeDevice } from '../src/main/deviceKeys'
 import { startPairing, stopPairing } from '../src/main/pairing'
@@ -9,6 +10,7 @@ import { applyNetwork, startRemote, stopRemote } from '../src/main/remote'
 import { getSettings, loadStore, updateSettings } from '../src/main/store'
 import { fingerprintOf, serverIdentity } from '../src/main/tlsCertificate'
 import { tlsListening } from '../src/main/tlsServer'
+import { DEVICE_CONNECTIONS_EACH, PAIRING_TRIES } from '../src/shared/limits'
 import { OPERATION_NAMES } from '../src/shared/operations'
 
 const PORT = 21000 + (process.pid % 2000)
@@ -107,6 +109,23 @@ test('the code pairs once, and every mistake has the same answer', async () => {
   assert.equal((await ask('/api/state', { key: key_ })).status, 401)
 })
 
+test('too many wrong codes shut the door again, and one address cannot take every place', async () => {
+  const { code } = startPairing()
+  applyNetwork()
+  await settle()
+  const sockets = Array.from({ length: DEVICE_CONNECTIONS_EACH + 4 }, () => connect(PORT + 1, '127.0.0.1'))
+  for (const socket of sockets) socket.on('error', () => undefined)
+  await settle()
+  assert.equal(sockets.filter((socket) => socket.closed).length, 4)
+  for (const socket of sockets) socket.destroy()
+  await settle()
+  const wrong = code === '111111' ? '222222' : '111111'
+  for (let tries = 0; tries < PAIRING_TRIES; tries += 1)
+    assert.equal((await ask('/api/pair', { method: 'POST', body: { code: wrong, name: 'x' } })).status, 401)
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  assert.equal(tlsListening(), false)
+})
+
 test('a revoked computer is out at the next request, and the last one shuts the door', async () => {
   const first = await paired('Uno')
   const second = await paired('Due')
@@ -167,8 +186,18 @@ test('with every permission off a paired computer changes and sees what a phone 
     [getSettings().apiKey, getSettings().telegramToken, getSettings().temperature],
     ['nuova-chiave', '12:abc', 0.4]
   )
+  // ! A key is not sent on to an address chosen from there: that would be a way to read it.
+  updateSettings({ openaiBaseUrl: 'https://modelli.example/v1', extraHeaders: 'X-Chiave: 1' })
+  await save({ openaiBaseUrl: 'https://modelli.example/v1', apiKey: '' })
+  assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['nuova-chiave', 'X-Chiave: 1'])
+  await save({ provider: 'openai', openaiBaseUrl: 'http://192.168.1.66/v1' })
+  assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['', ''])
+  await save({ openaiBaseUrl: 'http://192.168.1.67/v1', apiKey: 'per-lui' })
+  assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['per-lui', ''])
   updateSettings({
     devicePermissions: { connections: false, services: false },
+    provider: 'ollama',
+    openaiBaseUrl: '',
     ollamaUrl: 'http://127.0.0.1:11434',
     apiKey: ''
   })

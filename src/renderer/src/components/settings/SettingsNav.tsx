@@ -2,6 +2,7 @@ import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
 import { useSettingsFrame } from './settingsFrame'
+import { useMayChange } from './settingsState'
 import { TABS, type SettingsTab } from './tabs'
 
 /**
@@ -12,7 +13,8 @@ import { TABS, type SettingsTab } from './tabs'
 export function SettingsNav() {
   const { testi } = useLanguage()
   const { tab, setTab } = useSettingsFrame()
-  const visible = TABS.filter(([id]) => id !== 'strumenti' || window.lume.mcp)
+  const services = useMayChange('services')
+  const visible = TABS.filter(([id]) => id !== 'strumenti' || window.lume.mcp || services)
   return (
     <>
       {/* On a phone one menu lists every section: a row that scrolls hides the last ones. */}

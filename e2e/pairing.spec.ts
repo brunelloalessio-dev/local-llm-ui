@@ -30,7 +30,7 @@ test('a computer is paired with a code, manages what it may, and is taken away',
     const text = await code.innerText()
     const address = /127\.0\.0\.1:\d+/.exec(text)![0]
     const figures = /\b\d{3} \d{3}\b/.exec(text)![0]
-    const mark = /Segno: ([0-9a-f]{8})/.exec(text)![1]
+    const mark = /Segno: ([0-9a-f]{4}(?: [0-9a-f]{4}){3})/.exec(text)![1]
     if (process.env.SHOT) await fioca.window.screenshot({ path: `${process.env.SHOT}/pair-code.png` })
 
     await phoneTab(other.window)
@@ -60,6 +60,13 @@ test('a computer is paired with a code, manages what it may, and is taken away',
     await change('http://192.168.1.77:11434')
     expect((await settingsOf(fioca.window)).ollamaUrl).toBe('http://192.168.1.77:11434')
     expect((await settingsOf(fioca.window)).telegramOn).toBe(false)
+    // What the permission opens is on screen there, and only that.
+    await there.getByRole('button', { name: 'Impostazioni' }).first().click()
+    await expect(there.getByRole('button', { name: 'Strumenti' })).toHaveCount(0)
+    await there.getByRole('button', { name: 'Modello', exact: true }).click()
+    await expect(there.getByRole('textbox', { name: /Ollama/ })).toHaveValue('http://192.168.1.77:11434')
+    await expect(there.getByRole('button', { name: 'Sfoglia' })).toHaveCount(0)
+    await there.keyboard.press('Escape')
     if (process.env.SHOT) await fioca.window.screenshot({ path: `${process.env.SHOT}/pair-list.png` })
 
     await fioca.window.getByRole('button', { name: /^Togli: / }).click()

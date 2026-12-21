@@ -127,6 +127,8 @@ export const impostazioni = {
     intestazioniNota:
       'Per proxy e server che le chiedono: una per riga, come «Nome: valore». Restano su questo computer, cifrate.',
     chiaveVuota: 'Vuota se il server è su questo computer',
+    /** From a paired computer, which never reads what is already saved. */
+    keepsSecret: 'Vuota: resta quella salvata, se l’indirizzo non cambia',
     esce: 'Questo indirizzo non è il tuo computer: le chat escono da qui.',
     ollama: 'Indirizzo di Ollama',
     ollamaNota: 'Lascialo com’è se Ollama è su questo computer.',

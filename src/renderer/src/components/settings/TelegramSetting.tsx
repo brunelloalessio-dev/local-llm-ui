@@ -3,17 +3,19 @@ import { Field } from './Field'
 import { SettingsGroup } from './SettingsGroup'
 import { Switch } from './Switch'
 import { Toggle } from './Toggle'
-import { useSettingsForm } from './settingsState'
+import { isOnServer, useSettingsForm } from './settingsState'
 
 /**
  * The Telegram bot: the switch, the token (it stays on this computer, like the API key) and the ids
- * allowed to write. No props: it edits the settings form. ! Shown only on the computer that acts as server.
+ * allowed to write. No props: it edits the settings form. ! Shown only on the computer that
+ * acts as server, and on a paired one with the permission.
  *
  * @returns the group
  */
 export function TelegramSetting() {
   const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.telegram.settings
+  const { keepsSecret } = useLanguage().testi.impostazioni.server
 
   return (
     <SettingsGroup>
@@ -30,6 +32,7 @@ export function TelegramSetting() {
               className="field"
               spellCheck={false}
               autoComplete="off"
+              placeholder={isOnServer() ? undefined : keepsSecret}
             />
           </Field>
           <Field label={t.usersLabel} hint={t.usersNote}>

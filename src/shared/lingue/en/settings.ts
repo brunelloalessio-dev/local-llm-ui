@@ -129,6 +129,7 @@ export const impostazioni: Testi['impostazioni'] = {
     intestazioniNota:
       'For proxies and servers that ask for them: one per line, as “Name: value”. They stay on this computer, encrypted.',
     chiaveVuota: 'Empty if the server is on this computer',
+    keepsSecret: 'Empty: the saved one stays, if the address does not change',
     esce: 'This address is not your computer: your chats leave from here.',
     ollama: 'Ollama address',
     ollamaNota: 'Leave it as it is if Ollama is on this computer.',

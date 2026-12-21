@@ -30,7 +30,7 @@ export const devices = {
   },
   permissions: 'Cosa possono cambiare da lì',
   connections: { name: 'Modello e server', note: 'Dove gira il modello, gli indirizzi e la chiave API.' },
-  services: { name: 'Servizi', note: 'Telegram, Calendario, blocco e avvio.' },
+  services: { name: 'Servizi', note: 'Telegram, attesa del caricatore, apertura all’accensione.' },
   onlyHere: 'Restano sempre qui: esegui programmi, modifica i file, giorni delle chat, copie, cifratura.',
   other: {
     title: 'Usa la Fioca di un altro computer',

@@ -14,6 +14,7 @@ import { isTestCopy, serverPort } from './paths'
 import { createService } from './service'
 import { getSettings } from './store'
 import { computerTexts } from './language'
+import { onPairingOver } from './pairing'
 import { applyTls, stopTls } from './tlsServer'
 import { serveFile } from './webFiles'
 
@@ -243,6 +244,7 @@ export function applyNetwork(): void {
 
 /** Starts the network server and renews the announcement after sleep. */
 export function startRemote(): void {
+  onPairingOver(applyNetwork)
   applyNetwork()
   powerMonitor?.on('resume', renewAnnouncement)
 }

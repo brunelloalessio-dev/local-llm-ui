@@ -6,7 +6,7 @@ import { McpImport } from './McpImport'
 import { McpListContext } from './mcpList'
 import { McpServerBox } from './McpServerBox'
 import { SettingsGroup } from './SettingsGroup'
-import { isOnServer, useSettingsTab } from './settingsState'
+import { useMayChange, useSettingsTab } from './settingsState'
 import { CalendarSetting } from './CalendarSetting'
 import { CalendarFeedSetting } from './CalendarFeedSetting'
 import { TelegramSetting } from './TelegramSetting'
@@ -21,7 +21,7 @@ import { TabPanel } from './TabPanel'
  * The external programs apply at once, without Save.
  * ! Only in the computer's window. The programs are started when the tab is first opened.
  *
- * @returns the tab, empty on other devices
+ * @returns the tab; from a paired computer with the permission only Telegram, on other devices nothing
  */
 export function ToolsTab() {
   const words = useLanguage().testi.tools
@@ -46,27 +46,26 @@ export function ToolsTab() {
     if (open && api) void api.list().then(setServers)
   }, [open])
 
-  if (!window.lume.mcp) return null
+  const services = useMayChange('services')
+  const telegram = (
+    <SettingsBlock title={titles.telegram}>
+      <TelegramSetting />
+    </SettingsBlock>
+  )
+  // From a paired computer only Telegram: programs, files, calendar and external tools stay at the server.
+  if (!window.lume.mcp) return services ? <TabPanel id="strumenti">{telegram}</TabPanel> : null
   return (
     <TabPanel id="strumenti">
-      {isOnServer() && (
-        <SettingsBlock title={titles.calendario}>
-          {/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />}
-        </SettingsBlock>
-      )}
-      {isOnServer() && (
-        <SettingsBlock title={titles.programmi}>
-          <div className="space-y-3">
-            <CodeRunSetting />
-            <FilesWriteSetting />
-          </div>
-        </SettingsBlock>
-      )}
-      {isOnServer() && (
-        <SettingsBlock title={titles.telegram}>
-          <TelegramSetting />
-        </SettingsBlock>
-      )}
+      <SettingsBlock title={titles.calendario}>
+        {/Mac/.test(navigator.platform) ? <CalendarSetting /> : <CalendarFeedSetting />}
+      </SettingsBlock>
+      <SettingsBlock title={titles.programmi}>
+        <div className="space-y-3">
+          <CodeRunSetting />
+          <FilesWriteSetting />
+        </div>
+      </SettingsBlock>
+      {telegram}
       <McpListContext.Provider value={{ servers, change }}>
         <SettingsGroup title={titles.esterni}>
           <div className="px-4 py-3">

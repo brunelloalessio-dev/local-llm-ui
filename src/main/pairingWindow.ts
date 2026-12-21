@@ -11,7 +11,7 @@ import { homeAddress } from './mdnsAnnouncer'
 import { startPairing, stopPairing } from './pairing'
 import { applyNetwork } from './remote'
 import { getSettings } from './store'
-import { fingerprintOf, serverIdentity } from './tlsCertificate'
+import { fingerprintOf, markOf, serverIdentity } from './tlsCertificate'
 import { onlyHere, tlsPort, tlsReady } from './tlsServer'
 
 /**
@@ -33,7 +33,7 @@ export async function showCode(): Promise<PairingScreen> {
     return { problem: 'busy' }
   }
   // Read out on both screens: who stands in the middle has another certificate.
-  return { code, expires, address: `${host}:${tlsPort()}`, mark: fingerprintOf(identity.cert).slice(0, 8) }
+  return { code, expires, address: `${host}:${tlsPort()}`, mark: markOf(fingerprintOf(identity.cert)) }
 }
 
 ipcMain.handle('devices:list', () => listDevices())

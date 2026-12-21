@@ -18,7 +18,7 @@ export type DeviceKey = {
 export type DevicePermissions = {
   /** Choose where the model is and what goes with it: server, addresses, API key. */
   connections: boolean
-  /** Telegram, Calendar, scripts, lock, other computers: what Fioca may do by itself. */
+  /** Telegram, waiting for the charger, opening at login: what Fioca does by itself. */
   services: boolean
 }
 
@@ -27,23 +27,8 @@ export const NO_PERMISSIONS: DevicePermissions = { connections: false, services:
 /** The settings each permission opens. */
 const OPENED: Record<keyof DevicePermissions, (keyof Settings)[]> = {
   connections: ['ollamaUrl', 'searxngUrl', 'provider', 'openaiBaseUrl', 'apiKey', 'extraHeaders'],
-  services: [
-    'calendarUrl',
-    'telegramOn',
-    'telegramToken',
-    'telegramUsers',
-    'telegramAutomations',
-    'peers',
-    'lockOn',
-    'lockMinutes',
-    'lockOnSleep',
-    'waitForCharger',
-    'apriAllAvvio',
-    'quickShortcut',
-    'calendarOn',
-    'calendarWriteOn',
-    'remindersOn'
-  ]
+  // Only what the screens show from there: Calendar and lock ask macOS something, so they stay at the server.
+  services: ['telegramOn', 'telegramToken', 'telegramUsers', 'telegramAutomations', 'waitForCharger', 'apriAllAvvio']
 }
 
 /** Of those, the ones that can be written from there and never read. */
