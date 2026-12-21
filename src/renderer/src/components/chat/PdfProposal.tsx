@@ -35,7 +35,7 @@ export function PdfProposal({ message, card }: { message: UiMessage; card: PdfOn
       <div className="answer-card">
         <p className="card-head">
           <FileStack size={14} aria-hidden="true" />
-          {card.sources.every((source) => source.photo) && card.operation === 'unisci'
+          {card.sources.every((source) => source.photo) && ['unisci', 'numera'].includes(card.operation)
             ? words.photosTitle
             : words.title[card.operation](card.sources.length)}
           <span className="ml-auto tabular-nums">

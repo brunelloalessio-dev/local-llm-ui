@@ -46,6 +46,19 @@ function callOf(value: unknown, names: Set<string>): OllamaToolCall | null {
 }
 
 /**
+ * Writes a block named after an offered tool, with only the arguments inside, as the call it stands for.
+ * * gemma4 does it with the tools of the attached files (22/12/2026): ```confronta_fogli {"prima": …}```.
+ *
+ * @param content - the answer of the round
+ * @param names - the tools offered in this reply
+ * @returns the answer with such blocks as `json` ones; the others are left alone
+ */
+const namedBlocks = (content: string, names: Set<string>): string =>
+  content.replace(/```([a-z_]{3,80})\s*(\{[\s\S]*?\})\s*```/g, (block, name: string, inside: string) =>
+    names.has(name) ? `\`\`\`json\n{"name":${JSON.stringify(name)},"arguments":${inside}}\n\`\`\`` : block
+  )
+
+/**
  * The pieces of JSON in the answer, once fences and tags are taken away.
  *
  * @param content - the answer of the round
@@ -82,9 +95,9 @@ function jsonPieces(content: string): string[] | null {
 export function toolCallsFromText(content: string, offered: string[]): OllamaToolCall[] | null {
   const text = content.trim()
   if (!text || text.length > 20_000) return null
-  const pieces = jsonPieces(text)
-  if (!pieces) return null
   const names = new Set(offered)
+  const pieces = jsonPieces(namedBlocks(text, names))
+  if (!pieces) return null
   const calls: OllamaToolCall[] = []
   for (const piece of pieces) {
     let parsed: unknown

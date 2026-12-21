@@ -18,6 +18,7 @@ export type Flow = {
 
 import type { OllamaMessage } from '../../src/shared/types'
 import { parseExpenses } from '../../src/shared/expenses'
+import { parseRecipe, stepTimes } from '../../src/shared/recipe'
 import { TAX_DOCUMENTS, TAX_TOTAL_CENTS } from './taxDocuments'
 
 /** Days from `today` to the next 25 December, as the exact tool counts them. */
@@ -103,6 +104,18 @@ export function flowsFor(today: Date): Flow[] {
         const block = /```spese\s*([\s\S]*?)```/.exec(answer)
         const table = block ? parseExpenses(block[1]) : null
         return table?.totalCents === TAX_TOTAL_CENTS && table.rows.length >= 4
+      }
+    },
+    {
+      trial: 125,
+      question: 'dammi la ricetta della carbonara per 4',
+      tool: null,
+      // The minutes of the pasta are there, so a timer can start.
+      says: (answer) => {
+        const recipe = parseRecipe(/```(?:ricetta|json)\s*([\s\S]*?)```/.exec(answer)?.[1] ?? '')
+        return (
+          recipe?.people === 4 && recipe.steps.some((step) => /pasta|spaghetti/i.test(step) && stepTimes(step).length)
+        )
       }
     },
     {

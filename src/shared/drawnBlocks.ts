@@ -9,14 +9,38 @@ export const DRAWN_BLOCKS = ['grafico', 'spese', 'qr', 'contatto', 'mail', 'rice
 /** One of those blocks with its data on the same line as its name, on a line of its own, up to its closing. */
 const CLOSED_UP = new RegExp('^```(' + DRAWN_BLOCKS.join('|') + ')[ \\t]+(\\{(?:(?!```)[^])*?\\})\\s*```[ \\t]*$', 'gm')
 
+/** A block called «json», whole. */
+const JSON_BLOCK = /^```json[ \t]*\n([^]*?)\n[ \t]*```[ \t]*$/gm
+
 /**
- * Opens the blocks a model closed up on one line. ! gemma4 writes them this way (seen on 22/12/2026), and Markdown
- * takes them for a piece of code inside a sentence: the card would not be drawn.
+ * A «json» block written as the call of a tool, when the tool is one of the drawn blocks. ! The small models do it
+ * (qwen2.5-coder with the expenses of a receipt, 22/12/2026), and the person saw only the JSON.
+ *
+ * @param block - the whole block
+ * @param code - what is inside
+ * @returns the block as it should have been written, or the same one
+ */
+function calledBlock(block: string, code: string): string {
+  try {
+    const { name, arguments: data, ...rest } = JSON.parse(code) as Record<string, unknown>
+    const kind = DRAWN_BLOCKS.find((known) => known === name)
+    return kind && isObject(data) && !Object.keys(rest).length
+      ? `\`\`\`${kind}\n${JSON.stringify(data)}\n\`\`\``
+      : block
+  } catch {
+    return block
+  }
+}
+
+/**
+ * Puts right the blocks a model wrote its own way: closed up on one line (gemma4, 22/12/2026), which Markdown takes
+ * for a piece of code inside a sentence, or as the call of a tool. The card would not be drawn.
  *
  * @param text - the answer
  * @returns the same answer, with name, data and closing each on its own line
  */
-export const openBlocks = (text: string): string => text.replace(CLOSED_UP, '```$1\n$2\n```')
+export const openBlocks = (text: string): string =>
+  text.replace(CLOSED_UP, '```$1\n$2\n```').replace(JSON_BLOCK, calledBlock)
 
 /** The fields of the blocks known by them, and those without which it is something else. */
 const FIELDS: { kind: string; needed: string[]; all: string[] }[] = [

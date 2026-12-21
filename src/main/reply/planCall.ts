@@ -2,6 +2,7 @@
 // They only draw a list above the answer: nothing is run and nothing is asked.
 import { LINGUE, TESTI } from '../../shared/lingue/index'
 import { PLAN_FIRST_NOTE, PLAN_RUN_NOTE, PROCEDURE_PLAN_NOTE, planResumeNote } from '../prompts'
+import { PROCEDURE_TOOL } from '../../shared/procedureChoice'
 import { procedureSteps } from '../../shared/procedureSteps'
 import { getPrompts } from '../store'
 import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
@@ -52,6 +53,18 @@ export const isPlanCall = (call: OllamaToolCall): boolean =>
   call.function.name === PLAN_TOOL || call.function.name === STEP_TOOL
 
 /**
+ * Whether the plan shown is that of a procedure, chosen by the person or opened by the model.
+ * ! Its steps are the person's own words: gemma4 rewrites them shorter, and a step was lost (22/12/2026).
+ *
+ * @param conversation - the chat
+ * @param draft - the answer being written
+ * @returns true when the model must not write the plan again
+ */
+const followsProcedure = (conversation: Conversation, draft: UiMessage): boolean =>
+  Boolean(draft.traces?.some((trace) => trace.name === PROCEDURE_TOOL)) ||
+  Boolean([...conversation.messages].reverse().find((message) => message.role === 'user')?.procedure)
+
+/**
  * Writes or ticks the plan of the answer being written, and tells the screen.
  *
  * @param call - one of the two plan tools
@@ -66,7 +79,9 @@ export function runPlanCall(
   const args = call.function.arguments || {}
   let plan: ReplyPlan | undefined = draft.plan
   let answer = 'Non c’è ancora un piano.'
-  if (call.function.name === PLAN_TOOL) {
+  if (call.function.name === PLAN_TOOL && plan && followsProcedure(conversation, draft)) {
+    answer = 'I passi della procedura sono già il piano: segui quelli e spuntali con passo_fatto.'
+  } else if (call.function.name === PLAN_TOOL) {
     const steps = planSteps(args.passi)
     if (steps) plan = { steps, done: doneCount(draft.plan?.done, steps.length) }
     answer = steps ? 'Piano mostrato. Vai avanti con il primo passo.' : 'Un piano serve solo con almeno due passi.'

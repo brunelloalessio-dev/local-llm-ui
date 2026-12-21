@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { citedPages, documentAtPage, readCitedPages, textPages } from '../src/shared/documentCitations'
+import { citedPages, documentAtPage, pdfAtPage, readCitedPages, textPages } from '../src/shared/documentCitations'
 
 test('the pages found are kept once each, best first, and pieces without a page give none', () => {
   const hits = [
@@ -52,4 +52,19 @@ test('the text of a document is cut at its page marks for the viewer', () => {
   ])
   assert.deepEqual(textPages('Solo testo'), [{ page: null, text: 'Solo testo' }])
   assert.deepEqual(textPages(''), [])
+})
+
+test('with more PDFs the one whose page says what the answer says is opened', () => {
+  const lighthouse = { name: 'faro.pdf', text: '[pagina 1]\nIl faro\n\n[pagina 2]\nLa lente arriva a 24 miglia.' }
+  const policy = { name: 'polizza.pdf', text: '[pagina 1]\nPolizza\n\n[pagina 2]\nFranchigia per il furto: 250 euro.' }
+  const answer = 'Il faro si vede da lontano.\nLa franchigia per il furto è di 250 euro [pagina 2].'
+  assert.equal(pdfAtPage([lighthouse, policy], 2, answer), 1)
+  assert.equal(pdfAtPage([policy, lighthouse], 2, answer), 0)
+  // Two pages that say the same: the name written beside the citation decides, then the order.
+  const copy = { name: 'vecchia.pdf', text: policy.text }
+  assert.equal(pdfAtPage([policy, copy], 2, 'In vecchia.pdf la franchigia è di 250 euro [pagina 2].'), 1)
+  assert.equal(pdfAtPage([policy, copy], 2, answer), 0)
+  // One that does not have the page never wins over one that has it.
+  assert.equal(pdfAtPage([{ name: 'a.pdf', text: '[pagina 1]\nfranchigia furto 250' }, lighthouse], 2, answer), 1)
+  assert.equal(pdfAtPage([lighthouse], 9, answer), 0)
 })

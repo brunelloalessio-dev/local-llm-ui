@@ -2,6 +2,16 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Citazioni con più PDF:** «[pagina 2]» apre il PDF che dice davvero quella cosa. Prima, con due PDF nello stesso messaggio, apriva sempre il primo.
+- **Foglio scaricato in Excel e Numbers:** le date sono sempre giorno/mese/anno (Numbers le mostrava all'americana), le colonne sono larghe quanto serve, e un importo moltiplicato per una percentuale non diventa più «15400%». Nelle spese scaricate il giorno è una data vera.
+- **Foto in PDF coi numeri di pagina:** «fanne un PDF con i numeri di pagina» mette tutte le foto e i numeri, già accesi.
+- **Procedure:** quando il modello apre una tua procedura, il piano mostra i tuoi passi e non li riscrive più a modo suo.
+- **Chat lunghe:** se il modello ha ritrovato solo messaggi di quella stessa chat, il riassunto automatico continua a funzionare. Resta fermo se ha letto altre chat.
+- **Modelli piccoli:** una tabella di spese, un contatto o un'altra scheda scritta dal modello come chiamata non compare più come testo in codice.
+- **VoiceOver sul telefono:** la riga dello stato in fondo al menu dice il suo nome.
+
 ## 2.33.0 — 2026-12-22
 
 - **Firma sul PDF:** «voglio firmare il contratto» apre la pagina in grande: disegni la firma col mouse o col trackpad, o la prendi da una foto, e la trascini dove va, anche su più pagine. Se vuoi resta per la volta dopo, solo su questo computer. È un disegno, non una firma digitale.

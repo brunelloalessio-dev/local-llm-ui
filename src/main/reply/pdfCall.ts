@@ -59,7 +59,7 @@ export const PDF_TOOLS: ToolDef[] = [
  * says that it cannot make a PDF, or that it has made one (22/12/2026).
  */
 export const PDF_HINT =
-  'Puoi creare file PDF: se l’utente vuole un PDF delle foto che ha mandato, chiama lavora_pdf con foto_in_pdf, senza trascriverle. Non dire mai che un PDF è pronto se non hai chiamato lavora_pdf.'
+  'Puoi creare file PDF: se l’utente vuole un PDF delle foto che ha mandato, chiama lavora_pdf con foto_in_pdf (con numera se vuole i numeri di pagina), senza trascriverle. Non dire mai che un PDF è pronto se non hai chiamato lavora_pdf.'
 
 /** Whether a call is the PDF tool. */
 export const isPdfCall = (call: OllamaToolCall): boolean => call.function.name === PDF_TOOL
@@ -126,8 +126,10 @@ export async function runPdfCall(
     return true
   }
   const args = call.function.arguments || {}
-  const photosOnly = args.operazione === PHOTOS_ONLY
-  const request = pdfRequest(photosOnly ? { ...args, operazione: 'unisci' } : args)
+  // Page numbers asked for photos and nothing else: the photos become the PDF, and the numbers are on.
+  const numbered = args.operazione === 'numera' && !pdfsOf(conversation).length
+  const photosOnly = numbered || args.operazione === PHOTOS_ONLY
+  const request = pdfRequest(photosOnly ? { ...args, operazione: 'unisci', ...(numbered ? { file: [] } : {}) } : args)
   if (draft.pdf) return done('In questa risposta c’è già una scheda PDF: ne propone una alla volta. Dillo all’utente.')
   if ('error' in request) return done(`Non riuscito: ${request.error}`)
   const found: (Attached & { bytes: Uint8Array })[] = []
@@ -162,7 +164,7 @@ export async function runPdfCall(
   }
   const card = pdfCard(request, opened)
   if ('error' in card) return done(`Non riuscito: ${card.error}`)
-  draft.pdf = card
+  draft.pdf = numbered ? { ...card, operation: 'numera' } : card
   if (request.operation === 'firma')
     return done(
       'Scheda mostrata all’utente: la firma la disegna e la mette lui con «Metti la firma», poi salva. È un disegno, non una firma digitale. Dillo in una frase.'

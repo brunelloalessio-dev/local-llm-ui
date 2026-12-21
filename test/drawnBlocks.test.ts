@@ -42,3 +42,19 @@ test('a block called «json» is known by its fields, and other data stays code'
   assert.equal(blockKind('js', '{"a":"b","testo":"c"}'), 'js')
   assert.equal(blockKind(undefined, 'x'), undefined)
 })
+
+test('a drawn block written as the call of a tool is drawn, any other JSON is left alone', () => {
+  const written = (value: unknown) => `Ecco:\n\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\`\n\nFatto.`
+  const data = { righe: [{ voce: 'Pane', importo: 3.2, categoria: 'Alimenti' }] }
+  assert.equal(
+    openBlocks(written({ name: 'spese', arguments: data })),
+    `Ecco:\n\n\`\`\`spese\n${JSON.stringify(data)}\n\`\`\`\n\nFatto.`
+  )
+  for (const other of [
+    { name: 'Anna', arguments: data },
+    { name: 'spese' },
+    { name: 'spese', arguments: data, id: 1 },
+    [1]
+  ])
+    assert.equal(openBlocks(written(other)), written(other))
+})

@@ -92,3 +92,27 @@ test('hours are read in their spans and halves too', () => {
   assert.deepEqual(stepTimes('In frigo mezza ora'), [30])
   assert.deepEqual(stepTimes('Forno per mezzora'), [30])
 })
+
+test('a step can carry its minutes apart, and says them once', () => {
+  const read = parseRecipe(
+    JSON.stringify({
+      ingredienti: ['400 g di spaghetti'],
+      passi: [
+        { testo: 'Sbatti le uova', minuti: 2 },
+        { testo: 'Rosola il guanciale', minuti: 8 },
+        { testo: 'Lessa la pasta 10 minuti.', minuti: 10 },
+        { testo: 'Lascia riposare.', minuti: '5' },
+        { testo: '', minuti: 3 },
+        'Servi'
+      ]
+    })
+  )
+  assert.deepEqual(read?.steps, [
+    'Sbatti le uova',
+    'Rosola il guanciale (8 min)',
+    'Lessa la pasta 10 minuti.',
+    'Lascia riposare (5 min).',
+    'Servi'
+  ])
+  assert.deepEqual(read?.steps.map(stepTimes), [[], [8], [10], [5], []])
+})

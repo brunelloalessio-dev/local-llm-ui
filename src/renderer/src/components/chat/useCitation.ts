@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLatest } from '../../app/useLatest'
 import { attachmentsOf } from '../../../../shared/attachments'
-import { documentAtPage } from '../../../../shared/documentCitations'
+import { documentAtPage, pdfAtPage } from '../../../../shared/documentCitations'
 import type { UiMessage } from '../../../../shared/types'
 import type { AttachmentPlace } from '../viewer/DocumentViewer'
 import { useOpenChat } from './conversation'
@@ -14,26 +14,25 @@ export type CitedPlace =
   { kind: 'attachment'; place: AttachmentPlace } | { kind: 'project'; place: ProjectDocumentPlace }
 
 /**
- * The last PDF attached at or before an answer, still on this computer.
+ * The PDFs attached at or before an answer, still on this computer.
  *
  * @param messages - the chat
  * @param end - where the answer is, or -1 when it is not found
- * @returns the PDF, or null when there is none
+ * @returns the PDFs, those of the latest message first
  */
-function lastPdf(messages: UiMessage[], end: number): Omit<AttachmentPlace, 'page'> | null {
-  if (!window.lume.originals) return null
-  for (let at = end < 0 ? messages.length - 1 : end; at >= 0; at--) {
-    const message = messages[at]
-    if (message.role !== 'user') continue
-    const index = attachmentsOf(message).findIndex((doc) => /\.pdf$/i.test(doc.nome) && doc.originalPath)
-    if (index >= 0) return { messageId: message.id, index, doc: attachmentsOf(message)[index] }
-  }
-  return null
+function attachedPdfs(messages: UiMessage[], end: number): Omit<AttachmentPlace, 'page'>[] {
+  if (!window.lume.originals) return []
+  return messages
+    .slice(0, end < 0 ? messages.length : end + 1)
+    .reverse()
+    .filter((message) => message.role === 'user')
+    .flatMap((message) => attachmentsOf(message).map((doc, index) => ({ messageId: message.id, index, doc })))
+    .filter(({ doc }) => /\.pdf$/i.test(doc.nome) && doc.originalPath)
 }
 
 /**
  * Finds what an answer cites at a page: first a project document its search found at that page, then
- * the last PDF attached at or before it. Project documents open only in the window, where their text is.
+ * the PDF attached at or before it that says what the answer says. Project documents open only in the window, where their text is.
  *
  * @param messageId - the answer
  * @returns `open`, to show the document at a page, or null when there is nothing to open; and what is shown
@@ -43,7 +42,7 @@ export function useCitation(messageId: string) {
   const [opened, setOpened] = useState<CitedPlace | null>(null)
   const messages = conversation?.messages
   const end = messages ? messages.findIndex((message) => message.id === messageId) : -1
-  const pdf = messages ? lastPdf(messages, end) : null
+  const pdfs = messages ? attachedPdfs(messages, end) : []
   const traces = end >= 0 ? messages?.[end].traces : undefined
   const projectId = window.lume.projectDocs ? conversation?.quadernoId : undefined
   const searched = Boolean(projectId && traces?.some((trace) => trace.pages?.length))
@@ -52,11 +51,15 @@ export function useCitation(messageId: string) {
   const open = (page: number) => {
     const name = projectId ? documentAtPage(traces, page) : null
     if (projectId && name) setOpened({ kind: 'project', place: { projectId, name, page } })
-    else if (pdf) setOpened({ kind: 'attachment', place: { ...pdf, page } })
+    else if (pdfs.length) {
+      const texts = pdfs.map(({ doc }) => ({ name: doc.nome, text: doc.testo }))
+      const pdf = pdfs[pdfAtPage(texts, page, messages?.[end]?.content ?? '')]
+      setOpened({ kind: 'attachment', place: { ...pdf, page } })
+    }
   }
   // ! Always the same function: a new one at every render draws the answer again from nothing, and what is being
   // written in a card of it (a contact to correct) would be lost.
   const latest = useLatest(open)
   const stable = useCallback((page: number) => latest.current(page), [latest])
-  return { open: pdf || searched ? stable : null, opened, close: () => setOpened(null) }
+  return { open: pdfs.length || searched ? stable : null, opened, close: () => setOpened(null) }
 }

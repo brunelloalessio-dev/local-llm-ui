@@ -4,6 +4,7 @@
  * at that page, in the window only. Logic only, with no Electron and no DOM.
  */
 import { DOCUMENT_NAME_MAX, DOCUMENT_SEARCH_RESULTS } from './limits'
+import { fold } from './memorySearch'
 import type { DocumentHit } from './projectDocuments'
 import { isObject, oneLine } from './validate'
 
@@ -86,4 +87,33 @@ export function textPages(text: string): TextPage[] {
   const rest = text.slice(start).trim()
   if (rest) out.push({ page, text: rest })
   return out
+}
+
+/** What a figure in common is worth, in words: «250» says more about a page than «euro». */
+const FIGURE_WEIGHT = 3
+/** What the name of the file beside the citation is worth: more than most words in common. */
+const NAME_WEIGHT = 8
+
+/**
+ * Which of the attached PDFs a «[pagina N]» of an answer comes from: the one whose page N shares the most words and
+ * figures with the lines that cite it, or whose name is written there. The marks do not say the document.
+ *
+ * @param pdfs - name and text of each PDF, the most likely first
+ * @param page - the page cited
+ * @param answer - the whole answer
+ * @returns the place of the PDF in the list; the first one when nothing tells them apart
+ */
+export function pdfAtPage(pdfs: { name: string; text: string }[], page: number, answer: string): number {
+  if (pdfs.length < 2) return 0
+  const lines = answer.split('\n').filter((line) => line.includes(`[pagina ${page}]`))
+  const cited = fold((lines.length ? lines.join('\n') : answer).replace(/\[pagina \d+\]/g, ' '))
+  const words = new Set(cited.match(/\p{L}{4,}|\d[\d.,]*\d|\d/gu) ?? [])
+  const scores = pdfs.map((pdf) => {
+    const text = textPages(pdf.text).find((item) => item.page === page)?.text
+    if (text === undefined) return -1
+    const held = new Set(fold(text).match(/\p{L}{4,}|\d[\d.,]*\d|\d/gu) ?? [])
+    const named = cited.includes(fold(pdf.name).replace(/\.pdf$/, '')) ? NAME_WEIGHT : 0
+    return [...words].reduce((sum, word) => sum + (held.has(word) ? (/^\d/.test(word) ? FIGURE_WEIGHT : 1) : 0), named)
+  })
+  return scores.indexOf(Math.max(...scores))
 }

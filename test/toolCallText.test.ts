@@ -38,3 +38,16 @@ test('a tool that was not offered, or a plain object, is not a call', () => {
   assert.equal(toolCallsFromText('```json\n{rotto\n```', offered), null)
   assert.equal(toolCallsFromText('', offered), null)
 })
+
+test('a block named after the tool, with only its arguments inside, is a call', () => {
+  const offered = ['confronta_fogli', 'calcola']
+  const written = '```confronta_fogli {"prima": "a.xlsx", "dopo": "b.xlsx"}```'
+  const call = { function: { name: 'confronta_fogli', arguments: { prima: 'a.xlsx', dopo: 'b.xlsx' } } }
+  assert.deepEqual(toolCallsFromText(written, offered), [call])
+  assert.deepEqual(toolCallsFromText('```confronta_fogli\n{"prima": "a.xlsx", "dopo": "b.xlsx"}\n```', offered), [call])
+  // A tool that was not offered, a block Fioca draws, or words around it: the answer stays an answer.
+  assert.equal(toolCallsFromText(written, ['calcola']), null)
+  assert.equal(toolCallsFromText('```grafico\n{"tipo":"barre","dati":[]}\n```', offered), null)
+  assert.equal(toolCallsFromText(`Ecco: ${written}`, offered), null)
+  assert.equal(toolCallsFromText('```calcola\n2+2\n```', offered), null)
+})

@@ -17,9 +17,27 @@ const linesOf = (value: unknown): string[] =>
     .slice(0, RECIPE_LINES_MAX)
 
 /**
+ * A step as one line, with its minutes at the end when the text does not say them. ! Asked to write them in the text,
+ * gemma4 forgets them, and no timer could start; in a field of their own it writes them (22/12/2026).
+ *
+ * @param step - a text, or `{testo, minuti}`
+ * @returns the line, or the value as it is when it is not such an object
+ * @example stepLine({ testo: 'Rosola il guanciale', minuti: 8 }) // 'Rosola il guanciale (8 min)'
+ */
+function stepLine(step: unknown): unknown {
+  if (!isObject(step)) return step
+  const text = oneLine(step.testo, RECIPE_LINE_MAX)
+  const minutes = Math.round(Number(step.minuti))
+  // Under three it is the work itself («mix, 2 minutes»), and a timer for it would only be in the way.
+  if (!text || !(minutes >= 3 && minutes <= TIMER_MAX_MINUTES) || stepTimes(text).length) return text
+  const [, words, end] = /^(.*?)([.!]?)$/.exec(text)!
+  return `${words} (${minutes} min)${end}`
+}
+
+/**
  * Reads a «ricetta» block.
  *
- * @param source - the JSON the model wrote: `{"titolo", "persone", "ingredienti": [], "passi": []}`
+ * @param source - the JSON the model wrote: `{"titolo", "persone", "ingredienti": [], "passi": []}`, a step being a text or `{"testo", "minuti"}`
  * @returns the recipe, or null when it has no ingredients
  */
 export function parseRecipe(source: string): Recipe | null {
@@ -38,7 +56,7 @@ export function parseRecipe(source: string): Recipe | null {
     title: oneLine(parsed.titolo, RECIPE_LINE_MAX),
     people: people >= 1 && people <= RECIPE_PEOPLE_MAX ? people : null,
     ingredients,
-    steps: linesOf(parsed.passi)
+    steps: linesOf(Array.isArray(parsed.passi) ? parsed.passi.map(stepLine) : [])
   }
 }
 

@@ -195,3 +195,19 @@ test('«foto_in_pdf» takes the photos alone, even with a PDF in the chat', asyn
   await runPdfCall(call({ operazione: 'foto_in_pdf' }), none)
   assert.match(said(none.conversation), /nessuna foto/)
 })
+
+test('page numbers asked for photos alone make the PDF of all of them, with the numbers on', async () => {
+  const context = await chat('p12')
+  Object.assign(context.conversation.messages[0], { documenti: undefined, images: [DOT, DOT] })
+  await runPdfCall(call({ operazione: 'numera', file: ['foto 1'], pagine: '1' }), context)
+  assert.equal(context.draft.pdf?.operation, 'numera')
+  assert.equal(context.draft.pdf?.pages.length, 2)
+  // With a PDF in the chat it is the PDF that is numbered.
+  const paper = await chat('p13')
+  Object.assign(paper.conversation.messages[0], { images: [DOT] })
+  await runPdfCall(call({ operazione: 'numera', file: ['contratto.pdf'] }), paper)
+  assert.deepEqual(
+    paper.draft.pdf?.sources.map((source) => source.name),
+    ['contratto.pdf']
+  )
+})
