@@ -174,3 +174,31 @@
   height: 0.25rem;
   background: rgb(var(--ink) / 0.2);
 }
+
+/* The message box measures itself: beside another chat it is narrow even in a wide window, and there the
+   switches lose their words so that everything stays on one line. */
+.composer-box {
+  container: composer / inline-size;
+}
+@container composer (max-width: 639px) {
+  /* * Two classes: the "inline" and "auto width" of a wide window come later in the file. */
+  .composer-box .composer-word {
+    display: none;
+  }
+  .composer-box .composer-switch {
+    width: 2.25rem;
+    padding-inline: 0;
+  }
+}
+@container composer (min-width: 400px) and (max-width: 519px) {
+  .composer-box .composer-arrow {
+    display: none;
+  }
+  .composer-box .composer-row,
+  .composer-box .composer-actions {
+    flex-wrap: nowrap;
+  }
+  .composer-box .composer-actions {
+    flex-shrink: 0;
+  }
+}

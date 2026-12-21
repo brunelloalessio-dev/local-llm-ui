@@ -636,3 +636,5 @@ export const PDF_WORK_MEMORY_MB = 768
 export const SLIDES_MAX = 30
 export const SLIDE_POINTS_MAX = 10
 export const SLIDE_TEXT_MAX = 300
+/** Days the hint about the Home Screen stays away once closed. */
+export const HOME_HINT_DAYS = 30

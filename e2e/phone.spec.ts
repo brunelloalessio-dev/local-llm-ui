@@ -88,3 +88,25 @@ test('on the phone one button opens the switches, and they show what is on', asy
     await browser.close()
   }
 })
+
+test('the hint about the Home Screen closes with its cross and comes back a month later', async ({ fioca }) => {
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    await phone.goto(fioca.address)
+    const hint = phone.getByText('I tasti di Safari spariscono')
+    await expect(hint).toBeVisible()
+    await phone.getByRole('button', { name: 'Chiudi l’avviso' }).tap()
+    await expect(hint).toHaveCount(0)
+    await phone.reload()
+    await expect(phone.locator('#messaggio')).toBeEnabled()
+    await expect(hint).toHaveCount(0)
+
+    await phone.evaluate((past) => localStorage.setItem('lume-home-hint', String(past)), Date.now() - 31 * 86_400_000)
+    await phone.reload()
+    await expect(hint).toBeVisible()
+  } finally {
+    await browser.close()
+  }
+})

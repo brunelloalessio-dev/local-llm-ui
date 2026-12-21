@@ -10,7 +10,7 @@ export function ChoiceLabel({ children }: { children: string }) {
   return (
     <>
       <span className="truncate">{children}</span>
-      <ChevronDown size={12} className="shrink-0 text-white" />
+      <ChevronDown size={12} className="composer-arrow shrink-0 text-white" />
     </>
   )
 }

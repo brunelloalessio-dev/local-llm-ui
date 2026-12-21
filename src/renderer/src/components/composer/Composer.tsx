@@ -58,7 +58,7 @@ export function Composer() {
     <MeetingContext.Provider value={meeting}>
       <div
         lang={language}
-        className="relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
+        className="composer-box relative border-t border-white/10 bg-raised px-2 pb-2 pt-1 md:rounded-[28px] md:border md:bg-raised md:shadow-[0_16px_60px_rgba(0,0,0,0.4)]"
       >
         <MeetingBar />
         <AttachedPhoto />
@@ -89,16 +89,16 @@ export function Composer() {
         <MessageInput onSubmit={queued.send} onProblem={setProblem} />
         <PromptFieldsSheet />
         {/* * It wraps when a panel beside the chat leaves it narrow, instead of piling the choices up. */}
-        <div className="flex flex-wrap items-center gap-1 md:px-1">
+        <div className="composer-row flex flex-wrap items-center gap-1 md:px-1">
           <AttachMenu onProblem={setProblem} />
-          <div className="hidden md:block">
+          <div className="hidden min-w-0 md:block">
             <ChoicePair />
           </div>
           <div className="flex min-w-0 flex-1 md:hidden">
             <PhoneControls />
           </div>
           {/* * On a wide screen the flags and buttons move as one block, so a wrap keeps them on the right. */}
-          <div className="contents md:ml-auto md:flex md:flex-wrap md:items-center md:justify-end md:gap-1">
+          <div className="composer-actions contents md:ml-auto md:flex md:flex-wrap md:items-center md:justify-end md:gap-1">
             <div className="hidden md:contents">
               <AnswerFlags />
             </div>

@@ -54,6 +54,7 @@ export const chat: typeof model = {
     'Tell me in two sentences what you can do'
   ],
   homeScreen: 'Safari’s buttons disappear if you open Fioca from its Home Screen icon. Share, then Add to Home Screen.',
+  homeScreenClose: 'Close this hint',
   fixIt: 'Fix it',
   modelNotOnServer: (model) => `The model “${model}” is not listed on this server.`,
   modelNotInstalled: (model) => `The model “${model}” is not installed.`,

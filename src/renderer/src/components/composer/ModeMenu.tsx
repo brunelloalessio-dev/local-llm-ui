@@ -19,7 +19,7 @@ export function ModeMenu() {
   const mode = conversation?.mode ?? 'chat'
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger disabled={busy} aria-label={labels.modalita} className={CHOICE_TRIGGER}>
+      <DropdownMenu.Trigger disabled={busy} aria-label={labels.modalita} className={`${CHOICE_TRIGGER} shrink-0`}>
         <ChoiceLabel>{labels.modi[mode].corto}</ChoiceLabel>
       </DropdownMenu.Trigger>
       <ChoiceList title={labels.modalita}>

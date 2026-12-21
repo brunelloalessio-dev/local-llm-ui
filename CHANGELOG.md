@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscita
+
+- **Due chat affiancate:** il campo del messaggio sta su una riga sola. Se lo spazio è poco, Web, Ragiona e Piano mostrano solo l'icona, e il nome compare passandoci sopra.
+- **Telefono, avviso di Safari:** la riga «I tasti di Safari spariscono…» ha una croce. Chiusa, torna dopo un mese.
+
 ## 2.33.1 — 2026-12-22
 
 - **Presentazioni in Keynote:** le diapositive salvate da Fioca si aprivano vuote. Ora ci sono titoli e punti. Quelle salvate con la 2.33.0 vanno salvate di nuovo dalla chat.

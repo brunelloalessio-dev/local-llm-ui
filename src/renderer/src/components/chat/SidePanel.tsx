@@ -21,7 +21,7 @@ export function SidePanel() {
   return (
     <aside
       aria-label={side.kind === 'beside' ? words.besidePanel.region(side.chat.title) : words.sidePanel.title}
-      className="flex min-h-0 w-[26rem] shrink-0 flex-col border-l border-white/10 bg-raised"
+      className="flex min-h-0 w-[min(26rem,32vw)] shrink-0 flex-col border-l border-white/10 bg-raised"
     >
       <SideChatBody />
     </aside>

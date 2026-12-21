@@ -10,7 +10,7 @@ import { ModeMenu } from './ModeMenu'
  */
 export function ChoicePair() {
   return (
-    <div className="flex h-9 w-fit min-w-0 items-center rounded-full bg-white/[0.05]">
+    <div className="flex h-9 w-fit min-w-0 max-w-full items-center rounded-full bg-white/[0.05]">
       <ModeMenu />
       <span className="h-4 w-px shrink-0 bg-white/10" aria-hidden="true" />
       <ModelMenu />

@@ -175,3 +175,31 @@ test('a chat dragged to the right edge, or clicked with the command key, opens t
     .click({ modifiers: ['ControlOrMeta'] })
   await expect(window.getByRole('complementary', { name: 'Chat a lato: Conti' })).toBeVisible()
 })
+
+test('with two chats side by side the message box keeps its buttons on one line, and the tooltip says their name', async ({
+  fioca
+}) => {
+  const { window } = fioca
+  await window.setViewportSize({ width: 1100, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  const web = window.getByRole('button', { name: 'Ricerca web' })
+  await expect(web).toHaveText('Web')
+  await expect(web.getByText('Web')).toBeVisible()
+  const row = window.getByRole('listitem').filter({ hasText: 'L’orto' }).first()
+  await row.hover()
+  await row.getByRole('button', { name: 'Azioni conversazione' }).click()
+  await window.getByRole('menuitem', { name: 'Apri a lato' }).click()
+  await expect(window.getByRole('complementary', { name: 'Chat a lato: L’orto' })).toBeVisible()
+
+  await expect(web.getByText('Web')).toBeHidden()
+  const middle = async (name: string) => {
+    const box = (await window.getByRole('button', { name, exact: true }).first().boundingBox())!
+    return Math.round(box.y + box.height / 2)
+  }
+  const send = await middle('Invia')
+  for (const name of ['Allega', 'Modalità', 'Ricerca web', 'Ragionamento', 'Piano prima'])
+    expect(Math.abs((await middle(name)) - send), name).toBeLessThanOrEqual(1)
+  await web.hover()
+  await expect(window.getByRole('tooltip')).toContainText('Ricerca web')
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/beside-one-line.png` })
+})

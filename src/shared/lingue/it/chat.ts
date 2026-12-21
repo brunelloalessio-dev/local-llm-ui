@@ -62,6 +62,7 @@ export const chat = {
     'Spiegami in due frasi cosa sai fare'
   ],
   homeScreen: 'I tasti di Safari spariscono se apri Fioca dall’icona sulla Home. Condividi, poi Aggiungi a Home.',
+  homeScreenClose: 'Chiudi l’avviso',
   fixIt: 'Sistemalo',
   modelNotOnServer: (model: string) => `Il modello «${model}» non risulta su questo server.`,
   modelNotInstalled: (model: string) => `Il modello «${model}» non è installato.`,

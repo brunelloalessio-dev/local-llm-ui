@@ -11,6 +11,6 @@ export function flagLook(pressed: boolean, iconOnly = false) {
   return {
     type: 'button' as const,
     'aria-pressed': pressed,
-    className: `flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm disabled:opacity-50 ${iconOnly ? '' : 'md:w-auto md:px-3'} ${colours}`
+    className: `composer-switch flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm disabled:opacity-50 ${iconOnly ? '' : 'md:w-auto md:px-3'} ${colours}`
   }
 }
