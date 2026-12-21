@@ -1,8 +1,10 @@
+import { useContext } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { ChevronDown, Table2 } from 'lucide-react'
 import type { Attachment } from '../../../../shared/types'
 import { attachedSheets, type AttachedSheet } from '../../../../shared/sheetOpen'
 import { useLanguage } from '../../language'
+import { OpenChatContext } from '../chat/conversation'
 import { openSheet } from '../sheet/sheetStore'
 
 /**
@@ -14,13 +16,14 @@ import { openSheet } from '../sheet/sheetStore'
  */
 export function OpenAsSheet({ doc, onOpen }: { doc: Attachment; onOpen: () => void }) {
   const label = useLanguage().testi.chat.sheet.openFile
+  const chatId = useContext(OpenChatContext)?.conversation?.id
   const sheets = attachedSheets(doc)
   if (!sheets.length) return null
 
   /** Opens one of the sheets. */
   const open = (sheet: AttachedSheet) => {
     onOpen()
-    openSheet(sheet.name, sheet.rows, { cut: doc.tagliato === true, formulas: !/\.csv$/i.test(doc.nome) })
+    openSheet(sheet.name, sheet.rows, { cut: doc.tagliato === true, formulas: !/\.csv$/i.test(doc.nome), chatId })
   }
 
   if (sheets.length === 1)

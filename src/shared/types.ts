@@ -4,6 +4,8 @@ import type { ConversationPatch } from './conversationPatch'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
+import type { KeptThing } from './kept'
+import type { KeptApi } from './keptApi'
 import type { CodingApi } from './codingApi'
 import type { ProjectDocumentsApi } from './projectDocuments'
 import type { WeekAnswer } from './week'
@@ -143,6 +145,8 @@ export type PersistedState = {
   trash?: TrashedChat[]
   /** Lists to tick (shopping, things to do). Missing: none. */
   lists?: TickList[]
+  /** Sheets, tables and charts kept by hand. Missing: none. */
+  kept?: KeptThing[]
   /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InProgress | null
 }
@@ -251,6 +255,8 @@ export type BackupFile = {
   conversations: Conversation[]
   /** The lists to tick. Missing in copies made before they existed: then the lists of now stay. */
   lists?: TickList[]
+  /** The collection of sheets, tables and charts, with the same rule. */
+  kept?: KeptThing[]
 }
 
 /** Result of restoring a backup. */
@@ -313,6 +319,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | 'talk-stop' | `a
  * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = CardApi &
+  KeptApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */
   {

@@ -13,6 +13,7 @@ import {
 import { join } from 'path'
 import { normalizeAutomations } from '../../shared/automations'
 import { normalizePrompts } from '../../shared/prompts'
+import { readKept } from '../../shared/kept'
 import { readTickLists } from '../../shared/tickList'
 import type { PersistedState, Settings } from '../../shared/types'
 import type { TrashedChat } from '../../shared/trash'
@@ -314,6 +315,7 @@ function stateFrom(value: unknown): PersistedState | null {
       digest: parsed.digest,
       ...(parsed.prompts === undefined ? {} : { prompts: normalizePrompts(parsed.prompts) }),
       ...(parsed.lists === undefined ? {} : { lists: readTickLists(parsed.lists) }),
+      ...(parsed.kept === undefined ? {} : { kept: readKept(parsed.kept) }),
       ...(parsed.daScegliere === true ? { daScegliere: true } : {}),
       ...(Array.isArray(parsed.trash) ? { trash: parsed.trash.filter(isTrashed) } : {})
     }

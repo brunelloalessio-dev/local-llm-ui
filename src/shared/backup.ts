@@ -20,6 +20,7 @@ import {
 } from './limits'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
 import { choiceFrom } from './choiceQuestion'
+import { readKept } from './kept'
 import { listProposalFrom, readTickLists } from './tickList'
 import { studyDueFrom } from './studyReview'
 import { boundedText, cutText, isObject } from './validate'
@@ -225,6 +226,7 @@ export function readBackup(
     quadernoId?: unknown
     conversations?: unknown
     lists?: unknown
+    kept?: unknown
   }
   if (body.lume !== 1 || !Array.isArray(body.conversations)) {
     return { ok: false, errore: texts.notABackup }
@@ -241,7 +243,8 @@ export function readBackup(
       quaderni: notebooks.quaderni,
       quadernoId: notebooks.quadernoId,
       conversations,
-      ...(body.lists === undefined ? {} : { lists: readTickLists(body.lists) })
+      ...(body.lists === undefined ? {} : { lists: readTickLists(body.lists) }),
+      ...(body.kept === undefined ? {} : { kept: readKept(body.kept) })
     }
   }
 }

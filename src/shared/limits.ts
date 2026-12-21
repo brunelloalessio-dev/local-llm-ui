@@ -506,6 +506,14 @@ export const TICK_ITEM_MAX = 200
 export const TICK_LIST_NAME_MAX = 60
 export const TICK_PROPOSAL_MAX = 20
 
+/** The collection of kept sheets, tables and charts: how many, how long a name, and the characters of each. */
+export const KEPT_MAX = 200
+export const KEPT_NAME_MAX = 80
+export const KEPT_CHARS_MAX = 400_000
+export const CHART_SOURCE_MAX = 20_000
+/** Bytes of a request that carries a sheet: its characters can take more than one each, plus the commas. */
+export const KEPT_BODY_MAX = 2_000_000
+
 /** The most changes between two spreadsheets written in the table; the rest is only counted. */
 export const SHEET_DIFF_MAX = 60
 

@@ -1,8 +1,10 @@
+import { useContext } from 'react'
 import { Download } from 'lucide-react'
 import type { Expenses } from '../../../../shared/expenses'
 import { centsText } from '../../../../shared/expenses'
 import { expensesWorkbook } from '../../../../shared/office/expensesWorkbook'
 import { tableCsv } from '../../../../shared/tableCopy'
+import { OpenChatContext } from './conversation'
 import { openSheet } from '../sheet/sheetStore'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
@@ -28,6 +30,7 @@ export function ExpensesDownload({ table }: { table: Expenses }) {
   const { lingua, testi } = useLanguage()
   const labels = testi.chat
   const { open, setOpen, box } = usePopover()
+  const chatId = useContext(OpenChatContext)?.conversation?.id
   // ! Text read from a document must not run as a formula once opened in a spreadsheet.
   const safe = (text: string) => (/^[=+\-@]/.test(text) ? `'${text}` : text)
   /** The table as a CSV file, with the separator of the language. */
@@ -48,10 +51,14 @@ export function ExpensesDownload({ table }: { table: Expenses }) {
     )
   /** The table as a sheet on the whole screen, to add formulas next to it. */
   const sheet = () =>
-    openSheet(labels.expensesSheetName, [
-      ['Data', 'Voce', 'Categoria', 'Importo'],
-      ...table.rows.map((row) => [row.date, safe(row.what), safe(row.category), centsText(row.cents)])
-    ])
+    openSheet(
+      labels.expensesSheetName,
+      [
+        ['Data', 'Voce', 'Categoria', 'Importo'],
+        ...table.rows.map((row) => [row.date, safe(row.what), safe(row.category), centsText(row.cents)])
+      ],
+      { chatId }
+    )
   const items: [string, () => void][] = [
     [labels.expensesCsv, csv],
     [labels.expensesExcel, excel],

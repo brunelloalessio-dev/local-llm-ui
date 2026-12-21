@@ -1,4 +1,5 @@
 import { Suspense, useState } from 'react'
+import { Check } from 'lucide-react'
 import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
 import { cellResult } from '../../../../shared/sheetFormula'
 import { tableClipboard } from '../../../../shared/tableCopy'
@@ -7,10 +8,11 @@ import { Modal } from '../common/Modal'
 import { copyText } from '../chat/share'
 import { LazySheetGrid } from './LazySheetGrid'
 import type { OpenSheet } from './sheetStore'
+import { useKeptSheet } from './useKeptSheet'
 
 /**
  * The sheet on the whole screen: its name with «Download .xlsx», «Copy» and «Close», the bar with the formula
- * of the chosen cell, and the grid. Changes live only here.
+ * of the chosen cell, and the grid. Changes live only here, until «Keep» puts it in the collection.
  *
  * ! The class sheet-panel tells the chat that a sheet is open, so its find shortcut stays off.
  *
@@ -24,6 +26,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
   const [grid, setGrid] = useState(sheet.grid)
   const [chosen, setChosen] = useState<{ row: number; column: number } | null>(null)
   const [copied, setCopied] = useState(false)
+  const keeping = useKeptSheet(sheet, grid)
   const raw = chosen ? (grid[chosen.row]?.[chosen.column] ?? '') : ''
 
   /** Writes one cell, from the formula bar. */
@@ -72,6 +75,17 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
       <div className="sheet-panel app-no-drag fixed inset-0 z-50 flex flex-col bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex flex-wrap items-center gap-2 px-4 pb-2 pt-10 md:pt-4">
           <h2 className="min-w-0 flex-1 truncate text-ui font-semibold">{sheet.name}</h2>
+          {keeping.kept ? (
+            <span className="flex items-center gap-1.5 text-sm" role="status">
+              <Check size={14} aria-hidden="true" />
+              <span className="sr-only">{testi.kept.sheetKept}</span>
+              <span aria-hidden="true">{testi.kept.sheetDone}</span>
+            </span>
+          ) : (
+            <button type="button" onClick={() => void keeping.keep()} className="btn btn-solid">
+              {testi.kept.keep}
+            </button>
+          )}
           <button type="button" onClick={download} className="btn btn-outline">
             {words.download}
           </button>
@@ -100,9 +114,10 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
           </Suspense>
         </div>
         <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">
+          {keeping.problem && <span className="text-red-300">{keeping.problem} </span>}
           {sheet.rows !== undefined && <span className="text-amber-100/80">{words.cut(sheet.rows)} </span>}
           {sheet.file && `${words.fromFile} `}
-          {words.note}
+          {keeping.kept ? testi.kept.sheetKept : words.note}
         </p>
       </div>
     </Modal>

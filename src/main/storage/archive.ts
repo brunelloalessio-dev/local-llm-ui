@@ -73,7 +73,8 @@ export function exportArchive(): BackupFile {
     quadernoId: data.settings.quadernoId,
     conversations: data.conversations.filter((chat) => !chat.temporary),
     // Always, even empty: restoring a copy made with no lists then empties them, as the copy was.
-    lists: data.lists ?? []
+    lists: data.lists ?? [],
+    kept: data.kept ?? []
   }
   // ! Where the files were stays on this computer: a copy goes around, and restoring it drops the paths anyway.
   return JSON.parse(JSON.stringify(file, (key, value) => (key === 'originalPath' ? undefined : value))) as BackupFile
@@ -188,6 +189,7 @@ export function importArchive(
   data.conversations = backup.file.conversations
   // A copy older than the lists has none: the lists of now stay.
   if (backup.file.lists) data.lists = backup.file.lists
+  if (backup.file.kept) data.kept = backup.file.kept
   data.activeId = sortedConversations()[0]?.id ?? null
   // Chats older than the retention period do not come back: the user has to be told.
   const countNonEmpty = () => data.conversations.filter((conversation) => conversation.messages.length > 0).length

@@ -1,9 +1,11 @@
 import { Search, X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useContext, useRef, useState, type ReactNode } from 'react'
 import { TABLE_FILTER_ROWS_MIN } from '../../../../shared/limits'
 import { tableClipboard, tableCsv } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { KeepTable } from '../kept/KeepTable'
+import { OpenChatContext } from './conversation'
 import { copyText } from './share'
 import { openSheet } from '../sheet/sheetStore'
 import { SortableTable } from './SortableTable'
@@ -26,6 +28,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
   const { testi, lingua } = useLanguage()
   const labels = testi.chat
   const parts = tableParts(children)
+  const chatId = useContext(OpenChatContext)?.conversation?.id
   const view = useTableView(parts?.head ?? [], parts?.rows ?? [])
   const sortable = !streaming && parts !== null && parts.rows.length > 1
   const filterable = sortable && parts.rows.length >= TABLE_FILTER_ROWS_MIN
@@ -72,7 +75,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
           {sortable && (
             <button
               type="button"
-              onClick={() => openSheet(labels.sheet.name, cells())}
+              onClick={() => openSheet(labels.sheet.name, cells(), { chatId, generic: true })}
               className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
             >
               {labels.sheet.open}
@@ -92,6 +95,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
           >
             {copied ? labels.copied : labels.copy}
           </button>
+          {parts && <KeepTable cells={cells} />}
         </span>
       </div>
       <div className="overflow-x-auto">

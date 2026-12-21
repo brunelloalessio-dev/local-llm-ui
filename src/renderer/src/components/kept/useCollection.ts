@@ -1,0 +1,58 @@
+// The collection as the sheet shows it: read when it opens, and again when a sheet opened from it is closed.
+import { useEffect, useState } from 'react'
+import type { KeptEntry, KeptThing } from '../../../../shared/kept'
+import { useLanguage } from '../../language'
+import { openKeptSheet, useOpenSheet } from '../sheet/sheetStore'
+
+/**
+ * Reads the collection and changes it.
+ *
+ * @returns the list (null while it is read), what went wrong, the table or chart on screen, and what can be done
+ */
+export function useCollection() {
+  const words = useLanguage().testi.kept
+  const [entries, setEntries] = useState<KeptEntry[] | null>(null)
+  const [problem, setProblem] = useState('')
+  const [shown, setShown] = useState<KeptThing | null>(null)
+  const sheetOpen = useOpenSheet() !== null
+
+  useEffect(() => {
+    if (sheetOpen) return
+    let gone = false
+    window.lume.leggiRaccolta().then(
+      (list) => !gone && setEntries(list),
+      () => !gone && setProblem(words.failed)
+    )
+    return () => {
+      gone = true
+    }
+  }, [sheetOpen, words])
+
+  /** Runs a change that gives the new list back. */
+  const change = (call: Promise<KeptEntry[]>) =>
+    call.then(
+      (list) => {
+        setProblem('')
+        setEntries(list)
+      },
+      () => setProblem(words.failed)
+    )
+
+  return {
+    entries,
+    problem,
+    shown,
+    close: () => setShown(null),
+    rename: (id: string, name: string) => change(window.lume.rinominaTenuta(id, name)),
+    takeAway: (id: string) => change(window.lume.togliTenuta(id)),
+    /** Opens a sheet to write in it, or shows a table or a chart. */
+    open: async (id: string) => {
+      const thing = await window.lume.apriTenuta(id).catch(() => undefined)
+      setProblem(thing === undefined ? words.failed : thing ? '' : words.gone)
+      if (thing?.kind === 'sheet' && thing.grid) openKeptSheet(thing.id, thing.name, thing.grid)
+      else if (thing) setShown(thing)
+    }
+  }
+}
+
+export type Collection = ReturnType<typeof useCollection>

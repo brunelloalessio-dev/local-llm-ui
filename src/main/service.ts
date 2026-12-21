@@ -4,6 +4,7 @@ import { archiveOps } from './service/archiveOps'
 import { automationOps } from './service/automationOps'
 import { chatOps } from './service/chatOps'
 import { codingOps } from './service/codingOps'
+import { keptOps } from './service/keptOps'
 import { type Handler } from './service/common'
 import { settingsOps } from './service/settingsOps'
 
@@ -95,7 +96,8 @@ export function createService(afterSettings: () => void): Record<OperationName, 
     ...chatOps(),
     ...archiveOps(),
     ...automationOps(),
-    ...codingOps()
+    ...codingOps(),
+    ...keptOps()
   } as Record<OperationName, Handler>
   for (const name of MUTATING) operations[name] = notifying(operations[name])
   return operations

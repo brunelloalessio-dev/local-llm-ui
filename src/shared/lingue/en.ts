@@ -15,6 +15,7 @@ import { reorder } from './en/reorder'
 import { revision } from './en/revision'
 import { example } from './en/example'
 import { study } from './en/study'
+import { kept } from './en/kept'
 import { lists } from './en/lists'
 import { week } from './en/week'
 import { voice } from './en/voice'
@@ -76,6 +77,7 @@ export const en: Testi = {
   study,
   example,
   week,
+  kept,
   lists,
   voice,
   meeting,

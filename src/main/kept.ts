@@ -1,0 +1,83 @@
+/**
+ * The collection of sheets, tables and charts kept by hand, on disk with the chats (`dati.json`, so in the copies
+ * and encrypted with them). It is asked for when it is opened: the state sent to every screen does not carry it.
+ */
+import { randomUUID } from 'crypto'
+import { fitsKept, gridFrom, keptContent, type KeepProblem, type KeptEntry, type KeptThing } from '../shared/kept'
+import { KEPT_MAX, KEPT_NAME_MAX } from '../shared/limits'
+import { oneLine } from '../shared/validate'
+import { computerTexts } from './language'
+import { persist } from './storage/disk'
+import { data } from './storage/state'
+import { getConversation } from './store'
+
+const all = (): KeptThing[] => data.kept ?? []
+
+/** Saves the collection. */
+function setKept(kept: KeptThing[]): void {
+  data.kept = kept
+  persist()
+}
+
+/** @returns what is in the collection, last changed first, without the contents */
+export const keptEntries = (): KeptEntry[] =>
+  all()
+    .map(({ id, kind, name, at, chatId }) => {
+      const chat = chatId ? getConversation(chatId)?.title : undefined
+      return { id, kind, name, at, ...(chat ? { chat } : {}) }
+    })
+    // The last kept first also when two share the same moment.
+    .reverse()
+    .sort((a, b) => b.at - a.at)
+
+/** @param id - the thing, not trusted @returns it with its contents, or null */
+export const keptThing = (id: unknown): KeptThing | null => all().find((thing) => thing.id === id) ?? null
+
+/**
+ * Keeps something new.
+ *
+ * @param value - `kind`, `name`, `grid` or `chart`, and `chatId`, not trusted
+ * @returns the id it can be found by, or why it was not kept
+ */
+export function keepThing(value: Record<string, unknown>): { id: string } | { error: KeepProblem } {
+  const content = keptContent(value)
+  if ('error' in content) return content
+  if (all().length >= KEPT_MAX) return { error: 'full' }
+  const found = getConversation(oneLine(value.chatId, 80))
+  // ! A temporary chat leaves nothing behind: neither its title nor its id.
+  const chat = found && !found.temporary ? found : null
+  const name = oneLine(value.name, KEPT_NAME_MAX) || oneLine(chat?.title, KEPT_NAME_MAX)
+  const id = randomUUID()
+  const thing = {
+    id,
+    name: name || computerTexts().kept.nameless[content.kind],
+    at: Date.now(),
+    ...(chat ? { chatId: chat.id } : {}),
+    ...content
+  }
+  setKept([...all(), thing])
+  return { id }
+}
+
+/**
+ * Writes the cells of a kept sheet again, as they are changed.
+ *
+ * @param id - the sheet, not trusted
+ * @param cells - its cells, not trusted
+ * @returns false when it is gone, or the cells are not good
+ */
+export function saveKeptSheet(id: unknown, cells: unknown): boolean {
+  const grid = gridFrom(cells)
+  if (!grid || !fitsKept(grid) || keptThing(id)?.kind !== 'sheet') return false
+  setKept(all().map((thing) => (thing.id === id ? { ...thing, grid, at: Date.now() } : thing)))
+  return true
+}
+
+/** Gives a kept thing another name; an empty one changes nothing. */
+export function renameKept(id: unknown, value: unknown): void {
+  const name = oneLine(value, KEPT_NAME_MAX)
+  if (name) setKept(all().map((thing) => (thing.id === id ? { ...thing, name } : thing)))
+}
+
+/** Takes a thing out of the collection. */
+export const takeAwayKept = (id: unknown): void => setKept(all().filter((thing) => thing.id !== id))
