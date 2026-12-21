@@ -143,3 +143,41 @@ test('a name written without «.pdf» never lands on a file nobody was asked abo
   assert.equal(readFileSync(join(folder, 'copia.pdf'), 'utf8'), 'già qui')
   assert.equal(getConversation('p7')?.messages.at(-1)?.pdf?.savedAs, 'copia (2).pdf')
 })
+
+/** A dot of one pixel, as PNG: it is both a photo and a signature here. */
+const DOT =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwAEAQH/7yMK/gAAAABJRU5ErkJggg=='
+
+test('photos of the chat become the pages of a PDF', async () => {
+  const context = await chat('p8')
+  Object.assign(context.conversation.messages[0], { documenti: undefined, images: [DOT, DOT] })
+  assert.equal(everHadPdf(context.conversation), true)
+  await runPdfCall(call({ operazione: 'unisci' }), context)
+  assert.deepEqual(
+    context.draft.pdf?.sources.map((source) => [source.name, source.photo, source.index, source.pages]),
+    [
+      ['foto 1', 1, 0, 1],
+      ['foto 2', 2, 1, 1]
+    ]
+  )
+  saveConversation(context.conversation)
+  const target = join(folder, 'foto.pdf')
+  assert.deepEqual(await decidePdf('p8', 'p8-a', 'salva', {}, answering(target)), { ok: true })
+  assert.equal((await PDFDocument.load(readFileSync(target))).getPageCount(), 2)
+})
+
+test('the picture of the signature reaches the PDF and never the chat', async () => {
+  const context = await chat('p9')
+  await runPdfCall(call({ operazione: 'firma', file: 'contratto' }), context)
+  assert.match(said(context.conversation), /firma/)
+  saveConversation(context.conversation)
+  const target = join(folder, 'firmato.pdf')
+  const signature = { image: DOT, places: [{ place: 2, x: 0.5, y: 0.8, width: 0.3 }] }
+  const wrong = { ...signature, places: [{ ...signature.places[0], place: 3 }] }
+  assert.equal((await decidePdf('p9', 'p9-a', 'salva', { signature: wrong }, answering(target))).ok, false)
+  assert.equal(existsSync(target), false)
+  assert.deepEqual(await decidePdf('p9', 'p9-a', 'salva', { signature }, answering(target)), { ok: true })
+  assert.ok(!JSON.stringify(getConversation('p9')).includes('base64'))
+  const page = (await PDFDocument.load(readFileSync(target))).getPage(2)
+  assert.match(String(page.node.Resources()), /\/XObject <<\s*\/\w/)
+})

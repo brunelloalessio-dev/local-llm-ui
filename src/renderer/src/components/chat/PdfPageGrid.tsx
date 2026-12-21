@@ -19,7 +19,7 @@ export function PdfPageGrid() {
     <>
       <div className="mt-3 grid max-h-80 grid-cols-4 gap-1.5 overflow-y-auto p-px">
         {pages.map((item, place) => (
-          <PdfPageTile key={place} place={place} file={files?.[item.source] ?? null} />
+          <PdfPageTile key={place} place={place} art={files?.[item.source] ?? null} />
         ))}
       </div>
       {files?.includes(null) && <p className="mt-2 text-xs text-white/70">{words.noPreview}</p>}

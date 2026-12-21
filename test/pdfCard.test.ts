@@ -105,13 +105,33 @@ test('an unknown operation, or too many pages, is refused', () => {
 })
 
 test('files are found by name, without the extension or the capitals; with none named, the latest', () => {
-  const names = ['Contratto affitto.pdf', 'allegato.pdf', 'Allegato B.pdf']
+  const names = ['Contratto affitto.pdf', 'allegato.pdf', 'Allegato B.pdf'].map((name) => ({ name }))
   assert.deepEqual(pickSources(names, ['allegato'], 'estrai'), [1])
   assert.deepEqual(pickSources(names, ['contratto', 'Allegato B.pdf'], 'unisci'), [0, 2])
   assert.deepEqual(pickSources(names, [], 'estrai'), [2])
   assert.deepEqual(pickSources(names, [], 'unisci'), [0, 1, 2])
   assert.match(String(pickSources(names, ['fattura'], 'estrai')), /fattura.*Contratto affitto\.pdf/s)
   assert.match(String(pickSources([], [], 'estrai')), /nessun PDF/)
+})
+
+test('photos of the latest message join the PDFs, and an older photo only when it is named', () => {
+  const photo = (number: number, when: 'latest' | 'earlier') => ({ name: `foto ${number}`, photo: when })
+  const mixed = [photo(1, 'earlier'), { name: 'contratto.pdf' }, photo(2, 'latest'), photo(3, 'latest')]
+  assert.deepEqual(pickSources(mixed, [], 'unisci'), [1, 2, 3])
+  assert.deepEqual(pickSources(mixed, ['Foto 1', 'contratto'], 'unisci'), [0, 1])
+  // Signing without a name means the PDF, or the photo when there is no PDF.
+  assert.deepEqual(pickSources(mixed, [], 'firma'), [1])
+  assert.deepEqual(pickSources([photo(1, 'latest')], [], 'firma'), [0])
+  // «foto 1» is not «foto 12».
+  assert.deepEqual(pickSources([photo(1, 'latest'), photo(12, 'latest')], ['foto 1'], 'unisci'), [0])
+})
+
+test('signing and numbering keep every page as it is; one photo alone can become a PDF', () => {
+  assert.deepEqual(shape(draw({ operazione: 'firma' }, [contract])), ['0:1/0/0', '0:2/0/0', '0:3/0/0'])
+  assert.deepEqual(shape(draw({ operazione: 'numera' }, [contract])), ['0:1/0/0', '0:2/0/0', '0:3/0/0'])
+  const photo = file('foto 1', 1, { source: { name: 'foto 1', messageId: 'm1', index: 0, pages: 1, photo: 1 } })
+  assert.deepEqual(shape(draw({ operazione: 'unisci' }, [photo])), ['0:1/0/0'])
+  assert.match(String(shape(draw({ operazione: 'unisci' }, [contract]))), /almeno due/)
 })
 
 test('what the card sends back is checked: only pages of its files, only values its fields take', () => {

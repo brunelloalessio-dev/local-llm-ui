@@ -77,6 +77,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('patch:decide', conversationId, messageId, choice),
   decidePdf: (conversationId, messageId, choice, edit) =>
     ipcRenderer.invoke('pdf:decide', conversationId, messageId, choice, edit),
+  signature: {
+    read: () => ipcRenderer.invoke('signature:read'),
+    keep: (image: string) => ipcRenderer.invoke('signature:keep', image),
+    forget: () => ipcRenderer.invoke('signature:forget')
+  },
   runCode: (conversationId, messageId, choice) => ipcRenderer.invoke('code:run', conversationId, messageId, choice),
   // On Linux the menu has no line for it: there each system asks in its own way.
   windowPhoto:

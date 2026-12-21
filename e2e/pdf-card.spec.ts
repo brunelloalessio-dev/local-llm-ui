@@ -105,3 +105,59 @@ test('a form is filled from the chat, corrected on the card and saved', async ({
   expect([fields.getTextField('Nome').getText(), fields.getTextField('Cognome').getText()]).toEqual(['Ada', 'Lovelace'])
   rmSync(folder, { recursive: true, force: true })
 })
+
+test('a signature drawn by hand is dragged where it goes, and stays for the next PDF', async ({ fioca }) => {
+  const { app, window, ollama } = fioca
+  const folder = mkdtempSync(join(tmpdir(), 'fioca-e2e-pdf-'))
+  const [paper, target] = ['contratto.pdf', 'firmato.pdf'].map((name) => join(folder, name))
+  await makePdf(paper, 2)
+  ollama.replies.push({ tool: 'lavora_pdf', args: { operazione: 'firma' } }, 'Metti la firma sulla pagina.')
+  await send(window, [paper], 'Voglio firmare il contratto')
+  await window.getByRole('button', { name: 'Metti la firma' }).click()
+  const pad = window.getByRole('img', { name: 'Disegna qui la firma' })
+  const box = (await pad.boundingBox())!
+  await window.mouse.move(box.x + 100, box.y + 120)
+  await window.mouse.down()
+  for (const [x, y] of [
+    [140, 60],
+    [160, 150],
+    [220, 80],
+    [300, 130]
+  ])
+    await window.mouse.move(box.x + x, box.y + y, { steps: 4 })
+  await window.mouse.up()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/sign-pad.png` })
+  await window.getByRole('checkbox', { name: /Tienila/ }).check()
+  await window.getByRole('button', { name: 'Usa questa firma' }).click()
+
+  // It lands by itself on the last page; then it follows the mouse.
+  await expect(window.getByText('2 di 2')).toBeVisible()
+  const signature = window.getByRole('button', { name: /^La firma\./ })
+  const before = (await signature.boundingBox())!
+  await window.mouse.move(before.x + 20, before.y + 10)
+  await window.mouse.down()
+  await window.mouse.move(before.x - 30, before.y - 40, { steps: 5 })
+  await window.mouse.up()
+  const after = (await signature.boundingBox())!
+  expect(Math.round(after.x - before.x)).toBe(-50)
+  expect(Math.round(after.y - before.y)).toBe(-50)
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/sign-page.png` })
+  await window.keyboard.press('Escape')
+  await expect(window.getByText('Firma a pagina 2')).toBeVisible()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/sign-card.png` })
+  await saveTo(app, target)
+  await window.getByRole('button', { name: 'Salva PDF…' }).click()
+  await expect(window.getByText('PDF salvato: firmato.pdf')).toBeVisible()
+  const [first, second] = (await PDFDocument.load(readFileSync(target))).getPages()
+  const picture = /\/XObject <<\s*\/\w/
+  expect(first.node.Resources()?.toString()).not.toMatch(picture)
+  expect(second.node.Resources()?.toString()).toMatch(picture)
+
+  // The next PDF opens on the page at once, with the signature kept.
+  ollama.replies.push({ tool: 'lavora_pdf', args: { operazione: 'firma' } }, 'Ecco.')
+  await window.locator('#messaggio').fill('Firmalo di nuovo')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await window.getByRole('button', { name: 'Metti la firma' }).click()
+  await expect(signature).toBeVisible()
+  rmSync(folder, { recursive: true, force: true })
+})

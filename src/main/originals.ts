@@ -11,7 +11,7 @@ import { ipcMain, shell } from 'electron'
 import { existsSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { attachmentsOf } from '../shared/attachments'
+import { attachmentsOf, photosOf } from '../shared/attachments'
 import { FILE_MAX } from '../shared/limits'
 import type { Conversation } from '../shared/types'
 import { getConversation } from './store'
@@ -54,6 +54,26 @@ export async function readOriginal(
   } catch {
     return null
   }
+}
+
+/**
+ * The bytes of a photo sent in a chat. Photos live in the chat itself, already shrunk.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the message with the photo
+ * @param index - its place among the photos of the message
+ * @param conversation - the chat as a reply is changing it, when it is not saved yet
+ * @returns null when it is not there
+ */
+export function readPhoto(
+  conversationId: string,
+  messageId: string,
+  index: number,
+  conversation: Conversation | null | undefined = getConversation(conversationId)
+): Uint8Array | null {
+  const photo = photosOf(conversation?.messages.find((item) => item.id === messageId))[index]
+  const data = /^data:image\/(?:jpeg|png);base64,(.+)$/s.exec(photo ?? '')?.[1]
+  return data ? new Uint8Array(Buffer.from(data, 'base64')) : null
 }
 
 /**

@@ -591,6 +591,12 @@ export const PDF_CARD_PAGES_MAX = 500
 export const PDF_PARTS_MAX = 50
 export const PDF_FIELDS_MAX = 200
 export const PDF_FIELD_TEXT_MAX = 500
+/** A drawn signature: characters of its picture as a data URL, and longest side in pixels it is kept at. */
+export const SIGNATURE_IMAGE_MAX = 1_500_000
+export const SIGNATURE_SIDE = 1200
+/** Smallest width of a signature, as a part of the page, and fewest dark points a photo needs to hold one. */
+export const SIGNATURE_WIDTH_MIN = 0.05
+export const SIGNATURE_POINTS_MIN = 40
 /** How long and with how much memory the thread that opens and writes PDFs may work. */
 export const PDF_WORK_TIMEOUT_MS = 60_000
 export const PDF_WORK_MEMORY_MB = 768

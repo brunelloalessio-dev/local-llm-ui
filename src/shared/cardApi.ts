@@ -60,4 +60,11 @@ export type CardApi = {
     choice: 'salva' | 'no',
     edit?: PdfEdit
   ) => Promise<AutomationResult & { canceled?: boolean }>
+  /** The drawn signature kept on this computer for the next PDF. Only in the window. */
+  signature?: {
+    read: () => Promise<string | null>
+    /** False when the computer cannot lock it: then it is not kept. */
+    keep: (image: string) => Promise<boolean>
+    forget: () => Promise<void>
+  }
 }

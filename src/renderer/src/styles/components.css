@@ -17,6 +17,11 @@
     @apply mt-3 max-w-md rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5;
   }
 
+  /* The sheet a signature is drawn on: white paper in every theme, as in the file. */
+  .pdf-paper {
+    background: white;
+  }
+
   .card-head {
     @apply flex items-center gap-1.5 text-xs text-white/70;
   }

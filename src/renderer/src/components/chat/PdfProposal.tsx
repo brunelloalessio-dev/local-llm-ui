@@ -2,6 +2,8 @@ import { FileStack } from 'lucide-react'
 import { keepsForm, type PdfOnMessage } from '../../../../shared/pdfCard'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
+import { PdfExtras } from '../pdfSign/PdfExtras'
+import { SignScreen } from '../pdfSign/SignScreen'
 import { PdfFields } from './PdfFields'
 import { PdfPageGrid } from './PdfPageGrid'
 import { PdfCardContext, usePdfCard } from './usePdfCard'
@@ -25,19 +27,27 @@ export function PdfProposal({ message, card }: { message: UiMessage; card: PdfOn
       card.sources.map((source) => source.pages)
     )
   const here = Boolean(window.lume.decidePdf)
+  // A card made for signing offers the signature first, and saving once it is on a page.
+  const toSign = card.operation === 'firma' && !Object.keys(state.stamps.places).length
+  const lastPage = state.pages.findLastIndex((page) => !page.removed)
   return (
     <PdfCardContext.Provider value={state}>
       <div className="answer-card">
         <p className="card-head">
           <FileStack size={14} aria-hidden="true" />
-          {words.title[card.operation](card.sources.length)}
+          {card.sources.every((source) => source.photo) && card.operation === 'unisci'
+            ? words.photosTitle
+            : words.title[card.operation](card.sources.length)}
           <span className="ml-auto tabular-nums">
             {parts > 1 ? `${words.files(parts)} · ` : ''}
             {words.pages(state.kept.length)}
           </span>
         </p>
-        <p className="mt-2 break-words text-sm">{card.sources.map((source) => source.name).join(' + ')}</p>
+        <p className="mt-2 break-words text-sm">
+          {card.sources.map((source) => (source.photo ? words.photo(source.photo) : source.name)).join(' + ')}
+        </p>
         {here && (card.fields ? <PdfFields /> : <PdfPageGrid />)}
+        {here && <PdfExtras />}
         {card.sources.some((source) => source.signed) && (
           <p className="mt-2 text-xs text-amber-100/80">{words.signed}</p>
         )}
@@ -49,9 +59,9 @@ export function PdfProposal({ message, card }: { message: UiMessage; card: PdfOn
               type="button"
               className="btn btn-solid"
               disabled={state.waiting || !state.kept.length}
-              onClick={() => void state.answer('salva')}
+              onClick={() => void (toSign ? state.stamps.open(lastPage) : state.answer('salva'))}
             >
-              {parts > 1 ? words.saveParts : words.save}
+              {toSign ? words.sign.put : parts > 1 ? words.saveParts : words.save}
             </button>
             <button
               type="button"
@@ -65,6 +75,7 @@ export function PdfProposal({ message, card }: { message: UiMessage; card: PdfOn
         ) : (
           <p className="mt-2 text-xs text-white/70">{words.onlyComputer}</p>
         )}
+        {state.stamps.signing !== null && <SignScreen place={state.stamps.signing} />}
       </div>
     </PdfCardContext.Provider>
   )

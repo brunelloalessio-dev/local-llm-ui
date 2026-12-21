@@ -1,23 +1,25 @@
 /**
- * The PDF card: joining, dividing, taking out and turning pages, and filling the form of attached PDFs. The model
+ * The PDF card: joining, dividing, taking out and turning pages, filling the form of attached PDFs, signing and
+ * numbering them. Attached photos can be pages too. The model
  * only draws the card; a copy is saved with the click, in the window, and the original never changes.
  * Logic only: the file itself is opened by `main/pdfWork.ts`.
  */
 import { PDF_CARD_PAGES_MAX, PDF_FIELD_TEXT_MAX, PDF_FIELDS_MAX, PDF_PARTS_MAX } from './limits'
 import { fold } from './memorySearch'
+import type { PdfStamps } from './pdfStamps'
 import { isObject, isText, oneLine } from './validate'
 
 /** The name of the tool the model calls. */
 export const PDF_TOOL = 'lavora_pdf'
 
 /** What can be done to a PDF. */
-export const PDF_OPERATIONS = ['unisci', 'estrai', 'ruota', 'dividi', 'compila'] as const
+export const PDF_OPERATIONS = ['unisci', 'estrai', 'ruota', 'dividi', 'compila', 'firma', 'numera'] as const
 export type PdfOperation = (typeof PDF_OPERATIONS)[number]
 
 /** How far a page is turned to the right. */
 export type PdfTurn = 0 | 90 | 180 | 270
 
-/** An attached PDF of the chat. ! Named by its place in the chat, never by a path. */
+/** An attached PDF, or photo, of the chat. ! Named by its place in the chat, never by a path. */
 export type PdfSource = {
   name: string
   messageId: string
@@ -27,7 +29,12 @@ export type PdfSource = {
   signed?: true
   /** It has a form to fill, which only a copy of the whole file keeps. */
   form?: true
+  /** It is a photo: its number among those of the chat, from 1. Its `index` is the place among those of the message. */
+  photo?: number
 }
+
+/** Something of the chat a card can be made from: a PDF, or a photo sent in the latest message with photos or before. */
+export type PdfCandidate = { name: string; photo?: 'latest' | 'earlier' }
 
 /** One page of the result: where it comes from, how it is turned, which file it goes into. */
 export type PdfPage = { source: number; page: number; turn: PdfTurn; part: number }
@@ -65,8 +72,8 @@ export type PdfRequest = {
   fields: [string, string][]
 }
 
-/** What the person changed on the card. */
-export type PdfEdit = { pages?: PdfPage[]; fields?: PdfField[] }
+/** What the person changed on the card, and what is drawn on its pages. */
+export type PdfEdit = { pages?: PdfPage[]; fields?: PdfField[] } & PdfStamps
 
 /** From `first` to `last`, in either direction. */
 const span = (first: number, last: number): number[] =>
@@ -153,17 +160,30 @@ export function pdfRequest(args: Record<string, unknown>): PdfRequest | { error:
 }
 
 /**
- * Which of the PDFs of the chat the model means.
- *
- * @param names - the names of the PDFs in the chat, oldest first
- * @param asked - the names the model wrote; none means the latest one, or all of them when joining
- * @param operation - what is being done
- * @returns their places in `names`, or an error in Italian for the model
+ * The files meant when none is named: joining takes every PDF and the photos of the latest message, anything else the
+ * latest PDF, or the latest photo when there is no PDF.
  */
-export function pickSources(names: string[], asked: string[], operation: PdfOperation): number[] | string {
-  if (!names.length)
+function unnamed(files: PdfCandidate[], operation: PdfOperation): number[] {
+  const places = files.map((_, index) => index)
+  if (operation === 'unisci') return places.filter((index) => files[index].photo !== 'earlier')
+  return (places.some((index) => !files[index].photo) ? places.filter((index) => !files[index].photo) : places).slice(
+    -1
+  )
+}
+
+/**
+ * Which of the PDFs and photos of the chat the model means.
+ *
+ * @param files - those of the chat, oldest first
+ * @param asked - the names the model wrote; none means `unnamed`
+ * @param operation - what is being done
+ * @returns their places in `files`, or an error in Italian for the model
+ */
+export function pickSources(files: PdfCandidate[], asked: string[], operation: PdfOperation): number[] | string {
+  if (!files.length)
     return 'in questa chat non c’è nessun PDF ancora sul computer: chiedi all’utente di allegarlo di nuovo.'
-  if (!asked.length) return operation === 'unisci' ? names.map((_, index) => index) : [names.length - 1]
+  if (!asked.length) return unnamed(files, operation)
+  const names = files.map((file) => file.name)
   const bare = (name: string) => fold(name).replace(/\.pdf$/, '')
   const bareNames = names.map(bare)
   const found: number[] = []
@@ -221,10 +241,10 @@ function pagesFor(request: PdfRequest, files: PdfOpened[]): PdfPage[] | string {
     ...more
   })
   if (request.operation === 'unisci') {
-    if (files.length < 2) return 'per unire servono almeno due PDF allegati.'
+    if (files.length < 2 && !first.source.photo) return 'per unire servono almeno due PDF allegati.'
     return files.flatMap((file, source) => span(1, file.source.pages).map((number) => page(number, { source })))
   }
-  if (request.operation === 'compila') return span(1, count).map((number) => page(number))
+  if (['compila', 'firma', 'numera'].includes(request.operation)) return span(1, count).map((number) => page(number))
   if (request.operation === 'dividi') {
     const groups = request.pages ? request.pages.split(';').filter((group) => group.trim()) : span(1, count).map(String)
     if (groups.length < 2) return 'per dividere servono più parti, separate da ; per esempio: 1-3; 4-6.'

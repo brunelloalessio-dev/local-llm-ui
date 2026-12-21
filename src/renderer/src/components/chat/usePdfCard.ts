@@ -2,6 +2,7 @@
 import { createContext, useState } from 'react'
 import type { PdfField, PdfOnMessage, PdfPage, PdfTurn } from '../../../../shared/pdfCard'
 import type { UiMessage } from '../../../../shared/types'
+import { usePdfStamps } from '../pdfSign/usePdfStamps'
 import { useChatCommands, useProvided } from './conversation'
 
 /** A page on the card: as the model proposed it, and whether the person took it out. */
@@ -22,6 +23,7 @@ export function usePdfCard(message: UiMessage, card: PdfOnMessage) {
   const [problem, setProblem] = useState('')
   const [waiting, setWaiting] = useState(false)
   const kept = pages.filter((page) => !page.removed)
+  const stamps = usePdfStamps(card)
 
   /** Changes the selected page. @param change - from the page to what changes in it */
   const changeSelected = (change: (page: CardPage) => Partial<CardPage>) =>
@@ -32,7 +34,8 @@ export function usePdfCard(message: UiMessage, card: PdfOnMessage) {
     setWaiting(true)
     const edit = {
       pages: kept.map(({ removed: _removed, ...page }) => page),
-      ...(card.fields ? { fields } : {})
+      ...(card.fields ? { fields } : {}),
+      ...stamps.stamps(pages.flatMap((page, place) => (page.removed ? [] : [place])))
     }
     setProblem(await onPdf(message.id, choice, choice === 'salva' ? edit : undefined))
     setWaiting(false)
@@ -46,10 +49,15 @@ export function usePdfCard(message: UiMessage, card: PdfOnMessage) {
     selected,
     problem,
     waiting,
+    stamps,
     answer,
     /** Selects a page, or lets it go when it is the selected one. */
     select: (place: number) => setSelected((now) => (now === place ? null : place)),
-    turnSelected: () => changeSelected((page) => ({ turn: ((page.turn + 90) % 360) as PdfTurn })),
+    turnSelected: () => {
+      changeSelected((page) => ({ turn: ((page.turn + 90) % 360) as PdfTurn }))
+      // ! Its place was chosen on the page as it was: on a turned page it would land somewhere else.
+      if (selected !== null) stamps.takeOff(selected)
+    },
     toggleSelected: () => changeSelected((page) => ({ removed: !page.removed })),
     /** Writes the value of a field. */
     write: (name: string, value: string) =>

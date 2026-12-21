@@ -1,4 +1,4 @@
-// The PDF card: joining, dividing, taking out and turning pages, filling a form.
+// The PDF card: joining, dividing, taking out and turning pages, filling a form, signing and numbering.
 import type { Testi } from '../it'
 
 export const pdf: Testi['pdf'] = {
@@ -12,11 +12,50 @@ export const pdf: Testi['pdf'] = {
     estrai: () => 'Take out pages',
     ruota: () => 'Turn pages',
     dividi: () => 'Divide the PDF',
-    compila: () => 'Fill in the form'
+    compila: () => 'Fill in the form',
+    firma: () => 'Sign the PDF',
+    numera: () => 'Page numbers'
   },
+  photosTitle: 'Photos to PDF',
+  photo: (number) => `Photo ${number}`,
   pages: (count) => (count === 1 ? '1 page' : `${count} pages`),
   files: (count) => `${count} files`,
-  suffix: { unisci: 'joined', estrai: 'pages', ruota: 'turned', dividi: 'parts', compila: 'filled' },
+  suffix: {
+    unisci: 'joined',
+    estrai: 'pages',
+    ruota: 'turned',
+    dividi: 'parts',
+    compila: 'filled',
+    firma: 'signed',
+    numera: 'numbered'
+  },
+  numbers: {
+    label: 'Page numbers',
+    none: 'No numbers',
+    center: 'Numbers in the middle',
+    right: 'Numbers on the right'
+  },
+  sign: {
+    put: 'Add the signature',
+    change: 'Change the signature',
+    on: (pages) => `Signature on page ${pages}`,
+    title: 'Signature',
+    pad: 'Draw your signature here',
+    padHint: 'With the mouse or the trackpad, keeping it pressed.',
+    clear: 'Clear',
+    fromPhoto: 'From a photo',
+    noInk: 'There is no signature to be found in this photo: it must be dark, on a white sheet.',
+    use: 'Use this signature',
+    keep: 'Keep it for next time, on this computer only',
+    notKept: 'The signature is good for this PDF, but the computer cannot keep it.',
+    redo: 'Draw it again',
+    here: 'Add it here too',
+    hereFirst: 'Add it here',
+    takeOff: 'Take it off here',
+    box: 'The signature. Drag it, or move it with the arrows; plus and minus change its size.',
+    resize: 'Change size',
+    drawing: 'It is a drawing, not a digital signature.'
+  },
   hint: 'Tap a page to turn it or take it out.',
   page: (page, file) => `Page ${page} of ${file}`,
   removed: 'out',

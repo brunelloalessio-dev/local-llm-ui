@@ -1,20 +1,28 @@
 // The tool that works on the attached PDFs: it opens them and draws a card under the answer. Nothing is saved here.
-import { attachmentsOf } from '../../shared/attachments'
-import { PDF_OPERATIONS, PDF_TOOL, pdfCard, pdfRequest, pickSources, type PdfOpened } from '../../shared/pdfCard'
+import { attachmentsOf, photosOf } from '../../shared/attachments'
+import {
+  PDF_OPERATIONS,
+  PDF_TOOL,
+  pdfCard,
+  pdfRequest,
+  pickSources,
+  type PdfCandidate,
+  type PdfOpened
+} from '../../shared/pdfCard'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
 import { isText } from '../../shared/validate'
 import type { ToolDef } from '../ollama'
-import { readOriginal } from '../originals'
+import { readOriginal, readPhoto } from '../originals'
 import { inspectInThread } from '../pdfRunner'
 
-/** The function offered in the window, from the first attached PDF on. */
+/** The function offered in the window, from the first attached PDF or photo on. */
 export const PDF_TOOLS: ToolDef[] = [
   {
     type: 'function',
     function: {
       name: PDF_TOOL,
       description:
-        'Prepara un PDF nuovo da quelli allegati: unisci (più PDF in uno), estrai (tiene solo alcune pagine), ruota, dividi (in più file), compila (scrive nei campi di un modulo). ' +
+        'Prepara un PDF nuovo da quelli allegati: unisci (più PDF in uno), estrai (tiene solo alcune pagine), ruota, dividi (in più file), compila (scrive nei campi di un modulo), firma (l’utente disegna la firma e la mette lui), numera (numeri di pagina). ' +
         'L’utente vede le pagine e lo salva lui con un clic; l’originale non cambia. Per compila chiamala SUBITO, senza campi: risponde con i nomi dei campi del modulo, poi richiamala con i valori. Non chiedere i nomi dei campi all’utente. Non per leggere o riassumere un PDF.',
       parameters: {
         type: 'object',
@@ -24,7 +32,7 @@ export const PDF_TOOLS: ToolDef[] = [
             type: 'array',
             items: { type: 'string' },
             description:
-              'I nomi dei PDF allegati. Per unisci scrivili sempre tutti, nell’ordine chiesto: il primo va davanti. Se manca: l’ultimo.'
+              'I nomi dei PDF allegati. Per unisci scrivili sempre tutti, nell’ordine chiesto: il primo va davanti. Anche le foto diventano pagine: «foto 1», «foto 2», nell’ordine in cui sono state mandate; da sole, unisci ne fa un PDF. Se manca: l’ultimo.'
           },
           pagine: { type: 'string', description: '1-3, 5. Per dividi le parti si separano con ; così: 1-3; 4-6.' },
           gradi: { type: 'integer', description: 'Per ruota, verso destra: 90, 180 o 270.' },
@@ -43,8 +51,8 @@ export const PDF_TOOLS: ToolDef[] = [
 /** Whether a call is the PDF tool. */
 export const isPdfCall = (call: OllamaToolCall): boolean => call.function.name === PDF_TOOL
 
-/** An attached PDF with its place in the chat. */
-type Attached = { name: string; messageId: string; index: number }
+/** An attached PDF or photo with its place in the chat; a photo with its number too. */
+type Attached = PdfCandidate & { messageId: string; index: number; number?: number }
 
 /** The PDFs of the chat that came from a file of this computer, oldest first. */
 const pdfsOf = (conversation: Conversation): Attached[] =>
@@ -57,14 +65,29 @@ const pdfsOf = (conversation: Conversation): Attached[] =>
       : []
   )
 
+/** The photos of the chat, oldest first, numbered as the model is told to call them. */
+function photosIn(conversation: Conversation): Attached[] {
+  const sent = conversation.messages.filter((message) => message.role === 'user' && photosOf(message).length)
+  return sent
+    .flatMap((message) =>
+      photosOf(message).map((_, index) => ({
+        messageId: message.id,
+        index,
+        photo: message === sent.at(-1) ? ('latest' as const) : ('earlier' as const)
+      }))
+    )
+    .map((photo, place) => ({ ...photo, name: `foto ${place + 1}`, number: place + 1 }))
+}
+
 /**
- * Whether the chat ever had a PDF with its file on this computer. The tool is offered from then on, even if the
+ * Whether the chat ever had a photo, or a PDF with its file on this computer. The tool is offered from then on, even if the
  * file is moved: in a chat the tool list may only grow, or Ollama rereads the whole chat.
  *
  * @param conversation - the chat
  * @returns true once one has been attached
  */
-export const everHadPdf = (conversation: Conversation): boolean => pdfsOf(conversation).length > 0
+export const everHadPdf = (conversation: Conversation): boolean =>
+  pdfsOf(conversation).length > 0 || photosIn(conversation).length > 0
 
 /** What to tell the model when a PDF does not open. */
 const CLOSED: Record<string, string> = {
@@ -97,17 +120,21 @@ export async function runPdfCall(
     const bytes = await readOriginal(conversation.id, pdf.messageId, pdf.index, conversation)
     if (bytes) found.push({ ...pdf, bytes })
   }
-  const picked = pickSources(
-    found.map((pdf) => pdf.name),
-    request.files,
-    request.operation
-  )
+  for (const photo of photosIn(conversation)) {
+    const bytes = readPhoto(conversation.id, photo.messageId, photo.index, conversation)
+    if (bytes) found.push({ ...photo, bytes })
+  }
+  const picked = pickSources(found, request.files, request.operation)
   if (isText(picked)) return done(`Non riuscito: ${picked}`)
   const opened: PdfOpened[] = []
-  for (const { name, messageId, index, bytes } of picked.map((place) => found[place])) {
+  for (const { name, messageId, index, number, bytes } of picked.map((place) => found[place])) {
     try {
       const { pages, fields, signed } = await inspectInThread(bytes)
-      const marks = { ...(signed ? { signed } : {}), ...(fields.length ? { form: true as const } : {}) }
+      const marks = {
+        ...(signed ? { signed } : {}),
+        ...(fields.length ? { form: true as const } : {}),
+        ...(number ? { photo: number } : {})
+      }
       opened.push({ source: { name, messageId, index, pages, ...marks }, fields })
     } catch (error) {
       const why = CLOSED[error instanceof Error ? error.message : ''] ?? 'è rovinato e non si apre.'
@@ -117,6 +144,10 @@ export async function runPdfCall(
   const card = pdfCard(request, opened)
   if ('error' in card) return done(`Non riuscito: ${card.error}`)
   draft.pdf = card
+  if (request.operation === 'firma')
+    return done(
+      'Scheda mostrata all’utente: la firma la disegna e la mette lui con «Metti la firma», poi salva. È un disegno, non una firma digitale. Dillo in una frase.'
+    )
   return done(
     'Scheda mostrata all’utente con le pagine: il PDF non è ancora salvato, lo salva lui con «Salva PDF…». Dillo in una frase.'
   )

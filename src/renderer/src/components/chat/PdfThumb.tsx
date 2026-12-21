@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PDFDocumentProxy } from 'pdfjs-dist'
-import type { CardPage } from './usePdfCard'
+import { usePageDrawing, type PageArt } from '../pdfSign/pageArt'
+import { usePdfCardState } from './usePdfCard'
 
 /** Longest side a small page is drawn at: sharp at the size of the card on a double-density screen. */
 const THUMB_SIDE = 320
 
 /**
- * A small page of a PDF, turned as it will be saved. It is drawn only once it scrolls into view: a card may
- * hold hundreds of pages.
+ * A small page of a PDF card, turned as it will be saved, with the signature on it. It is drawn only once it
+ * scrolls into view: a card may hold hundreds of pages.
  *
- * @param props.file the open file
- * @param props.page the page and how it is turned
+ * @param props.art what it is drawn from
+ * @param props.place its place among the pages of the card
  * @returns the picture of the page
  */
-export function PdfThumb({ file, page }: { file: PDFDocumentProxy; page: CardPage }) {
+export function PdfThumb({ art, place }: { art: PageArt; place: number }) {
+  const { pages, stamps } = usePdfCardState()
+  const page = pages[place]
+  const signature = stamps.places[place]
   const canvas = useRef<HTMLCanvasElement>(null)
   const [seen, setSeen] = useState(false)
 
@@ -26,39 +29,23 @@ export function PdfThumb({ file, page }: { file: PDFDocumentProxy; page: CardPag
     observer.observe(target)
     return () => observer.disconnect()
   }, [])
-
-  useEffect(() => {
-    if (!seen) return
-    let task: { cancel: () => void } | null = null
-    let gone = false
-    void file
-      .getPage(page.page)
-      .then((loaded) => {
-        const target = canvas.current
-        const context = target?.getContext('2d')
-        if (gone || !target || !context) return
-        const rotation = (loaded.rotate + page.turn) % 360
-        const natural = loaded.getViewport({ scale: 1, rotation })
-        const viewport = loaded.getViewport({ scale: THUMB_SIDE / Math.max(natural.width, natural.height), rotation })
-        target.width = viewport.width
-        target.height = viewport.height
-        const render = loaded.render({ canvas: target, canvasContext: context, viewport })
-        task = render
-        // A page turned again before it was drawn cancels it: not an error.
-        return render.promise
-      })
-      .catch(() => undefined)
-    return () => {
-      gone = true
-      task?.cancel()
-    }
-  }, [seen, file, page.page, page.turn])
+  usePageDrawing(canvas, seen ? art : null, page, THUMB_SIDE)
 
   return (
-    <canvas
-      ref={canvas}
-      aria-hidden="true"
-      className={`max-h-20 max-w-full rounded-sm bg-white ${page.removed ? 'opacity-20' : ''}`}
-    />
+    <span className="relative block max-w-full">
+      <canvas
+        ref={canvas}
+        aria-hidden="true"
+        className={`block max-h-20 max-w-full rounded-sm bg-white ${page.removed ? 'opacity-20' : ''}`}
+      />
+      {signature && stamps.picture && !page.removed && (
+        <img
+          src={stamps.picture.src}
+          alt=""
+          className="absolute"
+          style={{ left: `${signature.x * 100}%`, top: `${signature.y * 100}%`, width: `${signature.width * 100}%` }}
+        />
+      )}
+    </span>
   )
 }

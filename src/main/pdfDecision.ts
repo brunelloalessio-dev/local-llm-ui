@@ -8,10 +8,11 @@ import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { editedPdf, type PdfOnMessage } from '../shared/pdfCard'
+import { editedPdf, type PdfOnMessage, type PdfSource } from '../shared/pdfCard'
+import { stampsFrom } from '../shared/pdfStamps'
 import { isText } from '../shared/validate'
 import { computerTexts } from './language'
-import { pathOf, readOriginal } from './originals'
+import { pathOf, readOriginal, readPhoto } from './originals'
 import { buildInThread } from './pdfRunner'
 import { snapshot } from './service/common'
 import { getConversation, saveConversation } from './store'
@@ -93,6 +94,12 @@ async function write(
   return { savedAs: basename(target) }
 }
 
+/** The bytes of a file of the card: a photo is in the chat, a PDF is still where it was attached from. */
+const bytesOf = async (conversationId: string, source: PdfSource): Promise<Uint8Array | null> =>
+  source.photo
+    ? readPhoto(conversationId, source.messageId, source.index)
+    : readOriginal(conversationId, source.messageId, source.index)
+
 /**
  * Answers the card: saves the new PDF, or drops it.
  *
@@ -119,15 +126,16 @@ export async function decidePdf(
     return { ok: true }
   }
   const card = editedPdf(saved, edit ?? {})
-  if (!card) return { ok: false, errore: words.failed }
+  // ! Used for this file only: `mark` below saves the card, which never carries the picture of the signature.
+  const stamps = card && stampsFrom(edit ?? {}, card.pages.length)
+  if (!card || !stamps) return { ok: false, errore: words.failed }
   saving.add(messageId)
   try {
-    const paths = card.sources.map((source) => pathOf(conversationId, source.messageId, source.index))
-    const files = await Promise.all(
-      card.sources.map((source) => readOriginal(conversationId, source.messageId, source.index))
-    )
+    const documents = card.sources.filter((source) => !source.photo)
+    const paths = documents.map((source) => pathOf(conversationId, source.messageId, source.index))
+    const files = await Promise.all(card.sources.map((source) => bytesOf(conversationId, source)))
     if (files.some((file) => !file) || paths.some((path) => !path)) return { ok: false, errore: words.missing }
-    const made = await buildInThread(files as Uint8Array[], { pages: card.pages, fields: card.fields })
+    const made = await buildInThread(files as Uint8Array[], { pages: card.pages, fields: card.fields, ...stamps })
     const result = await write(made, card, { dialogs, originals: paths as string[] })
     if (result === null) return { ok: false, canceled: true }
     if (result === 'original') return { ok: false, errore: words.original }

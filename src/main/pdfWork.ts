@@ -13,19 +13,52 @@ import {
   PDFRadioGroup,
   PDFSignature,
   PDFTextField,
-  type PDFField
+  StandardFonts,
+  type PDFField,
+  type PDFFont,
+  type PDFImage,
+  type PDFPage
 } from '@cantoo/pdf-lib'
 import { PDF_FIELDS_MAX } from '../shared/limits'
-import { keepsForm, type PdfEdit, type PdfField, type PdfPage } from '../shared/pdfCard'
+import { keepsForm, type PdfEdit, type PdfField, type PdfPage, type PdfTurn } from '../shared/pdfCard'
+import {
+  photoOnPage,
+  pointInFile,
+  seenSize,
+  type NumberSpot,
+  type PdfSignature,
+  type PdfStamps
+} from '../shared/pdfStamps'
 
 /** What is known of a PDF before drawing the card. */
 export type PdfFacts = { pages: number; fields: PdfField[]; signed: boolean }
 
-/** What to write: the pages of the result and, for a form, its values. */
-export type PdfPlan = { pages: PdfPage[]; fields?: PdfEdit['fields'] }
+/** What to write: the pages of the result, for a form its values, and what is drawn on top. */
+export type PdfPlan = { pages: PdfPage[]; fields?: PdfEdit['fields'] } & PdfStamps
+
+/** Page numbers: size of the text and distance from the edges, in points. */
+const NUMBER_SIZE = 10
+const NUMBER_EDGE = 28
 
 /**
- * Opens a PDF.
+ * A photo as a PDF of one page.
+ *
+ * @param bytes - the photo
+ * @returns the document, or null when it is not a JPEG or a PNG
+ */
+async function fromPhoto(bytes: Uint8Array): Promise<PDFDocument | null> {
+  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8
+  const png = bytes[0] === 0x89 && bytes[1] === 0x50
+  if (!jpeg && !png) return null
+  const pdf = await PDFDocument.create()
+  const image = await (jpeg ? pdf.embedJpg(bytes) : pdf.embedPng(bytes))
+  const { page, box } = photoOnPage(image.width, image.height)
+  pdf.addPage([page.width, page.height]).drawImage(image, box)
+  return pdf
+}
+
+/**
+ * Opens a PDF, or a photo as a PDF of one page.
  *
  * @param bytes - the file
  * @returns the document
@@ -33,6 +66,10 @@ export type PdfPlan = { pages: PdfPage[]; fields?: PdfEdit['fields'] }
  */
 async function open(bytes: Uint8Array): Promise<PDFDocument> {
   let pdf: PDFDocument
+  const photo = await fromPhoto(bytes).catch(() => {
+    throw new Error('unreadable')
+  })
+  if (photo) return photo
   try {
     pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
   } catch {
@@ -135,6 +172,49 @@ const turn = (page: ReturnType<PDFDocument['getPage']>, by: number): void => {
   if (by) page.setRotation(degrees((((page.getRotation().angle + by) % 360) + 360) % 360))
 }
 
+/** How far a page is turned, as one of the four ways. */
+const angleOf = (page: PDFPage): PdfTurn => (((page.getRotation().angle % 360) + 360) % 360) as PdfTurn
+
+/** Draws the signature on a page, where it was dropped on the page as it is seen. */
+function sign(page: PDFPage, image: PDFImage, at: PdfSignature['places'][number]): void {
+  const [box, angle] = [page.getCropBox(), angleOf(page)]
+  const seen = seenSize(box, angle)
+  const width = at.width * seen.width
+  const height = (width * image.height) / image.width
+  // pdf-lib turns a picture around its bottom left corner.
+  const corner = pointInFile(box, angle, { x: at.x * seen.width, y: at.y * seen.height + height })
+  page.drawImage(image, { ...corner, width, height, rotate: degrees(angle) })
+}
+
+/** Writes a page number at the bottom of the page as it is seen. */
+function number(page: PDFPage, font: PDFFont, options: { text: string; spot: NumberSpot }): void {
+  const [box, angle] = [page.getCropBox(), angleOf(page)]
+  const seen = seenSize(box, angle)
+  const wide = font.widthOfTextAtSize(options.text, NUMBER_SIZE)
+  const x = options.spot === 'center' ? (seen.width - wide) / 2 : seen.width - NUMBER_EDGE - wide
+  const corner = pointInFile(box, angle, { x, y: seen.height - NUMBER_EDGE })
+  page.drawText(options.text, { ...corner, size: NUMBER_SIZE, font, rotate: degrees(angle) })
+}
+
+/**
+ * Draws signature and page numbers on a finished document.
+ *
+ * @param pdf - the document
+ * @param stamps - what to draw
+ * @param places - for each page of the document, its place on the card
+ */
+async function stamp(pdf: PDFDocument, stamps: PdfStamps, places: number[]): Promise<void> {
+  const signed = stamps.signature?.places.filter((at) => places.includes(at.place)) ?? []
+  if (stamps.signature && signed.length) {
+    const image = await pdf.embedPng(stamps.signature.image)
+    for (const at of signed) sign(pdf.getPage(places.indexOf(at.place)), image, at)
+  }
+  if (!stamps.numbers) return
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  for (const [index, page] of pdf.getPages().entries())
+    number(page, font, { text: String(index + 1), spot: stamps.numbers })
+}
+
 /**
  * Writes the result of a card.
  *
@@ -151,17 +231,20 @@ export async function buildPdfs(files: Uint8Array[], plan: PdfPlan): Promise<Uin
   if (keepsForm(plan.pages, counts)) {
     // The same pages in the same order: the file itself is changed, so its form, links and index stay.
     plan.pages.forEach((page, index) => turn(first.getPage(index), page.turn))
+    await stamp(first, plan, [...plan.pages.keys()])
     return [await bytesOf(first)]
   }
   sources.forEach(flatten)
   const results: Uint8Array[] = []
   for (const part of [...new Set(plan.pages.map((page) => page.part))].sort((a, b) => a - b)) {
     const target = await PDFDocument.create()
-    for (const page of plan.pages.filter((item) => item.part === part)) {
+    const places = [...plan.pages.keys()].filter((place) => plan.pages[place].part === part)
+    for (const page of places.map((place) => plan.pages[place])) {
       const [copy] = await target.copyPages(sources[page.source], [page.page - 1])
       turn(copy, page.turn)
       target.addPage(copy)
     }
+    await stamp(target, plan, places)
     results.push(await target.save())
   }
   return results
