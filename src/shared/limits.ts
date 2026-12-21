@@ -674,3 +674,7 @@ export const EPUB_TITLES_MAX = 160
 /** Pairing another computer: how long its code is good, and how many wrong ones switch it off. */
 export const PAIRING_MS = 2 * 60_000
 export const PAIRING_TRIES = 5
+export const DEVICE_USED_MS = 60_000
+/** The server for the paired computers: connections at a time, and largest request to be paired. */
+export const DEVICE_CONNECTIONS_MAX = 40
+export const PAIRING_BODY_MAX = 2000

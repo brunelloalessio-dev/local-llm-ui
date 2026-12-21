@@ -1,4 +1,5 @@
 import { addressesForOthers } from '../../shared/modelLocation'
+import { fieldsForDevice, SECRET_FIELDS } from '../../shared/devices'
 import type { Body } from '../../shared/operations'
 import type { Settings } from '../../shared/types'
 import { replyInProgress } from '../chat'
@@ -6,8 +7,13 @@ import { computerTexts } from '../language'
 import { getAutomations, getPrompts, getSettings, getState, sortedConversations, syncNotebooks } from '../store'
 import { getLists } from '../tickLists'
 
-/** Who is asking: the window on the computer, or another device. */
-export type Caller = { remoto: boolean }
+/**
+ * Who is asking: the window on the computer, or another device. `device` is a paired computer that showed its own key
+ * (`tlsServer.ts`); a phone with the code of the house has none.
+ */
+export type Caller = { remoto: boolean; device?: { id: string; name: string } }
+
+const SECRETS = new Set<keyof Settings>(SECRET_FIELDS)
 
 /** One operation: receives the request body and the caller. */
 export type Handler = (body: Body, caller: Caller) => unknown
@@ -32,6 +38,7 @@ export const SERVER_ONLY_FIELDS = [
   'telegramUsers',
   'telegramAutomations',
   'waitForCharger',
+  'devicePermissions',
   'apriAllAvvio',
   'quickShortcut',
   'calendarOn',
@@ -61,8 +68,14 @@ export function snapshot(caller: Caller) {
     autoCopyFolder: '',
     ...addressesForOthers(state.settings)
   }
+  // A paired computer with the permission sees the addresses it may change. ! The secrets it can write, never read.
+  const opened = caller.device ? fieldsForDevice(state.settings.devicePermissions) : new Set<keyof Settings>()
+  const shown = Object.fromEntries(
+    [...opened].filter((field) => !SECRETS.has(field)).map((field) => [field, state.settings[field]])
+  )
   return {
-    settings: (caller.remoto ? forOthers : state.settings) as Settings,
+    ...(caller.device && { device: { name: caller.device.name, permissions: state.settings.devicePermissions } }),
+    settings: (caller.remoto ? { ...forOthers, ...shown } : state.settings) as Settings,
     conversations: sortedConversations(),
     activeId: state.activeId,
     automazioni: getAutomations(),
@@ -72,7 +85,20 @@ export function snapshot(caller: Caller) {
   }
 }
 
-/** A request that runs by itself is decided by whoever is at the computer, or has the code. */
-export const automationsLocked = (caller: Caller): boolean => caller.remoto && !getSettings().richiediCodice
+/** A request that runs by itself is decided by whoever is at the computer, has the code, or a key of their own. */
+export const automationsLocked = (caller: Caller): boolean =>
+  caller.remoto && !caller.device && !getSettings().richiediCodice
+
+/**
+ * The settings a caller may not change.
+ *
+ * @param caller - who is asking
+ * @returns none for the window; for a paired computer, those its permissions do not open; for a phone, all of them
+ */
+export function lockedFields(caller: Caller): (keyof Settings)[] {
+  if (!caller.remoto) return []
+  const opened = caller.device ? fieldsForDevice(getSettings().devicePermissions) : new Set<keyof Settings>()
+  return SERVER_ONLY_FIELDS.filter((field) => !opened.has(field))
+}
 /** Why a phone without the code cannot change the automations. */
 export const onlyWithCode = (): string => computerTexts().errors.automationsNeedCode

@@ -3,7 +3,7 @@ import { app } from 'electron'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import type { DeviceKey } from '../shared/devices'
-import { DEVICE_NAME_MAX } from '../shared/limits'
+import { DEVICE_NAME_MAX, DEVICE_USED_MS } from '../shared/limits'
 import { boundedText, isObject, oneLine } from '../shared/validate'
 
 /** A stored device: the public record plus the hash of its key. */
@@ -106,16 +106,20 @@ export function revokeDevice(id: string): boolean {
  *
  * @param id - the device claimed
  * @param key - the key sent
- * @returns true if it is that device's key and it has not been revoked
+ * @returns the computer, if that is its key and it has not been revoked; otherwise null
  */
-export function verifyDeviceKey(id: string, key: string): boolean {
+export function verifyDeviceKey(id: string, key: string): DeviceKey | null {
   const devices = load()
   const device = devices.find((item) => item.id === id)
   const got = Buffer.from(hashOf(key))
   const want = Buffer.from(device?.hash ?? hashOf('none'))
   const same = got.length === want.length && timingSafeEqual(got, want)
-  if (!device || !same) return false
-  device.lastUsed = Date.now()
-  save(devices)
-  return true
+  if (!device || !same) return null
+  // Once a minute is enough to say when it was used: a page asks several times a second.
+  if (Date.now() - (device.lastUsed ?? 0) > DEVICE_USED_MS) {
+    device.lastUsed = Date.now()
+    save(devices)
+  }
+  const { id: known, name, created, lastUsed } = device
+  return { id: known, name, created, lastUsed }
 }

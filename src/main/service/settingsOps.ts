@@ -9,7 +9,7 @@ import { warmModel } from '../modelWarm'
 import { checkAutoCopy } from '../autoCopy'
 import { proposeNoteCleanup } from '../noteCleanup'
 import { getSettings, updateSettings } from '../store'
-import { automationsLocked, SERVER_ONLY_FIELDS, snapshot, type Handler } from './common'
+import { automationsLocked, lockedFields, snapshot, type Handler } from './common'
 
 /**
  * The operations on the state, the model server and the settings.
@@ -43,7 +43,7 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
 
     saveSettings: (body, caller) => {
       const partial = receivedSettings(body)
-      if (caller.remoto) for (const field of SERVER_ONLY_FIELDS) delete partial[field]
+      for (const field of lockedFields(caller)) delete partial[field]
       // The digest time is an automation: the same rule applies.
       if (automationsLocked(caller)) {
         delete partial.digestOra

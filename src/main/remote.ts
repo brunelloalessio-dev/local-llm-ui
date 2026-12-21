@@ -14,6 +14,7 @@ import { isTestCopy, serverPort } from './paths'
 import { createService } from './service'
 import { getSettings } from './store'
 import { computerTexts } from './language'
+import { applyTls, stopTls } from './tlsServer'
 import { serveFile } from './webFiles'
 
 /** The same operations the window uses, here called with `remoto: true`. */
@@ -204,6 +205,7 @@ function respond(req: IncomingMessage, res: ServerResponse): void {
 export function applyNetwork(): void {
   const settings = getSettings()
   if (settings.richiediCodice) loadAccess()
+  applyTls(service)
   const host: '127.0.0.1' | '0.0.0.0' = settings.soloMac ? '127.0.0.1' : '0.0.0.0'
   if (server && listeningOn === host) return
   const turn = ++generation
@@ -245,8 +247,9 @@ export function startRemote(): void {
   powerMonitor?.on('resume', renewAnnouncement)
 }
 
-/** Shuts the server and the announcement down. */
+/** Shuts the servers and the announcement down. */
 export function stopRemote(): void {
+  stopTls()
   generation += 1
   stopAnnouncing()
   server?.close()

@@ -1,3 +1,4 @@
+import { devicePermissionsFrom, NO_PERMISSIONS } from '../../shared/devices'
 import { searxngAddress } from '../../shared/searxng'
 import { feedUrl, savedCalendarUrl } from '../../shared/ics'
 import { app } from 'electron'
@@ -83,6 +84,7 @@ export function defaultSettings(): Settings {
     telegramAutomations: false,
     automationsPausedUntil: 0,
     waitForCharger: true,
+    devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     autoCopyFolder: '',
     digestOra: '',
@@ -200,6 +202,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     telegramAutomations: src.telegramAutomations === true,
     telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
     waitForCharger: src.waitForCharger !== false,
+    devicePermissions: devicePermissionsFrom(src.devicePermissions),
     automationsPausedUntil: Number.isFinite(src.automationsPausedUntil)
       ? Math.min(Date.now() + AUTOMATION_PAUSE_MAX_MS, Math.max(0, Math.round(Number(src.automationsPausedUntil))))
       : 0,

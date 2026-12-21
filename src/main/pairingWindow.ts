@@ -1,0 +1,44 @@
+/**
+ * What the window of the server does with the paired computers: shows a code, lists them, takes one away.
+ * ! Only the window (IPC), never `operations.ts`: no other device, not even a paired one, can pair another or see the
+ * list.
+ */
+import { ipcMain } from 'electron'
+import type { PairingScreen } from '../shared/devices'
+import { boundedText } from '../shared/validate'
+import { listDevices, revokeDevice } from './deviceKeys'
+import { homeAddress } from './mdnsAnnouncer'
+import { startPairing, stopPairing } from './pairing'
+import { applyNetwork } from './remote'
+import { getSettings } from './store'
+import { fingerprintOf, serverIdentity } from './tlsCertificate'
+import { tlsPort } from './tlsServer'
+
+/**
+ * Shows a new code and opens the door for it.
+ *
+ * @returns the code with where to use it, or why it cannot be done
+ */
+export function showCode(): PairingScreen {
+  if (getSettings().soloMac) return { problem: 'closed' }
+  const identity = serverIdentity()
+  const host = homeAddress()
+  if (!identity) return { problem: 'unsafe' }
+  if (!host) return { problem: 'offline' }
+  const { code, expires } = startPairing()
+  applyNetwork()
+  // Read out on both screens: who stands in the middle has another certificate.
+  return { code, expires, address: `${host}:${tlsPort()}`, mark: fingerprintOf(identity.cert).slice(0, 8) }
+}
+
+ipcMain.handle('devices:list', () => listDevices())
+ipcMain.handle('devices:code', () => showCode())
+ipcMain.handle('devices:stop', () => {
+  stopPairing()
+  applyNetwork()
+})
+ipcMain.handle('devices:revoke', (_event, id: unknown) => {
+  revokeDevice(boundedText(id, 80))
+  applyNetwork()
+  return listDevices()
+})

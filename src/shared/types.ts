@@ -4,6 +4,7 @@ import type { ConversationPatch } from './conversationPatch'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
+import type { DevicePermissions } from './devices'
 import type { DeadlinesApi } from './deadlines'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
@@ -152,6 +153,8 @@ export type PersistedState = {
   kept?: KeptThing[]
   /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InProgress | null
+  /** Only in the snapshot for a paired computer: how the server calls it, and what it may change. */
+  device?: { name: string; permissions: DevicePermissions }
 }
 
 /** Whether the computer's sound can join a meeting: `denied` when macOS refused, `unsupported` elsewhere. */

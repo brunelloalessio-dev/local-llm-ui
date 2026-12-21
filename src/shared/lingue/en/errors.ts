@@ -91,6 +91,7 @@ export const errors: Testi['errors'] = {
   unknownPath: 'Unknown path.',
   forbiddenAddress: 'Address not allowed.',
   otherSite: 'Request from another site.',
+  notPaired: 'This computer is not paired.',
   needLink: 'The link from the computer is needed.',
   badMethod: 'Method not allowed.',
   portBusy: (port) => `Port ${port} is in use: other devices cannot connect.`,

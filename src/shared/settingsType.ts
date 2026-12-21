@@ -1,4 +1,5 @@
 // The settings as they are saved on disk and travel to the screens. Part of `types.ts`, which re-exports it.
+import type { DevicePermissions } from './devices'
 import type { Peer } from './peers'
 import type { SceltaLingua } from './lingue/index'
 import type { QuickShortcut } from './quickShortcut'
@@ -80,6 +81,8 @@ export type Settings = {
   automationsPausedUntil: number
   /** Heavy automations wait for the charger when the battery is low. Only this computer changes it. */
   waitForCharger: boolean
+  /** What the paired computers may change from there. Only who is at this computer decides it. */
+  devicePermissions: DevicePermissions
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
   /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */

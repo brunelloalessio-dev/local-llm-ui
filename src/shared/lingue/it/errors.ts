@@ -111,6 +111,8 @@ export const errors = {
   unknownPath: 'Percorso sconosciuto.',
   forbiddenAddress: 'Indirizzo non ammesso.',
   otherSite: 'Richiesta da un altro sito.',
+  /** To whoever knocks at the door of the paired computers without a key. ! The same for every mistake. */
+  notPaired: 'Questo computer non è associato.',
   needLink: 'Serve il link dal computer.',
   badMethod: 'Metodo non permesso.',
   /** @param port The port Fioca wanted. */

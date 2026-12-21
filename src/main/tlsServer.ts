@@ -1,0 +1,112 @@
+/**
+ * The second server, for the paired computers only: HTTPS on the port after the first one.
+ *
+ * ! It listens only while there is a computer paired, or a code on the screen of the server; never with «Only this
+ * computer» on. Every request must carry the key of a paired computer: the one path that does not is the pairing
+ * itself, which wants the code. Whatever is wrong, the answer is the same.
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createServer, type Server } from 'node:https'
+import { DEVICE_CONNECTIONS_MAX, PAIRING_BODY_MAX } from '../shared/limits'
+import { answerApi } from './apiRoutes'
+import { listDevices, verifyDeviceKey } from './deviceKeys'
+import { publish } from './eventStream'
+import { isAllowedHost, isAllowedOrigin } from './guard'
+import { bodyJson, json } from './httpAnswer'
+import { computerTexts } from './language'
+import { pairingOpen, redeemPairing } from './pairing'
+import { serverPort } from './paths'
+import type { createService } from './service'
+import { getSettings } from './store'
+import { serverIdentity } from './tlsCertificate'
+import { serveFile } from './webFiles'
+
+type Service = ReturnType<typeof createService>
+
+/** The path that pairs a computer. ! It travels: it must not be renamed. */
+export const PAIR_PATH = '/api/pair'
+
+let server: Server | null = null
+
+/** @returns the port of this server */
+export const tlsPort = (): number => serverPort() + 1
+
+/** The paired computer whose key is in the request, or null. The header is `Bearer <id>.<key>`. */
+function deviceOf(req: IncomingMessage) {
+  const [, id, key] = /^Bearer ([0-9a-f]{16})\.([\w-]{43})$/.exec(String(req.headers.authorization ?? '')) ?? []
+  return id && key ? verifyDeviceKey(id, key) : null
+}
+
+/** The one answer to whoever may not come in. */
+const refuse = (req: IncomingMessage, res: ServerResponse): void =>
+  json(req, res, 401, { error: computerTexts().errors.notPaired })
+
+/** Pairs a computer that sent the right code, and hands it its key: the only time the key leaves here. */
+async function pair(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const body = await bodyJson(req, PAIRING_BODY_MAX).catch(() => ({}) as Record<string, unknown>)
+  const paired = redeemPairing(body.code, body.name)
+  if (!paired) return refuse(req, res)
+  json(req, res, 200, paired)
+  // The screen that shows the code sees the new computer.
+  publish({ type: 'cambiato' })
+}
+
+/**
+ * Lets in a paired computer, and nobody else.
+ *
+ * @param req - the request
+ * @param res - the response
+ * @param service - the operations
+ */
+async function answer(req: IncomingMessage, res: ServerResponse, service: Service): Promise<void> {
+  const host = String(req.headers.host || '')
+  const origin = String(req.headers.origin || '')
+  // Another site open in a browser may not even try. The public page of Fioca has nothing to do here either.
+  if (!isAllowedHost(host) || (origin && !isAllowedOrigin(origin, host, 'null:'))) return refuse(req, res)
+  const url = new URL(req.url || '/', 'https://127.0.0.1')
+  if (url.pathname === PAIR_PATH) return req.method === 'POST' && pairingOpen() ? pair(req, res) : refuse(req, res)
+  const device = deviceOf(req)
+  if (!device) return refuse(req, res)
+  if (url.pathname.startsWith('/api/'))
+    return answerApi(req, res, url, { service, caller: { remoto: true, device: { id: device.id, name: device.name } } })
+  if (req.method === 'GET') return serveFile(req, res)
+  refuse(req, res)
+}
+
+/** Whether there is somebody to listen to. */
+const wanted = (): boolean => !getSettings().soloMac && (listDevices().length > 0 || pairingOpen())
+
+/**
+ * Starts the server when it is needed, and stops it when it is not.
+ *
+ * @param service - the operations, shared with the first server
+ */
+export function applyTls(service: Service): void {
+  if (!wanted()) return stopTls()
+  if (server) return
+  const identity = serverIdentity()
+  if (!identity) return
+  const started = createServer({ ...identity, minVersion: 'TLSv1.3' }, (req, res) => {
+    answer(req, res, service).catch(() => {
+      if (!res.headersSent) json(req, res, 400, { error: computerTexts().errors.badRequest })
+      else if (!res.writableEnded) res.end()
+    })
+  })
+  started.maxConnections = DEVICE_CONNECTIONS_MAX
+  started.on('error', (error) => {
+    console.error('Paired computers:', error.message)
+    if (server === started) server = null
+  })
+  started.listen(tlsPort(), '0.0.0.0')
+  server = started
+}
+
+/** Stops the server at once, whoever is connected. */
+export function stopTls(): void {
+  server?.close()
+  server?.closeAllConnections()
+  server = null
+}
+
+/** @returns whether it is listening, for the screen that shows the code */
+export const tlsListening = (): boolean => server?.listening === true

@@ -1,3 +1,4 @@
+import { NO_PERMISSIONS } from '../../shared/devices'
 import { LOCK_MINUTES_DEFAULT } from '../../shared/limits'
 import { DEFAULT_MODEL, type PersistedState } from '../../shared/types'
 
@@ -40,6 +41,7 @@ export let data: PersistedState = {
     telegramAutomations: false,
     automationsPausedUntil: 0,
     waitForCharger: true,
+    devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     autoCopyFolder: '',
     digestOra: '',

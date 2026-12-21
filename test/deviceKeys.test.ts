@@ -16,9 +16,9 @@ after(() => rmSync(root, { recursive: true, force: true }))
 test('a new key is shown once and verifies', () => {
   const device = addDevice('Mac di Anna')
   assert.ok(device.key.length >= 32)
-  assert.equal(verifyDeviceKey(device.id, device.key), true)
-  assert.equal(verifyDeviceKey(device.id, device.key + 'x'), false)
-  assert.equal(verifyDeviceKey('unknown', device.key), false)
+  assert.ok(verifyDeviceKey(device.id, device.key))
+  assert.equal(verifyDeviceKey(device.id, device.key + 'x'), null)
+  assert.equal(verifyDeviceKey('unknown', device.key), null)
 })
 
 test('the file never holds the key in clear', () => {
@@ -28,7 +28,7 @@ test('the file never holds the key in clear', () => {
 
 test('the list shows name, creation and last use, never the key', () => {
   const device = addDevice('Portatile')
-  assert.equal(verifyDeviceKey(device.id, device.key), true)
+  assert.ok(verifyDeviceKey(device.id, device.key))
   const listed = listDevices().find((item) => item.id === device.id)
   assert.equal(listed?.name, 'Portatile')
   assert.ok(typeof listed?.lastUsed === 'number')
@@ -39,8 +39,8 @@ test('a revoked key stops working, the others keep working', () => {
   const first = addDevice('Uno')
   const second = addDevice('Due')
   assert.equal(revokeDevice(first.id), true)
-  assert.equal(verifyDeviceKey(first.id, first.key), false)
-  assert.equal(verifyDeviceKey(second.id, second.key), true)
+  assert.equal(verifyDeviceKey(first.id, first.key), null)
+  assert.ok(verifyDeviceKey(second.id, second.key))
   assert.equal(revokeDevice(first.id), false)
 })
 
