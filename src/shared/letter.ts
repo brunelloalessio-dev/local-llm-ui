@@ -23,6 +23,9 @@ export type LetterGaps = { sender: boolean; recipient: boolean; number: boolean;
 /** What stands for a number to be written by hand. */
 export const LETTER_BLANK = '________'
 
+/** How many other words may stand between those of an address, where the person wrote it. */
+const ADDRESS_SLACK = 6
+
 /** Something between brackets that waits to be filled in: «[Indirizzo]». */
 const PLACEHOLDER = /\[[^\]\n]{1,80}\]/g
 /** The words that make a line an address. */
@@ -30,8 +33,11 @@ const STREET =
   /(?<!\p{L})(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada|località|street|road|avenue|square)(?!\p{L})/iu
 /** A code with at least five letters or figures, one of them a figure: a contract, a customer, a policy. */
 const CODE = /(?<![\p{L}\d]|\d[.,/-])(?:nr?\.)?(?=[\p{L}./-]*\d)[A-Z0-9][A-Z0-9./-]{3,}[A-Z0-9](?![\p{L}\d])/giu
-/** Dates and sums look like codes and are not. */
-const NOT_CODE = /^(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,3}(?:\.\d{3})+|20\d\d[/-](?:20)?\d\d)$/
+/** The same written in groups, as an IBAN or a phone number often is: «IT60 X054 2811 …», «02 1234 5678». */
+const GROUPED = /(?<![\p{L}\d])(?:[A-Z]{2}\d{2}|\+?\d{2,4})(?: [A-Z\d]{2,4}){2,}(?![\p{L}\d])/gu
+/** Dates, hours and sums look like codes and are not. */
+const NOT_CODE =
+  /^(?:\d{1,2}[./-]\d{1,2}|\d+\.\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,3}(?:\.\d{3})+|20\d\d[/-](?:20)?\d\d)$/
 
 /** Before a law the figures are its number: «D.Lgs. 206/2005». */
 const LAW =
@@ -104,7 +110,7 @@ const hasAddress = (text: string): boolean => STREET.test(text) || /\b\d{5}\b/.t
  * @returns the letter, and what is left to write by hand
  */
 export function checkLetter(letter: Letter, known: string, loose: boolean): { letter: Letter; missing: LetterGaps } {
-  const words = new Set(known.toLowerCase().match(/\p{L}+|\d+/gu) ?? [])
+  const words = known.toLowerCase().match(/\p{L}+|\d+/gu) ?? []
   const all = bare(known)
   let unsure = false
   /** Whether a doubtful piece stays: known, or from somewhere the card cannot see. */
@@ -113,6 +119,26 @@ export function checkLetter(letter: Letter, known: string, loose: boolean): { le
     if (loose) unsure = true
     return loose
   }
+  /** Whether the words of a line are near each other in what was written: «via Roma» here and «30» there are not it. */
+  const together = (line: string): boolean => {
+    const wanted: string[] = line.toLowerCase().match(/\p{L}{3,}|\d+/gu) ?? []
+    return words.some((word, at) => {
+      if (!wanted.includes(word)) return false
+      const near = words.slice(at, at + wanted.length + ADDRESS_SLACK)
+      return wanted.every((one) => near.includes(one))
+    })
+  }
+  /** A text without the codes nobody wrote. */
+  const withoutCodes = (text: string): string =>
+    text
+      .replace(PLACEHOLDER, LETTER_BLANK)
+      .replace(GROUPED, (found) => (stays(all.includes(bare(found))) ? found : LETTER_BLANK))
+      .replace(CODE, (found: string, at: number, whole: string) => {
+        const [before] = /^(?:nr?\.)?/i.exec(found) ?? ['']
+        const code = found.slice(before.length)
+        const plain = NOT_CODE.test(code) || LAW.test(whole.slice(0, at))
+        return plain || stays(all.includes(bare(code))) ? found : `${before}${LETTER_BLANK}`
+      })
   /** An address without the lines nobody wrote. A name alone is left: it is what was asked. */
   const checked = (address: string): string =>
     address
@@ -122,24 +148,17 @@ export function checkLetter(letter: Letter, known: string, loose: boolean): { le
       .filter((line) => {
         if (!line) return false
         if (!/[\d@]/.test(line) && !STREET.test(line)) return true
-        return stays((line.toLowerCase().match(/\p{L}{3,}|\d+/gu) ?? []).every((word) => words.has(word)))
+        return stays(together(line))
       })
       .join('\n')
-  const body = letter.body
-    .replace(PLACEHOLDER, LETTER_BLANK)
-    .replace(CODE, (found: string, at: number, whole: string) => {
-      const [before] = /^(?:nr?\.)?/i.exec(found) ?? ['']
-      const code = found.slice(before.length)
-      const plain = NOT_CODE.test(code) || LAW.test(whole.slice(0, at))
-      return plain || stays(all.includes(bare(code))) ? found : `${before}${LETTER_BLANK}`
-    })
+  const [subject, body] = [withoutCodes(letter.subject), withoutCodes(letter.body)]
   const [sender, recipient] = [checked(letter.sender), checked(letter.recipient)]
   return {
-    letter: { ...letter, sender, recipient, body, subject: letter.subject.replace(PLACEHOLDER, '').trim() },
+    letter: { ...letter, sender, recipient, subject, body },
     missing: {
       sender: !hasAddress(sender),
       recipient: !hasAddress(recipient),
-      number: body.includes(LETTER_BLANK),
+      number: `${subject}${body}`.includes(LETTER_BLANK),
       unsure
     }
   }
@@ -155,7 +174,7 @@ export function checkLetter(letter: Letter, known: string, loose: boolean): { le
 export const letterGaps = (letter: Letter, unsure: boolean): LetterGaps => ({
   sender: !hasAddress(letter.sender),
   recipient: !hasAddress(letter.recipient),
-  number: letter.body.includes(LETTER_BLANK),
+  number: `${letter.subject}${letter.body}`.includes(LETTER_BLANK),
   unsure
 })
 
@@ -166,7 +185,12 @@ export const letterGaps = (letter: Letter, unsure: boolean): LetterGaps => ({
  * @returns the town, or an empty text
  * @example placeOf('Mario Rossi\n20121 Milano (MI)') // 'Milano'
  */
-export const placeOf = (sender: string): string => /\b\d{5}\s+([\p{L}'’ -]+)/u.exec(sender)?.[1].trim() ?? ''
+export const placeOf = (sender: string): string =>
+  /\b\d{5}\s+([\p{L}'’ -]+)/u
+    .exec(sender)?.[1]
+    .trim()
+    // The province, also without its brackets: «Milano MI».
+    .replace(/\s+[A-Z]{2}$/, '') ?? ''
 
 /**
  * Whether a letter ends a contract, so that its last day matters.

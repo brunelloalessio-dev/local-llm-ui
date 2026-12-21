@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLanguage } from '../../language'
 
 /**
- * The box that keeps the sender for the next letters, on this computer only. While it is ticked, what is written is
- * what is kept, corrections too. Unticked, it forgets.
+ * The box that keeps the sender for the next letters, on this computer only. It is ticked while what is written
+ * is what is kept; with another sender on the card (a letter for somebody else, a correction) it offers to keep that
+ * one in its place. ! Nothing is replaced without a click. Unticked, it forgets.
  *
  * @param props.sender name and address as written on the card
  * @param props.kept the one kept now, or null
@@ -22,16 +23,6 @@ export function LetterKeepSender({
   const words = useLanguage().testi.letter
   const [refused, setRefused] = useState(false)
 
-  // A correction is kept too, once the person stops writing.
-  useEffect(() => {
-    const text = sender.trim()
-    if (kept === null || !text || text === kept) return
-    const timer = window.setTimeout(() => {
-      void window.lume.sender?.keep(text).then((done) => done && onKept(text))
-    }, 600)
-    return () => window.clearTimeout(timer)
-  }, [sender, kept, onKept])
-
   /** Keeps the sender, or forgets it. */
   async function toggle(on: boolean) {
     const done = on ? await window.lume.sender?.keep(sender).catch(() => false) : undefined
@@ -46,11 +37,11 @@ export function LetterKeepSender({
         <input
           type="checkbox"
           className="size-4 shrink-0"
-          checked={kept !== null}
-          disabled={kept === null && !sender.trim()}
+          checked={kept !== null && kept === sender.trim()}
+          disabled={!sender.trim()}
           onChange={(event) => void toggle(event.target.checked)}
         />
-        {words.keepSender}
+        {kept && kept !== sender.trim() ? words.replaceSender : words.keepSender}
       </label>
       {refused && <p className="text-xs text-amber-100/80">{words.notKept}</p>}
     </>

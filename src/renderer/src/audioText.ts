@@ -11,6 +11,10 @@ import {
 } from '../../shared/voiceNotes'
 import { encodeWav } from '../../shared/wav'
 
+/** How often, and how many times, a phone asks again while the computer reads the voice note of another device. */
+const BUSY_WAIT_MS = 3000
+const BUSY_TRIES = 40
+
 /** The rate speech recognition wants. */
 const SPEECH_RATE = 16_000
 
@@ -60,7 +64,13 @@ async function askComputer(bytes: Uint8Array, extension: string, texts: Testi['a
   const locale = navigator.language || 'it-IT'
   if (window.lume.transcribeAudio) return window.lume.transcribeAudio(bytes, extension, locale)
   if (bytes.length > VOICE_NOTE_MAX) throw new Error(texts.voiceNotes.tooLong)
-  return window.lume.trascriviVocale(toBase64(bytes), extension, locale)
+  const sound = toBase64(bytes)
+  // Another device may be having one read: it takes a few seconds, so this one waits its turn.
+  for (let tries = 0; ; tries += 1) {
+    const answer = await window.lume.trascriviVocale(sound, extension, locale)
+    if (!('error' in answer) || answer.error !== 'busy' || tries >= BUSY_TRIES) return answer
+    await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS))
+  }
 }
 
 /**
@@ -105,6 +115,9 @@ export async function recordingsText(files: File[], texts: Testi['allegati']): P
     try {
       notes.push({ name, lastModified, text: (await audioText(file, texts)).trim() || null })
     } catch (error) {
+      // Still busy after the wait, or too long: the person has to know, not to find a note missing.
+      if (error instanceof Error && [texts.voiceNotes.busy, texts.voiceNotes.tooLong].includes(error.message))
+        throw error
       problem = error
       notes.push({ name, lastModified, text: null })
     }

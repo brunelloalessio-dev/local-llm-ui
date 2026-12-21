@@ -2,9 +2,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { cancelDeadline } from '../../../../shared/cancelBy'
 import { checkLetter, isCancellation, letterGaps, parseLetter, placeOf, type Letter } from '../../../../shared/letter'
+import type { TraceName } from '../../../../shared/traceName'
 import { useReadyFrame } from '../../app/appFrame'
 import { useLanguage } from '../../language'
 import { useOpenChat } from './conversation'
+
+/** The steps that only count or compare: they bring in nothing the card cannot see. */
+const COUNTS = new Set<TraceName>(['calcola', 'converti', 'calcola_data', 'controlla_formato', 'risolvi'])
 
 /**
  * Everything the person wrote or attached in the open chat, with the notes and instructions the model also reads.
@@ -26,7 +30,9 @@ function useKnownWords() {
       words: [...asked.map(({ content }) => content), ...documents.map(({ testo }) => testo), ...notes].join('\n'),
       loose:
         Boolean(conversation?.continuedFrom) ||
-        messages.some((message) => message.image || message.images?.length || message.traces?.length)
+        messages.some(
+          (message) => message.image || message.images?.length || message.traces?.some(({ name }) => !COUNTS.has(name))
+        )
     }
   }, [conversation, settings.quaderni])
 }
@@ -56,8 +62,10 @@ export function useLetter(code: string) {
   if (!written) return null
 
   const day = (date: Date) => date.toLocaleDateString(lingua === 'it' ? 'it-IT' : 'en-GB', { dateStyle: 'long' })
-  // The kept sender is the one the person chose: it wins over what the model put together.
-  const sender = edits.sender ?? (kept || written.letter.sender)
+  // The kept sender fills in for the same person; a letter for somebody else keeps the name asked in the chat.
+  const name = (address: string) => address.split('\n')[0].trim().toLowerCase()
+  const asked = written.letter.sender
+  const sender = edits.sender ?? (kept && (!asked || name(asked) === name(kept)) ? kept : asked)
   const letter: Letter = { ...written.letter, date: day(today), ...edits, sender }
   letter.place = edits.place ?? placeOf(sender)
 

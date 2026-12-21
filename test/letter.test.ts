@@ -66,6 +66,28 @@ test('addresses and numbers nobody wrote are taken away, and it says so', () => 
   assert.deepEqual(missing, { sender: true, recipient: true, number: true, unsure: false })
 })
 
+test('a made-up code in the subject, in groups or far from its street is seen, plain figures stay', () => {
+  const made = {
+    ...letter,
+    sender: 'Mario Rossi\nVia Roma 30\n20121 Milano',
+    subject: 'Disdetta contratto n. 4587213',
+    body: 'Rimborso su IT60 X054 2811 1010 0000 0123 456, tel. 02 1234 5678. Entro il 31/12, ore 14.30, 49.90 euro.'
+  }
+  const { letter: clean, missing } = checkLetter(
+    made,
+    'Mario Rossi, abito in via Roma. Il contratto è di molti anni fa e la disdetta va data 30 giorni prima',
+    false
+  )
+  assert.equal(clean.sender, 'Mario Rossi')
+  assert.equal(clean.subject, 'Disdetta contratto n. ________')
+  assert.equal(clean.body, 'Rimborso su ________, tel. ________. Entro il 31/12, ore 14.30, 49.90 euro.')
+  assert.equal(missing.number, true)
+  // The same ones, said by the person.
+  const said = 'IBAN IT60X0542811101000000123456, tel 0212345678, contratto 4587213'
+  assert.equal(checkLetter(made, said, false).letter.body, made.body)
+  assert.equal(checkLetter(made, said, false).letter.subject, made.subject)
+})
+
 test('laws and years are not contract numbers, and a number glued to its «n.» is seen', () => {
   const made = {
     ...letter,
@@ -109,6 +131,7 @@ test('empty placeholders never reach the paper', () => {
 test('the place is the town of the sender, and a cancellation is known by its words', () => {
   assert.equal(placeOf(letter.sender), 'Milano')
   assert.equal(placeOf('Mario Rossi\nVia Roma 1, 38122 Reggio nell’Emilia (RE)'), 'Reggio nell’Emilia')
+  assert.equal(placeOf('Mario Rossi\n20121 Milano MI'), 'Milano')
   assert.equal(placeOf('Mario Rossi'), '')
   assert.equal(isCancellation(letter), true)
   assert.equal(isCancellation({ ...letter, subject: 'Reclamo', body: 'La lavatrice è rotta.' }), false)

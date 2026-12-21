@@ -11,6 +11,8 @@ export const letter = {
   body: 'Testo',
   closing: 'Chiusura',
   keepSender: 'Tienilo su questo computer',
+  /** Another one is kept already. */
+  replaceSender: 'Tieni questo al posto di quello di prima',
   notKept: 'Su questo computer non posso tenerlo al sicuro: va riscritto ogni volta.',
   noSender: 'Manca il tuo indirizzo: scrivilo tu.',
   noRecipient: 'Manca l’indirizzo: Fioca non lo inventa, scrivilo tu.',

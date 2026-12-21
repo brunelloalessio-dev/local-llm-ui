@@ -13,6 +13,7 @@ export const letter: Testi['letter'] = {
   body: 'Text',
   closing: 'Closing',
   keepSender: 'Keep it on this computer',
+  replaceSender: 'Keep this one instead of the one before',
   notKept: 'This computer can’t keep it safe: you’ll have to write it each time.',
   noSender: 'Your address is missing: write it in.',
   noRecipient: 'The address is missing: Fioca doesn’t make it up, write it in.',
