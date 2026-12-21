@@ -6,8 +6,8 @@ import type { UiMessage } from '../../../../shared/types'
 import type { AttachmentPlace } from '../viewer/DocumentViewer'
 import { useOpenChat } from './conversation'
 
-/** A project document opened at a page. Its text is asked to the computer by the viewer. */
-export type ProjectDocumentPlace = { projectId: string; name: string; page: number }
+/** A project document opened at a page, or from the top. Its text is asked to the computer by the viewer. */
+export type ProjectDocumentPlace = { projectId: string; name: string; page: number | null }
 
 /** What a citation opened: a PDF of the chat, or a document of the project. */
 export type CitedPlace =

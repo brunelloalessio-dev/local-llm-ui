@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { WeekAnswer, WeekItem } from '../../../../shared/week'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { DeadlineList } from './DeadlineList'
 
 const NONE: WeekAnswer = { here: false, off: false, denied: false, failed: false, cut: false, keys: [], items: [] }
 
@@ -40,7 +41,7 @@ function weekNotes(
 
 /**
  * The week, Monday to Sunday: the Mac's events and reminders, read and not written.
- * Away from the Mac it only says that the Calendar is not there.
+ * Away from the Mac it only says that the Calendar is not there. Under the days, the deadlines of the documents.
  *
  * @returns the sheet
  */
@@ -112,6 +113,7 @@ export function WeekSheet() {
               </section>
             )
           })}
+        <DeadlineList />
       </div>
     </Sheet>
   )

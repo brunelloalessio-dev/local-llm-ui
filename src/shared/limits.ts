@@ -648,3 +648,8 @@ export const HOME_HINT_DAYS = 30
 export const LETTER_BODY_MAX = 20_000
 export const LETTER_ADDRESS_MAX = 500
 export const LETTER_LINE_MAX = 200
+/** Deadlines of the documents: how far ahead they are listed, and how many marks «this is wrong» are kept. */
+export const DEADLINES_AHEAD_MONTHS = 24
+export const DEADLINES_HIDDEN_MAX = 500
+/** A deadline this many days away, or fewer, is marked as near. */
+export const DEADLINE_SOON_DAYS = 14

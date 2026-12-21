@@ -4,6 +4,7 @@ import type { ConversationPatch } from './conversationPatch'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
+import type { DeadlinesApi } from './deadlines'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
 import type { KeptApi } from './keptApi'
@@ -324,6 +325,7 @@ export type LumeApi = CardApi &
   FaceApi &
   KeptApi &
   VoiceNotesApi &
+  DeadlinesApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */
   {

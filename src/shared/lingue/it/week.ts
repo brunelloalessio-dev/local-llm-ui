@@ -12,5 +12,38 @@ export const week = {
   empty: 'Niente',
   allDay: 'Tutto il giorno',
   event: 'Evento',
-  reminder: 'Promemoria'
+  reminder: 'Promemoria',
+  /** The deadlines found in the documents of the projects, under the days. */
+  deadlines: {
+    /** The language of the dates. */
+    locale: 'it-IT',
+    title: 'Dai tuoi documenti',
+    note: 'Date trovate da Fioca nei documenti dei progetti, senza il modello. Controllale: se una è sbagliata, toglila.',
+    none: 'Nei documenti dei progetti non ho trovato scadenze nei prossimi due anni.',
+    onComputer: 'Le scadenze dei documenti si vedono nella finestra di Fioca sul computer.',
+    kinds: {
+      cancel: 'Ultimo giorno per la disdetta',
+      expiry: 'Scadenza',
+      renewal: 'Rinnovo',
+      payment: 'Da pagare',
+      warranty: 'Fine della garanzia'
+    },
+    page: (page: number) => `pagina ${page}`,
+    inDays: (days: number) => (days === 0 ? 'oggi' : days === 1 ? 'domani' : `tra ${days} giorni`),
+    /** @param what The deadline. @param document Its document. */
+    open: (what: string, document: string) => `${what}: apri ${document}`,
+    remind: 'Ricordamelo prima',
+    remove: 'Togli',
+    removed: 'Tolta dall’elenco.',
+    undo: 'Annulla',
+    beforeLabel: 'Quanto prima',
+    before: (days: number) =>
+      days === 0 ? 'Il giorno stesso' : days === 1 ? 'Il giorno prima' : `${days} giorni prima`,
+    /** What will be added. @param title The reminder. @param day Its day. */
+    preview: (title: string, day: string) => `«${title}», il ${day}`,
+    /** The words of the reminder. */
+    reminder: (kind: string, what: string, day: string) => `${kind}: ${what} (${day})`,
+    gone: 'Questa scadenza non c’è più, o quel giorno è passato.',
+    writeOff: 'Per aggiungerlo accendi «Proponi eventi e promemoria» in Impostazioni › Calendario.'
+  }
 }

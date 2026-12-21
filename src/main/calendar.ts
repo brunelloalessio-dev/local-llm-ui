@@ -97,7 +97,7 @@ export function listCalendars(kind: 'event' | 'reminder', signal: AbortSignal): 
 /**
  * Adds one event the user confirmed. On a Mac it goes into the Calendar, or into Reminders when
  * `event.reminder` is set, through the helper. Elsewhere it opens a file, and a reminder is refused.
- * ! Called only from the click on a card (`decideEvent`): the model never reaches it.
+ * ! Called only from the click on a card or on a deadline of the week sheet (`writeEvent`): the model never reaches it.
  *
  * @param event - the proposal the user confirmed
  * @param signal - Stop ends the helper

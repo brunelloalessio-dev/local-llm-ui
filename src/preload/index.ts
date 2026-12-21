@@ -170,6 +170,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     commit: (conversationId: string, files: string[], message: string) =>
       ipcRenderer.invoke('coding:save-work-commit', conversationId, files, message)
   },
+  deadlines: {
+    list: () => ipcRenderer.invoke('deadlines:list'),
+    hide: (mark: string, hidden: boolean) => ipcRenderer.invoke('deadlines:hide', mark, hidden),
+    remind: (mark: string, before: number) => ipcRenderer.invoke('deadlines:remind', mark, before)
+  },
   week: {
     read: () => ipcRenderer.invoke('week:read')
   },

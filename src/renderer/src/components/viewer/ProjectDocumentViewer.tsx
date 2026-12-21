@@ -44,8 +44,8 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
           textPages(text).map((part, index) => (
             <section
               key={index}
-              ref={part.page === page ? cited : undefined}
-              className={`mx-auto mb-3 max-w-2xl rounded-lg px-3 py-2 ${part.page === page ? 'bg-white/5' : ''}`}
+              ref={page !== null && part.page === page ? cited : undefined}
+              className={`mx-auto mb-3 max-w-2xl rounded-lg px-3 py-2 ${page !== null && part.page === page ? 'bg-white/5' : ''}`}
             >
               {part.page !== null && <h3 className="mb-1 text-xs font-semibold">{labels.pageShort(part.page)}</h3>}
               <p className="selezionabile whitespace-pre-wrap text-sm leading-6">{part.text}</p>

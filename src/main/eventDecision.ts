@@ -34,8 +34,8 @@ type Picked = {
 /**
  * Applies the answer to the card of proposed events: adds the ticked ones to the Calendar, or drops them all.
  *
- * ! This is the only place that writes to the Calendar, and only on a click on the card. The
- * model's call never gets here: it only draws the card.
+ * ! It writes to the Calendar only on a click on the card. The model's call never gets here: it only draws the
+ * card. The other click that writes is «Add» on a deadline of the week sheet (`deadlinesWindow.ts`).
  *
  * @param conversationId - the chat
  * @param messageId - the answer carrying the card
@@ -85,7 +85,7 @@ export async function decideEvent(
   const added: typeof chosen = []
   try {
     for (const item of chosen) {
-      const problem = await write(item.proposal)
+      const problem = await writeEvent(item.proposal)
       // ! What is already in the Calendar is marked, so «Add» again never writes it twice.
       if (problem) return { ...save(conversationId, messageId, added, false), ok: false, errore: problem }
       added.push(item)
@@ -152,7 +152,7 @@ function finalProposal(
  * @param proposal - what to write
  * @returns why it failed, or empty if it went well
  */
-async function write(proposal: EventProposal): Promise<string> {
+export async function writeEvent(proposal: EventProposal): Promise<string> {
   const words = computerTexts().calendar
   const result = await createCalendarEvent(proposal, new AbortController().signal)
   const reminder = proposal.reminder === true
