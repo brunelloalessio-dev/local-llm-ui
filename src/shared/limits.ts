@@ -286,6 +286,12 @@ export const SEMANTIC_IDLE_DELAY_MS = 3 * 60_000
 export const SEMANTIC_IDLE_EVERY_MS = 15 * 60_000
 /** Largest audio file the window may send to be transcribed. */
 export const AUDIO_MAX = 200 * 1024 * 1024
+/** Largest voice note another device may send: hours of WhatsApp, or about eight minutes of plain sound. */
+export const VOICE_NOTE_MAX = 16 * 1024 * 1024
+/** Largest recording the page itself turns into plain sound, when the computer cannot open it. */
+export const VOICE_DECODE_MAX = 30 * 1024 * 1024
+/** Most recordings read together into one attachment. */
+export const VOICE_NOTES_MAX = 30
 /** Audio files transcribed in one pass over a folder; the others wait for the next pass. */
 export const FOLDER_AUDIO_MAX = 5
 /** Time spent transcribing in one pass over a folder, in milliseconds. */

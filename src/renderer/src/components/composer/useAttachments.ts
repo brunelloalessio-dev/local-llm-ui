@@ -1,10 +1,12 @@
 import { whileReading } from './attachmentReading'
-import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
+import { asksSummary } from '../../audioText'
+import { prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
 import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
+import { groupRecordings, isRecording } from '../../../../shared/voiceNotes'
 
 /**
  * How files picked or pasted in the composer end up in the message being written.
@@ -41,7 +43,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
   }
 
   /**
-   * Reads and attaches documents, up to the limit.
+   * Reads and attaches documents, up to the limit. Recordings picked together become one.
    *
    * @param files the chosen files
    * @param savedPath the meeting file already written, so the message points at it
@@ -50,15 +52,16 @@ export function useAttachments(onProblem: (problem: string) => void) {
     const next = [...documents]
     let photos = [...images]
     let problem = ''
-    for (const picked of files) {
+    for (const group of groupRecordings(files)) {
+      const [picked] = group
       if (next.length >= MAX_ATTACHMENTS) {
         problem = labels.soloQuattro
         break
       }
       try {
-        const document = await prepareDocument(picked, labels)
+        const document = await prepareDocument(group, labels)
         // A meeting already has its one file: the path points at it, and nothing is copied again.
-        next.push(savedPath && isAudioFile(picked) ? { ...document, originalPath: savedPath } : document)
+        next.push(savedPath && isRecording(picked) ? { ...document, originalPath: savedPath } : document)
       } catch (error) {
         try {
           if (!(error instanceof ScannedPdfError)) throw error
@@ -72,7 +75,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
     }
     onProblem(problem)
     // A recording alone in an empty message: the usual request is already there, ready to be changed.
-    if (!draft.trim() && next.length > documents.length && files.some(isAudioFile)) onDraft(labels.riassumiAudio)
+    if (!draft.trim() && next.length > documents.length && asksSummary(files)) onDraft(labels.riassumiAudio)
     if (photos.length !== images.length) onImages(photos)
     if (next.length !== documents.length) onDocuments(next)
   }

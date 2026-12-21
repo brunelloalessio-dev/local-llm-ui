@@ -1,11 +1,13 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { Attachment } from '../../../../shared/types'
 import { whileReading } from '../composer/attachmentReading'
-import { isAudioFile, prepareDocument, ScannedPdfError } from '../../textDocument'
+import { asksSummary } from '../../audioText'
+import { prepareDocument, ScannedPdfError } from '../../textDocument'
 import { scannedPdfPhotos } from '../../scannedPdf'
 import { preparePhoto } from '../../photo'
 import { useLanguage } from '../../language'
 import { MAX_ATTACHMENTS, MAX_PHOTOS } from '../../../../shared/limits'
+import { groupRecordings } from '../../../../shared/voiceNotes'
 
 /**
  * A photo or documents dropped on the chat go into the message being written.
@@ -91,7 +93,8 @@ export function useFileDrop({
     let docs = [...documents]
     let added = 0
     let problem = ''
-    for (const file of files) {
+    for (const group of groupRecordings(files)) {
+      const [file] = group
       const isPhoto = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)
       if (isPhoto) {
         if (photos.length >= MAX_PHOTOS) {
@@ -110,7 +113,7 @@ export function useFileDrop({
         continue
       }
       try {
-        docs = [...docs, await prepareDocument(file, labels)]
+        docs = [...docs, await prepareDocument(group, labels)]
         added += 1
       } catch (error) {
         try {
@@ -125,7 +128,7 @@ export function useFileDrop({
     }
     if (photos.length !== images.length) onImages(photos)
     if (added) onDocuments(docs)
-    if (added && !draft.trim() && files.some(isAudioFile)) onDraft(labels.riassumiAudio)
+    if (added && !draft.trim() && asksSummary(files)) onDraft(labels.riassumiAudio)
     setFileError(problem)
   }
 

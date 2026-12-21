@@ -1,11 +1,12 @@
 import type { OperationName } from '../../shared/operations'
+import { transcribeVoiceNote } from '../audioText'
 import { translateLine } from '../faceToFace'
 import { keepThing, keptEntries, keptThing, renameKept, saveKeptSheet, takeAwayKept } from '../kept'
 import { computerTexts } from '../language'
 import type { Handler } from './common'
 
 /**
- * The collection of kept sheets, tables and charts, and the translator for two, from any device.
+ * The collection of kept sheets, tables and charts, the translator for two and voice notes, from any device.
  *
  * @returns those handlers
  */
@@ -13,6 +14,8 @@ export function keptOps(): Partial<Record<OperationName, Handler>> {
   return {
     // Reads and writes nothing: a sentence in, its translation out.
     traduciFrase: (body) => translateLine(body.text, body.from, body.to),
+    // The same: a recording in, its words out.
+    trascriviVocale: (body) => transcribeVoiceNote(body.audio, body.extension, body.locale),
     leggiRaccolta: () => keptEntries(),
     apriTenuta: (body) => keptThing(body.id),
     tieni: (body) => {

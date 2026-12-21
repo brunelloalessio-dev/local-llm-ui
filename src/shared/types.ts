@@ -23,6 +23,7 @@ import type { HealthReport } from './health'
 import type { TrashedChat, TrashLine } from './trash'
 import type { SetupApi } from './setupTypes'
 import type { VoiceApi } from './voiceApi'
+import type { AudioAnswer, VoiceNotesApi } from './voiceNotes'
 import type { UsageSummary } from './usageStats'
 import type { YearSummary } from './yearSummary'
 import type { ChatTag } from './chatTag'
@@ -322,6 +323,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | 'talk-stop' | `a
 export type LumeApi = CardApi &
   FaceApi &
   KeptApi &
+  VoiceNotesApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */
   {
@@ -460,12 +462,8 @@ export type LumeApi = CardApi &
     }
     /** The text of an old `.doc` or `.xls`, read on the computer; null when it cannot be read. Only the window. */
     readOldOffice?: (data: Uint8Array, extension: string) => Promise<string | null>
-    /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */
-    transcribeAudio?: (
-      data: Uint8Array,
-      extension: string,
-      locale: string
-    ) => Promise<{ text: string } | { error: 'unsupported' | 'model-missing' | 'failed' }>
+    /** Turns an audio file, even a long one, into text on this computer. Only the window. */
+    transcribeAudio?: (data: Uint8Array, extension: string, locale: string) => Promise<AudioAnswer>
     /**
      * Dictation with Apple's speech recognition (Mac, offline). `start` resolves false when it cannot
      * run (older Mac, model not installed, no permission): the caller then uses the browser's.

@@ -125,6 +125,8 @@ export const casella: Testi['casella'] = {
       request: (link) => `Give me the key points of this page, in a short list: ${link}`
     }
   },
+  readDocument: (name: string) => `Read ${name}`,
+  copyDocument: 'Copy the text',
   documentAction: {
     sum: { button: 'Add up', request: 'Add up the amounts in this document and tell me the total.' },
     dates: {
@@ -133,7 +135,11 @@ export const casella: Testi['casella'] = {
         'What deadlines, renewals and notice periods are in this document? Give me the dates. If there is a notice period, work out the last day to cancel and propose the reminder.'
     },
     todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' },
-    reply: { button: 'Reply', request: 'Reply to this mail.' }
+    reply: { button: 'Reply', request: 'Reply to this mail.' },
+    voice: {
+      button: 'Sum up',
+      request: 'Sum it up in a few lines, in order, and tell me if I have to reply or do something.'
+    }
   }
 }
 
@@ -159,10 +165,20 @@ export const allegati: Testi['allegati'] = {
   pdfScansione: 'This PDF is a scan: I attached it as photos of the pages (up to 4).',
   pdfIlleggibile: 'This PDF can’t be read. If it is a scan, attach a photo of the page.',
   soloTesto: 'Use a PDF, a Word or Excel file, an audio file or a text file.',
+  voiceNotes: {
+    locale: 'en-GB',
+    one: 'Voice note',
+    numbered: (index: number, total: number) => `Voice note ${index} of ${total}`,
+    group: (count: number) => `${count} voice notes`,
+    unread: '[This voice note cannot be read.]',
+    tooMany: (max: number) => `At most ${max} voice notes together.`,
+    busy: 'The computer is already transcribing a voice note. Try again shortly.',
+    tooLong: 'This voice note is too long for the phone: attach it from the computer.'
+  },
   riassumiAudio:
     'Summarize this recording and list what has to be done. For the task with the nearest deadline, if you can, propose a reminder.',
   audioIlleggibile:
-    'This audio file can’t be read here. Transcribing needs a Mac with the speech model installed (System Settings › Keyboard › Dictation).',
+    'This audio file can’t be read here. On a Mac it needs the speech model (System Settings › Keyboard › Dictation); on Windows whisper.cpp, explained in the guide.',
   officeUnreadable: 'This file can’t be read. It may have a password or be damaged.',
   oldOffice: 'Old .doc and .xls files are read on the computer only: save it as .docx or .xlsx.',
   scegliFoto: 'Choose a photo.',

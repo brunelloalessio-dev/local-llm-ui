@@ -132,6 +132,8 @@ export const casella = {
       request: (link: string) => `Dammi i punti chiave di questa pagina, in un elenco breve: ${link}`
     }
   },
+  readDocument: (name: string) => `Leggi ${name}`,
+  copyDocument: 'Copia il testo',
   documentAction: {
     sum: { button: 'Somma', request: 'Somma gli importi di questo documento e dimmi il totale.' },
     dates: {
@@ -140,7 +142,11 @@ export const casella = {
         'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date. Se c’è un preavviso di disdetta, calcola l’ultimo giorno utile e proponi il promemoria.'
     },
     todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' },
-    reply: { button: 'Rispondi', request: 'Rispondi a questa mail.' }
+    reply: { button: 'Rispondi', request: 'Rispondi a questa mail.' },
+    voice: {
+      button: 'Riassumi',
+      request: 'Riassumi in poche righe, in ordine, e dimmi se devo rispondere o fare qualcosa.'
+    }
   }
 }
 
@@ -168,10 +174,22 @@ export const allegati = {
   pdfScansione: 'Questo PDF è una scansione: l’ho allegato come foto delle pagine (al massimo 4).',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
   soloTesto: 'Usa un PDF, un file Word o Excel, un file audio o un file di testo.',
+  /** Voice notes, such as those of WhatsApp. ! `group` is recognised by `isVoiceNoteName`, in every language. */
+  voiceNotes: {
+    /** The language of the dates. */
+    locale: 'it-IT',
+    one: 'Vocale',
+    numbered: (index: number, total: number) => `Vocale ${index} di ${total}`,
+    group: (count: number) => `${count} vocali`,
+    unread: '[Questo vocale non si legge.]',
+    tooMany: (max: number) => `Al massimo ${max} vocali insieme.`,
+    busy: 'Il computer sta già trascrivendo un vocale. Riprova tra poco.',
+    tooLong: 'Questo vocale è troppo lungo per il telefono: allegalo dal computer.'
+  },
   riassumiAudio:
     'Riassumi questa registrazione e elenca le cose da fare. Per quella con la scadenza più vicina, se puoi, proponi il promemoria.',
   audioIlleggibile:
-    'Questo file audio non si legge qui. La trascrizione serve un Mac con il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura).',
+    'Questo file audio non si legge qui. Sul Mac serve il riconoscimento vocale italiano (Impostazioni di Sistema › Tastiera › Dettatura); su Windows whisper.cpp, spiegato nella guida.',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',
   oldOffice: 'I vecchi .doc e .xls si leggono solo dal computer: salvalo come .docx o .xlsx.',
   scegliFoto: 'Scegli una foto.',

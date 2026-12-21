@@ -4,16 +4,14 @@ import { execFile } from 'child_process'
 import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { AUDIO_MAX, VOICE_TEXT_MAX } from '../shared/limits'
-import { cutText, isObject } from '../shared/validate'
+import { AUDIO_MAX, VOICE_NOTE_MAX, VOICE_TEXT_MAX } from '../shared/limits'
+import { boundedText, cutText, isObject } from '../shared/validate'
+import { AUDIO_EXTENSIONS, type AudioAnswer } from '../shared/voiceNotes'
 import { nativeHelperPath } from './nativeHelper'
 import { whisperTranscribe } from './whisperText'
 
 /** A long recording takes a while: the helper reads faster than real time, so this is generous. */
 const HELPER_TIMEOUT_MS = 20 * 60_000
-
-/** What the window can ask: the helper's answer for a file, or why it could not. */
-export type AudioResult = { text: string } | { error: 'unsupported' | 'model-missing' | 'failed' }
 
 /**
  * Takes the last JSON line of the helper that carries a text or an error.
@@ -21,8 +19,8 @@ export type AudioResult = { text: string } | { error: 'unsupported' | 'model-mis
  * @param stdout everything the helper printed
  * @returns the answer, `failed` when there is none
  */
-export function parseAudioOutput(stdout: string): AudioResult {
-  let found: AudioResult = { error: 'failed' }
+export function parseAudioOutput(stdout: string): AudioAnswer {
+  let found: AudioAnswer = { error: 'failed' }
   for (const line of stdout.split('\n')) {
     let message: unknown
     try {
@@ -45,7 +43,7 @@ export function parseAudioOutput(stdout: string): AudioResult {
  * @param locale a language code such as `it-IT`
  * @returns the text, or why it could not be read (no helper means Windows or an old Mac)
  */
-export async function transcribeAudio(data: unknown, extension: unknown, locale: unknown): Promise<AudioResult> {
+export async function transcribeAudio(data: unknown, extension: unknown, locale: unknown): Promise<AudioAnswer> {
   const helper = nativeHelperPath('dictation-helper')
   if (!(data instanceof Uint8Array) || data.byteLength < 1 || data.byteLength > AUDIO_MAX) return { error: 'failed' }
   const language =
@@ -84,7 +82,39 @@ export async function transcribeAudio(data: unknown, extension: unknown, locale:
   }
 }
 
-// Only the window asks: never in `operations.ts`, so no other device can send audio to read.
+/** Whether a voice note of another device is being read. */
+let reading = false
+
+/**
+ * Turns a voice note sent by a phone or another computer into text, on this computer. The sound is not kept.
+ * ! One at a time and only up to `VOICE_NOTE_MAX`: another device must not start many readers.
+ *
+ * @param audio the bytes of the file in base64, as received
+ * @param extension its extension, as received: only those of a recording are read
+ * @param locale a language code, as received
+ * @param read the reader; a test passes its own
+ * @returns the text, or why there is none
+ */
+export async function transcribeVoiceNote(
+  audio: unknown,
+  extension: unknown,
+  locale: unknown,
+  read: typeof transcribeAudio = transcribeAudio
+): Promise<AudioAnswer> {
+  const encoded = boundedText(audio, Math.ceil(VOICE_NOTE_MAX / 3) * 4)
+  const kind = boundedText(extension, 5).toLowerCase()
+  if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || !AUDIO_EXTENSIONS.includes(kind))
+    return { error: 'failed' }
+  if (reading) return { error: 'busy' }
+  reading = true
+  try {
+    return await read(new Uint8Array(Buffer.from(encoded, 'base64')), kind, locale)
+  } finally {
+    reading = false
+  }
+}
+
+// Only the window sends long recordings; a phone has `trascriviVocale`, smaller and one at a time.
 ipcMain.handle('audio:transcribe', (_event, data: unknown, extension: unknown, locale: unknown) =>
   transcribeAudio(data, extension, locale)
 )

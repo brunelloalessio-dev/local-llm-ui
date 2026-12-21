@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import { FileText } from 'lucide-react'
 import { documentBudget, tooLong } from '../../../../shared/documentParts'
 import { useLanguage } from '../../language'
 import { useChatChoices, useMessageBox, useOpenChat } from '../chat/conversation'
 import { COMPARE_PANEL, useRevisionPanel } from '../chat/revisionOpen'
+import { DraftDocument } from '../viewer/DraftDocument'
 import { RemoveButton } from './RemoveButton'
 
 /**
  * One line for each attached document: its name, whether it was cut or will be read in parts,
- * and the cross that removes it. With exactly two, «Compare» shows what changed between them.
+ * and the cross that removes it. A click on the name shows the text that was read. With exactly two, «Compare» shows what changed between them.
  *
  * @param props.canCompare false in the panel beside the chat, whose place the comparison would take
  * @returns the lines, none without documents
@@ -19,17 +21,23 @@ export function AttachedDocuments({ canCompare = true }: { canCompare?: boolean 
   const { numCtx } = useChatChoices()
   const { setOpenId } = useRevisionPanel()
   const compareLabel = useLanguage().testi.compare.open
+  const [shown, setShown] = useState(-1)
   // Characters of documents that fit whole in the context.
   const space = documentBudget(numCtx, status?.gestisceMemoria === false)
   const lines = documents.map((doc, index) => (
     <div key={`${doc.nome}-${index}`} className="flex items-center gap-2 px-3 pt-2">
-      <span className="flex min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/70">
+      <button
+        type="button"
+        aria-label={labels.readDocument(doc.nome)}
+        onClick={() => setShown(index)}
+        className="flex min-h-9 min-w-0 items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-1 text-sm text-white/70 hover:bg-white/10"
+      >
         <FileText size={15} className="shrink-0" />
         <span className="truncate">{doc.nome}</span>
         {(doc.tagliato || tooLong(documents, space)) && (
           <span className="shrink-0 text-xs text-white/70">{doc.tagliato ? labels.accorciato : labels.aParti}</span>
         )}
-      </span>
+      </button>
       <RemoveButton
         label={labels.togli(doc.nome)}
         onClick={() => onDocuments(documents.filter((_, i) => i !== index))}
@@ -39,6 +47,7 @@ export function AttachedDocuments({ canCompare = true }: { canCompare?: boolean 
   return (
     <>
       {lines}
+      {documents[shown] && <DraftDocument doc={documents[shown]} onClose={() => setShown(-1)} />}
       {canCompare && documents.length === 2 && (
         <div className="px-3 pt-2">
           <button type="button" onClick={() => setOpenId(COMPARE_PANEL)} className="btn btn-outline">

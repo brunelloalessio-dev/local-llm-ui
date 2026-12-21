@@ -194,6 +194,12 @@ export const OPERATIONS = {
     corpo: fields('projectId', 'photos'),
     attesa: 90_000
   },
+  trascriviVocale: {
+    metodo: 'POST',
+    percorso: '/api/voice-notes',
+    corpo: fields('audio', 'extension', 'locale'),
+    attesa: 900_000
+  },
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },

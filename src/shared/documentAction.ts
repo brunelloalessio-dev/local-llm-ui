@@ -3,8 +3,9 @@
  * a receipt is added up, a contract is read for dates, a letter asks what to do.
  */
 import { DOCUMENT_KIND_CHARS } from './limits'
+import { isVoiceNoteName } from './voiceNotes'
 
-export type DocumentAction = 'sum' | 'dates' | 'todo' | 'reply'
+export type DocumentAction = 'sum' | 'dates' | 'todo' | 'reply' | 'voice'
 
 /** Checked in this order: a contract names sums too, and a letter may come with a bill. */
 const SIGNS: [DocumentAction, RegExp][] = [
@@ -30,6 +31,7 @@ const SIGNS: [DocumentAction, RegExp][] = [
 export function documentActionOf(name: string, text: string): DocumentAction | null {
   // A saved mail is there to be answered, whatever it is about.
   if (/\.eml$/i.test(name.trim())) return 'reply'
+  if (isVoiceNoteName(name)) return 'voice'
   // Underscores and dots glue the words of a file name together.
   const start = `${name.replace(/[_.-]+/g, ' ')}\n${text.slice(0, DOCUMENT_KIND_CHARS)}`
   return SIGNS.find(([, words]) => words.test(start))?.[0] ?? null
