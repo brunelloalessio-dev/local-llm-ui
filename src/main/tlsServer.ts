@@ -15,7 +15,7 @@ import { isAllowedHost, isAllowedOrigin } from './guard'
 import { bodyJson, json } from './httpAnswer'
 import { computerTexts } from './language'
 import { pairingOpen, redeemPairing } from './pairing'
-import { serverPort } from './paths'
+import { isTestCopy, serverPort } from './paths'
 import type { createService } from './service'
 import { getSettings } from './store'
 import { serverIdentity } from './tlsCertificate'
@@ -73,8 +73,11 @@ async function answer(req: IncomingMessage, res: ServerResponse, service: Servic
   refuse(req, res)
 }
 
+/** Two test copies on one computer talk to each other without opening anything to the house. ! Never the real app. */
+export const onlyHere = (): boolean => isTestCopy() && process.env.LUME_PAIR_LOCAL === '1'
+
 /** Whether there is somebody to listen to. */
-const wanted = (): boolean => !getSettings().soloMac && (listDevices().length > 0 || pairingOpen())
+const wanted = (): boolean => (onlyHere() || !getSettings().soloMac) && (listDevices().length > 0 || pairingOpen())
 
 /**
  * Starts the server when it is needed, and stops it when it is not.
@@ -97,7 +100,7 @@ export function applyTls(service: Service): void {
     console.error('Paired computers:', error.message)
     if (server === started) server = null
   })
-  started.listen(tlsPort(), '0.0.0.0')
+  started.listen(tlsPort(), onlyHere() ? '127.0.0.1' : '0.0.0.0')
   server = started
 }
 

@@ -21,6 +21,7 @@ import { kept } from './en/kept'
 import { letter } from './en/letter'
 import { mail } from './en/mail'
 import { menu } from './en/menu'
+import { devices } from './en/devices'
 import { quotes } from './en/quotes'
 import { recurring } from './en/recurring'
 import { recipe } from './en/recipe'
@@ -92,6 +93,7 @@ export const en: Testi = {
   letter,
   mail,
   menu,
+  devices,
   quotes,
   recurring,
   recipe,

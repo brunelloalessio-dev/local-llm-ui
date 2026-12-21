@@ -20,6 +20,7 @@ import { kept } from './it/kept'
 import { letter } from './it/letter'
 import { mail } from './it/mail'
 import { menu } from './it/menu'
+import { devices } from './it/devices'
 import { quotes } from './it/quotes'
 import { recurring } from './it/recurring'
 import { recipe } from './it/recipe'
@@ -91,6 +92,7 @@ export const it = {
   letter,
   mail,
   menu,
+  devices,
   quotes,
   recurring,
   recipe,

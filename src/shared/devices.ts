@@ -79,3 +79,29 @@ export const fieldsForDevice = (permissions: DevicePermissions): Set<keyof Setti
 export type PairingScreen =
   /** `mark` is the start of the fingerprint, the same on both screens. */
   { code: string; expires: number; address: string; mark: string } | { problem: 'closed' | 'unsafe' | 'offline' }
+
+/** The server this computer is paired with, as its window shows it. `mark` is the start of its fingerprint. */
+export type PairedServer = { address: string; mark: string }
+
+/** What came of pairing: `silent` when nobody answers there, `unsafe` when the key cannot be kept locked here. */
+export type PairResult = { server: PairedServer } | { problem: 'address' | 'code' | 'silent' | 'unsafe' }
+
+/** What the window asks of its own computer about pairing, on both sides. ! Never in `operations.ts`. */
+export type PairingApi = {
+  /** The computers paired with this one. Only the window. */
+  devices?: {
+    list: () => Promise<DeviceKey[]>
+    code: () => Promise<PairingScreen>
+    /** Switches the code off. */
+    stop: () => Promise<void>
+    revoke: (id: string) => Promise<DeviceKey[]>
+  }
+  /** The server this computer is paired with. Only the window. */
+  paired?: {
+    read: () => Promise<PairedServer | null>
+    pair: (address: string, code: string) => Promise<PairResult>
+    /** Opens its pages; gives what went wrong, or an empty text. */
+    open: () => Promise<'' | 'none' | 'changed' | 'silent'>
+    forget: () => Promise<void>
+  }
+}

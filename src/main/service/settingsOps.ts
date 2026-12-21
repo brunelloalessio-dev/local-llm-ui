@@ -1,6 +1,7 @@
 import type { OperationName } from '../../shared/operations'
 import { receivedSettings } from '../../shared/requests'
 import { MODEL_NAME_MAX } from '../../shared/limits'
+import { SECRET_FIELDS } from '../../shared/devices'
 import { boundedText } from '../../shared/validate'
 import { setOpenAtLogin } from '../loginItem'
 import { languageMayHaveChanged } from '../language'
@@ -44,6 +45,8 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
     saveSettings: (body, caller) => {
       const partial = receivedSettings(body)
       for (const field of lockedFields(caller)) delete partial[field]
+      // ! A paired computer never sees the secrets, so its form sends them empty: that is not a wish to clear them.
+      if (caller.device) for (const field of SECRET_FIELDS) if (!partial[field]) delete partial[field]
       // The digest time is an automation: the same rule applies.
       if (automationsLocked(caller)) {
         delete partial.digestOra

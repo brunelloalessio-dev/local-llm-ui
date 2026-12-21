@@ -12,7 +12,7 @@ import { startPairing, stopPairing } from './pairing'
 import { applyNetwork } from './remote'
 import { getSettings } from './store'
 import { fingerprintOf, serverIdentity } from './tlsCertificate'
-import { tlsPort } from './tlsServer'
+import { onlyHere, tlsPort } from './tlsServer'
 
 /**
  * Shows a new code and opens the door for it.
@@ -20,9 +20,9 @@ import { tlsPort } from './tlsServer'
  * @returns the code with where to use it, or why it cannot be done
  */
 export function showCode(): PairingScreen {
-  if (getSettings().soloMac) return { problem: 'closed' }
+  if (getSettings().soloMac && !onlyHere()) return { problem: 'closed' }
   const identity = serverIdentity()
-  const host = homeAddress()
+  const host = onlyHere() ? '127.0.0.1' : homeAddress()
   if (!identity) return { problem: 'unsafe' }
   if (!host) return { problem: 'offline' }
   const { code, expires } = startPairing()

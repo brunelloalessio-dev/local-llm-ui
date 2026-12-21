@@ -161,6 +161,12 @@ test('with every permission off a paired computer changes and sees what a phone 
   assert.deepEqual(now.devicePermissions, { connections: true, services: true })
   assert.match(opened.text, /192\.168\.1\.9:11434/)
   assert.doesNotMatch(opened.text, /nuova-chiave|12:abc|python3/)
+  // Its form does not know the secrets and sends them empty: they stay.
+  await save({ apiKey: '', telegramToken: '', calendarUrl: '', temperature: 0.4 })
+  assert.deepEqual(
+    [getSettings().apiKey, getSettings().telegramToken, getSettings().temperature],
+    ['nuova-chiave', '12:abc', 0.4]
+  )
   updateSettings({
     devicePermissions: { connections: false, services: false },
     ollamaUrl: 'http://127.0.0.1:11434',

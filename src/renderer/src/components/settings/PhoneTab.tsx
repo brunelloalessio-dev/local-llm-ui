@@ -6,6 +6,8 @@ import { Toggle } from './Toggle'
 import { TabPanel } from './TabPanel'
 import { useLanguage } from '../../language'
 import { isOnServer, useSettingsForm, useSettingsHost } from './settingsState'
+import { DevicesPanel } from './DevicesPanel'
+import { PairedServerSetting } from './PairedServerSetting'
 import { PeersSetting } from './PeersSetting'
 import { SettingsBlock } from './SettingsBlock'
 import { Switch } from './Switch'
@@ -98,6 +100,8 @@ export function PhoneTab() {
           <PeersSetting />
         </SettingsBlock>
       )}
+      {window.lume.devices && <DevicesPanel />}
+      <PairedServerSetting />
     </TabPanel>
   )
 }
