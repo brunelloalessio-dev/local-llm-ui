@@ -1,8 +1,9 @@
 import { cellResult, excelFormula } from '../sheetFormula'
+import { columnIndex } from '../sheetParse'
 import { isPercent } from '../sheetNumber'
 import { plainValue, type FormulaError } from '../sheetValue'
 import { sheetName } from './expensesWorkbook'
-import { DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
+import { AMOUNT_STYLE, DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
 
 /** The errors as a file stores them. */
 const STORED_ERRORS: Record<FormulaError, string> = {
@@ -21,6 +22,19 @@ function storedFormula(raw: string): string | null {
     return null
   }
 }
+
+/**
+ * Whether a formula reads a percentage written in a cell. The result is a plain number for Fioca, but a program that
+ * finds no format on it takes the one of the percentage: Numbers showed 154 as 15400%.
+ *
+ * @param grid - the whole sheet
+ * @param written - the formula as the file stores it
+ * @returns true when one of its cells is a percentage
+ */
+const readsPercent = (grid: string[][], written: string): boolean =>
+  [...written.replace(/"[^"]*"/g, '').matchAll(/\b([A-Z]{1,3})(\d+)\b/gi)].some(([, column, row]) =>
+    isPercent(grid[Number(row) - 1]?.[columnIndex(column)] ?? '')
+  )
 
 /**
  * One cell of the sheet as XML: a formula Fioca can compute keeps its formula and its value, a number or a
@@ -45,12 +59,41 @@ function cellXml(grid: string[][], row: number, column: number): string {
     if ('error' in result) return `<c r="${at}" t="e">${formula}<v>${STORED_ERRORS[result.error]}</v></c>`
     if ('text' in result) return `<c r="${at}" t="str">${formula}<v>${xml(result.text)}</v></c>`
     if ('truth' in result) return `<c r="${at}" t="b">${formula}<v>${Number(result.truth)}</v></c>`
-    return `<c r="${at}"${result.date ? ` s="${DATE_STYLE}"` : ''}>${formula}<v>${result.number}</v></c>`
+    const style = result.date ? DATE_STYLE : readsPercent(grid, written) ? AMOUNT_STYLE : 0
+    return `<c r="${at}"${style ? ` s="${style}"` : ''}>${formula}<v>${result.number}</v></c>`
   }
   const value = plainValue(raw)
   if (!value || !('number' in value)) return textCell(at, raw)
   const style = value.date ? DATE_STYLE : isPercent(raw) ? PERCENT_STYLE : 0
   return `<c r="${at}"${style ? ` s="${style}"` : ''}><v>${value.number}</v></c>`
+}
+
+/** The narrowest and widest a column is made, in characters. */
+const COLUMN_CHARS = { least: 9, most: 40 }
+
+/**
+ * The width of every column, from the longest thing in it. ! Without it a day does not fit: Excel shows «########».
+ *
+ * @param grid - the cells as written
+ * @returns the `<cols>` element
+ */
+function columnsXml(grid: string[][]): string {
+  const count = Math.max(0, ...grid.map((cells) => cells.length))
+  const widths = Array.from({ length: count }, (_, column) => {
+    const longest = Math.max(
+      ...grid.map((cells, row) => {
+        const raw = (cells[column] ?? '').trim()
+        if (!raw.startsWith('=')) return raw.length
+        const result = cellResult(grid, row, column)
+        if ('text' in result) return result.text.length
+        return 'number' in result ? (result.date ? 10 : String(result.number).length) : 0
+      })
+    )
+    return Math.min(COLUMN_CHARS.most, Math.max(COLUMN_CHARS.least, longest + 2))
+  })
+  if (!widths.length) return ''
+  const cols = widths.map((width, at) => `<col min="${at + 1}" max="${at + 1}" width="${width}" customWidth="1"/>`)
+  return `<cols>${cols.join('')}</cols>`
 }
 
 /**
@@ -67,6 +110,6 @@ export function gridWorkbook(name: string, grid: string[][]): Uint8Array {
   )
   const sheet =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join('')}</sheetData></worksheet>`
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${columnsXml(grid)}<sheetData>${rows.join('')}</sheetData></worksheet>`
   return workbookBytes([[sheetName(name, []), sheet]])
 }

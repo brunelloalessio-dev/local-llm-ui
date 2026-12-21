@@ -53,3 +53,16 @@ test('sheet names are safe: no forbidden characters, at most 31 long, never repe
   assert.equal(sheetName("'Sconti'", []), 'Sconti')
   assert.notEqual(sheetName('History', []).toLowerCase(), 'history')
 })
+
+test('the day of an expense is a date, and one not written as a day stays text', () => {
+  const rows = [
+    { data: '2026-03-04', voce: 'Visita', importo: 10, categoria: 'Salute' },
+    { data: 'marzo', voce: 'Farmaci', importo: 5, categoria: 'Salute' }
+  ]
+  const read = parseExpenses(JSON.stringify({ righe: rows }))!
+  const sheet = XLSX.read(expensesWorkbook(read), { type: 'array', cellNF: true }).Sheets.Tutte
+  assert.equal(sheet.A2.t, 'n')
+  assert.equal(sheet.A2.v, 46085)
+  assert.equal(sheet.A2.z, 'dd/mm/yyyy')
+  assert.notEqual(sheet.A3?.t, 'n')
+})

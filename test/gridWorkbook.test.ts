@@ -43,3 +43,29 @@ test('percentages keep their value and look, and codes stay text', () => {
   assert.equal(sheet.C1.v, '12345678901234567')
   assert.equal(sheet.D1.v, 22)
 })
+
+test('days are written day first for every program, and a share of an amount is an amount', () => {
+  const grid = [['25/12/2026', '700,00', '22%', '=B1*C1', '=C1*2', '=A1+1', '=B1*2', '=B1*0,5']]
+  const sheet = XLSX.read(gridWorkbook('Date', grid), { type: 'array', cellNF: true }).Sheets.Date
+  // ! Not the built-in short date: Numbers shows that one month first on an Italian Mac (22/12/2026).
+  assert.equal(sheet.A1.z, 'dd/mm/yyyy')
+  assert.equal(sheet.F1.z, 'dd/mm/yyyy')
+  // Without a format of its own Numbers takes the one of the percentage: 154 was shown as 15400%.
+  assert.equal(sheet.D1.v, 154)
+  assert.equal(sheet.D1.z, '#,##0.00')
+  assert.equal(sheet.E1.z, '#,##0.00')
+  assert.equal(sheet.G1.z, 'General')
+  assert.equal(sheet.H1.z, 'General')
+})
+
+test('a column is wide enough for the days and the texts in it', () => {
+  const grid = [
+    ['Dal', 'Voce', 'IVA'],
+    ['25/12/2026', 'Una spesa con un nome piuttosto lungo', '22%'],
+    ['=A2+1', 'x'.repeat(200), '']
+  ]
+  const columns = XLSX.read(gridWorkbook('Date', grid), { type: 'array', cellStyles: true }).Sheets.Date['!cols']!
+  assert.ok(columns[0].width! >= 12)
+  assert.ok(columns[1].width! >= 38 && columns[1].width! <= 40)
+  assert.ok(columns[2].width! >= 9)
+})

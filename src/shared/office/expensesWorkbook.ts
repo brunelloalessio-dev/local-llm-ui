@@ -1,6 +1,7 @@
 import type { Expenses, ExpenseRow } from '../expenses'
 import { SHEET_NAME_MAX } from '../limits'
-import { letter, textCell, workbookBytes } from './workbook'
+import { dateSerial } from '../sheetValue'
+import { AMOUNT_STYLE, DATE_STYLE, letter, textCell, workbookBytes } from './workbook'
 
 /** The characters a sheet name may not hold. */
 const SHEET_FORBIDDEN = /[\\/?*[\]:]/g
@@ -30,7 +31,14 @@ export function sheetName(wanted: string, taken: string[]): string {
 }
 
 /** A cell with an amount in euros, shown with two decimals (built-in format 4). */
-const amountCell = (at: string, cents: number): string => `<c r="${at}" s="1"><v>${cents / 100}</v></c>`
+const amountCell = (at: string, cents: number): string => `<c r="${at}" s="${AMOUNT_STYLE}"><v>${cents / 100}</v></c>`
+
+/** A cell with the day of an expense: a real date when it is written as one, so the rows can be sorted by it. */
+function dayCell(at: string, day: string): string {
+  const [, year, month, date] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) ?? []
+  if (!year) return textCell(at, day)
+  return `<c r="${at}" s="${DATE_STYLE}"><v>${dateSerial(Number(year), Number(month), Number(date))}</v></c>`
+}
 
 /**
  * One sheet: a header, the rows and, when asked, a total line.
@@ -42,7 +50,7 @@ const amountCell = (at: string, cents: number): string => `<c r="${at}" s="1"><v
 function sheetXml(rows: ExpenseRow[], totalLabel?: string): string {
   const lines: string[][] = [['Data', 'Voce', 'Categoria', 'Importo']]
   const cellsOf = (row: ExpenseRow, line: number): string =>
-    textCell(`A${line}`, row.date) +
+    dayCell(`A${line}`, row.date) +
     textCell(`B${line}`, row.what) +
     textCell(`C${line}`, row.category) +
     amountCell(`D${line}`, row.cents)

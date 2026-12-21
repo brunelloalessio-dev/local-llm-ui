@@ -248,29 +248,43 @@ export async function skipNews(page: Page): Promise<void> {
   await page.addInitScript(([key, edition]) => localStorage.setItem(key, edition), [NEWS_KEY, NEWS_EDITION])
 }
 
-export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
-  extra: [{}, { option: true }],
-  fioca: async ({ extra }, use, testInfo) => {
-    const folder = mkdtempSync(join(tmpdir(), 'lume-e2e-'))
-    const ollama = await startFakeOllama(Boolean(extra.freeMemory))
-    const port = await freePort()
-    seed(folder, ollama.url, extra)
-    const app = await launch(folder, port, extra.freeMemory)
-    const window = await app.firstWindow()
-    await moveToSecondScreen(app)
-    if (!extra.news && !extra.firstStart) {
-      await skipNews(window)
-      await window.reload()
-    }
-    await use({ app, window, address: `http://127.0.0.1:${port}`, ollama })
-    // A picture of the window is what explains a failure on a machine nobody can look at.
-    if (testInfo.status !== testInfo.expectedStatus) {
-      const path = testInfo.outputPath('window.png')
-      await window.screenshot({ path }).catch(() => {})
-    }
+/**
+ * Opens a whole copy: its own data folder, its own port, its own fake model.
+ *
+ * @param extra what the test adds to the starting data
+ * @returns the copy, and `close`, which takes everything away
+ */
+export async function openCopy(extra: Extra): Promise<Fioca & { close: () => Promise<void> }> {
+  const folder = mkdtempSync(join(tmpdir(), 'lume-e2e-'))
+  const ollama = await startFakeOllama(Boolean(extra.freeMemory))
+  const port = await freePort()
+  seed(folder, ollama.url, extra)
+  const app = await launch(folder, port, extra.freeMemory)
+  const window = await app.firstWindow()
+  await moveToSecondScreen(app)
+  if (!extra.news && !extra.firstStart) {
+    await skipNews(window)
+    await window.reload()
+  }
+  const close = async () => {
     await app.close()
     ollama.close()
     rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
+  }
+  return { app, window, address: `http://127.0.0.1:${port}`, ollama, close }
+}
+
+export const test = base.extend<{ extra: Extra; fioca: Fioca }>({
+  extra: [{}, { option: true }],
+  fioca: async ({ extra }, use, testInfo) => {
+    const { close, ...copy } = await openCopy(extra)
+    await use(copy)
+    // A picture of the window is what explains a failure on a machine nobody can look at.
+    if (testInfo.status !== testInfo.expectedStatus) {
+      const path = testInfo.outputPath('window.png')
+      await copy.window.screenshot({ path }).catch(() => {})
+    }
+    await close()
   }
 })
 

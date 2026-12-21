@@ -32,7 +32,8 @@ export function PhoneStatusRow({
         onClick={onToggle}
         className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm text-white"
       >
-        <span role="status" className="contents">
+        {/* ! Not role="status": inside a button it hides its words from the name of the button. */}
+        <span aria-live="polite" className="contents">
           {children}
         </span>
         <ChevronUp size={14} className={`shrink-0 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
