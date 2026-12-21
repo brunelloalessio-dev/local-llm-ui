@@ -671,3 +671,6 @@ export const MENU_DISHES_MAX = 4
 export const MENU_INGREDIENTS_CHARS = 2000
 /** Longest title of a book or of a chapter. */
 export const EPUB_TITLES_MAX = 160
+/** Pairing another computer: how long its code is good, and how many wrong ones switch it off. */
+export const PAIRING_MS = 2 * 60_000
+export const PAIRING_TRIES = 5
