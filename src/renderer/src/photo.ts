@@ -15,7 +15,10 @@ const MAX_SIDE = 1024
 export async function preparePhoto(file: File, texts: Testi['allegati'], side = MAX_SIDE): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error(texts.scegliFoto)
   if (file.size > 25 * 1024 * 1024) throw new Error(texts.fotoPesante)
-  const bitmap = await createImageBitmap(file)
+  // The browser's own words are in English, and say nothing to whoever picked the photo.
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error(texts.fotoIlleggibile)
+  })
   try {
     // Never enlarged: only pictures bigger than the limit are scaled.
     const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height))

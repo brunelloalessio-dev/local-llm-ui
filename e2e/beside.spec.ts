@@ -124,3 +124,54 @@ test('a question the busy computer refuses goes back to the box of the panel', a
   await expect(window.locator('#messaggio')).toHaveValue('')
   await expect(panel.locator('[data-bolla]')).toHaveCount(1)
 })
+
+test('a chat dragged to the right edge, or clicked with the command key, opens to the side and takes a photo', async ({
+  fioca
+}) => {
+  const { window, ollama } = fioca
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  const row = window.getByRole('listitem').filter({ hasText: 'L’orto' }).first()
+  const from = (await row.boundingBox())!
+  await window.mouse.move(from.x + 60, from.y + 15)
+  await window.mouse.down()
+  await window.mouse.move(from.x + 90, from.y + 30, { steps: 3 })
+  const edge = window.getByTestId('beside-drop')
+  await expect(edge).toBeVisible()
+  const to = (await edge.boundingBox())!
+  await window.mouse.move(to.x + 100, to.y + 200, { steps: 5 })
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/beside-drop.png` })
+  await window.mouse.up()
+  const panel = window.getByRole('complementary', { name: 'Chat a lato: L’orto' })
+  await expect(panel.getByText('A marzo.')).toBeVisible()
+  await expect(edge).toHaveCount(0)
+
+  // A photo and a document go with the message of the panel, and the box of the open chat stays empty.
+  const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4fyYNAAT/AjICkaCbAAAAAElFTkSuQmCC'
+  /** Attaches a file from the menu of the panel. */
+  const attach = async (entry: string, file: { name: string; mimeType: string; buffer: Buffer }) => {
+    await panel.getByRole('button', { name: 'Allega' }).click()
+    const chooser = window.waitForEvent('filechooser')
+    await window.getByRole('menuitem', { name: entry, exact: true }).click()
+    await (await chooser).setFiles(file)
+  }
+  await attach('Foto', { name: 'seme.png', mimeType: 'image/png', buffer: Buffer.from(pixel, 'base64') })
+  await expect(panel.getByAltText('Foto allegata')).toBeVisible()
+  await attach('Documento', { name: 'orto.txt', mimeType: 'text/plain', buffer: Buffer.from('Semina a luna calante') })
+  await expect(panel.getByText('orto.txt')).toBeVisible()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/beside-attach.png` })
+  ollama.replies.push('È un seme di pomodoro.')
+  await panel.getByRole('button', { name: 'Invia' }).click()
+  await expect(panel.getByText('È un seme di pomodoro.')).toBeVisible()
+  expect(ollama.contexts.at(-1)).toContain('luna calante')
+  await expect(panel.getByAltText('Foto allegata')).toHaveCount(0)
+
+  await panel.getByRole('button', { name: 'Chiudi il pannello' }).click()
+  await window
+    .getByRole('listitem')
+    .filter({ hasText: 'Conti' })
+    .first()
+    .getByRole('button', { name: 'Conti' })
+    .click({ modifiers: ['ControlOrMeta'] })
+  await expect(window.getByRole('complementary', { name: 'Chat a lato: Conti' })).toBeVisible()
+})

@@ -7,11 +7,12 @@ import { RemoveButton } from './RemoveButton'
 
 /**
  * One line for each attached document: its name, whether it was cut or will be read in parts,
- * and the cross that removes it. With exactly two, «Compare» shows what changed between them. No props.
+ * and the cross that removes it. With exactly two, «Compare» shows what changed between them.
  *
+ * @param props.canCompare false in the panel beside the chat, whose place the comparison would take
  * @returns the lines, none without documents
  */
-export function AttachedDocuments() {
+export function AttachedDocuments({ canCompare = true }: { canCompare?: boolean }) {
   const { casella: labels } = useLanguage().testi
   const { documents, onDocuments } = useMessageBox()
   const { status } = useOpenChat()
@@ -38,7 +39,7 @@ export function AttachedDocuments() {
   return (
     <>
       {lines}
-      {documents.length === 2 && (
+      {canCompare && documents.length === 2 && (
         <div className="px-3 pt-2">
           <button type="button" onClick={() => setOpenId(COMPARE_PANEL)} className="btn btn-outline">
             {compareLabel}

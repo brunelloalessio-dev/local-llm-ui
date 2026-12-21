@@ -4,7 +4,6 @@ import { canMerge } from '../../../../shared/mergeChats'
 import { projectsOf } from '../../../../shared/notebooks'
 import { opensBeside } from '../../../../shared/sideChat'
 import type { Conversation } from '../../../../shared/types'
-import { useReadyFrame } from '../../app/appFrame'
 import { useWideScreen } from '../../app/useWideScreen'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
@@ -26,16 +25,15 @@ export type ChatList = 'move' | 'merge' | 'erase'
 export function ChatMenuItems({ conversation, open }: { conversation: Conversation; open: (list: ChatList) => void }) {
   const labels = useLanguage().testi.barra
   const { conversations, notebooks, activeId } = useChatList()
-  const { side } = useReadyFrame()
   const wide = useWideScreen()
-  const { onPin, onDelete } = useRowCommands()
+  const { onPin, onDelete, onBeside } = useRowCommands()
   const { setRenaming } = useListView()
   const pinnedCount = conversations.filter((other) => other.fissata).length
   const projects = projectsOf(notebooks)
   return (
     <>
       {wide && opensBeside(conversation, activeId) && (
-        <DropdownMenu.Item className={MENU_ITEM} onSelect={() => side.openBeside(conversation.id)}>
+        <DropdownMenu.Item className={MENU_ITEM} onSelect={() => onBeside(conversation.id)}>
           <PanelRight size={14} />
           {labels.aLato}
         </DropdownMenu.Item>

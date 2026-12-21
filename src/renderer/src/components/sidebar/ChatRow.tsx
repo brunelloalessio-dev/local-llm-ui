@@ -1,7 +1,8 @@
-import { memo } from 'react'
+import { memo, type MouseEvent } from 'react'
 import { Ghost, Pin } from 'lucide-react'
 import type { Conversation } from '../../../../shared/types'
 import { parseChatSearch } from '../../../../shared/chatSearch'
+import { opensBeside } from '../../../../shared/sideChat'
 import { useLanguage } from '../../language'
 import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
@@ -9,7 +10,7 @@ import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
 import { Grip } from '../common/Grip'
 import { SortableRow } from '../common/SortableRow'
-import { CHAT_DRAG } from './chatDrag'
+import { asksBeside, CHAT_DRAG } from './chatDrag'
 import { DraftMark } from './DraftMark'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
@@ -26,7 +27,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
   const all = useLanguage().testi
   const labels = all.barra
   const { activeId, answeringId } = useChatList()
-  const { onSelect, onRename } = useRowCommands()
+  const { onSelect, onRename, onBeside } = useRowCommands()
   const { query, renaming, setRenaming } = useListView()
   const needle = parseChatSearch(query).words
   const active = conversation.id === activeId
@@ -38,6 +39,12 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
     onRename(conversation.id, title)
     setRenaming(null)
   }
+
+  /** Opens the chat, or puts it to the side when the command key is down. */
+  const choose = (event: MouseEvent) =>
+    asksBeside(event) && opensBeside(conversation, activeId)
+      ? onBeside(conversation.id)
+      : onSelect(conversation.id, snippet ? needle : '')
 
   return (
     <SortableRow
@@ -73,7 +80,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
           <Grip name={computerLine(conversation.title, all.chat)} />
           <button
             type="button"
-            onClick={() => onSelect(conversation.id, snippet ? needle : '')}
+            onClick={choose}
             onDoubleClick={() => setRenaming({ id: conversation.id, draft: conversation.title })}
             className="press flex min-w-0 flex-1 flex-col items-start px-3 py-3 text-left text-base md:px-2.5 md:py-2 md:text-sm"
             aria-label={conversation.fissata ? labels.fissata(conversation.title) : undefined}

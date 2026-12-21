@@ -61,6 +61,7 @@ export function useBoundScreen(core: Core, session: Session, extras: Extras) {
   const sidebar = useSidebarHandlers(
     {
       setMenu: core.swipe.setMenu,
+      openBeside: side.openBeside,
       setSheet: core.overlays.setSheet,
       setProjectId: core.overlays.setProjectId,
       setPendingSearch: core.composer.setPendingSearch,

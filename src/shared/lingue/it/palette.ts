@@ -17,6 +17,7 @@ export const palette = {
       { tasti: 'Mod F', testo: 'Cerca dentro la chat aperta' },
       { tasti: 'Mod N', testo: 'Nuova chat', windowOnly: true },
       { tasti: 'Mod ,', testo: 'Apre le Impostazioni', windowOnly: true },
+      { tasti: 'Mod click', testo: 'Su una chat dell’elenco: la apre a lato', windowOnly: true },
       { tasti: 'Invio', testo: 'Manda il messaggio' },
       { tasti: 'Maiusc Invio', testo: 'Va a capo' },
       { tasti: '↑ / ↓', testo: 'Nel campo vuoto: riprende i messaggi già mandati' },

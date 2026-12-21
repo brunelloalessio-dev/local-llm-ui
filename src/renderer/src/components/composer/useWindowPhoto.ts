@@ -15,7 +15,7 @@ import { useAttachments } from './useAttachments'
 export function useWindowPhoto(onDone: () => void) {
   const api = window.lume.windowPhoto
   const { casella, allegati } = useLanguage().testi
-  const { draft, onDraft, images } = useMessageBox()
+  const { draft, onDraft, images, fieldId = 'messaggio' } = useMessageBox()
   const [list, setList] = useState<WindowList | null>(null)
   const [problem, setProblem] = useState('')
   const { addPhotos } = useAttachments(setProblem)
@@ -52,7 +52,7 @@ export function useWindowPhoto(onDone: () => void) {
     if (!draft.trim()) onDraft(casella.windowPhoto.ask)
     onDone()
     // The caret goes after the words, ready to complete them: the sheet gives the focus back first.
-    window.setTimeout(() => document.getElementById('messaggio')?.focus(), 0)
+    window.setTimeout(() => document.getElementById(fieldId)?.focus(), 0)
   }
 
   return { list, problem, again, take, openSettings: () => void api?.openSettings() }

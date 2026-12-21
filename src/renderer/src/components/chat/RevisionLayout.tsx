@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { BesideDrop } from './BesideDrop'
 import { ComparePanel } from './ComparePanel'
 import { DecisionsPanel } from './DecisionsPanel'
 import { ReadingSheet } from './ReadingSheet'
@@ -18,7 +19,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null)
   return (
     <RevisionPanelContext.Provider value={{ openId, setOpenId }}>
-      <div className="flex min-h-0 min-w-0 flex-1">
+      <div className="relative flex min-h-0 min-w-0 flex-1">
         {children}
         <RevisionPanel />
         <DecisionsPanel />
@@ -26,6 +27,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
         <SidePanel />
         <SideSheet />
         <ReadingSheet />
+        <BesideDrop />
       </div>
     </RevisionPanelContext.Provider>
   )

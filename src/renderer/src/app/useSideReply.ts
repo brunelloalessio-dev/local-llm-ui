@@ -1,6 +1,7 @@
 import { type Dispatch, type SetStateAction } from 'react'
 import { primeChimeIfOn } from '../chime'
 import type { PersistedState } from '../../../shared/types'
+import { isReading } from '../components/composer/attachmentReading'
 import { newId } from '../newId'
 import { withOutgoing } from './outgoing'
 import { usePanelChat } from './usePanelChat'
@@ -26,7 +27,7 @@ export function useSideReply(
   const { state, setState, reply } = env
   const panel = usePanelChat(state, openId)
   const { chat, kind } = panel
-  const { draft, setDraft, leaves } = useSideDraft(chat?.id ?? '')
+  const { box, change, leaves } = useSideDraft(chat?.id ?? '')
   const streaming = reply.streaming
   const answering = Boolean(chat && streaming?.conversationId === chat.id)
 
@@ -36,14 +37,16 @@ export function useSideReply(
    * @param text - the question; when omitted, what is in the box
    */
   function send(text?: string) {
-    const content = (text ?? draft).trim()
-    if (!chat || !state || !content || reply.streaming) return
+    const content = (text ?? box.text).trim()
+    const { images, documents } = box
+    if (!chat || !state || reply.streaming || isReading()) return
+    if (!content && !images.length && !documents.length) return
     // Still inside the click or the key press: later a phone would refuse to make a sound.
     primeChimeIfOn()
     const userId = newId()
     const assistantId = newId()
     const model = chat.model || state.settings.defaultModel
-    leaves(assistantId, content)
+    leaves(assistantId, { ...box, text: content })
     reply.setNotice('')
     reply.follow(chat.id, assistantId)
     setState((current) => {
@@ -54,10 +57,10 @@ export function useSideReply(
         model,
         webSearch: chat.webSearch,
         content,
-        docs: [],
+        docs: documents,
         userId,
         assistantId,
-        attached: []
+        attached: images
       })
       // ! The side chat is not opened: the open chat stays in front.
       return next && current ? { ...next, activeId: current.activeId } : next
@@ -67,6 +70,9 @@ export function useSideReply(
       userId,
       assistantId,
       text: content,
+      image: images[0],
+      images: images.length ? images : undefined,
+      documenti: documents.length ? documents : undefined,
       mode: chat.mode,
       model,
       webSearch: chat.webSearch,
@@ -97,8 +103,8 @@ export function useSideReply(
     chat,
     kind,
     openBeside: panel.openBeside,
-    draft,
-    setDraft,
+    box,
+    change,
     send,
     close,
     keep,

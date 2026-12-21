@@ -41,6 +41,8 @@ export type MessageBox = {
   onSend: (text?: string, procedure?: NonNullable<UiMessage['procedure']>) => void
   /** Stops the answer. */
   onStop: () => void
+  /** The id of its field on the page, to give it the focus. Missing: the one of the open chat. */
+  fieldId?: string
 }
 
 /** How the chat is answered. */

@@ -17,6 +17,7 @@ type App = {
   setSeenExpiries: (marks: string[]) => void
   newChat: (projectId?: string) => Promise<void>
   deleteChat: (id: string) => Promise<void>
+  openBeside: (id: string) => void
   mutate: (run: () => Promise<PersistedState>, follow?: boolean) => Promise<void>
   mergeSnapshot: (snapshot: PersistedState) => void
 }
@@ -55,6 +56,7 @@ function sidebarHandlers(
   return {
     rows: {
       onSelect: open,
+      onBeside: app.openBeside,
       onRename: (id, title) => void app.mutate(() => window.lume.renameConversation(id, title)),
       onDelete: (id) => void app.deleteChat(id),
       onPin: pin,
@@ -125,6 +127,7 @@ export function useSidebarHandlers(app: App, hasAutomations: boolean, expiring: 
       setSeenExpiries: (marks) => latestApp.current.setSeenExpiries(marks),
       newChat: (projectId) => latestApp.current.newChat(projectId),
       deleteChat: (id) => latestApp.current.deleteChat(id),
+      openBeside: (id) => latestApp.current.openBeside(id),
       mutate: (run, follow) => latestApp.current.mutate(run, follow),
       mergeSnapshot: (snapshot) => latestApp.current.mergeSnapshot(snapshot)
     }),

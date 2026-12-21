@@ -21,6 +21,8 @@ export type ChatList = {
 export type RowCommands = {
   /** Opens a chat, optionally on the searched words. */
   onSelect: (id: string, search?: string) => void
+  /** Opens a chat in the panel beside the open one. */
+  onBeside: (id: string) => void
   onRename: (id: string, title: string) => void
   onDelete: (id: string) => void
   /** Pins or unpins a chat. */

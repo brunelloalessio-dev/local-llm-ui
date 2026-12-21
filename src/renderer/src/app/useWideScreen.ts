@@ -19,3 +19,6 @@ export function useWideScreen(width = 900): boolean {
   )
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
 }
+
+/** @returns whether the window is wide enough now for a panel beside the chat, for a click that asks only then */
+export const isWideScreen = (): boolean => window.matchMedia('(min-width: 900px)').matches
