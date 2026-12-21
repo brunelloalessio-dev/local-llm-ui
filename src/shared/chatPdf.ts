@@ -55,7 +55,7 @@ export function chatPdfHtml(markdown: string): string {
  * @param text a piece of the chat
  * @returns the same piece, safe to place in HTML
  */
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
@@ -329,7 +329,7 @@ function takeBlock(lines: string[], start: number): Block {
  * @param markdown the chat
  * @returns HTML elements, with blank lines dropped
  */
-function markdownBody(markdown: string): string {
+export function markdownBody(markdown: string): string {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n')
   const parts: string[] = []
   let index = 0

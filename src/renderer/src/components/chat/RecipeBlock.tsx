@@ -4,8 +4,10 @@ import { ingredientFor, parseRecipe, stepTimes } from '../../../../shared/recipe
 import { TIMER_TEXT_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { useTickLists } from '../lists/tickListsState'
+import { PrintButton } from '../common/PrintButton'
 import { CodeBlock } from './CodeBlock'
 import { RecipePeople } from './RecipePeople'
+import { recipePaper } from './recipePaper'
 import { RecipeTimer } from './RecipeTimer'
 
 /**
@@ -96,6 +98,7 @@ export function RecipeBlock({ code }: { code: string }) {
         <button type="button" className="btn btn-solid" disabled={listed} onClick={() => void toList()}>
           {listed ? words.listed(list) : words.toList}
         </button>
+        <PrintButton page={() => recipePaper({ ...recipe, people: recipe.people && people }, ingredients, words)} />
         {problem && <p className="text-xs text-red-300">{problem}</p>}
       </div>
     </section>

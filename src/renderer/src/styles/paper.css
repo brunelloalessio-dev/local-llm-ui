@@ -1,0 +1,96 @@
+/* What goes on paper: white, dark ink, no buttons. On screen the page is never seen. */
+.paper-page {
+  display: none;
+}
+
+@media print {
+  .printing-page,
+  .printing-page body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .printing-page body > :not(.paper-page) {
+    display: none !important;
+  }
+  .printing-page .paper-page {
+    display: block;
+    font-size: 13pt;
+    line-height: 1.5;
+  }
+  /* The rule of the recovery phrase hides everything else: this page is the one to show. */
+  .printing-page .paper-page,
+  .printing-page .paper-page * {
+    visibility: visible;
+    color: black;
+    background: transparent;
+  }
+  .paper-page h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .paper-page .when {
+    margin-bottom: 6mm;
+    font-size: 11pt;
+  }
+  .paper-page h2,
+  .paper-page h3 {
+    margin: 6mm 0 2mm;
+    font-size: 15pt;
+    font-weight: 700;
+    break-after: avoid;
+  }
+  .paper-page p {
+    margin: 0 0 2mm;
+  }
+  .paper-page ul,
+  .paper-page ol {
+    margin: 0 0 3mm;
+    padding-left: 7mm;
+    list-style: disc;
+  }
+  .paper-page ol {
+    list-style: decimal;
+  }
+  .paper-page li {
+    margin-bottom: 1.5mm;
+    break-inside: avoid;
+  }
+  /* A box to tick with a pen. */
+  .paper-page .checks {
+    padding-left: 0;
+    list-style: none;
+  }
+  .paper-page .checks li {
+    display: flex;
+    gap: 3mm;
+  }
+  .paper-page .checks li::before {
+    content: '';
+    flex: none;
+    width: 4mm;
+    height: 4mm;
+    margin-top: 1.2mm;
+    border: 1px solid black;
+  }
+  .paper-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11pt;
+  }
+  .paper-page th,
+  .paper-page td {
+    border: 1px solid #999;
+    padding: 1.5mm 2mm;
+    text-align: left;
+    vertical-align: top;
+  }
+  .paper-page tr {
+    break-inside: avoid;
+  }
+  .paper-page pre {
+    white-space: pre-wrap;
+    font-size: 10pt;
+  }
+}

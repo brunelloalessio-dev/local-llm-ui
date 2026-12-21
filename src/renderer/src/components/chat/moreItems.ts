@@ -1,4 +1,6 @@
 // The lines of the «More» menu under an answer: the frequent ones in sight, the rest in three groups.
+import { withoutDrawn } from '../../../../shared/drawnBlocks'
+import { printPage } from '../common/printPage'
 import { chatProcedure } from '../../../../shared/chatProcedure'
 import { branchBlocked } from '../../../../shared/summary'
 import { newId } from '../../newId'
@@ -113,6 +115,11 @@ function exportItems(view: View, setShared: (text: string) => void): ToolbarItem
             ]
           : [])
       ]
+    },
+    {
+      label: labels.printAnswer,
+      onPick: () =>
+        printPage({ title: answerName(view), parts: [{ kind: 'markdown', text: withoutDrawn(shown.content) }] })
     },
     ...chatExport(view)
   ]

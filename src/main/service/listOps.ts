@@ -1,7 +1,7 @@
 import type { OperationName } from '../../shared/operations'
 import { computerTexts } from '../language'
 import { putInOrder } from '../reorder'
-import { addListItem, addListItems, clearListTicked, tickListItem } from '../tickLists'
+import { addListItem, addListItems, clearListTicked, restartList, tickListItem } from '../tickLists'
 import { snapshot, type Handler } from './common'
 
 /**
@@ -28,6 +28,11 @@ export function listOps(): Partial<Record<OperationName, Handler>> {
 
     togliFatteLista: (body, caller) => {
       clearListTicked(body.listId)
+      return { ok: true, state: snapshot(caller) }
+    },
+
+    rimettiLista: (body, caller) => {
+      restartList(body.listId)
       return { ok: true, state: snapshot(caller) }
     },
 

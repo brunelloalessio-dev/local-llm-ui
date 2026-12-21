@@ -44,6 +44,7 @@ const MUTATING: OperationName[] = [
   'aggiungiLista',
   'mettiInLista',
   'togliFatteLista',
+  'rimettiLista',
   'riordina',
   'aggiungiFotoDocumento',
   'annullaTimer',

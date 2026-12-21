@@ -52,6 +52,8 @@ export type CardApi = {
   aggiungiLista: (nome: string, testo: string) => Promise<AutomationResult>
   /** Adds several things to a list at once, making it if needed; those in `instead` still to do go. */
   mettiInLista: (nome: string, cose: string[], instead?: string[]) => Promise<AutomationResult>
+  /** Puts every ticked thing of a list back to do. */
+  rimettiLista: (listId: string) => Promise<AutomationResult>
   /** Takes away the ticked things of a list. */
   togliFatteLista: (listId: string) => Promise<AutomationResult>
   /** Applies, undoes or drops the changes of a card. Only in the window: never from another device. */

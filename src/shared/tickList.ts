@@ -140,6 +140,18 @@ export const tickItem = (lists: TickList[], listId: string, itemId: string, done
   )
 
 /**
+ * Puts every thing of a list back to do, for one that is used again: the suitcase, the cleaning.
+ *
+ * @param lists - the lists
+ * @param listId - which one
+ * @returns the new lists
+ */
+export const untickAll = (lists: TickList[], listId: string): TickList[] =>
+  lists.map((list) =>
+    list.id === listId ? { ...list, items: list.items.map((item) => ({ ...item, done: false })) } : list
+  )
+
+/**
  * Takes away the ticked things of a list; a list left empty goes too.
  *
  * @param lists - the lists now

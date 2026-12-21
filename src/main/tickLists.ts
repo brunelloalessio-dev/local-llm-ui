@@ -3,7 +3,7 @@
  * Every change comes from a click: the model only proposes, with the card «Add to the list».
  */
 import { randomUUID } from 'crypto'
-import { addToList, clearTicked, tickItem, type TickList } from '../shared/tickList'
+import { addToList, clearTicked, tickItem, untickAll, type TickList } from '../shared/tickList'
 import { TICK_ITEM_MAX, TICK_ITEMS_MAX, TICK_LIST_NAME_MAX, TICK_PROPOSAL_MAX } from '../shared/limits'
 import { fold } from '../shared/memorySearch'
 import { reordered } from '../shared/reorder'
@@ -129,3 +129,10 @@ export const orderListItems = (listId: unknown, order: string[]): void =>
  * @param order - the ids of the lists
  */
 export const orderLists = (order: string[]): void => setLists(reordered(getLists(), order))
+
+/**
+ * Puts every thing of a list back to do.
+ *
+ * @param listId - the list, not trusted
+ */
+export const restartList = (listId: unknown): void => setLists(untickAll(getLists(), oneLine(listId, 80)))

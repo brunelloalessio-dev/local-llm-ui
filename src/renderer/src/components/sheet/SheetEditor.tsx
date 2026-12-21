@@ -6,6 +6,7 @@ import { tableClipboard } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { Modal } from '../common/Modal'
+import { PrintButton } from '../common/PrintButton'
 import { saveFile } from '../common/saveFile'
 import { commandKeys } from '../common/shortcutKeys'
 import { copyText } from '../chat/share'
@@ -51,10 +52,12 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
     saveFile(gridWorkbook(sheet.name, grid), type, `${sheet.name.toLowerCase()}.xlsx`)
   }
 
+  /** What the cells show, with the results of the formulas. */
+  const shown = () => grid.map((row, r) => row.map((_, c) => shownCell(cellResult(grid, r, c), lingua, words)))
+
   /** Copies what the cells show, for a spreadsheet. */
   const copy = () => {
-    const shown = grid.map((row, r) => row.map((_, c) => shownCell(cellResult(grid, r, c), lingua, words)))
-    const { html, text } = tableClipboard(shown)
+    const { html, text } = tableClipboard(shown())
     if (!copyText(text, html)) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1400)
@@ -96,6 +99,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
           <button type="button" onClick={copy} className="btn btn-ghost">
             {copied ? words.copied : words.copy}
           </button>
+          <PrintButton page={() => ({ title: sheet.name, parts: [{ kind: 'table', rows: shown() }] })} />
           <button type="button" onClick={onClose} className="btn btn-ghost max-md:-order-1">
             {words.close}
           </button>

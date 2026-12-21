@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { addListItem, addListItems, getLists } from '../src/main/tickLists'
 import { TICK_LISTS_MAX } from '../src/shared/limits'
-import { addToList, clearTicked, listFromArgs, listProposalFrom, readTickLists, tickItem } from '../src/shared/tickList'
+import {
+  addToList,
+  clearTicked,
+  listFromArgs,
+  listProposalFrom,
+  readTickLists,
+  tickItem,
+  untickAll
+} from '../src/shared/tickList'
 
 /** Ids in order, so the tests can name them. */
 const ids = () => {
@@ -82,4 +90,16 @@ test('the ingredients of a recipe go in together, more than a card proposes', ()
   )
   assert.equal(addListItems('Spesa', 'latte'), false)
   assert.equal(addListItems('', ['latte']), false)
+})
+
+test('a list used again goes back to do, and the others stay as they are', () => {
+  const newId = ids()
+  let lists = addToList([], 'Valigia', ['calze', 'caricatore'], newId) ?? []
+  lists = addToList(lists, 'Spesa', ['latte'], newId) ?? []
+  for (const list of lists) for (const item of list.items) lists = tickItem(lists, list.id, item.id, true)
+  lists = untickAll(lists, lists[0].id)
+  assert.deepEqual(
+    lists.map((list) => list.items.map((item) => item.done)),
+    [[false, false], [true]]
+  )
 })

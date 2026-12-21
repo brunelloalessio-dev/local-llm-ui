@@ -1,12 +1,13 @@
 import type { TickList } from '../../../../shared/tickList'
 import { useLanguage } from '../../language'
+import { PrintButton } from '../common/PrintButton'
 import { SortableList } from '../common/SortableList'
 import { TickListRow } from './TickListRow'
 import { useTickLists } from './tickListsState'
 
 /**
  * The things of one list: those still to do first, in the order put by hand, the ticked ones at the bottom, crossed,
- * then «Remove the ticked ones».
+ * then «Put everything back to do» for a list used again, «Remove the ticked ones» and «Print».
  *
  * @param props.list the list shown
  * @returns the rows
@@ -34,15 +35,31 @@ export function TickListItems({ list }: { list: TickList }) {
           <TickListRow key={item.id} listId={list.id} item={item} />
         ))}
       </ul>
-      {ticked.length > 0 && (
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => void run(() => window.lume.togliFatteLista(list.id))}
-        >
-          {words.clear}
-        </button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {ticked.length > 0 && (
+          <>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => void run(() => window.lume.rimettiLista(list.id))}
+            >
+              {words.restart}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => void run(() => window.lume.togliFatteLista(list.id))}
+            >
+              {words.clear}
+            </button>
+          </>
+        )}
+        {open.length > 0 && (
+          <PrintButton
+            page={() => ({ title: list.name, parts: [{ kind: 'checks', items: open.map(({ text }) => text) }] })}
+          />
+        )}
+      </div>
     </>
   )
 }
