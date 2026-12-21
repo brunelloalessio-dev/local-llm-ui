@@ -98,6 +98,8 @@ test('a coding chat never offers Web, and a path outside the repository is refus
     await window.getByRole('tab', { name: 'Coding' }).click()
     await window.getByRole('button', { name: 'Aggiungi repo' }).click()
     await window.getByRole('navigation', { name: 'Coding' }).getByRole('button', { name: 'Nuova chat' }).click()
+    // Before the new chat is open the box still belongs to the one before, and keeps what is typed as its draft.
+    await expect(window.getByRole('heading', { name: 'Cosa facciamo su demo?' })).toBeVisible()
     ollama.replies.push(
       { tool: 'scrivi_file', args: { percorso: '../fuori.txt', contenuto: 'x' } },
       'Non ci sono riuscito.'

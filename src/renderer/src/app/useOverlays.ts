@@ -70,7 +70,8 @@ export function useOverlays(state: PersistedState | null, setStatus: Dispatch<Se
       .then((firstTime) => {
         const seenNews = localStorage.getItem(NEWS_KEY)
         rememberNewsSeen(seenNews)
-        const news = showsNews(seenNews, used)
+        // The window on a paired server has its own Fioca next to it, which already told the news.
+        const news = !state.device && showsNews(seenNews, used)
         // Recorded on opening: it shows once, however it is closed. A fresh install records it too.
         localStorage.setItem(NEWS_KEY, NEWS_EDITION)
         if (firstTime) setSheet('scelte')

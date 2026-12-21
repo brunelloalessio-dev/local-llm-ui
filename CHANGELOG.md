@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Un computer ne usa un altro:** se una Fioca resta accesa in casa, da un altro computer la apri in una finestra a parte, con le chat che restano là. Si associa una volta con un codice di 6 cifre da **Impostazioni › Telefono**, la connessione è cifrata, e decidi tu cosa si può cambiare da lì.
+
 ## 2.34.0 — 2026-12-22
 
 - **Stampa:** ricette, liste, fogli e risposte si stampano su una pagina fatta per la carta, bianca e senza tasti.
