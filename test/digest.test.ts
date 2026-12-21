@@ -71,14 +71,15 @@ function startWith(earlier?: OldData): void {
   const folder = mkdtempSync(join(app.getPath('temp'), 'caso-'))
   app.setPath('userData', folder)
   if (earlier) {
-    const settings = { ollamaUrl: address(), ...earlier.settings }
+    // ! Never waits for the charger: the computer running the tests may be on a low battery itself.
+    const settings = { ollamaUrl: address(), waitForCharger: false, ...earlier.settings }
     writeFileSync(
       join(folder, 'dati.json'),
       JSON.stringify({ conversations: [], activeId: null, ...earlier, settings })
     )
   }
   loadStore()
-  if (!earlier) updateSettings({ ollamaUrl: address() })
+  if (!earlier) updateSettings({ ollamaUrl: address(), waitForCharger: false })
   answer = 'Ecco il digest.'
 }
 
