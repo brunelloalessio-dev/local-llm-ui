@@ -3,6 +3,7 @@
  * and encrypted with them). It is asked for when it is opened: the state sent to every screen does not carry it.
  */
 import { randomUUID } from 'crypto'
+import { isDeepStrictEqual } from 'util'
 import { fitsKept, gridFrom, keptContent, type KeepProblem, type KeptEntry, type KeptThing } from '../shared/kept'
 import { KEPT_MAX, KEPT_NAME_MAX } from '../shared/limits'
 import { oneLine } from '../shared/validate'
@@ -18,6 +19,9 @@ function setKept(kept: KeptThing[]): void {
   data.kept = kept
   persist()
 }
+
+/** A kept thing without what the collection adds to it: its name, its day and where it comes from. */
+const contentOf = ({ id: _id, name: _name, at: _at, chatId: _chatId, ...content }: KeptThing) => content
 
 /** @returns what is in the collection, last changed first, without the contents */
 export const keptEntries = (): KeptEntry[] =>
@@ -42,10 +46,13 @@ export const keptThing = (id: unknown): KeptThing | null => all().find((thing) =
 export function keepThing(value: Record<string, unknown>): { id: string } | { error: KeepProblem } {
   const content = keptContent(value)
   if ('error' in content) return content
-  if (all().length >= KEPT_MAX) return { error: 'full' }
   const found = getConversation(oneLine(value.chatId, 80))
   // ! A temporary chat leaves nothing behind: neither its title nor its id.
   const chat = found && !found.temporary ? found : null
+  // The button forgets when the page is opened again: the same thing of the same chat is not kept twice.
+  const same = chat && all().find((thing) => thing.chatId === chat.id && isDeepStrictEqual(contentOf(thing), content))
+  if (same) return { id: same.id }
+  if (all().length >= KEPT_MAX) return { error: 'full' }
   const name = oneLine(value.name, KEPT_NAME_MAX) || oneLine(chat?.title, KEPT_NAME_MAX)
   const id = randomUUID()
   const thing = {

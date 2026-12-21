@@ -17,9 +17,10 @@
     @apply mt-3 max-w-md rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5;
   }
 
-  /* The sheet a signature is drawn on: white paper in every theme, as in the file. */
+  /* What is white in every theme, as in the file: the sheet a signature is drawn on, a slide in small. */
   .pdf-paper {
     background: white;
+    color: rgb(10 10 10);
   }
 
   .card-head {
@@ -97,6 +98,13 @@
 .chart-live .recharts-label-list text {
   fill: rgb(var(--ink) / 0.7);
   font-size: 12px;
+}
+/* The number of a bar stands on its track: a halo of the page keeps the line from striking it through. */
+.chart-live .recharts-label-list text {
+  paint-order: stroke;
+  stroke: rgb(var(--surface));
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 .chart-live .chart-name,
 .chart-live .chart-name tspan {

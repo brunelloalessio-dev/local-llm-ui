@@ -10,7 +10,7 @@ import type { Slide } from '../../../../shared/slides'
 export function SlideThumb({ slide, cover }: { slide: Slide; cover: boolean }) {
   return (
     <span
-      className={`flex aspect-video flex-col overflow-hidden rounded-md bg-white p-2 text-micro leading-tight text-surface ${cover ? 'items-center justify-center text-center' : 'items-start text-left'}`}
+      className={`flex aspect-video flex-col overflow-hidden pdf-paper rounded-md p-2 text-micro leading-tight ${cover ? 'items-center justify-center text-center' : 'items-start text-left'}`}
     >
       <span className="line-clamp-2 shrink-0 break-words font-semibold">{slide.title}</span>
       <span className={`mt-1 block min-h-0 break-words ${cover ? '' : 'w-full'}`}>

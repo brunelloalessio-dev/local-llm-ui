@@ -1,0 +1,271 @@
+// The photo tour of the cards and screens that came with 2.32 and 2.33: PDF and signature, collection, sheet, marks
+// on a photo, guide, mail, recipe, contact, translator, presentation, two chats side by side.
+// On demand, like photos.spec.ts: `E2E_FOTO=1 npx playwright test photos-cards`, `FOTO_LANG=en` for English.
+// It checks nothing: the pictures are for looking at.
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { PDFDocument } from '@cantoo/pdf-lib'
+import { devices, webkit, type Page } from '@playwright/test'
+import { APPEARANCE_KEY } from '../src/shared/appearance'
+import { expect, skipNews, test } from './app'
+
+const FOLDER = resolve(__dirname, '..', process.env.E2E_FOTO_DIR ?? 'foto-e2e')
+const LANGUAGE = process.env.FOTO_LANG === 'en' ? 'en' : 'it'
+const ENGLISH = LANGUAGE === 'en'
+/** A word of the interface in the language of the tour. */
+const say = (italian: string, english: string) => (ENGLISH ? english : italian)
+
+const PAPER = join(mkdtempSync(join(tmpdir(), 'fioca-tour-')), 'contratto-di-affitto-appartamento.pdf')
+
+/** Two people, one file: the user's question and the answer with a card. */
+const chat = (id: string, title: string, question: string, content: string, answer: Record<string, unknown> = {}) => ({
+  id,
+  title,
+  question,
+  daysAgo: 0,
+  answer: { content, ...answer }
+})
+/** A block Fioca draws. */
+const block = (kind: string, data: unknown) => `Ecco.\n\n\`\`\`${kind}\n${JSON.stringify(data)}\n\`\`\``
+
+const RECIPE = {
+  titolo: 'Risotto alla zucca con rosmarino e nocciole tostate',
+  persone: 4,
+  ingredienti: ['320 g di riso Carnaroli', '600 g di zucca', '1/2 cipolla', '1,2 l di brodo vegetale', 'Sale q.b.'],
+  passi: [
+    'Rosola la zucca a cubetti con la cipolla 10 minuti, finché si ammorbidisce',
+    'Tosta il riso, sfuma e cuoci 18 minuti aggiungendo il brodo poco alla volta',
+    'Manteca e lascia riposare 2 minuti'
+  ]
+}
+const DECK = {
+  titolo: 'Il faro di Punta Alta',
+  diapositive: [
+    { titolo: 'Il faro di Punta Alta', punti: ['Perché vale la visita'] },
+    { titolo: 'La storia', punti: ['Costruito nel 1874', 'Automatico dal 1968', 'Ancora acceso ogni notte'] },
+    {
+      titolo: 'Un titolo molto lungo che deve andare a capo senza uscire dal riquadro',
+      punti: ['41 metri', '214 gradini']
+    },
+    { titolo: 'La visita', punti: ['Il sabato', '7 euro'] }
+  ]
+}
+const TABLE =
+  'Le bollette:\n\n| Voce | Mese | Importo |\n| --- | --- | --- |\n| Luce | Ottobre | 64,20 € |\n| Gas | Ottobre | 38,00 € |\n| Internet | Novembre | 29,90 € |\n\n```grafico\n{"tipo":"barre","titolo":"Bollette","dati":[{"nome":"Luce","valore":64.2},{"nome":"Gas","valore":38},{"nome":"Internet","valore":29.9}]}\n```'
+
+test.skip(!process.env.E2E_FOTO, 'only with E2E_FOTO=1')
+test.use({
+  extra: {
+    language: LANGUAGE,
+    chats: [
+      chat('ricetta', 'Ricetta', 'Un risotto per 4?', block('ricetta', RECIPE)),
+      chat(
+        'mail',
+        'Mail',
+        'Rispondi ad Anna',
+        block('mail', {
+          a: 'anna@esempio.it',
+          oggetto: 'Re: Preventivo tende per il soggiorno',
+          testo: 'Gentile Anna,\n\nla misura va bene. Possiamo vederci giovedì?\n\nGrazie'
+        })
+      ),
+      chat(
+        'contatto',
+        'Contatto',
+        'Salvami questo contatto',
+        block('contatto', {
+          nome: 'Anna Verdi',
+          azienda: 'Tende Verdi Srl',
+          telefono: '333 12',
+          email: 'anna@tende',
+          indirizzo: 'Via Roma 12, 20121 Milano'
+        })
+      ),
+      chat('diapositive', 'Diapositive', 'Fammi 4 diapositive', block('diapositive', DECK)),
+      chat('tabella', 'Tabella', 'Le bollette?', TABLE)
+    ]
+  }
+})
+
+type Scene = { name: string; open: (page: Page, phone: boolean) => Promise<void> }
+
+/** Opens a chat of the list, from the drawer on the phone. */
+async function openChat(page: Page, title: string, phone: boolean): Promise<void> {
+  if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Conversations'), exact: true }).tap()
+  await page.getByRole('button', { name: title, exact: true }).first().click()
+}
+/** A scene that is a chat and nothing more. */
+const card = (name: string, title: string): Scene => ({
+  name,
+  open: async (page, phone) => {
+    await openChat(page, title, phone)
+    await page.waitForTimeout(500)
+  }
+})
+
+const SCENES: Scene[] = [
+  card('ricetta', 'Ricetta'),
+  card('mail', 'Mail'),
+  card('contatto', 'Contatto'),
+  {
+    name: 'diapositive',
+    open: async (page, phone) => {
+      await openChat(page, 'Diapositive', phone)
+      await page.getByRole('button', { name: /^(Diapositiva|Slide) 3/ }).click()
+    }
+  },
+  card('tabella', 'Tabella'),
+  {
+    name: 'foglio',
+    open: async (page, phone) => {
+      await openChat(page, 'Tabella', phone)
+      await page
+        .locator('.table-frame')
+        .last()
+        .getByRole('button', { name: say('Foglio', 'Sheet') })
+        .click()
+      await page.getByRole('gridcell', { name: 'Internet' }).click()
+    }
+  },
+  {
+    name: 'raccolta',
+    open: async (page, phone) => {
+      await openChat(page, 'Tabella', phone)
+      const keep = page
+        .locator('.table-frame')
+        .last()
+        .getByRole('button', { name: say('Tieni', 'Keep'), exact: true })
+      if (await keep.count()) await keep.click()
+      if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Conversations'), exact: true }).tap()
+      await page
+        .getByRole('button', { name: say('Raccolta', 'Collection'), exact: true })
+        .first()
+        .click()
+    }
+  },
+  {
+    name: 'segni',
+    open: async (page) => {
+      const png = await page.evaluate(() => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 600 })
+        const pen = canvas.getContext('2d')!
+        pen.fillStyle = '#d9d2c0'
+        pen.fillRect(0, 0, 900, 600)
+        pen.fillStyle = '#365'
+        pen.fillRect(520, 200, 180, 260)
+        return canvas.toDataURL('image/png').split(',')[1]
+      })
+      await page.getByRole('button', { name: say('Allega', 'Attach'), exact: true }).click()
+      const chooser = page.waitForEvent('filechooser')
+      await page.getByRole('menuitem', { name: say('Foto', 'Photo'), exact: true }).click()
+      await (await chooser).setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+      await page.getByRole('button', { name: say('Segna sulla foto', 'Mark the photo') }).click()
+      const area = (await page.getByRole('img', { name: /La foto|The photo/ }).boundingBox())!
+      await page.mouse.move(area.x + area.width * 0.55, area.y + area.height * 0.3)
+      await page.mouse.down()
+      await page.mouse.move(area.x + area.width * 0.82, area.y + area.height * 0.8, { steps: 4 })
+      await page.mouse.up()
+    }
+  },
+  {
+    name: 'traduttore',
+    open: async (page) => {
+      await page.getByRole('button', { name: say('Altre azioni', 'More actions') }).click()
+      await page.getByRole('menuitem', { name: say('Traduttore a due', 'Translator for two') }).click()
+    }
+  }
+]
+
+/** Photographs every scene in both themes at one width. */
+async function tour(page: Page, scenes: Scene[], width: number, phone: boolean): Promise<void> {
+  for (const scene of scenes)
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate(
+        ([key, value]) => localStorage.setItem(key, JSON.stringify({ theme: value })),
+        [APPEARANCE_KEY, theme]
+      )
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+      await expect(page.locator('#messaggio')).toBeVisible()
+      const path = `${FOLDER}/${scene.name}-${width}-${theme}-${LANGUAGE}.png`
+      await scene.open(page, phone).catch((error) => console.log('SALTATA', path, String(error).split('\n')[0]))
+      await page.waitForTimeout(400)
+      await page.screenshot({ path })
+    }
+}
+
+test('photographs the new cards at three widths', async ({ fioca }) => {
+  test.setTimeout(900_000)
+  mkdirSync(FOLDER, { recursive: true })
+  const { app, window, ollama } = fioca
+  for (const width of [1100, 760]) {
+    await app.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0]?.setSize(w, 800), width)
+    await tour(window, SCENES, width, false)
+  }
+
+  // Only in the window: a PDF to sign, and a chat to the side.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1100, 800))
+  const pdf = await PDFDocument.create()
+  for (const title of ['Contratto di affitto', 'Condizioni', 'Firme'])
+    pdf.addPage([595, 842]).drawText(title, { x: 60, y: 740, size: 24 })
+  writeFileSync(PAPER, await pdf.save())
+  // The translator of the last scene is still open.
+  await window.reload()
+  ollama.replies.push({ tool: 'lavora_pdf', args: { operazione: 'firma' } }, 'Metti la firma sulla pagina.')
+  await window.getByRole('button', { name: say('Allega', 'Attach'), exact: true }).click()
+  const chooser = window.waitForEvent('filechooser')
+  await window.getByRole('menuitem', { name: say('Documento', 'Document'), exact: true }).click()
+  await (await chooser).setFiles(PAPER)
+  await expect(window.getByText('contratto-di-affitto-appartamento.pdf')).toBeVisible()
+  await window.locator('#messaggio').fill('Voglio firmarlo')
+  await window.getByRole('button', { name: say('Invia', 'Send'), exact: true }).click()
+  const sign = window.getByRole('button', { name: say('Metti la firma', 'Add the signature') })
+  await expect(sign).toBeVisible()
+  const signed: Scene[] = [
+    { name: 'pdf', open: async () => window.waitForTimeout(600) },
+    {
+      name: 'firma-disegno',
+      open: async () => {
+        await sign.click()
+        const pad = (await window.getByRole('img').last().boundingBox())!
+        await window.mouse.move(pad.x + 100, pad.y + 120)
+        await window.mouse.down()
+        for (const [x, y] of [[140, 60], [180, 150], [230, 70], [320, 130]]) await window.mouse.move(pad.x + x, pad.y + y, { steps: 5 }) // prettier-ignore
+        await window.mouse.up()
+      }
+    },
+    {
+      name: 'firma-pagina',
+      open: async () => {
+        await signed[1].open(window, false)
+        await window.getByRole('button', { name: say('Usa questa firma', 'Use this signature') }).click()
+        await window.waitForTimeout(500)
+      }
+    },
+    {
+      name: 'a-lato',
+      open: async () => {
+        const row = window.getByRole('listitem').filter({ hasText: 'Ricetta' }).first()
+        await row.hover()
+        await row.getByRole('button', { name: say('Azioni conversazione', 'Chat actions') }).click()
+        await window.getByRole('menuitem', { name: say('Apri a lato', 'Open to the side') }).click()
+      }
+    }
+  ]
+  await tour(window, signed, 1100, false)
+
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({
+      ...devices['iPhone 15'],
+      viewport: { width: 390, height: 844 },
+      serviceWorkers: 'block'
+    })
+    await skipNews(phone)
+    await phone.goto(fioca.address)
+    await tour(phone, SCENES, 390, true)
+  } finally {
+    await browser.close()
+  }
+})

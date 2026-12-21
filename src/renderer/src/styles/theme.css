@@ -125,7 +125,8 @@ html.light .text-emerald-300 {
   color: rgb(4 120 87);
 }
 
-html.light .markdown a {
+/* Not a button that is a link: its words have the colour of the button. */
+html.light .markdown a:not(.btn) {
   color: rgb(3 105 161);
 }
 

@@ -53,6 +53,20 @@ test('without a name it takes the title of its chat, and a temporary chat leaves
   for (const { id } of keptEntries()) takeAwayKept(id)
 })
 
+test('the same table of the same chat is kept once, another chat or another content is new', () => {
+  chat('c4')
+  chat('c5')
+  const table = { kind: 'table', name: 'Bollette', grid: GRID }
+  const first = keepThing({ ...table, chatId: 'c4' })
+  assert.deepEqual(keepThing({ ...table, name: 'Altro nome', chatId: 'c4' }), first)
+  assert.equal(keptEntries().length, 1)
+  keepThing({ ...table, chatId: 'c5' })
+  keepThing({ ...table, kind: 'sheet', chatId: 'c4' })
+  keepThing({ ...table, grid: [['Nuovo']], chatId: 'c4' })
+  assert.equal(keptEntries().length, 4)
+  for (const { id } of keptEntries()) takeAwayKept(id)
+})
+
 test('what comes from outside is checked, and the collection has an end', () => {
   for (const wrong of [
     {},
