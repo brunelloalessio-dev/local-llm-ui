@@ -2,6 +2,7 @@ import type { OperationName } from '../../shared/operations'
 import { receivedSettings } from '../../shared/requests'
 import { MODEL_NAME_MAX } from '../../shared/limits'
 import { SECRET_FIELDS } from '../../shared/devices'
+import { forgetLockedForms } from '../storage/disk'
 import { boundedText } from '../../shared/validate'
 import { setOpenAtLogin } from '../loginItem'
 import { languageMayHaveChanged } from '../language'
@@ -48,8 +49,11 @@ export function settingsOps(afterSettings: () => void): Partial<Record<Operation
       // ! A paired computer never sees the secrets, so its form sends them empty: that is not a wish to clear them.
       if (caller.device) for (const field of SECRET_FIELDS) if (!partial[field]) delete partial[field]
       // ! And a key is good for one address: sent on to a new one, it would be a way to read it.
-      if (caller.device && partial.openaiBaseUrl !== undefined && partial.openaiBaseUrl !== getSettings().openaiBaseUrl)
+      const { openaiBaseUrl } = partial
+      if (caller.device && openaiBaseUrl !== undefined && openaiBaseUrl !== getSettings().openaiBaseUrl) {
         Object.assign(partial, { apiKey: '', extraHeaders: '', ...partial })
+        forgetLockedForms(['apiKey', 'extraHeaders'])
+      }
       // The digest time is an automation: the same rule applies.
       if (automationsLocked(caller)) {
         delete partial.digestOra

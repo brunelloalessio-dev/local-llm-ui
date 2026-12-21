@@ -121,6 +121,21 @@ const unreadable: Record<string, string> = {}
 /** The last locked form of each secret, written back if it cannot be locked again. */
 const lastSealed: Record<string, string> = {}
 
+/**
+ * Forgets the locked forms of some secrets, so an empty value is saved as empty.
+ * ! Without it a key the Keychain did not open at this start would come back at the next one, next to whatever address
+ * is there by then.
+ *
+ * @param fields - the settings to forget
+ */
+export function forgetLockedForms(fields: string[]): void {
+  for (const [field, cipher] of SECRETS) {
+    if (!fields.includes(field)) continue
+    delete unreadable[cipher]
+    delete lastSealed[cipher]
+  }
+}
+
 /** Set when a secret was read with the lock of an older version. */
 let oldLock = false
 

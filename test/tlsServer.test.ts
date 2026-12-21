@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { request } from 'node:https'
 import { connect } from 'node:net'
 import { after, before, test } from 'node:test'
+import { safeStorage } from 'electron'
 import { addDevice, listDevices, revokeDevice } from '../src/main/deviceKeys'
 import { startPairing, stopPairing } from '../src/main/pairing'
 import { applyNetwork, startRemote, stopRemote } from '../src/main/remote'
@@ -194,6 +195,19 @@ test('with every permission off a paired computer changes and sees what a phone 
   assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['', ''])
   await save({ openaiBaseUrl: 'http://192.168.1.67/v1', apiKey: 'per-lui' })
   assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['per-lui', ''])
+  // ! Nor later: a key the keychain did not open at this start must not come back next to the new address.
+  updateSettings({ openaiBaseUrl: 'https://modelli.example/v1', apiKey: 'chiave-di-casa', extraHeaders: 'X-Chiave: 2' })
+  const open = safeStorage.decryptString
+  safeStorage.decryptString = () => {
+    throw new Error('refused')
+  }
+  loadStore()
+  safeStorage.decryptString = open
+  assert.equal(getSettings().apiKey, '')
+  await save({ openaiBaseUrl: 'http://192.168.1.68/v1' })
+  loadStore()
+  assert.deepEqual([getSettings().apiKey, getSettings().extraHeaders], ['', ''])
+  assert.equal(getSettings().openaiBaseUrl, 'http://192.168.1.68/v1')
   updateSettings({
     devicePermissions: { connections: false, services: false },
     provider: 'ollama',
