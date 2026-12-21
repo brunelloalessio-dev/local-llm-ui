@@ -33,11 +33,14 @@ export type QuoteItem = { name: string; cents: (number | null)[] }
 
 export type Quotes = { title: string; firms: QuoteFirm[]; items: QuoteItem[] }
 
-/** Cents of an amount as the model wrote it, or null. */
+/** Cents of an amount as the model wrote it, less than zero for a discount; or null. */
 function centsOf(value: unknown): number | null {
   const amount = readAmount(value)
-  return amount === null || amount < 0 || amount > EXPENSE_AMOUNT_MAX ? null : Math.round(amount * 100)
+  return amount === null || Math.abs(amount) > EXPENSE_AMOUNT_MAX ? null : Math.round(amount * 100)
 }
+
+/** An item that takes money off, also when it is written without its minus. */
+const DISCOUNT = /(?<!\p{L})(?:scont[oi]|ribasso|abbuono|discount)(?!\p{L})/iu
 
 /** Whether two sums are the same but for the rounding of the VAT. */
 const same = (a: number, b: number): boolean => Math.abs(a - b) <= 2
@@ -54,7 +57,12 @@ function firmOf(raw: unknown, prices: (number | null)[]): QuoteFirm | null {
   const name = oneLine(raw.nome, QUOTE_TEXT_MAX)
   if (!name) return null
   const said = oneLine(raw.iva, 40).toLowerCase()
-  const vat: QuoteVat = /inclus|compres/.test(said) ? 'in' : /esclus|oltre|\+/.test(said) ? 'out' : 'unknown'
+  // «Non inclusa» has «inclusa» in it: what says no comes first.
+  const vat: QuoteVat = /(?:non|not)\s+(?:è\s+)?(?:inclu|compres)|escl|excl|oltre|\+/.test(said)
+    ? 'out'
+    : /inclu|compres/.test(said)
+      ? 'in'
+      : 'unknown'
   const read = readAmount(String(raw.aliquota ?? '').replace('%', ''))
   const rate = read !== null && read > 0 && read < 100 ? read : null
   const sum = prices.reduce<number>((all, cents) => all + (cents ?? 0), 0)
@@ -65,7 +73,10 @@ function firmOf(raw: unknown, prices: (number | null)[]): QuoteFirm | null {
         ? Math.round((sum * rate) / 100)
         : sum - Math.round(sum / (1 + rate / 100))
   const total = vat === 'out' ? sum + (tax ?? 0) : sum
-  const written = centsOf(raw.totale)
+  const asked = centsOf(raw.totale)
+  const written = asked !== null && asked > 0 ? asked : null
+  // With VAT that nobody can work out, a total above the items may simply have it inside.
+  const open = tax === null && vat !== 'in'
   return {
     name,
     vat,
@@ -73,9 +84,9 @@ function firmOf(raw: unknown, prices: (number | null)[]): QuoteFirm | null {
     sum,
     tax,
     total,
-    written: written || null,
+    written,
     // A total without the VAT is a way to write it, not a mistake.
-    wrong: Boolean(written) && !same(written ?? 0, total) && !same(written ?? 0, sum)
+    wrong: written !== null && !same(written, total) && !same(written, sum) && !(open && written > sum)
   }
 }
 
@@ -100,7 +111,11 @@ export function parseQuotes(source: string): Quotes | null {
     if (!isObject(item)) return []
     const name = oneLine(item.voce, QUOTE_TEXT_MAX)
     const prices = Array.isArray(item.importi) ? item.importi : []
-    const cents = Array.from({ length: count }, (_, index) => centsOf(prices[index]))
+    const less = DISCOUNT.test(name)
+    const cents = Array.from({ length: count }, (_, index) => {
+      const price = centsOf(prices[index])
+      return less && price !== null ? -Math.abs(price) : price
+    })
     return name && cents.some((price) => price !== null) ? [{ name, cents }] : []
   })
   if (!items.length) return null
@@ -135,7 +150,7 @@ export function unknownAmounts(quotes: Quotes, texts: string[]): number[] {
   if (!texts.length) return []
   const known = centsIn(texts.join('\n'))
   const all = quotes.items.flatMap(({ cents }) => cents).filter((price): price is number => price !== null)
-  return [...new Set(all)].filter((price) => !known.has(price))
+  return [...new Set(all.map(Math.abs))].filter((price) => !known.has(price))
 }
 
 /** The words of the grid. */

@@ -1,7 +1,7 @@
 // The deadlines found in the documents of the projects: few and right, never guessed.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { documentDeadlines, reminderDay, warrantyEnd } from '../src/shared/deadlines'
+import { dayWords, documentDeadlines, reminderDay, warrantyEnd } from '../src/shared/deadlines'
 
 const now = new Date(2026, 11, 22, 15)
 const found = (text: string, name = 'carta.pdf') =>
@@ -102,4 +102,34 @@ test('the reminder comes some days before, never in the past', () => {
   assert.equal(reminderDay('2026-12-24', 7, now), null)
   assert.equal(reminderDay('2026-12-22', 0, now), '2026-12-22')
   assert.equal(reminderDay('nonsense', 0, now), null)
+})
+
+test('a long sheet keeps its columns to the end, and each sheet has its own', () => {
+  const lines = Array.from(
+    { length: 120 },
+    (_, at) => `Fornitore con un nome lungo ${at}\t2027-01-${String((at % 28) + 1).padStart(2, '0')}`
+  )
+  const text = `Foglio «Uno»\nVoce\tScadenza\n${lines.join('\n')}\nFoglio «Due»\nVoce\tComprato\nTavolo\t2027-02-03\nCentro medico\trinnovo da definire\nSedia\t2027-02-04`
+  const rows = documentDeadlines({ id: 'd', name: 'x.xlsx', text, addedAt: 1 }, now)
+  assert.equal(rows.length, 120)
+  assert.ok(!rows.some(({ what }) => /Tavolo|Sedia/.test(what)))
+  const kept =
+    'Foglio «Uno»\nVoce\tNote\tScadenza\nBollo\t\t2027-01-31\nCentro medico\trinnovo da definire\t\nGas\t\t2027-02-10'
+  assert.deepEqual(
+    documentDeadlines({ id: 'd', name: 'x.xlsx', text: kept, addedAt: 1 }, now).map(({ what }) => what),
+    ['Bollo', 'Gas']
+  )
+})
+
+test('a tab in a contract, a CSV and a label beside its date do not hide the deadline', () => {
+  assert.deepEqual(found('La polizza scade il 14/02/2027.\nFirma\tData'), [['2027-02-14', 'expiry', null]])
+  assert.deepEqual(found('Voce;Scadenza\nBollo;31/01/2027', 'casa.csv'), [['2027-01-31', 'expiry', null]])
+  assert.deepEqual(found('Foglio «Dati»\nScadenza\t14/02/2027\nCliente\tRossi', 'a.xlsx'), [
+    ['2027-02-14', 'expiry', null]
+  ])
+})
+
+test('a day of another year says its year', () => {
+  assert.equal(dayWords('2026-12-31', 'it-IT', now), '31 dicembre')
+  assert.equal(dayWords('2028-05-03', 'it-IT', now), '3 maggio 2028')
 })

@@ -6,6 +6,7 @@ import { cancelDeadline } from './cancelBy'
 import { DEADLINES_AHEAD_MONTHS } from './limits'
 import { datesWritten, type FoundDate } from './monthClose'
 import { documentPieces, type ProjectDocument } from './projectDocuments'
+import { isSheetFile, sheetsOf } from './sheetSum'
 
 /** What happens on the day: the last to cancel, the end, a renewal, a payment, the end of a warranty. */
 export type DeadlineKind = 'cancel' | 'expiry' | 'renewal' | 'payment' | 'warranty'
@@ -38,7 +39,7 @@ const OTHER =
 const HOUR = /(?:alle |dalle )?ore \d{1,2}(?:[.:]\d{2})?/gi
 
 /** A heading of a sheet's column that holds deadlines. */
-const COLUMN = /scaden|entro|rinnovo|due (?:date|by|on)|expir|deadline/i
+const COLUMN = /(?<!\p{L})(?:scaden\p{L}*|entro|rinnovo|due (?:date|by|on)|expir\p{L}*|deadlines?)(?!\p{L})/iu
 
 const pad = (value: number): string => String(value).padStart(2, '0')
 /** A date as `yyyy-MM-dd`. */
@@ -101,20 +102,23 @@ function ledTo(text: string): { date: FoundDate; kind: DeadlineKind }[] {
   })
 }
 
-/** The dates in the columns of deadlines of a sheet, each with the first words of its line. */
-function inColumns(text: string): { date: FoundDate; what: string }[] {
-  let columns: number[] = []
-  return text.split('\n').flatMap((line) => {
-    const cells = line.split('\t')
-    if (cells.length < 2) return []
-    const dated = cells.some((cell) => datesWritten(cell).length)
-    if (!dated) {
-      const headed = cells.flatMap((cell, index) => (COLUMN.test(cell) ? [index] : []))
-      if (headed.length) columns = headed
-      return []
-    }
+/**
+ * The deadlines of a sheet: the dates in a column headed so, each with the first words of its line. A sheet without
+ * such a heading is read a line at a time, as a label beside its date.
+ */
+function inSheet(rows: string[][]): { date: FoundDate; kind: DeadlineKind; what: string }[] {
+  const dated = (cells: string[]) => cells.some((cell) => datesWritten(cell).length > 0)
+  const head = rows.findIndex((cells) => cells.length > 1 && !dated(cells) && cells.some((cell) => COLUMN.test(cell)))
+  // A heading stands above the lines it is about: «rinnovo da definire» in the middle of them is not one.
+  const first = rows.findIndex(dated)
+  if (head < 0 || (first >= 0 && head > first))
+    return rows.flatMap((cells) => ledTo(cells.join(' ')).map((found) => ({ ...found, what: '' })))
+  const columns = rows[head].flatMap((cell, index) => (COLUMN.test(cell) ? [index] : []))
+  return rows.slice(head + 1).flatMap((cells) => {
     const what = cells.find((cell) => /\p{L}{2}/u.test(cell) && !datesWritten(cell).length)?.trim() ?? ''
-    return columns.flatMap((index) => datesWritten(cells[index] ?? '').map((date) => ({ date, what })))
+    return columns.flatMap((index) =>
+      datesWritten(cells[index] ?? '').map((date) => ({ date, kind: 'expiry' as const, what }))
+    )
   })
 }
 
@@ -138,11 +142,10 @@ export function documentDeadlines(doc: ProjectDocument, now: Date): Deadline[] {
     if (day && day >= today && day <= last) found.push({ day, kind, what, document: doc.name, page })
   }
   const pieces = documentPieces(doc.text)
-  for (const { page, text } of pieces) {
-    if (text.includes('\t'))
-      for (const { date, what } of inColumns(text)) add(dayOf(date), 'expiry', page, what || name)
-    else for (const { date, kind } of ledTo(text)) add(dayOf(date), kind, page)
-  }
+  if (isSheetFile(doc.name, doc.text)) {
+    for (const { rows } of sheetsOf({ name: doc.name, text: doc.text, cut: false }))
+      for (const { date, kind, what } of inSheet(rows)) add(dayOf(date), kind, null, what || name)
+  } else for (const { page, text } of pieces) for (const { date, kind } of ledTo(text)) add(dayOf(date), kind, page)
   /** The page of the first piece that says something. */
   const pageOf = (words: RegExp) => pieces.find(({ text }) => words.test(text))?.page ?? null
   const cancel = cancelDeadline(doc.text)
@@ -171,6 +174,23 @@ export function reminderDay(day: string, before: number, now: Date): string | nu
   if (!parts) return null
   const key = keyOf(new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]) - before))
   return key >= keyOf(now) ? key : null
+}
+
+/**
+ * A day in words, with its year only when it is not this one.
+ *
+ * @param day - `yyyy-MM-dd`
+ * @param locale - the language, such as `it-IT`
+ * @param now - today
+ * @returns for example «3 maggio 2028»
+ */
+export function dayWords(day: string, locale: string, now: Date, month: 'long' | 'short' = 'long'): string {
+  const [year, at, date] = day.split('-').map(Number)
+  return new Date(year, at - 1, date).toLocaleDateString(locale, {
+    day: 'numeric',
+    month,
+    ...(year !== now.getFullYear() && { year: 'numeric' })
+  })
 }
 
 /** How many days from today to a day, by the calendar. @param day `yyyy-MM-dd` */

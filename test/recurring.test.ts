@@ -93,3 +93,20 @@ test('the grid is plain cells with a total, and a saved card is checked', () => 
   for (const bad of [null, {}, { ...found, rows: [{ name: 'x' }] }, { ...found, yearly: 'x' }])
     assert.equal(recurringFrom(bad), undefined)
 })
+
+test('the list of a card with a refund, and a heading «Data addebito»', () => {
+  const card = ['07', '08', '09', '10', '11', '12'].flatMap((month) => [
+    `03/${month}/2026;Cloud Uno;4,99`,
+    `1${month[1]}/${month}/2026;Bar ${month};3,00`
+  ])
+  const refunded = read(
+    'carta.csv',
+    ['Data;Esercente;Importo', ...card, '20/12/2026;Negozio, storno;-25,00'].join('\n')
+  )
+  assert.deepEqual(
+    refunded?.rows.map(({ name }) => name),
+    ['Cloud Uno']
+  )
+  const dated = ['10', '11', '12'].map((month) => `03/${month}/2026;Palestra Uno;-30,00`)
+  assert.equal(read('a.csv', ['Data addebito;Descrizione;Importo', ...dated].join('\n'))?.rows[0]?.average, 3000)
+})

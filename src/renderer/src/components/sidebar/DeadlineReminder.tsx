@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { reminderDay, type ListedDeadline } from '../../../../shared/deadlines'
+import { dayWords, reminderDay, type ListedDeadline } from '../../../../shared/deadlines'
 import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
@@ -24,11 +24,7 @@ export function DeadlineReminder({ item, onClose }: { item: ListedDeadline; onCl
   const [outcome, setOutcome] = useState<'asking' | 'writing' | 'added' | string>('asking')
   const mac = navigator.platform.startsWith('Mac')
 
-  /** A day in words. */
-  const say = (key: string) => {
-    const [year, month, day] = key.split('-').map(Number)
-    return new Date(year, month - 1, day).toLocaleDateString(words.locale, { day: 'numeric', month: 'long' })
-  }
+  const say = (key: string) => dayWords(key, words.locale, now)
 
   /** Adds it, and says what went wrong. */
   async function add() {

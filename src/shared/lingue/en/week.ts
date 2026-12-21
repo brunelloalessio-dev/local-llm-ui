@@ -29,7 +29,6 @@ export const week: Testi['week'] = {
     },
     page: (page) => `page ${page}`,
     inDays: (days) => (days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`),
-    open: (what, document) => `${what}: open ${document}`,
     remind: 'Remind me before',
     remove: 'Remove',
     removed: 'Removed from the list.',

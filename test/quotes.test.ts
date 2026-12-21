@@ -98,3 +98,45 @@ test('the instructions go with two quotes or more, never with other papers', () 
   assert.equal(quotesNote(documents.slice(0, 1)), '')
   assert.equal(quotesNote([documents[0], { nome: 'contratto.pdf', testo: 'Contratto di affitto' }]), '')
 })
+
+test('«non inclusa» is not included, a discount is taken off, and English thousands are read', () => {
+  const block = (ditte: unknown[], voci: unknown[]) => parseQuotes(JSON.stringify({ ditte, voci }))!
+  const { firms } = block(
+    [
+      { nome: 'A', iva: 'non inclusa', aliquota: 22, totale: '1,220.00' },
+      { nome: 'B', iva: 'IVA non compresa' }
+    ],
+    [
+      { voce: 'Lavori', importi: ['1,200.00', 900] },
+      { voce: 'Sconto', importi: [-200, 100] }
+    ]
+  )
+  assert.deepEqual([firms[0].vat, firms[0].sum, firms[0].total, firms[0].wrong], ['out', 100000, 122000, false])
+  // A discount written without its minus is one all the same.
+  assert.deepEqual([firms[1].vat, firms[1].sum], ['out', 80000])
+  const discounted = block(
+    [{ nome: 'A' }, { nome: 'B' }],
+    [
+      { voce: 'x', importi: [700, 1] },
+      { voce: 'Sconto', importi: [-50, null] }
+    ]
+  )
+  assert.deepEqual(unknownAmounts(discounted, ['Lavori 700, sconto 50', '1']), [])
+})
+
+test('a firm is not said to be wrong when its VAT cannot be worked out', () => {
+  const { firms } = parseQuotes(
+    JSON.stringify({
+      ditte: [
+        { nome: 'A', iva: 'esclusa', totale: 1220 },
+        { nome: 'B', totale: 1220 },
+        { nome: 'C', totale: 900 }
+      ],
+      voci: [{ voce: 'Lavori', importi: [1000, 1000, 1000] }]
+    })
+  )!
+  assert.deepEqual(
+    firms.map(({ wrong }) => wrong),
+    [false, false, true]
+  )
+})

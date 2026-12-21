@@ -51,6 +51,9 @@ const OUT_HEAD = /addebit|\bdare\b|uscit|debit|paid out|withdraw/i
 const IN_HEAD = /accredit|\bavere\b|entrat|credit|paid in|deposit/i
 const SUM_HEAD = /import|amount|ammontare|\beuro?\b/i
 
+/** From this part of negative amounts on, the minus means money going out. */
+const SIGNED_SHARE = 0.25
+
 /** Words of the bank around the name of who is paid. */
 const NOISE = new Set(
   (
@@ -91,11 +94,13 @@ function amountOf(cell: string, italian: boolean): number | null {
 
 /** Where the columns of a statement are, or null when a row is not its heading. */
 function columnsOf(cells: string[]): { date: number; text: number[]; out: number; sum: number } | null {
-  const at = (words: RegExp) => cells.findIndex((cell) => words.test(cell))
-  const date = at(DATE_HEAD)
+  const date = cells.findIndex((cell) => DATE_HEAD.test(cell))
   const text = cells.flatMap((cell, index) => (TEXT_HEAD.test(cell) && !DATE_HEAD.test(cell) ? [index] : []))
-  const sum = cells.findIndex((cell) => SUM_HEAD.test(cell) && !OUT_HEAD.test(cell) && !IN_HEAD.test(cell))
-  const out = at(OUT_HEAD)
+  const sum = cells.findIndex(
+    (cell) => SUM_HEAD.test(cell) && !OUT_HEAD.test(cell) && !IN_HEAD.test(cell) && !DATE_HEAD.test(cell)
+  )
+  // «Data addebito» is a day, not money.
+  const out = cells.findIndex((cell) => OUT_HEAD.test(cell) && !DATE_HEAD.test(cell))
   return date < 0 || !text.length || (sum < 0 && out < 0) ? null : { date, text, out, sum }
 }
 
@@ -110,11 +115,15 @@ function chargesOf(sheet: Sheet): { charges: Charge[]; all: number[] } | null {
     if (day === null) return []
     return [{ day, amount, text: columns.text.map((index) => cells[index] ?? '').join(' ') }]
   })
-  // In a column of its own spending has any sign. With one column it is what is negative, unless nothing is: the
-  // list of a card has only spending.
-  const signed = columns.out < 0 && moves.some(({ amount }) => amount !== null && amount < 0)
+  // In a column of its own spending has any sign. With one column it is what is negative. The list of a card has only
+  // spending, written as positive, and now and then a refund: a few negatives do not turn it round.
+  const sums = moves.flatMap(({ amount }) => (amount ? [amount] : []))
+  const signed = columns.out < 0 && sums.filter((amount) => amount < 0).length >= sums.length * SIGNED_SHARE
   const charges = moves.flatMap(({ day, amount, text }) =>
-    amount && (!signed || amount < 0) && Math.abs(amount) <= RECURRING_AMOUNT_MAX && !CASH.test(text)
+    amount &&
+    (columns.out >= 0 || signed === amount < 0) &&
+    Math.abs(amount) <= RECURRING_AMOUNT_MAX &&
+    !CASH.test(text)
       ? [{ day, cents: Math.round(Math.abs(amount) * 100), text }]
       : []
   )

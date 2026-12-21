@@ -30,8 +30,6 @@ export const week = {
     },
     page: (page: number) => `pagina ${page}`,
     inDays: (days: number) => (days === 0 ? 'oggi' : days === 1 ? 'domani' : `tra ${days} giorni`),
-    /** @param what The deadline. @param document Its document. */
-    open: (what: string, document: string) => `${what}: apri ${document}`,
     remind: 'Ricordamelo prima',
     remove: 'Togli',
     removed: 'Tolta dall’elenco.',

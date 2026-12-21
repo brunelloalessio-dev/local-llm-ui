@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import type { EventProposal } from '../shared/calendarEvent'
-import { documentDeadlines, reminderDay, type ListedDeadline, type RemindOutcome } from '../shared/deadlines'
+import { dayWords, documentDeadlines, reminderDay, type ListedDeadline, type RemindOutcome } from '../shared/deadlines'
 import { DEADLINES_HIDDEN_MAX, EVENT_TITLE_MAX } from '../shared/limits'
 import { boundedText, oneLine } from '../shared/validate'
 import { writeEvent } from './eventDecision'
@@ -86,8 +86,7 @@ export function deadlineReminder(item: ListedDeadline, before: number, now: Date
   const day = reminderDay(item.day, before, now)
   if (!day) return null
   const words = computerTexts().week.deadlines
-  const [year, month, date] = item.day.split('-').map(Number)
-  const due = new Date(year, month - 1, date).toLocaleDateString(words.locale, { day: 'numeric', month: 'long' })
+  const due = dayWords(item.day, words.locale, now)
   const proposal: EventProposal = {
     title: oneLine(words.reminder(words.kinds[item.kind], item.what, due), EVENT_TITLE_MAX),
     start: day,

@@ -40,7 +40,7 @@ test('a deadline opens its page, is taken away, and proposes a reminder', async 
   await expect(list).not.toContainText('appunti')
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/deadlines.png` })
 
-  await cancel.getByRole('button', { name: /: apri contratto-palestra\.pdf$/ }).click()
+  await cancel.getByRole('button', { name: /contratto-palestra\.pdf/ }).click()
   const viewer = window.getByRole('dialog', { name: 'contratto-palestra.pdf' })
   await expect(viewer.getByText('preavviso di 60 giorni')).toBeVisible()
   await window.keyboard.press('Escape')
