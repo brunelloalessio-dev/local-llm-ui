@@ -31,6 +31,7 @@ export const errors: Testi['errors'] = {
   noServer: 'No server at this address. For LM Studio it is usually http://127.0.0.1:1234/v1.',
   noAddress: 'The server address is missing. For LM Studio it is usually http://127.0.0.1:1234/v1.',
   serverTimeout: 'The server does not answer in time.',
+  serverContext: 'The context of the model, on the server, is not enough for this request.',
   serverAnswered: (status, detail) =>
     detail
       ? `The server answered with an error (${status}): ${detail}`

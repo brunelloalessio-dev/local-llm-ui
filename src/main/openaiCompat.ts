@@ -1,6 +1,7 @@
 import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
 import { parseExtraHeaders } from '../shared/extraHeaders'
+import { modelNames } from '../shared/localServers'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 import { computerTexts } from './language'
@@ -59,6 +60,9 @@ function explainError(status: number, body: string): string {
   if (status === 0 || /ECONNREFUSED|fetch failed|ENOTFOUND/i.test(text)) {
     return computerTexts().errors.noServer
   }
+  // Jan starts its models with 8,192, less than Fioca's instructions and tools with an answer after them.
+  if (/context.{0,20}(size|length|window)|exceed.{0,30}context|n_ctx/i.test(text))
+    return computerTexts().errors.serverContext
   if (/abort|timeout/i.test(text)) return computerTexts().errors.serverTimeout
   return computerTexts().errors.serverAnswered(status, text)
 }
@@ -255,9 +259,7 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
         error: explainError(response.status, text)
       }
     }
-    const data = (await response.json()) as { data?: { id?: string }[] }
-    const models = (data.data || []).map((item) => item.id || '').filter(Boolean)
-    return { online: true, models, loaded: [], gestisceMemoria: false }
+    return { online: true, models: modelNames(await response.json()), loaded: [], gestisceMemoria: false }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return { online: false, models: [], loaded: [], gestisceMemoria: false, error: explainError(0, message) }

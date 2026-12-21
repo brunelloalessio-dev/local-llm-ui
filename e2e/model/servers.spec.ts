@@ -21,12 +21,17 @@ async function openModel(window: import('@playwright/test').Page) {
 test('71: the server is found, answers, and uses the calculator', async ({ fioca }) => {
   const { window } = fioca
   const sheet = await openModel(window)
+  // The programs found are offered once the format is chosen.
+  await sheet.getByRole('button', { name: 'Server del modello: Ollama' }).click()
+  await window.getByRole('menuitemradio', { name: 'Formato OpenAI' }).click()
   await sheet.getByRole('button', { name: new RegExp(`^Usa ${NAME}`) }).click()
   await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
   await expect(sheet).toBeHidden()
   await window.reload()
   await newChat(window)
   await expect(window.getByText(/Resta su questo computer/).first()).toBeVisible()
+  // Jan starts its models with 8,192 of context: with Web on the instructions alone nearly fill it.
+  await window.getByRole('button', { name: 'Ricerca web' }).click()
   const hello = await ask(window, 'Rispondi solo con la parola: lanterna')
   expect(hello.content).toMatch(/lanterna/i)
   const sum = await ask(window, 'Quanto fa il 17,5% di 2.340 euro? Usa la calcolatrice.')

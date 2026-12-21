@@ -6,6 +6,12 @@ test('modelNames reads the ids of a model list', () => {
   assert.deepEqual(modelNames({ data: [{ id: 'a' }, { id: 'b' }] }), ['a', 'b'])
 })
 
+test('modelNames leaves out the search models LM Studio and Jan always list', () => {
+  const ids = ['text-embedding-nomic-embed-text-v1.5', 'qwen3-4b', 'sentence-transformer-mini']
+  const listed = ids.map((id) => ({ id }))
+  assert.deepEqual(modelNames({ data: listed }), ['qwen3-4b'])
+})
+
 test('modelNames ignores anything that is not a model list', () => {
   assert.deepEqual(modelNames(null), [])
   assert.deepEqual(modelNames({ data: 'x' }), [])

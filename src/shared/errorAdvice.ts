@@ -6,7 +6,7 @@ import type { UseKind } from './usageStats'
 export { FAILURES_IN_A_ROW } from './limits'
 
 /** The families of errors that have different remedies. */
-export type ErrorKind = 'offline' | 'timeout' | 'memory' | 'model' | 'context' | 'empty' | 'other'
+export type ErrorKind = 'offline' | 'timeout' | 'memory' | 'model' | 'context' | 'serverContext' | 'empty' | 'other'
 
 /** What the card under an error offers. */
 export type ErrorAction = 'retry' | 'newChat' | 'compact' | 'settings'
@@ -18,6 +18,7 @@ const ACTIONS: Record<ErrorKind, ErrorAction[]> = {
   memory: ['settings', 'newChat'],
   model: ['settings'],
   context: ['compact', 'newChat'],
+  serverContext: ['retry', 'compact'],
   empty: ['retry'],
   other: ['retry']
 }
@@ -54,6 +55,7 @@ export function errorKind(error: string): ErrorKind {
   if (said((e) => e.notEnoughMemory)) return 'memory'
   if (said((e) => e.modelMissing) || LINGUE.some((language) => modelLine(text, language))) return 'model'
   if (said((e) => e.noReply)) return 'empty'
+  if (said((e) => e.serverContext)) return 'serverContext'
   if (CONTEXT_WORDS.test(text)) return 'context'
   return 'other'
 }

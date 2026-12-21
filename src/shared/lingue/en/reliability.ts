@@ -9,6 +9,8 @@ export const reliability: typeof model = {
     memory: 'The model does not fit in memory: pick a smaller one or lower “Chat memory”.',
     model: 'The model of this chat is missing: pick another one from the selector or install it.',
     context: 'The chat is too long for the model: summarise it or start a new one.',
+    serverContext:
+      'In the program that runs the model (LM Studio, Jan…) raise the context to at least 16,000. If it is already, summarise the chat.',
     empty: 'The model wrote nothing. Try again, perhaps with «Think» off.',
     other: 'Try again. If it happens again, Settings › Data › Errors helps to understand.'
   },

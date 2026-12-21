@@ -21,7 +21,7 @@ export const EMBEDDING_MODEL = 'embeddinggemma'
  * @example isEmbeddingModel('nomic-embed-text:latest') // true
  */
 export function isEmbeddingModel(name: string): boolean {
-  return /embed|(^|[/:])(bge|all-minilm|paraphrase-multilingual)\b/i.test(name)
+  return /embed|sentence-transformer|(^|[/:])(bge|all-minilm|paraphrase-multilingual)\b/i.test(name)
 }
 
 /** The model is trained with these two openings: one for a question, one for what is searched. */

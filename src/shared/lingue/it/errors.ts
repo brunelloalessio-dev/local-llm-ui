@@ -45,6 +45,7 @@ export const errors = {
    * @param status HTTP status.
    * @param detail What the server said, may be empty.
    */
+  serverContext: 'Il contesto del modello, sul server, non basta per questa richiesta.',
   serverAnswered: (status: number, detail: string) =>
     detail
       ? `Il server ha risposto con un errore (${status}): ${detail}`

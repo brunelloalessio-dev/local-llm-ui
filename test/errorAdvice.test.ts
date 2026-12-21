@@ -3,8 +3,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { errorActions, errorKind, failuresInARow, lastRequestKind, requestKind } from '../src/shared/errorAdvice'
-import { TESTI } from '../src/shared/lingue/index'
+import { LINGUE, TESTI } from '../src/shared/lingue/index'
 import { receivedRewrite, rewriteNote } from '../src/shared/rewrite'
+
+test('a server whose model has a small context is told apart from a chat that grew too long', () => {
+  for (const language of LINGUE) assert.equal(errorKind(TESTI[language].errors.serverContext), 'serverContext')
+  assert.equal(errorKind('context length exceeded'), 'context')
+})
 
 test('the errors of the computer are recognised in Italian and in English', () => {
   for (const language of ['it', 'en'] as const) {

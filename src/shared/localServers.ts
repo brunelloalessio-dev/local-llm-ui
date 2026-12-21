@@ -1,3 +1,5 @@
+import { isEmbeddingModel } from './semantic'
+
 /** A model server found running on this computer. */
 export type FoundServer = {
   /** Name shown to the person: "LM Studio" or "Jan". */
@@ -15,7 +17,8 @@ export const KNOWN_SERVERS: { name: string; url: string }[] = [
 ]
 
 /**
- * Reads the model names out of the answer of `GET /v1/models`.
+ * Reads the names of the models one can chat with out of the answer of `GET /v1/models`. ! LM Studio always lists its
+ * own embedding model too, first when no other is loaded: chosen for a chat it only gives errors (22/12/2026).
  *
  * @param body - the parsed JSON, of any shape
  * @returns the names, empty if the answer is not a model list
@@ -26,7 +29,7 @@ export function modelNames(body: unknown): string[] {
   if (!Array.isArray(data)) return []
   return data.flatMap((entry) => {
     const id = (entry as { id?: unknown } | null)?.id
-    return typeof id === 'string' && id ? [id] : []
+    return typeof id === 'string' && id && !isEmbeddingModel(id) ? [id] : []
   })
 }
 

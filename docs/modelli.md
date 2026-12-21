@@ -66,6 +66,12 @@ Senza scheda dedicata le risposte arrivano piano, anche con modelli piccoli.
 
 Per vedere quelli che hai: `ollama list`. Per toglierne uno e liberare spazio: `ollama rm` seguito dal nome.
 
+## Con LM Studio o Jan
+
+Al posto di Ollama va bene anche uno di questi due programmi, provati il 22 dicembre 2026 (LM Studio 0.4.32 e Jan 0.8.8, con Qwen3 4B): Fioca li trova da sola, chatta e usa gli strumenti. Accendi il loro server locale, poi in **Impostazioni › Modello › Server del modello** scegli **Formato OpenAI** e tocca **Usa…**.
+
+Una cosa da sistemare prima: il **contesto** del modello va portato ad almeno 16.000 (*Context Length* in LM Studio, *Context Size* in Jan). Jan parte da 8.192, che le istruzioni di Fioca riempiono quasi da sole: se non basta, Fioca lo dice sotto la risposta.
+
 ## Modelli online
 
 Fioca può usare anche i modelli di Ollama Cloud o un server in formato OpenAI. Vanno anche su un computer piccolo, ma **le chat escono dal computer** e il servizio può essere a pagamento. Vedi la [guida](guida.md#il-modello).

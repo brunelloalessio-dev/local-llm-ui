@@ -66,6 +66,12 @@ Without a dedicated card, answers arrive slowly, even with small models.
 
 To see the models you have: `ollama list`. To remove one and free disk space: `ollama rm` followed by its name.
 
+## With LM Studio or Jan
+
+Either of these programs works in place of Ollama; both were tried on 22 December 2026 (LM Studio 0.4.32 and Jan 0.8.8, with Qwen3 4B): Fioca finds them by itself, chats and uses its tools. Turn on their local server, then in **Impostazioni** (Settings) › **Modello** (Model) › **Server del modello** (Model server) choose **Formato OpenAI** (OpenAI format) and tap **Usa…** (Use…).
+
+One thing to set first: the **context** of the model must be at least 16,000 (*Context Length* in LM Studio, *Context Size* in Jan). Jan starts from 8,192, which Fioca's instructions nearly fill on their own: when it is not enough, Fioca says so under the answer.
+
 ## Online models
 
 Fioca can also use Ollama Cloud models or a server in the OpenAI format. They work even on a small computer, but **your chats leave the computer** and the service may charge you. See the [guide](guide.md#the-model).

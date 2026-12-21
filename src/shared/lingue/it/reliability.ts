@@ -8,6 +8,8 @@ export const reliability = {
     memory: 'Il modello non entra nella memoria: scegline uno più piccolo o abbassa «Memoria della chat».',
     model: 'Il modello di questa chat manca: scegline un altro dal selettore o installalo.',
     context: 'La chat è troppo lunga per il modello: riassumila o aprine una nuova.',
+    serverContext:
+      'Nel programma che fa girare il modello (LM Studio, Jan…) alza il contesto ad almeno 16.000. Se lo è già, riassumi la chat.',
     empty: 'Il modello non ha scritto niente. Riprova, magari con «Ragiona» spento.',
     other: 'Riprova. Se succede ancora, Impostazioni › Dati › Errori aiuta a capire.'
   },
