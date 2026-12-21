@@ -16,24 +16,24 @@ test('find counts the matches, moves among them and closes', async ({ fioca }) =
 
   // Only the answer has "lampada".
   await field.fill('lampada')
-  await expect(count('1/1')).toBeVisible()
+  await expect(count('1 di 1')).toBeVisible()
   await expect(answer).toHaveClass(marked)
 
   // Both messages have "un".
   await field.fill('un')
-  await expect(count('1/2')).toBeVisible()
+  await expect(count('1 di 2')).toBeVisible()
   await expect(question).toHaveClass(marked)
   await window.getByRole('button', { name: 'Successivo' }).click()
-  await expect(count('2/2')).toBeVisible()
+  await expect(count('2 di 2')).toBeVisible()
   await expect(answer).toHaveClass(marked)
   // Past the last one it starts again.
   await field.press('Enter')
-  await expect(count('1/2')).toBeVisible()
+  await expect(count('1 di 2')).toBeVisible()
   await field.press('Shift+Enter')
-  await expect(count('2/2')).toBeVisible()
+  await expect(count('2 di 2')).toBeVisible()
 
   await field.fill('balena')
-  await expect(count('0')).toBeVisible()
+  await expect(count('Nessun risultato')).toBeVisible()
 
   await field.press('Escape')
   await expect(field).toBeHidden()

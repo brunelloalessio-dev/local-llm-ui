@@ -6,6 +6,7 @@ import { useLanguage } from '../../language'
 import '../../textDocument'
 import { ZoomStage } from './ZoomStage'
 import { Hint } from '../common/Hint'
+import { usePdfFind } from './usePdfFind'
 
 /** Longest side a page is drawn at: sharp enough to zoom in. */
 const PAGE_SIDE = 2200
@@ -15,14 +16,16 @@ const PAGE_SIDE = 2200
  *
  * @param props.data the bytes of the file
  * @param props.startPage the page to open at (1 when missing; the last one if the file is shorter)
+ * @param props.read the text Fioca read from it, to search the pages that are only a picture
  * @returns the page with the arrows to turn it
  */
-export function PdfPages({ data, startPage }: { data: Uint8Array; startPage?: number }) {
+export function PdfPages({ data, startPage, read }: { data: Uint8Array; startPage?: number; read: string }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [page, setPage] = useState(startPage ?? 1)
   const [broken, setBroken] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const labels = useLanguage().testi.chat.viewer
+  const found = usePdfFind({ pdf, page, setPage, read }, canvas)
 
   useEffect(() => {
     // pdf.js takes the buffer for itself: it gets a copy.
@@ -67,6 +70,7 @@ export function PdfPages({ data, startPage }: { data: Uint8Array; startPage?: nu
     <>
       <ZoomStage key={page}>
         <canvas ref={canvas} className="max-h-full max-w-full" />
+        <div ref={found} className="pdf-words" aria-hidden="true" />
       </ZoomStage>
       {pdf && pdf.numPages > 1 && (
         <div className="flex items-center justify-center gap-3 py-2 text-sm">

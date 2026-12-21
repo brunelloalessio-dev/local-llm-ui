@@ -219,3 +219,68 @@
 [role='dialog']:focus {
   outline: none;
 }
+
+/* The words found in an open document. The one shown is stronger. */
+::highlight(document-found) {
+  background-color: rgb(var(--accent) / 0.35);
+}
+
+::highlight(document-found-now) {
+  color: rgb(var(--cream-ink));
+  background-color: rgb(var(--accent));
+}
+
+/* The words of a PDF page, laid over its picture and seen only where one is found. The rules are those of the text
+   layer of pdf.js, whose own style sheet is large and sits in its viewer. */
+.pdf-words {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+
+  position: absolute;
+  overflow: clip;
+  line-height: 1;
+  pointer-events: none;
+  transform-origin: 0 0;
+  /* The colour tints the paper and leaves the ink as it is. */
+  mix-blend-mode: multiply;
+}
+
+.pdf-words span::highlight(document-found-now) {
+  color: transparent;
+}
+
+.pdf-words[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.pdf-words[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.pdf-words[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.pdf-words :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  transform-origin: 0 0;
+}
+
+.pdf-words > :not(.markedContent),
+.pdf-words .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-words .markedContent {
+  display: contents;
+}

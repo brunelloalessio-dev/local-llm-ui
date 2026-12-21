@@ -1,16 +1,16 @@
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
-import { useFind } from './useFindInChat'
+import { useFindField } from './findField'
 import { useLanguage } from '../../language'
-import { Hint } from '../common/Hint'
+import { Hint } from './Hint'
 
 /**
- * The find field of a chat: what to look for, which match is shown and the arrows to move.
+ * The find field of a chat or of a document: what to look for, which match is shown and the arrows to move.
  * Enter goes to the next match, Shift+Enter to the previous one, Escape closes.
  *
  * @returns the search row
  */
 export function FindBar() {
-  const { text, setText, position, total, goTo, close } = useFind()
+  const { label, text, setText, position, total, goTo, close } = useFindField()
   const labels = useLanguage().testi.chat
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -30,11 +30,13 @@ export function FindBar() {
           }
         }}
         data-trova
-        placeholder={labels.find}
-        aria-label={labels.find}
+        placeholder={label}
+        aria-label={label}
         className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-white outline-none placeholder:text-white/50 md:text-sm"
       />
-      <span className="shrink-0 text-xs text-white/70">{total ? `${position}/${total}` : '0'}</span>
+      <span role="status" className="shrink-0 text-xs text-white/70">
+        {total === null ? '…' : total ? labels.matchOf(position, total) : text.trim() ? labels.noMatch : ''}
+      </span>
       <Hint text={labels.previousMatch} keys="⇧↵">
         <button type="button" aria-label={labels.previousMatch} onClick={() => goTo(-1)} className="btn-icon">
           <ChevronUp size={16} />

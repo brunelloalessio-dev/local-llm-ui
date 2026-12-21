@@ -6,6 +6,8 @@ import { useOpenChat } from '../chat/conversation'
 import { OpenAsSheet } from './OpenAsSheet'
 import { PagedText } from './PagedText'
 import { PdfPages } from './PdfPages'
+import { DocumentFind } from './DocumentFind'
+import { SearchedText } from './SearchedText'
 import { ViewerFrame } from './ViewerFrame'
 
 /** Which attachment of which message. */
@@ -42,31 +44,35 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   }
 
   return (
-    <ViewerFrame title={doc.nome} onClose={onClose}>
-      <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
-        <OpenAsSheet doc={doc} onOpen={onClose} />
-        {originals && doc.originalPath && (
-          <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
-            <FolderOpen size={15} aria-hidden="true" />
-            {labels.show}
-          </button>
+    <DocumentFind>
+      <ViewerFrame title={doc.nome} onClose={onClose}>
+        <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
+          <OpenAsSheet doc={doc} onOpen={onClose} />
+          {originals && doc.originalPath && (
+            <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
+              <FolderOpen size={15} aria-hidden="true" />
+              {labels.show}
+            </button>
+          )}
+          {gone && <span className="text-white/70">{labels.gone}</span>}
+        </div>
+        {pages ? (
+          <PdfPages data={pages} startPage={place.page} read={doc.testo} />
+        ) : (
+          pages === null && (
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+              <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
+              <SearchedText>
+                {/\.epub$/i.test(doc.nome) ? (
+                  <PagedText text={doc.testo} page={place.page} />
+                ) : (
+                  <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+                )}
+              </SearchedText>
+            </div>
+          )
         )}
-        {gone && <span className="text-white/70">{labels.gone}</span>}
-      </div>
-      {pages ? (
-        <PdfPages data={pages} startPage={place.page} />
-      ) : (
-        pages === null && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-            <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
-            {/\.epub$/i.test(doc.nome) ? (
-              <PagedText text={doc.testo} page={place.page} />
-            ) : (
-              <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
-            )}
-          </div>
-        )
-      )}
-    </ViewerFrame>
+      </ViewerFrame>
+    </DocumentFind>
   )
 }

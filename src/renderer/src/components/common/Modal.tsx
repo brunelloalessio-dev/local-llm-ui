@@ -40,6 +40,8 @@ export function Modal({ label, onClose, children }: { label: string; onClose: ()
         }}
         // A field marked `data-escape-clears` that holds text keeps the sheet open on Escape: the field empties itself first.
         onEscapeKeyDown={(event) => {
+          // Something open inside the panel (the find bar of a document) closes before the panel does.
+          if ((event.currentTarget as Element | null)?.querySelector?.('[data-escape-first]')) event.preventDefault()
           const field = event.target instanceof HTMLInputElement ? event.target : null
           if (field?.hasAttribute('data-escape-clears') && field.value) event.preventDefault()
           // A field inside `data-escape-keeps` (a cell being written in a sheet) takes Escape for itself.

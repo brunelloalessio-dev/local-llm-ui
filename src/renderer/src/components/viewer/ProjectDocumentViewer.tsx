@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
 import type { ProjectDocumentPlace } from '../chat/useCitation'
 import { PagedText } from './PagedText'
+import { DocumentFind } from './DocumentFind'
+import { SearchedText } from './SearchedText'
 import { ViewerFrame } from './ViewerFrame'
 
 /**
@@ -31,11 +33,19 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
   }, [read, projectId, name])
 
   return (
-    <ViewerFrame title={name} onClose={onClose}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{text === null ? labels.gone : labels.textOnly}</p>
-        {text && <PagedText text={text} page={page} />}
-      </div>
-    </ViewerFrame>
+    <DocumentFind>
+      <ViewerFrame title={name} onClose={onClose}>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">
+            {text === null ? labels.gone : labels.textOnly}
+          </p>
+          {text && (
+            <SearchedText>
+              <PagedText text={text} page={page} />
+            </SearchedText>
+          )}
+        </div>
+      </ViewerFrame>
+    </DocumentFind>
   )
 }

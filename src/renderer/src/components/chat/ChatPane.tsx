@@ -9,6 +9,7 @@ import { HomeScreenHint } from './HomeScreenHint'
 import { NoteTidyNotice } from './NoteTidyNotice'
 import { RestoredNotice } from './RestoredNotice'
 import { useMessageBox, useOpenChat } from './conversation'
+import { FindFieldContext } from '../common/findField'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
 import { useShareChat } from './useShareChat'
@@ -65,42 +66,44 @@ export function ChatPane({
 
   return (
     <FindContext.Provider value={find}>
-      <RevisionLayout>
-        <section
-          lang={language}
-          className="gesture-y relative flex min-w-0 flex-1 flex-col bg-surface"
-          onDragEnter={enterFile}
-          onDragOver={moveFile}
-          onDragLeave={leaveFile}
-          onDrop={(event) => void dropFile(event)}
-        >
-          {dragOver && (
-            <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/55">
-              <p className="rounded-2xl border border-white/20 bg-raised px-4 py-3 text-sm text-white">
-                {labels.dropHere}
-              </p>
-            </div>
-          )}
-          <ChatToolbar onShare={shareChat} />
-          <HomeScreenHint />
-          {expiryNotice}
-          <RestoredNotice />
-          <NoteTidyNotice />
-          <ContinuedNote />
-          <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
-          <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
-            <div ref={scroller} className="phone-scroll flex-1 overflow-y-auto" onScroll={onScroll}>
-              <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
-                <ChatTranscript projectName={projectName} />
+      <FindFieldContext.Provider value={find}>
+        <RevisionLayout>
+          <section
+            lang={language}
+            className="gesture-y relative flex min-w-0 flex-1 flex-col bg-surface"
+            onDragEnter={enterFile}
+            onDragOver={moveFile}
+            onDragLeave={leaveFile}
+            onDrop={(event) => void dropFile(event)}
+          >
+            {dragOver && (
+              <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/55">
+                <p className="rounded-2xl border border-white/20 bg-raised px-4 py-3 text-sm text-white">
+                  {labels.dropHere}
+                </p>
               </div>
-            </div>
-            {empty && !conversation?.temporary && (
-              <NewChatLight chat={chatId} snapshot={snapshot} typed={draft.length} />
             )}
-          </div>
-          <ChatDock shareNote={shareNote} fileError={fileError} />
-        </section>
-      </RevisionLayout>
+            <ChatToolbar onShare={shareChat} />
+            <HomeScreenHint />
+            {expiryNotice}
+            <RestoredNotice />
+            <NoteTidyNotice />
+            <ContinuedNote />
+            <SnapshotBeforeSwitch chat={chatId} area={area} snapshot={snapshot} />
+            <div ref={area} className="relative flex min-h-0 flex-1 flex-col">
+              <div ref={scroller} className="phone-scroll flex-1 overflow-y-auto" onScroll={onScroll}>
+                <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 pb-6 md:pb-8">
+                  <ChatTranscript projectName={projectName} />
+                </div>
+              </div>
+              {empty && !conversation?.temporary && (
+                <NewChatLight chat={chatId} snapshot={snapshot} typed={draft.length} />
+              )}
+            </div>
+            <ChatDock shareNote={shareNote} fileError={fileError} />
+          </section>
+        </RevisionLayout>
+      </FindFieldContext.Provider>
     </FindContext.Provider>
   )
 }

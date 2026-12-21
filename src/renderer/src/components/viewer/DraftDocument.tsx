@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { copyText } from '../chat/share'
+import { DocumentFind } from './DocumentFind'
+import { SearchedText } from './SearchedText'
 import { ViewerFrame } from './ViewerFrame'
 
 /**
@@ -15,15 +17,19 @@ export function DraftDocument({ doc, onClose }: { doc: Attachment; onClose: () =
   const { chat: labels, casella } = useLanguage().testi
   const [copied, setCopied] = useState(false)
   return (
-    <ViewerFrame title={doc.nome} onClose={onClose}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        <div className="mx-auto max-w-2xl">
-          <button type="button" className="btn btn-outline mb-3" onClick={() => setCopied(copyText(doc.testo))}>
-            {copied ? labels.copied : casella.copyDocument}
-          </button>
-          <p className="selezionabile whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+    <DocumentFind>
+      <ViewerFrame title={doc.nome} onClose={onClose}>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <div className="mx-auto max-w-2xl">
+            <button type="button" className="btn btn-outline mb-3" onClick={() => setCopied(copyText(doc.testo))}>
+              {copied ? labels.copied : casella.copyDocument}
+            </button>
+            <SearchedText>
+              <p className="selezionabile whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+            </SearchedText>
+          </div>
         </div>
-      </div>
-    </ViewerFrame>
+      </ViewerFrame>
+    </DocumentFind>
   )
 }

@@ -39,6 +39,9 @@ export const chat = {
   closeChats: 'Chiudi conversazioni',
   previousMatch: 'Precedente',
   nextMatch: 'Successivo',
+  /** @param at The match shown. @param total How many there are. */
+  matchOf: (at: number, total: number) => `${at} di ${total}`,
+  noMatch: 'Nessun risultato',
   closeFind: 'Chiudi ricerca',
   dropHere: 'Lascia la foto o il documento',
   summaryKept: 'Il modello tiene il riassunto. I messaggi restano in questa chat.',
@@ -300,6 +303,7 @@ export const chat = {
     keys: (count: number) => `Premi da 1 a ${count} per scegliere, oppure scrivi la risposta.`
   },
   viewer: {
+    find: 'Cerca nel documento',
     open: 'Apri la foto',
     photo: 'Foto',
     in: 'Ingrandisci',

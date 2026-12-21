@@ -38,6 +38,9 @@ export const chat: typeof model = {
   closeChats: 'Close chats',
   previousMatch: 'Previous',
   nextMatch: 'Next',
+  /** @param at The match shown. @param total How many there are. */
+  matchOf: (at: number, total: number) => `${at} of ${total}`,
+  noMatch: 'No results',
   closeFind: 'Close find',
   dropHere: 'Drop the photo or the document',
   summaryKept: 'The model keeps the summary. The messages stay in this chat.',
@@ -259,6 +262,7 @@ export const chat: typeof model = {
     keys: (count) => `Press 1 to ${count} to choose, or write your answer.`
   },
   viewer: {
+    find: 'Find in the document',
     open: 'Open the photo',
     photo: 'Photo',
     in: 'Zoom in',

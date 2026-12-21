@@ -684,3 +684,5 @@ export const DEVICE_HELLO_MS = 10_000
 export const PAIRING_BODY_MAX = 2000
 /** How long this computer waits for the server it is being paired with. */
 export const PAIRING_TIMEOUT_MS = 10_000
+/** Matches shown when looking for words in an open document: past these nobody goes through them one by one. */
+export const FIND_MATCHES_MAX = 2000

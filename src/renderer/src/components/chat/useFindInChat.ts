@@ -1,7 +1,9 @@
 import { createContext, useEffect, useState } from 'react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import { useOpenChat, useProvided } from './conversation'
+import { focusFindField, isFindShortcut } from '../common/findField'
 import { useOnChange } from '../common/useOnChange'
+import { useLanguage } from '../../language'
 
 /**
  * Find in the open chat: the field, the matching messages and the current one, which it brings into view.
@@ -12,6 +14,7 @@ import { useOnChange } from '../common/useOnChange'
  */
 export function useFindInChat(initialSearch: string | undefined) {
   const { conversation } = useOpenChat()
+  const label = useLanguage().testi.chat.find
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [cursor, setCursor] = useState(0)
@@ -37,27 +40,19 @@ export function useFindInChat(initialSearch: string | undefined) {
     setCursor(0)
   })
 
-  // ⌘F on the Mac, Ctrl+F elsewhere. On the Mac Ctrl+F stays with the cursor.
   useEffect(() => {
     if (empty) return
-    const mac = /Mac|iPhone|iPad/.test(navigator.platform)
     /**
      * Opens the find field on the shortcut, unless a sheet is open.
      *
      * @param event the key pressed
      */
     const onKey = (event: KeyboardEvent) => {
-      const command = mac ? event.metaKey : event.ctrlKey
-      if (!command || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
+      if (!isFindShortcut(event)) return
       if (document.querySelector('.sheet-panel, .palette-panel')) return
       event.preventDefault()
       setOpen(true)
-      requestAnimationFrame(() => {
-        // There are two bars, for computer and phone: take the visible one.
-        const field = [...document.querySelectorAll<HTMLInputElement>('[data-trova]')].find((el) => el.offsetParent)
-        field?.focus()
-        field?.select()
-      })
+      focusFindField()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -73,6 +68,7 @@ export function useFindInChat(initialSearch: string | undefined) {
   }, [currentMatch, conversation?.messages, query])
 
   return {
+    label,
     open,
     setOpen,
     text,

@@ -1,7 +1,7 @@
 import { Menu, Search, SquarePen } from 'lucide-react'
 import { CodingBar } from '../coding/CodingBar'
 import { BookmarksChip } from './BookmarksChip'
-import { FindBar } from './FindBar'
+import { FindBar } from '../common/FindBar'
 import { MoreMenu } from './MoreMenu'
 import { computerLine } from './computerLine'
 import { useChatCommands, useOpenChat } from './conversation'
