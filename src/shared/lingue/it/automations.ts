@@ -173,6 +173,9 @@ export const automations = {
   historyNone: 'Ancora nessuna esecuzione.',
   historyOpen: 'Apri',
   historyFailed: 'non riuscita',
+  historyMissed: 'saltata: il computer era spento o in stop',
+  runMissed: 'Falla ora',
+  missedRun: (moment: string) => `Saltata ${moment}: il computer era spento o in stop.`,
   lastRun: (moment: string) => `Ultima volta: ${moment}.`,
   /**
    * A run that did not work.

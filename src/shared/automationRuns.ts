@@ -21,6 +21,10 @@ export type RunLine = {
   failed: boolean
   /** The first words of the answer. */
   preview: string
+  /** It never started: the computer was off. */
+  missed?: true
+  /** The last thing that happened is a missed run: it can be made now. */
+  canRunNow?: true
 }
 
 /**
@@ -55,7 +59,8 @@ export function automationRuns(chats: RunSource[], automationId: string, log: Ru
         preview: (answer?.content ?? '').replace(/\s+/g, ' ').trim().slice(0, RUN_PREVIEW_MAX)
       }
     })
-  return [...fromLog, ...fromChats].sort((left, right) => right.at - left.at).slice(0, max)
+  const lines = [...fromLog, ...fromChats].sort((left, right) => right.at - left.at).slice(0, max)
+  return lines.map((line, place) => (place === 0 && line.missed ? { ...line, canRunNow: true } : line))
 }
 
 /**

@@ -1,3 +1,4 @@
+import { missedRuns } from '../shared/automationMissed'
 import { createHash } from 'node:crypto'
 import { powerMonitor, powerSaveBlocker } from 'electron'
 import { recordError } from './errorLog'
@@ -264,6 +265,23 @@ function logRun(automationId: string, startedAt: number, failed: boolean, chatId
 const scheduled = () => heldUntil(getAutomations(), getSettings().automationsPausedUntil)
 
 /**
+ * Writes into the history the runs that never started while the computer was off.
+ *
+ * @param now - the current moment
+ */
+export function noteMissedRuns(now = new Date()): void {
+  // ! Not while one is running: its line in the history is still to come, and it would be taken for missed.
+  if (working) return
+  let noted = false
+  for (const automation of scheduled())
+    for (const at of missedRuns(automation, now)) {
+      recordRun(automation.id, { at, durationMs: 0, failed: false, preview: '', missed: true })
+      noted = true
+    }
+  if (noted) publish({ type: 'cambiato' })
+}
+
+/**
  * Runs the automation that is waiting, if it is time and the model is free.
  * One at a time: the others get their turn in later rounds.
  *
@@ -379,6 +397,7 @@ export function startAutomations(onFinished?: (finished: Finished) => void): voi
   const check = () => {
     // The same clock serves the expiry warnings: Fioca can stay open for weeks.
     if (noteExpiringChats()) publish({ type: 'risincronizza' })
+    noteMissedRuns()
     void checkAutomations(new Date(), onFinished)
     void warmForNextAutomation(new Date())
   }

@@ -3,14 +3,15 @@ import { useAutomations } from './automationsState'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
- * The last runs of the automation that is open: when, how long, how it ended, and the chat to open.
+ * The last runs of the automation that is open: when, how long, how it ended, and the chat to open. One missed with
+ * the computer off says so, and the latest can be made now.
  * From the history the computer keeps, plus the chats written before it existed.
  *
  * @returns the list, or nothing for an automation not saved yet
  */
 export function AutomationHistory() {
   const { chats, onOpenRun } = useAutomations()
-  const { saved, texts } = useAutomationSheetState()
+  const { saved, texts, busy, tryNow } = useAutomationSheetState()
   if (!saved) return null
   const runs = automationRuns(chats, saved.id, saved.log)
   return (
@@ -25,11 +26,21 @@ export function AutomationHistory() {
               <div className="min-w-0 flex-1">
                 <p className={`text-xs ${run.failed ? 'text-red-300' : 'text-white/70'}`}>
                   {texts.moment(when, new Date().toDateString() === when.toDateString())} ·{' '}
-                  {shortDuration(run.durationMs)}
+                  {run.missed ? texts.historyMissed : shortDuration(run.durationMs)}
                   {run.failed ? ` · ${texts.historyFailed}` : ''}
                 </p>
                 {run.preview && <p className="truncate text-xs text-white/70">{run.preview}</p>}
               </div>
+              {run.canRunNow && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void tryNow()}
+                  className="btn btn-outline shrink-0"
+                >
+                  {texts.runMissed}
+                </button>
+              )}
               {run.chatId && (
                 <button
                   type="button"

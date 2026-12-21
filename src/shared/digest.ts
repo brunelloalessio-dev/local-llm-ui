@@ -65,6 +65,16 @@ export function atTime(day: Date, time: string): Date {
 }
 
 /**
+ * Whether an appointment is too old to be made up for by itself.
+ *
+ * @param scheduled Scheduled time.
+ * @param now Current time.
+ * @returns True once its 8 hours are over.
+ */
+export const isPastCatchUp = (scheduled: Date, now: Date): boolean =>
+  now.getTime() - scheduled.getTime() > CATCH_UP_WINDOW
+
+/**
  * The rules of an appointment: within 8 hours, once a day, three attempts.
  *
  * @param scheduled Scheduled time.

@@ -11,6 +11,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Segna sulla foto:** la matita accanto a una foto allegata la apre in grande: un cerchio o una freccia rossa dicono al modello dove guardare, e **Copri** annerisce una parte privata, che così non viene mandata. Anche col dito, dal telefono.
 - **Biglietto da visita:** dalla foto di un biglietto, o da un testo, «salvami questo contatto» dà una scheda con nome, telefono, email e indirizzo da correggere. Dice se il numero può esistere e scarica un contatto che il telefono e la rubrica aprono.
 - **⌘K cerca in tutta Fioca:** oltre a chat, segnalibri e comandi trova le cose delle liste, i documenti dei progetti (per nome), le riunioni, le istruzioni e quello che hai tenuto nella Raccolta, e apre ogni cosa dov'è.
+- **Automazioni saltate:** se il computer era spento all'ora giusta (e per le otto ore dopo, in cui Fioca recupera da sola), la Cronologia lo dice e c'è **Falla ora**. Da sola, dopo, non parte.
 
 ## 2.32.0 — 2026-12-22
 

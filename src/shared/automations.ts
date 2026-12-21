@@ -196,12 +196,15 @@ export function nextRunLabel(automation: Automation, now: Date, texts: Automatio
 /**
  * The line about the last automatic run: when it happened and whether it worked.
  *
- * @param automation Only its `esito` is read.
+ * @param automation Only its `esito` and its `log` are read.
  * @param now Current time, to say «today».
  * @param texts Words of the language.
  * @returns The line to show.
  */
-export function lastRunLabel({ esito: outcome }: Automation, now: Date, texts: AutomationTexts): string {
+export function lastRunLabel({ esito: outcome, log }: Automation, now: Date, texts: AutomationTexts): string {
+  const last = log?.at(-1)
+  if (last?.missed && last.at > (outcome?.quando ?? 0))
+    return texts.missedRun(texts.moment(new Date(last.at), localDay(new Date(last.at)) === localDay(now)))
   if (!outcome) return texts.neverRun
   const when = new Date(outcome.quando)
   const moment = texts.moment(when, localDay(when) === localDay(now))

@@ -44,6 +44,8 @@ export type Extra = {
   oldData?: string
   /** Documents of the project «personale», with their text, as «Documenti del progetto» keeps them. */
   projectDocuments?: { name: string; text: string }[]
+  /** Automations already saved, as the data file keeps them. */
+  automations?: Record<string, unknown>[]
 }
 
 /** What a test receives. */
@@ -146,7 +148,8 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
       },
       ...others
     ],
-    activeId: 'faro'
+    activeId: 'faro',
+    ...(extra.automations && { automazioni: extra.automations })
   }
   // Someone who has just installed: no chats yet and the two first questions still to answer.
   const fresh = { daScegliere: true, settings: data.settings, conversations: [] }

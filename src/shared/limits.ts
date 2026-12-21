@@ -107,6 +107,8 @@ export const MODEL_WARM_TIMEOUT_MS = 3 * 60_000
 
 /** Most attempts an automation remembers in its history. */
 export const AUTOMATION_LOG_MAX = 30
+/** Missed runs written down at once: after a long holiday the history is not made of them alone. */
+export const AUTOMATION_MISSED_MAX = 5
 
 /** Most characters of the notes an automation keeps from one run to the next. */
 export const AUTOMATION_NOTES_MAX = 2000
