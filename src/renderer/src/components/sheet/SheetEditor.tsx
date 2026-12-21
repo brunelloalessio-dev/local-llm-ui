@@ -1,14 +1,17 @@
 import { Suspense, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Undo2 } from 'lucide-react'
 import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
-import { cellResult } from '../../../../shared/sheetFormula'
+import { cellResult, shownCell } from '../../../../shared/sheetFormula'
 import { tableClipboard } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
+import { Hint } from '../common/Hint'
 import { Modal } from '../common/Modal'
+import { commandKeys } from '../common/shortcutKeys'
 import { copyText } from '../chat/share'
 import { LazySheetGrid } from './LazySheetGrid'
 import type { OpenSheet } from './sheetStore'
 import { useKeptSheet } from './useKeptSheet'
+import { useSheetCells } from './useSheetCells'
 
 /**
  * The sheet on the whole screen: its name with «Download .xlsx», «Copy» and «Close», the bar with the formula
@@ -23,7 +26,8 @@ import { useKeptSheet } from './useKeptSheet'
 export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () => void }) {
   const { testi, lingua } = useLanguage()
   const words = testi.chat.sheet
-  const [grid, setGrid] = useState(sheet.grid)
+  const cells = useSheetCells(sheet.grid)
+  const { grid } = cells
   const [chosen, setChosen] = useState<{ row: number; column: number } | null>(null)
   const [copied, setCopied] = useState(false)
   const keeping = useKeptSheet(sheet, grid)
@@ -32,10 +36,11 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
   /** Writes one cell, from the formula bar. */
   const write = (value: string) => {
     if (!chosen) return
-    setGrid(
+    cells.set(
       grid.map((row, index) =>
         index === chosen.row ? row.map((cell, c) => (c === chosen.column ? value : cell)) : row
-      )
+      ),
+      `${chosen.row}:${chosen.column}`
     )
   }
 
@@ -54,16 +59,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
 
   /** Copies what the cells show, for a spreadsheet. */
   const copy = () => {
-    const shown = grid.map((row, r) =>
-      row.map((_, c) => {
-        const result = cellResult(grid, r, c)
-        return 'number' in result
-          ? result.number.toLocaleString(lingua)
-          : 'error' in result
-            ? words.errors[result.error]
-            : result.text
-      })
-    )
+    const shown = grid.map((row, r) => row.map((_, c) => shownCell(cellResult(grid, r, c), lingua, words)))
     const { html, text } = tableClipboard(shown)
     if (!copyText(text, html)) return
     setCopied(true)
@@ -75,6 +71,17 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
       <div className="sheet-panel app-no-drag fixed inset-0 z-50 flex flex-col bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex flex-wrap items-center gap-2 px-4 pb-2 pt-10 md:pt-4">
           <h2 className="min-w-0 flex-1 truncate text-ui font-semibold">{sheet.name}</h2>
+          <Hint text={words.undo} keys={commandKeys('Z')}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={words.undo}
+              disabled={!cells.canUndo}
+              onClick={cells.undo}
+            >
+              <Undo2 size={16} />
+            </button>
+          </Hint>
           {keeping.kept ? (
             <span className="flex items-center gap-1.5 text-sm" role="status">
               <Check size={14} aria-hidden="true" />
@@ -110,7 +117,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
         </div>
         <div className="min-h-0 flex-1 px-4">
           <Suspense fallback={null}>
-            <LazySheetGrid grid={grid} onGrid={setGrid} onChoose={setChosen} />
+            <LazySheetGrid cells={cells} onChoose={setChosen} />
           </Suspense>
         </div>
         <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">

@@ -7,6 +7,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Firma sul PDF:** «voglio firmare il contratto» apre la pagina in grande: disegni la firma col mouse o col trackpad, o la prendi da una foto, e la trascini dove va, anche su più pagine. Se vuoi resta per la volta dopo, solo su questo computer. È un disegno, non una firma digitale.
 - **Foto che diventano un PDF:** manda le foto di un documento e chiedi «fanne un PDF»; si uniscono anche ai PDF allegati. Su ogni scheda PDF si possono mettere i numeri di pagina.
 - **Raccolta:** **Tieni** su un foglio, una tabella o un grafico lo mette nella Raccolta, nella barra a sinistra. Un foglio tenuto si salva da solo mentre lo cambi, e si riapre anche dal telefono. Entra nelle copie, ed è cifrata se cifri le chat.
+- **Foglio più forte:** formule nuove (**SE**, **SOMMA.SE**, **CONTA.SE**, **CERCA.VERT**, **OGGI**, **GIORNI**, **DATA.DIFF**), anche coi nomi inglesi, e le date si sottraggono e si confrontano. Toccando la lettera di una colonna o il numero di una riga si ordina, si aggiunge e si toglie, con le formule che seguono; ⌘Z annulla. Tutto arriva anche nel file Excel.
 
 ## 2.32.0 — 2026-12-22
 

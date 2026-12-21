@@ -106,3 +106,45 @@ test('a sheet from the bottom keeps its fields when the window widens, and slide
   await expect(window.locator('[data-vaul-drawer][data-state=closed]')).toHaveCount(1)
   await expect(sheet).toHaveCount(0)
 })
+
+test('rows and columns are added, sorted and taken back, and a condition gives a word', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  ollama.replies.push(TABLE)
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.locator('#messaggio').fill('Le spese?')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await window.locator('.table-frame').last().getByRole('button', { name: 'Foglio' }).click()
+  const sheet = window.getByRole('dialog', { name: 'Foglio' })
+  const cell = (row: number, column: number) => sheet.getByRole('row').nth(row).getByRole('gridcell').nth(column)
+  await cell(2, 4).dblclick()
+  await window.keyboard.type('=SE(C2>50;"cara";"ok")')
+  await window.keyboard.press('Enter')
+  await expect(cell(2, 4)).toHaveText('cara')
+
+  // By amount, from the smallest: the formula follows its row.
+  await sheet.getByRole('button', { name: 'Colonna C' }).click()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/sheet-menu.png` })
+  await window.getByRole('menuitem', { name: 'Ordina A → Z' }).click()
+  await expect(cell(2, 2)).toHaveText('Farmacia')
+  await expect(cell(3, 4)).toHaveText('cara')
+  await sheet.getByRole('button', { name: 'Riga 2' }).click()
+  await window.getByRole('menuitem', { name: 'Aggiungi sopra' }).click()
+  await expect(cell(3, 2)).toHaveText('Farmacia')
+  await expect(cell(4, 4)).toHaveText('cara')
+
+  // Taken back one at a time, from the keyboard and from the button, and done again.
+  await window.keyboard.press('ControlOrMeta+z')
+  await expect(cell(2, 2)).toHaveText('Farmacia')
+  await sheet.getByRole('button', { name: 'Annulla' }).click()
+  await expect(cell(2, 2)).toHaveText('Gasolio')
+  await window.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(cell(2, 2)).toHaveText('Farmacia')
+
+  // Letters typed in the formula bar are one change.
+  await cell(3, 4).click()
+  await sheet.getByRole('textbox', { name: 'Formula' }).fill('')
+  await sheet.getByRole('textbox', { name: 'Formula' }).pressSequentially('prova')
+  await expect(cell(3, 4)).toHaveText('prova')
+  await window.keyboard.press('ControlOrMeta+z')
+  await expect(cell(3, 4)).toHaveText('cara')
+})

@@ -13,6 +13,8 @@ export const letter = (index: number): string =>
 
 /** The style of a percentage in `workbookBytes`: the third of its `cellXfs`, 0.00%. */
 export const PERCENT_STYLE = 2
+/** The style of a day: the fourth, the short date of the language of whoever opens the file. */
+export const DATE_STYLE = 3
 
 /** A cell with text. Inline text is never read as a formula, whatever it starts with. */
 export const textCell = (at: string, value: string): string =>
@@ -130,7 +132,7 @@ export function workbookBytes(sheets: [string, string][]): Uint8Array {
     ],
     [
       'xl/styles.xml',
-      `${head}<styleSheet xmlns="${ns}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`
+      `${head}<styleSheet xmlns="${ns}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`
     ],
     ...sheets.map(([, sheet], i): [string, string] => [`xl/worksheets/sheet${i + 1}.xml`, sheet])
   ])

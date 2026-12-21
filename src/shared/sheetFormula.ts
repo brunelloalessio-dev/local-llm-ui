@@ -1,188 +1,135 @@
 /**
- * Formulas of the sheet opened from a table: =SOMMA(C2:C7), =C2*1,22, =ARROTONDA(B2/3;2). Nothing is ever run
- * as code: functions and cells are replaced by numbers, and what is left goes to Fioca's calculator, which
- * knows only numbers and operations. Row 1 is the heading, as when the table is pasted in Excel.
+ * Formulas of the sheet opened from a table: =SOMMA(C2:C7), =C2*1,22, =SE(C2>50;"caro";"ok"). Nothing is ever run
+ * as code: `sheetParse.ts` reads the formula into a tree, and only its own functions and signs are computed.
+ * Row 1 is the heading, as when the table is pasted in Excel.
  */
-import { calculate } from './calculator'
-import { SHEET_FORMULA_MAX } from './limits'
-import { plainCommas } from './sheetCommas'
-import { sheetNumber } from './sheetNumber'
+import { criterionParts } from './sheetCriterion'
+import { DATE_UNITS, englishName, FUNCTIONS, type SheetReader } from './sheetFunctions'
+import { parseFormula, type FormulaNode } from './sheetParse'
+import {
+  dateText,
+  Failure,
+  numberValue,
+  operate,
+  plainValue,
+  serialDate,
+  toNumber,
+  type FormulaError,
+  type SheetValue
+} from './sheetValue'
 
-/** What a cell shows: its text, a number, or why its formula cannot be computed. */
-export type CellResult = { text: string } | { number: number } | { error: FormulaError }
+/** What a cell shows: its text, a number or a day, true or false, or why its formula cannot be computed. */
+export type CellResult =
+  { text: string } | { number: number; date?: true } | { truth: boolean } | { error: FormulaError }
 
-/** Why a formula has no value: a cell outside the sheet, a text where a number goes, an unknown name, a loop. */
-export type FormulaError = 'ref' | 'value' | 'name' | 'cycle'
-
-/** Thrown inside the computation and turned into a `CellResult` at the end. */
-class Failure extends Error {
-  readonly kind: FormulaError
-  /** @param kind - why the formula fails */
-  constructor(kind: FormulaError) {
-    super(kind)
-    this.kind = kind
-  }
-}
-
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
-
-/**
- * The average, which has no value for no numbers (Excel says #DIV/0!).
- *
- * @param values - the numbers
- * @returns their average
- */
-function average(values: number[]): number {
-  if (!values.length) throw new Failure('value')
-  return sum(values) / values.length
-}
-
-/** Functions over a list of numbers, by their Italian and English names. */
-const LIST_FUNCTIONS: Record<string, (values: number[]) => number> = {
-  SOMMA: sum,
-  SUM: sum,
-  MEDIA: average,
-  AVERAGE: average,
-  MIN: (values) => (values.length ? Math.min(...values) : 0),
-  MAX: (values) => (values.length ? Math.max(...values) : 0),
-  CONTA: (values) => values.length,
-  COUNT: (values) => values.length
-}
-
-const ROUND = new Set(['ARROTONDA', 'ROUND'])
-
-/** The innermost call of a function: its name and what is between its brackets. */
-const CALL = /([A-Za-z]+)\(([^()]*)\)/
-
-/** A cell (A1) or a range (A1:C7); the dollars of fixed references are allowed and ignored. */
-const RANGE = /^\s*\$?([A-Za-z]{1,2})\$?(\d+)\s*:\s*\$?([A-Za-z]{1,2})\$?(\d+)\s*$/
-const REFERENCE = /\$?\b([A-Za-z]{1,2})\$?(\d+)\b/g
-
-/**
- * The column number of letters such as A, C or AB.
- *
- * @param letters - the column, in any case
- * @returns its index from 0
- */
-function columnIndex(letters: string): number {
-  return [...letters.toUpperCase()].reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0) - 1
-}
+/** What is known of each cell already computed: its value, or why it has none. */
+type Known = Map<string, SheetValue | Failure>
 
 /** The sheet being computed and the cells already on the way, to catch a formula that reads itself. */
-type Context = { grid: string[][]; seen: Set<string>; known: Map<string, number | null | 'text' | Failure> }
+type Context = { grid: string[][]; seen: Set<string>; known: Known }
 
 // Results already computed for one state of the sheet: a cell read by many others, or a chain of cells each
 // reading the one above twice, is computed once. An edit makes a new grid, and so a new memory.
-const memory = new WeakMap<string[][], Map<string, number | null | 'text' | Failure>>()
+const memory = new WeakMap<string[][], Known>()
 
 /**
- * The number in one cell, computing it first when it is a formula.
+ * The value of one cell, computing it first when it is a formula.
  *
  * @param context - the sheet and the cells being computed
  * @param row - row index from 0
  * @param column - column index from 0
- * @returns the number, or null for an empty cell or a text
+ * @returns the value
  */
-function numberAt(context: Context, row: number, column: number): number | null | 'text' {
-  if (row < 0 || column < 0 || row >= context.grid.length) throw new Failure('ref')
+function valueAt(context: Context, row: number, column: number): SheetValue {
+  if (row < 0 || column < 0 || row >= context.grid.length || column >= context.grid[row].length)
+    throw new Failure('ref')
+  const key = `${row}:${column}`
+  const known = context.known.get(key)
+  if (known instanceof Failure) throw known
+  if (known !== undefined) return known
   const raw = (context.grid[row][column] ?? '').trim()
-  if (!raw) return null
-  if (raw.startsWith('=')) {
-    const key = `${row}:${column}`
-    const known = context.known.get(key)
-    if (known instanceof Failure) throw known
-    if (known !== undefined) return known
-    if (context.seen.has(key)) throw new Failure('cycle')
-    context.seen.add(key)
-    try {
-      const value = formulaValue(context, raw)
-      context.known.set(key, value)
-      return value
-    } catch (error) {
-      if (error instanceof Failure) context.known.set(key, error)
-      throw error
-    } finally {
-      context.seen.delete(key)
-    }
+  if (context.seen.has(key)) throw new Failure('cycle')
+  context.seen.add(key)
+  try {
+    const value = raw.startsWith('=') ? evaluate(context, parseFormula(raw)) : plainValue(raw)
+    context.known.set(key, value)
+    return value
+  } catch (error) {
+    if (error instanceof Failure) context.known.set(key, error)
+    throw error
+  } finally {
+    context.seen.delete(key)
   }
-  return sheetNumber(raw) ?? 'text'
 }
 
-/**
- * The numbers of a range, skipping empty cells and texts, as Excel does in a sum.
- *
- * @param context - the sheet
- * @param range - the parts of «A1:C7»
- * @returns the numbers
- */
-function rangeNumbers(context: Context, range: RegExpExecArray): number[] {
-  const [first, last] = [columnIndex(range[1]), columnIndex(range[3])].sort((a, b) => a - b)
-  const [top, bottom] = [Number(range[2]) - 1, Number(range[4]) - 1].sort((a, b) => a - b)
-  const numbers: number[] = []
-  for (let row = top; row <= bottom; row++)
-    for (let column = first; column <= last; column++) {
-      const value = numberAt(context, row, column)
-      if (typeof value === 'number') numbers.push(value)
-    }
-  return numbers
+/** The corners of a range or of a cell, first the top left one; null for anything else. */
+function cornersOf(node: FormulaNode) {
+  if (node.kind !== 'range' && node.kind !== 'cell') return null
+  const [from, to] = node.kind === 'range' ? [node.from, node.to] : [node.at, node.at]
+  return {
+    top: Math.min(from.row, to.row),
+    left: Math.min(from.column, to.column),
+    rows: Math.abs(from.row - to.row) + 1,
+    columns: Math.abs(from.column - to.column) + 1
+  }
 }
 
-/**
- * A number written so the calculator reads it back exactly.
- *
- * @param value - any finite number
- * @returns it in brackets, without exponent
- */
-const literal = (value: number) => `(${Number.isInteger(value) ? value : Number(value.toPrecision(15))})`
-
-/**
- * Computes plain arithmetic with cells in it, through the calculator.
- *
- * @param context - the sheet
- * @param text - an expression with no function left
- * @returns its value
- */
-function arithmetic(context: Context, text: string): number {
-  const withCells = text.replace(REFERENCE, (_all, letters: string, row: string) => {
-    const value = numberAt(context, Number(row) - 1, columnIndex(letters))
-    if (value === 'text') throw new Failure('value')
-    return literal(value ?? 0)
-  })
-  const result = calculate(withCells)
-  if ('errore' in result) throw new Failure('value')
-  return Number(result.risultato)
-}
-
-/**
- * The value of a formula: innermost functions first, each replaced by its number, then the arithmetic.
- *
- * @param context - the sheet
- * @param formula - the text of the cell, starting with «=»
- * @returns its value
- */
-function formulaValue(context: Context, formula: string): number {
-  // ! A formula longer than this is refused before any search: the regexes below would take too long on it.
-  if (formula.length > SHEET_FORMULA_MAX) throw new Failure('value')
-  let text = plainCommas(formula.slice(1))
-  // A comma left there has no sure meaning: an error is better than a wrong number.
-  if (text.includes(',')) throw new Failure('value')
-  for (let call = CALL.exec(text); call; call = CALL.exec(text)) {
-    const name = call[1].toUpperCase()
-    const parts = call[2].split(';')
-    let value: number
-    if (ROUND.has(name)) {
-      const digits = parts[1] === undefined ? 0 : Math.round(arithmetic(context, parts[1]))
-      value = Number(arithmetic(context, parts[0]).toFixed(Math.min(Math.max(digits, 0), 10)))
-    } else if (LIST_FUNCTIONS[name]) {
-      const numbers = parts.flatMap((part) => {
-        const range = RANGE.exec(part)
-        return range ? rangeNumbers(context, range) : [arithmetic(context, part)]
+/** What the functions can ask of the sheet. */
+function readerOf(context: Context): SheetReader {
+  /** The values of a block of cells. */
+  const block = (at: { top: number; left: number }, size: { rows: number; columns: number }, outside: boolean) => {
+    // ! «A1:A9999999» must not be walked to the end: past the sheet it is an error at once.
+    if (!outside && at.top + size.rows > context.grid.length) throw new Failure('ref')
+    return Array.from({ length: size.rows }, (_, row) =>
+      Array.from({ length: size.columns }, (_cell, column) => {
+        const [r, c] = [at.top + row, at.left + column]
+        return outside && context.grid[r]?.[c] === undefined ? null : valueAt(context, r, c)
       })
-      value = LIST_FUNCTIONS[name](numbers)
-    } else throw new Failure('name')
-    text = text.slice(0, call.index) + literal(value) + text.slice(call.index + call[0].length)
+    )
   }
-  return arithmetic(context, text)
+  return {
+    value: (node) => evaluate(context, node),
+    cells: (node) => {
+      const at = cornersOf(node)
+      return at && block(at, at, false)
+    },
+    cellsLike: (node, shape) => {
+      const at = cornersOf(node)
+      return at && block(at, { rows: shape.length, columns: shape[0].length }, true)
+    }
+  }
+}
+
+/** The value of a piece of a formula. */
+function evaluate(context: Context, node: FormulaNode): SheetValue {
+  switch (node.kind) {
+    case 'number':
+      return { number: node.number }
+    case 'text':
+      return { text: node.text }
+    case 'truth':
+      return { truth: node.truth }
+    case 'cell':
+      return valueAt(context, node.at.row, node.at.column)
+    case 'group':
+      return evaluate(context, node.of)
+    case 'percent':
+      return numberValue(toNumber(evaluate(context, node.of)) / 100)
+    case 'sign': {
+      const value = toNumber(evaluate(context, node.of))
+      return numberValue(node.sign === '-' ? -value : value)
+    }
+    case 'pair':
+      return operate(node.sign, evaluate(context, node.left), evaluate(context, node.right))
+    case 'call': {
+      const known = FUNCTIONS[englishName(node.name)]
+      if (node.args.length < known.from || node.args.length > known.to) throw new Failure('value')
+      return known.run(node.args, readerOf(context))
+    }
+    // A range alone is many values, where one is needed.
+    case 'range':
+      throw new Failure('value')
+  }
 }
 
 /**
@@ -191,7 +138,7 @@ function formulaValue(context: Context, formula: string): number {
  * @param grid - the cells as written, row 1 (index 0) being the heading
  * @param row - row index from 0
  * @param column - column index from 0
- * @returns its text, the number its formula gives, or why the formula fails
+ * @returns its text, what its formula gives, or why the formula fails
  * @example cellResult([['Importo'], ['2'], ['=SOMMA(A2:A2)']], 2, 0) // { number: 2 }
  */
 export function cellResult(grid: string[][], row: number, column: number): CellResult {
@@ -203,8 +150,8 @@ export function cellResult(grid: string[][], row: number, column: number): CellR
       known = new Map()
       memory.set(grid, known)
     }
-    const value = numberAt({ grid, seen: new Set(), known }, row, column)
-    return typeof value === 'number' ? { number: value } : { error: 'value' }
+    // A formula that only names an empty cell shows 0, as in a spreadsheet.
+    return valueAt({ grid, seen: new Set(), known }, row, column) ?? { number: 0 }
   } catch (error) {
     if (error instanceof Failure) return { error: error.kind }
     // A chain deeper than the stack, which the limits of a sheet should never let through: still not a crash.
@@ -213,20 +160,80 @@ export function cellResult(grid: string[][], row: number, column: number): CellR
   }
 }
 
-/** The English names a spreadsheet file stores, for the Italian ones people write. */
-const ENGLISH: Record<string, string> = { SOMMA: 'SUM', MEDIA: 'AVERAGE', CONTA: 'COUNT', ARROTONDA: 'ROUND' }
+/** The words a cell is shown with: true and false, and the errors, in the language of the screen. */
+export type SheetWords = { truths: { yes: string; no: string }; errors: Record<FormulaError, string> }
+
+/**
+ * A result as a person reads it.
+ *
+ * @param result - what the cell gives
+ * @param language - `it` or `en`
+ * @param words - true, false and the errors in that language
+ * @returns the text to show or to copy
+ */
+export function shownCell(result: CellResult, language: string, words: SheetWords): string {
+  if ('text' in result) return result.text
+  if ('error' in result) return words.errors[result.error]
+  if ('truth' in result) return result.truth ? words.truths.yes : words.truths.no
+  return result.date
+    ? dateText(result.number, language)
+    : result.number.toLocaleString(language, { maximumFractionDigits: 10 })
+}
+
+const quoted = (text: string): string => `"${text.replace(/"/g, '""')}"`
+
+/**
+ * A criterion as a file stores it. ! A spreadsheet reads «>18,90» in the language of whoever opens the file: joined
+ * to a number instead, it means the same everywhere.
+ */
+function storedCriterion(text: string): string {
+  const { sign, value } = criterionParts(text)
+  if (!value || !('number' in value)) return quoted(text)
+  const { year, month, day } = serialDate(value.number)
+  const number = value.date ? `DATE(${year},${month},${day})` : String(value.number)
+  return sign === '=' ? number : `${quoted(sign)}&${number}`
+}
+
+/** A piece of a formula as an .xlsx file stores it. */
+function stored(node: FormulaNode): string {
+  switch (node.kind) {
+    case 'number':
+      return String(node.number)
+    case 'text':
+      return quoted(node.text)
+    case 'truth':
+      return node.truth ? 'TRUE' : 'FALSE'
+    case 'cell':
+      return node.at.written
+    case 'range':
+      return `${node.from.written}:${node.to.written}`
+    case 'group':
+      return `(${stored(node.of)})`
+    case 'percent':
+      return `${stored(node.of)}%`
+    case 'sign':
+      return `${node.sign}${stored(node.of)}`
+    case 'pair':
+      return `${stored(node.left)}${node.sign}${stored(node.right)}`
+    case 'call': {
+      const name = englishName(node.name)
+      const args = node.args.map((arg, index) => {
+        if (arg.kind !== 'text') return stored(arg)
+        if (index === 1 && (name === 'SUMIF' || name === 'COUNTIF')) return storedCriterion(arg.text)
+        if (index === 2 && name === 'DATEDIF') return quoted(DATE_UNITS[arg.text.trim().toLowerCase()] ?? arg.text)
+        return stored(arg)
+      })
+      // DAYS came after the format was fixed: files carry it with this mark, or Excel does not know it.
+      return `${name === 'DAYS' ? '_xlfn.' : ''}${name}(${args.join(',')})`
+    }
+  }
+}
 
 /**
  * A formula as an .xlsx file stores it: English names, «,» between arguments and «.» for decimals.
  *
- * @param formula - the text of the cell, starting with «=»
+ * @param formula - the text of the cell, starting with «=»; one that `cellResult` can compute
  * @returns the formula without «=», for the `<f>` of the cell
  * @example excelFormula('=ARROTONDA(C2*1,22;1)') // 'ROUND(C2*1.22,1)'
  */
-export function excelFormula(formula: string): string {
-  const named = plainCommas(formula.slice(1)).replace(
-    /([A-Za-z]+)\(/g,
-    (_all, name: string) => `${ENGLISH[name.toUpperCase()] ?? name.toUpperCase()}(`
-  )
-  return named.replace(/;/g, ',')
-}
+export const excelFormula = (formula: string): string => stored(parseFormula(formula.trim()))

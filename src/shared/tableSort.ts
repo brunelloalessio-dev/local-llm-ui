@@ -40,6 +40,23 @@ function numberValue(digits: string, dollar: boolean): number {
 }
 
 /**
+ * The day a cell holds.
+ *
+ * @param text - the text of the cell
+ * @returns the day in milliseconds, or null when it is not a day of the calendar
+ * @example cellDate('3/11/26') // Date.UTC(2026, 10, 3)
+ */
+export function cellDate(text: string): number | null {
+  const cell = text.trim()
+  const ymd = YEAR_FIRST.exec(cell)
+  const dmy = DAY_FIRST.exec(cell)
+  if (!ymd && !dmy) return null
+  const [year, month, day] = (ymd ? ymd.slice(1, 4) : dmy!.slice(1, 4).reverse()).map(Number)
+  const date = new Date(Date.UTC(!ymd && dmy![3].length === 2 ? 2000 + year : year, month - 1, day))
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date.getTime() : null
+}
+
+/**
  * What a cell is worth for sorting.
  *
  * @param text - the text of the cell
@@ -47,13 +64,8 @@ function numberValue(digits: string, dollar: boolean): number {
  */
 function sortValue(text: string): { kind: 'number' | 'date' | 'text'; value: number } {
   const cell = text.trim()
-  const ymd = YEAR_FIRST.exec(cell)
-  const dmy = DAY_FIRST.exec(cell)
-  if (ymd) return { kind: 'date', value: Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])) }
-  if (dmy) {
-    const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3])
-    return { kind: 'date', value: Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1])) }
-  }
+  const date = cellDate(cell)
+  if (date !== null) return { kind: 'date', value: date }
   const number = cellNumber(cell)
   return number === null ? { kind: 'text', value: 0 } : { kind: 'number', value: number }
 }

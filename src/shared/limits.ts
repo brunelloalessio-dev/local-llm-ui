@@ -578,6 +578,8 @@ export const SHEET_FORMULA_MAX = 500
 export const SHEET_ROWS_MAX = 500
 export const SHEET_COLUMNS_MAX = 40
 export const SHEET_CELL_MAX = 1000
+/** How many changes of a sheet can be taken back. */
+export const SHEET_UNDO_MAX = 100
 
 /** Most groups a sum «per» another column of a spreadsheet gives back to the model. */
 export const SHEET_GROUPS_MAX = 40

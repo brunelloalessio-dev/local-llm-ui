@@ -253,8 +253,22 @@ export const chat = {
     copied: 'Copiato',
     close: 'Chiudi',
     formula: 'Formula',
-    note: 'Le modifiche restano qui: la chat non cambia. Formule: SOMMA, MEDIA, MIN, MAX, CONTA, ARROTONDA e i conti con le celle.',
-    errors: { ref: '#RIF!', value: '#VALORE!', name: '#NOME?', cycle: '#CICLO!' }
+    note: 'Le modifiche restano qui: la chat non cambia. Formule: SOMMA, MEDIA, SE, SOMMA.SE, CONTA.SE, CERCA.VERT, OGGI e i conti con le celle.',
+    errors: { ref: '#RIF!', value: '#VALORE!', name: '#NOME?', cycle: '#CICLO!', missing: '#N/D' },
+    truths: { yes: 'VERO', no: 'FALSO' },
+    undo: 'Annulla',
+    /** @param column The letter of the column. */
+    column: (column: string) => `Colonna ${column}`,
+    /** @param row The number of the row. */
+    row: (row: number) => `Riga ${row}`,
+    sortUp: 'Ordina A → Z',
+    sortDown: 'Ordina Z → A',
+    addLeft: 'Aggiungi a sinistra',
+    addRight: 'Aggiungi a destra',
+    addAbove: 'Aggiungi sopra',
+    addBelow: 'Aggiungi sotto',
+    removeColumn: 'Togli la colonna',
+    removeRow: 'Togli la riga'
   },
   tableFilter: 'Filtra',
   tableFilterClear: 'Togli il filtro',

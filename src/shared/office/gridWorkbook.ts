@@ -1,11 +1,12 @@
 import { cellResult, excelFormula } from '../sheetFormula'
-import { isPercent, sheetNumber } from '../sheetNumber'
+import { isPercent } from '../sheetNumber'
+import { plainValue } from '../sheetValue'
 import { sheetName } from './expensesWorkbook'
-import { letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
+import { DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
 
 /**
- * One cell of the sheet as XML: a formula Fioca can compute keeps its formula and its value, a number is a
- * number, anything else is inline text (never read as a formula, whatever it starts with).
+ * One cell of the sheet as XML: a formula Fioca can compute keeps its formula and its value, a number or a
+ * day is one, anything else is inline text (never read as a formula, whatever it starts with).
  *
  * @param grid - the whole sheet, for the formulas
  * @param row - row index from 0
@@ -16,12 +17,18 @@ function cellXml(grid: string[][], row: number, column: number): string {
   const raw = grid[row][column] ?? ''
   const at = `${letter(column)}${row + 1}`
   if (!raw.trim()) return ''
-  const result = cellResult(grid, row, column)
-  if ('number' in result && raw.trim().startsWith('='))
-    return `<c r="${at}"><f>${xml(excelFormula(raw.trim()))}</f><v>${result.number}</v></c>`
-  const number = raw.trim().startsWith('=') ? null : sheetNumber(raw)
-  if (number === null) return textCell(at, raw)
-  return `<c r="${at}"${isPercent(raw) ? ` s="${PERCENT_STYLE}"` : ''}><v>${number}</v></c>`
+  if (raw.trim().startsWith('=')) {
+    const result = cellResult(grid, row, column)
+    if ('error' in result) return textCell(at, raw)
+    const formula = `<f>${xml(excelFormula(raw))}</f>`
+    if ('text' in result) return `<c r="${at}" t="str">${formula}<v>${xml(result.text)}</v></c>`
+    if ('truth' in result) return `<c r="${at}" t="b">${formula}<v>${Number(result.truth)}</v></c>`
+    return `<c r="${at}"${result.date ? ` s="${DATE_STYLE}"` : ''}>${formula}<v>${result.number}</v></c>`
+  }
+  const value = plainValue(raw)
+  if (!value || !('number' in value)) return textCell(at, raw)
+  const style = value.date ? DATE_STYLE : isPercent(raw) ? PERCENT_STYLE : 0
+  return `<c r="${at}"${style ? ` s="${style}"` : ''}><v>${value.number}</v></c>`
 }
 
 /**

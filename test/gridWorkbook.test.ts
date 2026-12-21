@@ -9,7 +9,7 @@ test('Italian formulas become the English ones a spreadsheet stores', () => {
   assert.equal(excelFormula('=SOMMA(C2:C4)'), 'SUM(C2:C4)')
   assert.equal(excelFormula('=ARROTONDA(C2*1,22;1)'), 'ROUND(C2*1.22,1)')
   assert.equal(excelFormula('=media(B2:B3)+conta(B2:B3)'), 'AVERAGE(B2:B3)+COUNT(B2:B3)')
-  assert.equal(excelFormula('=round(C3/3, 2)'), 'ROUND(C3/3, 2)')
+  assert.equal(excelFormula('=round(C3/3, 2)'), 'ROUND(C3/3,2)')
 })
 
 test('the workbook keeps texts, numbers and formulas with their value', () => {
