@@ -14,6 +14,7 @@ import { reorder } from './it/reorder'
 import { revision } from './it/revision'
 import { example } from './it/example'
 import { study } from './it/study'
+import { contact } from './it/contact'
 import { kept } from './it/kept'
 import { lists } from './it/lists'
 import { week } from './it/week'
@@ -76,6 +77,7 @@ export const it = {
   study,
   example,
   week,
+  contact,
   kept,
   lists,
   voice,

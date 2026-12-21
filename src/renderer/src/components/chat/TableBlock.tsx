@@ -4,6 +4,7 @@ import { TABLE_FILTER_ROWS_MIN } from '../../../../shared/limits'
 import { tableClipboard, tableCsv } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { saveFile } from '../common/saveFile'
 import { KeepTable } from '../kept/KeepTable'
 import { OpenChatContext } from './conversation'
 import { copyText } from './share'
@@ -40,11 +41,7 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
   /** Saves the table as a file a spreadsheet opens. */
   function download() {
     const csv = tableCsv(cells(), lingua === 'it' ? ';' : ',')
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    link.download = `${labels.table.toLowerCase()}.csv`
-    link.click()
-    URL.revokeObjectURL(link.href)
+    saveFile(csv, 'text/csv;charset=utf-8', `${labels.table.toLowerCase()}.csv`)
   }
 
   /** Copies what the table shows and says so on the button for a moment. */

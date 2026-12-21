@@ -8,16 +8,8 @@ import { OpenChatContext } from './conversation'
 import { openSheet } from '../sheet/sheetStore'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { saveFile } from '../common/saveFile'
 import { usePopover } from '../common/usePopover'
-
-/** Saves some bytes as a file named by the browser's download. */
-function save(bytes: BlobPart | Uint8Array<ArrayBuffer>, type: string, name: string): void {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([bytes], { type }))
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(link.href)
-}
 
 /**
  * The «download» button of the expenses table: a small menu with a CSV and an Excel workbook that has
@@ -36,7 +28,7 @@ export function ExpensesDownload({ table }: { table: Expenses }) {
   /** The table as a CSV file, with the separator of the language. */
   const csv = () => {
     const rows = table.rows.map((row) => [row.date, safe(row.what), safe(row.category), centsText(row.cents)])
-    save(
+    saveFile(
       tableCsv([['Data', 'Voce', 'Categoria', 'Importo'], ...rows], lingua === 'it' ? ';' : ','),
       'text/csv',
       'spese.csv'
@@ -44,11 +36,7 @@ export function ExpensesDownload({ table }: { table: Expenses }) {
   }
   /** The table as an Excel workbook. */
   const excel = () =>
-    save(
-      expensesWorkbook(table) as Uint8Array<ArrayBuffer>,
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'spese.xlsx'
-    )
+    saveFile(expensesWorkbook(table), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'spese.xlsx')
   /** The table as a sheet on the whole screen, to add formulas next to it. */
   const sheet = () =>
     openSheet(

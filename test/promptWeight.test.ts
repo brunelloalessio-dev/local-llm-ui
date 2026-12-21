@@ -14,9 +14,10 @@ import { promptWeight } from './promptWeight'
  * ! the question with buttons (`chiedi_scelta`) and the list to tick (`proponi_lista`): about 1,400 characters
  * ! with their examples, one short description each. Up by 140 on 20/12/2026 for the new tool «risolvi»
  * ! (equations, systems, derivatives: about 770 characters with its example), the rest of it paid by shorter
- * ! hints for the calculator, the Calendar, events and reminders.
+ * ! hints for the calculator, the Calendar, events and reminders. Up on 22/12/2026 for the blocks Fioca draws from
+ * ! plain data (a contact to save): one line of the instructions each, about a fifth of what a tool would take.
  */
-const CEILING_CHARS = { project: 28_400, work: 27_800 }
+const CEILING_CHARS = { project: 28_600, work: 28_000 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {

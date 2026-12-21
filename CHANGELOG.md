@@ -9,6 +9,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Raccolta:** **Tieni** su un foglio, una tabella o un grafico lo mette nella Raccolta, nella barra a sinistra. Un foglio tenuto si salva da solo mentre lo cambi, e si riapre anche dal telefono. Entra nelle copie, ed è cifrata se cifri le chat.
 - **Foglio più forte:** formule nuove (**SE**, **SOMMA.SE**, **CONTA.SE**, **CERCA.VERT**, **OGGI**, **GIORNI**, **DATA.DIFF**), anche coi nomi inglesi, e le date si sottraggono e si confrontano. Toccando la lettera di una colonna o il numero di una riga si ordina, si aggiunge e si toglie, con le formule che seguono; ⌘Z annulla. Tutto arriva anche nel file Excel.
 - **Segna sulla foto:** la matita accanto a una foto allegata la apre in grande: un cerchio o una freccia rossa dicono al modello dove guardare, e **Copri** annerisce una parte privata, che così non viene mandata. Anche col dito, dal telefono.
+- **Biglietto da visita:** dalla foto di un biglietto, o da un testo, «salvami questo contatto» dà una scheda con nome, telefono, email e indirizzo da correggere. Dice se il numero può esistere e scarica un contatto che il telefono e la rubrica aprono.
 
 ## 2.32.0 — 2026-12-22
 
