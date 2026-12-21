@@ -3,7 +3,7 @@
 // ! Not in `operations.ts`: no other device can make Fioca read a file. The phone sees the list, and adds the text
 // ! of a photo it took (`projectPhotos.ts`).
 import { randomUUID } from 'crypto'
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
 import { basename, join } from 'path'
 import { DOCUMENT_NAME_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
 import { pickFolderFiles } from '../shared/folderPick'
@@ -13,6 +13,7 @@ import { publish } from './eventStream'
 import { readOneFile } from './folderRead'
 import { walkFolder } from './projectDocumentFolder'
 import { computerTexts } from './language'
+import { askPdfPassword } from './pdfPassword'
 import { textOfAddedFile } from './projectDocumentText'
 import { documentIndex, projectDocuments, saveProjectDocuments } from './projectDocuments'
 import { knownProject } from './projectPhotos'
@@ -33,16 +34,18 @@ type Picked = { path: string; name: string }
  * the one already there, so a new version of a contract does not stand next to the old one.
  *
  * @param projectId - the project
+ * @param window - where to ask for the password of a locked PDF
  * @param picked - the files, with the name each one gets
  * @param onProgress - told after each file is read, with how many are done
  * @returns the lines about the files that were cut or left out, and how many were stored
  */
 async function addFiles(
   projectId: string,
+  window: WebContents,
   picked: Picked[],
   onProgress?: (done: number) => void
 ): Promise<AddResult & { stored: number }> {
-  const texts = computerTexts().projectDocuments
+  const { projectDocuments: texts, pdfPassword } = computerTexts()
   const notes: string[] = []
   // Every file is read first; the list is taken only afterwards, with no wait before saving, so a
   // document removed meanwhile does not come back.
@@ -51,8 +54,14 @@ async function addFiles(
     onProgress?.(index)
     // A PDF that already has text keeps it. One with none is read from the pictures, on the Mac;
     // on Windows `readScannedPdf` does nothing and the file is refused, as before.
-    const text = await textOfAddedFile(name, await readOneFile(path), readScannedPdf, path)
-    if (text === 'error') notes.push(texts.unreadable(name))
+    let left = false
+    const extracted = await readOneFile(path, async (wrong) => {
+      const password = await askPdfPassword(window, name, wrong)
+      left = password === null
+      return password
+    })
+    const text = await textOfAddedFile(name, extracted, readScannedPdf, path)
+    if (text === 'error') notes.push(left ? pdfPassword.leftOut(name) : texts.unreadable(name))
     else if (!text.trim()) notes.push(texts.noText(name))
     else {
       if (text.length > PROJECT_DOCUMENT_CHARS) notes.push(texts.tooLong(name))
@@ -98,6 +107,7 @@ ipcMain.handle('project-docs:add', async (event, projectIdValue: unknown): Promi
   if (picked.canceled || !picked.filePaths.length) return { ok: false, notes: [] }
   const result = await addFiles(
     projectId,
+    event.sender,
     picked.filePaths.map((path) => ({ path, name: basename(path) }))
   )
   publish({ type: 'cambiato' })
@@ -133,6 +143,7 @@ ipcMain.handle('project-docs:add-folder', async (event, projectIdValue: unknown)
   event.sender.send('project-docs:progress', 0, total)
   const result = await addFiles(
     projectId,
+    event.sender,
     pick.take.map((file) => ({ path: join(root, ...file.rel.split('/')), name: file.rel.slice(0, DOCUMENT_NAME_MAX) })),
     (done) => event.sender.send('project-docs:progress', done, total)
   )

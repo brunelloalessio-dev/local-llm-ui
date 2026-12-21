@@ -4,6 +4,7 @@
  * pdf.js is loaded on the first PDF, so opening the app does not pull it in.
  */
 import { PDF_PAGES_MAX } from '../shared/limits'
+import { askWhenLocked, type AskPassword } from '../shared/pdfPassword'
 import { joinPdfPages, type PdfPage } from '../shared/pdfPages'
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
@@ -28,13 +29,15 @@ function loadPdfJs(): Promise<PdfJs> {
  * The text of a PDF, one paragraph per page, up to `PDF_PAGES_MAX` pages.
  *
  * @param bytes The file.
+ * @param ask Asks for the password of a locked file; without it, a locked file does not open.
  * @returns The text, empty when the pages hold only pictures.
  * @throws When the file is not a PDF that can be opened.
  */
-export async function pdfPlainText(bytes: Uint8Array): Promise<string> {
+export async function pdfPlainText(bytes: Uint8Array, ask?: AskPassword): Promise<string> {
   const { getDocument } = await loadPdfJs()
   // A copy: pdf.js may take ownership of the buffer it is given.
   const loading = getDocument({ data: new Uint8Array(bytes) })
+  if (ask) askWhenLocked(loading, ask)
   try {
     const pdf = await loading.promise
     const pages = Math.min(pdf.numPages, PDF_PAGES_MAX)

@@ -57,7 +57,7 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
           {gone && <span className="text-white/70">{labels.gone}</span>}
         </div>
         {pages ? (
-          <PdfPages data={pages} startPage={place.page} read={doc.testo} />
+          <PdfPages data={pages} startPage={place.page} doc={doc} />
         ) : (
           pages === null && (
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">

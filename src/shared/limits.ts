@@ -686,3 +686,5 @@ export const PAIRING_BODY_MAX = 2000
 export const PAIRING_TIMEOUT_MS = 10_000
 /** Matches shown when looking for words in an open document: past these nobody goes through them one by one. */
 export const FIND_MATCHES_MAX = 2000
+/** Longest password of a PDF: the format itself stops at 127 bytes. */
+export const PDF_PASSWORD_MAX = 127

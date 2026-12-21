@@ -1,7 +1,7 @@
-import { getDocument } from 'pdfjs-dist'
 import type { Testi } from '../../shared/lingue/index'
 import { MAX_PHOTOS, OCR_BATCH, OCR_PAGES_MAX } from '../../shared/limits'
 import { joinPdfPages } from '../../shared/pdfPages'
+import { forgetPassword, openPickedPdf } from './pdfPassword'
 
 /** Longest side of a rendered page, in pixels: a bit more than a photo, so small print stays readable. */
 const PAGE_SIDE = 1280
@@ -21,7 +21,7 @@ const OCR_SIDE = 2000
  * @throws If the PDF cannot be drawn.
  */
 async function drawPages(file: File, first: number, count: number, side: number, failure: string) {
-  const loading = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
+  const loading = await openPickedPdf(file)
   try {
     const pdf = await loading.promise
     const pictures: string[] = []
@@ -58,11 +58,13 @@ async function drawPages(file: File, first: number, count: number, side: number,
  */
 export async function scannedPdfPhotos(file: File, taken: number, texts: Testi['allegati']): Promise<string[]> {
   const free = MAX_PHOTOS - taken
-  if (free < 1) throw new Error(texts.unaFoto)
   try {
+    if (free < 1) throw new Error(texts.unaFoto)
     return (await drawPages(file, 1, free, PAGE_SIDE, texts.pdfIlleggibile)).pictures
-  } catch {
-    throw new Error(texts.pdfIlleggibile)
+  } catch (error) {
+    throw new Error(free < 1 ? texts.unaFoto : texts.pdfIlleggibile, { cause: error })
+  } finally {
+    forgetPassword(file)
   }
 }
 

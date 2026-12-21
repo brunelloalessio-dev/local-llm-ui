@@ -177,6 +177,7 @@ export const allegati = {
   documentoPesante: 'Il documento è troppo pesante.',
   senzaTesto: 'In questo file non c’è testo da leggere.',
   pdfScansione: 'Questo PDF è una scansione: l’ho allegato come foto delle pagine (al massimo 4).',
+  pdfLocked: 'Il PDF ha una password: senza, non posso leggerlo.',
   pdfIlleggibile: 'Questo PDF non si legge. Se è una scansione, serve una foto della pagina.',
   soloTesto: 'Usa un PDF, un file Word o Excel, un file audio o un file di testo.',
   /** Voice notes, such as those of WhatsApp. ! `group` is recognised by `isVoiceNoteName`, in every language. */

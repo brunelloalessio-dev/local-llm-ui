@@ -1,4 +1,5 @@
 import { AppSheets } from './AppSheets'
+import { PdfPasswordSheet } from '../components/viewer/PdfPasswordSheet'
 import { useReadyFrame } from './appFrame'
 import { bind, ContextStack } from './ContextStack'
 import {
@@ -47,6 +48,7 @@ export function AppOverlay() {
       ]}
     >
       <AppSheets />
+      <PdfPasswordSheet />
     </ContextStack>
   )
 }

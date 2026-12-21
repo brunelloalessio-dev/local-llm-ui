@@ -40,6 +40,7 @@ import { noteTidy } from './en/noteTidy'
 import { restored } from './en/restored'
 import { projects } from './en/projects'
 import { projectDocuments } from './en/projectDocuments'
+import { pdfPassword } from './en/pdfPassword'
 import { quick } from './en/quick'
 import { talk } from './en/talk'
 import { telegram } from './en/telegram'
@@ -172,6 +173,7 @@ export const en: Testi = {
   dettatura,
   automations,
   projects,
+  pdfPassword,
   projectDocuments,
   computer,
   errors,

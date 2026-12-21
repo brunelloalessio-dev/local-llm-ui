@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
-// Sets the worker of pdf.js.
-import '../../textDocument'
 import { ZoomStage } from './ZoomStage'
 import { Hint } from '../common/Hint'
+import { PagedText } from './PagedText'
+import { SearchedText } from './SearchedText'
+import { useOpenPdf } from './useOpenPdf'
 import { usePdfFind } from './usePdfFind'
 
 /** Longest side a page is drawn at: sharp enough to zoom in. */
@@ -15,31 +16,21 @@ const PAGE_SIDE = 2200
  * The pages of a PDF, one at a time.
  *
  * @param props.data the bytes of the file
+ * @param props.doc the attachment: its name, and the text Fioca read, to search the pages that are only a picture and
+ * to show when the file stays locked
  * @param props.startPage the page to open at (1 when missing; the last one if the file is shorter)
- * @param props.read the text Fioca read from it, to search the pages that are only a picture
  * @returns the page with the arrows to turn it
  */
-export function PdfPages({ data, startPage, read }: { data: Uint8Array; startPage?: number; read: string }) {
-  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
-  const [page, setPage] = useState(startPage ?? 1)
-  const [broken, setBroken] = useState(false)
+export function PdfPages({ data, startPage, doc }: { data: Uint8Array; startPage?: number; doc: Attachment }) {
+  const { nome: name, testo: read } = doc
+  const { pdf, problem } = useOpenPdf(data, name)
+  const [asked, setPage] = useState(startPage ?? 1)
+  // A citation may name a page the file does not have: the last one is the nearest.
+  const page = Math.min(asked, pdf?.numPages ?? asked)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const labels = useLanguage().testi.chat.viewer
+  const { chat, pdfPassword } = useLanguage().testi
+  const labels = chat.viewer
   const found = usePdfFind({ pdf, page, setPage, read }, canvas)
-
-  useEffect(() => {
-    // pdf.js takes the buffer for itself: it gets a copy.
-    const loading = getDocument({ data: data.slice() })
-    loading.promise.then(
-      (loaded) => {
-        setPdf(loaded)
-        // A citation may name a page the file does not have: the last one is the nearest.
-        setPage((current) => Math.min(current, loaded.numPages))
-      },
-      () => setBroken(true)
-    )
-    return () => void loading.destroy()
-  }, [data])
 
   useEffect(() => {
     if (!pdf) return
@@ -65,7 +56,16 @@ export function PdfPages({ data, startPage, read }: { data: Uint8Array; startPag
     }
   }, [pdf, page])
 
-  if (broken) return <p className="p-4 text-sm text-white/70">{labels.broken}</p>
+  if (problem === 'locked')
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{pdfPassword.textOnly}</p>
+        <SearchedText>
+          <PagedText text={read} page={startPage} />
+        </SearchedText>
+      </div>
+    )
+  if (problem) return <p className="p-4 text-sm text-white/70">{labels.broken}</p>
   return (
     <>
       <ZoomStage key={page}>

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
+import type { PasswordQuestion } from '../shared/pdfPassword'
 import type { AutoCopyStatus, ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
 /**
@@ -194,6 +195,14 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     keep: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep', data),
     read: (chatId: string, messageId: string, index: number) =>
       ipcRenderer.invoke('meeting:read', chatId, messageId, index)
+  },
+  pdfPassword: {
+    onAsk: (listener) => {
+      const handler = (_event: unknown, question: PasswordQuestion) => listener(question)
+      ipcRenderer.on('pdf:password', handler)
+      return () => ipcRenderer.removeListener('pdf:password', handler)
+    },
+    answer: (id, password) => ipcRenderer.invoke('pdf:password-answer', id, password)
   },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),

@@ -21,6 +21,7 @@ import { transcribeAudio } from './audioText'
 import { invoiceText } from '../shared/invoice'
 import { computerTexts } from './language'
 import { pdfPlainText } from './pdfText'
+import type { AskPassword } from '../shared/pdfPassword'
 
 const PHOTO = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
 const OFFICE = new Set(['.docx', '.xlsx', '.epub'])
@@ -74,9 +75,10 @@ function sizeLabel(file: string): string {
  * The text of one file, when it is a kind Fioca already reads.
  *
  * @param file The file.
+ * @param ask Asks for the password of a locked PDF.
  * @returns The text, an empty string when there is none, or `'error'` when it could not be opened.
  */
-async function knownText(file: Entry): Promise<string | 'error'> {
+async function knownText(file: Entry, ask?: AskPassword): Promise<string | 'error'> {
   const ext = extname(file.name).toLowerCase()
   // A voice memo is read by the speech recognition of the Mac, on this computer. Without it the file is only named.
   if (AUDIO.has(ext)) {
@@ -92,7 +94,7 @@ async function knownText(file: Entry): Promise<string | 'error'> {
   if (file.size > FILE_MAX || PHOTO.has(ext)) return ''
   try {
     const data = readFileSync(file.path)
-    if (ext === '.pdf') return (await pdfPlainText(data)).trim()
+    if (ext === '.pdf') return (await pdfPlainText(data, ask)).trim()
     if (ext === '.doc' || ext === '.xls') return (await oldOfficeText(data, ext.slice(1))).trim()
     if (OFFICE.has(ext)) return (await officeText(data, ext.slice(1))).trim()
     // An e-invoice, plain or signed, is written out as its lines; any other XML stays as it is.
@@ -113,13 +115,15 @@ async function knownText(file: Entry): Promise<string | 'error'> {
  * The text of one file picked on its own, with the readers of a folder (PDF, Word, Excel, text).
  *
  * @param path - the file
+ * @param ask - asks for the password of a locked PDF; without it, that file is an error
  * @returns the text, an empty string when there is none (a scanned PDF, a photo), or `'error'`
  */
-export async function readOneFile(path: string): Promise<string | 'error'> {
+export async function readOneFile(path: string, ask?: AskPassword): Promise<string | 'error'> {
   try {
     const stat = statSync(path)
     if (!stat.isFile()) return 'error'
-    return await knownText({ name: basename(path), path, directory: false, size: stat.size, modified: stat.mtimeMs })
+    const entry = { name: basename(path), path, directory: false, size: stat.size, modified: stat.mtimeMs }
+    return await knownText(entry, ask)
   } catch {
     return 'error'
   }

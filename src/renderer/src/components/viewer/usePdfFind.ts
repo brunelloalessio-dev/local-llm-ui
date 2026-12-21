@@ -85,7 +85,10 @@ export function usePdfFind({ pdf, page, setPage, read }: ShownPdf, canvas: RefOb
         .slice(0, FIND_MATCHES_MAX),
     [pages, query]
   )
-  useEffect(() => setTotal(searching && !pages ? null : matches.length), [searching, pages, matches, setTotal])
+  useEffect(() => {
+    // ! No PDF, no count: a locked one shows its text, which counts for itself.
+    if (pdf) setTotal(searching && !pages ? null : matches.length)
+  }, [pdf, searching, pages, matches, setTotal])
 
   const now = matches[current]
   const pageNow = now?.page

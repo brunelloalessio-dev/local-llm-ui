@@ -168,6 +168,7 @@ export const allegati: Testi['allegati'] = {
   documentoPesante: 'The document is too large.',
   senzaTesto: 'There is no text to read in this file.',
   pdfScansione: 'This PDF is a scan: I attached it as photos of the pages (up to 4).',
+  pdfLocked: 'The PDF has a password: without it I can’t read it.',
   pdfIlleggibile: 'This PDF can’t be read. If it is a scan, attach a photo of the page.',
   soloTesto: 'Use a PDF, a Word or Excel file, an audio file or a text file.',
   voiceNotes: {

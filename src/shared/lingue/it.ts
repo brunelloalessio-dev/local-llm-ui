@@ -39,6 +39,7 @@ import { noteTidy } from './it/noteTidy'
 import { restored } from './it/restored'
 import { projects } from './it/projects'
 import { projectDocuments } from './it/projectDocuments'
+import { pdfPassword } from './it/pdfPassword'
 import { quick } from './it/quick'
 import { talk } from './it/talk'
 import { telegram } from './it/telegram'
@@ -171,6 +172,7 @@ export const it = {
   dettatura,
   automations,
   projects,
+  pdfPassword,
   projectDocuments,
   computer,
   errors,

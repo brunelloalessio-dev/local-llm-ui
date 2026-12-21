@@ -1,4 +1,4 @@
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
+import { GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
@@ -11,6 +11,8 @@ import { invoiceText } from '../../shared/invoice'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
 import { isRecording } from '../../shared/voiceNotes'
 import { recordingsText } from './audioText'
+import { isLockedPdf } from '../../shared/pdfPassword'
+import { forgetPassword, openPickedPdf } from './pdfPassword'
 import { scannedPdfText } from './scannedPdf'
 
 // pdf.js parses in a worker, which has to be one of the page's own files.
@@ -43,10 +45,9 @@ function trimDocument(name: string, text: string, texts: Testi['allegati']): Att
  * @returns The text, empty if the pages hold only pictures.
  */
 async function pdfText(file: File): Promise<string> {
-  const data = new Uint8Array(await file.arrayBuffer())
-  const loading = getDocument({ data })
-  const pdf = await loading.promise
+  const loading = await openPickedPdf(file)
   try {
+    const pdf = await loading.promise
     const pages = Math.min(pdf.numPages, PDF_PAGES_MAX)
     const found: PdfPage[] = []
     for (let index = 1; index <= pages; index += 1) {
@@ -76,7 +77,15 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
     const { name, text } = await recordingsText(files, texts)
     return trimDocument(name, text, texts)
   }
-  const document = await documentText(file, texts)
+  let document: Attachment
+  try {
+    document = await documentText(file, texts)
+  } catch (error) {
+    // The pages of a scan are still to be drawn: `scannedPdfPhotos` forgets the password when it is done.
+    if (!(error instanceof ScannedPdfError)) forgetPassword(file)
+    throw error
+  }
+  forgetPassword(file)
   // Only in the window: a browser never says where a file is.
   const path = window.lume.originals?.pathOf(file)
   return path ? { ...document, originalPath: path } : document
@@ -113,7 +122,7 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
         if (scanned) return trimDocument(name, scanned, texts)
         throw new ScannedPdfError(texts.senzaTesto)
       }
-      throw new Error(texts.pdfIlleggibile)
+      throw new Error(isLockedPdf(error) ? texts.pdfLocked : texts.pdfIlleggibile)
     }
   }
   if (OFFICE_EXTENSIONS.includes(ext)) {
