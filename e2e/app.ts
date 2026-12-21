@@ -204,7 +204,9 @@ function launch(folder: string, port: number, freeMemory?: number): Promise<Elec
   if (freeMemory) env.LUME_MEMORIA_LIBERA = String(freeMemory)
   // The window is never shown: a local run lets the person keep working.
   // `E2E_FOCUS=1` shows it again, to watch a test.
-  if (!process.env.E2E_FOCUS) env.LUME_NO_FOCUS = '1'
+  // ! On GitHub it is shown: nobody is at that computer, and on Linux and Windows a window never shown gets
+  // ! one frame a second, so every click waited a second or two (2 minutes became 30, and tests timed out).
+  if (!process.env.E2E_FOCUS && !process.env.CI) env.LUME_NO_FOCUS = '1'
   // Set by some editors: Electron would start as plain Node.
   delete env.ELECTRON_RUN_AS_NODE
   // The Linux machines of GitHub do not allow the Chromium sandbox.

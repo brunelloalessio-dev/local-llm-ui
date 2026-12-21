@@ -129,6 +129,11 @@ test('a signature drawn by hand is dragged where it goes, and stays for the next
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/sign-pad.png` })
   await window.getByRole('checkbox', { name: /Tienila/ }).check()
   await window.getByRole('button', { name: 'Usa questa firma' }).click()
+  // A computer that cannot lock secrets (Linux without a keyring, as on GitHub) does not keep it, and says so.
+  const canKeep = await app.evaluate(({ safeStorage }) => safeStorage.isEncryptionAvailable())
+  const notKept = window.getByText('il computer non riesce a tenerla')
+  if (canKeep) await expect(notKept).toHaveCount(0)
+  else await expect(notKept).toBeVisible()
 
   // It lands by itself on the last page; then it follows the mouse.
   await expect(window.getByText('2 di 2')).toBeVisible()
@@ -153,12 +158,12 @@ test('a signature drawn by hand is dragged where it goes, and stays for the next
   expect(first.node.Resources()?.toString()).not.toMatch(picture)
   expect(second.node.Resources()?.toString()).toMatch(picture)
 
-  // The next PDF opens on the page at once, with the signature kept.
+  // The next PDF opens on the page at once with the signature kept, or on the empty sheet if it could not be.
   ollama.replies.push({ tool: 'lavora_pdf', args: { operazione: 'firma' } }, 'Ecco.')
   await window.locator('#messaggio').fill('Firmalo di nuovo')
   await window.getByRole('button', { name: 'Invia' }).click()
   await window.getByRole('button', { name: 'Metti la firma' }).click()
-  await expect(signature).toBeVisible()
+  await expect(canKeep ? signature : pad).toBeVisible()
   rmSync(folder, { recursive: true, force: true })
 })
 

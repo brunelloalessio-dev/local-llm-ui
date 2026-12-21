@@ -121,8 +121,17 @@ test('the small window photographs the window behind it and goes on step by step
   const { app, ollama, window: main } = fioca
   await fakeWindows(app, 'granted')
   await main.evaluate((model) => (globalThis as any).lume.saveSettings({ defaultModel: model }), FAKE_MODEL)
-  const openQuick = () =>
-    app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca://rapida'], ''))
+  /** Whether the small window is on the screen. */
+  const isShown = () =>
+    app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().some((item) => item.webContents.getURL().includes('#rapida') && item.isVisible())
+    )
+  // ! The shortcut hides the window when it is open: after Escape it must be gone first, or it is put away twice.
+  const openQuick = async () => {
+    await expect.poll(isShown).toBe(false)
+    await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca://rapida'], ''))
+    await expect.poll(isShown).toBe(true)
+  }
   await openQuick()
   await expect.poll(() => app.windows().find((page) => page.url().includes('#rapida'))).toBeTruthy()
   const quick = app.windows().find((page) => page.url().includes('#rapida'))!
