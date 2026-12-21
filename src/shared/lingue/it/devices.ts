@@ -20,9 +20,11 @@ export const devices = {
     closed: 'Prima spegni «Solo questo computer», qui sopra, e salva.',
     unsafe: 'Questo computer non può tenere la chiave al sicuro, quindi qui non si associa.',
     offline: 'Questo computer non è collegato alla rete di casa.',
+    busy: 'La porta che serve per associare è occupata da un altro programma. Chiudilo, o riavvia il computer, e riprova.',
     address: 'Scrivi l’indirizzo come lo vedi sull’altro schermo, per esempio 192.168.1.20:8788.',
     code: 'Il codice non va bene o è scaduto. Fanne comparire uno nuovo sull’altro computer.',
     silent: 'A quell’indirizzo non risponde nessuno. Controlla che Fioca sia aperta e sulla stessa rete.',
+    revoked: 'Quel computer ha tolto questo dall’elenco. Dimenticalo e associalo di nuovo.',
     changed:
       'Quel computer non ha più il certificato di prima, quindi non mando niente. Se lo hai reinstallato, dimenticalo e associalo di nuovo.'
   },

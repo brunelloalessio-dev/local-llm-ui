@@ -200,13 +200,19 @@ export function findServer(): Promise<string | null> {
 }
 
 /**
+ * Whether this page came from a computer with Fioca, and not from the public page: over HTTP at home, or over HTTPS
+ * on a port of its own, as the paired computers open it.
+ */
+const servedByFioca = (): boolean => location.protocol === 'http:' || location.port !== ''
+
+/**
  * The light search, which can be repeated: only the likely addresses, not the whole network.
  *
  * @returns The address that answers, or null.
  */
 export async function recheckServer(): Promise<string | null> {
   // A page served by Fioca talks to its own address, even on another port.
-  if (location.protocol === 'http:' && (await isAlive(location.origin))) return location.origin
+  if (servedByFioca() && (await isAlive(location.origin))) return location.origin
   const saved = localStorage.getItem(SERVER_KEY)
   return firstAlive([...(saved ? [saved] : []), ...KNOWN_URLS])
 }

@@ -78,13 +78,17 @@ export const fieldsForDevice = (permissions: DevicePermissions): Set<keyof Setti
 /** What the window shows to pair a computer, or why it cannot: `unsafe` when no key can be kept locked here. */
 export type PairingScreen =
   /** `mark` is the start of the fingerprint, the same on both screens. */
-  { code: string; expires: number; address: string; mark: string } | { problem: 'closed' | 'unsafe' | 'offline' }
+  | { code: string; expires: number; address: string; mark: string }
+  | { problem: 'closed' | 'unsafe' | 'offline' | 'busy' }
 
 /** The server this computer is paired with, as its window shows it. `mark` is the start of its fingerprint. */
 export type PairedServer = { address: string; mark: string }
 
 /** What came of pairing: `silent` when nobody answers there, `unsafe` when the key cannot be kept locked here. */
 export type PairResult = { server: PairedServer } | { problem: 'address' | 'code' | 'silent' | 'unsafe' }
+
+/** Why the pages of the server do not open: `revoked` when it no longer knows this computer. Empty when they do. */
+export type OpenProblem = '' | 'none' | 'changed' | 'silent' | 'revoked'
 
 /** What the window asks of its own computer about pairing, on both sides. ! Never in `operations.ts`. */
 export type PairingApi = {
@@ -101,7 +105,7 @@ export type PairingApi = {
     read: () => Promise<PairedServer | null>
     pair: (address: string, code: string) => Promise<PairResult>
     /** Opens its pages; gives what went wrong, or an empty text. */
-    open: () => Promise<'' | 'none' | 'changed' | 'silent'>
+    open: () => Promise<OpenProblem>
     forget: () => Promise<void>
   }
 }

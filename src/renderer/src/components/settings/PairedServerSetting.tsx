@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PairedServer } from '../../../../shared/devices'
 import { useLanguage } from '../../language'
+import { PairForm } from './PairForm'
 import { SettingsBlock } from './SettingsBlock'
 import { SettingsGroup } from './SettingsGroup'
 
@@ -13,7 +14,6 @@ import { SettingsGroup } from './SettingsGroup'
 export function PairedServerSetting() {
   const words = useLanguage().testi.devices
   const [server, setServer] = useState<PairedServer | null>(null)
-  const [typed, setTyped] = useState({ address: '', code: '' })
   const [problem, setProblem] = useState<keyof typeof words.problems | null>(null)
   const [busy, setBusy] = useState(false)
   const api = window.lume.paired
@@ -21,14 +21,13 @@ export function PairedServerSetting() {
   if (!api) return null
 
   /** Sends the code. */
-  async function pair() {
+  async function pair(address: string, code: string) {
     setBusy(true)
-    const result = await api!.pair(typed.address, typed.code).catch(() => ({ problem: 'silent' as const }))
+    const result = await api!.pair(address, code).catch(() => ({ problem: 'silent' as const }))
     setBusy(false)
     if ('problem' in result) return setProblem(result.problem)
     setProblem(null)
     setServer(result.server)
-    setTyped({ address: '', code: '' })
   }
 
   /** Opens the other computer, or says why not. */
@@ -42,56 +41,37 @@ export function PairedServerSetting() {
   return (
     <SettingsBlock title={words.other.title}>
       <SettingsGroup>
-        <p className="text-xs text-white/70">{words.other.note}</p>
-        {server ? (
-          <>
-            <p className="text-sm">{words.other.paired(server.address)}</p>
-            <p className="text-xs text-white/70">{words.mark(server.mark)}</p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void open()}>
-                {words.other.open}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setProblem(null)
-                  void api.forget().then(() => setServer(null))
-                }}
-              >
-                {words.other.forget}
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <input
-              className="field min-w-0 flex-1"
-              aria-label={words.address}
-              placeholder="192.168.1.20:8788"
-              spellCheck={false}
-              value={typed.address}
-              onChange={(event) => setTyped({ ...typed, address: event.target.value })}
-            />
-            <input
-              className="field w-28"
-              aria-label={words.code}
-              placeholder="123 456"
-              inputMode="numeric"
-              autoComplete="off"
-              value={typed.code}
-              onChange={(event) => setTyped({ ...typed, code: event.target.value })}
-            />
-            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void pair()}>
-              {words.other.pair}
-            </button>
-          </div>
-        )}
-        {problem && (
-          <p role="alert" className="text-xs text-red-300">
-            {words.problems[problem]}
-          </p>
-        )}
+        <div className="space-y-3 px-4 py-3">
+          <p className="text-xs text-white/70">{words.other.note}</p>
+          {server ? (
+            <>
+              <p className="text-sm">{words.other.paired(server.address)}</p>
+              <p className="text-xs text-white/70">{words.mark(server.mark)}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void open()}>
+                  {words.other.open}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setProblem(null)
+                    void api.forget().then(() => setServer(null))
+                  }}
+                >
+                  {words.other.forget}
+                </button>
+              </div>
+            </>
+          ) : (
+            <PairForm busy={busy} onPair={(address, code) => void pair(address, code)} />
+          )}
+          {problem && (
+            <p role="alert" className="text-xs text-red-300">
+              {words.problems[problem]}
+            </p>
+          )}
+        </div>
       </SettingsGroup>
     </SettingsBlock>
   )

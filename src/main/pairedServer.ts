@@ -5,12 +5,12 @@
  * ! The key never reaches a page: this process adds it to the requests, and only to that address. The certificate must
  * be the one seen when it was paired: with any other, nothing is sent.
  */
-import type { IncomingMessage } from 'node:http'
+import { request as httpRequest, type IncomingMessage } from 'node:http'
 import { request } from 'node:https'
 import { hostname } from 'node:os'
-import type { TLSSocket } from 'node:tls'
+import { connect, type TLSSocket } from 'node:tls'
 import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
-import type { PairedServer, PairResult } from '../shared/devices'
+import type { OpenProblem, PairedServer, PairResult } from '../shared/devices'
 import { DEVICE_NAME_MAX, PAIRING_TIMEOUT_MS } from '../shared/limits'
 import { peerAddress } from '../shared/peers'
 import { boundedText, isObject, oneLine } from '../shared/validate'
@@ -103,6 +103,35 @@ export async function pairWith(addressValue: unknown, codeValue: unknown): Promi
   }
 }
 
+/**
+ * Knocks at the server before its pages open: a page kept by the browser would open also with nobody there.
+ *
+ * ! The certificate is looked at first, on a connection that has said nothing yet: only then the key is sent.
+ *
+ * @param server - the server
+ * @returns what went wrong, or an empty text
+ */
+function knock(server: Saved): Promise<OpenProblem> {
+  const { hostname: host, port } = new URL(`https://${server.address}`)
+  return new Promise((resolve) => {
+    const socket = connect({ host, port: Number(port), rejectUnauthorized: false }, () => {
+      if (fingerprintOf(socket.getPeerCertificate().raw) !== server.fingerprint) {
+        socket.destroy()
+        return resolve('changed')
+      }
+      const headers = { Host: server.address, Authorization: `Bearer ${server.id}.${server.key}`, Connection: 'close' }
+      const req = httpRequest({ createConnection: () => socket, path: '/api/health', headers }, (res) => {
+        res.resume()
+        resolve(res.statusCode === 200 ? '' : 'revoked')
+      })
+      req.on('error', () => resolve('silent'))
+      req.end()
+    })
+    socket.setTimeout(PAIRING_TIMEOUT_MS, () => socket.destroy(new Error('Timeout')))
+    socket.on('error', () => resolve('silent'))
+  })
+}
+
 let window: BrowserWindow | null = null
 
 /**
@@ -110,13 +139,15 @@ let window: BrowserWindow | null = null
  *
  * @returns what went wrong, or an empty text
  */
-export async function openPairedServer(): Promise<'' | 'none' | 'changed' | 'silent'> {
+export async function openPairedServer(): Promise<OpenProblem> {
   const server = saved()
   if (!server) return 'none'
   if (window && !window.isDestroyed()) {
     window.focus()
     return ''
   }
+  const problem = await knock(server)
+  if (problem) return problem
   const origin = `https://${server.address}`
   const own = session.fromPartition(PARTITION)
   let changed = false

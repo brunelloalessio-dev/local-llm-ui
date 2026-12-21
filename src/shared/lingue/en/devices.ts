@@ -20,9 +20,11 @@ export const devices: Testi['devices'] = {
     closed: 'First turn off “Only this computer”, above, and save.',
     unsafe: 'This computer can’t keep the key safe, so it can’t be paired here.',
     offline: 'This computer is not on the home network.',
+    busy: 'The port needed to pair is taken by another program. Close it, or restart the computer, and try again.',
     address: 'Write the address as you see it on the other screen, such as 192.168.1.20:8788.',
     code: 'The code is wrong or has expired. Show a new one on the other computer.',
     silent: 'Nobody answers at that address. Check that Fioca is open and on the same network.',
+    revoked: 'That computer has taken this one off its list. Forget it and pair it again.',
     changed:
       'That computer no longer has the same certificate, so nothing is sent. If you reinstalled it, forget it and pair it again.'
   },

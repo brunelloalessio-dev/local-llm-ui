@@ -2,7 +2,7 @@
 // The real chats and the installed app are never touched.
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer, type AddressInfo } from 'node:net'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test'
@@ -60,16 +60,23 @@ type Fioca = {
 }
 
 /**
- * Asks the system for a port nobody is using.
+ * Finds a port nobody is using, with the one after it, which is for the paired computers.
+ * ! Below those the system hands out by itself: the next fake model would take the one after.
  *
  * @returns the port number
  */
 async function freePort(): Promise<number> {
-  const server = createServer()
-  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
-  const { port } = server.address() as AddressInfo
-  await new Promise((closed) => server.close(closed))
-  return port
+  const port = 20_000 + 2 * Math.floor(Math.random() * 5000)
+  const free = async (number: number) => {
+    const server = createServer()
+    const listening = await new Promise<boolean>((done) => {
+      server.once('error', () => done(false))
+      server.listen(number, '127.0.0.1', () => done(true))
+    })
+    if (listening) await new Promise((closed) => server.close(closed))
+    return listening
+  }
+  return (await free(port)) && (await free(port + 1)) ? port : freePort()
 }
 
 /**

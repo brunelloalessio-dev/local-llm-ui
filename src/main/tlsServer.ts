@@ -111,5 +111,16 @@ export function stopTls(): void {
   server = null
 }
 
-/** @returns whether it is listening, for the screen that shows the code */
+/** @returns whether it is listening */
 export const tlsListening = (): boolean => server?.listening === true
+
+/**
+ * Waits for the server to be ready, for the screen that shows the code.
+ *
+ * @returns false when it could not start, as when another program has its port
+ */
+export async function tlsReady(): Promise<boolean> {
+  for (let tries = 0; tries < 20 && server && !server.listening; tries += 1)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  return tlsListening()
+}
