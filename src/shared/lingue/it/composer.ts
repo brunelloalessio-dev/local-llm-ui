@@ -37,6 +37,23 @@ export const casella = {
   foto: 'Foto',
   documento: 'Documento',
   daIphone: 'Da iPhone (foto o scansione)',
+  /** Drawing on an attached photo before sending it. */
+  photoMark: {
+    open: 'Segna sulla foto',
+    title: 'Segna sulla foto',
+    area: 'La foto: trascina per disegnarci sopra',
+    tools: { circle: 'Cerchio', arrow: 'Freccia', cover: 'Copri' },
+    hints: {
+      circle: 'Trascina intorno a quello che vuoi mostrare.',
+      arrow: 'Trascina fino al punto da indicare.',
+      cover: 'Trascina sopra la parte privata: diventa nera e non viene mandata.'
+    },
+    undo: 'Annulla l’ultimo segno',
+    done: 'Fatto',
+    failed: 'Non riesco a disegnare su questa foto.',
+    /** The start of the request, written in an empty message. */
+    ask: 'Guarda il punto segnato in rosso: '
+  },
   windowPhoto: {
     item: 'Fotografa una finestra…',
     title: 'Quale finestra?',

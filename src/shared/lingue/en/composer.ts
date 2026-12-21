@@ -39,6 +39,21 @@ export const casella: Testi['casella'] = {
   foto: 'Photo',
   documento: 'Document',
   daIphone: 'From iPhone (photo or scan)',
+  photoMark: {
+    open: 'Mark the photo',
+    title: 'Mark the photo',
+    area: 'The photo: drag to draw on it',
+    tools: { circle: 'Circle', arrow: 'Arrow', cover: 'Cover' },
+    hints: {
+      circle: 'Drag around what you want to show.',
+      arrow: 'Drag to the point you mean.',
+      cover: 'Drag over the private part: it turns black and is not sent.'
+    },
+    undo: 'Take back the last mark',
+    done: 'Done',
+    failed: 'This photo cannot be drawn on.',
+    ask: 'Look at the point marked in red: '
+  },
   windowPhoto: {
     item: 'Photograph a window…',
     title: 'Which window?',
