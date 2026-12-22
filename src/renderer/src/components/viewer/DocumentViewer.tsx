@@ -4,6 +4,7 @@ import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { OpenAsSheet } from './OpenAsSheet'
+import { PagedText } from './PagedText'
 import { PdfPages } from './PdfPages'
 import { ViewerFrame } from './ViewerFrame'
 
@@ -11,7 +12,8 @@ import { ViewerFrame } from './ViewerFrame'
 export type AttachmentPlace = { messageId: string; index: number; doc: Attachment; page?: number }
 
 /**
- * One document of a message: the pages of a PDF still on the computer, otherwise the text Fioca read.
+ * One document of a message: the pages of a PDF still on the computer, otherwise the text Fioca read, by
+ * chapters for a book.
  *
  * @param props.place the attachment
  * @param props.onClose closes the viewer
@@ -57,7 +59,11 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
         pages === null && (
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
             <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
-            <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+            {/\.epub$/i.test(doc.nome) ? (
+              <PagedText text={doc.testo} page={place.page} />
+            ) : (
+              <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+            )}
           </div>
         )
       )}

@@ -31,6 +31,7 @@ const PHOTO_TYPES: Record<string, string> = {
 const OFFICE_TYPES: Record<string, string> = {
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.epub': 'application/epub+zip',
   // The old formats too: the window's page hands them back to the computer to read (`oldOffice.ts`).
   '.doc': 'application/msword',
   '.xls': 'application/vnd.ms-excel'

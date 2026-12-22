@@ -314,6 +314,8 @@ export const chat = {
     broken: 'Non riesco a disegnare questo PDF.',
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
+    chapterShort: (chapter: number) => `cap. ${chapter}`,
+    openAtChapter: (chapter: number) => `Apri il libro al capitolo ${chapter}`,
     /** @param page The page a citation names. */
     openAtPage: (page: number) => `Apri il documento a pagina ${page}`
   },

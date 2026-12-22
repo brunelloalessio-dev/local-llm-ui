@@ -7,7 +7,7 @@ import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
 import { CitationChip } from './CitationChip'
 import { CitationContext } from './citations'
-import { pageOfHref } from '../../../../shared/pageCitations'
+import { citesChapter, pageOfHref } from '../../../../shared/pageCitations'
 import { useMathText } from './useMathPlugins'
 
 // A node of the HTML tree handed over by rehype, reduced to what is read here.
@@ -124,7 +124,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
       a({ href, children }) {
         const page = pageOfHref(href)
         // Without a file to open the citation is never turned into a link: it stays as written.
-        if (page !== null && cite) return <CitationChip page={page} onOpen={cite} />
+        if (page !== null && cite) return <CitationChip page={page} chapter={citesChapter(href)} onOpen={cite} />
         return (
           <a
             href={href}

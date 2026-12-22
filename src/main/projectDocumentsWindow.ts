@@ -20,7 +20,7 @@ import { readScannedPdf } from './scannedPdfText'
 import { isLocked } from './storage/dataKey'
 
 /** The kinds of file the dialog offers: those Fioca reads to text. */
-const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'doc', 'xls', 'txt', 'md', 'csv', 'xml', 'p7m']
+const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'epub', 'doc', 'xls', 'txt', 'md', 'csv', 'xml', 'p7m']
 
 /** What the window gets back: the lines to show for the files that were cut or left out, and for a folder the line on top. */
 type AddResult = { ok: boolean; notes: string[]; summary?: string }

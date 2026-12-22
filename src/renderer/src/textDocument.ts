@@ -2,6 +2,7 @@ import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
 import type { Testi } from '../../shared/lingue/index'
+import { ProtectedBookError } from '../../shared/office/epub'
 import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
 import type { Attachment } from '../../shared/types'
 import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
@@ -119,8 +120,8 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
     let text: string
     try {
       text = await officeText(new Uint8Array(await file.arrayBuffer()), ext)
-    } catch {
-      throw new Error(texts.officeUnreadable)
+    } catch (error) {
+      throw new Error(error instanceof ProtectedBookError ? texts.protectedBook : texts.officeUnreadable)
     }
     return trimDocument(name, text, texts)
   }

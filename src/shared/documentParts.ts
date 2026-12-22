@@ -1,3 +1,4 @@
+import { LEADING_MARK, PART_MARK } from './partMark'
 import type { Attachment } from './types'
 
 /** Beyond this many characters a document is cut. */
@@ -62,11 +63,11 @@ export function splitIntoParts(text: string, size: number): string[] {
     const part = rest.slice(0, end).trim()
     parts.push(part)
     rest = rest.slice(end).trimStart()
-    // A part that starts in the middle of a PDF page keeps that page's number, which the code wrote.
-    const marks = part.match(/\[pagina \d+\]/g)
+    // A part that starts in the middle of a PDF page, or of a chapter, keeps that page's number, which the code wrote.
+    const marks = part.match(new RegExp(PART_MARK, 'g'))
     const page = marks?.at(-1)
     // The marker has to be shorter than the cut, or a tiny part would grow forever.
-    if (page && rest && !rest.startsWith('[pagina ') && size > page.length + 32) rest = `${page}\n${rest}`
+    if (page && rest && !LEADING_MARK.test(rest) && size > page.length + 32) rest = `${page}\n${rest}`
   }
   if (rest.trim()) parts.push(rest.trim())
   return parts

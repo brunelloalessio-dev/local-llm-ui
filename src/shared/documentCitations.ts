@@ -5,6 +5,7 @@
  */
 import { DOCUMENT_NAME_MAX, DOCUMENT_SEARCH_RESULTS } from './limits'
 import { fold } from './memorySearch'
+import { LEADING_MARK, PART_MARK } from './partMark'
 import type { DocumentHit } from './projectDocuments'
 import { isObject, oneLine } from './validate'
 
@@ -75,13 +76,13 @@ export type TextPage = { page: number | null; text: string }
  */
 export function textPages(text: string): TextPage[] {
   const out: TextPage[] = []
-  const marks = /^\[pagina (\d{1,5})\][ \t]*\n?/gm
+  const marks = new RegExp(LEADING_MARK, 'gm')
   let page: number | null = null
   let start = 0
   for (let match = marks.exec(text); match; match = marks.exec(text)) {
     const body = text.slice(start, match.index).trim()
     if (body) out.push({ page, text: body })
-    page = Number(match[1])
+    page = Number(match[2])
     start = match.index + match[0].length
   }
   const rest = text.slice(start).trim()
@@ -119,14 +120,16 @@ const names = (text: string, name: string): boolean =>
  */
 export function pdfAtPage(pdfs: { name: string; text: string }[], page: number, answer: string): number {
   if (pdfs.length < 2) return 0
-  const lines = answer.split('\n').filter((line) => line.includes(`[pagina ${page}]`))
-  const cited = fold((lines.length ? lines.join('\n') : answer).replace(/\[pagina \d+\]/g, ' '))
+  const lines = answer
+    .split('\n')
+    .filter((line) => line.includes(`[pagina ${page}]`) || line.includes(`[capitolo ${page}]`))
+  const cited = fold((lines.length ? lines.join('\n') : answer).replace(new RegExp(PART_MARK, 'g'), ' '))
   const words = new Set(cited.match(/\p{L}{4,}|\d[\d.,]*\d|\d/gu) ?? [])
   const scores = pdfs.map((pdf) => {
     const text = textPages(pdf.text).find((item) => item.page === page)?.text
     if (text === undefined) return -1
     const held = new Set(fold(text).match(/\p{L}{4,}|\d[\d.,]*\d|\d/gu) ?? [])
-    const named = names(cited, fold(pdf.name).replace(/\.pdf$/, '')) ? NAME_WEIGHT : 0
+    const named = names(cited, fold(pdf.name).replace(/\.(?:pdf|epub)$/, '')) ? NAME_WEIGHT : 0
     return [...words].reduce((sum, word) => sum + (held.has(word) ? (/^\d/.test(word) ? FIGURE_WEIGHT : 1) : 0), named)
   })
   return scores.indexOf(Math.max(...scores))

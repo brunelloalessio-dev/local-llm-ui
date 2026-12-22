@@ -3,8 +3,8 @@
  * interface can open. The number is the one the program put in the text (`pdfPages.ts`).
  */
 
-/** The address a citation gets in the Markdown. A fragment: it needs no safe-link exception. */
-const PREFIX = '#pagina-'
+/** The address a citation gets in the Markdown: «#pagina-4», «#capitolo-4». A fragment: it needs no safe-link exception. */
+const CITED = /^#(pagina|capitolo)-(\d{1,5})$/
 
 /**
  * Turns every «[pagina N]» of an answer into a Markdown link, leaving code as it is.
@@ -18,7 +18,7 @@ export function linkPageCitations(text: string): string {
   return text
     .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/)
     .map((piece, index) =>
-      index % 2 ? piece : piece.replace(/\[pagina (\d{1,5})\](?!\()/g, `[pagina $1](${PREFIX}$1)`)
+      index % 2 ? piece : piece.replace(/\[(pagina|capitolo) (\d{1,5})\](?!\()/g, '[$1 $2](#$1-$2)')
     )
     .join('')
 }
@@ -31,7 +31,10 @@ export function linkPageCitations(text: string): string {
  * @example pageOfHref('#pagina-12') // 12
  */
 export function pageOfHref(href: string | undefined): number | null {
-  const match = href ? new RegExp(`^${PREFIX}(\\d{1,5})$`).exec(href) : null
-  const page = match ? Number(match[1]) : 0
+  const match = href ? CITED.exec(href) : null
+  const page = match ? Number(match[2]) : 0
   return page >= 1 ? page : null
 }
+
+/** Whether a citation is of a chapter of a book, not of a page. @param href - the address of a link */
+export const citesChapter = (href: string | undefined): boolean => CITED.exec(href ?? '')?.[1] === 'capitolo'

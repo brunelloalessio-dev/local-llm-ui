@@ -142,6 +142,8 @@ export function documentDeadlines(doc: ProjectDocument, now: Date): Deadline[] {
     if (day && day >= today && day <= last) found.push({ day, kind, what, document: doc.name, page })
   }
   const pieces = documentPieces(doc.text)
+  // A novel has deadlines too, but none of them is of the person who reads it.
+  if (/\.epub$/i.test(doc.name)) return []
   if (isSheetFile(doc.name, doc.text)) {
     for (const { rows } of sheetsOf({ name: doc.name, text: doc.text, cut: false }))
       for (const { date, kind, what } of inSheet(rows)) add(dayOf(date), kind, null, what || name)

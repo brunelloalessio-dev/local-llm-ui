@@ -23,7 +23,7 @@ import { computerTexts } from './language'
 import { pdfPlainText } from './pdfText'
 
 const PHOTO = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
-const OFFICE = new Set(['.docx', '.xlsx'])
+const OFFICE = new Set(['.docx', '.xlsx', '.epub'])
 const AUDIO = new Set(['.m4a', '.mp3', '.wav', '.aac', '.aif', '.aiff', '.caf', '.opus', '.ogg', '.oga'])
 
 /** One entry of the folder, after links have been followed. */

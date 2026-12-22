@@ -195,6 +195,7 @@ export const allegati = {
     'Riassumi questa registrazione e elenca le cose da fare. Per quella con la scadenza più vicina, se puoi, proponi il promemoria.',
   audioIlleggibile:
     'Questo file audio non si legge qui. Sul Mac serve il riconoscimento vocale italiano (Impostazioni di Sistema › Tastiera › Dettatura); su Windows whisper.cpp, spiegato nella guida.',
+  protectedBook: 'Questo libro ha una protezione: Fioca legge solo gli ePub senza.',
   officeUnreadable: 'Questo file non si legge. Forse ha una password o è rovinato.',
   oldOffice: 'I vecchi .doc e .xls si leggono solo dal computer: salvalo come .docx o .xlsx.',
   scegliFoto: 'Scegli una foto.',

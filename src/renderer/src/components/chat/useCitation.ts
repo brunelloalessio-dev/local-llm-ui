@@ -14,20 +14,22 @@ export type CitedPlace =
   { kind: 'attachment'; place: AttachmentPlace } | { kind: 'project'; place: ProjectDocumentPlace }
 
 /**
- * The PDFs attached at or before an answer, still on this computer.
+ * What an answer can cite among the files attached at or before it: the PDFs still on this computer, and the books,
+ * whose text is in the message, so also from the phone.
  *
  * @param messages - the chat
  * @param end - where the answer is, or -1 when it is not found
  * @returns the PDFs, those of the latest message first
  */
 function attachedPdfs(messages: UiMessage[], end: number): Omit<AttachmentPlace, 'page'>[] {
-  if (!window.lume.originals) return []
   return messages
     .slice(0, end < 0 ? messages.length : end + 1)
     .reverse()
     .filter((message) => message.role === 'user')
     .flatMap((message) => attachmentsOf(message).map((doc, index) => ({ messageId: message.id, index, doc })))
-    .filter(({ doc }) => /\.pdf$/i.test(doc.nome) && doc.originalPath)
+    .filter(
+      ({ doc }) => /\.epub$/i.test(doc.nome) || (window.lume.originals && doc.originalPath && /\.pdf$/i.test(doc.nome))
+    )
 }
 
 /**

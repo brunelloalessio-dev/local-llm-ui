@@ -273,6 +273,8 @@ export const chat: typeof model = {
     broken: 'I cannot draw this PDF.',
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
+    chapterShort: (chapter: number) => `ch. ${chapter}`,
+    openAtChapter: (chapter: number) => `Open the book at chapter ${chapter}`,
     /** @param page The page a citation names. */
     openAtPage: (page: number) => `Open the document at page ${page}`
   },
