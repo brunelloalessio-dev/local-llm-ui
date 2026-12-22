@@ -36,6 +36,28 @@ test('a zone left out that would give «here → here» says what is missing', (
   )
 })
 
+test('a city left in the wrong field is still the city that was asked', () => {
+  const inNewYork = '2026-12-17 05:30'
+  // What gemma4 wrote on 20/12/2026 for «Che ore sono adesso a New York?»: the city only in the text.
+  assert.equal(clock(ask({ operazione: 'fuso', testo: 'adesso a New York' }), 'a'), inNewYork)
+  assert.equal(clock(ask({ operazione: 'interpreta', testo: 'adesso a New York' }), 'a'), inNewYork)
+  assert.equal(clock(ask({ operazione: 'interpreta', testo: 'Che ore sono a New York?' }), 'a'), inNewYork)
+  // «adesso» and «now» are no time of day: they mean the clock of this computer.
+  assert.equal(clock(ask({ operazione: 'fuso', ora: 'adesso', a_fuso: 'New York' }), 'a'), inNewYork)
+  // The longest name wins, and a name inside another word is not a city.
+  assert.equal(clock(ask({ operazione: 'fuso', testo: 'ora a Città del Messico' }), 'a'), '2026-12-17 04:30')
+  assert.match(String(ask({ operazione: 'fuso', testo: 'adesso nella limatura' }).errore), /fusi sono uguali/)
+})
+
+test('a city in the words does not change a date or an hour that was given', () => {
+  const visit = ask({ operazione: 'interpreta', testo: 'martedì prossimo alle 15 a New York' })
+  assert.equal(visit.ora, '15:00')
+  assert.equal(visit.a, undefined)
+  // A zone that is written wins over the text.
+  const london = ask({ operazione: 'fuso', a_fuso: 'Londra', testo: 'New York' })
+  assert.equal(clock(london, 'a'), '2026-12-17 10:30')
+})
+
 test('summer time is in the answer, also in the weeks when Europe and America change on different days', () => {
   const july = ask({
     operazione: 'fuso',

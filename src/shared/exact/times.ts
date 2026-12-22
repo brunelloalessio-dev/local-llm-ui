@@ -68,6 +68,26 @@ const CITIES: Record<string, string> = {
   'sao paulo': 'America/Sao_Paulo'
 }
 
+/** Lowercase, without accents and with single spaces: how the names of the cities are written above. */
+const plain = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ')
+
+/**
+ * The city named in a sentence.
+ *
+ * @param value What the model passed as `testo`, not trusted.
+ * @returns The name as it is in `CITIES`, the longest if there are more, or empty.
+ * @example cityIn('Che ore sono a Città del Messico?') // 'citta del messico'
+ */
+function cityIn(value: unknown): string {
+  const words = ` ${plain(isText(value) ? value : '').replace(/[^a-z0-9]+/g, ' ')} `
+  return Object.keys(CITIES)
+    .filter((city) => words.includes(` ${city} `))
+    .reduce((longest, city) => (city.length > longest.length ? city : longest), '')
+}
+
+/** The words that mean «now» where a time of the day is expected. */
+const NOW_WORDS = /^(adesso|ora|in questo momento|now)$/i
+
 /** The time zone of this computer, the default of «here». */
 const computerZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -82,7 +102,7 @@ const computerZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZ
 function zoneOf(value: unknown, fallback: string): string {
   const text = isText(value) ? value.trim() : ''
   if (!text) return fallback
-  const city = CITIES[text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ')]
+  const city = CITIES[plain(text)]
   for (const candidate of [text, city].filter(Boolean)) {
     try {
       new Intl.DateTimeFormat('en-US', { timeZone: candidate })
@@ -184,10 +204,12 @@ const span = (minutes: number): DateAnswer => ({
 /** What time it is in another zone: the clocks of one zone at a time, read in another. */
 function zoneConversion(args: Record<string, unknown>, now: Date, home: string): DateAnswer {
   const from = zoneOf(args.da_fuso, home)
-  const to = zoneOf(args.a_fuso, home)
+  // With no zone at all, a city left in the text is the one that was asked (gemma4 does this).
+  const to = zoneOf(args.a_fuso || (args.da_fuso ? '' : cityIn(args.testo)), home)
   let instant = now.getTime()
   let note = ''
-  if (args.ora !== undefined && args.ora !== null && args.ora !== '') {
+  const timeGiven = args.ora !== undefined && args.ora !== null && args.ora !== ''
+  if (timeGiven && !NOW_WORDS.test(String(args.ora).trim())) {
     const minutes = parseTime(args.ora, 'ora')
     if (minutes >= 24 * 60) throw new InvalidDate('«ora» va da 00:00 a 23:59.')
     // Without a day, «today» is the day it is now in the zone the time is given in.
@@ -272,6 +294,20 @@ function hours(args: Record<string, unknown>, now: Date): DateAnswer {
 }
 
 /**
+ * Whether a sentence passed to `interpreta` asks what time it is now in another city, not for a date.
+ * ! Without this «adesso a New York» was read as «adesso», and the answer was the time here, said as if it were there.
+ *
+ * @param text What the model passed as `testo`.
+ * @param today Now, on this computer.
+ * @returns True when a city is named and the only time in the sentence is now.
+ */
+function asksTimeElsewhere(text: unknown, today: Date): boolean {
+  if (!cityIn(text)) return false
+  const { letto } = spokenDate(text, today)
+  return isText(letto) ? NOW_WORDS.test(letto.trim()) : /\b(adesso|ora|ore|orario|now|time)\b/i.test(String(text))
+}
+
+/**
  * The entry point of `calcola_data`: the day operations of `dates.ts`, plus `interpreta`, `fuso` and `ore`.
  *
  * @param args What the model passed: `operazione` is `differenza`, `aggiungi`, `giorno`, `prossimo`, `festivita`, `interpreta`, `fuso` or `ore`.
@@ -281,10 +317,10 @@ function hours(args: Record<string, unknown>, now: Date): DateAnswer {
  * @example dateOrTimeTool({ operazione: 'ore', da: '8:45', a: '17:20', pausa_minuti: 60 }, new Date()) // 7 ore e 35 minuti
  */
 export function dateOrTimeTool(args: Record<string, unknown>, today: Date, home: string = computerZone()): DateAnswer {
-  if (args.operazione === 'interpreta') return spokenDate(args.testo, today)
-  if (args.operazione !== 'fuso' && args.operazione !== 'ore') return dateTool(args, today)
+  if (args.operazione === 'interpreta' && !asksTimeElsewhere(args.testo, today)) return spokenDate(args.testo, today)
+  if (!['fuso', 'ore', 'interpreta'].includes(String(args.operazione))) return dateTool(args, today)
   try {
-    return args.operazione === 'fuso' ? zoneConversion(args, today, home) : hours(args, today)
+    return args.operazione === 'ore' ? hours(args, today) : zoneConversion(args, today, home)
   } catch (error) {
     if (error instanceof InvalidDate) return { errore: error.message }
     throw error

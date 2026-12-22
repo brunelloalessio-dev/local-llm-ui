@@ -34,3 +34,12 @@ test('words with no date say what to write instead', () => {
   assert.match(String(read('quando ti pare').errore), /2026-12-25/)
   assert.match(String(read('').errore), /testo/)
 })
+
+test('a place after the time does not take the time away', () => {
+  assert.equal(read('martedì prossimo alle 15 a casa').ora, '15:00')
+  assert.equal(read('martedì prossimo alle 15:30 a Roma').ora, '15:30')
+  assert.equal(read('domani ore 9 ad Arezzo').ora, '09:00')
+  assert.equal(read('domani alle ore 9').ora, '09:00')
+  // Here «ore» counts hours, it is not a time.
+  assert.equal(read('tra 3 ore').ora, '21:00')
+})

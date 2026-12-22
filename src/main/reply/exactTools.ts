@@ -45,9 +45,9 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
       name: 'calcola_data',
       description:
         'Calcoli esatti con date e ore, nel calendario italiano. operazione: differenza (da, a: giorni, mesi, lavorativi), ' +
-        'aggiungi (a data: giorni, settimane, mesi, anni o giorni_lavorativi), giorno (della settimana, festivo), ' +
-        'prossimo (giorno_settimana), festivita (dell’anno, con la Pasqua), fuso (ora da_fuso → a_fuso, con l’ora legale; ' +
-        'senza ora adesso, senza fuso qui), ore (da-a meno pausa_minuti, o somma di durate), interpreta (testo: una data detta a parole; ' +
+        'aggiungi (a data, anche negativi: giorni, settimane, mesi, anni o giorni_lavorativi), giorno (della settimana, festivo), ' +
+        'prossimo (giorno_settimana), festivita (dell’anno, con la Pasqua), fuso (che ora è in una città: a_fuso è la città chiesta; ' +
+        'senza ora, adesso; fuso mancante: qui), ore (da-a meno pausa_minuti, o somma di durate), interpreta (testo: una data detta a parole; ' +
         'usalo prima di scrivere una data capita da una frase). Date: 2026-12-25, oggi, domani, ieri.',
       parameters: {
         type: 'object',
@@ -56,22 +56,22 @@ export const EXACT_TOOL_DEFS: ToolDef[] = [
             type: 'string',
             enum: ['differenza', 'aggiungi', 'giorno', 'prossimo', 'festivita', 'fuso', 'ore', 'interpreta']
           },
-          data: { type: 'string', description: 'Giorno di partenza (oggi se manca).' },
+          data: { type: 'string', description: 'Se manca, oggi.' },
           da: { type: 'string', description: 'Primo giorno, o inizio: 8:45.' },
           a: { type: 'string', description: 'Secondo giorno, o fine: 17:20.' },
-          giorni: { type: 'integer', description: 'Anche negativi.' },
+          giorni: { type: 'integer' },
           settimane: { type: 'integer' },
           mesi: { type: 'integer' },
           anni: { type: 'integer' },
-          giorni_lavorativi: { type: 'integer', description: 'Senza sabato, domenica e feste.' },
+          giorni_lavorativi: { type: 'integer' },
           giorno_settimana: { type: 'string' },
           anno: { type: 'integer' },
-          ora: { type: 'string', description: '15:00 nel fuso da_fuso.' },
-          da_fuso: { type: 'string', description: 'Europe/London o una città.' },
-          a_fuso: { type: 'string', description: 'America/New_York o una città.' },
+          ora: { type: 'string', description: '15:00 in da_fuso.' },
+          da_fuso: { type: 'string', description: 'Città di partenza: Londra.' },
+          a_fuso: { type: 'string', description: 'La città chiesta: New York.' },
           pausa_minuti: { type: 'integer' },
           durate: { type: 'array', items: { type: 'string' }, description: 'Da sommare: 2:30.' },
-          testo: { type: 'string', description: '«martedì prossimo alle 15».' }
+          testo: { type: 'string', description: 'Solo per interpreta.' }
         },
         required: ['operazione']
       }

@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **«Che ore sono a New York?»:** la città non si perde più per strada, e non può più uscire l'ora di casa al posto della sua. Nelle date dette a parole valgono anche «ore 9» e «alle 15 a casa», che prima perdevano l'orario.
+
 ## 2.31.0 — 2026-12-20
 
 - **Comandi esatti nuovi per il modello:** le date dette a parole («martedì prossimo alle 15») diventano esatte; media, mediana, deviazione e percentili su un elenco; totali per categoria o per mese sui fogli; lo strumento «risolvi» per equazioni, sistemi, derivate e aree; i numeri di telefono controllati e scritti col prefisso.

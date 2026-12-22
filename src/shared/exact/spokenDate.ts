@@ -19,6 +19,20 @@ function dayOf(date: Date): { day: string; utc: Date } {
 }
 
 /**
+ * The same sentence in the forms chrono reads.
+ * ! It drops the time, without a word, in two ways people write every day: «ore 9», and «alle 15 a casa», where
+ * ! «15 a» looks like «15 a.m.».
+ *
+ * @param said - what the person wrote, on one line
+ * @returns the sentence with «alle 9», and a comma between a time and a place
+ * @example readable('domani ore 9 a casa') // 'domani alle 9, a casa'
+ */
+const readable = (said: string): string =>
+  said
+    .replace(/(?<!\d )(?<!\p{L})(d?alle )?ore (?=\d)/giu, (_, before?: string) => before ?? 'alle ')
+    .replace(/(?<!\p{L})(alle \d{1,2}(?:[:.]\d{2})?) (?=ad? \p{L})/giu, '$1, ')
+
+/**
  * Reads a date said in words.
  *
  * @param text - what the person wrote, as the model passes it
@@ -27,7 +41,7 @@ function dayOf(date: Date): { day: string; utc: Date } {
  * @example spokenDate('martedì prossimo alle 15', new Date(2026, 11, 20)) // { data: '2026-12-22', ora: '15:00', … }
  */
 export function spokenDate(text: unknown, today: Date): DateAnswer {
-  const said = oneLine(text, SPOKEN_DATE_MAX)
+  const said = readable(oneLine(text, SPOKEN_DATE_MAX))
   if (!said)
     return { errore: 'Manca «testo»: la data come la dice chi scrive, per esempio «martedì prossimo alle 15».' }
   const options = { forwardDate: true }
