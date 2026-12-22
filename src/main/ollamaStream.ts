@@ -145,6 +145,8 @@ export function explainOllamaError(status: number, body: string): string {
   if (/not found/i.test(text) && /model/i.test(text)) {
     return computerTexts().errors.modelMissing
   }
+  // A model that cannot see, where nothing reads the photo for it (Windows has no Vision).
+  if (/multimodal|does not support (?:images|vision)|image input/i.test(text)) return computerTexts().errors.modelBlind
   if (/memory|out of memory|unable to allocate|Metal/i.test(text)) {
     return computerTexts().errors.notEnoughMemory
   }

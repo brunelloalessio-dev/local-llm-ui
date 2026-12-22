@@ -18,6 +18,7 @@ export const errors: Testi['errors'] = {
   ollamaTimeout: 'Ollama does not answer in time.',
   ollamaTags: (status) => `Ollama answered ${status} on /api/tags.`,
   ollamaAnswered: (status, detail) => `Ollama answered with an error (${status}): ${detail || 'no details'}`,
+  modelBlind: 'This model can’t see photos. Pick one that can, or write what is in the photo.',
   modelMissing:
     'The model is not installed in Ollama. Check its name in the model menu, or download it from the Terminal with ollama pull.',
   notEnoughMemory:

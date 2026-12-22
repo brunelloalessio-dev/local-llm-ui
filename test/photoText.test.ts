@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { explainOllamaError } from '../src/main/ollamaStream'
 import { modelCapabilities, photoTextNote } from '../src/shared/visionText'
 
 test('the capabilities are the ones Ollama lists, vision and tools', () => {
@@ -22,4 +23,13 @@ test('the note gives the text of each photo and says it is data', () => {
 
 test('one photo is not numbered', () => {
   assert.match(photoTextNote(['Ciao']), /\nFoto, testo letto/)
+})
+
+test('a photo that a blind model refuses is explained in words', () => {
+  const said = explainOllamaError(
+    400,
+    '{"error":"Multimodal data provided, but model does not support multimodal requests."}'
+  )
+  assert.match(said, /non vede le foto/)
+  assert.doesNotMatch(said, /[{}]/)
 })

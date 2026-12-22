@@ -24,6 +24,7 @@ export const errors = {
    */
   ollamaAnswered: (status: number, detail: string) =>
     `Ollama ha risposto con un errore (${status}): ${detail || 'nessun dettaglio'}`,
+  modelBlind: 'Questo modello non vede le foto. Scegline uno che le vede, o scrivi cosa c’è nella foto.',
   modelMissing:
     'Il modello non è installato in Ollama. Controlla il nome nel selettore, oppure scaricalo dal Terminale con ollama pull.',
   notEnoughMemory:
