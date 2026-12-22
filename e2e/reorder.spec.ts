@@ -24,6 +24,11 @@ async function drag(window: Page, grip: Locator, target: Locator) {
   await window.mouse.down()
   await window.mouse.move(from.x + 4, from.y + from.height / 2 + 8, { steps: 3 })
   await window.mouse.move(from.x + 4, to.y + to.height / 2, { steps: 10 })
+  // The rows step aside a moment after the pointer: let go at once, a slow computer leaves the row one place short
+  // (seen on Windows on 22/12/2026). The small move makes it look again from where the rows are now.
+  await window.waitForTimeout(250)
+  await window.mouse.move(from.x + 4, to.y + to.height / 2 - 2, { steps: 2 })
+  await window.waitForTimeout(100)
   await window.mouse.up()
 }
 
