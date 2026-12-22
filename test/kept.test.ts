@@ -48,7 +48,8 @@ test('without a name it takes the title of its chat, and a temporary chat leaves
   const chart = keepThing({ kind: 'chart', name: '', chart: CHART, chatId: 'c3' })
   assert.ok('id' in chart)
   assert.ok(!JSON.stringify(keptThing(chart.id)).includes('Segreto'))
-  assert.ok(!JSON.stringify(keptThing(chart.id)).includes('c3'))
+  // The field, not the text: the random id of the thing may well contain «c3».
+  assert.equal(keptThing(chart.id)?.chatId, undefined)
   for (const { id } of keptEntries()) takeAwayKept(id)
 })
 
