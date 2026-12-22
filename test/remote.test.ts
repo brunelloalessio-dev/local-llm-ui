@@ -6,7 +6,8 @@ import { request, type IncomingHttpHeaders } from 'node:http'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
-import { WEB_PAGE, startRemote, stopRemote } from '../src/main/remote'
+import { WEB_PAGE } from '../src/main/httpAnswer'
+import { startRemote, stopRemote } from '../src/main/remote'
 import { getState, loadStore, updateSettings } from '../src/main/store'
 
 // A port of its own, so that two runs at once do not collide.
