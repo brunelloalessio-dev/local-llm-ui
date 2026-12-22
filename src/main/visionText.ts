@@ -70,5 +70,6 @@ async function readTextOfFiles(helper: string, files: Buffer[]): Promise<string[
   }
 }
 
-// Only the window asks: never in `operations.ts`, so no other device can send pictures to read.
+// Only the window gets the text back this way. Another device may only send the photos of a sheet to a project
+// (`projectPhotos.ts`): it adds a document, and never receives what was read.
 ipcMain.handle('vision:text', (_event, images: unknown) => readImageText(images))

@@ -90,3 +90,26 @@ test('the file gets the same arguments the sheet computed with', () => {
   assert.equal(excelFormula('=ARROTONDA(SOMMA(B2:B3,1)*1,22;1)'), 'ROUND(SUM(B2:B3,1)*1.22,1)')
   assert.equal(excelFormula('=SOMMA(1,5)'), 'SUM(1.5)')
 })
+
+test('a percentage is worth its hundredth, as in a spreadsheet', () => {
+  const grid = [
+    ['Imponibile', 'IVA', 'Imposta'],
+    ['200', '22%', '=A2*B2'],
+    ['100', '12,5 %', '=SOMMA(B2:B3)']
+  ]
+  assert.deepEqual(cellResult(grid, 1, 2), { number: 44 })
+  assert.deepEqual(cellResult(grid, 2, 2), { number: 0.345 })
+})
+
+test('a code is not a number: leading zeros and very long digits stay as written', () => {
+  const grid = [['00123', '12345678901234567', '0,5', '=CONTA(A1:C1)']]
+  assert.deepEqual(cellResult(grid, 0, 3), { number: 1 })
+})
+
+test('one comma after an operation in ARROTONDA could mean two things: an error, never a guess', () => {
+  assert.deepEqual(value('=ARROTONDA(B2/3,2)'), { error: 'value' })
+  assert.deepEqual(value('=ARROTONDA(B2/3;2)'), { number: 0.67 })
+  assert.deepEqual(value('=ARROTONDA(C2,1)'), { number: 62.4 })
+  assert.deepEqual(value('=ARROTONDA(2,5)'), { number: 3 })
+  assert.deepEqual(value('=ROUND(B2/3,2)'), { number: 0.67 })
+})

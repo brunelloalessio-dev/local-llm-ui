@@ -7,8 +7,8 @@ import { isSheetFile, sheetsOf } from './sheetSum'
 /** A sheet to open: its name and its cells, row 1 being the heading. */
 export type AttachedSheet = { name: string; rows: string[][] }
 
-/** A number as an Excel file stores it, with a dot for the decimals. */
-const STORED_DECIMAL = /^(-?\d+)\.(\d+)(%?)$/
+/** A number as an Excel file stores it: a dot for the decimals, never a zero at the end («1.500» was typed as text). */
+const STORED_DECIMAL = /^(-?(?:0|[1-9]\d*))\.(\d*[1-9])(%?)$/
 
 /**
  * The visible sheets of an attachment that have something in them.

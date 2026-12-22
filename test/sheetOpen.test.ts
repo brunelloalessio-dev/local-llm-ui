@@ -30,3 +30,9 @@ test('a file that is not a spreadsheet, or is empty, has none', () => {
   assert.deepEqual(attachedSheets({ nome: 'lettera.docx', testo: 'Ciao;tutti' }), [])
   assert.deepEqual(attachedSheets({ nome: 'vuoto.csv', testo: '' }), [])
 })
+
+test('a text with a dot typed in Excel is left alone: a stored number never ends in a zero', () => {
+  const [sheet] = attachedSheets({ nome: 'a.xlsx', testo: 'Foglio «Uno»\nVersione\tImporto\n3.10\t1.500\n2.5\t0.75' })
+  assert.deepEqual(sheet.rows[1], ['3.10', '1.500'])
+  assert.deepEqual(sheet.rows[2], ['2,5', '0,75'])
+})

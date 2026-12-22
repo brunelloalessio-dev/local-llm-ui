@@ -1,7 +1,7 @@
 /**
  * An order put by hand, by dragging: the things of a list, the lists, the projects, the pinned chats.
  */
-import { REORDER_MAX } from './limits'
+import { TICK_ITEMS_MAX } from './limits'
 import { isText } from './validate'
 
 /** What can be put in order. */
@@ -31,4 +31,4 @@ export function reordered<Item extends { id: string }>(items: Item[], order: str
  * @returns the ids, none when it is not a text
  */
 export const orderFrom = (value: unknown): string[] =>
-  isText(value) ? value.split(',').filter(Boolean).slice(0, REORDER_MAX) : []
+  isText(value) ? value.split(',').filter(Boolean).slice(0, TICK_ITEMS_MAX) : []

@@ -33,3 +33,13 @@ test('the workbook keeps texts, numbers and formulas with their value', () => {
   assert.equal(sheet.B5.v, '=FOO(1)')
   assert.equal(sheet.B5.f, undefined)
 })
+
+test('percentages keep their value and look, and codes stay text', () => {
+  const grid = [['22%', '00123', '12345678901234567', '=A1*100']]
+  const sheet = XLSX.read(gridWorkbook('Codici', grid), { type: 'array', cellNF: true }).Sheets.Codici
+  assert.equal(sheet.A1.v, 0.22)
+  assert.match(String(sheet.A1.w), /22.*%/)
+  assert.equal(sheet.B1.v, '00123')
+  assert.equal(sheet.C1.v, '12345678901234567')
+  assert.equal(sheet.D1.v, 22)
+})

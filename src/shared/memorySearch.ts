@@ -164,6 +164,23 @@ export function searchPastChats(chats: Conversation[], query: string, skipId: st
 }
 
 /**
+ * The messages a summary took the place of. The model still has the latest requests of the person, and what followed
+ * them: they are counted, because a turn is not written as its message (a document or a note is added to it).
+ *
+ * @param chat - a chat with a summary
+ * @returns its messages up to the first one the model still has
+ */
+function beforeSummary(chat: Conversation): Conversation['messages'] {
+  let held = chat.transcript.filter((turn, at) => turn.role === 'user' && !turn.hidden && !isSummary(turn, at)).length
+  let end = chat.messages.length
+  while (held > 0 && end > 0) {
+    end -= 1
+    if (chat.messages[end].role === 'user') held -= 1
+  }
+  return chat.messages.slice(0, end)
+}
+
+/**
  * The messages of the chat being answered that talk about the question and that the model no longer has, because a
  * summary took their place. They stay on screen, and here the model can read them again word for word.
  *
@@ -174,14 +191,13 @@ export function searchPastChats(chats: Conversation[], query: string, skipId: st
 export function earlierPieces(chat: Conversation, query: string): string[] {
   const words = searchWords(query)
   if (!words.length || !chat.transcript.some(isSummary)) return []
-  const kept = new Set(chat.transcript.map((turn) => turn.content))
-  return chat.messages
+  return beforeSummary(chat)
     .map((message, order) => {
       const folded = fold(message.content || '')
       const places = words.map((word) => folded.indexOf(word)).filter((at) => at >= 0)
       return { message, order, found: places.length, at: Math.min(...places) }
     })
-    .filter(({ message, found }) => found >= Math.ceil(words.length / 2) && !kept.has(message.content))
+    .filter(({ found }) => found >= Math.ceil(words.length / 2))
     .sort((a, b) => b.found - a.found || a.order - b.order)
     .slice(0, EARLIER_PIECES_MAX)
     .sort((a, b) => a.order - b.order)

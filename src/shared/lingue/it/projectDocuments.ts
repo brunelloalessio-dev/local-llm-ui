@@ -42,7 +42,8 @@ export const projectDocuments = {
   /** @param day Day of the photo. */
   photoLabel: (day: Date) => `foto, ${day.toLocaleDateString('it-IT')}`,
   photosNoText: 'Non trovo testo nella foto. Riprova più da vicino, con più luce.',
-  photosNotHere: 'Questa foto non si legge. Per leggere i fogli Fioca deve girare su un Mac.',
+  photosNotHere: 'Per leggere i fogli Fioca deve girare su un Mac.',
+  photosUnread: 'Non riesco a leggere questa foto. Scattala di nuovo.',
   photosBusy: 'Sto già leggendo un foglio: riprova tra poco.',
   /** @param max Most photos at once. */
   photosTooMany: (max: number) => `Al massimo ${max} foto per volta, una per pagina.`,

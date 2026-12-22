@@ -51,7 +51,8 @@ export async function addProjectPhotos(
   } finally {
     reading = false
   }
-  if (!pages) return { ok: false, errore: texts.photosNotHere }
+  // On a Mac the reader is there: it ran out of time, or the picture is broken.
+  if (!pages) return { ok: false, errore: process.platform === 'darwin' ? texts.photosUnread : texts.photosNotHere }
   const text = photoDocumentText(pages).slice(0, PROJECT_DOCUMENT_CHARS)
   if (!text) return { ok: false, errore: texts.photosNoText }
   // Looked at again after the wait: the project may be gone, the chats locked, or another document added.

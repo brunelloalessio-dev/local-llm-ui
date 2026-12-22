@@ -6,6 +6,9 @@
 /** Functions with an English name only: with them a comma splits the arguments, as in an English spreadsheet. */
 const ENGLISH_ONLY = new Set(['SUM', 'AVERAGE', 'COUNT', 'ROUND'])
 
+/** An operation inside the brackets, before the comma: «B2/3», but not the sign of «-2». */
+const OPERATION = /[^\s(][\s]*[-+*/^]/
+
 /** A cell just before a comma: it has no decimals, so the comma can only split. */
 const CELL_BEFORE = /(?:^|[^A-Za-z0-9])\$?[A-Za-z]{1,2}\$?\d+\s*$/
 
@@ -30,17 +33,18 @@ function splitsBySemicolon(text: string, start: number): boolean {
  * Rewrites a formula with one meaning per sign: «;» between arguments, «.» for decimals.
  *
  * @param formula - the text of the cell, with or without «=»
- * @returns the same formula, its commas gone where their meaning is known
+ * @returns the same formula, its commas gone where their meaning is known; one left there has no sure meaning
  * @example plainCommas('=SOMMA(A1,2)*1,5') // '=SOMMA(A1;2)*1.5'
  */
 export function plainCommas(formula: string): string {
-  const calls: { english: boolean; semicolons: boolean }[] = []
+  const calls: { english: boolean; semicolons: boolean; rounds: boolean; start: number }[] = []
   let out = ''
   for (let at = 0; at < formula.length; at += 1) {
     const sign = formula[at]
     if (sign === '(') {
       const name = /[A-Za-z]+$/.exec(formula.slice(0, at))?.[0].toUpperCase() ?? ''
-      calls.push({ english: ENGLISH_ONLY.has(name), semicolons: splitsBySemicolon(formula, at + 1) })
+      const semicolons = splitsBySemicolon(formula, at + 1)
+      calls.push({ english: ENGLISH_ONLY.has(name), semicolons, rounds: name === 'ARROTONDA', start: at + 1 })
     } else if (sign === ')') calls.pop()
     if (sign !== ',') {
       out += sign
@@ -49,7 +53,9 @@ export function plainCommas(formula: string): string {
     const call = calls.at(-1)
     const digits = /\d/.test(formula[at - 1] ?? '') && /\d/.test(formula[at + 1] ?? '')
     const splits = call && !call.semicolons && (call.english || !digits || CELL_BEFORE.test(formula.slice(0, at)))
-    out += splits ? ';' : digits ? '.' : ','
+    // ! «ARROTONDA(B2/3,2)» may round to two digits or divide by 3,2: the comma stays, and the formula is refused.
+    const unsure = call?.rounds && !call.semicolons && OPERATION.test(formula.slice(call.start, at))
+    out += splits ? ';' : digits && !unsure ? '.' : ','
   }
   return out
 }

@@ -6,7 +6,7 @@
 import { calculate } from './calculator'
 import { SHEET_FORMULA_MAX } from './limits'
 import { plainCommas } from './sheetCommas'
-import { cellNumber } from './tableSort'
+import { sheetNumber } from './sheetNumber'
 
 /** What a cell shows: its text, a number, or why its formula cannot be computed. */
 export type CellResult = { text: string } | { number: number } | { error: FormulaError }
@@ -105,7 +105,7 @@ function numberAt(context: Context, row: number, column: number): number | null 
       context.seen.delete(key)
     }
   }
-  return cellNumber(raw) ?? 'text'
+  return sheetNumber(raw) ?? 'text'
 }
 
 /**
@@ -164,6 +164,8 @@ function formulaValue(context: Context, formula: string): number {
   // ! A formula longer than this is refused before any search: the regexes below would take too long on it.
   if (formula.length > SHEET_FORMULA_MAX) throw new Failure('value')
   let text = plainCommas(formula.slice(1))
+  // A comma left there has no sure meaning: an error is better than a wrong number.
+  if (text.includes(',')) throw new Failure('value')
   for (let call = CALL.exec(text); call; call = CALL.exec(text)) {
     const name = call[1].toUpperCase()
     const parts = call[2].split(';')

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { usePopover } from '../common/usePopover'
@@ -39,6 +39,12 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
   /** Labels of the submenus entered, one per level; empty on the first. */
   const [path, setPath] = useState<string[]>([])
   const [right, setRight] = useState(false)
+  const menu = useRef<HTMLDivElement>(null)
+  // In a short chat on a phone the last lines would open under the message box: the chat scrolls to show them.
+  useEffect(() => {
+    // ! scrollIntoView returns a promise here: returned by the effect, React would call it as the cleanup.
+    if (open) void menu.current?.scrollIntoView({ block: 'nearest' })
+  }, [open, path])
   const { testi } = useLanguage()
   const lines = path.reduce((level, name) => {
     const group = level.find((item) => item.label === name)
@@ -66,8 +72,9 @@ export function ToolbarMenu({ label, items }: { label: string; items: ToolbarIte
       </button>
       {open && (
         <div
+          ref={menu}
           role="menu"
-          className={`absolute ${right ? 'right-0' : 'left-0'} z-20 min-w-56 ${down ? 'top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
+          className={`absolute ${right ? 'right-0' : 'left-0'} z-20 min-w-56 ${down ? 'menu-above-dock top-full mt-1' : 'bottom-full mb-1'} rounded-xl border border-white/10 bg-overlay p-1 shadow-xl`}
         >
           {path.length > 0 && (
             <button

@@ -42,6 +42,8 @@ test('nothing is stored without readable text, without a reader, or for a projec
   const none = await addProjectPhotos(PROJECT, [PHOTO], async () => null)
   assert.equal(none.ok, false)
   assert.ok(none.errore)
+  // On a Mac the reader is there and only failed: the answer does not send the person looking for one.
+  assert.equal(/Mac/.test(none.errore ?? ''), process.platform !== 'darwin')
   assert.equal((await addProjectPhotos('inventato', [PHOTO], reads('Ciao a tutti'))).ok, false)
   assert.equal((await addProjectPhotos(PROJECT, 'no', reads('Ciao a tutti'))).ok, false)
   assert.equal((await addProjectPhotos(PROJECT, Array(7).fill(PHOTO), reads('Ciao a tutti'))).ok, false)

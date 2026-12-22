@@ -1,5 +1,6 @@
 // «Chiedi a margine»: a question about one answer opens a temporary chat and leaves the original alone.
-import { expect, SEEDED_TITLE, test } from './app'
+import { devices, webkit } from '@playwright/test'
+import { expect, SEEDED_TITLE, skipNews, test } from './app'
 
 test('on a narrow window asking on the side opens a sheet over the chat, and the original keeps its messages', async ({
   fioca
@@ -134,6 +135,8 @@ test('on a phone the side sheet closes when pulled down by its handle', async ({
   const sheet = window.getByRole('dialog', { name: 'A margine' })
   await expect(sheet).toBeVisible()
   const handle = sheet.locator('[data-vaul-handle]')
+  // A sheet still coming up ignores a pull: it is given the time to arrive.
+  await window.waitForTimeout(700)
   const box = await handle.boundingBox()
   if (!box) throw new Error('no handle')
   await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
@@ -141,4 +144,29 @@ test('on a phone the side sheet closes when pulled down by its handle', async ({
   await window.mouse.move(box.x + box.width / 2, box.y + 500, { steps: 12 })
   await window.mouse.up()
   await expect(sheet).toHaveCount(0)
+})
+
+test('on a phone the side sheet comes back when the computer does not answer the closing', async ({ fioca }) => {
+  await expect(fioca.window.locator('#messaggio')).toBeEnabled()
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    await phone.goto(fioca.address)
+    await phone.getByRole('button', { name: 'Altro' }).last().tap()
+    await phone.getByRole('menuitem', { name: 'Questa chat' }).click()
+    await phone.getByRole('menuitem', { name: 'Chiedi a margine' }).click()
+    const sheet = phone.getByRole('dialog', { name: 'A margine' })
+    const closing = '**/api/conversations/delete'
+    await phone.route(closing, (route) => route.abort())
+    await sheet.getByRole('button', { name: 'Chiudi' }).tap()
+    // Gone from the screen for a moment, then back, ready to be closed again.
+    await phone.waitForTimeout(1500)
+    await expect(sheet).toBeVisible()
+    await phone.unroute(closing)
+    await sheet.getByRole('button', { name: 'Chiudi' }).tap()
+    await expect(sheet).toHaveCount(0)
+  } finally {
+    await browser.close()
+  }
 })

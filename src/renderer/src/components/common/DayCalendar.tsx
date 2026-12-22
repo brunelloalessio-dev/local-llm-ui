@@ -12,7 +12,7 @@ const LOOK = {
   months: 'relative w-fit',
   month_caption: 'flex h-9 items-center pl-3 text-sm font-medium first-letter:uppercase',
   caption_label: 'first-letter:uppercase',
-  nav: 'absolute right-0 top-0 flex',
+  nav: 'absolute right-0 top-0 flex h-9 items-center',
   button_previous: 'btn-icon aria-disabled:opacity-30',
   button_next: 'btn-icon aria-disabled:opacity-30',
   chevron: 'size-3.5 fill-current',

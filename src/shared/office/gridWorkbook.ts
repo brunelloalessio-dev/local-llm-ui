@@ -1,7 +1,7 @@
 import { cellResult, excelFormula } from '../sheetFormula'
-import { cellNumber } from '../tableSort'
+import { isPercent, sheetNumber } from '../sheetNumber'
 import { sheetName } from './expensesWorkbook'
-import { letter, textCell, workbookBytes, xml } from './workbook'
+import { letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
 
 /**
  * One cell of the sheet as XML: a formula Fioca can compute keeps its formula and its value, a number is a
@@ -19,8 +19,9 @@ function cellXml(grid: string[][], row: number, column: number): string {
   const result = cellResult(grid, row, column)
   if ('number' in result && raw.trim().startsWith('='))
     return `<c r="${at}"><f>${xml(excelFormula(raw.trim()))}</f><v>${result.number}</v></c>`
-  const number = raw.trim().startsWith('=') ? null : cellNumber(raw)
-  return number === null ? textCell(at, raw) : `<c r="${at}"><v>${number}</v></c>`
+  const number = raw.trim().startsWith('=') ? null : sheetNumber(raw)
+  if (number === null) return textCell(at, raw)
+  return `<c r="${at}"${isPercent(raw) ? ` s="${PERCENT_STYLE}"` : ''}><v>${number}</v></c>`
 }
 
 /**

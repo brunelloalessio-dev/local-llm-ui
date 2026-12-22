@@ -17,7 +17,8 @@ export function SideSheet() {
   const title = useLanguage().testi.chat.sidePanel.title
   if (wide || !side.chat) return null
   return (
-    <DrawerSheet label={title} onClose={side.close}>
+    // Its own sheet for each side chat: one that slid away does not hide the next.
+    <DrawerSheet key={side.chat.id} label={title} onClose={side.close}>
       <div className="flex h-[85dvh] min-h-0 flex-col">
         <SideChatBody />
       </div>

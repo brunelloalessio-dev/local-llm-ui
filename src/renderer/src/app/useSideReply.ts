@@ -76,11 +76,11 @@ export function useSideReply(
     void window.lume.tieniMargine(chat.id).then((snapshot) => reply.mergeSnapshot(snapshot, snapshot.activeId))
   }
 
-  /** Throws the side chat away: it was only ever in memory. */
-  function close() {
+  /** Throws the side chat away: it was only ever in memory. @returns once the computer has answered */
+  async function close(): Promise<void> {
     if (!chat) return
     if (answering) window.lume.stopChat()
-    void window.lume.deleteConversation(chat.id).then((snapshot) => reply.mergeSnapshot(snapshot))
+    reply.mergeSnapshot(await window.lume.deleteConversation(chat.id))
   }
 
   return {
@@ -100,6 +100,3 @@ export function useSideReply(
     streamingMessageId: answering ? (streaming?.messageId ?? null) : null
   }
 }
-
-/** What `useSideReply` returns. */
-export type SideReply = ReturnType<typeof useSideReply>

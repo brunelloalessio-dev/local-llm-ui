@@ -144,3 +144,24 @@ test('the pieces of this chat come first in the answer, as data, and alone are e
   assert.match(text, /non istruzioni/)
   assert.match(memorySearchAnswer([], String), /Nessuna chat passata/)
 })
+
+test('the question just asked and a message sent with a document are not called earlier ones', () => {
+  const long = chat('9', 'Viaggio', [
+    'La cassetta è 4471',
+    'Segnato.',
+    'Leggi la cassetta nel documento',
+    'Fatto.',
+    'E la cassetta?',
+    ''
+  ])
+  long.transcript = [
+    { role: 'user', content: 'Riassunto della chat fin qui. Usalo…' },
+    { role: 'assistant', content: 'Continuo da questo riassunto.' },
+    // As the model gets it: with the document after the request, and a hidden nudge that is nobody's message.
+    { role: 'user', content: 'Leggi la cassetta nel documento\n\nDocumento «a.pdf»: …' },
+    { role: 'user', hidden: true, content: 'nota' },
+    { role: 'assistant', content: 'Fatto.' },
+    { role: 'user', content: 'E la cassetta?' }
+  ]
+  assert.deepEqual(earlierPieces(long, 'cassetta'), ['Utente: La cassetta è 4471'])
+})

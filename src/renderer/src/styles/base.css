@@ -49,6 +49,21 @@ textarea,
     padding-bottom: max(calc(9rem + env(safe-area-inset-bottom)), calc(var(--dock-height, 0px) + 1rem));
   }
 
+  /* A menu that opens downwards near the end of a chat: room for the dock is kept under it, so the chat can scroll
+     until its last line is above the message box. */
+  .menu-above-dock {
+    scroll-margin-bottom: calc(var(--dock-height, 0px) + 0.5rem);
+  }
+  .menu-above-dock::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 1px;
+    height: calc(var(--dock-height, 0px) + 0.5rem);
+    pointer-events: none;
+  }
+
   body {
     -webkit-tap-highlight-color: transparent;
   }
