@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.32.0 — 2026-12-22
 
 - **Fotografa una finestra:** dal **+** scegli una delle finestre aperte sul computer; una foto sola di quella va nel messaggio e chiedi «dove clicco per…». Il modello guarda e spiega, non clicca mai; se è online, lo dice prima. Su Mac e Windows, non dal telefono; la prima volta macOS chiede il permesso di registrare lo schermo.
 - **Un esempio mentre aspetti:** finché il modello non c'è (si scarica, o Ollama è spento) **Guarda un esempio** apre una chat finta con quattro risposte vere da toccare: un grafico, una tabella che diventa foglio, una formula e un QR. Non si salva niente. Anche dal telefono.
