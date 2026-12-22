@@ -1,3 +1,4 @@
+import { decideWarranty } from '../warranties'
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
 import { computerTexts } from '../language'
@@ -81,6 +82,15 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
       )
       const errore = done === 'full' ? computerTexts().lists.full : undefined
       return { ok: done === true, errore, state: snapshot(caller) }
+    },
+
+    decidiGaranzia: (body, caller) => {
+      const done = decideWarranty(
+        boundedText(body.conversationId, 80),
+        boundedText(body.messageId, 80),
+        body.purchase ?? null
+      )
+      return { ...done, state: snapshot(caller) }
     },
 
     decidiRevisione: (body, caller) => {

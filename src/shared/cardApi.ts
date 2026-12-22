@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { Purchase } from './warranty'
 import type { Letter } from './letter'
 import type { MailDraft } from './mailDraft'
 import type { PatchChoice } from './patch'
@@ -46,6 +47,12 @@ export type CardApi = {
   runCode?: (conversationId: string, messageId: string, choice: 'esegui' | 'no') => Promise<AutomationResult>
   /** Answers the card «Add to the list»: the things it proposed go in, or the card is dropped. */
   decidiLista: (conversationId: string, messageId: string, scelta: 'aggiungi' | 'no') => Promise<AutomationResult>
+  /** Answers the card of a warranty: the receipt goes in the project, or with null the card is dropped. */
+  decidiGaranzia: (
+    conversationId: string,
+    messageId: string,
+    purchase: (Purchase & { projectId: string }) | null
+  ) => Promise<AutomationResult>
   /** Ticks or unticks one thing of a list, from any device. */
   spuntaLista: (listId: string, itemId: string, fatto: boolean) => Promise<AutomationResult>
   /** Adds a thing written by hand to a list, making it if needed. */

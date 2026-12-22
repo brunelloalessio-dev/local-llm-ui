@@ -89,5 +89,6 @@ const CARDS = [
   'recurring',
   'revision',
   'studyCards',
-  'timer'
+  'timer',
+  'warranty'
 ] as const satisfies (keyof UiMessage)[]

@@ -137,6 +137,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/lista',
     corpo: fields('conversationId', 'messageId', 'scelta')
   },
+  decidiGaranzia: {
+    metodo: 'POST',
+    percorso: '/api/conversations/warranty',
+    corpo: fields('conversationId', 'messageId', 'purchase')
+  },
   spuntaLista: { metodo: 'POST', percorso: '/api/liste/spunta', corpo: fields('listId', 'itemId', 'fatto') },
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
   mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose', 'instead') },

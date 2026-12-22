@@ -87,6 +87,19 @@ export function warrantyEnd(text: string): Date | null {
   return new Date(year, end, Math.min(day, new Date(year, end + 1, 0).getDate()))
 }
 
+/**
+ * The last day of a warranty.
+ *
+ * @param day - when the thing was bought, `yyyy-MM-dd`
+ * @param months - how long it lasts
+ * @returns the day; one the last month does not have becomes its last one
+ */
+export function warrantyLastDay(day: string, months: number): string {
+  const [year, month, date] = day.split('-').map(Number)
+  const end = month - 1 + months
+  return keyOf(new Date(year, end, Math.min(date, new Date(year, end + 1, 0).getDate())))
+}
+
 /** The dates of one piece that a word of deadline leads to. */
 function ledTo(text: string): { date: FoundDate; kind: DeadlineKind }[] {
   let from = 0
@@ -139,7 +152,9 @@ export function documentDeadlines(doc: ProjectDocument, now: Date): Deadline[] {
   const found: Deadline[] = []
   /** Adds a day, if it exists and is neither past nor too far. */
   const add = (day: string | null, kind: DeadlineKind, page: number | null, what = name) => {
-    if (day && day >= today && day <= last) found.push({ day, kind, what, document: doc.name, page })
+    // A warranty may be long: whoever kept it wants to see it, however far.
+    if (day && day >= today && (day <= last || kind === 'warranty'))
+      found.push({ day, kind, what, document: doc.name, page })
   }
   const pieces = documentPieces(doc.text)
   // A novel has deadlines too, but none of them is of the person who reads it.
@@ -152,7 +167,8 @@ export function documentDeadlines(doc: ProjectDocument, now: Date): Deadline[] {
   const pageOf = (words: RegExp) => pieces.find(({ text }) => words.test(text))?.page ?? null
   const cancel = cancelDeadline(doc.text)
   if (cancel) add(keyOf(cancel.by), 'cancel', pageOf(/preavviso|disdetta|recesso|notice/i))
-  const warranty = warrantyEnd(doc.text)
+  // What Fioca wrote on top of a receipt says more than the receipt, which may name other lengths.
+  const warranty = warrantyEnd(doc.text.split('\n\n')[0]) ?? warrantyEnd(doc.text)
   if (warranty) add(keyOf(warranty), 'warranty', pageOf(/garanzia|warranty/i))
 
   const days = new Map<string, Deadline>()

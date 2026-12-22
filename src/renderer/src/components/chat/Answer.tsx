@@ -33,6 +33,7 @@ import { CodingAskCard } from '../coding/CodingAskCard'
 import { useAnswerView } from './useAnswerView'
 import { UncheckedNote } from './UncheckedNote'
 import { UnwrittenNote } from './UnwrittenNote'
+import { WarrantyCard } from './WarrantyCard'
 import { WorkLog } from './WorkLog'
 
 /**
@@ -81,6 +82,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.pdf && <PdfCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
         {!streaming && message.bills && <BillsCard found={message.bills} />}
+        {!streaming && <WarrantyCard />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         {!streaming && !message.error && <GuideCard message={message} />}

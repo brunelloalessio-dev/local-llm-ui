@@ -1,6 +1,7 @@
 // A message of a chat: as shown on screen, and as sent to the model. Part of `types.ts`, which re-exports it.
 import type { TraceName } from './traceName'
 import type { RecurringSpending } from './recurring'
+import type { WarrantyCard } from './warranty'
 import type { BillsFound } from './billsCompare'
 import type { StudyCard } from './studyCards'
 import type { StudyDue } from './studyReview'
@@ -115,6 +116,8 @@ export type UiMessage = {
   studyCards?: StudyCard[]
   /** The charges that come back in a bank statement, found by the program. */
   recurring?: RecurringSpending
+  /** Something bought, read from its receipt, to keep in a project with its warranty. */
+  warranty?: WarrantyCard
   /** The bills of light and gas side by side, read and compared by the program. */
   bills?: BillsFound
   /**

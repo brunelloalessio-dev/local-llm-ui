@@ -19,6 +19,7 @@ import {
   IMAGE_URL_MAX
 } from './limits'
 import { recurringFrom } from './recurring'
+import { warrantyFrom } from './warranty'
 import { billsFrom } from './billsCompare'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
 import { choiceFrom } from './choiceQuestion'
@@ -139,6 +140,7 @@ function uiMessage(value: unknown): UiMessage | null {
     choice: row.role === 'assistant' ? choiceFrom(row.choice) : undefined,
     listProposal: row.role === 'assistant' ? listProposalFrom(row.listProposal) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
+    warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
     bills: row.role === 'assistant' ? billsFrom(row.bills) : undefined,
     recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),

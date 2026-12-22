@@ -40,6 +40,7 @@ const MUTATING: OperationName[] = [
   'decidiRevisione',
   'segnaStudio',
   'decidiLista',
+  'decidiGaranzia',
   'spuntaLista',
   'aggiungiLista',
   'mettiInLista',

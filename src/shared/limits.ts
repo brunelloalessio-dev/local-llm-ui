@@ -692,3 +692,7 @@ export const PDF_PASSWORD_MAX = 127
 export const BILLS_MAX = 24
 /** Longest name of the firm on a bill. */
 export const BILL_FIRM_MAX = 60
+/** The warranty of something bought: longest name, longest text kept of its receipt, longest length in months. */
+export const WARRANTY_NAME_MAX = 80
+export const WARRANTY_TEXT_MAX = 6000
+export const WARRANTY_MONTHS_MAX = 120

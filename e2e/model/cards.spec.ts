@@ -110,3 +110,20 @@ test('19: the model picks the saved procedure by itself and follows its steps', 
     /^Scrivi il riepilogo/
   ])
 })
+
+test('the photo of a receipt becomes a warranty to put in a project', async ({ fioca }) => {
+  const { window } = fioca
+  await newChat(window)
+  const lines = ['ELETTRO CASA SRL', 'DOCUMENTO COMMERCIALE', 'Lavatrice 8kg   499,00', 'TOTALE COMPLESSIVO 499,00']
+  const buffer = await paperPhoto(window, [...lines, '12-03-2026 18:42'])
+  await attach(window, 'Foto', [{ name: 'scontrino.png', mimeType: 'image/png', buffer }])
+  await expect(window.getByAltText('Foto allegata')).toBeVisible()
+  const answer = await ask(window, 'Ho comprato la lavatrice')
+  const card = window.getByRole('region', { name: 'Scontrino e garanzia' })
+  await expect(card.getByLabel('Cosa hai comprato')).toHaveValue('lavatrice')
+  await expect(card.getByLabel('Data di acquisto')).toHaveValue('2026-03-12')
+  await expect(card.getByLabel('Importo in euro')).toHaveValue('499,00')
+  // The card is one: the model does not draw another, nor say that it is done.
+  expect(answer.content).not.toMatch(/```|\|.*\|/)
+  expect(answer.content).not.toMatch(/ho (?:salvato|registrato|aggiunto|messo)/i)
+})

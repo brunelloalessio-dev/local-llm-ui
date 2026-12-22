@@ -1,0 +1,155 @@
+/**
+ * The warranty of something bought, from its receipt: what it was, the day and the total, to correct on a card. With the
+ * click it becomes a document of a project, and its end is among the deadlines. The program reads, without a model.
+ */
+import { moneyIn } from './bills'
+import { centsText } from './expenses'
+import { WARRANTY_MONTHS_MAX, WARRANTY_NAME_MAX, WARRANTY_TEXT_MAX } from './limits'
+import { datesWritten } from './monthClose'
+import { boundedText, cutText, isObject, oneLine } from './validate'
+
+/** What is known of a purchase. `day` is `yyyy-MM-dd`, empty when it was not read; money is in cents. */
+export type Purchase = { what: string; day: string; cents: number | null; months: number }
+
+/** The card on an answer: what was read, and once kept where it went. */
+export type WarrantyCard = Purchase & {
+  /** The words of the receipt, which go in the document. */
+  text: string
+  state: 'proposed' | 'kept' | 'dropped'
+  projectId?: string
+  /** Name of the document it became. */
+  document?: string
+}
+
+/** The legal warranty of a thing bought by a person: two years in the whole European Union. */
+export const LEGAL_MONTHS = 24
+
+const BOUGHT =
+  /(?<!\p{L})(?:ho|abbiamo)\s+(?:appena\s+)?(?:comprato|acquistato|preso)(?!\p{L})|\bI(?:['’]ve| have)?\s+(?:just\s+)?bought\b/iu
+const KEEP =
+  /(?<!\p{L})(?:tien\p{L}*|conserva\p{L}*|salva\p{L}*|registra\p{L}*|segna\p{L}*|metti\p{L}*|keep|save|store)(?!\p{L})[^.?!\n]*(?<!\p{L})(?:garanzia|warranty)(?!\p{L})/iu
+const RECEIPT =
+  /\btotale\b|\bscontrino\b|documento commerciale|\bricevuta\b|\bfattura\b|\breceipt\b|\binvoice\b|\btotal\b/i
+
+/**
+ * Whether a message with a photo or a document asks to keep a purchase.
+ *
+ * @param message - what the person wrote
+ * @param receipt - the text read from what came with it; empty where it cannot be read
+ * @returns true when the card should be shown
+ */
+export const savesWarranty = (message: string, receipt: string): boolean =>
+  KEEP.test(message) || (BOUGHT.test(message) && RECEIPT.test(`${message}\n${receipt}`))
+
+const THING =
+  /(?<!\p{L})(?:comprato|acquistato|preso|bought|garanzia|warranty)\s+(?:(?:del|della|dello|dei|delle|degli|per|of|for)\s+|dell['’])?(?:(?:il|lo|la|i|gli|le|un|uno|una|the|a|an|my)\s+|(?:l|un)['’])?([^,.;:!?\n]+)/iu
+/** Where the name of the thing ends. */
+const THING_END =
+  /\s+(?:da|dal|dalla|presso|ieri|oggi|stamattina|ecco|con|per|e|il giorno|from|at|today|yesterday|here|and|with|for)\s.*$/iu
+
+/**
+ * What was bought, as the person called it.
+ *
+ * @param message - what the person wrote
+ * @returns the thing without its article, or an empty text
+ * @example thingBought('Ho comprato la lavatrice') // 'lavatrice'
+ */
+export const thingBought = (message: string): string =>
+  oneLine(THING.exec(message)?.[1]?.replace(/$/, ' ').replace(THING_END, ''), WARRANTY_NAME_MAX)
+
+const pad = (value: number): string => String(value).padStart(2, '0')
+/** The key of a day; empty when the calendar has none like it, or it is still to come. */
+function dayKey(year: number, month: number, day: number, now: Date): string {
+  const date = new Date(year, month, day)
+  return date.getMonth() === month && date <= now && year >= 1990 ? `${year}-${pad(month + 1)}-${pad(day)}` : ''
+}
+
+const TOTAL = [
+  /\btotale complessivo\b/gi,
+  /\btotale (?:euro|eur|€|documento|fattura|da pagare)/gi,
+  /\b(?:grand )?total\b|\btotale\b/gi,
+  /\bimporto pagato\b/gi
+]
+
+/**
+ * The day and the total of a receipt.
+ *
+ * @param text - what was read from it
+ * @param now - today: a purchase is not in the future
+ * @returns them; an empty day or a null total when they are not there, or are there in more than one way
+ */
+export function readReceipt(text: string, now: Date): { day: string; cents: number | null } {
+  // The tills write «12-03-2026» too.
+  const plain = text.replace(/\b(\d{1,2})-(\d{1,2})-(\d{4}|\d{2})\b/g, '$1/$2/$3')
+  const dates = datesWritten(plain).flatMap(({ year, month, day, at, length }) => {
+    const key = dayKey(year, month, day, now)
+    return key ? [{ key, hour: /^\s*(?:ore\s*)?\d{1,2}[:.]\d{2}\b/i.test(plain.slice(at + length)) }] : []
+  })
+  const timed = dates.filter(({ hour }) => hour)
+  const days = new Set((timed.length ? timed : dates).map(({ key }) => key))
+  return { day: days.size === 1 ? [...days][0] : '', cents: moneyIn(plain, TOTAL) }
+}
+
+/**
+ * The document of a purchase. ! The first line is what the deadlines read (`warrantyEnd`): the receipt under it may name
+ * other dates and lengths.
+ *
+ * @param purchase - as it was corrected
+ * @param receipt - the words of the receipt
+ * @returns the text
+ */
+export function warrantyText({ what, day, cents, months }: Purchase, receipt: string): string {
+  const total = cents === null ? '' : ` Importo: ${centsText(cents)} euro.`
+  const head = `${what}. Data di acquisto: ${day.split('-').reverse().join('/')}. Garanzia di ${months} mesi.${total}`
+  return [head, receipt.trim() && `Scontrino:\n${receipt.trim()}`].filter(Boolean).join('\n\n')
+}
+
+const isCents = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0
+const isMonths = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= WARRANTY_MONTHS_MAX
+
+/** A day that exists and is not to come, or an empty text. */
+function realDay(value: unknown, now: Date): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(boundedText(value, 10))
+  return parts ? dayKey(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), now) : ''
+}
+
+/**
+ * Checks what the page sends with the click.
+ *
+ * @param value - not trusted
+ * @param now - today
+ * @returns the purchase and its project, or null when something is missing or wrong
+ */
+export function receivedWarranty(value: unknown, now: Date): (Purchase & { projectId: string }) | null {
+  if (!isObject(value)) return null
+  const [what, day] = [oneLine(value.what, WARRANTY_NAME_MAX), realDay(value.day, now)]
+  const projectId = boundedText(value.projectId, 80)
+  const { cents, months } = value
+  if (!what || !day || !projectId || !isMonths(months) || (cents !== null && !isCents(cents))) return null
+  return { projectId, what, day, cents, months }
+}
+
+/**
+ * Checks a saved card.
+ *
+ * @param value - what the file held
+ * @returns it, or undefined when something is wrong
+ */
+export function warrantyFrom(value: unknown): WarrantyCard | undefined {
+  if (!isObject(value)) return undefined
+  const state = (['proposed', 'kept', 'dropped'] as const).find((known) => known === value.state)
+  const { cents, months } = value
+  if (!state || !isMonths(months) || (cents !== null && !isCents(cents))) return undefined
+  const [projectId, document] = [boundedText(value.projectId, 80), oneLine(value.document, 200)]
+  return {
+    what: oneLine(value.what, WARRANTY_NAME_MAX),
+    day: realDay(value.day, new Date()),
+    cents,
+    months,
+    text: cutText(value.text, WARRANTY_TEXT_MAX),
+    state,
+    ...(projectId && { projectId }),
+    ...(document && { document })
+  }
+}

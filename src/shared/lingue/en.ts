@@ -42,6 +42,7 @@ import { projects } from './en/projects'
 import { projectDocuments } from './en/projectDocuments'
 import { pdfPassword } from './en/pdfPassword'
 import { bills } from './en/bills'
+import { warranty } from './en/warranty'
 import { quick } from './en/quick'
 import { talk } from './en/talk'
 import { telegram } from './en/telegram'
@@ -175,6 +176,7 @@ export const en: Testi = {
   automations,
   projects,
   bills,
+  warranty,
   pdfPassword,
   projectDocuments,
   computer,

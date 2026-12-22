@@ -94,6 +94,16 @@ function moneyAfter(after: string): { cents: number } | null {
   return null
 }
 
+/**
+ * A sum of money in a text, after the first of some labels that has one.
+ *
+ * @param text - the text
+ * @param labels - the words before the sum, the best first; each with the `g` flag
+ * @returns the cents, or null when it is not there or is there in two ways
+ */
+export const moneyIn = (text: string, labels: RegExp[]): number | null =>
+  only([{ page: null, text }], labels, moneyAfter)?.cents ?? null
+
 /** What was used, after a label, when it is of this supply. */
 const useAfter =
   (kind: BillKind) =>
