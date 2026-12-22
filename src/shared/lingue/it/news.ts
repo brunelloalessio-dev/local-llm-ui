@@ -6,6 +6,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.34.0',
+      lines: [
+        {
+          icon: 'share',
+          text: '«Scrivi la disdetta della palestra» dà una lettera da correggere, firmare e salvare in PDF o Word.'
+        },
+        {
+          icon: 'quick',
+          text: 'I vocali di WhatsApp diventano testo, in ordine, anche dal telefono; e i libri ePub si leggono a capitoli.'
+        },
+        {
+          icon: 'search',
+          text: 'Da un estratto conto trova gli abbonamenti e quanto costano; due o tre preventivi finiscono affiancati.'
+        },
+        {
+          icon: 'bell',
+          text: 'In «Questa settimana» le scadenze dei tuoi documenti; e «fammi il menu della settimana» fa anche la spesa.'
+        }
+      ]
+    },
+    {
       v: '2.33.0',
       lines: [
         { icon: 'share', text: 'Firmi un PDF disegnando la firma sulla pagina, e le foto diventano un PDF.' },

@@ -5,6 +5,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.34.0',
+      lines: [
+        {
+          icon: 'share',
+          text: '“Write the cancellation for my gym” gives a letter to correct, sign and save as PDF or Word.'
+        },
+        {
+          icon: 'quick',
+          text: 'WhatsApp voice notes become text, in order, from the phone too; and ePub books are read by chapters.'
+        },
+        {
+          icon: 'search',
+          text: 'From a bank statement it finds your subscriptions and what they cost; two or three quotes go side by side.'
+        },
+        {
+          icon: 'bell',
+          text: '“This week” shows the deadlines in your documents; and “plan a weekly menu” does the shopping list too.'
+        }
+      ]
+    },
+    {
       v: '2.33.0',
       lines: [
         { icon: 'share', text: 'Sign a PDF by drawing your signature on the page, and turn photos into a PDF.' },
