@@ -4,7 +4,6 @@
  */
 import { MENU_DISHES_MAX, RECIPE_LINE_MAX, RECIPE_LINES_MAX, RECIPE_PEOPLE_MAX, WEEK_DAYS } from './limits'
 import { fold } from './memorySearch'
-import { stem } from './projectDocuments'
 import { amountText, measuredFor } from './recipe'
 import { isObject, isText, oneLine } from './validate'
 
@@ -62,12 +61,19 @@ export function parseMenu(source: string): WeekMenu | null {
   return days.length ? { people: people >= 1 && people <= RECIPE_PEOPLE_MAX ? people : null, days } : null
 }
 
+/** A word without what makes it plural. ! Only its end: «pesce» and «pesche» are two things. */
+const single = (word: string): string =>
+  word
+    .replace(/oes$/, 'o')
+    .replace(/(?<=\p{L}{3})s$/u, '')
+    .replace(/[aeio]$/, '')
+
 /** The same thing written in two ways, «cipolla» and «Cipolle», has one key. */
 const keyOf = (name: string): string =>
   fold(name)
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-    .map(stem)
+    .map(single)
     .join(' ')
 
 /**
@@ -87,14 +93,10 @@ export function shoppingOf(days: MenuDay[], times: number, language: string): st
       for (const line of ingredients) {
         // An empty line is the one being written by hand.
         if (!line.trim()) continue
-        const { value, unit, name } = measuredFor(line, times)
+        const { value, unit, name } = measuredFor(line, times, language)
         const thing = things.get(keyOf(name)) ?? { name, amounts: new Map<string, number>(), taste: false }
         if (value === null) thing.taste ||= /q\.?\s?b\.?|quanto basta|to taste/i.test(line)
-        // «cucchiaio» and «cucchiai» are one measure: the first way it was written stays.
-        else {
-          const same = [...thing.amounts.keys()].find((known) => stem(known) === stem(unit)) ?? unit
-          thing.amounts.set(same, (thing.amounts.get(same) ?? 0) + value)
-        }
+        else thing.amounts.set(unit, (thing.amounts.get(unit) ?? 0) + value)
         things.set(keyOf(name), thing)
       }
     }

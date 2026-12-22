@@ -1,7 +1,7 @@
 // Checks the expenses table the model writes as data (`shared/expenses.ts`): the program adds, the model only lists.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { centsText, expensesAsCsv, parseExpenses, moneyText } from '../src/shared/expenses'
+import { centsText, expensesAsCsv, parseExpenses, moneyText, readAmount } from '../src/shared/expenses'
 
 const block = (rows: unknown[], title = '') => JSON.stringify({ titolo: title, righe: rows })
 
@@ -104,4 +104,10 @@ test('the copy does not let a description run as a spreadsheet formula', () => {
 test('on an English screen the point and the comma change places', () => {
   assert.equal(moneyText(123450, 'it'), '1.234,50')
   assert.equal(moneyText(-123450, 'en'), '-1,234.50')
+})
+
+test('«0,125» is a part of one, «1,200» is a thousand', () => {
+  assert.equal(readAmount('0,125'), 0.125)
+  assert.equal(readAmount('1,200'), 1200)
+  assert.equal(readAmount('1,200.50'), 1200.5)
 })

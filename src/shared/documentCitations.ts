@@ -12,6 +12,9 @@ import { isObject, oneLine } from './validate'
 /** A page of a project document found by a search. ! Stored on disk with the step: the names do not change. */
 export type CitedPage = { document: string; page: number }
 
+/** Whether a file is a book, which is cited by chapters. @param name - its name */
+export const isBook = (name: string): boolean => /\.epub$/i.test(name)
+
 /** How many pages one step keeps: one search gives at most this many pieces. */
 const PAGES_PER_STEP = DOCUMENT_SEARCH_RESULTS
 
@@ -56,11 +59,14 @@ export function readCitedPages(value: unknown): CitedPage[] {
  *
  * @param steps - the steps above the answer
  * @param page - the page the answer cites
+ * @param chapter - true for a «[capitolo N]», which only a book has
  * @returns the name of the document, or null when no search of the answer found a page
  * @example documentAtPage([{ pages: [{ document: 'Polizza.pdf', page: 4 }] }], 4) // 'Polizza.pdf'
  */
-export function documentAtPage(steps: { pages?: unknown }[] | undefined, page: number): string | null {
-  const found = (steps ?? []).flatMap((step) => readCitedPages(step.pages))
+export function documentAtPage(steps: { pages?: unknown }[] | undefined, page: number, chapter = false): string | null {
+  const found = (steps ?? [])
+    .flatMap((step) => readCitedPages(step.pages))
+    .filter(({ document }) => isBook(document) === chapter)
   return (found.find((cited) => cited.page === page) ?? found[0])?.document ?? null
 }
 

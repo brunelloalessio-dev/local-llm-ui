@@ -94,3 +94,24 @@ test('the model is told how to write it only when a menu for some days is asked'
   assert.match(menuNote('Mi fai un menù per 5 giorni?'), /«menu»/)
   for (const other of ['Che menu c’è in alto?', 'Che tempo fa questa settimana?', '']) assert.equal(menuNote(other), '')
 })
+
+test('measures of a kitchen add up, with their plural, and pounds of things keep apart', () => {
+  const of = (...ingredients: string[]) => shoppingOf([{ day: 0, dishes: [{ name: 'x', ingredients }] }], 1, 'it')
+  assert.deepEqual(of('1 cucchiaio di olio', '2 cucchiai di olio'), ['olio, 3 cucchiai'])
+  assert.deepEqual(of('1 spicchio di aglio', '1 spicchio di aglio'), ['aglio, 2 spicchi'])
+  assert.deepEqual(of('1 pizzico di sale'), ['sale, 1 pizzico'])
+  assert.deepEqual(of('200 g di pesce', '3 pesche'), ['pesce, 200 g', 'pesche, 3'])
+  assert.deepEqual(of('2 etti di prosciutto', '100 g di prosciutto', '1 chilo di pane'), [
+    'prosciutto, 300 g',
+    'pane, 1 kg'
+  ])
+  assert.deepEqual(
+    shoppingOf([{ day: 0, dishes: [{ name: 'x', ingredients: ['2 tomatoes', '1 tomato'] }] }], 1, 'en'),
+    ['tomatoes, 3']
+  )
+  // Two amounts in a line: both are made for more people.
+  assert.match(
+    shoppingOf([{ day: 0, dishes: [{ name: 'x', ingredients: ['2 uova e 1 tuorlo'] }] }], 2, 'it')[0],
+    /^4 uova e 2 tuorl/
+  )
+})

@@ -16,13 +16,13 @@ export function CitationChip({
 }: {
   page: number
   chapter: boolean
-  onOpen: (page: number) => void
+  onOpen: (page: number, chapter: boolean) => void
 }) {
   const labels = useLanguage().testi.chat.viewer
   return (
     <button
       type="button"
-      onClick={() => onOpen(page)}
+      onClick={() => onOpen(page, chapter)}
       aria-label={chapter ? labels.openAtChapter(page) : labels.openAtPage(page)}
       className="mx-0.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 align-baseline text-xs text-white hover:bg-white/20"
     >

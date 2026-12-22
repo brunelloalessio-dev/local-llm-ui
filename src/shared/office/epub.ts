@@ -2,7 +2,7 @@
  * Reads a book in the ePub format: a zip of web pages, with a file that says their order and one with the titles.
  * The text is cut at the chapters, so that an answer can cite them. Logic only.
  */
-import { EPUB_TITLES_MAX } from '../limits'
+import { EPUB_TITLES_MAX, PROJECT_DOCUMENT_CHARS } from '../limits'
 import { oneLine } from '../validate'
 import { xmlPieces } from './xml'
 import type { ZipReader } from './zip'
@@ -55,24 +55,39 @@ const ROMAN: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100 }
 /** Puts the named signs in their place. */
 const signed = (text: string): string => text.replace(/&(\w+);/g, (whole, name: string) => SIGNS[name] ?? whole)
 
-/** A page of the book as text, a paragraph to a line, with an empty line between them. */
-function pageText(xhtml: string): string {
-  const lines: string[] = ['']
+/** A piece of a page of the book: the place it starts from, and its paragraphs with an empty line between them. */
+type Piece = { anchor: string; text: string }
+
+/**
+ * A page of the book as text, cut at the places the table of contents points to.
+ *
+ * @param xhtml - the page
+ * @param anchors - the ids where a chapter starts
+ * @returns the pieces in order, the first from the top of the page
+ */
+function pageText(xhtml: string, anchors: Set<string>): Piece[] {
+  const pieces: { anchor: string; lines: string[] }[] = [{ anchor: '', lines: [''] }]
   let skipping = 0
   // The line that says which kind of page it is would be read as text.
-  for (const piece of xmlPieces(xhtml.replace(/<!DOCTYPE[^>[]*(?:\[[^\]]*\])?[^>]*>/i, ''))) {
+  for (const piece of xmlPieces(xhtml.replace(/<!DOCTYPE[^>[<]*(?:\[[^\]<]*\][^>[<]*)?>/i, ''))) {
+    const { lines } = pieces[pieces.length - 1]
     if (piece.kind === 'text') {
       if (!skipping) lines[lines.length - 1] += signed(piece.text).replace(/\s+/g, ' ')
       continue
     }
+    const id = piece.kind === 'open' ? (piece.attributes.id ?? piece.attributes.name ?? '') : ''
+    if (id && anchors.has(id)) pieces.push({ anchor: id, lines: [''] })
     const name = piece.name.toLowerCase()
     if (SKIPPED.has(name)) skipping = Math.max(0, skipping + (piece.kind === 'open' ? 1 : -1))
-    else if (BLOCKS.has(name) || name === 'br') lines.push('')
+    else if (BLOCKS.has(name) || name === 'br') pieces[pieces.length - 1].lines.push('')
   }
-  return lines
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join('\n\n')
+  return pieces.map(({ anchor, lines }) => ({
+    anchor,
+    text: lines
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n\n')
+  }))
 }
 
 /** The path of a file named by another, without what follows «#». */
@@ -117,56 +132,98 @@ function packageOf(opf: string, path: string) {
   return { ...about, pages, toc: all.find(({ nav }) => nav)?.path ?? all.find(({ ncx }) => ncx)?.path ?? '' }
 }
 
-/** The title of each page that starts a chapter, from the table of contents: `nav` of ePub 3 or `ncx` of ePub 2. */
-function titlesOf(toc: string, path: string): Map<string, string> {
-  const titles = new Map<string, string>()
+/** A line of the table of contents: where it points, and how deep it is under the others. */
+type TocLine = { page: string; anchor: string; title: string; depth: number }
+
+/**
+ * The table of contents: `nav` of ePub 3 or `ncx` of ePub 2. ! Only the contents: the same file may also list the
+ * numbers of the printed pages and the landmarks, which are not chapters.
+ */
+function tocOf(toc: string, path: string): TocLine[] {
+  const found: TocLine[] = []
+  let inside = 0
+  let depth = 0
   let label = ''
-  let target = ''
-  /** Keeps a title for its page: the first one, as those after it are parts of the chapter. */
-  const keep = () => {
+  let href: string | null = null
+  /** Keeps a line, once both its words and its place are known. */
+  const keep = (target: string) => {
     const title = oneLine(signed(label), EPUB_TITLES_MAX)
-    if (target && title && !titles.has(target)) titles.set(target, title)
+    const [, anchor = ''] = target.split('#')
+    if (title && target) found.push({ page: resolved(path, target), anchor, title, depth })
     label = ''
-    target = ''
   }
   for (const piece of xmlPieces(toc)) {
-    if (piece.kind === 'text') label += piece.text
-    else if (piece.kind === 'open' && (piece.name === 'navPoint' || piece.name === 'a')) {
+    if (piece.kind === 'text') {
+      if (inside) label += piece.text
+      continue
+    }
+    const opens = piece.kind === 'open'
+    if (piece.name === 'navMap') inside += opens ? 1 : -1
+    else if (piece.name === 'nav') {
+      const kind = opens ? (piece.attributes['epub:type'] ?? 'toc') : ''
+      inside = opens && /\btoc\b/.test(kind) ? 1 : 0
+    } else if (!inside) continue
+    else if (piece.name === 'navPoint' || piece.name === 'ol') depth += opens ? 1 : -1
+    else if (opens && piece.name === 'content') keep(piece.attributes.src ?? '')
+    else if (piece.name === 'a' && opens) {
       label = ''
-      target = piece.name === 'a' ? resolved(path, piece.attributes.href ?? '') : ''
-    } else if (piece.kind === 'open' && piece.name === 'content') {
-      target = resolved(path, piece.attributes.src ?? '')
-      keep()
-    } else if (piece.kind === 'close' && piece.name === 'a') keep()
+      href = piece.attributes.href ?? ''
+    } else if (piece.name === 'a' && href !== null) {
+      keep(href)
+      href = null
+    }
+    if (opens && piece.name === 'navLabel') label = ''
   }
-  return titles
+  return found
 }
 
-/** The number a title says: «Capitolo 3», «III», «3. Il faro»; or null. */
+/** Numbers of a chapter written in words. */
+const IN_WORDS = 'primo secondo terzo quarto quinto sesto settimo ottavo nono decimo'.split(' ')
+
+/**
+ * The number a title says: «Capitolo 3», «Capitolo terzo», «III», «3. Il faro»; or null. ! «Il faro» is not 49: without
+ * the word «capitolo» a number stands alone or before a sign, and a Roman one is in capitals.
+ */
 function numberIn(title: string): number | null {
-  const [, figures, letters] =
-    /^(?:(?:capitolo|chapter|cap\.)\s+)?(?:(\d{1,3})|([ivxlc]{1,7}))(?=$|[\s.:–—-])/i.exec(title.trim()) ?? []
-  if (figures) return Number(figures)
-  if (!letters) return null
-  const values = [...letters.toLowerCase()].map((letter) => ROMAN[letter])
+  const [, word, rest = ''] = /^(?:(capitolo|chapter|cap\.)\s+)?(.*)$/i.exec(title.trim()) ?? []
+  const [, found] = (word ? /^([\p{L}\d]+)/u : /^(\d{1,3}|[IVXLC]{1,7})(?=$|\s*[.:)–—-])/).exec(rest) ?? []
+  if (!found) return null
+  if (/^\d{1,3}$/.test(found)) return Number(found)
+  const named = IN_WORDS.indexOf(found.toLowerCase())
+  if (named >= 0) return named + 1
+  if (!/^[ivxlc]{1,7}$/i.test(found)) return null
+  const values = [...found.toLowerCase()].map((letter) => ROMAN[letter])
   return values.reduce((sum, value, index) => sum + (value < (values[index + 1] ?? 0) ? -value : value), 0)
 }
 
 /**
- * The numbers of the chapters. When the book numbers its own, those are kept, and what comes before the first one
- * (a preface) has none; otherwise they are counted.
+ * The lines of the contents that start a chapter: those of the first level that numbers them, with what is above it
+ * (parts, a preface); without numbers, the first level that has more than two. What is below is inside a chapter.
+ */
+function chapterLines(lines: TocLine[]): TocLine[] {
+  const depths = [...new Set(lines.map(({ depth }) => depth))].sort((a, b) => a - b)
+  const at = (depth: number) => lines.filter((line) => line.depth === depth)
+  const chosen =
+    depths.find((depth) => at(depth).filter(({ title }) => numberIn(title) !== null).length > 1) ??
+    depths.find((depth) => at(depth).length > 2) ??
+    depths[0]
+  return lines.filter(({ depth }) => depth <= chosen)
+}
+
+/**
+ * The numbers of the chapters. When the book numbers its own, one after the other, those are kept: what comes before
+ * or between them (a preface, the title of a part) has none, and what comes after goes on counting, or it would be
+ * cited as the last chapter. Otherwise the chapters with a title are counted.
  */
 function numbersOf(titles: string[]): (number | null)[] {
   const own = titles.map(numberIn)
   const said = own.filter((number) => number !== null)
-  const rising = said.every((number, index) => index === 0 || number > said[index - 1])
-  if (said.length < 2 || !rising || said.length < titles.length / 2) return titles.map((_, index) => index + 1)
-  let last: number | null = null
-  return own.map((number) => {
-    // An afterword goes on counting: under the last chapter it would be cited as part of it.
-    last = number ?? (last === null ? null : last + 1)
-    return last
-  })
+  if (said.length > 1 && said.every((number, index) => index === 0 || number === said[index - 1] + 1)) {
+    const end = own.lastIndexOf(said[said.length - 1])
+    return own.map((number, index) => number ?? (index > end ? said[said.length - 1] + index - end : null))
+  }
+  let count = 0
+  return titles.map((title) => (title ? (count += 1) : null))
 }
 
 /**
@@ -187,19 +244,38 @@ export async function epubText(read: ZipReader): Promise<string> {
   const path = root?.kind === 'open' ? (root.attributes['full-path'] ?? '') : ''
   const book = packageOf(await read(path), path)
   if (!book.pages.length) throw new Error('Not a book')
-  const titles = titlesOf(await read(book.toc), book.toc)
+  const lines = chapterLines(tocOf(await read(book.toc), book.toc))
 
   const chapters: { title: string; text: string }[] = []
-  for (const page of book.pages) {
+  let length = 0
+  // The title of a page with only a picture waits for the words after it.
+  let waiting: string | undefined
+  for (const page of new Set(book.pages)) {
     // ! The page with the table of contents is a list of titles: read as a chapter it would find everything.
     if (page === book.toc) continue
+    // ! A book made on purpose can unpack into gigabytes: what would not be kept is not read.
+    if (length > PROJECT_DOCUMENT_CHARS) break
     const xhtml = await read(page)
-    const text = pageText(xhtml)
-    if (!text) continue
-    const title = titles.size ? titles.get(page) : /<h[1-3][\s>]/i.test(xhtml) ? text.split('\n')[0] : undefined
-    const last = chapters[chapters.length - 1]
-    if (title !== undefined || !last) chapters.push({ title: title ?? '', text })
-    else last.text += `\n\n${text}`
+    const here = new Map<string, string>()
+    for (const { page: of, anchor, title } of lines) if (of === page && !here.has(anchor)) here.set(anchor, title)
+    const pieces = pageText(xhtml, new Set([...here.keys()].filter(Boolean)))
+    // A place that is not in the page means the page itself.
+    const lost = [...here].find(([anchor]) => anchor && !pieces.some((piece) => piece.anchor === anchor))
+    if (lost && !here.has('')) here.set('', lost[1])
+    for (const { anchor, text } of pieces) {
+      const heading = !lines.length && /<h[1-3][\s>]/i.test(xhtml) ? text.split('\n')[0] : undefined
+      const title = here.get(anchor) ?? heading
+      if (!text) {
+        waiting = title ?? waiting
+        continue
+      }
+      const named = title ?? waiting
+      waiting = undefined
+      length += text.length
+      const last = chapters[chapters.length - 1]
+      if (named !== undefined || !last) chapters.push({ title: named ?? '', text })
+      else last.text += `\n\n${text}`
+    }
   }
   const numbers = numbersOf(chapters.map(({ title }) => title))
   const list = chapters.flatMap(({ title }, index) => (numbers[index] && title ? [`${numbers[index]}) ${title}`] : []))

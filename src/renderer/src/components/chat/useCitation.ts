@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLatest } from '../../app/useLatest'
 import { attachmentsOf } from '../../../../shared/attachments'
-import { documentAtPage, pdfAtPage } from '../../../../shared/documentCitations'
+import { documentAtPage, isBook, pdfAtPage } from '../../../../shared/documentCitations'
 import type { UiMessage } from '../../../../shared/types'
 import type { AttachmentPlace } from '../viewer/DocumentViewer'
 import { useOpenChat } from './conversation'
@@ -21,15 +21,13 @@ export type CitedPlace =
  * @param end - where the answer is, or -1 when it is not found
  * @returns the PDFs, those of the latest message first
  */
-function attachedPdfs(messages: UiMessage[], end: number): Omit<AttachmentPlace, 'page'>[] {
+function citable(messages: UiMessage[], end: number): Omit<AttachmentPlace, 'page'>[] {
   return messages
     .slice(0, end < 0 ? messages.length : end + 1)
     .reverse()
     .filter((message) => message.role === 'user')
     .flatMap((message) => attachmentsOf(message).map((doc, index) => ({ messageId: message.id, index, doc })))
-    .filter(
-      ({ doc }) => /\.epub$/i.test(doc.nome) || (window.lume.originals && doc.originalPath && /\.pdf$/i.test(doc.nome))
-    )
+    .filter(({ doc }) => isBook(doc.nome) || (window.lume.originals && doc.originalPath && /\.pdf$/i.test(doc.nome)))
 }
 
 /**
@@ -44,24 +42,26 @@ export function useCitation(messageId: string) {
   const [opened, setOpened] = useState<CitedPlace | null>(null)
   const messages = conversation?.messages
   const end = messages ? messages.findIndex((message) => message.id === messageId) : -1
-  const pdfs = messages ? attachedPdfs(messages, end) : []
+  const attached = messages ? citable(messages, end) : []
   const traces = end >= 0 ? messages?.[end].traces : undefined
   const projectId = window.lume.projectDocs ? conversation?.quadernoId : undefined
   const searched = Boolean(projectId && traces?.some((trace) => trace.pages?.length))
 
-  /** Opens the project document that holds the page, or else the PDF of the chat. */
-  const open = (page: number) => {
-    const name = projectId ? documentAtPage(traces, page) : null
+  /** Opens the project document that holds the page or chapter, or else the file of the chat. */
+  const open = (page: number, chapter: boolean) => {
+    const name = projectId ? documentAtPage(traces, page, chapter) : null
+    // ! A chapter is only in a book, and a page only in a PDF: with both attached, each opens its own.
+    const files = attached.filter(({ doc }) => isBook(doc.nome) === chapter)
     if (projectId && name) setOpened({ kind: 'project', place: { projectId, name, page } })
-    else if (pdfs.length) {
-      const texts = pdfs.map(({ doc }) => ({ name: doc.nome, text: doc.testo }))
-      const pdf = pdfs[pdfAtPage(texts, page, messages?.[end]?.content ?? '')]
-      setOpened({ kind: 'attachment', place: { ...pdf, page } })
+    else if (files.length) {
+      const texts = files.map(({ doc }) => ({ name: doc.nome, text: doc.testo }))
+      const file = files[pdfAtPage(texts, page, messages?.[end]?.content ?? '')]
+      setOpened({ kind: 'attachment', place: { ...file, page } })
     }
   }
   // ! Always the same function: a new one at every render draws the answer again from nothing, and what is being
   // written in a card of it (a contact to correct) would be lost.
   const latest = useLatest(open)
-  const stable = useCallback((page: number) => latest.current(page), [latest])
-  return { open: pdfs.length || searched ? stable : null, opened, close: () => setOpened(null) }
+  const stable = useCallback((page: number, chapter: boolean) => latest.current(page, chapter), [latest])
+  return { open: attached.length || searched ? stable : null, opened, close: () => setOpened(null) }
 }

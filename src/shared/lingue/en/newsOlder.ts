@@ -1,0 +1,164 @@
+// The news of the releases up to 2.8, newest first: whoever updates from an old version may still see some.
+import type { NewsEdition } from '../../whatsNew'
+
+export const newsOlder: NewsEdition[] = [
+  {
+    v: '2.8.0',
+    lines: [
+      {
+        icon: 'cloud',
+        text: 'With Web on the model checks the weather, ECB exchange rates and Wikipedia instead of guessing.'
+      },
+      { icon: 'steps', text: 'Small models pick tools better: each one has an example to copy.' },
+      { icon: 'quick', text: 'After two errors in a row, “Try again with” a smaller model.' },
+      { icon: 'search', text: 'In Settings › Model you see how much memory the model takes, and free it.' }
+    ]
+  },
+  {
+    v: '2.7.0',
+    lines: [
+      { icon: 'steps', text: 'The model picks one of your procedures by itself when the request matches it.' },
+      { icon: 'search', text: 'Ask “what did we decide about…?”: it searches your past chats.' },
+      { icon: 'scan', text: 'With a model that cannot see photos, Fioca reads their text and passes it on.' },
+      { icon: 'quick', text: 'Long chats summarise themselves, and models say whether they fit in memory.' }
+    ]
+  },
+  {
+    v: '2.5.0',
+    lines: [
+      { icon: 'search', text: 'Buttons with only an icon say what they do: hover them.' },
+      { icon: 'steps', text: 'Chips, buttons and fields are all one size, with text that is easier to read.' },
+      { icon: 'quick', text: 'Sheets and windows by keyboard: Tab stays inside, Esc closes every one.' }
+    ]
+  },
+  {
+    v: '2.4.0',
+    lines: [
+      { icon: 'search', text: 'Photos and PDFs open full window, with zoom. Other files show in their folder.' },
+      {
+        icon: 'steps',
+        text: 'Two new themes, Paper and High contrast, and a sound when a reply is done, in Settings › Appearance.'
+      },
+      { icon: 'quick', text: 'Add a chat here, tables as CSV, and Python programs no longer read your documents.' },
+      {
+        icon: 'share',
+        text: 'Less in the way: First tries can be taken off and ready-made automations open when you ask.'
+      }
+    ]
+  },
+  {
+    v: '2.3.0',
+    lines: [
+      { icon: 'search', text: '“Compare” two attached documents, and “Reading mode” for long answers.' },
+      { icon: 'steps', text: 'Shorter menus: “More” in groups, “Rewrite”, and an “Appearance” tab in Settings.' },
+      { icon: 'quick', text: 'Reminders that repeat, and the Telegram bot reads photos and files.' },
+      { icon: 'share', text: 'Before every new version Fioca copies your chats: put them back from Settings › Data.' }
+    ]
+  },
+  {
+    v: '2.2.0',
+    lines: [
+      {
+        icon: 'steps',
+        text: 'In “More”, “Continue from here” opens a new chat that starts from the summary of a long one.'
+      },
+      { icon: 'quick', text: 'Projects can be dragged, renamed and deleted together with their chats.' },
+      {
+        icon: 'search',
+        text: 'An easy-to-read typeface, “Free up space” and “Rebuild the search index” in Settings.'
+      }
+    ]
+  },
+  {
+    v: '2.1.0',
+    lines: [
+      { icon: 'steps', text: 'When an answer goes wrong, a card says what happened and what you can do.' },
+      { icon: 'search', text: 'In “More”, “What I decided so far” gathers the chat’s decisions and things to do.' },
+      { icon: 'quick', text: 'Every chat keeps its own draft, and Fioca can lock with Touch ID.' },
+      { icon: 'share', text: 'In Settings › Data, “Export my data” writes a folder that opens without Fioca.' }
+    ]
+  },
+  {
+    v: '2.0.0',
+    lines: [
+      {
+        icon: 'search',
+        text: 'You can encrypt your chats and copies: the key stays in the Keychain, twelve words bring it elsewhere.'
+      },
+      {
+        icon: 'steps',
+        text: 'The Coding mode works on a repository of yours: it reads, writes and runs commands, always after your yes.'
+      },
+      { icon: 'quick', text: 'Branches and worktrees change from the bar at the top, and every step can be undone.' }
+    ]
+  },
+  {
+    v: '1.69.0',
+    lines: [
+      { icon: 'thumbs', text: 'Bookmark a message and find it again from ⌘K by typing “bookmarks”.' },
+      {
+        icon: 'steps',
+        text: 'After a “Redo”, the two-column icon puts the versions side by side and lets you keep the one you like.'
+      },
+      { icon: 'bell', text: 'Three more ready-made automations, and a History of the latest runs.' },
+      { icon: 'shortcuts', text: 'Press “?” to see the keyboard shortcuts.' }
+    ]
+  },
+  {
+    v: '1.68.0',
+    lines: [
+      {
+        icon: 'quick',
+        text: 'The ghost next to “New chat” opens a temporary chat: it is not saved and goes when you leave.'
+      },
+      { icon: 'steps', text: 'Deleted chats stay 7 days in the Bin, at the foot of the sidebar.' },
+      { icon: 'search', text: 'The lock at the top of the chat says what stays on the computer and what leaves.' },
+      { icon: 'bell', text: 'An automation can notify you only when the answer has changed.' }
+    ]
+  },
+  {
+    v: '1.67.0',
+    lines: [
+      {
+        icon: 'quick',
+        text: 'You can write to Fioca from Telegram: switch it on in Settings and only the ids you choose get an answer.'
+      },
+      { icon: 'steps', text: 'An automation’s notebook is now written even with a small model.' }
+    ]
+  },
+  {
+    v: '1.66.0',
+    lines: [
+      { icon: 'steps', text: 'A text to revise opens in a panel beside the chat: you accept or reject each change.' },
+      { icon: 'share', text: 'The model can propose changes to files you name: you apply them, and you can undo.' },
+      { icon: 'keyboard', text: 'For an exact calculation it proposes a small Python program: you run it.' },
+      { icon: 'quick', text: 'The waves button records a meeting and transcribes it on the Mac.' }
+    ]
+  },
+  {
+    v: '1.64.0',
+    lines: [
+      { icon: 'shortcuts', text: 'There is a light theme: Settings › General › Theme, also “Like the system”.' },
+      { icon: 'keyboard', text: 'Pick the text size, different on the phone and on the Mac.' },
+      { icon: 'steps', text: 'A switch turns animations off.' }
+    ]
+  },
+  {
+    v: '1.63.0',
+    lines: [
+      { icon: 'share', text: 'From the Mac, take a photo or a scan with your iPhone: “+” › “From iPhone”.' },
+      { icon: 'search', text: 'Chats have a coloured label, and search also looks inside attached documents.' },
+      { icon: 'timer', text: 'Timers go up to 7 days: “remind me tomorrow”.' },
+      { icon: 'share', text: 'Export a single answer to Word or PDF, and tables stay tables.' }
+    ]
+  },
+  {
+    v: '1.62.0',
+    lines: [
+      { icon: 'keyboard', text: 'Drop a voice memo and Fioca writes down its words on the Mac, with no internet.' },
+      { icon: 'search', text: 'Search also finds by meaning and understands “modello:”, “dopo:” and “prima:”.' },
+      { icon: 'share', text: 'Export the chat to Word too.' },
+      { icon: 'steps', text: 'A procedure can keep a notebook as well.' }
+    ]
+  }
+]

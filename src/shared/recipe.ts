@@ -65,7 +65,7 @@ const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '
 /** A number as recipes write it: 320, 1,2, 1.200, 1/2, ½, «1 e 1/2», «1 ½». Not the «00» of the flour. */
 const ONE = String.raw`(?:\d+\s*(?:e|and)?\s*(?:\d\/\d|[½¼¾⅓⅔])|\d\/\d|[½¼¾⅓⅔]|(?!0\d)\d+(?:[.,]\d+)?)`
 /** Weights and volumes, and the measures of a kitchen. */
-const WEIGHED = String.raw`(?:kg|g|gr|grammi|mg|l|litr[oi]|ml|cl|dl|oz|lb|grams?)`
+const WEIGHED = String.raw`(?:kg|chil[oi]|ett[oi]|g|gr|grammi|mg|l|litr[oi]|ml|cl|dl|oz|lb|grams?)`
 const SPOONED = String.raw`(?:cucchiai(?:o|ni|no)?|bicchier[ei]|tazz[ae]|tazzin[ae]|spicchi(?:o)?|foglie|foglia|fett[ae]|mazzett[oi]|ramett[oi]|pizzic(?:o|hi)|bustin[ae]|lattin[ae]|barattol[oi]|confezion[ei]|panett[oi]|nocc[ei]|tuorl[oi]|album[ei]|costa|coste|gambo|gambi|tablespoons?|teaspoons?|tbsp|tsp|cups?|cloves?|slices?|pinch(?:es)?|cans?|sprigs?|handfuls?)`
 /**
  * An amount: a number or a span of two, with its measure when it has one, and «e mezzo» after it. Not a percentage,
@@ -108,7 +108,7 @@ function valueOf(text: string): number {
 
 /** A weight or a volume that a scale can show. */
 function weighed(value: number, unit: string, language: string): string {
-  const large = /^(?:kg|l|litr|lb)/i.test(unit)
+  const large = /^(?:kg|chil|l|litr|lb)/i.test(unit)
   const step = large ? 0.05 : value >= 50 ? 5 : value >= 10 ? 1 : 0.5
   const rounded = Math.max(step, Math.round(value / step) * step)
   return rounded.toLocaleString(language, { maximumFractionDigits: 2, useGrouping: false })
@@ -179,6 +179,10 @@ export function ingredientFor(written: string, times: number, language: string):
 /** Weights and volumes in one unit each, so that «1 kg» and «200 g» add up. */
 const BASE_UNITS: Record<string, [string, number]> = {
   kg: ['g', 1000],
+  chilo: ['g', 1000],
+  chili: ['g', 1000],
+  etto: ['g', 100],
+  etti: ['g', 100],
   g: ['g', 1],
   gr: ['g', 1],
   grammi: ['g', 1],
@@ -193,6 +197,17 @@ const BASE_UNITS: Record<string, [string, number]> = {
   ml: ['ml', 1]
 }
 
+/** The measures of a kitchen, one and more than one. */
+const MEASURES = (
+  'cucchiaio/cucchiai cucchiaino/cucchiaini bicchiere/bicchieri tazza/tazze tazzina/tazzine spicchio/spicchi ' +
+  'foglia/foglie fetta/fette mazzetto/mazzetti rametto/rametti pizzico/pizzichi bustina/bustine lattina/lattine ' +
+  'barattolo/barattoli confezione/confezioni panetto/panetti noce/noci tuorlo/tuorli albume/albumi costa/coste ' +
+  'gambo/gambi tablespoon/tablespoons teaspoon/teaspoons cup/cups clove/cloves slice/slices pinch/pinches can/cans ' +
+  'sprig/sprigs handful/handfuls'
+)
+  .split(' ')
+  .map((pair) => pair.split('/'))
+
 /** Something to buy: how much, in what, and its name. `value` is null when no amount is written. */
 export type Measured = { value: number | null; unit: string; name: string }
 
@@ -201,18 +216,23 @@ export type Measured = { value: number | null; unit: string; name: string }
  *
  * @param written - the ingredient as written
  * @param times - how many times it is made
- * @returns its amount in grams, millilitres, a kitchen measure or pieces (an empty unit); no value for «q.b.», and
- * for a line with more than one amount, which stays whole in the name
- * @example measuredFor('1 kg di patate', 0.5) // { value: 500, unit: 'g', name: 'patate' }
+ * @param language - `it` or `en`, for the decimals of a line that stays whole
+ * @returns its amount in grams, millilitres, a kitchen measure in the singular or pieces (an empty unit); no value for
+ * «q.b.», and for a line with more than one amount, which stays whole in the name
+ * @example measuredFor('1 kg di patate', 0.5, 'it') // { value: 500, unit: 'g', name: 'patate' }
  */
-export function measuredFor(written: string, times: number): Measured {
+export function measuredFor(written: string, times: number, language: string): Measured {
   const { amount, name } = ingredientFor(written, 1, 'en')
   const [found, more] = amountsIn(amount)
-  if (!found || more) return { value: null, unit: '', name }
+  // «2 uova e 1 tuorlo»: the amounts are in the name, made as many times.
+  if (!found || more)
+    return { value: null, unit: '', name: amount ? name : ingredientFor(written, times, language).name }
   const [, first, last, unit = '', half] = found
   // Of «2-3 cloves» the larger: better one more than one short.
   const value = (valueOf(last ?? first) + (half ? 0.5 : 0)) * times
-  const [base, by] = BASE_UNITS[unit.toLowerCase()] ?? [unit.toLowerCase(), 1]
+  const small = unit.toLowerCase()
+  const one = MEASURES.find((forms) => forms.includes(small))?.[0] ?? small
+  const [base, by] = BASE_UNITS[small] ?? [one, 1]
   return { value: value * by, unit: base, name }
 }
 
@@ -225,7 +245,10 @@ export function measuredFor(written: string, times: number): Measured {
  * @returns for example «1,2 kg», «3», «2 cucchiai»
  */
 export function amountText(value: number, unit: string, language: string): string {
-  if (unit !== 'g' && unit !== 'ml') return `${counted(value)}${unit ? ` ${unit}` : ''}`
+  if (unit !== 'g' && unit !== 'ml') {
+    const forms = MEASURES.find(([one]) => one === unit) ?? [unit, unit]
+    return `${counted(value)}${unit ? ` ${forms[value > 1 ? 1 : 0]}` : ''}`
+  }
   if (value >= 1000) return `${weighed(value / 1000, 'kg', language)} ${unit === 'g' ? 'kg' : 'l'}`
   return `${weighed(value, unit, language)} ${unit}`
 }

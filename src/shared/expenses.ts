@@ -28,7 +28,7 @@ export function readAmount(value: unknown): number | null {
   const text = boundedText(value, 40).replace(/[€\s]/g, '')
   // With both signs the last one is the decimal: «1.234,56» and «1,234.56». «1,200» has no such decimals: thousands.
   // A comma alone means Italian decimals; without one, a dot before exactly three digits is thousands («1.234»).
-  const english = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)
+  const english = /^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text)
   const plain = english
     ? text.replace(/,/g, '')
     : text.includes(',')

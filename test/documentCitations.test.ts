@@ -106,3 +106,17 @@ test('the name of a PDF counts only as a whole word', () => {
     1
   )
 })
+
+test('a chapter is looked for in a book, and a page in a PDF', () => {
+  const steps = [
+    {
+      pages: [
+        { document: 'Polizza.pdf', page: 3 },
+        { document: 'Faro.epub', page: 3 }
+      ]
+    }
+  ]
+  assert.equal(documentAtPage(steps, 3, true), 'Faro.epub')
+  assert.equal(documentAtPage(steps, 3), 'Polizza.pdf')
+  assert.equal(documentAtPage([{ pages: [{ document: 'Polizza.pdf', page: 3 }] }], 3, true), null)
+})
