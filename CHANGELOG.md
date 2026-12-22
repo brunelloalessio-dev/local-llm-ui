@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.34.0 — 2026-12-22
 
 - **Stampa:** ricette, liste, fogli e risposte si stampano su una pagina fatta per la carta, bianca e senza tasti.
 - **Liste che si riusano:** **Rimetti tutto da fare** toglie tutte le spunte in un colpo, anche dal telefono: per la valigia, le pulizie, la spesa fissa.
