@@ -59,6 +59,15 @@ test.use({
     },
     chats: [
       { id: 'pane', title: 'Ricetta del pane', question: 'Come si fa il lievito madre?', daysAgo: 1 },
+      {
+        id: 'schema',
+        title: 'Schema',
+        question: 'Fammi uno schema del pane',
+        daysAgo: 0,
+        answer: {
+          content: '```mermaid\nflowchart LR\n  A[Impasto] --> B{Lievita?}\n  B -->|sì| C[Forno]\n  B -->|no| A\n```'
+        }
+      },
       { id: 'viaggio', title: 'Viaggio a Lisbona', question: 'Cosa vedere in tre giorni?', daysAgo: 4 },
       {
         id: 'dentista',

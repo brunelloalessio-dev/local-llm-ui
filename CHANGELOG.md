@@ -11,7 +11,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Chat lunghe:** se il modello ha ritrovato solo messaggi di quella stessa chat, il riassunto automatico continua a funzionare. Resta fermo se ha letto altre chat.
 - **Modelli piccoli:** una tabella di spese, un contatto o un'altra scheda scritta dal modello come chiamata non compare più come testo in codice.
 - **LM Studio e Jan, provati davvero:** Fioca non propone più come modello di chat quello che i due programmi usano solo per cercare, e se il contesto del modello è troppo piccolo dice di alzarlo nel programma giusto.
-- **Tema chiaro:** le diapositive di una presentazione restano bianche come nel file, e «Apri in Mail» si legge anche sul telefono. I numeri dei grafici a barre non sembrano più barrati.
+- **Tema chiaro:** i diagrammi sono chiari anche loro, con le frecce che si vedono; le diapositive di una presentazione restano bianche come nel file, e «Apri in Mail» si legge anche sul telefono. I numeri dei grafici a barre non sembrano più barrati.
 - **Raccolta:** la stessa tabella della stessa chat non si tiene più due volte.
 - **VoiceOver sul telefono:** la riga dello stato in fondo al menu dice il suo nome.
 

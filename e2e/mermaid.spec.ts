@@ -9,6 +9,15 @@ test('a mermaid block becomes a diagram, with the code behind a button', async (
   await box.press('Enter')
   await expect(window.getByText('diagramma', { exact: true })).toBeVisible({ timeout: 20_000 })
   await expect(window.locator('.markdown svg')).toBeVisible()
+  // The colours follow the page, also when the theme changes with the diagram on the screen.
+  const boxColour = () =>
+    window
+      .locator('.markdown svg .node rect')
+      .first()
+      .evaluate((box) => Number(/\d+/.exec(getComputedStyle(box).fill)?.[0]))
+  expect(await boxColour()).toBeLessThan(80)
+  await window.evaluate(() => document.documentElement.classList.add('light'))
+  await expect.poll(boxColour).toBeGreaterThan(200)
   await window.getByRole('button', { name: 'codice', exact: true }).click()
   await expect(window.getByText('flowchart LR')).toBeVisible()
 })

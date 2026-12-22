@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
+import { useLightPage } from '../../lightPage'
 import { CodeBlock } from './CodeBlock'
 
 /** The library is heavy: it is loaded the first time an answer has a diagram, not at start. */
 let loading: Promise<typeof import('mermaid').default> | null = null
+let counter = 0
 
 /**
- * Loads Mermaid once and sets it up.
+ * Draws a diagram, loading Mermaid the first time.
  *
  * ! `securityLevel: 'strict'` makes Mermaid clean the drawing: the result goes into the page as HTML.
  *
- * @returns the library, ready to draw
+ * @param code the Mermaid source
+ * @param light the page is light: the dark colours would leave arrows nobody can see
+ * @returns the drawing, or null when the source is not a diagram
  */
-function loadMermaid(): Promise<typeof import('mermaid').default> {
-  loading ??= import('mermaid').then((module) => {
-    module.default.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark' })
-    return module.default
-  })
-  return loading
+async function draw(code: string, light: boolean): Promise<string | null> {
+  const mermaid = await (loading ??= import('mermaid').then((module) => module.default))
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: light ? 'neutral' : 'dark' })
+  if (!(await mermaid.parse(code, { suppressErrors: true }))) return null
+  counter += 1
+  return (await mermaid.render(`diagram-${counter}`, code)).svg
 }
-
-let counter = 0
 
 /**
  * A diagram written in Mermaid, drawn as a picture. The source stays one tap away, and is shown
@@ -31,18 +33,13 @@ let counter = 0
  */
 export function MermaidBlock({ code }: { code: string }) {
   const labels = useLanguage().testi.chat
+  const light = useLightPage()
   const [drawing, setDrawing] = useState<{ source: string; svg: string | null } | null>(null)
   const [showSource, setShowSource] = useState(false)
 
   useEffect(() => {
     let current = true
-    void loadMermaid()
-      .then(async (mermaid) => {
-        const valid = await mermaid.parse(code, { suppressErrors: true })
-        if (!valid) return null
-        counter += 1
-        return (await mermaid.render(`diagram-${counter}`, code)).svg
-      })
+    void draw(code, light)
       .catch(() => null)
       .then((svg) => {
         if (current) setDrawing({ source: code, svg })
@@ -50,7 +47,7 @@ export function MermaidBlock({ code }: { code: string }) {
     return () => {
       current = false
     }
-  }, [code])
+  }, [code, light])
 
   const ready = drawing?.source === code ? drawing : null
   if (ready && !ready.svg) return <CodeBlock code={code} lang="mermaid" />

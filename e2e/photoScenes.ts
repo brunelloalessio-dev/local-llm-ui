@@ -95,9 +95,33 @@ export const WINDOW_SCENES: Scene[] = [
       await page.getByRole('dialog').waitFor()
     }
   },
+  {
+    name: 'impostazioni-cerca',
+    open: async (page) => {
+      await settings(page)
+      await page.getByPlaceholder('Cerca nelle impostazioni').fill('cifratura')
+    }
+  },
+  {
+    name: 'istruzioni',
+    open: (page) => page.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  },
+  {
+    name: 'settimana',
+    open: (page) => page.getByRole('button', { name: 'Questa settimana' }).click()
+  },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
   { name: 'evento', open: chat('Dentista') },
-  { name: 'eventi', open: chat('Agenda della settimana') }
+  { name: 'eventi', open: chat('Agenda della settimana') },
+  {
+    name: 'mermaid',
+    open: async (page) => {
+      await chat('Schema')(page)
+      await page.locator('.markdown svg').first().waitFor()
+    }
+  },
+  // The tab is remembered: nothing after this one.
+  { name: 'coding', open: (page) => page.getByRole('tab', { name: 'Coding' }).click() }
 ]
 
 /** On the phone page, at 390 px. */
