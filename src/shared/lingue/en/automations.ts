@@ -27,7 +27,7 @@ export const automations: Testi['automations'] = {
   cardOpened: 'Opened in Automations to change it.',
   title: 'Automations',
   subtitle: 'They run while the computer is on and Fioca is open.',
-  none: 'No automations yet. Write in a chat «every morning at 8 sum up the news» or use «Light a new one».',
+  none: 'No automations yet. Write in a chat “every morning at 8 sum up the news” or use “Light a new one”.',
   readOnlyNote: 'To change them from here, turn on the access code in the computer’s Settings.',
   lightNew: 'Light a new one',
   pauseAsk: 'Away for a while?',
@@ -51,7 +51,7 @@ export const automations: Testi['automations'] = {
   alertAlways: 'Always',
   alertChanged: 'Only if it changes',
   alertHelp:
-    'With «Only if it changes» the notification comes only if the answer differs from the last run’s. The chat is still written.',
+    'With “Only if it changes” the notification comes only if the answer differs from the last run’s. The chat is still written.',
   folder: 'Folder to watch',
   folderHelp:
     'At every run it reads the new files of this folder. It stays on this computer: it does not run with an online model.',

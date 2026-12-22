@@ -23,6 +23,6 @@ export const code: Testi['code'] = {
   failed: (code) => `Finished with an error (code ${code ?? '?'}).`,
   settings: {
     title: 'Programs proposed by the model',
-    text: 'The model may propose a small Python or JavaScript program for an exact calculation. You see it and start it with «Run»: it never starts by itself. Python on the Mac uses no network and writes nowhere but a temporary folder; on Windows it only has the temporary folder and a time limit. JavaScript runs inside Fioca, with no network and no files, on every computer. Only with a model that stays on the computer, and only from the window.'
+    text: 'The model may propose a small Python or JavaScript program for an exact calculation. You see it and start it with “Run”: it never starts by itself. Python on the Mac uses no network and writes nowhere but a temporary folder; on Windows it only has the temporary folder and a time limit. JavaScript runs inside Fioca, with no network and no files, on every computer. Only with a model that stays on the computer, and only from the window.'
   }
 }

@@ -26,7 +26,7 @@ export function SlideGrid({
         <li key={index}>
           <button
             type="button"
-            className={`block w-full rounded-md ${picked === index ? 'ring-2 ring-cream' : ''}`}
+            className={`block w-full rounded-md ${picked === index ? 'ring-2 ring-accent' : ''}`}
             aria-pressed={picked === index}
             onClick={() => onPick(index)}
           >

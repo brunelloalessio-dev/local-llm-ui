@@ -78,7 +78,7 @@ export const calendar: Testi['calendar'] = {
     },
     calendarLabel: 'Calendar',
     listLabel: 'List',
-    addedTo: (name: string) => `In «${name}».`,
+    addedTo: (name: string) => `In “${name}”.`,
     alert: {
       label: 'Alert',
       none: 'No alert',

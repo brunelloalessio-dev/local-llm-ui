@@ -31,7 +31,7 @@ export const prompts: Testi['prompts'] = {
     { id: 'new', name: 'new', hint: 'Opens a new chat' },
     { id: 'web', name: 'web', hint: 'Turns Web search on or off for this chat' },
     { id: 'think', name: 'think', hint: 'Turns reasoning on or off for this chat' },
-    { id: 'plan', name: 'plan', hint: 'Turns «Plan» on or off: a plan first, then your Go' },
+    { id: 'plan', name: 'plan', hint: 'Turns “Plan” on or off: a plan first, then your Go' },
     { id: 'compact', name: 'summarise-chat', hint: 'Summarises the chat to free up context' },
     { id: 'model', name: 'model', hint: 'Changes the model of this chat: /model and the name' }
   ] as CommandText[],

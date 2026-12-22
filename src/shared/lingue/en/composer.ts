@@ -93,7 +93,7 @@ export const casella: Testi['casella'] = {
   interrompi: 'Stop',
   invia: 'Send',
   restaQui: 'Stays on this computer',
-  loadingModel: (model: string) => `Loading «${model}»…`,
+  loadingModel: (model: string) => `Loading “${model}”…`,
   restaACasa: 'Stays on your home computer',
   /**
    * Says the questions leave the computer.

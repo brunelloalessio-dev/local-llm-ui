@@ -165,7 +165,7 @@ export const chat: typeof model = {
     close: 'Close',
     keep: 'Keep',
     waiting: 'Waiting for the chat to finish answering.',
-    note: 'It stays only here: closing it throws it away and the chat is unchanged. «Keep» makes it a chat.'
+    note: 'It stays only here: closing it throws it away and the chat is unchanged. “Keep” makes it a chat.'
   },
   besidePanel: {
     region: (title) => `Chat to the side: ${title}`,
@@ -208,10 +208,10 @@ export const chat: typeof model = {
   expensesSheetName: 'Expenses',
   table: 'Table',
   csv: 'CSV',
-  qrWifi: (name) => `Wi-Fi «${name}»`,
+  qrWifi: (name) => `Wi-Fi “${name}”`,
   qrLabel: (what) => `QR code: ${what}`,
   guide: {
-    title: (name) => (name ? `Guide on «${name}»` : 'Guide on the window'),
+    title: (name) => (name ? `Guide on “${name}”` : 'Guide on the window'),
     step: (step) => `step ${step}`,
     button: 'Done, what now?',
     over: 'I’m done',

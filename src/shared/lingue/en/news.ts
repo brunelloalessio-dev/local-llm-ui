@@ -10,11 +10,11 @@ export const news: Testi['news'] = {
         { icon: 'share', text: 'Sign a PDF by drawing your signature on the page, and turn photos into a PDF.' },
         {
           icon: 'steps',
-          text: 'Collection: «Keep» holds on to sheets, tables and charts. The sheet has IF, VLOOKUP, dates and ⌘Z.'
+          text: 'Collection: “Keep” holds on to sheets, tables and charts. The sheet has IF, VLOOKUP, dates and ⌘Z.'
         },
         {
           icon: 'scan',
-          text: 'Mark a point on a photo, or cover something private; and «Done, what now?» guides you step by step.'
+          text: 'Mark a point on a photo, or cover something private; and “Done, what now?” guides you step by step.'
         },
         {
           icon: 'quick',
@@ -107,7 +107,7 @@ export const news: Testi['news'] = {
     {
       v: '2.21.0',
       lines: [
-        { icon: 'steps', text: '«Rifai» on a selected passage rewrites it inside the answer, with «Annulla».' },
+        { icon: 'steps', text: '“Rifai” on a selected passage rewrites it inside the answer, with “Annulla”.' },
         {
           icon: 'quick',
           text: 'Questions with buttons when something is missing; checklists from the phone too.'
@@ -125,10 +125,10 @@ export const news: Testi['news'] = {
         },
         {
           icon: 'quick',
-          text: 'You can write while the model answers: the message waits «In queue» and goes by itself.'
+          text: 'You can write while the model answers: the message waits “In queue” and goes by itself.'
         },
-        { icon: 'bell', text: 'The time on messages, the speed of the answer, and «/» commands.' },
-        { icon: 'steps', text: 'From 26 December, «Your year with Fioca»: the year in numbers, no text.' }
+        { icon: 'bell', text: 'The time on messages, the speed of the answer, and “/” commands.' },
+        { icon: 'steps', text: 'From 26 December, “Your year with Fioca”: the year in numbers, no text.' }
       ]
     },
     {
@@ -141,19 +141,19 @@ export const news: Testi['news'] = {
         { icon: 'search', text: 'Italian e-invoices are read, and Fioca does the sums on Excel and CSV files.' },
         {
           icon: 'bell',
-          text: '«Today» sits under a new chat, and the month’s deadlines go to Calendar in one click (Mac).'
+          text: '“Today” sits under a new chat, and the month’s deadlines go to Calendar in one click (Mac).'
         },
-        { icon: 'steps', text: 'In Coding you can review every changed file, each with «Undo».' }
+        { icon: 'steps', text: 'In Coding you can review every changed file, each with “Undo”.' }
       ]
     },
     {
       v: '2.17.0',
       lines: [
-        { icon: 'bell', text: '«This week»: beside the automations, the events and reminders of the seven days.' },
+        { icon: 'bell', text: '“This week”: beside the automations, the events and reminders of the seven days.' },
         { icon: 'search', text: 'Search a project’s documents without the model; on the Mac scans are read too.' },
         {
           icon: 'steps',
-          text: 'In Coding, «Back to here» puts files back and the model gets a map of the repository.'
+          text: 'In Coding, “Back to here” puts files back and the model gets a map of the repository.'
         },
         { icon: 'quick', text: 'Meetings are listed and can be heard again, and study cards reopen.' }
       ]
@@ -165,8 +165,8 @@ export const news: Testi['news'] = {
           icon: 'search',
           text: 'Word and Excel files bring their notes, comments and charts, and old .doc and .xls open.'
         },
-        { icon: 'quick', text: 'If Fioca closes while writing, the answer stays and «Continue» carries it on.' },
-        { icon: 'steps', text: 'In «How the models are doing», the errors by kind: photos, documents, web, Coding.' },
+        { icon: 'quick', text: 'If Fioca closes while writing, the answer stays and “Continue” carries it on.' },
+        { icon: 'steps', text: 'In “How the models are doing”, the errors by kind: photos, documents, web, Coding.' },
         { icon: 'bell', text: 'In Coding the model sees the errors of JavaScript files too.' }
       ]
     },
@@ -175,10 +175,10 @@ export const news: Testi['news'] = {
       lines: [
         {
           icon: 'search',
-          text: 'Policies and contracts stay in the project: «Documents…», and the model searches them.'
+          text: 'Policies and contracts stay in the project: “Documents…”, and the model searches them.'
         },
-        { icon: 'bell', text: 'With documents in a project, the ready-made «Month-end closing» automation.' },
-        { icon: 'steps', text: 'Under a translated answer, «Beside the original» puts the two versions side by side.' }
+        { icon: 'bell', text: 'With documents in a project, the ready-made “Month-end closing” automation.' },
+        { icon: 'steps', text: 'Under a translated answer, “Beside the original” puts the two versions side by side.' }
       ]
     },
     {
@@ -186,20 +186,20 @@ export const news: Testi['news'] = {
       lines: [
         {
           icon: 'steps',
-          text: 'From a chat’s menu, «Erase everything…»: it also goes from the copies on this computer.'
+          text: 'From a chat’s menu, “Erase everything…”: it also goes from the copies on this computer.'
         },
-        { icon: 'search', text: 'Type «/examples» in the message: well-made requests to use with a small model.' },
-        { icon: 'quick', text: 'In «Compare» you see the words that changed, not only the lines.' },
+        { icon: 'search', text: 'Type “/examples” in the message: well-made requests to use with a small model.' },
+        { icon: 'quick', text: 'In “Compare” you see the words that changed, not only the lines.' },
         { icon: 'bell', text: 'In Coding, after a change the model sees the type errors of the file.' }
       ]
     },
     {
       v: '2.13.0',
       lines: [
-        { icon: 'search', text: 'From the model menu, «Download a model…»: the suggested list and the progress.' },
-        { icon: 'bell', text: '«Add dentist and gym»: more events on the same card, each with its own tick.' },
+        { icon: 'search', text: 'From the model menu, “Download a model…”: the suggested list and the progress.' },
+        { icon: 'bell', text: '“Add dentist and gym”: more events on the same card, each with its own tick.' },
         { icon: 'quick', text: 'Online meetings are recorded with the computer sound, not only the microphone.' },
-        { icon: 'steps', text: '«Run» works for JavaScript too, closed inside Fioca with no network or files.' }
+        { icon: 'steps', text: '“Run” works for JavaScript too, closed inside Fioca with no network or files.' }
       ]
     },
     {
@@ -224,11 +224,11 @@ export const news: Testi['news'] = {
         },
         {
           icon: 'quick',
-          text: '«Read aloud» under the answer, and a more natural voice to download in Settings › General.'
+          text: '“Read aloud” under the answer, and a more natural voice to download in Settings › General.'
         },
         {
           icon: 'search',
-          text: 'Bookmarks at the top of the chat, «Try» beside the models and this week’s times in «How the models are doing».'
+          text: 'Bookmarks at the top of the chat, “Try” beside the models and this week’s times in “How the models are doing”.'
         }
       ]
     },

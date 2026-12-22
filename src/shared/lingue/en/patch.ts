@@ -23,6 +23,6 @@ export const patch: Testi['patch'] = {
   empty: '(nothing)',
   settings: {
     title: 'File changes proposed by the model',
-    text: 'If you name a file in your message, the model may propose to change it. You see the changes and apply them with «Apply»: it never writes by itself. The old text is kept for 30 days and «Undo» puts it back, if the file has not been changed since.'
+    text: 'If you name a file in your message, the model may propose to change it. You see the changes and apply them with “Apply”: it never writes by itself. The old text is kept for 30 days and “Undo” puts it back, if the file has not been changed since.'
   }
 }

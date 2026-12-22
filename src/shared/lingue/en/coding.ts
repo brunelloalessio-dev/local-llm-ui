@@ -65,7 +65,7 @@ export const coding: typeof model = {
     title: 'Notes and check',
     notes: 'Repository notes',
     notesHelp:
-      'Every chat on this repository reads them: style, rules, things to remember. A proposal of the model also ends up here if you say «Keep».',
+      'Every chat on this repository reads them: style, rules, things to remember. A proposal of the model also ends up here if you say “Keep”.',
     check: 'Check command',
     checkHelp:
       'It runs after every applied change, with its own permission, and the errors go back to the model. For example: npx tsc --noEmit',
@@ -91,7 +91,7 @@ export const coding: typeof model = {
     noRepo: 'The repository of this chat is gone.',
     online: 'Only a model that stays on this computer writes the message.',
     failed: 'Git did not make the commit.',
-    changed: 'The changes are different now: open «Save the work» again.',
+    changed: 'The changes are different now: open “Save the work” again.',
     fallback: (count) => (count === 1 ? 'Saves 1 file' : `Saves ${count} files`)
   },
   header: {
@@ -141,7 +141,7 @@ export const coding: typeof model = {
     empty: 'No actions yet in this chat.',
     undo: 'Undo',
     back: 'Back to here',
-    backTo: (step: string) => `Going back to just after «${step}».`,
+    backTo: (step: string) => `Going back to just after “${step}”.`,
     backFiles: (files: string) => `Back as they were: ${files}`,
     backCommands: (commands: string) => `Not undone: ${commands}`,
     keep: 'Leave it',

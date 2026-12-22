@@ -13,7 +13,7 @@ export const recipe: Testi['recipe'] = {
   start: (minutes) => `Start a timer of ${minutes} minutes`,
   left: (minutes) => `${minutes} min left`,
   toList: 'Add to the list',
-  listed: (list) => `In the list «${list}»`,
+  listed: (list) => `In the list “${list}”`,
   scaled: 'Amounts worked out by Fioca: cooking times and the size of the tin are up to you.',
   failed: 'The computer does not answer: try again.'
 }

@@ -1,6 +1,7 @@
 // The photo tour of the cards and screens that came with 2.32 and 2.33: PDF and signature, collection, sheet, marks
 // on a photo, guide, mail, recipe, contact, translator, presentation, two chats side by side.
-// On demand, like photos.spec.ts: `E2E_FOTO=1 npx playwright test photos-cards`, `FOTO_LANG=en` for English.
+// On demand, like photos.spec.ts: `E2E_FOTO=1 npx playwright test photos-cards`, `FOTO_LANG=en` for English,
+// `FOTO_ONLY=phone` or `window` for half of it.
 // It checks nothing: the pictures are for looking at.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,7 +9,9 @@ import { join, resolve } from 'node:path'
 import { PDFDocument } from '@cantoo/pdf-lib'
 import { devices, webkit, type Page } from '@playwright/test'
 import { APPEARANCE_KEY } from '../src/shared/appearance'
-import { expect, skipNews, test } from './app'
+import { expect, openCopy, skipNews, test } from './app'
+
+type Copy = Pick<Awaited<ReturnType<typeof openCopy>>, 'app' | 'window' | 'ollama'>
 
 const FOLDER = resolve(__dirname, '..', process.env.E2E_FOTO_DIR ?? 'foto-e2e')
 const LANGUAGE = process.env.FOTO_LANG === 'en' ? 'en' : 'it'
@@ -92,7 +95,7 @@ type Scene = { name: string; open: (page: Page, phone: boolean) => Promise<void>
 
 /** Opens a chat of the list, from the drawer on the phone. */
 async function openChat(page: Page, title: string, phone: boolean): Promise<void> {
-  if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Conversations'), exact: true }).tap()
+  if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Chats'), exact: true }).tap()
   await page.getByRole('button', { name: title, exact: true }).first().click()
 }
 /** A scene that is a chat and nothing more. */
@@ -137,7 +140,7 @@ const SCENES: Scene[] = [
         .last()
         .getByRole('button', { name: say('Tieni', 'Keep'), exact: true })
       if (await keep.count()) await keep.click()
-      if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Conversations'), exact: true }).tap()
+      if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Chats'), exact: true }).tap()
       await page
         .getByRole('button', { name: say('Raccolta', 'Collection'), exact: true })
         .first()
@@ -195,10 +198,8 @@ async function tour(page: Page, scenes: Scene[], width: number, phone: boolean):
     }
 }
 
-test('photographs the new cards at three widths', async ({ fioca }) => {
-  test.setTimeout(900_000)
-  mkdirSync(FOLDER, { recursive: true })
-  const { app, window, ollama } = fioca
+/** The window at two widths, then what is only there: a PDF to sign, and a chat to the side. */
+async function photographWindow({ app, window, ollama }: Copy): Promise<void> {
   for (const width of [1100, 760]) {
     await app.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0]?.setSize(w, 800), width)
     await tour(window, SCENES, width, false)
@@ -228,7 +229,7 @@ test('photographs the new cards at three widths', async ({ fioca }) => {
       name: 'firma-disegno',
       open: async () => {
         await sign.click()
-        const pad = (await window.getByRole('img').last().boundingBox())!
+        const pad = (await window.getByRole('img', { name: say('Disegna qui la firma', 'Draw') }).boundingBox())!
         await window.mouse.move(pad.x + 100, pad.y + 120)
         await window.mouse.down()
         for (const [x, y] of [[140, 60], [180, 150], [230, 70], [320, 130]]) await window.mouse.move(pad.x + x, pad.y + y, { steps: 5 }) // prettier-ignore
@@ -254,7 +255,10 @@ test('photographs the new cards at three widths', async ({ fioca }) => {
     }
   ]
   await tour(window, signed, 1100, false)
+}
 
+/** The page of the phone. */
+async function photographPhone(address: string): Promise<void> {
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({
@@ -263,9 +267,17 @@ test('photographs the new cards at three widths', async ({ fioca }) => {
       serviceWorkers: 'block'
     })
     await skipNews(phone)
-    await phone.goto(fioca.address)
+    await phone.goto(address)
+    phone.setDefaultTimeout(15_000)
     await tour(phone, SCENES, 390, true)
   } finally {
     await browser.close()
   }
+}
+
+test('photographs the new cards at three widths', async ({ fioca }) => {
+  test.setTimeout(900_000)
+  mkdirSync(FOLDER, { recursive: true })
+  if (process.env.FOTO_ONLY !== 'phone') await photographWindow(fioca)
+  if (process.env.FOTO_ONLY !== 'window') await photographPhone(fioca.address)
 })
