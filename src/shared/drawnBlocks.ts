@@ -4,7 +4,7 @@
 import { isObject } from './validate'
 
 /** The words after the three backticks that Fioca knows how to draw. */
-export const DRAWN_BLOCKS = ['grafico', 'spese', 'qr', 'contatto', 'mail', 'ricetta'] as const
+export const DRAWN_BLOCKS = ['grafico', 'spese', 'qr', 'contatto', 'mail', 'ricetta', 'diapositive'] as const
 
 /** One of those blocks with its data on the same line as its name, on a line of its own, up to its closing. */
 const CLOSED_UP = new RegExp('^```(' + DRAWN_BLOCKS.join('|') + ')[ \\t]+(\\{(?:(?!```)[^])*?\\})\\s*```[ \\t]*$', 'gm')
@@ -22,6 +22,7 @@ export const openBlocks = (text: string): string => text.replace(CLOSED_UP, '```
 const FIELDS: { kind: string; needed: string[]; all: string[] }[] = [
   { kind: 'mail', needed: ['a', 'testo'], all: ['a', 'oggetto', 'testo'] },
   { kind: 'ricetta', needed: ['ingredienti'], all: ['titolo', 'persone', 'ingredienti', 'passi'] },
+  { kind: 'diapositive', needed: ['diapositive'], all: ['titolo', 'diapositive'] },
   ...['telefono', 'email'].map((reach) => ({
     kind: 'contatto',
     needed: ['nome', reach],

@@ -632,3 +632,7 @@ export const SIGNATURE_POINTS_MIN = 40
 /** How long and with how much memory the thread that opens and writes PDFs may work. */
 export const PDF_WORK_TIMEOUT_MS = 60_000
 export const PDF_WORK_MEMORY_MB = 768
+/** A presentation: most slides, most points on one, and the longest title or point. */
+export const SLIDES_MAX = 30
+export const SLIDE_POINTS_MAX = 10
+export const SLIDE_TEXT_MAX = 300

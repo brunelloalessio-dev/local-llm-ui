@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { docxFromMarkdown, crc32 } from '../src/shared/office/docxWrite'
+import { docxFromMarkdown } from '../src/shared/office/docxWrite'
+import { crc32 } from '../src/shared/office/zipWrite'
 import { officeText } from '../src/shared/office/officeText'
 
 test('crc32 matches the known value', () => {

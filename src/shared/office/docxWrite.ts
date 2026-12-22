@@ -1,85 +1,8 @@
 /**
  * Writes a Word file (.docx) from the Markdown of a chat: headings, lists, quotes, code and plain paragraphs.
- * Logic only, with no Electron and no DOM. The zip is written without compression (`stored`), which Word reads fine.
+ * Logic only, with no Electron and no DOM.
  */
-
-/** The table the checksum of each file in the zip is computed from. */
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256)
-  for (let n = 0; n < 256; n += 1) {
-    let c = n
-    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-    table[n] = c >>> 0
-  }
-  return table
-})()
-
-/**
- * The CRC-32 of some bytes, as a zip wants it.
- *
- * @param bytes - the file
- * @returns the checksum, unsigned
- */
-export function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff
-  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8)
-  return (crc ^ 0xffffffff) >>> 0
-}
-
-/**
- * A zip file with the given files, stored and not compressed.
- *
- * @param files - name and text of each file
- * @returns the bytes of the zip
- */
-function storedZip(files: { name: string; text: string }[]): Uint8Array {
-  const encoder = new TextEncoder()
-  const parts: Uint8Array[] = []
-  const directory: Uint8Array[] = []
-  let offset = 0
-  for (const file of files) {
-    const name = encoder.encode(file.name)
-    const data = encoder.encode(file.text)
-    const crc = crc32(data)
-    const local = new DataView(new ArrayBuffer(30))
-    local.setUint32(0, 0x04034b50, true)
-    local.setUint16(4, 20, true)
-    // Bit 11: the names are UTF-8.
-    local.setUint16(6, 0x0800, true)
-    local.setUint32(14, crc, true)
-    local.setUint32(18, data.length, true)
-    local.setUint32(22, data.length, true)
-    local.setUint16(26, name.length, true)
-    parts.push(new Uint8Array(local.buffer), name, data)
-    const entry = new DataView(new ArrayBuffer(46))
-    entry.setUint32(0, 0x02014b50, true)
-    entry.setUint16(4, 20, true)
-    entry.setUint16(6, 20, true)
-    entry.setUint16(8, 0x0800, true)
-    entry.setUint32(16, crc, true)
-    entry.setUint32(20, data.length, true)
-    entry.setUint32(24, data.length, true)
-    entry.setUint16(28, name.length, true)
-    entry.setUint32(42, offset, true)
-    directory.push(new Uint8Array(entry.buffer), name)
-    offset += 30 + name.length + data.length
-  }
-  const size = directory.reduce((sum, piece) => sum + piece.length, 0)
-  const end = new DataView(new ArrayBuffer(22))
-  end.setUint32(0, 0x06054b50, true)
-  end.setUint16(8, files.length, true)
-  end.setUint16(10, files.length, true)
-  end.setUint32(12, size, true)
-  end.setUint32(16, offset, true)
-  const all = [...parts, ...directory, new Uint8Array(end.buffer)]
-  const out = new Uint8Array(all.reduce((sum, piece) => sum + piece.length, 0))
-  let at = 0
-  for (const piece of all) {
-    out.set(piece, at)
-    at += piece.length
-  }
-  return out
-}
+import { zipOf } from './zipWrite'
 
 /**
  * Text that is safe inside an XML element.
@@ -198,24 +121,22 @@ function body(markdown: string): string {
  */
 export function docxFromMarkdown(markdown: string): Uint8Array {
   const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-  return storedZip([
-    {
-      name: '[Content_Types].xml',
-      text:
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  return zipOf([
+    [
+      '[Content_Types].xml',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
         '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'
-    },
-    {
-      name: '_rels/.rels',
-      text:
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    ],
+    [
+      '_rels/.rels',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
-    },
-    {
-      name: 'word/document.xml',
-      text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${body(markdown)}</w:body></w:document>`
-    }
+    ],
+    [
+      'word/document.xml',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${body(markdown)}</w:body></w:document>`
+    ]
   ])
 }

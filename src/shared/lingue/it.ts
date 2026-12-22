@@ -19,6 +19,7 @@ import { face } from './it/face'
 import { kept } from './it/kept'
 import { mail } from './it/mail'
 import { recipe } from './it/recipe'
+import { slides } from './it/slides'
 import { lists } from './it/lists'
 import { week } from './it/week'
 import { voice } from './it/voice'
@@ -85,6 +86,7 @@ export const it = {
   kept,
   mail,
   recipe,
+  slides,
   lists,
   voice,
   meeting,
