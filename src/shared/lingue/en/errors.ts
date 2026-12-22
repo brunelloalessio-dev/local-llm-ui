@@ -115,6 +115,8 @@ export const errors: Testi['errors'] = {
     empty: 'The expression to calculate is missing.',
     tooLong: 'Expression too long: split it into several sums.',
     notANumber: 'The result is not a number: too large or undefined.',
-    rounded: 'Very large number: the last digits are rounded.'
+    rounded: 'Very large number: the last digits are rounded.',
+    sharedMode: (values) => `There is more than one mode: ${values} come up as often. Say so in the answer.`,
+    noMode: 'No value repeats: there is no mode. Say so in the answer.'
   }
 }

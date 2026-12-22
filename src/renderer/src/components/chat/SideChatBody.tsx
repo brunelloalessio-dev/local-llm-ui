@@ -1,3 +1,5 @@
+import { useContext } from 'react'
+import { LeaveSheetContext } from '../common/leaveSheet'
 import { useLanguage } from '../../language'
 import { useReadyFrame } from '../../app/appFrame'
 import { SideAnswer } from './SideAnswer'
@@ -13,6 +15,8 @@ import { SideQuestionBox } from './SideQuestionBox'
 export function SideChatBody() {
   const { side } = useReadyFrame()
   const words = useLanguage().testi.chat.sidePanel
+  // In the sheet from the bottom it slides away; the panel beside the chat closes at once.
+  const leave = useContext(LeaveSheetContext)
   const { chat } = side
   if (!chat) return null
 
@@ -25,7 +29,7 @@ export function SideChatBody() {
             {words.keep}
           </button>
         )}
-        <button type="button" onClick={side.close} className="btn btn-ghost">
+        <button type="button" onClick={leave ?? side.close} className="btn btn-ghost">
           {words.close}
         </button>
       </div>

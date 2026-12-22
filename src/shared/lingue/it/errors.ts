@@ -138,6 +138,9 @@ export const errors = {
     empty: 'Manca l’espressione da calcolare.',
     tooLong: 'Espressione troppo lunga: dividila in più conti.',
     notANumber: 'Il risultato non è un numero: troppo grande o non definito.',
-    rounded: 'Numero molto grande: le ultime cifre sono arrotondate.'
+    rounded: 'Numero molto grande: le ultime cifre sono arrotondate.',
+    /** @param values The values that come up as often, split by «;». */
+    sharedMode: (values: string) => `La moda non è una sola: sono pari ${values}. Dillo nella risposta.`,
+    noMode: 'Nessun valore si ripete: una moda non c’è. Dillo nella risposta.'
   }
 }

@@ -230,6 +230,10 @@ export const chat = {
   qrLabel: (what: string) => `Codice QR: ${what}`,
   sheet: {
     open: 'Foglio',
+    openFile: 'Apri come foglio',
+    /** @param rows How many rows are shown. */
+    cut: (rows: number) => `Il foglio è più lungo: qui ci sono le prime ${rows} righe.`,
+    fromFile: 'Le formule del file qui sono già risultati.',
     title: 'Foglio',
     name: 'Tabella',
     download: 'Scarica .xlsx',

@@ -14,6 +14,13 @@
   touch-action: none;
 }
 
+/* A sheet from the bottom slides away before it closes (`leaveSheet.ts` waits as long). vaul names the animation. */
+.sheet-panel[data-vaul-drawer][data-state='closed'],
+.sheet-shade[data-vaul-overlay][data-state='closed'] {
+  animation-duration: 200ms;
+  animation-fill-mode: forwards;
+}
+
 @keyframes shade-in {
   from {
     opacity: 0;

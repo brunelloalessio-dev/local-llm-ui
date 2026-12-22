@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useWideScreen } from '../../app/useWideScreen'
 import { useCloseSheet } from './closeSheet'
-import { useLanguage } from '../../language'
 import { DrawerSheet } from './DrawerSheet'
 import { Modal } from './Modal'
+import { SheetCloseButton } from './SheetCloseButton'
 
 /**
  * The sheet that opens over the chat: from the bottom on the phone, where it also closes when pulled down,
@@ -18,8 +18,9 @@ import { Modal } from './Modal'
  */
 export function Sheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const onClose = useCloseSheet()
-  const label = useLanguage().testi.setup.close
-  const centred = useWideScreen(640)
+  // ! Decided when it opens: changing shape with the window would throw away what is written in its fields.
+  const wide = useWideScreen(640)
+  const [centred] = useState(wide)
   const content = (
     <>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -27,13 +28,7 @@ export function Sheet({ title, subtitle, children }: { title: string; subtitle?:
           <h2 className="text-lg font-semibold">{title}</h2>
           {subtitle && <p className="text-sm text-white/70">{subtitle}</p>}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-9 py-1 rounded-lg px-2 text-sm text-white hover:bg-white/10"
-        >
-          {label}
-        </button>
+        <SheetCloseButton />
       </div>
       {children}
     </>

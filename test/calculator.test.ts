@@ -209,3 +209,15 @@ test('a list function with too few values says what it needs', () => {
   assert.ok('errore' in calculate('percentile(150; 1; 2)'))
   assert.ok('errore' in calculate('media()'))
 })
+
+test('a mode with several values as frequent names them all, and says when no value repeats', () => {
+  const tie = calculate('moda(3; 1; 3; 1; 2)')
+  assert.ok('risultato' in tie)
+  assert.equal(tie.risultato, '1')
+  assert.match(tie.nota ?? '', /1; 3/)
+  const none = calculate('moda(4; 2; 9)')
+  assert.ok('risultato' in none && none.nota)
+  assert.doesNotMatch(none.nota, /2; 4; 9/)
+  // One value alone is its own mode.
+  assert.deepEqual(calculate('moda(4)'), { risultato: '4' })
+})

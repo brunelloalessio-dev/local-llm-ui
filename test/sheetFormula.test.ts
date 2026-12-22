@@ -1,7 +1,7 @@
 // Formulas of the sheet (`shared/sheetFormula.ts`): computed by Fioca's calculator, never by eval.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cellResult } from '../src/shared/sheetFormula'
+import { cellResult, excelFormula } from '../src/shared/sheetFormula'
 
 const GRID = [
   ['Voce', 'Quantità', 'Importo'],
@@ -69,4 +69,24 @@ test('a formula too long, or an average of nothing, is an error and not a wait',
     ),
     { error: 'value' }
   )
+})
+
+test('a comma splits the arguments the English way too, and stays a decimal comma in Italian', () => {
+  assert.deepEqual(value('=SOMMA(B2,2)'), { number: 4 })
+  assert.deepEqual(value('=SOMMA(B2,B3)'), { number: 3 })
+  assert.deepEqual(value('=SOMMA(B2:B3,10)'), { number: 13 })
+  assert.deepEqual(value('=SUM(1,2)'), { number: 3 })
+  assert.deepEqual(value('=ROUND(C2/7,1)'), { number: 8.9 })
+  // Italian names: without a cell before it, the comma is the decimal one, as in «1,5».
+  assert.deepEqual(value('=SOMMA(1,5)'), { number: 1.5 })
+  assert.deepEqual(value('=SOMMA(1,5;2)'), { number: 3.5 })
+  assert.deepEqual(value('=SUM(1,5;2)'), { number: 3.5 })
+  assert.deepEqual(value('=SOMMA(B2,2)*1,5'), { number: 6 })
+})
+
+test('the file gets the same arguments the sheet computed with', () => {
+  assert.equal(excelFormula('=SOMMA(B2,2)'), 'SUM(B2,2)')
+  assert.equal(excelFormula('=SOMMA(1,5;2)*1,22'), 'SUM(1.5,2)*1.22')
+  assert.equal(excelFormula('=ARROTONDA(SOMMA(B2:B3,1)*1,22;1)'), 'ROUND(SUM(B2:B3,1)*1.22,1)')
+  assert.equal(excelFormula('=SOMMA(1,5)'), 'SUM(1.5)')
 })

@@ -25,6 +25,8 @@ In quest'ordine, fermandosi al primo sì:
 | Icone | `lucide-react` |
 | Testo da fuori | `shared/validate.ts`, limiti in `shared/limits.ts` |
 | Confronto di testi | `shared/lineDiff.ts` |
+| Foglio modificabile da righe di celle | `openSheet` in `components/sheet/sheetStore.ts` (react-data-grid); da un allegato `shared/sheetOpen.ts` |
+| Chiudere un foglio dal basso con l'uscita animata | `useLeaveSheet` in `common/leaveSheet.ts` |
 | Word ed Excel letti a testo | `shared/office/` (`.docx`, `.xlsx`, grafici); vecchi `.doc` e `.xls` con `main/oldOffice.ts`, in un thread a parte |
 | Un lavoro pesante che non deve bloccare | un `Worker` con `?modulePath` e limiti di tempo e memoria, come `main/javascriptRunner.ts` e `main/oldOffice.ts` |
 | Un PDF da creare o cambiare (pagine, moduli) | `@cantoo/pdf-lib`, solo nel thread di `main/pdfRunner.ts`; per disegnarlo `pdfjs-dist` (`chat/PdfThumb.tsx`, `viewer/PdfPages.tsx`) |

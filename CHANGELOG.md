@@ -4,6 +4,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **«Apri come foglio» per i file allegati:** un Excel o un CSV nel messaggio si apre come foglio modificabile, anche dal telefono. Nelle formule la virgola divide i valori anche all'inglese (`=SOMMA(A1,2)`), pure nel file Excel scaricato.
+- **La moda dice la verità:** se più valori sono pari, o nessuno si ripete, la calcolatrice lo dice al modello invece di darne uno solo.
+- **Fogli dal basso:** si chiudono scivolando via, e allargando la finestra non perdono più quello che avevi scritto.
 - **Un foglio di carta tra i documenti del progetto:** dal telefono, puntini del progetto › **Documenti…** › **Fotografa un foglio…**. Fioca legge il testo sul Mac e tiene solo quello, una pagina per foto, fino a 6. Se Fioca gira su Windows non c'è.
 - **Riordinare trascinando:** progetti, chat fissate, liste e cose di una lista si mettono nell'ordine che vuoi con una maniglia a sinistra. Sul computer compare passando sopra, sul telefono c'è sempre; dalla tastiera: spazio, frecce, spazio. L'ordine vale su tutti i dispositivi.
 - **Date da scegliere:** nelle schede di un evento o di un promemoria c'è un menu con giorno e ora: apre un calendario con «dalle» e «alle», «Tutto il giorno» o «Senza ora», e l'evento entra come l'hai corretto. Vale anche per ogni riga di una scheda con più eventi, e dal telefono. Lo stesso calendario sceglie fino a quando fermare le automazioni.

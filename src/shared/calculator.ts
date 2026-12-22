@@ -5,7 +5,7 @@
  * On ambiguous writing (commas, percentages) it stops with an error: better to have
  * the sum rewritten than to give a wrong result without saying so.
  */
-import { mean, median, mode, quantile, sampleStandardDeviation } from 'simple-statistics'
+import { mean, median, quantile, sampleStandardDeviation } from 'simple-statistics'
 import { EXACT_FINANCE_YEARS_MAX, EXACT_RATE_MAX } from './limits'
 import { TESTI, type Testi } from './lingue/index'
 
@@ -38,6 +38,20 @@ const list = (least: number, apply: (values: number[]) => number): Fn => ({
     return apply(values)
   }
 })
+
+/**
+ * The most frequent values of a list, from the smallest: more than one when they come up as often.
+ *
+ * @param values - at least one number
+ * @returns the values, each once
+ * @example modes([3, 1, 3, 1, 2]) // [1, 3]
+ */
+function modes(values: number[]): number[] {
+  const counts = new Map<number, number>()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  const most = Math.max(...counts.values())
+  return [...counts].flatMap(([value, count]) => (count === most ? [value] : [])).sort((a, b) => a - b)
+}
 
 /** Money rounded to the cent, as a bank does. */
 const cents = (value: number): number => Math.round(value * 100) / 100
@@ -97,7 +111,7 @@ const FUNCTIONS: Record<string, Fn> = {
   media: list(1, mean),
   mediana: list(1, median),
   devst: list(2, sampleStandardDeviation),
-  moda: list(1, mode),
+  moda: list(1, (values) => modes(values)[0]),
   somma: list(1, (values) => values.reduce((total, value) => total + value, 0)),
   min: list(1, (values) => Math.min(...values)),
   max: list(1, (values) => Math.max(...values)),
@@ -144,10 +158,11 @@ function tokenize(expression: string): (number | string)[] {
  * Computes a split expression, one inner function per level of precedence.
  *
  * @param tokens Output of `tokenize`.
+ * @param tie Told when a mode is shared: the values as frequent, and whether each comes up only once.
  * @returns The numeric result.
  * @throws InvalidCalculation If the expression is incomplete, divides by zero or nests too deep.
  */
-function evaluate(tokens: (number | string)[]): number {
+function evaluate(tokens: (number | string)[], tie: (values: number[], once: boolean) => void): number {
   let position = 0
   let depth = 0
   /** The piece to be read next, without consuming it. */
@@ -211,6 +226,10 @@ function evaluate(tokens: (number | string)[]): number {
       }
       if (tokens[position++] !== ')') throw new InvalidCalculation('unclosed')
       if (apply.args !== 'list' && inner.length !== apply.args) throw new InvalidCalculation('arguments')
+      if (token === 'moda') {
+        const shared = modes(inner)
+        if (shared.length > 1) tie(shared, shared.length === inner.length)
+      }
       return apply.apply(...inner)
     }
     throw new InvalidCalculation('incomplete')
@@ -234,14 +253,20 @@ export function calculate(expression: unknown, texts: Testi['errors'] = TESTI.it
   if (!source) return { errore: texts.sum.empty }
   if (source.length > LENGTH_MAX) return { errore: texts.sum.tooLong }
   try {
-    const number = evaluate(tokenize(source))
+    // A mode is one number for the sum around it, but the answer must not hide the others.
+    const notes: string[] = []
+    const number = evaluate(tokenize(source), (values, once) =>
+      notes.push(once ? texts.sum.noMode : texts.sum.sharedMode(values.join('; ')))
+    )
     if (!Number.isFinite(number)) return { errore: texts.sum.notANumber }
     // Floating point leaves tails (0.1+0.2): 14 digits are kept.
     const rounded = Number.isSafeInteger(number) ? number : Number(number.toPrecision(14))
     const result = String(rounded === 0 ? 0 : rounded)
-    return Math.abs(rounded) >= 1e15 ? { risultato: result, nota: texts.sum.rounded } : { risultato: result }
+    if (Math.abs(rounded) >= 1e15) notes.push(texts.sum.rounded)
+    return notes.length ? { risultato: result, nota: notes.join(' ') } : { risultato: result }
   } catch (error) {
-    if (error instanceof InvalidCalculation) return { errore: texts.sum[error.message as keyof Testi['errors']['sum']] }
+    if (error instanceof InvalidCalculation)
+      return { errore: texts.sum[error.message as Exclude<keyof Testi['errors']['sum'], 'sharedMode'>] }
     throw error
   }
 }

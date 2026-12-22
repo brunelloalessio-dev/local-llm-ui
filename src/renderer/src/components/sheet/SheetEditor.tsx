@@ -99,7 +99,11 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
             <LazySheetGrid grid={grid} onGrid={setGrid} onChoose={setChosen} />
           </Suspense>
         </div>
-        <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">{words.note}</p>
+        <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">
+          {sheet.rows !== undefined && <span className="text-amber-100/80">{words.cut(sheet.rows)} </span>}
+          {sheet.file && `${words.fromFile} `}
+          {words.note}
+        </p>
       </div>
     </Modal>
   )

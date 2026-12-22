@@ -3,6 +3,7 @@ import { FolderOpen } from 'lucide-react'
 import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
+import { OpenAsSheet } from './OpenAsSheet'
 import { PdfPages } from './PdfPages'
 import { ViewerFrame } from './ViewerFrame'
 
@@ -40,19 +41,16 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
 
   return (
     <ViewerFrame title={doc.nome} onClose={onClose}>
-      {originals && doc.originalPath && (
-        <div className="flex items-center gap-3 px-4 py-2 text-sm">
-          <button
-            type="button"
-            onClick={() => void show()}
-            className="min-h-9 py-1 text-sm flex items-center gap-2 rounded-lg border border-white/10 px-3 hover:bg-white/10"
-          >
-            <FolderOpen size={15} />
+      <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
+        <OpenAsSheet doc={doc} onOpen={onClose} />
+        {originals && doc.originalPath && (
+          <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
+            <FolderOpen size={15} aria-hidden="true" />
             {labels.show}
           </button>
-          {gone && <span className="text-white/70">{labels.gone}</span>}
-        </div>
-      )}
+        )}
+        {gone && <span className="text-white/70">{labels.gone}</span>}
+      </div>
       {pages ? (
         <PdfPages data={pages} startPage={place.page} />
       ) : (

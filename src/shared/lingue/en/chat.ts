@@ -203,6 +203,9 @@ export const chat: typeof model = {
   qrLabel: (what) => `QR code: ${what}`,
   sheet: {
     open: 'Sheet',
+    openFile: 'Open as sheet',
+    cut: (rows) => `The sheet is longer: these are the first ${rows} rows.`,
+    fromFile: 'The formulas of the file are already results here.',
     title: 'Sheet',
     name: 'Table',
     download: 'Download .xlsx',

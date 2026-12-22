@@ -5,6 +5,7 @@
  */
 import { calculate } from './calculator'
 import { SHEET_FORMULA_MAX } from './limits'
+import { plainCommas } from './sheetCommas'
 import { cellNumber } from './tableSort'
 
 /** What a cell shows: its text, a number, or why its formula cannot be computed. */
@@ -147,20 +148,9 @@ function arithmetic(context: Context, text: string): number {
     if (value === 'text') throw new Failure('value')
     return literal(value ?? 0)
   })
-  // A decimal comma, as an Italian writes it; the calculator reads only the dot.
-  const result = calculate(withCells.replace(/(\d),(\d)/g, '$1.$2'))
+  const result = calculate(withCells)
   if ('errore' in result) throw new Failure('value')
   return Number(result.risultato)
-}
-
-/**
- * Splits the arguments of a function: by «;», or by «,» when no «;» is used and the comma is not a decimal one.
- *
- * @param text - what is between the brackets
- * @returns the arguments
- */
-function argumentsOf(text: string): string[] {
-  return text.includes(';') ? text.split(';') : text.split(/,(?!\d)|(?<!\d),/)
 }
 
 /**
@@ -173,10 +163,10 @@ function argumentsOf(text: string): string[] {
 function formulaValue(context: Context, formula: string): number {
   // ! A formula longer than this is refused before any search: the regexes below would take too long on it.
   if (formula.length > SHEET_FORMULA_MAX) throw new Failure('value')
-  let text = formula.slice(1)
+  let text = plainCommas(formula.slice(1))
   for (let call = CALL.exec(text); call; call = CALL.exec(text)) {
     const name = call[1].toUpperCase()
-    const parts = argumentsOf(call[2])
+    const parts = call[2].split(';')
     let value: number
     if (ROUND.has(name)) {
       const digits = parts[1] === undefined ? 0 : Math.round(arithmetic(context, parts[1]))
@@ -232,9 +222,9 @@ const ENGLISH: Record<string, string> = { SOMMA: 'SUM', MEDIA: 'AVERAGE', CONTA:
  * @example excelFormula('=ARROTONDA(C2*1,22;1)') // 'ROUND(C2*1.22,1)'
  */
 export function excelFormula(formula: string): string {
-  const named = formula
-    .slice(1)
-    .replace(/([A-Za-z]+)\(/g, (_all, name: string) => `${ENGLISH[name.toUpperCase()] ?? name.toUpperCase()}(`)
-  const decimals = named.replace(/(\d),(\d)/g, '$1.$2')
-  return named.includes(';') ? decimals.replace(/;/g, ',') : decimals
+  const named = plainCommas(formula.slice(1)).replace(
+    /([A-Za-z]+)\(/g,
+    (_all, name: string) => `${ENGLISH[name.toUpperCase()] ?? name.toUpperCase()}(`
+  )
+  return named.replace(/;/g, ',')
 }

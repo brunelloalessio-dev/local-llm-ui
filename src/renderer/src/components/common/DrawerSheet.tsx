@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Drawer } from 'vaul'
+import { LeaveSheetContext, useSlideAway } from './leaveSheet'
 import { useScreenLocked } from './screenLock'
 
 /**
  * A sheet from the bottom of a phone that also closes when pulled down by its handle (vaul, on Radix Dialog
  * like `Modal`): the keyboard stays inside, Escape and a touch outside close it, the focus goes back.
- * The look of the panel is here; the content brings its own height and layout.
+ * It slides away before it closes. The look of the panel is here; the content brings its own height and layout.
  *
  * ! The class sheet-panel tells the chat that a sheet is open, so its find shortcut stays off.
  * ! Under the lock screen it draws nothing, as `Modal`.
@@ -17,9 +18,10 @@ import { useScreenLocked } from './screenLock'
  */
 export function DrawerSheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const [opener] = useState(() => document.activeElement)
+  const { open, leave } = useSlideAway(onClose)
   if (useScreenLocked()) return null
   return (
-    <Drawer.Root open onOpenChange={(open) => !open && onClose()}>
+    <Drawer.Root open={open} onOpenChange={(next) => !next && leave()}>
       <Drawer.Portal>
         <Drawer.Overlay className="sheet-shade fixed inset-0 z-40 bg-black/70" />
         <Drawer.Content
@@ -48,7 +50,7 @@ export function DrawerSheet({ label, onClose, children }: { label: string; onClo
         >
           <Drawer.Title className="sr-only">{label}</Drawer.Title>
           <Drawer.Handle className="drawer-handle" />
-          {children}
+          <LeaveSheetContext.Provider value={leave}>{children}</LeaveSheetContext.Provider>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
