@@ -19,6 +19,8 @@ export type TranslateState = {
   /** The first ones to look at, and how many there are. */
   doubts: DoubtfulPiece[]
   doubtful: number
+  /** Pages of a PDF with no text that could be read: they are not in the translation. */
+  unread: number
   problem?: TranslateProblem
 }
 

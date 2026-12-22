@@ -8,8 +8,8 @@ import { zipOf } from './zipWrite'
 /** The parts of the file that hold text to read. */
 const PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/
 
-/** Where the words of a sentence are in the XML: the content of each `w:t`. */
-type Piece = { start: number; end: number }
+/** Where the words of a sentence are in the XML: the content of each `w:t`, and where its tag starts. */
+type Piece = { tag: number; start: number; end: number }
 
 const decode = (text: string): string =>
   text
@@ -28,7 +28,11 @@ const encode = (text: string): string =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-const TAGS = /<(\/?)w:(p|t|tab|br|cr)(?=[\s/>])[^>]*?(\/?)>/g
+/**
+ * Paragraphs, words, and what the words on its two sides must not go over: tabs, new lines, notes, and the fields Word
+ * works out by itself, such as the number of the page.
+ */
+const TAGS = /<(\/?)w:(p|t|tab|ptab|br|cr|fldChar|fldSimple|footnoteReference|endnoteReference)(?=[\s/>])[^>]*?(\/?)>/g
 
 /** The sentences of a part. A tab or a new line inside a paragraph keeps its two sides apart. */
 function sentences(xml: string): Piece[][] {
@@ -36,14 +40,16 @@ function sentences(xml: string): Piece[][] {
   // A text box is a paragraph inside a paragraph: each has its own words.
   const open: Piece[][] = []
   let start = -1
+  let at = 0
   const close = (pieces: Piece[] | undefined) => {
     if (pieces?.length) out.push(pieces)
   }
   for (const match of xml.matchAll(TAGS)) {
     const [tag, closing, name, alone] = match
     if (name === 't') {
-      if (closing && start >= 0) open.at(-1)?.push({ start, end: match.index })
+      if (closing && start >= 0) open.at(-1)?.push({ tag: at, start, end: match.index })
       start = closing || alone ? -1 : match.index + tag.length
+      at = match.index
     } else if (name === 'p') {
       if (closing) close(open.pop())
       else if (!alone) open.push([])
@@ -100,7 +106,7 @@ export async function docxWithTexts(file: Uint8Array, texts: Map<string, string>
       continue
     }
     const xml = await read(name)
-    const changes: { start: number; end: number; text: string }[] = []
+    const changes: (Piece & { text: string })[] = []
     for (const pieces of sentences(xml)) {
       const whole = textOf(xml, pieces)
       const other = texts.get(whole.trim())
@@ -111,8 +117,9 @@ export async function docxWithTexts(file: Uint8Array, texts: Map<string, string>
     }
     let made = ''
     let at = 0
-    for (const { start, end, text } of changes.sort((a, b) => a.start - b.start)) {
-      made += xml.slice(at, start) + encode(text)
+    for (const { tag, end, text } of changes.sort((a, b) => a.tag - b.tag)) {
+      // ! Without `preserve` Word drops the spaces at the two ends, and two words become one.
+      made += `${xml.slice(at, tag)}<w:t xml:space="preserve">${encode(text)}`
       at = end
     }
     files.push([name, made + xml.slice(at)])

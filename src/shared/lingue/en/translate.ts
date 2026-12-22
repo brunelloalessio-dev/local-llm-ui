@@ -22,6 +22,10 @@ export const translate: Testi['translate'] = {
   background: 'You can close this sheet: it goes on by itself, and the answers of the chat come first.',
   fine: 'Numbers, dates and names match, and no paragraph is missing.',
   doubtful: (count) => (count === 1 ? '1 paragraph to check' : `${count} paragraphs to check`),
+  unread: (count) =>
+    count === 1
+      ? 'One page is only a picture and cannot be read: it is not in the translation.'
+      : `${count} pages are only pictures and cannot be read: they are not in the translation.`,
   more: (count) => `And ${count} more.`,
   why: {
     missing: 'Not translated: the original stays',

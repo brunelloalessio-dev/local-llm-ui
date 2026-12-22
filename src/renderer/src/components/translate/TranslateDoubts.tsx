@@ -9,7 +9,8 @@ import { useLanguage } from '../../language'
  */
 export function TranslateDoubts({ state }: { state: TranslateState }) {
   const words = useLanguage().testi.translate
-  const { doubts, doubtful, phase } = state
+  const { doubts, doubtful, phase, unread } = state
+  if (unread && !doubtful) return <p className="text-amber-100/80">{words.unread(unread)}</p>
   if (!doubtful) return phase === 'done' ? <p className="text-emerald-400">{words.fine}</p> : null
   return (
     <details>

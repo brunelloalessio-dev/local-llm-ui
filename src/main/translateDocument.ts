@@ -6,15 +6,17 @@
  * with a model that stays here. What is done so far waits in a file locked with the key of this computer.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, extname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
 import { languageOf } from '../shared/faceToFace'
 import { FILE_MAX, TRANSLATE_CHARS_MAX, TRANSLATE_KEEP_DAYS } from '../shared/limits'
 import { docxFromMarkdown } from '../shared/office/docxWrite'
 import { docxTexts, docxWithTexts } from '../shared/office/docxTranslate'
 import { isLockedPdf } from '../shared/pdfPassword'
-import { pdfMarkdown } from '../shared/pdfLayout'
+import { textPages } from '../shared/documentCitations'
+import { pdfMarkdown, type PlacedText } from '../shared/pdfLayout'
+import type { Settings } from '../shared/types'
 import type { DoubtfulPiece, TranslateProblem, TranslateState } from '../shared/translate/api'
 import { markdownTexts, markdownWithTexts } from '../shared/translate/markdown'
 import {
@@ -31,7 +33,7 @@ import { externalDestination } from './computerFiles'
 import { computerTexts } from './language'
 import { askOnce } from './ollama'
 import { askPdfPassword } from './pdfPassword'
-import { pdfPlaced } from './pdfText'
+import { LongPdfError, pdfPlaced } from './pdfText'
 import { readScannedPdf } from './scannedPdfText'
 import { forgetSealed, readSealed, writeSealed } from './storage/sealedFile'
 import { getSettings } from './store'
@@ -56,7 +58,18 @@ type Job = {
 }
 
 let job: Job | null = null
-let state: TranslateState = { phase: 'none', name: '', language: '', total: 0, done: 0, doubts: [], doubtful: 0 }
+let state: TranslateState = {
+  phase: 'none',
+  name: '',
+  language: '',
+  total: 0,
+  done: 0,
+  doubts: [],
+  doubtful: 0,
+  unread: 0
+}
+/** A file is being picked or read: nothing starts meanwhile. */
+let reading = false
 let running: AbortController | null = null
 let watcher: WebContents | null = null
 
@@ -95,11 +108,32 @@ function leftOver(mark: string): { language: string; done: Map<string, string> }
 const keep = ({ mark, done }: Job): boolean =>
   writeSealed(FILE, JSON.stringify({ mark, language: state.language, at: Date.now(), done: [...done] }))
 
+/**
+ * The pages of a PDF that are only a picture, read on the Mac from what is drawn on them, a line under the other.
+ *
+ * @param path - the PDF
+ * @param pages - the words of each page
+ * @returns the pages with those too, and how many still have nothing
+ */
+async function withScans(path: string, pages: PlacedText[][]): Promise<{ filled: PlacedText[][]; unread: number }> {
+  const empty = (page: PlacedText[]) => !page.some(({ text }) => text.trim())
+  if (!pages.some(empty)) return { filled: pages, unread: 0 }
+  const seen = new Map(textPages((await readScannedPdf(path)) ?? '').map(({ page, text }) => [page, text]))
+  const filled = pages.map((page, index) =>
+    empty(page)
+      ? (seen.get(index + 1) ?? '')
+          .split('\n')
+          .map((text, line): PlacedText => ({ text, x: 0, y: -line * 14, size: 11, width: text.length * 5 }))
+      : page
+  )
+  return { filled, unread: filled.filter(empty).length }
+}
+
 /** Reads a file: its paragraphs, and for a PDF its text with titles, lists and tables. */
 async function read(
   path: string,
   window: WebContents
-): Promise<Pick<Job, 'bytes' | 'texts' | 'markdown'> | TranslateProblem> {
+): Promise<(Pick<Job, 'bytes' | 'texts' | 'markdown'> & { unread?: number }) | TranslateProblem> {
   let locked = false
   try {
     if (statSync(path).size > FILE_MAX) return 'tooLong'
@@ -110,10 +144,11 @@ async function read(
       locked = password === null
       return password
     })
-    // A scan has no words of its own: on the Mac they are read from its pictures, a paragraph a line.
-    const markdown = pdfMarkdown(pages) || ((await readScannedPdf(path)) ?? '').replace(/^\[pagina \d+\]$/gm, '').trim()
-    return { bytes, markdown, texts: markdownTexts(markdown) }
+    const { filled, unread } = await withScans(path, pages)
+    const markdown = pdfMarkdown(filled)
+    return { bytes, markdown, texts: markdownTexts(markdown), unread }
   } catch (error) {
+    if (error instanceof LongPdfError) return 'tooLong'
     return locked || isLockedPdf(error) ? 'locked' : 'unreadable'
   }
 }
@@ -126,7 +161,17 @@ async function read(
  */
 async function pick(window: WebContents): Promise<TranslateState> {
   watcher = window
-  if (running) return state
+  if (running || reading) return state
+  reading = true
+  try {
+    return await pickAndRead(window)
+  } finally {
+    reading = false
+  }
+}
+
+/** The dialog, and then the file. */
+async function pickAndRead(window: WebContents): Promise<TranslateState> {
   const words = computerTexts().translate
   const options = {
     title: words.pickTitle,
@@ -139,7 +184,7 @@ async function pick(window: WebContents): Promise<TranslateState> {
   const path = picked.filePaths[0]
   if (picked.canceled || !path) return state
   const found = await read(path, window)
-  const empty = { language: '', total: 0, done: 0, doubts: [], doubtful: 0, name: basename(path) }
+  const empty = { language: '', total: 0, done: 0, doubts: [], doubtful: 0, unread: 0, name: basename(path) }
   job = null
   if (isText(found)) return tell({ ...empty, phase: 'none', problem: found })
   const whole = found.texts.join('\n')
@@ -156,13 +201,20 @@ async function pick(window: WebContents): Promise<TranslateState> {
     phase: !before ? 'ready' : done === job.texts.length ? 'done' : 'stopped',
     language: before?.language ?? '',
     total: job.texts.length,
+    unread: found.unread ?? 0,
     done
   })
 }
 
-/** Asks for one group. A paragraph with something wrong is asked once more, alone; the better of the two is kept. */
-async function translatePart(part: string[], current: Job, signal: AbortSignal): Promise<(string | null)[]> {
-  const settings = getSettings()
+/** ! The settings are those checked at the start: a model changed on the way could be online. */
+type Turn = { job: Job; settings: Settings }
+
+/** Asks for one group; null when the model does not answer at all. A paragraph with something wrong is asked once more, alone; the better of the two is kept. */
+async function translatePart(
+  part: string[],
+  { job: current, settings }: Turn,
+  signal: AbortSignal
+): Promise<(string | null)[] | null> {
   const prompt = translatePrompt(languageOf(state.language)?.italian ?? '')
   const ask = async (texts: string[]) => {
     const limit = AbortSignal.any([signal, AbortSignal.timeout(PART_TIMEOUT_MS)])
@@ -174,29 +226,30 @@ async function translatePart(part: string[], current: Job, signal: AbortSignal):
       limit,
       answerSchema(texts.length)
     )
-    return readAnswer(raw, texts.length)
+    return raw.trim() ? readAnswer(raw, texts.length) : null
   }
-  const answers = await ask(part)
   // Nothing at all: the model is off, and asking for each one would only take longer to say so.
-  if (answers.every((answer) => answer === null)) return answers
+  const answers = await ask(part)
+  if (!answers) return null
   for (const [index, source] of part.entries()) {
     if (part.length === 1 || !whatChanged(source, answers[index] ?? '', current.whole)) continue
-    const [again] = await ask([source])
+    const [again] = (await ask([source])) ?? []
     if (again && (answers[index] === null || !whatChanged(source, again, current.whole))) answers[index] = again
   }
   return answers
 }
 
 /** Goes on until the end, or until it is stopped. The answers of the chat come first. */
-async function run(current: Job, controller: AbortController): Promise<void> {
+async function run(turn: Turn, controller: AbortController): Promise<void> {
+  const current = turn.job
   const { signal } = controller
   try {
     for (const part of translationParts(current.texts.filter((text) => !current.done.has(text)))) {
       while (replyInProgress() && !signal.aborted) await new Promise((next) => setTimeout(next, WAIT_MS))
       if (signal.aborted) return
-      const answers = await translatePart(part, current, signal)
+      const answers = await translatePart(part, turn, signal)
       if (signal.aborted) return
-      if (answers.every((answer) => answer === null)) return void tell({ phase: 'stopped', problem: 'model' })
+      if (!answers) return void tell({ phase: 'stopped', problem: 'model' })
       // What is still missing is written down as empty: it is told, and in the file the original stays.
       part.forEach((source, index) => current.done.set(source, answers[index] ?? ''))
       keep(current)
@@ -218,10 +271,11 @@ async function run(current: Job, controller: AbortController): Promise<void> {
  */
 async function start(language: unknown): Promise<TranslateState> {
   const known = languageOf(language)
-  if (!job || running || !known) return state
+  if (!job || running || reading || !known) return state
+  const settings = getSettings()
   const controller = new AbortController()
   running = controller
-  if (await externalDestination(getSettings().defaultModel)) {
+  if (await externalDestination(settings.defaultModel)) {
     running = null
     return tell({ problem: 'online' })
   }
@@ -229,7 +283,7 @@ async function start(language: unknown): Promise<TranslateState> {
   if (state.language !== known.id) job.done.clear()
   const done = job.texts.filter((text) => job?.done.has(text)).length
   tell({ phase: 'running', language: known.id, problem: undefined, done, ...doubtsOf(job) })
-  void run(job, controller)
+  void run({ job, settings }, controller)
   return state
 }
 
@@ -238,6 +292,13 @@ function stop(): TranslateState {
   running?.abort()
   running = null
   return state.phase === 'running' ? tell({ phase: 'stopped' }) : state
+}
+
+/** Whether two paths are one file, also through a link or with other capitals. */
+function sameFile(one: string, other: string): boolean {
+  if (!existsSync(one) || !existsSync(other)) return false
+  const [a, b] = [statSync(one, { bigint: true }), statSync(other, { bigint: true })]
+  return a.dev === b.dev && a.ino === b.ino
 }
 
 /**
@@ -261,7 +322,7 @@ async function save(window: WebContents): Promise<{ ok: boolean; path?: string; 
   if (picked.canceled || !picked.filePath) return { ok: false, canceled: true }
   const path = /\.docx$/i.test(picked.filePath) ? picked.filePath : `${picked.filePath}.docx`
   // ! Never over the original, even if that is the file picked.
-  if (resolve(path) === resolve(original)) return { ok: false }
+  if (sameFile(path, original)) return { ok: false }
   try {
     // One that was not translated stays in its language: better than a hole in the document.
     const texts = new Map([...done].filter(([, text]) => text))

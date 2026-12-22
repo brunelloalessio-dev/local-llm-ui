@@ -102,3 +102,40 @@ test('the columns of a table in a Word file say how wide they are', async () => 
   assert.equal(xml.match(/<w:gridCol w:w="4500"\/>/g)?.length, 2)
   assert.equal(xml.match(/<w:tcW w:w="4500" w:type="dxa"\/>/g)?.length, 4)
 })
+
+test('the numbers Word works out, the notes and the sides of a header stay where they are', async () => {
+  const t = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+  const field = (value: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${t(value)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const file = makeZip({
+    'word/document.xml': `<w:document><w:body><w:p>${t('Vedi la nota')}<w:r><w:footnoteReference w:id="2"/></w:r>${t(' e il resto.')}</w:p></w:body></w:document>`,
+    'word/footer1.xml': `<w:ftr><w:p>${t('Pagina ')}${field('3')}${t(' di molte')}<w:r><w:ptab/></w:r>${t('Riservato')}</w:p></w:ftr>`
+  })
+  const texts = await docxTexts(file)
+  assert.deepEqual(texts, ['Vedi la nota', 'e il resto.', 'Pagina', 'di molte', 'Riservato'])
+  const read = openZip(await docxWithTexts(file, new Map(texts.map((text) => [text, text.toUpperCase()]))))
+  assert.equal(docxText(await read('word/document.xml')), 'VEDI LA NOTA[nota 2] E IL RESTO.')
+  const footer = await read('word/footer1.xml')
+  assert.match(
+    footer,
+    /<w:t xml:space="preserve">PAGINA <\/w:t>.*<w:t>3<\/w:t>.*<w:t xml:space="preserve"> DI MOLTE<\/w:t>/
+  )
+})
+
+test('text across the page after two columns is read after both', () => {
+  const line = (y: number, ...cells: [number, string][]): PlacedText[] =>
+    cells.map(([x, text]) => ({ text, x, y, size: 10, width: text.length * 5 }))
+  const page = [
+    ...Array.from({ length: 9 }, (_, n) =>
+      line(
+        700 - n * 12,
+        [40, `sinistra ${n} con parole abbastanza lunghe`],
+        [320, `destra ${n} con parole abbastanza lunghe`]
+      )
+    ).flat(),
+    ...line(560, [40, 'Una riga che va da una parte all’altra della pagina, sotto le due colonne di prima.'])
+  ]
+  const text = pdfMarkdown([page])
+  assert.ok(text.indexOf('sinistra 8') < text.indexOf('destra 0'))
+  assert.ok(text.indexOf('destra 8') < text.indexOf('Una riga che va'))
+})

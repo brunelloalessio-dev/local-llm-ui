@@ -26,13 +26,16 @@ function loadPdfJs(): Promise<PdfJs> {
   return pdfJs
 }
 
+/** A PDF too long to be read whole: a part of it would be lost without a word. */
+export class LongPdfError extends Error {}
+
 /**
  * The words of a PDF with their place on each page, to find its titles and tables again.
  *
  * @param bytes The file.
  * @param ask Asks for the password of a locked file.
- * @returns The words of every page, up to `PDF_PAGES_MAX`.
- * @throws When the file is not a PDF that can be opened.
+ * @returns The words of every page; none for a page that is only a picture.
+ * @throws `LongPdfError` over `PDF_PAGES_MAX` pages; anything else when it cannot be opened.
  */
 export async function pdfPlaced(bytes: Uint8Array, ask: AskPassword): Promise<PlacedText[][]> {
   const { getDocument } = await loadPdfJs()
@@ -40,8 +43,9 @@ export async function pdfPlaced(bytes: Uint8Array, ask: AskPassword): Promise<Pl
   askWhenLocked(loading, ask)
   try {
     const pdf = await loading.promise
+    if (pdf.numPages > PDF_PAGES_MAX) throw new LongPdfError()
     const pages: PlacedText[][] = []
-    for (let index = 1; index <= Math.min(pdf.numPages, PDF_PAGES_MAX); index += 1) {
+    for (let index = 1; index <= pdf.numPages; index += 1) {
       const { items } = await (await pdf.getPage(index)).getTextContent()
       pages.push(
         items.flatMap((item) => {

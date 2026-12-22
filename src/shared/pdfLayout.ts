@@ -45,12 +45,21 @@ function inOrder(lines: Line[]): Line[] {
   const long = two.filter(({ cells }) => cells.every(({ text }) => text.length > 25))
   if (long.length < 8 || long.length < lines.length * 0.5) return lines
   const middle = Math.min(...long.map(({ cells }) => cells[1].x)) - 1
-  const side = (right: boolean) =>
-    lines.flatMap((line) => {
+  // Only the lines one after the other that stay in their column: a line across the page closes the two above it.
+  const across = ({ cells }: Line) => cells.some(({ x, end }) => x < middle && end > middle + 1)
+  const blocks: Line[][] = [[]]
+  for (const line of lines) {
+    if (across(line)) blocks.push([line], [])
+    else blocks[blocks.length - 1].push(line)
+  }
+  const side = (block: Line[], right: boolean) =>
+    block.flatMap((line) => {
       const cells = line.cells.filter(({ x }) => x >= middle === right)
       return cells.length ? [{ ...line, cells }] : []
     })
-  return [...side(false), ...side(true)]
+  return blocks.flatMap((block) =>
+    block.length === 1 && across(block[0]) ? block : [...side(block, false), ...side(block, true)]
+  )
 }
 
 /** The size most of the text has. */

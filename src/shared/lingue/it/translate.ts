@@ -25,6 +25,11 @@ export const translate = {
   background: 'Puoi chiudere questa finestrella: va avanti da sola, e le risposte della chat passano davanti.',
   fine: 'Numeri, date e nomi tornano, e non manca nessun paragrafo.',
   doubtful: (count: number) => (count === 1 ? '1 paragrafo da controllare' : `${count} paragrafi da controllare`),
+  /** @param count Pages that are only a picture. */
+  unread: (count: number) =>
+    count === 1
+      ? 'Una pagina è solo un’immagine e non si legge: nella traduzione non c’è.'
+      : `${count} pagine sono solo immagini e non si leggono: nella traduzione non ci sono.`,
   /** How many more there are than those shown. */
   more: (count: number) => `E altri ${count}.`,
   why: {
