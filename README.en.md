@@ -42,6 +42,7 @@ The same steps are inside the app, under **Prime prove** (First tries) › **Met
 
 - **Answers and thinks it through with you:** explains, rewrites, translates, does sums with a calculator, searches the web and shows its sources, and for requests with several steps writes a **plan** it ticks as it works.
 - **Reads what you give it:** photos, PDFs (even scanned), Word and Excel, and the files of a folder on the computer.
+- **Gets things ready for you:** signs, joins and fills in PDFs, opens tables as sheets with formulas, draws charts, writes presentations, mail drafts, contacts and recipes with their amounts. They are cards to correct: you save the file.
 - **Works on its own:** the news **digest** and the requests you choose, at the time you want, even reading the new files of a folder.
 - **Remembers and keeps order:** chats grouped in **projects** with their own instructions, notes to keep, search, copies and export. The instructions and **procedures** you use often are one “/” away.
 - **Connects to the rest:** Calendar and Reminders on the Mac (it proposes, nothing goes in without your click), **external tools** ([MCP](https://modelcontextprotocol.io)) with your permission, Shortcuts and the `fioca://ask` address to ask it something from other apps.

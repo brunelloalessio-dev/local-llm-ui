@@ -37,6 +37,7 @@ Ogni strumento si aggiunge alle istruzioni, che il modello rilegge prima di ogni
 - **Un esempio** in `src/shared/toolExamples.ts`, nella forma `«domanda» → chiama <nome> con {…}`. **Mai** `nome({…})`: gemma4 copia la parentesi nel nome dello strumento e Ollama rifiuta la chiamata (17/12/2026: 0 giuste su 12 così, 12 su 12 riscritte). Lo controlla `test/toolTrial.test.ts`. L'esempio non ripete una domanda della prova.
 - **Un caso** in `src/shared/toolTrial/cases.ts`: la domanda, lo strumento atteso per primo, `args` se gli argomenti contano, `quick` se non servono file o chat passate. Se lo strumento nuovo diventa la risposta migliore a un caso che c'è, va per primo nell'elenco e il vecchio resta accettabile.
 - Un caso **senza strumenti** quando c'è il rischio che lo chiami a vuoto.
+- **Un dato che il modello dimentica nel testo si chiede in un campo suo.** I minuti di una ricetta, chiesti a parole, non c'erano mai; con `passi: [{testo, minuti}]` sempre (22/12/2026). E una scheda deve reggere le forme sbagliate che i modelli scrivono davvero: blocco `json` al posto del nome, chiamata `{"name", "arguments"}`, tutto su una riga (`drawnBlocks.ts`, `toolCallText.ts`).
 - Test in `test/` (come `exactTools.test.ts`, `onlineTools.test.ts`): ingressi sbagliati, limiti, testo per lo schermo.
 
 ## 5. Prima di dire «fatto»
@@ -44,5 +45,5 @@ Ogni strumento si aggiunge alle istruzioni, che il modello rilegge prima di ogni
 1. `npm run guardrails`, i test dello strumento e `test/toolTrial.test.ts`.
 2. Su Windows cosa fa (anche «non c'è»): si scrive nel commit.
 3. **La prova col modello vero si chiede** (il modello resta spento): `npm run prova-strumenti -- <modello> --out <file>`, prima e dopo il cambio, stesso modello. Le risposte giuste non devono calare. Un errore 500 di Ollama nella prova è una chiamata scritta male: si guarda l'esempio e la descrizione prima di tutto.
-   Per gli strumenti esatti (`converti`, `calcola_data`, `controlla_formato`) c'è anche `npm run prova-flussi -- <modello>`: domanda, strumento, risposta del programma e parole finali; i flussi stanno in `test/modelFlows/flows.ts`.
+   Per gli strumenti esatti (`converti`, `calcola_data`, `controlla_formato`) c'è anche `npm run prova-flussi -- <modello>`: domanda, strumento, risposta del programma e parole finali; i flussi stanno in `test/modelFlows/flows.ts`. La scheda sullo schermo si prova con `npm run prova-app` (`e2e/model/`).
 4. A fine lavoro `e2e`, `controlla` e il `critic`, come sempre.

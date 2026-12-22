@@ -17,6 +17,7 @@ Si guarda sempre una **copia di prova con chat finte**, mai le chat vere. Le reg
 
 - Finestra 1200×800 e 760×760, tema scuro e chiaro (classe `light` sulla radice, o l'aspetto nelle Impostazioni).
 - Telefono 390×844 (`shot file.png 390 844`, o il browser integrato sulla pagina della copia), e in **inglese** a 390 px se si toccano i testi.
+- **Il giro già pronto:** `E2E_FOTO=1 E2E_FOTO_DIR=<cartella> npx playwright test photos` fotografa le schermate, `photos-cards` le schede sotto le risposte, a 1100, 760 e 390 px nei due temi (`FOTO_LANG=en`, `FOTO_ONLY=phone`). Una schermata nuova si aggiunge lì. Si guardano tutte insieme in un foglio solo, non una per volta.
 - Con Playwright WebKit (`node_modules/playwright`, già installato per `e2e`) si fotografa la pagina del telefono in un file.
 
 ## 3. Cosa si guarda, in quest'ordine

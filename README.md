@@ -39,6 +39,7 @@ Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**:
 
 - **Risponde e ragiona con te:** spiega, riscrive, traduce, fa i conti con una calcolatrice, cerca sul web mostrando le fonti, e per le richieste a più passi scrive un **piano** che spunta mentre lavora.
 - **Legge quello che le dai:** foto, PDF (anche scansionati), Word ed Excel, e i file di una cartella del computer.
+- **Ti prepara le cose:** firma, unisce e compila PDF, apre le tabelle come fogli con le formule, disegna grafici, scrive presentazioni, bozze di mail, contatti e ricette con le dosi. Sono schede da correggere: il file lo salvi tu.
 - **Lavora da sola:** il **digest** delle notizie e le richieste che scegli tu, all'ora che vuoi, anche leggendo i file nuovi di una cartella.
 - **Ricorda e si organizza:** chat in **progetti** con le loro istruzioni, note da tenere, ricerca, copie e esportazione. Le istruzioni e le **procedure** che usi spesso si richiamano con «/».
 - **Si collega al resto:** Calendario e Promemoria sul Mac (propone, entra solo con un tuo click), **strumenti esterni** [MCP](https://modelcontextprotocol.io) con il tuo permesso, Comandi Rapidi e l'indirizzo `fioca://chiedi` per farle una domanda da altre app.

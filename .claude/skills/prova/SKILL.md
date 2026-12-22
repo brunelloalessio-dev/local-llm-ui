@@ -23,6 +23,8 @@ Non usare `LUME_PORTA=8787` e non puntare `--dati` su `~/Library/Application Sup
 
 Di partenza usa `--senza-modello`: il modello scalda il computer e si accende solo se chi usa Fioca ha detto di sì. Senza quell'opzione la copia di prova parla con lo stesso Ollama dell'app. Non cambiare modello né contesto (`num_ctx`) durante le prove: Ollama ricaricherebbe circa 16 GB. Se Ollama è spento, l'interfaccia si prova lo stesso e le risposte no. Con `--senza-modello` compare l'avviso «Ollama non è attivo»: è voluto. Anche i passi del primo avvio (Perché Fioca e le due domande) non compaiono, perché i dati ci sono già.
 
+Per provare una cosa **col modello vero** non si rifà a mano: `npm run prova-app` apre l'app con dati inventati e un Calendario finto, chiede e controlla la scheda (`e2e/model/`). Una prova nuova si scrive lì, così la volta dopo si rilancia.
+
 ## Cosa guardare
 
 - **Mac:** la finestra aperta dallo script.
@@ -37,7 +39,7 @@ Il microfono, la rete locale e l'installazione sulla schermata Home non si prova
 
 ## Immagini del README
 
-`docs/immagini/fioca-computer.png` è la finestra a 1180×820 salvata a 1500×1042, con una chat nuova; `fioca-telefono.png` è la pagina del browser (non la finestra) a 390×844 salvata a 508×1100, con «Il faro». Solo chat inventate, e senza avvisi rossi: avvia con `--senza-modello`, poi dalla finestra punta `ollamaUrl` a un finto server su 127.0.0.1 che risponde solo a `/api/tags`, `/api/ps` e `/api/version`. Mai alla porta 11434.
+`README_FOTO=<cartella> npx playwright test photos-readme` le fa tutte e due, sempre uguali; poi si portano a misura con i due `sips` scritti in cima a `e2e/photos-readme.spec.ts` e si copiano in `docs/immagini/`. Si rifanno quando la barra a sinistra o la chat nuova cambiano aspetto.
 
 ## Chiusura
 
