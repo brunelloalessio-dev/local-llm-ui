@@ -38,6 +38,7 @@ export function tidyArchive(): boolean {
   const pinned = data.conversations.filter((conversation) => conversation.fissata).sort(compareChats)
   for (const extra of pinned.slice(2)) {
     extra.fissata = false
+    delete extra.pinOrder
     changed = true
   }
   const before = data.conversations.length

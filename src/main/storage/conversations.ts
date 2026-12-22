@@ -182,7 +182,10 @@ export function restoreConversation(id: string): void {
   if (!data.settings.quaderni.some((notebook) => notebook.id === chat.quadernoId)) {
     chat.quadernoId = baseNotebook(data.settings.quaderni).id
   }
-  if (data.conversations.filter((item) => item.fissata).length >= 2) chat.fissata = false
+  if (data.conversations.filter((item) => item.fissata).length >= 2) {
+    chat.fissata = false
+    delete chat.pinOrder
+  }
   // Brought back today: the cleaning of old chats must not take it at the next start.
   chat.updatedAt = Date.now()
   data.conversations.push(chat)

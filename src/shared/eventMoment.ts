@@ -22,6 +22,17 @@ const DAY = 1440
 const FIRST_TIMES = { from: '09:00', to: '10:00' }
 
 /**
+ * The time one hour later, for something that had no end.
+ *
+ * @param time - `HH:mm`
+ * @returns `HH:mm`, past midnight the day after
+ * @example hourAfter('23:30') // '00:30'
+ */
+export function hourAfter(time: string): string {
+  return `${String((Number(time.slice(0, 2)) + 1) % 24).padStart(2, '0')}${time.slice(2)}`
+}
+
+/**
  * Reads the moment of a proposal.
  *
  * @param proposal - the event or reminder
@@ -31,7 +42,10 @@ const FIRST_TIMES = { from: '09:00', to: '10:00' }
 export function momentOf(proposal: Pick<EventProposal, 'start' | 'end' | 'allDay'>): Moment {
   const day = proposal.start.slice(0, 10)
   if (proposal.allDay) return { day, ...FIRST_TIMES, allDay: true }
-  return { day, from: proposal.start.slice(11, 16), to: proposal.end.slice(11, 16), allDay: false }
+  const from = proposal.start.slice(11, 16)
+  // A reminder starts and ends together: moved as an event it must not last a whole day.
+  const to = proposal.end === proposal.start ? hourAfter(from) : proposal.end.slice(11, 16)
+  return { day, from, to, allDay: false }
 }
 
 /**

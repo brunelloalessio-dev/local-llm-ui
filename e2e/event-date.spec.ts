@@ -41,7 +41,7 @@ test('a day and new times are picked on the card, and all day takes the times aw
   await expect(window.getByRole('note')).toHaveCount(0)
   await window.getByLabel('Dalle').fill('23:00')
   await window.getByLabel('alle', { exact: true }).fill('00:30')
-  await expect(window.getByText('del giorno dopo')).toBeVisible()
+  await expect(window.getByText('del giorno dopo', { exact: true })).toBeVisible()
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/event-date.png` })
   await window.getByRole('checkbox', { name: 'Tutto il giorno' }).check()
   await expect(when).toHaveText('lun 28 dic · tutto il giorno')

@@ -70,7 +70,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             active ? 'bg-white/10 text-white' : 'text-white hover:bg-white/[0.06]'
           }`}
         >
-          <Grip name={conversation.title} />
+          <Grip name={computerLine(conversation.title, all.chat)} />
           <button
             type="button"
             onClick={() => onSelect(conversation.id, snippet ? needle : '')}

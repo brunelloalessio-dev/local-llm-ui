@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { EventProposal } from '../src/shared/calendarEvent'
-import { momentOf, momentText, movedByText, movedTo } from '../src/shared/eventMoment'
+import { hourAfter, momentOf, momentText, movedByText, movedTo } from '../src/shared/eventMoment'
 
 const dentist: EventProposal = {
   title: 'Dentista',
@@ -75,4 +75,12 @@ test('a moment that does not exist, ends before it starts or lasts more than a d
     7
   ])
     assert.equal(movedByText(dentist, wrong), null, String(wrong))
+})
+
+test('a reminder that becomes an event lasts an hour, not until the same time of the day after', () => {
+  const call: EventProposal = { ...dentist, title: 'Chiamare', end: dentist.start, alert: undefined }
+  assert.equal(momentOf(call).to, '16:00')
+  const moved = movedTo(call, { ...momentOf(call), day: '2026-12-24' })
+  assert.deepEqual([moved.start, moved.end], ['2026-12-24 15:00', '2026-12-24 16:00'])
+  assert.equal(hourAfter('23:30'), '00:30')
 })

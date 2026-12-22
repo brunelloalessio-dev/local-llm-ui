@@ -1,7 +1,14 @@
 import { useState } from 'react'
-import type { Alert, CardKind, EventOnMessage, EventProposal, Repeat } from '../../../../shared/calendarEvent'
+import {
+  alertsFor,
+  type Alert,
+  type CardKind,
+  type EventOnMessage,
+  type EventProposal,
+  type Repeat
+} from '../../../../shared/calendarEvent'
 import type { EventPick } from '../../../../shared/eventList'
-import { momentOf, momentText, movedTo, type Moment } from '../../../../shared/eventMoment'
+import { hourAfter, momentOf, momentText, movedTo, type Moment } from '../../../../shared/eventMoment'
 
 /**
  * What is chosen on a card with more than one event before «Add»: which rows are ticked (all, to begin
@@ -36,8 +43,12 @@ export function useEventListPicks(events: EventOnMessage[]) {
     const when = moments[index] ? { when: momentText(proposalOf(index)) } : {}
     return [{ index, repeat: repeat === 'none' ? null : repeat, ...when }]
   })
+  const allDay = events.every((_event, index) => proposalOf(index).allDay)
+  const alert = warn ?? events[0]?.proposal.alert ?? 'none'
   return {
     picks,
+    /** Whether every row lasts all day: the alerts offered are others. */
+    allDay,
     ticked: (index: number) => !unticked.includes(index),
     toggle: (index: number) =>
       setUnticked((list) => (list.includes(index) ? list.filter((item) => item !== index) : [...list, index])),
@@ -46,11 +57,17 @@ export function useEventListPicks(events: EventOnMessage[]) {
     whenOf: (index: number) => ({
       proposal: proposalOf(index),
       moment: moments[index] ?? momentOf(events[index].proposal),
-      setMoment: (moment: Moment) => setMoments((all) => ({ ...all, [index]: moment }))
+      setMoment: (moment: Moment) =>
+        setMoments((all) => ({
+          ...all,
+          // A reminder has no end: as an event, if it becomes one, it lasts an hour from the time picked.
+          [index]: kind === 'reminder' ? { ...moment, to: hourAfter(moment.from) } : moment
+        }))
     }),
     moved: (index: number) => moments[index] !== undefined,
     setRepeat: (index: number, value: Repeat | 'none') => setRepeats((all) => ({ ...all, [index]: value })),
-    alert: warn ?? events[0]?.proposal.alert ?? 'none',
+    // With every row made all day, «15 minutes before» is no longer among the choices.
+    alert: alert !== 'none' && alertsFor(allDay).includes(alert) ? alert : ('none' as const),
     setAlert,
     calendarId: calendarId || (calendars?.[0]?.id ?? ''),
     calendars,

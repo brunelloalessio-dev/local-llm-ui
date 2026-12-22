@@ -64,13 +64,7 @@ export function EventListCard({ message }: { message: UiMessage }) {
         <>
           <div className="mt-3 flex flex-wrap gap-2">
             {either && <KindRow value={list.kind} onChange={list.setKind} />}
-            {!reminder && (
-              <AlertRow
-                value={list.alert}
-                allDay={events.every((_event, index) => list.whenOf(index).proposal.allDay)}
-                onChange={list.setAlert}
-              />
-            )}
+            {!reminder && <AlertRow value={list.alert} allDay={list.allDay} onChange={list.setAlert} />}
             <CalendarRow
               card={{ ...first, calendars: list.calendars, proposal: { ...first.proposal, reminder } }}
               picks={list}
