@@ -45,7 +45,7 @@ test('the arguments are checked only on a call', () => {
 const NOT_ASKED = ['passo_fatto', 'scrivi_piano']
 
 /** Offered only with two spreadsheets attached to the chat, which the trial chats do not have. */
-const NEEDS_FILES = ['confronta_fogli', 'confronta_testi']
+const NEEDS_FILES = ['confronta_fogli', 'confronta_testi', 'lavora_pdf']
 
 const ELSEWHERE_MISSING = process.platform === 'darwin' ? [] : ['proponi_promemoria']
 

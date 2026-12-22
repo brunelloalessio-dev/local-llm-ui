@@ -9,6 +9,7 @@ import { compare } from './it/compare'
 import { reading } from './it/reading'
 import { coding } from './it/coding'
 import { patch } from './it/patch'
+import { pdf } from './it/pdf'
 import { revision } from './it/revision'
 import { study } from './it/study'
 import { lists } from './it/lists'
@@ -66,6 +67,7 @@ export const it = {
   compare,
   reading,
   patch,
+  pdf,
   revision,
   study,
   week,

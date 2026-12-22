@@ -10,6 +10,7 @@ import { compare } from './en/compare'
 import { reading } from './en/reading'
 import { coding } from './en/coding'
 import { patch } from './en/patch'
+import { pdf } from './en/pdf'
 import { revision } from './en/revision'
 import { study } from './en/study'
 import { lists } from './en/lists'
@@ -67,6 +68,7 @@ export const en: Testi = {
   compare,
   reading,
   patch,
+  pdf,
   revision,
   study,
   week,

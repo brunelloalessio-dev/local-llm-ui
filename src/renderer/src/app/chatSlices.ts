@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { todayResults } from '../../../shared/today'
 import { useLatest } from './useLatest'
 import { eventsOf } from '../../../shared/eventList'
+import type { PdfEdit } from '../../../shared/pdfCard'
 import type { AutomationProposal } from '../../../shared/automationProposal'
 import { externalService } from '../../../shared/modelLocation'
 import type { RevisionDecision } from '../../../shared/revision'
@@ -143,6 +144,7 @@ type Actions = {
   decideEvent: (messageId: string, choice: 'aggiungi' | 'no', picked: EventPicks) => Promise<string>
   decideCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
   decidePatch: (messageId: string, choice: 'applica' | 'annulla' | 'no') => Promise<string>
+  decidePdf: (messageId: string, choice: 'salva' | 'no', edit?: PdfEdit) => Promise<string>
   decideRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
   decidePlan: (messageId: string, choice: 'vai' | 'no') => Promise<boolean>
   compact: () => Promise<void>
@@ -215,6 +217,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onEvent: (messageId, choice, picked) => app.decideEvent(messageId, choice, picked),
     onCode: (messageId, choice) => app.decideCode(messageId, choice),
     onPatch: (messageId, choice) => app.decidePatch(messageId, choice),
+    onPdf: (messageId, choice, edit) => app.decidePdf(messageId, choice, edit),
     onRevision: (messageId, index, decision) => app.decideRevision(messageId, index, decision),
     onPlan: (messageId, choice) => app.decidePlan(messageId, choice),
     onCompact: () => void app.compact()
@@ -308,6 +311,8 @@ function liveActions(live: { current: SliceInput | null }): Actions {
       live.current?.actions.decideEvent(messageId, choice, picked) ?? Promise.resolve(''),
     decideCode: (messageId, choice) => live.current?.actions.decideCode(messageId, choice) ?? Promise.resolve(''),
     decidePatch: (messageId, choice) => live.current?.actions.decidePatch(messageId, choice) ?? Promise.resolve(''),
+    decidePdf: (messageId, choice, edit) =>
+      live.current?.actions.decidePdf(messageId, choice, edit) ?? Promise.resolve(''),
     decideRevision: (messageId, index, decision) =>
       live.current?.actions.decideRevision(messageId, index, decision) ?? Promise.resolve(''),
     decidePlan: (messageId, choice) => live.current?.actions.decidePlan(messageId, choice) ?? Promise.resolve(false),

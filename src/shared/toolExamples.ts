@@ -48,6 +48,8 @@ export const TOOL_EXAMPLES: Record<string, string> = {
     '«Rendi più formale questa mail: ciao Marco, ti scrivo per la fattura» → chiama proponi_revisione con {"testo": "Gentile Marco, le scrivo in merito alla fattura."}',
   proponi_modifiche:
     '«Nel file prezzi.js il totale sbaglia: return a - b» → chiama proponi_modifiche con {"modifiche": [{"file": "prezzi.js", "trova": "return a - b", "sostituisci": "return a + b"}]}',
+  lavora_pdf:
+    '«Tieni solo le prime due pagine e l’ultima di bolletta.pdf» → chiama lavora_pdf con {"operazione": "estrai", "file": ["bolletta.pdf"], "pagine": "1-2, ultima"}',
   delega:
     '«Confronta i piani dati dei quattro operatori» → chiama delega con {"compito": "Confronta prezzi e giga dei piani dati dei quattro principali operatori italiani"}',
   schede_di_studio:

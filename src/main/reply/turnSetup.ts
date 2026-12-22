@@ -11,6 +11,7 @@ import { CODE_TOOLS, codeRunOn, isCodeCall, runCodeCall } from './codeCall'
 import { REVISION_TOOLS, everHadTextToRevise, isRevisionCall, runRevisionCall } from './revisionCall'
 import { STUDY_TOOLS, everHadDocumentToStudy, isStudyCall, runStudyCall } from './studyCall'
 import { codingPrompt } from './codingTurn'
+import { PDF_TOOLS, everHadPdf, isPdfCall, runPdfCall } from './pdfCall'
 import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCall'
 
 /**
@@ -96,6 +97,8 @@ export function cardsOffered(live: Live, settings: Settings, status: OllamaStatu
     // Called with nothing new to work on they answer so, and draw no card. A «Rewrite» of an answer has neither
     // tool, so its list is shorter than the chat's: accepted, it is a one-off request that costs one reread.
     revision: live.canPropose && !live.request.rewrite && everHadTextToRevise(live.conversation),
+    // Like the two below, from the first PDF on; only in the window, which alone reads and saves files.
+    pdf: ask && !live.coding && everHadPdf(live.conversation),
     study: live.canPropose && !live.request.rewrite && everHadDocumentToStudy(live.conversation)
   }
 }
@@ -111,7 +114,8 @@ export function cardTools(live: Live): ToolDef[] {
     ...(live.cards.code ? CODE_TOOLS : []),
     ...(live.cards.patch ? PATCH_TOOLS : []),
     ...(live.cards.revision ? REVISION_TOOLS : []),
-    ...(live.cards.study ? STUDY_TOOLS : [])
+    ...(live.cards.study ? STUDY_TOOLS : []),
+    ...(live.cards.pdf ? PDF_TOOLS : [])
   ]
 }
 
@@ -132,6 +136,7 @@ export function runCardCall(
   if (live.cards.patch && isPatchCall(call)) return runPatchCall(call, context)
   if (live.cards.revision && isRevisionCall(call)) return Promise.resolve(runRevisionCall(call, context))
   if (live.cards.study && isStudyCall(call)) return Promise.resolve(runStudyCall(call, context))
+  if (live.cards.pdf && isPdfCall(call)) return runPdfCall(call, context)
   return null
 }
 

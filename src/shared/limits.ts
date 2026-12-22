@@ -572,3 +572,12 @@ export const SOLVE_ROOTS_MAX = 20
 
 /** Most parts an expression of «risolvi» may have: simplify and derivatives have no time limit of their own. */
 export const SOLVE_NODES_MAX = 200
+
+/** The PDF card: most pages of the result, files a PDF is divided into, fields of a form and length of a value. */
+export const PDF_CARD_PAGES_MAX = 500
+export const PDF_PARTS_MAX = 50
+export const PDF_FIELDS_MAX = 200
+export const PDF_FIELD_TEXT_MAX = 500
+/** How long and with how much memory the thread that opens and writes PDFs may work. */
+export const PDF_WORK_TIMEOUT_MS = 60_000
+export const PDF_WORK_MEMORY_MB = 768

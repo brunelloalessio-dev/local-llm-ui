@@ -75,6 +75,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   scanFromIphone: () => ipcRenderer.invoke('scan:iphone'),
   decidePatch: (conversationId, messageId, choice) =>
     ipcRenderer.invoke('patch:decide', conversationId, messageId, choice),
+  decidePdf: (conversationId, messageId, choice, edit) =>
+    ipcRenderer.invoke('pdf:decide', conversationId, messageId, choice, edit),
   runCode: (conversationId, messageId, choice) => ipcRenderer.invoke('code:run', conversationId, messageId, choice),
   // Linux gives no system sound: there the meeting button has no menu.
   computerAudio: process.platform === 'linux' ? undefined : () => ipcRenderer.invoke('meeting:computer-audio'),

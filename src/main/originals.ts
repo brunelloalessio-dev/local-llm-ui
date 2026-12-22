@@ -13,11 +13,25 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { attachmentsOf } from '../shared/attachments'
 import { FILE_MAX } from '../shared/limits'
+import type { Conversation } from '../shared/types'
 import { getConversation } from './store'
 
-/** @returns the saved path of one attachment, only if the file is still there */
-function pathOf(conversationId: unknown, messageId: unknown, index: unknown): string | null {
-  const message = getConversation(String(conversationId))?.messages.find((item) => item.id === messageId)
+/**
+ * The saved path of one attachment.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the message with the attachment
+ * @param index - its place among the attachments
+ * @param conversation - the chat as a reply is changing it, when it is not saved yet
+ * @returns the path, only if the file is still there
+ */
+export function pathOf(
+  conversationId: unknown,
+  messageId: unknown,
+  index: unknown,
+  conversation: Conversation | null | undefined = getConversation(String(conversationId))
+): string | null {
+  const message = conversation?.messages.find((item) => item.id === messageId)
   const path = attachmentsOf(message)[Number(index)]?.originalPath
   return path && existsSync(path) ? path : null
 }
@@ -27,8 +41,13 @@ function pathOf(conversationId: unknown, messageId: unknown, index: unknown): st
  *
  * @returns null if the file is gone, is not a PDF or grew too big
  */
-async function readOriginal(conversationId: unknown, messageId: unknown, index: unknown): Promise<Uint8Array | null> {
-  const path = pathOf(conversationId, messageId, index)
+export async function readOriginal(
+  conversationId: unknown,
+  messageId: unknown,
+  index: unknown,
+  conversation?: Conversation
+): Promise<Uint8Array | null> {
+  const path = pathOf(conversationId, messageId, index, conversation)
   if (!path || extname(path).toLowerCase() !== '.pdf') return null
   try {
     return (await stat(path)).size > FILE_MAX ? null : await readFile(path)

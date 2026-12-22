@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
+import type { PdfEdit } from '../../../shared/pdfCard'
 import type { Composer } from './useComposer'
 import type { FirstTry } from '../../../shared/firstTries'
 import { baseNotebook, projectModel } from '../../../shared/notebooks'
@@ -241,6 +242,25 @@ export function useChatActions({
   }
 
   /**
+   * Answers the PDF card of an answer: saves a new file where the person says, or drops it.
+   *
+   * @param messageId The answer carrying the card.
+   * @param choice Save or drop.
+   * @param edit The pages and values as they are on the card.
+   * @returns What went wrong, empty if it went well or the dialog was closed.
+   */
+  async function decidePdf(messageId: string, choice: 'salva' | 'no', edit?: PdfEdit): Promise<string> {
+    if (!active || !window.lume.decidePdf) return ''
+    try {
+      const result = await window.lume.decidePdf(active.id, messageId, choice, edit)
+      mergeSnapshot(result.state)
+      return result.ok || result.canceled ? '' : result.errore || ''
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  /**
    * Records what was decided about a change of a revised text.
    *
    * @param messageId The answer carrying the revision.
@@ -320,6 +340,7 @@ export function useChatActions({
     decideEvent,
     decideCode,
     decidePatch,
+    decidePdf,
     decideRevision,
     decidePlan,
     mutate

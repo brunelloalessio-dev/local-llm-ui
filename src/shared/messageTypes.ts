@@ -6,6 +6,7 @@ import type { CodingAsk } from './coding'
 import type { TimerOnMessage } from './timer'
 import type { CodeOnMessage } from './codeRun'
 import type { PatchOnMessage } from './patch'
+import type { PdfOnMessage } from './pdfCard'
 import type { RevisionOnMessage } from './revision'
 import type { ProposalOnMessage } from './automationProposal'
 import type { EventOnMessage } from './calendarEvent'
@@ -100,6 +101,8 @@ export type UiMessage = {
   codeRun?: CodeOnMessage
   /** Changes to files the model proposed in this answer, and what was decided. */
   patch?: PatchOnMessage
+  /** A PDF the model proposed to make from the attached ones, and what was decided. */
+  pdf?: PdfOnMessage
   /** A revised text the model proposed in this answer, and what was decided for each change. */
   revision?: RevisionOnMessage
   /** Study cards the model drew from a document in this answer. */

@@ -1,6 +1,7 @@
 // What the chat screen receives from the app, sliced by topic so that no component has to pass it down.
 // The app provides each slice; a component takes only the ones it needs.
 import { createContext, useContext, type Context } from 'react'
+import type { PdfEdit } from '../../../../shared/pdfCard'
 import type { RevisionDecision } from '../../../../shared/revision'
 import type { Attachment, Conversation, OllamaStatus, Rewrite, UiMessage } from '../../../../shared/types'
 import type { TodayResult } from '../../../../shared/today'
@@ -101,6 +102,8 @@ export type ChatCommands = {
   onCode: (messageId: string, choice: 'esegui' | 'no') => Promise<string>
   /** Answers the card of proposed changes to files. Gives back what went wrong, empty if nothing. */
   onPatch: (messageId: string, choice: 'applica' | 'annulla' | 'no') => Promise<string>
+  /** Saves the PDF of a card, or drops it. Gives back what went wrong, empty if nothing. */
+  onPdf: (messageId: string, choice: 'salva' | 'no', edit?: PdfEdit) => Promise<string>
   /** Decides a change of a revised text (index -1: all of them). Gives back what went wrong, empty if nothing. */
   onRevision: (messageId: string, index: number, decision: RevisionDecision) => Promise<string>
   /** Answers a plan that waits for a yes. */

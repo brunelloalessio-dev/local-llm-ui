@@ -1,5 +1,6 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
 import type { PatchChoice } from './patch'
+import type { PdfEdit } from './pdfCard'
 import type { RevisionDecision } from './revision'
 import type { AutomationResult } from './types'
 
@@ -49,4 +50,14 @@ export type CardApi = {
   togliFatteLista: (listId: string) => Promise<AutomationResult>
   /** Applies, undoes or drops the changes of a card. Only in the window: never from another device. */
   decidePatch?: (conversationId: string, messageId: string, choice: PatchChoice) => Promise<AutomationResult>
+  /**
+   * Saves the PDF of a card as a new file, where the person says, or drops the card. Only in the window. `edit` is
+   * the card as it is on screen. `canceled` when the person closed the save dialog: the card stays.
+   */
+  decidePdf?: (
+    conversationId: string,
+    messageId: string,
+    choice: 'salva' | 'no',
+    edit?: PdfEdit
+  ) => Promise<AutomationResult & { canceled?: boolean }>
 }

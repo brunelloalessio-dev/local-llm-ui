@@ -171,6 +171,7 @@ function sliceInput(
       decideEvent: session.chats.decideEvent,
       decideCode: session.chats.decideCode,
       decidePatch: session.chats.decidePatch,
+      decidePdf: session.chats.decidePdf,
       decideRevision: session.chats.decideRevision,
       decidePlan: session.chats.decidePlan,
       compact: session.model.compact,
