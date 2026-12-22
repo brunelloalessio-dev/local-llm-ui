@@ -2,10 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscita
+## Non ancora uscito
 
 - **Stampa:** ricette, liste, fogli e risposte si stampano su una pagina fatta per la carta, bianca e senza tasti.
 - **Liste che si riusano:** **Rimetti tutto da fare** toglie tutte le spunte in un colpo, anche dal telefono: per la valigia, le pulizie, la spesa fissa.
+- **Menu della settimana:** «fammi il menu della settimana per 3» dà sette giorni da cambiare a mano. **Metti in lista** somma gli ingredienti uguali, **Stampa** fa il foglio per il frigo.
+- **Libri ePub:** un libro senza protezione si legge a capitoli, allegato o nei documenti di un progetto, e la risposta cita il capitolo. I documenti di un progetto ora arrivano a un milione di caratteri l'uno (prima 400.000).
 - **Confronta i preventivi:** due o tre preventivi allegati diventano una tabella con le stesse voci affiancate. Fioca rifà i totali e l'IVA, dice se un conto non torna e cosa manca in uno.
 - **Spese che tornano:** da un estratto conto in CSV o Excel Fioca trova abbonamenti, bollette e altre spese che si ripetono, quanto costano in un anno e cosa è aumentato. Si apre nel foglio, si salva in Excel o si tiene nella Raccolta.
 - **Scadenze dei documenti:** in **Questa settimana**, sotto i giorni, c'è l'elenco delle scadenze scritte nei documenti di tutti i progetti: polizze, contratti, garanzie, ultimo giorno per la disdetta. Un clic apre la pagina giusta, **Togli** leva quelle sbagliate e **Ricordamelo prima** propone un promemoria. Le trova Fioca, senza il modello.

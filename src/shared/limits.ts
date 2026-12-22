@@ -243,7 +243,7 @@ export const EARLIER_PIECES_MAX = 4
 export const MEMORY_EXCERPT_CHARS = 300
 /** Documents kept in one project, and the longest text of each (about 150 pages). */
 export const PROJECT_DOCUMENTS_MAX = 30
-export const PROJECT_DOCUMENT_CHARS = 400_000
+export const PROJECT_DOCUMENT_CHARS = 1_000_000
 /** Characters of each piece a project document is searched in, and how many pieces one search gives back. */
 export const DOCUMENT_PIECE_CHARS = 1500
 export const DOCUMENT_SEARCH_RESULTS = 5
@@ -663,3 +663,9 @@ export const QUOTE_FIRMS_MAX = 3
 export const QUOTE_ITEMS_MAX = 80
 export const QUOTE_TEXT_MAX = 120
 export const QUOTE_KIND_CHARS = 1500
+/** The menu of the week: days, and dishes of a day. */
+export const WEEK_DAYS = 7
+export const MENU_DISHES_MAX = 4
+export const MENU_INGREDIENTS_CHARS = 2000
+/** Longest title of a book or of a chapter. */
+export const EPUB_TITLES_MAX = 160

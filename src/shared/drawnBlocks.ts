@@ -13,7 +13,8 @@ export const DRAWN_BLOCKS = [
   'ricetta',
   'diapositive',
   'lettera',
-  'preventivi'
+  'preventivi',
+  'menu'
 ] as const
 
 /** One of those blocks with its data on the same line as its name, on a line of its own, up to its closing. */
@@ -77,6 +78,7 @@ const FIELDS: { kind: string; needed: string[]; all: string[] }[] = [
     needed: ['destinatario', 'testo'],
     all: ['mittente', 'destinatario', 'luogo', 'data', 'oggetto', 'testo', 'chiusura']
   },
+  { kind: 'menu', needed: ['giorni'], all: ['titolo', 'persone', 'giorni'] },
   { kind: 'preventivi', needed: ['ditte', 'voci'], all: ['titolo', 'ditte', 'voci'] },
   ...['telefono', 'email'].map((reach) => ({
     kind: 'contatto',

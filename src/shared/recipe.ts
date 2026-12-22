@@ -176,6 +176,60 @@ export function ingredientFor(written: string, times: number, language: string):
   return { amount: '', name }
 }
 
+/** Weights and volumes in one unit each, so that «1 kg» and «200 g» add up. */
+const BASE_UNITS: Record<string, [string, number]> = {
+  kg: ['g', 1000],
+  g: ['g', 1],
+  gr: ['g', 1],
+  grammi: ['g', 1],
+  gram: ['g', 1],
+  grams: ['g', 1],
+  mg: ['g', 0.001],
+  l: ['ml', 1000],
+  litro: ['ml', 1000],
+  litri: ['ml', 1000],
+  dl: ['ml', 100],
+  cl: ['ml', 10],
+  ml: ['ml', 1]
+}
+
+/** Something to buy: how much, in what, and its name. `value` is null when no amount is written. */
+export type Measured = { value: number | null; unit: string; name: string }
+
+/**
+ * An ingredient as a number that can be added to others.
+ *
+ * @param written - the ingredient as written
+ * @param times - how many times it is made
+ * @returns its amount in grams, millilitres, a kitchen measure or pieces (an empty unit); no value for «q.b.», and
+ * for a line with more than one amount, which stays whole in the name
+ * @example measuredFor('1 kg di patate', 0.5) // { value: 500, unit: 'g', name: 'patate' }
+ */
+export function measuredFor(written: string, times: number): Measured {
+  const { amount, name } = ingredientFor(written, 1, 'en')
+  const [found, more] = amountsIn(amount)
+  if (!found || more) return { value: null, unit: '', name }
+  const [, first, last, unit = '', half] = found
+  // Of «2-3 cloves» the larger: better one more than one short.
+  const value = (valueOf(last ?? first) + (half ? 0.5 : 0)) * times
+  const [base, by] = BASE_UNITS[unit.toLowerCase()] ?? [unit.toLowerCase(), 1]
+  return { value: value * by, unit: base, name }
+}
+
+/**
+ * Writes an amount for the shopping list: kilos and litres from a thousand up, pieces in halves and quarters.
+ *
+ * @param value - how much
+ * @param unit - in what, as `measuredFor` gives it
+ * @param language - `it` or `en`, for the decimals
+ * @returns for example «1,2 kg», «3», «2 cucchiai»
+ */
+export function amountText(value: number, unit: string, language: string): string {
+  if (unit !== 'g' && unit !== 'ml') return `${counted(value)}${unit ? ` ${unit}` : ''}`
+  if (value >= 1000) return `${weighed(value / 1000, 'kg', language)} ${unit === 'g' ? 'kg' : 'l'}`
+  return `${weighed(value, unit, language)} ${unit}`
+}
+
 /** The lengths of time a step can say, the longest forms first. */
 const TIME =
   /(?:(\d+|un['’a]?|one|an)(?:\s*[-–]\s*\d+)?\s*(?:or[ae]|hours?|h)\b(?:\s*(?:e|and)?\s*(?:(\d+)\s*(?:minuti|minutes|min)\b|(mezz[ao]|a half)))?)|(mezz(?:a|['’])?\s*ora|half an hour)|(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut[oi]|minutes?|min)\b/gi

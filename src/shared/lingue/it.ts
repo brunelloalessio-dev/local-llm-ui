@@ -19,6 +19,7 @@ import { face } from './it/face'
 import { kept } from './it/kept'
 import { letter } from './it/letter'
 import { mail } from './it/mail'
+import { menu } from './it/menu'
 import { quotes } from './it/quotes'
 import { recurring } from './it/recurring'
 import { recipe } from './it/recipe'
@@ -89,6 +90,7 @@ export const it = {
   kept,
   letter,
   mail,
+  menu,
   quotes,
   recurring,
   recipe,

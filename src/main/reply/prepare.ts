@@ -1,5 +1,6 @@
 import { quotesNote } from '../../shared/quotes'
 import { recurringNote } from '../../shared/recurring'
+import { menuNote } from '../../shared/weekMenu'
 import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
 import { withTakenBack } from '../storage/recordings'
 import { documentBudget, tooLong } from '../../shared/documentParts'
@@ -79,7 +80,9 @@ export function prepareTurn(
     (request.rewrite ? rewriteNote(request.rewrite) : '') +
     (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '') +
     hintOf(request, conversation, text, Boolean(procedure)) +
-    (request.mode === 'chat' && !request.rewrite ? quotesNote(documents) + recurringNote(documents) : '')
+    (request.mode === 'chat' && !request.rewrite
+      ? quotesNote(documents) + recurringNote(documents) + menuNote(text)
+      : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
   // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.
