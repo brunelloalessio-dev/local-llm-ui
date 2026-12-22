@@ -6,6 +6,15 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.1.0',
+      lines: [
+        {
+          icon: 'search',
+          text: '“Translate a document” from the + button: a whole Word file or PDF, with titles and tables in place, and the numbers checked.'
+        }
+      ]
+    },
+    {
       v: '3.0.0',
       lines: [
         {

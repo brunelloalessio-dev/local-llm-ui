@@ -7,6 +7,15 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.1.0',
+      lines: [
+        {
+          icon: 'search',
+          text: '«Traduci un documento» dal tasto +: un Word o un PDF intero, con titoli e tabelle al loro posto, e i numeri controllati.'
+        }
+      ]
+    },
+    {
       v: '3.0.0',
       lines: [
         {
