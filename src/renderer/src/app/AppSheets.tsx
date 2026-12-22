@@ -1,10 +1,12 @@
 import { ListsOverlay } from './ListsOverlay'
 import { CloseSheetContext } from '../components/common/closeSheet'
 import { FirstChoices } from '../components/onboarding/FirstChoices'
+import { ExampleChat } from '../components/onboarding/ExampleChat'
 import { SetupSheet } from '../components/onboarding/SetupSheet'
 import { WhatsNew } from '../components/onboarding/WhatsNew'
 import { NewsStory } from '../components/onboarding/NewsStory'
 import { NEWS_EDITION, NEWS_STORY } from '../../../shared/whatsNew'
+import { SheetScreen } from '../components/sheet/SheetScreen'
 import { DeletedChatBar } from '../components/sidebar/DeletedChatBar'
 import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { AutomationsOverlay } from './AutomationsOverlay'
@@ -52,12 +54,19 @@ export function AppSheets() {
           <SetupSheet settings={settings} onSettings={applySettings} />
         </CloseSheetContext.Provider>
       )}
+      {(sheet === 'esempio' || sheet === 'esempioPreparazione') && (
+        <CloseSheetContext.Provider value={() => setSheet(sheet === 'esempio' ? null : 'preparazione')}>
+          <ExampleChat />
+        </CloseSheetContext.Provider>
+      )}
       {sheet === 'prove' && <TriesOverlay />}
       {sheet === 'novita' && (
         <CloseSheetContext.Provider value={() => setSheet(null)}>
           {NEWS_EDITION === NEWS_STORY ? <NewsStory /> : <WhatsNew />}
         </CloseSheetContext.Provider>
       )}
+      {/* ! Last: a table opens as a sheet from the example chat too, and must be above it. */}
+      <SheetScreen />
     </>
   )
 }

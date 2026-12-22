@@ -77,6 +77,8 @@ La prima volta Fioca fa due domande, chi può entrare e quanto restano le chat, 
 4. **Ricerca web** (facoltativa). Se manca Python, **Scarica Python** apre [python.org](https://www.python.org/downloads/): installalo e premi **Ricontrolla**; poi **Prepara** scarica il resto in una cartella a parte. A fine lavoro la riga dice «Ricerca web pronta».
 5. **Telefono** (facoltativo). **Collega** mostra chi può entrare, i passi per iPhone e Android e il tasto **Mostra il QR**, per non scrivere l'indirizzo. Quando un telefono si collega, la riga dice «Un dispositivo si è collegato».
 
+Mentre il modello si scarica, **Guarda un esempio** apre una chat finta: quattro domande con risposte già pronte, un grafico, una tabella da aprire come foglio, una formula e un QR, tutte da toccare. Non usa il modello e non si salva niente; **Chiudi** riporta alla lista. Lo stesso tasto sta nella chat nuova, anche sul telefono, finché nessun modello può rispondere.
+
 **Comincia a scrivere** chiude la lista, e puoi chiuderla anche prima. Si riapre da **Impostazioni › Controlla che sia tutto a posto**. Scaricare e installare si può solo dal computer, non dal telefono.
 
 ## A mano

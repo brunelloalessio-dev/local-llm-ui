@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
+import { isInstalled } from '../../../../shared/recommendedModel'
+import { ExampleInvite } from '../onboarding/ExampleInvite'
 import { Mark } from '../common/Mark'
 import { TemporaryGhost } from './TemporaryGhost'
 import { useOpenChat } from './conversation'
@@ -26,7 +28,10 @@ export function Empty({
   onPick: (text: string) => void
 }) {
   const labels = useLanguage().testi.chat
-  const temporary = useOpenChat().conversation?.temporary === true
+  const { conversation, status } = useOpenChat()
+  const temporary = conversation?.temporary === true
+  // Nobody can answer yet: the server is off, or its model is not there.
+  const noModel = status !== null && (!status.online || !isInstalled(status.models, conversation?.model ?? ''))
   // Read once per mount: the list must not change under a finger.
   const [ideas] = useState(() => (new Date().getHours() < 18 ? labels.ideasDay : labels.ideasEvening))
   return (
@@ -70,6 +75,7 @@ export function Empty({
           </button>
         ))}
       </div>
+      {noModel && !temporary && <ExampleInvite />}
       {!temporary && <Today />}
     </div>
   )

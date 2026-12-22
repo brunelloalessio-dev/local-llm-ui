@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Un esempio mentre aspetti:** finché il modello non c'è (si scarica, o Ollama è spento) **Guarda un esempio** apre una chat finta con quattro risposte vere da toccare: un grafico, una tabella che diventa foglio, una formula e un QR. Non si salva niente. Anche dal telefono.
 - **Due chat affiancate:** dal menu di una chat dell'elenco, **Apri a lato** la mette in un pannello a destra di quella aperta, e scrivi in tutte e due. ⤢ la porta al centro, × chiude il pannello. Su una finestra larga almeno 900 px; il computer risponde a una chat per volta.
 - Sul telefono, in una chat corta, il menu **Altro** sotto una risposta non finisce più dietro il campo del messaggio.
 - **Dopo un riassunto niente va perso:** quando una chat lunga è stata compattata, il modello può ritrovare i messaggi di prima, parola per parola, invece di fidarsi solo del riassunto. Solo con un modello che resta sul computer.

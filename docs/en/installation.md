@@ -79,6 +79,8 @@ The first time, Fioca asks two questions, who can get in and how long chats are 
 4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder. When done the line says «Ricerca web pronta» (Web search ready).
 5. **Phone** (optional). **Collega** (Connect) shows who is allowed in, the steps for iPhone and Android, and a **Mostra il QR** (Show the QR code) button, so you do not have to type the address. When a phone connects, the line says «Un dispositivo si è collegato» (A device has connected).
 
+While the model downloads, **Guarda un esempio** (See an example) opens a pretend chat: four questions with ready-made answers, a chart, a table to open as a sheet, a formula and a QR code, all to be touched. It uses no model and saves nothing; **Chiudi** (Close) goes back to the list. The same button is in a new chat, on the phone too, as long as no model can answer.
+
 **Comincia a scrivere** (Start writing) closes the list. You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
 
 ## By hand

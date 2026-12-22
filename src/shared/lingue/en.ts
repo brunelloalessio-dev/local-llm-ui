@@ -13,6 +13,7 @@ import { patch } from './en/patch'
 import { pdf } from './en/pdf'
 import { reorder } from './en/reorder'
 import { revision } from './en/revision'
+import { example } from './en/example'
 import { study } from './en/study'
 import { lists } from './en/lists'
 import { week } from './en/week'
@@ -73,6 +74,7 @@ export const en: Testi = {
   reorder,
   revision,
   study,
+  example,
   week,
   lists,
   voice,

@@ -1,5 +1,6 @@
 import { useLanguage } from '../../language'
 import { useCloseSheet } from '../common/closeSheet'
+import { ExampleInvite } from './ExampleInvite'
 import { StatusIcon } from './StatusIcon'
 import type { CheckRow } from './setupRows'
 
@@ -52,6 +53,8 @@ export function SetupList({
           </li>
         ))}
       </ul>
+      {/* With the model ready there is the real chat to try. */}
+      {rows.some((row) => row.id === 'modello' && row.status !== 'ok') && <ExampleInvite fromSetup />}
       <div className="mt-4 flex justify-between gap-2">
         <button type="button" disabled={checking} className="btn btn-outline btn-lg" onClick={onRecheck}>
           {checking ? labels.checking : labels.recheck}
