@@ -6,6 +6,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { AUDIO_MAX, VOICE_NOTE_MAX, AUDIO_TEXT_MAX } from '../shared/limits'
 import { boundedText, cutText, isObject } from '../shared/validate'
+import { readTimes } from '../shared/spokenTimes'
 import { AUDIO_EXTENSIONS, type AudioAnswer } from '../shared/voiceNotes'
 import { nativeHelperPath } from './nativeHelper'
 import { whisperTranscribe } from './whisperText'
@@ -29,8 +30,11 @@ export function parseAudioOutput(stdout: string): AudioAnswer {
       continue
     }
     if (!isObject(message)) continue
-    if (typeof message.text === 'string') found = { text: cutText(message.text, AUDIO_TEXT_MAX) }
-    else if (message.error === 'unsupported' || message.error === 'model-missing') found = { error: message.error }
+    if (typeof message.text === 'string') {
+      const text = cutText(message.text, AUDIO_TEXT_MAX)
+      const times = readTimes(message.times, text.length)
+      found = { text, ...(times && { times }) }
+    } else if (message.error === 'unsupported' || message.error === 'model-missing') found = { error: message.error }
   }
   return found
 }

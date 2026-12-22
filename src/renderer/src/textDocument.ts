@@ -9,6 +9,7 @@ import { FILE_MAX, PDF_PAGES_MAX } from '../../shared/limits'
 import { emailText } from '../../shared/emailText'
 import { invoiceText } from '../../shared/invoice'
 import { joinPdfPages, type PdfPage } from '../../shared/pdfPages'
+import { isMeetingName } from '../../shared/meetings'
 import { isRecording } from '../../shared/voiceNotes'
 import { recordingsText } from './audioText'
 import { isLockedPdf } from '../../shared/pdfPassword'
@@ -95,7 +96,12 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
 async function documentText(file: File, texts: Testi['allegati']): Promise<Attachment> {
   const name = (file.name || 'documento').replace(/[\r\n]/g, ' ').trim() || 'documento'
   const ext = name.split('.').pop()?.toLowerCase() || ''
-  if (isRecording(file)) return trimDocument(name, (await recordingsText([file], texts)).text, texts)
+  if (isRecording(file)) {
+    const { text, times } = await recordingsText([file], texts)
+    const document = trimDocument(name, text, texts)
+    // Only a meeting keeps its sound, and a text that was cleaned no longer matches the marks.
+    return times && isMeetingName(name) && document.testo === text ? { ...document, times } : document
+  }
   if (file.size > FILE_MAX) throw new Error(texts.documentoPesante)
   if (ext === 'xml' || ext === 'p7m') {
     // An e-invoice is written out as a few lines; any other XML stays as it is.

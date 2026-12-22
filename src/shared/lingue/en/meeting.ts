@@ -27,6 +27,9 @@ export const meeting: Testi['meeting'] = {
   empty: 'No meetings. Record from the meeting button in the message box.',
   play: 'Play again',
   playing: 'Playing',
+  hearHint: 'Click a sentence to hear it again from there; another click stops it.',
+  hearFrom: (at) => `Hear again from ${at}`,
+  player: 'The recording',
   missing: 'The recording is gone.',
   replayFailed: 'I cannot play it again.'
 }

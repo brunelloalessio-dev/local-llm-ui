@@ -29,6 +29,10 @@ export const meeting = {
   empty: 'Nessuna riunione. Registra dal tasto delle riunioni nel campo del messaggio.',
   play: 'Riascolta',
   playing: 'In riproduzione',
+  hearHint: 'Tocca una frase per riascoltarla da lì; un altro tocco la ferma.',
+  /** @param at Minute and second. */
+  hearFrom: (at: string) => `Riascolta da ${at}`,
+  player: 'La registrazione',
   missing: 'La registrazione non c’è più.',
   replayFailed: 'Non riesco a riascoltarla.'
 }

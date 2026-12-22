@@ -1,8 +1,10 @@
 // Voice notes, such as those of WhatsApp: when they were sent, their order and the text they become. Logic only.
 import type { Testi } from './lingue/index'
+import type { SpokenTimes } from './spokenTimes'
 
 /** What reading a recording gives: its words, or why there are none. `busy`: another one is being read. */
-export type AudioAnswer = { text: string } | { error: 'unsupported' | 'model-missing' | 'failed' | 'busy' }
+export type AudioAnswer =
+  { text: string; times?: SpokenTimes } | { error: 'unsupported' | 'model-missing' | 'failed' | 'busy' }
 
 /** Reading a voice note from any device. The window has `transcribeAudio`, which also takes long recordings. */
 export type VoiceNotesApi = {

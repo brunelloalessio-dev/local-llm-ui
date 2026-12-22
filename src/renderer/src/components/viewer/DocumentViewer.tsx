@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
+import { isMeetingName } from '../../../../shared/meetings'
 import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
@@ -8,6 +9,7 @@ import { PagedText } from './PagedText'
 import { PdfPages } from './PdfPages'
 import { DocumentFind } from './DocumentFind'
 import { SearchedText } from './SearchedText'
+import { SpokenText } from './SpokenText'
 import { ViewerFrame } from './ViewerFrame'
 
 /** Which attachment of which message. */
@@ -31,6 +33,8 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   )
   const [gone, setGone] = useState(false)
   const originals = window.lume.originals
+  // The sound of a meeting is only on this computer, and only in its window.
+  const spoken = Boolean(doc.times?.length && doc.originalPath && window.lume.meetings && isMeetingName(doc.nome))
 
   useEffect(() => {
     // Nothing to read: there were never pages to draw.
@@ -62,13 +66,17 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
           pages === null && (
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
               <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
-              <SearchedText>
-                {/\.epub$/i.test(doc.nome) ? (
-                  <PagedText text={doc.testo} page={place.page} />
-                ) : (
-                  <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
-                )}
-              </SearchedText>
+              {spoken ? (
+                <SpokenText place={place} />
+              ) : (
+                <SearchedText>
+                  {/\.epub$/i.test(doc.nome) ? (
+                    <PagedText text={doc.testo} page={place.page} />
+                  ) : (
+                    <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
+                  )}
+                </SearchedText>
+              )}
             </div>
           )
         )}

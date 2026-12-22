@@ -9,6 +9,7 @@ import {
   type AudioAnswer,
   type VoiceNote
 } from '../../shared/voiceNotes'
+import type { SpokenTimes } from '../../shared/spokenTimes'
 import { encodeWav } from '../../shared/wav'
 
 /** How often, and how many times, a phone asks again while the computer reads the voice note of another device. */
@@ -78,10 +79,10 @@ async function askComputer(bytes: Uint8Array, extension: string, texts: Testi['a
  *
  * @param file the recording
  * @param texts error messages in the user's language
- * @returns the words
+ * @returns the words, and on the Mac where each sentence starts
  * @throws If this computer cannot transcribe, or the file cannot be read.
  */
-async function audioText(file: File, texts: Testi['allegati']): Promise<string> {
+async function audioText(file: File, texts: Testi['allegati']): Promise<{ text: string; times?: SpokenTimes }> {
   if (file.size > AUDIO_MAX) throw new Error(texts.audioIlleggibile)
   const bytes = new Uint8Array(await file.arrayBuffer())
   const extension = file.name.split('.').pop()?.toLowerCase() || ''
@@ -90,7 +91,7 @@ async function audioText(file: File, texts: Testi['allegati']): Promise<string> 
     const plain = await toWav(bytes)
     if (plain) answer = await askComputer(plain, 'wav', texts)
   }
-  if ('text' in answer) return answer.text
+  if ('text' in answer) return answer
   throw new Error(answer.error === 'busy' ? texts.voiceNotes.busy : texts.audioIlleggibile)
 }
 
@@ -103,17 +104,20 @@ async function audioText(file: File, texts: Testi['allegati']): Promise<string> 
  * @returns the name and the text of the attachment
  * @throws If none can be read, or they are too many.
  */
-export async function recordingsText(files: File[], texts: Testi['allegati']): Promise<{ name: string; text: string }> {
+export async function recordingsText(
+  files: File[],
+  texts: Testi['allegati']
+): Promise<{ name: string; text: string; times?: SpokenTimes }> {
   const [first] = files
   if (files.length === 1 && !isVoiceNoteName(first.name))
-    return { name: first.name, text: await audioText(first, texts) }
+    return { name: first.name, ...(await audioText(first, texts)) }
   if (files.length > VOICE_NOTES_MAX) throw new Error(texts.voiceNotes.tooMany(VOICE_NOTES_MAX))
   const notes: VoiceNote[] = []
   let problem: unknown
   for (const file of files) {
     const { name, lastModified } = file
     try {
-      notes.push({ name, lastModified, text: (await audioText(file, texts)).trim() || null })
+      notes.push({ name, lastModified, text: (await audioText(file, texts)).text.trim() || null })
     } catch (error) {
       // Still busy after the wait, or too long: the person has to know, not to find a note missing.
       if (error instanceof Error && [texts.voiceNotes.busy, texts.voiceNotes.tooLong].includes(error.message))

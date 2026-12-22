@@ -1,3 +1,4 @@
+import { readTimes } from '../../shared/spokenTimes'
 import { DOCUMENT_MAX } from '../../shared/documentParts'
 import { readUnchecked } from '../../shared/answerCheck'
 import { boundedText } from '../../shared/validate'
@@ -56,7 +57,15 @@ function cleanDocument(input: Attachment | undefined): Attachment | null {
   const cut = Boolean(input.tagliato) || input.testo.trim().length > DOCUMENT_MAX
   // From the window only: what comes from the network has no path (see `chatRequest`).
   const path = boundedText(input.originalPath, ORIGINAL_PATH_MAX)
-  return { nome: name, testo: text, tagliato: cut, ...(path && isAbsolute(path) ? { originalPath: path } : {}) }
+  // The marks count the characters of the text as it was: any cut would move them.
+  const times = text === input.testo ? readTimes(input.times, text.length) : undefined
+  return {
+    nome: name,
+    testo: text,
+    tagliato: cut,
+    ...(path && isAbsolute(path) ? { originalPath: path } : {}),
+    ...(times && { times })
+  }
 }
 
 /**

@@ -84,22 +84,54 @@ func listen(_ locale: Locale) async {
     exit(0)
 }
 
-/// Transcribes a whole audio file (a voice memo, a recording) and prints the transcript once.
+/// How far apart, in seconds, two marks may be when nobody ends a sentence.
+let markEvery = 15.0
+
+/// The words of a recording, and where each sentence starts: its place in the text, in UTF-16 units as JavaScript
+/// counts them, and its second in the sound.
+@available(macOS 26.0, *)
+struct Transcript {
+    var text = ""
+    var times: [[Double]] = []
+
+    /// Adds a final piece of the transcription, whose words carry their time.
+    mutating func add(_ piece: AttributedString) {
+        var fresh = true
+        for run in piece.runs {
+            let words = String(piece[run.range].characters)
+            let bare = words.trimmingCharacters(in: .whitespacesAndNewlines)
+            if bare.isEmpty { if !text.isEmpty && !text.hasSuffix(" ") { text += " " }; continue }
+            if fresh && !text.isEmpty && !text.hasSuffix(" ") { text += " " }
+            fresh = false
+            if let start = run.audioTimeRange?.start.seconds, start.isFinite {
+                let said = text.trimmingCharacters(in: .whitespacesAndNewlines).last
+                let ended = said == nil || ".?!…".contains(said!)
+                if ended || start - (times.last?[1] ?? 0) >= markEvery {
+                    let lead = words.prefix { $0.isWhitespace }
+                    times.append([Double((text + lead).utf16.count), (start * 10).rounded() / 10])
+                }
+            }
+            text += words
+        }
+    }
+}
+
+/// Transcribes a whole audio file (a voice memo, a recording) and prints the transcript once, with its times.
 @available(macOS 26.0, *)
 func transcribe(_ locale: Locale, _ path: String) async {
     guard SpeechTranscriber.isAvailable else { fail("unsupported") }
     guard await isInstalled(locale) else { fail("model-missing") }
     guard let file = try? AVAudioFile(forReading: URL(fileURLWithPath: path)) else { fail("failed") }
-    let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [])
+    let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
     let analyzer = SpeechAnalyzer(modules: [transcriber])
-    let collector = Task { () -> String in
-        var parts: [String] = []
+    let collector = Task { () -> Transcript in
+        var transcript = Transcript()
         do {
             for try await result in transcriber.results where result.isFinal {
-                parts.append(String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines))
+                transcript.add(result.text)
             }
         } catch {}
-        return parts.filter { !$0.isEmpty }.joined(separator: " ")
+        return transcript
     }
     do {
         if let last = try await analyzer.analyzeSequence(from: file) {
@@ -108,7 +140,8 @@ func transcribe(_ locale: Locale, _ path: String) async {
             await analyzer.cancelAndFinishNow()
         }
     } catch { fail("failed") }
-    emit(["text": await collector.value])
+    let transcript = await collector.value
+    emit(["text": transcript.text, "times": transcript.times])
     emit(["end": true])
     exit(0)
 }
