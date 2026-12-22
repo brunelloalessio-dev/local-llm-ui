@@ -5,6 +5,13 @@ export const computer: Testi['computer'] = {
   // Title of a chat that starts with a photo and no words.
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'Your answer is ready.',
+  timerProblems: {
+    busy: 'Wait for the answer to end, then try again.',
+    full: 'There are already too many timers running.',
+    wrong: 'This timer cannot be started.'
+  },
+  timerSet: (minutes, text) =>
+    `⏱ Timer of ${minutes === 1 ? '1 minute' : `${minutes} minutes`}${text ? `: ${text}` : '.'}`,
   timerRang: (text: string) => (text ? `⏰ Timer is up: ${text}` : '⏰ The timer is up.'),
   copyUnreadable: 'The last copy of the chats does not open. See Settings › Data.',
   diskLow: 'The disk is nearly full: chats and copies may fail to save. See Settings › Data.',

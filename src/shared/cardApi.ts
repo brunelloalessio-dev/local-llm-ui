@@ -9,6 +9,8 @@ import type { AutomationResult } from './types'
 export type CardApi = {
   /** Cancels a timer still running. */
   annullaTimer: (conversationId: string, messageId: string) => Promise<AutomationResult>
+  /** Starts a timer from a step of a recipe, on a line of its own in the chat. */
+  avviaTimer: (conversationId: string, minutes: number, text: string) => Promise<AutomationResult>
   /** Answers the card of a proposed Calendar event: add it or drop it. */
   decidiEvento: (
     conversationId: string,
@@ -47,6 +49,8 @@ export type CardApi = {
   spuntaLista: (listId: string, itemId: string, fatto: boolean) => Promise<AutomationResult>
   /** Adds a thing written by hand to a list, making it if needed. */
   aggiungiLista: (nome: string, testo: string) => Promise<AutomationResult>
+  /** Adds several things to a list at once, making it if needed. */
+  mettiInLista: (nome: string, cose: string[]) => Promise<AutomationResult>
   /** Takes away the ticked things of a list. */
   togliFatteLista: (listId: string) => Promise<AutomationResult>
   /** Applies, undoes or drops the changes of a card. Only in the window: never from another device. */

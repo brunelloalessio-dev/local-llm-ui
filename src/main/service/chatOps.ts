@@ -40,6 +40,7 @@ import {
   updateSettings
 } from '../store'
 import { cardOps } from './cardOps'
+import { listOps } from './listOps'
 import { projectOps } from './projectOps'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
@@ -309,5 +310,13 @@ function sideChatOps(): Partial<Record<OperationName, Handler>> {
  * @returns the handlers by operation name
  */
 export function chatOps(): Partial<Record<OperationName, Handler>> {
-  return { ...chatStoreOps(), ...sideChatOps(), ...chatAnswerOps(), ...replyMarkOps(), ...projectOps(), ...cardOps() }
+  return {
+    ...chatStoreOps(),
+    ...sideChatOps(),
+    ...chatAnswerOps(),
+    ...replyMarkOps(),
+    ...projectOps(),
+    ...cardOps(),
+    ...listOps()
+  }
 }

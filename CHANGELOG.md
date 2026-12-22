@@ -15,6 +15,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Trascina a lato:** una chat dell'elenco trascinata sul bordo destro si apre a lato, e ⌘-click (Ctrl-click su Windows) fa lo stesso. Nel pannello a lato si allegano foto e documenti, e si segna sulle foto.
 - **Guida passo passo su una finestra:** dopo «dove clicco per…» il tasto **Fatto, e adesso?** fotografa di nuovo la stessa finestra e chiede il passo dopo. Una foto per click, mai da sola. Anche dalla finestrella veloce: la fotocamera prende la finestra che stavi guardando.
 - **Bozza di mail:** «rispondi a questa mail», con il testo incollato o un file `.eml`, dà una scheda con destinatario, oggetto e testo da correggere. **Apri in Mail** apre il tuo programma di posta con la bozza scritta: Fioca non manda mai niente.
+- **Ricetta viva:** una ricetta nella risposta ha **−** e **+** per le persone, e le dosi si ricalcolano (le fa Fioca, non il modello). I tempi dei passi fanno partire un timer, che suona anche a pagina chiusa, e **Metti in lista** manda gli ingredienti alla spesa.
 
 ## 2.32.0 — 2026-12-22
 

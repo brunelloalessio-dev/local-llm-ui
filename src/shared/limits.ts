@@ -512,6 +512,11 @@ export const TICK_PROPOSAL_MAX = 20
 export const CONTACT_FIELD_MAX = 200
 export const CONTACT_PHONES_MAX = 4
 
+/** A recipe: how many ingredients and steps, and how long each. */
+export const RECIPE_LINES_MAX = 60
+export const RECIPE_LINE_MAX = 600
+export const RECIPE_PEOPLE_MAX = 100
+
 /** A mail drafted by the model: length of the recipients and of the subject, and of the text. */
 export const MAIL_LINE_MAX = 500
 export const MAIL_BODY_MAX = 20_000

@@ -1,0 +1,137 @@
+/**
+ * The «ricetta» block of an answer. The model writes only the recipe as it knows it; servings, amounts and times are
+ * read and counted here, so a different number of people never goes through the model. Logic only.
+ */
+import { RECIPE_LINE_MAX, RECIPE_LINES_MAX, RECIPE_PEOPLE_MAX, TIMER_MAX_MINUTES } from './limits'
+import { isObject, isText, oneLine } from './validate'
+
+/** A recipe as written. `people` is null when nobody said for how many. */
+export type Recipe = { title: string; people: number | null; ingredients: string[]; steps: string[] }
+
+/** The lines of a list the model wrote. */
+const linesOf = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [])
+    .filter(isText)
+    .map((line) => oneLine(line, RECIPE_LINE_MAX))
+    .filter(Boolean)
+    .slice(0, RECIPE_LINES_MAX)
+
+/**
+ * Reads a «ricetta» block.
+ *
+ * @param source - the JSON the model wrote: `{"titolo", "persone", "ingredienti": [], "passi": []}`
+ * @returns the recipe, or null when it has no ingredients
+ */
+export function parseRecipe(source: string): Recipe | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(source)
+  } catch {
+    return null
+  }
+  if (!isObject(parsed)) return null
+  const ingredients = linesOf(parsed.ingredienti)
+  if (!ingredients.length) return null
+  // «6», or «6 persone».
+  const people = Number.parseInt(String(parsed.persone ?? ''), 10)
+  return {
+    title: oneLine(parsed.titolo, RECIPE_LINE_MAX),
+    people: people >= 1 && people <= RECIPE_PEOPLE_MAX ? people : null,
+    ingredients,
+    steps: linesOf(parsed.passi)
+  }
+}
+
+const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
+
+/** A number as recipes write it: 320, 1,2, 1.200, 1/2, ½, «1 e 1/2», «1 ½». Not the «00» of the flour. */
+const ONE = String.raw`(?:\d+\s*(?:e|and)?\s*(?:\d\/\d|[½¼¾⅓⅔])|\d\/\d|[½¼¾⅓⅔]|(?!0\d)\d+(?:[.,]\d+)?)`
+/** Weights and volumes, and the measures of a kitchen. */
+const WEIGHED = String.raw`(?:kg|g|gr|grammi|mg|l|litr[oi]|ml|cl|dl|oz|lb|grams?)`
+const SPOONED = String.raw`(?:cucchiai(?:o|ni|no)?|bicchier[ei]|tazz[ae]|tazzin[ae]|spicchi(?:o)?|foglie|foglia|fett[ae]|mazzett[oi]|ramett[oi]|pizzic(?:o|hi)|bustin[ae]|lattin[ae]|barattol[oi]|confezion[ei]|panett[oi]|nocc[ei]|tuorl[oi]|album[ei]|costa|coste|gambo|gambi|tablespoons?|teaspoons?|tbsp|tsp|cups?|cloves?|slices?|pinch(?:es)?|cans?|sprigs?|handfuls?)`
+/** An amount: a number or a span of two, with its measure, that is not a percentage nor a part of a word. */
+const amountWith = (unit: string) =>
+  new RegExp(String.raw`(?<![\w.,/])(${ONE})(?:\s*[-–]\s*(${ONE}))?${unit}(?![\w%])`, 'i')
+const MEASURED = amountWith(String.raw`\s*(${WEIGHED}|${SPOONED})\.?`)
+const COUNTED = amountWith(String.raw`()(?!\s*%)`)
+const TO_TASTE = /\b(q\.?\s?b\.?|quanto basta|to taste)(?!\w)/i
+
+/** The value of a number as recipes write it. */
+function valueOf(text: string): number {
+  const mixed = /^(\d+)\s*(?:e|and)?\s*(\d\/\d|[½¼¾⅓⅔])$/i.exec(text)
+  if (mixed) return Number(mixed[1]) + valueOf(mixed[2])
+  if (text in FRACTIONS) return FRACTIONS[text]
+  if (/^\d\/\d$/.test(text)) return Number(text[0]) / Number(text[2])
+  // «1.200» are thousands, «1.2» and «1,2» are not.
+  return Number(/^\d{1,3}\.\d{3}$/.test(text) ? text.replace('.', '') : text.replace(',', '.'))
+}
+
+/** A weight or a volume that a scale can show. */
+function weighed(value: number, unit: string, language: string): string {
+  const large = /^(?:kg|l|litr|lb)/i.test(unit)
+  const step = large ? 0.05 : value >= 50 ? 5 : value >= 10 ? 1 : 0.5
+  const rounded = Math.max(step, Math.round(value / step) * step)
+  return rounded.toLocaleString(language, { maximumFractionDigits: 2, useGrouping: false })
+}
+
+/** Things counted by hand, in halves and quarters: nobody breaks 1.37 eggs. */
+function counted(value: number): string {
+  const quarters = Math.max(1, Math.round(value * 4))
+  const whole = Math.floor(quarters / 4)
+  const rest = ['', '¼', '½', '¾'][quarters % 4]
+  return [whole || '', rest].filter(Boolean).join(' ')
+}
+
+/**
+ * An ingredient for another number of people.
+ *
+ * @param line - the ingredient as written: «320 g di riso», «Riso: 320 g», «Sale q.b.»
+ * @param times - how many times the recipe is made: 1.5 for six people instead of four
+ * @param language - `it` or `en`, for the decimals
+ * @returns the amount to show, empty when there is none, and the name
+ * @example ingredientFor('320 g di riso', 1.5, 'it') // { amount: '480 g', name: 'riso' }
+ */
+export function ingredientFor(line: string, times: number, language: string): { amount: string; name: string } {
+  /** What is left of the line once the amount is taken out. */
+  const nameWithout = (found: RegExpExecArray) =>
+    `${line.slice(0, found.index)} ${line.slice(found.index + found[0].length)}`
+      .replace(/^\s*(?:di\s+|d['’]\s*|of\s+)/i, '')
+      .replace(/\s*[:,–-]\s*$/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  const taste = TO_TASTE.exec(line)
+  if (taste) return { amount: taste[1], name: nameWithout(taste) }
+  // What is in brackets is the size of one thing, not how much of it: it is looked at only for what it is worth.
+  const outside = line.replace(/\([^)]*\)/g, (inside) => ' '.repeat(inside.length))
+  const found = MEASURED.exec(outside) ?? COUNTED.exec(outside)
+  if (!found) return { amount: '', name: line }
+  const [whole, first, last, unit] = found
+  if (times === 1) return { amount: whole.trim(), name: nameWithout(found) }
+  const scale = new RegExp(`^${WEIGHED}$`, 'i').test(unit)
+  const show = (text: string) => {
+    const value = valueOf(text) * times
+    return scale ? weighed(value, unit, language) : counted(value)
+  }
+  const amount = `${show(first)}${last ? `-${show(last)}` : ''}${unit ? ` ${unit}` : ''}`
+  return { amount, name: nameWithout(found) }
+}
+
+/** The lengths of time a step can say, the longest forms first. */
+const TIME =
+  /(?:(\d+|un['’a]?|one|an)\s*(?:or[ae]|hours?|h)\b(?:\s*(?:e|and)?\s*(?:(\d+)\s*(?:minuti|minutes|min)\b|(mezz[ao]|a half)))?)|(mezz['’]?\s*ora|half an hour)|(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut[oi]|minutes?|min)\b/gi
+
+/**
+ * The times a step asks to wait, for its timers.
+ *
+ * @param step - the text of the step
+ * @returns the minutes, each once, in the order written; of «18-20 minutes» the first, when to go and look
+ * @example stepTimes('Cuoci per 1 ora e 30 minuti') // [90]
+ */
+export function stepTimes(step: string): number[] {
+  const minutes = [...step.matchAll(TIME)].map(([, hours, more, half, halfHour, plain]) => {
+    if (plain) return Number(plain)
+    if (halfHour) return 30
+    return (Number(hours) || 1) * 60 + (half ? 30 : Number(more ?? 0))
+  })
+  return [...new Set(minutes)].filter((time) => time >= 1 && time <= TIMER_MAX_MINUTES)
+}

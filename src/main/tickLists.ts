@@ -4,7 +4,7 @@
  */
 import { randomUUID } from 'crypto'
 import { addToList, clearTicked, tickItem, type TickList } from '../shared/tickList'
-import { TICK_ITEM_MAX, TICK_LIST_NAME_MAX } from '../shared/limits'
+import { TICK_ITEM_MAX, TICK_ITEMS_MAX, TICK_LIST_NAME_MAX, TICK_PROPOSAL_MAX } from '../shared/limits'
 import { reordered } from '../shared/reorder'
 import { oneLine } from '../shared/validate'
 import { persist } from './storage/disk'
@@ -73,6 +73,26 @@ export function addListItem(name: unknown, text: unknown): boolean {
   const next = addToList(getLists(), oneLine(name, TICK_LIST_NAME_MAX), [oneLine(text, TICK_ITEM_MAX)], randomUUID)
   if (!next) return false
   setLists(next)
+  return true
+}
+
+/**
+ * Adds several things at once, such as the ingredients of a recipe, making the list if needed.
+ *
+ * @param name - the name of the list, not trusted
+ * @param texts - the things, not trusted
+ * @returns false when there is no room for a new list, or nothing to add
+ */
+export function addListItems(name: unknown, texts: unknown): boolean {
+  const all = (Array.isArray(texts) ? texts : []).map((text) => oneLine(text, TICK_ITEM_MAX)).filter(Boolean)
+  const listName = oneLine(name, TICK_LIST_NAME_MAX)
+  if (!all.length || !listName) return false
+  let lists: TickList[] | null = getLists()
+  // A list takes `TICK_PROPOSAL_MAX` things at a time.
+  for (let from = 0; lists && from < Math.min(all.length, TICK_ITEMS_MAX); from += TICK_PROPOSAL_MAX)
+    lists = addToList(lists, listName, all.slice(from, from + TICK_PROPOSAL_MAX), randomUUID)
+  if (!lists) return false
+  setLists(lists)
   return true
 }
 

@@ -6,6 +6,15 @@ export const computer = {
   photoTitle: 'Foto',
   // Notification when a long answer is ready and the window is not in front.
   replyReady: 'La risposta è pronta.',
+  /** Why a timer started by hand did not start. */
+  timerProblems: {
+    busy: 'Aspetta che finisca la risposta, poi riprova.',
+    full: 'Ci sono già troppi timer in corso.',
+    wrong: 'Questo timer non si può avviare.'
+  },
+  /** @param minutes How long. @param text What it is for. */
+  timerSet: (minutes: number, text: string) =>
+    `⏱ Timer di ${minutes === 1 ? '1 minuto' : `${minutes} minuti`}${text ? `: ${text}` : '.'}`,
   timerRang: (text: string) => (text ? `⏰ Timer scaduto: ${text}` : '⏰ Il timer è scaduto.'),
   copyUnreadable: 'L’ultima copia delle chat non si apre. Guarda in Impostazioni › Dati.',
   diskLow: 'Il disco è quasi pieno: chat e copie rischiano di non salvarsi. Guarda in Impostazioni › Dati.',

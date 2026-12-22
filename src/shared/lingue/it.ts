@@ -17,6 +17,7 @@ import { study } from './it/study'
 import { contact } from './it/contact'
 import { kept } from './it/kept'
 import { mail } from './it/mail'
+import { recipe } from './it/recipe'
 import { lists } from './it/lists'
 import { week } from './it/week'
 import { voice } from './it/voice'
@@ -81,6 +82,7 @@ export const it = {
   contact,
   kept,
   mail,
+  recipe,
   lists,
   voice,
   meeting,

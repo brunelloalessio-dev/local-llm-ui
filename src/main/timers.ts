@@ -1,4 +1,5 @@
 // The timers set by the model in a chat: kept on the answer that set them, rearmed at every start.
+import { timerFromArgs } from '../shared/timer'
 import { publish } from './eventStream'
 import { computerTexts } from './language'
 import { isWriting } from './reply/running'
@@ -104,6 +105,30 @@ function ring(chatId: string, messageId: string, attempt = 0): void {
 function addLine(chat: Conversation, line: string): void {
   chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: line })
   chat.transcript.push({ role: 'assistant', content: line })
+}
+
+/**
+ * Starts a timer by hand, from a step of a recipe: it stands in the chat on a line of its own, like the ones the model
+ * sets, so it rings, survives a restart and can be cancelled the same way.
+ *
+ * @param chatId - the chat
+ * @param minutes - how long, not trusted
+ * @param text - what it is for, not trusted
+ * @returns `busy` while an answer is being written, `full` with too many running, `wrong` for a bad request
+ */
+export function startTimer(chatId: string, minutes: unknown, text: unknown): 'ok' | 'busy' | 'full' | 'wrong' {
+  const read = timerFromArgs({ minuti: minutes, testo: text }, Date.now())
+  if ('errore' in read || !getConversation(chatId)) return 'wrong'
+  // ! A line in the middle of an answer, or of a summary, would be lost with it.
+  if (isWriting() || summarizing) return 'busy'
+  if (!canSetTimer()) return 'full'
+  const chat = getConversation(chatId)!
+  addLine(chat, computerTexts().computer.timerSet(Math.round(Number(minutes)), read.timer.text))
+  const message = chat.messages[chat.messages.length - 1]
+  message.timer = read.timer
+  saveConversation(chat)
+  armTimer(chatId, message.id, read.timer.dueAt)
+  return 'ok'
 }
 
 /**

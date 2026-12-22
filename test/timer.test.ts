@@ -1,6 +1,8 @@
 // Checks what the model may ask for a timer, and the minutes shown on its card.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { cancelTimer, startTimer } from '../src/main/timers'
+import { createConversation, getConversation } from '../src/main/store'
 import { minutesLeft, timerFromArgs } from '../src/shared/timer'
 
 test('a valid request becomes a running timer', () => {
@@ -29,4 +31,20 @@ test('the card never shows zero while the timer runs', () => {
 
 test('a timer for a week is accepted', () => {
   assert.ok('timer' in timerFromArgs({ minuti: 10080 }, 0))
+})
+
+test('a timer started by hand from a recipe stands in the chat like one of the model', () => {
+  const chat = createConversation()
+  assert.equal(startTimer(chat.id, 18, 'Risotto: cuoci il riso'), 'ok')
+  const saved = getConversation(chat.id)!
+  const last = saved.messages.at(-1)!
+  assert.equal(last.role, 'assistant')
+  assert.match(last.content, /18 minuti.*cuoci il riso/s)
+  assert.equal(last.timer?.state, 'running')
+  assert.ok(Math.abs(last.timer!.dueAt - Date.now() - 18 * 60_000) < 5000)
+  // The model knows it too.
+  assert.match(String(saved.transcript.at(-1)?.content), /18 minuti/)
+  assert.equal(startTimer(chat.id, 0, 'x'), 'wrong')
+  assert.equal(startTimer('no', 5, 'x'), 'wrong')
+  assert.equal(cancelTimer(chat.id, last.id), true)
 })

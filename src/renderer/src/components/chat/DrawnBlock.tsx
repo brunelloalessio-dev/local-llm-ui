@@ -7,6 +7,7 @@ import { ExpensesBlock } from './ExpensesBlock'
 import { MailBlock } from './MailBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { QrBlock } from './QrBlock'
+import { RecipeBlock } from './RecipeBlock'
 
 /**
  * A block of an answer: the ones whose data Fioca knows how to draw become a chart, a contact, a mail…; any other is
@@ -19,6 +20,7 @@ import { QrBlock } from './QrBlock'
 export function DrawnBlock({ code, lang }: { code: string; lang?: string }) {
   if (lang === 'mermaid') return <MermaidBlock code={code} />
   if (lang === 'qr') return <QrBlock code={code} />
+  if (lang === 'ricetta') return <RecipeBlock code={code} />
   if (lang === 'mail') return <MailBlock code={code} />
   if (lang === 'contatto') return <ContactBlock code={code} />
   if (lang === 'spese' && parseExpenses(code)) return <ExpensesBlock code={code} />

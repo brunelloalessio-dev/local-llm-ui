@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { addListItems, getLists } from '../src/main/tickLists'
 import { TICK_LISTS_MAX } from '../src/shared/limits'
 import { addToList, clearTicked, listFromArgs, listProposalFrom, readTickLists, tickItem } from '../src/shared/tickList'
 
@@ -63,4 +64,12 @@ test('no new list beyond the limit, and stored lists are checked', () => {
     readTickLists([{ id: 'a', name: 'Spesa', items: [{ id: 'i', text: 'latte', done: true }, { text: '' }] }, 'x']),
     [{ id: 'a', name: 'Spesa', items: [{ id: 'i', text: 'latte', done: true, addedAt: 0 }] }]
   )
+})
+
+test('the ingredients of a recipe go in together, more than a card proposes', () => {
+  const many = Array.from({ length: 25 }, (_, index) => `ingrediente ${index}`)
+  assert.equal(addListItems('Spesa per la torta', [...many, '', 7]), true)
+  assert.equal(getLists().find((list) => list.name === 'Spesa per la torta')?.items.length, 25)
+  assert.equal(addListItems('Spesa', 'latte'), false)
+  assert.equal(addListItems('', ['latte']), false)
 })

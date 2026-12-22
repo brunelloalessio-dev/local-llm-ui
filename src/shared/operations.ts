@@ -112,6 +112,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/timer',
     corpo: fields('conversationId', 'messageId')
   },
+  avviaTimer: {
+    metodo: 'POST',
+    percorso: '/api/conversations/timer/avvia',
+    corpo: fields('conversationId', 'minutes', 'text')
+  },
   decidiEvento: {
     metodo: 'POST',
     percorso: '/api/conversations/evento',
@@ -134,6 +139,7 @@ export const OPERATIONS = {
   },
   spuntaLista: { metodo: 'POST', percorso: '/api/liste/spunta', corpo: fields('listId', 'itemId', 'fatto') },
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
+  mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose') },
   togliFatteLista: { metodo: 'POST', percorso: '/api/liste/togli-fatte', corpo: fields('listId') },
   leggiRaccolta: { metodo: 'GET', percorso: '/api/raccolta', corpo: nothing },
   apriTenuta: { metodo: 'POST', percorso: '/api/raccolta/apri', corpo: fields('id') },
