@@ -1,4 +1,5 @@
 import { CollectionOverlay } from './CollectionOverlay'
+import { FaceOverlay } from './FaceOverlay'
 import { ListsOverlay } from './ListsOverlay'
 import { CloseSheetContext } from '../components/common/closeSheet'
 import { FirstChoices } from '../components/onboarding/FirstChoices'
@@ -67,6 +68,7 @@ export function AppSheets() {
           {NEWS_EDITION === NEWS_STORY ? <NewsStory /> : <WhatsNew />}
         </CloseSheetContext.Provider>
       )}
+      <FaceOverlay />
       {/* ! Last: a table opens as a sheet from the example chat too, and must be above it. */}
       <SheetScreen />
     </>

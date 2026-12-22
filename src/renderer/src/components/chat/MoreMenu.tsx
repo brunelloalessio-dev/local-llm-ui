@@ -1,5 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { CodeXml, Ghost, Lock, MoreHorizontal, Search, Share } from 'lucide-react'
+import { CodeXml, Ghost, Languages, Lock, MoreHorizontal, Search, Share } from 'lucide-react'
+import { showFace } from '../face/faceStore'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { useLanguage } from '../../language'
 import { setCodingView, useCodingView } from '../coding/codingState'
@@ -67,6 +68,10 @@ export function MoreMenu({ onShare, phone = false }: { onShare: () => void; phon
             <DropdownMenu.Item className={MENU_ITEM} onSelect={onNewTemporary}>
               <Ghost size={16} className="text-ghost" aria-hidden="true" />
               {all.barra.chatTemporanea}
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className={MENU_ITEM} onSelect={() => showFace(true)}>
+              <Languages size={16} aria-hidden="true" />
+              {all.face.title}
             </DropdownMenu.Item>
             {!phone && (
               <DropdownMenu.Item className={MENU_ITEM} onSelect={() => setCodingView(!coding)}>

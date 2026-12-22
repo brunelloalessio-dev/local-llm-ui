@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BookMarked, Clock, Keyboard, Library, ListChecks, Plus, Settings, Sparkles } from 'lucide-react'
+import { BookMarked, Clock, Keyboard, Languages, Library, ListChecks, Plus, Settings, Sparkles } from 'lucide-react'
+import { showFace } from '../face/faceStore'
 import { showKept } from '../kept/keptStore'
 import { showLists } from '../lists/listsSheetStore'
 import { useThings } from './useThings'
@@ -67,6 +68,7 @@ export function CommandPalette() {
       : []),
     { id: 'lists', kind: 'command', label: testi.lists.menu, icon: ListChecks, run: () => showLists(true) },
     { id: 'kept', kind: 'command', label: testi.kept.menu, icon: Library, run: () => showKept(true) },
+    { id: 'face', kind: 'command', label: testi.face.title, icon: Languages, run: () => showFace(true) },
     { id: 'prompts', kind: 'command', label: testi.prompts.title, icon: BookMarked, run: onManage },
     { id: 'settings', kind: 'command', label: labels.impostazioni, icon: Settings, run: onOpenSettings },
     { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries },

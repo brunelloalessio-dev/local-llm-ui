@@ -15,6 +15,7 @@ import { revision } from './it/revision'
 import { example } from './it/example'
 import { study } from './it/study'
 import { contact } from './it/contact'
+import { face } from './it/face'
 import { kept } from './it/kept'
 import { mail } from './it/mail'
 import { recipe } from './it/recipe'
@@ -80,6 +81,7 @@ export const it = {
   example,
   week,
   contact,
+  face,
   kept,
   mail,
   recipe,

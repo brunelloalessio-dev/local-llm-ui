@@ -517,6 +517,9 @@ export const RECIPE_LINES_MAX = 60
 export const RECIPE_LINE_MAX = 600
 export const RECIPE_PEOPLE_MAX = 100
 
+/** The longest sentence of the translator for two. */
+export const FACE_TEXT_MAX = 2_000
+
 /** A mail drafted by the model: length of the recipients and of the subject, and of the text. */
 export const MAIL_LINE_MAX = 500
 export const MAIL_BODY_MAX = 20_000

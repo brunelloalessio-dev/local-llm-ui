@@ -210,6 +210,10 @@ If the steps are **numbered** (`1.`, `2.`…), they become the **plan** above th
 
 **The model picks by itself.** When you pick nothing, the model sees the name and the “what it is for” line of your procedures (up to 20) and, when the request clearly matches one, opens it and follows it (if the message holds every word of the procedure's name, Fioca reminds it at the end): “Following the procedure “name”” appears above the answer, and numbered steps become the plan. Procedures without the line are not shown to it: they are only used when you pick them. This does not apply to automations, which follow their own.
 
+## Translator for two
+
+From the **⋯** menu at the top (or from ⌘K) **Traduttore a due** (Translator for two) opens the screen split in two halves, one for each person. Choose the language of each; whoever speaks writes in their half, and the other reads the translation, large, in their own. On the phone, lying on the table, the far half is upside down for whoever sits in front; on the computer it starts upright, and the arrow in the middle turns it. The languages are Italian, English, French, Spanish, German, Portuguese, Romanian, Albanian, Ukrainian, Arabic and Chinese: how good it is depends on the model. It works only with a model that stays on the computer, and nothing is left when it closes.
+
 ## Collection
 
 **Tieni** (Keep), on a table, on a chart (the icon next to the one that copies) or at the top of a sheet, puts it in the **Raccolta** (Collection), which opens from the left bar, on the phone too. On top you choose what to see: everything, only sheets, tables or charts. A kept sheet saves itself while you change it and opens again as it was, formulas included; a table or a chart opens as in the answer. The dots rename it or take it out. It stays even if the chat is deleted, goes into the copies, and is encrypted if you encrypt the chats. There is room for 200 things.

@@ -4,6 +4,7 @@ import type { ConversationPatch } from './conversationPatch'
 import type { SealedFile } from './encryption'
 import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
+import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
 import type { KeptApi } from './keptApi'
 import type { CodingApi } from './codingApi'
@@ -319,6 +320,7 @@ export type Command = 'new-chat' | 'settings' | 'quick-reset' | 'talk-stop' | `a
  * ! The same names are used over the network: see operations.ts.
  */
 export type LumeApi = CardApi &
+  FaceApi &
   KeptApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */

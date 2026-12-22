@@ -208,6 +208,10 @@ Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la ri
 
 **Il modello sceglie da sé.** Se non scegli niente, il modello vede il nome e la riga «a cosa serve» delle tue procedure (fino a 20) e, quando la richiesta ne ricorda chiaramente una, la apre e la segue (se il messaggio contiene tutte le parole del nome della procedura, Fioca glielo ricorda in coda): sopra la risposta compare «Segue la procedura «nome»», e i passi numerati diventano il piano. Le procedure senza la riga su a cosa servono non le vede: si usano solo scegliendole tu. Non vale nelle automazioni, che seguono la loro.
 
+## Traduttore a due
+
+Dal menu **⋯** in alto (o da ⌘K) **Traduttore a due** apre lo schermo diviso in due metà, una per persona. Scegli la lingua di ognuno; chi parla scrive nella sua metà e l'altro legge la traduzione in grande nella propria. Sul telefono, appoggiato sul tavolo, la metà di fronte è capovolta per chi ti sta davanti; sul computer parte diritta, e la freccia al centro la gira. Le lingue sono italiano, inglese, francese, spagnolo, tedesco, portoghese, romeno, albanese, ucraino, arabo e cinese: quanto traduce bene dipende dal modello. Funziona solo con un modello che resta sul computer, e chiudendo non resta niente.
+
 ## Raccolta
 
 **Tieni**, su una tabella, su un grafico (l'icona accanto a quella per copiare) o in alto in un foglio, lo mette nella **Raccolta**, che si apre dalla barra a sinistra, anche dal telefono. In alto scegli cosa vedere: tutto, solo i fogli, le tabelle o i grafici. Un foglio tenuto si salva da solo mentre lo cambi e si riapre com'era, con le formule; una tabella o un grafico si riaprono come nella risposta. Dai puntini lo rinomini o lo togli. Resta anche se la chat si cancella, entra nelle copie ed è cifrata se cifri le chat. Ci stanno 200 cose.

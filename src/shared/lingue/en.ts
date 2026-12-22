@@ -16,6 +16,7 @@ import { revision } from './en/revision'
 import { example } from './en/example'
 import { study } from './en/study'
 import { contact } from './en/contact'
+import { face } from './en/face'
 import { kept } from './en/kept'
 import { mail } from './en/mail'
 import { recipe } from './en/recipe'
@@ -81,6 +82,7 @@ export const en: Testi = {
   example,
   week,
   contact,
+  face,
   kept,
   mail,
   recipe,

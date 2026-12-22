@@ -141,6 +141,12 @@ export const OPERATIONS = {
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
   mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose') },
   togliFatteLista: { metodo: 'POST', percorso: '/api/liste/togli-fatte', corpo: fields('listId') },
+  traduciFrase: {
+    metodo: 'POST',
+    percorso: '/api/traduci',
+    corpo: fields('text', 'from', 'to'),
+    attesa: 150_000
+  },
   leggiRaccolta: { metodo: 'GET', percorso: '/api/raccolta', corpo: nothing },
   apriTenuta: { metodo: 'POST', percorso: '/api/raccolta/apri', corpo: fields('id') },
   tieni: { metodo: 'POST', percorso: '/api/raccolta/tieni', corpo: asBody },
