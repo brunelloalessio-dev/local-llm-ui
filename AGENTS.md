@@ -27,7 +27,7 @@ Un hook (`.githooks/pre-push`, attivo con `git config core.hooksPath .githooks`)
 
 Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.
 
-**Il push e le release si fanno con `sera`:** da lunedì a venerdì prima delle 18:00 l'agente committa soltanto, senza `git push` né tag né release (e a fine chat lo dice), salvo che Alessio chieda di pubblicare subito. Poi si pubblica con il comando `sera`, che a qualsiasi ora data i commit non ancora pubblicati di un giorno feriale (dalle 9 in poi) nella notte prima del push, tra le 23:15 del giorno prima e le 02:45 del giorno stesso, in ordine e mai nel futuro; i commit del weekend restano come sono. `sera -n` mostra le date senza cambiare niente. Tutto questo vale solo per il repository pubblico: **il piano si committa e si manda appena è pronto, a qualsiasi ora.**
+**Si manda appena è pronto (deciso il 22/12/2026):** niente orari per commit, push e release, e le date dei commit restano quelle vere. Il comando `sera`, che le spostava, non si usa più. Vale anche per il piano.
 
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
