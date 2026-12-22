@@ -31,7 +31,10 @@ export function Empty({
   const { conversation, status } = useOpenChat()
   const temporary = conversation?.temporary === true
   // Nobody can answer yet: the server is off, or its model is not there.
-  const noModel = status !== null && (!status.online || !isInstalled(status.models, conversation?.model ?? ''))
+  // ! An OpenAI-format server may list no models and answer all the same: there an empty list says nothing.
+  const listed = status !== null && (status.gestisceMemoria !== false || status.models.length > 0)
+  const noModel =
+    status !== null && (!status.online || (listed && !isInstalled(status.models, conversation?.model ?? '')))
   // Read once per mount: the list must not change under a finger.
   const [ideas] = useState(() => (new Date().getHours() < 18 ? labels.ideasDay : labels.ideasEvening))
   return (

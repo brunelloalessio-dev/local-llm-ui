@@ -93,3 +93,34 @@ test('a chat opens to the side, both are written in, and it goes to the middle',
   await expect(cards).toHaveCount(0)
   await expect(row('Conti')).toBeVisible()
 })
+
+test('a question the busy computer refuses goes back to the box of the panel', async ({ fioca }) => {
+  const { app, window } = fioca
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  const row = window.getByRole('listitem').filter({ hasText: 'L’orto' }).first()
+  await row.hover()
+  await row.getByRole('button', { name: 'Azioni conversazione' }).click()
+  await window.getByRole('menuitem', { name: 'Apri a lato' }).click()
+  const panel = window.getByRole('complementary', { name: 'Chat a lato: L’orto' })
+  // An automation started a moment before: the computer answers that it is busy.
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeAllListeners('chat:start')
+    ipcMain.on('chat:start', (event, request: { conversationId: string; assistantId: string }) =>
+      event.sender.send('chat:event', {
+        type: 'error',
+        conversationId: request.conversationId,
+        messageId: request.assistantId,
+        message: 'Sto già rispondendo.',
+        occupato: true
+      })
+    )
+  })
+  const box = panel.getByRole('textbox', { name: 'Messaggio nella chat a lato' })
+  await box.fill('E in montagna?')
+  await box.press('Enter')
+  await expect(box).toHaveValue('E in montagna?')
+  // The message box of the chat in the middle is not touched, and nothing was added to the panel.
+  await expect(window.locator('#messaggio')).toHaveValue('')
+  await expect(panel.locator('[data-bolla]')).toHaveCount(1)
+})

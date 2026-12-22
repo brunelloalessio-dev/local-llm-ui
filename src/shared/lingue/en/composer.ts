@@ -49,7 +49,7 @@ export const casella: Testi['casella'] = {
     failed: 'I cannot see the open windows.',
     gone: 'That window is gone. Pick another one.',
     denied:
-      'macOS does not let Fioca see the other windows. Turn Fioca on in Privacy & Security › Screen Recording, then quit and reopen Fioca.',
+      'macOS wants your permission to show Fioca the other windows: turn it on in Privacy & Security › Screen Recording, then quit and reopen Fioca.',
     settings: 'Open System Settings',
     again: 'Try again',
     ask: 'In this window, where do I click to '

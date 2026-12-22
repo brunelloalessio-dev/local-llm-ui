@@ -1,9 +1,15 @@
 // «Keep» on a side chat (`main/sideChat.ts`): it becomes an ordinary chat and opens; the original is left alone.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { startChat } from '../src/main/chat'
 import { createService } from '../src/main/service'
 import { createConversation, getConversation, getState, loadStore, saveConversation } from '../src/main/store'
 import type { PersistedState } from '../src/shared/types'
+
+// ! The default address is the real Ollama: nothing leaves here.
+globalThis.fetch = async () => {
+  throw new Error('fetch failed')
+}
 
 loadStore()
 const service = createService(() => {})
@@ -47,4 +53,18 @@ test('a side chat with no question, or an ordinary chat, is not kept', async () 
   assert.equal(getConversation(side.id)?.temporary, true)
   await service.tieniMargine({ id: source.id }, { remoto: false })
   assert.equal(getConversation(source.id)?.title, 'Il faro')
+})
+
+test('writing in a chat that another device had left keeps the side chat next to it', async () => {
+  const source = original()
+  await service.apriMargine({ id: source.id, messageId: 'r' }, { remoto: false })
+  const side = getState().conversations.find((chat) => chat.temporary && chat.continuedFrom?.id === source.id)
+  assert.ok(side)
+  // The phone opened another chat, then asked beside it: the computer still shows the first one.
+  const other = createConversation({ attiva: false })
+  getState().activeId = other.id
+  const request = { conversationId: source.id, userId: 'u', assistantId: 'a', text: 'E di notte?' }
+  await startChat(() => {}, { ...request, mode: 'chat', model: 'nessuno', webSearch: false })
+  assert.equal(getState().activeId, source.id)
+  assert.ok(getConversation(side.id))
 })

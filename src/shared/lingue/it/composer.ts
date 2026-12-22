@@ -48,7 +48,7 @@ export const casella = {
     failed: 'Non riesco a vedere le finestre aperte.',
     gone: 'Quella finestra non c’è più. Scegline un’altra.',
     denied:
-      'macOS non lascia vedere le altre finestre. Accendi Fioca in Privacy e sicurezza › Registrazione schermo, poi chiudi e riapri Fioca.',
+      'macOS chiede il tuo permesso per mostrare a Fioca le altre finestre: accendila in Privacy e sicurezza › Registrazione schermo, poi chiudi e riapri Fioca.',
     settings: 'Apri le Impostazioni di Sistema',
     again: 'Riprova',
     /** The start of the request, written in an empty message; the person completes it. */

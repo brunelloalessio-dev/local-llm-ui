@@ -55,7 +55,8 @@ export async function startChat(
       !isPanelChat(request.conversationId) &&
       getState().activeId !== request.conversationId
     ) {
-      setActive(request.conversationId)
+      // Another device may have opened something else meanwhile: here the side chat is still next to this one.
+      setActive(request.conversationId, true)
     }
     await writeReply(emit, request, controller, aside, tools)
   } catch (error) {

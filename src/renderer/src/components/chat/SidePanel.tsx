@@ -1,6 +1,7 @@
 import { useLanguage } from '../../language'
 import { useReadyFrame } from '../../app/appFrame'
 import { useWideScreen } from '../../app/useWideScreen'
+import { useRevisionPanel } from './revisionOpen'
 import { SideChatBody } from './SideChatBody'
 
 /**
@@ -13,8 +14,10 @@ import { SideChatBody } from './SideChatBody'
 export function SidePanel() {
   const { side } = useReadyFrame()
   const wide = useWideScreen()
+  const { openId } = useRevisionPanel()
   const words = useLanguage().testi.chat
-  if (!wide || !side.chat) return null
+  // A revision or a comparison takes the same place: three columns would leave no room for the chat.
+  if (!wide || !side.chat || openId) return null
   return (
     <aside
       aria-label={side.kind === 'beside' ? words.besidePanel.region(side.chat.title) : words.sidePanel.title}

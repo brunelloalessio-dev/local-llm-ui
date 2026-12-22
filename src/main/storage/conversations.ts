@@ -140,10 +140,14 @@ const droppedTemporary = new Set<string>()
  * ! They are not put in the bin and not in `deleted`: nothing of them is kept.
  *
  * @param keepId - the chat that is being opened, which stays
+ * @param withSide - keep the side chats asked beside it too: a screen may be showing them
  */
-export function dropTemporary(keepId: string | null): void {
-  for (const chat of data.conversations) if (chat.temporary && chat.id !== keepId) droppedTemporary.add(chat.id)
-  data.conversations = data.conversations.filter((chat) => !chat.temporary || chat.id === keepId)
+export function dropTemporary(keepId: string | null, withSide = false): void {
+  /** Whether a chat goes. */
+  const goes = (chat: Conversation) =>
+    chat.temporary && chat.id !== keepId && !(withSide && chat.continuedFrom?.id === keepId)
+  for (const chat of data.conversations) if (goes(chat)) droppedTemporary.add(chat.id)
+  data.conversations = data.conversations.filter((chat) => !goes(chat))
 }
 
 /**
@@ -441,9 +445,10 @@ export function bookmarkMessage(conversationId: string, messageId: string, starr
  * Sets the open chat.
  *
  * @param id - the chat, or null for none
+ * @param withSide - keep the side chats asked beside it (see `dropTemporary`)
  */
-export function setActive(id: string | null): void {
-  dropTemporary(id)
+export function setActive(id: string | null, withSide = false): void {
+  dropTemporary(id, withSide)
   data.activeId = id
   persist()
 }

@@ -1,9 +1,10 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { type Dispatch, type SetStateAction } from 'react'
 import { primeChimeIfOn } from '../chime'
 import type { PersistedState } from '../../../shared/types'
 import { newId } from '../newId'
 import { withOutgoing } from './outgoing'
 import { usePanelChat } from './usePanelChat'
+import { useSideDraft } from './useSideDraft'
 import type { ReplyState } from './useReplyEvents'
 
 /**
@@ -23,12 +24,9 @@ export function useSideReply(
   openId: string | null | undefined
 ) {
   const { state, setState, reply } = env
-  // The text belongs to its chat: another one in the panel starts with an empty box.
-  const [typed, setTyped] = useState({ id: '', text: '' })
   const panel = usePanelChat(state, openId)
   const { chat, kind } = panel
-  const draft = chat && typed.id === chat.id ? typed.text : ''
-  const setDraft = (text: string) => setTyped({ id: chat?.id ?? '', text })
+  const { draft, setDraft, leaves } = useSideDraft(chat?.id ?? '')
   const streaming = reply.streaming
   const answering = Boolean(chat && streaming?.conversationId === chat.id)
 
@@ -45,7 +43,7 @@ export function useSideReply(
     const userId = newId()
     const assistantId = newId()
     const model = chat.model || state.settings.defaultModel
-    setDraft('')
+    leaves(assistantId, content)
     reply.setNotice('')
     reply.follow(chat.id, assistantId)
     setState((current) => {
