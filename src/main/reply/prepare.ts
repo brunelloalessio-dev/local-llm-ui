@@ -1,10 +1,11 @@
 import { quotesNote } from '../../shared/quotes'
+import { asksVoiceReply, VOICE_REPLY_NOTE } from '../../shared/voiceReply'
 import { recurringNote } from '../../shared/recurring'
 import { menuNote } from '../../shared/weekMenu'
 import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
 import { withTakenBack } from '../storage/recordings'
 import { documentBudget, tooLong } from '../../shared/documentParts'
-import { photosOf, withAttachments, withPhotos } from '../../shared/attachments'
+import { attachmentsOf, photosOf, withAttachments, withPhotos } from '../../shared/attachments'
 import { codeResultNote } from '../../shared/codeRun'
 import { patchResultNote } from '../../shared/patch'
 import { externalService, isCloudModel } from '../../shared/modelLocation'
@@ -74,6 +75,14 @@ export function prepareTurn(
   if (codeNote && lastReply?.codeRun) lastReply.codeRun = { ...lastReply.codeRun, told: true }
   const patchNote = request.rewrite ? '' : patchResultNote(lastReply?.patch)
   if (patchNote && lastReply?.patch) lastReply.patch = { ...lastReply.patch, told: true }
+  // The voice note may have come some messages ago; a shorter or more formal version is still the same message.
+  const attachedBefore = conversation.messages.flatMap(attachmentsOf)
+  const voiceReply =
+    request.mode === 'chat' &&
+    asksVoiceReply(
+      text,
+      [...documents, ...attachedBefore].map(({ nome }) => nome)
+    )
   const note =
     codeNote +
     patchNote +
@@ -81,7 +90,7 @@ export function prepareTurn(
     (procedure ? procedureNote(conversation.automatic ? { ...procedure, notebook: false } : procedure) : '') +
     hintOf(request, conversation, text, Boolean(procedure)) +
     (request.mode === 'chat' && !request.rewrite
-      ? quotesNote(documents) + recurringNote(documents) + menuNote(text)
+      ? (voiceReply ? VOICE_REPLY_NOTE : '') + quotesNote(documents) + recurringNote(documents) + menuNote(text)
       : '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
@@ -112,6 +121,7 @@ export function prepareTurn(
     traces: [],
     modello: request.model,
     versioni: requestVersions(request.versioni),
+    ...(voiceReply && { voiceReply: true as const }),
     // The rewrite was checked on arrival: the language is one of the listed ones.
     translatedTo: request.rewrite?.kind === 'translate' ? request.rewrite.language : undefined
   }

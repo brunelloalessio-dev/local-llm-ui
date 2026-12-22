@@ -141,6 +141,7 @@ export const casella: Testi['casella'] = {
       button: 'Charges that come back',
       request: 'Which charges come back in this statement, and how much do they cost me in a year?'
     },
+    voiceReply: { button: 'Reply', request: 'Reply to this voice note.' },
     voice: {
       button: 'Sum up',
       request: 'Sum it up in a few lines, in order, and tell me if I have to reply or do something.'

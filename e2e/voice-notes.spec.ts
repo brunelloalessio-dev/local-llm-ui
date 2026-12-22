@@ -103,3 +103,44 @@ test('from the phone a voice note is read by the computer', async ({ fioca }) =>
     await browser.close()
   }
 })
+
+test('a voice note is answered with a message to copy, then made more formal', async ({ fioca }) => {
+  const { app, window, ollama, address } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await fakeSpeech(app)
+  await attach(window, [voice('PTT-20261222-WA0003.opus')])
+  ollama.replies.push('«Ciao Marta, va bene **giovedì** alle 9!»')
+  await window.getByRole('button', { name: 'Rispondi', exact: true }).click()
+  const bar = window.getByRole('group', { name: 'Messaggio da incollare' })
+  await expect(bar.getByRole('button')).toHaveText(['Copia il messaggio', 'Più corto', 'Più formale'])
+  expect(ollama.contexts.at(-1)).toContain('niente virgolette')
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/voice-reply.png` })
+  // ! Not the real clipboard: it holds what whoever uses this computer has copied.
+  await window.evaluate(() => {
+    navigator.clipboard.writeText = async (text) => void ((globalThis as any).copied = text)
+  })
+  await bar.getByRole('button', { name: 'Copia il messaggio' }).click()
+  await expect(bar.getByRole('button', { name: 'Copiato' })).toBeVisible()
+  const copied = await window.evaluate(() => (globalThis as any).copied)
+  expect(copied).toBe('Ciao Marta, va bene *giovedì* alle 9!')
+  ollama.replies.push('Buongiorno Marta, confermo giovedì alle 9.')
+  await bar.getByRole('button', { name: 'Più formale' }).click()
+  await expect(window.getByText('Buongiorno Marta, confermo giovedì alle 9.')).toBeVisible()
+  // The new version is still a message to copy.
+  await expect(bar).toBeVisible()
+  expect(ollama.contexts.at(-1)).toContain('più formale')
+
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    // As on the home network, where the page has no share sheet.
+    await phone.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await phone.goto(address)
+    const open = phone.getByRole('link', { name: 'Apri WhatsApp' })
+    await expect(open).toHaveAttribute('href', /^whatsapp:\/\/send\?text=Buongiorno%20Marta/)
+    if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/voice-reply-phone.png` })
+  } finally {
+    await browser.close()
+  }
+})

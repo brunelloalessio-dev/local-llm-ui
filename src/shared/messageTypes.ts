@@ -116,6 +116,8 @@ export type UiMessage = {
   studyCards?: StudyCard[]
   /** The charges that come back in a bank statement, found by the program. */
   recurring?: RecurringSpending
+  /** This answer is the message that replies to a voice note, to copy. */
+  voiceReply?: true
   /** Something bought, read from its receipt, to keep in a project with its warranty. */
   warranty?: WarrantyCard
   /** The bills of light and gas side by side, read and compared by the program. */

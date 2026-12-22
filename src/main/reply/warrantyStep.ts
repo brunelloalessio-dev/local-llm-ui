@@ -8,8 +8,9 @@ import type { Live } from './live'
 /** What the model has to know: the card is there, and it only has to say so. */
 const NOTE =
   '\n\n[Nota di Fioca, non dell’utente] Sotto la risposta c’è già una scheda con cosa ha comprato, data, importo e garanzia, ' +
-  'da correggere e da mettere in un progetto con un clic. Rispondi con una o due frasi, senza tabelle, blocchi o strumenti, ' +
-  'e non dire che è già salvata.'
+  'da correggere. NON è ancora salvata: la salva l’utente premendo «Metti nel progetto». Rispondi con una o due frasi che lo ' +
+  'invitano a controllare la scheda e a premere quel tasto, senza dire di aver registrato o salvato qualcosa, e senza ' +
+  'tabelle, blocchi o strumenti.'
 const NO_DAY = ' La data non si legge: chiedi quando l’ha comprata, da scrivere sulla scheda.'
 
 /**

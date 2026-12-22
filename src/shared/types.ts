@@ -1,3 +1,4 @@
+import type { SpokenTimes } from './spokenTimes'
 import type { SecurityApi } from './securityApi'
 import type { ChatImportResult } from './chatImport'
 import type { ConversationPatch } from './conversationPatch'
@@ -69,6 +70,8 @@ export type Attachment = {
   tagliato?: boolean
   /** Where the file was on the computer that serves Fioca. ! Never sent to other devices. */
   originalPath?: string
+  /** For a meeting, where each sentence of `testo` starts in the recording. */
+  times?: SpokenTimes
 }
 
 /** The origin of a chat that was continued from a point of a longer one. ! Stored on disk: the names do not change. */
@@ -218,7 +221,7 @@ export type ChatStart = {
 
 /** A request to rewrite the last answer. The model gets `previous` along with the instruction. */
 export type Rewrite = {
-  kind: 'shorter' | 'longer' | 'simpler' | 'translate' | 'check'
+  kind: 'shorter' | 'longer' | 'simpler' | 'formal' | 'translate' | 'check'
   /** One of `TRANSLATE_TARGETS`, only for `translate`. */
   language?: string
   /** The answer being rewritten. */

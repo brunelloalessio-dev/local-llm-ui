@@ -53,3 +53,21 @@ test('voice notes are written down in order, then summed up', async ({ fioca }) 
   expect(content).toMatch(/giovedì/i)
   expect(content).toMatch(/contratto/i)
 })
+
+test('a voice note is answered with a short message, without promises nobody made', async ({ fioca }) => {
+  const { window } = fioca
+  const folder = mkdtempSync(join(tmpdir(), 'fioca-voice-'))
+  await newChat(window)
+  const words = 'Ciao, sono Marta. Ci vediamo giovedì alle nove davanti alla palestra? Porta il contratto.'
+  await attach(window, 'Documento', [spoken(folder, 'WhatsApp Audio 2026-12-22 at 10.15.30.opus', words)])
+  await window.getByRole('button', { name: 'Rispondi', exact: true }).click({ timeout: 60_000 })
+  const { content } = await finished(window, 'Rispondi')
+  expect(content).toMatch(/Marta|giovedì/i)
+  expect(content.length).toBeLessThan(400)
+  expect(content).not.toMatch(/```|^#|^[-*] /m)
+  await expect(window.getByRole('group', { name: 'Messaggio da incollare' })).toBeVisible()
+  await window.getByRole('button', { name: 'Più corto' }).click()
+  await expect
+    .poll(async () => (await finished(window, 'Più corto')).content.length, { timeout: 90_000 })
+    .toBeLessThan(content.length)
+})

@@ -140,6 +140,7 @@ function uiMessage(value: unknown): UiMessage | null {
     choice: row.role === 'assistant' ? choiceFrom(row.choice) : undefined,
     listProposal: row.role === 'assistant' ? listProposalFrom(row.listProposal) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
+    voiceReply: row.role === 'assistant' && row.voiceReply === true ? true : undefined,
     warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
     bills: row.role === 'assistant' ? billsFrom(row.bills) : undefined,
     recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,

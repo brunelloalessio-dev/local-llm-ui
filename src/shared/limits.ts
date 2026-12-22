@@ -696,3 +696,5 @@ export const BILL_FIRM_MAX = 60
 export const WARRANTY_NAME_MAX = 80
 export const WARRANTY_TEXT_MAX = 6000
 export const WARRANTY_MONTHS_MAX = 120
+/** Marks of time kept with the words of a meeting: one a sentence, ninety minutes at most. */
+export const SPOKEN_TIMES_MAX = 5000

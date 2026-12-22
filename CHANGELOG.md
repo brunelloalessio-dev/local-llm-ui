@@ -9,6 +9,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **PDF con la password:** Fioca la chiede quando alleghi il file, lo riapri o lo aggiungi a un progetto, anche dal telefono. La usa e la dimentica.
 - **Bollette a confronto:** metti in un progetto le bollette di luce e gas e scrivi «confronta le bollette». Fioca fa una riga per bolletta e dice se è salito il prezzo, il consumo o la quota fissa. Un clic su un numero apre la pagina da cui viene.
 - **Scontrini e garanzie:** «ho comprato la lavatrice» con la foto dello scontrino, anche dal telefono. Fioca legge data e importo, tu correggi, e con un clic lo scontrino va nel progetto e la garanzia nelle scadenze.
+- **Rispondi a un vocale:** sotto un vocale allegato, **Rispondi** scrive un messaggio corto da incollare in WhatsApp, col tuo tono. Si fa **Più corto** o **Più formale**; dal telefono si apre direttamente in WhatsApp. Fioca non manda niente.
+- **Riascolta il punto:** apri la trascrizione di una riunione e clicca una frase: la registrazione riparte da lì. Sul Mac, per le riunioni registrate da questa versione in poi.
 - **Preventivi:** a volte al posto della tabella compariva il testo in codice. Ora la tabella c'è anche quando il modello scrive i prezzi sotto il nome della ditta.
 - **Foto e modelli che non vedono:** su Windows, una foto a un modello che non le vede dava un errore in codice. Ora dice cosa fare.
 

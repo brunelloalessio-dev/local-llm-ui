@@ -148,6 +148,7 @@ export const casella = {
       button: 'Spese che tornano',
       request: 'Quali spese tornano in questo estratto conto, e quanto mi costano in un anno?'
     },
+    voiceReply: { button: 'Rispondi', request: 'Rispondi a questo vocale.' },
     voice: {
       button: 'Riassumi',
       request: 'Riassumi in poche righe, in ordine, e dimmi se devo rispondere o fare qualcosa.'
