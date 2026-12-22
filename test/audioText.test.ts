@@ -43,3 +43,9 @@ test('a voice note of another device is read one at a time, and only if it is a 
   ])
     assert.deepEqual(await transcribeVoiceNote(audio, extension, 'it-IT', refused), { error: 'failed' })
 })
+
+test('a long meeting is written down to its end', () => {
+  const text = 'parola '.repeat(12_000) + 'fine'
+  const answer = parseAudioOutput(JSON.stringify({ text }))
+  assert.ok('text' in answer && answer.text.endsWith('fine'))
+})

@@ -3,7 +3,7 @@ import { app } from 'electron'
 import { execFile } from 'child_process'
 import { existsSync, readdirSync } from 'fs'
 import { join } from 'path'
-import { VOICE_TEXT_MAX } from '../shared/limits'
+import { AUDIO_TEXT_MAX } from '../shared/limits'
 import { cutText } from '../shared/validate'
 import { whisperArguments, whisperFiles } from '../shared/whisper'
 
@@ -31,7 +31,7 @@ export async function whisperTranscribe(path: string, locale: string): Promise<s
       join(folder, files.program),
       whisperArguments(join(folder, files.model), path, locale),
       { timeout: WHISPER_TIMEOUT_MS, maxBuffer: 8_000_000 },
-      (error, out) => resolve(error ? null : cutText(out.replace(/\s+/g, ' ').trim(), VOICE_TEXT_MAX) || null)
+      (error, out) => resolve(error ? null : cutText(out.replace(/\s+/g, ' ').trim(), AUDIO_TEXT_MAX) || null)
     )
   )
 }

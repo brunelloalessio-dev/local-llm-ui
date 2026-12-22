@@ -4,7 +4,7 @@ import { execFile } from 'child_process'
 import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { AUDIO_MAX, VOICE_NOTE_MAX, VOICE_TEXT_MAX } from '../shared/limits'
+import { AUDIO_MAX, VOICE_NOTE_MAX, AUDIO_TEXT_MAX } from '../shared/limits'
 import { boundedText, cutText, isObject } from '../shared/validate'
 import { AUDIO_EXTENSIONS, type AudioAnswer } from '../shared/voiceNotes'
 import { nativeHelperPath } from './nativeHelper'
@@ -29,7 +29,7 @@ export function parseAudioOutput(stdout: string): AudioAnswer {
       continue
     }
     if (!isObject(message)) continue
-    if (typeof message.text === 'string') found = { text: cutText(message.text, VOICE_TEXT_MAX) }
+    if (typeof message.text === 'string') found = { text: cutText(message.text, AUDIO_TEXT_MAX) }
     else if (message.error === 'unsupported' || message.error === 'model-missing') found = { error: message.error }
   }
   return found

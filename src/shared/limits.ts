@@ -298,6 +298,8 @@ export const FOLDER_AUDIO_MAX = 5
 export const FOLDER_AUDIO_MS_MAX = 10 * 60 * 1000
 /** Longest text one dictation sends back to the window. */
 export const VOICE_TEXT_MAX = 20000
+/** Longest text of a recording: 90 minutes of speech are about 80,000 characters. ! A dictation is much shorter. */
+export const AUDIO_TEXT_MAX = 150_000
 /** A task handed to a helper (`delega`): longest brief, longest summary back, rounds and pages the helper may use. */
 export const DELEGATE_TASK_MAX = 800
 export const DELEGATE_ANSWER_MAX = 4000
