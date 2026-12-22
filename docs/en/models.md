@@ -2,7 +2,7 @@
 
 A bigger model gives better answers, but needs more memory and writes more slowly. The rule: **it must fit comfortably**. If the computer starts to stutter, go down one size.
 
-Sizes and abilities come from the [Ollama library](https://ollama.com/library), checked on 7 December 2026. Only `gemma4:26b-a4b-it-qat` has been used with Fioca for a long time: the others are suggestions based on their size and declared abilities.
+Sizes and abilities come from the [Ollama library](https://ollama.com/library), checked on 22 December 2026. Only `gemma4:26b-a4b-it-qat` has been used with Fioca for a long time: the others are suggestions based on their size and declared abilities.
 
 You do not have to work it out yourself: **Let’s set up Fioca** looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
 
@@ -17,11 +17,11 @@ Fioca asks the model to answer in the language of your message: see [A word abou
 
 | Memory | Recommended model | Download | Chat memory | Alternative |
 | --- | --- | --- | --- | --- |
-| 8 GB | `gemma4:e2b-it-qat` | 4.3 GB | 8192 | `qwen3.5:4b` (about 4 GB) |
-| 16 GB | `gemma4:12b-it-qat` | 7.2 GB | 16384 | `qwen3.5:9b` (about 7 GB) |
+| 8 GB | `gemma4:e2b-it-qat` | 4.3 GB | 8192 | `qwen3.5:4b` (3.3 GB) |
+| 16 GB | `gemma4:12b-it-qat` | 7.2 GB | 16384 | `qwen3.5:9b` (6.6 GB) |
 | 24 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `gemma4:12b-it-qat` if you keep many apps open |
 | 32 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `qwen3.8:27b` (18 GB) |
-| 48 GB or more | `gemma4:31b-it-qat` | 19 GB | 16384 or 32768 | `qwen4:35b-a3b` (about 36 GB) |
+| 48 GB or more | `gemma4:31b-it-qat` | 19 GB | 16384 or 32768 | `qwen4:35b-a3b` (37 GB) |
 
 **Chat memory** is how much text the model keeps in mind, counted in tokens (pieces of words). In Fioca it is **Chat memory (tokens)** in the settings.
 

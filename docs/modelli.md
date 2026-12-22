@@ -2,7 +2,7 @@
 
 Un modello più grande risponde meglio, ma vuole più memoria e scrive più piano. La regola: **deve starci comodo**. Se il computer comincia ad andare a scatti, scendi di una taglia.
 
-Pesi e funzioni vengono dalla [libreria di Ollama](https://ollama.com/library), controllata il 7 dicembre 2026. Con Fioca è stato provato a lungo solo `gemma4:26b-a4b-it-qat`: gli altri sono consigli in base al peso e alle funzioni dichiarate.
+Pesi e funzioni vengono dalla [libreria di Ollama](https://ollama.com/library), controllata il 22 dicembre 2026. Con Fioca è stato provato a lungo solo `gemma4:26b-a4b-it-qat`: gli altri sono consigli in base al peso e alle funzioni dichiarate.
 
 Non devi fare i conti: **Prepariamo Fioca** guarda il tuo computer, propone il modello di queste tabelle e lo scarica con un tasto. Su Windows legge la memoria delle sole schede NVIDIA: con le altre va secondo la memoria del computer.
 
@@ -17,11 +17,11 @@ Fioca chiede al modello di rispondere nella lingua del tuo messaggio: vedi [La l
 
 | Memoria | Modello consigliato | Da scaricare | Memoria della chat | Alternativa |
 | --- | --- | --- | --- | --- |
-| 8 GB | `gemma4:e2b-it-qat` | 4,3 GB | 8192 | `qwen3.5:4b` (circa 4 GB) |
-| 16 GB | `gemma4:12b-it-qat` | 7,2 GB | 16384 | `qwen3.5:9b` (circa 7 GB) |
+| 8 GB | `gemma4:e2b-it-qat` | 4,3 GB | 8192 | `qwen3.5:4b` (3,3 GB) |
+| 16 GB | `gemma4:12b-it-qat` | 7,2 GB | 16384 | `qwen3.5:9b` (6,6 GB) |
 | 24 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `gemma4:12b-it-qat` se tieni molte app aperte |
 | 32 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `qwen3.8:27b` (18 GB) |
-| 48 GB o più | `gemma4:31b-it-qat` | 19 GB | 16384 o 32768 | `qwen4:35b-a3b` (circa 36 GB) |
+| 48 GB o più | `gemma4:31b-it-qat` | 19 GB | 16384 o 32768 | `qwen4:35b-a3b` (37 GB) |
 
 **Memoria della chat** è quanto testo il modello tiene a mente, contato in token (pezzi di parola). In Fioca è **Memoria della chat (token)** nelle Impostazioni.
 
