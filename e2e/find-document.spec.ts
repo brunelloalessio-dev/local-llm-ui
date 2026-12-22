@@ -95,6 +95,36 @@ test('words are found on every page of a PDF, and Escape closes the search alone
   }
 })
 
+test('a word on the last page of a long PDF is found in a few seconds', async ({ fioca }) => {
+  const { window } = fioca
+  const pdf = await PDFDocument.create()
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  for (let number = 1; number <= 250; number++) {
+    const page = pdf.addPage([420, 595])
+    for (let line = 0; line < 30; line++)
+      page.drawText(`Articolo ${number}.${line}: condizioni generali.`, { x: 30, y: 560 - line * 18, size: 10, font })
+    if (number === 250) page.drawText('Clausola del faro', { x: 30, y: 12, size: 10, font })
+  }
+  const folder = mkdtempSync(join(tmpdir(), 'lume-e2e-long-'))
+  try {
+    const file = join(folder, 'contratto.pdf')
+    writeFileSync(file, await pdf.save())
+    await send(window, file)
+    await window.getByRole('button', { name: 'contratto.pdf', exact: true }).click()
+    const viewer = window.getByRole('dialog', { name: 'contratto.pdf' })
+    await expect(viewer.locator('canvas')).toBeVisible()
+    await window.keyboard.press('ControlOrMeta+f')
+    const started = Date.now()
+    await viewer.getByRole('textbox', { name: 'Cerca nel documento' }).fill('clausola del faro')
+    await expect(viewer.getByRole('status').getByText('1 di 1')).toBeVisible({ timeout: 20_000 })
+    console.log(`250 pages searched in ${Date.now() - started} ms`)
+    await expect(viewer.getByText('250 di 250', { exact: true })).toBeVisible()
+    await expect.poll(async () => (await shown(window))?.words).toBe('Clausola del faro')
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
 test('on the phone the lens finds words in a book', async ({ fioca }) => {
   const { window, address } = fioca
   await send(window, { name: 'faro.epub', mimeType: 'application/epub+zip', buffer: Buffer.from(makeEpub()) })
