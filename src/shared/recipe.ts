@@ -49,11 +49,33 @@ const ONE = String.raw`(?:\d+\s*(?:e|and)?\s*(?:\d\/\d|[½¼¾⅓⅔])|\d\/\d|[�
 /** Weights and volumes, and the measures of a kitchen. */
 const WEIGHED = String.raw`(?:kg|g|gr|grammi|mg|l|litr[oi]|ml|cl|dl|oz|lb|grams?)`
 const SPOONED = String.raw`(?:cucchiai(?:o|ni|no)?|bicchier[ei]|tazz[ae]|tazzin[ae]|spicchi(?:o)?|foglie|foglia|fett[ae]|mazzett[oi]|ramett[oi]|pizzic(?:o|hi)|bustin[ae]|lattin[ae]|barattol[oi]|confezion[ei]|panett[oi]|nocc[ei]|tuorl[oi]|album[ei]|costa|coste|gambo|gambi|tablespoons?|teaspoons?|tbsp|tsp|cups?|cloves?|slices?|pinch(?:es)?|cans?|sprigs?|handfuls?)`
-/** An amount: a number or a span of two, with its measure, that is not a percentage nor a part of a word. */
-const amountWith = (unit: string) =>
-  new RegExp(String.raw`(?<![\w.,/])(${ONE})(?:\s*[-–]\s*(${ONE}))?${unit}(?![\w%])`, 'i')
-const MEASURED = amountWith(String.raw`\s*(${WEIGHED}|${SPOONED})\.?`)
-const COUNTED = amountWith(String.raw`()(?!\s*%)`)
+/**
+ * An amount: a number or a span of two, with its measure when it has one, and «e mezzo» after it. Not a percentage,
+ * not a part of a word, not the name of a flour («tipo 1», «0») and not the size of a piece («da 150 g»).
+ */
+const AMOUNT = new RegExp(
+  String.raw`(?<![\w.,/])(?<!\b(?:tipo|da|n[.°])\s*)(?!0(?![.,]\d))(${ONE})(?:\s*[-–]\s*(${ONE}))?` +
+    String.raw`(?:\s*(${WEIGHED}|${SPOONED})(?![\w%])\.?)?(\s+e\s+mezz[oa])?(?![\w%])(?![.,]\d|\s*%)`,
+  'gi'
+)
+/** Numbers written in words at the start of a line, as digits. */
+const WORDS: Record<string, string> = {
+  un: '1',
+  uno: '1',
+  una: '1',
+  mezzo: '½',
+  mezza: '½',
+  due: '2',
+  tre: '3',
+  quattro: '4',
+  cinque: '5',
+  sei: '6',
+  one: '1',
+  half: '½',
+  two: '2',
+  three: '3',
+  four: '4'
+}
 const TO_TASTE = /\b(q\.?\s?b\.?|quanto basta|to taste)(?!\w)/i
 
 /** The value of a number as recipes write it. */
@@ -82,43 +104,63 @@ function counted(value: number): string {
   return [whole || '', rest].filter(Boolean).join(' ')
 }
 
+/** One amount for another number of people. @param found - a match of `AMOUNT` */
+function scaled(found: RegExpExecArray, times: number, language: string): string {
+  const [, first, last, unit = '', half] = found
+  const show = (text: string) => {
+    const value = (valueOf(text) + (half ? 0.5 : 0)) * times
+    return new RegExp(`^${WEIGHED}$`, 'i').test(unit) ? weighed(value, unit, language) : counted(value)
+  }
+  return `${show(first)}${last ? `-${show(last)}` : ''}${unit ? ` ${unit}` : ''}`
+}
+
+/** Every amount of a text. */
+const amountsIn = (text: string): RegExpExecArray[] => [...text.matchAll(AMOUNT)]
+
 /**
  * An ingredient for another number of people.
  *
- * @param line - the ingredient as written: «320 g di riso», «Riso: 320 g», «Sale q.b.»
+ * @param written - the ingredient as written: «320 g di riso», «Riso: 320 g», «Sale q.b.»
  * @param times - how many times the recipe is made: 1.5 for six people instead of four
  * @param language - `it` or `en`, for the decimals
- * @returns the amount to show, empty when there is none, and the name
+ * @returns the amount to show, empty when there is none or more than one, and the name; with more than one amount
+ *   («4 tuorli e 1 uovo») they are all scaled where they stand, in the name
  * @example ingredientFor('320 g di riso', 1.5, 'it') // { amount: '480 g', name: 'riso' }
  */
-export function ingredientFor(line: string, times: number, language: string): { amount: string; name: string } {
+export function ingredientFor(written: string, times: number, language: string): { amount: string; name: string } {
+  const line = written.replace(/^\p{L}+(?=\s)/u, (word) => WORDS[word.toLowerCase()] ?? word)
   /** What is left of the line once the amount is taken out. */
   const nameWithout = (found: RegExpExecArray) =>
     `${line.slice(0, found.index)} ${line.slice(found.index + found[0].length)}`
       .replace(/^\s*(?:di\s+|d['’]\s*|of\s+)/i, '')
+      .replace(/\(\s*\)/, '')
       .replace(/\s*[:,–-]\s*$/, '')
       .replace(/\s+/g, ' ')
       .trim()
-  const taste = TO_TASTE.exec(line)
-  if (taste) return { amount: taste[1], name: nameWithout(taste) }
-  // What is in brackets is the size of one thing, not how much of it: it is looked at only for what it is worth.
+  // What is in brackets is the size of one thing, or a remark: it counts only when there is no amount outside.
   const outside = line.replace(/\([^)]*\)/g, (inside) => ' '.repeat(inside.length))
-  const found = MEASURED.exec(outside) ?? COUNTED.exec(outside)
-  if (!found) return { amount: '', name: line }
-  const [whole, first, last, unit] = found
-  if (times === 1) return { amount: whole.trim(), name: nameWithout(found) }
-  const scale = new RegExp(`^${WEIGHED}$`, 'i').test(unit)
-  const show = (text: string) => {
-    const value = valueOf(text) * times
-    return scale ? weighed(value, unit, language) : counted(value)
+  const taste = TO_TASTE.exec(outside)
+  const plain = amountsIn(outside)
+  if (!plain.length && taste) return { amount: taste[1], name: nameWithout(taste) }
+  const amounts = plain.length ? plain : amountsIn(line).filter(([, , , unit]) => unit)
+  if (!amounts.length) return { amount: '', name: written }
+  if (amounts.length === 1) {
+    const [only] = amounts
+    return { amount: times === 1 ? only[0].trim() : scaled(only, times, language), name: nameWithout(only) }
   }
-  const amount = `${show(first)}${last ? `-${show(last)}` : ''}${unit ? ` ${unit}` : ''}`
-  return { amount, name: nameWithout(found) }
+  if (times === 1) return { amount: '', name: written }
+  // From the last one back, so that the places of the others stay good.
+  const name = amounts.reduceRight(
+    (text, found) =>
+      text.slice(0, found.index) + scaled(found, times, language) + text.slice(found.index + found[0].length),
+    line
+  )
+  return { amount: '', name }
 }
 
 /** The lengths of time a step can say, the longest forms first. */
 const TIME =
-  /(?:(\d+|un['’a]?|one|an)\s*(?:or[ae]|hours?|h)\b(?:\s*(?:e|and)?\s*(?:(\d+)\s*(?:minuti|minutes|min)\b|(mezz[ao]|a half)))?)|(mezz['’]?\s*ora|half an hour)|(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut[oi]|minutes?|min)\b/gi
+  /(?:(\d+|un['’a]?|one|an)(?:\s*[-–]\s*\d+)?\s*(?:or[ae]|hours?|h)\b(?:\s*(?:e|and)?\s*(?:(\d+)\s*(?:minuti|minutes|min)\b|(mezz[ao]|a half)))?)|(mezz(?:a|['’])?\s*ora|half an hour)|(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut[oi]|minutes?|min)\b/gi
 
 /**
  * The times a step asks to wait, for its timers.

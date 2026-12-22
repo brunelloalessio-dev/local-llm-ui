@@ -139,7 +139,7 @@ export const OPERATIONS = {
   },
   spuntaLista: { metodo: 'POST', percorso: '/api/liste/spunta', corpo: fields('listId', 'itemId', 'fatto') },
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
-  mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose') },
+  mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose', 'instead') },
   togliFatteLista: { metodo: 'POST', percorso: '/api/liste/togli-fatte', corpo: fields('listId') },
   traduciFrase: {
     metodo: 'POST',

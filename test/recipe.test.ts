@@ -64,3 +64,31 @@ test('the times of a step become timers', () => {
   assert.deepEqual(stepTimes('Forno a 180 gradi, 2 uova, 30 secondi'), [])
   assert.deepEqual(stepTimes('Aspetta 10 minuti e altri 10 minuti'), [10])
 })
+
+test('a line with more than one amount scales them all, and the size of a piece stays', () => {
+  assert.equal(amount('4 filetti di branzino da 150 g', 2), '8|filetti di branzino da 150 g')
+  assert.equal(amount('2 mozzarelle da 125 g', 1.5), '3|mozzarelle da 125 g')
+  assert.equal(amount('1 bustina di lievito da 16 g', 2), '2 bustina|lievito da 16 g')
+  assert.equal(amount('4 tuorli e 1 uovo intero', 2), '|8 tuorli e 2 uovo intero')
+  assert.equal(amount('4 tuorli e 1 uovo intero', 1), '|4 tuorli e 1 uovo intero')
+  assert.equal(amount('200 g di farina + 20 g per la spianatoia', 1.5), '|300 g di farina + 30 g per la spianatoia')
+  assert.equal(amount('320 g di farina (più q.b. per la spianatoia)', 2), '640 g|farina (più q.b. per la spianatoia)')
+  assert.equal(amount('Mascarpone (250 g)', 2), '500 g|Mascarpone')
+})
+
+test('amounts in words, and numbers that are names', () => {
+  assert.equal(amount('Mezza cipolla', 2), '1|cipolla')
+  assert.equal(amount('un uovo', 3), '3|uovo')
+  assert.equal(amount('due spicchi d’aglio', 2), '4 spicchi|aglio')
+  assert.equal(amount('1 litro e mezzo di latte', 2), '3 litro|latte')
+  assert.equal(amount('500 g di farina 0', 2), '1000 g|farina 0')
+  assert.equal(amount('Farina tipo 1 300 g', 2), '600 g|Farina tipo 1')
+  assert.equal(amount('Uno scalogno', 1), '1|scalogno')
+  assert.equal(amount('Unghia di zenzero', 2), '|Unghia di zenzero')
+})
+
+test('hours are read in their spans and halves too', () => {
+  assert.deepEqual(stepTimes('Riposa 1-2 ore'), [60])
+  assert.deepEqual(stepTimes('In frigo mezza ora'), [30])
+  assert.deepEqual(stepTimes('Forno per mezzora'), [30])
+})

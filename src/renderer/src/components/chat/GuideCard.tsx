@@ -23,15 +23,20 @@ export function GuideCard({ message }: { message: UiMessage }) {
   // The newest, read once the picture is taken: whoever types meanwhile loses nothing.
   const box = useLatest(useMessageBox())
   const [state, setState] = useState<'ready' | 'taking' | 'gone' | 'over'>('ready')
+  const openId = useLatest(conversation?.id)
   const guide = conversation ? guideAt(conversation.messages, message.id, windowOf) : null
   if (!guide || state === 'over') return null
 
   /** Takes the picture and sends it with the question. */
   async function next() {
     if (!guide) return
+    const askedIn = conversation?.id
     setState('taking')
     const photo = await photographWindow(guide.window, allegati).catch(() => null)
     if (!photo) return setState('gone')
+    setState('ready')
+    // ! Another chat was opened meanwhile: the picture must not go there.
+    if (openId.current !== askedIn) return
     const { draft, onDraft, images, onImages, documents, onDocuments } = box.current
     onNextStep(words.next, photo)
     // ! Sending empties the box, whatever was sent: what was in it is not part of this step.

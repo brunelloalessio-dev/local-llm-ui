@@ -22,7 +22,7 @@ export function listOps(): Partial<Record<OperationName, Handler>> {
     },
 
     mettiInLista: (body, caller) => {
-      const ok = addListItems(body.nome, body.cose)
+      const ok = addListItems(body.nome, body.cose, body.instead)
       return { ok, errore: ok ? undefined : computerTexts().lists.full, state: snapshot(caller) }
     },
 

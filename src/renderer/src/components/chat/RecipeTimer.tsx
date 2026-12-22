@@ -24,21 +24,28 @@ export function RecipeTimer({ minutes, label }: { minutes: number; label: string
   const { run } = useTickLists()
   const now = useNow(TICK_MS)
   const [problem, setProblem] = useState('')
+  const [starting, setStarting] = useState(false)
   const running = [...(conversation?.messages ?? [])]
     .reverse()
     .find((message) => message.timer?.state === 'running' && message.timer.text === label)?.timer
   // The clock moves every few seconds: just started, it must not say one minute more than asked.
   const left = running ? Math.min(minutes, Math.max(1, minutesLeft(running.dueAt, now))) : 0
 
+  /** Starts it once: a second tap while the computer answers would start another. */
+  async function start() {
+    if (!conversation) return
+    setStarting(true)
+    setProblem(await run(() => window.lume.avviaTimer(conversation.id, minutes, label)))
+    setStarting(false)
+  }
+
   return (
     <>
       <button
         type="button"
-        disabled={!conversation || Boolean(running)}
+        disabled={!conversation || starting || Boolean(running)}
         aria-label={running ? undefined : words.start(minutes)}
-        onClick={() =>
-          conversation && void run(() => window.lume.avviaTimer(conversation.id, minutes, label)).then(setProblem)
-        }
+        onClick={() => void start()}
         className="btn btn-outline mx-1 gap-1.5 align-middle tabular-nums"
       >
         <Clock size={14} aria-hidden="true" />

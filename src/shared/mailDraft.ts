@@ -8,8 +8,11 @@ import { isObject, isText, oneLine } from './validate'
 /** A draft: addresses in a row, the subject on one line, the text. */
 export type MailDraft = { to: string; subject: string; body: string }
 
-/** An address, alone or between the brackets of «Anna <anna@esempio.it>». ! None of the signs a link gives a meaning to. */
-const ADDRESS = /[A-Za-z0-9._+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g
+/**
+ * A whole address, alone or between the brackets of «Anna <anna@esempio.it>». ! None of the signs a link gives a
+ * meaning to, and never a piece of something longer: «mario rossi@…» would go to someone else.
+ */
+const ADDRESS = /^\s*(?:[^<>]*<\s*)?([A-Za-z0-9._+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)\s*(>?)\s*$/
 
 /**
  * The addresses in a text.
@@ -19,9 +22,8 @@ const ADDRESS = /[A-Za-z0-9._+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g
  */
 export const addressesIn = (text: string): string[] =>
   text.split(/[,;\n]/).flatMap((piece) => {
-    const found = piece.match(ADDRESS) ?? []
-    // «a@b.it?bcc=c@d.it» is not an address with something after it: it is refused whole.
-    return found.length === 1 && /^[^?&%]*$/.test(piece) ? found : []
+    const found = ADDRESS.exec(piece)
+    return found && piece.includes('<') === Boolean(found[2]) ? [found[1]] : []
   })
 
 /**

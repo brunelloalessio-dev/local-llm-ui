@@ -207,7 +207,7 @@ export function runNow(automation: Automation, now = new Date()): string {
   if (isMonthClose(automation)) {
     const table = tableFor(automation, now)
     saveMonthClose(chat, automation, table, now)
-    void commentOnTable(chat.id, chat.model, table)
+    void commentOnTable(chat.id, chat.model, table).then(() => logMadeUp(automation, chat.id, now))
     return chat.id
   }
   saveConversation(chat)

@@ -22,7 +22,7 @@ export function useQuickAsk() {
   const box = useRef<HTMLDivElement>(null)
   const reply = useQuickAnswer()
   const { answer, phase, error, chatRef } = reply
-  const guide = useQuickGuide(language)
+  const guide = useQuickGuide(language, () => chatRef.current)
   const latest = useLatest({ guide, empty: reply.empty })
   const typing = text.length > 0
 

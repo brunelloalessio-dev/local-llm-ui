@@ -15,6 +15,8 @@ test('a draft is read from what the model wrote, and needs a text', () => {
   assert.equal(parseMail('{"a":"Anna Verdi <anna@esempio.it>, b@c.it","testo":"x"}')?.to, 'anna@esempio.it, b@c.it')
   assert.equal(parseMail('{"a":["a@b.it","c@d.it"],"testo":"x"}')?.to, 'a@b.it, c@d.it')
   assert.equal(parseMail('{"a":"Anna","testo":"x"}')?.to, '')
+  // Never a piece of an address: it would be someone else's.
+  assert.equal(parseMail('{"a":"niccolò.rossi@x.it, mario rossi@gmail.com","testo":"x"}')?.to, '')
   assert.equal(parseMail('{"a":"a@b.it","oggetto":"solo oggetto"}'), null)
   assert.equal(parseMail('{"testo":'), null)
 })

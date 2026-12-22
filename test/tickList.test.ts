@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addListItems, getLists } from '../src/main/tickLists'
+import { addListItem, addListItems, getLists } from '../src/main/tickLists'
 import { TICK_LISTS_MAX } from '../src/shared/limits'
 import { addToList, clearTicked, listFromArgs, listProposalFrom, readTickLists, tickItem } from '../src/shared/tickList'
 
@@ -70,6 +70,16 @@ test('the ingredients of a recipe go in together, more than a card proposes', ()
   const many = Array.from({ length: 25 }, (_, index) => `ingrediente ${index}`)
   assert.equal(addListItems('Spesa per la torta', [...many, '', 7]), true)
   assert.equal(getLists().find((list) => list.name === 'Spesa per la torta')?.items.length, 25)
+  // For more people: the amounts of before go, what was ticked or written by hand stays.
+  addListItems('Cena', ['riso, 320 g', 'zucca, 500 g'])
+  addListItem('Cena', 'vino')
+  addListItems('Cena', ['riso, 480 g', 'zucca, 750 g'], ['riso, 320 g', 'zucca, 500 g'])
+  assert.deepEqual(
+    getLists()
+      .find((list) => list.name === 'Cena')
+      ?.items.map((item) => item.text),
+    ['vino', 'riso, 480 g', 'zucca, 750 g']
+  )
   assert.equal(addListItems('Spesa', 'latte'), false)
   assert.equal(addListItems('', ['latte']), false)
 })

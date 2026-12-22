@@ -25,11 +25,16 @@ export function GuideRow({ guide, language, onNext }: { guide: QuickGuide; langu
             {ready ? words.windowOf(shot.window.name) : chat.guide.title(shot.window.name)}
           </p>
           {ready ? (
-            <button type="button" className="btn btn-outline" onClick={() => void guide.pick(1)}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={guide.shooting}
+              onClick={() => void guide.pick(1)}
+            >
               {words.anotherWindow}
             </button>
           ) : (
-            <button type="button" className="btn btn-solid" disabled={!onNext} onClick={onNext}>
+            <button type="button" className="btn btn-solid" disabled={!onNext || guide.shooting} onClick={onNext}>
               {chat.guide.button}
             </button>
           )}

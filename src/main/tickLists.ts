@@ -5,6 +5,7 @@
 import { randomUUID } from 'crypto'
 import { addToList, clearTicked, tickItem, type TickList } from '../shared/tickList'
 import { TICK_ITEM_MAX, TICK_ITEMS_MAX, TICK_LIST_NAME_MAX, TICK_PROPOSAL_MAX } from '../shared/limits'
+import { fold } from '../shared/memorySearch'
 import { reordered } from '../shared/reorder'
 import { oneLine } from '../shared/validate'
 import { persist } from './storage/disk'
@@ -81,13 +82,19 @@ export function addListItem(name: unknown, text: unknown): boolean {
  *
  * @param name - the name of the list, not trusted
  * @param texts - the things, not trusted
+ * @param instead - things these take the place of, when they are still to do: the amounts for fewer people
  * @returns false when there is no room for a new list, or nothing to add
  */
-export function addListItems(name: unknown, texts: unknown): boolean {
+export function addListItems(name: unknown, texts: unknown, instead: unknown = []): boolean {
   const all = (Array.isArray(texts) ? texts : []).map((text) => oneLine(text, TICK_ITEM_MAX)).filter(Boolean)
   const listName = oneLine(name, TICK_LIST_NAME_MAX)
   if (!all.length || !listName) return false
-  let lists: TickList[] | null = getLists()
+  const old = new Set(Array.isArray(instead) ? instead : [])
+  let lists: TickList[] | null = getLists().map((list) =>
+    old.size && fold(list.name) === fold(listName)
+      ? { ...list, items: list.items.filter((item) => item.done || !old.has(item.text)) }
+      : list
+  )
   // A list takes `TICK_PROPOSAL_MAX` things at a time.
   for (let from = 0; lists && from < Math.min(all.length, TICK_ITEMS_MAX); from += TICK_PROPOSAL_MAX)
     lists = addToList(lists, listName, all.slice(from, from + TICK_PROPOSAL_MAX), randomUUID)

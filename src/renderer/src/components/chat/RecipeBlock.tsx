@@ -24,6 +24,8 @@ export function RecipeBlock({ code }: { code: string }) {
   const base = recipe?.people ?? 1
   const [people, setPeople] = useState(base)
   const [listed, setListed] = useState(false)
+  // What this card put in the list last: for another number of people the new amounts take its place.
+  const [sent, setSent] = useState<string[]>([])
   const [problem, setProblem] = useState('')
   if (!recipe) return <CodeBlock code={code} lang="json" />
   const ingredients = recipe.ingredients.map((line) => ingredientFor(line, people / base, lingua))
@@ -37,10 +39,15 @@ export function RecipeBlock({ code }: { code: string }) {
 
   /** Puts the ingredients, with their amounts, in the shopping list. */
   async function toList() {
-    const things = ingredients.map(({ amount, name }) => (amount ? `${name}, ${amount}` : name))
-    const failed = await run(() => window.lume.mettiInLista(list, things))
+    // Sugar for the base and sugar for the cream are one thing to buy, with both amounts.
+    const amounts = new Map<string, string[]>()
+    for (const { amount, name } of ingredients)
+      amounts.set(name, [...(amounts.get(name) ?? []), ...(amount ? [amount] : [])])
+    const things = [...amounts].map(([name, all]) => (all.length ? `${name}, ${all.join(' + ')}` : name))
+    const failed = await run(() => window.lume.mettiInLista(list, things, sent))
     setProblem(failed)
     setListed(!failed)
+    if (!failed) setSent(things)
   }
 
   return (
@@ -73,7 +80,10 @@ export function RecipeBlock({ code }: { code: string }) {
                   <RecipeTimer
                     key={minutes}
                     minutes={minutes}
-                    label={`${recipe.title || words.title}, ${index + 1}. ${text}`.slice(0, TIMER_TEXT_MAX).trim()}
+                    // The minutes too: a step may have two times, and each knows its own timer by this text.
+                    label={`${recipe.title || words.title}, ${words.minutes(minutes)}: ${text}`
+                      .slice(0, TIMER_TEXT_MAX)
+                      .trim()}
                   />
                 ))}
               </li>
