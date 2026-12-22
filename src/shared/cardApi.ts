@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { MailDraft } from './mailDraft'
 import type { PatchChoice } from './patch'
 import type { PdfEdit } from './pdfCard'
 import type { RevisionDecision } from './revision'
@@ -60,6 +61,8 @@ export type CardApi = {
     choice: 'salva' | 'no',
     edit?: PdfEdit
   ) => Promise<AutomationResult & { canceled?: boolean }>
+  /** Opens a draft in the computer's mail program; Fioca never sends it. Only in the window. */
+  openMail?: (draft: MailDraft) => Promise<'opened' | 'pasted' | 'failed'>
   /** The drawn signature kept on this computer for the next PDF. Only in the window. */
   signature?: {
     read: () => Promise<string | null>

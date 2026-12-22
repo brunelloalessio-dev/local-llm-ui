@@ -15,9 +15,9 @@ import { promptWeight } from './promptWeight'
  * ! with their examples, one short description each. Up by 140 on 20/12/2026 for the new tool «risolvi»
  * ! (equations, systems, derivatives: about 770 characters with its example), the rest of it paid by shorter
  * ! hints for the calculator, the Calendar, events and reminders. Up on 22/12/2026 for the blocks Fioca draws from
- * ! plain data (a contact to save): one line of the instructions each, about a fifth of what a tool would take.
+ * ! plain data (a contact to save, a mail to send): one line of the instructions each, about a fifth of what a tool would take.
  */
-const CEILING_CHARS = { project: 28_600, work: 28_000 }
+const CEILING_CHARS = { project: 28_700, work: 28_100 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {

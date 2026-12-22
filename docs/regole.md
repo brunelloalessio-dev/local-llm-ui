@@ -38,6 +38,11 @@ Il testo intero delle regole lunghe di [AGENTS.md](../AGENTS.md), che ne tiene i
 - Il modello non può chiederla: nessuno strumento, e niente in `operations.ts` (`windowPhoto.ts` risponde solo all'IPC della finestra). Dal telefono non si vede lo schermo del computer.
 - Il modello guarda e spiega: Fioca non muove mouse né tastiera, e non si aggiunge.
 - Con un modello online il foglio dice dove va la foto **prima** della scelta.
+- **Guida passo passo (deciso il 22/12/2026):** «Fatto, e adesso?» rifà la foto della stessa finestra, una per click, mai da sola né a tempo. Quale finestra fosse si ricorda solo in memoria (`renderer/src/windowPhotos.ts`).
+
+## Bozza di mail
+
+- Blocco ` ```mail `: il modello scrive la bozza, chi usa Fioca la corregge. **Fioca non manda mai niente** (deciso il 22/12/2026): `mail:open` (`main/mailWindow.ts`, solo IPC) apre il programma di posta con un link `mailto:` costruito nel processo principale, con soli destinatari, oggetto e testo. Dagli altri dispositivi è un link che apre la posta di quel dispositivo.
 
 ## Ricerca nelle chat passate
 

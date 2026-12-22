@@ -512,6 +512,12 @@ export const TICK_PROPOSAL_MAX = 20
 export const CONTACT_FIELD_MAX = 200
 export const CONTACT_PHONES_MAX = 4
 
+/** A mail drafted by the model: length of the recipients and of the subject, and of the text. */
+export const MAIL_LINE_MAX = 500
+export const MAIL_BODY_MAX = 20_000
+/** The longest link each system hands to the mail program whole: past it the text goes on the clipboard. */
+export const MAIL_LINK_MAX = { windows: 2_000, others: 60_000 }
+
 /** The collection of kept sheets, tables and charts: how many, how long a name, and the characters of each. */
 export const KEPT_MAX = 200
 export const KEPT_NAME_MAX = 80

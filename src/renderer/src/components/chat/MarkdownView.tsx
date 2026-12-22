@@ -1,14 +1,7 @@
 import { memo, useContext, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { CodeBlock } from './CodeBlock'
-import { parseChart } from '../../../../shared/chart'
-import { ChartBlock } from './ChartBlock'
-import { parseExpenses } from '../../../../shared/expenses'
-import { ExpensesBlock } from './ExpensesBlock'
-import { MermaidBlock } from './MermaidBlock'
-import { ContactBlock } from './ContactBlock'
-import { QrBlock } from './QrBlock'
+import { DrawnBlock } from './DrawnBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
 import { CitationChip } from './CitationChip'
@@ -99,13 +92,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
             </pre>
           )
         }
-        if (lang === 'mermaid') return <MermaidBlock code={raw} />
-        if (lang === 'qr') return <QrBlock code={raw} />
-        if (lang === 'contatto') return <ContactBlock code={raw} />
-        if (lang === 'spese' && parseExpenses(raw)) return <ExpensesBlock code={raw} />
-        // A model often writes the chart's data as «json»: it is drawn too when it reads as a chart.
-        if (lang === 'grafico' || (lang === 'json' && parseChart(raw))) return <ChartBlock code={raw} />
-        return <CodeBlock code={raw} lang={lang} />
+        return <DrawnBlock code={raw} lang={lang} />
       },
       table({ children }) {
         return <TableBlock streaming={streaming}>{children}</TableBlock>

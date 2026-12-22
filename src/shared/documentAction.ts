@@ -4,7 +4,7 @@
  */
 import { DOCUMENT_KIND_CHARS } from './limits'
 
-export type DocumentAction = 'sum' | 'dates' | 'todo'
+export type DocumentAction = 'sum' | 'dates' | 'todo' | 'reply'
 
 /** Checked in this order: a contract names sums too, and a letter may come with a bill. */
 const SIGNS: [DocumentAction, RegExp][] = [
@@ -28,6 +28,8 @@ const SIGNS: [DocumentAction, RegExp][] = [
  * @example documentActionOf('polizza casa.pdf', 'Contratto di assicurazione…') // 'dates'
  */
 export function documentActionOf(name: string, text: string): DocumentAction | null {
+  // A saved mail is there to be answered, whatever it is about.
+  if (/\.eml$/i.test(name.trim())) return 'reply'
   // Underscores and dots glue the words of a file name together.
   const start = `${name.replace(/[_.-]+/g, ' ')}\n${text.slice(0, DOCUMENT_KIND_CHARS)}`
   return SIGNS.find(([, words]) => words.test(start))?.[0] ?? null

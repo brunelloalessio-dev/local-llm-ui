@@ -77,6 +77,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('patch:decide', conversationId, messageId, choice),
   decidePdf: (conversationId, messageId, choice, edit) =>
     ipcRenderer.invoke('pdf:decide', conversationId, messageId, choice, edit),
+  openMail: (draft) => ipcRenderer.invoke('mail:open', draft),
   signature: {
     read: () => ipcRenderer.invoke('signature:read'),
     keep: (image: string) => ipcRenderer.invoke('signature:keep', image),

@@ -24,19 +24,22 @@ export function ContactField({ line, onChange }: { line: ContactLine; onChange: 
         ? words.phoneBad
         : ''
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs text-white/70">{line.label}</span>
-      <input
-        className="field w-full"
-        type={line.kind === 'phone' ? 'tel' : line.kind === 'email' ? 'email' : 'text'}
-        maxLength={CONTACT_FIELD_MAX}
-        value={line.value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {wrong && <span className="mt-1 block text-xs text-amber-100/80">{wrong}</span>}
+    <div>
+      <label className="block">
+        <span className="mb-1 block text-xs text-white/70">{line.label}</span>
+        <input
+          className="field w-full"
+          type={line.kind === 'phone' ? 'tel' : line.kind === 'email' ? 'email' : 'text'}
+          maxLength={CONTACT_FIELD_MAX}
+          value={line.value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+      {/* Out of the label, or it would be read as part of the name of the field. */}
+      {wrong && <p className="mt-1 text-xs text-amber-100/80">{wrong}</p>}
       {phone?.good && phone.good !== line.value.trim() && (
-        <span className="mt-1 block text-xs text-white/70">{words.phoneGood(phone.good)}</span>
+        <p className="mt-1 text-xs text-white/70">{words.phoneGood(phone.good)}</p>
       )}
-    </label>
+    </div>
   )
 }

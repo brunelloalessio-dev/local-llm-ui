@@ -13,6 +13,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **⌘K cerca in tutta Fioca:** oltre a chat, segnalibri e comandi trova le cose delle liste, i documenti dei progetti (per nome), le riunioni, le istruzioni e quello che hai tenuto nella Raccolta, e apre ogni cosa dov'è.
 - **Automazioni saltate:** se il computer era spento all'ora giusta (e per le otto ore dopo, in cui Fioca recupera da sola), la Cronologia lo dice e c'è **Falla ora**. Da sola, dopo, non parte.
 - **Trascina a lato:** una chat dell'elenco trascinata sul bordo destro si apre a lato, e ⌘-click (Ctrl-click su Windows) fa lo stesso. Nel pannello a lato si allegano foto e documenti, e si segna sulle foto.
+- **Guida passo passo su una finestra:** dopo «dove clicco per…» il tasto **Fatto, e adesso?** fotografa di nuovo la stessa finestra e chiede il passo dopo. Una foto per click, mai da sola. Anche dalla finestrella veloce: la fotocamera prende la finestra che stavi guardando.
+- **Bozza di mail:** «rispondi a questa mail», con il testo incollato o un file `.eml`, dà una scheda con destinatario, oggetto e testo da correggere. **Apri in Mail** apre il tuo programma di posta con la bozza scritta: Fioca non manda mai niente.
 
 ## 2.32.0 — 2026-12-22
 
