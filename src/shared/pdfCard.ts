@@ -97,7 +97,23 @@ export function pageList(text: string, count: number): number[] | string {
   return found
 }
 
-/** Values the model wrote for the fields, as `{ Nome: 'Ada' }` or as a list of `{ nome, valore }`. */
+/**
+ * Reads «Codice fiscale = X», one field per line, or split by «;» when it is all on one line.
+ *
+ * @param text - what the model wrote
+ * @returns name and value of each field
+ */
+function fieldLines(text: string): [string, string][] {
+  const lines = text.split(/\n/).filter((line) => line.trim())
+  return (lines.length > 1 ? lines : text.split(';')).flatMap((line): [string, string][] => {
+    const at = line.includes('=') && !/^[^=]*:\s/.test(line) ? line.indexOf('=') : line.indexOf(':')
+    return at > 0 ? [[line.slice(0, at), line.slice(at + 1)]] : []
+  })
+}
+
+/**
+ * Values the model wrote for the fields: as text (`fieldLines`), as `{ Nome: 'Ada' }` or as a list of `{ nome, valore }`.
+ */
 function fieldValues(value: unknown): [string, string][] {
   const text = (item: unknown): string =>
     item === true ? 'on' : item === false || item == null ? '' : String(item).trim().slice(0, PDF_FIELD_TEXT_MAX)
@@ -105,7 +121,9 @@ function fieldValues(value: unknown): [string, string][] {
     ? value.filter(isObject).map((item) => [item.nome, item.valore])
     : isObject(value)
       ? Object.entries(value)
-      : []
+      : isText(value)
+        ? fieldLines(value)
+        : []
   return pairs
     .map(([name, item]): [string, string] => [oneLine(name, 200), text(item)])
     .filter(([name]) => name)

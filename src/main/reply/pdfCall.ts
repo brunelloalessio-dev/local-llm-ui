@@ -15,7 +15,7 @@ export const PDF_TOOLS: ToolDef[] = [
       name: PDF_TOOL,
       description:
         'Prepara un PDF nuovo da quelli allegati: unisci (più PDF in uno), estrai (tiene solo alcune pagine), ruota, dividi (in più file), compila (scrive nei campi di un modulo). ' +
-        'L’utente vede le pagine e lo salva lui con un clic; l’originale non cambia. Per compila, senza campi risponde con i nomi dei campi del modulo: chiamala così la prima volta. Non per leggere o riassumere un PDF.',
+        'L’utente vede le pagine e lo salva lui con un clic; l’originale non cambia. Per compila chiamala SUBITO, senza campi: risponde con i nomi dei campi del modulo, poi richiamala con i valori. Non chiedere i nomi dei campi all’utente. Non per leggere o riassumere un PDF.',
       parameters: {
         type: 'object',
         properties: {
@@ -23,11 +23,16 @@ export const PDF_TOOLS: ToolDef[] = [
           file: {
             type: 'array',
             items: { type: 'string' },
-            description: 'I nomi dei PDF allegati, nell’ordine voluto. Se manca: l’ultimo, o tutti per unisci.'
+            description:
+              'I nomi dei PDF allegati. Per unisci scrivili sempre tutti, nell’ordine chiesto: il primo va davanti. Se manca: l’ultimo.'
           },
           pagine: { type: 'string', description: '1-3, 5. Per dividi le parti si separano con ; così: 1-3; 4-6.' },
           gradi: { type: 'integer', description: 'Per ruota, verso destra: 90, 180 o 270.' },
-          campi: { type: 'object', description: 'Per compila: nome del campo e valore. true per una casella.' }
+          // ! Text and not an object: with a space in a key («Codice fiscale») gemma4 writes a call Ollama refuses.
+          campi: {
+            type: 'string',
+            description: 'Per compila: una riga per campo, «Nome del campo = valore». Per una casella: sì o no.'
+          }
         },
         required: ['operazione']
       }

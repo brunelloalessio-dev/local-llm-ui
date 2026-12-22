@@ -5,6 +5,21 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.32.0',
+      lines: [
+        {
+          icon: 'share',
+          text: 'PDF card: ask to join, split or turn pages or fill in a form, and you save the result.'
+        },
+        { icon: 'timer', text: 'Day and time are picked from a calendar on the cards for events and reminders.' },
+        {
+          icon: 'steps',
+          text: 'Projects, pinned chats and lists are put in order by dragging the handle, with a finger too.'
+        },
+        { icon: 'scan', text: 'From the phone you photograph a sheet and its text joins the project documents.' }
+      ]
+    },
+    {
       v: '2.31.0',
       lines: [
         { icon: 'search', text: 'Formulas, sortable tables and live charts in answers; a table opens as a sheet.' },
@@ -379,18 +394,6 @@ export const news: Testi['news'] = {
         { icon: 'search', text: 'For long searches the model can call a helper, and the chat stays light.' },
         { icon: 'steps', text: 'A “mermaid” block in an answer becomes a drawn diagram.' },
         { icon: 'thumbs', text: 'The model can propose to correct or remove lines of your note, and you decide.' }
-      ]
-    },
-    {
-      v: '1.57.0',
-      lines: [
-        {
-          icon: 'scan',
-          text: 'On an attached photo, the “Aa” button reads the text and writes it in the message (Mac).'
-        },
-        { icon: 'thumbs', text: 'From the “More” menu under an answer you can mark it as good or to improve.' },
-        { icon: 'cloud', text: 'The weekly copy of the chats can go to iCloud Drive, with one button.' },
-        { icon: 'search', text: 'Deeper web search: more searches and more pages, turned on in Settings.' }
       ]
     }
   ],

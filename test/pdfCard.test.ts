@@ -158,3 +158,20 @@ test('only a whole file in its order keeps its form', () => {
   assert.equal(keepsForm([page(1), page(2, 0, 1)], [2]), false)
   assert.equal(keepsForm([page(1), page(1, 1)], [1, 1]), false)
 })
+
+test('the fields come as text too, one per line: names with a space break the calls of some models', () => {
+  const form = file('modulo.pdf', 1, {
+    fields: [
+      { name: 'Nome', kind: 'text', value: '' },
+      { name: 'Residente', kind: 'check', value: '' },
+      { name: 'Provincia', kind: 'choice', value: '', options: ['Milano', 'Roma'] }
+    ]
+  })
+  const same = draw({ operazione: 'compila', campi: { nome: 'Ada', residente: true, provincia: 'roma' } }, [form])
+  assert.deepEqual(draw({ operazione: 'compila', campi: 'Nome = Ada\nResidente = sì\nProvincia = Roma' }, [form]), same)
+  assert.deepEqual(draw({ operazione: 'compila', campi: 'Nome=Ada; Residente=sì; Provincia=Roma' }, [form]), same)
+  assert.deepEqual(draw({ operazione: 'compila', campi: 'Nome: Ada\nResidente: sì\nProvincia: Roma' }, [form]), same)
+  // Only the first sign splits: a value may hold others.
+  const link = pdfRequest({ operazione: 'compila', campi: 'Sito = https://a.it/?b=c' })
+  assert.deepEqual('fields' in link && link.fields, [['Sito', 'https://a.it/?b=c']])
+})

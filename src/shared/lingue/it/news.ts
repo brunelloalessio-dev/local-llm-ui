@@ -6,6 +6,21 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.32.0',
+      lines: [
+        {
+          icon: 'share',
+          text: 'Scheda PDF: chiedi di unire, dividere, girare pagine o compilare un modulo, e salvi tu.'
+        },
+        { icon: 'timer', text: 'Giorno e ora si scelgono da un calendario sulle schede di eventi e promemoria.' },
+        {
+          icon: 'steps',
+          text: 'Progetti, chat fissate e liste si riordinano trascinando la maniglia, anche col dito.'
+        },
+        { icon: 'scan', text: 'Dal telefono fotografi un foglio e il suo testo entra tra i documenti del progetto.' }
+      ]
+    },
+    {
       v: '2.31.0',
       lines: [
         {
@@ -404,15 +419,6 @@ export const news = {
         { icon: 'search', text: 'Per le ricerche lunghe il modello può chiamare un aiuto, e la chat resta leggera.' },
         { icon: 'steps', text: 'Un blocco «mermaid» nella risposta diventa un diagramma disegnato.' },
         { icon: 'thumbs', text: 'Il modello può proporre di correggere o togliere righe della tua nota, e decidi tu.' }
-      ]
-    },
-    {
-      v: '1.57.0',
-      lines: [
-        { icon: 'scan', text: 'Su una foto allegata, il tasto «Aa» legge il testo e lo scrive nel messaggio (Mac).' },
-        { icon: 'thumbs', text: 'Dal menu «Altro» sotto una risposta puoi segnarla come buona o da migliorare.' },
-        { icon: 'cloud', text: 'La copia settimanale delle chat può andare in iCloud Drive, con un tasto.' },
-        { icon: 'search', text: 'Ricerca web approfondita: più ricerche e più pagine, si accende nelle Impostazioni.' }
       ]
     }
   ] as NewsEdition[],
