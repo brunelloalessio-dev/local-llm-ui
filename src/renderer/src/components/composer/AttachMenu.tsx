@@ -1,13 +1,14 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { FileText, Image as ImageIcon, Plus, Smartphone } from 'lucide-react'
+import { AppWindow, FileText, Image as ImageIcon, Plus, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
 import { Hint } from '../common/Hint'
+import { WindowPhotoSheet } from './WindowPhotoSheet'
 
 /**
- * The plus button: attaches a photo or documents through the system's file picker.
+ * The plus button: attaches a photo or documents through the system's file picker, or a picture of an open window.
  *
  * @param props.onProblem shows why a file was refused
  * @returns the button, its menu and the two hidden file inputs
@@ -18,6 +19,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
   const { addPhotos, addDocuments } = useAttachments(onProblem)
   // Only the Mac's window has the helper; the phone's page and Windows do not get the line.
   const canScan = Boolean(window.lume.scanFromIphone) && navigator.userAgent.includes('Mac')
+  const [choosing, setChoosing] = useState(false)
   const photoInput = useRef<HTMLInputElement>(null)
   const documentInput = useRef<HTMLInputElement>(null)
   /** Waits for the iPhone and attaches what it sends: pictures as photos, a scan as a document. */
@@ -95,6 +97,15 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
               <FileText size={15} />
               {labels.documento}
             </DropdownMenu.Item>
+            {window.lume.windowPhoto && (
+              <DropdownMenu.Item
+                onSelect={() => setChoosing(true)}
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <AppWindow size={15} />
+                {labels.windowPhoto.item}
+              </DropdownMenu.Item>
+            )}
             {canScan && (
               <DropdownMenu.Item
                 onSelect={() => void scanFromIphone()}
@@ -107,6 +118,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
+      {choosing && <WindowPhotoSheet onClose={() => setChoosing(false)} />}
     </>
   )
 }

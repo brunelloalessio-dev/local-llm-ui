@@ -7,6 +7,11 @@
 export const MAX_ATTACHMENTS = 4
 /** How many photos a single message can carry. */
 export const MAX_PHOTOS = 4
+/** «Photograph a window»: most windows shown, the size of their small pictures, and the longest side of the photo. */
+export const WINDOWS_LISTED_MAX = 24
+export const WINDOW_THUMBNAIL = { width: 320, height: 200 }
+/** Larger than an ordinary photo: the names of the buttons must stay readable. */
+export const WINDOW_PHOTO_SIDE = 1600
 /**
  * Paths written in one message that are opened after permission.
  * Room for the documents and for one photo.

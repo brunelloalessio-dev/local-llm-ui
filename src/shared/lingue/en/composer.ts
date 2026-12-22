@@ -39,6 +39,21 @@ export const casella: Testi['casella'] = {
   foto: 'Photo',
   documento: 'Document',
   daIphone: 'From iPhone (photo or scan)',
+  windowPhoto: {
+    item: 'Photograph a window…',
+    title: 'Which window?',
+    note: 'One picture, of that window only, goes in the message. The model looks at it and explains: it never clicks.',
+    online: (where) => `With this model the picture goes online: ${where}.`,
+    looking: 'Looking for the open windows…',
+    none: 'I see no other open windows. Open one and try again.',
+    failed: 'I cannot see the open windows.',
+    gone: 'That window is gone. Pick another one.',
+    denied:
+      'macOS does not let Fioca see the other windows. Turn Fioca on in Privacy & Security › Screen Recording, then quit and reopen Fioca.',
+    settings: 'Open System Settings',
+    again: 'Try again',
+    ask: 'In this window, where do I click to '
+  },
   iphoneVuoto: 'Nothing came from the iPhone.',
   modalita: 'Mode',
   modi: {

@@ -12,10 +12,10 @@ export const news = {
           icon: 'share',
           text: 'Scheda PDF: chiedi di unire, dividere, girare pagine o compilare un modulo, e salvi tu.'
         },
-        { icon: 'timer', text: 'Giorno e ora si scelgono da un calendario sulle schede di eventi e promemoria.' },
+        { icon: 'quick', text: 'Due chat affiancate, e la foto di una finestra per chiedere «dove clicco per…».' },
         {
           icon: 'steps',
-          text: 'Progetti, chat fissate e liste si riordinano trascinando la maniglia, anche col dito.'
+          text: 'Giorni e orari si scelgono da un calendario; progetti, chat e liste si riordinano trascinando.'
         },
         { icon: 'scan', text: 'Dal telefono fotografi un foglio e il suo testo entra tra i documenti del progetto.' }
       ]

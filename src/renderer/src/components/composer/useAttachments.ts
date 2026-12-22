@@ -20,8 +20,9 @@ export function useAttachments(onProblem: (problem: string) => void) {
    * Shrinks and attaches pictures after the ones already there, up to `MAX_PHOTOS`.
    *
    * @param files the pictures
+   * @param side longest side to keep, when small writing must stay readable
    */
-  async function addPhotos(files: File[]) {
+  async function addPhotos(files: File[], side?: number) {
     const next = [...images]
     let problem = ''
     for (const file of files) {
@@ -30,7 +31,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
         break
       }
       try {
-        next.push(await preparePhoto(file, labels))
+        next.push(await preparePhoto(file, labels, side))
       } catch (error) {
         problem = error instanceof Error ? error.message : labels.fotoIlleggibile
       }
@@ -77,7 +78,7 @@ export function useAttachments(onProblem: (problem: string) => void) {
   }
 
   return {
-    addPhotos: (files: File[]) => whileReading(() => addPhotos(files)),
+    addPhotos: (files: File[], side?: number) => whileReading(() => addPhotos(files, side)),
     addDocuments: (files: File[], savedPath?: string) => whileReading(() => addDocuments(files, savedPath))
   }
 }

@@ -11,10 +11,10 @@ export const news: Testi['news'] = {
           icon: 'share',
           text: 'PDF card: ask to join, split or turn pages or fill in a form, and you save the result.'
         },
-        { icon: 'timer', text: 'Day and time are picked from a calendar on the cards for events and reminders.' },
+        { icon: 'quick', text: 'Two chats side by side, and a picture of a window to ask “where do I click to…”.' },
         {
           icon: 'steps',
-          text: 'Projects, pinned chats and lists are put in order by dragging the handle, with a finger too.'
+          text: 'Days and times are picked from a calendar; projects, chats and lists are sorted by dragging.'
         },
         { icon: 'scan', text: 'From the phone you photograph a sheet and its text joins the project documents.' }
       ]

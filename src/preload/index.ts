@@ -79,6 +79,14 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('pdf:decide', conversationId, messageId, choice, edit),
   runCode: (conversationId, messageId, choice) => ipcRenderer.invoke('code:run', conversationId, messageId, choice),
   // Linux gives no system sound: there the meeting button has no menu.
+  windowPhoto:
+    process.platform === 'linux'
+      ? undefined
+      : {
+          list: () => ipcRenderer.invoke('window-photo:list'),
+          take: (id: string) => ipcRenderer.invoke('window-photo:take', id),
+          openSettings: () => ipcRenderer.invoke('window-photo:settings')
+        },
   computerAudio: process.platform === 'linux' ? undefined : () => ipcRenderer.invoke('meeting:computer-audio'),
   transcribeAudio: (data: Uint8Array, extension: string, locale: string) =>
     ipcRenderer.invoke('audio:transcribe', data, extension, locale),

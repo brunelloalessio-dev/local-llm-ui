@@ -32,6 +32,13 @@ Il testo intero delle regole lunghe di [AGENTS.md](../AGENTS.md), che ne tiene i
 
 **Piper, la voce naturale di «Leggi» (deciso il 14/12/2026):** è un programma GPL-3.0 (`piper-tts`, versione fissata in `main/piper.ts`): **mai incluso** nell'app né nell'installer, si scarica solo col tasto in Impostazioni › Generali, in un ambiente Python suo (`userData/piper`), con le voci pubbliche «paola» (CC0) e «ljspeech» (pubblico dominio). Per questo non va contro la regola delle licenze permissive, che vale per le librerie dentro Fioca. Solo dalla finestra (IPC `voce`, mai `operations.ts`); il telefono usa la voce del browser, e la voce del sistema resta il ripiego. La vecchia versione MIT non ha un programma che funzioni sui Mac con chip Apple.
 
+## Fotografa una finestra
+
+- Una foto sola, di **una** finestra, scelta da chi usa Fioca con un click ogni volta. Mai lo schermo intero, mai di continuo o in sottofondo, e niente resta sul disco oltre alla foto nel messaggio.
+- Il modello non può chiederla: nessuno strumento, e niente in `operations.ts` (`windowPhoto.ts` risponde solo all'IPC della finestra). Dal telefono non si vede lo schermo del computer.
+- Il modello guarda e spiega: Fioca non muove mouse né tastiera, e non si aggiunge.
+- Con un modello online il foglio dice dove va la foto **prima** della scelta.
+
 ## Ricerca nelle chat passate
 
 - `cerca_ricordi` si offre solo con un modello che resta qui: le chat vecchie possono contenere letture del Calendario, di una repo o di un file.

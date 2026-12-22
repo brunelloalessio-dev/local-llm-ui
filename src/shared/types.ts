@@ -216,6 +216,7 @@ export type Rewrite = {
 }
 
 import type { ChatEvent } from './chatEvent'
+import type { WindowList } from './windowPhoto'
 import type { ChatDecisions } from './decisions'
 import type { FeedbackReason } from './feedback'
 export type { ChatEvent }
@@ -440,6 +441,14 @@ export type LumeApi = CardApi &
      * Only the window, on the Mac and Windows.
      */
     computerAudio?: () => Promise<ComputerAudioStatus>
+    /** One picture of a window the person picks, for the message. Only the window, on the Mac and Windows. */
+    windowPhoto?: {
+      list: () => Promise<WindowList>
+      /** The JPEG of a window of the last list; null when it is gone. */
+      take: (id: string) => Promise<Uint8Array | null>
+      /** Opens the page of the Mac's settings where the permission is given. */
+      openSettings: () => Promise<void>
+    }
     /** The text of an old `.doc` or `.xls`, read on the computer; null when it cannot be read. Only the window. */
     readOldOffice?: (data: Uint8Array, extension: string) => Promise<string | null>
     /** Turns an audio file into text with Apple's speech recognition (Mac, offline). Only the window. */

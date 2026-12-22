@@ -145,6 +145,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **Un'operazione nuova vuole tre cose:** la firma in `LumeApi` (`shared/types.ts`), una riga in `shared/operations.ts`, il codice in `main/service.ts`.
 - **La preparazione resta solo nella finestra.** Scaricare un modello o installare librerie (`setup.ts`) passa dall'IPC, non da `operations.ts`: dalla rete non si deve poter chiedere.
 - **Anche i file del computer restano solo nella finestra.** Si leggono quelli scritti nel messaggio, dopo il permesso (`computerFiles.ts`). Niente strumento che il modello possa usare da solo e niente riga in `operations.ts`. **Unica eccezione: la modalità Coding** (qui sotto), dove il modello legge e scrive dentro una repository scelta da chi usa Fioca.
+- **Fotografa una finestra (deciso il 22/12/2026):** una foto sola, di una finestra scelta con un click, solo dalla finestra di Fioca. Il modello non può chiederla e non clicca mai. [Tutto](docs/regole.md#fotografa-una-finestra).
 - **Quello che arriva dalla rete si controlla** prima di usarlo (`shared/requests.ts`). Un'impostazione nuova vuole la sua riga in `CHECKS`.
 - **La pagina esegue solo i suoi file** (regole in `src/renderer/index.html`). Chi cambia uno degli script scritti lì aggiorna l'impronta: la dice `test/csp.test.ts`.
 - **«Resta sul computer» deve essere vero.** Chi dice dove vanno i dati usa `externalService` con il modello di quella chat: Ollama Cloud va online anche con Ollama installato qui.
@@ -186,7 +187,7 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 ## Dove leggere
 
 - `piano/00-indice.md` — il prossimo lavoro (vedi «Il piano»).
-- [docs/regole.md](docs/regole.md) — le regole per zona, per intero: **prima di toccare** Calendario, strumenti esterni, schede, Telegram, Coding, cifratura, Piper o documenti del progetto.
+- [docs/regole.md](docs/regole.md) — le regole per zona, per intero: **prima di toccare** Calendario, strumenti esterni, schede, foto di una finestra, Telegram, Coding, cifratura, Piper o documenti del progetto.
 - [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa.
 - [docs/installazione.md](docs/installazione.md) e [docs/modelli.md](docs/modelli.md) — per chi la prova per la prima volta.
 - [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.

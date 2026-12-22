@@ -37,6 +37,23 @@ export const casella = {
   foto: 'Foto',
   documento: 'Documento',
   daIphone: 'Da iPhone (foto o scansione)',
+  windowPhoto: {
+    item: 'Fotografa una finestra…',
+    title: 'Quale finestra?',
+    note: 'Una foto sola, di quella finestra, va nel messaggio. Il modello la guarda e spiega: non clicca mai.',
+    /** @param where Service that would receive the photo. */
+    online: (where: string) => `Con questo modello la foto va online: ${where}.`,
+    looking: 'Cerco le finestre aperte…',
+    none: 'Non vedo altre finestre aperte. Aprine una e riprova.',
+    failed: 'Non riesco a vedere le finestre aperte.',
+    gone: 'Quella finestra non c’è più. Scegline un’altra.',
+    denied:
+      'macOS non lascia vedere le altre finestre. Accendi Fioca in Privacy e sicurezza › Registrazione schermo, poi chiudi e riapri Fioca.',
+    settings: 'Apri le Impostazioni di Sistema',
+    again: 'Riprova',
+    /** The start of the request, written in an empty message; the person completes it. */
+    ask: 'In questa finestra, dove clicco per '
+  },
   iphoneVuoto: 'Dall’iPhone non è arrivato niente.',
   modalita: 'Modalità',
   modi: {
