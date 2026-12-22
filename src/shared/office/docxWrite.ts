@@ -39,6 +39,9 @@ function paragraph(
   return `<w:p>${indent}<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ''}<w:t xml:space="preserve">${xmlText(text)}</w:t></w:r></w:p>`
 }
 
+/** How wide a table is, in twentieths of a point: the text of a page with the usual margins. */
+const TABLE_WIDTH = 9000
+
 /**
  * A Word table from the lines of a Markdown table.
  *
@@ -58,15 +61,22 @@ function table(lines: string[]): string {
     )
   if (!rows.length) return ''
   const columns = Math.max(...rows.map((cells) => cells.length))
+  const width = Math.floor(TABLE_WIDTH / columns)
   const border = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
     .map((side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`)
     .join('')
   const xml = rows.map((cells, index) => {
-    const row = cells.map((cell) => `<w:tc>${paragraph(cell, { bold: index === 0 })}</w:tc>`).join('')
+    const row = cells
+      .map(
+        (cell) =>
+          `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/></w:tcPr>${paragraph(cell, { bold: index === 0 })}</w:tc>`
+      )
+      .join('')
     return `<w:tr>${row}</w:tr>`
   })
+  // ! Every column says how wide it is: without it Pages makes them as narrow as a letter (22/12/2026).
   // A paragraph after the table: Word wants one between a table and whatever comes next.
-  return `<w:tbl><w:tblPr><w:tblBorders>${border}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol/>'.repeat(columns)}</w:tblGrid>${xml.join('')}</w:tbl>${paragraph('')}`
+  return `<w:tbl><w:tblPr><w:tblW w:w="${width * columns}" w:type="dxa"/><w:tblBorders>${border}</w:tblBorders></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${width}"/>`.repeat(columns)}</w:tblGrid>${xml.join('')}</w:tbl>${paragraph('')}`
 }
 
 /**
