@@ -6,6 +6,24 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '2.33.0',
+      lines: [
+        { icon: 'share', text: 'Firmi un PDF disegnando la firma sulla pagina, e le foto diventano un PDF.' },
+        {
+          icon: 'steps',
+          text: 'Raccolta: «Tieni» conserva fogli, tabelle e grafici. Il foglio ha SE, CERCA.VERT, date e ⌘Z.'
+        },
+        {
+          icon: 'scan',
+          text: 'Segni un punto su una foto, o copri una parte privata; e «Fatto, e adesso?» ti guida passo passo.'
+        },
+        {
+          icon: 'quick',
+          text: 'Schede per una mail, un contatto e una ricetta con le dosi; e dal menu ⋯ il traduttore a due.'
+        }
+      ]
+    },
+    {
       v: '2.32.0',
       lines: [
         {
@@ -396,29 +414,6 @@ export const news = {
         { icon: 'search', text: 'La ricerca trova anche per significato e capisce «modello:», «dopo:» e «prima:».' },
         { icon: 'share', text: 'Esporti la chat anche in Word.' },
         { icon: 'steps', text: 'Anche una procedura può tenere un taccuino.' }
-      ]
-    },
-    {
-      v: '1.61.0',
-      lines: [
-        {
-          icon: 'steps',
-          text: 'Ogni automazione ha un taccuino: ci scrive cosa le serve la volta dopo, tu lo leggi e lo cambi.'
-        },
-        {
-          icon: 'search',
-          text: 'In Impostazioni › Dati vedi come vanno i modelli: risposte, secondi, contesto e voti.'
-        },
-        { icon: 'bell', text: 'Se salti degli aggiornamenti, qui trovi le novità di tutte le versioni di mezzo.' }
-      ]
-    },
-    {
-      v: '1.60.0',
-      lines: [
-        { icon: 'keyboard', text: 'Sul Mac il microfono detta con il riconoscimento di Apple, senza internet.' },
-        { icon: 'search', text: 'Per le ricerche lunghe il modello può chiamare un aiuto, e la chat resta leggera.' },
-        { icon: 'steps', text: 'Un blocco «mermaid» nella risposta diventa un diagramma disegnato.' },
-        { icon: 'thumbs', text: 'Il modello può proporre di correggere o togliere righe della tua nota, e decidi tu.' }
       ]
     }
   ] as NewsEdition[],

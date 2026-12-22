@@ -5,6 +5,24 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '2.33.0',
+      lines: [
+        { icon: 'share', text: 'Sign a PDF by drawing your signature on the page, and turn photos into a PDF.' },
+        {
+          icon: 'steps',
+          text: 'Collection: «Keep» holds on to sheets, tables and charts. The sheet has IF, VLOOKUP, dates and ⌘Z.'
+        },
+        {
+          icon: 'scan',
+          text: 'Mark a point on a photo, or cover something private; and «Done, what now?» guides you step by step.'
+        },
+        {
+          icon: 'quick',
+          text: 'Cards for a mail, a contact and a recipe with its amounts; and in the ⋯ menu a translator for two.'
+        }
+      ]
+    },
+    {
       v: '2.32.0',
       lines: [
         {
@@ -371,29 +389,6 @@ export const news: Testi['news'] = {
         { icon: 'search', text: 'Search also finds by meaning and understands “modello:”, “dopo:” and “prima:”.' },
         { icon: 'share', text: 'Export the chat to Word too.' },
         { icon: 'steps', text: 'A procedure can keep a notebook as well.' }
-      ]
-    },
-    {
-      v: '1.61.0',
-      lines: [
-        {
-          icon: 'steps',
-          text: 'Every automation has a notebook: it writes what it needs next time, and you can read and change it.'
-        },
-        {
-          icon: 'search',
-          text: 'In Settings › Data you see how the models are doing: answers, seconds, context and votes.'
-        },
-        { icon: 'bell', text: 'If you skip updates, you find here the news of every version in between.' }
-      ]
-    },
-    {
-      v: '1.60.0',
-      lines: [
-        { icon: 'keyboard', text: 'On the Mac the microphone dictates with Apple’s recognition, with no internet.' },
-        { icon: 'search', text: 'For long searches the model can call a helper, and the chat stays light.' },
-        { icon: 'steps', text: 'A “mermaid” block in an answer becomes a drawn diagram.' },
-        { icon: 'thumbs', text: 'The model can propose to correct or remove lines of your note, and you decide.' }
       ]
     }
   ],

@@ -64,7 +64,10 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
     <Modal label={words.title} onClose={onClose}>
       <div className="sheet-panel app-no-drag fixed inset-0 z-50 flex flex-col bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex flex-wrap items-center gap-2 px-4 pb-2 pt-10 md:pt-4">
-          <h2 className="min-w-0 flex-1 truncate text-ui font-semibold">{sheet.name}</h2>
+          {/* On a phone the name and «Close» take the first row, the other buttons the second. */}
+          <h2 className="min-w-0 flex-1 truncate text-ui font-semibold max-md:-order-2 max-md:basis-[calc(100%-6rem)]">
+            {sheet.name}
+          </h2>
           <Hint text={words.undo} keys={commandKeys('Z')}>
             <button
               type="button"
@@ -93,7 +96,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
           <button type="button" onClick={copy} className="btn btn-ghost">
             {copied ? words.copied : words.copy}
           </button>
-          <button type="button" onClick={onClose} className="btn btn-ghost">
+          <button type="button" onClick={onClose} className="btn btn-ghost max-md:-order-1">
             {words.close}
           </button>
         </div>

@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 2.33.0 — 2026-12-22
 
 - **Firma sul PDF:** «voglio firmare il contratto» apre la pagina in grande: disegni la firma col mouse o col trackpad, o la prendi da una foto, e la trascini dove va, anche su più pagine. Se vuoi resta per la volta dopo, solo su questo computer. È un disegno, non una firma digitale.
 - **Foto che diventano un PDF:** manda le foto di un documento e chiedi «fanne un PDF»; si uniscono anche ai PDF allegati. Su ogni scheda PDF si possono mettere i numeri di pagina.
