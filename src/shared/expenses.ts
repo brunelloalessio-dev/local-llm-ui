@@ -119,3 +119,14 @@ export function expensesAsCsv(table: Expenses): string {
   const totals = table.totals.map((line) => `${safe(line.category)}\t${centsText(line.cents)}`)
   return [...lines, '', ...totals, `Totale\t${centsText(table.totalCents)}`].join('\n')
 }
+
+/**
+ * Cents as the person reading writes them: «1.234,50» in Italian, «1,234.50» in English. Only for the screen: a sheet
+ * reads the Italian way (`centsText`).
+ *
+ * @param cents - the amount in cents
+ * @param language - `it` or `en`
+ * @returns the text
+ */
+export const moneyText = (cents: number, language: string): string =>
+  language === 'en' ? centsText(cents).replace(/[.,]/g, (sign) => (sign === '.' ? ',' : '.')) : centsText(cents)

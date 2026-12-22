@@ -53,7 +53,7 @@ export function LetterBlock({ code }: { code: string }) {
           }}
           onChange={(recipient) => change({ recipient })}
         />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-5 gap-2 [&>:first-child]:col-span-2 [&>:last-child]:col-span-3">
           <LetterField
             part={{ label: words.place, value: letter.place, ...line }}
             onChange={(place) => change({ place })}

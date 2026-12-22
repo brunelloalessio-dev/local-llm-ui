@@ -1,4 +1,4 @@
-import { centsText } from '../../../../shared/expenses'
+import { moneyText } from '../../../../shared/expenses'
 import type { Quotes } from '../../../../shared/quotes'
 import { useLanguage } from '../../language'
 
@@ -10,10 +10,12 @@ import { useLanguage } from '../../language'
  * @returns the table
  */
 export function QuotesTable({ quotes }: { quotes: Quotes }) {
-  const words = useLanguage().testi.quotes
+  const { lingua, testi } = useLanguage()
+  const words = testi.quotes
+  const money = (cents: number) => moneyText(cents, lingua)
   const { firms, items } = quotes
   const cell = 'whitespace-nowrap px-0 py-1.5 pl-3 text-right align-top tabular-nums'
-  const head = 'max-w-40 bg-transparent px-0 py-1.5 text-left align-top font-normal'
+  const head = 'min-w-24 max-w-40 break-normal bg-transparent !px-0 py-1.5 text-left align-top font-normal'
   return (
     <div className="mt-2 overflow-x-auto">
       <table className="w-full text-code [&_td]:border-0 [&_th]:border-0">
@@ -38,7 +40,7 @@ export function QuotesTable({ quotes }: { quotes: Quotes }) {
               </th>
               {cents.map((price, firm) => (
                 <td key={firm} className={`${cell} ${price === null ? 'text-amber-100/80' : ''}`}>
-                  {price === null ? words.missing : centsText(price)}
+                  {price === null ? words.missing : money(price)}
                 </td>
               ))}
             </tr>
@@ -49,7 +51,7 @@ export function QuotesTable({ quotes }: { quotes: Quotes }) {
             </th>
             {firms.map(({ tax }, index) => (
               <td key={index} className={cell}>
-                {tax === null ? words.unsaid : centsText(tax)}
+                {tax === null ? words.unsaid : money(tax)}
               </td>
             ))}
           </tr>
@@ -59,7 +61,7 @@ export function QuotesTable({ quotes }: { quotes: Quotes }) {
             </th>
             {firms.map(({ total }, index) => (
               <td key={index} className={`${cell} font-semibold`}>
-                {centsText(total)}
+                {money(total)}
               </td>
             ))}
           </tr>
@@ -69,7 +71,7 @@ export function QuotesTable({ quotes }: { quotes: Quotes }) {
             </th>
             {firms.map(({ written, wrong }, index) => (
               <td key={index} className={`${cell} ${wrong ? 'text-amber-100/80' : ''}`}>
-                {written === null ? words.unsaid : centsText(written)}
+                {written === null ? words.unsaid : money(written)}
               </td>
             ))}
           </tr>

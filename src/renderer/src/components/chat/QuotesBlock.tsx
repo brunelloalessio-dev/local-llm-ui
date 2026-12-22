@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Scale } from 'lucide-react'
 import { attachmentsOf } from '../../../../shared/attachments'
-import { centsText } from '../../../../shared/expenses'
+import { moneyText } from '../../../../shared/expenses'
 import { looksLikeQuote, parseQuotes, quotesGrid, unknownAmounts, type Quotes } from '../../../../shared/quotes'
 import { useLanguage } from '../../language'
 import { CodeBlock } from './CodeBlock'
@@ -17,7 +17,9 @@ import { QuotesTable } from './QuotesTable'
  * @returns the lines
  */
 function useQuoteNotes(quotes: Quotes | null): string[] {
-  const words = useLanguage().testi.quotes
+  const { lingua, testi } = useLanguage()
+  const words = testi.quotes
+  const money = (cents: number) => moneyText(cents, lingua)
   const { conversation } = useOpenChat()
   const texts = useMemo(
     () =>
@@ -32,7 +34,7 @@ function useQuoteNotes(quotes: Quotes | null): string[] {
   const unknown = unknownAmounts(quotes, texts)
   return [
     ...firms.flatMap(({ name, wrong, total, written }) =>
-      wrong && written !== null ? [words.wrong(name, centsText(total), centsText(written))] : []
+      wrong && written !== null ? [words.wrong(name, money(total), money(written))] : []
     ),
     ...firms.flatMap(({ name, vat, tax }) =>
       vat === 'unknown' ? [words.noVat(name)] : vat === 'out' && tax === null ? [words.noRate(name)] : []
@@ -41,7 +43,7 @@ function useQuoteNotes(quotes: Quotes | null): string[] {
       const lacks = items.filter(({ cents }) => cents[index] === null).map((item) => item.name)
       return lacks.length ? [words.lacks(name, lacks.join(', '))] : []
     }),
-    ...(unknown.length ? [words.unknown(unknown.map((cents) => `${centsText(cents)} €`).join(', '))] : [])
+    ...(unknown.length ? [words.unknown(unknown.map((cents) => `${money(cents)} €`).join(', '))] : [])
   ]
 }
 

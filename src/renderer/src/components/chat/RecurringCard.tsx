@@ -1,5 +1,5 @@
 import { Repeat } from 'lucide-react'
-import { centsText } from '../../../../shared/expenses'
+import { moneyText } from '../../../../shared/expenses'
 import { recurringGrid, type RecurringSpending } from '../../../../shared/recurring'
 import { useLanguage } from '../../language'
 import { GridActions } from './GridActions'
@@ -12,7 +12,9 @@ import { GridActions } from './GridActions'
  * @returns the card
  */
 export function RecurringCard({ found }: { found: RecurringSpending }) {
-  const words = useLanguage().testi.recurring
+  const { lingua, testi } = useLanguage()
+  const words = testi.recurring
+  const money = (cents: number) => moneyText(cents, lingua)
   /** A day in few figures; the months of the statement in words. */
   const day = (key: string, look: Intl.DateTimeFormatOptions) =>
     new Date(`${key}T00:00:00Z`).toLocaleDateString(words.locale, { ...look, timeZone: 'UTC' })
@@ -27,7 +29,7 @@ export function RecurringCard({ found }: { found: RecurringSpending }) {
           {day(found.from, month)} – {day(found.to, month)}
         </span>
       </p>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{words.perYear(centsText(found.yearly))}</p>
+      <p className="mt-2 text-2xl font-semibold tabular-nums">{words.perYear(money(found.yearly))}</p>
       <p className="text-xs text-white/70">{words.count(found.rows.length)}</p>
       <ul className="mt-2 divide-y divide-white/10 border-t border-white/10 text-sm leading-6">
         {found.rows.map((row, index) => (
@@ -40,14 +42,14 @@ export function RecurringCard({ found }: { found: RecurringSpending }) {
               </span>
             </span>
             <span className="shrink-0 text-right">
-              <span className="block tabular-nums">{centsText(row.average)} €</span>
+              <span className="block tabular-nums">{money(row.average)} €</span>
               {row.rise && (
                 <span className="block text-xs tabular-nums text-amber-100/80">
-                  {words.rise(centsText(row.rise.from), centsText(row.rise.to))}
+                  {words.rise(money(row.rise.from), money(row.rise.to))}
                 </span>
               )}
               <span className="block text-xs tabular-nums text-white/70">
-                {row.ended ? words.ended : words.perYear(centsText(row.yearly))}
+                {row.ended ? words.ended : words.perYear(money(row.yearly))}
               </span>
             </span>
           </li>
