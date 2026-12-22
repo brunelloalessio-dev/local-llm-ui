@@ -8,11 +8,18 @@ const SUMMARY_ACK = 'Continuo da questo riassunto.'
 /**
  * The two turns that take the place of the chat after compacting.
  *
+ * ! The line on `cerca_ricordi` is here and not in the tool's description: it weighs only on the chats that need it.
+ *
  * @param summary The summary written by the model.
+ * @param searchable Whether the model of the chat can look the older messages up again (one that stays here).
  */
-export function turnsFromSummary(summary: string): OllamaMessage[] {
+export function turnsFromSummary(summary: string, searchable = false): OllamaMessage[] {
+  const again = searchable ? ' Se manca un dettaglio detto prima, cercalo con cerca_ricordi invece di indovinare.' : ''
   return [
-    { role: 'user', content: `${SUMMARY_START} Usalo come contesto, senza ripeterlo se non serve:\n\n${summary}` },
+    {
+      role: 'user',
+      content: `${SUMMARY_START} Usalo come contesto, senza ripeterlo se non serve.${again}\n\n${summary}`
+    },
     { role: 'assistant', content: SUMMARY_ACK }
   ]
 }

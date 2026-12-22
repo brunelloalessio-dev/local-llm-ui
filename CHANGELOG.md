@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Dopo un riassunto niente va perso:** quando una chat lunga è stata compattata, il modello può ritrovare i messaggi di prima, parola per parola, invece di fidarsi solo del riassunto. Solo con un modello che resta sul computer.
 - **«Apri come foglio» per i file allegati:** un Excel o un CSV nel messaggio si apre come foglio modificabile, anche dal telefono. Nelle formule la virgola divide i valori anche all'inglese (`=SOMMA(A1,2)`), pure nel file Excel scaricato.
 - **La moda dice la verità:** se più valori sono pari, o nessuno si ripete, la calcolatrice lo dice al modello invece di darne uno solo.
 - **Fogli dal basso:** si chiudono scivolando via, e allargando la finestra non perdono più quello che avevi scritto.

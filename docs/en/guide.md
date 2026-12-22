@@ -180,7 +180,7 @@ The computer writes one answer at a time. The one in progress can be seen, and s
 
 ## Context
 
-The «context» is the model's working memory. On a computer screen, under the message box, **contesto N%** shows how much of it the chat takes. From 70% a warning appears with **Compatta** (Compact): the model summarises the conversation, a piece at a time if it is long, and from then on uses the summary. The messages stay visible. With an OpenAI-format server there is no percentage, because the limit is not known; the warning appears only for very long chats.
+The «context» is the model's working memory. On a computer screen, under the message box, **contesto N%** shows how much of it the chat takes. From 70% a warning appears with **Compatta** (Compact): the model summarises the conversation, a piece at a time if it is long, and from then on uses the summary. The messages stay visible and, with a model that stays on the computer, when a detail is missing from the summary the model looks them up again (above the answer, «Ho cercato nelle chat», I searched the chats). With an OpenAI-format server there is no percentage, because the limit is not known; the warning appears only for very long chats.
 
 **Summary by itself.** With **Riassumi da sola le chat lunghe** (Summarise long chats by itself) on (Settings › Model, on to start with), when a chat passes 70% Fioca does not wait for your Compact: after the answer, while you read, it summarises the old part and keeps the latest two exchanges word for word. If you write before it is done, it drops it and answers. Not with an online model, nor in automations. If the same model fails twice in a row in a chat, a notice above the box suggests Compact, a new chat or a smaller model.
 

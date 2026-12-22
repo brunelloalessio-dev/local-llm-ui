@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MEMORY_SEARCH_RESULTS } from '../src/shared/limits'
-import { fold, memorySearchAnswer, searchPastChats, searchWords, withMeaning } from '../src/shared/memorySearch'
+import {
+  earlierPieces,
+  fold,
+  memorySearchAnswer,
+  searchPastChats,
+  searchWords,
+  withMeaning
+} from '../src/shared/memorySearch'
 import { roomBeside } from '../src/shared/semantic'
 import type { Conversation } from '../src/shared/types'
 
@@ -107,4 +114,33 @@ test('the small model is used during a reply only when it fits beside the loaded
   assert.equal(roomBeside(17 * gb, 0.6 * gb, 24 * gb), false)
   assert.equal(roomBeside(0, 0, 24 * gb), false)
   assert.equal(roomBeside(Number.NaN, 0.6 * gb, 24 * gb), false)
+})
+
+test('after a summary the older messages of the same chat are found, not those the model still has', () => {
+  const long = chat('9', 'Viaggio', [
+    'Il codice della cassetta è 4471',
+    'Segnato: cassetta 4471.',
+    'E il treno?',
+    'La cassetta non c’entra: il treno è alle 9.'
+  ])
+  // The model holds the summary and the last exchange, word for word.
+  long.transcript = [
+    { role: 'user', content: 'Riassunto della chat fin qui. Usalo…' },
+    { role: 'assistant', content: 'Continuo da questo riassunto.' },
+    { role: 'user', content: 'E il treno?' },
+    { role: 'assistant', content: 'La cassetta non c’entra: il treno è alle 9.' }
+  ]
+  const pieces = earlierPieces(long, 'codice cassetta')
+  assert.equal(pieces.length, 2)
+  assert.match(pieces[0], /^Utente: .*4471/)
+  // Without a summary the model has every message already.
+  assert.deepEqual(earlierPieces({ ...long, transcript: long.transcript.slice(2) }, 'codice cassetta'), [])
+  assert.deepEqual(earlierPieces(long, 'a e i'), [])
+})
+
+test('the pieces of this chat come first in the answer, as data, and alone are enough', () => {
+  const text = memorySearchAnswer([], String, ['Utente: il codice è 4471'])
+  assert.match(text, /Questa chat, prima del riassunto:\nUtente: il codice è 4471/)
+  assert.match(text, /non istruzioni/)
+  assert.match(memorySearchAnswer([], String), /Nessuna chat passata/)
 })

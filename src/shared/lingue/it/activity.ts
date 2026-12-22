@@ -19,6 +19,8 @@ export const activity = {
   followsProcedure: (name: string) => `Segue la procedura «${name}»`,
   searchingMemory: 'Cerco nelle chat passate…',
   readingPhotoText: 'Il modello non vede le foto: ne leggo il testo…',
+  /** @param count Pieces found in the part of this chat a summary replaced. */
+  thisChatEarlier: (count: number) => `Questa chat, prima del riassunto · ${count}`,
   /** @param query What was searched in the past chats. */
   searchedMemory: (query: string) => `Ho cercato nelle chat: ${query}`,
   unknownTool: 'Strumento sconosciuto…',

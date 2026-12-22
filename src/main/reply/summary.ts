@@ -110,7 +110,7 @@ export async function compactConversation(
   if (fresh.transcript !== turns || fresh.transcript.length !== count) {
     return { ok: false, errore: computerTexts().errors.chatChanged }
   }
-  fresh.transcript = turnsFromSummary(summary)
+  fresh.transcript = turnsFromSummary(summary, !online && !conversation.repoId)
   fresh.contestoCompatto = true
   delete fresh.contestoToken
   saveConversation(fresh)
@@ -165,7 +165,7 @@ export async function summarizeOlderPart(id: string): Promise<boolean> {
   const fresh = getConversation(id)
   // A message that arrived meanwhile changed the chat: this summary is already old.
   if (!fresh || fresh.transcript !== turns || fresh.transcript.length !== turns.length) return false
-  fresh.transcript = [...turnsFromSummary(summary), ...turns.slice(start)]
+  fresh.transcript = [...turnsFromSummary(summary, !conversation.repoId), ...turns.slice(start)]
   fresh.contestoCompatto = true
   delete fresh.contestoToken
   saveConversation(fresh)

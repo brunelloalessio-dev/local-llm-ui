@@ -178,7 +178,7 @@ Il computer scrive una risposta per volta. Quella in corso si vede, e si può fe
 
 ## Il contesto
 
-Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di lavoro del modello occupa la chat. Dal 70% compare un avviso con **Compatta**: il modello riassume la conversazione, un pezzo per volta se è lunga, e da lì usa il riassunto. I messaggi restano visibili. Con un server in formato OpenAI la percentuale non c'è, perché il limite non si conosce; l'avviso compare solo per chat molto lunghe.
+Sotto il riquadro, sul computer, c'è **contesto N%**: quanto della memoria di lavoro del modello occupa la chat. Dal 70% compare un avviso con **Compatta**: il modello riassume la conversazione, un pezzo per volta se è lunga, e da lì usa il riassunto. I messaggi restano visibili e, con un modello che resta sul computer, se serve un dettaglio che nel riassunto manca il modello li cerca di nuovo (sopra la risposta compare «Ho cercato nelle chat»). Con un server in formato OpenAI la percentuale non c'è, perché il limite non si conosce; l'avviso compare solo per chat molto lunghe.
 
 **Riassunto da sola.** Con **Riassumi da sola le chat lunghe** acceso (Impostazioni › Modello, acceso di partenza), quando una chat passa il 70% Fioca non aspetta il tuo Compatta: finita la risposta, mentre leggi, riassume la parte vecchia e tiene parola per parola gli ultimi due scambi. Se scrivi prima che abbia finito, lascia perdere e risponde. Non vale con un modello online né nelle automazioni. Se lo stesso modello dà errore due volte di fila in una chat, sopra il campo compare un avviso che suggerisce Compatta, una chat nuova o un modello più piccolo.
 

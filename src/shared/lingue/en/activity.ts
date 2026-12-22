@@ -14,6 +14,7 @@ export const activity: Testi['activity'] = {
   followsProcedure: (name) => `Following the procedure “${name}”`,
   searchingMemory: 'Searching past chats…',
   readingPhotoText: 'The model cannot see photos: reading their text…',
+  thisChatEarlier: (count) => `This chat, before the summary · ${count}`,
   searchedMemory: (query) => `I searched the chats: ${query}`,
   unknownTool: 'Unknown tool…',
   searching: (query) => `Searching: ${query}`,

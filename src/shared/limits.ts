@@ -230,6 +230,8 @@ export const MEMORY_LINE_MAX = 200
 export const MEMORY_CHANGES_MAX = 6
 /** Most past chats the memory search gives back to the model. */
 export const MEMORY_SEARCH_RESULTS = 5
+/** Most pieces of the same chat, from before its summary, the memory search gives back. */
+export const EARLIER_PIECES_MAX = 4
 /** Characters of each piece of a past chat the memory search gives back. */
 export const MEMORY_EXCERPT_CHARS = 300
 /** Documents kept in one project, and the longest text of each (about 150 pages). */

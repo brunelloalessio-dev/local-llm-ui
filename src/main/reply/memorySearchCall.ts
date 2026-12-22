@@ -1,6 +1,12 @@
 // The tool that lets the model look in the person's past chats, when they ask about something said before.
 // It only reads: nothing changes, and the pieces found go only to a model that stays on this computer.
-import { MEMORY_SEARCH_TOOL, memorySearchAnswer, searchPastChats, withMeaning } from '../../shared/memorySearch'
+import {
+  earlierPieces,
+  MEMORY_SEARCH_TOOL,
+  memorySearchAnswer,
+  searchPastChats,
+  withMeaning
+} from '../../shared/memorySearch'
 import { oneLine } from '../../shared/validate'
 import { MEMORY_SEARCH_RESULTS, SEMANTIC_QUERY_MAX } from '../../shared/limits'
 import type { Conversation, OllamaToolCall, ToolTrace, UiMessage } from '../../shared/types'
@@ -48,7 +54,7 @@ export const memorySearchToolsFor = (conversation: Conversation, here: boolean):
 export const isMemorySearchCall = (call: OllamaToolCall): boolean => call.function.name === MEMORY_SEARCH_TOOL
 
 /**
- * Looks in the past chats, by words and by meaning, shows the step above the answer and gives the pieces found to the model.
+ * Looks in the past chats, by words and by meaning, and in the part of this chat a summary replaced; shows the step above the answer and gives the pieces found to the model.
  *
  * @param call - the call of the model
  * @param context - where to send events, the chat and its answer
@@ -67,6 +73,7 @@ export async function runMemorySearchCall(
   // By meaning too, when the words found few chats and the computer can look without harm.
   const ids = byWords.length < MEMORY_SEARCH_RESULTS ? await meaningDuringReply(query) : []
   const hits = withMeaning(byWords, ids, chats, conversation.id)
+  const earlier = earlierPieces(conversation, query)
   /** A day in the user's words, from a timestamp. */
   const day = (at: number) =>
     new Date(at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -74,12 +81,16 @@ export async function runMemorySearchCall(
     id: `${draft.id}-memory-${draft.traces?.length ?? 0}`,
     name: MEMORY_SEARCH_TOOL,
     label: words.searchedMemory(query || words.emptyQuery),
-    detail: hits.length ? hits.map((hit) => `${hit.title} · ${day(hit.updatedAt)}`).join('\n') : words.noResults
+    detail:
+      [
+        ...(earlier.length ? [words.thisChatEarlier(earlier.length)] : []),
+        ...hits.map((hit) => `${hit.title} · ${day(hit.updatedAt)}`)
+      ].join('\n') || words.noResults
   }
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
-  const answer = query ? memorySearchAnswer(hits, day) : 'Serve una query con qualche parola.'
+  const answer = query ? memorySearchAnswer(hits, day, earlier) : 'Serve una query con qualche parola.'
   conversation.transcript.push({ role: 'tool', tool_name: MEMORY_SEARCH_TOOL, content: answer })
   return true
 }
