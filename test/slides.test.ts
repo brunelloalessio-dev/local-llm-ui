@@ -60,3 +60,15 @@ test('the file has every part, every link has its file, and the text is safe', a
   assert.equal(second.match(/<a:buChar/g)?.length, 2)
   assert.ok(!(await zip('ppt/slides/slide1.xml')).includes('<a:buChar'))
 })
+
+test('every box of the file has a shape, or Keynote opens the slides empty', async () => {
+  const zip = openZip(slidesFile(deck))
+  const parts = ['slideMasters/slideMaster1', 'slideLayouts/slideLayout1', 'slides/slide1', 'slides/slide2']
+  for (const name of parts) {
+    const text = await zip(`ppt/${name}.xml`)
+    const boxes = text.match(/<p:sp>.*?<\/p:sp>/gs) ?? []
+    assert.ok(boxes.length > 0, name)
+    // After the place, as the schema wants it.
+    for (const box of boxes) assert.match(box, /<\/a:xfrm><a:prstGeom prst="rect"><a:avLst\/><\/a:prstGeom><\/p:spPr>/)
+  }
+})

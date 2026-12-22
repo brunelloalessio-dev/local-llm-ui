@@ -35,7 +35,8 @@ export function contentTypes(slides: number): string {
 export type Box = [number, number, number, number]
 
 /**
- * A text box that fills a placeholder of the layout.
+ * A text box that fills a placeholder of the layout. ! Its shape (`prstGeom`) is written even if it is only a rectangle:
+ * without it Keynote drops the box, and every slide opened empty (22/12/2026). Quick Look showed it all the same.
  *
  * @param id - its number on the slide, from 2
  * @param placeholder - the attributes of `p:ph`, such as `type="title"`
@@ -48,7 +49,7 @@ export const shape = (
   content: { box: Box; text: string; anchor?: 'b' | 't' }
 ): string => {
   const [x, y, width, height] = content.box
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph ${placeholder}/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${width}" cy="${height}"/></a:xfrm></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="${content.anchor ?? 't'}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${content.text}</p:txBody></p:sp>`
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph ${placeholder}/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${width}" cy="${height}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="${content.anchor ?? 't'}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${content.text}</p:txBody></p:sp>`
 }
 
 /** The empty group every list of shapes starts with. */

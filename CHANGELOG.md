@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## 2.33.1 — 2026-12-22
 
+- **Presentazioni in Keynote:** le diapositive salvate da Fioca si aprivano vuote. Ora ci sono titoli e punti. Quelle salvate con la 2.33.0 vanno salvate di nuovo dalla chat.
 - **Citazioni con più PDF:** «[pagina 2]» apre il PDF che dice davvero quella cosa. Prima, con due PDF nello stesso messaggio, apriva sempre il primo.
 - **Foglio scaricato in Excel e Numbers:** le date sono sempre giorno/mese/anno (Numbers le mostrava all'americana), le colonne sono larghe quanto serve, e un importo moltiplicato per una percentuale non diventa più «15400%». Nelle spese scaricate il giorno è una data vera.
 - **Foto in PDF coi numeri di pagina:** «fanne un PDF con i numeri di pagina» mette tutte le foto e i numeri, già accesi.
