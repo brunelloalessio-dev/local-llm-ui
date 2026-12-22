@@ -21,6 +21,9 @@ async function windowOn(app: ElectronApplication, click: () => Promise<void>): P
 }
 
 test('a computer is paired with a code, manages what it may, and is taken away', async ({ fioca }) => {
+  // Without a place to lock the key of the server nothing opens to the house, on purpose: the Linux of GitHub has none.
+  const canLock = await fioca.app.evaluate(({ safeStorage }) => safeStorage.isEncryptionAvailable())
+  test.skip(!canLock, 'no keychain on this computer')
   const other = await openCopy({})
   try {
     await phoneTab(fioca.window)

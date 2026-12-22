@@ -28,7 +28,14 @@ const everything = (folder: string): string =>
     .map((name) => join(folder, name))
     // Chromium leaves links that point nowhere.
     .filter((path) => existsSync(path) && statSync(path).isFile())
-    .map((path) => readFileSync(path, 'latin1'))
+    .map((path) => {
+      try {
+        return readFileSync(path, 'latin1')
+      } catch {
+        // On Windows Chromium keeps some files of its own shut while it runs.
+        return ''
+      }
+    })
     .join('\n')
 
 const sheetOf = (page: Page) => page.getByRole('dialog', { name: 'Questo PDF ha una password' })
