@@ -41,6 +41,7 @@ import { projects } from './it/projects'
 import { projectDocuments } from './it/projectDocuments'
 import { pdfPassword } from './it/pdfPassword'
 import { bills } from './it/bills'
+import { translate } from './it/translate'
 import { voiceReply } from './it/voiceReply'
 import { warranty } from './it/warranty'
 import { quick } from './it/quick'
@@ -176,6 +177,7 @@ export const it = {
   automations,
   projects,
   bills,
+  translate,
   voiceReply,
   warranty,
   pdfPassword,

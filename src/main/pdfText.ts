@@ -5,6 +5,7 @@
  */
 import { PDF_PAGES_MAX } from '../shared/limits'
 import { askWhenLocked, type AskPassword } from '../shared/pdfPassword'
+import type { PlacedText } from '../shared/pdfLayout'
 import { joinPdfPages, type PdfPage } from '../shared/pdfPages'
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
@@ -23,6 +24,38 @@ function loadPdfJs(): Promise<PdfJs> {
     return import('pdfjs-dist/legacy/build/pdf.mjs')
   })
   return pdfJs
+}
+
+/**
+ * The words of a PDF with their place on each page, to find its titles and tables again.
+ *
+ * @param bytes The file.
+ * @param ask Asks for the password of a locked file.
+ * @returns The words of every page, up to `PDF_PAGES_MAX`.
+ * @throws When the file is not a PDF that can be opened.
+ */
+export async function pdfPlaced(bytes: Uint8Array, ask: AskPassword): Promise<PlacedText[][]> {
+  const { getDocument } = await loadPdfJs()
+  const loading = getDocument({ data: new Uint8Array(bytes) })
+  askWhenLocked(loading, ask)
+  try {
+    const pdf = await loading.promise
+    const pages: PlacedText[][] = []
+    for (let index = 1; index <= Math.min(pdf.numPages, PDF_PAGES_MAX); index += 1) {
+      const { items } = await (await pdf.getPage(index)).getTextContent()
+      pages.push(
+        items.flatMap((item) => {
+          if (!('str' in item)) return []
+          // The matrix of the text: how large the letters are, and where they start.
+          const [, , slant, tall, x, y] = item.transform as number[]
+          return [{ text: item.str, x, y, width: item.width, size: Math.hypot(slant, tall) || item.height }]
+        })
+      )
+    }
+    return pages
+  } finally {
+    await loading.destroy()
+  }
 }
 
 /**

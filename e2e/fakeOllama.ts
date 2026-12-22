@@ -15,6 +15,9 @@ export type Held = {
   dropped: boolean
 }
 
+/** A translation that can be recognised: the same words, turned to capitals. One paragraph gets a wrong amount. */
+const translateFake = (text: string): string => text.toUpperCase().replace('750,00', '570,00')
+
 /**
  * Starts the fake on a free port of this computer.
  *
@@ -28,6 +31,8 @@ export async function startFakeOllama(asleep = false) {
   const contexts: string[] = []
   const systems: string[] = []
   const asked: { model: string; think: boolean; images: number }[] = []
+  /** Every paragraph asked, in order. */
+  const translated: string[] = []
   let held: (Held & { start: string }) | null = null
   // Installed models with a size, so the settings can list them; /api/delete takes one away.
   const installed = [
@@ -63,6 +68,14 @@ export async function startFakeOllama(asleep = false) {
         installed.splice(0, installed.length, ...installed.filter((m) => m.name !== request.model))
         return void res.end('{}')
       }
+      // A document being translated: each paragraph comes back with its numbers, after a moment.
+      if (request.stream === false && request.format?.required?.[0] === '1') {
+        const part = JSON.parse(request.messages.at(-1).content) as Record<string, string>
+        translated.push(...Object.values(part))
+        const answer = Object.fromEntries(Object.entries(part).map(([at, text]) => [at, translateFake(text)]))
+        const reply = () => res.end(JSON.stringify({ message: { content: JSON.stringify(answer) } }))
+        return void setTimeout(reply, 250)
+      }
       if (request.stream === false) {
         const content = req.url === '/api/chat' && chores.length ? chores.shift() : '{}'
         return void res.end(JSON.stringify({ message: { content } }))
@@ -93,6 +106,7 @@ export async function startFakeOllama(asleep = false) {
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     questions,
+    translated,
     /** For each question, the instructions that came with it. */
     systems,
     /** For each question, the whole chat that came with it, as JSON. */

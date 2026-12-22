@@ -2,6 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Traduci un documento intero:** da **+ › Traduci un documento…** un Word o un PDF si traduce tutto e si salva in Word, con titoli, elenchi e tabelle al loro posto. Si ferma e si riprende. Fioca controlla che non manchi un paragrafo e che numeri, date e nomi siano gli stessi.
+- **Tabelle in Word:** nei file salvati da Fioca le colonne avevano la larghezza di una lettera in Pages. Ora sono larghe il giusto.
+
 ## 3.0.0 — 2026-12-22
 
 La 3.0 è Fioca che fa da server anche per gli altri computer di casa.

@@ -700,3 +700,9 @@ export const WARRANTY_MONTHS_MAX = 120
 export const SPOKEN_TIMES_MAX = 5000
 /** The least a whole number must be, in cents, to count as a price when two lines of a quote are added. */
 export const QUOTE_JOINED_MIN = 5000
+/** A document being translated: characters and paragraphs of one request, and characters of the whole document. */
+export const TRANSLATE_PART_CHARS = 2800
+export const TRANSLATE_PART_ITEMS = 24
+export const TRANSLATE_CHARS_MAX = 600_000
+/** Days a translation left halfway waits to be taken up again. */
+export const TRANSLATE_KEEP_DAYS = 14

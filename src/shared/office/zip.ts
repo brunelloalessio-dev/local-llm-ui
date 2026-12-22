@@ -37,29 +37,40 @@ function listEntries(bytes: Uint8Array): Map<string, Entry> {
  * Unpacks deflated data with what browsers and Node already have, stopping at `ENTRY_MAX`.
  *
  * @param data The compressed bytes.
- * @returns The text.
+ * @returns The bytes.
  * @throws If the data is broken or unpacks into too much.
  */
-async function inflate(data: Uint8Array): Promise<string> {
+async function inflate(data: Uint8Array): Promise<Uint8Array> {
   const stream = new Blob([new Uint8Array(data)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
   const reader = stream.getReader()
-  const decoder = new TextDecoder()
-  let text = ''
+  const chunks: Uint8Array[] = []
   let total = 0
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) return text + decoder.decode()
+    if (done) break
     total += value.length
     if (total > ENTRY_MAX) {
       await reader.cancel()
       throw new Error('Entry too large')
     }
-    text += decoder.decode(value, { stream: true })
+    chunks.push(value)
   }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const chunk of chunks) {
+    out.set(chunk, at)
+    at += chunk.length
+  }
+  return out
 }
 
-/** Reads the text of a file inside a zip, empty when missing; `names` lists every file it holds. */
-export type ZipReader = ((name: string) => Promise<string>) & { names: string[] }
+/**
+ * Reads the text of a file inside a zip, empty when missing; `names` lists every file it holds, `bytes` gives one as it is.
+ */
+export type ZipReader = ((name: string) => Promise<string>) & {
+  names: string[]
+  bytes: (name: string) => Promise<Uint8Array>
+}
 
 /**
  * Opens a zip to read its text files one at a time.
@@ -72,16 +83,17 @@ export type ZipReader = ((name: string) => Promise<string>) & { names: string[] 
 export function openZip(bytes: Uint8Array): ZipReader {
   const entries = listEntries(bytes)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  /** The text of one file of the zip. */
-  const read = async (name: string): Promise<string> => {
+  /** One file of the zip, unpacked. */
+  const unpack = async (name: string): Promise<Uint8Array> => {
     const entry = entries.get(name)
-    if (!entry) return ''
+    if (!entry) return new Uint8Array()
     // The local header has its own name and extra lengths, which may differ from the directory.
     const start = entry.offset + 30 + view.getUint16(entry.offset + 26, true) + view.getUint16(entry.offset + 28, true)
     const data = bytes.subarray(start, start + entry.size)
     if (entry.method === 8) return inflate(data)
-    if (entry.method === 0 && data.length <= ENTRY_MAX) return new TextDecoder().decode(data)
+    if (entry.method === 0 && data.length <= ENTRY_MAX) return data
     throw new Error('Unsupported zip entry')
   }
-  return Object.assign(read, { names: [...entries.keys()] })
+  const read = async (name: string): Promise<string> => new TextDecoder().decode(await unpack(name))
+  return Object.assign(read, { names: [...entries.keys()], bytes: unpack })
 }

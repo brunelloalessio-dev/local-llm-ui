@@ -6,6 +6,7 @@
  */
 // What the interface asks of the computer for the list of chats and for the housekeeping of the disk.
 // Part of `LumeApi`.
+import type { TranslateApi } from './translate/api'
 import type { PdfPasswordApi } from './pdfPassword'
 import type { OrderKind } from './reorder'
 import type { AutomationResult, PersistedState, PromptResult } from './types'
@@ -33,6 +34,8 @@ export type ListApi = {
   rinominaProgetto: (id: string, name: string) => Promise<PersistedState>
   /** Deletes a project; with `withChats` its chats go to the bin too, otherwise they stay, outside it. */
   eliminaProgetto: (id: string, withChats: boolean) => Promise<PersistedState>
+  /** Only the window: a whole document translated. */
+  translate?: TranslateApi
   /** Only the window: the password of a PDF that the main process opens for a project. */
   pdfPassword?: PdfPasswordApi
   /** Only the window: the files the attachments came from, still where they were. */

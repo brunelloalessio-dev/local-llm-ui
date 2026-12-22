@@ -31,6 +31,9 @@ In quest'ordine, fermandosi al primo sì:
 | Un lavoro pesante che non deve bloccare | un `Worker` con `?modulePath` e limiti di tempo e memoria, come `main/javascriptRunner.ts` e `main/oldOffice.ts` |
 | Un PDF da creare o cambiare (pagine, moduli) | `@cantoo/pdf-lib`, solo nel thread di `main/pdfRunner.ts`; per disegnarlo `pdfjs-dist` (`chat/PdfThumb.tsx`, `viewer/PdfPages.tsx`) |
 | Zoom di un'immagine | `viewer/ZoomStage.tsx` |
+| Cercare parole in un testo aperto | `common/FindBar.tsx` con `common/findField.ts`; nel visualizzatore `DocumentFind` e `SearchedText` |
+| Un PDF che può avere la password | `openPickedPdf` in `pdfPassword.ts` (pagina), `askPdfPassword` in `main/pdfPassword.ts` |
+| Cambiare le parole di un Word tenendo tutto il resto | `shared/office/docxTranslate.ts`; titoli e tabelle di un PDF `shared/pdfLayout.ts` |
 | Testi in due lingue | `useLanguage()` |
 
 Chi aggiunge un pezzo comune aggiorna questa tabella.

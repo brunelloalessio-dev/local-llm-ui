@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName, type Operation } from '../shared/operations'
+import type { TranslateState } from '../shared/translate/api'
 import type { PasswordQuestion } from '../shared/pdfPassword'
 import type { AutoCopyStatus, ChatEvent, ChatStart, Command, ExportResult, LumeApi, RemoteInfo } from '../shared/types'
 
@@ -195,6 +196,18 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     keep: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep', data),
     read: (chatId: string, messageId: string, index: number) =>
       ipcRenderer.invoke('meeting:read', chatId, messageId, index)
+  },
+  translate: {
+    state: () => ipcRenderer.invoke('translate:state'),
+    pick: () => ipcRenderer.invoke('translate:pick'),
+    start: (language) => ipcRenderer.invoke('translate:start', language),
+    stop: () => ipcRenderer.invoke('translate:stop'),
+    save: () => ipcRenderer.invoke('translate:save'),
+    onState: (listener) => {
+      const handler = (_event: unknown, state: TranslateState) => listener(state)
+      ipcRenderer.on('translate:state', handler)
+      return () => ipcRenderer.removeListener('translate:state', handler)
+    }
   },
   pdfPassword: {
     onAsk: (listener) => {
