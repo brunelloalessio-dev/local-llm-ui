@@ -1,29 +1,34 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { primeChimeIfOn } from '../chime'
-import { sideChatOf } from '../../../shared/sideChat'
 import type { PersistedState } from '../../../shared/types'
 import { newId } from '../newId'
 import { withOutgoing } from './outgoing'
+import { usePanelChat } from './usePanelChat'
 import type { ReplyState } from './useReplyEvents'
 
 /**
- * The panel's own message box and answer. The side chat is never the open chat: its question and answer go
- * into the chats on screen like any other, but the open chat, its box and its notices are left alone.
+ * The panel's own message box and answer, for a question asked on the side and for a chat opened to the side.
+ * The chat of the panel is never the open one: its question and answer go into the chats on screen like any
+ * other, but the open chat, its box and its notices are left alone.
  * The computer writes one answer at a time, so the panel waits while the open chat is being answered.
  *
  * @param env.state - the chats on screen
  * @param env.setState - sets them
  * @param env.reply - the answer in progress, shared with the open chat
- * @param openId - the open chat, whose side chat this panel shows
- * @returns the side chat, its box, and what it can do
+ * @param openId - the open chat, beside which this panel stands
+ * @returns the chat of the panel, its box, and what it can do
  */
 export function useSideReply(
   env: { state: PersistedState | null; setState: Dispatch<SetStateAction<PersistedState | null>>; reply: ReplyState },
   openId: string | null | undefined
 ) {
   const { state, setState, reply } = env
-  const [draft, setDraft] = useState('')
-  const chat = sideChatOf(state, openId)
+  // The text belongs to its chat: another one in the panel starts with an empty box.
+  const [typed, setTyped] = useState({ id: '', text: '' })
+  const panel = usePanelChat(state, openId)
+  const { chat, kind } = panel
+  const draft = chat && typed.id === chat.id ? typed.text : ''
+  const setDraft = (text: string) => setTyped({ id: chat?.id ?? '', text })
   const streaming = reply.streaming
   const answering = Boolean(chat && streaming?.conversationId === chat.id)
 
@@ -66,7 +71,8 @@ export function useSideReply(
       text: content,
       mode: chat.mode,
       model,
-      webSearch: chat.webSearch
+      webSearch: chat.webSearch,
+      beside: true
     })
   }
 
@@ -76,15 +82,23 @@ export function useSideReply(
     void window.lume.tieniMargine(chat.id).then((snapshot) => reply.mergeSnapshot(snapshot, snapshot.activeId))
   }
 
-  /** Throws the side chat away: it was only ever in memory. @returns once the computer has answered */
+  /**
+   * Closes the panel. A side question is thrown away, it was only ever in memory; a chat opened to the side
+   * only leaves the panel, and an answer on its way goes on.
+   *
+   * @returns once the computer has answered
+   */
   async function close(): Promise<void> {
     if (!chat) return
+    if (kind === 'beside') return panel.closeBeside()
     if (answering) window.lume.stopChat()
     reply.mergeSnapshot(await window.lume.deleteConversation(chat.id))
   }
 
   return {
     chat,
+    kind,
+    openBeside: panel.openBeside,
     draft,
     setDraft,
     send,

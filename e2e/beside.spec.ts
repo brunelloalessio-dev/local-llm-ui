@@ -1,0 +1,95 @@
+// «Open to the side»: another chat in the panel beside the open one, and both can be written in.
+import { expect, SEEDED_TITLE, test } from './app'
+
+test.use({
+  extra: {
+    chats: [
+      {
+        id: 'orto',
+        title: 'L’orto',
+        question: 'Quando semino i pomodori?',
+        daysAgo: 0,
+        answer: { content: 'A marzo.' }
+      },
+      {
+        id: 'conti',
+        title: 'Conti',
+        question: 'Segna il dentista',
+        daysAgo: 0,
+        answer: {
+          calendarEvent: {
+            proposal: {
+              title: 'Dentista',
+              start: '2026-12-23 15:00',
+              end: '2026-12-23 16:00',
+              allDay: false,
+              alert: 15
+            },
+            state: 'proposed'
+          }
+        }
+      }
+    ]
+  }
+})
+
+test('a chat opens to the side, both are written in, and it goes to the middle', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  const row = (title: string) => window.getByRole('listitem').filter({ hasText: title }).first()
+  /** Opens a chat of the list to the side, from its menu. */
+  const beside = async (title: string) => {
+    await row(title).hover()
+    await row(title).getByRole('button', { name: 'Azioni conversazione' }).click()
+    await window.getByRole('menuitem', { name: 'Apri a lato' }).click()
+  }
+  await beside('L’orto')
+  const panel = window.getByRole('complementary', { name: 'Chat a lato: L’orto' })
+  await expect(panel.getByText('A marzo.')).toBeVisible()
+  await expect(panel.getByText('Resta su questo computer')).toBeVisible()
+
+  ollama.replies.push('In aprile, se fa freddo.')
+  const box = panel.getByRole('textbox', { name: 'Messaggio nella chat a lato' })
+  await box.fill('E in montagna?')
+  await box.press('Enter')
+  await expect(panel.getByText('In aprile, se fa freddo.')).toBeVisible()
+  // The model got the messages of that chat, not those of the open one.
+  expect(ollama.contexts.at(-1)).toContain('pomodori')
+  expect(ollama.contexts.at(-1)).not.toContain('faro')
+  // The open chat is still in the middle, on the computer too.
+  const open = await window.evaluate(async () => {
+    const page = globalThis as unknown as { lume: { getState: () => Promise<{ activeId: string }> } }
+    return (await page.lume.getState()).activeId
+  })
+  expect(open).toBe('faro')
+  ollama.replies.push('Con una lampada.')
+  await window.locator('#messaggio').fill('E di notte?')
+  await window.locator('#messaggio').press('Enter')
+  await expect(window.getByText('Con una lampada.')).toBeVisible()
+  await expect(panel.getByText('Con una lampada.')).toHaveCount(0)
+  if (process.env.SHOT_FILE) await window.screenshot({ path: process.env.SHOT_FILE })
+
+  // The open chat has no «to the side» of its own.
+  await row(SEEDED_TITLE).hover()
+  await row(SEEDED_TITLE).getByRole('button', { name: 'Azioni conversazione' }).click()
+  await expect(window.getByRole('menuitem', { name: 'Rinomina' })).toBeVisible()
+  await expect(window.getByRole('menuitem', { name: 'Apri a lato' })).toHaveCount(0)
+  await window.keyboard.press('Escape')
+
+  // Narrower there is no room for two: the panel goes, and comes back with the room.
+  await window.setViewportSize({ width: 800, height: 800 })
+  await expect(panel).toHaveCount(0)
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await panel.getByRole('button', { name: 'Apri al centro' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(window.getByText('In aprile, se fa freddo.')).toBeVisible()
+
+  // A chat with a card says to open it; closing the panel leaves the chat in the list.
+  await beside('Conti')
+  const cards = window.getByRole('complementary', { name: 'Chat a lato: Conti' })
+  await expect(cards.getByRole('button', { name: 'C’è una scheda: apri la chat per usarla' })).toBeVisible()
+  await cards.getByRole('button', { name: 'Chiudi il pannello' }).click()
+  await expect(cards).toHaveCount(0)
+  await expect(row('Conti')).toBeVisible()
+})

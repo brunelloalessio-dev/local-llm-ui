@@ -1,28 +1,29 @@
+import { cardWaiting } from '../../../../shared/sideChat'
 import type { UiMessage } from '../../../../shared/types'
 import { useReadyFrame } from '../../app/appFrame'
-import { OpenChatContext, useOpenChat } from './conversation'
+import { useLanguage } from '../../language'
 import { SideAnswerBody } from './SideAnswerBody'
 
 /**
- * One answer of «Ask on the side». The pieces of an answer read «the open chat» from the app; here that is
- * the side chat, so they follow its answer and not the one of the chat behind.
+ * One answer in the panel. Under an answer with a card there is a button that opens its chat in the middle,
+ * where the buttons of the card work.
  *
- * @param props.message the answer in the side chat
- * @returns the answer, with what the side chat is doing
+ * @param props.message the answer
+ * @returns the answer
  */
 export function SideAnswer({ message }: { message: UiMessage }) {
-  const open = useOpenChat()
-  const { side } = useReadyFrame()
-  const value = {
-    ...open,
-    conversation: side.chat,
-    busy: side.answering,
-    activity: side.activity,
-    streamingMessageId: side.streamingMessageId
-  }
+  const { side, sidebar } = useReadyFrame()
+  const words = useLanguage().testi.chat.besidePanel
+  const { chat, kind } = side
+  const card = kind === 'beside' && message.id !== side.streamingMessageId && cardWaiting(message)
   return (
-    <OpenChatContext.Provider value={value}>
+    <div>
       <SideAnswerBody message={message} />
-    </OpenChatContext.Provider>
+      {card && chat && (
+        <button type="button" onClick={() => sidebar.rows.onSelect(chat.id)} className="btn btn-outline mt-2">
+          {words.card}
+        </button>
+      )}
+    </div>
   )
 }

@@ -199,6 +199,8 @@ export type ChatStart = {
   unattended?: boolean
   /** Written through the Telegram bot: nothing is read from this computer (Calendar, Reminders). Set only here, never by a request from the network. */
   telegram?: boolean
+  /** Written in the panel beside the open chat: answering must not open this one. */
+  beside?: boolean
   mode: Mode
   model: string
   webSearch: boolean

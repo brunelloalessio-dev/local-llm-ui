@@ -203,6 +203,9 @@ test('a crooked reply request does not get in, one of Lume’s does', () => {
   assert.equal(cleaned?.documento, undefined)
   assert.equal(cleaned?.documenti?.length, 1)
   assert.equal(cleaned?.versioni?.length, 1)
+  // From the panel beside the open chat: only a true counts.
+  assert.equal(chatRequest({ ...good, beside: true })?.beside, true)
+  assert.equal(chatRequest({ ...good, beside: 'sì' })?.beside, undefined)
   // Only an id of a procedure travels: its text is read on the computer.
   assert.equal(chatRequest({ ...good, procedureId: 'p1' })?.procedureId, 'p1')
   assert.equal(chatRequest({ ...good, procedureId: 7 })?.procedureId, undefined)

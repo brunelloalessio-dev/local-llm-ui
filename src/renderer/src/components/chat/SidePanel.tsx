@@ -4,18 +4,22 @@ import { useWideScreen } from '../../app/useWideScreen'
 import { SideChatBody } from './SideChatBody'
 
 /**
- * The panel beside the open chat for «Ask on the side», on a window at least 900 px wide; narrower, the
- * same content opens in `SideSheet`. Closing it throws the side chat away. No props: it reads the side chat from the app.
+ * The panel beside the open chat, on a window at least 900 px wide: a question asked on the side, or another
+ * chat opened there. Narrower, only the side question is left, in `SideSheet`. No props: it reads the chat of
+ * the panel from the app.
  *
- * @returns the panel, or nothing when the window is narrow or the open chat has no side chat
+ * @returns the panel, or nothing when the window is narrow or there is no chat for it
  */
 export function SidePanel() {
   const { side } = useReadyFrame()
   const wide = useWideScreen()
-  const title = useLanguage().testi.chat.sidePanel.title
+  const words = useLanguage().testi.chat
   if (!wide || !side.chat) return null
   return (
-    <aside aria-label={title} className="flex min-h-0 w-[26rem] shrink-0 flex-col border-l border-white/10 bg-raised">
+    <aside
+      aria-label={side.kind === 'beside' ? words.besidePanel.region(side.chat.title) : words.sidePanel.title}
+      className="flex min-h-0 w-[26rem] shrink-0 flex-col border-l border-white/10 bg-raised"
+    >
       <SideChatBody />
     </aside>
   )

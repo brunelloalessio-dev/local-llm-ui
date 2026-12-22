@@ -24,6 +24,7 @@ export const barra: Testi['barra'] = {
   etichetta: 'Label',
   colori: { red: 'Red', orange: 'Orange', green: 'Green', blue: 'Blue', purple: 'Purple' },
   rinomina: 'Rename',
+  aLato: 'Open to the side',
   sposta: 'Move to',
   unisci: 'Add a chat here',
   unisciNota: 'The chat you pick goes at the end of this one, then to the bin.',

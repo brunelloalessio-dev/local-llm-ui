@@ -190,6 +190,18 @@ export const chat = {
     waiting: 'Aspetto che la chat finisca di rispondere.',
     note: 'Resta solo qui: chiudendo sparisce e la chat non cambia. Con «Tieni» diventa una chat.'
   },
+  /** A chat of the list opened in the panel beside the open one. */
+  besidePanel: {
+    /** @param title Title of the chat in the panel. */
+    region: (title: string) => `Chat a lato: ${title}`,
+    expand: 'Apri al centro',
+    close: 'Chiudi il pannello',
+    field: 'Messaggio nella chat a lato',
+    placeholder: 'Chiedi qualcosa in questa chat',
+    card: 'C’è una scheda: apri la chat per usarla',
+    /** @param model Name of the model of the chat in the panel. */
+    otherModel: (model: string) => `qui risponde ${model}: passare da un modello all’altro richiede qualche secondo`
+  },
   continuedTitle: (title: string) => `${title} · continua`,
   saveAsProcedure: 'Salva come procedura',
   procedureSaved: 'Procedura salvata',

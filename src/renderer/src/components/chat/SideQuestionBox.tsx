@@ -1,15 +1,17 @@
 import { useLanguage } from '../../language'
 import { useReadyFrame } from '../../app/appFrame'
+import { BesideNote } from './BesideNote'
 
 /**
- * The message box of «Ask on the side»: the question, Send or Stop, and what happens to the side chat.
+ * The message box of the panel: the question, Send or Stop, and what happens to it or where it goes.
  * While the open chat is being answered it says it waits. No props: it reads the side chat from the app.
  *
  * @returns the form
  */
 export function SideQuestionBox() {
   const { side } = useReadyFrame()
-  const words = useLanguage().testi.chat.sidePanel
+  const { sidePanel: words, besidePanel } = useLanguage().testi.chat
+  const beside = side.kind === 'beside'
   const idle = !side.answering && !side.waiting
   return (
     <form
@@ -24,8 +26,8 @@ export function SideQuestionBox() {
         <textarea
           rows={2}
           value={side.draft}
-          aria-label={words.field}
-          placeholder={words.placeholder}
+          aria-label={beside ? besidePanel.field : words.field}
+          placeholder={beside ? besidePanel.placeholder : words.placeholder}
           onChange={(event) => side.setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -45,7 +47,7 @@ export function SideQuestionBox() {
           </button>
         )}
       </div>
-      <p className="text-xs text-white/70">{words.note}</p>
+      {beside ? <BesideNote /> : <p className="text-xs text-white/70">{words.note}</p>}
     </form>
   )
 }

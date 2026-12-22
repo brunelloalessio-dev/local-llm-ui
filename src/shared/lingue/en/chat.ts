@@ -167,6 +167,15 @@ export const chat: typeof model = {
     waiting: 'Waiting for the chat to finish answering.',
     note: 'It stays only here: closing it throws it away and the chat is unchanged. «Keep» makes it a chat.'
   },
+  besidePanel: {
+    region: (title) => `Chat to the side: ${title}`,
+    expand: 'Open in the middle',
+    close: 'Close the panel',
+    field: 'Message in the chat to the side',
+    placeholder: 'Ask something in this chat',
+    card: 'There is a card: open the chat to use it',
+    otherModel: (model) => `${model} answers here: going from one model to the other takes a few seconds`
+  },
   continuedTitle: (title) => `${title} · continued`,
   saveAsProcedure: 'Save as a procedure',
   procedureSaved: 'Procedure saved',

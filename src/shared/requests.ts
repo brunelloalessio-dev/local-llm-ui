@@ -63,6 +63,7 @@ export function chatRequest(value: unknown): ChatStart | null {
     mode,
     model,
     webSearch: value.webSearch === true,
+    beside: value.beside === true || undefined,
     image: typeof image === 'string' ? image : undefined,
     images: Array.isArray(value.images)
       ? value.images.filter((item) => typeof item === 'string').slice(0, MAX_PHOTOS)

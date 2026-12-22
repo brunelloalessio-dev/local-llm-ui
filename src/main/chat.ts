@@ -46,10 +46,11 @@ export async function startChat(
   // A question sent from the phone must not stop halfway because the computer goes to sleep.
   const keepAwake = powerSaveBlocker?.start('prevent-app-suspension')
   try {
-    // ! A question in the panel beside a chat must not open its side chat: the original stays in front.
+    // ! A question in the panel beside a chat must not open the chat of the panel: the original stays in front.
     // ! Nor is the chat already open «opened» again: that lets go of the side chat next to it.
     if (
       !automatic &&
+      !request.beside &&
       getConversation(request.conversationId) &&
       !isPanelChat(request.conversationId) &&
       getState().activeId !== request.conversationId

@@ -22,6 +22,7 @@ export const barra = {
   rinomina: 'Rinomina',
   etichetta: 'Etichetta',
   colori: { red: 'Rosso', orange: 'Arancio', green: 'Verde', blue: 'Blu', purple: 'Viola' },
+  aLato: 'Apri a lato',
   sposta: 'Sposta in',
   fuori: 'Fuori dai progetti',
   unisci: 'Aggiungi qui una chat',
