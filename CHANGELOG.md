@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Riordinare trascinando:** progetti, chat fissate, liste e cose di una lista si mettono nell'ordine che vuoi con una maniglia a sinistra. Sul computer compare passando sopra, sul telefono c'è sempre; dalla tastiera: spazio, frecce, spazio. L'ordine vale su tutti i dispositivi.
 - **Date da scegliere:** nelle schede di un evento o di un promemoria c'è un menu con giorno e ora: apre un calendario con «dalle» e «alle», «Tutto il giorno» o «Senza ora», e l'evento entra come l'hai corretto. Vale anche per ogni riga di una scheda con più eventi, e dal telefono. Lo stesso calendario sceglie fino a quando fermare le automazioni.
 - **Scheda PDF:** allega uno o più PDF e chiedi di unirli, dividerli, tenere solo alcune pagine, girarle o compilare un modulo. Sotto la risposta vedi le pagine in piccolo (o i campi del modulo), correggi con un tocco e salvi tu con «Salva PDF…»: l'originale non cambia. Dalla finestra, su Mac e Windows.
 - **«Che ore sono a New York?»:** la città non si perde più per strada, e non può più uscire l'ora di casa al posto della sua. Nelle date dette a parole valgono anche «ore 9» e «alle 15 a casa», che prima perdevano l'orario.

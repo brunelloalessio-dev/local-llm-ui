@@ -11,6 +11,7 @@ import { reading } from './en/reading'
 import { coding } from './en/coding'
 import { patch } from './en/patch'
 import { pdf } from './en/pdf'
+import { reorder } from './en/reorder'
 import { revision } from './en/revision'
 import { study } from './en/study'
 import { lists } from './en/lists'
@@ -69,6 +70,7 @@ export const en: Testi = {
   reading,
   patch,
   pdf,
+  reorder,
   revision,
   study,
   week,

@@ -94,7 +94,7 @@ export function namesPage(text: string, pages: string[]): boolean {
 }
 
 /**
- * Sort order of the chat list: pinned first, then the most recently updated.
+ * Sort order of the chat list: pinned first (in the order put by hand, if any), then the most recently updated.
  *
  * @returns Negative if `a` goes first, as `Array.sort` expects.
  */
@@ -102,6 +102,7 @@ export function compareChats(a: Conversation, b: Conversation): number {
   const pinnedA = a.fissata ? 1 : 0
   const pinnedB = b.fissata ? 1 : 0
   if (pinnedA !== pinnedB) return pinnedB - pinnedA
+  if (pinnedA && a.pinOrder !== undefined && b.pinOrder !== undefined) return a.pinOrder - b.pinOrder
   return b.updatedAt - a.updatedAt
 }
 

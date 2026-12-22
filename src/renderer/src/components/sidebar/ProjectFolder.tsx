@@ -7,13 +7,15 @@ import { useListView } from './listView'
 import { ProjectMenu } from './ProjectMenu'
 import { ProjectRename } from './ProjectRename'
 import { useChatList, useRowCommands, useSidebarCommands } from './sidebarState'
+import { Grip } from '../common/Grip'
 import { Hint } from '../common/Hint'
+import { SortableRow } from '../common/SortableRow'
 import { modelLabel } from '../composer/modelNames'
 import { ProjectDocumentsRow } from './ProjectDocumentsRow'
 
 /**
  * A project folder: its name, instructions, new chat button and, when open, its chats. A chat dragged
- * onto it moves in; its menu renames it and deletes it with its chats, after a confirmation.
+ * onto it moves in, and its grip moves the folder among the others; its menu renames it and deletes it with its chats, after a confirmation.
  *
  * @param props.project the project
  * @param props.inside its chats that are not pinned on top
@@ -35,10 +37,11 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
   if (renaming?.id === project.id) return <ProjectRename project={project} />
 
   return (
-    <li {...handlers}>
+    <SortableRow rowId={project.id} {...handlers}>
       <div
         className={`group flex items-center rounded-lg text-white ${over ? 'bg-white/10 ring-1 ring-cream/40' : 'hover:bg-white/[0.06]'}`}
       >
+        <Grip name={project.nome} />
         <button
           type="button"
           aria-expanded={open}
@@ -93,6 +96,6 @@ export function ProjectFolder({ project, inside }: { project: Notebook; inside: 
           <ProjectDocumentsRow projectId={project.id} />
         </ul>
       )}
-    </li>
+    </SortableRow>
   )
 }

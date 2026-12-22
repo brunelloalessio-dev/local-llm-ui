@@ -49,6 +49,8 @@ export type SidebarCommands = {
   onRenameProject: (id: string, name: string) => void
   /** Deletes a project; with `withChats` its chats go to the bin too. */
   onDeleteProject: (id: string, withChats: boolean) => void
+  /** Saves the order put by hand on the projects or on the pinned chats. */
+  onOrder: (kind: 'projects' | 'pinned', ids: string[]) => Promise<unknown>
   /** Opens the automations; absent to hide the entry. */
   onAutomations?: () => void
   /** Closes the drawer on a phone. */

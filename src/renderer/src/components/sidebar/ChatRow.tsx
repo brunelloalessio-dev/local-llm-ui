@@ -7,13 +7,15 @@ import { computerLine } from '../chat/computerLine'
 import { excerpt } from './chatList'
 import { TAG_DOT } from './tagStyles'
 import { ChatMenu } from './ChatMenu'
+import { Grip } from '../common/Grip'
+import { SortableRow } from '../common/SortableRow'
 import { CHAT_DRAG } from './chatDrag'
 import { DraftMark } from './DraftMark'
 import { useListView } from './listView'
 import { useChatList, useRowCommands } from './sidebarState'
 
 /**
- * One chat of the list, with its menu; while renaming, a text field instead.
+ * One chat of the list, with its menu, and a grip when it is a pinned one that can be moved; while renaming, a text field instead.
  *
  * @param props.conversation chat to show
  * @returns the list item
@@ -38,7 +40,8 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
   }
 
   return (
-    <li
+    <SortableRow
+      rowId={conversation.id}
       draggable={renaming?.id !== conversation.id}
       onDragStart={(event) => {
         event.dataTransfer.setData(CHAT_DRAG, conversation.id)
@@ -67,6 +70,7 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
             active ? 'bg-white/10 text-white' : 'text-white hover:bg-white/[0.06]'
           }`}
         >
+          <Grip name={conversation.title} />
           <button
             type="button"
             onClick={() => onSelect(conversation.id, snippet ? needle : '')}
@@ -98,6 +102,6 @@ export const ChatRow = memo(function ChatRow({ conversation }: { conversation: C
           <ChatMenu conversation={conversation} />
         </div>
       )}
-    </li>
+    </SortableRow>
   )
 })

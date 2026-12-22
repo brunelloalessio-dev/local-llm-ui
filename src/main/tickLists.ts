@@ -5,6 +5,7 @@
 import { randomUUID } from 'crypto'
 import { addToList, clearTicked, tickItem, type TickList } from '../shared/tickList'
 import { TICK_ITEM_MAX, TICK_LIST_NAME_MAX } from '../shared/limits'
+import { reordered } from '../shared/reorder'
 import { oneLine } from '../shared/validate'
 import { persist } from './storage/disk'
 import { data } from './storage/state'
@@ -81,3 +82,23 @@ export function addListItem(name: unknown, text: unknown): boolean {
  * @param listId - the list, not trusted
  */
 export const clearListTicked = (listId: unknown): void => setLists(clearTicked(getLists(), oneLine(listId, 80)))
+
+/**
+ * Puts the things of a list in the order given.
+ *
+ * @param listId - the list, not trusted
+ * @param order - the ids of the things
+ */
+export const orderListItems = (listId: unknown, order: string[]): void =>
+  setLists(
+    getLists().map((list) =>
+      list.id === oneLine(listId, 80) ? { ...list, items: reordered(list.items, order) } : list
+    )
+  )
+
+/**
+ * Puts the lists themselves in the order given.
+ *
+ * @param order - the ids of the lists
+ */
+export const orderLists = (order: string[]): void => setLists(reordered(getLists(), order))

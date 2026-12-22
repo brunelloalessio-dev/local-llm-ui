@@ -81,6 +81,8 @@ export type Conversation = {
   quadernoId?: string
   /** Stays at the top of the history and does not expire. At most two. */
   fissata?: boolean
+  /** Its place among the pinned ones, once they were put in order by hand: 0 is the first. */
+  pinOrder?: number
   /** A coloured dot next to the title, to find the chat at a glance. */
   tag?: ChatTag
   /** The model only has a summary: the messages stay visible in the chat. */

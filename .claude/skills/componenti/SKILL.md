@@ -19,6 +19,7 @@ In quest'ordine, fermandosi al primo sì:
 | Finestra, foglio, velo modale | `common/Modal.tsx` (Radix Dialog); il foglio pronto è `common/Sheet.tsx` |
 | Tooltip | `common/Hint.tsx` (Radix Tooltip), scorciatoie con `common/shortcutKeys.ts` |
 | Un giorno da scegliere | `common/DayCalendar.tsx` (react-day-picker); giorno di un evento con le ore: `chat/EventWhen.tsx` |
+| Righe da riordinare trascinando | `common/SortableList.tsx`, `SortableRow.tsx`, `Grip.tsx` (dnd-kit); l'ordine si salva con `riordina` (`shared/reorder.ts`) |
 | Menu a tendina | `common/Select.tsx`; menu di azioni con `@radix-ui/react-dropdown-menu` |
 | Tasti, campi | classi `btn`, `btn-icon`, `.field` |
 | Icone | `lucide-react` |

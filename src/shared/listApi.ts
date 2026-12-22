@@ -6,7 +6,8 @@
  */
 // What the interface asks of the computer for the list of chats and for the housekeeping of the disk.
 // Part of `LumeApi`.
-import type { PersistedState, PromptResult } from './types'
+import type { OrderKind } from './reorder'
+import type { AutomationResult, PersistedState, PromptResult } from './types'
 
 /** What `cancellaChat` returns: the new state and how many copies were cleaned or could not be opened. */
 export type EraseResult = { state: PersistedState; cleaned: number; skipped: number }
@@ -22,6 +23,11 @@ export type ListApi = {
    * computer. Nothing can be restored afterwards.
    */
   cancellaChat: (id: string) => Promise<EraseResult>
+  /**
+   * Saves an order put by hand, from any device. `ids` are separated by commas; `listId` is the list, when the
+   * things of a list are moved.
+   */
+  riordina: (kind: OrderKind, ids: string, listId?: string) => Promise<AutomationResult>
   /** Renames a project (a folder of the list). */
   rinominaProgetto: (id: string, name: string) => Promise<PersistedState>
   /** Deletes a project; with `withChats` its chats go to the bin too, otherwise they stay, outside it. */

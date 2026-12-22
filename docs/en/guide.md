@@ -206,7 +206,7 @@ If the steps are **numbered** (`1.`, `2.`…), they become the **plan** above th
 
 ## Lists to tick
 
-Shopping, things to do: **Liste** (Lists), in the left bar, opens your lists. The chips on top choose the list (with how many things are left), the field on top adds, **Nuova lista** (New list) makes another. A tap ticks; ticked things go to the bottom, crossed, and **Togli le spuntate** (Remove the ticked ones) clears them. They work from the phone too. If you ask «add milk and bread to the shopping», the model proposes a **List «Shopping»** card under the answer: the things go in only with **Add**. The lists stay with the chats: encrypted with them and inside the copies. At most 20 lists of 200 things.
+Shopping, things to do: **Liste** (Lists), in the left bar, opens your lists. The chips on top choose the list (with how many things are left), the field on top adds, **Nuova lista** (New list) makes another. A tap ticks; ticked things go to the bottom, crossed, and **Togli le spuntate** (Remove the ticked ones) clears them. The grip on the left (on the computer it shows when the pointer is on the row) moves a thing or a list up or down; projects and the two pinned chats, in the bar, are put in order the same way. From the keyboard: space on the grip, arrows, space. They work from the phone too. If you ask «add milk and bread to the shopping», the model proposes a **List «Shopping»** card under the answer: the things go in only with **Add**. The lists stay with the chats: encrypted with them and inside the copies. At most 20 lists of 200 things.
 
 ## Automations
 

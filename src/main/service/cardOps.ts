@@ -7,11 +7,13 @@ import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
 import { markStudy } from '../studyDecision'
 import { addListItem, clearListTicked, decideList, tickListItem } from '../tickLists'
+import { putInOrder } from '../reorder'
 import { cancelTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
- * Answering the cards under an answer: a plan, a timer, a Calendar event and a revised text.
+ * Answering the cards under an answer: a plan, a timer, a Calendar event and a revised text; and the lists to
+ * tick, with every order put by hand.
  *
  * @returns those handlers
  */
@@ -85,6 +87,11 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
 
     togliFatteLista: (body, caller) => {
       clearListTicked(body.listId)
+      return { ok: true, state: snapshot(caller) }
+    },
+
+    riordina: (body, caller) => {
+      putInOrder(body.kind, body.ids, body.listId)
       return { ok: true, state: snapshot(caller) }
     },
 

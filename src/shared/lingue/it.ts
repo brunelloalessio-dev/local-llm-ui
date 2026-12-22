@@ -10,6 +10,7 @@ import { reading } from './it/reading'
 import { coding } from './it/coding'
 import { patch } from './it/patch'
 import { pdf } from './it/pdf'
+import { reorder } from './it/reorder'
 import { revision } from './it/revision'
 import { study } from './it/study'
 import { lists } from './it/lists'
@@ -68,6 +69,7 @@ export const it = {
   reading,
   patch,
   pdf,
+  reorder,
   revision,
   study,
   week,

@@ -184,6 +184,7 @@ function conversationFrom(value: unknown): Conversation | null {
     transcript,
     quadernoId: typeof row.quadernoId === 'string' ? row.quadernoId.slice(0, 80) : undefined,
     fissata: row.fissata === true ? true : undefined,
+    pinOrder: Number.isInteger(row.pinOrder) ? Number(row.pinOrder) : undefined,
     tag: readChatTag(row.tag),
     automatic: row.automatic === true ? true : undefined,
     automationId:

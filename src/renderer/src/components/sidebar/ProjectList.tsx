@@ -6,6 +6,7 @@ import { ProjectFolder } from './ProjectFolder'
 import { useChatList, useSidebarCommands } from './sidebarState'
 import { MAX_PROJECTS } from '../../../../shared/limits'
 import { Hint } from '../common/Hint'
+import { SortableList } from '../common/SortableList'
 import { useProjectDocuments } from './projectDocsStore'
 
 /**
@@ -17,7 +18,7 @@ import { useProjectDocuments } from './projectDocsStore'
 export function ProjectList({ visible }: { visible: Conversation[] }) {
   const labels = useLanguage().testi.barra
   const projects = projectsOf(useChatList().notebooks)
-  const { onProject } = useSidebarCommands()
+  const { onProject, onOrder } = useSidebarCommands()
   // The one place that keeps the document lists fresh; the folders only read them.
   useProjectDocuments(projects.length)
   return (
@@ -40,13 +41,15 @@ export function ProjectList({ visible }: { visible: Conversation[] }) {
       </div>
       {projects.length === 0 && <p className="px-2.5 text-xs leading-5 text-white/70">{labels.cosEUnProgetto}</p>}
       <ul className="space-y-0.5">
-        {projects.map((project) => (
-          <ProjectFolder
-            key={project.id}
-            project={project}
-            inside={visible.filter((conversation) => conversation.quadernoId === project.id && !conversation.fissata)}
-          />
-        ))}
+        <SortableList ids={projects.map((project) => project.id)} onOrder={(ids) => onOrder('projects', ids)}>
+          {(ids) =>
+            ids.map((id) => {
+              const project = projects.find((one) => one.id === id)
+              const inside = visible.filter((conversation) => conversation.quadernoId === id && !conversation.fissata)
+              return project && <ProjectFolder key={id} project={project} inside={inside} />
+            })
+          }
+        </SortableList>
       </ul>
     </div>
   )

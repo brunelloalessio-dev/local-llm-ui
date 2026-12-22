@@ -107,6 +107,7 @@ export function pinConversation(id: string, pinned: boolean): void {
     conversation.fissata = true
   } else {
     conversation.fissata = false
+    delete conversation.pinOrder
   }
   data.conversations.sort(compareChats)
   persist()
@@ -278,6 +279,7 @@ export function forkConversation(id: string, messageId: string): Conversation | 
     id: crypto.randomUUID(),
     title: source.title,
     fissata: undefined,
+    pinOrder: undefined,
     createdAt: now,
     updatedAt: now,
     messages: structuredClone(source.messages.slice(0, index + 1)),

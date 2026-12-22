@@ -1,5 +1,6 @@
 import type { Testi } from '../../../../shared/lingue/index'
 import { isSearching, passesFilters, type ChatSearch } from '../../../../shared/chatSearch'
+import { compareChats } from '../../../../shared/retention'
 import type { Conversation, Notebook } from '../../../../shared/types'
 
 /**
@@ -105,12 +106,7 @@ export function listParts(
       : conversations
   )
     .slice()
-    .sort((a, b) => {
-      const pinnedA = a.fissata ? 1 : 0
-      const pinnedB = b.fissata ? 1 : 0
-      if (pinnedA !== pinnedB) return pinnedB - pinnedA
-      return b.updatedAt - a.updatedAt
-    })
+    .sort(compareChats)
 
   // While searching, folders disappear: all results are in a single list.
   const groups: Group[] = []

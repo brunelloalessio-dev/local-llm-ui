@@ -135,6 +135,7 @@ export const OPERATIONS = {
   spuntaLista: { metodo: 'POST', percorso: '/api/liste/spunta', corpo: fields('listId', 'itemId', 'fatto') },
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
   togliFatteLista: { metodo: 'POST', percorso: '/api/liste/togli-fatte', corpo: fields('listId') },
+  riordina: { metodo: 'POST', percorso: '/api/riordina', corpo: fields('kind', 'ids', 'listId') },
   leggiRepo: { metodo: 'GET', percorso: '/api/coding/repo', corpo: nothing },
   creaChatCoding: { metodo: 'POST', percorso: '/api/coding/chat', corpo: fields('repoId') },
   cambiaRamo: { metodo: 'POST', percorso: '/api/coding/ramo', corpo: fields('repoId', 'ramo') },

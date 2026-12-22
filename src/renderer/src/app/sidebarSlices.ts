@@ -78,6 +78,11 @@ function sidebarHandlers(
       },
       onRenameProject: (id, name) => void app.mutate(() => window.lume.rinominaProgetto(id, name)),
       onDeleteProject: (id, withChats) => void app.mutate(() => window.lume.eliminaProgetto(id, withChats)),
+      onOrder: (kind, ids) =>
+        window.lume.riordina(kind, ids.join(',')).then(
+          (result) => app.mergeSnapshot(result.state),
+          () => undefined
+        ),
       onAutomations: hasAutomations ? openAutomations : undefined,
       onClose: () => app.setMenu(false)
     },

@@ -204,7 +204,7 @@ Se i passi sono **numerati** (`1.`, `2.`…), diventano il **piano** sopra la ri
 
 ## Liste da spuntare
 
-La spesa, le cose da fare: **Liste**, nella barra a sinistra, apre le tue liste. I chip in alto scelgono la lista (con quante cose restano da fare), il campo in alto aggiunge, **Nuova lista** ne crea un'altra. Un tocco spunta; le spuntate scendono in fondo, barrate, e **Togli le spuntate** le toglie. Si usano anche dal telefono. Se chiedi «aggiungi latte e pane alla spesa», il modello propone una scheda **Lista «Spesa»** sotto la risposta: le cose entrano solo con **Aggiungi**. Le liste stanno con le chat: cifrate con loro e dentro le copie. Al massimo 20 liste di 200 cose.
+La spesa, le cose da fare: **Liste**, nella barra a sinistra, apre le tue liste. I chip in alto scelgono la lista (con quante cose restano da fare), il campo in alto aggiunge, **Nuova lista** ne crea un'altra. Un tocco spunta; le spuntate scendono in fondo, barrate, e **Togli le spuntate** le toglie. La maniglia a sinistra (sul computer compare passando sopra) sposta una cosa o una lista più su o più giù; allo stesso modo si riordinano, nella barra, i progetti e le due chat fissate. Dalla tastiera: spazio sulla maniglia, frecce, spazio. Si usano anche dal telefono. Se chiedi «aggiungi latte e pane alla spesa», il modello propone una scheda **Lista «Spesa»** sotto la risposta: le cose entrano solo con **Aggiungi**. Le liste stanno con le chat: cifrate con loro e dentro le copie. Al massimo 20 liste di 200 cose.
 
 ## Automazioni
 

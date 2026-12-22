@@ -42,6 +42,7 @@ const MUTATING: OperationName[] = [
   'spuntaLista',
   'aggiungiLista',
   'togliFatteLista',
+  'riordina',
   'annullaTimer',
   'decidiPiano',
   'patchConversation',

@@ -583,3 +583,6 @@ export const PDF_FIELD_TEXT_MAX = 500
 /** How long and with how much memory the thread that opens and writes PDFs may work. */
 export const PDF_WORK_TIMEOUT_MS = 60_000
 export const PDF_WORK_MEMORY_MB = 768
+
+/** How many things one drag can put in order: as many as a list to tick can hold. */
+export const REORDER_MAX = TICK_ITEMS_MAX

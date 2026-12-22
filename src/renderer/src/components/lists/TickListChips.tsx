@@ -1,5 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { SortableList } from '../common/SortableList'
+import { TickListChip } from './TickListChip'
 import { useTickLists } from './tickListsState'
 
 /**
@@ -11,32 +13,32 @@ import { useTickLists } from './tickListsState'
  */
 export function TickListChips({ shown, onChoose }: { shown: string | null; onChoose: (name: string) => void }) {
   const words = useLanguage().testi.lists
-  const { lists } = useTickLists()
+  const { lists, run } = useTickLists()
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label={words.title}>
-      {lists.map((item) => (
+    <ul className="flex flex-wrap gap-2" role="tablist" aria-label={words.title}>
+      <SortableList
+        ids={lists.map((item) => item.id)}
+        onOrder={(ids) => run(() => window.lume.riordina('lists', ids.join(',')))}
+      >
+        {(ids) =>
+          ids.map((id) => {
+            const list = lists.find((item) => item.id === id)
+            return list && <TickListChip key={id} list={list} shown={id === shown} onChoose={onChoose} />
+          })
+        }
+      </SortableList>
+      <li role="presentation">
         <button
-          key={item.id}
           type="button"
           role="tab"
-          aria-selected={item.id === shown}
-          onClick={() => onChoose(item.name)}
-          className={`btn btn-outline gap-1.5 ${item.id === shown ? 'bg-white/10' : ''}`}
+          aria-selected={shown === null}
+          onClick={() => onChoose('')}
+          className={`btn btn-ghost gap-1.5 ${shown === null ? 'bg-white/10' : ''}`}
         >
-          {item.name}
-          <span className="text-xs text-white/70">{words.count(item.items.filter((one) => !one.done).length)}</span>
+          <Plus size={15} aria-hidden="true" />
+          {words.newList}
         </button>
-      ))}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={shown === null}
-        onClick={() => onChoose('')}
-        className={`btn btn-ghost gap-1.5 ${shown === null ? 'bg-white/10' : ''}`}
-      >
-        <Plus size={15} aria-hidden="true" />
-        {words.newList}
-      </button>
-    </div>
+      </li>
+    </ul>
   )
 }
