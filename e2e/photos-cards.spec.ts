@@ -1,7 +1,7 @@
-// The photo tour of the cards and screens that came with 2.32 and 2.33: PDF and signature, collection, sheet, marks
+// The photo tour of the cards and screens that came from 2.32 to 2.34: letter, menu, quotes, statement, deadlines, PDF and signature, collection, sheet, marks
 // on a photo, guide, mail, recipe, contact, translator, presentation, two chats side by side.
 // On demand, like photos.spec.ts: `E2E_FOTO=1 npx playwright test photos-cards`, `FOTO_LANG=en` for English,
-// `FOTO_ONLY=phone` or `window` for half of it.
+// `FOTO_ONLY=phone` or `window` for half of it, `FOTO_SCENES=lettera,menu` for some.
 // It checks nothing: the pictures are for looking at.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,6 +9,9 @@ import { join, resolve } from 'node:path'
 import { PDFDocument } from '@cantoo/pdf-lib'
 import { devices, webkit, type Page } from '@playwright/test'
 import { APPEARANCE_KEY } from '../src/shared/appearance'
+import { recurringIn } from '../src/shared/recurring'
+import { QUOTES_BLOCK } from '../test/quoteFiles'
+import { SIGNED } from '../test/statements'
 import { expect, openCopy, skipNews, test } from './app'
 
 type Copy = Pick<Awaited<ReturnType<typeof openCopy>>, 'app' | 'window' | 'ollama'>
@@ -54,6 +57,32 @@ const DECK = {
     { titolo: 'La visita', punti: ['Il sabato', '7 euro'] }
   ]
 }
+const LETTER = {
+  mittente: 'Mario Rossi',
+  destinatario: 'Palestra Corpo Libero e Benessere S.r.l.',
+  oggetto: 'Disdetta dell’abbonamento annuale',
+  testo:
+    'Gentili Signori,\n\ncomunico la disdetta dell’abbonamento n. 778899 alla sua scadenza naturale.\n\nVi chiedo una conferma scritta.',
+  chiusura: 'Cordiali saluti'
+}
+const MENU = {
+  persone: 3,
+  giorni: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'].map((giorno, index) => ({
+    giorno,
+    piatti: [
+      {
+        piatto: ['Pasta e ceci', 'Riso al pomodoro e basilico'][index % 2],
+        ingredienti: ['240 g di pasta', '300 g di ceci']
+      },
+      {
+        piatto: ['Frittata di zucchine', 'Pollo al limone con patate'][index % 2],
+        ingredienti: ['6 uova', '2 zucchine']
+      }
+    ]
+  }))
+}
+/** A day some weeks from now, as a contract writes it. */
+const later = (days: number) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) // prettier-ignore
 const TABLE =
   'Le bollette:\n\n| Voce | Mese | Importo |\n| --- | --- | --- |\n| Luce | Ottobre | 64,20 € |\n| Gas | Ottobre | 38,00 € |\n| Internet | Novembre | 29,90 € |\n\n```grafico\n{"tipo":"barre","titolo":"Bollette","dati":[{"nome":"Luce","valore":64.2},{"nome":"Gas","valore":38},{"nome":"Internet","valore":29.9}]}\n```'
 
@@ -86,7 +115,20 @@ test.use({
         })
       ),
       chat('diapositive', 'Diapositive', 'Fammi 4 diapositive', block('diapositive', DECK)),
-      chat('tabella', 'Tabella', 'Le bollette?', TABLE)
+      chat('tabella', 'Tabella', 'Le bollette?', TABLE),
+      chat('lettera', 'Lettera', 'Scrivi la disdetta della palestra', block('lettera', LETTER)),
+      chat('menu', 'Menu', 'Il menu della settimana per 3', block('menu', MENU)),
+      chat('preventivi', 'Preventivi', 'Confronta i preventivi', block('preventivi', QUOTES_BLOCK)),
+      chat('estratto', 'Estratto', 'Che abbonamenti ho?', 'La polizza e il cinema sono aumentati.', {
+        recurring: recurringIn([{ name: 'movimenti.xlsx', text: SIGNED, cut: false }])
+      })
+    ],
+    projectDocuments: [
+      {
+        name: 'contratto-palestra-corpo-libero.pdf',
+        text: `[pagina 1]\nScadenza ${later(70)}.\n\n[pagina 3]\nDisdetta con preavviso di 60 giorni.`
+      },
+      { name: 'polizza_auto.pdf', text: `[pagina 1]\nLa polizza scade il ${later(200)}.` }
     ]
   }
 })
@@ -108,6 +150,25 @@ const card = (name: string, title: string): Scene => ({
 })
 
 const SCENES: Scene[] = [
+  card('lettera', 'Lettera'),
+  {
+    name: 'menu',
+    open: async (page, phone) => {
+      await openChat(page, 'Menu', phone)
+      await page.getByRole('button', { name: /^(martedì|Tuesday)/ }).click()
+    }
+  },
+  card('preventivi', 'Preventivi'),
+  card('estratto', 'Estratto'),
+  {
+    name: 'scadenze',
+    open: async (page, phone) => {
+      if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Chats'), exact: true }).tap()
+      await page.getByRole('button', { name: say('Questa settimana', 'This week') }).click()
+      const remind = page.getByRole('button', { name: say('Ricordamelo prima', 'Remind me before') }).first()
+      if (!phone) await remind.click()
+    }
+  },
   card('ricetta', 'Ricetta'),
   card('mail', 'Mail'),
   card('contatto', 'Contatto'),
@@ -182,7 +243,8 @@ const SCENES: Scene[] = [
 
 /** Photographs every scene in both themes at one width. */
 async function tour(page: Page, scenes: Scene[], width: number, phone: boolean): Promise<void> {
-  for (const scene of scenes)
+  const wanted = process.env.FOTO_SCENES?.split(',')
+  for (const scene of scenes.filter(({ name }) => !wanted || wanted.includes(name)))
     for (const theme of ['dark', 'light']) {
       await page.evaluate(
         ([key, value]) => localStorage.setItem(key, JSON.stringify({ theme: value })),
@@ -204,6 +266,8 @@ async function photographWindow({ app, window, ollama }: Copy): Promise<void> {
     await app.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0]?.setSize(w, 800), width)
     await tour(window, SCENES, width, false)
   }
+
+  if (process.env.FOTO_SCENES) return
 
   // Only in the window: a PDF to sign, and a chat to the side.
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1100, 800))
