@@ -83,6 +83,17 @@ test('a sum that is in no quote is told, those written in another way are not', 
   )
 })
 
+test('two lines of one quote put together are not a sum made up', () => {
+  const block = structuredClone(QUOTES_BLOCK)
+  // 800 of the demolition and 250 of the disposal, as gemma4 joined them on 22/12/2026.
+  block.voci[0].importi[0] = 1050
+  const texts = documents.map(({ testo }) => testo)
+  assert.deepEqual(unknownAmounts(parseQuotes(JSON.stringify(block))!, texts), [])
+  // Of two different quotes they are: 800 of the first and 1.045 of the second.
+  block.voci[0].importi[0] = 1845
+  assert.deepEqual(unknownAmounts(parseQuotes(JSON.stringify(block))!, texts), [184500])
+})
+
 test('the grid has a column for each firm', () => {
   const grid = quotesGrid(parsed(), words)
   assert.deepEqual(grid[0], ['Voce', 'Edil Rossi', 'Verdi', 'Neri'])
@@ -148,7 +159,15 @@ test('prices written under the name of their firm are read as well', () => {
       ditte: [{ nome: 'Edil Rossi' }, { nome: 'Neri Impianti' }],
       voci: [
         { voce: 'Demolizioni', 'Edil Rossi': '1.050,00', 'Neri Impianti': '900,00' },
-        { voce: 'Box doccia', importi: { 'edil rossi': null, 'Neri Impianti': '420,00' } }
+        { voce: 'Box doccia', importi: { 'edil rossi': null, 'Neri Impianti': '420,00' } },
+        // Out of order too: it is the name that says whose the price is.
+        {
+          voce: 'Idraulica',
+          importi: [
+            { ditta: 'Neri Impianti', valore: 980 },
+            { ditta: 'Edil Rossi', valore: 1150.5 }
+          ]
+        }
       ]
     })
   )
@@ -156,7 +175,8 @@ test('prices written under the name of their firm are read as well', () => {
     quotes?.items.map(({ cents }) => cents),
     [
       [105000, 90000],
-      [null, 42000]
+      [null, 42000],
+      [115050, 98000]
     ]
   )
 })

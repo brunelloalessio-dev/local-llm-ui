@@ -91,16 +91,27 @@ function firmOf(raw: unknown, prices: (number | null)[]): QuoteFirm | null {
 }
 
 /**
- * The prices of an item written under the name of each firm, and not in a list. ! gemma4 does it now and then.
+ * The prices of an item, one for each firm. ! gemma4 writes them in a new way each time: a plain list, as it is asked; a
+ * list of objects that name the firm; or under the name of each firm, in the item or in its `importi`.
  *
- * @param item - the item, whose prices are in it or in its `importi`
+ * @param item - the item
  * @param names - the firms, in order
- * @returns a price for each firm, undefined where there is none
+ * @returns a price for each firm, as it is written; undefined where there is none
  */
-function pricesByName(item: Record<string, unknown>, names: string[]): unknown[] {
-  const under = Object.entries(isObject(item.importi) ? item.importi : item)
-  const plain = (name: string) => oneLine(name, QUOTE_TEXT_MAX).toLowerCase()
-  return names.map((name) => under.find(([key]) => name && plain(key) === plain(name))?.[1])
+function pricesOf(item: Record<string, unknown>, names: string[]): unknown[] {
+  const plain = (name: unknown) => oneLine(name, QUOTE_TEXT_MAX).toLowerCase()
+  const firms = names.map(plain)
+  const list = item.importi
+  if (Array.isArray(list) && !list.some(isObject)) return list
+  // Each price with the firm it is of.
+  const named = Array.isArray(list)
+    ? list.filter(isObject).map((one) => {
+        const fields = Object.entries(one)
+        const whose = fields.find(([, value]) => firms.includes(plain(value)))
+        return [plain(whose?.[1]), fields.find((field) => field !== whose && centsOf(field[1]) !== null)?.[1]] as const
+      })
+    : Object.entries(isObject(list) ? list : item).map(([name, price]) => [plain(name), price] as const)
+  return firms.map((firm) => named.find(([name]) => firm && name === firm)?.[1])
 }
 
 /**
@@ -124,7 +135,7 @@ export function parseQuotes(source: string): Quotes | null {
   const items = parsed.voci.slice(0, QUOTE_ITEMS_MAX).flatMap((item): QuoteItem[] => {
     if (!isObject(item)) return []
     const name = oneLine(item.voce, QUOTE_TEXT_MAX)
-    const prices = Array.isArray(item.importi) ? item.importi : pricesByName(item, names)
+    const prices = pricesOf(item, names)
     const less = DISCOUNT.test(name)
     const cents = Array.from({ length: count }, (_, index) => {
       const price = centsOf(prices[index])
@@ -162,9 +173,12 @@ function centsIn(text: string): Set<number> {
  */
 export function unknownAmounts(quotes: Quotes, texts: string[]): number[] {
   if (!texts.length) return []
-  const known = centsIn(texts.join('\n'))
+  const each = texts.map(centsIn)
+  /** Whether a quote says this sum, or it is that of two of its lines, joined in one. */
+  const said = (price: number) =>
+    each.some((known) => known.has(price) || [...known].some((one) => one * 2 !== price && known.has(price - one)))
   const all = quotes.items.flatMap(({ cents }) => cents).filter((price): price is number => price !== null)
-  return [...new Set(all.map(Math.abs))].filter((price) => !known.has(price))
+  return [...new Set(all.map(Math.abs))].filter((price) => !said(price))
 }
 
 /** The words of the grid. */
@@ -209,8 +223,8 @@ export function quotesNote(documents: Pick<Attachment, 'nome' | 'testo'>[]): str
   return (
     '\n\n[Nota di Fioca, non dell’utente] Se chiede di confrontare i preventivi, scrivi un solo blocco di codice di tipo ' +
     '«preventivi», con dentro solo JSON: titolo; ditte: elenco di oggetti con nome, iva («inclusa», «esclusa» o «non ' +
-    'detta»), aliquota se c’è, totale scritto nel preventivo; voci: elenco di oggetti con voce e importi, uno per ditta ' +
-    'nello stesso ordine delle ditte. Una voce per ogni riga dei preventivi: abbina le righe dello stesso lavoro anche ' +
+    'detta»), aliquota se c’è, totale scritto nel preventivo; voci: elenco di oggetti con voce e importi, che è un elenco di ' +
+    'soli numeri, uno per ditta nello stesso ordine delle ditte. Una voce per ogni riga dei preventivi: abbina le righe dello stesso lavoro anche ' +
     'se hanno nomi diversi, ma non unire mai due righe in una; se una ditta non ha quel lavoro, l’importo è null. ' +
     'Copia i numeri come sono scritti, non sommare e non aggiungere l’IVA: un importo che non è nel preventivo è ' +
     'sbagliato, i conti li fa ' +
