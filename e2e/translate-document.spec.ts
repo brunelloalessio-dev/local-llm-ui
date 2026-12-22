@@ -58,7 +58,8 @@ test('a Word file is translated in pieces, stopped, taken up again and saved', a
     await sheet.getByRole('button', { name: 'Scegli il file…' }).click()
     await expect(sheet.getByText('85 paragrafi da tradurre.')).toBeVisible()
     await sheet.getByRole('button', { name: 'Traduci', exact: true }).click()
-    await expect(sheet.getByRole('status')).not.toHaveText('0 di 85 paragrafi')
+    // ! At least one group is in: stopped before that, the first one is rightly asked again.
+    await expect(sheet.getByRole('status')).toHaveText(/^[1-9]\d* di 85 paragrafi$/)
     await sheet.getByRole('button', { name: 'Ferma' }).click()
     await expect(sheet.getByText('Si riprende da qui')).toBeVisible()
     const before = ollama.translated.length
