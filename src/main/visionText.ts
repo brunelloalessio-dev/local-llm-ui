@@ -20,7 +20,7 @@ const IMAGE_URL = /^data:image\/(?:jpeg|png);base64,([A-Za-z0-9+/=]+)$/
  * @param images pictures as `data:image/jpeg;base64,…`, up to `OCR_BATCH`
  * @returns one text per picture, or null if the helper is missing (Windows, not built) or fails
  */
-async function readImageText(images: unknown): Promise<string[] | null> {
+export async function readImageText(images: unknown): Promise<string[] | null> {
   const helper = nativeHelperPath('vision-helper')
   if (!helper || !Array.isArray(images) || images.length < 1 || images.length > OCR_BATCH) return null
   const files: Buffer[] = []

@@ -18,7 +18,17 @@ export const projectDocuments: Testi['projectDocuments'] = {
   otherKinds: (count) =>
     `${count === 1 ? '1 file' : `${count} files`} of a kind Fioca does not read (photos, audio, other).`,
   showSkipped: 'See what was skipped',
-  addFromComputer: 'Documents are added from the computer that runs Fioca.',
+  addFromComputer:
+    'Files are added from the computer. From here you can photograph a sheet: Fioca keeps only its text.',
+  photo: 'Photograph a sheet…',
+  photoReading: 'Reading the sheet…',
+  photoAdded: (name) => `Added “${name}”.`,
+  photoFailed: 'The sheet did not reach the computer. Try again.',
+  photoLabel: (day) => `photo, ${day.toLocaleDateString('en-GB')}`,
+  photosNoText: 'I find no text in the photo. Try again closer, with more light.',
+  photosNotHere: 'This photo cannot be read. To read sheets, Fioca has to run on a Mac.',
+  photosBusy: 'I am already reading a sheet: try again shortly.',
+  photosTooMany: (max) => `At most ${max} photos at a time, one per page.`,
   remove: (name) => `Remove “${name}”`,
   confirmRemove: (name) => `Remove “${name}” from the project documents?`,
   size: (chars, day) => `${chars.toLocaleString('en-GB')} characters · ${day}`,

@@ -7,11 +7,13 @@ import { AddNotes } from './AddNotes'
 import { useAddProjectDocuments } from './useAddProjectDocuments'
 import { ProjectDocumentRow } from './ProjectDocumentRow'
 import { ProjectDocumentSearch } from './ProjectDocumentSearch'
+import { ProjectPhotoButton } from './ProjectPhotoButton'
 import { refreshProjectDocuments, useProjectDocuments } from './projectDocsStore'
 
 /**
  * The sheet with the fixed documents of a project: the list, and in the window the button that adds
- * files and the ones that remove them. On other devices the list only, with a line saying where they are added.
+ * files and the ones that remove them. On other devices the list, and
+ * the button that photographs a sheet.
  *
  * @param props.project the project
  * @returns the sheet
@@ -77,7 +79,10 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
             </button>
           </div>
         ) : (
-          <p className="text-xs text-white/70">{texts.addFromComputer}</p>
+          <>
+            <ProjectPhotoButton projectId={project.id} />
+            <p className="text-xs text-white/70">{texts.addFromComputer}</p>
+          </>
         )}
         {online && <p className="text-xs text-amber-100/80">{texts.onlineModel}</p>}
         <p className="text-xs text-white/70">{texts.notInCopies}</p>

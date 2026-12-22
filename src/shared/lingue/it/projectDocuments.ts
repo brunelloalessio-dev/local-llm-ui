@@ -32,7 +32,20 @@ export const projectDocuments = {
   otherKinds: (count: number) =>
     `${count === 1 ? '1 file' : `${count} file`} di un tipo che Fioca non legge (foto, audio, altro).`,
   showSkipped: 'Vedi cosa è stato saltato',
-  addFromComputer: 'I documenti si aggiungono dal computer che fa da server.',
+  addFromComputer:
+    'I file si aggiungono dal computer. Da qui puoi fotografare un foglio: Fioca ne tiene solo il testo.',
+  photo: 'Fotografa un foglio…',
+  photoReading: 'Leggo il foglio…',
+  /** @param name Name the document got. */
+  photoAdded: (name: string) => `Aggiunto «${name}».`,
+  photoFailed: 'Il foglio non è arrivato al computer. Riprova.',
+  /** @param day Day of the photo. */
+  photoLabel: (day: Date) => `foto, ${day.toLocaleDateString('it-IT')}`,
+  photosNoText: 'Non trovo testo nella foto. Riprova più da vicino, con più luce.',
+  photosNotHere: 'Questa foto non si legge. Per leggere i fogli Fioca deve girare su un Mac.',
+  photosBusy: 'Sto già leggendo un foglio: riprova tra poco.',
+  /** @param max Most photos at once. */
+  photosTooMany: (max: number) => `Al massimo ${max} foto per volta, una per pagina.`,
   /** @param name Name of the document. */
   remove: (name: string) => `Togli «${name}»`,
   /** @param name Name of the document. */

@@ -241,6 +241,10 @@ export const DOCUMENT_SEARCH_RESULTS = 5
 /** How deep a folder added to the project documents is read, and how many entries are looked at in all. */
 export const PROJECT_FOLDER_DEPTH_MAX = 6
 export const PROJECT_FOLDER_SCAN_MAX = 5000
+/** Longest side, in pixels, of a photo of a sheet sent to be read: small print needs more than a photo for the model. */
+export const PAPER_PHOTO_SIDE = 2200
+/** Characters of the first line that names a photographed sheet. */
+export const PAPER_NAME_CHARS = 50
 /** Longest name of a project document. */
 export const DOCUMENT_NAME_MAX = 200
 /** Rows of a month-end table, and the longest label of one row. */

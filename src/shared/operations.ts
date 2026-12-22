@@ -170,6 +170,12 @@ export const OPERATIONS = {
   importaArchivio: { metodo: 'POST', percorso: '/api/archivio', corpo: asBody },
   apriQuaderno: { metodo: 'POST', percorso: '/api/quaderni/apri', corpo: fields('id') },
   documentiProgetti: { metodo: 'GET', percorso: '/api/project-documents', corpo: nothing },
+  aggiungiFotoDocumento: {
+    metodo: 'POST',
+    percorso: '/api/project-documents/photo',
+    corpo: fields('projectId', 'photos'),
+    attesa: 90_000
+  },
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },

@@ -1,22 +1,23 @@
 // Adding and removing the documents of a project: only from the computer's window, because it opens
 // the file dialog and reads files of this computer.
-// ! Not in `operations.ts`: no other device can make Fioca read a file. The phone only sees the list.
+// ! Not in `operations.ts`: no other device can make Fioca read a file. The phone sees the list, and adds the text
+// ! of a photo it took (`projectPhotos.ts`).
 import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { basename, join } from 'path'
 import { DOCUMENT_NAME_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
 import { pickFolderFiles } from '../shared/folderPick'
 import { searchDocuments, type DocumentHit, type ProjectDocument } from '../shared/projectDocuments'
-import { boundedText, oneLine } from '../shared/validate'
+import { oneLine } from '../shared/validate'
 import { publish } from './eventStream'
 import { readOneFile } from './folderRead'
 import { walkFolder } from './projectDocumentFolder'
 import { computerTexts } from './language'
 import { textOfAddedFile } from './projectDocumentText'
 import { documentIndex, projectDocuments, saveProjectDocuments } from './projectDocuments'
+import { knownProject } from './projectPhotos'
 import { readScannedPdf } from './scannedPdfText'
 import { isLocked } from './storage/dataKey'
-import { getSettings } from './store'
 
 /** The kinds of file the dialog offers: those Fioca reads to text. */
 const EXTENSIONS = ['pdf', 'docx', 'xlsx', 'doc', 'xls', 'txt', 'md', 'csv', 'xml', 'p7m']
@@ -26,17 +27,6 @@ type AddResult = { ok: boolean; notes: string[]; summary?: string }
 
 /** A file to read: where it is, and the name it gets among the documents. */
 type Picked = { path: string; name: string }
-
-/**
- * The project, if it exists.
- *
- * @param value - the id the window sent
- * @returns the id, or an empty string
- */
-function knownProject(value: unknown): string {
-  const id = boundedText(value, 80)
-  return id && getSettings().quaderni.some((project) => project.id === id) ? id : ''
-}
 
 /**
  * Reads the files picked and adds their text to the project. A file with the same name replaces

@@ -7,6 +7,7 @@ import {
   DOCUMENT_NAME_MAX,
   DOCUMENT_PIECE_CHARS,
   DOCUMENT_SEARCH_RESULTS,
+  PAPER_NAME_CHARS,
   PROJECT_DOCUMENT_CHARS,
   PROJECT_DOCUMENTS_MAX
 } from './limits'
@@ -249,10 +250,59 @@ export function documentSearchAnswer(hits: DocumentHit[]): string {
   )
 }
 
+/**
+ * The text kept from the photos of one sheet, a page each. The lines stay as they are on paper: on a receipt or a
+ * bill the price belongs to its line.
+ *
+ * @param pages - the text of each photo, in order
+ * @returns the text, empty when no photo has any
+ * @example photoDocumentText(['Pane 2,40', '']) // '[pagina 1]\nPane 2,40'
+ */
+export const photoDocumentText = (pages: string[]): string =>
+  pages.flatMap((page, index) => (page.trim() ? [`[pagina ${index + 1}]\n${page.trim()}`] : [])).join('\n\n')
+
+/**
+ * The name of a photographed sheet: its first line with a real word, then the label.
+ *
+ * @param text - the text read from the photos
+ * @param label - what follows, as «foto, 22/12/2026»; alone when no line has a word
+ * @returns the name
+ * @example photoDocumentName('84,20\nBolletta', 'foto, 22/12/2026') // 'Bolletta (foto, 22/12/2026)'
+ */
+export function photoDocumentName(text: string, label: string): string {
+  const lines = text.split('\n').filter((line) => !line.startsWith('[pagina '))
+  const heading = oneLine(
+    lines.find((line) => /\p{L}{3}/u.test(line)),
+    PAPER_NAME_CHARS
+  )
+  return heading ? `${heading} (${label})` : label
+}
+
+/**
+ * A name no document has yet: a photo is always added, never put in the place of another document.
+ *
+ * @param name - the name wanted
+ * @param taken - the names there are
+ * @returns the name, with a number when it is taken
+ */
+export function newDocumentName(name: string, taken: string[]): string {
+  let free = name
+  for (let count = 2; taken.includes(free); count += 1) free = `${name} ${count}`
+  return free
+}
+
 /** What the interface asks of the computer for the project documents. Part of `LumeApi`. */
 export type ProjectDocumentsApi = {
   /** The documents of every project that has some, without their text. Every device may read the list. */
   documentiProgetti: () => Promise<Record<string, ProjectDocumentInfo[]>>
+  /**
+   * Reads the photos of one sheet and adds their text as a new document, from any device. `photos` are
+   * `data:image/jpeg` URLs, one per page; the pictures are not kept.
+   */
+  aggiungiFotoDocumento: (
+    projectId: string,
+    photos: string[]
+  ) => Promise<{ ok: boolean; errore?: string; name?: string }>
   /** Only in the window: picks files with the dialog and adds their text, or removes a document. */
   projectDocs?: {
     add: (projectId: string) => Promise<{ ok: boolean; notes: string[] }>

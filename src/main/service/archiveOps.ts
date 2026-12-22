@@ -9,6 +9,7 @@ import { clearUsage, usageSummary } from '../usageStats'
 import { exportArchiveForCopy, getSettings, importArchive, notebookFile, sortedConversations } from '../store'
 import { currentYear, yearSummary } from '../../shared/yearSummary'
 import { documentListsOf } from '../projectDocuments'
+import { addProjectPhotos } from '../projectPhotos'
 import { searchByMeaning } from '../semanticSearch'
 import { snapshot, type Handler } from './common'
 
@@ -29,6 +30,8 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
     cercaPerSignificato: (body) => searchByMeaning(body.query),
     // Names and lengths only: the texts never leave the computer this way.
     documentiProgetti: () => documentListsOf(getSettings().quaderni.map((project) => project.id)),
+    // ! Only the text of a photo comes in this way: no other device can make this computer read a file.
+    aggiungiFotoDocumento: (body) => addProjectPhotos(boundedText(body.projectId, 80), body.photos),
     // Only the window forgets the numbers, like the restore of a copy.
     azzeraUso: (_body, caller) => (caller.remoto ? usageSummary() : clearUsage()),
 

@@ -6,6 +6,7 @@ import { dirname, extname, join, normalize, sep } from 'path'
 import { gzip, gzipSync } from 'zlib'
 import { app, powerMonitor } from 'electron'
 import { OPERATION_NAMES, OPERATIONS, type OperationName } from '../shared/operations'
+import { OCR_BATCH, OCR_IMAGE_MAX } from '../shared/limits'
 import type { RemoteInfo } from '../shared/types'
 import { startAnnouncing, stopAnnouncing, homeAddress, renewAnnouncement, announcedName } from './mdnsAnnouncer'
 import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
@@ -370,8 +371,11 @@ function serveFile(req: IncomingMessage, res: ServerResponse): void {
 /** The same operations the window uses, here called with `remoto: true`. */
 const service = createService(() => applyNetwork())
 
-/** Importing a backup brings photos and documents with it. */
-const MAX_BODY: Partial<Record<OperationName, number>> = { importaArchivio: 32_000_000 }
+/** Importing a backup brings photos and documents with it; a photographed sheet comes as pictures. */
+const MAX_BODY: Partial<Record<OperationName, number>> = {
+  importaArchivio: 32_000_000,
+  aggiungiFotoDocumento: OCR_BATCH * OCR_IMAGE_MAX
+}
 
 /**
  * Routes an `/api/…` request. ! These paths must not be renamed: installed pages use them.

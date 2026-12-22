@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Non ancora uscito
 
+- **Un foglio di carta tra i documenti del progetto:** dal telefono, puntini del progetto › **Documenti…** › **Fotografa un foglio…**. Fioca legge il testo sul Mac e tiene solo quello, una pagina per foto, fino a 6. Se Fioca gira su Windows non c'è.
 - **Riordinare trascinando:** progetti, chat fissate, liste e cose di una lista si mettono nell'ordine che vuoi con una maniglia a sinistra. Sul computer compare passando sopra, sul telefono c'è sempre; dalla tastiera: spazio, frecce, spazio. L'ordine vale su tutti i dispositivi.
 - **Date da scegliere:** nelle schede di un evento o di un promemoria c'è un menu con giorno e ora: apre un calendario con «dalle» e «alle», «Tutto il giorno» o «Senza ora», e l'evento entra come l'hai corretto. Vale anche per ogni riga di una scheda con più eventi, e dal telefono. Lo stesso calendario sceglie fino a quando fermare le automazioni.
 - **Scheda PDF:** allega uno o più PDF e chiedi di unirli, dividerli, tenere solo alcune pagine, girarle o compilare un modulo. Sotto la risposta vedi le pagine in piccolo (o i campi del modulo), correggi con un tocco e salvi tu con «Salva PDF…»: l'originale non cambia. Dalla finestra, su Mac e Windows.
