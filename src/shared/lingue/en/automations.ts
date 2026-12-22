@@ -32,7 +32,8 @@ export const automations: Testi['automations'] = {
   lightNew: 'Light a new one',
   pauseAsk: 'Away for a while?',
   pauseButton: 'Pause until…',
-  pauseDate: 'They start again on',
+  pauseDate: 'They start again on…',
+  pauseCancel: 'Cancel',
   pauseResume: 'Resume now',
   pausedUntil: (when: Date) =>
     `Paused until ${when.toLocaleDateString('en', { day: 'numeric', month: 'long' })}. What is skipped is not made up for.`,

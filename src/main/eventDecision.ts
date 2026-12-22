@@ -7,6 +7,7 @@ import {
   type Repeat
 } from '../shared/calendarEvent'
 import { eventPicksFrom, eventsOf, setEvents } from '../shared/eventList'
+import { movedByText } from '../shared/eventMoment'
 import { pickedCalendar } from '../shared/calendarChoice'
 import { computerTexts } from './language'
 import { createCalendarEvent } from './calendar'
@@ -60,15 +61,21 @@ export async function decideEvent(
   // Answered already, maybe from another screen: nothing to write twice.
   if (!events.some((event) => event.state === 'proposed')) return { ok: true }
   // A card with one event, or a page older than the list, sends no ticks: the first event, with its menu.
-  const ticks: { index: number; repeat?: Repeat | null }[] = eventPicksFrom(picked.events, events.length) ?? [
-    { index: 0, repeat: picked.repeat }
-  ]
+  const ticks: { index: number; repeat?: Repeat | null; when?: string }[] = eventPicksFrom(
+    picked.events,
+    events.length
+  ) ?? [{ index: 0, repeat: picked.repeat }]
   const cards = picked.kind && events[0].other ? events.map((event) => asKind(event, picked.kind!)) : events
   const first = offeredBy(events[0], picked.kind)
-  const chosen = ticks
-    .filter(({ index }) => events[index].state === 'proposed')
-    .map(({ index, repeat }) => ({ index, proposal: finalProposal(cards[index], first, repeat, picked) }))
   if (choice === 'no') return save(conversationId, messageId, [], true)
+  const chosen: { index: number; proposal: EventProposal }[] = []
+  for (const { index, repeat, when } of ticks) {
+    if (events[index].state !== 'proposed') continue
+    const proposal = when ? movedByText(cards[index].proposal, when) : cards[index].proposal
+    // ! A day that cannot be read stops everything: writing the proposed one would be the wrong day.
+    if (!proposal) return { ok: false, errore: words.when.wrong }
+    chosen.push({ index, proposal: finalProposal({ ...cards[index], proposal }, first, repeat, picked) })
+  }
   // ! «Add» with nothing ticked (a wrong request) writes nothing and drops nothing: the card stays.
   if (!chosen.length) return { ok: true }
   if (locked) return { ok: false, errore: lockedMessage }

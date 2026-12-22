@@ -4,13 +4,14 @@ import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { answeredLine, shortWhen } from './eventLines'
 import { weekdayOf } from './EventSummary'
+import { EventWhen } from './EventWhen'
 import { OverlapLine } from './OverlapLine'
 import { RepeatRow } from './RepeatRow'
 import type { EventListPicks } from './useEventListPicks'
 
 /**
  * One event of a card with more than one: a tick, the title with its day and time, and a button that
- * opens its repetition. Once answered, the row says what happened to it.
+ * opens its day and repetition. Once answered, the row says what happened to it.
  *
  * @param props.event the event
  * @param props.index its place on the card
@@ -19,14 +20,15 @@ import type { EventListPicks } from './useEventListPicks'
  */
 export function EventListRow({ event, index, list }: { event: EventOnMessage; index: number; list: EventListPicks }) {
   const words = useLanguage().testi.calendar.event
-  const { proposal } = event
-  const weekday = weekdayOf(proposal)
   if (event.state !== 'proposed')
     return (
       <li className="py-1 text-xs text-white/70">
-        <span className="text-white">{proposal.title}</span> · {answeredLine(event, words, weekday)}
+        <span className="text-white">{event.proposal.title}</span> ·{' '}
+        {answeredLine(event, words, weekdayOf(event.proposal))}
       </li>
     )
+  const when = list.whenOf(index)
+  const { proposal } = when
   const open = list.open === index
   return (
     <li className="py-1">
@@ -58,15 +60,17 @@ export function EventListRow({ event, index, list }: { event: EventOnMessage; in
         </Hint>
       </div>
       {open && (
-        <div className="mt-2 pl-7">
+        <div className="mt-2 flex flex-wrap gap-2 pl-7">
+          <EventWhen when={when} />
           <RepeatRow
             value={list.repeatOf(index)}
-            weekday={weekday}
+            weekday={weekdayOf(proposal)}
             onChange={(value) => list.setRepeat(index, value)}
           />
         </div>
       )}
-      <OverlapLine overlaps={event.overlaps} />
+      {/* It was read for the proposed time: elsewhere it says nothing. */}
+      {!list.moved(index) && <OverlapLine overlaps={event.overlaps} />}
     </li>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarPlus, ListTodo } from 'lucide-react'
+import { EVENTS_PER_CARD_MAX } from '../../../../shared/limits'
 import { eventPicksText, eventsOf } from '../../../../shared/eventList'
 import type { UiMessage } from '../../../../shared/types'
 import { useLanguage } from '../../language'
@@ -53,7 +54,8 @@ export function EventListCard({ message }: { message: UiMessage }) {
         {reminder ? <ListTodo size={14} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
         {reminder ? words.list.reminders(events.length) : words.list.events(events.length)}
       </p>
-      <ul className="mt-2 max-h-80 overflow-y-auto">
+      {/* The many rows of the month-end card scroll in their own box; a few events have room to open a calendar. */}
+      <ul className={`mt-2 ${events.length > EVENTS_PER_CARD_MAX ? 'max-h-96 overflow-y-auto' : ''}`}>
         {events.map((event, index) => (
           <EventListRow key={index} event={event} index={index} list={list} />
         ))}
@@ -65,7 +67,7 @@ export function EventListCard({ message }: { message: UiMessage }) {
             {!reminder && (
               <AlertRow
                 value={list.alert}
-                allDay={events.every((event) => event.proposal.allDay)}
+                allDay={events.every((_event, index) => list.whenOf(index).proposal.allDay)}
                 onChange={list.setAlert}
               />
             )}

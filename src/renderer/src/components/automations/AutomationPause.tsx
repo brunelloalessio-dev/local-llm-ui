@@ -1,28 +1,13 @@
 import { useState } from 'react'
+import { dateOfDay, localDay } from '../../../../shared/digest'
+import { DayCalendar } from '../common/DayCalendar'
 import { useNow } from '../common/useNow'
 import { useAutomationSheetState } from './automationSheet'
 
-/**
- * Local midnight at the start of a day.
- *
- * @param value The day as `YYYY-MM-DD`.
- * @returns Milliseconds since 1970.
- */
-const startOfDay = (value: string): number => {
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day).getTime()
-}
-
-/**
- * A day counted from today, in local time.
- *
- * @param ahead Days after today.
- * @returns The day as `YYYY-MM-DD`.
- */
-const dayValue = (ahead: number): string => {
-  const date = new Date()
-  date.setDate(date.getDate() + ahead)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+/** @returns tomorrow as `yyyy-MM-dd`: the first day the automations can start again */
+const tomorrow = (): string => {
+  const now = new Date()
+  return localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
 }
 
 /**
@@ -52,24 +37,22 @@ export function AutomationPause() {
   if (readOnly || !automations.length) return null
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-white/20 px-3 py-2">
-      <span className="min-w-0 flex-1 text-xs leading-5 text-white/70">{texts.pauseAsk}</span>
-      {choosing ? (
-        <input
-          type="date"
-          autoFocus
-          aria-label={texts.pauseDate}
-          min={dayValue(1)}
-          className="field"
-          onChange={(event) => {
-            if (!event.target.value) return
-            onPause(startOfDay(event.target.value))
-            setChoosing(false)
-          }}
-        />
-      ) : (
-        <button type="button" className="btn btn-outline" onClick={() => setChoosing(true)}>
-          {texts.pauseButton}
-        </button>
+      <span className="min-w-0 flex-1 text-xs leading-5 text-white/70">
+        {choosing ? texts.pauseDate : texts.pauseAsk}
+      </span>
+      <button type="button" className="btn btn-outline" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+        {choosing ? texts.pauseCancel : texts.pauseButton}
+      </button>
+      {choosing && (
+        <div className="basis-full">
+          <DayCalendar
+            from={tomorrow()}
+            onPick={(day) => {
+              onPause(dateOfDay(day).getTime())
+              setChoosing(false)
+            }}
+          />
+        </div>
       )}
     </div>
   )

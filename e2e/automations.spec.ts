@@ -97,3 +97,19 @@ test('a monthly automation is saved on its day of the month and opens again as i
   await sheet.getByRole('button', { name: 'Ogni settimana' }).click()
   await expect(sheet.getByRole('button', { name: 'lunedì' })).toBeVisible()
 })
+
+test('all of them are stopped until a day picked on the calendar, and start again', async ({ fioca }) => {
+  const { window } = fioca
+  const sheet = await openAutomations(window)
+  await sheet.getByRole('button', { name: 'Accendine una nuova' }).click()
+  await sheet.getByRole('textbox', { name: 'Nome' }).fill('Il tempo')
+  await sheet.getByRole('textbox', { name: 'Cosa deve chiedere' }).fill('Che tempo fa?')
+  await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Ferma fino al…' }).click()
+  await sheet.getByRole('button', { name: 'Vai al mese successivo' }).click()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/pause.png` })
+  await sheet.getByRole('button', { name: /^\S+ 15 / }).click()
+  await expect(sheet.getByText(/15/).first()).toBeVisible()
+  await sheet.getByRole('button', { name: 'Riprendi' }).click()
+  await expect(sheet.getByRole('button', { name: 'Ferma fino al…' })).toBeVisible()
+})

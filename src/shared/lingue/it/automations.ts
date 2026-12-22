@@ -16,7 +16,8 @@ export const automations = {
   lightNew: 'Accendine una nuova',
   pauseAsk: 'Ferme per le ferie?',
   pauseButton: 'Ferma fino al…',
-  pauseDate: 'Riprendono il',
+  pauseDate: 'Riprendono il giorno…',
+  pauseCancel: 'Annulla',
   pauseResume: 'Riprendi ora',
   /** @param when The day they start again. */
   pausedUntil: (when: Date) =>

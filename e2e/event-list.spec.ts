@@ -32,7 +32,7 @@ test('the rows are ticked, a tick changes the count, and «Non ora» drops them 
   // The Calendar switch is off: nothing is written, and the card says why.
   await window.getByRole('button', { name: 'Aggiungi 1' }).click()
   await expect(window.getByText('Aggiungere eventi al Calendario è spento nelle Impostazioni.')).toBeVisible()
-  await window.getByRole('button', { name: 'Ripeti «Dentista»' }).click()
+  await window.getByRole('button', { name: 'Cambia «Dentista»' }).click()
   await expect(window.getByRole('button', { name: 'Ripeti: Non si ripete' })).toBeVisible()
   await window.getByRole('button', { name: 'Non ora' }).click()
   await expect(window.getByText('Non aggiunto.')).toHaveCount(2)

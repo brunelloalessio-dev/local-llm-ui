@@ -163,7 +163,7 @@ const WHEN = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?$/
  * @param value - `yyyy-MM-dd` or `yyyy-MM-dd HH:mm`
  * @returns the minutes and whether a time was given, or null for a date that does not exist
  */
-function wallClock(value: unknown): { minutes: number; timed: boolean } | null {
+export function wallClock(value: unknown): { minutes: number; timed: boolean } | null {
   const match = WHEN.exec(trimmedText(value, 20))
   if (!match) return null
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])]
@@ -183,7 +183,7 @@ function wallClock(value: unknown): { minutes: number; timed: boolean } | null {
  * @param allDay - leave the time out
  * @returns `yyyy-MM-dd` or `yyyy-MM-dd HH:mm`
  */
-function wallText(minutes: number, allDay: boolean): string {
+export function wallText(minutes: number, allDay: boolean): string {
   const iso = new Date(minutes * 60_000).toISOString()
   return allDay ? iso.slice(0, 10) : `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
 }

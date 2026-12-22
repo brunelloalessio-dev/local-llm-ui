@@ -1,16 +1,22 @@
 import type { EventOnMessage, EventProposal } from '../../../../shared/calendarEvent'
 import { useLanguage } from '../../language'
+import type { EventWords } from './eventLines'
 
 /**
- * The time of an event as one line: `09:30–10:30`, or «all day» (with the last day if it lasts more).
+ * The time of an event as one line: `09:30–10:30` (saying so when it ends the day after), or «all day» (with the
+ * last day if it lasts more).
  *
  * @param event the proposal
- * @param allDay the words for an all-day event
+ * @param words the texts of the card
  * @returns the line
  */
-function timeLine(event: EventProposal, allDay: string): string {
-  if (!event.allDay)
-    return `${event.start.slice(11)}–${event.end.slice(event.end.startsWith(event.start.slice(0, 10)) ? 11 : 0)}`
+function timeLine(event: EventProposal, words: EventWords): string {
+  const { allDay } = words
+  if (!event.allDay) {
+    // An event with times lasts a day at most: another date is the day after.
+    const after = event.end.startsWith(event.start.slice(0, 10)) ? '' : ` ${words.when.nextDay}`
+    return `${event.start.slice(11)}–${event.end.slice(11)}${after}`
+  }
   return event.end === event.start ? allDay : `${allDay} · ${event.start} – ${event.end}`
 }
 
@@ -56,7 +62,7 @@ export function EventSummary({ card }: { card: EventOnMessage }) {
         <span className="block text-xs text-white/70">
           {reminder
             ? `${weekday} ${day} ${words.months[month - 1].toLowerCase()}${proposal.allDay ? '' : ` · ${proposal.start.slice(11)}`}`
-            : timeLine(proposal, words.allDay)}
+            : timeLine(proposal, words)}
           {proposal.location ? ` · ${proposal.location}` : ''}
         </span>
         {/* With a menu of calendars, the menu says where it goes. */}

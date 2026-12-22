@@ -88,7 +88,19 @@ export const calendar = {
       yearly: 'Ogni anno',
       days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
     },
-    /** The menu that says when the Calendar warns before the event. */
+    /** The day and time, changed by hand on the card. */
+    when: {
+      /** The button, for the screen reader. @param value The day and time on it. */
+      label: (value: string) => `Quando: ${value}`,
+      allDay: 'Tutto il giorno',
+      /** The same tick on a reminder. */
+      noTime: 'Senza ora',
+      from: 'Dalle',
+      to: 'alle',
+      at: 'Alle',
+      nextDay: 'del giorno dopo',
+      wrong: 'La data scelta non va bene: sceglila di nuovo.'
+    },
     /** The menu of the calendar, or of the reminder list, the event goes into. */
     calendarLabel: 'Calendario',
     listLabel: 'Lista',
@@ -115,8 +127,8 @@ export const calendar = {
       openFiles: (count: number) => (count === 1 ? 'Apri il file' : `Apri i ${count} file`),
       /** The tick of a row, for the screen reader. @param title The event. */
       tick: (title: string) => `Aggiungi «${title}»`,
-      /** The button that opens the repetition of a row. @param title The event. */
-      more: (title: string) => `Ripeti «${title}»`,
+      /** The button that opens the day and the repetition of a row. @param title The event. */
+      more: (title: string) => `Cambia «${title}»`,
       /** The menu that picks where the deadlines go. */
       kind: { label: 'Dove aggiungere', reminder: 'Promemoria', event: 'Calendario' }
     },

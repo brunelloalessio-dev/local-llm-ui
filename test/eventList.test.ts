@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { EventOnMessage } from '../src/shared/calendarEvent'
 import { eventPicksFrom, eventPicksText, eventsOf, joinCard, setEvents } from '../src/shared/eventList'
-import { EVENTS_PER_CARD_MAX } from '../src/shared/limits'
+import { EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX } from '../src/shared/limits'
 import type { UiMessage } from '../src/shared/types'
 import { decideEvent } from '../src/main/eventDecision'
 import { createConversation, getConversation, loadStore, saveConversation, updateSettings } from '../src/main/store'
@@ -48,6 +48,37 @@ test('the ticks travel as text and come back checked', () => {
   assert.deepEqual(eventPicksFrom('0:never,0:daily,9:daily,-1:daily,x:daily', 2), [{ index: 0, repeat: null }])
   assert.equal(eventPicksFrom(undefined, 2), undefined)
   assert.deepEqual(eventPicksFrom('', 2), [])
+})
+
+test('a day picked by hand travels with its tick, and a page without one still reads', () => {
+  const when = '20261224T0900/20261224T1000'
+  const text = eventPicksText([
+    { index: 0, repeat: null, when },
+    { index: 1, repeat: 'weekly' }
+  ])
+  assert.deepEqual(eventPicksFrom(text, 2), [
+    { index: 0, repeat: null, when },
+    { index: 1, repeat: 'weekly' }
+  ])
+  // Every row of a full card fits with its own moment.
+  const full = Array.from({ length: MONTH_CLOSE_ROWS_MAX }, (_, index) => ({ index, repeat: 'monthly' as const, when }))
+  assert.equal(eventPicksFrom(eventPicksText(full), MONTH_CLOSE_ROWS_MAX)?.length, MONTH_CLOSE_ROWS_MAX)
+})
+
+test('a wrong moment writes nothing and leaves the card to decide', async () => {
+  loadStore()
+  updateSettings({ calendarWriteOn: true })
+  const chat = createConversation()
+  const answer: UiMessage = { id: 'r1', role: 'assistant', content: 'Ecco.' }
+  setEvents(answer, [proposed('Dentista')])
+  saveConversation({ ...getConversation(chat.id)!, messages: [answer] })
+  const wrong = await decideEvent(chat.id, 'r1', 'aggiungi', false, '', {
+    events: '0:none:20260230T1000/20260230T1100'
+  })
+  assert.equal(wrong.ok, false)
+  assert.match(wrong.errore ?? '', /data/)
+  assert.equal(eventsOf(getConversation(chat.id)!.messages[0])[0].state, 'proposed')
+  updateSettings({ calendarWriteOn: false })
 })
 
 test('«Not now» drops every event, and a switched-off Calendar writes nothing', async () => {

@@ -150,6 +150,8 @@ export const CALENDAR_MAX_DAYS = 60
 export const CALENDAR_MAX_EVENTS = 60
 /** Most appointments named on an event card as overlapping it. */
 export const EVENT_OVERLAPS_MAX = 3
+/** How long one tick of an event card can be in a request: its place, repetition and moment. */
+export const EVENT_PICK_TEXT_MAX = 60
 /** Most events, or reminders, one answer can propose on its card: «dentist and gym» fits, a whole agenda does not. */
 export const EVENTS_PER_CARD_MAX = 5
 /** Lines of «Today» shown before «and N more». */

@@ -34,6 +34,18 @@ export function localDay(when = new Date()): string {
   return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`
 }
 
+/**
+ * The start of a day written by `localDay`, in the computer's time zone.
+ *
+ * @param day - `yyyy-MM-dd`
+ * @returns its midnight
+ * @example dateOfDay('2026-12-08') // new Date(2026, 11, 8)
+ */
+export function dateOfDay(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date)
+}
+
 /** True if one more attempt is allowed today. */
 export function hasAttemptsLeft(attempts: number): boolean {
   return attempts < MAX_ATTEMPTS

@@ -2,12 +2,15 @@
  * An event card with more than one event: «metti dentista e palestra». The first event stays in
  * `calendarEvent`, the others are in `moreEvents`; the card adds the ticked ones together.
  */
-import { EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
+import { EVENT_PICK_TEXT_MAX, EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX } from './limits'
 import { repeatOf, type EventOnMessage, type Repeat } from './calendarEvent'
 import type { UiMessage } from './messageTypes'
 
-/** One event ticked on the card, with the repetition chosen on its row (null for once). */
-export type EventPick = { index: number; repeat: Repeat | null }
+/**
+ * One event ticked on the card: the repetition chosen on its row (null for once) and, when it was moved by
+ * hand, its new moment as `momentText` writes it.
+ */
+export type EventPick = { index: number; repeat: Repeat | null; when?: string }
 
 /**
  * All the events of a message's card, in order.
@@ -50,14 +53,14 @@ export function joinCard(
 }
 
 /**
- * Writes the ticked events for the request: `index:repeat`, separated by commas.
+ * Writes the ticked events for the request: `index:repeat`, or `index:repeat:moment`, separated by commas.
  *
  * @param picks - the ticked events
  * @returns the text sent with «Add»
  * @example eventPicksText([{ index: 0, repeat: null }, { index: 2, repeat: 'weekly' }]) // '0:none,2:weekly'
  */
 export function eventPicksText(picks: EventPick[]): string {
-  return picks.map(({ index, repeat }) => `${index}:${repeat ?? 'none'}`).join(',')
+  return picks.map(({ index, repeat, when }) => `${index}:${repeat ?? 'none'}${when ? `:${when}` : ''}`).join(',')
 }
 
 /**
@@ -75,16 +78,17 @@ export function eventPicksFrom(value: unknown, count: number): EventPick[] | und
   const most = Math.max(EVENTS_PER_CARD_MAX, MONTH_CLOSE_ROWS_MAX)
   // Each part is a few characters: a longer text is not a list of ticks.
   for (const part of value
-    .slice(0, 20 * most)
+    .slice(0, EVENT_PICK_TEXT_MAX * most)
     .split(',')
     .slice(0, most)) {
-    const [place, repeat] = part.split(':')
+    const [place, repeat, when] = part.split(':')
     // ! Digits only: `Number('')` is 0, and an empty list would add the first event.
     if (!/^\d{1,2}$/.test(place)) continue
     const index = Number(place)
     if (index >= count) continue
     if (picks.some((pick) => pick.index === index)) continue
-    picks.push({ index, repeat: repeatOf(repeat) ?? null })
+    // The moment is checked where it is used: a wrong one must stop the writing, not be left out.
+    picks.push({ index, repeat: repeatOf(repeat) ?? null, ...(when ? { when } : {}) })
   }
   return picks
 }
