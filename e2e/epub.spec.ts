@@ -28,6 +28,10 @@ test('a book is read by chapters, and a citation opens the right one', async ({ 
   await expect(viewer.getByRole('heading', { name: 'cap. 3' })).toBeVisible()
   expect(ollama.contexts.at(-1)).toContain('[capitolo 2]')
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/epub.png` })
+  // Closing it leaves the chat as it was.
+  await window.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
+  await expect(window.locator('#messaggio')).toBeVisible()
 
   const browser = await webkit.launch()
   try {

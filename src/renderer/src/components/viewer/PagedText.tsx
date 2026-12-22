@@ -14,7 +14,10 @@ export function PagedText({ text, page }: { text: string; page?: number | null }
   const cited = useRef<HTMLElement | null>(null)
   const chapters = /^\[capitolo \d/m.test(text)
   // Once the text is drawn, the cited part comes to the top.
-  useEffect(() => cited.current?.scrollIntoView({ block: 'start' }), [text, page])
+  // ! In braces: what `scrollIntoView` gives back is not a clean-up, and React would call it when the viewer closes.
+  useEffect(() => {
+    cited.current?.scrollIntoView({ block: 'start' })
+  }, [text, page])
   return textPages(text).map((part, index) => {
     const here = Boolean(page) && part.page === page
     return (
