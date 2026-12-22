@@ -41,6 +41,7 @@ import { restored } from './en/restored'
 import { projects } from './en/projects'
 import { projectDocuments } from './en/projectDocuments'
 import { pdfPassword } from './en/pdfPassword'
+import { bills } from './en/bills'
 import { quick } from './en/quick'
 import { talk } from './en/talk'
 import { telegram } from './en/telegram'
@@ -173,6 +174,7 @@ export const en: Testi = {
   dettatura,
   automations,
   projects,
+  bills,
   pdfPassword,
   projectDocuments,
   computer,

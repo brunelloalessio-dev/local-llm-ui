@@ -1,6 +1,7 @@
 // The part of a reply that talks to the model: the stream, the tools and the closing.
 // Split out of `writeReply` so each step stays short. The order of the events, of the saves and of
 // the abort listener is the one `writeReply` used when this was still inside it.
+import { compareBillsFirst } from './billsStep'
 import { charCount, tokensFrom } from '../../shared/context'
 import { countSearchCalls } from '../../shared/deepSearch'
 import { readInParts } from '../documentReader'
@@ -551,6 +552,7 @@ export async function runModelTurn(
     const photos = live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity))
     if (live.controller.signal.aborted) return
     if (photos) saveConversation(live.conversation)
+    if (live.settings) compareBillsFirst(live, live.settings)
     preparePlan(live)
     await answerInRounds(live)
   } catch (error) {

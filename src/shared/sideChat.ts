@@ -79,6 +79,7 @@ export const cardWaiting = (message: UiMessage): boolean =>
 /** The fields of an answer that a card is drawn from. */
 const CARDS = [
   'automazione',
+  'bills',
   'calendarEvent',
   'choice',
   'codeRun',

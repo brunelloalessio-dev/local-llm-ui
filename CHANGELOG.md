@@ -7,6 +7,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Un computer ne usa un altro:** se una Fioca resta accesa in casa, da un altro computer la apri in una finestra a parte, con le chat che restano là. Si associa una volta con un codice di 6 cifre da **Impostazioni › Telefono**, la connessione è cifrata, e decidi tu cosa si può cambiare da lì.
 - **Cerca nel documento aperto:** ⌘F (Ctrl+F su Windows) o la lente trovano una parola in un PDF, in un libro o in un testo, anche dal telefono. Nei PDF Fioca gira da sola alla pagina giusta e colora la parola.
 - **PDF con la password:** Fioca la chiede quando alleghi il file, lo riapri o lo aggiungi a un progetto, anche dal telefono. La usa e la dimentica.
+- **Bollette a confronto:** metti in un progetto le bollette di luce e gas e scrivi «confronta le bollette». Fioca fa una riga per bolletta e dice se è salito il prezzo, il consumo o la quota fissa. Un clic su un numero apre la pagina da cui viene.
 
 ## 2.34.0 — 2026-12-22
 

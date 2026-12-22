@@ -688,3 +688,7 @@ export const PAIRING_TIMEOUT_MS = 10_000
 export const FIND_MATCHES_MAX = 2000
 /** Longest password of a PDF: the format itself stops at 127 bytes. */
 export const PDF_PASSWORD_MAX = 127
+/** Bills of light or gas shown side by side: the latest of each, two years of one every month. */
+export const BILLS_MAX = 24
+/** Longest name of the firm on a bill. */
+export const BILL_FIRM_MAX = 60

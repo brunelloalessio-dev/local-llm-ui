@@ -12,6 +12,7 @@ import { GuideCard } from './GuideCard'
 import { PdfCard } from './PdfCard'
 import { RevisionCard } from './RevisionCard'
 import { StudyCardsCard } from './StudyCardsCard'
+import { BillsCard } from './BillsCard'
 import { BranchNote } from './BranchNote'
 import { CodingGo } from '../coding/CodingGo'
 import { ContinueReply } from './ContinueReply'
@@ -79,6 +80,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.patch && <PatchCard message={message} />}
         {!streaming && message.pdf && <PdfCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
+        {!streaming && message.bills && <BillsCard found={message.bills} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         {!streaming && !message.error && <GuideCard message={message} />}

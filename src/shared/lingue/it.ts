@@ -40,6 +40,7 @@ import { restored } from './it/restored'
 import { projects } from './it/projects'
 import { projectDocuments } from './it/projectDocuments'
 import { pdfPassword } from './it/pdfPassword'
+import { bills } from './it/bills'
 import { quick } from './it/quick'
 import { talk } from './it/talk'
 import { telegram } from './it/telegram'
@@ -172,6 +173,7 @@ export const it = {
   dettatura,
   automations,
   projects,
+  bills,
   pdfPassword,
   projectDocuments,
   computer,
