@@ -67,6 +67,11 @@ test('a click on a sentence of a meeting plays the recording from there', async 
   await sentence.click()
   await expect.poll(async () => (await heard())[0]).toBe(true)
   await expect(sentence).toHaveAttribute('aria-pressed', 'false')
+  // Words that go over from a sentence to the next are found as well.
+  await window.keyboard.press('ControlOrMeta+f')
+  await viewer.getByRole('textbox', { name: 'Cerca nel documento' }).fill('bilancio. marta')
+  await expect(viewer.getByText('1 di 1')).toBeVisible()
+  await window.keyboard.press('Escape')
   await window.keyboard.press('Escape')
 
   const browser = await webkit.launch()

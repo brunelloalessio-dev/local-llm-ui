@@ -61,3 +61,17 @@ test('what comes from the page is checked, and so is a saved card', () => {
   assert.deepEqual(warrantyFrom(card), card)
   assert.equal(warrantyFrom({ ...card, state: 'boh' }), undefined)
 })
+
+test('a paper with a total is not a purchase, and a question about a warranty is not a wish to keep it', () => {
+  const quote = 'Preventivo bagno. Totale: 3.960,00 euro'
+  for (const text of [
+    'Ho preso questo preventivo, è caro?',
+    'Ho preso una multa, come faccio ricorso?',
+    'Riassumi il contratto e tieni conto della garanzia',
+    'Segnalami le clausole strane sulla garanzia',
+    'Ho comprato casa: questo preventivo va bene?'
+  ])
+    assert.equal(savesWarranty(text, quote), false, text)
+  assert.equal(savesWarranty('Tieni lo scontrino della lavatrice', ''), true)
+  assert.equal(savesWarranty('Ho preso una stampante, ecco lo scontrino', 'TOTALE 99,00'), true)
+})

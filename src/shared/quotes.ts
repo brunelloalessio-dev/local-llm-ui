@@ -3,7 +3,14 @@
  * what; the totals, the VAT and what does not add up are worked out here. Logic only.
  */
 import { centsText, readAmount } from './expenses'
-import { EXPENSE_AMOUNT_MAX, QUOTE_FIRMS_MAX, QUOTE_ITEMS_MAX, QUOTE_KIND_CHARS, QUOTE_TEXT_MAX } from './limits'
+import {
+  EXPENSE_AMOUNT_MAX,
+  QUOTE_FIRMS_MAX,
+  QUOTE_JOINED_MIN,
+  QUOTE_ITEMS_MAX,
+  QUOTE_KIND_CHARS,
+  QUOTE_TEXT_MAX
+} from './limits'
 import type { Attachment } from './types'
 import { isObject, oneLine } from './validate'
 
@@ -174,9 +181,15 @@ function centsIn(text: string): Set<number> {
 export function unknownAmounts(quotes: Quotes, texts: string[]): number[] {
   if (!texts.length) return []
   const each = texts.map(centsIn)
+  /** Money, and not the rate of the VAT or the number of a line: small whole numbers do not make a sum. */
+  const money = (cents: number) => cents % 100 !== 0 || cents >= QUOTE_JOINED_MIN
   /** Whether a quote says this sum, or it is that of two of its lines, joined in one. */
   const said = (price: number) =>
-    each.some((known) => known.has(price) || [...known].some((one) => one * 2 !== price && known.has(price - one)))
+    each.some(
+      (known) =>
+        known.has(price) ||
+        [...known].some((one) => one * 2 !== price && money(one) && money(price - one) && known.has(price - one))
+    )
   const all = quotes.items.flatMap(({ cents }) => cents).filter((price): price is number => price !== null)
   return [...new Set(all.map(Math.abs))].filter((price) => !said(price))
 }

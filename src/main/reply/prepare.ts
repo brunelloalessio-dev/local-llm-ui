@@ -75,8 +75,9 @@ export function prepareTurn(
   if (codeNote && lastReply?.codeRun) lastReply.codeRun = { ...lastReply.codeRun, told: true }
   const patchNote = request.rewrite ? '' : patchResultNote(lastReply?.patch)
   if (patchNote && lastReply?.patch) lastReply.patch = { ...lastReply.patch, told: true }
-  // The voice note may have come some messages ago; a shorter or more formal version is still the same message.
-  const attachedBefore = conversation.messages.flatMap(attachmentsOf)
+  // The voice note may have come with the message before: «riassumi», then «rispondi».
+  const lastAsked = [...conversation.messages].reverse().find((message) => message.role === 'user')
+  const attachedBefore = attachmentsOf(lastAsked)
   const voiceReply =
     request.mode === 'chat' &&
     asksVoiceReply(

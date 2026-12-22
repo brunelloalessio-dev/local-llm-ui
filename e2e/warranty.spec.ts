@@ -64,6 +64,13 @@ test('a receipt is corrected, goes in the project, and its warranty is a deadlin
   await expect(card.getByRole('button', { name: 'Aggiungi', exact: true })).toBeVisible()
   if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/warranty-kept.png` })
 
+  // Asked again, the answer changes and the receipt is not offered a second time.
+  ollama.replies.push('Tutto a posto.')
+  await window.getByRole('button', { name: 'Rifai', exact: true }).click()
+  await expect(window.getByText('Tutto a posto.')).toBeVisible()
+  await expect(card.getByText('«Scontrino lavatrice» è nel progetto Casa.')).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Metti nel progetto' })).toHaveCount(0)
+
   await window.getByRole('button', { name: 'Questa settimana' }).click()
   const line = window.getByRole('region', { name: 'Dai tuoi documenti' }).getByRole('listitem')
   await expect(line).toHaveCount(1)

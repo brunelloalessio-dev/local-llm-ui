@@ -31,3 +31,14 @@ test('it can be made more formal', () => {
   assert.equal(receivedRewrite({ kind: 'formal', previous: 'Ok' })?.kind, 'formal')
   assert.match(rewriteNote({ kind: 'formal', previous: 'Ok' }), /più formale/)
 })
+
+test('an instruction to Fioca is not a message to write', () => {
+  for (const text of [
+    'Rispondimi in italiano',
+    'Rispondi in breve: cosa ha detto?',
+    'Rispondi alla domanda: a che ora?'
+  ])
+    assert.equal(asksVoiceReply(text, VOICE), false, text)
+  for (const text of ['Rispondi', 'Rispondi che va bene giovedì', 'Rispondigli di no', 'Rispondile che arrivo'])
+    assert.equal(asksVoiceReply(text, VOICE), true, text)
+})

@@ -2,7 +2,9 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 3.0.0 — 2026-12-22
+
+La 3.0 è Fioca che fa da server anche per gli altri computer di casa.
 
 - **Un computer ne usa un altro:** se una Fioca resta accesa in casa, da un altro computer la apri in una finestra a parte, con le chat che restano là. Si associa una volta con un codice di 6 cifre da **Impostazioni › Telefono**, la connessione è cifrata, e decidi tu cosa si può cambiare da lì.
 - **Cerca nel documento aperto:** ⌘F (Ctrl+F su Windows) o la lente trovano una parola in un PDF, in un libro o in un testo, anche dal telefono. Nei PDF Fioca gira da sola alla pagina giusta e colora la parola.

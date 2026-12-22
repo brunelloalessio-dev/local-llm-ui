@@ -25,11 +25,17 @@ export type WarrantyCard = Purchase & {
 export const LEGAL_MONTHS = 24
 
 const BOUGHT =
-  /(?<!\p{L})(?:ho|abbiamo)\s+(?:appena\s+)?(?:comprato|acquistato|preso)(?!\p{L})|\bI(?:['’]ve| have)?\s+(?:just\s+)?bought\b/iu
+  /(?<!\p{L})(?:ho|abbiamo)\s+(?:appena\s+)?(?:comprato|acquistato)(?!\p{L})|\bI(?:['’]ve| have)?\s+(?:just\s+)?bought\b/iu
+/** «Ho preso» is said of anything, a fine too: only beside its receipt it is a purchase. */
+const TOOK = /(?<!\p{L})(?:ho|abbiamo)\s+(?:appena\s+)?preso(?!\p{L})[^\n]*\bscontrino\b/iu
+/** The receipt or the warranty right after the word: «tieni conto della garanzia» is something else. */
 const KEEP =
-  /(?<!\p{L})(?:tien\p{L}*|conserva\p{L}*|salva\p{L}*|registra\p{L}*|segna\p{L}*|metti\p{L}*|keep|save|store)(?!\p{L})[^.?!\n]*(?<!\p{L})(?:garanzia|warranty)(?!\p{L})/iu
+  /(?<!\p{L})(?:tieni|tienimi|conserva|conservami|salva|salvami|registra|metti via|keep|save|store)\s+(?:(?:lo|la|il|questo|questa|the|this|my)\s+)?(?:scontrino|garanzia|ricevuta|receipt|warranty)(?!\p{L})/iu
 const RECEIPT =
   /\btotale\b|\bscontrino\b|documento commerciale|\bricevuta\b|\bfattura\b|\breceipt\b|\binvoice\b|\btotal\b/i
+/** Papers with a total that nobody has paid in a shop. */
+const OTHER_PAPER =
+  /\bpreventivo\b|\bcontratto\b|\bpolizza\b|\bbolletta\b|\bofferta n|\bquote\b|\bcontract\b|\bpolicy\b/i
 
 /**
  * Whether a message with a photo or a document asks to keep a purchase.
@@ -39,10 +45,12 @@ const RECEIPT =
  * @returns true when the card should be shown
  */
 export const savesWarranty = (message: string, receipt: string): boolean =>
-  KEEP.test(message) || (BOUGHT.test(message) && RECEIPT.test(`${message}\n${receipt}`))
+  KEEP.test(message) ||
+  TOOK.test(message) ||
+  (BOUGHT.test(message) && RECEIPT.test(`${message}\n${receipt}`) && !OTHER_PAPER.test(receipt))
 
 const THING =
-  /(?<!\p{L})(?:comprato|acquistato|preso|bought|garanzia|warranty)\s+(?:(?:del|della|dello|dei|delle|degli|per|of|for)\s+|dell['’])?(?:(?:il|lo|la|i|gli|le|un|uno|una|the|a|an|my)\s+|(?:l|un)['’])?([^,.;:!?\n]+)/iu
+  /(?<!\p{L})(?:comprato|acquistato|preso|bought|garanzia|warranty|scontrino|ricevuta|receipt)\s+(?:(?:del|della|dello|dei|delle|degli|per|of|for)\s+|dell['’])?(?:(?:il|lo|la|i|gli|le|un|uno|una|the|a|an|my)\s+|(?:l|un)['’])?([^,.;:!?\n]+)/iu
 /** Where the name of the thing ends. */
 const THING_END =
   /\s+(?:da|dal|dalla|presso|ieri|oggi|stamattina|ecco|con|per|e|il giorno|from|at|today|yesterday|here|and|with|for)\s.*$/iu

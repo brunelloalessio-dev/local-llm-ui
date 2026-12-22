@@ -6,6 +6,24 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.0.0',
+      lines: [
+        {
+          icon: 'share',
+          text: 'Another computer at home opens this Fioca in a window of its own: a code pairs it, and the chats stay here.'
+        },
+        { icon: 'search', text: '⌘F searches the open PDF, book or text; and PDFs with a password can be opened.' },
+        {
+          icon: 'bell',
+          text: '“Compare the bills” says whether the price or the use went up; “I bought the washing machine” keeps receipt and warranty.'
+        },
+        {
+          icon: 'quick',
+          text: 'Under a voice note, “Reply” writes the message to paste; in meetings a click on a sentence plays it again.'
+        }
+      ]
+    },
+    {
       v: '2.34.0',
       lines: [
         {

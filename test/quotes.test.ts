@@ -92,6 +92,9 @@ test('two lines of one quote put together are not a sum made up', () => {
   // Of two different quotes they are: 800 of the first and 1.045 of the second.
   block.voci[0].importi[0] = 1845
   assert.deepEqual(unknownAmounts(parseQuotes(JSON.stringify(block))!, texts), [184500])
+  // 800 and the 10 of the VAT rate, or a number of a list, do not make 810.
+  block.voci[0].importi[0] = 810
+  assert.deepEqual(unknownAmounts(parseQuotes(JSON.stringify(block))!, texts), [81000])
 })
 
 test('the grid has a column for each firm', () => {

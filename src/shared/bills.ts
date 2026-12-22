@@ -50,11 +50,13 @@ const SETTLED = [/\bconguagli[oa]?\b|\bricalcol[oi]\b/gi]
 const SETTLED_BILL = /\b(?:bolletta|fattura) di conguaglio\b/i
 
 /** Between a label and its figure, these say that the figure is about something else. */
-const OTHER = /\b(?:quot[ae]|consum\w+|impost[ae]|iva|accis[ae]|trasporto|totale|importo|canone|annu\w+)\b/i
+const OTHER =
+  /\b(?:quot[ae]|consum\w+|impost[ae]|iva|accis[ae]|trasporto|totale|importo|canone|annu\w+|medi[oa]|giornalier\w+|mensil\w+)\b/i
 /** How far from its label a figure may be. */
 const REACH = 90
+/** A sum, with the minus a credit has before or after the sign of the euro. */
 const AMOUNT =
-  /(?:€|euro|eur)?\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}|\d+\.\d{2})(?![\d,]|\.\d)\s*(?:€|euro|eur)?(\s*\/)?/gi
+  /([-−]\s*)?(?:€|euro|eur)?\s*([-−]\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}|\d+\.\d{2})(?![\d,]|\.\d)\s*(?:€|euro|eur)?(\s*\/)?/gi
 const USED = /^[^\d]{0,40}(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*(kwh|smc|sm3|m3|m³|mc)\b/i
 
 type Page = { page: number | null; text: string }
@@ -87,8 +89,10 @@ function only<T>(pages: Page[], labels: RegExp[], read: (after: string) => T | n
 function moneyAfter(after: string): { cents: number } | null {
   for (const match of after.matchAll(AMOUNT)) {
     if (OTHER.test(after.slice(0, match.index))) return null
-    if (match[2]) continue
-    const amount = readAmount(match[1])
+    if (match[4]) continue
+    // A credit: nothing was spent, and it is no measure of the price.
+    if (match[1] || match[2]) return null
+    const amount = readAmount(match[3])
     return amount === null ? null : { cents: Math.round(amount * 100) }
   }
   return null
@@ -133,7 +137,7 @@ function daySpans(text: string): { from: string; to: string; sure: boolean }[] {
     const from = dates[index]
     const between = text.slice(from.at + from.length, to.at)
     const before = text.slice(Math.max(0, from.at - 50), from.at)
-    if (!/^\s*(?:al|a|to|-|–|—)\s*$/i.test(between) || /annu|lettur/i.test(before)) return []
+    if (!/^\s*(?:al|a|to|-|–|—)\s*$/i.test(between) || /annu|lettur|valid/i.test(before)) return []
     const sure = /\bperiodo\b/i.test(before)
     return sure || /\b(?:dal|from)\s*$/i.test(before) ? [{ from: dateKey(from), to: dateKey(to), sure }] : []
   })
@@ -155,8 +159,10 @@ function monthSpans(text: string): { from: string; to: string }[] {
 function periodOf(pages: Page[]): Bill['period'] {
   const days = pages.flatMap(({ page, text }) => daySpans(text).map((span) => ({ ...span, page })))
   const sure = days.filter((span) => span.sure)
+  // «Periodo: gennaio - febbraio» says it better than any two dates.
   const months = () => pages.flatMap(({ page, text }) => monthSpans(text).map((span) => ({ ...span, page })))
-  const found = sure.length ? sure : days.length ? days : months()
+  const named = sure.length ? [] : months()
+  const found = sure.length ? sure : named.length ? named : days
   if (new Set(found.map(({ from, to }) => `${from} ${to}`)).size !== 1) return undefined
   const [{ from, to, page }] = found
   return from < to ? { from, to, page } : undefined

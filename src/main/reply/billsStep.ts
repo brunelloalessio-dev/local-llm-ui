@@ -5,6 +5,7 @@ import { billsForModel, compareBills } from '../../shared/billsCompare'
 import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
 import type { Settings, ToolTrace } from '../../shared/types'
 import { computerTexts } from '../language'
+import { cardsOfBefore } from '../storage/cardsTakenBack'
 import { projectDocuments } from '../projectDocuments'
 import { offersDocuments } from './documentSearchCall'
 import type { Live } from './live'
@@ -21,7 +22,13 @@ import type { Live } from './live'
  */
 export function compareBillsFirst(live: Live, settings: Settings): void {
   const { request, conversation, draft, documents, emit } = live
-  if (request.mode !== 'chat' || request.rewrite) return
+  if (request.mode !== 'chat') return
+  if (request.rewrite) {
+    // The answer is only said in another way: the table stays, and its figures are in the answer to write again.
+    const { bills } = cardsOfBefore(conversation.id, request.text)
+    if (bills) draft.bills = bills
+    return
+  }
   const attached = documents.flatMap(({ nome, testo }) => readBill({ name: nome, text: testo }))
   if (attached.length < 2 && !asksForBills(request.text)) return
   const project = !live.web && offersDocuments(live, settings) ? conversation.quadernoId : undefined
@@ -44,6 +51,12 @@ export function compareBillsFirst(live: Live, settings: Settings): void {
   const at = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces ?? []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: at })
+  // Attached bills are in the message already, and so are their figures: with an online model a reading of the documents
+  // would be taken away.
+  if (!project) {
+    live.userTurn.content += `\n\n[Nota di Fioca, non dell’utente] ${facts}`
+    return
+  }
   conversation.transcript.push(
     {
       role: 'assistant',

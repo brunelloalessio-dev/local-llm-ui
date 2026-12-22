@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.0.0',
+      lines: [
+        {
+          icon: 'share',
+          text: 'Un altro computer di casa apre questa Fioca in una finestra sua: si associa con un codice, e le chat restano qui.'
+        },
+        {
+          icon: 'search',
+          text: '⌘F cerca dentro il PDF, il libro o il testo aperto; e i PDF con la password si aprono.'
+        },
+        {
+          icon: 'bell',
+          text: '«Confronta le bollette» dice se è salito il prezzo o il consumo; «ho comprato la lavatrice» tiene scontrino e garanzia.'
+        },
+        {
+          icon: 'quick',
+          text: 'Sotto un vocale, «Rispondi» scrive il messaggio da incollare; nelle riunioni un clic su una frase la fa riascoltare.'
+        }
+      ]
+    },
+    {
       v: '2.34.0',
       lines: [
         {

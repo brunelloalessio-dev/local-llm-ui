@@ -1,3 +1,4 @@
+import { noteCards } from './cardsTakenBack'
 import { applyMemoryChange } from '../../shared/memoryChange'
 import { changeRepoNotes } from '../coding/repos'
 import { compareChats } from '../../shared/retention'
@@ -228,6 +229,7 @@ export function rewindLastTurn(id: string): {
   const firstAttachment = attachments[0] ?? null
   const procedure = conversation.messages[userIndex].procedure
   noteTakenBack(id, attachments)
+  noteCards(id, text, conversation.messages.slice(userIndex + 1))
   conversation.messages = conversation.messages.slice(0, userIndex)
   // Find the last turn the user typed, skipping hidden nudges.
   // ! After a compaction it may be gone: then the context stays as it is, otherwise it would be emptied.

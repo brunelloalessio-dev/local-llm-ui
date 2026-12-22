@@ -129,3 +129,15 @@ test('the question names the bills, in both languages', () => {
     assert.equal(asksForBills(text), true, text)
   for (const text of ['Quanto fa 3 per 4?', 'the bill of rights']) assert.equal(asksForBills(text), false, text)
 })
+
+test('a credit, a daily average and the dates of the contract are not the figures of the bill', () => {
+  const read = (text: string) => readBill({ name: 'b.pdf', text: `Bolletta luce. ${text}` })[0]
+  assert.equal(read('Consumo fatturato 90 kWh. Totale da pagare: -23,10 €').total, undefined)
+  assert.equal(read('Consumo fatturato 90 kWh. Totale da pagare: € −23,10').total, undefined)
+  assert.equal(read('Consumo medio giornaliero: 7,5 kWh. Totale da pagare 50,00 €').use, undefined)
+  assert.equal(read('Consumo: medio mensile 95 kWh. Totale da pagare 50,00 €').use, undefined)
+  const { period } = read(
+    'Periodo: gennaio - febbraio 2026. Condizioni valide dal 01/03/2025 al 28/02/2026. Consumo fatturato 90 kWh. Totale da pagare 50,00 €'
+  )
+  assert.deepEqual([period?.from, period?.to], ['2026-01-01', '2026-02-28'])
+})

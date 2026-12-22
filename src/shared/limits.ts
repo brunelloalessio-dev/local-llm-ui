@@ -698,3 +698,5 @@ export const WARRANTY_TEXT_MAX = 6000
 export const WARRANTY_MONTHS_MAX = 120
 /** Marks of time kept with the words of a meeting: one a sentence, ninety minutes at most. */
 export const SPOKEN_TIMES_MAX = 5000
+/** The least a whole number must be, in cents, to count as a price when two lines of a quote are added. */
+export const QUOTE_JOINED_MIN = 5000

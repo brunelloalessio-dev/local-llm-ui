@@ -3,17 +3,42 @@ import { findAll } from '../../../../shared/findText'
 import { FIND_MATCHES_MAX } from '../../../../shared/limits'
 import { markFound, useFindHere } from './useDocumentFind'
 
-/** Every match in the text drawn inside an element. */
-function rangesIn(root: Element, query: string): Range[] {
+/** The nodes of text of an element, those of the same paragraph together: a sentence of a meeting is a node of its own. */
+function paragraphsIn(root: Element): Text[][] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const out: Text[][] = []
+  let block: Element | null | undefined
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    const own = node.parentElement?.closest('p, h3')
+    if (out.length && own === block) out[out.length - 1].push(node)
+    else out.push([node])
+    block = own
+  }
+  return out
+}
+
+/** Every match in the text drawn inside an element, also across two nodes. */
+function rangesIn(root: Element, query: string): Range[] {
   const out: Range[] = []
-  for (let node = walker.nextNode(); node && out.length < FIND_MATCHES_MAX; node = walker.nextNode()) {
-    for (const { start, end } of findAll(node.textContent ?? '', query, FIND_MATCHES_MAX - out.length)) {
+  for (const nodes of paragraphsIn(root)) {
+    const starts: number[] = []
+    let text = ''
+    for (const node of nodes) {
+      starts.push(text.length)
+      text += node.data
+    }
+    // The matches come in order, so the search for their node goes only forward.
+    let first = 0
+    for (const { start, end } of findAll(text, query, FIND_MATCHES_MAX - out.length)) {
+      while (starts[first + 1] <= start) first += 1
+      let last = first
+      while (starts[last + 1] < end) last += 1
       const range = document.createRange()
-      range.setStart(node, start)
-      range.setEnd(node, end)
+      range.setStart(nodes[first], start - starts[first])
+      range.setEnd(nodes[last], end - starts[last])
       out.push(range)
     }
+    if (out.length >= FIND_MATCHES_MAX) break
   }
   return out
 }

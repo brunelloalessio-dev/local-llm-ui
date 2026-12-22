@@ -1,4 +1,4 @@
-// The photo tour of the cards and screens that came from 2.32 to 2.34: letter, menu, quotes, statement, deadlines, PDF and signature, collection, sheet, marks
+// The photo tour of the cards and screens that came from 2.32 to 3.0: bills, warranty, reply to a voice note, letter, menu, quotes, statement, deadlines, PDF and signature, collection, sheet, marks
 // on a photo, guide, mail, recipe, contact, translator, presentation, two chats side by side.
 // On demand, like photos.spec.ts: `E2E_FOTO=1 npx playwright test photos-cards`, `FOTO_LANG=en` for English,
 // `FOTO_ONLY=phone` or `window` for half of it, `FOTO_SCENES=lettera,menu` for some.
@@ -9,7 +9,10 @@ import { join, resolve } from 'node:path'
 import { PDFDocument } from '@cantoo/pdf-lib'
 import { devices, webkit, type Page } from '@playwright/test'
 import { APPEARANCE_KEY } from '../src/shared/appearance'
+import { readBill } from '../src/shared/bills'
+import { compareBills } from '../src/shared/billsCompare'
 import { recurringIn } from '../src/shared/recurring'
+import { BILLS, billText } from '../test/billFiles'
 import { QUOTES_BLOCK } from '../test/quoteFiles'
 import { SIGNED } from '../test/statements'
 import { expect, openCopy, skipNews, test } from './app'
@@ -119,6 +122,21 @@ test.use({
       chat('lettera', 'Lettera', 'Scrivi la disdetta della palestra', block('lettera', LETTER)),
       chat('menu', 'Menu', 'Il menu della settimana per 3', block('menu', MENU)),
       chat('preventivi', 'Preventivi', 'Confronta i preventivi', block('preventivi', QUOTES_BLOCK)),
+      chat('bollette', 'Bollette', 'Confronta le bollette', 'È salito il prezzo, non quanto consumi.', {
+        bills: compareBills(BILLS.flatMap(({ name, pages }) => readBill({ name, text: billText(pages) })))
+      }),
+      chat('garanzia', 'Garanzia', 'Ho comprato la lavatrice', 'Controlla la scheda qui sotto.', {
+        warranty: { what: 'lavatrice', day: '', cents: 49900, months: 24, text: '', state: 'proposed' }
+      }),
+      chat(
+        'vocale',
+        'Vocale',
+        'Rispondi a questo vocale.',
+        'Ciao Marta, va bene giovedì alle 9. Porto io il contratto!',
+        {
+          voiceReply: true
+        }
+      ),
       chat('estratto', 'Estratto', 'Che abbonamenti ho?', 'La polizza e il cinema sono aumentati.', {
         recurring: recurringIn([{ name: 'movimenti.xlsx', text: SIGNED, cut: false }])
       })
@@ -160,6 +178,9 @@ const SCENES: Scene[] = [
   },
   card('preventivi', 'Preventivi'),
   card('estratto', 'Estratto'),
+  card('bollette', 'Bollette'),
+  card('garanzia', 'Garanzia'),
+  card('vocale', 'Vocale'),
   {
     name: 'scadenze',
     open: async (page, phone) => {

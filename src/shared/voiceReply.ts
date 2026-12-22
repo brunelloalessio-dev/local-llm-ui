@@ -1,9 +1,12 @@
 /** The answer to a voice note: a short message to paste where the voice note came from. Fioca never sends it. */
 import { isVoiceNoteName } from './voiceNotes'
 
-/** Asks for a reply to be written, and not whether one is needed. */
+/**
+ * Asks for the message to send back. ! «Rispondimi in italiano» and «rispondi in breve: cosa ha detto?» are for Fioca, and
+ * «dimmi se devo rispondere» asks whether one is needed.
+ */
 const ASKS =
-  /(?<!devo |dovrei |need to |have to )\b(?:rispondi\w*|(?:scrivi|prepara)\w*[^.?!]{0,30}\brisposta|reply|answer (?:him|her|them|this)|write[^.?!]{0,30}\breply)\b/i
+  /^\s*(?:rispondi|reply)[\s.!]*$|(?<!\p{L})rispondi(?:gli|le|amogli|amole)(?!\p{L})|(?<!\p{L})rispondi\s+(?:che|di|a quest|a lui|a lei|al vocale|al messaggio|per me)|(?<!\p{L})(?:scrivi|scrivimi|prepara|preparami)\s[^.?!]{0,30}risposta(?!\p{L})|\breply\s+(?:that|to|with|saying)\b|\banswer (?:him|her|them)\b|\bwrite [^.?!]{0,30}\breply\b/iu
 
 /**
  * Whether a message asks to answer a voice note.
