@@ -240,6 +240,19 @@ export const chat = {
   qrWifi: (name: string) => `Wi-Fi «${name}»`,
   /** @param what What the code holds. */
   qrLabel: (what: string) => `Codice QR: ${what}`,
+  /** The guide on a photographed window, one step at a time. */
+  guide: {
+    /** @param name The title of the window. */
+    title: (name: string) => (name ? `Guida su «${name}»` : 'Guida sulla finestra'),
+    step: (step: number) => `passo ${step}`,
+    button: 'Fatto, e adesso?',
+    over: 'Ho finito',
+    note: 'Fa una foto sola di quella finestra e chiede il passo dopo.',
+    /** What is sent with the new photo. */
+    next: 'Fatto, e adesso? Questa è la finestra com’è ora.',
+    gone: 'Quella finestra non c’è più: fotografane un’altra dal +.',
+    online: (where: string) => `Con questo modello la foto va online: ${where}.`
+  },
   sheet: {
     open: 'Foglio',
     openFile: 'Apri come foglio',

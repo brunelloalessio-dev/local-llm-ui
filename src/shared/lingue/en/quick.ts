@@ -6,6 +6,10 @@ export const quick = {
   waiting: 'Waiting for the model…',
   copied: (text: string) => `Copied: “${text}”`,
   stop: 'Stop',
+  photograph: 'Photograph the window behind',
+  windowOf: (name: string) => `With a photo of «${name}»`,
+  anotherWindow: 'Another',
+  withoutWindow: 'Take it out',
   // The /rapido page, made to sit on the Home screen of the phone.
   page: {
     title: 'Ask Fioca',

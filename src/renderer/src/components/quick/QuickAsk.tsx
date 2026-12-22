@@ -1,7 +1,11 @@
+import * as Tooltip from '@radix-ui/react-tooltip'
+import { Camera } from 'lucide-react'
 import { TESTI } from '../../../../shared/lingue/index'
 import { Candle } from '../automations/Candle'
 import { MarkdownView } from '../chat/MarkdownView'
+import { Hint } from '../common/Hint'
 import { CopiedRow } from './CopiedRow'
+import { GuideRow } from './GuideRow'
 import { useQuickAsk } from './useQuickAsk'
 
 /**
@@ -35,11 +39,24 @@ export function QuickAsk() {
           aria-label={texts.placeholder}
           className="block h-full min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-white/50"
           onKeyDown={(event) => {
-            if (event.key === 'Escape') ask.close()
-            else if (event.key === 'Enter' && (mac ? event.metaKey : event.ctrlKey)) ask.openChat()
+            if (event.key === 'Enter' && (mac ? event.metaKey : event.ctrlKey)) ask.openChat()
             else if (event.key === 'Enter' && !event.nativeEvent.isComposing) void ask.send()
           }}
         />
+        {ask.guide.can && !ask.guide.shot && !busy && (
+          <Tooltip.Provider delayDuration={350}>
+            <Hint text={texts.photograph}>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label={texts.photograph}
+                onClick={() => void ask.photograph()}
+              >
+                <Camera size={18} />
+              </button>
+            </Hint>
+          </Tooltip.Provider>
+        )}
       </div>
       {ask.copied && (
         <CopiedRow text={ask.copied} language={ask.language} onPick={(kind) => void ask.sendCopied(kind)} />
@@ -51,6 +68,7 @@ export function QuickAsk() {
           {ask.error && <p className="text-red-300">{ask.error}</p>}
         </div>
       )}
+      <GuideRow guide={ask.guide} language={ask.language} onNext={busy ? undefined : () => void ask.nextStep()} />
       {showFooter && (
         <div className="flex items-center justify-between px-5 pb-2.5 pt-1 text-micro text-white/70">
           <span>{mac ? texts.hint : texts.hintOther}</span>

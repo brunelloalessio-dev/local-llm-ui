@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { linguaDa, type Lingua } from '../../../../shared/lingue/index'
+import { linguaDa, TESTI, type Lingua } from '../../../../shared/lingue/index'
 import { quickMessage, type QuickKind } from '../../../../shared/quickPage'
 import { baseNotebook } from '../../../../shared/notebooks'
 import { newId } from '../../newId'
-
-/** What the small window shows of the question being answered. */
-type Phase = 'idle' | 'waiting' | 'writing' | 'done' | 'error'
+import { useLatest } from '../../app/useLatest'
+import { useQuickAnswer } from './useQuickAnswer'
+import { useQuickGuide } from './useQuickGuide'
 
 /**
  * The state of the small window: the text being typed, the answer coming in and what to do with it.
@@ -15,16 +15,16 @@ type Phase = 'idle' | 'waiting' | 'writing' | 'done' | 'error'
  */
 export function useQuickAsk() {
   const [text, setText] = useState('')
-  const [answer, setAnswer] = useState('')
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [error, setError] = useState('')
   const [language, setLanguage] = useState<Lingua>(() => linguaDa('auto', navigator.language))
-  const chatId = useRef('')
-  const field = useRef<HTMLInputElement>(null)
-  const box = useRef<HTMLDivElement>(null)
-  const typing = text.length > 0
   const [resets, setResets] = useState(0)
   const [copied, setCopied] = useState('')
+  const field = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const reply = useQuickAnswer()
+  const { answer, phase, error, chatRef } = reply
+  const guide = useQuickGuide(language)
+  const latest = useLatest({ guide, empty: reply.empty })
+  const typing = text.length > 0
 
   useEffect(() => {
     field.current?.focus()
@@ -38,58 +38,51 @@ export function useQuickAsk() {
     // Whenever the window is brought forward, the cursor goes to the line.
     const focusLine = () => field.current?.focus()
     window.addEventListener('focus', focusLine)
+    // On the window: after a button that goes away the focus is on nothing, and Escape must still close.
+    const onEscape = (event: KeyboardEvent) => event.key === 'Escape' && window.lume.quick.close()
+    window.addEventListener('keydown', onEscape)
     const offCommand = window.lume.onCommand((command) => {
       if (command !== 'quick-reset') return
+      setResets((count) => count + 1)
+      field.current?.focus()
+      // Half way through a guide it comes back as it was left: the step was made in the other window.
+      if (latest.current.guide.underWay()) return
+      latest.current.guide.drop()
+      latest.current.empty()
       readLanguage()
       readCopied()
-      setResets((count) => count + 1)
-      chatId.current = ''
       setText('')
-      setAnswer('')
-      setError('')
-      setPhase('idle')
-      field.current?.focus()
-    })
-    const offEvent = window.lume.onChatEvent((event) => {
-      if (!chatId.current) return
-      if (event.type === 'token' && event.conversationId === chatId.current) {
-        setAnswer((current) => current + event.delta)
-        setPhase('writing')
-      } else if (event.type === 'done' && event.conversation.id === chatId.current) setPhase('done')
-      else if (event.type === 'error' && event.conversationId === chatId.current) {
-        setError(event.message)
-        setPhase('error')
-      }
     })
     return () => {
       window.removeEventListener('focus', focusLine)
+      window.removeEventListener('keydown', onEscape)
       offCommand()
-      offEvent()
     }
-  }, [])
+  }, [latest])
 
   // The window is as tall as its content, up to a limit the computer sets.
   useEffect(() => {
     // Its own box plus the margin around it: the page itself is never shorter than the window. 24 is the margin for the shadow.
     if (box.current) window.lume.quick.size(box.current.offsetHeight + 24)
-  }, [answer, phase, error, resets, typing, copied])
+  }, [answer, phase, error, resets, typing, copied, guide.shot, guide.problem])
 
   /**
-   * Sends the first message of a new chat.
+   * Sends the first message of a new chat; during a guide, the next one of its chat.
    *
    * @param question what to send: by default what was typed
+   * @param photo a new picture of the window, for the next step
    */
-  async function send(question = text.trim()) {
-    if (!question || phase === 'waiting' || phase === 'writing') return
-    setAnswer('')
-    setError('')
-    setPhase('waiting')
-    const id = await startInNewChat(question)
-    if (!id) {
-      setPhase('error')
-      return
-    }
-    chatId.current = id
+  async function send(question = text.trim(), photo?: string) {
+    if (!question || reply.busy) return
+    const { shot } = guide
+    const images = photo ? [photo] : shot?.state === 'ready' ? [shot.photo] : []
+    reply.start()
+    const id = await startChat(question, { images, chatId: shot?.state === 'sent' ? chatRef.current : '' })
+    if (!id) return reply.fail()
+    chatRef.current = id
+    if (!images.length) return
+    guide.sent()
+    setText('')
   }
 
   return {
@@ -100,36 +93,53 @@ export function useQuickAsk() {
     phase,
     error,
     // Offered only before anything is typed or asked.
-    copied: !text && phase === 'idle' ? copied : '',
+    copied: !text && phase === 'idle' && !guide.shot ? copied : '',
     field,
     box,
     send: () => send(),
+    guide,
+    /** Photographs the window of the guide again and asks for the next step. */
+    nextStep: async () => {
+      const photo = await guide.again()
+      if (photo) await send(TESTI[language].chat.guide.next, photo)
+    },
+    /** Photographs the window in front, and begins the question. */
+    photograph: async () => {
+      await guide.pick(0)
+      setText((now) => now || TESTI[language].casella.windowPhoto.ask)
+      field.current?.focus()
+    },
     /** Sends the copied text with a button's instruction. */
     sendCopied: (kind: QuickKind) => send(quickMessage(kind, copied)),
-    openChat: () => chatId.current && window.lume.quick.open(chatId.current),
-    close: () => window.lume.quick.close(),
+    openChat: () => chatRef.current && window.lume.quick.open(chatRef.current),
     stop: () => window.lume.stopChat()
   }
 }
 
 /**
- * Makes a new chat in the base project and sends the question there, without external tools.
+ * Sends a question without external tools: in a new chat of the base project, or in the one of the guide.
  *
  * @param question - what was typed
+ * @param options.images - the picture of a window, when there is one
+ * @param options.chatId - the chat to go on in; empty for a new one
  * @returns the id of the chat, or null if it could not be made
  */
-async function startInNewChat(question: string): Promise<string | null> {
+async function startChat(question: string, options: { images: string[]; chatId: string }): Promise<string | null> {
+  const { images, chatId } = options
   const before = await window.lume.getState()
-  const created = await window.lume.createConversation(baseNotebook(before.settings.quaderni).id)
-  const chat = created.conversations.find((item) => item.id === created.activeId)
+  // The chat of the guide may have been deleted meanwhile: then it goes on in a new one.
+  const known = before.conversations.find((item) => item.id === chatId)
+  const state = known ? before : await window.lume.createConversation(baseNotebook(before.settings.quaderni).id)
+  const chat = known ?? state.conversations.find((item) => item.id === state.activeId)
   if (!chat) return null
   window.lume.quick.start({
     conversationId: chat.id,
     userId: newId(),
     assistantId: newId(),
     text: question,
+    ...(images.length ? { image: images[0], images } : {}),
     mode: chat.mode ?? 'chat',
-    model: chat.model || created.settings.defaultModel,
+    model: chat.model || state.settings.defaultModel,
     webSearch: Boolean(chat.webSearch)
   })
   return chat.id

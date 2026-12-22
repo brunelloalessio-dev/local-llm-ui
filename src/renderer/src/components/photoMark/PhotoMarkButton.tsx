@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { useLanguage } from '../../language'
+import { sameWindow } from '../../windowPhotos'
 import { useMessageBox } from '../chat/conversation'
 import { Hint } from '../common/Hint'
 import { MarkScreen } from './MarkScreen'
@@ -21,6 +22,7 @@ export function PhotoMarkButton({ index }: { index: number }) {
   function close(marked?: string, pointed?: boolean) {
     setOpen(false)
     if (!marked) return
+    sameWindow(images[index], marked)
     onImages(images.map((image, place) => (place === index ? marked : image)))
     if (pointed && !draft.trim()) onDraft(words.ask)
   }

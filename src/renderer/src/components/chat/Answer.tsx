@@ -8,6 +8,7 @@ import { EventCard } from './EventCard'
 import { TimerCard } from './TimerCard'
 import { CodeRunCard } from './CodeRunCard'
 import { PatchCard } from './PatchCard'
+import { GuideCard } from './GuideCard'
 import { PdfCard } from './PdfCard'
 import { RevisionCard } from './RevisionCard'
 import { StudyCardsCard } from './StudyCardsCard'
@@ -78,6 +79,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.pdf && <PdfCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
+        {!streaming && !message.error && <GuideCard message={message} />}
         <AnswerToolbar />
         <FeedbackReasons />
         <BranchNote />

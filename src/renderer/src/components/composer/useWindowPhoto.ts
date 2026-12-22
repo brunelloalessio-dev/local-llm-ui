@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MAX_PHOTOS, WINDOW_PHOTO_SIDE } from '../../../../shared/limits'
+import { MAX_PHOTOS } from '../../../../shared/limits'
 import type { WindowList } from '../../../../shared/windowPhoto'
+import { photographWindow } from '../../windowPhotos'
 import { useLanguage } from '../../language'
 import { useMessageBox } from '../chat/conversation'
-import { useAttachments } from './useAttachments'
+
+/** How long the sheet takes to let the focus go. */
+const FOCUS_MS = 60
 
 /**
  * The open windows of the computer, and the picture of the one that is picked: it goes in the message as a
@@ -15,10 +18,9 @@ import { useAttachments } from './useAttachments'
 export function useWindowPhoto(onDone: () => void) {
   const api = window.lume.windowPhoto
   const { casella, allegati } = useLanguage().testi
-  const { draft, onDraft, images, fieldId = 'messaggio' } = useMessageBox()
+  const { draft, onDraft, images, onImages, fieldId = 'messaggio' } = useMessageBox()
   const [list, setList] = useState<WindowList | null>(null)
   const [problem, setProblem] = useState('')
-  const { addPhotos } = useAttachments(setProblem)
 
   const read = useCallback(
     () =>
@@ -43,16 +45,18 @@ export function useWindowPhoto(onDone: () => void) {
    */
   async function take(id: string) {
     if (images.length >= MAX_PHOTOS) return setProblem(allegati.unaFoto)
-    const picture = await api?.take(id).catch(() => null)
-    if (!picture) {
+    const name = list?.status === 'ok' ? (list.windows.find((window) => window.id === id)?.name ?? '') : ''
+    const photo = await photographWindow({ id, name }, allegati).catch(() => null)
+    if (!photo) {
       read()
       return setProblem(casella.windowPhoto.gone)
     }
-    await addPhotos([new File([picture as BlobPart], 'finestra.jpg', { type: 'image/jpeg' })], WINDOW_PHOTO_SIDE)
+    onImages([...images, photo])
     if (!draft.trim()) onDraft(casella.windowPhoto.ask)
     onDone()
-    // The caret goes after the words, ready to complete them: the sheet gives the focus back first.
-    window.setTimeout(() => document.getElementById(fieldId)?.focus(), 0)
+    // The caret goes after the words, ready to complete them. ! A moment later: until the sheet is gone it keeps the
+    // focus for itself, and then gives it back to the plus button.
+    window.setTimeout(() => document.getElementById(fieldId)?.focus(), FOCUS_MS)
   }
 
   return { list, problem, again, take, openSettings: () => void api?.openSettings() }

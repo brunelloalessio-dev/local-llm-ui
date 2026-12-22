@@ -210,6 +210,16 @@ export const chat: typeof model = {
   csv: 'CSV',
   qrWifi: (name) => `Wi-Fi «${name}»`,
   qrLabel: (what) => `QR code: ${what}`,
+  guide: {
+    title: (name) => (name ? `Guide on «${name}»` : 'Guide on the window'),
+    step: (step) => `step ${step}`,
+    button: 'Done, what now?',
+    over: 'I’m done',
+    note: 'Takes one picture of that window and asks for the next step.',
+    next: 'Done, what now? This is the window as it is now.',
+    gone: 'That window is gone: photograph another one from the +.',
+    online: (where) => `With this model the photo goes online: ${where}.`
+  },
   sheet: {
     open: 'Sheet',
     openFile: 'Open as sheet',
