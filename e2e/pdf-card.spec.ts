@@ -161,3 +161,37 @@ test('a signature drawn by hand is dragged where it goes, and stays for the next
   await expect(signature).toBeVisible()
   rmSync(folder, { recursive: true, force: true })
 })
+
+test('photos become a numbered PDF from the card', async ({ fioca }) => {
+  const { app, window, ollama } = fioca
+  const folder = mkdtempSync(join(tmpdir(), 'fioca-e2e-pdf-'))
+  const target = join(folder, 'foto.pdf')
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Allega' }).click()
+  const chooser = window.waitForEvent('filechooser')
+  await window.getByRole('menuitem', { name: 'Foto', exact: true }).click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'foglio.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4fyYNAAT/AjICkaCbAAAAAElFTkSuQmCC',
+      'base64'
+    )
+  })
+  await expect(window.getByAltText('Foto allegata')).toBeVisible()
+  ollama.replies.push({ tool: 'lavora_pdf', args: { operazione: 'foto_in_pdf' } }, 'Ecco il PDF.')
+  await window.locator('#messaggio').fill('Fanne un PDF')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await expect(window.locator('.card-head', { hasText: 'Foto in PDF' })).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Foto 1', exact: true })).toBeVisible()
+  await window.getByRole('button', { name: /^Numeri di pagina/ }).click()
+  await window.getByRole('menuitemradio', { name: 'Numeri al centro' }).click()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/photo-pdf.png` })
+  await saveTo(app, target)
+  await window.getByRole('button', { name: 'Salva PDF…' }).click()
+  await expect(window.getByText('PDF salvato: foto.pdf')).toBeVisible()
+  expect((await PDFDocument.load(readFileSync(target))).getPageCount()).toBe(1)
+  rmSync(folder, { recursive: true, force: true })
+})

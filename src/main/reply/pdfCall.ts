@@ -15,6 +15,12 @@ import type { ToolDef } from '../ollama'
 import { readOriginal, readPhoto } from '../originals'
 import { inspectInThread } from '../pdfRunner'
 
+/**
+ * Joining, asked for photos alone. ! A name of its own: with «unisci» alone gemma4 answers that it cannot make a PDF
+ * out of a picture (22/12/2026).
+ */
+const PHOTOS_ONLY = 'foto_in_pdf'
+
 /** The function offered in the window, from the first attached PDF or photo on. */
 export const PDF_TOOLS: ToolDef[] = [
   {
@@ -22,17 +28,17 @@ export const PDF_TOOLS: ToolDef[] = [
     function: {
       name: PDF_TOOL,
       description:
-        'Prepara un PDF nuovo da quelli allegati: unisci (più PDF in uno), estrai (tiene solo alcune pagine), ruota, dividi (in più file), compila (scrive nei campi di un modulo), firma (l’utente disegna la firma e la mette lui), numera (numeri di pagina). ' +
+        'Crea un PDF nuovo dai PDF o dalle foto della chat: foto_in_pdf (le foto mandate, anche una sola, diventano un PDF), unisci (più PDF in uno), estrai (tiene solo alcune pagine), ruota, dividi (in più file), compila (scrive nei campi di un modulo), firma (l’utente disegna la firma e la mette lui), numera (numeri di pagina). ' +
         'L’utente vede le pagine e lo salva lui con un clic; l’originale non cambia. Per compila chiamala SUBITO, senza campi: risponde con i nomi dei campi del modulo, poi richiamala con i valori. Non chiedere i nomi dei campi all’utente. Non per leggere o riassumere un PDF.',
       parameters: {
         type: 'object',
         properties: {
-          operazione: { type: 'string', enum: [...PDF_OPERATIONS] },
+          operazione: { type: 'string', enum: [...PDF_OPERATIONS, PHOTOS_ONLY] },
           file: {
             type: 'array',
             items: { type: 'string' },
             description:
-              'I nomi dei PDF allegati. Per unisci scrivili sempre tutti, nell’ordine chiesto: il primo va davanti. Anche le foto diventano pagine: «foto 1», «foto 2», nell’ordine in cui sono state mandate; da sole, unisci ne fa un PDF. Se manca: l’ultimo.'
+              'I nomi dei PDF allegati. Per unisci scrivili sempre tutti, nell’ordine chiesto: il primo va davanti. Si possono unire anche le foto: «foto 1», «foto 2», nell’ordine in cui sono state mandate. Se manca: l’ultimo.'
           },
           pagine: { type: 'string', description: '1-3, 5. Per dividi le parti si separano con ; così: 1-3; 4-6.' },
           gradi: { type: 'integer', description: 'Per ruota, verso destra: 90, 180 o 270.' },
@@ -47,6 +53,13 @@ export const PDF_TOOLS: ToolDef[] = [
     }
   }
 ]
+
+/**
+ * A line of the instructions for the chats where the tool is offered. ! Without it gemma4, in front of a picture,
+ * says that it cannot make a PDF, or that it has made one (22/12/2026).
+ */
+export const PDF_HINT =
+  'Puoi creare file PDF: se l’utente vuole un PDF delle foto che ha mandato, chiama lavora_pdf con foto_in_pdf, senza trascriverle. Non dire mai che un PDF è pronto se non hai chiamato lavora_pdf.'
 
 /** Whether a call is the PDF tool. */
 export const isPdfCall = (call: OllamaToolCall): boolean => call.function.name === PDF_TOOL
@@ -112,7 +125,9 @@ export async function runPdfCall(
     conversation.transcript.push({ role: 'tool', tool_name: PDF_TOOL, content })
     return true
   }
-  const request = pdfRequest(call.function.arguments || {})
+  const args = call.function.arguments || {}
+  const photosOnly = args.operazione === PHOTOS_ONLY
+  const request = pdfRequest(photosOnly ? { ...args, operazione: 'unisci' } : args)
   if (draft.pdf) return done('In questa risposta c’è già una scheda PDF: ne propone una alla volta. Dillo all’utente.')
   if ('error' in request) return done(`Non riuscito: ${request.error}`)
   const found: (Attached & { bytes: Uint8Array })[] = []
@@ -123,6 +138,10 @@ export async function runPdfCall(
   for (const photo of photosIn(conversation)) {
     const bytes = readPhoto(conversation.id, photo.messageId, photo.index, conversation)
     if (bytes) found.push({ ...photo, bytes })
+  }
+  if (photosOnly) {
+    found.splice(0, found.length, ...found.filter((file) => file.photo))
+    if (!found.length) return done('Non riuscito: in questa chat non c’è nessuna foto.')
   }
   const picked = pickSources(found, request.files, request.operation)
   if (isText(picked)) return done(`Non riuscito: ${picked}`)

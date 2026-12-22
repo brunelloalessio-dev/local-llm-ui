@@ -11,7 +11,7 @@ import { CODE_TOOLS, codeRunOn, isCodeCall, runCodeCall } from './codeCall'
 import { REVISION_TOOLS, everHadTextToRevise, isRevisionCall, runRevisionCall } from './revisionCall'
 import { STUDY_TOOLS, everHadDocumentToStudy, isStudyCall, runStudyCall } from './studyCall'
 import { codingPrompt } from './codingTurn'
-import { PDF_TOOLS, everHadPdf, isPdfCall, runPdfCall } from './pdfCall'
+import { PDF_HINT, PDF_TOOLS, everHadPdf, isPdfCall, runPdfCall } from './pdfCall'
 import { PATCH_TOOLS, filesWriteOn, isPatchCall, runPatchCall } from './patchCall'
 
 /**
@@ -36,7 +36,11 @@ export function systemOf(live: Live, settings: Settings, status: OllamaStatus): 
       live.canPropose,
       live.external.length > 0,
       settings.deepSearch
-    ) + codingNote(live)
+    ) +
+    codingNote(live) +
+    // * It comes with the tool, from the first PDF or photo on: the same moment in which the tool list grows, so the
+    // chat is read again once and not twice.
+    (live.cards?.pdf ? `\n\n${PDF_HINT}` : '')
   )
 }
 

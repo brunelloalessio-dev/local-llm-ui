@@ -1,4 +1,5 @@
 import { parseChart } from '../../../../shared/chart'
+import { blockKind } from '../../../../shared/drawnBlocks'
 import { parseExpenses } from '../../../../shared/expenses'
 import { ChartBlock } from './ChartBlock'
 import { CodeBlock } from './CodeBlock'
@@ -17,7 +18,8 @@ import { RecipeBlock } from './RecipeBlock'
  * @param props.lang the word after the three backticks
  * @returns the drawing, or the code
  */
-export function DrawnBlock({ code, lang }: { code: string; lang?: string }) {
+export function DrawnBlock({ code, lang: written }: { code: string; lang?: string }) {
+  const lang = blockKind(written, code)
   if (lang === 'mermaid') return <MermaidBlock code={code} />
   if (lang === 'qr') return <QrBlock code={code} />
   if (lang === 'ricetta') return <RecipeBlock code={code} />

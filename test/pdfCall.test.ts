@@ -181,3 +181,17 @@ test('the picture of the signature reaches the PDF and never the chat', async ()
   const page = (await PDFDocument.load(readFileSync(target))).getPage(2)
   assert.match(String(page.node.Resources()), /\/XObject <<\s*\/\w/)
 })
+
+test('«foto_in_pdf» takes the photos alone, even with a PDF in the chat', async () => {
+  const context = await chat('p10')
+  Object.assign(context.conversation.messages[0], { images: [DOT] })
+  await runPdfCall(call({ operazione: 'foto_in_pdf' }), context)
+  assert.equal(context.draft.pdf?.operation, 'unisci')
+  assert.deepEqual(
+    context.draft.pdf?.sources.map((source) => source.name),
+    ['foto 1']
+  )
+  const none = await chat('p11')
+  await runPdfCall(call({ operazione: 'foto_in_pdf' }), none)
+  assert.match(said(none.conversation), /nessuna foto/)
+})

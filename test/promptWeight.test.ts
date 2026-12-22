@@ -17,7 +17,7 @@ import { promptWeight } from './promptWeight'
  * ! hints for the calculator, the Calendar, events and reminders. Up on 22/12/2026 for the blocks Fioca draws from
  * ! plain data (a contact to save, a mail to send, a recipe): one line of the instructions each, about a fifth of what a tool would take.
  */
-const CEILING_CHARS = { project: 28_800, work: 28_200 }
+const CEILING_CHARS = { project: 28_900, work: 28_300 }
 
 test('the instructions and the tools stay under their ceiling, which only goes down', () => {
   for (const setup of ['project', 'work'] as const) {

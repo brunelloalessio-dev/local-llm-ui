@@ -49,7 +49,7 @@ export const TOOL_EXAMPLES: Record<string, string> = {
   proponi_modifiche:
     '«Nel file prezzi.js il totale sbaglia: return a - b» → chiama proponi_modifiche con {"modifiche": [{"file": "prezzi.js", "trova": "return a - b", "sostituisci": "return a + b"}]}',
   lavora_pdf:
-    '«Compila il modulo, sono Luca Neri» → chiama lavora_pdf con {"operazione": "compila", "file": ["modulo.pdf"]}, poi con i campi che ti dice. «Tieni solo le prime due pagine e l’ultima di bolletta.pdf» → {"operazione": "estrai", "file": ["bolletta.pdf"], "pagine": "1-2, ultima"}. «Fai un PDF di queste foto» → {"operazione": "unisci"}',
+    '«Compila il modulo, sono Luca Neri» → chiama lavora_pdf con {"operazione": "compila", "file": ["modulo.pdf"]}, poi con i campi che ti dice. «Tieni solo le prime due pagine e l’ultima di bolletta.pdf» → {"operazione": "estrai", "file": ["bolletta.pdf"], "pagine": "1-2, ultima"}. «Fai un PDF di queste foto» → {"operazione": "foto_in_pdf"}',
   delega:
     '«Confronta i piani dati dei quattro operatori» → chiama delega con {"compito": "Confronta prezzi e giga dei piani dati dei quattro principali operatori italiani"}',
   schede_di_studio:

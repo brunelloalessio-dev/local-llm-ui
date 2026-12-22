@@ -1,6 +1,7 @@
 import { memo, useContext, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { openBlocks } from '../../../../shared/drawnBlocks'
 import { DrawnBlock } from './DrawnBlock'
 import { TableBlock } from './TableBlock'
 import { useLanguage } from '../../language'
@@ -139,7 +140,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming }: { te
     }),
     [streaming, labels, cite]
   )
-  const shown = useMathText(text, Boolean(cite))
+  const shown = useMathText(openBlocks(text), Boolean(cite))
   const rehype = [...shown.rehype, ...(streaming ? [wordByWord] : [])]
   return (
     <div
