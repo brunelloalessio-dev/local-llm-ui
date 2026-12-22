@@ -21,7 +21,7 @@ import {
 } from './quickWindow'
 import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/quickShortcut'
 import { longReplyChat, noteWindowReply } from './longReply'
-import { startAddresses } from './openAddress'
+import { asksSmallWindow, startAddresses } from './openAddress'
 import { registerOriginals } from './originals'
 import { registerTalkIpc } from './talkBall'
 import {
@@ -277,8 +277,10 @@ setUpPaths()
 const isOnlyInstance = app.requestSingleInstanceLock()
 if (!isOnlyInstance) app.quit()
 
-app.on('second-instance', () => {
-  if (app.isReady()) showWindow()
+app.on('second-instance', (_event, argv) => {
+  // ! Not for the address of the small window, which on Windows arrives here: the big one would take the focus, and the
+  // ! small one, which goes away when it loses it, was never seen.
+  if (app.isReady() && !asksSmallWindow(argv)) showWindow()
 })
 
 app.whenReady().then(() => {

@@ -39,3 +39,22 @@ test('the small window offers to summarise the copied text', async ({ fioca }) =
     await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), before)
   }
 })
+
+test('the address of the small window opens that one alone, and leaves the big one where it is', async ({ fioca }) => {
+  const { app } = fioca
+  /** Which windows are on the screen. */
+  const shown = () =>
+    app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()
+        .filter((window) => window.isVisible())
+        .map((window) => (window.webContents.getURL().includes('#rapida') ? 'small' : 'big'))
+    )
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].hide())
+  // ! On Windows the address comes through a second launch, which used to bring the big window in front: it took the
+  // ! focus, and the small one put itself away.
+  await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca.exe', 'fioca://rapida'], ''))
+  await expect.poll(shown).toEqual(['small'])
+  // A plain second launch still brings the big one back.
+  await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca.exe'], ''))
+  await expect.poll(shown).toContain('big')
+})

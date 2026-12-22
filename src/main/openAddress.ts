@@ -23,6 +23,14 @@ function handle(address: unknown): void {
   else waiting = String(address)
 }
 
+/**
+ * Whether a second launch is only about the small window.
+ *
+ * @param argv - the arguments of that launch
+ * @returns true when one of them is `fioca://rapida`
+ */
+export const asksSmallWindow = (argv: string[]): boolean => argv.some(isQuickAddress)
+
 // * On the Mac the address arrives as an event, possibly before the app is ready.
 app.on('open-url', (event, address) => {
   event.preventDefault()

@@ -15,6 +15,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **LM Studio e Jan, provati davvero:** Fioca non propone più come modello di chat quello che i due programmi usano solo per cercare, e se il contesto del modello è troppo piccolo dice di alzarlo nel programma giusto.
 - **Tema chiaro:** i diagrammi sono chiari anche loro, con le frecce che si vedono; le diapositive di una presentazione restano bianche come nel file, e «Apri in Mail» si legge anche sul telefono. I numeri dei grafici a barre non sembrano più barrati.
 - **Raccolta:** la stessa tabella della stessa chat non si tiene più due volte.
+- **Windows, finestrella veloce:** aperta dall'indirizzo `fioca://rapida` compariva la finestra grande e la piccola spariva subito. Ora si apre solo la piccola.
 - **VoiceOver sul telefono:** la riga dello stato in fondo al menu dice il suo nome.
 
 ## 2.33.0 — 2026-12-22
