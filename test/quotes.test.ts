@@ -140,3 +140,23 @@ test('a firm is not said to be wrong when its VAT cannot be worked out', () => {
     [false, false, true]
   )
 })
+
+test('prices written under the name of their firm are read as well', () => {
+  // As gemma4 wrote them on 22/12/2026: without the list, the person saw the JSON.
+  const quotes = parseQuotes(
+    JSON.stringify({
+      ditte: [{ nome: 'Edil Rossi' }, { nome: 'Neri Impianti' }],
+      voci: [
+        { voce: 'Demolizioni', 'Edil Rossi': '1.050,00', 'Neri Impianti': '900,00' },
+        { voce: 'Box doccia', importi: { 'edil rossi': null, 'Neri Impianti': '420,00' } }
+      ]
+    })
+  )
+  assert.deepEqual(
+    quotes?.items.map(({ cents }) => cents),
+    [
+      [105000, 90000],
+      [null, 42000]
+    ]
+  )
+})

@@ -91,6 +91,19 @@ function firmOf(raw: unknown, prices: (number | null)[]): QuoteFirm | null {
 }
 
 /**
+ * The prices of an item written under the name of each firm, and not in a list. ! gemma4 does it now and then.
+ *
+ * @param item - the item, whose prices are in it or in its `importi`
+ * @param names - the firms, in order
+ * @returns a price for each firm, undefined where there is none
+ */
+function pricesByName(item: Record<string, unknown>, names: string[]): unknown[] {
+  const under = Object.entries(isObject(item.importi) ? item.importi : item)
+  const plain = (name: string) => oneLine(name, QUOTE_TEXT_MAX).toLowerCase()
+  return names.map((name) => under.find(([key]) => name && plain(key) === plain(name))?.[1])
+}
+
+/**
  * Reads a «preventivi» block.
  *
  * @param source - the JSON the model wrote: `ditte` with `nome`, `iva`, `aliquota`, `totale`, and `voci` with `voce`
@@ -107,10 +120,11 @@ export function parseQuotes(source: string): Quotes | null {
   if (!isObject(parsed) || !Array.isArray(parsed.ditte) || !Array.isArray(parsed.voci)) return null
   const count = parsed.ditte.length
   if (count < 2 || count > QUOTE_FIRMS_MAX) return null
+  const names = parsed.ditte.map((firm) => (isObject(firm) ? oneLine(firm.nome, QUOTE_TEXT_MAX) : ''))
   const items = parsed.voci.slice(0, QUOTE_ITEMS_MAX).flatMap((item): QuoteItem[] => {
     if (!isObject(item)) return []
     const name = oneLine(item.voce, QUOTE_TEXT_MAX)
-    const prices = Array.isArray(item.importi) ? item.importi : []
+    const prices = Array.isArray(item.importi) ? item.importi : pricesByName(item, names)
     const less = DISCOUNT.test(name)
     const cents = Array.from({ length: count }, (_, index) => {
       const price = centsOf(prices[index])
