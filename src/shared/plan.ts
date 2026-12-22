@@ -11,6 +11,8 @@ export type ReplyPlan = {
   done: number
   /** Only for a plan written before starting: waiting for a yes, given it, or not wanted. */
   state?: 'proposed' | 'accepted' | 'dropped'
+  /** The steps are those of a procedure of the person: the model ticks them and does not write its own. */
+  fromProcedure?: true
 }
 
 /**
@@ -49,7 +51,11 @@ export function cleanPlan(value: unknown): ReplyPlan | undefined {
   if (!isObject(value)) return undefined
   const steps = planSteps(value.steps)
   if (!steps) return undefined
-  const plan = { steps, done: doneCount(value.done, steps.length) }
+  const plan: ReplyPlan = {
+    steps,
+    done: doneCount(value.done, steps.length),
+    ...(value.fromProcedure === true ? { fromProcedure: true } : {})
+  }
   // A plan coming from outside can no longer be started.
   return value.state ? { ...plan, state: 'dropped' } : plan
 }

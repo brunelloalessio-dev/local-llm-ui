@@ -87,3 +87,13 @@ test('the kind of the request the last answer replied to', () => {
   assert.equal(lastRequestKind(messages, { coding: false, web: false }), 'photo')
   assert.equal(lastRequestKind([{ role: 'user', content: 'ciao' }], { coding: false, web: false }), null)
 })
+
+test('a missing model is recognised whichever quotes were in use when the error was written', () => {
+  for (const [open, close] of ['«»', '“”', '""']) {
+    const line = TESTI.en.errors
+      .modelNotInstalled('gemma4')
+      .replace(/[«“"]/, open)
+      .replace(/[»”"](?!.*[»”"])/, close)
+    assert.equal(errorKind(line), 'model')
+  }
+})

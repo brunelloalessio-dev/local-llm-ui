@@ -1,6 +1,7 @@
 import type { Expenses, ExpenseRow } from '../expenses'
 import { SHEET_NAME_MAX } from '../limits'
 import { dateSerial } from '../sheetValue'
+import { cellDate } from '../tableSort'
 import { AMOUNT_STYLE, DATE_STYLE, letter, textCell, workbookBytes } from './workbook'
 
 /** The characters a sheet name may not hold. */
@@ -33,11 +34,17 @@ export function sheetName(wanted: string, taken: string[]): string {
 /** A cell with an amount in euros, shown with two decimals (built-in format 4). */
 const amountCell = (at: string, cents: number): string => `<c r="${at}" s="${AMOUNT_STYLE}"><v>${cents / 100}</v></c>`
 
-/** A cell with the day of an expense: a real date when it is written as one, so the rows can be sorted by it. */
+/** The first year whose days a spreadsheet can hold. */
+const FIRST_YEAR = 1900
+
+/**
+ * A cell with the day of an expense: a real date when it is one, so the rows can be sorted by it. ! The model writes
+ * it: a day that does not exist («2026-02-30», «0000-00-00») stays as written.
+ */
 function dayCell(at: string, day: string): string {
-  const [, year, month, date] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) ?? []
-  if (!year) return textCell(at, day)
-  return `<c r="${at}" s="${DATE_STYLE}"><v>${dateSerial(Number(year), Number(month), Number(date))}</v></c>`
+  const [, year, month, date] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(day) ?? []).map(Number)
+  if (cellDate(day) === null || !(year >= FIRST_YEAR)) return textCell(at, day)
+  return `<c r="${at}" s="${DATE_STYLE}"><v>${dateSerial(year, month, date)}</v></c>`
 }
 
 /**

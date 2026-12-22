@@ -2,6 +2,7 @@ import { refusesCalculator } from '../shared/calculator'
 import { turnText } from '../shared/context'
 import { parseExtraHeaders } from '../shared/extraHeaders'
 import { modelNames } from '../shared/localServers'
+import { externalService, isHomeAddress } from '../shared/modelLocation'
 import type { OllamaMessage, OllamaStatus, OllamaToolCall, Settings } from '../shared/types'
 import type { StreamHandlers, StreamResult, ToolDef } from './ollama'
 import { computerTexts } from './language'
@@ -46,14 +47,21 @@ function requestHeaders(settings: Pick<Settings, 'apiKey' | 'extraHeaders'>): Re
   return { ...headers, ...extra }
 }
 
+/** Whether the server is this computer or another one at home, such as LM Studio or Jan. */
+function isHere(settings: Settings): boolean {
+  const service = externalService(settings, '')
+  return service === null || isHomeAddress(service)
+}
+
 /**
  * Turns a server error into words.
  *
  * @param status - HTTP status, 0 if unreachable
  * @param body - the error text
+ * @param here - the server runs at home, where its settings can be changed
  * @returns the message to show
  */
-function explainError(status: number, body: string): string {
+function explainError(status: number, body: string, here: boolean): string {
   const text = body.replace(/\s+/g, ' ').trim().slice(0, 400)
   if (status === 401 || status === 403) return computerTexts().errors.badKey
   if (status === 404) return computerTexts().errors.badPath
@@ -61,7 +69,7 @@ function explainError(status: number, body: string): string {
     return computerTexts().errors.noServer
   }
   // Jan starts its models with 8,192, less than Fioca's instructions and tools with an answer after them.
-  if (/context.{0,20}(size|length|window)|exceed.{0,30}context|n_ctx/i.test(text))
+  if (here && /context.{0,20}(size|length|window)|exceed.{0,30}context|n_ctx/i.test(text))
     return computerTexts().errors.serverContext
   if (/abort|timeout/i.test(text)) return computerTexts().errors.serverTimeout
   return computerTexts().errors.serverAnswered(status, text)
@@ -256,13 +264,19 @@ export async function openAiStatus(settings: Settings): Promise<OllamaStatus> {
         models: [],
         loaded: [],
         gestisceMemoria: false,
-        error: explainError(response.status, text)
+        error: explainError(response.status, text, isHere(settings))
       }
     }
     return { online: true, models: modelNames(await response.json()), loaded: [], gestisceMemoria: false }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    return { online: false, models: [], loaded: [], gestisceMemoria: false, error: explainError(0, message) }
+    return {
+      online: false,
+      models: [],
+      loaded: [],
+      gestisceMemoria: false,
+      error: explainError(0, message, isHere(settings))
+    }
   }
 }
 
@@ -335,7 +349,7 @@ async function postCompletion(
     } catch (error) {
       if (handlers.signal.aborted) throw error
       const message = error instanceof Error ? error.message : String(error)
-      throw new Error(explainError(0, message))
+      throw new Error(explainError(0, message, isHere(settings)))
     }
   }
 
@@ -346,12 +360,12 @@ async function postCompletion(
     response = await send()
     refusal = response.ok ? '' : await response.text().catch(() => '')
   }
-  if (!response.ok || !response.body) throw new Error(explainError(response.status, refusal))
+  if (!response.ok || !response.body) throw new Error(explainError(response.status, refusal, isHere(settings)))
   return response.body
 }
 
 /** Text and tool calls gathered while a completion is read. */
-type StreamGather = { content: string; thinking: string; calls: AccCall[]; finished: boolean }
+type StreamGather = { content: string; thinking: string; calls: AccCall[]; finished: boolean; here: boolean }
 
 /**
  * Handles one server-sent event line (`data: …`).
@@ -388,7 +402,7 @@ function consumeEvent(line: string, gathered: StreamGather, handlers: StreamHand
   }
   if (obj.error) {
     const message = typeof obj.error === 'string' ? obj.error : obj.error.message || ''
-    throw new Error(explainError(500, message))
+    throw new Error(explainError(500, message, gathered.here))
   }
   const delta = obj.choices?.[0]?.delta
   if (!delta) return
@@ -409,14 +423,19 @@ function consumeEvent(line: string, gathered: StreamGather, handlers: StreamHand
  *
  * @param body - the response body
  * @param handlers - receive the text as it arrives
+ * @param here - the server runs at home (`isHere`)
  * @returns the whole answer with any tool calls
  * @throws a readable error from an event
  */
-async function readEvents(body: ReadableStream<Uint8Array>, handlers: StreamHandlers): Promise<StreamResult> {
+async function readEvents(
+  body: ReadableStream<Uint8Array>,
+  handlers: StreamHandlers,
+  here: boolean
+): Promise<StreamResult> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  const gathered: StreamGather = { content: '', thinking: '', calls: [], finished: false }
+  const gathered: StreamGather = { content: '', thinking: '', calls: [], finished: false, here }
 
   while (!gathered.finished) {
     const { value, done } = await reader.read()
@@ -463,5 +482,5 @@ export async function streamOpenAi(
   }
   if (tools?.length) body.tools = tools
   const stream = await postCompletion(root, settings, body, tools, handlers)
-  return readEvents(stream, handlers)
+  return readEvents(stream, handlers, isHere(settings))
 }

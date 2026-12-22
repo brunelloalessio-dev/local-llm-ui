@@ -10,7 +10,8 @@ import {
   type PdfOpened
 } from '../../shared/pdfCard'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
-import { isText } from '../../shared/validate'
+import { fold } from '../../shared/memorySearch'
+import { isText, oneLine } from '../../shared/validate'
 import type { ToolDef } from '../ollama'
 import { readOriginal, readPhoto } from '../originals'
 import { inspectInThread } from '../pdfRunner'
@@ -102,6 +103,10 @@ function photosIn(conversation: Conversation): Attached[] {
 export const everHadPdf = (conversation: Conversation): boolean =>
   pdfsOf(conversation).length > 0 || photosIn(conversation).length > 0
 
+/** Whether the files the model wrote hold this photo. @param asked - not trusted @param name - «foto 1» */
+const namesPhoto = (asked: unknown, name: string): boolean =>
+  (Array.isArray(asked) ? asked : [asked]).some((item) => fold(oneLine(item, 200)) === name)
+
 /** What to tell the model when a PDF does not open. */
 const CLOSED: Record<string, string> = {
   password: 'è protetto da password: dillo all’utente, che può salvarne una copia senza password.',
@@ -129,7 +134,14 @@ export async function runPdfCall(
   // Page numbers asked for photos and nothing else: the photos become the PDF, and the numbers are on.
   const numbered = args.operazione === 'numera' && !pdfsOf(conversation).length
   const photosOnly = numbered || args.operazione === PHOTOS_ONLY
-  const request = pdfRequest(photosOnly ? { ...args, operazione: 'unisci', ...(numbered ? { file: [] } : {}) } : args)
+  const photos = photosIn(conversation)
+  /** Those of the latest message, and the earlier ones the model names: it often writes only the first. */
+  const wanted = photos.filter((photo) => photo.photo === 'latest' || namesPhoto(args.file, photo.name))
+  const request = pdfRequest(
+    photosOnly
+      ? { ...args, operazione: 'unisci', ...(numbered ? { file: wanted.map((photo) => photo.name) } : {}) }
+      : args
+  )
   if (draft.pdf) return done('In questa risposta c’è già una scheda PDF: ne propone una alla volta. Dillo all’utente.')
   if ('error' in request) return done(`Non riuscito: ${request.error}`)
   const found: (Attached & { bytes: Uint8Array })[] = []
@@ -137,7 +149,7 @@ export async function runPdfCall(
     const bytes = await readOriginal(conversation.id, pdf.messageId, pdf.index, conversation)
     if (bytes) found.push({ ...pdf, bytes })
   }
-  for (const photo of photosIn(conversation)) {
+  for (const photo of photos) {
     const bytes = readPhoto(conversation.id, photo.messageId, photo.index, conversation)
     if (bytes) found.push({ ...photo, bytes })
   }

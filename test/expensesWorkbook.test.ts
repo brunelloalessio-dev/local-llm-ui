@@ -57,12 +57,15 @@ test('sheet names are safe: no forbidden characters, at most 31 long, never repe
 test('the day of an expense is a date, and one not written as a day stays text', () => {
   const rows = [
     { data: '2026-03-04', voce: 'Visita', importo: 10, categoria: 'Salute' },
-    { data: 'marzo', voce: 'Farmaci', importo: 5, categoria: 'Salute' }
+    { data: '2026-02-30', voce: 'Farmaci', importo: 5, categoria: 'Salute' },
+    { data: '0000-00-00', voce: 'Analisi', importo: 5, categoria: 'Salute' }
   ]
   const read = parseExpenses(JSON.stringify({ righe: rows }))!
   const sheet = XLSX.read(expensesWorkbook(read), { type: 'array', cellNF: true }).Sheets.Tutte
   assert.equal(sheet.A2.t, 'n')
   assert.equal(sheet.A2.v, 46085)
   assert.equal(sheet.A2.z, 'dd/mm/yyyy')
+  // A day that does not exist is not moved to the next one.
   assert.notEqual(sheet.A3?.t, 'n')
+  assert.notEqual(sheet.A4?.t, 'n')
 })

@@ -69,10 +69,10 @@ export function errorKind(error: string): ErrorKind {
  */
 function modelLine(text: string, language: (typeof LINGUE)[number]): boolean {
   const errors = TESTI[language].errors
-  // The part before the name of the model, up to its opening quote, whichever the language uses.
-  const start = (line: string) => line.slice(0, line.search(/[«“"]/) + 1)
+  // The part before the opening quote of the name: the quotes of a language may change, and old chats keep theirs.
+  const start = (line: string) => line.slice(0, Math.max(0, line.search(/[«“"]/))).trimEnd()
   return [errors.modelNotInstalled('x'), errors.modelNotOnServer('x')].some(
-    (line) => start(line).length > 1 && text.startsWith(start(line))
+    (line) => start(line).length > 1 && text.startsWith(start(line)) && /^\s*[«“"]/.test(text.slice(start(line).length))
   )
 }
 

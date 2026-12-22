@@ -86,7 +86,7 @@ export function runProcedureCall(
     emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
     const steps = procedureSteps(procedure.testo)
     if (steps && !draft.plan) {
-      draft.plan = { steps, done: 0 }
+      draft.plan = { steps, done: 0, fromProcedure: true }
       emit({ type: 'plan', conversationId: conversation.id, messageId: draft.id, plan: draft.plan })
       answer += '\n\nI passi sono già il piano che l’utente vede: spuntali con passo_fatto mentre procedi.'
     }

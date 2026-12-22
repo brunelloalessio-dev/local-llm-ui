@@ -2,7 +2,6 @@
 // They only draw a list above the answer: nothing is run and nothing is asked.
 import { LINGUE, TESTI } from '../../shared/lingue/index'
 import { PLAN_FIRST_NOTE, PLAN_RUN_NOTE, PROCEDURE_PLAN_NOTE, planResumeNote } from '../prompts'
-import { PROCEDURE_TOOL } from '../../shared/procedureChoice'
 import { procedureSteps } from '../../shared/procedureSteps'
 import { getPrompts } from '../store'
 import { doneCount, planSteps, type ReplyPlan } from '../../shared/plan'
@@ -53,18 +52,6 @@ export const isPlanCall = (call: OllamaToolCall): boolean =>
   call.function.name === PLAN_TOOL || call.function.name === STEP_TOOL
 
 /**
- * Whether the plan shown is that of a procedure, chosen by the person or opened by the model.
- * ! Its steps are the person's own words: gemma4 rewrites them shorter, and a step was lost (22/12/2026).
- *
- * @param conversation - the chat
- * @param draft - the answer being written
- * @returns true when the model must not write the plan again
- */
-const followsProcedure = (conversation: Conversation, draft: UiMessage): boolean =>
-  Boolean(draft.traces?.some((trace) => trace.name === PROCEDURE_TOOL)) ||
-  Boolean([...conversation.messages].reverse().find((message) => message.role === 'user')?.procedure)
-
-/**
  * Writes or ticks the plan of the answer being written, and tells the screen.
  *
  * @param call - one of the two plan tools
@@ -79,14 +66,15 @@ export function runPlanCall(
   const args = call.function.arguments || {}
   let plan: ReplyPlan | undefined = draft.plan
   let answer = 'Non c’è ancora un piano.'
-  if (call.function.name === PLAN_TOOL && plan && followsProcedure(conversation, draft)) {
+  if (call.function.name === PLAN_TOOL && plan?.fromProcedure) {
+    // ! The steps are the person's own words: gemma4 rewrites them shorter, and one was lost (22/12/2026).
     answer = 'I passi della procedura sono già il piano: segui quelli e spuntali con passo_fatto.'
   } else if (call.function.name === PLAN_TOOL) {
     const steps = planSteps(args.passi)
     if (steps) plan = { steps, done: doneCount(draft.plan?.done, steps.length) }
     answer = steps ? 'Piano mostrato. Vai avanti con il primo passo.' : 'Un piano serve solo con almeno due passi.'
   } else if (plan) {
-    plan = { steps: plan.steps, done: Math.max(plan.done, doneCount(args.numero, plan.steps.length)) }
+    plan = { ...plan, done: Math.max(plan.done, doneCount(args.numero, plan.steps.length)) }
     answer = 'Passo spuntato. Vai avanti.'
   }
   if (plan && plan !== draft.plan) {
@@ -96,6 +84,9 @@ export function runPlanCall(
   conversation.transcript.push({ role: 'tool', tool_name: call.function.name, content: answer })
   return true
 }
+
+/** A plan taken up in another answer: without the yes it waited for, and still a procedure's when it was. */
+const kept = ({ state: _state, ...plan }: ReplyPlan): ReplyPlan => plan
 
 /**
  * What a reply does about the plan: write it and wait (`ask`), carry out the one just accepted
@@ -122,19 +113,19 @@ function planStage(
   const previous = before.reverse().find((item) => item.role === 'assistant')
   const go = LINGUE.some((language) => text.trim() === TESTI[language].chat.planGo)
   if (go && previous?.plan?.state === 'accepted') {
-    draft.plan = { steps: previous.plan.steps, done: 0 }
+    draft.plan = { ...kept(previous.plan), done: 0 }
     return 'run'
   }
   const carryOn = LINGUE.some((language) => text.trim() === TESTI[language].chat.carryOn)
   const unfinished = previous?.plan
   if (carryOn && previous?.paused && unfinished && (!unfinished.state || unfinished.state === 'accepted')) {
-    draft.plan = { steps: unfinished.steps, done: unfinished.done }
+    draft.plan = kept(unfinished)
     return 'resume'
   }
   if (planFirst) return 'ask'
   // The procedure already says the steps: the screen shows them without asking the model to write them.
   if (steps) {
-    draft.plan = { steps, done: 0 }
+    draft.plan = { steps, done: 0, fromProcedure: true }
     return 'procedure'
   }
   return null

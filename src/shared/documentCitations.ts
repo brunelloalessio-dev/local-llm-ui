@@ -95,6 +95,20 @@ const FIGURE_WEIGHT = 3
 const NAME_WEIGHT = 8
 
 /**
+ * Whether a text names a file, as a whole word. ! A name of one or two characters («1.pdf») is in any amount.
+ *
+ * @param text - the text, folded
+ * @param name - the name of the file, folded, without its ending
+ */
+const names = (text: string, name: string): boolean =>
+  name.length > 2 &&
+  text
+    .split(name)
+    .some(
+      (before, at, all) => at < all.length - 1 && !/[\p{L}\p{N}]$/u.test(before) && !/^[\p{L}\p{N}]/u.test(all[at + 1])
+    )
+
+/**
  * Which of the attached PDFs a «[pagina N]» of an answer comes from: the one whose page N shares the most words and
  * figures with the lines that cite it, or whose name is written there. The marks do not say the document.
  *
@@ -112,7 +126,7 @@ export function pdfAtPage(pdfs: { name: string; text: string }[], page: number, 
     const text = textPages(pdf.text).find((item) => item.page === page)?.text
     if (text === undefined) return -1
     const held = new Set(fold(text).match(/\p{L}{4,}|\d[\d.,]*\d|\d/gu) ?? [])
-    const named = cited.includes(fold(pdf.name).replace(/\.pdf$/, '')) ? NAME_WEIGHT : 0
+    const named = names(cited, fold(pdf.name).replace(/\.pdf$/, '')) ? NAME_WEIGHT : 0
     return [...words].reduce((sum, word) => sum + (held.has(word) ? (/^\d/.test(word) ? FIGURE_WEIGHT : 1) : 0), named)
   })
   return scores.indexOf(Math.max(...scores))

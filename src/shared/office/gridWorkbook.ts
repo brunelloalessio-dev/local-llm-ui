@@ -29,10 +29,10 @@ function storedFormula(raw: string): string | null {
  *
  * @param grid - the whole sheet
  * @param written - the formula as the file stores it
- * @returns true when one of its cells is a percentage
+ * @returns true when one of its cells is a percentage, `$B$1` included
  */
 const readsPercent = (grid: string[][], written: string): boolean =>
-  [...written.replace(/"[^"]*"/g, '').matchAll(/\b([A-Z]{1,3})(\d+)\b/gi)].some(([, column, row]) =>
+  [...written.replace(/"[^"]*"/g, '').matchAll(/(?<![\w$])\$?([A-Z]{1,3})\$?(\d+)\b/gi)].some(([, column, row]) =>
     isPercent(grid[Number(row) - 1]?.[columnIndex(column)] ?? '')
   )
 
@@ -68,6 +68,8 @@ function cellXml(grid: string[][], row: number, column: number): string {
   return `<c r="${at}"${style ? ` s="${style}"` : ''}><v>${value.number}</v></c>`
 }
 
+/** The characters of a day: 25/12/2026. */
+const DAY_CHARS = 10
 /** The narrowest and widest a column is made, in characters. */
 const COLUMN_CHARS = { least: 9, most: 40 }
 
@@ -86,7 +88,16 @@ function columnsXml(grid: string[][]): string {
         if (!raw.startsWith('=')) return raw.length
         const result = cellResult(grid, row, column)
         if ('text' in result) return result.text.length
-        return 'number' in result ? (result.date ? 10 : String(result.number).length) : 0
+        if (!('number' in result)) return 0
+        if (result.date) return DAY_CHARS
+        // With two decimals and the thousands apart, as `AMOUNT_STYLE` shows it.
+        const amount = readsPercent(grid, storedFormula(raw) ?? '')
+        return amount
+          ? result.number.toLocaleString('it-IT', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }).length
+          : String(result.number).length
       })
     )
     return Math.min(COLUMN_CHARS.most, Math.max(COLUMN_CHARS.least, longest + 2))

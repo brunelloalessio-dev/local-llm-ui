@@ -69,3 +69,17 @@ test('a column is wide enough for the days and the texts in it', () => {
   assert.ok(columns[1].width! >= 38 && columns[1].width! <= 40)
   assert.ok(columns[2].width! >= 9)
 })
+
+test('a share locked with dollars, and wide amounts, are written right too', () => {
+  const grid = [
+    ['IVA', '22%'],
+    ['5000000', '=A2*$B$1'],
+    ['100', '=A3*B$1']
+  ]
+  const sheet = XLSX.read(gridWorkbook('Iva', grid), { type: 'array', cellNF: true, cellStyles: true }).Sheets.Iva
+  assert.equal(sheet.B2.v, 1100000)
+  assert.equal(sheet.B2.z, '#,##0.00')
+  assert.equal(sheet.B3.z, '#,##0.00')
+  // «1.100.000,00» is twelve characters.
+  assert.ok(sheet['!cols']![1].width! >= 13)
+})

@@ -68,3 +68,41 @@ test('with more PDFs the one whose page says what the answer says is opened', ()
   assert.equal(pdfAtPage([{ name: 'a.pdf', text: '[pagina 1]\nfranchigia furto 250' }, lighthouse], 2, answer), 1)
   assert.equal(pdfAtPage([lighthouse], 9, answer), 0)
 })
+
+test('the name of a PDF counts only as a whole word', () => {
+  const text = '[pagina 2]\nFranchigia 250 euro'
+  const other = '[pagina 2]\nNiente di simile'
+  assert.equal(
+    pdfAtPage(
+      [
+        { name: '1.pdf', text: other },
+        { name: 'polizza.pdf', text }
+      ],
+      2,
+      'Sono 210 euro di franchigia [pagina 2]'
+    ),
+    1
+  )
+  assert.equal(
+    pdfAtPage(
+      [
+        { name: 'fran.pdf', text: other },
+        { name: 'b.pdf', text }
+      ],
+      2,
+      'La franchigia è 250 [pagina 2]'
+    ),
+    1
+  )
+  assert.equal(
+    pdfAtPage(
+      [
+        { name: 'altro.pdf', text },
+        { name: 'casa.pdf', text }
+      ],
+      2,
+      'Franchigia 250, in casa.pdf [pagina 2]'
+    ),
+    1
+  )
+})

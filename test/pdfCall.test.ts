@@ -211,3 +211,16 @@ test('page numbers asked for photos alone make the PDF of all of them, with the 
     ['contratto.pdf']
   )
 })
+
+test('an earlier photo the model names goes in the numbered PDF with the latest ones', async () => {
+  const context = await chat('p14')
+  const [first, answer] = context.conversation.messages
+  Object.assign(first, { documenti: undefined, images: [DOT] })
+  const later = { id: 'p14-v', role: 'user', content: 'numera', images: [DOT] } as UiMessage
+  context.conversation.messages = [first, later, answer]
+  await runPdfCall(call({ operazione: 'numera', file: ['Foto 1', 'foto 2'] }), context)
+  assert.deepEqual(
+    context.draft.pdf?.sources.map((source) => source.name),
+    ['foto 1', 'foto 2']
+  )
+})
