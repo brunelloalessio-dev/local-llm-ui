@@ -30,7 +30,7 @@ You need a Mac with Apple Silicon (M1 or later) and macOS 14 or newer. To see wh
 
    <!-- ![Privacy & Security: the Open Anyway button](../immagini/installazione/mac-2-privacy-en.png) -->
 
-5. Confirm with **Open Anyway** and, if asked, with your Mac password or Touch ID. *What you should see:* Fioca opening, with its first question, **Chi può entrare?** (Who can get in?).
+5. Confirm with **Open Anyway** and, if asked, with your Mac password or Touch ID. *What you should see:* Fioca opening, with its first screen, **Why Fioca**.
 
    <!-- ![The confirmation: Open Anyway](../immagini/installazione/mac-3-confirm.png) -->
 
@@ -60,28 +60,28 @@ You need Windows 10 (22H2) or 11, 64-bit. Button names may differ a little betwe
 
    <!-- ![The Run anyway button](../immagini/installazione/windows-3-run.png) -->
 
-4. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu. *What you should see:* the Fioca window with its first question, **Chi può entrare?** (Who can get in?).
+4. Fioca installs itself, for your user only, and opens. You will then find it in the Start menu. *What you should see:* the Fioca window with its first screen, **Why Fioca**.
 5. If Windows asks to allow network access, choose **private networks**. You only need this to use Fioca from your phone.
 
 On some Windows 11 PCs it is **Smart App Control** that stops it: there is no button to continue and no exceptions. To install Fioca you would have to turn it off entirely, in **Windows Security › App & browser control**, which leaves the PC less protected against other programs too. It is your call; if in doubt, leave it on.
 
-**Closing the window does not switch Fioca off:** it stays in the notification area, near the clock, so that your phone keeps working. To switch it off: right-click the icon › **Esci** (Quit).
+**Closing the window does not switch Fioca off:** it stays in the notification area, near the clock, so that your phone keeps working. To switch it off: right-click the icon › **Quit**.
 
 The menu bar at the top is hidden: press **Alt** to show it.
 
 ## The setup checklist
 
-The first time, Fioca asks two questions, who can get in and how long chats are kept, with one answer already selected. Then a list called **Prepariamo Fioca** (Let's set up Fioca) opens. Each line says whether it is fine and, if not, has a button to fix it.
+The first time, Fioca explains its name and asks two questions, how long chats are kept and who can get in, with one answer already selected. Then a list called **Let’s set up Fioca** opens. Each line says whether it is fine and, if not, has a button to fix it.
 
-1. **Ollama.** **Scarica Ollama** (Download Ollama) opens its website: install it and open it (if it is installed but closed, the button is **Apri Ollama**, Open Ollama, and it opens it for you). The line updates by itself and says «Ollama è acceso» (Ollama is on).
-2. **Model.** Fioca looks at how much memory your computer has and recommends one. **Scarica** (Download) downloads it, with a progress bar: it is several GB. When it finishes the line says «Modello pronto» (Model ready). If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
-3. **Test answer.** **Prova** (Try) sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded. When it works, «Prova riuscita» (Test passed) appears.
-4. **Web search** (optional). If Python is missing, **Scarica Python** (Download Python) opens [python.org](https://www.python.org/downloads/): install it and press **Ricontrolla** (Check again). Then **Prepara** (Prepare) downloads the rest into a separate folder. When done the line says «Ricerca web pronta» (Web search ready).
-5. **Phone** (optional). **Collega** (Connect) shows who is allowed in, the steps for iPhone and Android, and a **Mostra il QR** (Show the QR code) button, so you do not have to type the address. When a phone connects, the line says «Un dispositivo si è collegato» (A device has connected).
+1. **Ollama.** **Download Ollama** opens its website: install it and open it (if it is installed but closed, the button is **Open Ollama**, Open Ollama, and it opens it for you). The line updates by itself and says «Ollama è acceso» (Ollama is on).
+2. **Model.** Fioca looks at how much memory your computer has and recommends one. **Download** downloads it, with a progress bar: it is several GB. When it finishes the line says «Modello pronto» (Model ready). If there is not enough room on the disk it stops and says how much to free. If you already have other models, you can use those.
+3. **Test answer.** **Try** sends a question and tells you how many seconds the answer took. The first time, the model has to be loaded. When it works, «Prova riuscita» (Test passed) appears.
+4. **Web search** (optional). If Python is missing, **Download Python** opens [python.org](https://www.python.org/downloads/): install it and press **Check again**. Then **Set up** downloads the rest into a separate folder. When done the line says «Ricerca web pronta» (Web search ready).
+5. **Phone** (optional). **Connect** shows who is allowed in, the steps for iPhone and Android, and a **Show the QR code** button, so you do not have to type the address. When a phone connects, the line says «Un dispositivo si è collegato» (A device has connected).
 
-While the model downloads, **Guarda un esempio** (See an example) opens a pretend chat: four questions with ready-made answers, a chart, a table to open as a sheet, a formula and a QR code, all to be touched. It uses no model and saves nothing; **Chiudi** (Close) goes back to the list. The same button is in a new chat, on the phone too, as long as no model can answer.
+While the model downloads, **See an example** opens a pretend chat: four questions with ready-made answers, a chart, a table to open as a sheet, a formula and a QR code, all to be touched. It uses no model and saves nothing; **Close** goes back to the list. The same button is in a new chat, on the phone too, as long as no model can answer.
 
-**Comincia a scrivere** (Start writing) closes the list. You can open it again from **Impostazioni** (Settings) › **Controlla che sia tutto a posto** (Check that everything is fine). Downloading and installing can only be done on the computer, not from the phone.
+**Start writing** closes the list. You can open it again from **Settings** › **Check that everything works**. Downloading and installing can only be done on the computer, not from the phone.
 
 ## By hand
 
@@ -100,7 +100,7 @@ Ollama is the program that runs the model.
    ollama pull gemma4:12b-it-qat
    ```
 
-5. In Fioca, pick it in the model menu under the message box (it also becomes the model for new chats), or write its name in **Impostazioni** (Settings) › **Modello delle chat nuove** (Model for new chats). In **Memoria della chat** (Chat memory) put the number given in [which model](models.md).
+5. In Fioca, pick it in the model menu under the message box (it also becomes the model for new chats), or write its name in **Settings** › **Model for new chats**. In **Chat memory** put the number given in [which model](models.md).
 
 The dot at the bottom left tells you whether Ollama is answering.
 
@@ -132,14 +132,14 @@ py -m venv "$env:LOCALAPPDATA\Lume\python"
 & "$env:LOCALAPPDATA\Lume\python\Scripts\python.exe" -m pip install "ddgs>=9.16.0"
 ```
 
-In both cases Fioca looks for Python exactly there: there is nothing to type in the settings. If you put it somewhere else, point to it in **Impostazioni** (Settings) › **Python per la ricerca web** (Python for web search).
+In both cases Fioca looks for Python exactly there: there is nothing to type in the settings. If you put it somewhere else, point to it in **Settings** › **Python for web search**.
 
 ## Check that it works
 
 1. The dot at the bottom left is green or yellow: Ollama is answering. Yellow means the model is not loaded in memory yet.
 2. Switch **Web** off and write «Ciao, chi sei?» (Hello, who are you?). The first answer can take a minute while the model loads.
 3. Switch **Web** on and ask «Che notizie ci sono oggi?» (What's in the news today?). While it works you see what it searches for and which sites it reads; the sources are under the answer.
-4. From your phone: follow [From other devices](guide.md#from-other-devices).
+4. From your phone: follow [From the phone](guide/phone.md).
 
 If a step fails: [Common problems](guide.md#common-problems).
 

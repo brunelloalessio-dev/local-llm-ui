@@ -30,7 +30,7 @@ Ogni strumento si aggiunge alle istruzioni, che il modello rilegge prima di ogni
 
 - Una riga di attività mentre lavora (`emit({ type: 'activity', … })`) e un passo nel registro (`ToolTrace`, `src/shared/messageTypes.ts`) che dice cosa è entrato e cosa è uscito.
 - Testi nuovi in `src/shared/lingue/it/` **e** `en/`, presi con `computerTexts()` nel momento in cui servono.
-- Una riga nel `CHANGELOG.md` sotto «Non ancora uscito», e in `docs/guida.md` (con `docs/en/guide.md`) se è una funzione che si usa.
+- Una riga nel `CHANGELOG.md` sotto «Non ancora uscito», e nella sua pagina di `docs/guida/` (con `docs/en/guide/`) se è una funzione che si usa.
 
 ## 4. Esempio e prova
 

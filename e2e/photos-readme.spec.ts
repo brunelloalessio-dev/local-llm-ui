@@ -1,6 +1,7 @@
-// The two pictures of the README, always the same way: `README_FOTO=<folder> npx playwright test photos-readme`.
+// The three pictures of the README, always the same way: `README_FOTO=<folder> npx playwright test photos-readme`.
 // Made-up chats and a fake model with the name of a real one. On a Mac with a Retina screen they come out twice as
-// large: `sips -z 1041 1499 fioca-computer.png` and `sips -z 1098 507 fioca-telefono.png` bring them to size.
+// large: `sips -z 1041 1499 fioca-computer.png` and `sips -z 1098 507 fioca-telefono.png` bring them to size
+// (`fioca-schede.png` like the first).
 import { devices, webkit } from '@playwright/test'
 import { APPEARANCE_KEY } from '../src/shared/appearance'
 import { expect, skipNews, test } from './app'
@@ -23,6 +24,14 @@ const LIGHTHOUSE = [
   )
 ]
 
+const EXPENSES = [
+  ...turn(
+    'spent',
+    'Quanto ho speso questo mese? Fammi anche un grafico.',
+    'A dicembre hai speso **611,90 €**, 48 € meno di novembre.\n\n| Voce | Dicembre | Novembre |\n| --- | --- | --- |\n| Spesa | 342,50 € | 361,20 € |\n| Luce e gas | 118,40 € | 121,70 € |\n| Benzina | 96,00 € | 110,00 € |\n| Farmacia | 55,00 € | 67,00 € |\n\n```grafico\n{"tipo":"barre","titolo":"Dicembre","dati":[{"nome":"Spesa","valore":342.5},{"nome":"Luce e gas","valore":118.4},{"nome":"Benzina","valore":96},{"nome":"Farmacia","valore":55}]}\n```'
+  )
+]
+
 test.skip(!process.env.README_FOTO, 'only with README_FOTO=<folder>')
 test.use({
   extra: {
@@ -41,6 +50,13 @@ test.use({
         question: '',
         daysAgo: 0,
         fields: { model: MODEL, messages: LIGHTHOUSE, transcript: LIGHTHOUSE }
+      },
+      {
+        id: 'spese',
+        title: 'Le spese di dicembre',
+        question: '',
+        daysAgo: 0,
+        fields: { model: MODEL, messages: EXPENSES, transcript: EXPENSES }
       },
       { id: 'codice', title: 'Un pezzo di codice', question: 'Lo spieghi?', daysAgo: 0, fields: { model: MODEL } }
     ]
@@ -77,6 +93,11 @@ test('photographs the window and the phone for the README', async ({ fioca }) =>
   } finally {
     await browser.close()
   }
+
+  await window.getByRole('button', { name: 'Le spese di dicembre', exact: true }).first().click()
+  await expect(window.locator('svg.recharts-surface').first()).toBeVisible()
+  await window.waitForTimeout(2000)
+  await window.screenshot({ path: `${folder}/fioca-schede.png` })
 
   await window.getByRole('button', { name: 'Nuova chat', exact: true }).first().click()
   await window.waitForTimeout(4000)

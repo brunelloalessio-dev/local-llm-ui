@@ -47,7 +47,7 @@ Whoever is on the home network can use the chats, but not everything:
 - from the phone, automations can be changed only with the access code on;
 - the server key is encrypted by the system and never reaches the other devices.
 
-The model has no tool for opening files. So a web page read during a search cannot talk it into taking one.
+Outside the Coding mode, which works inside a folder you choose, the model has no tool for opening files. So a web page read during a search cannot talk it into taking one.
 
 ### The home network
 
@@ -57,7 +57,7 @@ A website you visit in your browser, on the other hand, must not be able to use 
 
 Whatever arrives over the network in the wrong shape is ignored before it can reach the disk. And the page runs only Fioca's own code, not code that came from somewhere else.
 
-Worth knowing: on the home network the connection is plain `http`, not encrypted. Fioca is not made to be on the internet.
+Worth knowing: from the phone, on the home network, the connection is plain `http`, not encrypted. Another computer paired with the code goes through a separate HTTPS port instead. Fioca is not made to be on the internet.
 
 ### Not making the model start over
 
@@ -110,7 +110,7 @@ The code is written together with coding agents: AI that reads the project, chan
 
 ### Things that need a yes first
 
-- publishing a version or the web page;
+- publishing a version halfway through the work, or with nothing people would notice;
 - downloading models or other large files;
 - deleting or rewriting chats, notes or copies;
 - rewriting the history of the code, or changing who can see the repository.
@@ -123,9 +123,7 @@ The development copy and the trial copy have their own data folder and port. `np
 
 `npm run formatta` formats the code and CSS with Prettier: run it before every commit and push. `npm run controlla` checks the formatting and the types, lints the code and runs hundreds of tests, with no need for Ollama or the internet. Some of them guard exactly the rules above: that another device cannot change the computer-only settings, that another website cannot send commands, that `num_ctx` stays the same.
 
-`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama, sends a message from the window and from the phone page (in WebKit, at the size of an iPhone) and waits for the reply. In the window it also tries stop, redo, edit, delete and undo, and find in chat. The test window is not shown (set `E2E_FOCUS=1` to see it), so it does not get in the way of whoever is working. The first time, run `npx playwright install webkit` (about 85 MB).
-
-To count how often the interface redraws while a long reply arrives, run `node scripts/profileRenders.mjs` (add `--gia-costruita` when `out/profile` is fresh). It builds the interface with `react-dom/profiling` in a separate folder, with 200 made-up chats, and `scripts/profileHook.js` installs the React hook that counts the components drawn. It is not part of the app, and `knip` flags it because the script copies it.
+`npm run e2e` builds the app, opens it with made-up chats and a fake Ollama and walks the main paths, from the window and from the phone page. `npm run prova-app` does the same with the real model. All the commands are in the [development notes](../sviluppo.md#lavorare) (in Italian).
 
 ### GitHub runs them again
 

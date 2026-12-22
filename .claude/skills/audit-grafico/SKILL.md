@@ -39,4 +39,4 @@ Si guarda sempre una **copia di prova con chat finte**, mai le chat vere. Le reg
 
 ## 5. Il documento
 
-In `piano/audit-grafico.md`: data, cosa è stato guardato e cosa no, «Corretti subito» con il commit, poi per ogni problema **Dove**, **Perché è un problema**, le proposte A/B/C. In fondo, un ordine consigliato. Una scelta fatta si segna («G8 A fatto il…»). Le scelte si chiedono con una sola `AskUserQuestion`, una domanda per voce.
+In `piano/analisi/audit-grafico.md`: data, cosa è stato guardato e cosa no, «Corretti subito» con il commit, poi per ogni problema **Dove**, **Perché è un problema**, le proposte A/B/C. In fondo, un ordine consigliato. Una scelta fatta si segna («G8 A fatto il…»). Le scelte si chiedono con una sola `AskUserQuestion`, una domanda per voce.

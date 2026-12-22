@@ -38,10 +38,11 @@ Le regole di lavoro (stile, cose da non rompere, cosa chiedere prima) stanno in 
 | `npm run formatta` | formatta codice e CSS con `prettier` (regole in `.prettierrc.json`): da lanciare prima di ogni commit e push |
 | `npm run formato` | controlla solo che sia tutto formattato |
 | `npm run lint` | solo gli errori che il lint sa trovare (`oxlint`, regole in `.oxlintrc.json`) |
-| `npm run e2e` | costruisce l’app, la apre con chat finte e un Ollama finto e manda un messaggio dalla finestra e dalla pagina del telefono; nella finestra prova anche ferma, rifai, modifica, eliminare e annullare, cercare nella chat (la finestra non si mostra; con `E2E_FOCUS=1` si vede, sul secondo schermo se c’è, e `E2E_SCREEN=main` la tiene sul principale). La prima volta: `npx playwright install webkit` (circa 85 MB) |
+| `npm run e2e` | costruisce l’app, la apre con chat finte e un Ollama finto e percorre le strade principali, dalla finestra e dalla pagina del telefono (la finestra non si mostra; con `E2E_FOCUS=1` si vede, sul secondo schermo se c’è, e `E2E_SCREEN=main` la tiene sul principale). La prima volta: `npx playwright install webkit` (circa 85 MB) |
 | `npm run prova-app` | le prove col modello vero sull’app: la apre con dati inventati, un Calendario finto e l’Ollama di questo computer, fa le domande e controlla le schede. `-- -g "125"` per una sola, `MODEL=…` per un altro modello, `SERVER=Jan` o `SERVER="LM Studio"` per quei due server. Carica il modello: si lancia solo quando serve |
 | `E2E_FOTO=1 npx playwright test photos` | il giro di fotografie: apre le schermate elencate in `e2e/photoScenes.ts` (finestra a 1000 px, telefono a 390 px, in scuro e chiaro) e salva le immagini in `foto-e2e/`, che git ignora. Non controlla niente: servono per guardare |
-| `npm run guardrails` | solo 450 righe per file (commenti esclusi), un componente per file e al massimo 3 proprietà (`scripts/guardrails.mjs`) |
+| `README_FOTO=<cartella> npx playwright test photos-readme` | le tre fotografie del README |
+| `npm run guardrails` | solo le regole sulla grandezza di file e componenti (`scripts/guardrails.mjs`) |
 | `npm run installa` | costruisce e sostituisce l'app in `/Applications` (solo Mac) |
 | `npm run certificato` | crea (una volta) il certificato locale con cui `installa` firma l'app, così il permesso del Calendario resta |
 | `npm run dist` | `.dmg` in `release/` |

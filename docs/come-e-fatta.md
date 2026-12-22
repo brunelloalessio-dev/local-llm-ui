@@ -46,7 +46,7 @@ Chi è sulla rete di casa usa le chat, ma non tutto:
 - dal telefono le automazioni si cambiano solo con il codice d'accesso acceso;
 - la chiave del server è cifrata dal sistema e non arriva agli altri dispositivi.
 
-Il modello non ha uno strumento per aprire i file. Così una pagina web letta durante una ricerca non può convincerlo a prenderne uno.
+Fuori dalla modalità Coding, che lavora dentro una cartella scelta da te, il modello non ha uno strumento per aprire i file. Così una pagina web letta durante una ricerca non può convincerlo a prenderne uno.
 
 ### La rete di casa
 
@@ -56,7 +56,7 @@ Un sito visitato nel browser, invece, non deve poter usare Fioca. Il server risp
 
 Quello che arriva dalla rete con la forma sbagliata si ignora, prima di finire su disco. E la pagina esegue solo il codice di Fioca, non quello arrivato da altrove.
 
-Da sapere: sulla rete di casa il collegamento è in `http`, non cifrato. Fioca non è fatta per stare su internet.
+Da sapere: dal telefono, sulla rete di casa, il collegamento è in `http`, non cifrato. Un altro computer associato con il codice passa invece da una porta HTTPS a parte. Fioca non è fatta per stare su internet.
 
 ### Non far ricominciare il modello
 
@@ -109,7 +109,7 @@ Il codice è scritto insieme ad agenti di programmazione: intelligenze artificia
 
 ### Cose per cui si chiede prima
 
-- pubblicare una versione o la pagina web;
+- pubblicare una versione a metà lavoro, o senza niente che si noti;
 - scaricare modelli o altri file pesanti;
 - cancellare o riscrivere chat, note o copie;
 - riscrivere la storia del codice o cambiare chi può vedere il repository.
@@ -122,13 +122,11 @@ La copia di sviluppo e quella di prova hanno cartella dati e porta proprie. `npm
 
 `npm run formatta` formatta codice e CSS con Prettier: si lancia prima di ogni commit e push. `npm run controlla` verifica il formato e i tipi, passa il lint ed esegue centinaia di test, senza bisogno di Ollama né di internet. Alcuni difendono proprio le regole di sopra: che da un altro dispositivo non si cambino i campi del computer, che un altro sito non possa mandare comandi, che `num_ctx` resti uguale.
 
-`npm run e2e` costruisce l'app, la apre con chat inventate e un finto Ollama, manda un messaggio dalla finestra e dalla pagina del telefono (in WebKit, alla misura di un iPhone) e aspetta la risposta. Nella finestra prova anche stop, rifai, modifica, elimina e annulla, e la ricerca nella chat. La finestra di prova non si mostra (con `E2E_FOCUS=1` sì), così non copre il lavoro di chi usa il computer. La prima volta serve `npx playwright install webkit` (circa 85 MB).
-
-Per contare quante volte l'interfaccia si ridisegna mentre arriva una risposta lunga: `node scripts/profileRenders.mjs` (con `--gia-costruita` se `out/profile` è già fresco). Costruisce l'interfaccia con `react-dom/profiling` in una cartella a parte, con 200 chat inventate, e `scripts/profileHook.js` ci mette il gancio di React che conta i componenti disegnati. Non fa parte dell'app, e `knip` lo segnala perché lo copia lo script.
+`npm run e2e` costruisce l'app, la apre con chat inventate e un finto Ollama e percorre le strade principali, dalla finestra e dalla pagina del telefono. `npm run prova-app` fa lo stesso con il modello vero. I comandi per intero sono in [Sviluppo](sviluppo.md#lavorare).
 
 ### GitHub li ripete
 
-A ogni modifica del ramo principale e a ogni proposta di modifica, GitHub rifà controlli e compilazione su [Linux, Windows e macOS](../.github/workflows/controlli.yml). Anche gli [installer](../.github/workflows/installer.yml) li costruisce GitHub: con l'etichetta di una versione finiscono in una bozza, che nessuno vede finché non viene pubblicata a mano.
+A ogni modifica del ramo principale e a ogni proposta di modifica, GitHub rifà controlli e compilazione su [Linux, Windows e macOS](../.github/workflows/controlli.yml). Anche gli [installer](../.github/workflows/installer.yml) li costruisce GitHub: con l'etichetta di una versione finiscono in una bozza, che si pubblica da sola quando ci sono tutti e due. Quello del Mac si costruisce anche prima, sul Mac di chi sviluppa, per quando GitHub non ne ha uno libero.
 
 ### Lasciare tracce
 

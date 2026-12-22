@@ -1,0 +1,52 @@
+# Voce, vocali e riunioni
+
+[Guida](../guida.md) › Voce, vocali e riunioni. [In English](../en/guide/voice.md)
+
+**In questa pagina:** [Dettare](#dettare) · [Farsi leggere le risposte](#farsi-leggere-le-risposte) · [Parla con Fioca](#parla-con-fioca) · [Vocali e registrazioni](#vocali-e-registrazioni) · [Riunioni](#riunioni) · [Traduttore a due](#traduttore-a-due)
+
+## Dettare
+
+- Il microfono, accanto a **Ragiona**, detta nella lingua della casella (italiano o inglese). **Sul Mac con macOS 26 o più nuovo**, nella finestra di Fioca usa il riconoscimento vocale di Apple, tutto sul computer; al primo uso macOS chiede il permesso del microfono, e serve il modello vocale della lingua (si scarica da Impostazioni di Sistema › Tastiera › Dettatura: Fioca non lo scarica da sola).
+
+  Dove non c'è, si prova il riconoscimento del browser, e la voce può uscire dal computer. Nella finestra su Windows, o senza Apple, si usa la dettatura del sistema: tasto Windows + H, oppure Impostazioni di Sistema › Tastiera › Dettatura sul Mac. **Dal telefono** il tasto risponde «non ancora abilitato»: serve un indirizzo https; per ora usa il microfono della tastiera.
+- Dopo una dettatura compare **Sistema** sotto il campo: il modello di tutti i giorni toglie le esitazioni e mette la punteggiatura, e vedi il testo prima e dopo. Il campo cambia solo con «Usa il testo sistemato».
+
+## Farsi leggere le risposte
+
+- **Leggi** (diventa **Stop**) solo sull'ultima. Con la voce del sistema; sul computer, se in Impostazioni › Generali hai scaricato **Voce naturale per «Leggi»** (Piper, circa 300 MB, una volta sola), con una voce più naturale, sempre senza internet. **Togli** la cancella.
+
+## Parla con Fioca
+
+Il tasto con le onde accanto al microfono, **Voce e riunioni** (solo dal computer), ha **Parla con Fioca** (dove la dettatura funziona): apre uno schermo con una candela che segue la voce. Parli, e quando stai zitto per un paio di secondi Fioca manda quello che hai detto, aspetta la risposta, la legge ad alta voce e torna ad ascoltarti, senza toccare niente. **Ferma** (o Esc) chiude tutto.
+
+**In sottofondo** mette Fioca da parte e lascia una pallina con la stessa candela sopra le altre finestre: la trascini dove vuoi, il tasto con la finestra riporta Fioca, il quadrato ferma. La pallina non va col telefono. Il movimento della candela segue il microfono mentre parli; mentre Fioca risponde segue il ritmo delle parole, non il suono vero. Con «Meno movimento» la candela resta ferma e respira piano. Per una voce più naturale c'è Piper (vedi **Leggi**).
+
+## Vocali e registrazioni
+
+### Vocali di WhatsApp
+
+(`.opus`, `.ogg`): si trascinano sulla chat o si allegano, uno o più insieme, anche dal telefono (dal telefono fino a 16 MB l'uno, che per WhatsApp sono ore; se il computer è Windows, circa otto minuti). Le parole le scrive il computer che fa da server, senza internet, e il suono non si tiene. Più vocali diventano un allegato solo, in ordine di data, ognuno col giorno, l'ora e il nome; quando il nome dice solo il giorno (Android), l'ora non c'è. Tocca l'allegato per leggere e copiare il testo, o premi **Riassumi**. Sul Mac serve il riconoscimento vocale di macOS 26, su Windows whisper.cpp (vedi sopra).
+
+### Rispondere a un vocale
+
+Sotto il vocale allegato premi **Rispondi** (o scrivi «rispondi che va bene giovedì»). Fioca scrive un messaggio corto in prima persona, da copiare; **Più corto** e **Più formale** lo rifanno. Dal telefono **Condividi** o **Apri WhatsApp** lo portano nell'app, dove scegli tu a chi mandarlo. Fioca non manda niente.
+
+### Memo vocali
+
+Un **memo vocale** (`.m4a`, `.mp3`, `.wav`…) si allega come un documento: sul Mac, con macOS 26 e il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura), Fioca ne scrive le parole sul computer, senza internet, e propone «Riassumi questa registrazione…» nel messaggio. Su Windows serve whisper.cpp: metti `whisper-cli.exe` e un modello `ggml-….bin` nella cartella `whisper` dei dati di Fioca. Fioca gli passa il suono in `.wav`, il solo formato che legge (fino a 30 MB per file). Un'automazione che tiene d'occhio una cartella trascrive anche i memo nuovi (sul Mac).
+
+## Riunioni
+
+### Registrare una riunione
+
+Il tasto con le onde, accanto al microfono (solo nella finestra), registra fino a 90 minuti; macOS chiede il permesso la prima volta. Il tasto apre un menu: **Solo microfono**, oppure **Microfono e audio del computer** per una riunione online, dove le voci degli altri escono dalle casse (Mac con macOS 13 o più nuovo, e Windows). Sul Mac l'audio del computer vuole il permesso di registrare schermo e audio: Fioca tiene solo il suono e non guarda lo schermo.
+
+Se l'audio del computer non arriva, la registrazione va avanti con il microfono e Fioca lo dice. Il menu ricorda l'ultima scelta. **Ferma e trascrivi** allega la registrazione, trascritta sul computer come un memo vocale, con la richiesta di riassunto già scritta. Il suono non lascia il computer. Nel menu del tasto, **Riunioni** elenca quelle già fatte, anche dopo aver cambiato chat: data, testo e riascolto. Il file è quello del messaggio, non una copia.
+
+Con la cifratura accesa anche la registrazione è cifrata. Fioca la cancella quando la sua chat sparisce del tutto (anche dal cestino), o dopo un giorno se non è mai stata mandata. Dopo «Rimetti una copia» le registrazioni che c’erano restano sul disco.
+
+- **Riascoltare un punto della riunione:** nella chat apri la trascrizione e clicca una frase: la registrazione parte da lì, e un altro clic la ferma. Vale nella finestra del Mac, per le riunioni registrate dalla 3.0 in poi. Su Windows la trascrizione non ha i tempi: si riascolta tutta da **Riunioni**. Dei vocali Fioca non tiene il suono, quindi lì non c'è.
+
+## Traduttore a due
+
+Dal menu **⋯** in alto (o da ⌘K) **Traduttore a due** apre lo schermo diviso in due metà, una per persona. Scegli la lingua di ognuno; chi parla scrive nella sua metà e l'altro legge la traduzione in grande nella propria. Sul telefono, appoggiato sul tavolo, la metà di fronte è capovolta per chi ti sta davanti; sul computer parte diritta, e la freccia al centro la gira. Le lingue sono italiano, inglese, francese, spagnolo, tedesco, portoghese, romeno, albanese, ucraino, arabo e cinese: quanto traduce bene dipende dal modello. Funziona solo con un modello che resta sul computer, e chiudendo non resta niente.

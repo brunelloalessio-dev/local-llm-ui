@@ -4,9 +4,9 @@ A bigger model gives better answers, but needs more memory and writes more slowl
 
 Sizes and abilities come from the [Ollama library](https://ollama.com/library), checked on 7 December 2026. Only `gemma4:26b-a4b-it-qat` has been used with Fioca for a long time: the others are suggestions based on their size and declared abilities.
 
-You do not have to work it out yourself: **Prepariamo Fioca** (Let's set up Fioca) looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
+You do not have to work it out yourself: **Let’s set up Fioca** looks at your computer, suggests a model from these tables and downloads it with one button. On Windows it can read the memory of NVIDIA graphics cards only: with other cards it goes by the computer's memory.
 
-Fioca asks the model to answer in the language of your message: see [A word about language](guide.md#a-word-about-language).
+Fioca asks the model to answer in the language of your message: see [A word about language](guide/first-steps.md#language).
 
 ## How much memory you have
 
@@ -23,7 +23,7 @@ Fioca asks the model to answer in the language of your message: see [A word abou
 | 32 GB | `gemma4:26b-a4b-it-qat` | 16 GB | 16384 | `qwen3.8:27b` (18 GB) |
 | 48 GB or more | `gemma4:31b-it-qat` | 19 GB | 16384 or 32768 | `qwen4:35b-a3b` (about 36 GB) |
 
-**Chat memory** is how much text the model keeps in mind, counted in tokens (pieces of words). In Fioca it is **Memoria della chat (token)** in the settings.
+**Chat memory** is how much text the model keeps in mind, counted in tokens (pieces of words). In Fioca it is **Chat memory (tokens)** in the settings.
 
 With 8 GB you can do simple things: close the other apps and do not expect miracles.
 
@@ -47,7 +47,7 @@ Without a dedicated card, answers arrive slowly, even with small models.
 | Everyday questions, writing, summaries, translation | the row for your memory |
 | Looking at photos | `gemma4` or `qwen3.5`. **Not** `gpt-oss`, which cannot see images |
 | Web search and the digest | a model that can use tools: all those on this page |
-| Faster answers | one size down, and **Ragiona** (Think) off |
+| Faster answers | one size down, and **Think** off |
 | Long documents | more chat memory, if the computer can take it |
 
 `gpt-oss:20b` (14 GB, from 24 GB of memory) is another one to try, if you do not need to look at photos.
@@ -61,17 +61,17 @@ Without a dedicated card, answers arrive slowly, even with small models.
    ```
 
 2. In Fioca pick it in the model menu under the message box. It applies to that chat, and also becomes the model for new chats.
-3. You can also write its name by hand in **Impostazioni** (Settings) › **Modello delle chat nuove** (Model for new chats).
-4. In the same place set **Memoria della chat** (Chat memory). If the model does not load, lower it.
+3. You can also write its name by hand in **Settings** › **Model for new chats**.
+4. In the same place set **Chat memory**. If the model does not load, lower it.
 
 To see the models you have: `ollama list`. To remove one and free disk space: `ollama rm` followed by its name.
 
 ## With LM Studio or Jan
 
-Either of these programs works in place of Ollama; both were tried on 22 December 2026 (LM Studio 0.4.32 and Jan 0.8.8, with Qwen3 4B): Fioca finds them by itself, chats and uses its tools. Turn on their local server, then in **Impostazioni** (Settings) › **Modello** (Model) › **Server del modello** (Model server) choose **Formato OpenAI** (OpenAI format) and tap **Usa…** (Use…).
+Either of these programs works in place of Ollama; both were tried on 22 December 2026 (LM Studio 0.4.32 and Jan 0.8.8, with Qwen3 4B): Fioca finds them by itself, chats and uses its tools. Turn on their local server, then in **Settings** › **Model** › **Model server** choose **OpenAI format** and tap **Use…**.
 
 One thing to set first: the **context** of the model must be at least 16,000 (*Context Length* in LM Studio, *Context Size* in Jan). Jan starts from 8,192, which Fioca's instructions nearly fill on their own: when it is not enough, Fioca says so under the answer.
 
 ## Online models
 
-Fioca can also use Ollama Cloud models or a server in the OpenAI format. They work even on a small computer, but **your chats leave the computer** and the service may charge you. See the [guide](guide.md#the-model).
+Fioca can also use Ollama Cloud models or a server in the OpenAI format. They work even on a small computer, but **your chats leave the computer** and the service may charge you. See the [guide](guide/first-steps.md#the-model).

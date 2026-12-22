@@ -1,0 +1,102 @@
+# Documents, PDFs and study
+
+[Guide](../guide.md) › Documents, PDFs and study. [In italiano](../../guida/documenti.md)
+
+**On this page:** [Attaching](#attaching) · [Files and folders on the computer](documents.md#files-and-folders-on-the-computer) · [Translating, comparing, revising](#translating-comparing-revising) · [Working on PDFs](#working-on-pdfs) · [Study](#study)
+
+## Attaching
+
+The **+** attaches a **Photo** or a **Document**: up to four photos and up to four documents per message. On a computer you can paste photos into the box and drag a file onto the chat; on the phone you take the photo or pick it.
+
+**Photograph a window…** (only on the computer) shows the open windows: you press one, and a single picture of it goes in the message, which already begins with “In this window, where do I click to …”; the model looks at it and explains the steps, it never clicks. It needs a model that sees pictures, and when the model is online the sheet says so first.
+
+The first time, macOS asks for the permission: **System Settings › Privacy & Security › Screen Recording**, then quit and reopen Fioca. On Windows nothing is needed. On the Mac there is also **Da iPhone** (from iPhone, photo or scan): a small window opens, right click, “Import from iPhone or iPad” (Continuity Camera: iPhone nearby, same Apple account).
+
+Next to an attached photo the **pencil** opens it large to mark it: **Circle** and **Arrow** tell the model where to look, **Cover** blackens a private part, which is no longer in the photo that is sent. The arrow takes the last mark back, **Done** puts the marked photo in place of the other.
+
+After a question such as «where do I click to…» on a photographed window, under the answer there is **Done, what now?** (what now?): it photographs that window again, once, and asks for the next step; **I’m done** ends the guide. In the small quick window the camera takes the window you were looking at (**Another**, Another, goes to the next one), and opened again half way through a guide it is as you left it.
+
+- The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
+
+### What is read
+
+A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages.
+
+From a Word file come also headers and footers, the notes (with «[nota 1]» where they are), the comments with who wrote them and the words they are about, text boxes and the numbers of charts; from an Excel file also the hidden sheets (marked as such), the comments of cells and the charts, and a merged cell repeats its value on each row. The old `.doc` and `.xls` are read in the computer's window (not from the phone: there, save it as `.docx` or `.xlsx`).
+
+In a PDF each page that was read is marked `[pagina N]`: if an answer cites a page, that number comes from there. In the computer's window, if the PDF is still where it was, the citation becomes a «p. 2» chip and a click opens the PDF at that page. On the phone it stays plain text. This is not yet tested with a real model, nor with several PDFs in the same chat.
+
+Its text stays in the chat's context, so you can ask more questions. A scanned PDF, with no text in it, is attached as photos of its pages instead (up to 4, with a model that sees images). With an Excel or CSV file Fioca does the sums: for “how much did I spend on diesel?” the model picks the column and the rows, and sum, count, average, minimum or maximum are exact; above the answer it says which column was computed, with the rows counted and left out.
+
+With a single document and an empty box a button may appear, **Add up**, **Deadlines** or **What do I do?**, which sends the question. An Italian **e-invoice** (XML, also `.p7m`) is written out in a few lines: supplier, customer, lines, taxable amount, VAT, total and due date. The signature is not checked.
+
+A **saved e-mail** (`.eml`) is written out with sender, recipients, date, subject and text; for an HTML-only message the text is kept, and the e-mail's own attachments are not read.
+
+- If it does not fit whole (about 39,000 characters with the default context) the box says **read in parts**: the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
+- **Looking at what you attached:** click a photo to open it full window (pinch, Ctrl and wheel, double click, drag); click a document to turn the pages of a PDF, or to read the text Fioca took from it. **Show in folder** opens where the file is. Fioca only remembers where it was: move it and the text is what remains. It works for files attached from the computer's window; from the phone you see photos and text.
+- **Finding words in the open document:** ⌘F (Ctrl+F on Windows) or the lens, on the phone too. Capitals and accents do not matter. Enter goes to the next match, Shift+Enter to the one before, Esc closes the search and leaves the document open. Pages that are only a picture are searched in the text Fioca read, without colour.
+- **PDFs with a password:** Fioca asks for it when you attach the file, when you open its pages again and when you add it to a project. It uses it to open the file and forgets it: it does not end up in the chats, on the disk or in what the model reads. From the phone the PDF is opened on the phone and the password stays there. Projects cannot read a locked scan: attach it to the chat.
+
+### Text from a photo (Mac)
+
+On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there. If the chat's model cannot see pictures (for example `qwen2.5-coder`), Fioca does it by itself: it reads the text of the photos and gives it to the model in their place; the photos stay in the chat. A photo without writing arrives as “no readable text”, and the model says so.
+
+### Scanned PDFs (Mac)
+
+A PDF made only of pictures is read by Fioca with Apple's text recognition, on the computer: it comes in as a text document (up to 30 pages) and works with a model that cannot see images. On the phone and on Windows the pages still go in as photos.
+
+## Files and folders on the computer
+
+In the app window, on the computer, you can also write in your message the path of a file or folder (or a `file://` address). Before sending, Fioca asks permission and shows what it is about to open: **Allow**, **Send without reading** or **Cancel**.
+
+- It reads the contents of a file as if you had attached it: PDFs, Word (`.docx` and the old `.doc`), Excel (`.xlsx` and the old `.xls`), text (code too) and photos.
+- Of a folder it reads the files in that folder: text, PDF, Word (`.docx`, `.doc`) and Excel (`.xlsx`, `.xls`), up to 20 files and 150,000 characters. Folders inside, and files of other kinds, stay names. If the text does not fit the context, it is read in parts, like a long document.
+- The model cannot open anything on its own, and you cannot ask for this from the phone.
+- If that chat's model is online, the permission box says that the contents will leave the computer.
+- What it reads is saved in the chat, like an attachment.
+
+To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Copy as path**. You can also just drag the file onto the chat.
+
+## Translating, comparing, revising
+
+### Translating a whole document
+
+**+ › Translate a document…**, pick a Word file or a PDF and the language. Fioca translates a group of paragraphs at a time with the everyday model; you can close the sheet, and the answers of the chat come first. **Stop** stops, and the same file picked again goes on from there, even after closing Fioca (for two weeks). A Word file stays as it was, with titles, lists, tables and pictures: only the words change (bold on a word inside a sentence is lost).
+
+From a PDF Fioca rebuilds titles, lists and tables in a Word file. At the end it checks that no paragraph is missing and that numbers, dates and names are the same, and shows the ones to look at. The original is not touched. Only from the computer's window, Mac and Windows, and with a model that stays here: from the phone the file would not be on the computer. Ten pages take about three minutes with Gemma 4 26B.
+
+### Comparing two documents
+
+Attach two files and tap **Compare**: the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
+
+### What changed between two texts
+
+With two Word files, PDFs or texts attached (say, two versions of a contract), ask “what changed?”: Fioca finds the sentences that entered, left or changed and shows a before/after table, without the model doing the comparison. Two Excel or CSV files work the same way, cell by cell.
+
+- **Revising a text.** Attach or paste a text (a few sentences at least) and ask to fix it or rewrite it. A card appears under the answer; **Open the revision** shows the text beside the chat with the differences word by word. ✓ accepts a change, ✗ rejects it, ↺ puts it back on hold; **Accept all** and **Reject all** cover all of them. The text at the bottom has only the accepted changes: **Copy the text** or **Save as Word** (from the computer). It works on the phone too, where the panel covers the chat.
+
+## Working on PDFs
+
+### Joining, splitting, filling in
+
+With one or more PDFs attached, ask «join them into one», «keep pages 1-3 and 5», «turn the second page», «divide it in two» or «fill in the form: my name is…». The pages appear small under the answer: tap one to turn it or take it out. For a form there are its fields, to correct before saving. You write the new PDF yourself with **Save PDF…**, wherever you like (when dividing, you choose the folder); the attached one never changes.
+
+It works from the window on the computer, as long as the attached file is still where it was. A PDF with a password does not open, and the copy of a signed PDF loses its digital signature; if you join or divide a PDF with a form, in the new one the answers can be read but no longer changed. The card says so.
+
+### Signing
+
+With a PDF attached ask «I want to sign it», then **Add the signature**. Draw it on the white sheet keeping the mouse or the trackpad pressed, or take it **From a photo** of a white sheet. It lands at the bottom of the last page: drag it where it goes, pull the dot to change its size, move between pages with the arrows and **Add it here too** when more pages need it. With **Keep it for next time** it stays on this computer, locked and out of the copies; to have it forgotten, **Draw it again** and untick the box. It is a drawing, not a digital signature: where the law wants one, it is not enough.
+
+- **Photos to PDF and page numbers:** send the photos of a document and ask «make a PDF of them»: every photo becomes an A4 page, and they can be joined to the attached PDFs. On every PDF card the menu **No numbers** adds page numbers, in the middle or on the right.
+
+## Study
+
+### Study cards
+
+With a document attached, ask to review it or for a quiz. Under the answer come questions and answers, one at a time: **Show the answer**, then **I knew it** or **Review again**. At the end it says how many you knew, and **Review** goes over the missed ones only. The missed ones are remembered: from the chat’s menu, **Study cards** opens the deck again and **Review the missed ones** only those, even another day.
+
+They stay in the chat, so they stay in the copies too. **Quiz me:** under each question you can write your answer; **Correct** shows the card's answer with the words that were missing («Missing: 1648») or says everything essential was there. Fioca compares them word by word, without the model: it works from the phone and offline too.
+
+- Study cards you miss come back after 1, 3 and 7 days: in the chat menu, **Due for review today · N** opens only today's. When you know them they move on a step; after the seventh day they stop coming back.
+- **ePub books:** an `.epub` book without protection is attached like a document or put among the documents of a project, and is read by chapters. The answer cites the chapter, and a click on “ch. 3” opens it, from the phone too. An attached book goes up to 150,000 characters; among the documents of a project up to a million, which is nearly any novel whole. Protected books (DRM) do not open, and Fioca says so.
+- **Presentations:** attach a document, or name the subject, and ask «make me 6 slides». The card shows them in small, the first one as the cover: tap one to correct its title and points (one per line), or press **Remove this one**. **Save .pptx** writes the file, on a white background, to open and finish in PowerPoint or Keynote; it has no pictures or themes.

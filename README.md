@@ -3,7 +3,7 @@
 **Il tuo assistente AI che gira sul tuo computer, e lo usi anche dal telefono.** In italiano, senza abbonamenti e senza account.
 
 [![Ultima versione](https://img.shields.io/github/v/release/brunelloalessio-dev/local-llm-ui?label=versione&color=e7a33a)](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest)
-[![Mac e Windows](https://img.shields.io/badge/Mac%20e%20Windows-555)](#che-computer-serve)
+[![Mac e Windows](https://img.shields.io/badge/Mac%20e%20Windows-555)](#per-partire)
 [![licenza AGPL-3.0](https://img.shields.io/badge/licenza-AGPL--3.0-555)](LICENSE)
 
 [English](README.en.md)
@@ -12,100 +12,78 @@
   <img src="docs/immagini/fioca-computer.png" alt="Fioca sul computer: lo storico delle chat a sinistra, la candela di una chat nuova al centro" width="72%">
   <img src="docs/immagini/fioca-telefono.png" alt="Fioca sul telefono, con il tema chiaro e una chat aperta" width="21%">
 </p>
+<p align="center">
+  <img src="docs/immagini/fioca-schede.png" alt="Una risposta con le spese del mese in una tabella e in un grafico" width="72%">
+</p>
 
 Il modello sta sul tuo computer, lo fa girare [Ollama](https://ollama.com) (gratis). Fioca è la finestra con cui ci parli: dal computer, e dal telefono quando sei sulla stessa Wi-Fi.
+
+**È per te se** vuoi un assistente che legga anche le cose private (bollette, contratti, buste paga) senza mandarle in giro, e non sei del mestiere. **Non è per te se** ti serve il modello più bravo del mondo: uno che gira in casa è più debole, e Fioca non finge il contrario.
+
+## Cosa sa fare
+
+- **Risponde e scrive:** spiega, riscrive, traduce, cerca sul web con le fonti, e fa i conti con una calcolatrice vera.
+- **Legge le tue carte:** foto, PDF (anche scansionati), Word, Excel, libri. Confronta bollette e preventivi, trova le scadenze, traduce un documento intero.
+- **Prepara, e decidi tu:** lettere, PDF da firmare o compilare, tabelle, presentazioni, eventi e promemoria. Sono schede da correggere: niente si salva o parte senza un tuo clic.
+- **Ascolta:** vocali di WhatsApp e riunioni diventano testo, sul computer.
+- **Lavora da sola:** le notizie ogni mattina, o le richieste che scegli tu, all'ora che vuoi.
+- **Tiene in ordine:** progetti con i loro documenti, ricerca, liste, copie, chat cifrate.
+- **Programma con te:** la modalità **Coding** lavora su una tua repo, dopo i tuoi sì.
+
+Come si usa ogni cosa è nella [guida](docs/guida.md); le novità sono nel [registro dei cambiamenti](CHANGELOG.md).
+
+## Per partire
+
+| Computer | Cosa serve | Modello consigliato |
+| --- | --- | --- |
+| **Mac** con chip Apple (M1 o dopo), macOS 14 | 16 GB di memoria per lavorare bene, 8 per cose semplici | 8 GB: `gemma4:e2b-it-qat` (4,3 GB) |
+| **Windows** 10 (22H2) o 11, 64 bit | lo stesso; con una scheda video va molto più veloce | 16 GB: `gemma4:12b-it-qat` (7,2 GB) |
+| | | 24 GB o più: `gemma4:26b-a4b-it-qat` (16 GB) |
+
+1. **Scarica Fioca** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il `.dmg` per Mac, il `.exe` per Windows.
+2. **Installala.** La prima volta il computer avvisa che l'app non è firmata: [ecco cosa premere](docs/installazione.md).
+3. **Segui «Prepariamo Fioca».** Una lista controlla cosa manca (Ollama, il modello, e se vuoi la ricerca web e il telefono) e ha il tasto per sistemarlo. Mentre il modello si scarica, **Guarda un esempio** ti fa provare senza.
+4. **Fai le «Prime prove»**, in basso a sinistra: sei cose da provare.
+
+Con un'altra memoria o una scheda video: [quale modello scegliere](docs/modelli.md). Al posto di Ollama va bene anche LM Studio, Jan o un altro server in formato OpenAI.
+
+## Dal telefono
+
+Con Fioca aperta sul computer e il telefono sulla stessa Wi-Fi:
+
+- **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
+- **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
+
+Se non si collega: [la guida passo passo](docs/guida/telefono.md).
+
+> [!IMPORTANT]
+> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
+
+## Cosa resta tuo e cosa esce
+
+**Resta sul computer:** il modello, le chat, gli allegati, i progetti, il Calendario.
+
+**Esce su internet solo:**
+
+- con **Web** acceso, le parole cercate, verso motori di ricerca pubblici, e le pagine che apre;
+- il controllo degli aggiornamenti, su GitHub;
+- quello che passi a uno strumento esterno, se quel programma va in rete;
+- la dettatura, dove il browser la manda fuori;
+- tutta la chat, **solo se** scegli un modello online: c'è scritto sotto il riquadro.
+
+Prima di leggere cose private con **Web** acceso, Fioca chiede. I particolari: [cosa resta tuo](docs/guida/dati.md).
 
 ## Perché «Fioca»
 
 > *Una luce fioca è meglio del buio.* (*A dim light beats the dark.*)
 
-In italiano *fioca* vuol dire **debole** (in inglese *faint* o *dim*): la luce di una candela lontana, o una voce che si sente appena. È un nome onesto: un modello che gira sul tuo computer è più debole dei grandi modelli online, e non finge il contrario. Ma è sempre lì: non costa niente, non ha limiti, non si spegne se cade la rete.
-
-Un giorno, se i modelli locali cresceranno abbastanza, potrà chiamarsi *Ardente*. Per ora resta accesa.
-
-## Dal telefono
-
-Prima si installa sul computer ([per partire](#per-partire)). Poi, con Fioca aperta sul computer e il telefono sulla stessa Wi-Fi:
-
-- **iPhone:** in Safari apri `http://lume.local:8787`, poi **Condividi › Aggiungi a Home**.
-- **Android:** in Chrome apri [lume-lemon-eight.vercel.app](https://lume-lemon-eight.vercel.app), premi **Installa l'app** e consenti la rete locale.
-
-Gli stessi passi sono nell'app, in **Prime prove › Metti Fioca sul telefono**: lì c'è anche **Mostra il QR**, per non scrivere l'indirizzo. Se non si collega: [la guida passo passo](docs/guida.md#dagli-altri-dispositivi).
-
-> [!IMPORTANT]
-> Di partenza **chiunque sia sulla tua Wi-Fi può aprire Fioca e leggere le chat**. Su una rete che non è solo tua, accendi in Impostazioni **Solo questo computer** o **Codice per gli altri dispositivi**.
-
-## Cosa sa fare
-
-- **Risponde e ragiona con te:** spiega, riscrive, traduce, fa i conti con una calcolatrice, cerca sul web mostrando le fonti, e per le richieste a più passi scrive un **piano** che spunta mentre lavora.
-- **Legge quello che le dai:** foto, PDF (anche scansionati), Word ed Excel, e i file di una cartella del computer.
-- **Ti prepara le cose:** firma, unisce e compila PDF, apre le tabelle come fogli con le formule, disegna grafici, scrive presentazioni, bozze di mail, contatti e ricette con le dosi. Sono schede da correggere: il file lo salvi tu.
-- **Lavora da sola:** il **digest** delle notizie e le richieste che scegli tu, all'ora che vuoi, anche leggendo i file nuovi di una cartella.
-- **Ricorda e si organizza:** chat in **progetti** con le loro istruzioni, note da tenere, ricerca, copie e esportazione. Le istruzioni e le **procedure** che usi spesso si richiamano con «/».
-- **Si collega al resto:** Calendario e Promemoria sul Mac (propone, entra solo con un tuo click), **strumenti esterni** [MCP](https://modelcontextprotocol.io) con il tuo permesso, Comandi Rapidi e l'indirizzo `fioca://chiedi` per farle una domanda da altre app.
-- **Programma con te:** la modalità **Coding** lavora su una tua repo, in locale: legge, scrive e lancia comandi solo dopo un tuo sì. Le chat si possono **cifrare**, con una frase di recupero.
-- **Ovunque:** dal telefono sulla stessa Wi-Fi, in italiano e in inglese, e legge le risposte ad alta voce.
-
-Le novità, versione per versione, sono nel [registro dei cambiamenti](CHANGELOG.md); come si usa ogni cosa è nella [guida](docs/guida.md).
-
-## Che computer serve
-
-| Computer | Cosa serve |
-| --- | --- |
-| **Mac** | Apple Silicon (M1 o successivo), macOS 14 o più recente |
-| **Windows** | Windows 10 (22H2) o 11, a 64 bit |
-
-Per la memoria: **8 GB** bastano per un modello piccolo, da **16 GB** in su si lavora bene. Serve anche spazio su disco, da 5 a 20 GB per il modello.
-
-## Per partire
-
-1. **Scarica Fioca** dalla [pagina delle versioni](https://github.com/brunelloalessio-dev/local-llm-ui/releases/latest): il file `.dmg` per Mac, il file `.exe` per Windows.
-2. **Installala.** La prima volta il computer ti avvisa che l'app non è firmata: [ecco cosa premere](docs/installazione.md).
-3. **Apri Fioca e segui «Prepariamo Fioca».** Prima ti fa due domande: chi può entrare e quanto restano le chat. Poi c'è una lista che controlla cosa c'è, cosa manca, e ha il tasto per sistemarlo:
-   - **Ollama**, il programma gratuito che fa girare il modello: lo scarichi, lo apri, la riga si spunta da sola;
-   - il **modello** consigliato per il tuo computer: un tasto lo scarica;
-   - una **prova di risposta**;
-   - se vuoi, la **ricerca web** (serve [Python](https://www.python.org/downloads/)) e il **telefono**.
-4. **Fai le «Prime prove»**, in basso a sinistra: sei cose da provare per vedere cosa sa fare.
-
-Se preferisci i comandi, si può fare tutto [a mano](docs/installazione.md#a-mano).
-
-## Quale modello
-
-| Memoria del computer | Modello | Da scaricare |
-| --- | --- | --- |
-| 8 GB | `gemma4:e2b-it-qat` | 4,3 GB |
-| 16 GB | `gemma4:12b-it-qat` | 7,2 GB |
-| 24 GB o più | `gemma4:26b-a4b-it-qat` | 16 GB |
-
-Con una scheda video, o per provare altri modelli: [quale modello scegliere](docs/modelli.md).
-
-## Cosa resta tuo e cosa esce
-
-**Resta sul computer:** il modello, le chat, gli allegati, i progetti. Anche il Calendario e i Promemoria: si leggono solo con un modello che resta qui. Se la ricerca web è accesa, Fioca prima chiede: staccarla, usarla comunque o niente.
-
-**Esce su internet:**
-
-- le ricerche web: le parole cercate vanno a motori di ricerca pubblici, e Fioca apre le pagine che legge. Puoi spegnere **Web** sotto il riquadro;
-- il controllo degli aggiornamenti, su GitHub;
-- quello che Fioca passa a uno strumento esterno (anche parti della chat, degli allegati o del calendario), se quel programma va in rete per conto suo: Fioca non lo controlla. La scheda mostra cosa riceve, finché non scegli «Consenti sempre in questa chat»;
-- la dettatura dal microfono del browser, dove il browser la manda fuori;
-- tutta la chat, **solo se** scegli un modello online (Ollama Cloud, OpenAI, OpenRouter): sotto il riquadro c'è scritto. IBAN, codici fiscali, email e telefoni partono nascosti, le foto no.
-
-La pagina pubblica per il telefono arriva da Vercel, ma le chat passano direttamente tra telefono e computer.
-
-Alla prima apertura scegli quanto restano le chat: **per sempre** (già segnato) o **30 giorni**. Chi aveva già Fioca resta com'era. Con un numero di giorni, le chat che non tocchi da allora si cancellano da sole quando Fioca si riapre, tranne le due che puoi fissare in cima; negli ultimi tre giorni un riquadro te lo ricorda, se la apri. Il numero si cambia nelle Impostazioni.
+In italiano *fioca* vuol dire **debole** (in inglese *faint* o *dim*): la luce di una candela lontana. È un nome onesto. Ma è sempre lì: non costa niente, non ha limiti, non si spegne se cade la rete. Un giorno, se i modelli locali cresceranno abbastanza, potrà chiamarsi *Ardente*.
 
 ## Aiuto
 
-- [Installazione](docs/installazione.md): Mac e Windows, passo passo.
-- [Quale modello](docs/modelli.md): in base al computer e a cosa ti serve.
-- [Guida](docs/guida.md): tutto quello che fa, e cosa fare se qualcosa non va.
-- [Cambiamenti](CHANGELOG.md).
+[Installazione](docs/installazione.md) · [Quale modello](docs/modelli.md) · [Guida](docs/guida.md) · [Problemi comuni](docs/guida.md#problemi-comuni) · [Cambiamenti](CHANGELOG.md)
 
 Qualcosa non va, o hai un'idea? [Scrivilo qui](https://github.com/brunelloalessio-dev/local-llm-ui/issues/new/choose). Non incollare chat o dati personali: la pagina è pubblica.
-
-Si può usare anche un server in formato OpenAI (LM Studio, Jan, llama.cpp, vLLM, OpenAI, OpenRouter) al posto di Ollama.
 
 ## Licenza
 

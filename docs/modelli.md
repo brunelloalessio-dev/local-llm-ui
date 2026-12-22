@@ -6,7 +6,7 @@ Pesi e funzioni vengono dalla [libreria di Ollama](https://ollama.com/library), 
 
 Non devi fare i conti: **Prepariamo Fioca** guarda il tuo computer, propone il modello di queste tabelle e lo scarica con un tasto. Su Windows legge la memoria delle sole schede NVIDIA: con le altre va secondo la memoria del computer.
 
-Fioca chiede al modello di rispondere nella lingua del tuo messaggio: vedi [La lingua](guida.md#la-lingua).
+Fioca chiede al modello di rispondere nella lingua del tuo messaggio: vedi [La lingua](guida/primi-passi.md#la-lingua).
 
 ## Quanta memoria hai
 
@@ -74,4 +74,4 @@ Una cosa da sistemare prima: il **contesto** del modello va portato ad almeno 16
 
 ## Modelli online
 
-Fioca può usare anche i modelli di Ollama Cloud o un server in formato OpenAI. Vanno anche su un computer piccolo, ma **le chat escono dal computer** e il servizio può essere a pagamento. Vedi la [guida](guida.md#il-modello).
+Fioca può usare anche i modelli di Ollama Cloud o un server in formato OpenAI. Vanno anche su un computer piccolo, ma **le chat escono dal computer** e il servizio può essere a pagamento. Vedi la [guida](guida/primi-passi.md#il-modello).

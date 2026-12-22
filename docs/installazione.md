@@ -28,7 +28,7 @@ Serve un Mac con Apple Silicon (M1 o successivo) e macOS 14 o più recente. Per 
 
    <!-- ![Privacy e sicurezza: il tasto Apri comunque](immagini/installazione/mac-2-privacy.png) -->
 
-5. Conferma con **Apri comunque** e, se te lo chiede, con la password del Mac o Touch ID. *Cosa devi vedere:* Fioca che si apre e la prima domanda, **Chi può entrare?**.
+5. Conferma con **Apri comunque** e, se te lo chiede, con la password del Mac o Touch ID. *Cosa devi vedere:* Fioca che si apre e la prima schermata, **Perché Fioca**.
 
    <!-- ![La conferma: Apri comunque](immagini/installazione/mac-3-conferma.png) -->
 
@@ -58,7 +58,7 @@ Serve Windows 10 (22H2) o 11 a 64 bit. I nomi dei tasti possono cambiare un poco
 
    <!-- ![Il tasto Esegui comunque](immagini/installazione/windows-3-esegui.png) -->
 
-4. Fioca si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start. *Cosa devi vedere:* la finestra di Fioca con la prima domanda, **Chi può entrare?**.
+4. Fioca si installa da sola, solo per il tuo utente, e si apre. La trovi poi nel menu Start. *Cosa devi vedere:* la finestra di Fioca con la prima schermata, **Perché Fioca**.
 5. Se Windows chiede di consentire l'accesso alla rete, scegli le **reti private**. Serve solo per usarla dal telefono.
 
 Su alcuni PC con Windows 11 a fermarla è il **Controllo intelligente delle app**, che non ha un tasto per andare avanti e non fa eccezioni. Per installare Fioca andrebbe spento del tutto, in **Sicurezza di Windows › Controllo delle app e del browser**: così il PC è meno protetto anche dagli altri programmi. Decidi tu; se hai dubbi, lascialo acceso.
@@ -69,7 +69,7 @@ Il menu in alto è nascosto: compare premendo **Alt**.
 
 ## Prepariamo Fioca
 
-La prima volta Fioca fa due domande, chi può entrare e quanto restano le chat, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
+La prima volta Fioca spiega il suo nome e fa due domande, quanto restano le chat e chi può entrare, con una risposta già segnata. Poi si apre una lista. Ogni riga dice se è a posto e, se non lo è, ha il tasto per sistemarla.
 
 1. **Ollama.** **Scarica Ollama** apre il sito: installalo e aprilo (se è già installato ma chiuso, il tasto è **Apri Ollama** e lo apre lui). La riga si aggiorna da sola e dice «Ollama è acceso».
 2. **Modello.** Fioca guarda quanta memoria ha il computer e ne consiglia uno. **Scarica** lo scarica, con la barra di avanzamento: sono diversi GB. A fine scarico la riga dice «Modello pronto». Se sul disco non c'è abbastanza spazio si ferma e dice quanto liberare. Se ne hai già altri, puoi usare quelli.
@@ -137,7 +137,7 @@ In tutti e due i casi Fioca cerca Python proprio lì: non c'è niente da scriver
 1. Il pallino in basso a sinistra è verde o giallo: Ollama risponde. Giallo vuol dire che il modello non è ancora in memoria.
 2. Scrivi «Ciao, chi sei?» con **Web** spento. La prima risposta può richiedere un minuto, mentre il modello si carica.
 3. Accendi **Web** e chiedi «Che notizie ci sono oggi?». Mentre lavora si vede cosa cerca e quali siti legge; sotto la risposta ci sono le fonti.
-4. Dal telefono: segui [Dagli altri dispositivi](guida.md#dagli-altri-dispositivi).
+4. Dal telefono: segui [Dal telefono](guida/telefono.md).
 
 Se un passaggio non riesce: [Problemi comuni](guida.md#problemi-comuni).
 

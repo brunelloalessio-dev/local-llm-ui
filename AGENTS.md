@@ -23,11 +23,11 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Bozza di release con il dmg di qui, prima del tag | `npm run draft` |
 | Installer `.exe`, da un PC Windows | `npm run dist:win` |
 
-Un hook (`.githooks/pre-push`, attivo con `git config core.hooksPath .githooks`) lancia `npm run controlla` prima di ogni push e lo ferma se è rosso; per saltarlo `SKIP_CONTROLLA=1 git push`. Un commit a metà lavoro rosso non va mandato: i rossi di GitHub del 20/12 erano un `import` inutile rimasto in otto push di fila.
+Un hook (`.githooks/pre-push`, attivo con `git config core.hooksPath .githooks`) lancia `npm run controlla` prima di ogni push e lo ferma se è rosso; per saltarlo `SKIP_CONTROLLA=1 git push`. Un commit a metà lavoro rosso non va mandato.
 
 Prima di ogni commit e push: `npm run formatta`, poi `npm run controlla` deve passare; GitHub lo ripete a ogni push su `main`, su Linux, Windows e macOS. Una riformattazione va in un commit a parte, e il suo numero in `.git-blame-ignore-revs`.
 
-**Si manda appena è pronto (deciso il 22/12/2026):** niente orari per commit, push e release, e le date dei commit restano quelle vere. Il comando `sera`, che le spostava, non si usa più. Vale anche per il piano.
+**Si manda appena è pronto (deciso il 22/12/2026):** niente orari per commit, push e release, e le date dei commit sono quelle vere. Vale anche per il piano.
 
 Se è cambiato `src/`, prima del push passano anche `npm run e2e` e di nuovo `npm run controlla`, in parallelo alla rilettura del `critic` (`.claude/agents/critic.md`). Se nella chat è chiesto di non usare subagenti, il `critic` si salta e lo si dice.
 
@@ -55,6 +55,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - **Prove senza finestra:** qui `npm run e2e` non mostra la finestra di prova (su GitHub sì, su Linux e Windows: nascosta, lì disegna un fotogramma al secondo e ogni clic aspetta), così non copre il lavoro di chi usa il computer (`E2E_FOCUS=1` per vederla; allora va sul secondo schermo, se c'è, e `E2E_SCREEN=main` la tiene sul principale). Per le prove a mano con `computer-use` vale lo stesso: si guarda lo schermo non usato.
 - **Programmi per le prove:** se serve installare qualcosa (LM Studio, Jan, un emulatore) lo si fa da soli, senza chiedere, e a fine prova lo si toglie, dicendo cosa si è messo e cosa si è tolto.
 - **Il modello locale resta spento:** scalda il Mac. Se una prova vera serve, si chiede: una domanda sola di pochi secondi. Anche build e copie di prova si fanno una alla volta.
+- **Le prove pesanti si dilazionano (chiesto il 22/12/2026):** una alla volta, con `nice` davanti e una pausa in mezzo; mai build o `e2e` con il modello acceso, e il modello si toglie dalla memoria (`ollama stop`) appena la prova finisce. Il computer lo sta usando qualcuno.
 - **Modelli per le prove:** oltre a quello di tutti i giorni (`gemma4:26b-a4b-it-qat`), sul Mac si usano `qwen3.5:9b` per le prove leggere e `qwen2.5-coder:14b` per quelle sul codice. Vale la regola sopra: prima si chiede. Se un modello manca (`ollama list`), non si scarica senza chiedere.
 - **Prima di dire che una cosa manca o è da fare** si guarda il codice: il piano può essere indietro.
 - **I controlli su GitHub non si aspettano:** si controlla in locale, si manda, e si guardano al giro dopo.
@@ -69,7 +70,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 - `src/shared/` logica senza Electron né DOM, usata da tutti e due: la prima casa di ciò che si può provare con un test. Qui `limits.ts` e `validate.ts`.
 - `src/renderer/src/` l'interfaccia, per la finestra e per la pagina web: `app/`, `styles/`, `components/<zona>/`. `src/preload/` è il ponte.
 - `e2e/`, `test/`, `scripts/`, `python/`, `resources/`, `native/`.
-- `README.md` e `docs/` con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme. **Il README non elenca ogni funzione:** una funzione nuova va nel `CHANGELOG.md` e in `docs/guida.md`; il README cambia solo se nasce una categoria.
+- `README.md` e `docs/` con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme. **Il README non elenca ogni funzione:** una funzione nuova va nel `CHANGELOG.md` e nella sua pagina di `docs/guida/` (con `docs/en/guide/`); il README cambia solo se nasce una categoria.
 
 File per file: [docs/regole.md](docs/regole.md#mappa-completa).
 
@@ -188,9 +189,8 @@ A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca no
 
 ## Dove leggere
 
-- `piano/00-indice.md` — il prossimo lavoro (vedi «Il piano»).
 - [docs/regole.md](docs/regole.md) — le regole per zona, per intero: **prima di toccare** Calendario, strumenti esterni, schede, foto di una finestra, Telegram, Coding, cifratura, computer associati, Piper o documenti del progetto.
-- [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa.
+- [docs/guida.md](docs/guida.md) — cosa fa l'app, per chi la usa: l'indice, e una pagina per compito in `docs/guida/`.
 - [docs/installazione.md](docs/installazione.md) e [docs/modelli.md](docs/modelli.md) — per chi la prova per la prima volta.
 - [docs/sviluppo.md](docs/sviluppo.md) — preparare il computer, architettura, prove.
 - [CHANGELOG.md](CHANGELOG.md) — cosa è cambiato. Una riga per ogni cambiamento che si nota.
