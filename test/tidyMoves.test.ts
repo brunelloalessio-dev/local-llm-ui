@@ -105,6 +105,14 @@ test('what was changed after the move, or taken away, is left alone', async () =
   assert.equal(readFileSync(three.from, 'utf8'), 'tre')
 })
 
+test('a file written over in place after the move is changed too, whatever its number on the disk', async () => {
+  const move = planned('a.txt', 'uno')
+  await moveOne(move)
+  writeFileSync(move.to, 'uno, e poi altro')
+  assert.equal((await undoMoves({ at: 1, folders: [], moves: [move] })).changed, 1)
+  assert.equal(readFileSync(move.to, 'utf8'), 'uno, e poi altro')
+})
+
 test('a new file with the old name is not written over: the one that comes back gets a number', async () => {
   const move = planned('a.pdf', 'vecchio')
   await moveOne(move)

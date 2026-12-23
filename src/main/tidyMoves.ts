@@ -32,8 +32,6 @@ export type PlannedMove = {
   from: string
   to: string
   part: string
-  dev: string
-  ino: string
   size: string
   /** When it was last changed, in milliseconds. */
   changed: number
@@ -74,17 +72,17 @@ export function planMove(from: string, to: string): PlannedMove | null {
     from,
     to,
     part: join(dirname(to), `.${randomUUID()}.fioca-part`),
-    dev: String(stat.dev),
-    ino: String(stat.ino),
     size: String(stat.size),
     changed: Number(stat.mtimeMs)
   }
 }
 
-/** Whether what is at a path is the file of a move: the very same one, or its copy on another disk. */
+/**
+ * Whether what is at a path is the file of a move, as it was then. ! Its number on the disk says nothing: some disks give
+ * the number of a file just deleted to the next one, and a file written over in place keeps its own.
+ */
 function isFileOf(stat: BigIntStats | null, move: PlannedMove): boolean {
   if (!stat?.isFile()) return false
-  if (String(stat.dev) === move.dev && String(stat.ino) === move.ino) return true
   // Some disks keep the time to the two seconds.
   return String(stat.size) === move.size && Math.abs(Number(stat.mtimeMs) - move.changed) <= 2000
 }
@@ -187,7 +185,7 @@ export function readJournal(): TidyJournal | null {
   try {
     const value: unknown = JSON.parse(readFileSync(journalPath(), 'utf8'))
     if (!isObject(value) || !Array.isArray(value.moves) || !Array.isArray(value.folders)) return null
-    const texts = ['from', 'to', 'part', 'dev', 'ino', 'size'] as const
+    const texts = ['from', 'to', 'part', 'size'] as const
     const moves = value.moves.filter(
       (move): move is PlannedMove =>
         isObject(move) && texts.every((name) => isText(move[name])) && Number.isFinite(move.changed)
