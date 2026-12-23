@@ -2,10 +2,11 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Dopo la 3.10.0
+## 3.11.0 — 2026-12-23
 
 - **Avviso pagoPA dal codice QR:** fotografando un avviso, l’importo viene dal codice, esatto, e copi il codice avviso con un tasto. Fioca non paga niente. Solo se il computer che fa da server è un Mac; su Windows l’avviso si legge come prima.
 - **Un nome ai colori delle chat:** dal menu di una chat, **Dai un nome ai colori…** («Lavoro», «Casa»). Sotto la ricerca, i pallini dei colori che usi: un clic mostra solo quelle chat. Anche dal telefono.
+- **Una risposta come immagine:** in **Altro › Condividi ed esporta**, `.png` salva la risposta su carta chiara, da mandare in chat. Solo dalla finestra del computer (Mac e Windows); c’è il testo, non le schede disegnate.
 - In inglese non restano più in italiano «Chat eliminata · Annulla» e, nel browser, «Aggiorna Fioca».
 
 ## 3.10.0 — 2026-12-23

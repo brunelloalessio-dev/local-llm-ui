@@ -7,6 +7,23 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.11.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'Avviso pagoPA: fotografalo e l’importo viene dal codice QR, esatto, con il codice avviso da copiare. Fioca non paga niente. Solo se il computer è un Mac.'
+        },
+        {
+          icon: 'steps',
+          text: 'I colori delle chat hanno un nome, come «Lavoro» o «Casa»: un clic sul pallino, sotto la ricerca, mostra solo quelle.'
+        },
+        {
+          icon: 'share',
+          text: 'Una risposta diventa un’immagine su carta chiara, da mandare in chat: Altro, Condividi ed esporta, .png.'
+        }
+      ]
+    },
+    {
       v: '3.10.0',
       lines: [
         {
@@ -403,21 +420,6 @@ export const news = {
         },
         { icon: 'quick', text: 'Le riunioni online si registrano con l’audio del computer, non solo il microfono.' },
         { icon: 'steps', text: '«Esegui» anche per JavaScript, chiuso dentro Fioca senza rete né file.' }
-      ]
-    },
-    {
-      v: '2.12.0',
-      lines: [
-        {
-          icon: 'timer',
-          text: 'Automazioni una volta al mese: il giorno 5, l’ultimo giorno o il primo giorno lavorativo.'
-        },
-        {
-          icon: 'bell',
-          text: 'Sulla scheda di un evento scegli il calendario, e se a quell’ora hai già un impegno te lo dice.'
-        },
-        { icon: 'steps', text: 'Ogni progetto può avere il suo modello, nel foglio del progetto.' },
-        { icon: 'quick', text: 'Il modello comincia a caricarsi mentre scrivi: la prima risposta arriva prima.' }
       ]
     },
     ...newsOlder

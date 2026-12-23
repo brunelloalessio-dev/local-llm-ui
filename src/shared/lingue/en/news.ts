@@ -6,6 +6,23 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.11.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'pagoPA notice: photograph it and the amount comes from the QR code, exact, with the notice code to copy. Fioca pays nothing. Only if the computer is a Mac.'
+        },
+        {
+          icon: 'steps',
+          text: 'The colours of the chats have a name, like “Work” or “Home”: a click on the dot, under the search, shows only those.'
+        },
+        {
+          icon: 'share',
+          text: 'An answer becomes a picture on light paper, to send in a chat: More, Share and export, .png.'
+        }
+      ]
+    },
+    {
       v: '3.10.0',
       lines: [
         {
@@ -405,18 +422,6 @@ export const news: Testi['news'] = {
         { icon: 'bell', text: '“Add dentist and gym”: more events on the same card, each with its own tick.' },
         { icon: 'quick', text: 'Online meetings are recorded with the computer sound, not only the microphone.' },
         { icon: 'steps', text: '“Run” works for JavaScript too, closed inside Fioca with no network or files.' }
-      ]
-    },
-    {
-      v: '2.12.0',
-      lines: [
-        { icon: 'timer', text: 'Automations once a month: on the 5th, on the last day or on the first working day.' },
-        {
-          icon: 'bell',
-          text: 'On an event card you choose the calendar, and it tells you if you are already busy at that time.'
-        },
-        { icon: 'steps', text: 'Each project can have its own model, in the project sheet.' },
-        { icon: 'quick', text: 'The model starts loading while you write: the first answer comes sooner.' }
       ]
     },
     ...newsOlder
