@@ -1,6 +1,6 @@
 // The deadlines of the documents in the week sheet: opened at their page, taken away, and turned into a reminder.
 import { devices, webkit } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 import { fakeCalendar } from './model/fakeCalendar'
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -30,7 +30,7 @@ test('a deadline opens its page, is taken away, and proposes a reminder', async 
   const { app, window } = fioca
   await expect(window.locator('#messaggio')).toBeEnabled()
   const calendar = process.platform === 'darwin' ? await fakeCalendar(app, window) : null
-  await window.getByRole('button', { name: 'Questa settimana' }).click()
+  await openEntry(window, 'Questa settimana')
   const list = window.getByRole('region', { name: 'Dai tuoi documenti' })
   await expect(list.getByRole('listitem')).toHaveCount(3)
   const cancel = list.getByRole('listitem').first()
@@ -70,7 +70,7 @@ test('from the phone the week sheet only says where the deadlines are', async ({
     await skipNews(phone)
     await phone.goto(fioca.address)
     await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
-    await phone.getByRole('button', { name: 'Questa settimana' }).tap()
+    await openEntry(phone, 'Questa settimana')
     await expect(phone.getByText('si vedono nella finestra di Fioca')).toBeVisible()
     await expect(phone.getByText('polizza')).toHaveCount(0)
   } finally {

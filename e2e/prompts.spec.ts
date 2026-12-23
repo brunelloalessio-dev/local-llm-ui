@@ -1,6 +1,6 @@
 // The library of instructions (ready texts and procedures): saved in a sheet, found with «/» in the message box and from the quick jump.
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 
 /** @param window Window of the app. @returns the message box */
 const box = (window: Page) => window.locator('#messaggio')
@@ -8,7 +8,7 @@ const box = (window: Page) => window.locator('#messaggio')
 test('a prompt is saved, found with a slash, used, changed and deleted', async ({ fioca }) => {
   const { window } = fioca
 
-  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  await openEntry(window, 'Le mie istruzioni')
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: /Nuovo testo pronto/ }).click()
   await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
@@ -45,7 +45,7 @@ test('a prompt is saved, found with a slash, used, changed and deleted', async (
   await expect(box(window)).toHaveValue('Riassumi in 5 punti il testo che segue.')
 
   // Changed and deleted from the sheet.
-  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  await openEntry(window, 'Le mie istruzioni')
   await sheet.getByRole('button', { name: 'Modifica' }).click()
   await sheet.getByRole('textbox', { name: 'Nome' }).fill('Sintesi')
   await sheet.getByRole('button', { name: 'Salva', exact: true }).click()
@@ -58,7 +58,7 @@ test('a prompt is saved, found with a slash, used, changed and deleted', async (
 
 test('a saved request with blanks asks for the values in a form, then goes with them', async ({ fioca }) => {
   const { window, ollama } = fioca
-  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  await openEntry(window, 'Le mie istruzioni')
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: /Nuovo testo pronto/ }).click()
   await sheet.getByRole('textbox', { name: 'Nome' }).fill('Sollecito')

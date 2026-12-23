@@ -1,6 +1,6 @@
 // The automations: a new candle, a ready-made one, trying, changing and deleting.
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 import { FAKE_MODEL, FAKE_REPLY } from './fakeOllama'
 
 /**
@@ -10,7 +10,7 @@ import { FAKE_MODEL, FAKE_REPLY } from './fakeOllama'
  * @returns the sheet, whatever its title
  */
 async function openAutomations(window: Page) {
-  await window.getByRole('button', { name: 'Automazioni' }).click()
+  await openEntry(window, 'Automazioni')
   const sheet = window.getByRole('dialog')
   await expect(sheet).toBeVisible()
   return sheet

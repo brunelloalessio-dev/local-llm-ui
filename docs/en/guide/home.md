@@ -32,7 +32,7 @@ If a project holds receipts, invoices or bills and you ask “collect the expens
 
 ### Spending and purchases
 
-**Spending and purchases**, in the sidebar, gathers the year's spending from the papers you keep in all your projects, by month and category: a click on a line opens its document. What has no date, is still to pay or is already counted is listed apart and not added. **My things** lists what you bought, with its price and the end of the warranty. Documents never read are read only with the button. It is only in the window of the computer that is the server, not on the phone.
+**Spending and purchases**, in **More** in the sidebar, gathers the year's spending from the papers you keep in all your projects, by month and category: a click on a line opens its document. What has no date, is still to pay or is already counted is listed apart and not added. **My things** lists what you bought, with its price and the end of the warranty. Documents never read are read only with the button. It is only in the window of the computer that is the server, not on the phone.
 
 ### The dossier of the car, boiler, rent
 

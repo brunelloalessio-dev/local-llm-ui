@@ -264,6 +264,22 @@ export async function skipNews(page: Page): Promise<void> {
 }
 
 /**
+ * Opens an entry of the sidebar that is in the «More» menu.
+ *
+ * @param page Window or phone page, with the sidebar in sight.
+ * @param name The entry, as it is written.
+ * @param more The row of the menu, in the language of the page.
+ */
+export async function openEntry(page: Page, name: string, more = 'Altro'): Promise<void> {
+  // The answers have an «Altro» of theirs, after this one.
+  await page
+    .getByRole('button', { name: new RegExp(`^${more}`) })
+    .first()
+    .click()
+  await page.getByRole('menuitem', { name }).click()
+}
+
+/**
  * Opens a whole copy: its own data folder, its own port, its own fake model.
  *
  * @param extra what the test adds to the starting data

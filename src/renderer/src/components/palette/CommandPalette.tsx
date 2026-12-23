@@ -8,6 +8,7 @@ import { useLanguage } from '../../language'
 import { isScreenLocked } from '../common/screenLock'
 import { usePrompts } from '../prompts/promptsState'
 import { useChatList, useFooter, useRowCommands, useSidebarCommands } from '../sidebar/sidebarState'
+import { useHeadEntries } from '../sidebar/useHeadEntries'
 import { PaletteDialog } from './PaletteDialog'
 import { paletteCommands } from './paletteCommands'
 import { paletteItems, type PaletteItem } from './paletteItems'
@@ -27,9 +28,10 @@ export function CommandPalette() {
   const { testi } = useLanguage()
   const { conversations } = useChatList()
   const { onSelect } = useRowCommands()
-  const { onNew, onAutomations } = useSidebarCommands()
+  const { onNew } = useSidebarCommands()
   const { onOpenSettings, onFirstTries } = useFooter()
-  const { prompts, onUse, onManage } = usePrompts()
+  const { prompts, onUse } = usePrompts()
+  const entries = useHeadEntries()
   const [open, setOpen] = useState(false)
   const things = useThings(open)
   const [query, setQuery] = useState('')
@@ -67,7 +69,7 @@ export function CommandPalette() {
 
   if (shown) return <ProjectDocumentViewer place={shown} onClose={() => setShown(null)} />
   if (!open) return null
-  const commands = paletteCommands(testi, { onNew, onAutomations, onManage, onOpenSettings, onFirstTries })
+  const commands = paletteCommands(testi, { onNew, onOpenSettings, onFirstTries }, entries)
   // Each prompt is a line too, but only once something is typed: a long library would bury the commands.
   const promptCommands = prompts.map<PaletteItem>((prompt) => ({
     id: `prompt-${prompt.id}`,

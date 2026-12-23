@@ -1,5 +1,5 @@
 // The collection: a sheet, a table and a chart kept from an answer, found again and changed.
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 
 const ANSWER = `Ecco le bollette.
 
@@ -39,7 +39,7 @@ test('a sheet, a table and a chart are kept and found again in the collection', 
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/kept-sheet.png` })
   await sheet.getByRole('button', { name: 'Chiudi' }).click()
 
-  await window.getByRole('button', { name: 'Raccolta', exact: true }).click()
+  await openEntry(window, 'Raccolta')
   const collection = window.getByRole('dialog', { name: 'Raccolta' })
   await expect(collection.getByRole('listitem')).toHaveCount(3)
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/kept-list.png` })

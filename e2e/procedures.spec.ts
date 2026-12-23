@@ -1,7 +1,7 @@
 // Procedures in the library: written in the sheet, chosen with «/», sent with the next message,
 // shown under it, and put back when the message is edited.
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 import { FAKE_REPLY } from './fakeOllama'
 
 /** @param window Window of the app. @returns the message box */
@@ -13,7 +13,7 @@ const box = (window: Page) => window.locator('#messaggio')
  * @param window Window of the app.
  */
 async function saveProcedure(window: Page) {
-  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  await openEntry(window, 'Le mie istruzioni')
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: /Nuova procedura/ }).click()
   // A new procedure opens with the box ticked.

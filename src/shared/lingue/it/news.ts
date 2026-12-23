@@ -20,6 +20,10 @@ export const news = {
         {
           icon: 'bell',
           text: '«Organizza la festa di Luca sabato 9 gennaio»: evento, promemoria, lista e messaggio in una scheda, con un clic solo.'
+        },
+        {
+          icon: 'steps',
+          text: 'La barra è più corta: tieni in alto le voci che usi, le altre stanno in Altro. Si trovano anche con ⌘K.'
         }
       ]
     },

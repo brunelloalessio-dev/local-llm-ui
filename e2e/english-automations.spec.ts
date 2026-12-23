@@ -1,11 +1,11 @@
 // The automations in English: the list, a ready-made one and the form of a new one.
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 
 test.use({ extra: { language: 'en' } })
 
 test('the sheet of the automations is in English', async ({ fioca }) => {
   const { window } = fioca
-  await window.getByRole('button', { name: 'Automations' }).click()
+  await openEntry(window, 'Automations', 'More')
   const sheet = window.getByRole('dialog')
   await expect(sheet.getByText('They run while the computer is on and Fioca is open.')).toBeVisible()
   // The digest is saved with an Italian name and shown in English.
@@ -39,7 +39,7 @@ test('the digest asks in English and names its chat in English', async ({ fioca 
 
 test('an automation can start before an event of the Calendar', async ({ fioca }) => {
   const { window } = fioca
-  await window.getByRole('button', { name: 'Automations' }).click()
+  await openEntry(window, 'Automations', 'More')
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: 'Light a new one' }).click()
   await sheet.getByRole('button', { name: 'Before an event' }).click()

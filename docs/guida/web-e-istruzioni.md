@@ -43,7 +43,7 @@ Con **Riassumi da sola le chat lunghe** acceso (Impostazioni › Modello, acceso
 
 ## Le mie istruzioni
 
-Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzioni**, nella barra a sinistra: **Nuovo testo pronto** chiede un nome e il testo, **Usa** lo mette nel messaggio, **Modifica** lo cambia o lo elimina. Scrivendo **/** all'inizio del messaggio compare l'elenco sopra il campo: si filtra scrivendo, frecce e Invio scelgono (Esc chiude). Con il ⌘K, scrivendo una parola del nome, compaiono come «Testo pronto: nome». Si salvano e si usano anche dal telefono. Al massimo 100. La copia scaricata non li comprende.
+Testi pronti che usi spesso, da salvare una volta. Si aprono da **Le mie istruzioni**, in **Altro** nella barra a sinistra: **Nuovo testo pronto** chiede un nome e il testo, **Usa** lo mette nel messaggio, **Modifica** lo cambia o lo elimina. Scrivendo **/** all'inizio del messaggio compare l'elenco sopra il campo: si filtra scrivendo, frecce e Invio scelgono (Esc chiude). Con il ⌘K, scrivendo una parola del nome, compaiono come «Testo pronto: nome». Si salvano e si usano anche dal telefono. Al massimo 100. La copia scaricata non li comprende.
 
 ### Richieste a campi
 

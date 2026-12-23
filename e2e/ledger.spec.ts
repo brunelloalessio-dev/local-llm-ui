@@ -1,6 +1,6 @@
 // «Spese e acquisti»: the year put together from the papers of every project, and the things bought with their warranty.
 import { devices, webkit } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 const now = new Date()
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -46,7 +46,7 @@ test.use({
 test('the total is the sum of the lines, nothing counts twice, and each line opens its paper', async ({ fioca }) => {
   const { window, ollama, address } = fioca
   await expect(window.locator('#messaggio')).toBeEnabled()
-  await window.getByRole('button', { name: 'Spese e acquisti' }).click()
+  await openEntry(window, 'Spese e acquisti')
   const sheet = window.getByRole('dialog', { name: 'Spese e acquisti' })
   const total = sheet.getByRole('status', { name: 'Totale' })
   await expect(total).toContainText(/543,20/)
@@ -102,8 +102,11 @@ test('the total is the sum of the lines, nothing counts twice, and each line ope
     await skipNews(phone)
     await phone.goto(address)
     await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
-    await expect(phone.getByRole('button', { name: 'Questa settimana' })).toBeVisible()
+    await expect(phone.getByRole('button', { name: 'Liste' })).toBeVisible()
     await expect(phone.getByRole('button', { name: 'Spese e acquisti' })).toHaveCount(0)
+    await phone.getByRole('button', { name: 'Altro' }).first().tap()
+    await expect(phone.getByRole('menuitem', { name: 'Questa settimana' })).toBeVisible()
+    await expect(phone.getByRole('menuitem', { name: 'Spese e acquisti' })).toHaveCount(0)
   } finally {
     await browser.close()
   }

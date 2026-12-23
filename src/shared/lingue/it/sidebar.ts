@@ -2,6 +2,9 @@ export const barra = {
   chiudi: 'Chiudi',
   nuovaChat: 'Nuova chat',
   automazioni: 'Automazioni',
+  /** The row with the entries not kept in sight, and the line of its menu to choose them. */
+  more: 'Altro',
+  chooseTop: 'Scegli le voci in alto',
   cerca: 'Cerca',
   cercaOComando: 'Cerca o digita un comando',
   cercaDove: 'Cerca titolo e messaggi',

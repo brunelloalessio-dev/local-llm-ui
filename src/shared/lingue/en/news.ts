@@ -19,6 +19,10 @@ export const news: Testi['news'] = {
         {
           icon: 'bell',
           text: '“Plan Luca’s birthday party on Saturday 9 January”: event, reminders, list and message on one card, with one click.'
+        },
+        {
+          icon: 'steps',
+          text: 'A shorter sidebar: keep the entries you use on top, the others are in More. ⌘K finds them too.'
         }
       ]
     },

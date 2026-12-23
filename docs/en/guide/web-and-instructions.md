@@ -45,7 +45,7 @@ With **Summarise long chats by itself** on (Settings › Model, on to start with
 
 ## My instructions
 
-Ready texts you use often, saved once. Open them from **My instructions** in the left bar: **New ready text** asks for a name and the text, **Use** puts it in the message, **Edit** changes or deletes it. Typing **/** at the start of the message shows the list above the box: filter by typing, arrows and Enter choose, Esc closes. In ⌘K, typing a word of the name shows them as “Ready text: name” (“Testo pronto: name”). You can save and use them from the phone too. At most 100. The downloaded copy does not include them.
+Ready texts you use often, saved once. Open them from **My instructions**, in **More** in the left bar: **New ready text** asks for a name and the text, **Use** puts it in the message, **Edit** changes or deletes it. Typing **/** at the start of the message shows the list above the box: filter by typing, arrows and Enter choose, Esc closes. In ⌘K, typing a word of the name shows them as “Ready text: name” (“Testo pronto: name”). You can save and use them from the phone too. At most 100. The downloaded copy does not include them.
 
 ### Requests with blanks
 

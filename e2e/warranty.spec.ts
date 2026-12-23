@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { devices, webkit, type Page } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 test.use({
   extra: {
@@ -71,7 +71,7 @@ test('a receipt is corrected, goes in the project, and its warranty is a deadlin
   await expect(card.getByText('«Scontrino lavatrice» è nel progetto Casa.')).toBeVisible()
   await expect(card.getByRole('button', { name: 'Metti nel progetto' })).toHaveCount(0)
 
-  await window.getByRole('button', { name: 'Questa settimana' }).click()
+  await openEntry(window, 'Questa settimana')
   const line = window.getByRole('region', { name: 'Dai tuoi documenti' }).getByRole('listitem')
   await expect(line).toHaveCount(1)
   await expect(line).toContainText('Scontrino lavatrice')

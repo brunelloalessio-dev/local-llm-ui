@@ -4,6 +4,8 @@ export const barra: Testi['barra'] = {
   chiudi: 'Close',
   nuovaChat: 'New chat',
   automazioni: 'Automations',
+  more: 'More',
+  chooseTop: 'Choose what stays on top',
   cerca: 'Search',
   cercaOComando: 'Search or type a command',
   cercaDove: 'Search titles and messages',

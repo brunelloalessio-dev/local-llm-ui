@@ -1,6 +1,6 @@
 // Cards the real model draws in the chat: charts, a recipe, a contact, a program, a procedure.
 // The numbers are those of the manual trials they replace (`piano/prove.md`).
-import { expect, test } from '../app'
+import { expect, openEntry, test } from '../app'
 import { ask, attach, newChat, paperPhoto, realSettings } from './real'
 
 test.use({ extra: { settings: realSettings({ codeRunOn: true }) } })
@@ -91,7 +91,7 @@ test('36: a program in JavaScript is proposed and gives the right number', async
 test('19: the model picks the saved procedure by itself and follows its steps', async ({ fioca }) => {
   const { window } = fioca
   await expect(window.locator('#messaggio')).toBeEnabled()
-  await window.getByRole('button', { name: 'Le mie istruzioni' }).click()
+  await openEntry(window, 'Le mie istruzioni')
   const sheet = window.getByRole('dialog')
   await sheet.getByRole('button', { name: /Nuova procedura/ }).click()
   await sheet.getByRole('textbox', { name: 'Nome' }).fill('Chiusura mese')

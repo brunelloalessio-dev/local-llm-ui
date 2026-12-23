@@ -1,5 +1,5 @@
 // The sidebar: search, rename, pin, projects and the buttons at the bottom.
-import { expect, SEEDED_TITLE, test } from './app'
+import { expect, openEntry, SEEDED_TITLE, test } from './app'
 
 const OTHER_TITLE = 'Il bagno'
 
@@ -128,11 +128,42 @@ test('the bottom of the sidebar says how the model is and opens its sheets', asy
   await expect(tries).toBeVisible()
   await tries.getByRole('button', { name: 'Chiudi' }).click()
 
-  await window.getByRole('button', { name: 'Automazioni' }).click()
+  await openEntry(window, 'Automazioni')
   const automations = window.getByRole('dialog', { name: 'Automazioni' })
   await expect(automations).toBeVisible()
   await automations.getByRole('button', { name: 'Chiudi' }).click()
 
   await window.getByRole('button', { name: 'Impostazioni' }).click()
   await expect(window.getByRole('heading', { name: 'Impostazioni' })).toBeVisible()
+})
+
+test('the entries in sight are chosen in the menu, and stay chosen', async ({ fioca }) => {
+  const { window } = fioca
+  const bar = window.locator('aside').first()
+  await expect(bar.getByRole('button', { name: 'Stamattina' })).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'Raccolta' })).toHaveCount(0)
+  await bar.getByRole('button', { name: 'Altro' }).click()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/more.png` })
+  await window.getByRole('menuitem', { name: 'Scegli le voci in alto' }).click()
+  // The menu stays open and in its place: two choices in a row.
+  const place = await window.getByRole('menu').boundingBox()
+  await window.getByRole('menuitemcheckbox', { name: 'Raccolta' }).click()
+  await expect(window.getByRole('menuitemcheckbox', { name: 'Raccolta' })).toHaveAttribute('aria-checked', 'true')
+  expect(await window.getByRole('menu').boundingBox()).toEqual(place)
+  await window.getByRole('menuitemcheckbox', { name: 'Stamattina' }).click()
+  await expect(window.getByRole('menuitemcheckbox', { name: 'Stamattina' })).toHaveAttribute('aria-checked', 'false')
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/more-choice.png` })
+  await window.keyboard.press('Escape')
+  await expect(bar.getByRole('button', { name: 'Raccolta' })).toBeVisible()
+  await window.reload()
+  await expect(bar.getByRole('button', { name: 'Stamattina' })).toHaveCount(0)
+  await bar.getByRole('button', { name: 'Raccolta' }).click()
+  await expect(window.getByRole('dialog', { name: 'Raccolta' })).toBeVisible()
+  await window.keyboard.press('Escape')
+  await openEntry(window, 'Stamattina')
+  // Its title is the date.
+  await expect(window.getByRole('dialog')).toContainText('Ogni mattina a un’ora scelta')
+  // Closed, the sheet gives the focus back to the row of the menu.
+  await window.keyboard.press('Escape')
+  await expect(bar.getByRole('button', { name: 'Altro' })).toBeFocused()
 })

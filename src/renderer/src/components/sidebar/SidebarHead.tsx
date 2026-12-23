@@ -1,34 +1,25 @@
-import { StudyButton } from '../study/StudyButton'
-import { MorningButton } from '../morning/MorningButton'
-import { KeptButton } from '../kept/KeptButton'
-import { LedgerButton } from '../ledger/LedgerButton'
-import { ListsButton } from '../lists/ListsButton'
-import { BookMarked, Clock, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
 import { Mark } from '../common/Mark'
 import { useLanguage } from '../../language'
-import { usePrompts } from '../prompts/promptsState'
 import { useListView } from './listView'
 import { NewChatRow } from './NewChatRow'
 import { SidebarModeTabs } from '../coding/SidebarModeTabs'
 import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
-import { WeekButton } from './WeekButton'
-import { HEAD_ENTRY } from './menuStyles'
+import { HeadEntries } from './HeadEntries'
 
 /**
- * The top of the sidebar: the name, a new chat, automations, prompts and the search.
+ * The top of the sidebar: the name, a new chat, the entries (`HeadEntries`) and the search.
  * On a phone the search opens the quick jump. No props: it reads the sidebar slices
  * and the list view provided by `Sidebar`.
  *
  * @returns the head
  */
 export function SidebarHead() {
-  const { testi: all } = useLanguage()
-  const labels = all.barra
-  const { onAutomations, onClose } = useSidebarCommands()
-  const { onManage: onPrompts } = usePrompts()
+  const labels = useLanguage().testi.barra
+  const { onClose } = useSidebarCommands()
   const view = useListView()
   const coding = useCodingView()
 
@@ -60,24 +51,7 @@ export function SidebarHead() {
         {!coding && (
           <>
             <NewChatRow />
-            <div className="max-md:mt-1">
-              {onAutomations && (
-                <button type="button" onClick={onAutomations} className={HEAD_ENTRY}>
-                  <Clock size={16} strokeWidth={1.75} />
-                  <span className="truncate">{labels.automazioni}</span>
-                </button>
-              )}
-              <MorningButton />
-              <WeekButton />
-              <StudyButton />
-              <ListsButton />
-              <KeptButton />
-              <LedgerButton />
-              <button type="button" onClick={onPrompts} className={HEAD_ENTRY}>
-                <BookMarked size={16} strokeWidth={1.75} />
-                <span className="truncate">{all.prompts.title}</span>
-              </button>
-            </div>
+            <HeadEntries />
             {/* On the phone the field opens the quick jump, which finds chats and commands alike. */}
             <button
               type="button"

@@ -1,6 +1,6 @@
 // The photo of a table: its card with the cells to check in amber, and the sheet where they are corrected.
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
+import { expect, openEntry, test } from './app'
 
 const ROWS = [
   ['Nome', 'Ore', 'Euro'],
@@ -50,7 +50,7 @@ test('a wrong cell is in amber on the card and in the sheet, until it is correct
   // Kept as it is, it is still in amber when it is opened again from the collection.
   await card.getByRole('button', { name: 'Tieni' }).click()
   await expect(card.getByRole('button', { name: 'Tenuta' })).toBeVisible()
-  await window.getByRole('button', { name: 'Raccolta', exact: true }).click()
+  await openEntry(window, 'Raccolta')
   await window
     .getByRole('dialog')
     .getByRole('button', { name: /^(Apri )?«?Turni di marzo/ })

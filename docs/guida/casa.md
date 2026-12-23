@@ -30,7 +30,7 @@ Se in un progetto hai messo scontrini, fatture o ricevute e chiedi «raccogli le
 
 ### Spese e acquisti
 
-**Spese e acquisti**, nella barra, raccoglie la spesa dell'anno dalle carte che tieni in tutti i progetti, per mese e per categoria: un clic su una riga apre il suo documento. Quello che non ha data, è ancora da pagare o è già contato sta a parte e non si somma. **Le mie cose** elenca le cose comprate, con il prezzo e la fine della garanzia. I documenti mai letti si leggono solo col tasto. C'è solo nella finestra del computer che fa da server, non dal telefono.
+**Spese e acquisti**, in **Altro** nella barra, raccoglie la spesa dell'anno dalle carte che tieni in tutti i progetti, per mese e per categoria: un clic su una riga apre il suo documento. Quello che non ha data, è ancora da pagare o è già contato sta a parte e non si somma. **Le mie cose** elenca le cose comprate, con il prezzo e la fine della garanzia. I documenti mai letti si leggono solo col tasto. C'è solo nella finestra del computer che fa da server, non dal telefono.
 
 ### Il fascicolo di auto, caldaia, affitto
 

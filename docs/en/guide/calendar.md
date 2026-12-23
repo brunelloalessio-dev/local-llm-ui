@@ -6,7 +6,7 @@
 
 ## This week and today
 
-In the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders: Fioca only reads, without the model. Elsewhere the sheet says it is not there.
+In **More** in the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders: Fioca only reads, without the model. Elsewhere the sheet says it is not there.
 
 Under the days, **From your documents** lists the deadlines of the next two years written in the documents of your projects: the end of policies and contracts, renewals, payments, the last day to cancel (from the notice period) and the end of a warranty (from the day of purchase). Fioca finds them, without the model, and only where the text says so clearly: some may be missing.
 
@@ -80,7 +80,7 @@ Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomor
 
 ## Automations
 
-These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automations** in the left bar. Each one is a candle: lit or out.
+These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automations**, in **More** in the left bar. Each one is a candle: lit or out.
 
 ### The ready-made ones
 

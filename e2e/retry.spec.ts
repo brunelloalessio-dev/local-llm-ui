@@ -38,7 +38,7 @@ test('redoing with another model asks that model, and the answers show who wrote
 
 test('branching copies the chat up to that answer into a new chat', async ({ fioca }) => {
   const { window } = fioca
-  await window.getByRole('button', { name: 'Altro' }).first().click()
+  await window.getByRole('button', { name: 'Altro' }).last().click()
   await window.getByRole('menuitem', { name: 'Questa chat' }).click()
   await window.getByRole('menuitem', { name: 'Dirama' }).click()
   await expect(window.getByText(FIRST)).toBeVisible()

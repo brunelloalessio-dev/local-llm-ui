@@ -31,6 +31,13 @@ test('the shortcut opens the palette, filters, opens a chat on its words and clo
   await field.press('Escape')
   await expect(dialog).toBeHidden()
 
+  // An entry of the sidebar that is in its menu.
+  await window.keyboard.press('ControlOrMeta+k')
+  await field.fill('questa sett')
+  await field.press('Enter')
+  await expect(window.getByRole('dialog', { name: 'Questa settimana' })).toBeVisible()
+  await window.keyboard.press('Escape')
+
   await window.keyboard.press('ControlOrMeta+k')
   await field.fill('mongolfiera')
   await expect(dialog.getByText('Niente con queste parole.')).toBeVisible()

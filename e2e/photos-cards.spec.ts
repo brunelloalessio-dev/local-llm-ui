@@ -15,7 +15,7 @@ import { recurringIn } from '../src/shared/recurring'
 import { BILLS, billText } from '../test/billFiles'
 import { QUOTES_BLOCK } from '../test/quoteFiles'
 import { SIGNED } from '../test/statements'
-import { expect, openCopy, skipNews, test } from './app'
+import { expect, openCopy, openEntry, skipNews, test } from './app'
 
 type Copy = Pick<Awaited<ReturnType<typeof openCopy>>, 'app' | 'window' | 'ollama'>
 
@@ -185,7 +185,7 @@ const SCENES: Scene[] = [
     name: 'scadenze',
     open: async (page, phone) => {
       if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Chats'), exact: true }).tap()
-      await page.getByRole('button', { name: say('Questa settimana', 'This week') }).click()
+      await openEntry(page, say('Questa settimana', 'This week'), say('Altro', 'More'))
       const remind = page.getByRole('button', { name: say('Ricordamelo prima', 'Remind me before') }).first()
       if (!phone) await remind.click()
     }
@@ -223,10 +223,7 @@ const SCENES: Scene[] = [
         .getByRole('button', { name: say('Tieni', 'Keep'), exact: true })
       if (await keep.count()) await keep.click()
       if (phone) await page.getByRole('button', { name: say('Conversazioni', 'Chats'), exact: true }).tap()
-      await page
-        .getByRole('button', { name: say('Raccolta', 'Collection'), exact: true })
-        .first()
-        .click()
+      await openEntry(page, say('Raccolta', 'Collection'), say('Altro', 'More'))
     }
   },
   {

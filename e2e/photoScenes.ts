@@ -1,6 +1,7 @@
 // The screens the photo tour opens (photos.spec.ts). A new screen gets its line here, so the next
 // tour photographs it too.
 import type { Page } from '@playwright/test'
+import { openEntry } from './app'
 
 /** A screen to photograph: its file name and how to reach it from a freshly loaded chat. */
 export type Scene = { name: string; open: (page: Page) => Promise<void> }
@@ -24,7 +25,7 @@ async function settings(page: Page, tab?: string): Promise<void> {
  * @param page Window or phone page.
  */
 async function automations(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Automazioni' }).first().click()
+  await openEntry(page, 'Automazioni')
   await page.getByRole('dialog').waitFor()
 }
 
@@ -104,11 +105,11 @@ export const WINDOW_SCENES: Scene[] = [
   },
   {
     name: 'istruzioni',
-    open: (page) => page.getByRole('button', { name: 'Le mie istruzioni' }).click()
+    open: (page) => openEntry(page, 'Le mie istruzioni')
   },
   {
     name: 'settimana',
-    open: (page) => page.getByRole('button', { name: 'Questa settimana' }).click()
+    open: (page) => openEntry(page, 'Questa settimana')
   },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
   { name: 'evento', open: chat('Dentista') },

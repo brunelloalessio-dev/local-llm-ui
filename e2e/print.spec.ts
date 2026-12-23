@@ -75,7 +75,7 @@ test('an answer goes on paper from its menu', async ({ fioca }) => {
   const { window } = fioca
   await expect(window.locator('#messaggio')).toBeEnabled()
   await noDialog(window)
-  await window.getByRole('button', { name: 'Altro' }).click()
+  await window.getByRole('button', { name: 'Altro' }).last().click()
   await window.getByText('Condividi ed esporta').click()
   await window.getByText('Stampa la risposta').click()
   expect(await printed(window)).toBe(1)

@@ -1,7 +1,7 @@
 // The morning sheet: put together from the documents without the model, with two lines the model may add.
 import { devices, webkit } from '@playwright/test'
 import { BILLS, billText } from '../test/billFiles'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 /** A day some days from now, as it is written on a paper. */
 const written = (days: number) => {
@@ -74,8 +74,11 @@ test('the sheet says what waits and where it comes from, and the model only adds
     await skipNews(phone)
     await phone.goto(address)
     await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
-    await expect(phone.getByRole('button', { name: 'Questa settimana' })).toBeVisible()
+    await expect(phone.getByRole('button', { name: 'Liste' })).toBeVisible()
     await expect(phone.getByRole('button', { name: 'Stamattina' })).toHaveCount(0)
+    await phone.getByRole('button', { name: 'Altro' }).first().tap()
+    await expect(phone.getByRole('menuitem', { name: 'Questa settimana' })).toBeVisible()
+    await expect(phone.getByRole('menuitem', { name: 'Stamattina' })).toHaveCount(0)
   } finally {
     await browser.close()
   }
@@ -83,7 +86,7 @@ test('the sheet says what waits and where it comes from, and the model only adds
 
 test('its automation has only a time, and trying it opens the sheet without a chat', async ({ fioca }) => {
   const { window } = fioca
-  await window.getByRole('button', { name: 'Automazioni' }).click()
+  await openEntry(window, 'Automazioni')
   const sheet = window.getByRole('dialog').first()
   await sheet.getByRole('button', { name: /^Aggiungine una pronta/ }).click()
   await sheet.getByRole('button', { name: /07:00 Il foglio del mattino Pronta/ }).click()

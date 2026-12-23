@@ -1,6 +1,6 @@
 // «Carte di oggi»: the study cards of all the chats in one deck, from the window and from the phone.
 import { devices, webkit } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 const DAY = 24 * 60 * 60 * 1000
 const cards = (name: string, count: number) =>
@@ -38,9 +38,10 @@ test.use({
 test('one deck with what is due and what is new, answered here and from the phone', async ({ fioca }) => {
   const { window, ollama, address } = fioca
   // Not by role: behind an open sheet the sidebar is hidden from who reads the page.
-  const entry = window.locator('button', { hasText: 'Carte di oggi' })
+  // It is in the menu, and the row of the menu says how many wait.
+  const entry = window.locator('aside button', { hasText: 'Altro' })
   await expect(entry).toHaveText(/2$/)
-  await entry.click()
+  await openEntry(window, 'Carte di oggi')
   const sheet = window.getByRole('dialog', { name: 'Carte di oggi' })
   // The one of the old schedule comes first; the one due in two days is not there.
   await expect(sheet.getByText('Storia, domanda 2?')).toBeVisible()
@@ -60,7 +61,7 @@ test('one deck with what is due and what is new, answered here and from the phon
     await skipNews(phone)
     await phone.goto(address)
     await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
-    await phone.getByRole('button', { name: /^Carte di oggi/ }).tap()
+    await openEntry(phone, 'Carte di oggi')
     const there = phone.getByRole('dialog', { name: 'Carte di oggi' })
     await expect(there.getByText('Verbi, domanda 1?')).toBeVisible()
     await there.getByRole('button', { name: 'Mostra la risposta' }).tap()
@@ -77,6 +78,6 @@ test('one deck with what is due and what is new, answered here and from the phon
     await browser.close()
   }
   // Answered on the phone, it is gone from the count here too.
-  await expect(entry).toHaveText('Carte di oggi')
+  await expect(entry).toHaveText('Altro')
   expect(ollama.questions).toHaveLength(0)
 })

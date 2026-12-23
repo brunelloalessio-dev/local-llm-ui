@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { webkit, type Page } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 /** Opens an empty text from the plus of the message box. */
 async function start(window: Page) {
@@ -66,7 +66,7 @@ test('the model proposes, and only the clicks change the text', async ({ fioca }
   await window.keyboard.press('End')
   await window.keyboard.type(' in punto')
   await panel.getByRole('button', { name: 'Chiudi' }).click()
-  await window.getByRole('button', { name: 'Raccolta', exact: true }).click()
+  await openEntry(window, 'Raccolta')
   await window.getByRole('button', { name: /^Rumori in cortile/ }).click()
   await expect(paper.locator('li')).toHaveText('chiudere il cancello alle 22 in punto')
 })
