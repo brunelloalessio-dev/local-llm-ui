@@ -87,7 +87,7 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
   }
   forgetPassword(file)
   // Voice notes already point at the sound Fioca kept.
-  if (document.times) return document
+  if (document.originalPath) return document
   // Only in the window: a browser never says where a file is.
   const path = window.lume.originals?.pathOf(file)
   return path ? { ...document, originalPath: path } : document

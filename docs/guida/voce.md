@@ -25,7 +25,9 @@ Il tasto con le onde accanto al microfono, **Voce e riunioni** (solo dal compute
 
 ### Vocali di WhatsApp
 
-(`.opus`, `.ogg`): si trascinano sulla chat o si allegano, uno o più insieme, anche dal telefono (dal telefono fino a 16 MB l'uno, che per WhatsApp sono ore; se il computer è Windows, circa otto minuti). Le parole le scrive il computer che fa da server, senza internet, e il suono non si tiene. Più vocali diventano un allegato solo, in ordine di data, ognuno col giorno, l'ora e il nome; quando il nome dice solo il giorno (Android), l'ora non c'è. Tocca l'allegato per leggere e copiare il testo, o premi **Riassumi**. Sul Mac serve il riconoscimento vocale di macOS 26, su Windows whisper.cpp (vedi sopra).
+(`.opus`, `.ogg`): si trascinano sulla chat o si allegano, uno o più insieme, anche dal telefono (dal telefono fino a 16 MB l'uno, che per WhatsApp sono ore; se il computer è Windows, circa otto minuti). Le parole le scrive il computer che fa da server, senza internet e il suono non si tiene, se non lo chiedi (vedi sotto). Più vocali diventano un allegato solo, in ordine di data, ognuno col giorno, l'ora e il nome; quando il nome dice solo il giorno (Android), l'ora non c'è. Tocca l'allegato per leggere e copiare il testo, o premi **Riassumi**. Sul Mac serve il riconoscimento vocale di macOS 26, su Windows whisper.cpp (vedi sopra).
+
+**Riascoltare una frase.** Con **Impostazioni › Dati › Riascolta i vocali** acceso (è spento di partenza), il suono dei vocali che alleghi dalla finestra del computer resta 30 giorni, cifrato insieme alle chat e fuori dalle copie: apri il testo dell'allegato e clicca una frase. Se cancelli la chat per sempre se ne va con lei. È la voce di un'altra persona: accendilo se ti serve davvero. Vale per i vocali allegati da quel momento, non per quelli dal telefono, e sul Mac: su Windows il testo non ha i tempi.
 
 ### Rispondere a un vocale
 

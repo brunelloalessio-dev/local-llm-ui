@@ -1,5 +1,5 @@
 // Voice notes such as those of WhatsApp: read on the computer, put in order, from the window and from the phone.
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { devices, webkit, type ElectronApplication, type Page } from '@playwright/test'
@@ -143,4 +143,25 @@ test('a voice note is answered with a message to copy, then made more formal', a
   } finally {
     await browser.close()
   }
+})
+
+test('with the switch on, a click on a sentence of a voice note plays it, from a copy kept here', async ({ fioca }) => {
+  const { app, window } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('audio:transcribe')
+    ipcMain.handle('audio:transcribe', () => ({ text: 'Porta il contratto.', times: [[0, 0.2]] }))
+  })
+  await window.evaluate(() => (window as any).lume.saveSettings({ keepVoiceNotes: true }))
+  await attach(window, [voice('PTT-20261222-WA0003.opus'), voice('PTT-20261222-WA0004.opus')])
+  await window.locator('#messaggio').fill('Cosa dice?')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await window.getByRole('button', { name: '2 vocali', exact: true }).click()
+  const viewer = window.getByRole('dialog', { name: '2 vocali' })
+  // The second note starts a second in: its sentence plays from there.
+  await viewer.getByRole('button', { name: /^Riascolta da 0:01: Porta il contratto/ }).click()
+  const heard = () => viewer.locator('audio').evaluate((sound: HTMLAudioElement) => sound.currentTime)
+  await expect.poll(heard).toBeGreaterThan(1)
+  const data = await app.evaluate(({ app: electron }) => electron.getPath('userData'))
+  expect(readdirSync(join(data, 'meetings')).filter((name) => name.startsWith('voice-'))).toHaveLength(1)
 })

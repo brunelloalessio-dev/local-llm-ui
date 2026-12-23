@@ -25,9 +25,11 @@ The button with the waves next to the microphone, **Voice and meetings** (on the
 
 ### WhatsApp voice notes
 
-(`.opus`, `.ogg`): drop them on the chat or attach them, one or more together, from the phone too (from the phone up to 16 MB each, which for WhatsApp means hours; about eight minutes if the computer runs Windows). The computer that acts as the server writes down the words, with no internet, and the sound is not kept.
+(`.opus`, `.ogg`): drop them on the chat or attach them, one or more together, from the phone too (from the phone up to 16 MB each, which for WhatsApp means hours; about eight minutes if the computer runs Windows). The computer that acts as the server writes down the words, with no internet, and the sound is not kept unless you ask (see below).
 
 Several notes become one attachment, in order of date, each with its day, time and name; when the name only tells the day (Android), there is no time. Tap the attachment to read and copy the text, or press **Sum up**. On the Mac it needs the speech recognition of macOS 26, on Windows whisper.cpp (see above).
+
+**Hearing a sentence again.** With **Settings › Data › Hear voice notes again** on (it is off to start with), the sound of the voice notes you attach from the computer's window is kept for 30 days, encrypted with the chats and left out of copies: open the text of the attachment and click a sentence. Deleting the chat for good takes it along. It is another person's voice: turn it on if you really need it. It applies to voice notes attached from then on, not to those from the phone, and on the Mac: on Windows the text has no times.
 
 ### Answering a voice note
 
@@ -47,7 +49,7 @@ On the Mac the computer sound needs the permission to record the screen and audi
 
 In the button’s menu, **Meetings** lists the ones already made, even after changing chat: date, text and replay. The file is the one on the message, not a copy.
 
-- **Hearing a point of the meeting again:** in the chat open the transcript and click a sentence: the recording starts from there, and another click stops it. It works in the Mac's window, for meetings recorded from 3.0 on. On Windows the transcript has no times: the whole recording plays from **Meetings**. Fioca does not keep the sound of voice notes, so they do not have it.
+- **Hearing a point of the meeting again:** in the chat open the transcript and click a sentence: the recording starts from there, and another click stops it. It works in the Mac's window, for meetings recorded from 3.0 on. On Windows the transcript has no times: the whole recording plays from **Meetings**. Voice notes have it only with the switch above.
 
 ## Translator for two
 
