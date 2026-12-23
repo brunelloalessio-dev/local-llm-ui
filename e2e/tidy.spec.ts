@@ -11,7 +11,7 @@ import {
   utimesSync,
   writeFileSync
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication } from '@playwright/test'
 import { expect, openEntry, test } from './app'
@@ -35,7 +35,9 @@ test('forty files: those with a tick move, nothing is lost or written over, and 
   fioca
 }) => {
   const { app, window, ollama } = fioca
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'fioca-e2e-tidy-')))
+  // On Windows the temporary folder is inside AppData, which is refused on purpose: there a folder of the home is used.
+  const base = process.platform === 'win32' ? homedir() : tmpdir()
+  const root = realpathSync.native(mkdtempSync(join(base, 'fioca-e2e-tidy-')))
   try {
     const [from, to, outside] = ['Scaricati', 'Archivio', 'fuori'].map((name) => join(root, name))
     for (const folder of [from, to, outside, join(to, 'Casa')]) mkdirSync(folder)
@@ -79,8 +81,7 @@ test('forty files: those with a tick move, nothing is lost or written over, and 
     await openEntry(window, 'Smista i Download')
     const sheet = window.getByRole('dialog', { name: 'Smista i Download' })
     // A folder of the system, or the home, is refused.
-    await answer(app, root.slice(0, root.indexOf('/', 1)) || '/')
-    await answer(app, process.env.HOME ?? '/')
+    await answer(app, homedir())
     await sheet.getByRole('button', { name: 'Scegli la cartella…' }).click()
     await expect(sheet.getByText(/^Questa cartella è troppo grande/)).toBeVisible()
     await answer(app, from)
