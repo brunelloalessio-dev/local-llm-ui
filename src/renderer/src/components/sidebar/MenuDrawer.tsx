@@ -14,7 +14,10 @@ import { toggleSidebar, useSidebarHidden } from './sidebarHiddenStore'
 export function MenuDrawer({ open, children }: { open: boolean; children: ReactNode }) {
   const narrow = window.matchMedia('(max-width: 767px)').matches
   const away = useSidebarHidden()
-  useWindowCommand('sidebar', toggleSidebar)
+  // On a narrow window it would change nothing now, and surprise when the window is wide again.
+  useWindowCommand('sidebar', () => {
+    if (window.matchMedia('(min-width: 768px)').matches) toggleSidebar()
+  })
   return (
     <div
       className={`phone-drawer md:static ${away ? 'md:hidden' : 'md:flex'}`}

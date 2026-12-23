@@ -36,6 +36,29 @@ test('the menu redoes and copies the last answer, and switches Web', async ({ fi
   await expect(window.getByRole('dialog', { name: 'Le mie liste' })).toBeHidden()
   await expect(window.getByText('La prima risposta.')).toBeVisible()
 
+  // The same under the list of the shortcuts, which is where one would try them.
+  await window.getByText('La prima risposta.').click()
+  await window.keyboard.press('?')
+  const list = window.getByRole('dialog', { name: 'Scorciatoie da tastiera' })
+  await expect(list).toBeVisible()
+  await press(app, 'CmdOrCtrl+Shift+R')
+  await window.keyboard.press('Escape')
+  await expect(list).toBeHidden()
+
+  // And under a text opened beside the chat, once the window is made narrow and the text covers it.
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await window.getByRole('button', { name: 'Allega', exact: true }).click()
+  await window.getByRole('menuitem', { name: 'Scrivi con Fioca' }).click()
+  const writing = window.getByRole('complementary', { name: 'Scrivi con Fioca' })
+  await expect(writing).toBeVisible()
+  await window.setViewportSize({ width: 850, height: 800 })
+  await press(app, 'CmdOrCtrl+Shift+R')
+  await window.setViewportSize({ width: 1200, height: 800 })
+  await writing.getByRole('button', { name: 'Chiudi' }).click()
+  await expect(writing).toBeHidden()
+  await expect(window.getByText('La prima risposta.')).toBeVisible()
+  expect(ollama.replies).toContain('La seconda risposta.')
+
   await press(app, 'CmdOrCtrl+Shift+R')
   await expect(window.getByText('La seconda risposta.')).toBeVisible()
 
@@ -67,6 +90,12 @@ test('the sidebar is put away and comes back from its button, and the quick jump
   await window.keyboard.press('Escape')
 
   await show.click()
+  await expect(lists).toBeVisible()
+
+  // On a narrow window the key has nothing to put away, and leaves no surprise for when it is wide again.
+  await window.setViewportSize({ width: 700, height: 800 })
+  await press(app, 'CmdOrCtrl+B')
+  await window.setViewportSize({ width: 1200, height: 800 })
   await expect(lists).toBeVisible()
   await expect(show).toHaveCount(0)
 })

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLatest } from '../../app/useLatest'
+import { useSidebarHidden } from './sidebarHiddenStore'
 
 /** Milliseconds: enough to notice that the wrong chat was deleted. */
 const DURATION = 8000
@@ -14,6 +15,8 @@ const DURATION = 8000
 export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }) {
   // A ref, so that a new onExpire on each render does not restart the countdown.
   const expire = useLatest(onExpire)
+  // In the middle of the chat, which starts after the sidebar when there is one.
+  const beside = useSidebarHidden() ? '' : 'md:left-[268px]'
 
   useEffect(() => {
     const timer = window.setTimeout(() => expire.current(), DURATION)
@@ -22,7 +25,9 @@ export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExp
 
   return (
     // Above the phone drawer too, which is where chats get deleted.
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10rem)] z-60 flex justify-center px-3 md:left-[268px]">
+    <div
+      className={`pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10rem)] z-60 flex justify-center px-3 ${beside}`}
+    >
       <div
         role="status"
         data-above-sheets

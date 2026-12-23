@@ -33,6 +33,7 @@ export function DecisionsPanel() {
   return (
     <aside
       aria-label={words.title}
+      data-over-chat
       className="fixed inset-x-0 bottom-0 top-12 z-40 flex flex-col border-white/10 bg-raised md:static md:inset-auto md:z-auto md:w-[26rem] md:shrink-0 md:border-l"
     >
       <div className="flex items-center gap-3 px-4 py-3">

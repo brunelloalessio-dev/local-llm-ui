@@ -218,7 +218,8 @@ function sendCommand(name: Command): void {
  */
 function actInWindow(name: Command): void {
   const focused = BrowserWindow.getFocusedWindow()
-  if (!mainWindow || (focused && focused !== mainWindow)) return
+  // On the Mac the menu still answers with the window in the Dock.
+  if (!mainWindow || mainWindow.isMinimized() || (focused && focused !== mainWindow)) return
   mainWindow.webContents.send('command', name)
 }
 

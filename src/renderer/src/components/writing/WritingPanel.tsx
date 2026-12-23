@@ -38,6 +38,7 @@ export function WritingPanel() {
   return (
     <aside
       aria-label={words.title}
+      data-over-chat
       className="fixed inset-x-0 bottom-0 top-12 z-40 flex min-h-0 flex-col border-white/10 bg-raised min-[900px]:static min-[900px]:z-auto min-[900px]:w-[min(42rem,48vw)] min-[900px]:shrink-0 min-[900px]:border-l"
     >
       {thing && (
