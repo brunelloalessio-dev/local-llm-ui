@@ -7,6 +7,23 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.8.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Scrivi con Fioca, dal +: un testo accanto alla chat. Fioca propone le modifiche, tu accetti quelle che vuoi.'
+        },
+        {
+          icon: 'scan',
+          text: 'Il testo si salva da solo nella Raccolta, ed esce in Word e PDF con titoli ed elenchi veri.'
+        },
+        {
+          icon: 'bell',
+          text: '«Organizza la festa di Luca sabato 9 gennaio»: evento, promemoria, lista e messaggio in una scheda, con un clic solo.'
+        }
+      ]
+    },
+    {
       v: '3.7.0',
       lines: [
         {

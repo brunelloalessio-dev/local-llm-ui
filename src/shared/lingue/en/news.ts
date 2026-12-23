@@ -6,6 +6,23 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.8.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Write with Fioca, from the +: a text beside the chat. Fioca proposes the changes, you accept the ones you want.'
+        },
+        {
+          icon: 'scan',
+          text: 'The text saves itself in the Collection, and becomes a Word or PDF file with real titles and lists.'
+        },
+        {
+          icon: 'bell',
+          text: '“Plan Luca’s birthday party on Saturday 9 January”: event, reminders, list and message on one card, with one click.'
+        }
+      ]
+    },
+    {
       v: '3.7.0',
       lines: [
         {
